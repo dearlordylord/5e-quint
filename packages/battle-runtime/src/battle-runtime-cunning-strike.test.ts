@@ -1,3 +1,5 @@
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.weapon-mastery-vex
+// KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.WEAPON_MASTERY_VEX
 import { battleStateWithAllocatedEffectForTest } from "./battle-effect-occurrence-allocation.test-support.ts";
 import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
@@ -78,7 +80,10 @@ import {
   statBlockRecord,
   targetFill,
   testCharacterD20Statistics,
+  admittedWeaponMasteryUnitRef,
   testDaggerAttack,
+  testVexShortswordAttack,
+  vexShortswordMasteries,
   testShortswordAttack,
   unitLibrary,
   wizardSpellcasting,
@@ -574,6 +579,83 @@ describe("battle runtime: Cunning Strike", () => {
     expect(resolved.state.combatants.get(fighterId)).toMatchObject({
       movementSpentFeet: movementFeet(0),
     });
+  });
+
+  test("Vex survives reopening Cunning Strike Trip after Concentration", () => {
+    const window = cunningStrikeDamageWindow("trip", {
+      targetConcentrating: true,
+      withVex: true,
+    });
+    const needsConcentration = resolveBattleSubject({
+      state: window.state,
+      subject: window.subject,
+      fills: window.damageAppliedFills,
+    });
+    const concentration = requireHole(
+      needsConcentration,
+      "concentrationSavingThrow",
+    );
+    if (needsConcentration.tag !== "needsHoles") {
+      throw new Error("Expected Concentration before the Cunning Strike save.");
+    }
+
+    const needsTripSave = resolveBattleSubject({
+      state: needsConcentration.state,
+      subject: window.subject,
+      fills: [
+        ...window.damageAppliedFills,
+        concentrationSavingThrowFill(concentration, true),
+      ],
+    });
+    const tripSave = requireHole(needsTripSave, "savingThrowOutcome");
+    if (needsTripSave.tag !== "needsHoles") {
+      throw new Error("Expected the Cunning Strike Trip save.");
+    }
+
+    const vexEffects = needsTripSave.state.combatants
+      .get(fighterId)
+      ?.activeEffects.filter((effect) => effect.kind === "vexNextAttackRoll");
+    expect(vexEffects).toEqual([
+      expect.objectContaining({
+        targetId: goblinId,
+        effectRef: expect.any(String),
+      }),
+    ]);
+    expect(needsTripSave.state.combatants.get(goblinId)?.hp).toBe(
+      window.state.combatants.get(goblinId)?.hp,
+    );
+    expect(needsTripSave.state.combatants.get(goblinId)?.tempHp).toBeLessThan(
+      40,
+    );
+
+    const reopened = battleRuntimeSessionForTest({
+      ...window.session,
+      state: needsTripSave.state,
+    });
+    const resolved = requireResolved(
+      resolveBattleSubject({
+        state: reopened.state,
+        subject: window.subject,
+        fills: [
+          ...window.damageAppliedFills,
+          concentrationSavingThrowFill(concentration, true),
+          savingThrowOutcomeFill(tripSave, [
+            { targetId: goblinId, succeeded: false, naturalD20: 1 },
+          ]),
+        ],
+      }),
+    );
+    expect(
+      resolved.state.combatants
+        .get(fighterId)
+        ?.activeEffects.filter((effect) => effect.kind === "vexNextAttackRoll"),
+    ).toEqual(vexEffects);
+    expect(targetTempHp(resolved.state)).toBe(
+      targetTempHp(needsTripSave.state),
+    );
+    const target = resolved.state.combatants.get(goblinId);
+    if (target === undefined) throw new Error("Expected Trip target.");
+    expect(hasCondition(combatantConditions(target), "prone")).toBe(true);
   });
 
   test("Poison continues through Concentration before requesting tool possession", () => {
@@ -1076,6 +1158,7 @@ type CunningStrikeBattleInput = {
   readonly withOffHandAttack?: boolean;
   readonly withSneakAttackAlly?: boolean;
   readonly withSupremeSneak?: boolean;
+  readonly withVex?: boolean;
 };
 
 const cunningStrikeAllyId = combatantId("cunning-strike-ally");
@@ -1125,7 +1208,10 @@ function cunningStrikeDamagePreview(input: CunningStrikeBattleInput = {}): {
 } {
   const session = cunningStrikeBattle(input);
   const state = session.state;
-  const subject = fighterAttackSubject(state, "Dagger");
+  const subject = fighterAttackSubject(
+    state,
+    input.withVex ? "Shortsword" : "Dagger",
+  );
   const target = attackInitialTargetHole(state, subject);
   const roll = attackRollHoleAfterTarget(state, target, subject);
   const attackRoll = {
@@ -1467,9 +1553,11 @@ function expectStagedTripResumeSingleAppliesDamage(
 function cunningStrikeBattle(
   input: CunningStrikeBattleInput = {},
 ): BattleRuntimeSession {
-  const attack = input.withOffHandAttack
-    ? testShortswordAttack()
-    : testDaggerAttack();
+  const attack = input.withVex
+    ? testVexShortswordAttack()
+    : input.withOffHandAttack
+      ? testShortswordAttack()
+      : testDaggerAttack();
   const session = startBattleSessionRight({
     battleId: battleId("battle-cunning-strike"),
     combatants: [
@@ -1493,10 +1581,15 @@ function cunningStrikeBattle(
           cunningStrikeFeature(),
           ...(input.withSupremeSneak === true ? [supremeSneakFeature()] : []),
         ],
-        characterUnitRefs:
-          input.withSupremeSneak === true
+        characterUnitRefs: [
+          ...(input.withSupremeSneak === true
             ? supremeSneakUnitRefs()
-            : cunningStrikeUnitRefs(),
+            : cunningStrikeUnitRefs()),
+          ...(input.withVex
+            ? [admittedWeaponMasteryUnitRef("mastery_vex")]
+            : []),
+        ],
+        ...(input.withVex ? { weaponMasteries: vexShortswordMasteries } : {}),
         attack,
         ...(input.targetSizeChangeDirection === undefined
           ? {}

@@ -1,3 +1,5 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.weapon-mastery-vex
+// KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.WEAPON_MASTERY_VEX
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.SELF_RESTORATION_END_TURN
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.self-restoration-end-turn
 // KERNEL-COVERAGE: runtime-owner BATTLE.COMPOSITION.SHARED_TURN_START

@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { DieRollResult } from "@dnd/shared/types";
+import { Schema } from "effect";
 
 import {
   battleProcedureExecutionRefForTest,
@@ -15,6 +16,7 @@ import {
 } from "../battle-runtime.test-support.ts";
 import { combatantId } from "../identity.ts";
 import { activeEffectGrantsAttackRollMode } from "./attack-roll-mode-collector.ts";
+import { BattleHoleSchema } from "./battle-codecs.ts";
 import {
   attackRollModeMatches,
   attackRollOngoingFeatureActivationProfile,
@@ -150,7 +152,12 @@ describe("attack-roll reducer boundaries", () => {
   });
 
   test("additional-attack damage holes retain an admitted damage-die floor choice", () => {
-    const attack = testGreataxeAttack();
+    const state = fighterVsGoblinBattle({ attack: testGreataxeAttack() });
+    const fighter = state.combatants.get(fighterId);
+    const attack =
+      fighter?.origin.kind === "character" ? fighter.origin.attack : null;
+    if (attack === null)
+      throw new Error("Expected an admitted Greataxe attack.");
     const damageDieFloorProcedureRef = battleProcedureExecutionRefForTest(
       "synthetic-damage-die-floor-choice",
     );
@@ -169,15 +176,19 @@ describe("attack-roll reducer boundaries", () => {
       ongoingDamageModifier: 0,
       damageDieFloorChoiceProcedureRefs: [damageDieFloorProcedureRef],
     } as const;
-    expect(
-      followUpAttackDamageHole("weaponMasteryCleave", request),
-    ).toMatchObject({
+    const decode = Schema.decodeUnknownSync(BattleHoleSchema, {
+      onExcessProperty: "error",
+    });
+    const cleave = followUpAttackDamageHole("weaponMasteryCleave", request);
+    expect(decode(cleave)).toMatchObject({
       label: "Cleave damage (1d12+3-slashing)",
       attackDamageDieFloorChoiceProcedureRefs: [damageDieFloorProcedureRef],
     });
-    expect(
-      followUpAttackDamageHole("huntersPreyHordeBreaker", request),
-    ).toMatchObject({
+    const hordeBreaker = followUpAttackDamageHole(
+      "huntersPreyHordeBreaker",
+      request,
+    );
+    expect(decode(hordeBreaker)).toMatchObject({
       label: "Horde Breaker damage (1d12+3-slashing)",
       attackDamageDieFloorChoiceProcedureRefs: [damageDieFloorProcedureRef],
     });

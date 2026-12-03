@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 207,
-    "covered": 195,
+    "total": 208,
+    "covered": 196,
     "open": 5,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 165,
+      "battle": 166,
       "character-creation": 20,
       "character-sheet": 17,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 195,
+      "covered": 196,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 0,
       "needs-surface-evidence": 0,
@@ -7711,6 +7711,47 @@
       "status": "covered",
       "surfaceEvidence": [".references/srd-5.2.1/spells.md#Vampiric Touch"],
       "title": "Live Concentration permits an occurrence-owned melee Spell Attack as a Magic Action using the original slot tier and healing from committed Necrotic damage"
+    },
+    {
+      "id": "BATTLE.FEATURE.WEAPON_MASTERY_VEX",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-attack-roll-mode-collector.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-hunters-prey.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-cunning-strike.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-opportunity-and-light-attacks.test.ts"
+        }
+      ],
+      "profiles": ["unit-feature.weapon-mastery-vex"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/weapon-mastery-vex-core.qnt",
+        "packages/battle-runtime/battle-runtime-end-of-turn-rider-expiration.qnt",
+        "packages/battle-runtime/battle-runtime-turn-order.qnt"
+      ],
+      "reason": "Quint and focused Battle witnesses cover selected mastery, positive creature damage, source and creature scoped consumption, continuation-owned Cunning Strike and Horde Breaker, and the shared end-of-source-next-turn deadline, including off-turn Opportunity Attacks.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/weapon-mastery-uses.ts",
+        "packages/battle-runtime/src/battle-reducer/attack-roll.ts",
+        "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/equipment.md#Vex",
+        ".references/srd-5.2.1/equipment.md#Mastery Properties"
+      ],
+      "title": "Weapon Mastery Vex grants Advantage on the wielder’s next attack roll against the damaged creature before the end of the wielder’s next turn"
     }
   ],
   "battleHoleFrontier": [
@@ -11130,6 +11171,10 @@
     {
       "obligationIds": ["BATTLE.SPELL.SIPHONING_ATTACK_REPEAT"],
       "profileId": "spell.invocation-siphoning-attack-repeat"
+    },
+    {
+      "obligationIds": ["BATTLE.FEATURE.WEAPON_MASTERY_VEX"],
+      "profileId": "unit-feature.weapon-mastery-vex"
     }
   ],
   "qntOwnerRoles": [
@@ -11786,7 +11831,10 @@
     },
     {
       "evidence": "packages/battle-runtime/battle-runtime-turn-order.qnt is current QNT proof evidence for Alert Initiative Swap feature profile joins; it is not a generator semantic core while its run blocks remain colocated.",
-      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "obligationIds": [
+        "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+        "BATTLE.FEATURE.WEAPON_MASTERY_VEX"
+      ],
       "ownerPath": "packages/battle-runtime/battle-runtime-turn-order.qnt",
       "profileScopes": [
         {
@@ -13898,7 +13946,10 @@
     },
     {
       "evidence": "Focused end-of-turn active-effect rider expiration owner.",
-      "obligationIds": ["BATTLE.SPELL.AFTER_HIT_DAMAGE_RIDERS"],
+      "obligationIds": [
+        "BATTLE.FEATURE.WEAPON_MASTERY_VEX",
+        "BATTLE.SPELL.AFTER_HIT_DAMAGE_RIDERS"
+      ],
       "ownerPath": "packages/battle-runtime/battle-runtime-end-of-turn-rider-expiration.qnt",
       "role": "semantic-core"
     },
@@ -15329,6 +15380,18 @@
       "evidence": "Executable examples cover current-turn and reach admission, original-slot damage scaling, hit and miss payment, damage-linked healing, and the caster HP cap.",
       "obligationIds": [],
       "ownerPath": "packages/battle-runtime/battle-runtime-siphoning-spell-attack-tests.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Vex mastery damage eligibility, matching targets, accepted Attack Roll consumption and replacement of the mark are independent of catalog identity.",
+      "obligationIds": ["BATTLE.FEATURE.WEAPON_MASTERY_VEX"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-mastery-vex-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Four executable Quint examples qualify Vex grant, matching-roll spend, re-earning and off-turn expiration.",
+      "obligationIds": [],
+      "ownerPath": "packages/battle-runtime/battle-runtime-weapon-mastery-vex-tests.qnt",
       "role": "proof-only"
     }
   ],
@@ -17893,6 +17956,11 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-mastery-reselection.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-mastery-vex-core.qnt",
       "role": "semantic-core"
     },
     {
@@ -23735,6 +23803,38 @@
         "packages/battle-runtime/battle-runtime-siphoning-spell-attack.qnt"
       ],
       "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "all-block",
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "constant-val",
+        "exists",
+        "filter",
+        "if-expression",
+        "import",
+        "int",
+        "pattern-match",
+        "pure-def",
+        "record",
+        "record-update",
+        "set",
+        "set-operators",
+        "variant"
+      ],
+      "obligationId": "BATTLE.FEATURE.WEAPON_MASTERY_VEX",
+      "proofOnly": [
+        "packages/battle-runtime/battle-runtime-turn-order.qnt",
+        "packages/battle-runtime/battle-runtime-weapon-mastery-vex-tests.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/weapon-mastery-vex-core.qnt",
+        "packages/battle-runtime/battle-runtime-end-of-turn-rider-expiration.qnt"
+      ],
+      "status": "semantic-core-candidate"
     }
   ],
   "generatorReadinessBacklog": [],
@@ -24181,6 +24281,7 @@
     "unit-feature.weapon-mastery-sap",
     "unit-feature.weapon-mastery-slow",
     "unit-feature.weapon-mastery-topple",
+    "unit-feature.weapon-mastery-vex",
     "unit-feature.zero-hit-point-replacement"
   ]
 }

@@ -305,6 +305,7 @@ const activeEffectOccurrenceSpatialProjectionHandlers = {
   duplicateHitInterception: nonSpatialActiveEffectOccurrence,
   nextAttackRollAgainstSelf: nonSpatialActiveEffectOccurrence,
   nextAttackRollBySelf: nonSpatialActiveEffectOccurrence,
+  vexNextAttackRoll: nonSpatialActiveEffectOccurrence,
   opportunityAttackDenied: nonSpatialActiveEffectOccurrence,
   paladinSacredWeapon: nonSpatialActiveEffectOccurrence,
   possession: nonSpatialActiveEffectOccurrence,

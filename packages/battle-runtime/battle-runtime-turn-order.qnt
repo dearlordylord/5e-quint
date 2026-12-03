@@ -1,3 +1,5 @@
+// UNIT-PROFILE-COVERAGE: qnt-owner unit-feature.weapon-mastery-vex
+// KERNEL-COVERAGE: qnt-owner BATTLE.FEATURE.WEAPON_MASTERY_VEX
 // -*- mode: Bluespec; -*-
 // KERNEL-COVERAGE: qnt-owner BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS
 

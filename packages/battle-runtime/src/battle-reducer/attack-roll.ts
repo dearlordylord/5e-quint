@@ -1,3 +1,5 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.weapon-mastery-vex
+// KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.WEAPON_MASTERY_VEX
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.OUTCOME_TRIGGER
 import { Match } from "effect";
 import type { FollowUpAttackProcedure } from "./triggered-use-stage.ts";
@@ -1167,7 +1169,7 @@ export function followUpAttackDamageHole(
     kind: "rolledDice",
     ...followUpAttackDamageHoleIdentity(procedure),
     label: `${followUpAttackName(procedure)} damage (${expression})`,
-    attack,
+    attack: unboundAttackActionOption(attack),
     critical,
     damageDice: attackDamageDiceRequest({
       attack,
@@ -1629,21 +1631,18 @@ export function selectedWeaponMasteryProperty(
 export function consumeSelfAttackRollEffects(
   state: BattleState,
   attackerId: CombatantId,
+  targetId?: CombatantId,
 ): BattleState {
   const attacker = state.combatants.get(attackerId);
   if (attacker === undefined) {
     return state;
   }
-  const consumed = attacker.activeEffects.filter(
-    (
-      effect,
-    ): effect is Extract<
-      BattleActiveEffect,
-      { readonly kind: "nextAttackRollBySelf" }
-    > => effect.kind === "nextAttackRollBySelf",
-  );
+  const isConsumed = (effect: BattleActiveEffect) =>
+    effect.kind === "nextAttackRollBySelf" ||
+    (effect.kind === "vexNextAttackRoll" && effect.targetId === targetId);
+  const consumed = attacker.activeEffects.filter(isConsumed);
   const activeEffects = attacker.activeEffects.filter(
-    (effect) => effect.kind !== "nextAttackRollBySelf",
+    (effect) => !isConsumed(effect),
   );
   if (activeEffects.length === attacker.activeEffects.length) {
     return state;
@@ -1673,8 +1672,9 @@ export function consumeOneShotAttackRollEffects(
   const stateWithoutSelfEffects = consumeSelfAttackRollEffects(
     state,
     attackerId,
+    targetId,
   );
-  const target = state.combatants.get(targetId);
+  const target = stateWithoutSelfEffects.combatants.get(targetId);
   const combatants = new Map(stateWithoutSelfEffects.combatants);
   let changed = false;
   if (target !== undefined) {

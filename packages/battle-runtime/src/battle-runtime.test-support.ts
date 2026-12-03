@@ -1557,6 +1557,10 @@ export function longswordWeaponMasterySelections(): Extract<
   ];
 }
 
+export const vexShortswordMasteries = [
+  { weaponUnitId: parseUnitId("weapon_shortsword") },
+] as const;
+
 export function greataxeWeaponMasterySelections(): Extract<
   CharacterBattleCombatantInit["creatureInit"],
   { readonly kind: "character" }
@@ -4657,6 +4661,28 @@ export function testDaggerAttack(): TestCharacterWeaponAttack {
     ...admitCharacterWeaponAttackExecutionWeaponWithSyntheticMastery(
       weapon,
       battleObjectId(`main:${weapon.id}`),
+    ),
+    ability: "str",
+    abilityModifier: battleAbilityModifier(3),
+  };
+}
+
+export function testVexShortswordAttack(): TestCharacterWeaponAttack {
+  const weapon = unitLibrary.requireUnit("weapon_shortsword");
+  if (weapon.kind !== "weapon") {
+    throw new Error("Expected Shortsword weapon Unit.");
+  }
+  const resolution = Result.getOrThrow(
+    resolveWeaponMasteryReference(weapon, unitLibrary),
+  );
+  return {
+    kind: "weapon",
+    ...Result.getOrThrow(
+      admitResolvedCharacterWeaponAttackExecutionWeapon(
+        resolution,
+        battleObjectId(`main:${weapon.id}`),
+        vexShortswordMasteries,
+      ),
     ),
     ability: "str",
     abilityModifier: battleAbilityModifier(3),

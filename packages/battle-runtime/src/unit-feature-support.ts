@@ -178,6 +178,7 @@ import {
   WEAPON_MASTERY_PUSH_SUPPORT_PROFILE,
   WEAPON_MASTERY_SAP_SUPPORT_PROFILE,
   WEAPON_MASTERY_SLOW_SUPPORT_PROFILE,
+  WEAPON_MASTERY_VEX_SUPPORT_PROFILE,
   WEAPON_MASTERY_TOPPLE_SUPPORT_PROFILE,
   martialArtsSrdDieSizeAtClassLevel,
   type AlternateActionCostAction,
@@ -354,6 +355,7 @@ export const BATTLE_UNIT_SUPPORT_PROFILES = [
   WEAPON_MASTERY_PUSH_SUPPORT_PROFILE,
   WEAPON_MASTERY_SLOW_SUPPORT_PROFILE,
   WEAPON_MASTERY_GRAZE_SUPPORT_PROFILE,
+  WEAPON_MASTERY_VEX_SUPPORT_PROFILE,
   TACTICAL_MASTER_REPLACEMENT_SUPPORT_PROFILE,
   ZERO_HIT_POINT_REPLACEMENT_SUPPORT_PROFILE,
 ] as const;
@@ -2133,7 +2135,8 @@ function battleUnitSupportProfilesForInputWithHuntersPreyAdmission(
             () =>
               `Unsupported battle Weapon Mastery Graze Unit hook: ${input.unit.id}.`,
           ),
-          Match.when(
+          Match.whenOr(
+            WEAPON_MASTERY_VEX_SUPPORT_PROFILE,
             "unrecognizedWeaponMastery",
             () =>
               `Unsupported battle Weapon Mastery Unit hook: ${input.unit.id}.`,

@@ -1,3 +1,5 @@
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.weapon-mastery-vex
+// KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.WEAPON_MASTERY_VEX
 // KERNEL-COVERAGE: parity-witness BATTLE.ATTACK.OUTCOME_TRIGGER
 // KERNEL-COVERAGE: parity-witness BATTLE.ATTACK.RANGED_CLOSE_COMBAT_ROLL_MODE
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
@@ -62,7 +64,10 @@ import {
   testShortswordAttack,
   characterBonusAttackSubjectForTest,
   targetFill,
+  admittedWeaponMasteryUnitRef,
   testLongswordAttack,
+  testVexShortswordAttack,
+  vexShortswordMasteries,
   tacticalMasterReplacementUnitRefs,
   longswordWeaponMasterySelections,
   battleTablePositionId,
@@ -492,13 +497,25 @@ describe("battle runtime: Hunter's Prey", () => {
   });
 
   test("Horde Breaker grants a same-weapon attack against a caller-eligible different target once per turn", () => {
+    assertHordeBreakerSameWeapon(false);
+  });
+
+  test("Horde Breaker grants a same-weapon attack against a caller-eligible different target once per turn with Vex Shortsword", () => {
+    assertHordeBreakerSameWeapon(true);
+  });
+
+  function assertHordeBreakerSameWeapon(withVex: boolean): void {
     const session = startBattleSessionRight({
       battleId: battleId("battle-hunters-prey-horde-breaker"),
       combatants: [
         characterSeed({
           initiative: 20,
-          characterUnitRefs: [huntersPreyUnitRef("hordeBreaker")],
-          attack: testLongswordAttack(),
+          characterUnitRefs: [
+            huntersPreyUnitRef("hordeBreaker"),
+            ...(withVex ? [admittedWeaponMasteryUnitRef("mastery_vex")] : []),
+          ],
+          ...(withVex ? { weaponMasteries: vexShortswordMasteries } : {}),
+          attack: withVex ? testVexShortswordAttack() : testLongswordAttack(),
         }),
         statBlockCreatureInit({ initiative: 10 }),
         statBlockCreatureInit({
@@ -509,7 +526,10 @@ describe("battle runtime: Hunter's Prey", () => {
       ],
     });
     const state = session.state;
-    const subject = fighterAttackSubject(state, "Longsword");
+    const subject = fighterAttackSubject(
+      state,
+      withVex ? "Shortsword" : "Longsword",
+    );
     const primaryTarget = attackInitialTargetHole(state, subject);
     const primaryRoll = attackRollHoleAfterTarget(
       state,
@@ -592,6 +612,7 @@ describe("battle runtime: Hunter's Prey", () => {
       }),
       "attackRoll",
     );
+    expect(hordeRoll.rollMode).toBeUndefined();
     const hordeDamage = requireHole(
       resolveBattleSubject({
         state,
@@ -618,13 +639,21 @@ describe("battle runtime: Hunter's Prey", () => {
     });
 
     const resolved = requireResolved(result);
+    const vexTargets = resolved.state.combatants
+      .get(fighterId)
+      ?.activeEffects.filter((effect) => effect.kind === "vexNextAttackRoll")
+      .map((effect) => effect.targetId);
+    expect(vexTargets).toEqual(withVex ? [goblinId, skeletonId] : []);
     expect(resolved.state.combatants.get(skeletonId)?.hp).toBe(6);
     expect(
       resolved.state.currentTurnResources.huntersPreyHordeBreakerUsedThisTurn,
     ).toEqual([
-      { attackerId: fighterId, procedureRef: huntersPreyProcedureRef(session) },
+      {
+        attackerId: fighterId,
+        procedureRef: huntersPreyProcedureRef(session),
+      },
     ]);
-  });
+  }
 
   test("Horde Breaker carries a zero-hit-point relationship decision into Dark One's Blessing", () => {
     const { unit: blessingUnit, unitRef: blessingUnitRef } =

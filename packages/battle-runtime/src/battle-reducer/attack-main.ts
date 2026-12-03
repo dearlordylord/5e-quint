@@ -102,6 +102,8 @@ import {
 } from "./attack-roll.ts";
 import {
   resolveWeaponMasteryDamageDealtUses,
+  stateAfterVexWeaponDamage,
+  vexProcedureForWeaponAttack,
   weaponMasteryDamageDealtUsesWithoutDamageIssue,
 } from "./weapon-mastery-uses.ts";
 import {
@@ -3119,11 +3121,17 @@ function resolvePrimaryAttackAfterDamage(input: {
   readonly criticalHit: boolean;
   readonly brutalStrikeChosen: boolean;
 }): BattleResolutionResult {
+  const state = stateAfterVexWeaponDamage({
+    ...input.usesAfterDamage,
+    state: input.state,
+    attackerId: input.event.damageSourceId,
+    targetId: input.event.damagedId,
+  });
   const hitUsesAfterDamage = attackHitUsesAfterDamageWork({
     afterDamage: input.usesAfterDamage.afterDamage,
     damageDealt: {
       ...input.usesAfterDamage,
-      state: input.state,
+      state,
       attackRollHoleId: ATTACK_ROLL_HOLE_ID,
     },
     criticalHit: input.criticalHit,
@@ -3134,7 +3142,7 @@ function resolvePrimaryAttackAfterDamage(input: {
   if (input.deferredMarkedSecondary !== undefined)
     return withOpenHandTechniqueShovePushes(
       openPrimaryAttackAfterDamageSequenceInterruptWindow({
-        state: input.state,
+        state,
         subject: input.subject,
         firstTargetId: input.firstTargetId,
         attack: input.attack,
@@ -3151,7 +3159,7 @@ function resolvePrimaryAttackAfterDamage(input: {
       input.shovePushes,
     );
   const reactionWindow = maybeOpenInterruptWindow(
-    input.state,
+    state,
     {
       trigger: "afterDamage",
       ...input.event,
@@ -3171,7 +3179,7 @@ function resolvePrimaryAttackAfterDamage(input: {
     handledInterruptTrigger: input.handledInterruptTrigger,
   };
   const work = resolveAttackHitWorkAfterDamage({
-    uses: { ...input.usesAfterDamage, state: input.state },
+    uses: { ...input.usesAfterDamage, state },
     hit: {
       criticalHit: input.criticalHit,
       brutalStrikeChosen: input.brutalStrikeChosen,
@@ -4523,6 +4531,7 @@ type AdditionalWeaponAttackDamageInput = {
   readonly target: BattleCreatureState;
   readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
   readonly attackRoll: BattleAttackRollResult;
+  readonly attack: FollowUpAttackUse["attack"];
   readonly damageSource: AdditionalWeaponAttackDamageSource;
   readonly damageDispositionHole: BattleAttackDamageDispositionHole | null;
   readonly damageDispositionFilled: boolean;
@@ -4631,6 +4640,15 @@ function resolveAdditionalWeaponAttackDamage(
     critical: input.critical,
     continuation: {
       kind: "damageOnly",
+      ...optionalProperty(
+        "vexProcedureRef",
+        vexProcedureForWeaponAttack({
+          state: usedState,
+          attackerId: input.subject.actorId,
+          attack: input.attack,
+          grantedBy: "additionalWeaponAttack",
+        }),
+      ),
       ...optionalProperty("primaryAttackFollowUp", input.primaryAttackFollowUp),
       concentrationSavingThrows: input.concentrationSavingThrows,
       saveGatedConditionWithRepeatDamageRepeatSaves:
@@ -5389,6 +5407,7 @@ function resolveFollowUpAttackDamageDealt(
     target: prepared.secondTarget,
     targetSpatialFacts: prepared.targetFacts,
     attackRoll: prepared.attackRoll.attackRoll,
+    attack: prepared.attack,
     damageSource: stage.damageSource,
     family: prepared.family,
     damageDispositionHole: followUpAttackDamageDispositionHole(procedure, {

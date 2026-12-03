@@ -86,6 +86,7 @@ const UNIT_PROCEDURE_EXPOSURE = {
   weaponMasterySap: internal(),
   weaponMasterySlow: internal(),
   weaponMasteryTopple: boundContinuation(),
+  weaponMasteryVex: internal(),
   weaponOrUnarmedCriticalRange19: internal(),
   zeroHitPointReplacement: boundContinuation(),
 } as const satisfies Readonly<
@@ -211,6 +212,7 @@ export const UNIT_SUPPORT_EXPOSURE = {
   weaponMasterySap: UNIT_PROCEDURE_EXPOSURE["weaponMasterySap"],
   weaponMasterySlow: UNIT_PROCEDURE_EXPOSURE["weaponMasterySlow"],
   weaponMasteryTopple: UNIT_PROCEDURE_EXPOSURE["weaponMasteryTopple"],
+  weaponMasteryVex: UNIT_PROCEDURE_EXPOSURE["weaponMasteryVex"],
   weaponOrUnarmedCriticalRange19:
     UNIT_PROCEDURE_EXPOSURE["weaponOrUnarmedCriticalRange19"],
 } as const satisfies ChatGptExposureAccounting["unitSupportProcedures"];

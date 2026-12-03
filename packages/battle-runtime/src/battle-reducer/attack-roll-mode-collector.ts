@@ -773,6 +773,13 @@ export function activeEffectGrantsAttackRollMode(
             }))) &&
         effect.mode === mode,
     ) === true ||
+    (mode === "advantage" &&
+      target !== undefined &&
+      attacker?.activeEffects.some(
+        (effect) =>
+          effect.kind === "vexNextAttackRoll" &&
+          effect.targetId === target.combatantId,
+      ) === true) ||
     target?.activeEffects.some(
       (effect) =>
         (effect.kind === "nextAttackRollAgainstSelf" && effect.mode === mode) ||

@@ -100,7 +100,7 @@ describe("weapon definition admission", () => {
     );
   });
 
-  test("admits every published weapon root, and marks the Nick and Vex masteries unsupported", () => {
+  test("admits every published weapon root and reports Nick as the only unsupported mastery", () => {
     const weaponRoots = unitLibrary.listUnits().filter(isWeaponDefinitionUnit);
     const surfaceGraph = inspectWeaponMasteryReferenceGraph({
       weaponRoots,
@@ -177,7 +177,7 @@ describe("weapon definition admission", () => {
     expect(supported.sort(byWeapon)).toEqual(
       [...canonicalWeaponMasteries]
         .filter(({ masteryProperty }) =>
-          ["cleave", "sap", "slow", "topple"].includes(masteryProperty),
+          ["cleave", "sap", "slow", "topple", "vex"].includes(masteryProperty),
         )
         .map(({ weaponUnitId, masteryProperty }) => ({
           weaponUnitId,
@@ -185,21 +185,16 @@ describe("weapon definition admission", () => {
         }))
         .sort(byWeapon),
     );
-    expect(unsupported.sort(byWeapon)).toEqual(
-      [
-        { weaponUnitId: "weapon_dagger", masteryUnitId: "mastery_nick" },
-        { weaponUnitId: "weapon_shortsword", masteryUnitId: "mastery_vex" },
-        { weaponUnitId: "weapon_shortbow", masteryUnitId: "mastery_vex" },
-      ]
-        .map((expected) => ({
-          ...expected,
-          issueCount: 1,
-          reason: "unsupported_mechanics",
-          mechanicsPath: weaponMasteryReferencePath,
-          hasMasteryProperty: false,
-        }))
-        .sort(byWeapon),
-    );
+    expect(unsupported).toEqual([
+      {
+        weaponUnitId: "weapon_dagger",
+        masteryUnitId: "mastery_nick",
+        issueCount: 1,
+        reason: "unsupported_mechanics",
+        mechanicsPath: weaponMasteryReferencePath,
+        hasMasteryProperty: false,
+      },
+    ]);
     for (const { admission } of admitted) {
       expect(admission.facts).not.toHaveProperty("weaponUnitId");
       expect(admission.facts).not.toHaveProperty("masteryUnitId");

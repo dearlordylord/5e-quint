@@ -62,8 +62,8 @@
       "value": 470
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 257,
-      "numerator": 245,
+      "denominator": 258,
+      "numerator": 246,
       "percent": "95.3%"
     },
     "profileClassificationCoverage": {
@@ -72,49 +72,49 @@
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 180,
-      "numerator": 175,
+      "denominator": 181,
+      "numerator": 176,
       "percent": "97.2%"
     },
     "qntProofCoverage": {
-      "denominator": 180,
-      "numerator": 170,
-      "percent": "94.4%"
+      "denominator": 181,
+      "numerator": 171,
+      "percent": "94.5%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 226,
-      "numerator": 201,
-      "percent": "88.9%"
+      "denominator": 227,
+      "numerator": 202,
+      "percent": "89%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 226,
-      "numerator": 224,
+      "denominator": 227,
+      "numerator": 225,
       "percent": "99.1%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 241,
-      "numerator": 198,
+      "denominator": 242,
+      "numerator": 199,
       "percent": "82.2%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 180,
-      "numerator": 175,
+      "denominator": 181,
+      "numerator": 176,
       "percent": "97.2%"
     },
     "runtimeParityCoverage": {
-      "denominator": 180,
-      "numerator": 175,
+      "denominator": 181,
+      "numerator": 176,
       "percent": "97.2%"
     },
     "selectedIdentityReplayCoverage": {
-      "denominator": 219,
-      "numerator": 206,
+      "denominator": 220,
+      "numerator": 207,
       "percent": "94.1%"
     },
     "supportedProfileCoverage": {
       "denominator": 415,
-      "numerator": 257,
-      "percent": "61.9%"
+      "numerator": 258,
+      "percent": "62.2%"
     }
   },
   "metricSemantics": [
@@ -8720,19 +8720,60 @@
           "ownerPath": "packages/mcp/src/mcp-level-five-sheet-scenario.test.ts"
         }
       ]
+    },
+    {
+      "id": "unit-feature.weapon-mastery-vex",
+      "profileKind": "persistent-effect",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/weapon-mastery-vex-core.qnt",
+        "packages/battle-runtime/battle-runtime-end-of-turn-rider-expiration.qnt",
+        "packages/battle-runtime/battle-runtime-turn-order.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/weapon-mastery-uses.ts",
+        "packages/battle-runtime/src/battle-reducer/attack-roll.ts",
+        "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts"
+      ],
+      "sourceBoundary": "Battle admits the selected Vex weapon mastery; positive settled weapon damage to the hit creature creates a source-owned mark. The accepted matching creature attack roll spends it, and the shared turn lifecycle expires unspent marks at the end of the source’s next turn.",
+      "taskRefs": [
+        "GH529-WEAPON-MASTERY-VEX"
+      ],
+      "title": "Weapon Mastery Vex grants Advantage on the wielder’s next attack roll against the damaged creature before the end of the wielder’s next turn",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/battle-runtime/battle-runtime-weapon-mastery-vex-tests.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-attack-roll-mode-collector.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-hunters-prey.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-cunning-strike.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-opportunity-and-light-attacks.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "denominatorRule": "profile records with rules-kernel profile kinds and either QNT owners or explicit profile-obligation mappings; profile-local-semantic-core mappings require every mapped obligation to have a semantic-core QNT owner also named by the profile",
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 226,
-        "numerator": 201,
-        "percent": "88.9%"
+        "denominator": 227,
+        "numerator": 202,
+        "percent": "89%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 226,
-        "numerator": 224,
+        "denominator": 227,
+        "numerator": 225,
         "percent": "99.1%"
       }
     },
@@ -12692,6 +12733,24 @@
         "qntOwners": [
           "packages/battle-runtime/battle-runtime-siphoning-spell-attack.qnt"
         ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.FEATURE.WEAPON_MASTERY_VEX",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Weapon Mastery Vex grants Advantage on the wielder’s next attack roll against the damaged creature before the end of the wielder’s next turn"
+          }
+        ],
+        "profileId": "unit-feature.weapon-mastery-vex",
+        "profileKind": "persistent-effect",
+        "qntOwners": [
+          "packages/battle-runtime/battle-runtime-end-of-turn-rider-expiration.qnt",
+          "packages/battle-runtime/battle-runtime-turn-order.qnt",
+          "packages/shared-algebras/proofs/rule-core/weapon-mastery-vex-core.qnt"
+        ]
       }
     ],
     "sourceArtifacts": {
@@ -12702,8 +12761,8 @@
       "denominatorRule": "supported Unit ids with at least one rules-kernel-applicable profile",
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 241,
-          "numerator": 198,
+          "denominator": 242,
+          "numerator": 199,
           "percent": "82.2%"
         }
       },
@@ -16367,6 +16426,30 @@
             }
           ],
           "unitId": "mastery_topple"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.FEATURE.WEAPON_MASTERY_VEX",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Weapon Mastery Vex grants Advantage on the wielder’s next attack roll against the damaged creature before the end of the wielder’s next turn"
+                }
+              ],
+              "profileId": "unit-feature.weapon-mastery-vex",
+              "profileKind": "persistent-effect",
+              "qntOwners": [
+                "packages/battle-runtime/battle-runtime-end-of-turn-rider-expiration.qnt",
+                "packages/battle-runtime/battle-runtime-turn-order.qnt",
+                "packages/shared-algebras/proofs/rule-core/weapon-mastery-vex-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "mastery_vex"
         },
         {
           "joinStatus": "covered",
@@ -24815,6 +24898,22 @@
         "spell.invocation-siphoning-attack-repeat"
       ],
       "taskId": "SUR-009"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "Four verified Quint examples cover positive damage and mastery gating, attacker and target scoping, accepted-roll consumption and re-earning, and expiry after an off-turn attack for sources who waited or already acted.",
+      "profileIds": [
+        "unit-feature.weapon-mastery-vex"
+      ],
+      "taskId": "GH529-WEAPON-MASTERY-VEX"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Focused Battle witnesses cover positive mastered damage, target-scoped Advantage and accepted-roll consumption, saved Cunning Strike and Horde Breaker continuations, and off-turn Opportunity Attack expiry. Deterministic selected-identity replay exercises the published Shortsword mastery, and a focused MCP roundtrip reopens the pending Horde Breaker damage while retaining its earned Vex mark.",
+      "profileIds": [
+        "unit-feature.weapon-mastery-vex"
+      ],
+      "taskId": "GH529-WEAPON-MASTERY-VEX"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -37790,20 +37889,72 @@
         "status": "installed"
       },
       "claim": {
-        "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future target-bound next-attack Advantage mastery owner",
-          "reason": "A future owner must gate Vex on an unlocked mastery for a weapon hit that deals damage, grant Advantage only on the wielder's next attack roll against that same creature, consume it on that attack, and expire it at the end of the wielder's next turn without authored-identity dispatch."
-        },
-        "futureProfileOwner": "future target-bound next-attack Advantage mastery owner",
-        "reason": "Vex is authored and installed, but Battle admission rejects its target-bound next-attack Advantage mechanics because no promoted runtime profile owns their creation, consumption, and expiration.",
-        "tag": "unsupported-profile"
+        "profileIds": [
+          "unit-feature.weapon-mastery-vex"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
+        ],
+        "tag": "supported-profile"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [],
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/weapon-mastery-vex-selected-identity.mbt.test.ts",
+          "tag": "selected-identity-replay",
+          "taskId": "weapon-mastery-vex"
+        },
+        {
+          "ownerPath": "packages/battle-runtime/src/procedure-admission/weapon-mastery.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH529-WEAPON-MASTERY-VEX"
+        }
+      ],
       "executableMechanics": true,
       "kind": "mastery",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "unit-feature.weapon-mastery-vex",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/weapon-mastery-vex-core.qnt",
+            "packages/battle-runtime/battle-runtime-end-of-turn-rider-expiration.qnt",
+            "packages/battle-runtime/battle-runtime-turn-order.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/weapon-mastery-uses.ts",
+            "packages/battle-runtime/src/battle-reducer/attack-roll.ts",
+            "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts"
+          ],
+          "sourceBoundary": "Battle admits the selected Vex weapon mastery; positive settled weapon damage to the hit creature creates a source-owned mark. The accepted matching creature attack roll spends it, and the shared turn lifecycle expires unspent marks at the end of the source’s next turn.",
+          "taskRefs": [
+            "GH529-WEAPON-MASTERY-VEX"
+          ],
+          "title": "Weapon Mastery Vex grants Advantage on the wielder’s next attack roll against the damaged creature before the end of the wielder’s next turn",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/battle-runtime/battle-runtime-weapon-mastery-vex-tests.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-attack-roll-mode-collector.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-hunters-prey.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-cunning-strike.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-opportunity-and-light-attacks.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/mastery_vex.json",
       "unitId": "mastery_vex"
     },

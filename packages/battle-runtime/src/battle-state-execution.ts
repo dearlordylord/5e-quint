@@ -882,6 +882,7 @@ export type BattleAttackDamageInterruptionContinuationFacts = {
 export type BattleAttackDamageInterruptionContinuation =
   | (BattleAttackDamageInterruptionContinuationFacts & {
       readonly kind: "damageOnly";
+      readonly vexProcedureRef?: BattleProcedureExecutionRef;
       /**
        * The hit's work still to come after this damage, when it is a
        * follow-up attack's damage: the things ordered after the follow-up

@@ -1,6 +1,14 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.weapon-mastery-vex
+// KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.WEAPON_MASTERY_VEX
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
 import { Match } from "effect";
+import { allocateBattleEffectOccurrenceForCreature } from "../effect-execution-ref.ts";
+import {
+  END_OF_NEXT_TURN_DURING_TURN,
+  endOfNextTurnExpiration,
+} from "./spell-end-target-state.ts";
 import type { AttackGrant } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
+import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import type { SupportedAttackActionOption } from "../battle-action-options.ts";
 import type {
   BattleAttackOutcomePoint,
@@ -40,6 +48,7 @@ import {
   WEAPON_MASTERY_PUSH_SUPPORT_PROFILE,
   WEAPON_MASTERY_SLOW_SUPPORT_PROFILE,
   WEAPON_MASTERY_TOPPLE_SUPPORT_PROFILE,
+  WEAPON_MASTERY_VEX_SUPPORT_PROFILE,
   weaponMasteryExecutionPropertyForSupportProfile,
   type WeaponMasteryPropertySupportProfile,
 } from "../unit-feature-execution-constants.ts";
@@ -332,6 +341,80 @@ export function resolveWeaponMasteryDamageDealtUses(
           ],
   });
   return result.tag === "ok" ? { tag: "ok", state: result.state } : result;
+}
+
+type VexWeaponAttack = Pick<
+  WeaponMasteryUseInput,
+  "state" | "attack" | "grantedBy"
+> & {
+  readonly attackerId: CombatantId;
+};
+
+export function vexProcedureForWeaponAttack(input: VexWeaponAttack) {
+  const attacker = input.state.combatants.get(input.attackerId);
+  if (attacker === undefined) return undefined;
+  return selectedWeaponMasteryProperty({
+    ...input,
+    attacker,
+    target: CREATURE_ATTACK_TARGET,
+    supportProfile: WEAPON_MASTERY_VEX_SUPPORT_PROFILE,
+    event: "attackDamageDealt",
+  })?.procedureRef;
+}
+
+export function stateAfterVexWeaponDamage(
+  input: VexWeaponAttack & VexDamageTarget,
+): BattleState {
+  return stateAfterVexDamage({
+    ...input,
+    sourceProcedureRef: vexProcedureForWeaponAttack(input),
+  });
+}
+
+type VexDamageTarget = {
+  readonly targetId: CombatantId;
+  readonly damageAmount: number;
+};
+
+export function stateAfterVexDamage({
+  state,
+  attackerId,
+  targetId,
+  damageAmount,
+  sourceProcedureRef,
+}: VexDamageTarget & {
+  readonly state: BattleState;
+  readonly attackerId: CombatantId;
+  readonly sourceProcedureRef: BattleProcedureExecutionRef | undefined;
+}): BattleState {
+  if (sourceProcedureRef === undefined || damageAmount <= 0) return state;
+  const attacker = state.combatants.get(attackerId);
+  if (attacker === undefined || !state.combatants.has(targetId)) return state;
+  const allocation = allocateBattleEffectOccurrenceForCreature({
+    owner: attacker,
+    effect: {
+      kind: "vexNextAttackRoll",
+      sourceProcedureRef,
+      sourceCombatantId: attackerId,
+      targetId,
+      expiresAt: endOfNextTurnExpiration(
+        state,
+        attackerId,
+        END_OF_NEXT_TURN_DURING_TURN,
+      ),
+    },
+  });
+  const activeEffects = allocation.owner.activeEffects.filter(
+    (effect) =>
+      effect.kind !== "vexNextAttackRoll" || effect.targetId !== targetId,
+  );
+  return {
+    ...state,
+    combatants: new Map(state.combatants).set(attackerId, {
+      ...allocation.owner,
+      activeEffects: [...activeEffects, allocation.effect],
+    }),
+  };
 }
 
 /** Whether the attack's damage-dealt point offers a use (Slow) for this damage. */
