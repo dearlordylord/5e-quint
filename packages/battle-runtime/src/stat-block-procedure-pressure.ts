@@ -1499,7 +1499,13 @@ function spellReferenceDisposition(
     | undefined,
   admittedByInitialization: boolean,
 ): StatBlockProcedurePressureDisposition {
-  if (invocation?.dispatch.kind === "executable") {
+  if (invocation === undefined) {
+    return missingSpellReferenceOwner(
+      spell,
+      "missingStatBlockSpellInvocationOwner",
+    );
+  }
+  if (invocation.dispatch.kind === "executable") {
     return {
       kind: "executable",
       owner: Match.value(invocation.kind).pipe(
@@ -1519,8 +1525,7 @@ function spellReferenceDisposition(
   }
   if (
     admittedByInitialization &&
-    invocation?.dispatch.kind === "unsupported" &&
-    invocation?.kind === "restricted" &&
+    invocation.kind === "restricted" &&
     isArmorClassIncludedSpellInvocation(invocation.deltas)
   ) {
     return {
@@ -1528,6 +1533,13 @@ function spellReferenceDisposition(
       effect: "armorClassAlreadyIncludesEffect",
     };
   }
+  return missingSpellReferenceOwner(spell, invocation.dispatch.reason);
+}
+
+function missingSpellReferenceOwner(
+  spell: StatBlockSpellReference,
+  failedFact: StatBlockProcedurePressureFailedFact,
+): Extract<StatBlockProcedurePressureDisposition, { kind: "missingOwner" }> {
   return {
     kind: "missingOwner",
     surfaceShape: {
@@ -1535,11 +1547,7 @@ function spellReferenceDisposition(
       restrictionPresence:
         spell.restriction === undefined ? "absent" : "present",
     },
-    failedFacts: [
-      invocation?.dispatch.kind === "unsupported"
-        ? invocation.dispatch.reason
-        : "missingStatBlockSpellInvocationOwner",
-    ],
+    failedFacts: [failedFact],
   };
 }
 
