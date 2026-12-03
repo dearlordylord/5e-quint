@@ -324,21 +324,22 @@ export function traceOnHitRiderEffect(
       );
       return;
     }
-    case "grant_weapon_attack": {
-      // Cleave — nested attack_roll against a secondary target.
+    case "follow_up_attack": {
+      // Cleave: another attack roll with the same weapon against a creature
+      // near the first target.
       const secondaryAttId = ids("att");
       nodes.push({
         id: secondaryAttId,
         category: "attachment",
         atomKind: "target",
-        label: `target\n(secondary: ${e.secondaryTarget.constraint})`,
+        label: `target\n(different creature within ${e.target.withinFeetOfFirstTarget} ft of the first, within ${e.target.alsoWithin.replaceAll("_", " ")})`,
       });
       const nestedResId = ids("res");
       nodes.push({
         id: nestedResId,
         category: "resolution",
         atomKind: "attack_roll",
-        label: `attack_roll\n(nested, ${e.attackKind.replaceAll("_", " ")})`,
+        label: `attack_roll\n(follow-up, ${e.attackRange}, ${e.weapon.replaceAll("_", " ")})`,
       });
       edges.push({ from: winId, to: nestedResId, relation: "grants" });
       edges.push({
@@ -352,7 +353,7 @@ export function traceOnHitRiderEffect(
         id: dmgId,
         category: "effect",
         atomKind: "damage",
-        label: `damage: weapon damage\nability modifier: ${e.onHit.abilityModifier}`,
+        label: `damage: weapon damage\nability modifier: ${e.damageAbilityModifier.replaceAll("_", " ")}`,
       });
       edges.push({ from: nestedResId, to: dmgId, relation: "grants" });
       edges.push({ from: dmgId, to: secondaryAttId, relation: "attaches_to" });

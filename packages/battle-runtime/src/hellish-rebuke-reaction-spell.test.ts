@@ -999,7 +999,11 @@ describe("Hellish Rebuke Reaction spell", () => {
       damageSourceId: damagerId,
       damagedId: spellCasterId,
       damageAmount: 1,
-      continuation: { kind: "resolved" },
+      // The attack's work after its damage waits for the Reaction.
+      continuation: {
+        kind: "afterDamageSequenceWithPrimaryAttackFollowUp",
+        events: [],
+      },
       reactionSpellTargetFacts: [
         {
           kind: "reactionSpellDamagerVisibleWithinRange",

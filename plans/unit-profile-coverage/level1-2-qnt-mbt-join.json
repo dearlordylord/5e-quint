@@ -111,6 +111,10 @@
         {
           "ownerPath": "packages/battle-runtime/battle-runtime-spell-attack-direct-resolution.qnt",
           "role": "semantic-core"
+        },
+        {
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/poison-spray-creature-cast-core.qnt",
+          "role": "semantic-core"
         }
       ],
       "runtime": "battle",
@@ -1281,6 +1285,10 @@
         {
           "ownerPath": "packages/battle-runtime/battle-runtime-spell-attack-direct-resolution.qnt",
           "role": "semantic-core"
+        },
+        {
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/poison-spray-creature-cast-core.qnt",
+          "role": "semantic-core"
         }
       ],
       "runtime": "battle",
@@ -1599,6 +1607,10 @@
         },
         {
           "ownerPath": "packages/battle-runtime/battle-runtime-spell-attack-direct-resolution.qnt",
+          "role": "semantic-core"
+        },
+        {
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/poison-spray-creature-cast-core.qnt",
           "role": "semantic-core"
         }
       ],
@@ -2552,6 +2564,10 @@
         },
         {
           "ownerPath": "packages/battle-runtime/battle-runtime-spell-attack-direct-resolution.qnt",
+          "role": "semantic-core"
+        },
+        {
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/poison-spray-creature-cast-core.qnt",
           "role": "semantic-core"
         }
       ],
@@ -4019,6 +4035,10 @@
         {
           "ownerPath": "packages/battle-runtime/battle-runtime-spell-attack-direct-resolution.qnt",
           "role": "semantic-core"
+        },
+        {
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/poison-spray-creature-cast-core.qnt",
+          "role": "semantic-core"
         }
       ],
       "runtime": "battle",
@@ -4326,6 +4346,10 @@
         },
         {
           "ownerPath": "packages/battle-runtime/battle-runtime-spell-attack-direct-resolution.qnt",
+          "role": "semantic-core"
+        },
+        {
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/poison-spray-creature-cast-core.qnt",
           "role": "semantic-core"
         }
       ],
@@ -4676,6 +4700,10 @@
         },
         {
           "ownerPath": "packages/battle-runtime/battle-runtime-spell-attack-direct-resolution.qnt",
+          "role": "semantic-core"
+        },
+        {
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/poison-spray-creature-cast-core.qnt",
           "role": "semantic-core"
         }
       ],
@@ -5195,6 +5223,10 @@
         {
           "ownerPath": "packages/battle-runtime/battle-runtime-spell-attack-direct-resolution.qnt",
           "role": "semantic-core"
+        },
+        {
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/poison-spray-creature-cast-core.qnt",
+          "role": "semantic-core"
         }
       ],
       "runtime": "battle",
@@ -5338,6 +5370,10 @@
         },
         {
           "ownerPath": "packages/battle-runtime/battle-runtime-spell-attack-direct-resolution.qnt",
+          "role": "semantic-core"
+        },
+        {
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/poison-spray-creature-cast-core.qnt",
           "role": "semantic-core"
         }
       ],
@@ -6168,6 +6204,10 @@
         },
         {
           "ownerPath": "packages/battle-runtime/battle-runtime-spell-attack-direct-resolution.qnt",
+          "role": "semantic-core"
+        },
+        {
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/poison-spray-creature-cast-core.qnt",
           "role": "semantic-core"
         }
       ],
@@ -7066,6 +7106,10 @@
         {
           "ownerPath": "packages/battle-runtime/battle-runtime-spell-attack-direct-resolution.qnt",
           "role": "semantic-core"
+        },
+        {
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/poison-spray-creature-cast-core.qnt",
+          "role": "semantic-core"
         }
       ],
       "runtime": "battle",
@@ -7384,6 +7428,10 @@
         },
         {
           "ownerPath": "packages/battle-runtime/battle-runtime-spell-attack-direct-resolution.qnt",
+          "role": "semantic-core"
+        },
+        {
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/poison-spray-creature-cast-core.qnt",
           "role": "semantic-core"
         }
       ],
@@ -7735,6 +7783,10 @@
         {
           "ownerPath": "packages/battle-runtime/battle-runtime-spell-attack-direct-resolution.qnt",
           "role": "semantic-core"
+        },
+        {
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/poison-spray-creature-cast-core.qnt",
+          "role": "semantic-core"
         }
       ],
       "runtime": "battle",
@@ -8053,6 +8105,10 @@
         },
         {
           "ownerPath": "packages/battle-runtime/battle-runtime-spell-attack-direct-resolution.qnt",
+          "role": "semantic-core"
+        },
+        {
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/poison-spray-creature-cast-core.qnt",
           "role": "semantic-core"
         }
       ],
@@ -8704,6 +8760,10 @@
         {
           "ownerPath": "packages/battle-runtime/battle-runtime-spell-attack-direct-resolution.qnt",
           "role": "semantic-core"
+        },
+        {
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/poison-spray-creature-cast-core.qnt",
+          "role": "semantic-core"
         }
       ],
       "runtime": "battle",
@@ -9328,6 +9388,10 @@
         {
           "ownerPath": "packages/battle-runtime/battle-runtime-spell-attack-direct-resolution.qnt",
           "role": "semantic-core"
+        },
+        {
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/poison-spray-creature-cast-core.qnt",
+          "role": "semantic-core"
         }
       ],
       "runtime": "battle",
@@ -9826,6 +9890,10 @@
         {
           "ownerPath": "packages/battle-runtime/battle-runtime-spell-attack-direct-resolution.qnt",
           "role": "semantic-core"
+        },
+        {
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/poison-spray-creature-cast-core.qnt",
+          "role": "semantic-core"
         }
       ],
       "runtime": "battle",
@@ -9997,6 +10065,10 @@
         {
           "ownerPath": "packages/battle-runtime/battle-runtime-spell-attack-direct-resolution.qnt",
           "role": "semantic-core"
+        },
+        {
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/poison-spray-creature-cast-core.qnt",
+          "role": "semantic-core"
         }
       ],
       "runtime": "battle",
@@ -10140,6 +10212,10 @@
         },
         {
           "ownerPath": "packages/battle-runtime/battle-runtime-spell-attack-direct-resolution.qnt",
+          "role": "semantic-core"
+        },
+        {
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/poison-spray-creature-cast-core.qnt",
           "role": "semantic-core"
         }
       ],
@@ -10339,6 +10415,10 @@
         },
         {
           "ownerPath": "packages/battle-runtime/battle-runtime-spell-attack-direct-resolution.qnt",
+          "role": "semantic-core"
+        },
+        {
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/poison-spray-creature-cast-core.qnt",
           "role": "semantic-core"
         }
       ],

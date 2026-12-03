@@ -684,6 +684,36 @@ export function offHandAttackActionOptionsForActor(
     .filter((attack) => ammunitionForAttackIsReady(state, actor, attack));
 }
 
+/**
+ * The option for another attack with the weapon of a Light property extra
+ * attack (Horde Breaker's "another attack with the same weapon", Cleave's
+ * attack "with the weapon"). The Light property's rule on the ability modifier
+ * belongs to its own extra attack, so the off-hand weapon's ordinary option for
+ * the same delivery, ability and damage type takes its place.
+ */
+export function offHandWeaponOrdinaryAttackOption(
+  state: BattleState,
+  actorId: CombatantId,
+  extraAttack: BoundCharacterWeaponAttackActionOption,
+): BoundCharacterWeaponAttackActionOption | undefined {
+  const actor = state.combatants.get(actorId);
+  if (!isCharacterBattleCreatureState(actor)) return undefined;
+  const offHand = actor.origin.offHandAttack;
+  if (offHand === undefined) return undefined;
+  const activeWildShapeEffect = activeDruidWildShapeEffect(actor);
+  const selection = attackExecutionSelectionForOption(extraAttack);
+  return weaponAttackOptionsForActor(
+    state,
+    actor,
+    activeWildShapeEffect === null
+      ? offHand
+      : wildShapeWornWeaponAttackWithFormStatistics(actor, offHand),
+    offHandWeaponItemIdForAttack(state, actor, offHand),
+  ).find((attack) =>
+    boundAttackExecutionSelectionMatchesOption(selection, attack),
+  );
+}
+
 function wildShapeWornWeaponAttackOptions(
   state: BattleState,
   actor: CharacterBattleCreatureState,
