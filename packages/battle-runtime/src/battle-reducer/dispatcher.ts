@@ -714,6 +714,10 @@ function interruptConsumerRouteOptions(
       handledInterruptTrigger: occurrence.trigger,
       ...replayParentRouteOption,
       ...optionalProperty(
+        "spellAttackSequenceProgress",
+        options.spellAttackSequenceProgress,
+      ),
+      ...optionalProperty(
         "pendingAttackDamageReductions",
         options.pendingAttackDamageReductions,
       ),

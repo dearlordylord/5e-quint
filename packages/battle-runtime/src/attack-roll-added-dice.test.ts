@@ -33,6 +33,7 @@ import {
   cuttingWordsAttackOnlyUnit,
   cuttingWordsResource,
   damageRollFill,
+  damageRollFillWithGroups,
   fighterAttackSubject,
   fighterId,
   goblinAttackSubject,
@@ -825,6 +826,253 @@ describe("a Bardic Inspiration die after Cutting Words", () => {
           throw new Error("Expected the spellcaster.");
         expect(caster.origin.heroicInspiration).toEqual(NO_HEROIC_INSPIRATION);
       }
+    },
+  );
+
+  test.each([3, 1])(
+    "declining Cutting Words on the first Scorching Ray hit leaves the second hit eligible (reduction %i)",
+    (reduction) => {
+      const cuttingWords = cuttingWordsAttackOnlyUnit();
+      const ray = spellRecord("scorching_ray");
+      const session = spellBattle({
+        preparedSpells: [ray],
+        spellSlots: [{ spellLevel: 2, count: 1 }],
+        targetHp: 100,
+        targetMaxHp: 100,
+        targetResources: [cuttingWordsResource({ unit: cuttingWords })],
+        targetUnitRefs: [
+          {
+            unit: cuttingWords,
+            supportProfiles: ["reactionRollOrDamageReduction"],
+          },
+        ],
+        targetClassLevels: [{ className: "bard", level: 3 }],
+      });
+      const { subject } = spellAct({ session, spellId: ray.id, slotLevel: 2 });
+      const settle = (
+        previous: NeedsHolesTransactionResult | null,
+        operation: BattleRuntimeTransactionOperation,
+      ) =>
+        settleBattleRuntimeTransaction({
+          session: previous?.resolution.session ?? session,
+          transaction: previous?.transaction ?? null,
+          operation,
+        });
+      const submit = (
+        previous: NeedsHolesTransactionResult | null,
+        fills: readonly BattleFill[],
+      ) => settle(previous, { kind: "ordinarySubject", subject, fills });
+      const expectBardResources = (
+        state: BattleState,
+        reactionAvailable: boolean,
+        usesRemaining: number,
+      ) => {
+        const bard = state.combatants.get(spellTargetId);
+        if (bard?.origin.kind !== "character") {
+          throw new Error("Expected the Cutting Words Bard.");
+        }
+        expect(bard.reactionAvailable).toBe(reactionAvailable);
+        expect(bard.origin.resources[0]?.usesRemaining).toBe(usesRemaining);
+      };
+      const hitRoll = { total: 12, naturalD20: 10 };
+
+      let targeted = requireTransactionNeedsHoles(submit(null, []));
+      for (let rayIndex = 0; rayIndex < 3; rayIndex++) {
+        targeted = requireTransactionNeedsHoles(
+          submit(targeted, [
+            spellTargetFill(
+              transactionHole(targeted, "targetChoice"),
+              ray.id,
+              spellCasterId,
+              spellTargetId,
+            ),
+          ]),
+        );
+      }
+      const first = transactionHole(targeted, "attackRoll");
+      const awaitingFirstReaction = requireTransactionNeedsHoles(
+        submit(targeted, [attackRollFill(first, hitRoll)]),
+      );
+      const firstDecision = battleFrontierInterruptDecisionForState(
+        awaitingFirstReaction.resolution.session.state,
+      );
+      if (firstDecision == null) {
+        throw new Error("Expected a Cutting Words window on the first ray.");
+      }
+      expect(
+        reactionModifierChoice(
+          firstDecision.choices,
+          cuttingWords.id,
+          "attackRollReduction",
+        ),
+      ).toBeDefined();
+
+      const declined = requireTransactionNeedsHoles(
+        settle(awaitingFirstReaction, {
+          kind: "interruptDecision",
+          fill: interruptDecisionFill(firstDecision.decisionHole, {
+            kind: "decline",
+            responderId: spellTargetId,
+          }),
+        }),
+      );
+      expectBardResources(declined.resolution.session.state, true, 1);
+      expect(hp(declined.resolution.session.state, spellTargetId)).toBe(100);
+      // Resuming the first hit asks for its damage, never its declined window.
+      const firstDamage = transactionHole(declined, "rolledDice");
+      const beforeSecond = requireTransactionNeedsHoles(
+        submit(declined, [damageRollFillWithGroups(firstDamage, [[2, 2]])]),
+      );
+      const second = transactionHole(beforeSecond, "attackRoll");
+      expect(second.holeId).not.toBe(first.holeId);
+
+      const awaitingSecondReaction = requireTransactionNeedsHoles(
+        submit(beforeSecond, [attackRollFill(second, hitRoll)]),
+      );
+      const retained = retainBattleRuntimeContinuation(
+        awaitingSecondReaction.resolution.session,
+        awaitingSecondReaction.transaction,
+      );
+      if (Result.isFailure(retained)) throw new Error(retained.failure);
+      const reopen = (
+        pending: NeedsHolesTransactionResult,
+        retained: Parameters<typeof restoreBattleRuntimeContinuation>[0],
+      ): NeedsHolesTransactionResult => {
+        const restored = restoreBattleRuntimeContinuation(
+          structuredClone(retained),
+        );
+        if (Result.isFailure(restored)) throw new Error(restored.failure);
+        if (restored.success.transaction === null)
+          throw new Error("Expected the reopened ray transaction.");
+        return {
+          ...pending,
+          transaction: restored.success.transaction,
+          resolution: {
+            ...pending.resolution,
+            session: restored.success.session,
+          },
+        };
+      };
+      const reopenedReaction = reopen(awaitingSecondReaction, retained.success);
+      const corrupted = structuredClone(retained.success);
+      const progress = corrupted.sessions
+        .flatMap(({ state }) => state.interruptStack)
+        .flatMap((entry) =>
+          entry.kind === "interruptCheckpoint" &&
+          entry.frame.continuation.kind === "replay" &&
+          entry.frame.continuation.spellAttackSequenceProgress !== undefined
+            ? [entry.frame.continuation.spellAttackSequenceProgress]
+            : [],
+        )[0];
+      if (progress === undefined)
+        throw new Error("Expected retained ray progress.");
+      Reflect.set(progress, "partIndex", 3);
+      const rejected = restoreBattleRuntimeContinuation(corrupted);
+      if (Result.isSuccess(rejected))
+        throw new Error("Restored an absent ray.");
+      expect(rejected.failure).toBe(
+        "Saved spell attack sequence progress has no admitted ray.",
+      );
+      const secondDecision = battleFrontierInterruptDecisionForState(
+        reopenedReaction.resolution.session.state,
+      );
+      if (secondDecision == null) {
+        throw new Error(
+          "Expected a new Cutting Words window on the second ray.",
+        );
+      }
+      const choice = reactionModifierChoice(
+        secondDecision.choices,
+        cuttingWords.id,
+        "attackRollReduction",
+      );
+      const reductionHole = choice.initialHoles[0];
+      if (reductionHole === undefined) {
+        throw new Error("Expected the Cutting Words reduction die.");
+      }
+      const afterReduction = requireTransactionNeedsHoles(
+        settle(reopenedReaction, {
+          kind: "interruptDecision",
+          fill: interruptDecisionFill(secondDecision.decisionHole, {
+            kind: "resolve",
+            responderId: spellTargetId,
+            choice: {
+              kind: "reactionRollOrDamageReduction",
+              procedureRef: choice.modifier.procedureRef,
+              modifierKind: "attackRollReduction",
+              fills: [
+                {
+                  kind: "rolledDice",
+                  holeId: reductionHole.holeId,
+                  value: [rolledDiceGroup([reduction])],
+                },
+              ],
+            },
+          }),
+        }),
+      );
+      expectBardResources(afterReduction.resolution.session.state, false, 0);
+      let beforeThird = afterReduction;
+      if (reduction === 1) {
+        const pendingDamage = transactionHole(afterReduction, "rolledDice");
+        const damageArchive = retainBattleRuntimeContinuation(
+          afterReduction.resolution.session,
+          afterReduction.transaction,
+        );
+        if (Result.isFailure(damageArchive))
+          throw new Error(damageArchive.failure);
+        const forged = structuredClone(damageArchive.success);
+        const savedState = forged.sessions[forged.currentSession]?.state;
+        const cursor = savedState?.interruptStack.at(-1);
+        if (
+          cursor?.kind !== "replayContinuation" ||
+          cursor.continuation.kind !== "replay" ||
+          cursor.continuation.spellAttackSequenceProgress?.partIndex !== 1
+        )
+          throw new Error("Expected the second ray's retained replay cursor.");
+        Reflect.set(
+          cursor.continuation.spellAttackSequenceProgress,
+          "partIndex",
+          2,
+        );
+        const rejected = restoreBattleRuntimeContinuation(forged);
+        if (Result.isSuccess(rejected))
+          throw new Error("Skipped pending ray damage.");
+        expect(rejected.failure).toContain(
+          "Saved spellAttackSequenceHoles transaction derived ordinaryHoles",
+        );
+
+        const reopenedDamage = reopen(afterReduction, damageArchive.success);
+        expect(hp(reopenedDamage.resolution.session.state, spellTargetId)).toBe(
+          96,
+        );
+        expect(transactionHole(reopenedDamage, "rolledDice").holeId).toBe(
+          pendingDamage.holeId,
+        );
+        beforeThird = requireTransactionNeedsHoles(
+          submit(reopenedDamage, [
+            damageRollFillWithGroups(pendingDamage, [[2, 2]]),
+          ]),
+        );
+      }
+      const third = transactionHole(beforeThird, "attackRoll");
+      expect([first.holeId, second.holeId]).not.toContain(third.holeId);
+      const beforeThirdDamage = requireTransactionNeedsHoles(
+        submit(beforeThird, [attackRollFill(third, hitRoll)]),
+      );
+      const thirdDamage = transactionHole(beforeThirdDamage, "rolledDice");
+      const settled = submit(beforeThirdDamage, [
+        damageRollFillWithGroups(thirdDamage, [[2, 2]]),
+      ]);
+      if (settled.tag !== "settled") {
+        throw new Error(
+          `Expected Scorching Ray to settle, got ${settled.tag}.`,
+        );
+      }
+      expectBardResources(settled.session.state, false, 0);
+      expect(hp(settled.session.state, spellTargetId)).toBe(
+        reduction === 1 ? 88 : 92,
+      );
     },
   );
 

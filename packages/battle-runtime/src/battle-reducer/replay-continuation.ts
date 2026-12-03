@@ -1,5 +1,9 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE
-import { stateForSubjectContinuation } from "./subject-continuation-phase.ts";
+import {
+  acceptedSubjectReplayEvidence,
+  stateForSubjectContinuation,
+  subjectContinuationPhaseFor,
+} from "./subject-continuation-phase.ts";
 import { optionalProperty } from "../optional-property.ts";
 import { Match } from "effect";
 import { sameBattleSubject, type BattleSubject } from "../battle-subjects.ts";
@@ -364,14 +368,12 @@ export function resolveReplayContinuationFromState(
       checkpointBoundary: DURABLE_CONTINUATION_CHECKPOINT_BOUNDARY,
     };
   }
+  const continuation = replayContinuationAfterSequencePart(input, result);
   const pendingState = {
     ...result.state,
     interruptStack: [
       ...result.state.interruptStack,
-      replayContinuationFrame(
-        input.continuation,
-        input.handledInterruptOccurrence,
-      ),
+      replayContinuationFrame(continuation, input.handledInterruptOccurrence),
     ],
   };
   return {
@@ -379,6 +381,25 @@ export function resolveReplayContinuationFromState(
     state: pendingState,
     snapshot: snapshotBattle(pendingState),
   };
+}
+
+function replayContinuationAfterSequencePart(
+  input: ReplayContinuationResolutionInput,
+  result: Extract<BattleResolutionResult, { tag: "needsHoles" }>,
+): ReplayContinuationResolutionInput["continuation"] {
+  const progress = result.spellAttackSequenceProgress;
+  return progress === undefined ||
+    input.continuation.parentPosition !== undefined ||
+    input.continuation.glyphStoredSpellReleaseReplay !== undefined
+    ? input.continuation
+    : {
+        ...input.continuation,
+        ...acceptedSubjectReplayEvidence(
+          subjectContinuationPhaseFor(result.state, input.continuation.subject),
+        ),
+        fills: input.fills,
+        spellAttackSequenceProgress: progress,
+      };
 }
 
 function admitReplayContinuationSubject(
@@ -409,6 +430,10 @@ function replayInterruptRouteOptions(
     replayingInterruptedProcedure: true,
     ...handledInterruptRouteProjection(handledInterruptOccurrence),
     ...optionalProperty("replayParentPosition", continuation.parentPosition),
+    ...optionalProperty(
+      "spellAttackSequenceProgress",
+      continuation.spellAttackSequenceProgress,
+    ),
     ...optionalProperty("objectOutcomes", continuation.objectOutcomes),
     ...optionalProperty(
       "pendingAttackDamageReductions",
