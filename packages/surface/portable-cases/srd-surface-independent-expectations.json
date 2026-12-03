@@ -5,7 +5,7 @@
   "cases": [
     {
       "name": "valid published aggregate",
-      "inputSha256": "ce120fc62641c2be83cf9683e886a8a6e84dfe9b1ec13f3378f40fedf89d1e20",
+      "inputSha256": "953a8817db7db42cbcb33e3ddd5f2d0e5d17b5d7faf3ad0abaaea5169511285a",
       "expected": {
         "tag": "accepted"
       }
@@ -395,7 +395,7 @@
     },
     {
       "name": "all canonical dependency fields are checked",
-      "inputSha256": "38cd39a3426f7c3c2070f8d58c83b5918fea0db91c7f097e7000e027328d4db5",
+      "inputSha256": "af43550cacacbd18c93cf72e4ed635f362bca82bf6aefe28acec3373adef01b8",
       "expected": {
         "tag": "rejected",
         "issues": [
