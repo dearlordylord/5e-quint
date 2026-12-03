@@ -380,8 +380,9 @@ describe("battle runtime: ordinary object attacks", () => {
       }),
     ).toMatchObject({
       tag: "invalid",
+      reason: "invalidFill",
       message:
-        "Object attack roll does not match the ordinary attack-roll protocol.",
+        "Attack-roll ongoing feature activation is not available for this attack roll.",
     });
 
     const disadvantagedState = fighterTurnAfterRayOfEnfeeblementSuccess().state;
