@@ -1,6 +1,9 @@
 import type { FixtureBuild } from "./sdk-integration.test-support.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.bonus-action-healing-movement-rider
-import { statBlockId as authoredStatBlockId } from "@dnd/shared/game-facts";
+import {
+  HEROIC_INSPIRATION_AVAILABLE,
+  statBlockId as authoredStatBlockId,
+} from "@dnd/shared/game-facts";
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 import {
   battleActSpellPresentation,
@@ -23,6 +26,10 @@ import {
   endTurn,
   resolveBattleInterrupt,
   resolveBattleSubject,
+  restoreBattleRuntimeContinuation,
+  retainBattleRuntimeContinuation,
+  settleBattleRuntimeTransaction,
+  type BattleRuntimeTransactionResult,
   snapshotBattle,
   SPELL_CAST_REACTION_FACTS_HOLE_ID,
   type AvailableBattleAct,
@@ -722,6 +729,175 @@ describe("level 5 SDK tracer bullets", () => {
     );
     expect(movement.movementBudgetFeet).toBe(movementFeet(15));
   });
+
+  test.each([
+    { reroll: "use", expectedHp: 11, heroicInspiration: "none" },
+    { reroll: "decline", expectedHp: 18, heroicInspiration: "available" },
+  ] as const)(
+    "Second Wind Heroic Inspiration $reroll survives retained Tactical Shift",
+    ({ reroll, expectedHp, heroicInspiration }) => {
+      const actorId = combatantId("combatant:second-wind-heroic-inspiration");
+      const session = battleSessionFromSheets({
+        battleIdText: "battle:second-wind-heroic-inspiration",
+        characters: [
+          characterSheet({
+            characterIdText: "character:second-wind-heroic-inspiration",
+            combatantId: actorId,
+            build: levelFiveLegalFighterBuild(),
+            initiative: 20,
+            currentHp: 4,
+            heroicInspiration: HEROIC_INSPIRATION_AVAILABLE,
+          }),
+        ],
+        monsters: [
+          monsterBattleInput(
+            combatantId("combatant:second-wind-heroic-inspiration-opponent"),
+            10,
+            srdStatBlock(authoredStatBlockId("stat_block_skeleton")),
+          ),
+        ],
+      });
+      const act = discoverBattleActs(session).find(
+        (candidate) =>
+          battleActUnitPresentation(candidate)?.unitId ===
+          "fighter_second_wind",
+      );
+      if (act === undefined) throw new Error("Expected Second Wind.");
+      const open = settleBattleRuntimeTransaction({
+        session,
+        transaction: null,
+        operation: { kind: "ordinarySubject", subject: act.subject, fills: [] },
+      });
+      function answer(
+        pending: BattleRuntimeTransactionResult,
+        ...fills: readonly BattleFill[]
+      ): BattleRuntimeTransactionResult {
+        if (pending.tag !== "needsHoles")
+          throw new Error("Expected a pending Second Wind transaction.");
+        return settleBattleRuntimeTransaction({
+          session: pending.resolution.session,
+          transaction: pending.transaction,
+          operation: {
+            kind: "ordinarySubject",
+            subject: actSubject,
+            fills,
+          },
+        });
+      }
+      function issuedHole<K extends BattleHole["kind"]>(
+        pending: BattleRuntimeTransactionResult,
+        kind: K,
+      ): Extract<BattleHole, { readonly kind: K }> {
+        if (
+          pending.tag !== "needsHoles" ||
+          pending.resolution.envelope.frontier.kind !== "holes"
+        ) {
+          throw new Error("Expected Second Wind holes.");
+        }
+        return requireHoleFromList(
+          pending.resolution.envelope.frontier.holes,
+          kind,
+        );
+      }
+      const actSubject = act.subject;
+      const initialRoll = damageRollFillWithGroups(
+        issuedHole(open, "rolledDice"),
+        [[9]],
+      );
+      const offered = answer(open, initialRoll);
+      const decision = issuedHole(offered, "unitFeatureDecision");
+      expect(decision.label).toContain("Heroic Inspiration");
+      const rerollChoice = unitFeatureDecisionFill(decision, reroll);
+      expect(answer(open, rerollChoice, initialRoll).tag).toBe("invalid");
+      expect(answer(offered, initialRoll, rerollChoice).tag).toBe("invalid");
+      const chosen = answer(offered, rerollChoice);
+      function replacementAnswer() {
+        const replacement = damageRollFillWithGroups(
+          issuedHole(chosen, "rolledDice"),
+          [[2]],
+        );
+        expect(
+          answer(chosen, {
+            ...replacement,
+            selectedAttackDamageRiderProcedureRefs: [],
+          }).tag,
+        ).toBe("invalid");
+        return answer(chosen, replacement);
+      }
+      const afterReroll = reroll === "use" ? replacementAnswer() : chosen;
+
+      if (afterReroll.tag !== "needsHoles")
+        throw new Error("Expected the Tactical Shift continuation.");
+      const beforeMovement = afterReroll.resolution.session;
+      expect(requireCharacterCombatant(beforeMovement.state, actorId).hp).toBe(
+        Hp(4),
+      );
+      const kept = requireSuccess(
+        retainBattleRuntimeContinuation(
+          beforeMovement,
+          afterReroll.transaction,
+        ),
+      );
+      const restored = requireSuccess(restoreBattleRuntimeContinuation(kept));
+      const shift = issuedHole(afterReroll, "unitFeatureDecision");
+      expect(shift.label).toBe("Move with Bonus Action healing");
+      const move = unitFeatureDecisionFill(shift, "use");
+      const resume = (...fills: readonly BattleFill[]) =>
+        settleBattleRuntimeTransaction({
+          ...restored,
+          operation: { kind: "ordinarySubject", subject: actSubject, fills },
+        });
+      const alteredOriginal = damageRollFillWithGroups(
+        issuedHole(open, "rolledDice"),
+        [[10]],
+      );
+      expect(resume(alteredOriginal, move).tag).toBe("invalid");
+      const moving = resume(move);
+      const ordered = answer(
+        moving,
+        unitFeatureDecisionFill(
+          issuedHole(moving, "unitFeatureDecision"),
+          "healFirst",
+        ),
+      );
+      const step = issuedHole(ordered, "movement");
+      const settled = answer(
+        ordered,
+        movementFill(step, {
+          path: [
+            {
+              distanceFeet: movementFeet(5),
+              activity: "ordinary",
+              difficultTerrain: "none",
+              movesCloserThroughDirectionalArea: false,
+              draggedGrappledTargetIds: [],
+            },
+          ],
+          provokedOpportunityAttacks: [],
+        }),
+      );
+      if (settled.tag !== "settled")
+        throw new Error("Expected Second Wind settlement.");
+      const healed = requireCharacterCombatant(settled.session.state, actorId);
+      expect(healed.hp).toBe(Hp(expectedHp));
+      expect(healed.origin.heroicInspiration.tag).toBe(heroicInspiration);
+      expect(
+        snapshotBattle(settled.session.state).turn.bonusActionQuotaAvailable,
+      ).toBe(false);
+      const pool = session.context.characters
+        .get(actorId)
+        ?.resourceOwnership.find(
+          (candidate) => candidate.unit.id === "fighter_second_wind",
+        );
+      if (pool === undefined) throw new Error("Expected a Second Wind pool.");
+      const uses = (state: BattleState) =>
+        characterResources(requireCharacterCombatant(state, actorId)).find(
+          (resource) => resource.resourcePoolRef === pool.resourcePoolRef,
+        );
+      expect(uses(beforeMovement.state)).toMatchObject({ usesRemaining: 3 });
+      expect(uses(settled.session.state)).toMatchObject({ usesRemaining: 2 });
+    },
+  );
 
   test("Paladin Extra Attack projects through sheet handoff and opens exactly one added attack slot", () => {
     assertLevelFiveExtraAttackHandoff({
