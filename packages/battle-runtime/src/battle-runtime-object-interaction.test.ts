@@ -2,9 +2,11 @@ import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { describe, expect, it } from "vitest";
 import {
   applyCondition,
+  battleId,
   battleObjectId,
   battleProcedureExecutionRefForTest,
   battleTablePositionId,
+  characterSeed,
   discoverBattleActCandidates,
   fighterId,
   fighterVsGoblinBattle,
@@ -15,7 +17,10 @@ import {
   requireHole,
   requireResolved,
   resolveBattleInterrupt,
+  startBattleRight,
+  statBlockCreatureInit,
   testBattleCreatureStateWithConditions,
+  testDaggerAttack,
 } from "./battle-runtime.test-support.ts";
 import type { BattleFill, BattleState } from "./battle-state-execution.ts";
 import type { BattleSubject } from "./battle-subjects.ts";
@@ -23,6 +28,7 @@ import {
   battleStateWithGroundObjects,
   characterEffectiveLoadout,
   resolveBattleSubject,
+  snapshotBattle,
 } from "./index.ts";
 import type { CombatantId } from "./identity.ts";
 import { isCharacterBattleCreatureState } from "./battle-reducer/creature-state-queries.ts";
@@ -52,12 +58,22 @@ function pickupSubject(actorId: CombatantId): BattleSubject {
   };
 }
 
+function pickupToCarrySubject(actorId: CombatantId): BattleSubject {
+  return {
+    tag: "runtimeCommand",
+    actorId,
+    command: "pickUpWeaponToCarry",
+    objectId: longswordId,
+  };
+}
+
 function objectInteractionActs(state: BattleState) {
   return discoverBattleActCandidates(state).filter(
     (act) =>
       act.subject.tag === "runtimeCommand" &&
       (act.subject.command === "interactWithObject" ||
-        act.subject.command === "pickUpHeldWeapon"),
+        act.subject.command === "pickUpHeldWeapon" ||
+        act.subject.command === "pickUpWeaponToCarry"),
   );
 }
 
@@ -378,6 +394,7 @@ describe("held-weapon pickup", () => {
     expect(objectInteractionActs(fallen).map((act) => act.subject)).toEqual([
       interactSubject(fighterId),
       pickupSubject(fighterId),
+      pickupToCarrySubject(fighterId),
     ]);
 
     const pickedUp = requireResolved(
@@ -418,5 +435,97 @@ describe("held-weapon pickup", () => {
         fills: [rulingFill(state, interactSubject(fighterId), false)],
       }),
     ).toMatchObject({ tag: "invalid", reason: "staleSubject" });
+  });
+});
+
+describe("weapon pickup to carry", () => {
+  it.each([false, true])(
+    "carries the same item without holding it (Utilize required: %s)",
+    (requiresUtilize) => {
+      const fallen = fighterWithFallenLongsword();
+      const pickup = pickupToCarrySubject(fighterId);
+      const carried = requireResolved(
+        interact(fallen, pickup, requiresUtilize),
+      ).state;
+      expect(carried.objectCustody.get(fighterId)?.get(longswordId)).toEqual({
+        kind: "stowed",
+      });
+      expect(carried.combatants).toBe(fallen.combatants);
+      expect(carried.currentTurnResources.objectInteraction).toBe(
+        requiresUtilize ? "available" : "spent",
+      );
+      expect(carried.currentTurnResources.actionTakenThisTurn).toBe(
+        requiresUtilize,
+      );
+      const fighter = carried.combatants.get(fighterId);
+      if (fighter === undefined || !isCharacterBattleCreatureState(fighter)) {
+        throw new Error("Expected Fighter.");
+      }
+      expect(
+        characterEffectiveLoadout(carried, fighter).weapon,
+      ).toBeUndefined();
+      expect(objectInteractionActs(carried).map((act) => act.subject)).toEqual([
+        interactSubject(fighterId),
+      ]);
+      expect(
+        resolveBattleSubject({
+          state: carried,
+          subject: pickup,
+          fills: [rulingFill(carried, interactSubject(fighterId), false)],
+        }),
+      ).toMatchObject({
+        tag: "invalid",
+        reason: "staleSubject",
+        snapshot: snapshotBattle(carried),
+      });
+    },
+  );
+
+  it("clears spare weapon custody so the same carried weapon can fall again", () => {
+    const objectId = battleObjectId("main:weapon_dagger");
+    const initial = startBattleRight({
+      battleId: battleId("battle-pick-up-spare-weapon"),
+      combatants: [
+        characterSeed({
+          initiative: 20,
+          otherOwnedWeapons: [{ itemId: objectId, attack: testDaggerAttack() }],
+        }),
+        statBlockCreatureInit({ initiative: 10 }),
+      ],
+    });
+    const placement = {
+      actorId: fighterId,
+      objectId,
+      positionId: battleTablePositionId("fallen-dagger"),
+      source: { kind: "attackWeaponChange" },
+    } as const;
+    const fallen = battleStateWithGroundObjects(initial, [placement]);
+    if (fallen.tag !== "applied") throw new Error(fallen.message);
+
+    const pickup = {
+      tag: "runtimeCommand",
+      actorId: fighterId,
+      command: "pickUpWeaponToCarry",
+      objectId,
+    } as const;
+    expect(
+      objectInteractionActs(fallen.state).map((act) => act.subject),
+    ).toContainEqual(pickup);
+    const carried = requireResolved(
+      interact(fallen.state, pickup, false),
+    ).state;
+    expect(carried.objectCustody.get(fighterId)?.has(objectId) ?? false).toBe(
+      false,
+    );
+    expect(carried.combatants).toBe(fallen.state.combatants);
+    const droppedAgain = battleStateWithGroundObjects(carried, [placement]);
+    if (droppedAgain.tag !== "applied") throw new Error(droppedAgain.message);
+    expect(
+      droppedAgain.state.objectCustody.get(fighterId)?.get(objectId),
+    ).toEqual({
+      kind: "onGround",
+      positionId: placement.positionId,
+      source: placement.source,
+    });
   });
 });

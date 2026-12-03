@@ -110,6 +110,7 @@ function runtimeCommandSubjectKind(discriminatorValue) {
       return "runtimeHeldObjectRelease";
     case "interactWithObject":
     case "pickUpHeldWeapon":
+    case "pickUpWeaponToCarry":
       return "runtimeObjectInteraction";
     case "changeWeaponAfterAttack":
       return "runtimeAttackWeaponChange";

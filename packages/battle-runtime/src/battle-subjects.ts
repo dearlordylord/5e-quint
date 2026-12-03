@@ -203,6 +203,7 @@ export const BATTLE_RUNTIME_COMMANDS = [
   "dropProne",
   "interactWithObject",
   "pickUpHeldWeapon",
+  "pickUpWeaponToCarry",
   "changeWeaponAfterAttack",
   "activateHeldItemCharge",
   "changeWeaponGrip",
@@ -866,6 +867,13 @@ const BattlePickUpHeldWeaponSubjectSchema = Schema.Struct({
   objectId: BattleObjectId,
 });
 
+const BattlePickUpWeaponToCarrySubjectSchema = Schema.Struct({
+  tag: Schema.Literal("runtimeCommand"),
+  actorId: CombatantId,
+  command: Schema.Literal("pickUpWeaponToCarry"),
+  objectId: BattleObjectId,
+});
+
 const BattleHeldItemChargeActivationSubjectSchema = Schema.Struct({
   tag: Schema.Literal("runtimeCommand"),
   actorId: CombatantId,
@@ -966,6 +974,7 @@ export const BattleReadyActionSubjectSchema = Schema.Union([
   }),
   BattleInteractWithObjectSubjectSchema,
   BattlePickUpHeldWeaponSubjectSchema,
+  BattlePickUpWeaponToCarrySubjectSchema,
 ]);
 export type BattleReadyActionSubject =
   typeof BattleReadyActionSubjectSchema.Type;
@@ -1273,6 +1282,7 @@ export const BattleSubjectSchema = Schema.Union([
   }),
   BattleInteractWithObjectSubjectSchema,
   BattlePickUpHeldWeaponSubjectSchema,
+  BattlePickUpWeaponToCarrySubjectSchema,
   BattleChangeWeaponAfterAttackSubjectSchema,
   BattleHeldItemChargeActivationSubjectSchema,
   BattleChangeWeaponGripSubjectSchema,
@@ -1643,6 +1653,7 @@ function battleRuntimeCommandProcedureRefs(
       dropProne: noProcedureExecutionReferences,
       interactWithObject: noProcedureExecutionReferences,
       pickUpHeldWeapon: noProcedureExecutionReferences,
+      pickUpWeaponToCarry: noProcedureExecutionReferences,
       changeWeaponAfterAttack: noProcedureExecutionReferences,
       activateHeldItemCharge: noProcedureExecutionReferences,
       changeWeaponGrip: noProcedureExecutionReferences,
@@ -1741,6 +1752,7 @@ export function battleSubjectProcedureRefsBelongToOwners(
         dropProne: (v) => v.actorId,
         interactWithObject: (v) => v.actorId,
         pickUpHeldWeapon: (v) => v.actorId,
+        pickUpWeaponToCarry: (v) => v.actorId,
         changeWeaponAfterAttack: (v) => v.actorId,
         activateHeldItemCharge: (v) => v.actorId,
         changeWeaponGrip: (v) => v.actorId,
@@ -1946,6 +1958,7 @@ function battleRuntimeCommandBoundExecutionReferences(
       dropProne: noBoundExecutionReferences,
       interactWithObject: noBoundExecutionReferences,
       pickUpHeldWeapon: noBoundExecutionReferences,
+      pickUpWeaponToCarry: noBoundExecutionReferences,
       changeWeaponAfterAttack: noBoundExecutionReferences,
       activateHeldItemCharge: noBoundExecutionReferences,
       changeWeaponGrip: noBoundExecutionReferences,

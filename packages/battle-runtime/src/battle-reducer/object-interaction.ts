@@ -34,7 +34,9 @@ import type {
 import type { CombatantId } from "../identity.ts";
 import {
   groundedLoadoutWeaponPickups,
+  groundedOwnedWeaponsToCarry,
   stateWithOwnedWeaponChange,
+  stateWithOwnedWeaponPickedUpToCarry,
 } from "./owned-weapon-custody.ts";
 import {
   combatantCanTakeActions,
@@ -46,6 +48,7 @@ import { invalidResult, resolvedResult } from "./result-helpers.ts";
 export const OBJECT_INTERACTION_COMMANDS = [
   "interactWithObject",
   "pickUpHeldWeapon",
+  "pickUpWeaponToCarry",
 ] as const satisfies readonly BattleRuntimeCommand[];
 
 export type ObjectInteractionSubject = Extract<
@@ -125,6 +128,17 @@ export function objectInteractionActs(
         initialHoles: [objectInteractionRulingHole(state, actorId)],
       }),
     ),
+    ...groundedOwnedWeaponsToCarry(state, actor).map(
+      (objectId): BattleActDiscoveryCandidate => ({
+        subject: {
+          tag: "runtimeCommand",
+          actorId,
+          command: "pickUpWeaponToCarry",
+          objectId,
+        },
+        initialHoles: [objectInteractionRulingHole(state, actorId)],
+      }),
+    ),
   ];
 }
 
@@ -153,6 +167,21 @@ export function resolveObjectInteraction(
       "An object interaction is no longer available to this creature.",
     );
   }
+  const interactionState =
+    input.subject.command === "pickUpWeaponToCarry"
+      ? stateWithOwnedWeaponPickedUpToCarry(
+          input.state,
+          actor,
+          input.subject.objectId,
+        )
+      : input.state;
+  if (interactionState === null) {
+    return invalidResult(
+      input.state,
+      "staleSubject",
+      "That owned weapon is no longer on the ground to pick up.",
+    );
+  }
   const hole = objectInteractionRulingHole(input.state, actor.combatantId);
   const [fill, ...extraFills] = input.fills;
   if (fill === undefined) {
@@ -178,12 +207,14 @@ export function resolveObjectInteraction(
     );
   }
   const chargedState: BattleState = {
-    ...input.state,
+    ...interactionState,
     currentTurnResources: charged.success,
   };
   return Match.value(input.subject).pipe(
-    Match.when({ command: "interactWithObject" }, () =>
-      resolvedResult(chargedState),
+    Match.whenOr(
+      { command: "interactWithObject" },
+      { command: "pickUpWeaponToCarry" },
+      () => resolvedResult(chargedState),
     ),
     Match.when({ command: "pickUpHeldWeapon" }, (subject) => {
       const pickup = groundedLoadoutWeaponPickups(input.state, actor).find(

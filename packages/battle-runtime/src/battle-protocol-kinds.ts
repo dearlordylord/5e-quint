@@ -544,6 +544,10 @@ function runtimeCommandSubjectKind(
       ),
       byCommand("pickUpHeldWeapon", () => "runtimeObjectInteraction" as const),
       byCommand(
+        "pickUpWeaponToCarry",
+        () => "runtimeObjectInteraction" as const,
+      ),
+      byCommand(
         "changeWeaponAfterAttack",
         () => "runtimeAttackWeaponChange" as const,
       ),

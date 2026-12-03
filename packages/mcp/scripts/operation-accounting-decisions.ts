@@ -1090,6 +1090,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.admittedSubject,
     ),
+    "runtimeCommand.pickUpWeaponToCarry": account(
+      "operation",
+      "runtimeCommand.pickUpWeaponToCarry",
+      at(
+        "packages/battle-runtime/src/battle-reducer/object-interaction.ts",
+        "resolveObjectInteraction",
+      ),
+      REASONS.admittedSubject,
+    ),
     "runtimeCommand.dropProne": account(
       "operation",
       "runtimeCommand.dropProne",
@@ -1358,6 +1367,15 @@ export const OPERATION_ACCOUNTING = {
     "runtimeCommand.pickUpHeldWeapon": account(
       "operation",
       "runtimeCommand.pickUpHeldWeapon",
+      at(
+        "packages/battle-runtime/src/battle-reducer/readied-release.ts",
+        "resolveReleaseReadiedActionCommand",
+      ),
+      "Release resolves the retained object interaction with the readied Utilize action. The ChatGPT route must narrow that subject to interact_with_object before calling the shared runtime resolver.",
+    ),
+    "runtimeCommand.pickUpWeaponToCarry": account(
+      "operation",
+      "runtimeCommand.pickUpWeaponToCarry",
       at(
         "packages/battle-runtime/src/battle-reducer/readied-release.ts",
         "resolveReleaseReadiedActionCommand",
