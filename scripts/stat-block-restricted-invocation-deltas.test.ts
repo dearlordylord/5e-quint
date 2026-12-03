@@ -17,11 +17,12 @@ describe("restricted Stat Block invocation delta evidence", () => {
     expect(result.evidence).toMatchObject({
       reconciliation: {
         occurrenceCount: 2601,
-        familyCount: 22,
-        residualRowCount: 20,
-        residualRecordCount: 19,
+        familyCount: 23,
+        residualRowCount: 19,
+        residualRecordCount: 18,
         executableRestrictedRowCount: 1,
         initializationOwnedRowCount: 2,
+        tableWorldContinuationRowCount: 1,
         restrictedInvocationDisposition: "missingOwner",
       },
       classification: {
@@ -70,17 +71,30 @@ describe("restricted Stat Block invocation delta evidence", () => {
           deltas[0].kind === "armor_class_already_includes_effect",
       )
       .map(({ rowId }) => rowId);
+    const continuationRowId =
+      'stat-block-157:{"kind":"spellReference","section":"actions","procedureOrdinal":5,"groupOrdinal":2,"spellOrdinal":1}';
     const residualFamily = {
       state: "missingOwner",
-      occurrenceCount: 20,
-      statBlockCount: 19,
+      occurrenceCount: 19,
+      statBlockCount: 18,
       memberRowIds: rows
         .map(({ rowId }) => rowId)
-        .filter((id) => id !== oniRowId && !initializationRows.includes(id)),
+        .filter(
+          (id) =>
+            id !== oniRowId &&
+            id !== continuationRowId &&
+            !initializationRows.includes(id),
+        ),
     };
     const reconciliation = {
       reconciliationOccurrenceCount: 2601,
-      reconciliationFamilyCount: 22,
+      reconciliationFamilyCount: 23,
+      tableWorldContinuationFamily: {
+        state: "tableWorldContinuation",
+        occurrenceCount: 1,
+        statBlockCount: 1,
+        memberRowIds: [continuationRowId],
+      },
       initializationFamily: {
         state: "initializationOwned",
         occurrenceCount: 2,
@@ -95,6 +109,21 @@ describe("restricted Stat Block invocation delta evidence", () => {
         memberRowIds: [oniRowId],
       },
     };
+
+    const wrongContinuation = validateRestrictedInvocationDeltaEvidence({
+      ...reconciliation,
+      tableWorldContinuationFamily: {
+        ...reconciliation.tableWorldContinuationFamily,
+        memberRowIds: [oniRowId],
+      },
+      rows,
+    });
+    expect(wrongContinuation).toMatchObject({
+      tag: "invalid",
+      issues: expect.arrayContaining([
+        { kind: "tableWorldContinuationRestrictedFamilyMismatch" },
+      ]),
+    });
 
     const missing = validateRestrictedInvocationDeltaEvidence({
       ...reconciliation,

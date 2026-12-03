@@ -35,6 +35,7 @@ import { isArmorClassIncludedSpellInvocation } from "./procedure-admission/stat-
 import { statBlockTraitSupport } from "./statblock-action-execution-support.ts";
 import {
   parseStatBlockRuntimeResource,
+  type StatBlockProjectionIssue,
   type StatBlockRuntimeResourceParseFailure,
   type StatBlockSpellcastingProcedure,
 } from "./stat-block-execution-state.ts";
@@ -63,6 +64,7 @@ export const STAT_BLOCK_PROCEDURE_PRESSURE_DISPOSITION_KINDS = [
   "textOnly",
   "tableOwned",
   "initializationOwned",
+  "tableWorldContinuation",
   "missingOwner",
   "malformed",
 ] as const;
@@ -198,6 +200,10 @@ export type StatBlockProcedurePressureDisposition =
   | {
       readonly kind: "initializationOwned";
       readonly effect: "armorClassAlreadyIncludesEffect";
+    }
+  | {
+      readonly kind: "tableWorldContinuation";
+      readonly continuation: SpellInvocationWorldEvidence["tableWorldContinuation"];
     }
   | {
       readonly kind: "missingOwner";
@@ -445,9 +451,15 @@ type StatBlockProcedurePressureEntry =
   | StatBlockProcedureEntry
   | NonNullable<StatBlockRecord["statBlock"]["reactions"]>[number];
 
+type SpellInvocationWorldEvidence = Extract<
+  StatBlockProjectionIssue["source"],
+  { readonly kind: "spellInvocation" }
+>;
+
 /** Evidence is supplied by verification composition; it is never a second runtime registry. */
 type StatBlockSpellcastingPressureAdmission = {
   readonly procedure: StatBlockSpellcastingProcedure;
+  readonly spellInvocationWorldEvidence: readonly SpellInvocationWorldEvidence[];
   readonly armorClassIncludedEffects: readonly {
     readonly groupOrdinal: number;
     readonly invocationOrdinal: number;
@@ -1341,6 +1353,7 @@ function addSpellReferenceOccurrences(
   group: StatBlockSpellcastingGroup,
   boundGroup: StatBlockSpellcastingProcedure["groups"][number] | undefined,
   armorClassIncludedEffects: StatBlockSpellcastingPressureAdmission["armorClassIncludedEffects"],
+  spellInvocationWorldEvidence: StatBlockSpellcastingPressureAdmission["spellInvocationWorldEvidence"],
 ): void {
   for (const [spellIndex, spell] of group.spells.entries()) {
     add(
@@ -1360,6 +1373,11 @@ function addSpellReferenceOccurrences(
           (effect) =>
             effect.groupOrdinal === groupOrdinal - 1 &&
             effect.invocationOrdinal === spellIndex,
+        ),
+        spellInvocationWorldEvidence.find(
+          ({ invocationRef }) =>
+            invocationRef.groupOrdinal === groupOrdinal - 1 &&
+            invocationRef.invocationOrdinal === spellIndex,
         ),
       ),
     );
@@ -1443,6 +1461,9 @@ function addSpellcastingOccurrences(
       Result.isSuccess(admitted)
         ? admitted.success.armorClassIncludedEffects
         : [],
+      Result.isSuccess(admitted)
+        ? admitted.success.spellInvocationWorldEvidence
+        : [],
     );
   }
 }
@@ -1498,6 +1519,7 @@ function spellReferenceDisposition(
     | StatBlockSpellcastingProcedure["groups"][number]["invocations"][number]
     | undefined,
   admittedByInitialization: boolean,
+  worldEvidence: SpellInvocationWorldEvidence | undefined,
 ): StatBlockProcedurePressureDisposition {
   if (invocation?.dispatch.kind === "executable") {
     return {
@@ -1515,6 +1537,16 @@ function spellReferenceDisposition(
         Match.exhaustive,
       ),
       runtimeShape: "spellInvocation",
+    };
+  }
+  if (
+    invocation?.kind === "restricted" &&
+    invocation.dispatch.kind === "unsupported" &&
+    worldEvidence?.unsupportedDeltas.length === 0
+  ) {
+    return {
+      kind: "tableWorldContinuation",
+      continuation: worldEvidence.tableWorldContinuation,
     };
   }
   if (
@@ -1621,6 +1653,7 @@ function dispositionCounts(
     textOnly: count("textOnly"),
     tableOwned: count("tableOwned"),
     initializationOwned: count("initializationOwned"),
+    tableWorldContinuation: count("tableWorldContinuation"),
     missingOwner: count("missingOwner"),
     malformed: count("malformed"),
   };

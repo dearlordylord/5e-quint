@@ -3,6 +3,7 @@ import { statBlockId } from "../packages/shared/src/game-facts.ts";
 import type { UnitCatalog } from "../packages/surface/src/surface/unit-catalog.ts";
 import type { StatBlockRecord } from "../packages/surface/src/surface/stat-block-types.ts";
 import { startBattle } from "../packages/battle-runtime/src/battle-start.ts";
+import { statBlockProjectionIssuesForActor } from "../packages/battle-runtime/src/stat-block-presentation.ts";
 import { statBlockArmorClassInitializationEvidence } from "../packages/battle-runtime/src/stat-block-combatant-admission.ts";
 import {
   battleId,
@@ -95,8 +96,21 @@ export function spellcastingPressureAdmissionEvidence(input: {
               ]
             : [],
       );
+      const spellInvocationWorldEvidence = (
+        statBlockProjectionIssuesForActor(
+          started.success.state,
+          started.success.context,
+          actorId,
+        ) ?? []
+      ).flatMap(({ source }) =>
+        source.kind === "spellInvocation" &&
+        source.invocationRef.procedureRef === binding.procedureRef
+          ? [source]
+          : [],
+      );
       return Result.succeed({
         procedure: binding.procedure,
+        spellInvocationWorldEvidence,
         armorClassIncludedEffects,
       });
     },

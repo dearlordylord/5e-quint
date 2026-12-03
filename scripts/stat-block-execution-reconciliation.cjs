@@ -58,6 +58,7 @@ const pressureDispositionKinds = new Set([
   "textOnly",
   "tableOwned",
   "initializationOwned",
+  "tableWorldContinuation",
   "malformed",
 ]);
 
@@ -306,7 +307,15 @@ const armorClassIncludedFamily = {
   issueNumber: 436,
 };
 
+const createdSubstanceContinuationFamily = {
+  id: "stat-block.spell-invocation.created-substance-substitution",
+  title: "Stat Block created-substance substitution continuation",
+  state: "tableWorldContinuation",
+  issueNumber: 431,
+};
+
 const closedFamilyDefinitions = [
+  createdSubstanceContinuationFamily,
   armorClassIncludedFamily,
   {
     id: "stat-block.text-only.procedure",
@@ -385,6 +394,19 @@ function proposalMembership(pressure) {
 }
 
 function closedFamilyId(occurrence) {
+  if (occurrence.disposition.kind === "tableWorldContinuation") {
+    if (
+      occurrence.kind !== "spellReference" ||
+      occurrence.disposition.continuation?.ordinal !== 1 ||
+      occurrence.disposition.continuation?.delta?.kind !==
+        "created_substance_substitution"
+    ) {
+      fail(
+        `Unknown Stat Block table/world continuation for ${occurrence.rowId}.`,
+      );
+    }
+    return createdSubstanceContinuationFamily.id;
+  }
   if (occurrence.disposition.kind === "initializationOwned") {
     if (
       occurrence.kind !== "spellReference" ||
@@ -550,13 +572,17 @@ function buildReconciliation(pressure, requirePopulatedFamilies = true) {
     const armorClassIncluded = families.find(
       (family) => family.id === armorClassIncludedFamily.id,
     );
+    const createdSubstance = families.find(
+      (family) => family.id === createdSubstanceContinuationFamily.id,
+    );
     if (
       selfOnly.occurrenceCount !== 1 ||
       armorClassIncluded.occurrenceCount !== 2 ||
-      restricted.occurrenceCount !== 20
+      createdSubstance.occurrenceCount !== 1 ||
+      restricted.occurrenceCount !== 19
     )
       fail(
-        "Restricted invocation partition must contain 1 self-only at-will condition, 2 initialization-owned effects and 20 typed unsupported.",
+        "Restricted invocation partition must contain 1 self-only at-will condition, 2 initialization-owned effects, 1 table/world continuation and 19 typed unsupported.",
       );
     const limited = families.find(
       (family) => family.id === "stat-block.spellcasting.limited-group",
@@ -1082,6 +1108,7 @@ async function runSelfTest() {
       textOnly: 1,
       tableOwned: 0,
       initializationOwned: 0,
+      tableWorldContinuation: 0,
       malformed: 0,
     },
     occurrences,

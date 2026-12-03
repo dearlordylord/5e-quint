@@ -8,10 +8,11 @@
   },
   "stateCounts": {
     "executable": 1358,
-    "missingOwner": 284,
+    "missingOwner": 283,
     "textOnly": 903,
     "tableOwned": 54,
     "initializationOwned": 2,
+    "tableWorldContinuation": 1,
     "malformed": 0
   },
   "assignments": [
@@ -3893,7 +3894,7 @@
     },
     {
       "rowId": "stat-block-157:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":2,\"spellOrdinal\":1}",
-      "familyId": "stat-block.spell-invocation.restricted"
+      "familyId": "stat-block.spell-invocation.created-substance-substitution"
     },
     {
       "rowId": "stat-block-157:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":2,\"spellOrdinal\":2}",
@@ -10435,6 +10436,7 @@
         "textOnly": 0,
         "tableOwned": 0,
         "initializationOwned": 0,
+        "tableWorldContinuation": 0,
         "malformed": 0
       },
       "statBlockCount": 329,
@@ -10784,6 +10786,7 @@
         "textOnly": 0,
         "tableOwned": 0,
         "initializationOwned": 0,
+        "tableWorldContinuation": 0,
         "malformed": 0
       },
       "statBlockCount": 71,
@@ -10881,6 +10884,7 @@
         "textOnly": 0,
         "tableOwned": 0,
         "initializationOwned": 0,
+        "tableWorldContinuation": 0,
         "malformed": 0
       },
       "statBlockCount": 3,
@@ -10910,6 +10914,7 @@
         "textOnly": 0,
         "tableOwned": 0,
         "initializationOwned": 0,
+        "tableWorldContinuation": 0,
         "malformed": 0
       },
       "statBlockCount": 216,
@@ -11190,6 +11195,7 @@
         "textOnly": 0,
         "tableOwned": 0,
         "initializationOwned": 0,
+        "tableWorldContinuation": 0,
         "malformed": 0
       },
       "statBlockCount": 44,
@@ -11299,6 +11305,7 @@
         "textOnly": 0,
         "tableOwned": 0,
         "initializationOwned": 0,
+        "tableWorldContinuation": 0,
         "malformed": 0
       },
       "statBlockCount": 51,
@@ -11379,6 +11386,7 @@
         "textOnly": 0,
         "tableOwned": 0,
         "initializationOwned": 0,
+        "tableWorldContinuation": 0,
         "malformed": 0
       },
       "statBlockCount": 1,
@@ -11400,6 +11408,7 @@
         "textOnly": 0,
         "tableOwned": 0,
         "initializationOwned": 0,
+        "tableWorldContinuation": 0,
         "malformed": 0
       },
       "statBlockCount": 122,
@@ -11756,6 +11765,7 @@
         "textOnly": 0,
         "tableOwned": 0,
         "initializationOwned": 0,
+        "tableWorldContinuation": 0,
         "malformed": 0
       },
       "statBlockCount": 50,
@@ -12064,6 +12074,7 @@
         "textOnly": 0,
         "tableOwned": 0,
         "initializationOwned": 0,
+        "tableWorldContinuation": 0,
         "malformed": 0
       },
       "statBlockCount": 48,
@@ -12145,6 +12156,7 @@
         "textOnly": 0,
         "tableOwned": 0,
         "initializationOwned": 0,
+        "tableWorldContinuation": 0,
         "malformed": 0
       },
       "statBlockCount": 47,
@@ -12215,6 +12227,7 @@
         "textOnly": 0,
         "tableOwned": 0,
         "initializationOwned": 0,
+        "tableWorldContinuation": 0,
         "malformed": 0
       },
       "statBlockCount": 48,
@@ -12285,6 +12298,7 @@
         "textOnly": 0,
         "tableOwned": 0,
         "initializationOwned": 0,
+        "tableWorldContinuation": 0,
         "malformed": 0
       },
       "statBlockCount": 24,
@@ -12324,16 +12338,17 @@
       "profileId": "stat-block.spell-invocation.restricted",
       "obligationId": "BATTLE.STAT_BLOCK.SPELL_INVOCATION_RESTRICTED",
       "state": "missingOwner",
-      "occurrenceCount": 20,
+      "occurrenceCount": 19,
       "dispositionCounts": {
         "executable": 0,
-        "missingOwner": 20,
+        "missingOwner": 19,
         "textOnly": 0,
         "tableOwned": 0,
         "initializationOwned": 0,
+        "tableWorldContinuation": 0,
         "malformed": 0
       },
-      "statBlockCount": 19,
+      "statBlockCount": 18,
       "memberRowIds": [
         "stat-block-128:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":1,\"spellOrdinal\":4}",
         "stat-block-129:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":1,\"spellOrdinal\":4}",
@@ -12344,7 +12359,6 @@
         "stat-block-149:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":1,\"spellOrdinal\":4}",
         "stat-block-150:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":3,\"groupOrdinal\":1,\"spellOrdinal\":4}",
         "stat-block-156:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":3,\"groupOrdinal\":1,\"spellOrdinal\":2}",
-        "stat-block-157:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":2,\"spellOrdinal\":1}",
         "stat-block-163:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":2}",
         "stat-block-189:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":3}",
         "stat-block-190:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":3}",
@@ -12373,6 +12387,7 @@
         "textOnly": 0,
         "tableOwned": 0,
         "initializationOwned": 0,
+        "tableWorldContinuation": 0,
         "malformed": 0
       },
       "statBlockCount": 5,
@@ -12400,12 +12415,33 @@
         "textOnly": 0,
         "tableOwned": 0,
         "initializationOwned": 0,
+        "tableWorldContinuation": 0,
         "malformed": 0
       },
       "statBlockCount": 2,
       "memberRowIds": [
         "stat-block-102:{\"kind\":\"procedure\",\"section\":\"bonusActions\",\"procedureOrdinal\":1}",
         "stat-block-293:{\"kind\":\"procedure\",\"section\":\"bonusActions\",\"procedureOrdinal\":1}"
+      ]
+    },
+    {
+      "id": "stat-block.spell-invocation.created-substance-substitution",
+      "title": "Stat Block created-substance substitution continuation",
+      "state": "tableWorldContinuation",
+      "issueNumber": 431,
+      "occurrenceCount": 1,
+      "dispositionCounts": {
+        "executable": 0,
+        "missingOwner": 0,
+        "textOnly": 0,
+        "tableOwned": 0,
+        "initializationOwned": 0,
+        "tableWorldContinuation": 1,
+        "malformed": 0
+      },
+      "statBlockCount": 1,
+      "memberRowIds": [
+        "stat-block-157:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":2,\"spellOrdinal\":1}"
       ]
     },
     {
@@ -12420,6 +12456,7 @@
         "textOnly": 0,
         "tableOwned": 0,
         "initializationOwned": 2,
+        "tableWorldContinuation": 0,
         "malformed": 0
       },
       "statBlockCount": 2,
@@ -12439,6 +12476,7 @@
         "textOnly": 584,
         "tableOwned": 0,
         "initializationOwned": 0,
+        "tableWorldContinuation": 0,
         "malformed": 0
       },
       "statBlockCount": 240,
@@ -13040,6 +13078,7 @@
         "textOnly": 319,
         "tableOwned": 0,
         "initializationOwned": 0,
+        "tableWorldContinuation": 0,
         "malformed": 0
       },
       "statBlockCount": 189,
@@ -13376,6 +13415,7 @@
         "textOnly": 0,
         "tableOwned": 27,
         "initializationOwned": 0,
+        "tableWorldContinuation": 0,
         "malformed": 0
       },
       "statBlockCount": 27,
@@ -13420,6 +13460,7 @@
         "textOnly": 0,
         "tableOwned": 27,
         "initializationOwned": 0,
+        "tableWorldContinuation": 0,
         "malformed": 0
       },
       "statBlockCount": 27,
@@ -13464,6 +13505,7 @@
         "textOnly": 0,
         "tableOwned": 0,
         "initializationOwned": 0,
+        "tableWorldContinuation": 0,
         "malformed": 0
       },
       "statBlockCount": 0,

@@ -115,6 +115,7 @@ describe("complete-catalog Stat Block procedure pressure", () => {
       textOnly: 903,
       tableOwned: 54,
       initializationOwned: 0,
+      tableWorldContinuation: 0,
       missingOwner: 495,
       malformed: 0,
     });

@@ -40,6 +40,7 @@ import type {
   StatBlockProcedureOrdinal,
   StatBlockProcedureResource,
   StatBlockProcedureResourceOrdinal,
+  StatBlockSpellInvocationDelta,
   StatBlockTextOnlyReason,
 } from "@dnd/surface/surface/stat-block-types";
 import type { Size } from "@dnd/shared/types";
@@ -53,12 +54,14 @@ import type { SupportedStatBlockBonusActionStandardAction } from "./battle-reduc
 import { selectedStatBlockAttackRollOptions } from "./statblock-attack-damage-support.ts";
 import type { StatBlockActionProjectionSection } from "./stat-block-presentation-contract.ts";
 import type {
+  StatBlockSpellInvocationRef,
   StatBlockSpellcastingGroupOrdinal,
   StatBlockSpellcastingInvocationOrdinal,
   BattleResourcePoolExecutionRef,
   BattleStatBlockExecutionScopeRef,
   BattleStatBlockProcedureExecutionRef,
 } from "./identity.ts";
+import type { StatBlockSpellInvocationUnsupportedReason } from "./stat-block-spell-invocation-dispatch.ts";
 import type { EffectOccurrenceSourceProcedure } from "./effect-occurrence-source-vocabulary.ts";
 
 export type BattleStatBlockExecutionSource = {
@@ -495,11 +498,12 @@ export type StatBlockActionProjectionShape =
   | "spellcasting"
   | "special";
 
-/**
- * A represented Stat Block shape that the generic battle projection leaves as
- * text-only. The issue carries no authored label or record identity; callers
- * at the presentation boundary may join those facts separately.
- */
+type CreatedSubstanceSubstitution = Extract<
+  StatBlockSpellInvocationDelta,
+  { readonly kind: "created_substance_substitution" }
+>;
+
+/** An unresolved Stat Block projection carries no authored label or identity. */
 export type StatBlockProjectionIssue =
   | {
       readonly tag: "statBlockProjectionIssue";
@@ -519,6 +523,25 @@ export type StatBlockProjectionIssue =
         readonly nonExecutableReason:
           | "unsupportedActionShape"
           | StatBlockTextOnlyReason;
+      };
+    }
+  | {
+      readonly tag: "statBlockProjectionIssue";
+      readonly source: {
+        readonly kind: "spellInvocation";
+        readonly invocationRef: StatBlockSpellInvocationRef;
+        readonly nonExecutableReason: StatBlockSpellInvocationUnsupportedReason;
+        readonly tableWorldContinuation: {
+          readonly ordinal: PositiveIntegerType;
+          readonly delta: CreatedSubstanceSubstitution;
+        };
+        readonly unsupportedDeltas: readonly {
+          readonly ordinal: PositiveIntegerType;
+          readonly delta: Exclude<
+            StatBlockSpellInvocationDelta,
+            CreatedSubstanceSubstitution
+          >;
+        }[];
       };
     };
 

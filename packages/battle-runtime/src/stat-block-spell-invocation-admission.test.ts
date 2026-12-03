@@ -29,7 +29,10 @@ import {
   restoreBattleRuntimeContinuation,
   retainBattleRuntimeContinuation,
 } from "./index.ts";
-import { battleRuntimeSessionWithState } from "./battle-runtime-context.ts";
+import {
+  battleRuntimeSessionWithState,
+  restoreBattleRuntimeSession,
+} from "./battle-runtime-context.ts";
 import { restoreStatBlockExecutionAdmission } from "./stat-block-execution.ts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import { spellTargetListHoleId } from "./battle-reducer/spells-targeting.ts";
@@ -51,6 +54,7 @@ import {
 } from "./identity.ts";
 import { syntheticSpellcastingProcedureEntry } from "./stat-block-spellcasting-procedure.test-support.ts";
 import {
+  selectStatBlockSpellInvocation,
   statBlockSpellProcedureInvocations,
   statBlockSpellProcedure,
 } from "./stat-block-spell-invocation-selection.ts";
@@ -78,6 +82,173 @@ function casterRecord() {
     },
   };
 }
+
+describe("Stat Block created substance continuation", () => {
+  const substitution = {
+    kind: "created_substance_substitution",
+    replaces: "water",
+    substitute: "wine",
+  } as const;
+  const targetLimit = { kind: "target_limit", target: "self" } as const;
+
+  it.each(["Djinni", "Synthetic Mixed Invocation"] as const)(
+    "keeps %s outside Battle casting with precise continuation evidence",
+    (recordName) => {
+      const actorId = combatantId("table-world-caster");
+      const isCanonical = recordName === "Djinni";
+      const sourceSpell = spellRecord("create_food_and_water");
+      const syntheticSpell = {
+        ...sourceSpell,
+        id: unitId("synthetic_table_world_substitution"),
+        name: "Synthetic Provisioning",
+        provenance: {
+          kind: "synthetic-test" as const,
+          section: "created substance continuation",
+        },
+      };
+      const catalog: UnitCatalog = {
+        getUnit: (id) =>
+          id === syntheticSpell.id
+            ? Option.some(syntheticSpell)
+            : unitLibrary.getUnit(id),
+        listUnits: () => [...unitLibrary.listUnits(), syntheticSpell],
+        requireUnit: (id) =>
+          id === syntheticSpell.id
+            ? syntheticSpell
+            : unitLibrary.requireUnit(id),
+      };
+      const base = statBlockRecord();
+      const entry = syntheticSpellcastingProcedureEntry();
+      const syntheticRecord = {
+        ...base,
+        id: statBlockId("stat_block_synthetic_provisioner"),
+        name: "Synthetic Provisioner",
+        provenance: {
+          kind: "synthetic-test" as const,
+          section: "created substance continuation",
+        },
+        statBlock: {
+          ...base.statBlock,
+          actions: [
+            {
+              ...entry,
+              procedure: {
+                ...entry.procedure,
+                groups: [
+                  {
+                    kind: "at_will",
+                    resourceRefs: { kind: "none" },
+                    spells: [
+                      {
+                        spellId: syntheticSpell.id,
+                        restriction: {
+                          authoredExpression: "Synthetic mixed restriction.",
+                          deltas: [targetLimit, substitution],
+                        },
+                      },
+                    ],
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      } as const;
+      const session = Result.getOrThrow(
+        startBattle({
+          battleId: battleId("table-world-spell-continuation"),
+          combatants: [
+            statBlockCreatureInit({
+              combatantId: actorId,
+              statBlock: isCanonical
+                ? assertStatBlockForTest(
+                    statBlockCatalog,
+                    statBlockId("stat_block_djinni"),
+                  )
+                : syntheticRecord,
+              unitCatalog: isCanonical ? unitLibrary : catalog,
+              initiative: 20,
+            }),
+          ],
+        }),
+      );
+      const discovery =
+        discoverBattleActsWithStatBlockProjectionIssues(session);
+      const actor = session.state.combatants.get(actorId);
+      if (!isStatBlockBattleCreatureState(actor))
+        throw new Error("Expected the admitted Stat Block actor");
+      const issues = discovery.statBlockProjectionIssues
+        .find(({ combatantId }) => combatantId === actorId)
+        ?.issues.flatMap(({ source }) =>
+          source.kind === "spellInvocation" ? [source] : [],
+        );
+      expect(issues).toHaveLength(1);
+      const [issue] = issues ?? [];
+      if (issue === undefined)
+        throw new Error("Expected a created substance continuation");
+      const contextlessSession = restoreBattleRuntimeSession({
+        state: session.state,
+        characters: new Map(),
+        statBlocks: new Map(),
+      });
+      expect(
+        discoverBattleActsWithStatBlockProjectionIssues(contextlessSession)
+          .statBlockProjectionIssues,
+      ).toEqual([
+        {
+          combatantId: actorId,
+          issues: [{ tag: "statBlockProjectionIssue", source: issue }],
+        },
+      ]);
+      expect(issue).toMatchObject({
+        nonExecutableReason: "unsupportedRestriction",
+        invocationRef: {
+          groupOrdinal: isCanonical ? 1 : 0,
+          invocationOrdinal: 0,
+        },
+        tableWorldContinuation: {
+          ordinal: isCanonical ? 1 : 2,
+          delta: substitution,
+        },
+        unsupportedDeltas: isCanonical
+          ? []
+          : [{ ordinal: 1, delta: targetLimit }],
+      });
+      const selection = selectStatBlockSpellInvocation(
+        actor.origin.execution,
+        issue.invocationRef,
+      );
+      expect(selection).toMatchObject({
+        kind: "selected",
+        value: {
+          procedure: {
+            section: "actions",
+            procedureOrdinal: isCanonical ? 5 : 99,
+          },
+          invocation: {
+            dispatch: {
+              kind: "unsupported",
+              reason: "unsupportedRestriction",
+            },
+          },
+        },
+      });
+      expect(
+        discovery.acts.some(
+          ({ presentation }) =>
+            presentation.kind === "spell" &&
+            presentation.invocation.tag === "statBlock" &&
+            presentation.invocation.invocationRef.procedureRef ===
+              issue.invocationRef.procedureRef &&
+            presentation.invocation.invocationRef.groupOrdinal ===
+              issue.invocationRef.groupOrdinal &&
+            presentation.invocation.invocationRef.invocationOrdinal ===
+              issue.invocationRef.invocationOrdinal,
+        ),
+      ).toBe(false);
+    },
+  );
+});
 
 describe("Stat Block invocation production admission", () => {
   it("discovers the Oni’s self-only Invisibility and casts it as a Bonus Action", () => {

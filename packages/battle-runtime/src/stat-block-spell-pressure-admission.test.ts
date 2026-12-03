@@ -49,6 +49,26 @@ test("pressure dispositions consume canonical admission without changing structu
       unitCatalog: unitLibrary,
     }),
   );
+  const tableWorldContinuations = admitted.occurrences.filter(
+    ({ disposition }) => disposition.kind === "tableWorldContinuation",
+  );
+  expect(tableWorldContinuations).toMatchObject([
+    {
+      rowId:
+        'stat-block-157:{"kind":"spellReference","section":"actions","procedureOrdinal":5,"groupOrdinal":2,"spellOrdinal":1}',
+      disposition: {
+        kind: "tableWorldContinuation",
+        continuation: {
+          ordinal: 1,
+          delta: {
+            kind: "created_substance_substitution",
+            replaces: "water",
+            substitute: "wine",
+          },
+        },
+      },
+    },
+  ]);
   const initializationRowIds = admitted.occurrences
     .filter(({ disposition }) => disposition.kind === "initializationOwned")
     .map(({ rowId }) => rowId);
