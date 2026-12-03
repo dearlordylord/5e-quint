@@ -33,6 +33,7 @@ import {
   masteryGrazeUnitRefs,
   masterySapUnitRefs,
   masteryToppleUnitRefs,
+  monksFocusResource,
   movementFeet,
   movementFill,
   opportunityAttackProcedureSelectionForTest,
@@ -52,10 +53,13 @@ import {
   testQuarterstaffAttack,
   triggeredUseDecisionFill,
   unitLibrary,
+  withSimultaneousEffectOrder,
+  withHitOrder,
 } from "./battle-runtime.test-support.ts";
 import type { BattleFill, BattleState } from "./battle-runtime.test-support.ts";
 import { ATTACK_TARGET_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
 import { triggeredUseDecisionHoleId } from "./battle-reducer/triggered-use-stage.ts";
+import { battleStunningStrikeSupportForUnit } from "./unit-feature-support.ts";
 
 const WEAPON = String(testGrazeWeaponUnitRef().unit.id);
 const MISS = { total: 10, naturalD20: 8 } as const;
@@ -73,6 +77,9 @@ function retaliationBattle(
       "characterUnitRefs" | "weaponMasteries" | "attack"
     >
   > = grazeSeed,
+  extra: Pick<Parameters<typeof characterSeed>[0], "resources"> & {
+    readonly classLevels?: Parameters<typeof characterSeed>[0]["classLevels"];
+  } = {},
 ): BattleState {
   const unit = unitLibrary.requireUnit("barbarian_retaliation");
   const profiles = battleUnitSupportProfilesForUnit({ unit });
@@ -83,8 +90,12 @@ function retaliationBattle(
       statBlockCreatureInit({ initiative: 20 }),
       characterSeed({
         ...seed,
+        ...extra,
         initiative: 10,
-        classLevels: [{ className: "barbarian", level: 10 }],
+        classLevels: [
+          { className: "barbarian", level: 10 },
+          ...(extra.classLevels ?? []),
+        ],
         unitFeatures: [
           characterBattleFeatureInitForTest(unit, [
             { className: "barbarian", level: classLevel(10) },
@@ -384,7 +395,9 @@ describe("reaction attack Graze", () => {
       attackRollFill(requireHole(started, "attackRoll"), MISS),
     ];
     const decision = requireHole(
-      resolveBattleSubject({ state: started.state, subject, fills: rolled }),
+      resolveBattleSubject(
+        withHitOrder({ state: started.state, subject, fills: rolled }),
+      ),
       "triggeredUseDecision",
     );
     const fills = [...rolled, triggeredUseDecisionFill(decision, "use")];
@@ -432,7 +445,9 @@ describe("reaction attack Graze", () => {
       attackRollFill(requireHole(started, "attackRoll"), MISS),
     ];
     const decision = requireHole(
-      resolveBattleSubject({ state: started.state, subject, fills: rolled }),
+      resolveBattleSubject(
+        withHitOrder({ state: started.state, subject, fills: rolled }),
+      ),
       "triggeredUseDecision",
     );
     const fills = [...rolled, triggeredUseDecisionFill(decision, "use")];
@@ -605,6 +620,43 @@ describe("reaction attack Graze", () => {
   );
 });
 
+function stunningStrikeUnitRefs(): NonNullable<
+  Parameters<typeof characterSeed>[0]["characterUnitRefs"]
+> {
+  const stunningStrike = unitLibrary.requireUnit("monk_stunning_strike");
+  const support = battleStunningStrikeSupportForUnit(stunningStrike);
+  if (support === null || support === "unsupported") {
+    throw new Error("Expected Stunning Strike support profile.");
+  }
+  return [{ unit: stunningStrike, supportProfiles: [support] }];
+}
+
+function stunningStrikeMonkBattle(): BattleState {
+  return startBattleRight({
+    battleId: battleId("reaction-stunning-strike"),
+    combatants: [
+      characterSeed({
+        initiative: 20,
+        classLevels: [{ className: "monk", level: 5 }],
+        resources: [monksFocusResource({ usesRemaining: 2 })],
+        characterUnitRefs: stunningStrikeUnitRefs(),
+        attack: testQuarterstaffAttack(),
+      }),
+      statBlockCreatureInit({ initiative: 10 }),
+    ],
+  });
+}
+
+/** The Monk's resource uses: Focus is the only resource these battles give. */
+function resourceUsesRemaining(
+  state: BattleState,
+): readonly (number | undefined)[] {
+  const monk = state.combatants.get(fighterId);
+  return monk?.origin.kind === "character"
+    ? monk.origin.resources.map((resource) => resource.usesRemaining)
+    : [];
+}
+
 // SRD 5.2.1 equipment.md, Mastery Properties: a mastery property applies to
 // any attack with the weapon, so a Reaction attack carries Topple and Sap too.
 describe("reaction attack Weapon Mastery uses", () => {
@@ -622,12 +674,22 @@ describe("reaction attack Weapon Mastery uses", () => {
       false,
       "Quarterstaff",
     );
-    const hitFills = [
+    const hitRolledFills = [
       facts,
       attackRollFill(requireHole(started, "attackRoll"), HIT),
     ];
+    const hitFills = withSimultaneousEffectOrder(
+      resolveBattleSubject({
+        state: started.state,
+        subject: subject,
+        fills: hitRolledFills,
+      }),
+      hitRolledFills,
+    );
     const decision = requireHole(
-      resolveBattleSubject({ state: started.state, subject, fills: hitFills }),
+      resolveBattleSubject(
+        withHitOrder({ state: started.state, subject, fills: hitFills }),
+      ),
       "triggeredUseDecision",
     );
     expect(decision).toMatchObject({
@@ -693,11 +755,13 @@ describe("reaction attack Weapon Mastery uses", () => {
     );
     const roll = requireHole(started, "attackRoll");
     const decision = requireHole(
-      resolveBattleSubject({
-        state: started.state,
-        subject,
-        fills: [facts, attackRollFill(roll, HIT)],
-      }),
+      resolveBattleSubject(
+        withHitOrder({
+          state: started.state,
+          subject,
+          fills: [facts, attackRollFill(roll, HIT)],
+        }),
+      ),
       "triggeredUseDecision",
     );
     const missFills = [facts, attackRollFill(roll, MISS)];
@@ -745,11 +809,16 @@ describe("reaction attack Weapon Mastery uses", () => {
       "Quarterstaff",
     );
     const decision = requireHole(
-      resolveBattleSubject({
-        state: started.state,
-        subject,
-        fills: [facts, attackRollFill(requireHole(started, "attackRoll"), HIT)],
-      }),
+      resolveBattleSubject(
+        withHitOrder({
+          state: started.state,
+          subject,
+          fills: [
+            facts,
+            attackRollFill(requireHole(started, "attackRoll"), HIT),
+          ],
+        }),
+      ),
       "triggeredUseDecision",
     );
     expect(decision).toMatchObject({
@@ -772,11 +841,16 @@ describe("reaction attack Weapon Mastery uses", () => {
       "Quarterstaff",
     );
     const decision = requireHole(
-      resolveBattleSubject({
-        state: started.state,
-        subject,
-        fills: [facts, attackRollFill(requireHole(started, "attackRoll"), HIT)],
-      }),
+      resolveBattleSubject(
+        withHitOrder({
+          state: started.state,
+          subject,
+          fills: [
+            facts,
+            attackRollFill(requireHole(started, "attackRoll"), HIT),
+          ],
+        }),
+      ),
       "triggeredUseDecision",
     );
     expect(decision).toMatchObject({
@@ -798,10 +872,18 @@ describe("reaction attack Weapon Mastery uses", () => {
       false,
       "Club",
     );
-    const hitFills = [
+    const hitRolledFills = [
       facts,
       attackRollFill(requireHole(started, "attackRoll"), HIT),
     ];
+    const hitFills = withSimultaneousEffectOrder(
+      resolveBattleSubject({
+        state: started.state,
+        subject: subject,
+        fills: hitRolledFills,
+      }),
+      hitRolledFills,
+    );
     const damage = damageRollFill(
       requireHole(
         resolveBattleSubject({
@@ -859,6 +941,185 @@ describe("reaction attack Weapon Mastery uses", () => {
     ).not.toContainEqual(expect.objectContaining({ kind: "speedModifier" }));
   });
 
+  // SRD 5.2.1 classes.md, Stunning Strike: "Once per turn when you hit a
+  // creature with a Monk weapon or an Unarmed Strike". An Opportunity Attack
+  // with a Quarterstaff (a Simple Melee weapon) is such a hit.
+  test("an Opportunity Attack offers Stunning Strike at its hit", () => {
+    const { started, subject, facts } = beginReaction(
+      "opportunityAttack",
+      stunningStrikeMonkBattle,
+      false,
+      "Quarterstaff",
+    );
+    const hitRolledFills = [
+      facts,
+      attackRollFill(requireHole(started, "attackRoll"), HIT),
+    ];
+    const hitFills = withSimultaneousEffectOrder(
+      resolveBattleSubject({
+        state: started.state,
+        subject: subject,
+        fills: hitRolledFills,
+      }),
+      hitRolledFills,
+    );
+    const decision = requireHole(
+      resolveBattleSubject(
+        withHitOrder({ state: started.state, subject, fills: hitFills }),
+      ),
+      "triggeredUseDecision",
+    );
+    expect(decision).toMatchObject({
+      label: "Stunning Strike",
+      actorId: fighterId,
+      point: { outcome: "attackHit" },
+    });
+    const use = triggeredUseDecisionFill(decision, "use");
+    const save = requireHole(
+      resolveBattleSubject({
+        state: started.state,
+        subject,
+        fills: [...hitFills, use],
+      }),
+      "savingThrowOutcome",
+    );
+    const failed = savingThrowOutcomeFill(save, [
+      { targetId: goblinId, succeeded: false, withoutRoll: true as const },
+    ]);
+    const damage = requireHole(
+      resolveBattleSubject({
+        state: started.state,
+        subject,
+        fills: [...hitFills, use, failed],
+      }),
+      "rolledDice",
+    );
+    const resolved = requireResolved(
+      resolveBattleSubject({
+        state: started.state,
+        subject,
+        fills: [...hitFills, use, failed, damageRollFill(damage, 1)],
+      }),
+    );
+    expect(
+      resolved.snapshot.combatants.find((c) => c.combatantId === goblinId)
+        ?.conditions,
+    ).toContain("stunned");
+    expect(resourceUsesRemaining(started.state)).toEqual([2]);
+    expect(resourceUsesRemaining(resolved.state)).toEqual([1]);
+  });
+
+  test("an Opportunity Attack offers no Stunning Strike once the Monk used it this turn", () => {
+    const { started, subject, facts } = beginReaction(
+      "opportunityAttack",
+      stunningStrikeMonkBattle,
+      false,
+      "Quarterstaff",
+    );
+    const hitRolledFills = [
+      facts,
+      attackRollFill(requireHole(started, "attackRoll"), HIT),
+    ];
+    const hitFills = withSimultaneousEffectOrder(
+      resolveBattleSubject({
+        state: started.state,
+        subject: subject,
+        fills: hitRolledFills,
+      }),
+      hitRolledFills,
+    );
+    const decision = requireHole(
+      resolveBattleSubject(
+        withHitOrder({ state: started.state, subject, fills: hitFills }),
+      ),
+      "triggeredUseDecision",
+    );
+    const usedState: BattleState = {
+      ...started.state,
+      currentTurnResources: {
+        ...started.state.currentTurnResources,
+        stunningStrikesUsedThisTurn: [
+          { attackerId: fighterId, procedureRef: decision.useRef },
+        ],
+      },
+    };
+    // With Stunning Strike used, the damage is the only thing at the hit, so
+    // no order is asked and the damage roll comes next.
+    requireHole(
+      resolveBattleSubject({
+        state: usedState,
+        subject,
+        fills: hitRolledFills,
+      }),
+      "rolledDice",
+    );
+  });
+
+  test("a readied attack offers Stunning Strike at its hit", () => {
+    const { started, subject, facts } = beginReaction(
+      "releaseReadiedAttack",
+      stunningStrikeMonkBattle,
+      false,
+      "Quarterstaff",
+    );
+    const decision = requireHole(
+      resolveBattleSubject(
+        withHitOrder({
+          state: started.state,
+          subject,
+          fills: [
+            facts,
+            attackRollFill(requireHole(started, "attackRoll"), HIT),
+          ],
+        }),
+      ),
+      "triggeredUseDecision",
+    );
+    expect(decision).toMatchObject({
+      label: "Stunning Strike",
+      actorId: fighterId,
+      point: { outcome: "attackHit" },
+    });
+  });
+
+  test("a Retaliation attack offers Stunning Strike at its hit", () => {
+    const { started, subject, facts } = beginReaction(
+      "retaliationAttack",
+      () =>
+        retaliationBattle(
+          {
+            characterUnitRefs: stunningStrikeUnitRefs(),
+            weaponMasteries: [],
+            attack: testQuarterstaffAttack(),
+          },
+          {
+            classLevels: [{ className: "monk", level: 5 }],
+            resources: [monksFocusResource({ usesRemaining: 2 })],
+          },
+        ),
+      true,
+      "Quarterstaff",
+    );
+    const decision = requireHole(
+      resolveBattleSubject(
+        withHitOrder({
+          state: started.state,
+          subject,
+          fills: [
+            facts,
+            attackRollFill(requireHole(started, "attackRoll"), HIT),
+          ],
+        }),
+      ),
+      "triggeredUseDecision",
+    );
+    expect(decision).toMatchObject({
+      label: "Stunning Strike",
+      actorId: fighterId,
+      point: { outcome: "attackHit" },
+    });
+  });
+
   test("an Opportunity Attack applies Sap on a hit", () => {
     const { started, subject, facts } = beginReaction(
       "opportunityAttack",
@@ -870,10 +1131,18 @@ describe("reaction attack Weapon Mastery uses", () => {
       false,
       "Longsword",
     );
-    const hitFills = [
+    const hitRolledFills = [
       facts,
       attackRollFill(requireHole(started, "attackRoll"), HIT),
     ];
+    const hitFills = withSimultaneousEffectOrder(
+      resolveBattleSubject({
+        state: started.state,
+        subject: subject,
+        fills: hitRolledFills,
+      }),
+      hitRolledFills,
+    );
     const damage = requireHole(
       resolveBattleSubject({ state: started.state, subject, fills: hitFills }),
       "rolledDice",
