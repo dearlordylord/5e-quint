@@ -80,7 +80,10 @@ import { Result } from "effect";
 import { describe, expect, it } from "vitest";
 
 import myceliumStepInput from "../../../plans/unit-profile-coverage/fixtures/classic-non-srd/mycelium_step.json";
-import { defaultArmorClassState } from "@dnd/shared-algebras/armor-class-algebra";
+import {
+  defaultArmorClassState,
+  loadoutHandUses,
+} from "@dnd/shared-algebras/armor-class-algebra";
 import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
 import {
   abilityModifier,
@@ -1414,7 +1417,17 @@ function createRuleCoreFeatureDriver(
           ],
         });
         resetProjection();
-        const subject = actorAttackSubject(state, "Shortbow");
+        const shortbow = actorAttackSubject(state, "Shortbow");
+        const subject = discoverBattleActCandidates(state).find(
+          ({ subject }) =>
+            subject.tag === "action" &&
+            subject.action === "attack" &&
+            subject.actorId === actorId &&
+            subject.procedureRef === shortbow.procedureRef,
+        )?.subject;
+        if (subject?.tag !== "action" || subject.action !== "attack") {
+          throw new Error("Expected the equipped Shortbow attack.");
+        }
         const target = requireHole(
           resolveBattleSubject({ state, subject, fills: [] }),
           "targetChoice",
@@ -2445,6 +2458,18 @@ function featureActor(input: {
       : attack.weapon.properties.find(
           (property) => property.kind === "ammunition",
         );
+  const weapon =
+    attack === null
+      ? undefined
+      : {
+          itemId: attack.weaponObjectId,
+          unitId: attack.weapon.weaponUnitId,
+          grip: attack.weapon.properties.some(
+            (property) => property.kind === "two_handed",
+          )
+            ? ("two_handed" as const)
+            : ("one_handed" as const),
+        };
   return {
     combatantId: input.combatantId ?? actorId,
     displayName: input.displayName ?? "Feature Actor",
@@ -2461,25 +2486,20 @@ function featureActor(input: {
       knownLanguages: ["Common"],
       d20Statistics: testCharacterD20Statistics(),
       weaponMasteries: [],
-      armorClass:
-        attack === null
-          ? defaultArmorClassState()
-          : { ...defaultArmorClassState(), rightHandUse: "mainWeapon" },
+      armorClass: {
+        ...defaultArmorClassState(),
+        ...loadoutHandUses({
+          holdsShield: false,
+          holdsOffHandWeapon: false,
+          mainWeaponGrip: weapon?.grip,
+        }),
+      },
       size: "medium",
       speed: { walkFeet: movementFeet(30) },
       currentHp: Hp(input.currentHp ?? 12),
       maxHp: Hp(12),
       tempHp: Hp(0),
-      selectedLoadout:
-        attack === null
-          ? {}
-          : {
-              weapon: {
-                itemId: battleObjectId("main:feature-weapon"),
-                unitId: attack.weapon.weaponUnitId,
-                grip: "one_handed" as const,
-              },
-            },
+      selectedLoadout: weapon === undefined ? {} : { weapon },
       attack,
       unarmedStrike: {
         kind: "unarmedStrike",

@@ -267,7 +267,8 @@ import {
   BATTLE_TEMPORARY_HIT_POINT_CHOICES,
   BATTLE_TURN_START_HEROIC_INSPIRATION_CHOICES,
   ATTACK_OUTCOME_POINT_EVENTS,
-  TRIGGERED_USE_DECISION_CHOICES,
+  TRIGGERED_USE_CHOICES,
+  USE_OR_DECLINE_CHOICES,
 } from "../battle-state-execution.ts";
 import {
   ATTACK_PRESENTATION_SIMPLE_JOIN_ISSUE_REASONS,
@@ -2604,6 +2605,15 @@ const BattleAttackOutcomePointSchema = Schema.Struct({
   outcome: Schema.Literals(ATTACK_OUTCOME_POINT_EVENTS),
 });
 
+const BattleTriggeredUseOrderOptionSchema = Schema.Struct({
+  useRef: BattleProcedureExecutionRef,
+  actorId: CombatantId,
+  label: Schema.String,
+});
+const BattleMechanicalTriggeredUseOrderOptionSchema = Schema.Struct({
+  useRef: BattleProcedureExecutionRef,
+  actorId: CombatantId,
+});
 const SelfRestorationConditionSchema = Schema.Literals(
   SELF_RESTORATION_CONDITIONS,
 );
@@ -2689,10 +2699,36 @@ const AdditionalStructuralHolePayloadMembers = [
     useRef: BattleProcedureExecutionRef,
     actorId: CombatantId,
     point: BattleAttackOutcomePointSchema,
-    choices: Schema.Tuple([
-      Schema.Literal(TRIGGERED_USE_DECISION_CHOICES[0]),
-      Schema.Literal(TRIGGERED_USE_DECISION_CHOICES[1]),
+    choices: Schema.Union([
+      Schema.Tuple([
+        Schema.Literal(USE_OR_DECLINE_CHOICES[0]),
+        Schema.Literal(USE_OR_DECLINE_CHOICES[1]),
+      ]),
+      Schema.Tuple([
+        Schema.Literal(OPEN_HAND_TECHNIQUE_DECISION_CHOICES[0]),
+        Schema.Literal(OPEN_HAND_TECHNIQUE_DECISION_CHOICES[1]),
+        Schema.Literal(OPEN_HAND_TECHNIQUE_DECISION_CHOICES[2]),
+        Schema.Literal(OPEN_HAND_TECHNIQUE_DECISION_CHOICES[3]),
+      ]),
+      Schema.Tuple([
+        Schema.Literal(BRUTAL_STRIKE_EFFECT_DECISION_CHOICES[0]),
+        Schema.Literal(BRUTAL_STRIKE_EFFECT_DECISION_CHOICES[1]),
+        Schema.Literal(BRUTAL_STRIKE_EFFECT_DECISION_CHOICES[2]),
+      ]),
     ]),
+  }),
+  Schema.Struct({
+    ...BattleHoleBaseSchema,
+    kind: Schema.Literal("triggeredUseOrder"),
+    actorId: CombatantId,
+    point: BattleAttackOutcomePointSchema,
+    uses: Schema.TupleWithRest(
+      Schema.Tuple([
+        BattleTriggeredUseOrderOptionSchema,
+        BattleTriggeredUseOrderOptionSchema,
+      ]),
+      [BattleTriggeredUseOrderOptionSchema],
+    ),
   }),
   EndTurnOccurrenceOrderHoleSchema,
   SelfRestorationChoiceHoleSchema,
@@ -2723,6 +2759,19 @@ const AdditionalStructuralMechanicalHolePayloadMembers = [
   mechanicalBattleHoleSchemaFromLabeled(
     AdditionalStructuralHolePayloadMembers[4],
   ),
+  Schema.Struct({
+    ...BattleHoleBaseFieldsSchema,
+    kind: Schema.Literal("triggeredUseOrder"),
+    actorId: CombatantId,
+    point: BattleAttackOutcomePointSchema,
+    uses: Schema.TupleWithRest(
+      Schema.Tuple([
+        BattleMechanicalTriggeredUseOrderOptionSchema,
+        BattleMechanicalTriggeredUseOrderOptionSchema,
+      ]),
+      [BattleMechanicalTriggeredUseOrderOptionSchema],
+    ),
+  }),
   mechanicalBattleHoleSchemaFromLabeled(EndTurnOccurrenceOrderHoleSchema),
   mechanicalBattleHoleSchemaFromLabeled(SelfRestorationChoiceHoleSchema),
 ] as const;
@@ -3932,27 +3981,15 @@ const BattleHolePayloadMembers = [
     kind: Schema.Literal("unitFeatureDecision"),
     choices: Schema.Union([
       Schema.Tuple([Schema.Literal("use"), Schema.Literal("decline")]),
-      Schema.Tuple([Schema.Literal("attempt"), Schema.Literal("decline")]),
       Schema.Tuple([
         Schema.Literal(BONUS_ACTION_HEALING_MOVEMENT_ORDER_CHOICES[0]),
         Schema.Literal(BONUS_ACTION_HEALING_MOVEMENT_ORDER_CHOICES[1]),
-      ]),
-      Schema.Tuple([
-        Schema.Literal(BRUTAL_STRIKE_EFFECT_DECISION_CHOICES[0]),
-        Schema.Literal(BRUTAL_STRIKE_EFFECT_DECISION_CHOICES[1]),
-        Schema.Literal(BRUTAL_STRIKE_EFFECT_DECISION_CHOICES[2]),
       ]),
       Schema.Tuple([
         Schema.Literal(TACTICAL_MASTER_REPLACEMENT_DECISION_CHOICES[0]),
         Schema.Literal(TACTICAL_MASTER_REPLACEMENT_DECISION_CHOICES[1]),
         Schema.Literal(TACTICAL_MASTER_REPLACEMENT_DECISION_CHOICES[2]),
         Schema.Literal(TACTICAL_MASTER_REPLACEMENT_DECISION_CHOICES[3]),
-      ]),
-      Schema.Tuple([
-        Schema.Literal(OPEN_HAND_TECHNIQUE_DECISION_CHOICES[0]),
-        Schema.Literal(OPEN_HAND_TECHNIQUE_DECISION_CHOICES[1]),
-        Schema.Literal(OPEN_HAND_TECHNIQUE_DECISION_CHOICES[2]),
-        Schema.Literal(OPEN_HAND_TECHNIQUE_DECISION_CHOICES[3]),
       ]),
     ]),
   }),
@@ -5204,7 +5241,14 @@ type BattleFillEncoded =
   | {
       readonly kind: "triggeredUseDecision";
       readonly holeId: string;
-      readonly value: (typeof TRIGGERED_USE_DECISION_CHOICES)[number];
+      readonly value: (typeof TRIGGERED_USE_CHOICES)[number];
+    }
+  | {
+      readonly kind: "triggeredUseOrder";
+      readonly holeId: string;
+      readonly value: {
+        readonly useRefs: readonly [string, string, ...string[]];
+      };
     }
   | {
       readonly kind: "persistentAreaSourceTurnTranslation";
@@ -5431,10 +5475,7 @@ type BattleFillEncoded =
       readonly holeId: string;
       readonly value:
         | "use"
-        | "attempt"
         | (typeof BONUS_ACTION_HEALING_MOVEMENT_ORDER_CHOICES)[number]
-        | (typeof BRUTAL_STRIKE_EFFECT_DECISION_CHOICES)[number]
-        | (typeof OPEN_HAND_TECHNIQUE_DECISION_CHOICES)[number]
         | (typeof TACTICAL_MASTER_REPLACEMENT_DECISION_CHOICES)[number];
     }
   | {
@@ -6557,9 +6598,22 @@ export const BattleFillSchema: Schema.Codec<
       value: Schema.Literals(BATTLE_TURN_START_HEROIC_INSPIRATION_CHOICES),
     }),
     Schema.Struct({
+      kind: Schema.Literal("triggeredUseOrder"),
+      holeId: BattleHoleIdSchema,
+      value: Schema.Struct({
+        useRefs: Schema.TupleWithRest(
+          Schema.Tuple([
+            BattleProcedureExecutionRef,
+            BattleProcedureExecutionRef,
+          ]),
+          [BattleProcedureExecutionRef],
+        ),
+      }),
+    }),
+    Schema.Struct({
       kind: Schema.Literal("triggeredUseDecision"),
       holeId: BattleHoleIdSchema,
-      value: Schema.Literals(TRIGGERED_USE_DECISION_CHOICES),
+      value: Schema.Literals(TRIGGERED_USE_CHOICES),
     }),
     Schema.Struct({
       kind: Schema.Literal("persistentAreaSourceTurnTranslation"),
@@ -6677,10 +6731,7 @@ export const BattleFillSchema: Schema.Codec<
       holeId: BattleHoleIdSchema,
       value: Schema.Literals([
         "use",
-        "attempt",
         ...BONUS_ACTION_HEALING_MOVEMENT_ORDER_CHOICES,
-        ...BRUTAL_STRIKE_EFFECT_DECISION_CHOICES,
-        ...OPEN_HAND_TECHNIQUE_DECISION_CHOICES,
         ...TACTICAL_MASTER_REPLACEMENT_DECISION_CHOICES,
       ]),
     }),
@@ -9696,6 +9747,8 @@ function serializedBattleHoleExecutionReferences(
         source(value.sourceProcedureRef, value.sourceTurn.actorId),
       ],
       triggeredUseDecision: (value) => [source(value.useRef, value.actorId)],
+      triggeredUseOrder: (value) =>
+        value.uses.map((use) => source(use.useRef, use.actorId)),
       statBlockRechargeRoll: (value) =>
         value.rechargeTargets.map((ref) => owned(ref, value.combatantId)),
       spellcastingAbilityCheck: (value) => {
