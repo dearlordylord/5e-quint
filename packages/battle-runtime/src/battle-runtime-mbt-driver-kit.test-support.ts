@@ -18632,7 +18632,8 @@ function reducerRouteHolesFromRuntimeHole(
   if (hole.kind === "targetChoice") return ["targetChoice"];
   if (hole.kind === "unitFeatureDecision") return ["unitFeatureDecision"];
   if (hole.kind === "triggeredUseDecision") return ["triggeredUseDecision"];
-  if (hole.kind === "triggeredUseOrder") return ["triggeredUseOrder"];
+  if (hole.kind === "simultaneousEffectOrder")
+    return ["simultaneousEffectOrder"];
   if (hole.kind === "wildShapeEquipmentDisposition") {
     return ["wildShapeEquipmentDisposition"];
   }
@@ -18970,9 +18971,9 @@ function projectHole(hole: BattleHole): readonly MbtHole[] {
             "Generic battle runtime MBT leaves triggered use decisions to the focused Weapon Mastery witnesses.",
           );
         }),
-        Match.when({ kind: "triggeredUseOrder" }, () => {
+        Match.when({ kind: "simultaneousEffectOrder" }, () => {
           throw new Error(
-            "Generic battle runtime MBT leaves triggered use order to the focused triggered use witnesses.",
+            "Generic battle runtime MBT leaves simultaneous effect order to the focused triggered use witnesses.",
           );
         }),
         Match.exhaustive,

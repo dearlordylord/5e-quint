@@ -37,7 +37,7 @@ import {
   triggeredUseFollowUpFill,
   type ChosenTriggeredUse,
   type TriggeredUseBodyResult,
-  type TriggeredUseEntry,
+  type TriggeredUseBodyEntry,
   type TriggeredUseFollowUp,
 } from "./triggered-use-stage.ts";
 
@@ -92,7 +92,7 @@ export function brutalStrikeHitUseEntry(
     readonly fills: TriggeredUseFills;
   },
   point: BattleAttackOutcomePoint,
-): TriggeredUseEntry {
+): TriggeredUseBodyEntry {
   const useRef = input.selection.procedureRef;
   const followUps: ForcefulBlowFollowUps = {
     moveDecision: triggeredUseFollowUp(
@@ -108,6 +108,7 @@ export function brutalStrikeHitUseEntry(
     {
       useRef,
       actorId: input.selection.attackerId,
+      actsOn: [input.targetId],
       label: "Brutal Strike",
       choices: BRUTAL_STRIKE_EFFECT_DECISION_CHOICES,
     },

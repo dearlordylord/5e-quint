@@ -28,12 +28,17 @@ import {
   type DamageAmountByTypeEntry,
 } from "./damage-helpers.ts";
 
+/**
+ * The creature that makes the attack: a familiar for its companion attack, the
+ * reacting creature for a Reaction attack (whose subject's actor is the
+ * creature whose turn it is), and otherwise the subject's actor.
+ */
 export function battleAttackHostParticipantId(
   participant: BattleAttackHostSubject,
 ): CombatantId {
-  return participant.tag === "companionAttack"
-    ? participant.familiarId
-    : participant.actorId;
+  if (participant.tag === "companionAttack") return participant.familiarId;
+  if (participant.tag === "runtimeCommand") return participant.reactorId;
+  return participant.actorId;
 }
 
 export function attackDamageInterruptionFrame(input: {

@@ -29,7 +29,7 @@ import {
   testCharacterD20Statistics,
   testUnarmedStrikeDieAttack,
   triggeredUseDecisionFill,
-  triggeredUseOrderFill,
+  simultaneousEffectOrderFill,
   battleResolutionHolesForTest,
   unitLibrary,
   type BattleFill,
@@ -582,10 +582,10 @@ function openHandTechniqueHitWindow(session = openHandTechniqueBattle()): {
   const order =
     atHit.tag === "needsHoles"
       ? battleResolutionHolesForTest(atHit).find(
-          (hole) => hole.kind === "triggeredUseOrder",
+          (hole) => hole.kind === "simultaneousEffectOrder",
         )
       : undefined;
-  if (order !== undefined) hitFills.push(triggeredUseOrderFill(order));
+  if (order !== undefined) hitFills.push(simultaneousEffectOrderFill(order));
   const decision = requireHole(
     resolveBattleSubject({
       state: activated.state,
