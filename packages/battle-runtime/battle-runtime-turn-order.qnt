@@ -234,6 +234,9 @@ module battleRuntimeTurnOrder {
     }
 
   pure def endOfCasterNextTurnExpiresAtRound(state: BattleState, source: Actor): int =
-    if (currentActor(state) == source) state.initiative.round + 1 else state.initiative.round
+    if (state.initiative.stillToAct.waiting.foldl(false, (found, actor) => found or actor == source))
+      state.initiative.round
+    else
+      state.initiative.round + 1
 
 }

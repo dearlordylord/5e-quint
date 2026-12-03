@@ -78,6 +78,19 @@ module battleRuntimeTurnOrderTests {
     }
   }
 
+  run test_caster_next_turn_deadline_during_source_turn = {
+    assert(endOfCasterNextTurnExpiresAtRound(initialState, Fighter) == 2)
+  }
+
+  run test_caster_next_turn_deadline_while_source_is_waiting = {
+    assert(endOfCasterNextTurnExpiresAtRound(initialState, Goblin) == 1)
+  }
+
+  run test_caster_next_turn_deadline_after_source_has_acted = {
+    val afterSourceTurn = { ...initialState, initiative: nextInitiative(initialState.initiative) }
+    assert(endOfCasterNextTurnExpiresAtRound(afterSourceTurn, Fighter) == 2)
+  }
+
   run test_generic_initiative_rejects_empty_input_queue = {
     all {
       assert(initiativeStillToActFromInput([]) == InitiativeStillToActRejectedEmpty),
