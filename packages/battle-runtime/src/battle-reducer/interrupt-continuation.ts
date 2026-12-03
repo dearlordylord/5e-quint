@@ -64,7 +64,8 @@ import {
   attackDamageContinuationConcentrationFrame,
   attackDamageContinuationRepeatSaveFrame,
   openAfterDamageSequenceInterruptWindow,
-  openPrimaryAttackAfterDamageSequenceInterruptWindow,
+  openAttackFollowUpAfterDamageSequenceInterruptWindow,
+  resolveAfterDamageAttackFollowUp,
   resumeMarkedSecondaryAfterPrimary,
 } from "./interrupt-execution.ts";
 import { resolveMoveAfterMovement } from "./movement-procedures.ts";
@@ -118,12 +119,13 @@ export function resumeInterruptedProcedure(
           : handledInterruptTrigger,
     });
   }
-  if (continuation.kind === "afterDamageSequenceWithPrimaryAttackFollowUp") {
-    return openPrimaryAttackAfterDamageSequenceInterruptWindow({
+  if (continuation.kind === "afterDamageSequenceWithAttackFollowUp") {
+    return openAttackFollowUpAfterDamageSequenceInterruptWindow({
       state,
       subject: continuation.subject,
       firstTargetId: continuation.firstTargetId,
       attack: continuation.attack,
+      followUp: continuation.followUp,
       fills: continuation.fills,
       events: continuation.events,
       ...optionalProperty(
@@ -146,6 +148,7 @@ export function resumeInterruptedProcedure(
       subject: continuation.subject,
       firstTargetId: continuation.firstTargetId,
       attack: continuation.attack,
+      cleaveSource: continuation.cleaveSource,
       fills: continuation.fills,
       handledInterruptTrigger:
         handledInterruptTrigger === "afterDamage"
@@ -642,6 +645,30 @@ export class InterruptContinuationExecution {
       attackResolvers: this.attackResolvers,
     });
   }
+
+  resolveAttackFollowUp(input: {
+    readonly state: BattleState;
+    readonly frame: Extract<
+      BattleInterruptFrame,
+      { readonly kind: "attackFollowUp" }
+    >;
+    readonly fills: readonly BattleFill[];
+  }): BattleResolutionResult {
+    return resolveAfterDamageAttackFollowUp(
+      {
+        ...input.state,
+        interruptStack: input.state.interruptStack.slice(0, -1),
+      },
+      {
+        ...input.frame,
+        continuation: {
+          ...input.frame.continuation,
+          fills: [...input.frame.continuation.fills, ...input.fills],
+        },
+      },
+      this.attackResolvers,
+    );
+  }
 }
 
 type ActiveInterruptContinuationResolution =
@@ -655,6 +682,7 @@ type ActiveInterruptContinuationResolution =
         | { readonly kind: "attackDamageContinuationWeaponMastery" }
         | { readonly kind: "attackDamageContinuationCunningStrike" }
         | { readonly kind: "markedSecondaryAfterPrimary" }
+        | { readonly kind: "attackFollowUp" }
         | { readonly kind: "replayContinuation" }
       >;
     }
@@ -720,6 +748,21 @@ export function resolveActiveInterruptContinuation(input: {
               input.state,
               "staleSubject",
               "The secondary damage belongs to the paid primary procedure.",
+            ),
+      ),
+    ),
+    byInterruptFrameKind("attackFollowUp", (frame) =>
+      activeContinuationResult(
+        sameBattleSubject(input.subject, frame.continuation.subject)
+          ? input.execution.resolveAttackFollowUp({
+              state: input.state,
+              frame,
+              fills: input.fills,
+            })
+          : invalidResult(
+              input.state,
+              "staleSubject",
+              "The attack follow-up belongs to the accepted attack.",
             ),
       ),
     ),
@@ -1035,20 +1078,35 @@ function openAttackDamageAfterDamageSequence(input: {
   } as const;
   return Match.value(continuation.continuation).pipe(
     byAttackDamageContinuationKind("primaryAttackDamage", (primary) =>
-      openPrimaryAttackAfterDamageSequenceInterruptWindow({
+      openAttackFollowUpAfterDamageSequenceInterruptWindow({
         ...common,
         firstTargetId: continuation.target.combatantId,
         attack: primary.attack,
+        followUp: { kind: "primary", hit: primary.primaryHit },
         fills: primary.fills,
         attackResolvers: input.attackResolvers,
       }),
     ),
-    byAttackDamageContinuationKind("damageOnly", (settled) =>
-      openAfterDamageSequenceInterruptWindow({
+    byAttackDamageContinuationKind("damageOnly", (settled) => {
+      const followUp = settled.additionalAttackFollowUp;
+      if (followUp !== undefined) {
+        return openAttackFollowUpAfterDamageSequenceInterruptWindow({
+          ...common,
+          firstTargetId:
+            followUp.kind === "cleaveAfterHordeBreaker"
+              ? continuation.target.combatantId
+              : followUp.firstTargetId,
+          attack: followUp.attack,
+          fills: followUp.fills,
+          followUp: { kind: followUp.kind },
+          attackResolvers: input.attackResolvers,
+        });
+      }
+      return openAfterDamageSequenceInterruptWindow({
         ...common,
         ...optionalProperty("shovePushes", settled.shovePushes),
-      }),
-    ),
+      });
+    }),
     Match.exhaustive,
   );
 }

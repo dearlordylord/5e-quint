@@ -11,11 +11,6 @@ import type {
   BattleState,
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
-import {
-  HUNTERS_PREY_HORDE_BREAKER_DAMAGE_HOLE_ID,
-  WEAPON_MASTERY_CLEAVE_DAMAGE_HOLE_ID,
-} from "./domain-constants.ts";
-import { sourceDamageRollPenaltyRollFillMatchesDamageRoll } from "./damage-helpers.ts";
 
 export type BattleAttackContinuationResolutionInput = {
   readonly state: BattleState;
@@ -31,7 +26,9 @@ export type BattleAttackResolvers = {
     input: AttackBattleResolutionInput,
   ) => BattleResolutionResult;
   readonly resolveWeaponMasteryCleaveContinuation: (
-    input: BattleAttackContinuationResolutionInput,
+    input: BattleAttackContinuationResolutionInput & {
+      readonly cleaveSource: "primary" | "hordeBreaker";
+    },
   ) => BattleResolutionResult;
   readonly resolveHuntersPreyHordeBreakerContinuation: (
     input: BattleAttackContinuationResolutionInput,
@@ -59,32 +56,15 @@ export function resolveAttackFollowUpContinuations(
     | "resolveWeaponMasteryCleaveContinuation"
     | "resolveHuntersPreyHordeBreakerContinuation"
   >,
-  input: BattleAttackContinuationResolutionInput,
+  input: BattleAttackContinuationResolutionInput & {
+    readonly primaryHit: boolean;
+  },
 ): BattleResolutionResult {
-  const cleave = attackResolvers.resolveWeaponMasteryCleaveContinuation({
-    ...input,
-    fills: input.fills.filter(
-      (fill) =>
-        fill.kind !== "rolledDice" ||
-        !sourceDamageRollPenaltyRollFillMatchesDamageRoll(
-          fill,
-          HUNTERS_PREY_HORDE_BREAKER_DAMAGE_HOLE_ID,
-        ),
-    ),
-  });
-  if (cleave.tag !== "resolved") {
-    return cleave;
+  if (!input.primaryHit) {
+    return attackResolvers.resolveHuntersPreyHordeBreakerContinuation(input);
   }
-  return attackResolvers.resolveHuntersPreyHordeBreakerContinuation({
+  return attackResolvers.resolveWeaponMasteryCleaveContinuation({
     ...input,
-    state: cleave.state,
-    fills: input.fills.filter(
-      (fill) =>
-        fill.kind !== "rolledDice" ||
-        !sourceDamageRollPenaltyRollFillMatchesDamageRoll(
-          fill,
-          WEAPON_MASTERY_CLEAVE_DAMAGE_HOLE_ID,
-        ),
-    ),
+    cleaveSource: "primary",
   });
 }

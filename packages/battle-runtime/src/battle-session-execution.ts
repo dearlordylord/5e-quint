@@ -315,6 +315,10 @@ function battleCurrentContinuation(state: BattleRuntimeSession["state"]): {
       subject: continuation.subject,
       fills: continuation.deferredMarkedSecondary.lifecycleFills,
     })),
+    Match.when({ kind: "attackFollowUp" }, ({ continuation }) => ({
+      subject: continuation.subject,
+      fills: [],
+    })),
     Match.when(
       { kind: "attackDamageContinuationRepeatSave" },
       attackDamageContinuation,

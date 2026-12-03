@@ -893,10 +893,36 @@ export type BattleWeaponMasteryDamageOutcome =
   BattleWeaponMasteryDamageOutcomePointSource & {
     readonly attack: BoundCharacterWeaponAttackActionOption;
   };
+export type BattleAdditionalAttackFollowUp = {
+  readonly attack: BoundCharacterWeaponAttackActionOption;
+  readonly fills: readonly BattleFill[];
+} & (
+  | { readonly kind: "cleaveAfterHordeBreaker" }
+  | {
+      readonly kind: "hordeBreakerAfterCleave";
+      readonly firstTargetId: CombatantId;
+    }
+);
+export type BattleAttackFollowUpRoute =
+  | { readonly kind: "primary"; readonly hit: boolean }
+  | { readonly kind: "cleaveAfterHordeBreaker" }
+  | { readonly kind: "hordeBreakerAfterCleave" };
+export type BattleAttackFollowUp = {
+  readonly subject: BattleAttackHostSubject;
+  readonly firstTargetId: CombatantId;
+  readonly attack: BoundSupportedAttackActionOption;
+  readonly followUp: BattleAttackFollowUpRoute;
+  readonly fills: readonly BattleFill[];
+};
+export type BattleAttackFollowUpFrame = {
+  readonly kind: "attackFollowUp";
+  readonly continuation: BattleAttackFollowUp;
+};
 type BattleDamageOnlyContinuation =
   BattleAttackDamageInterruptionContinuationFacts & {
     readonly kind: "damageOnly";
     readonly weaponMasteryDamageOutcome?: BattleWeaponMasteryDamageOutcome;
+    readonly additionalAttackFollowUp?: BattleAdditionalAttackFollowUp;
     readonly shovePushes?: ReadonlyNonEmptyArray<BattleShovePushOutcome>;
   };
 export type BattleAttackDamageInterruptionContinuation =
@@ -910,6 +936,7 @@ export type BattleAttackDamageInterruptionContinuation =
        * copied here.
        */
       readonly attack: BoundSupportedAttackActionOption;
+      readonly primaryHit: boolean;
       readonly fills: readonly BattleFill[];
     });
 export type BattleAttackDamageInterruptionFrame = {
@@ -1081,23 +1108,20 @@ export type BattleInterruptedProcedure = BattleAcceptedSubjectReplayEvidence &
         readonly objectIgnitions: readonly BattleObjectIgnitionOutcome[];
         readonly droppedObjects: readonly BattleDroppedObjectOutcome[];
       }
-    | {
-        readonly kind: "afterDamageSequenceWithPrimaryAttackFollowUp";
-        readonly subject: BattleAttackHostSubject;
-        readonly firstTargetId: CombatantId;
-        readonly attack: BoundSupportedAttackActionOption;
-        readonly fills: readonly BattleFill[];
+    | (BattleAttackFollowUp & {
+        readonly kind: "afterDamageSequenceWithAttackFollowUp";
         readonly deferredMarkedSecondary?: BattleDeferredMarkedSecondaryDamage;
         readonly events: readonly BattleAfterDamageEvent[];
         readonly objectDamages: readonly BattleObjectDamageOutcome[];
         readonly objectIgnitions: readonly BattleObjectIgnitionOutcome[];
         readonly droppedObjects: readonly BattleDroppedObjectOutcome[];
-      }
+      })
     | {
         readonly kind: "weaponMasteryCleave";
         readonly subject: BattleAttackHostSubject;
         readonly firstTargetId: CombatantId;
         readonly attack: BoundSupportedAttackActionOption;
+        readonly cleaveSource: "primary" | "hordeBreaker";
         readonly fills: readonly BattleFill[];
       }
     | {
@@ -1558,6 +1582,7 @@ export type BattleInterruptFrame =
   | BattleAttackDamageContinuationMarkedSecondaryFrame
   | BattleAttackDamageContinuationWeaponMasteryFrame
   | BattleAttackDamageContinuationCunningStrikeFrame
+  | BattleAttackFollowUpFrame
   | BattleMarkedSecondaryAfterPrimaryFrame;
 export type BattleInterruptCheckpointFrame = Extract<
   BattleInterruptFrame,
@@ -1683,7 +1708,7 @@ export type BattleAfterDamageSequence = Extract<
   {
     readonly kind:
       | "afterDamageSequence"
-      | "afterDamageSequenceWithPrimaryAttackFollowUp";
+      | "afterDamageSequenceWithAttackFollowUp";
   }
 >;
 export type BattleMarkedSecondaryAfterPrimaryFrame = {

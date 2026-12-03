@@ -133,7 +133,7 @@ export function interruptedProcedureSubject(
       { kind: "replay" },
       { kind: "resolved" },
       { kind: "afterDamageSequence" },
-      { kind: "afterDamageSequenceWithPrimaryAttackFollowUp" },
+      { kind: "afterDamageSequenceWithAttackFollowUp" },
       { kind: "weaponMasteryCleave" },
       { kind: "huntersPreyHordeBreaker" },
       { kind: "movement" },

@@ -267,9 +267,8 @@ function thrownWeaponAttackIsInterrupted(input: {
   readonly source: ThrownWeaponDropSource;
 }): boolean {
   return input.state.interruptStack.some((frame) => {
-    const procedure = interruptFrameProcedure(frame);
-    if (procedure === undefined) return false;
-    const subject = interruptedProcedureSubject(procedure);
+    const subject = interruptFrameSubject(frame);
+    if (subject === undefined) return false;
     return (
       subjectNamesAttack(subject, input.actorId, input.source.procedureRef) ||
       subjectHostsWeaponAttack(
@@ -301,13 +300,14 @@ function subjectHostsWeaponAttack(
   );
 }
 
-/** The procedure an interrupt frame resumes, if it resumes one. */
-function interruptFrameProcedure(
+/** The subject an interrupt frame resumes, if it resumes one. */
+function interruptFrameSubject(
   frame: BattleInterruptFrame,
-): BattleInterruptedProcedure | undefined {
+): BattleSubject | undefined {
   return Match.value(frame).pipe(
     Match.discriminatorsExhaustive("kind")({
-      interruptCheckpoint: ({ frame: checkpoint }) => checkpoint.continuation,
+      interruptCheckpoint: ({ frame: checkpoint }) =>
+        interruptedProcedureSubject(checkpoint.continuation),
       grantedFlightEndFallCleanup: resumesNoProcedure,
       fallDamageLandingMitigation: resumesNoProcedure,
       replayContinuation: resumedContinuation,
@@ -316,6 +316,7 @@ function interruptFrameProcedure(
       attackDamageContinuationMarkedSecondary: resumedContinuation,
       attackDamageContinuationWeaponMastery: resumedContinuation,
       attackDamageContinuationCunningStrike: resumedContinuation,
+      attackFollowUp: ({ continuation }) => continuation.subject,
       markedSecondaryAfterPrimary: resumedContinuation,
     }),
   );
@@ -323,8 +324,8 @@ function interruptFrameProcedure(
 
 function resumedContinuation(frame: {
   readonly continuation: BattleInterruptedProcedure;
-}): BattleInterruptedProcedure {
-  return frame.continuation;
+}): BattleSubject {
+  return interruptedProcedureSubject(frame.continuation);
 }
 
 /** A fall-cleanup frame finishes a fall, not an interrupted procedure. */

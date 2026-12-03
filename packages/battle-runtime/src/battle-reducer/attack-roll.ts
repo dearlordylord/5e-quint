@@ -1052,7 +1052,7 @@ export function weaponMasteryCleaveDamageHole(
     holeId: WEAPON_MASTERY_CLEAVE_DAMAGE_HOLE_ID,
     holeInstanceKey: WEAPON_MASTERY_CLEAVE_DAMAGE_HOLE_INSTANCE,
     label: `Cleave damage (${expression})`,
-    attack,
+    attack: unboundAttackActionOption(attack),
     critical,
     damageDice: attackDamageDiceRequest({ attack, critical, attackRoll }),
     ...(damageDieFloorProcedureRefs === null

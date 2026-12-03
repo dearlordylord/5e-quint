@@ -947,7 +947,7 @@ describe("Dragonborn Breath Weapon runtime", () => {
         if (
           checkpoint?.kind !== "interruptCheckpoint" ||
           checkpoint.frame.continuation.kind !==
-            "afterDamageSequenceWithPrimaryAttackFollowUp" ||
+            "afterDamageSequenceWithAttackFollowUp" ||
           checkpoint.frame.continuation.deferredMarkedSecondary === undefined
         )
           throw new Error(
@@ -1019,7 +1019,7 @@ describe("Dragonborn Breath Weapon runtime", () => {
         if (
           forgedFrame?.kind !== "interruptCheckpoint" ||
           forgedFrame.frame.continuation.kind !==
-            "afterDamageSequenceWithPrimaryAttackFollowUp" ||
+            "afterDamageSequenceWithAttackFollowUp" ||
           forgedFrame.frame.continuation.deferredMarkedSecondary === undefined
         )
           throw new Error("Expected the saved marked roll.");

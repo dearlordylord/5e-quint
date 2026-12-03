@@ -35,7 +35,7 @@ import {
 export const HORDE_HIT = { total: 18, naturalD20: 15 } as const;
 const HORDE_MISS = { total: 1, naturalD20: 1 } as const;
 
-export function hordeBreakerWeaponAttack(input: {
+type HordeBreakerWeaponAttackInput = {
   readonly weaponId: string;
   readonly masteryId: string;
   readonly tactical?: true;
@@ -45,7 +45,11 @@ export function hordeBreakerWeaponAttack(input: {
     readonly ranger: CharacterId;
     readonly bard: CharacterId;
   };
-}) {
+};
+
+export function primaryWeaponAttackWithHordeBreaker(
+  input: HordeBreakerWeaponAttackInput,
+) {
   const weapon = unitId(input.weaponId);
   const cuttingWords = cuttingWordsDamageOnlyUnit();
   const combatants: Parameters<
@@ -127,6 +131,12 @@ export function hordeBreakerWeaponAttack(input: {
       ]
     : primarySetup;
   const primaryRoll = requireHole(resolve(beforePrimary), "attackRoll");
+  return { session, subject, selection, resolve, beforePrimary, primaryRoll };
+}
+
+export function hordeBreakerWeaponAttack(input: HordeBreakerWeaponAttackInput) {
+  const { session, subject, selection, resolve, beforePrimary, primaryRoll } =
+    primaryWeaponAttackWithHordeBreaker(input);
   const afterPrimary = [
     ...beforePrimary,
     attackRollFill(primaryRoll, HORDE_MISS),

@@ -6,6 +6,8 @@ import { needsHolesResult } from "./needs-holes-result.ts";
 import {
   DURABLE_CONTINUATION_CHECKPOINT_BOUNDARY,
   type BattleAfterDamageSequence,
+  type BattleAttackFollowUpRoute,
+  type BattleAttackFollowUpFrame,
   type BattleMarkedSecondaryAfterPrimaryFrame,
   type BattleShovePushOutcome,
 } from "../battle-state-execution.ts";
@@ -14,6 +16,7 @@ import {
   checkpointWithAcceptedSubjectReplayEvidence,
   interruptedProcedureSubject,
   stateForSubjectContinuation,
+  subjectContinuationPhaseFor,
 } from "./subject-continuation-phase.ts";
 import type { BoundSupportedAttackActionOption } from "../battle-action-options.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.REACTION.OFFER_DECLINE_RESUME
@@ -226,10 +229,11 @@ type AfterDamageSequenceContinuation =
       readonly shovePushes?: ReadonlyNonEmptyArray<BattleShovePushOutcome>;
     }
   | {
-      readonly kind: "primaryAttackFollowUp";
+      readonly kind: "attackFollowUp";
       readonly subject: BattleAttackHostSubject;
       readonly firstTargetId: CombatantId;
       readonly attack: BoundSupportedAttackActionOption;
+      readonly followUp: BattleAttackFollowUpRoute;
       readonly fills: readonly BattleFill[];
       readonly attackResolvers: BattleAttackResolvers;
     };
@@ -277,11 +281,12 @@ export function openAfterDamageSequenceInterruptWindow(input: {
   });
 }
 
-export function openPrimaryAttackAfterDamageSequenceInterruptWindow(input: {
+export function openAttackFollowUpAfterDamageSequenceInterruptWindow(input: {
   readonly state: BattleState;
   readonly subject: BattleAttackHostSubject;
   readonly firstTargetId: CombatantId;
   readonly attack: BoundSupportedAttackActionOption;
+  readonly followUp: BattleAttackFollowUpRoute;
   readonly fills: readonly BattleFill[];
   readonly events: readonly BattleAfterDamageEvent[];
   readonly deferredMarkedSecondary?: BattleDeferredMarkedSecondaryDamage;
@@ -292,10 +297,11 @@ export function openPrimaryAttackAfterDamageSequenceInterruptWindow(input: {
   readonly attackResolvers: BattleAttackResolvers;
 }): BattleResolutionResult {
   const continuation = {
-    kind: "primaryAttackFollowUp" as const,
+    kind: "attackFollowUp" as const,
     subject: input.subject,
     firstTargetId: input.firstTargetId,
     attack: input.attack,
+    followUp: input.followUp,
     fills: input.fills,
     attackResolvers: input.attackResolvers,
   };
@@ -340,20 +346,21 @@ function openAfterDamageSequenceInterruptWindowInternal(
         ...nonEmptyArrayProperty("droppedObjects", input.droppedObjects),
         ...optionalProperty("shovePushes", continuation.shovePushes),
       })),
-      byAfterDamageSequenceContinuationKind(
-        "primaryAttackFollowUp",
-        (continuation) =>
-          resolveAttackFollowUpContinuations(continuation.attackResolvers, {
-            state: input.state,
-            subject: continuation.subject,
-            firstTargetId: continuation.firstTargetId,
-            attack: continuation.attack,
-            fills: continuation.fills,
-            handledInterruptTrigger:
-              input.handledInterruptTrigger === "afterDamage"
-                ? undefined
-                : input.handledInterruptTrigger,
-          }),
+      byAfterDamageSequenceContinuationKind("attackFollowUp", (continuation) =>
+        resolveAfterDamageAttackFollowUp(
+          input.state,
+          {
+            kind: "attackFollowUp",
+            continuation: {
+              subject: continuation.subject,
+              firstTargetId: continuation.firstTargetId,
+              attack: continuation.attack,
+              followUp: continuation.followUp,
+              fills: continuation.fills,
+            },
+          },
+          continuation.attackResolvers,
+        ),
       ),
       Match.exhaustive,
     );
@@ -379,6 +386,58 @@ function openAfterDamageSequenceInterruptWindowInternal(
   );
 }
 
+export function resolveAfterDamageAttackFollowUp(
+  state: BattleState,
+  frame: BattleAttackFollowUpFrame,
+  attackResolvers: BattleAttackResolvers,
+): BattleResolutionResult {
+  const { followUp, ...continuation } = frame.continuation;
+  const common = {
+    ...continuation,
+    state,
+    handledInterruptTrigger: undefined,
+  };
+  const result = Match.value(followUp).pipe(
+    Match.when({ kind: "primary" }, ({ hit }) =>
+      resolveAttackFollowUpContinuations(attackResolvers, {
+        ...common,
+        primaryHit: hit,
+      }),
+    ),
+    Match.when({ kind: "cleaveAfterHordeBreaker" }, () =>
+      attackResolvers.resolveWeaponMasteryCleaveContinuation({
+        ...common,
+        cleaveSource: "hordeBreaker",
+      }),
+    ),
+    Match.when({ kind: "hordeBreakerAfterCleave" }, () =>
+      attackResolvers.resolveHuntersPreyHordeBreakerContinuation(common),
+    ),
+    Match.exhaustive,
+  );
+  if (
+    result.tag !== "needsHoles" ||
+    result.frontier.kind !== "holes" ||
+    result.checkpointBoundary !== undefined ||
+    result.state.interruptStack.length !== state.interruptStack.length
+  ) {
+    return result;
+  }
+  return needsHolesResult(
+    {
+      ...state,
+      subjectResolutionPhase: subjectContinuationPhaseFor(
+        state,
+        continuation.subject,
+      ),
+      interruptStack: [...state.interruptStack, frame],
+    },
+    continuation.subject,
+    result.frontier.holes,
+    DURABLE_CONTINUATION_CHECKPOINT_BOUNDARY,
+  );
+}
+
 function retainedAfterDamageSequence(
   input: AfterDamageSequenceWindowInput,
   events: readonly BattleAfterDamageEvent[],
@@ -397,24 +456,22 @@ function retainedAfterDamageSequence(
       droppedObjects: input.droppedObjects,
       ...optionalProperty("shovePushes", continuation.shovePushes),
     })),
-    byAfterDamageSequenceContinuationKind(
-      "primaryAttackFollowUp",
-      (continuation) => ({
-        kind: "afterDamageSequenceWithPrimaryAttackFollowUp" as const,
-        subject: continuation.subject,
-        firstTargetId: continuation.firstTargetId,
-        attack: continuation.attack,
-        fills: continuation.fills,
-        events,
-        ...optionalProperty(
-          "deferredMarkedSecondary",
-          input.deferredMarkedSecondary,
-        ),
-        objectDamages: input.objectDamages,
-        objectIgnitions: input.objectIgnitions,
-        droppedObjects: input.droppedObjects,
-      }),
-    ),
+    byAfterDamageSequenceContinuationKind("attackFollowUp", (continuation) => ({
+      kind: "afterDamageSequenceWithAttackFollowUp" as const,
+      subject: continuation.subject,
+      firstTargetId: continuation.firstTargetId,
+      attack: continuation.attack,
+      followUp: continuation.followUp,
+      fills: continuation.fills,
+      events,
+      ...optionalProperty(
+        "deferredMarkedSecondary",
+        input.deferredMarkedSecondary,
+      ),
+      objectDamages: input.objectDamages,
+      objectIgnitions: input.objectIgnitions,
+      droppedObjects: input.droppedObjects,
+    })),
     Match.exhaustive,
   );
 }
@@ -481,7 +538,7 @@ export function resumeMarkedSecondaryAfterPrimary(
           subject: continuation.subject,
           ...optionalProperty("shovePushes", continuation.shovePushes),
         }
-      : { ...continuation, kind: "primaryAttackFollowUp", attackResolvers };
+      : { ...continuation, kind: "attackFollowUp", attackResolvers };
   return resolveMarkedSecondaryAfterPrimary(
     {
       ...continuation,

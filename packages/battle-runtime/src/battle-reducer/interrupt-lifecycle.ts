@@ -918,7 +918,7 @@ function appendObjectOutcomesToContinuation<
   }
   if (
     continuation.kind === "afterDamageSequence" ||
-    continuation.kind === "afterDamageSequenceWithPrimaryAttackFollowUp" ||
+    continuation.kind === "afterDamageSequenceWithAttackFollowUp" ||
     continuation.kind === "movementThenAfterDamageSequence"
   ) {
     return {

@@ -16,26 +16,236 @@ import { battleObjectId } from "./identity.ts";
 import {
   HORDE_HIT,
   hordeBreakerWeaponAttack,
+  primaryWeaponAttackWithHordeBreaker,
 } from "./horde-breaker-weapon-mastery.test-support.ts";
 import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import {
+  attackExecutionSelectionForSubjectForTest,
   attackRollFill,
+  attackTargetSpatialFact,
   battleFrontierInterruptDecisionForState,
   battleProcedureExecutionRefForTest,
   damageRollFillWithGroups,
   goblinId,
   hasCondition,
   interruptDecisionFill,
+  reactionModifierChoice,
   requireHole,
   requireResolved,
   resolveBattleInterrupt,
   resolveBattleSubject,
+  rolledDiceGroup,
   savingThrowOutcomeFill,
   skeletonId,
+  targetFill,
   triggeredUseDecisionFill,
   unitFeatureDecisionFill,
   wizardId,
 } from "./battle-runtime.test-support.ts";
+
+test("a Greataxe miss offers Horde Breaker and the follow-up hit enables Cleave", () => {
+  const { resolve, subject, targetedHorde } = hordeBreakerWeaponAttack({
+    weaponId: "weapon_greataxe",
+    masteryId: "mastery_cleave",
+  });
+  const roll = requireHole(resolve(targetedHorde), "attackRoll");
+  const hit = [...targetedHorde, attackRollFill(roll, HORDE_HIT)];
+  const damage = requireHole(resolve(hit), "rolledDice");
+  const hordeDamage = [...hit, damageRollFillWithGroups(damage, [[2]])];
+  const cleave = requireHole(resolve(hordeDamage), "unitFeatureDecision");
+  expect(cleave.label).toBe("Use Cleave");
+  expect(
+    resolve([
+      ...targetedHorde,
+      attackRollFill(roll, { total: 1, naturalD20: 1 }),
+      unitFeatureDecisionFill(cleave, "use"),
+    ]),
+  ).toMatchObject({
+    tag: "invalid",
+    message: "Cleave fills require an eligible Horde Breaker hit.",
+  });
+  const use = [...hordeDamage, unitFeatureDecisionFill(cleave, "use")];
+  const target = requireHole(resolve(use), "targetChoice");
+  expect(target.choices).toContain(wizardId);
+  expect(target.choices).not.toContain(skeletonId);
+  const targetSelection = attackExecutionSelectionForSubjectForTest(subject);
+  const adjacentTo = (firstTargetId: typeof skeletonId) =>
+    targetFill(target, wizardId, [
+      attackTargetSpatialFact(subject.actorId, wizardId, targetSelection),
+      {
+        kind: "cleaveSecondTargetWithin5FeetOfFirstTarget",
+        attackerId: subject.actorId,
+        firstTargetId,
+        secondTargetId: wizardId,
+      },
+    ]);
+  expect(resolve([...use, adjacentTo(goblinId)])).toMatchObject({
+    tag: "invalid",
+  });
+  const targetedCleave = [...use, adjacentTo(skeletonId)];
+  const cleaveRoll = requireHole(resolve(targetedCleave), "attackRoll");
+  const cleaveHit = [...targetedCleave, attackRollFill(cleaveRoll, HORDE_HIT)];
+  const cleaveDamage = requireHole(resolve(cleaveHit), "rolledDice");
+  const complete = requireResolved(
+    resolve([...cleaveHit, damageRollFillWithGroups(cleaveDamage, [[2]])]),
+  );
+  expect(
+    complete.state.currentTurnResources
+      .weaponMasteryCleaveAttackersUsedThisTurn,
+  ).toEqual([subject.actorId]);
+  expect(
+    complete.state.currentTurnResources.huntersPreyHordeBreakerUsedThisTurn,
+  ).toHaveLength(1);
+});
+
+test("a saved Horde Breaker hit enables Cleave after a Reaction prevents all damage", () => {
+  const { session, subject, resolve, targetedHorde } = hordeBreakerWeaponAttack(
+    {
+      weaponId: "weapon_greataxe",
+      masteryId: "mastery_cleave",
+      reaction: true,
+    },
+  );
+  const roll = requireHole(resolve(targetedHorde), "attackRoll");
+  const hit = [...targetedHorde, attackRollFill(roll, HORDE_HIT)];
+  const damage = requireHole(resolve(hit), "rolledDice");
+  const attackFills = [...hit, damageRollFillWithGroups(damage, [[1]])];
+  const reopen = (
+    current: typeof session,
+    transaction: BattlePendingTransaction | null,
+  ) => {
+    const archive = retainBattleRuntimeContinuation(current, transaction);
+    if (Result.isFailure(archive)) throw new Error(archive.failure);
+    const restored = restoreBattleRuntimeContinuation(archive.success);
+    if (Result.isFailure(restored)) throw new Error(restored.failure);
+    return restored.success;
+  };
+  let currentSession = session;
+  let transaction: BattlePendingTransaction | null = null;
+  for (const fill of attackFills) {
+    const result = settleBattleRuntimeTransaction({
+      session: currentSession,
+      transaction,
+      operation: { kind: "ordinarySubject", subject, fills: [fill] },
+    });
+    if (result.tag !== "needsHoles")
+      throw new Error("Expected the Horde Breaker transaction to remain open.");
+    currentSession = result.resolution.session;
+    transaction = result.transaction;
+  }
+  const saved = reopen(currentSession, transaction);
+  const frontier = battleFrontierInterruptDecisionForState(saved.session.state);
+  if (frontier === null || frontier.trigger !== "attackDamage")
+    throw new Error("Expected the saved Horde Breaker damage Reaction.");
+  const reduction = reactionModifierChoice(
+    frontier.choices,
+    "Cutting Words",
+    "damageRollReduction",
+  );
+  const [reductionHole] = reduction.initialHoles;
+  if (reductionHole === undefined)
+    throw new Error("Expected the reduction roll.");
+  const resumed = settleBattleRuntimeTransaction({
+    ...saved,
+    operation: {
+      kind: "interruptDecision",
+      fill: interruptDecisionFill(frontier.decisionHole, {
+        kind: "resolve",
+        responderId: wizardId,
+        choice: {
+          kind: "reactionRollOrDamageReduction",
+          procedureRef: reduction.modifier.procedureRef,
+          modifierKind: "damageRollReduction",
+          fills: [
+            {
+              kind: "rolledDice",
+              holeId: reductionHole.holeId,
+              value: [rolledDiceGroup([6])],
+            },
+          ],
+        },
+      }),
+    },
+  });
+  if (
+    resumed.tag !== "needsHoles" ||
+    resumed.resolution.envelope.frontier.kind !== "holes"
+  )
+    throw new Error("Expected Cleave after zero damage.");
+  const cleave = resumed.resolution.envelope.frontier.holes.find(
+    (hole) => hole.kind === "unitFeatureDecision",
+  );
+  expect(cleave?.label).toBe("Use Cleave");
+  if (cleave === undefined) throw new Error("Expected the Cleave decision.");
+  const pending = reopen(resumed.resolution.session, resumed.transaction);
+  const settled = settleBattleRuntimeTransaction({
+    ...pending,
+    operation: {
+      kind: "ordinarySubject",
+      subject,
+      fills: [unitFeatureDecisionFill(cleave, "decline")],
+    },
+  });
+  if (settled.tag !== "settled")
+    throw new Error("Expected Cleave decline to settle.");
+  expect(settled.session.state.combatants.get(skeletonId)?.hp).toBe(10);
+  expect(
+    settled.session.state.currentTurnResources
+      .huntersPreyHordeBreakerUsedThisTurn,
+  ).toHaveLength(1);
+  expect(
+    settled.session.state.currentTurnResources
+      .weaponMasteryCleaveAttackersUsedThisTurn,
+  ).toEqual([]);
+});
+
+test.each(["use", "decline"] as const)(
+  "a primary Greataxe hit follows Cleave %s with Horde Breaker",
+  (choice) => {
+    const { resolve, subject, selection, beforePrimary, primaryRoll } =
+      primaryWeaponAttackWithHordeBreaker({
+        weaponId: "weapon_greataxe",
+        masteryId: "mastery_cleave",
+      });
+    const primaryHit = [
+      ...beforePrimary,
+      attackRollFill(primaryRoll, HORDE_HIT),
+    ];
+    const damage = requireHole(resolve(primaryHit), "rolledDice");
+    const firstDamage = [
+      ...primaryHit,
+      damageRollFillWithGroups(damage, [[2]]),
+    ];
+    const cleave = requireHole(resolve(firstDamage), "unitFeatureDecision");
+    expect(cleave.label).toBe("Use Cleave");
+    const decided = [...firstDamage, unitFeatureDecisionFill(cleave, choice)];
+    const afterCleave =
+      choice === "decline"
+        ? resolve(decided)
+        : (() => {
+            const target = requireHole(resolve(decided), "targetChoice");
+            const targeted = [
+              ...decided,
+              targetFill(target, wizardId, [
+                attackTargetSpatialFact(subject.actorId, wizardId, selection),
+                {
+                  kind: "cleaveSecondTargetWithin5FeetOfFirstTarget",
+                  attackerId: subject.actorId,
+                  firstTargetId: goblinId,
+                  secondTargetId: wizardId,
+                },
+              ]),
+            ];
+            const roll = requireHole(resolve(targeted), "attackRoll");
+            const hit = [...targeted, attackRollFill(roll, HORDE_HIT)];
+            const damage = requireHole(resolve(hit), "rolledDice");
+            return resolve([...hit, damageRollFillWithGroups(damage, [[2]])]);
+          })();
+    expect(requireHole(afterCleave, "unitFeatureDecision").label).toBe(
+      "Use Horde Breaker",
+    );
+  },
+);
 
 test("Horde Breaker uses its own Tactical Master choice and the shared Slow damage outcome", () => {
   const {

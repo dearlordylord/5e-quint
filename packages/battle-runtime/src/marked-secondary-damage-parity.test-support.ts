@@ -112,7 +112,7 @@ function resumePrimary(
   if (
     checkpoint?.kind !== "interruptCheckpoint" ||
     checkpoint.frame.continuation.kind !==
-      "afterDamageSequenceWithPrimaryAttackFollowUp" ||
+      "afterDamageSequenceWithAttackFollowUp" ||
     checkpoint.frame.continuation.deferredMarkedSecondary === undefined
   )
     throw new Error(

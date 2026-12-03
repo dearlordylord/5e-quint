@@ -16,7 +16,7 @@ import { ATTACK_RESOLVERS } from "./battle-reducer/attack-main.ts";
 import {
   maybeOpenInterruptWindow,
   interruptCheckpointFrame,
-  openPrimaryAttackAfterDamageSequenceInterruptWindow,
+  openAttackFollowUpAfterDamageSequenceInterruptWindow,
   spendReaction,
 } from "./battle-reducer/interrupt-execution.ts";
 import { currentInterruptCheckpoint } from "./battle-reducer/battle-snapshot.ts";
@@ -391,11 +391,12 @@ describe("battle runtime: interrupt lifecycle and continuation boundaries", () =
       throw new Error("Expected the Fighter attack option.");
     }
 
-    const result = openPrimaryAttackAfterDamageSequenceInterruptWindow({
+    const result = openAttackFollowUpAfterDamageSequenceInterruptWindow({
       state,
       subject,
       firstTargetId: goblinId,
       attack: fighter.origin.attack,
+      followUp: { kind: "primary", hit: true },
       fills: [],
       events: [
         {
@@ -425,7 +426,7 @@ describe("battle runtime: interrupt lifecycle and continuation boundaries", () =
     expect(
       currentInterruptCheckpoint(result.state)?.continuation,
     ).toMatchObject({
-      kind: "afterDamageSequenceWithPrimaryAttackFollowUp",
+      kind: "afterDamageSequenceWithAttackFollowUp",
       subject,
       firstTargetId: goblinId,
     });

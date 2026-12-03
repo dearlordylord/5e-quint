@@ -931,7 +931,7 @@ function deferredMarkedWorkForFrame(
   if (frame.kind !== "interruptCheckpoint") return undefined;
   const continuation = frame.frame.continuation;
   return continuation.kind === "afterDamageSequence" ||
-    continuation.kind === "afterDamageSequenceWithPrimaryAttackFollowUp"
+    continuation.kind === "afterDamageSequenceWithAttackFollowUp"
     ? continuation.deferredMarkedSecondary
     : undefined;
 }
@@ -1045,7 +1045,7 @@ function retainedMarkedPrimaryReactionMatches(
   const { continuation } = checkpoint;
   if (
     continuation.kind !== "afterDamageSequence" &&
-    continuation.kind !== "afterDamageSequenceWithPrimaryAttackFollowUp"
+    continuation.kind !== "afterDamageSequenceWithAttackFollowUp"
   )
     return true;
   const work = continuation.deferredMarkedSecondary;
@@ -2930,30 +2930,44 @@ function preparePendingSubjectFills(input: {
   readonly submitted: readonly BattleFill[];
 }): readonly BattleFill[] {
   const frame = input.session.state.interruptStack.at(-1);
-  if (
-    frame?.kind === "attackDamageContinuationWeaponMastery" &&
-    sameBattleSubject(frame.continuation.participant, input.subject)
-  ) {
-    return input.submitted;
-  }
-  if (
-    frame?.kind === "attackDamageContinuationMarkedSecondary" &&
-    sameBattleSubject(frame.continuation.participant, input.subject)
-  ) {
-    return appendFills(
-      input.accepted.filter(belongsToMarkedSecondaryDamage),
-      input.submitted,
-    );
-  }
-  const accepted =
-    frame?.kind === "markedSecondaryAfterPrimary" &&
-    sameBattleSubject(frame.continuation.subject, input.subject)
-      ? withoutConsumedPrimaryCunningAnswers(
-          frame.continuation.deferredMarkedSecondary,
-          input.accepted,
-        )
-      : input.accepted;
-  return appendFills(accepted, input.submitted);
+  const ordinaryFills = () => appendFills(input.accepted, input.submitted);
+  const frameOwnedFills = (subject: BattleSubject) =>
+    sameBattleSubject(subject, input.subject)
+      ? input.submitted
+      : ordinaryFills();
+  if (frame === undefined) return ordinaryFills();
+  return Match.value(frame).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      attackFollowUp: ({ continuation }) =>
+        frameOwnedFills(continuation.subject),
+      attackDamageContinuationWeaponMastery: ({ continuation }) =>
+        frameOwnedFills(continuation.participant),
+      attackDamageContinuationMarkedSecondary: ({ continuation }) =>
+        sameBattleSubject(continuation.participant, input.subject)
+          ? appendFills(
+              input.accepted.filter(belongsToMarkedSecondaryDamage),
+              input.submitted,
+            )
+          : ordinaryFills(),
+      markedSecondaryAfterPrimary: ({ continuation }) =>
+        sameBattleSubject(continuation.subject, input.subject)
+          ? appendFills(
+              withoutConsumedPrimaryCunningAnswers(
+                continuation.deferredMarkedSecondary,
+                input.accepted,
+              ),
+              input.submitted,
+            )
+          : ordinaryFills(),
+      interruptCheckpoint: ordinaryFills,
+      replayContinuation: ordinaryFills,
+      attackDamageContinuationConcentration: ordinaryFills,
+      attackDamageContinuationRepeatSave: ordinaryFills,
+      attackDamageContinuationCunningStrike: ordinaryFills,
+      grantedFlightEndFallCleanup: ordinaryFills,
+      fallDamageLandingMitigation: ordinaryFills,
+    }),
+  );
 }
 
 function withoutConsumedPrimaryCunningAnswers(
@@ -3510,7 +3524,7 @@ function interruptedProcedureFills(
     Match.when({ kind: "resolved" }, () => []),
     Match.when({ kind: "afterDamageSequence" }, () => []),
     Match.when(
-      { kind: "afterDamageSequenceWithPrimaryAttackFollowUp" },
+      { kind: "afterDamageSequenceWithAttackFollowUp" },
       ({ fills }) => fills,
     ),
     Match.when({ kind: "weaponMasteryCleave" }, ({ fills }) => fills),
