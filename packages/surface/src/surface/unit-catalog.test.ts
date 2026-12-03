@@ -304,6 +304,7 @@ const requiredFirstVerticalUnitIds = [
   "invisibility",
   "rope_trick",
   "armor_chain_mail",
+  "armor_plate",
   "armor_chain_shirt",
   "armor_leather",
   "equipment_shield",
