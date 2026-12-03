@@ -2022,6 +2022,7 @@ export function unitSupportProcedureExecution(
       weaponMasteryCleave: (value) => ({
         kind: value.kind,
         trigger: value.trigger,
+        followUpAttack: value.followUpAttack,
       }),
       weaponMasteryPush: (value) => ({
         kind: value.kind,

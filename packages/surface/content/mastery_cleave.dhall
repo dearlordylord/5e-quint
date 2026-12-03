@@ -1,7 +1,7 @@
 -- Cleave — SRD 5.2.1 Mastery Property.
--- On-hit rider (melee only): make a free melee attack roll against a
--- second creature within 5 feet of the first and within reach.
--- Ability modifier is only applied to the second attack's damage if negative.
+-- On-hit follow-up attack (melee only): a melee attack roll with the same
+-- weapon against a second creature within 5 feet of the first and within
+-- reach. Its damage adds the ability modifier only if it is negative.
 -- Cleave is optional (wielder chooses) and limited to once per turn.
 
 let mastery_cleave =
@@ -28,16 +28,16 @@ let mastery_cleave =
           , optional = True
           , usageLimit = { kind = "once_per_turn" }
           , effect =
-              { kind = "grant_weapon_attack"
-              , attackKind = "melee_weapon_attack"
-              , secondaryTarget =
-                  { kind = "adjacent_to_primary"
-                  , constraint = "within_5ft_and_reach"
+              { kind = "follow_up_attack"
+              , weapon = "same_weapon"
+              , attackRange = "melee"
+              , target =
+                  { kind = "different_creature_near_first_target"
+                  , withinFeetOfFirstTarget = 5
+                  , alsoWithin = "your_reach"
+                  , notAttackedThisTurn = False
                   }
-              , onHit =
-                  { kind = "weapon_damage"
-                  , abilityModifier = "negative_only"
-                  }
+              , damageAbilityModifier = "negative_only"
               }
           }
       }

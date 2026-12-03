@@ -40,7 +40,12 @@ import {
   ONGOING_FEATURE_SPEED_GRANT_KINDS,
   ONGOING_FEATURE_WILD_SHAPE_RETENTIONS,
   PASSIVE_CONDITION_SAVING_THROW_ROLL_MODE_CONDITIONS,
-  WEAPON_MASTERY_PROPERTY_SUPPORT_PROFILES,
+  TRIGGER_ONLY_WEAPON_MASTERY_SUPPORT_PROFILES,
+  FOLLOW_UP_ATTACK_RANGES,
+  FOLLOW_UP_ATTACK_TARGET_BOUNDS,
+  FOLLOW_UP_ATTACK_DAMAGE_ABILITY_MODIFIERS,
+  WEAPON_MASTERY_CLEAVE_SUPPORT_PROFILE,
+  type BattleFollowUpAttack,
 } from "../unit-feature-execution-constants.ts";
 import {
   BattleProcedureExecutionRef,
@@ -109,10 +114,31 @@ export const AttackOutcomeTriggerExecutionSchema = Schema.Struct({
   }),
 }) satisfies Schema.Schema<AttackOutcomeTrigger>;
 
-export const WeaponMasteryProcedureExecutionSchema = Schema.Struct({
-  kind: Schema.Literals(WEAPON_MASTERY_PROPERTY_SUPPORT_PROFILES),
-  trigger: AttackOutcomeTriggerExecutionSchema,
-});
+export const FollowUpAttackExecutionSchema = Schema.Struct({
+  weapon: Schema.Literal("sameWeapon"),
+  attackRange: Schema.Literals(FOLLOW_UP_ATTACK_RANGES),
+  target: Schema.Struct({
+    kind: Schema.Literal("differentCreatureNearFirstTarget"),
+    withinFeetOfFirstTarget: MovementFeet,
+    alsoWithin: Schema.Literals(FOLLOW_UP_ATTACK_TARGET_BOUNDS),
+    notAttackedThisTurn: Schema.Boolean,
+  }),
+  damageAbilityModifier: Schema.Literals(
+    FOLLOW_UP_ATTACK_DAMAGE_ABILITY_MODIFIERS,
+  ),
+}) satisfies Schema.Schema<BattleFollowUpAttack>;
+
+export const WeaponMasteryProcedureExecutionSchema = Schema.Union([
+  Schema.Struct({
+    kind: Schema.Literals(TRIGGER_ONLY_WEAPON_MASTERY_SUPPORT_PROFILES),
+    trigger: AttackOutcomeTriggerExecutionSchema,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal(WEAPON_MASTERY_CLEAVE_SUPPORT_PROFILE),
+    trigger: AttackOutcomeTriggerExecutionSchema,
+    followUpAttack: FollowUpAttackExecutionSchema,
+  }),
+]);
 
 export const WeaponDamageDiceRollChoiceSupportProcedureExecutionSchema =
   Schema.Struct({
@@ -658,15 +684,7 @@ export const HuntersPreyProcedureExecutionSchema = Schema.Struct({
       kind: Schema.Literal("nearbyDifferentTargetSameWeaponAttack"),
       trigger: AttackOutcomeTriggerExecutionSchema,
       usageLimit: Schema.Literal("oncePerTurn"),
-      extraAttack: Schema.Struct({
-        weapon: Schema.Literal("sameWeapon"),
-        target: Schema.Struct({
-          kind: Schema.Literal("differentCreatureNearOriginalTarget"),
-          withinFeetOfOriginalTarget: MovementFeet,
-          withinWeaponRange: Schema.Literal(true),
-          notAttackedThisTurn: Schema.Literal(true),
-        }),
-      }),
+      followUpAttack: FollowUpAttackExecutionSchema,
     }),
   ]),
 });

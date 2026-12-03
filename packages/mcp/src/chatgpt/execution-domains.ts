@@ -81,6 +81,10 @@ export interface OperationDomains {
     BattleFill,
     { readonly kind: "unitFeatureDecision" }
   >["value"];
+  triggeredUseDecisionChoices: Extract<
+    BattleFill,
+    { readonly kind: "triggeredUseDecision" }
+  >["value"];
   interruptDecisions: BattleInterruptDecision["kind"];
   interruptSelections: BattleInterruptProcedureSelection["kind"];
   reactionModifiers: BattleReactionModifierChoice["kind"];

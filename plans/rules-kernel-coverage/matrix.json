@@ -27,14 +27,14 @@
     "qntRegistry[]": "Derived from packages/**/*.qnt excluding .mbt.qnt drivers and *-tests.qnt files, qnt-owner-roles.jsonl, and checker-owned qntRegistryExemptions."
   },
   "battleHoleFrontierSummary": {
-    "total": 219,
+    "total": 221,
     "bySubject": {
-      "battle-hole-family": 108,
-      "battle-fill-kind": 67,
+      "battle-hole-family": 109,
+      "battle-fill-kind": 68,
       "battle-subject-kind": 44
     },
     "byClassification": {
-      "semantic-frontier": 162,
+      "semantic-frontier": 164,
       "deterministic-boundary-projection": 0,
       "table-owned-fact": 57,
       "unsupported-dead-branch": 0
@@ -6597,13 +6597,12 @@
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/thrown-weapon-attack.qnt"
       ],
-      "reason": "The QNT owner models the thrown option a Melee weapon with Thrown adds beside its melee one, that the throw is a ranged attack using the melee ability, that an accepted throw (but not one prevented before its roll, nor a melee or Ammunition attack) leaves the weapon on the ground, and that the Light extra attack needs only its own weapon in hand. statblock-attacks adds the thrown variant and its Thrown range; thrown-weapon-attack owns the one thrownWeaponLanding fact, scoped by attacker and procedure ref, and the release onto the owner's ground objects; attack-main and attack-offhand release it when an Attack action or Light extra attack roll is accepted. The executable parity witness covers the thrown option and its range, a hit and a miss landing and the pickup, a melee attack keeping its weapon, the missing, misscoped or stray landing fact, long range and close-combat Disadvantage, and a thrown Light extra attack before and after a main-hand throw.",
+      "reason": "The QNT owner models the thrown option a Melee weapon with Thrown adds beside its melee one, that the throw is a ranged attack using the melee ability, that an accepted throw (but not one prevented before its roll, nor a melee or Ammunition attack) leaves the weapon on the ground, and that the Light extra attack needs only its own weapon in hand. statblock-attacks adds the thrown variant and its Thrown range; thrown-weapon-attack owns the one thrownWeaponLanding fact, scoped by attacker and procedure ref, and the release onto the owner's ground objects; attack-main's attack procedure releases it when an Attack action or Light extra attack roll is accepted. The executable parity witness covers the thrown option and its range, a hit and a miss landing and the pickup, a melee attack keeping its weapon, the missing, misscoped or stray landing fact, long range and close-combat Disadvantage, and a thrown Light extra attack before and after a main-hand throw.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/thrown-weapon-attack.ts",
         "packages/battle-runtime/src/battle-reducer/statblock-attacks.ts",
         "packages/battle-runtime/src/battle-reducer/attack-main.ts",
-        "packages/battle-runtime/src/battle-reducer/attack-offhand.ts",
         "packages/battle-runtime/src/battle-reducer/attack-damage-apply.ts",
         "packages/battle-runtime/src/battle-reducer/battle-discovery.ts"
       ],
@@ -6710,9 +6709,38 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/battle-runtime-reaction-graze.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-stunning-strike.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-open-hand-technique.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-class-action-features.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-movement-grapple-hide.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-bonus-action-attack-uses.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-level3-attack-movement-features.test.ts"
         }
       ],
       "profiles": [
+        "unit-feature.brutal-strike",
+        "unit-feature.grappler",
+        "unit-feature.open-hand-technique",
+        "unit-feature.remarkable-athlete",
+        "unit-feature.stunning-strike",
         "unit-feature.weapon-mastery-graze",
         "unit-feature.weapon-mastery-push",
         "unit-feature.weapon-mastery-sap",
@@ -6722,17 +6750,32 @@
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/triggered-use-stage-core.qnt"
       ],
-      "reason": "The QNT owner models the stage at one outcome point of one attack: an optional use waits for its owner's decision, a use that just happens is never asked, the uses that run are the automatic ones and the chosen ones, a decision must name an optional use its trigger offered at that point, and a follow-up step (Topple's save) belongs to a use that runs. The runtime offers Push and Topple at the hit, Slow when the hit deals damage and Graze at the miss, for ordinary and Reaction attacks alike, rejects decisions and saves the point did not ask for, and applies Sap without asking.",
+      "reason": "The QNT owner models the stage at one outcome point of one attack: an optional use waits for its owner's decision, a use that just happens is never asked, a decision must name an optional use its trigger offered at that point with one of that use's choices, the uses that run are the automatic ones and those answered with anything but decline, a follow-up step (a save) belongs to the effect the owner chose, two or more optional uses at a point are ordered once, listing each of them, and each use's decision is asked when its turn in that order comes. The runtime offers Remarkable Athlete's move at the hit of any attack roll that scores a Critical Hit, spell attacks, Cleave's attack and the Horde Breaker attack included, and Stunning Strike, Open Hand Technique (Addle, Push or Topple), Push, Topple, the chosen Brutal Strike effect (Forceful Blow with its follow-up movement, or Hamstring Blow) and Grappler's Punch and Grab at the hit, Slow when the hit deals damage and Graze at the miss, for ordinary, Bonus Action and Reaction attacks alike, asks the creature whose turn it is to order two or more uses at a point, the attack's damage counting as one at a weapon attack's hit (Simultaneous Effects, ASSUMPTIONS.md A88), orders Cleave's and Horde Breaker's follow-up attacks with them after the damage (two follow-up attacks ask the order too, and an order putting one before the damage is refused), stops the uses after the damage at a follow-up attack's turn to make the attack with its own questions and Reaction windows and then resumes after it, asks each use's decision when its turn comes (a use ordered after the damage once the damage is dealt and any Reaction to it has had its turn, ASSUMPTIONS.md A90, and not at all when the damage killed its owner or the creature it acts on) and runs a chosen use in full before the next, asks Punch and Grab and Push for fresh table facts when a use before them moved or pushed the attacker or the target (Punch and Grab out of reach is spent without a grapple, ASSUMPTIONS.md A89), rejects orders, decisions, choices and saves the point did not ask for, and applies Sap without asking. The QNT core leaves out what a use's body reads from the battle the uses before it left, and the follow-up attacks and where they may fall in the order; the runtime owns those.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/triggered-use-stage.ts",
-        "packages/battle-runtime/src/battle-reducer/weapon-mastery-uses.ts"
+        "packages/battle-runtime/src/battle-reducer/attack-hit-uses.ts",
+        "packages/battle-runtime/src/battle-reducer/attack-main.ts",
+        "packages/battle-runtime/src/battle-reducer/weapon-mastery-uses.ts",
+        "packages/battle-runtime/src/battle-reducer/stunning-strike.ts",
+        "packages/battle-runtime/src/battle-reducer/open-hand-technique.ts",
+        "packages/battle-runtime/src/battle-reducer/brutal-strike-effect.ts",
+        "packages/battle-runtime/src/battle-reducer/punch-and-grab.ts",
+        "packages/battle-runtime/src/battle-reducer/remarkable-athlete-critical-movement.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [
-        ".references/srd-5.2.1/equipment.md#Mastery Properties"
+        ".references/srd-5.2.1/equipment.md#Mastery Properties",
+        ".references/srd-5.2.1/equipment.md#Cleave",
+        ".references/srd-5.2.1/classes.md#Level 3: Hunter's Prey",
+        ".references/srd-5.2.1/classes.md#Level 5: Stunning Strike",
+        ".references/srd-5.2.1/classes.md#Level 3: Open Hand Technique",
+        ".references/srd-5.2.1/classes.md#Level 9: Brutal Strike",
+        ".references/srd-5.2.1/feats.md#Grappler",
+        ".references/srd-5.2.1/classes.md#Level 3: Remarkable Athlete",
+        ".references/srd-5.2.1/rules-glossary.md#Simultaneous Effects"
       ],
-      "title": "Triggered uses: a feature whose Attack Outcome Trigger fires at a point of an attack is offered there with a use-or-decline decision when its owner \"can\" use it, and just happens otherwise"
+      "title": "Triggered uses: a feature whose Attack Outcome Trigger fires at a point of an attack is offered there with a decision (use or decline, or one of its effects or decline) when its owner \"can\" use it, and just happens otherwise"
     },
     {
       "id": "BATTLE.FEATURE.WEAPON_MASTERY_GRAZE",
@@ -8552,6 +8595,15 @@
     },
     {
       "classification": "semantic-frontier",
+      "coveredByObligationIds": ["BATTLE.ATTACK_OUTCOME.TRIGGERED_USE"],
+      "followUpTaskIds": [],
+      "holeKind": "simultaneousEffectOrder",
+      "id": "BattleSimultaneousEffectOrderHole",
+      "reason": "The Triggered Uses offered at one point of one attack, and at a weapon attack's hit the attack's damage, happen at the same time, so when there are two or more the creature whose turn it is orders them (Simultaneous Effects), also on a turn another creature attacks; each use is then decided when its turn in that order comes, and a use ordered after the damage once the damage is dealt and any Reaction to it has had its turn.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "semantic-frontier",
       "coveredByObligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
       "followUpTaskIds": [],
       "holeKind": "unitFeatureDecision",
@@ -8842,6 +8894,15 @@
       "followUpTaskIds": [],
       "id": "triggeredUseDecision",
       "reason": "Use/decline fills decide whether an offered Triggered Use runs at its point of the attack. A decision for a use the point did not offer is invalid.",
+      "subject": "battle-fill-kind"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": ["BATTLE.ATTACK_OUTCOME.TRIGGERED_USE"],
+      "fillKind": "simultaneousEffectOrder",
+      "followUpTaskIds": [],
+      "id": "simultaneousEffectOrder",
+      "reason": "The order of the things happening at one point (the uses offered there and, at a weapon attack's hit, the attack's damage) lists each of them once. An order at a point with fewer than two of them, or that leaves out or repeats one, is invalid.",
       "subject": "battle-fill-kind"
     },
     {
@@ -10223,7 +10284,10 @@
       "profileId": "unit-feature.creature-space-movement-permission"
     },
     {
-      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "obligationIds": [
+        "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+        "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE"
+      ],
       "profileId": "unit-feature.remarkable-athlete"
     },
     {
@@ -10948,7 +11012,10 @@
       "profileId": "unit-feature.cunning-strike-option-grant"
     },
     {
-      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "obligationIds": [
+        "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
+        "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"
+      ],
       "profileId": "unit-feature.grappler"
     },
     {
@@ -10964,7 +11031,10 @@
       "profileId": "unit-feature.magic-action-healing-pool"
     },
     {
-      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "obligationIds": [
+        "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
+        "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"
+      ],
       "profileId": "unit-feature.open-hand-technique"
     },
     {
@@ -10972,7 +11042,10 @@
       "profileId": "unit-feature.potent-cantrip"
     },
     {
-      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "obligationIds": [
+        "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
+        "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"
+      ],
       "profileId": "unit-feature.stunning-strike"
     },
     {
@@ -10980,7 +11053,10 @@
       "profileId": "unit-feature.fighter-tactical-master"
     },
     {
-      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "obligationIds": [
+        "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
+        "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"
+      ],
       "profileId": "unit-feature.brutal-strike"
     },
     {

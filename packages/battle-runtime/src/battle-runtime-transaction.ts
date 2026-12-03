@@ -864,7 +864,10 @@ function paidAttackHost(frame: RetainedInterruptFrame) {
       return interruptedProcedureSubject(checkpoint.continuation);
     return undefined;
   }
-  if (frame.kind === "markedSecondaryAfterPrimary")
+  if (
+    frame.kind === "markedSecondaryAfterPrimary" ||
+    frame.kind === "primaryAttackFollowUp"
+  )
     return frame.continuation.subject;
   if ("continuation" in frame && frame.continuation.kind === "attackDamage")
     return frame.continuation.participant;
