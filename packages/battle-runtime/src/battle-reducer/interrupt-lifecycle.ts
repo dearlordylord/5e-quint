@@ -5,6 +5,7 @@ import { optionalProperty } from "../optional-property.ts";
 import { Match } from "effect";
 import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import {
+  type BattleSubject,
   readiedAttackWeaponChangesEqual,
   sameBattleSubject,
 } from "../battle-subjects.ts";
@@ -762,6 +763,26 @@ function completeResolvedActiveInterruptIfPending(
     Match.when({ tag: "notReconcilable" }, () => result),
     Match.exhaustive,
   );
+}
+
+/**
+ * A Reaction attack's work after its damage, resumed from its own frame, ends
+ * the attack: once it is resolved, the Reaction it was completes, so the
+ * procedure it interrupted goes on.
+ */
+export function completeResolvedActiveInterruptForSubject(
+  result: BattleResolutionResult,
+  execution: InterruptLifecycleExecution,
+  subject: BattleSubject,
+): BattleResolutionResult {
+  if (result.tag !== "resolved") return result;
+  const activeInterrupt = currentInterruptCheckpoint(
+    result.state,
+  )?.activeInterrupt;
+  return activeInterrupt !== undefined &&
+    sameBattleSubject(subject, activeInterrupt.subject)
+    ? completeActiveInterruptProcedure(result.state, execution, result)
+    : result;
 }
 
 export function isInactiveInterruptCheckpoint(
