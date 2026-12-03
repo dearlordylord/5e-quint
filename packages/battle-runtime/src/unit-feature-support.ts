@@ -90,6 +90,11 @@ import {
 } from "./procedure-admission/monk-focus.ts";
 import { admitWeaponMasteryProcedure } from "./procedure-admission/weapon-mastery.ts";
 import { attackOutcomeTriggerForAuthoredTrigger } from "./procedure-admission/attack-outcome-trigger.ts";
+import {
+  battleFollowUpAttack,
+  followUpAttackAsksTargetFact,
+  HORDE_BREAKER_SECOND_TARGET_FACT_QUESTION,
+} from "./procedure-admission/follow-up-attack.ts";
 export {
   battleWeaponMasteryCleaveSupportForUnit,
   battleWeaponMasteryGrazeSupportForUnit,
@@ -181,6 +186,7 @@ import {
   type BattleCunningStrikeSupportProfile,
   type BattleWeaponDamageDiceRollChoiceSupportProfile,
   type BattleWeaponMasterySupportProfile,
+  type BattleFollowUpAttack,
   type WeaponMasteryPropertySupportProfile,
   type BattlePassiveSpeedBonusSupportProfile,
   type BattlePassiveSpeedKindGrantsSupportProfile,
@@ -1011,15 +1017,7 @@ export type HuntersPreyNearbyDifferentTargetSameWeaponAttackProfile = {
   readonly kind: "nearbyDifferentTargetSameWeaponAttack";
   readonly trigger: AttackOutcomeTrigger;
   readonly usageLimit: "oncePerTurn";
-  readonly extraAttack: {
-    readonly weapon: "sameWeapon";
-    readonly target: {
-      readonly kind: "differentCreatureNearOriginalTarget";
-      readonly withinFeetOfOriginalTarget: MovementFeet;
-      readonly withinWeaponRange: true;
-      readonly notAttackedThisTurn: true;
-    };
-  };
+  readonly followUpAttack: BattleFollowUpAttack;
 };
 export type HuntersPreyProfile =
   | HuntersPreyWoundedTargetWeaponDamageProfile
@@ -6881,22 +6879,21 @@ function huntersPreyAdmittedMechanicsProfileForUnit(
       option.damage.dice.dieSize === 8 &&
       option.damage.damageType === "same_as_attack",
   );
-  const nearbyDifferentTargetSameWeaponAttack = mechanics.options.find(
-    (option) =>
-      "extraAttack" in option &&
-      attackOutcomeTriggerFiresOnlyFor(
-        attackOutcomeTriggerForAuthoredTrigger(option.trigger),
-        "attackMade",
-        { attackSource: "weapon", turn: "attackersTurn" },
-      ) &&
-      option.usageLimit.kind === "once_per_turn" &&
-      option.extraAttack.weapon === "same_weapon" &&
-      option.extraAttack.target.kind ===
-        "different_creature_near_original_target" &&
-      option.extraAttack.target.withinFeetOfOriginalTarget === 5 &&
-      option.extraAttack.target.withinWeaponRange === true &&
-      option.extraAttack.target.notAttackedThisTurn === true,
-  );
+  const nearbyDifferentTargetSameWeaponAttack = mechanics.options
+    .flatMap((option) => ("followUpAttack" in option ? [option] : []))
+    .find(
+      (option) =>
+        attackOutcomeTriggerFiresOnlyFor(
+          attackOutcomeTriggerForAuthoredTrigger(option.trigger),
+          "attackMade",
+          { attackSource: "weapon", turn: "attackersTurn" },
+        ) &&
+        option.usageLimit.kind === "once_per_turn" &&
+        followUpAttackAsksTargetFact(
+          battleFollowUpAttack(option.followUpAttack),
+          HORDE_BREAKER_SECOND_TARGET_FACT_QUESTION,
+        ),
+    );
   if (
     mechanics.choice.kind !== "choose_one" ||
     mechanics.choice.replaceOn !== "short_or_long_rest" ||
@@ -6926,15 +6923,9 @@ function huntersPreyAdmittedMechanicsProfileForUnit(
         nearbyDifferentTargetSameWeaponAttack.trigger,
       ),
       usageLimit: "oncePerTurn",
-      extraAttack: {
-        weapon: "sameWeapon",
-        target: {
-          kind: "differentCreatureNearOriginalTarget",
-          withinFeetOfOriginalTarget: movementFeet(5),
-          withinWeaponRange: true,
-          notAttackedThisTurn: true,
-        },
-      },
+      followUpAttack: battleFollowUpAttack(
+        nearbyDifferentTargetSameWeaponAttack.followUpAttack,
+      ),
     },
   };
 }

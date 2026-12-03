@@ -1,6 +1,8 @@
 import {
   admittedWeaponMasterySupportProfile,
   battleResolutionHolesForTest,
+  withHitOrder,
+  withSimultaneousEffectOrder,
 } from "./battle-runtime.test-support.ts";
 import {
   unitId as parseSharedUnitId,
@@ -349,10 +351,17 @@ function toppleRouteWalk(): {
     total: 15,
     naturalD20: 10,
   });
+  const rolledFills = [walk.targetChoice, attackRollFilled];
+  const awaitingOrder = resolveBattleSubject({
+    state,
+    subject: walk.subject,
+    fills: rolledFills,
+  });
+  const hitFills = withSimultaneousEffectOrder(awaitingOrder, rolledFills);
   const awaitingDecision = resolveBattleSubject({
     state,
     subject: walk.subject,
-    fills: [walk.targetChoice, attackRollFilled],
+    fills: hitFills,
   });
   const decision = requireHole(awaitingDecision, "triggeredUseDecision");
   const useTopple: BattleFill = {
@@ -363,15 +372,14 @@ function toppleRouteWalk(): {
   const awaitingSave = resolveBattleSubject({
     state,
     subject: walk.subject,
-    fills: [walk.targetChoice, attackRollFilled, useTopple],
+    fills: [...hitFills, useTopple],
   });
   const savingThrow = requireHole(awaitingSave, "savingThrowOutcome");
   const awaitingDamage = resolveBattleSubject({
     state,
     subject: walk.subject,
     fills: [
-      walk.targetChoice,
-      attackRollFilled,
+      ...hitFills,
       useTopple,
       savingThrowOutcomeFill(savingThrow, primaryTargetId, false),
     ],
@@ -379,11 +387,13 @@ function toppleRouteWalk(): {
   return {
     routeAfterSaveGate: routeEventsFromWalk(
       walk.route,
+      awaitingOrder,
       awaitingDecision,
       awaitingSave,
     ),
     routeAfterCondition: routeEventsFromWalk(
       walk.route,
+      awaitingOrder,
       awaitingDecision,
       awaitingSave,
       awaitingDamage,
@@ -645,10 +655,14 @@ function resolveToppleMasteryPropertyFailedSavingThrow(): WeaponMasteryProjectio
     holesAfterFills(state, subject, [targetChoice]),
     "attackRoll",
   );
-  const hitFills = [
-    targetChoice,
-    attackRollFill(attackRoll, { total: 15, naturalD20: 10 }),
-  ];
+  const hitFills = withHitOrder({
+    state,
+    subject,
+    fills: [
+      targetChoice,
+      attackRollFill(attackRoll, { total: 15, naturalD20: 10 }),
+    ],
+  }).fills;
   const decision = requireHole(
     holesAfterFills(state, subject, hitFills),
     "triggeredUseDecision",

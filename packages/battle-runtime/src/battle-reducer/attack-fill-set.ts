@@ -395,7 +395,7 @@ function triggeredUseAdmissionError(
       ),
     ),
     Match.when({ tag: "duplicate", fill: "order" }, () =>
-      selectedAttackFillError("A triggered use order was filled twice."),
+      selectedAttackFillError("A simultaneous effect order was filled twice."),
     ),
     Match.when({ tag: "duplicate", fill: "decision" }, () =>
       selectedAttackFillError("A triggered use decision was filled twice."),
@@ -405,6 +405,32 @@ function triggeredUseAdmissionError(
     ),
     Match.exhaustive,
   );
+}
+
+/**
+ * An attack's triggered use fills alone, for its hit's work that waited for a
+ * Reaction to the damage: the rest of the attack's fills were admitted when its
+ * damage was dealt.
+ */
+export function attackTriggeredUseFills(
+  fills: readonly BattleFill[],
+):
+  | { readonly tag: "ok"; readonly fills: ReceivedTriggeredUseFills }
+  | SelectedAttackFillError {
+  const received = receivedTriggeredUseFills();
+  for (const fill of fills) {
+    const admission = admitTriggeredUseFill(
+      received,
+      fill,
+      ATTACK_OUTCOME_POINTS_WITH_USES,
+    );
+    const error =
+      admission.tag === "notTriggeredUse"
+        ? null
+        : triggeredUseAdmissionError(admission);
+    if (error !== null) return error;
+  }
+  return { tag: "ok", fills: received };
 }
 
 function collectSelectedAttackFills(input: {
@@ -455,7 +481,7 @@ const SELECTED_ATTACK_SUPPORTED_FILL_KINDS = [
   "targetingSaveInterdictionOutcome",
   "unitFeatureDecision",
   "triggeredUseDecision",
-  "triggeredUseOrder",
+  "simultaneousEffectOrder",
   "movement",
   "targetChoice",
   "objectTargetChoice",
@@ -516,7 +542,7 @@ function processSelectedAttackSupportedFill(input: {
     ),
     /* v8 ignore start -- @preserve -- Internal invariant: triggered use decisions and orders are admitted above. */
     Match.when({ kind: "triggeredUseDecision" }, () => null),
-    Match.when({ kind: "triggeredUseOrder" }, () => null),
+    Match.when({ kind: "simultaneousEffectOrder" }, () => null),
     /* v8 ignore stop -- @preserve */
     Match.when({ kind: "movement" }, (value) =>
       processMovementFill(value, context),

@@ -174,44 +174,138 @@ module triggeredUseStageCoreExamples {
     followUpSteps: Set(),
   }
 
-  pure val pushThenTopple: UseOrder = { point: hit, useRefs: ["push", "topple"] }
+  pure val noDamage: Set[OutcomePoint] = Set()
+  pure val damageAtHit: Set[OutcomePoint] = Set(hit)
+
+  pure val pushThenTopple: SimultaneousEffectOrder = {
+    point: hit,
+    effects: [TriggeredUse("push"), TriggeredUse("topple")],
+  }
 
   run twoOptionalUsesAreOrderedByTheTurnsPerson = all {
-    assert(orderAsked(hit, Set(push, topple))),
+    assert(orderAsked(hit, Set(push, topple), noDamage)),
     // One optional use, with Sap beside it, is not ordered.
-    assert(not(orderAsked(hit, Set(topple, sap)))),
-    assert(orderValid(hit, Set(push, topple), Set(pushThenTopple))),
-    assert(orderValid(hit, Set(push, topple), Set({ point: hit, useRefs: ["topple", "push"] }))),
+    assert(not(orderAsked(hit, Set(topple, sap), noDamage))),
+    assert(orderValid(hit, Set(push, topple), noDamage, Set(pushThenTopple))),
+    assert(orderValid(
+      hit,
+      Set(push, topple),
+      noDamage,
+      Set({ point: hit, effects: [TriggeredUse("topple"), TriggeredUse("push")] }),
+    )),
     // An order lists each offered use once.
-    assert(not(orderValid(hit, Set(push, topple), Set({ point: hit, useRefs: ["push"] })))),
-    assert(not(orderValid(hit, Set(push, topple), Set({ point: hit, useRefs: ["push", "push"] })))),
     assert(not(orderValid(
       hit,
       Set(push, topple),
-      Set({ point: hit, useRefs: ["push", "topple", "sap"] }),
+      noDamage,
+      Set({ point: hit, effects: [TriggeredUse("push")] }),
+    ))),
+    assert(not(orderValid(
+      hit,
+      Set(push, topple),
+      noDamage,
+      Set({ point: hit, effects: [TriggeredUse("push"), TriggeredUse("push")] }),
+    ))),
+    assert(not(orderValid(
+      hit,
+      Set(push, topple),
+      noDamage,
+      Set({ point: hit, effects: [TriggeredUse("push"), TriggeredUse("topple"), TriggeredUse("sap")] }),
     ))),
     // A point with one optional use asks for no order.
-    assert(not(orderValid(hit, Set(topple), Set({ point: hit, useRefs: ["topple"] })))),
+    assert(not(orderValid(
+      hit,
+      Set(topple),
+      noDamage,
+      Set({ point: hit, effects: [TriggeredUse("topple")] }),
+    ))),
   }
 
   run eachUseIsDecidedWhenItsTurnInTheOrderComes = all {
     // Nothing is decided before the order.
-    assert(nextAwaitedDecision(hit, Set(push, topple), Set(), Set()) == Set()),
-    assert(nextAwaitedDecision(hit, Set(push, topple), Set(pushThenTopple), Set()) == Set("push")),
+    assert(nextAwaitedDecision(hit, Set(push, topple), noDamage, Set(), Set(), false) == Set()),
+    assert(nextAwaitedDecision(
+      hit,
+      Set(push, topple),
+      noDamage,
+      Set(pushThenTopple),
+      Set(),
+      false,
+    ) == Set("push")),
     // Push answered, whichever way: Topple's turn comes.
     assert(nextAwaitedDecision(
       hit,
       Set(push, topple),
+      noDamage,
       Set(pushThenTopple),
       Set({ point: hit, useRef: "push", choice: DECLINE }),
+      false,
     ) == Set("topple")),
     assert(nextAwaitedDecision(
       hit,
       Set(push, topple),
-      Set({ point: hit, useRefs: ["topple", "push"] }),
+      noDamage,
+      Set({ point: hit, effects: [TriggeredUse("topple"), TriggeredUse("push")] }),
       Set(),
+      false,
     ) == Set("topple")),
     // One optional use is asked without an order.
-    assert(nextAwaitedDecision(hit, Set(topple, sap), Set(), Set()) == Set("topple")),
+    assert(nextAwaitedDecision(hit, Set(topple, sap), noDamage, Set(), Set(), false) == Set("topple")),
+  }
+
+  pure val toppleThenDamage: SimultaneousEffectOrder = {
+    point: hit,
+    effects: [TriggeredUse("topple"), AttackDamage],
+  }
+  pure val damageThenTopple: SimultaneousEffectOrder = {
+    point: hit,
+    effects: [AttackDamage, TriggeredUse("topple")],
+  }
+
+  run theAttacksDamageIsOrderedWithTheUsesAtItsHit = all {
+    // One use and the damage are two things at the hit, so they are ordered.
+    assert(orderAsked(hit, Set(topple, sap), damageAtHit)),
+    // The damage alone happens without an order.
+    assert(not(orderAsked(hit, Set(sap), damageAtHit))),
+    assert(orderValid(hit, Set(topple), damageAtHit, Set(toppleThenDamage))),
+    assert(orderValid(hit, Set(topple), damageAtHit, Set(damageThenTopple))),
+    // An order at the hit lists the damage once, beside each use.
+    assert(not(orderValid(
+      hit,
+      Set(topple),
+      damageAtHit,
+      Set({ point: hit, effects: [TriggeredUse("topple")] }),
+    ))),
+    assert(not(orderValid(
+      hit,
+      Set(topple),
+      damageAtHit,
+      Set({ point: hit, effects: [AttackDamage, TriggeredUse("topple"), AttackDamage] }),
+    ))),
+    // A point without the attack's damage cannot list it.
+    assert(not(orderValid(hit, Set(push, topple), noDamage, Set({
+      point: hit,
+      effects: [TriggeredUse("push"), AttackDamage, TriggeredUse("topple")],
+    })))),
+  }
+
+  run aUseOrderedAfterTheDamageIsDecidedOnceItIsDealt = all {
+    // Ordered before the damage, Topple is decided first.
+    assert(nextAwaitedDecision(hit, Set(topple), damageAtHit, Set(toppleThenDamage), Set(), false)
+      == Set("topple")),
+    // Ordered after it, Topple waits for the damage, then its turn comes.
+    assert(nextAwaitedDecision(hit, Set(topple), damageAtHit, Set(damageThenTopple), Set(), false)
+      == Set()),
+    assert(nextAwaitedDecision(hit, Set(topple), damageAtHit, Set(damageThenTopple), Set(), true)
+      == Set("topple")),
+    // Push before the damage and Topple after it: Push first, then the damage.
+    assert(nextAwaitedDecision(
+      hit,
+      Set(push, topple),
+      damageAtHit,
+      Set({ point: hit, effects: [TriggeredUse("push"), AttackDamage, TriggeredUse("topple")] }),
+      Set({ point: hit, useRef: "push", choice: "use" }),
+      false,
+    ) == Set()),
   }
 }
