@@ -358,6 +358,15 @@ describe("attack outcome trigger algebra", () => {
     ).toBe(false);
   });
 
+  test("a usable mastery filter excludes an Unarmed Strike in the Attack action", () => {
+    expect(
+      attackOutcomeFilterMatches(
+        { anyOf: [{ weaponMastery: "usable" }] },
+        unarmedStrikeOnACreature,
+      ),
+    ).toBe(false);
+  });
+
   // Alter Self's Natural Weapons use the spellcasting ability, whichever it
   // is, so a Strength-based filter doesn't match them.
   test("a spellcasting ability attack isn't a Strength-based attack", () => {
