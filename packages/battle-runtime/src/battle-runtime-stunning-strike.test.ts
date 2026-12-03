@@ -1,4 +1,4 @@
-// KERNEL-COVERAGE: parity-witness BATTLE.ATTACK.OUTCOME_TRIGGER
+// KERNEL-COVERAGE: parity-witness BATTLE.ATTACK.OUTCOME_TRIGGER BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
 import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { attackRollModeForTest } from "./attack-roll-spatial.test-support.ts";
 import { requireCombatant } from "./unit-profile-admission-creature-fixture.test-support.ts";
@@ -44,7 +44,7 @@ import {
   testCharacterD20Statistics,
   testLongswordAttack,
   testShortswordAttack,
-  unitFeatureDecisionFill,
+  triggeredUseDecisionFill,
   unitLibrary,
   wizardSpellcasting,
   type BattleSubject,
@@ -70,10 +70,12 @@ describe("battle runtime: Stunning Strike", () => {
 
     for (const window of [availableSpellWindow, unavailableSpellWindow]) {
       expect(window.decision).toMatchObject({
-        kind: "unitFeatureDecision",
+        kind: "triggeredUseDecision",
         label: "Stunning Strike",
-        choices: ["attempt", "decline"],
-        participants: { actorId: fighterId, targetIds: [goblinId] },
+        choices: ["use", "decline"],
+        actorId: fighterId,
+        useRef: stunningStrikeProcedureRef(availableSpellWindow.state),
+        point: { outcome: "attackHit" },
       });
     }
   });
@@ -86,7 +88,7 @@ describe("battle runtime: Stunning Strike", () => {
         subject: window.subject,
         fills: [
           ...window.hitFills,
-          unitFeatureDecisionFill(window.decision, "attempt"),
+          triggeredUseDecisionFill(window.decision, "use"),
         ],
       }),
       "savingThrowOutcome",
@@ -97,7 +99,7 @@ describe("battle runtime: Stunning Strike", () => {
         subject: window.subject,
         fills: [
           ...window.hitFills,
-          unitFeatureDecisionFill(window.decision, "attempt"),
+          triggeredUseDecisionFill(window.decision, "use"),
           stunningStrikeSavingThrowFill(save, false),
         ],
       }),
@@ -200,7 +202,7 @@ describe("battle runtime: Stunning Strike", () => {
         subject: window.subject,
         fills: [
           ...window.hitFills,
-          unitFeatureDecisionFill(window.decision, "attempt"),
+          triggeredUseDecisionFill(window.decision, "use"),
         ],
       }),
       "savingThrowOutcome",
@@ -211,7 +213,7 @@ describe("battle runtime: Stunning Strike", () => {
         subject: window.subject,
         fills: [
           ...window.hitFills,
-          unitFeatureDecisionFill(window.decision, "attempt"),
+          triggeredUseDecisionFill(window.decision, "use"),
           stunningStrikeSavingThrowFill(save, true),
         ],
       }),
@@ -277,7 +279,7 @@ describe("battle runtime: Stunning Strike", () => {
         subject: window.subject,
         fills: [
           ...window.hitFills,
-          unitFeatureDecisionFill(window.decision, "attempt"),
+          triggeredUseDecisionFill(window.decision, "use"),
         ],
       }),
       "savingThrowOutcome",
@@ -289,7 +291,7 @@ describe("battle runtime: Stunning Strike", () => {
         subject: window.subject,
         fills: [
           ...window.hitFills,
-          unitFeatureDecisionFill(window.decision, "decline"),
+          triggeredUseDecisionFill(window.decision, "decline"),
           stunningStrikeSavingThrowFill(save, false),
         ],
       }),
@@ -297,7 +299,7 @@ describe("battle runtime: Stunning Strike", () => {
       tag: "invalid",
       reason: "invalidFill",
       message:
-        "Stunning Strike Saving Throw is not valid when the rider is declined.",
+        "A fill names a triggered use step the attackHit outcome did not ask for.",
     });
   });
 
@@ -311,7 +313,7 @@ describe("battle runtime: Stunning Strike", () => {
         subject: window.subject,
         fills: [
           ...window.hitFills,
-          unitFeatureDecisionFill(window.decision, "attempt"),
+          triggeredUseDecisionFill(window.decision, "use"),
         ],
       }),
       "savingThrowOutcome",
@@ -322,7 +324,7 @@ describe("battle runtime: Stunning Strike", () => {
         subject: window.subject,
         fills: [
           ...window.hitFills,
-          unitFeatureDecisionFill(window.decision, "attempt"),
+          triggeredUseDecisionFill(window.decision, "use"),
           stunningStrikeSavingThrowFill(save, true),
         ],
       }),
@@ -340,7 +342,7 @@ describe("battle runtime: Stunning Strike", () => {
         subject: window.subject,
         fills: [
           ...window.hitFills,
-          unitFeatureDecisionFill(window.decision, "attempt"),
+          triggeredUseDecisionFill(window.decision, "use"),
           stunningStrikeSavingThrowFill(save, false),
         ],
       }),
@@ -348,7 +350,7 @@ describe("battle runtime: Stunning Strike", () => {
       tag: "invalid",
       reason: "invalidFill",
       message:
-        "Stunning Strike is only valid for an eligible Monk weapon or Unarmed Strike hit.",
+        "A triggered use decision names a use the attackHit outcome did not offer.",
     });
     const actor = nextMonkTurn.state.combatants.get(fighterId);
     expect(
@@ -420,7 +422,7 @@ describe("battle runtime: Stunning Strike", () => {
     if (nonMonkWeaponResult.tag === "needsHoles") {
       expect(
         battleResolutionHolesForTest(nonMonkWeaponResult)[0]?.kind,
-      ).not.toBe("unitFeatureDecision");
+      ).not.toBe("triggeredUseDecision");
     }
   });
 
@@ -434,7 +436,7 @@ describe("battle runtime: Stunning Strike", () => {
     expect(result.tag).toBe("needsHoles");
     if (result.tag === "needsHoles") {
       expect(battleResolutionHolesForTest(result)[0]?.kind).toBe(
-        "unitFeatureDecision",
+        "triggeredUseDecision",
       );
     }
   });
@@ -513,7 +515,7 @@ function stunningStrikeHitWindow(state = stunningStrikeBattle()): {
   ];
   const decision = requireHole(
     resolveBattleSubject({ state, subject, fills: hitFills }),
-    "unitFeatureDecision",
+    "triggeredUseDecision",
   );
   return { state, subject, hitFills, decision };
 }

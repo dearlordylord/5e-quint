@@ -28,7 +28,7 @@ import {
   supportedBattleUnitRef,
   targetFill,
   testCharacterD20Statistics,
-  unitFeatureDecisionFill,
+  triggeredUseDecisionFill,
   unitLibrary,
   type BattleFill,
   type BattleHole,
@@ -179,7 +179,7 @@ function projectChoice(
         subject: window.subject,
         fills: [
           ...window.hitFills,
-          unitFeatureDecisionFill(window.decision, choice),
+          triggeredUseDecisionFill(window.decision, choice),
         ],
       }),
     ),
@@ -200,7 +200,7 @@ function projectSaveChoice(
       subject: window.subject,
       fills: [
         ...window.hitFills,
-        unitFeatureDecisionFill(window.decision, choice),
+        triggeredUseDecisionFill(window.decision, choice),
       ],
     }),
     "savingThrowOutcome",
@@ -212,7 +212,7 @@ function projectSaveChoice(
         subject: window.subject,
         fills: [
           ...window.hitFills,
-          unitFeatureDecisionFill(window.decision, choice),
+          triggeredUseDecisionFill(window.decision, choice),
           openHandSavingThrowFill(save, succeeded, push),
         ],
       }),
@@ -243,7 +243,7 @@ function projectRejectNonFlurry(): OpenHandTechniqueProjection {
     fills: [
       targetFill(target, goblinId),
       attackRollFill(roll, { total: 20, naturalD20: 15 }),
-      unitFeatureDecisionFill(flurry.decision, "denyOpportunityAttacks"),
+      triggeredUseDecisionFill(flurry.decision, "denyOpportunityAttacks"),
     ],
   });
   return expectedProjection({
@@ -260,7 +260,7 @@ function projectRejectPushTooFar(): OpenHandTechniqueProjection {
       subject: window.subject,
       fills: [
         ...window.hitFills,
-        unitFeatureDecisionFill(window.decision, "pushAwayOnFailedSave"),
+        triggeredUseDecisionFill(window.decision, "pushAwayOnFailedSave"),
       ],
     }),
     "savingThrowOutcome",
@@ -270,7 +270,7 @@ function projectRejectPushTooFar(): OpenHandTechniqueProjection {
     subject: window.subject,
     fills: [
       ...window.hitFills,
-      unitFeatureDecisionFill(window.decision, "pushAwayOnFailedSave"),
+      triggeredUseDecisionFill(window.decision, "pushAwayOnFailedSave"),
       openHandSavingThrowFill(save, false, openHandPush(20)),
     ],
   });
@@ -288,7 +288,7 @@ function projectRejectApplyPronePushDisposition(): OpenHandTechniqueProjection {
       subject: window.subject,
       fills: [
         ...window.hitFills,
-        unitFeatureDecisionFill(window.decision, "applyConditionOnFailedSave"),
+        triggeredUseDecisionFill(window.decision, "applyConditionOnFailedSave"),
       ],
     }),
     "savingThrowOutcome",
@@ -298,7 +298,7 @@ function projectRejectApplyPronePushDisposition(): OpenHandTechniqueProjection {
     subject: window.subject,
     fills: [
       ...window.hitFills,
-      unitFeatureDecisionFill(window.decision, "applyConditionOnFailedSave"),
+      triggeredUseDecisionFill(window.decision, "applyConditionOnFailedSave"),
       openHandSavingThrowFill(save, false, openHandPush(10)),
     ],
   });
@@ -385,7 +385,7 @@ function openHandTechniqueHitWindow(): {
       subject,
       fills: hitFills,
     }),
-    "unitFeatureDecision",
+    "triggeredUseDecision",
   );
   return { state: activated.state, subject, hitFills, decision };
 }

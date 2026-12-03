@@ -889,3 +889,40 @@ choice must be requalified after a Reaction to the first damage. Resolve sight
 and distance together at the first damage. The accepted choice survives the
 first damage's Reaction, provided the chosen creature is still in play when
 the secondary damage can be applied.
+
+## A88: The turn's creature orders the uses at an attack's Outcome Point, and each is decided when its turn comes
+
+**Assumption:** When two or more Triggered Uses are offered at one Outcome
+Point of an attack (for example Remarkable Athlete, Stunning Strike and
+Punch and Grab at a Critical Hit), the player or GM whose creature's turn it is orders them, also when
+the attack is made on that turn by another creature, such as an Opportunity
+Attack. Each use's owner then decides whether to take it only when its turn
+in that order comes, after the uses before it have been resolved in full,
+and knowing their results. The uses offered are the ones whose triggers fired
+at the point; a use's body acts on the battle as the uses before it left it.
+
+**Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md`,
+"Simultaneous Effects": "If two or more things happen at the same time on a
+turn, the person at the game table—player or GM—whose turn it is decides the
+order in which those things happen." The rule doesn't say whether the owners
+of optional uses commit to them before the order is played out or as each
+comes up. The model asks each when its turn comes, so a player chooses with
+what they know at that moment.
+
+## A89: Punch and Grab out of reach after an earlier use's move is spent without a grapple
+
+**Assumption:** When a use ordered before Punch and Grab at a hit (A88) moves
+or pushes the attacker or the target, and the table's fresh facts no longer
+put the target within the grappler's reach, the Grapple option can't grapple:
+no saving throw is made and the target isn't Grappled, but the once-per-turn
+benefit is spent, since the attacker chose to use it.
+
+**Rules basis / gap:** `.references/srd-5.2.1/feats.md`, Punch and Grab: "you
+can use both the Damage and the Grapple option. You can use this benefit only
+once per turn." `.references/srd-5.2.1/rules-glossary.md`, Unarmed Strike: a
+melee attack that grapples "a target within 5 feet of you"; Grappling: the
+condition "also ends if the distance between the Grappled target and the
+grappler exceeds the grapple's range". The rules don't say whether a Grapple
+option whose target is already out of reach is used up, or grapples and ends
+at once. The model spends the benefit when its owner chooses it, so a choice
+that turns out to have no target within reach is still the turn's one use.
