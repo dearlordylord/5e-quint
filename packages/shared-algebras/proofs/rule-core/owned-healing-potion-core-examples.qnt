@@ -96,10 +96,10 @@ module ownedHealingPotionCoreExamples {
             }) == RejectedHealingPotionUse,
             match useOwnedHealingPotion(nextTurn, secondUse, nextRoll) {
               | RejectedHealingPotionUse => false
-              | ResolvedHealingPotionUse(next) => all {
-                  next.state.ownedVials == Set(),
-                  next.recovery.hitPointsRegained == 3,
-                  next.recovery.vitals.hitPoints == 18,
+              | ResolvedHealingPotionUse(secondResult) => all {
+                  secondResult.state.ownedVials == Set(),
+                  secondResult.recovery.hitPointsRegained == 3,
+                  secondResult.recovery.vitals.hitPoints == 18,
                 }
             },
           }

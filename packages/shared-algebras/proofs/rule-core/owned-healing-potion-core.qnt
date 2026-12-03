@@ -53,12 +53,12 @@ module ownedHealingPotionCore {
     facts: HealingPotionUseFacts[v, t],
     roll: HealingPotionRoll[v, t],
   ): HealingPotionUseResult[v, t] = {
-    val action = spendActionCost(state.turn, BonusActionCost)
+    val bonusActionSpend = spendActionCost(state.turn, BonusActionCost)
     val distanceQualified = if (facts.administrator == facts.offer.recipient)
       facts.recipientDistanceFeet == 0
       else facts.recipientDistanceFeet >= 0 and facts.recipientDistanceFeet <= 5
     val factsQualified = all {
-      action.admitted,
+      bonusActionSpend.admitted,
       state.ownedVials.contains(facts.offer.vial),
       facts.vialAccessible,
       distanceQualified,
@@ -80,7 +80,7 @@ module ownedHealingPotionCore {
     if (not(factsQualified and rollQualified)) RejectedHealingPotionUse
     else ResolvedHealingPotionUse({
       state: {
-        turn: action.turn,
+        turn: bonusActionSpend.turn,
         ownedVials: state.ownedVials.exclude(Set(facts.offer.vial)),
       },
       recipient: facts.offer.recipient,

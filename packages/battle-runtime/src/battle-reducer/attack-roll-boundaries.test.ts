@@ -21,12 +21,11 @@ import {
   consumeSelfAttackRollEffects,
   extendAttackRollOngoingFeatures,
   extendSavingThrowOngoingFeatures,
-  huntersPreyHordeBreakerDamageHole,
+  followUpAttackDamageHole,
   recordHuntersPreyHordeBreakerUsed,
   recordWeaponMasteryCleaveUsed,
   tacticalMasterAttackWithReplacement,
   tacticalMasterReplacementDecisionHole,
-  weaponMasteryCleaveDamageHole,
 } from "./attack-roll.ts";
 import { retainAdmittedAttackRollTableSource } from "../d20-test-circumstance.ts";
 import { battleStateWithSyntheticWeakeningEndTurnSave } from "../command-delegated-end-turn.test-support.ts";
@@ -160,25 +159,24 @@ describe("attack-roll reducer boundaries", () => {
       d20TestRoll: { tag: "single", naturalD20: DieRollResult(15) },
     } as const;
 
+    const request = {
+      attack,
+      critical: false,
+      attackRoll,
+      attackDamageRiders: [],
+      spellWeaponDamageRiders: [],
+      spellMarkedDamageRiders: [],
+      ongoingDamageModifier: 0,
+      damageDieFloorChoiceProcedureRefs: [damageDieFloorProcedureRef],
+    } as const;
     expect(
-      weaponMasteryCleaveDamageHole(attack, false, attackRoll, [
-        damageDieFloorProcedureRef,
-      ]),
+      followUpAttackDamageHole("weaponMasteryCleave", request),
     ).toMatchObject({
       label: "Cleave damage (1d12+3-slashing)",
       attackDamageDieFloorChoiceProcedureRefs: [damageDieFloorProcedureRef],
     });
     expect(
-      huntersPreyHordeBreakerDamageHole(
-        attack,
-        false,
-        attackRoll,
-        [],
-        [],
-        [],
-        0,
-        [damageDieFloorProcedureRef],
-      ),
+      followUpAttackDamageHole("huntersPreyHordeBreaker", request),
     ).toMatchObject({
       label: "Horde Breaker damage (1d12+3-slashing)",
       attackDamageDieFloorChoiceProcedureRefs: [damageDieFloorProcedureRef],
