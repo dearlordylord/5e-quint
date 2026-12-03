@@ -9755,7 +9755,7 @@ function serializedBattleHoleExecutionReferences(
       startTurnOccurrenceOrder: () => [],
       temporaryHitPointChoice: (value) => [
         source(value.sourceProcedureRef, value.sourceCombatantId),
-        ...("effectRef" in value
+        ...(value.effectRef !== undefined
           ? [
               boundOccurrence(
                 value.effectRef,
