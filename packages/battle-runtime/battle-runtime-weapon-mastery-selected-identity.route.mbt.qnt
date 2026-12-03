@@ -134,6 +134,14 @@ module battleRuntimeWeaponMasterySelectedIdentityRouteMbt {
           resolveRoute(
             WeaponMasteryPropertyRouteSubject,
             AttackRollFillKind,
+            Set(SimultaneousEffectOrderHoleKind),
+            BattleFeatureResourceOwner,
+          )
+        )
+        .append(
+          resolveRoute(
+            WeaponMasteryPropertyRouteSubject,
+            SimultaneousEffectOrderFillKind,
             Set(TriggeredUseDecisionHoleKind),
             BattleFeatureResourceOwner,
           )
@@ -173,6 +181,14 @@ module battleRuntimeWeaponMasterySelectedIdentityRouteMbt {
           resolveRoute(
             WeaponMasteryPropertyRouteSubject,
             AttackRollFillKind,
+            Set(SimultaneousEffectOrderHoleKind),
+            BattleFeatureResourceOwner,
+          )
+        )
+        .append(
+          resolveRoute(
+            WeaponMasteryPropertyRouteSubject,
+            SimultaneousEffectOrderFillKind,
             Set(TriggeredUseDecisionHoleKind),
             BattleFeatureResourceOwner,
           )

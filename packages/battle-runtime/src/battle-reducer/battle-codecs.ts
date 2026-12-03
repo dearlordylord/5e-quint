@@ -2603,15 +2603,33 @@ const BattleAttackOutcomePointSchema = Schema.Struct({
   outcome: Schema.Literals(ATTACK_OUTCOME_POINT_EVENTS),
 });
 
-const BattleTriggeredUseOrderOptionSchema = Schema.Struct({
-  useRef: BattleProcedureExecutionRef,
-  actorId: CombatantId,
-  label: Schema.String,
-});
-const BattleMechanicalTriggeredUseOrderOptionSchema = Schema.Struct({
-  useRef: BattleProcedureExecutionRef,
-  actorId: CombatantId,
-});
+const BattleSimultaneousEffectOrderOptionSchema = Schema.Union([
+  Schema.Struct({
+    kind: Schema.Literal("triggeredUse"),
+    useRef: BattleProcedureExecutionRef,
+    actorId: CombatantId,
+    label: Schema.String,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("attackDamage"),
+    label: Schema.String,
+  }),
+]);
+const BattleMechanicalSimultaneousEffectOrderOptionSchema = Schema.Union([
+  Schema.Struct({
+    kind: Schema.Literal("triggeredUse"),
+    useRef: BattleProcedureExecutionRef,
+    actorId: CombatantId,
+  }),
+  Schema.Struct({ kind: Schema.Literal("attackDamage") }),
+]);
+const BattleSimultaneousEffectRefSchema = Schema.Union([
+  Schema.Struct({
+    kind: Schema.Literal("triggeredUse"),
+    useRef: BattleProcedureExecutionRef,
+  }),
+  Schema.Struct({ kind: Schema.Literal("attackDamage") }),
+]);
 const SelfRestorationConditionSchema = Schema.Literals(
   SELF_RESTORATION_CONDITIONS,
 );
@@ -2717,15 +2735,15 @@ const AdditionalStructuralHolePayloadMembers = [
   }),
   Schema.Struct({
     ...BattleHoleBaseSchema,
-    kind: Schema.Literal("triggeredUseOrder"),
+    kind: Schema.Literal("simultaneousEffectOrder"),
     actorId: CombatantId,
     point: BattleAttackOutcomePointSchema,
-    uses: Schema.TupleWithRest(
+    effects: Schema.TupleWithRest(
       Schema.Tuple([
-        BattleTriggeredUseOrderOptionSchema,
-        BattleTriggeredUseOrderOptionSchema,
+        BattleSimultaneousEffectOrderOptionSchema,
+        BattleSimultaneousEffectOrderOptionSchema,
       ]),
-      [BattleTriggeredUseOrderOptionSchema],
+      [BattleSimultaneousEffectOrderOptionSchema],
     ),
   }),
   EndTurnOccurrenceOrderHoleSchema,
@@ -2759,15 +2777,15 @@ const AdditionalStructuralMechanicalHolePayloadMembers = [
   ),
   Schema.Struct({
     ...BattleHoleBaseFieldsSchema,
-    kind: Schema.Literal("triggeredUseOrder"),
+    kind: Schema.Literal("simultaneousEffectOrder"),
     actorId: CombatantId,
     point: BattleAttackOutcomePointSchema,
-    uses: Schema.TupleWithRest(
+    effects: Schema.TupleWithRest(
       Schema.Tuple([
-        BattleMechanicalTriggeredUseOrderOptionSchema,
-        BattleMechanicalTriggeredUseOrderOptionSchema,
+        BattleMechanicalSimultaneousEffectOrderOptionSchema,
+        BattleMechanicalSimultaneousEffectOrderOptionSchema,
       ]),
-      [BattleMechanicalTriggeredUseOrderOptionSchema],
+      [BattleMechanicalSimultaneousEffectOrderOptionSchema],
     ),
   }),
   mechanicalBattleHoleSchemaFromLabeled(EndTurnOccurrenceOrderHoleSchema),
@@ -4735,6 +4753,9 @@ type BattleD20RollModifierDiceRollEncoded = {
   readonly results: readonly [number, ...number[]];
 };
 
+type EncodedSimultaneousEffectRef =
+  | { readonly kind: "triggeredUse"; readonly useRef: string }
+  | { readonly kind: "attackDamage" };
 type BattleFillEncoded =
   | {
       readonly kind: "fallDamageLanding";
@@ -5224,10 +5245,14 @@ type BattleFillEncoded =
       readonly value: (typeof TRIGGERED_USE_CHOICES)[number];
     }
   | {
-      readonly kind: "triggeredUseOrder";
+      readonly kind: "simultaneousEffectOrder";
       readonly holeId: string;
       readonly value: {
-        readonly useRefs: readonly [string, string, ...string[]];
+        readonly effects: readonly [
+          EncodedSimultaneousEffectRef,
+          EncodedSimultaneousEffectRef,
+          ...EncodedSimultaneousEffectRef[],
+        ];
       };
     }
   | {
@@ -6578,15 +6603,15 @@ export const BattleFillSchema: Schema.Codec<
       value: Schema.Literals(BATTLE_TURN_START_HEROIC_INSPIRATION_CHOICES),
     }),
     Schema.Struct({
-      kind: Schema.Literal("triggeredUseOrder"),
+      kind: Schema.Literal("simultaneousEffectOrder"),
       holeId: BattleHoleIdSchema,
       value: Schema.Struct({
-        useRefs: Schema.TupleWithRest(
+        effects: Schema.TupleWithRest(
           Schema.Tuple([
-            BattleProcedureExecutionRef,
-            BattleProcedureExecutionRef,
+            BattleSimultaneousEffectRefSchema,
+            BattleSimultaneousEffectRefSchema,
           ]),
-          [BattleProcedureExecutionRef],
+          [BattleSimultaneousEffectRefSchema],
         ),
       }),
     }),
@@ -9727,8 +9752,15 @@ function serializedBattleHoleExecutionReferences(
         source(value.sourceProcedureRef, value.sourceTurn.actorId),
       ],
       triggeredUseDecision: (value) => [source(value.useRef, value.actorId)],
-      triggeredUseOrder: (value) =>
-        value.uses.map((use) => source(use.useRef, use.actorId)),
+      simultaneousEffectOrder: (value) =>
+        value.effects.flatMap((effect) =>
+          Match.value(effect).pipe(
+            Match.discriminatorsExhaustive("kind")({
+              triggeredUse: (use) => [source(use.useRef, use.actorId)],
+              attackDamage: () => [],
+            }),
+          ),
+        ),
       statBlockRechargeRoll: (value) =>
         value.rechargeTargets.map((ref) => owned(ref, value.combatantId)),
       spellcastingAbilityCheck: (value) => {

@@ -2706,6 +2706,18 @@ for (const [spellId, relativePath, identifiers, reason] of [
   ],
   [
     "light",
+    "packages/battle-runtime/src/active-effect/execution-vocabulary.ts",
+    ["BattleSpellLightEmitterRef"],
+    "light names an ongoing illumination emitter addressed by effect execution reference",
+  ],
+  [
+    "light",
+    "packages/battle-runtime/src/battle-reducer/battle-codecs.ts",
+    ["BattleOngoingSpellLightEmitterRefSchema"],
+    "light names the retained ongoing illumination emitter reference schema",
+  ],
+  [
+    "light",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/held-light.ts",
     ["isCharacterHeldLightInvocation"],
     "light names retained illumination mechanics",
@@ -2845,9 +2857,9 @@ EXECUTION_IDENTITY_COLLISION_EXEMPTIONS.push(
 );
 
 const EXECUTION_IDENTITY_COLLISION_SITE_EVIDENCE = {
-  sha256: "d93d3e8142eb1219b8a0781bbb6adaeade9b0efcf20c8cd823d7285c5ad89277",
-  siteCount: 1783,
-  violationCount: 1915,
+  sha256: "29de4c67c913fcfd005068d60ec7cc460fe25dcea699bc8f387a1dbf4eaa861c",
+  siteCount: 1784,
+  violationCount: 1916,
 };
 
 function escapeForRegExp(text) {

@@ -121,7 +121,7 @@ export function battleReducerRouteHolesForResolution(
 /** The use decision and order kinds, each routed as itself. */
 const USE_DECISION_ROUTE_KINDS = [
   "triggeredUseDecision",
-  "triggeredUseOrder",
+  "simultaneousEffectOrder",
   "unitFeatureDecision",
 ] as const;
 

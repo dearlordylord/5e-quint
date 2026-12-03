@@ -578,20 +578,17 @@ const projectionHoles = [
     existingTemporaryHitPoints: 2,
     grantedTemporaryHitPoints: 5,
   }),
-  projectionHole("triggeredUseOrder", {
+  projectionHole("simultaneousEffectOrder", {
     actorId: "projection-actor",
     point: { attackRollHoleId: "projection-attack-roll", outcome: "attackHit" },
-    uses: [
+    effects: [
       {
+        kind: "triggeredUse",
         useRef: projectionProcedureRef,
         actorId: "projection-actor",
-        label: "first use presentation label",
+        label: "use presentation label",
       },
-      {
-        useRef: projectionProcedureRef,
-        actorId: "projection-source",
-        label: "second use presentation label",
-      },
+      { kind: "attackDamage", label: "damage presentation label" },
     ],
   }),
   projectionHole("turnStartHeroicInspirationChoice", {
@@ -1197,18 +1194,22 @@ describe("battle mechanical frontier", () => {
     expect(savingThrows[0]).toHaveProperty("d20TestNaturalOneRerolls");
     expect(savingThrows[1]).not.toHaveProperty("d20TestNaturalOneRerolls");
     const order = projectedHoles.find(
-      (hole) => hole.kind === "triggeredUseOrder",
+      (hole) => hole.kind === "simultaneousEffectOrder",
     );
     expect(order).toMatchObject({
-      kind: "triggeredUseOrder",
-      uses: [
-        { useRef: projectionProcedureRef, actorId: "projection-actor" },
-        { useRef: projectionProcedureRef, actorId: "projection-source" },
+      kind: "simultaneousEffectOrder",
+      effects: [
+        {
+          kind: "triggeredUse",
+          useRef: projectionProcedureRef,
+          actorId: "projection-actor",
+        },
+        { kind: "attackDamage" },
       ],
     });
     expect(
-      order?.kind === "triggeredUseOrder"
-        ? order.uses.filter((use) => "label" in use)
+      order?.kind === "simultaneousEffectOrder"
+        ? order.effects.filter((effect) => "label" in effect)
         : undefined,
     ).toEqual([]);
   });
