@@ -8,6 +8,8 @@ import type {
   BattleSubject,
 } from "./battle-runtime.test-support.ts";
 import { describe, expect, test } from "vitest";
+import { classLevel } from "@dnd/shared/types";
+import { fighterRemarkableAthleteUnitId } from "./unit-profile-admission-catalog.test-support.ts";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { sourceDamageRollPenaltyRollHole } from "./battle-reducer/damage-helpers.ts";
 import { spellSavingThrowAbility } from "./battle-reducer/spells-damage-fills.ts";
@@ -18,12 +20,14 @@ import {
   battleId,
   battleProcedureExecutionRefForTest,
   battleStateWithAllocatedEffectForTest,
+  characterBattleFeatureInitForTest,
   characterSeed,
   combatantId,
   concentrationSavingThrowFill,
   damageRollFillWithGroups,
   findAct,
   magicSubject,
+  movementFill,
   requireCharacterSpellProcedureRefForTest,
   requireCharacterUnitProcedureRefForTest,
   requireHole,
@@ -39,7 +43,9 @@ import {
   startBattleSessionRight,
   statBlockCatalog,
   statBlockCreatureInit,
+  supportedBattleUnitRef,
   targetFill,
+  triggeredUseDecisionFill,
   unitLibrary,
   wizardId,
   wizardSpellcasting,
@@ -470,6 +476,113 @@ describe("battle runtime: Ice Knife", () => {
     expect(caster.origin.spellcasting?.spellSlots).toEqual([
       { spellLevel: 2, count: 1, expended: 1 },
     ]);
+  });
+
+  test("Remarkable Athlete offers its move after an Ice Knife Critical Hit, before the attack's damage", () => {
+    const remarkableAthlete = unitLibrary.requireUnit(
+      fighterRemarkableAthleteUnitId,
+    );
+    const primaryTargetId = combatantId("ice-knife-critical-movement-target");
+    const session = startBattleSessionRight({
+      battleId: battleId("battle-ice-knife-critical-movement"),
+      combatants: [
+        characterSeed({
+          combatantId: wizardId,
+          displayName: "Wizard",
+          initiative: 20,
+          attack: null,
+          classLevels: [
+            { className: "wizard", level: 1 },
+            { className: "fighter", level: 3 },
+          ],
+          characterUnitRefs: [supportedBattleUnitRef(remarkableAthlete)],
+          unitFeatures: [
+            characterBattleFeatureInitForTest(remarkableAthlete, [
+              { className: "fighter", level: classLevel(3) },
+            ]),
+          ],
+          spellcasting: wizardSpellcasting({
+            cantrips: [],
+            preparedSpells: [spellRecord("ice_knife")],
+            spellSlots: [{ spellLevel: 1, count: 1 }],
+          }),
+        }),
+        characterSeed({
+          combatantId: primaryTargetId,
+          displayName: "Primary Target",
+          initiative: 10,
+          currentHp: 30,
+          maxHp: 30,
+        }),
+      ],
+    });
+    const state = session.state;
+    const subject: BattleSubject = {
+      tag: "actionSpell",
+      actorId: wizardId,
+      procedureRef: requireCharacterSpellProcedureRefForTest(
+        session,
+        wizardId,
+        spellSlotInvocationRef("ice_knife", 1, "attackBurstSaveDamage"),
+      ),
+      mode: { tag: "cast" },
+    };
+    const target = requireHole(
+      resolveBattleSubject({ state, subject, fills: [] }),
+      "targetChoice",
+    );
+    const targetChoice = targetFill(target, primaryTargetId);
+    const attack = requireHole(
+      resolveBattleSubject({ state, subject, fills: [targetChoice] }),
+      "attackRoll",
+    );
+    const critical = attackRollFill(attack, { total: 25, naturalD20: 20 });
+    const decision = requireHole(
+      resolveBattleSubject({ state, subject, fills: [targetChoice, critical] }),
+      "triggeredUseDecision",
+    );
+    expect(decision).toMatchObject({
+      label: "Remarkable Athlete",
+      point: { attackRollHoleId: attack.holeId, outcome: "attackHit" },
+    });
+    const throughDecision = [
+      targetChoice,
+      critical,
+      triggeredUseDecisionFill(decision, "use"),
+    ];
+    const movement = requireHole(
+      resolveBattleSubject({ state, subject, fills: throughDecision }),
+      "movement",
+    );
+    expect(
+      requireHole(
+        resolveBattleSubject({
+          state,
+          subject,
+          fills: [
+            ...throughDecision,
+            movementFill(movement, {
+              distanceFeet: 10,
+              provokedOpportunityAttacks: [],
+            }),
+          ],
+        }),
+        "rolledDice",
+      ),
+    ).toMatchObject({ label: "Spell damage (2d10-piercing)" });
+    expect(
+      requireHole(
+        resolveBattleSubject({
+          state,
+          subject,
+          fills: [
+            targetChoice,
+            attackRollFill(attack, { total: 15, naturalD20: 10 }),
+          ],
+        }),
+        "rolledDice",
+      ),
+    ).toMatchObject({ label: "Spell damage (1d10-piercing)" });
   });
 
   test("Ice Knife attack damage requests zero-HP replacement disposition before the burst save", () => {

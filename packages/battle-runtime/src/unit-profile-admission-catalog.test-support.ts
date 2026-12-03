@@ -554,6 +554,40 @@ export function unitMechanicsVariant(
   } as UnitRecord;
 }
 
+/**
+ * Hunter's Prey whose Horde Breaker asks for a second target within your
+ * reach, a question the host's Horde Breaker target fact does not answer.
+ */
+export function huntersPreyUnsupportedFollowUpAttackUnit(): UnitRecord {
+  const unit = unitLibrary.requireUnit("ranger_hunters_prey");
+  if (
+    unit.kind !== "class_feature" ||
+    unit.mechanics.family !== "hunters_prey"
+  ) {
+    throw new Error("Expected Hunter's Prey mechanics.");
+  }
+  return unitMechanicsVariant(unit, {
+    id: "synthetic_hunters_prey_wrong_follow_up_target",
+    mechanics: {
+      ...unit.mechanics,
+      options: unit.mechanics.options.map((option) =>
+        "followUpAttack" in option
+          ? {
+              ...option,
+              followUpAttack: {
+                ...option.followUpAttack,
+                target: {
+                  ...option.followUpAttack.target,
+                  alsoWithin: "your_reach",
+                },
+              },
+            }
+          : option,
+      ),
+    },
+  });
+}
+
 export function huntersPreyUnsupportedDamageDieUnit(): UnitRecord {
   const unit = unitLibrary.requireUnit("ranger_hunters_prey");
   if (

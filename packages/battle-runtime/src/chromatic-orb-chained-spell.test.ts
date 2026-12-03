@@ -69,10 +69,21 @@ import {
   resolveBattleSubject,
   ZERO_HIT_POINT_REPLACEMENT_SUPPORT_PROFILE,
 } from "./battle-runtime.test-support.ts";
-import { D20_TEST_NATURAL_ONE_REROLL_EFFECT_KIND } from "./battle-state-execution.ts";
+import {
+  type BattleHoleId,
+  D20_TEST_NATURAL_ONE_REROLL_EFFECT_KIND,
+} from "./battle-state-execution.ts";
 import { battleD20TestNaturalOneRerollSupportForUnit } from "./unit-feature-support.ts";
-import { SPELL_CAST_REACTION_FACTS_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
-import { chainedSpellFillSet } from "./battle-reducer/spells-resolve-chained.ts";
+import {
+  ATTACK_ROLL_HOLE_ID,
+  SPELL_CAST_REACTION_FACTS_HOLE_ID,
+} from "./battle-reducer/battle-runtime-protocol.ts";
+import {
+  chainedSpellFillSet,
+  chainedSpellLaterStepsAreEmpty,
+} from "./battle-reducer/spells-resolve-chained.ts";
+import { chainedSpellAttackRollHoleId } from "./battle-reducer/spells-damage-fills.ts";
+import { triggeredUseDecisionHoleId } from "./battle-reducer/triggered-use-stage.ts";
 import { damageRelationshipQuestionId } from "./battle-reducer/damage-relationship-question-id.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { allocateBattleEffectOccurrenceForCreature } from "./effect-execution-ref.ts";
@@ -509,6 +520,89 @@ describe("Chromatic Orb chained spell attack", () => {
         session.state,
       ),
     ).toMatchObject({ tag: "invalid" });
+  });
+
+  test("admits triggered use fills only at a step's hit, once, and not past a missed step", () => {
+    const session = chromaticOrbSession({ spellLevel: 1 });
+    const act = chromaticOrbAct(session.state);
+    const invocation = characterSpellInvocationForProcedureRefForTest(
+      session,
+      spellCasterId,
+      act.subject.procedureRef,
+    );
+    if (invocation.procedure !== "chainedSpellAttackDamage") {
+      throw new Error("Expected the Chromatic Orb chained-spell invocation.");
+    }
+    // A chain offers triggered uses at each step's hit, and at no other point.
+    const triggeredUseAt = (attackRollHoleId: BattleHoleId) => ({
+      kind: "triggeredUseDecision" as const,
+      holeId: triggeredUseDecisionHoleId(
+        { attackRollHoleId, outcome: "attackHit" },
+        invocation.sourceProcedureRef,
+      ),
+      value: "use" as const,
+    });
+    expect(
+      chainedSpellFillSet(
+        [triggeredUseAt(ATTACK_ROLL_HOLE_ID)],
+        invocation,
+        spellCasterId,
+        session.state,
+      ),
+    ).toEqual({
+      tag: "invalid",
+      message:
+        "A triggered use fill names an Outcome Point this spell act does not have.",
+    });
+    const firstStepUse = triggeredUseAt(
+      chainedSpellAttackRollHoleId(invocation, 0),
+    );
+    expect(
+      chainedSpellFillSet(
+        [firstStepUse, firstStepUse],
+        invocation,
+        spellCasterId,
+        session.state,
+      ),
+    ).toEqual({
+      tag: "invalid",
+      message: "A triggered use fill was filled twice.",
+    });
+    const laterStepUse = chainedSpellFillSet(
+      [triggeredUseAt(chainedSpellAttackRollHoleId(invocation, 1))],
+      invocation,
+      spellCasterId,
+      session.state,
+    );
+    if (laterStepUse.tag !== "ok")
+      throw new Error("Expected a use at the second step's hit to parse.");
+    expect(chainedSpellLaterStepsAreEmpty(laterStepUse, invocation, 0)).toBe(
+      false,
+    );
+    expect(chainedSpellLaterStepsAreEmpty(laterStepUse, invocation, 1)).toBe(
+      true,
+    );
+
+    const miss = chromaticOrbAttackFills(session.state, {
+      damageType: "poison",
+      targetId: firstTargetId,
+      attackTotal: 3,
+      naturalD20: 2,
+    });
+    expect(
+      resolveBattleSubject({
+        state: session.state,
+        subject: miss.subject,
+        fills: [
+          ...miss.fills,
+          triggeredUseAt(chainedSpellAttackRollHoleId(invocation, 1)),
+        ],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message:
+        "chosen-damage bouncing attack chain cannot continue after a missed attack roll.",
+    });
   });
 
   test("resolves without a leap when the damage d8 faces are not duplicated", () => {
