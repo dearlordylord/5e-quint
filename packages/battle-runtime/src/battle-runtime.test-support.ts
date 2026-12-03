@@ -7,7 +7,8 @@ import type {
   BattleInputFrontier,
   BattleOrdinaryHoleFrontier,
   BattleTriggeredUseDecisionFill,
-  TriggeredUseDecisionChoice,
+  BattleTriggeredUseOrderFill,
+  TriggeredUseChoice,
 } from "./battle-state-execution.ts";
 import { triggeredUseDecisionHoleId } from "./battle-reducer/triggered-use-stage.ts";
 import type { WeaponMasteryPropertySupportProfile } from "./unit-feature-execution-constants.ts";
@@ -3491,12 +3492,39 @@ export function unitFeatureDecisionFill(
 
 export function triggeredUseDecisionFill(
   hole: BattleHole,
-  value: TriggeredUseDecisionChoice,
+  value: TriggeredUseChoice,
 ): BattleTriggeredUseDecisionFill {
   if (hole.kind !== "triggeredUseDecision") {
     throw new Error("Expected triggeredUseDecision hole.");
   }
   return { kind: "triggeredUseDecision", holeId: hole.holeId, value };
+}
+
+/**
+ * The order fill for a point's uses, listing them by label in the given order
+ * (the hole's own order when none is given).
+ */
+export function triggeredUseOrderFill(
+  hole: BattleHole,
+  labels?: readonly string[],
+): BattleTriggeredUseOrderFill {
+  if (hole.kind !== "triggeredUseOrder") {
+    throw new Error("Expected triggeredUseOrder hole.");
+  }
+  const ordered = (labels ?? hole.uses.map((use) => use.label)).map((label) => {
+    const use = hole.uses.find((candidate) => candidate.label === label);
+    if (use === undefined) throw new Error(`Expected a use labelled ${label}.`);
+    return use.useRef;
+  });
+  const [first, second, ...rest] = ordered;
+  if (first === undefined || second === undefined) {
+    throw new Error("Expected an order of two or more uses.");
+  }
+  return {
+    kind: "triggeredUseOrder",
+    holeId: hole.holeId,
+    value: { useRefs: [first, second, ...rest] },
+  };
 }
 
 /** The decision hole of a combatant's Weapon Mastery use at one attack outcome. */

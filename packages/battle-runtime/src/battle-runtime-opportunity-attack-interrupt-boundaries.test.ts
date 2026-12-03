@@ -657,7 +657,7 @@ describe("battle runtime: Opportunity Attack interrupt boundaries", () => {
       tag: "needsHoles",
       frontier: {
         kind: "holes",
-        holes: [expect.objectContaining({ kind: "unitFeatureDecision" })],
+        holes: [expect.objectContaining({ kind: "triggeredUseDecision" })],
       },
     });
     if (decisionResult.tag !== "needsHoles") {
@@ -665,7 +665,7 @@ describe("battle runtime: Opportunity Attack interrupt boundaries", () => {
     }
     const movementDecision = findHole(
       battleResolutionHolesForTest(decisionResult),
-      "unitFeatureDecision",
+      "triggeredUseDecision",
     );
     const declined = resolveBattleSubject({
       state: decisionResult.state,
@@ -673,7 +673,7 @@ describe("battle runtime: Opportunity Attack interrupt boundaries", () => {
       fills: [
         criticalRoll,
         {
-          kind: "unitFeatureDecision",
+          kind: "triggeredUseDecision",
           holeId: movementDecision.holeId,
           value: "decline",
         },
@@ -686,7 +686,7 @@ describe("battle runtime: Opportunity Attack interrupt boundaries", () => {
       fills: [
         criticalRoll,
         {
-          kind: "unitFeatureDecision",
+          kind: "triggeredUseDecision",
           holeId: movementDecision.holeId,
           value: "decline",
         },

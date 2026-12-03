@@ -231,7 +231,7 @@ function projectRemarkableAthleteCriticalMovement(
         fills: [targetFill, criticalAttackFill],
       }),
     ),
-    "unitFeatureDecision",
+    "triggeredUseDecision",
   );
   const movement = requireHole(
     requireNeedsHoles(
@@ -241,7 +241,7 @@ function projectRemarkableAthleteCriticalMovement(
         fills: [
           targetFill,
           criticalAttackFill,
-          unitFeatureDecisionFill(decision, "use"),
+          triggeredUseDecisionFill(decision, "use"),
         ],
       }),
     ),
@@ -253,7 +253,7 @@ function projectRemarkableAthleteCriticalMovement(
     fills: [
       targetFill,
       criticalAttackFill,
-      unitFeatureDecisionFill(decision, "use"),
+      triggeredUseDecisionFill(decision, "use"),
       movementFill(movement, {
         distanceFeet: 10,
         provokedOpportunityAttacks: [],
@@ -287,12 +287,12 @@ function requireNeedsHoles(
   return battleResolutionHolesForTest(result);
 }
 
-function unitFeatureDecisionFill(
-  hole: Extract<BattleHole, { readonly kind: "unitFeatureDecision" }>,
+function triggeredUseDecisionFill(
+  hole: Extract<BattleHole, { readonly kind: "triggeredUseDecision" }>,
   value: "use" | "decline",
 ) {
   return {
-    kind: "unitFeatureDecision" as const,
+    kind: "triggeredUseDecision" as const,
     holeId: hole.holeId,
     value,
   };

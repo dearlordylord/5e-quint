@@ -24,7 +24,7 @@ import {
   supportedBattleUnitRef,
   targetFill,
   testCharacterD20Statistics,
-  unitFeatureDecisionFill,
+  triggeredUseDecisionFill,
   unitLibrary,
   type BattleFill,
   type BattleHole,
@@ -123,7 +123,7 @@ function projectSave(
       subject: window.subject,
       fills: [
         ...window.hitFills,
-        unitFeatureDecisionFill(window.decision, "attempt"),
+        triggeredUseDecisionFill(window.decision, "use"),
       ],
     }),
     "savingThrowOutcome",
@@ -135,7 +135,7 @@ function projectSave(
         subject: window.subject,
         fills: [
           ...window.hitFills,
-          unitFeatureDecisionFill(window.decision, "attempt"),
+          triggeredUseDecisionFill(window.decision, "use"),
           savingThrowOutcomeFill(save, [
             { targetId: goblinId, succeeded, withoutRoll: true as const },
           ]),
@@ -155,7 +155,7 @@ function projectDecline(): StunningStrikeProjection {
         subject: window.subject,
         fills: [
           ...window.hitFills,
-          unitFeatureDecisionFill(window.decision, "decline"),
+          triggeredUseDecisionFill(window.decision, "decline"),
         ],
       }),
     ),
@@ -234,7 +234,7 @@ function stunningStrikeHitWindow(state = stunningStrikeBattle()): {
   ];
   const decision = requireHole(
     resolveBattleSubject({ state, subject, fills: hitFills }),
-    "unitFeatureDecision",
+    "triggeredUseDecision",
   );
   return { state, subject, hitFills, decision };
 }

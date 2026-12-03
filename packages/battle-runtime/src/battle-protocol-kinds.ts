@@ -225,6 +225,7 @@ export function battleFillKind(fill: BattleFill): BattleFillKind {
         "triggeredUseDecision",
         () => "triggeredUseDecision" as const,
       ),
+      byBattleFillKind("triggeredUseOrder", () => "triggeredUseOrder" as const),
       byBattleFillKind(
         "unitFeatureDecision",
         () => "unitFeatureDecision" as const,

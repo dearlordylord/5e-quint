@@ -8,7 +8,7 @@ import {
 } from "./battle-state-execution.ts";
 import {
   triggeredUseDecisionHoleId,
-  triggeredUseFollowUpHoleKeys,
+  triggeredUseFollowUp,
 } from "./battle-reducer/triggered-use-stage.ts";
 import { HUNTERS_PREY_HORDE_BREAKER_ATTACK_ROLL_HOLE_ID } from "./battle-reducer/domain-constants.ts";
 import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
@@ -89,6 +89,7 @@ import {
   supportedBattleUnitRef,
   statBlockRecord,
   triggeredUseDecisionFill,
+  triggeredUseOrderFill,
   unitLibrary,
   weaponMasteryUseDecisionHoleIdForTest,
 } from "./battle-runtime.test-support.ts";
@@ -773,6 +774,161 @@ describe("battle runtime: Weapon Mastery", () => {
     );
   });
 
+  test("Push asks for a fresh push fact after Remarkable Athlete's move ordered before it", () => {
+    const remarkableAthlete = unitLibrary.requireUnit(
+      fighterRemarkableAthleteUnitId,
+    );
+    const state = startBattleRight({
+      battleId: battleId("battle-push-after-remarkable-athlete"),
+      combatants: [
+        characterSeed({
+          initiative: 20,
+          classLevels: [{ className: "fighter", level: 3 }],
+          characterUnitRefs: [
+            ...tacticalMasterReplacementUnitRefs(),
+            supportedBattleUnitRef(remarkableAthlete),
+          ],
+          unitFeatures: [
+            characterBattleFeatureInitForTest(remarkableAthlete, [
+              { className: "fighter", level: classLevel(3) },
+            ]),
+          ],
+          weaponMasteries: longswordWeaponMasterySelections(),
+        }),
+        statBlockCreatureInit({ initiative: 10 }),
+      ],
+    });
+    const subject = fighterAttackSubject(state);
+    const targetHole = attackInitialTargetHole(state, subject);
+    const pushFact = (destination: string) => ({
+      kind: "weaponMasteryPushDisposition" as const,
+      attackerId: subject.actorId,
+      targetId: goblinId,
+      ...attackExecutionSelectionForSubjectForTest(subject),
+      disposition: {
+        kind: "pushed" as const,
+        distanceFeet: movementFeet(10),
+        destinationId: battleTablePositionId(destination),
+        provokesOpportunityAttacks: false as const,
+      },
+    });
+    const target = attackTargetFill(
+      targetHole,
+      subject.actorId,
+      goblinId,
+      undefined,
+      [pushFact("push-destination-at-the-hit")],
+    );
+    const replacement = unitFeatureDecisionFill(
+      requireHole(
+        resolveBattleSubject({ state, subject, fills: [target] }),
+        "unitFeatureDecision",
+      ),
+      "push",
+    );
+    const rollHole = requireHole(
+      resolveBattleSubject({ state, subject, fills: [target, replacement] }),
+      "attackRoll",
+    );
+    const roll = attackRollFill(rollHole, { total: 25, naturalD20: 20 });
+    const order = requireHole(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [target, replacement, roll],
+      }),
+      "triggeredUseOrder",
+    );
+    const athleteFirst = [
+      target,
+      replacement,
+      roll,
+      triggeredUseOrderFill(order, ["Remarkable Athlete", "Use Push"]),
+    ];
+    const athleteDecision = requireHole(
+      resolveBattleSubject({ state, subject, fills: athleteFirst }),
+      "triggeredUseDecision",
+    );
+    const throughAthleteDecision = [
+      ...athleteFirst,
+      triggeredUseDecisionFill(athleteDecision, "use"),
+    ];
+    const movement = requireHole(
+      resolveBattleSubject({ state, subject, fills: throughAthleteDecision }),
+      "movement",
+    );
+    const throughMove = [
+      ...throughAthleteDecision,
+      movementFill(movement, {
+        distanceFeet: 10,
+        provokedOpportunityAttacks: [],
+      }),
+    ];
+    const pushDecision = requireHole(
+      resolveBattleSubject({ state, subject, fills: throughMove }),
+      "triggeredUseDecision",
+    );
+    expect(pushDecision).toMatchObject({ label: "Use Push" });
+    const throughPushDecision = [
+      ...throughMove,
+      triggeredUseDecisionFill(pushDecision, "use"),
+    ];
+    // The attacker moved, so the push fact given at the hit is stale: Push
+    // names its target again for the table's fresh one.
+    const freshFacts = requireHole(
+      resolveBattleSubject({ state, subject, fills: throughPushDecision }),
+      "targetChoice",
+    );
+    expect(freshFacts).toMatchObject({
+      choices: [goblinId],
+      requiresTableSpatialFact: true,
+    });
+    const freshPush = pushFact("push-destination-after-the-move");
+    const withFreshFacts = [
+      ...throughPushDecision,
+      {
+        kind: "targetChoice" as const,
+        holeId: freshFacts.holeId,
+        value: goblinId,
+        spatialFacts: [freshPush],
+      },
+    ];
+    const damage = requireHole(
+      resolveBattleSubject({ state, subject, fills: withFreshFacts }),
+      "rolledDice",
+    );
+    const resolved = requireResolved(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [...withFreshFacts, damageRollFillWithGroups(damage, [[1, 1]])],
+      }),
+    );
+    expect(resolved.shovePushes).toEqual([
+      { targetId: goblinId, disposition: freshPush.disposition },
+    ]);
+    // Fresh facts without a push fact don't say where the target goes.
+    expect(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [
+          ...throughPushDecision,
+          {
+            kind: "targetChoice" as const,
+            holeId: freshFacts.holeId,
+            value: goblinId,
+            spatialFacts: [],
+          },
+        ],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message:
+        "Weapon Mastery Push requires caller-supplied straight-away push disposition.",
+    });
+  });
+
   test("Push is not offered against a creature larger than Large", () => {
     const goblin = statBlockRecord();
     const state = fighterVsGoblinBattle({
@@ -912,6 +1068,24 @@ describe("battle runtime: Weapon Mastery", () => {
     expect(
       declined.state.combatants.get(goblinId)?.activeEffects,
     ).not.toContainEqual(expect.objectContaining({ kind: "speedModifier" }));
+    // Slow offers use and decline, not an Open Hand Technique effect.
+    expect(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [
+          target,
+          replacement,
+          roll,
+          damage,
+          triggeredUseDecisionFill(slowDecision, "pushAwayOnFailedSave"),
+        ],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message:
+        "A triggered use decision must choose one of the choices its hole offers.",
+    });
     const hit = requireResolved(
       resolveBattleSubject({
         state,
@@ -1224,8 +1398,12 @@ describe("battle runtime: Weapon Mastery", () => {
     requireResolved(resolveBattleSubject({ state, subject, fills: hitFills }));
     const toppleSaveAt = (point: BattleAttackOutcomePoint) => ({
       ...failedSave,
-      holeId: triggeredUseFollowUpHoleKeys(point, decision.useRef, "save")
-        .holeId,
+      holeId: triggeredUseFollowUp(
+        point,
+        decision.useRef,
+        "save",
+        "savingThrowOutcome",
+      ).holeId,
     });
     const useToppleAt = (point: BattleAttackOutcomePoint) => ({
       ...useTopple,
@@ -1250,7 +1428,7 @@ describe("battle runtime: Weapon Mastery", () => {
         ],
         outsideTheAttack,
       ],
-      // A Horde Breaker attack offers no hit use.
+      // No Horde Breaker attack is made, so its hit never comes.
       [
         [
           ...hitFills,
@@ -1259,7 +1437,7 @@ describe("battle runtime: Weapon Mastery", () => {
             outcome: "attackHit",
           }),
         ],
-        outsideTheAttack,
+        "A triggered use fill names the Horde Breaker attack, which was not made.",
       ],
       // The damage-dealt point asked for no save.
       [
@@ -1859,15 +2037,16 @@ describe("battle runtime: Weapon Mastery", () => {
         subject,
         fills: [...throughSecondTarget, criticalCleaveRoll],
       }),
-      "unitFeatureDecision",
+      "triggeredUseDecision",
     );
     expect(remarkableAthleteDecision).toMatchObject({
-      label: "Use Remarkable Athlete movement",
+      label: "Remarkable Athlete",
+      point: { outcome: "attackHit" },
     });
     const throughMovementDecision = [
       ...throughSecondTarget,
       criticalCleaveRoll,
-      unitFeatureDecisionFill(remarkableAthleteDecision, "use"),
+      triggeredUseDecisionFill(remarkableAthleteDecision, "use"),
     ];
     const movement = requireHole(
       resolveBattleSubject({
