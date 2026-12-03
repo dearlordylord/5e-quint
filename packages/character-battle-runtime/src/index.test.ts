@@ -14240,37 +14240,36 @@ describe("Character battle runtime boundary coverage", () => {
     }
   });
 
-  test("preserves a zero-hit-point resource with no mechanics resource field", () => {
-    const result = characterBattleResourceInitsFromBuild(
-      monkBuild({ str: 12, dex: 16 }),
-      unitLibrary,
-      [
-        {
-          tag: "useCountResource",
-          unitId: authoredUnitId("orc_relentless_endurance"),
-          expended: resourceCount(0),
-        },
-      ],
-    );
+  test.each([
+    { expended: 0, usesRemaining: 1 },
+    { expended: 1, usesRemaining: 0 },
+  ])(
+    "hydrates Relentless Endurance from admitted use facts after spending $expended",
+    ({ expended, usesRemaining }) => {
+      const unitId = authoredUnitId("orc_relentless_endurance");
+      const unit = unitLibrary.requireUnit(unitId);
+      expect(unit).toHaveProperty("mechanics.family", "triggered_replacement");
+      expect(unit).not.toHaveProperty("mechanics.resource");
 
-    expect(result).toMatchObject({ _tag: "Success" });
-    if (Result.isSuccess(result)) {
-      expect(
-        result.success.find(
-          ({ unit }) => unit.id === authoredUnitId("orc_relentless_endurance"),
+      const resources = expectSuccess(
+        characterBattleResourceInitsFromBuild(
+          monkBuild({ str: 12, dex: 16 }),
+          unitLibrary,
+          [
+            {
+              tag: "useCountResource",
+              unitId,
+              expended: resourceCount(expended),
+            },
+          ],
         ),
-      ).toEqual(
-        expect.objectContaining({
-          unit: expect.objectContaining({ id: "orc_relentless_endurance" }),
-        }),
       );
-      expect(
-        result.success.find(
-          ({ unit }) => unit.id === authoredUnitId("orc_relentless_endurance"),
-        ),
-      ).not.toHaveProperty("usesRemaining");
-    }
-  });
+
+      expect(resources.find(({ unit }) => unit.id === unitId)).toMatchObject({
+        usesRemaining,
+      });
+    },
+  );
 
   test("rejects a battle Spell Slot spend beyond malformed source availability", () => {
     const sheet = requireSheetWithSpellSlots(
