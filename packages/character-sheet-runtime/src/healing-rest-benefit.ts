@@ -277,8 +277,7 @@ export function applyCharacterSheetSpellRestBenefit<
   if (Result.isFailure(caster)) return Result.fail(caster.failure);
 
   let casterSheet = caster.success;
-  let restoredOther = false;
-  const recipients: CharacterSheet<History>[] = [];
+  const outcomes: SpellRestBenefitRecipientOutcome<History>[] = [];
   for (const recipient of input.recipients) {
     const affected = applySpellRestBenefitToRecipient({
       profile: profile.success,
@@ -294,11 +293,30 @@ export function applyCharacterSheetSpellRestBenefit<
     const healed = affected.success;
     if (healed.sheet.characterId === casterSheet.characterId) {
       casterSheet = healed.sheet;
-    } else {
-      restoredOther ||= healed.restoredHitPoints;
     }
-    recipients.push(healed.sheet);
+    outcomes.push(healed);
   }
+  return settleSpellRestBenefitCasterRecovery(casterSheet, outcomes, input);
+}
+
+function settleSpellRestBenefitCasterRecovery<
+  History extends SheetBuildHistory,
+>(
+  casterSheet: CharacterSheet<History>,
+  outcomes: readonly SpellRestBenefitRecipientOutcome<History>[],
+  input: Pick<
+    CharacterSheetSpellRestBenefitInput<History>,
+    "castLevel" | "unitLibrary"
+  >,
+): Result.Result<
+  CharacterSheetSpellRestBenefitResult<History>,
+  CharacterSheetIssue
+> {
+  const recipients = outcomes.map(({ sheet }) => sheet);
+  const restoredOther = outcomes.some(
+    ({ sheet, restoredHitPoints }) =>
+      sheet.characterId !== casterSheet.characterId && restoredHitPoints,
+  );
   const recovery = restoredOther
     ? casterRecoveryFromSlottedHealing(casterSheet, input.unitLibrary)
     : undefined;
@@ -672,6 +690,11 @@ type CharacterSheetRestSpellSlotRecoveryProfile = {
   readonly classUnitId: UnitRecord["id"];
 };
 
+type SpellRestBenefitRecipientOutcome<History extends SheetBuildHistory> = {
+  readonly sheet: CharacterSheet<History>;
+  readonly restoredHitPoints: boolean;
+};
+
 function applySpellRestBenefitToRecipient<
   History extends SheetBuildHistory,
 >(input: {
@@ -680,10 +703,7 @@ function applySpellRestBenefitToRecipient<
   readonly unitLibrary: UnitCatalog;
   readonly castLevel: SpellSlotLevel;
 }): Result.Result<
-  {
-    readonly sheet: CharacterSheet<History>;
-    readonly restoredHitPoints: boolean;
-  },
+  SpellRestBenefitRecipientOutcome<History>,
   CharacterSheetIssue
 > {
   const shortRested = completeShortRestBenefits({

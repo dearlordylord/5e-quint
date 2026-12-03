@@ -1006,16 +1006,12 @@ function resolveDirectHitPointRestoration(
     ...optionalProperty("actionCostOverride", input.actionCostOverride),
     ...optionalProperty("metamagicApplications", input.metamagicApplications),
   });
-  const resource = input.invocation.resource;
-  return settled.tag === "resolved" &&
-    resource.tag === "spellSlot" &&
-    healing.restoredOther
-    ? restoreCasterAfterSlottedSpellHealing(
-        settled,
-        input.actorId,
-        resource.slotLevel,
-      )
-    : settled;
+  return restoreCasterAfterSlottedSpellHealing(
+    settled,
+    input.actorId,
+    input.invocation.resource,
+    healing.restoredOther,
+  );
 }
 
 function applyDirectSpellHealing(
@@ -1037,10 +1033,17 @@ function applyDirectSpellHealing(
 }
 
 function restoreCasterAfterSlottedSpellHealing(
-  resolution: Extract<BattleResolutionResult, { readonly tag: "resolved" }>,
+  resolution: ReturnType<typeof spendSpellCastResources>,
   actorId: CombatantId,
-  slotLevel: SpellSlotLevel,
+  resource: DirectHitPointRestorationInvocation["resource"],
+  restoredOther: boolean,
 ): typeof resolution {
+  if (
+    resolution.tag !== "resolved" ||
+    resource.tag !== "spellSlot" ||
+    !restoredOther
+  )
+    return resolution;
   const actor = resolution.state.combatants.get(actorId);
   if (actor?.origin.kind !== "character") return resolution;
   const [recovery] = characterUnitProcedureExecutionsOfKind(
@@ -1050,7 +1053,10 @@ function restoreCasterAfterSlottedSpellHealing(
   if (recovery === undefined) return resolution;
   const healed = applyHpHealing(
     actor,
-    spellSlotHealingCasterRecoveryAmount(recovery.flatHealing, slotLevel),
+    spellSlotHealingCasterRecoveryAmount(
+      recovery.flatHealing,
+      resource.slotLevel,
+    ),
   );
   return healed === actor
     ? resolution

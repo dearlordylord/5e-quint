@@ -1914,9 +1914,9 @@ function battleUnitSupportProfilesForInputWithHuntersPreyAdmission(
     );
   }
   /* v8 ignore stop -- @preserve */
-  if (spellSlotHealingModifierSupport !== null) {
-    supportProfiles.push(spellSlotHealingModifierSupport);
-  }
+  supportProfiles.push(
+    ...presentSupportProfiles(spellSlotHealingModifierSupport),
+  );
 
   const casterRecovery = spellSlotHealingCasterRecoveryProfileForUnit(
     input.unit,
@@ -4470,6 +4470,13 @@ export function failedSavingThrowRerollProfileForUnit(
   );
 }
 
+function spellSlotHealingFeatureProfileForUnit(unit: AuthoredUnitSource) {
+  return (
+    spellSlotHealingModifierProfileForUnit(unit) ??
+    spellSlotHealingCasterRecoveryProfileForUnit(unit)
+  );
+}
+
 function spellSlotHealingCasterRecoveryProfileForUnit(
   unit: AuthoredUnitSource,
 ): Extract<
@@ -6146,8 +6153,7 @@ export function parseSupportedUnitFeatureProfile(
     bonusActionDashTemporaryHitPointsProfileForUnit(unit) ??
     d20TestFeatureDieProfileForUnit(unit) ??
     failedSavingThrowRerollProfileForUnit(unit) ??
-    spellSlotHealingModifierProfileForUnit(unit) ??
-    spellSlotHealingCasterRecoveryProfileForUnit(unit) ??
+    spellSlotHealingFeatureProfileForUnit(unit) ??
     magicActionHealingPoolProfileForUnit(unit) ??
     magicActionAreaSaveDamageHealingProfileForUnit(unit, classLevels) ??
     magicActionSaveGatedConditionProfileForUnit(unit, classLevels) ??
