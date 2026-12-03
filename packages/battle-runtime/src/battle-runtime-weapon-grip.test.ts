@@ -26,6 +26,7 @@ import {
   fighterGrapplesGoblin,
   fighterId,
   goblinId,
+  requireFixedAttackDamageDice,
   requireHole,
   requireResolved,
   startBattleRight,
@@ -419,7 +420,9 @@ describe("changing a weapon grip during a battle", () => {
       resolveBattleSubject({ state: twoHanded, subject, fills }),
       "rolledDice",
     );
-    expect(damage.damageDice.groups).toEqual([{ dice: 1, dieSize: 8 }]);
+    expect(requireFixedAttackDamageDice(damage)).toEqual([
+      { dice: 1, dieSize: 8 },
+    ]);
     const hit = requireResolved(
       resolveBattleSubject({
         state: twoHanded,
