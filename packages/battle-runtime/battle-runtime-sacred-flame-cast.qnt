@@ -1,4 +1,5 @@
 // -*- mode: Bluespec; -*-
+// KERNEL-COVERAGE: bridge-owner BATTLE.PROTOCOL.HOLE_FRONTIER_ORDERING
 
 module battleRuntimeSacredFlameCast {
   import battleRuntimeModel.* from "./battle-runtime-model"
