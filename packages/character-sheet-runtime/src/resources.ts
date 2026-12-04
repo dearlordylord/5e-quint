@@ -1019,31 +1019,26 @@ function classFeatureUseCountResourcesForBuild(
 function admittedUseCountResourceResetCadence(
   unit: UnitRecord,
 ): Option.Option<RestResetCadence | undefined> {
-  const projection = projectCharacterSheetClassFeature(unit);
-  if (
-    Option.isSome(projection) &&
-    projection.value.mechanics.family === "martial_arts_self_healing"
-  ) {
-    return Option.some(projection.value.mechanics.resetCadence);
-  }
-  if (
-    Option.isSome(projection) &&
-    projection.value.mechanics.family === "circle_spell_recovery"
-  ) {
-    return Option.some(
-      projection.value.mechanics.preparedSpellFreeCast.resetCadence,
-    );
-  }
-  const restExhaustionActivation = Option.isSome(projection)
-    ? shortRestExhaustionActivation(projection.value.mechanics)
-    : undefined;
-  if (restExhaustionActivation !== undefined) {
-    return Option.some(restExhaustionActivation.resetCadence);
-  }
-  const ownUse = Option.isSome(projection)
-    ? d20TestFeatureDieOwnUse(projection.value.mechanics)
-    : undefined;
-  if (ownUse !== undefined) return Option.some(ownUse.resetCadence);
+  const projectedCadence = Option.flatMap(
+    projectCharacterSheetClassFeature(unit),
+    ({ mechanics }) => {
+      if (mechanics.family === "martial_arts_self_healing") {
+        return Option.some(mechanics.resetCadence);
+      }
+      if (mechanics.family === "circle_spell_recovery") {
+        return Option.some(mechanics.preparedSpellFreeCast.resetCadence);
+      }
+      const restExhaustionActivation = shortRestExhaustionActivation(mechanics);
+      if (restExhaustionActivation !== undefined) {
+        return Option.some(restExhaustionActivation.resetCadence);
+      }
+      const ownUse = d20TestFeatureDieOwnUse(mechanics);
+      return ownUse === undefined
+        ? Option.none()
+        : Option.some(ownUse.resetCadence);
+    },
+  );
+  if (Option.isSome(projectedCadence)) return projectedCadence;
   if (!isCharacterSheetUseCountResourceUnitId(unit.id)) return Option.none();
   return Option.some(restResetCadenceForUseCountResourceUnit(unit));
 }

@@ -6563,14 +6563,19 @@ function supportedCharacterBuildResourceForUnit(
   )
     return undefined;
   const mechanics = projection.value.facts.mechanics;
-  if (mechanics.family === "martial_arts_self_healing") {
-    return { unitId: unit.id, resource: mechanics.resource };
-  }
-  if (mechanics.family === "circle_spell_recovery") {
-    return {
-      unitId: unit.id,
-      resource: mechanics.preparedSpellFreeCast.resource,
-    };
+  const projectedResource = Match.value(mechanics).pipe(
+    Match.when(
+      { family: "martial_arts_self_healing" },
+      ({ resource }) => resource,
+    ),
+    Match.when(
+      { family: "circle_spell_recovery" },
+      ({ preparedSpellFreeCast }) => preparedSpellFreeCast.resource,
+    ),
+    Match.option,
+  );
+  if (Option.isSome(projectedResource)) {
+    return { unitId: unit.id, resource: projectedResource.value };
   }
   const restExhaustionActivation = shortRestExhaustionActivation(mechanics);
   if (restExhaustionActivation !== undefined) {

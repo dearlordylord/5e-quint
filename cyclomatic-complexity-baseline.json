@@ -603,7 +603,7 @@
     },
     "packages/character-battle-runtime/src/battle-creature-init.ts": {
       "module/binding:battleCreatureInitFromCharacterBuild/call:Result.gen:argument-0": 28,
-      "module/binding:characterBattlePersistedUsesRemaining": 14
+      "module/binding:characterBattlePersistedUsesRemaining": 13
     },
     "packages/character-battle-runtime/src/battle-support-profiles.ts": {
       "module/binding:characterBattleWeaponMasterySelections": 9
