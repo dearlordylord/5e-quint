@@ -2247,6 +2247,17 @@ function battleHoleHasKind<Kind extends BattleHole["kind"]>(kind: Kind) {
   ): hole is Extract<BattleHole, { readonly kind: Kind }> => hole.kind === kind;
 }
 
+export function requireFixedAttackDamageDice(hole: BattleHole) {
+  if (
+    hole.kind !== "rolledDice" ||
+    !("damageDice" in hole) ||
+    hole.damageDice.kind !== "fixed"
+  ) {
+    throw new Error("Expected a weapon attack with fixed damage dice.");
+  }
+  return hole.damageDice.groups;
+}
+
 export function requireHole<Kind extends BattleHole["kind"]>(
   result: ReturnType<typeof resolveBattleSubject>,
   kind: Kind,
