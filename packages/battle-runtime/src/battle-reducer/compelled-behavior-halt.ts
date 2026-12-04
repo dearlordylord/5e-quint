@@ -104,6 +104,7 @@ const COMPELLED_HALT_SUPPRESSES_RUNTIME_COMMAND = {
   // there is none to interact with an object during (SRD 5.2.1 "Your Turn").
   interactWithObject: true,
   pickUpHeldWeapon: true,
+  pickUpWeaponToCarry: true,
   // With no action there is no attack, so no weapon change after one.
   changeWeaponAfterAttack: true,
   consumeHeldHealingPotion: true,

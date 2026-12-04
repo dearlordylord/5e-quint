@@ -7,6 +7,8 @@ import {
   attackRollFill,
   attackTargetFill,
   battleId,
+  battleObjectId,
+  battleTablePositionId,
   battleSubjectUsesOnlyStatBlockDamageComponentNotationForTest,
   characterBattleFeatureInitForTest,
   characterSeed,
@@ -59,6 +61,7 @@ import {
 } from "@dnd/shared/game-facts";
 import { classLevel, DieRollResult, movementFeet } from "@dnd/shared/types";
 import {
+  battleStateWithGroundObjects,
   discoverBattleActs,
   restoreAuthoredStatBlockExecutionAdmission,
   settleBattleRuntimeTransaction,
@@ -66,6 +69,8 @@ import {
   BattleSubjectSchema,
   snapshotBattle,
 } from "@dnd/battle-runtime";
+import { battleRuntimeSessionForTest } from "@dnd/battle-runtime/test-support";
+import { CHATGPT_EXECUTION_TOOLS } from "./chatgpt/tool-surface.ts";
 import {
   createMcpPlaySessionRoot,
   type McpPlaySessionRoot,
@@ -779,6 +784,123 @@ describe("canonical Play Session continuation codec", () => {
     ).toBe("resolved");
     expect(restored.sessionStore.getPendingBattleSelection()).toBeNull();
     expect(continuationGoblinHp(restored)).toBe(hpBefore - 4);
+  });
+
+  test("retains the public pickup-to-carry selection and settled weapon custody", () => {
+    const root = createMcpPlaySessionRoot(undefined, undefined, seed);
+    const draft = completeSupportedProgressionDraft({
+      draftId: "draft:pickup-to-carry-continuation",
+      unitLibrary: root.unitLibrary,
+      progression: testProgression(
+        root.unitLibrary,
+        unitId("class_fighter"),
+        1,
+      ),
+    });
+    root.sessionStore.drafts.set(draft.draftId, draft);
+    expect(
+      handleToolCall(root, "finalize_character", { draftId: draft.draftId }),
+    ).not.toHaveProperty("isError", true);
+    const sheet = root.sessionStore.characters.get(
+      characterIdFromDraftId(draft.draftId),
+    );
+    assert(sheet?.tag === "available");
+    const fighter = characterSeed({ initiative: 20 });
+    const session = startBattleSessionRight({
+      battleId: battleId("battle:pickup-to-carry-continuation"),
+      combatants: [
+        {
+          ...fighter,
+          creatureInit: {
+            ...fighter.creatureInit,
+            characterId: sheet.characterId,
+          },
+        },
+        statBlockCreatureInit({ initiative: 10 }),
+      ],
+    });
+    const weaponId = battleObjectId("main:weapon_longsword");
+    const grounded = battleStateWithGroundObjects(session.state, [
+      {
+        actorId: fighterId,
+        objectId: weaponId,
+        positionId: battleTablePositionId("fallen-longsword"),
+        source: { kind: "attackWeaponChange" },
+      },
+    ]);
+    assert(grounded.tag === "applied");
+    value(
+      root.sessionStore.commitBattleStart({
+        nextBattleState: {
+          tag: "activeBattle",
+          session: battleRuntimeSessionForTest({
+            ...session,
+            state: grounded.state,
+          }),
+        },
+        characterSessions: [sheet],
+      }),
+    );
+    const roundTrip = (active: McpPlaySessionRoot) =>
+      value(
+        decodePlaySessionContinuation(
+          active,
+          seed,
+          value(
+            parseContinuationGraph(
+              JSON.parse(
+                JSON.stringify(value(encodePlaySessionContinuation(active))),
+              ),
+            ),
+          ),
+        ),
+      );
+    const { envelope } = Schema.decodeUnknownSync(BattleSessionOutputSchema)(
+      jsonContentPayload(
+        CHATGPT_EXECUTION_TOOLS.discover_battle_acts.handle(root, {}),
+      ),
+    );
+    assert(envelope?.frontier.kind === "acts");
+    const act = envelope.frontier.acts.find(
+      ({ subject }) =>
+        subject.tag === "runtimeCommand" &&
+        subject.command === "pickUpWeaponToCarry",
+    );
+    assert(act !== undefined);
+    const pending = Schema.decodeUnknownSync(BattleResolutionOutputSchema)(
+      jsonContentPayload(
+        CHATGPT_EXECUTION_TOOLS.interact_with_object.handle(root, {
+          subject: act.subject,
+        }),
+      ),
+    );
+    expect(pending.result.tag).toBe("needsHoles");
+    const frontier = pending.envelope.frontier;
+    assert(frontier.kind === "holes");
+    const ruling = findHole(frontier.holes, "objectInteractionRuling");
+    const restored = roundTrip(root);
+    const args = {
+      subject: frontier.replaySubject,
+      fill: {
+        kind: "objectInteractionRuling",
+        holeId: ruling.holeId,
+        value: { requiresUtilize: false },
+      },
+    };
+    const uninterrupted = handleToolCall(root, "fill_battle_hole", args);
+    const replayed = handleToolCall(restored, "fill_battle_hole", args);
+    expect(jsonContentPayload(replayed)).toEqual(
+      jsonContentPayload(uninterrupted),
+    );
+    expect(jsonContentPayload(replayed)).toMatchObject({
+      result: { tag: "resolved" },
+    });
+    const settled = roundTrip(restored);
+    expect(
+      settled.sessionStore.battleSession?.state.objectCustody
+        .get(fighterId)
+        ?.get(weaponId),
+    ).toEqual({ kind: "stowed" });
   });
 
   test("retains the Oni's self-only Invisibility before and after the cast", () => {

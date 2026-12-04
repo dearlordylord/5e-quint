@@ -486,6 +486,43 @@ export function groundedLoadoutWeaponPickups(
   );
 }
 
+/** Grounded weapons the character can pick up without equipping them. */
+export function groundedOwnedWeaponsToCarry(
+  state: BattleState,
+  actor: BattleCreatureState,
+): readonly BattleObjectId[] {
+  if (
+    !isCharacterBattleCreatureState(actor) ||
+    combatantActiveDruidWildShape(actor) !== null
+  ) {
+    return [];
+  }
+  return ownedWeaponObjectIds(actor).filter((objectId) =>
+    battleObjectIsOnGround(state, actor.combatantId, objectId),
+  );
+}
+
+export function stateWithOwnedWeaponPickedUpToCarry(
+  state: BattleState,
+  actor: BattleCreatureState,
+  objectId: BattleObjectId,
+): BattleState | null {
+  if (
+    !isCharacterBattleCreatureState(actor) ||
+    !groundedOwnedWeaponsToCarry(state, actor).includes(objectId)
+  ) {
+    return null;
+  }
+  return battleStateWithObjectCustody(
+    state,
+    actor.combatantId,
+    objectId,
+    loadoutWeaponSlot(actor.origin.selectedLoadout, objectId) === null
+      ? null
+      : WEAPON_CHANGE_CUSTODY.stow,
+  );
+}
+
 /**
  * Applies a weapon change that `ownedWeaponChangeIssue` admits. Equip draws a
  * carried weapon or picks a fallen one up into its slot; stow sheathes or

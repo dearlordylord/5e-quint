@@ -10174,6 +10174,7 @@ function serializedRuntimeCommandReferencePolicy(
       dropProne: actorOwned,
       interactWithObject: actorOwned,
       pickUpHeldWeapon: actorOwned,
+      pickUpWeaponToCarry: actorOwned,
       changeWeaponAfterAttack: actorOwned,
       consumeHeldHealingPotion: actorOwned,
       activateHeldItemCharge: actorOwned,

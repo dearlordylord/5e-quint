@@ -105,6 +105,8 @@ export const CHATGPT_OPERATION_EXPOSURE = {
       BATTLE_SUBJECT_EXPOSURE["runtimeCommand.interactWithObject"],
     "runtimeCommand.pickUpHeldWeapon":
       BATTLE_SUBJECT_EXPOSURE["runtimeCommand.pickUpHeldWeapon"],
+    "runtimeCommand.pickUpWeaponToCarry":
+      BATTLE_SUBJECT_EXPOSURE["runtimeCommand.pickUpWeaponToCarry"],
   },
   battleAdmissions: {
     bonusActionStandardAction: refine("battleSubjects"),

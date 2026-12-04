@@ -17,6 +17,9 @@ import {
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import {
+  battleObjectId,
+  battleProcedureExecutionRefForTest,
+  battleTablePositionId,
   fighterId,
   fighterVsGoblinBattle,
   goblinId,
@@ -25,7 +28,8 @@ import type { BattleState } from "./battle-state-execution.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import { objectInteractionRulingHole } from "./battle-reducer/object-interaction.ts";
 import type { CombatantId } from "./identity.ts";
-import { resolveBattleSubject } from "./index.ts";
+import type { BattleSubject } from "./battle-subjects.ts";
+import { battleStateWithGroundObjects, resolveBattleSubject } from "./index.ts";
 
 const LAST_CHARGES = ["none", "free", "utilize", "refused"] as const;
 type LastCharge = (typeof LAST_CHARGES)[number];
@@ -35,12 +39,17 @@ type ObjectInteractionProjection = {
   readonly freeInteractionAvailable: boolean;
   readonly actionAvailable: boolean;
   readonly lastCharge: LastCharge;
+  readonly weaponOnGround: boolean;
 };
+
+const longswordId = battleObjectId("main:weapon_longsword");
 
 const objectInteractionDriverSchema = {
   init: {},
   doInteractFree: {},
   doInteractNeedingUtilize: {},
+  doPickUpWeaponToCarry: {},
+  doPickUpWeaponToCarryNeedingUtilize: {},
   doEndOwnTurn: {},
   doEndOtherTurn: {},
   step: {},
@@ -57,6 +66,9 @@ function projectObjectInteraction(
 ): ObjectInteractionProjection {
   const ownTurn = currentActorId(state) === fighterId;
   const resources = state.currentTurnResources;
+  const custody = state.objectCustody.get(fighterId)?.get(longswordId);
+  if (custody === undefined)
+    throw new Error("Expected a grounded or carried test weapon.");
   return {
     ownTurn,
     freeInteractionAvailable:
@@ -64,22 +76,50 @@ function projectObjectInteraction(
     actionAvailable:
       ownTurn && Result.isSuccess(spendAction(resources, "utilize")),
     lastCharge,
+    weaponOnGround: custody.kind === "onGround",
   };
 }
 
+function interactionBattleState(): BattleState {
+  const placed = battleStateWithGroundObjects(fighterVsGoblinBattle(), [
+    {
+      actorId: fighterId,
+      objectId: longswordId,
+      positionId: battleTablePositionId("fallen-longsword"),
+      source: {
+        kind: "spell",
+        sourceCombatantId: goblinId,
+        sourceProcedureRef: battleProcedureExecutionRefForTest("drop"),
+      },
+    },
+  ]);
+  if (placed.tag !== "applied") throw new Error(placed.message);
+  return placed.state;
+}
+
+const pickup = {
+  tag: "runtimeCommand",
+  actorId: fighterId,
+  command: "pickUpWeaponToCarry",
+  objectId: longswordId,
+} satisfies BattleSubject;
+
 function createObjectInteractionDriver() {
   return defineDriver(objectInteractionDriverSchema, () => {
-    let state = fighterVsGoblinBattle();
+    let state = interactionBattleState();
     let lastCharge: LastCharge = "none";
 
-    function interact(requiresUtilize: boolean): void {
+    function interact(
+      requiresUtilize: boolean,
+      subject: BattleSubject = {
+        tag: "runtimeCommand",
+        actorId: fighterId,
+        command: "interactWithObject",
+      },
+    ): void {
       const result = resolveBattleSubject({
         state,
-        subject: {
-          tag: "runtimeCommand",
-          actorId: fighterId,
-          command: "interactWithObject",
-        },
+        subject,
         fills: [
           {
             kind: "objectInteractionRuling",
@@ -115,11 +155,13 @@ function createObjectInteractionDriver() {
 
     return {
       init: () => {
-        state = fighterVsGoblinBattle();
+        state = interactionBattleState();
         lastCharge = "none";
       },
       doInteractFree: () => interact(false),
       doInteractNeedingUtilize: () => interact(true),
+      doPickUpWeaponToCarry: () => interact(false, pickup),
+      doPickUpWeaponToCarryNeedingUtilize: () => interact(true, pickup),
       doEndOwnTurn: () => endTurn(fighterId),
       doEndOtherTurn: () => endTurn(goblinId),
       step: () => {},
@@ -146,6 +188,7 @@ function normalizeObjectInteractionQuintState(
     freeInteractionAvailable: booleanField(turn, "freeInteractionAvailable"),
     actionAvailable: booleanField(turn, "actionAvailable"),
     lastCharge: lastChargeValue(quintField(state, "qLastCharge")),
+    weaponOnGround: booleanField(state, "qWeaponOnGround"),
   };
 }
 

@@ -13,6 +13,7 @@ module battleRuntimeObjectInteractionMbt {
   var qTurn: ObjectInteractionTurn
   // "none", "free", "utilize" or "refused": the last interaction's charge.
   var qLastCharge: str
+  var qWeaponOnGround: bool
 
   pure val offTurn: ObjectInteractionTurn = {
     ownTurn: false,
@@ -30,36 +31,49 @@ module battleRuntimeObjectInteractionMbt {
   action init = all {
     qTurn' = startOwnTurn(offTurn),
     qLastCharge' = "none",
+    qWeaponOnGround' = true,
   }
 
-  action interact(requiresUtilize: bool): bool = {
+  action interact(requiresUtilize: bool, picksUpWeapon: bool): bool = {
     val outcomes = objectInteractionCharge(qTurn, requiresUtilize)
-    if (outcomes.size() == 0)
-      all { qTurn' = qTurn, qLastCharge' = "refused" }
+    if (outcomes.size() == 0 or (picksUpWeapon and not(qWeaponOnGround)))
+      all { qTurn' = qTurn, qLastCharge' = "refused", qWeaponOnGround' = qWeaponOnGround }
     else
       nondet outcome = outcomes.oneOf()
-      all { qTurn' = outcome.turn, qLastCharge' = chargeLabel(outcome.charge) }
+      all {
+        qTurn' = outcome.turn,
+        qLastCharge' = chargeLabel(outcome.charge),
+        qWeaponOnGround' = (qWeaponOnGround and not(picksUpWeapon)),
+      }
   }
 
-  action doInteractFree = interact(false)
+  action doInteractFree = interact(false, false)
 
-  action doInteractNeedingUtilize = interact(true)
+  action doInteractNeedingUtilize = interact(true, false)
+
+  action doPickUpWeaponToCarry = interact(false, true)
+
+  action doPickUpWeaponToCarryNeedingUtilize = interact(true, true)
 
   action doEndOwnTurn = all {
     qTurn.ownTurn,
     qTurn' = offTurn,
     qLastCharge' = "none",
+    qWeaponOnGround' = qWeaponOnGround,
   }
 
   action doEndOtherTurn = all {
     not(qTurn.ownTurn),
     qTurn' = startOwnTurn(qTurn),
     qLastCharge' = "none",
+    qWeaponOnGround' = qWeaponOnGround,
   }
 
   action step = any {
     doInteractFree,
     doInteractNeedingUtilize,
+    doPickUpWeaponToCarry,
+    doPickUpWeaponToCarryNeedingUtilize,
     doEndOwnTurn,
     doEndOtherTurn,
   }
