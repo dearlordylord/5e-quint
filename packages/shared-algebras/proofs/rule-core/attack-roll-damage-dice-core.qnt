@@ -45,7 +45,6 @@ module attackRollDamageDiceCore {
   pure def legalAttackRollProcedureShape(facts: AttackRollProcedureFacts): bool = all {
     facts.naturalD20 >= 1,
     facts.naturalD20 <= 20,
-    facts.total >= 0,
     facts.armorClass >= 1,
   }
 

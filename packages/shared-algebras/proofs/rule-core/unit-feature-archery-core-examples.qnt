@@ -26,6 +26,12 @@ module unitFeatureArcheryCoreExamples {
     }) == ArcheryAttackRollResolved({ bonus: 0, effectiveAttackRollTotal: 14, outcome: Miss })),
   }
 
+  run test_archery_resolves_a_negative_adjusted_total_as_a_miss = {
+    val roll = { ...ordinaryRangedWeaponRoll, naturalD20: 2, baseAttackRollTotal: -4 }
+    assert(resolveArcheryAttackRoll(roll) ==
+      ArcheryAttackRollResolved({ bonus: 2, effectiveAttackRollTotal: -2, outcome: Miss }))
+  }
+
   run test_archery_keeps_each_critical_threshold_and_natural_roll_precedence = {
     Set(
       { tier: StandardCriticalTier, threshold: 20 },
