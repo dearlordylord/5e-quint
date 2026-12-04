@@ -244,7 +244,12 @@ module unitFeatureAttackRiderCore {
     roll: { naturalD20: int, total: int, armorClass: int },
     profile: AttackCriticalThresholdProfile,
   ): ProfiledAttackRollResolution = {
-    val facts = { ...roll, criticalThreshold: attackCriticalThreshold(profile) }
+    val facts = {
+      naturalD20: roll.naturalD20,
+      total: roll.total,
+      armorClass: roll.armorClass,
+      criticalThreshold: attackCriticalThreshold(profile),
+    }
     if (legalAttackRollProcedureShape(facts))
       ProfiledAttackRollResolved(resolveAttackRoll(facts))
     else

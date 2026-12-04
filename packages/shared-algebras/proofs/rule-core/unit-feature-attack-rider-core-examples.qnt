@@ -63,7 +63,12 @@ module unitFeatureAttackRiderCoreExamples {
     val improved = { attackForm: ChampionWeaponAttack, tier: ImprovedCriticalTier }
     val standard = { attackForm: ChampionWeaponAttack, tier: StandardCriticalTier }
     val priorProfiles = Set(improved, standard).forall(profile => {
-      val facts = { ...naturalEighteen, criticalThreshold: attackCriticalThreshold(profile) }
+      val facts = {
+        naturalD20: naturalEighteen.naturalD20,
+        total: naturalEighteen.total,
+        armorClass: naturalEighteen.armorClass,
+        criticalThreshold: attackCriticalThreshold(profile),
+      }
       all {
         assert(legalAttackRollProcedureFacts(facts)),
         assert(resolveAttackRoll(facts) == Miss),
@@ -73,13 +78,13 @@ module unitFeatureAttackRiderCoreExamples {
     })
     all {
       priorProfiles,
-      assert(not(legalAttackRollProcedureFacts({ ...naturalEighteen, criticalThreshold: 18 }))),
+      assert(not(legalAttackRollProcedureFacts({ naturalD20: 18, total: 18, armorClass: 30, criticalThreshold: 18 }))),
       assert(resolveProfiledAttackRoll(
         { ...naturalEighteen, naturalD20: 0 },
         standard,
       ) == InvalidProfiledAttackRoll),
-      assert(not(legalAttackRollProcedureFacts({ ...naturalEighteen, criticalThreshold: 17 }))),
-      assert(not(legalAttackRollProcedureFacts({ ...naturalEighteen, criticalThreshold: 21 }))),
+      assert(not(legalAttackRollProcedureFacts({ naturalD20: 18, total: 18, armorClass: 30, criticalThreshold: 17 }))),
+      assert(not(legalAttackRollProcedureFacts({ naturalD20: 18, total: 18, armorClass: 30, criticalThreshold: 21 }))),
     }
   }
 
