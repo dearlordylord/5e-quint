@@ -191,7 +191,38 @@
         "tiny_hut",
         "tongues",
         "vampiric_touch",
-        "water_breathing"
+        "water_breathing",
+        "confusion",
+        "control_water",
+        "dimension_door",
+        "ice_storm",
+        "phantasmal_killer",
+        "vitriolic_sphere",
+        "wall_of_fire",
+        "animate_objects",
+        "arcane_hand",
+        "cloudkill",
+        "cone_of_cold",
+        "conjure_elemental",
+        "contact_other_plane",
+        "creation",
+        "dominate_person",
+        "dream",
+        "geas",
+        "hold_monster",
+        "legend_lore",
+        "mislead",
+        "modify_memory",
+        "passwall",
+        "planar_binding",
+        "scrying",
+        "seeming",
+        "summon_dragon",
+        "telekinesis",
+        "telepathic_bond",
+        "teleportation_circle",
+        "wall_of_force",
+        "wall_of_stone"
       ]
     },
     "spellSlotProjection": {
@@ -589,6 +620,130 @@
         {
           "spellId": "water_breathing",
           "spellLevel": 3
+        },
+        {
+          "spellId": "confusion",
+          "spellLevel": 4
+        },
+        {
+          "spellId": "control_water",
+          "spellLevel": 4
+        },
+        {
+          "spellId": "dimension_door",
+          "spellLevel": 4
+        },
+        {
+          "spellId": "ice_storm",
+          "spellLevel": 4
+        },
+        {
+          "spellId": "phantasmal_killer",
+          "spellLevel": 4
+        },
+        {
+          "spellId": "vitriolic_sphere",
+          "spellLevel": 4
+        },
+        {
+          "spellId": "wall_of_fire",
+          "spellLevel": 4
+        },
+        {
+          "spellId": "animate_objects",
+          "spellLevel": 5
+        },
+        {
+          "spellId": "arcane_hand",
+          "spellLevel": 5
+        },
+        {
+          "spellId": "cloudkill",
+          "spellLevel": 5
+        },
+        {
+          "spellId": "cone_of_cold",
+          "spellLevel": 5
+        },
+        {
+          "spellId": "conjure_elemental",
+          "spellLevel": 5
+        },
+        {
+          "spellId": "contact_other_plane",
+          "spellLevel": 5
+        },
+        {
+          "spellId": "creation",
+          "spellLevel": 5
+        },
+        {
+          "spellId": "dominate_person",
+          "spellLevel": 5
+        },
+        {
+          "spellId": "dream",
+          "spellLevel": 5
+        },
+        {
+          "spellId": "geas",
+          "spellLevel": 5
+        },
+        {
+          "spellId": "hold_monster",
+          "spellLevel": 5
+        },
+        {
+          "spellId": "legend_lore",
+          "spellLevel": 5
+        },
+        {
+          "spellId": "mislead",
+          "spellLevel": 5
+        },
+        {
+          "spellId": "modify_memory",
+          "spellLevel": 5
+        },
+        {
+          "spellId": "passwall",
+          "spellLevel": 5
+        },
+        {
+          "spellId": "planar_binding",
+          "spellLevel": 5
+        },
+        {
+          "spellId": "scrying",
+          "spellLevel": 5
+        },
+        {
+          "spellId": "seeming",
+          "spellLevel": 5
+        },
+        {
+          "spellId": "summon_dragon",
+          "spellLevel": 5
+        },
+        {
+          "spellId": "telekinesis",
+          "spellLevel": 5
+        },
+        {
+          "spellId": "telepathic_bond",
+          "spellLevel": 5
+        },
+        {
+          "spellId": "teleportation_circle",
+          "spellLevel": 5
+        },
+        {
+          "spellId": "wall_of_force",
+          "spellLevel": 5
+        },
+        {
+          "spellId": "wall_of_stone",
+          "spellLevel": 5
         }
       ]
     },
