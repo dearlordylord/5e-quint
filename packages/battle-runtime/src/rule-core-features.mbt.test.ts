@@ -2404,6 +2404,14 @@ function reactionModifierBattle(input: {
   });
 }
 
+type FeatureActorWeaponAttack = NonNullable<
+  Extract<CharacterBattleCreatureInit, { readonly kind: "character" }>["attack"]
+> &
+  Pick<
+    ReturnType<typeof admitCharacterWeaponAttackExecutionWeapon>,
+    "weaponObjectId"
+  >;
+
 function featureActor(input: {
   readonly combatantId?: CombatantId;
   readonly displayName?: string;
@@ -2425,12 +2433,7 @@ function featureActor(input: {
     CharacterBattleCreatureInit,
     { readonly kind: "character" }
   >["characterUnitRefs"];
-  readonly attack?:
-    | Extract<
-        CharacterBattleCreatureInit,
-        { readonly kind: "character" }
-      >["attack"]
-    | null;
+  readonly attack?: FeatureActorWeaponAttack | null;
   readonly spellcasting?: Extract<
     CharacterBattleCreatureInit,
     { readonly kind: "character" }
@@ -2560,9 +2563,7 @@ function zeroAbilityWeaponAttack(
     | "weapon_dagger"
     | "weapon_shortbow"
     | "weapon_shortsword",
-): NonNullable<
-  Extract<CharacterBattleCreatureInit, { readonly kind: "character" }>["attack"]
-> {
+): FeatureActorWeaponAttack {
   const weapon = unitLibrary.requireUnit(unitId);
   if (weapon.kind !== "weapon") {
     throw new Error(`Expected ${unitId} weapon Unit.`);
@@ -2580,9 +2581,7 @@ function zeroAbilityWeaponAttack(
 
 function zeroAbilityWeaponAttackWithSyntheticMastery(
   unitId: "weapon_dagger" | "weapon_shortbow" | "weapon_shortsword",
-): NonNullable<
-  Extract<CharacterBattleCreatureInit, { readonly kind: "character" }>["attack"]
-> {
+): FeatureActorWeaponAttack {
   const weapon = unitLibrary.requireUnit(unitId);
   if (weapon.kind !== "weapon") {
     throw new Error(`Expected ${unitId} weapon Unit.`);

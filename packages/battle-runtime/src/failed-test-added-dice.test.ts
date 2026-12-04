@@ -72,12 +72,12 @@ import {
   spellTargetFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
+import type { BattleProcedureExecutionRef } from "./identity.ts";
 import {
   battleId,
   spellCasterId,
   spellTargetId,
   type CombatantId,
-  type BattleProcedureExecutionRef,
 } from "./unit-profile-admission.test-support.ts";
 
 import {
