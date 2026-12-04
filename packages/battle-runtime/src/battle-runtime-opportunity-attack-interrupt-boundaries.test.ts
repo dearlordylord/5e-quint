@@ -1,6 +1,9 @@
 import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
-import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
+import {
+  battleResolutionHolesForTest,
+  withHitOrder,
+} from "./battle-runtime.test-support.ts";
 import { describe, expect, test } from "vitest";
 import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { decodeCreatureImmunityDeclarationSync } from "@dnd/surface/surface/schema";
@@ -648,16 +651,22 @@ describe("battle runtime: Opportunity Attack interrupt boundaries", () => {
       total: 30,
       naturalD20: 20,
     });
-    const decisionResult = resolveBattleSubject({
+    // With the damage, Remarkable Athlete's move is one of two things at the hit.
+    const orderedRoll = withHitOrder({
       state: retaliation.state,
       subject: retaliation.subject,
       fills: [criticalRoll],
+    }).fills;
+    const decisionResult = resolveBattleSubject({
+      state: retaliation.state,
+      subject: retaliation.subject,
+      fills: orderedRoll,
     });
     expect(decisionResult).toMatchObject({
       tag: "needsHoles",
       frontier: {
         kind: "holes",
-        holes: [expect.objectContaining({ kind: "unitFeatureDecision" })],
+        holes: [expect.objectContaining({ kind: "triggeredUseDecision" })],
       },
     });
     if (decisionResult.tag !== "needsHoles") {
@@ -665,15 +674,15 @@ describe("battle runtime: Opportunity Attack interrupt boundaries", () => {
     }
     const movementDecision = findHole(
       battleResolutionHolesForTest(decisionResult),
-      "unitFeatureDecision",
+      "triggeredUseDecision",
     );
     const declined = resolveBattleSubject({
       state: decisionResult.state,
       subject: retaliation.subject,
       fills: [
-        criticalRoll,
+        ...orderedRoll,
         {
-          kind: "unitFeatureDecision",
+          kind: "triggeredUseDecision",
           holeId: movementDecision.holeId,
           value: "decline",
         },
@@ -684,9 +693,9 @@ describe("battle runtime: Opportunity Attack interrupt boundaries", () => {
       state: decisionResult.state,
       subject: retaliation.subject,
       fills: [
-        criticalRoll,
+        ...orderedRoll,
         {
-          kind: "unitFeatureDecision",
+          kind: "triggeredUseDecision",
           holeId: movementDecision.holeId,
           value: "decline",
         },

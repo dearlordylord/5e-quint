@@ -9556,16 +9556,16 @@ describe("SRD Unit catalog boundary", () => {
       choose: "either_roll",
     };
     const cleaveEffect = {
-      kind: "grant_weapon_attack",
-      attackKind: "melee_weapon_attack",
-      secondaryTarget: {
-        kind: "adjacent_to_primary",
-        constraint: "within_5ft_and_reach",
+      kind: "follow_up_attack",
+      weapon: "same_weapon",
+      attackRange: "melee",
+      target: {
+        kind: "different_creature_near_first_target",
+        withinFeetOfFirstTarget: 5,
+        alsoWithin: "your_reach",
+        notAttackedThisTurn: false,
       },
-      onHit: {
-        kind: "weapon_damage",
-        abilityModifier: "negative_only",
-      },
+      damageAbilityModifier: "negative_only",
     };
 
     const weaponHit = {

@@ -21,8 +21,9 @@ import {
   requireResolved,
   resolveBattleSubject,
   targetFill,
-  unitFeatureDecisionFill,
+  triggeredUseDecisionFill,
   type BattleSubject,
+  withHitOrder,
 } from "./battle-runtime.test-support.ts";
 
 type GrapplerAttackRollMode = "none" | "normal" | "advantage" | "disadvantage";
@@ -216,26 +217,23 @@ function projectPunchAndGrabFailedSaveGrapple(): GrapplerProjection {
     subject,
     goblinId,
   );
+  const hitFills = withHitOrder({
+    state,
+    subject,
+    fills: [
+      targetFill(target, goblinId),
+      attackRollFill(attackRoll, { naturalD20: 12, total: 17 }),
+    ],
+  }).fills;
   const decision = requireHole(
-    resolveBattleSubject({
-      state,
-      subject,
-      fills: [
-        targetFill(target, goblinId),
-        attackRollFill(attackRoll, { naturalD20: 12, total: 17 }),
-      ],
-    }),
-    "unitFeatureDecision",
+    resolveBattleSubject({ state, subject, fills: hitFills }),
+    "triggeredUseDecision",
   );
   const outcome = requireHole(
     resolveBattleSubject({
       state,
       subject,
-      fills: [
-        targetFill(target, goblinId),
-        attackRollFill(attackRoll, { naturalD20: 12, total: 17 }),
-        unitFeatureDecisionFill(decision, "use"),
-      ],
+      fills: [...hitFills, triggeredUseDecisionFill(decision, "use")],
     }),
     "grappleOutcome",
   );
@@ -244,9 +242,8 @@ function projectPunchAndGrabFailedSaveGrapple(): GrapplerProjection {
       state,
       subject,
       fills: [
-        targetFill(target, goblinId),
-        attackRollFill(attackRoll, { naturalD20: 12, total: 17 }),
-        unitFeatureDecisionFill(decision, "use"),
+        ...hitFills,
+        triggeredUseDecisionFill(decision, "use"),
         grappleOutcomeFill(outcome, false),
       ],
     }),

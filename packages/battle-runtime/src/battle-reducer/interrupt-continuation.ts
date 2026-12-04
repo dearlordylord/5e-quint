@@ -134,6 +134,10 @@ export function resumeInterruptedProcedure(
           ? undefined
           : handledInterruptTrigger,
       attackResolvers,
+      ...optionalProperty(
+        "hitUsesAfterDamage",
+        continuation.hitUsesAfterDamage,
+      ),
     });
   }
   if (continuation.kind === "weaponMasteryCleave") {
@@ -143,6 +147,10 @@ export function resumeInterruptedProcedure(
       firstTargetId: continuation.firstTargetId,
       attack: continuation.attack,
       fills: continuation.fills,
+      ...optionalProperty(
+        "hitUsesAfterDamage",
+        continuation.hitUsesAfterDamage,
+      ),
       handledInterruptTrigger:
         handledInterruptTrigger === "afterDamage"
           ? undefined
@@ -156,6 +164,10 @@ export function resumeInterruptedProcedure(
       firstTargetId: continuation.firstTargetId,
       attack: continuation.attack,
       fills: continuation.fills,
+      ...optionalProperty(
+        "hitUsesAfterDamage",
+        continuation.hitUsesAfterDamage,
+      ),
       handledInterruptTrigger:
         handledInterruptTrigger === "afterDamage"
           ? undefined
@@ -224,18 +236,15 @@ export function supportsMarkedAttackDamageContinuation(
 ): boolean {
   const primary = continuation.continuation;
   const participant = continuation.participant;
+  if (
+    primary.kind !== "primaryAttackDamage" ||
+    (primary.attack.kind !== "weapon" &&
+      primary.attack.kind !== "unarmedStrike")
+  )
+    return false;
   if (participant.tag === "bonusAction")
-    return (
-      primary.kind === "damageOnly" &&
-      markedBonusAttackPaymentMatches(state, participant)
-    );
-  return (
-    continuation.participant.tag === "action" &&
-    continuation.participant.action === "attack" &&
-    primary.kind === "primaryAttackDamage" &&
-    (primary.attack.kind === "weapon" ||
-      primary.attack.kind === "unarmedStrike")
-  );
+    return markedBonusAttackPaymentMatches(state, participant);
+  return participant.tag === "action" && participant.action === "attack";
 }
 
 function resumeAttackDamageInterruptedProcedure(input: {
@@ -588,6 +597,28 @@ export class InterruptContinuationExecution {
       : result;
   }
 
+  resumePrimaryAttackFollowUp(input: {
+    readonly state: BattleState;
+    readonly frame: Extract<
+      BattleInterruptFrame,
+      { readonly kind: "primaryAttackFollowUp" }
+    >;
+    readonly fills: readonly BattleFill[];
+  }): BattleResolutionResult {
+    return this.attackResolvers.resumePrimaryAttackFollowUp(input);
+  }
+
+  resumeFollowUpAttack(input: {
+    readonly state: BattleState;
+    readonly frame: Extract<
+      BattleInterruptFrame,
+      { readonly kind: "followUpAttack" }
+    >;
+    readonly fills: readonly BattleFill[];
+  }): BattleResolutionResult {
+    return this.attackResolvers.resumeFollowUpAttack(input);
+  }
+
   resolveAttackDamageCunningStrike(
     input: Omit<
       Parameters<typeof resolveAttackDamageContinuationCunningStrike>[0],
@@ -611,6 +642,8 @@ type ActiveInterruptContinuationResolution =
         | { readonly kind: "attackDamageContinuationMarkedSecondary" }
         | { readonly kind: "attackDamageContinuationCunningStrike" }
         | { readonly kind: "markedSecondaryAfterPrimary" }
+        | { readonly kind: "primaryAttackFollowUp" }
+        | { readonly kind: "followUpAttack" }
         | { readonly kind: "replayContinuation" }
       >;
     }
@@ -661,6 +694,36 @@ export function resolveActiveInterruptContinuation(input: {
               input.state,
               "staleSubject",
               "The marked damage decision belongs to the accepted attack.",
+            ),
+      ),
+    ),
+    byInterruptFrameKind("primaryAttackFollowUp", (frame) =>
+      activeContinuationResult(
+        sameBattleSubject(input.subject, frame.continuation.subject)
+          ? input.execution.resumePrimaryAttackFollowUp({
+              state: input.state,
+              frame,
+              fills: input.fills,
+            })
+          : invalidResult(
+              input.state,
+              "staleSubject",
+              "The attack's work after its damage must be resolved before other battle subjects.",
+            ),
+      ),
+    ),
+    byInterruptFrameKind("followUpAttack", (frame) =>
+      activeContinuationResult(
+        sameBattleSubject(input.subject, frame.continuation.subject)
+          ? input.execution.resumeFollowUpAttack({
+              state: input.state,
+              frame,
+              fills: input.fills,
+            })
+          : invalidResult(
+              input.state,
+              "staleSubject",
+              "The follow-up attack must be resolved before other battle subjects.",
             ),
       ),
     ),
@@ -893,10 +956,26 @@ function openAttackDamageAfterDamageSequence(input: {
         attack: primary.attack,
         fills: primary.fills,
         attackResolvers: input.attackResolvers,
+        // The hit's uses after the damage and Slow come once the damage is
+        // dealt and a Reaction to it has had its turn (ASSUMPTIONS.md A90).
+        hitUsesAfterDamage: {
+          ...primary.hitAfterDamage,
+          damageAmount: input.frame.afterDamageEvent.damageAmount,
+          resumeAfter: { kind: "attackDamage" },
+        },
       }),
     ),
-    byAttackDamageContinuationKind("damageOnly", () =>
-      openAfterDamageSequenceInterruptWindow(common),
+    byAttackDamageContinuationKind("damageOnly", ({ primaryAttackFollowUp }) =>
+      primaryAttackFollowUp === undefined
+        ? openAfterDamageSequenceInterruptWindow(common)
+        : // A follow-up attack's damage: the hit's things ordered after the
+          // follow-up attack come once a Reaction to its damage has had its
+          // turn.
+          openPrimaryAttackAfterDamageSequenceInterruptWindow({
+            ...common,
+            ...primaryAttackFollowUp,
+            attackResolvers: input.attackResolvers,
+          }),
     ),
     Match.exhaustive,
   );
