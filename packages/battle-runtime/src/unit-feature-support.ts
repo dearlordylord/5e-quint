@@ -10,6 +10,7 @@ import type { AttackRollDefenseSelection as SharedAttackRollDefenseSelection } f
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.weapon-mastery-graze
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.combat-turn-start-heroic-inspiration
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-die-minimum
+import { d20TestFeatureDieOwnUse } from "@dnd/surface/surface/mechanics-admission";
 import { optionalProperty } from "./optional-property.ts";
 import { Match, Result } from "effect";
 import { sameStringSet } from "./same-string-set.ts";
@@ -4411,10 +4412,8 @@ function d20TestFeatureDieSpendsForUnit(
   return Match.value(mechanics.spends).pipe(
     Match.discriminatorsExhaustive("kind")({
       linked_resource_use: ({ resourceUnitId }) => ({ resourceUnitId }),
-      own_use: (ownUse) =>
-        d20TestFeatureDieOwnUseIsSupported(ownUse)
-          ? { resourceUnitId: unitId }
-          : null,
+      own_use: () =>
+        d20TestFeatureDieOwnUse(mechanics) ? { resourceUnitId: unitId } : null,
     }),
   );
 }
@@ -4428,27 +4427,9 @@ export function d20TestFeatureDieOwnUseResource(
       { readonly kind: "own_use" }
     >["resource"]
   | null {
-  if (
-    unit.kind !== "class_feature" ||
-    unit.mechanics.family !== "d20_test_feature_die" ||
-    unit.mechanics.spends.kind !== "own_use" ||
-    !d20TestFeatureDieOwnUseIsSupported(unit.mechanics.spends)
-  ) {
-    return null;
-  }
-  return unit.mechanics.spends.resource;
-}
-
-function d20TestFeatureDieOwnUseIsSupported(
-  ownUse: Extract<
-    D20TestFeatureDieMechanics["spends"],
-    { readonly kind: "own_use" }
-  >,
-): boolean {
-  return (
-    ownUse.resource.cap.kind === "ability_modifier" &&
-    ownUse.resetCadence.kind === "long_rest"
-  );
+  return unit.kind === "class_feature"
+    ? (d20TestFeatureDieOwnUse(unit.mechanics)?.resource ?? null)
+    : null;
 }
 
 export function failedSavingThrowRerollProfileForUnit(

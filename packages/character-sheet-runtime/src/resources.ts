@@ -39,7 +39,10 @@ import {
   resourceCount,
   type ResourceCount,
 } from "@dnd/shared/types";
-import { shortRestExhaustionActivation } from "@dnd/surface/surface/mechanics-admission";
+import {
+  d20TestFeatureDieOwnUse,
+  shortRestExhaustionActivation,
+} from "@dnd/surface/surface/mechanics-admission";
 import {
   numericSpellFreeCastCap,
   type ChargePoolResource,
@@ -1037,6 +1040,10 @@ function admittedUseCountResourceResetCadence(
   if (restExhaustionActivation !== undefined) {
     return Option.some(restExhaustionActivation.resetCadence);
   }
+  const ownUse = Option.isSome(projection)
+    ? d20TestFeatureDieOwnUse(projection.value.mechanics)
+    : undefined;
+  if (ownUse !== undefined) return Option.some(ownUse.resetCadence);
   if (!isCharacterSheetUseCountResourceUnitId(unit.id)) return Option.none();
   return Option.some(restResetCadenceForUseCountResourceUnit(unit));
 }

@@ -1272,14 +1272,13 @@ function characterBattlePersistedUsesRemaining(
   if (useCountExpenditure === undefined) {
     return Result.succeed(undefined);
   }
-  const resource = unitRestResource(unit);
-  if (resource?.kind !== "use_count") {
+  if (battleResource.kind !== "use_count") {
     return Result.succeed(undefined);
   }
   const capAbilityModifier =
-    resource.cap.kind === "ability_modifier"
+    battleResource.cap.kind === "ability_modifier"
       ? abilityModifier(
-          scoreModifier(build.abilityScores[resource.cap.ability]),
+          scoreModifier(build.abilityScores[battleResource.cap.ability]),
         )
       : undefined;
   const maxUses = characterBattleResourceMaxUsesForExecutionFacts({
@@ -1299,20 +1298,6 @@ function characterBattlePersistedUsesRemaining(
     );
   }
   return Result.succeed(Number(maxUses) - Number(useCountExpenditure.expended));
-}
-
-function unitRestResource(
-  unit: Extract<
-    UnitRecord,
-    { readonly kind: "class_feature" | "species_trait" }
-  >,
-) {
-  return unit.kind === "class_feature" &&
-    unit.mechanics.family === "circle_spell_recovery"
-    ? unit.mechanics.preparedSpellFreeCast.resource
-    : "resource" in unit.mechanics
-      ? unit.mechanics.resource
-      : undefined;
 }
 
 function persistedSpellAccessFreeCastUsesRemaining(
