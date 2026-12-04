@@ -1061,12 +1061,22 @@ describe("battle runtime: Hunter's Prey", () => {
         },
       ]),
     ];
+    const throughHordeMastery = [
+      ...hordeFills,
+      unitFeatureDecisionFill(
+        requireHole(
+          resolveBattleSubject({ state, subject, fills: hordeFills }),
+          "unitFeatureDecision",
+        ),
+        "decline",
+      ),
+    ];
     const hordeRoll = requireHole(
-      resolveBattleSubject({ state, subject, fills: hordeFills }),
+      resolveBattleSubject({ state, subject, fills: throughHordeMastery }),
       "attackRoll",
     );
     const hordeHit = [
-      ...hordeFills,
+      ...throughHordeMastery,
       attackRollFill(hordeRoll, { total: 15, naturalD20: 10 }),
     ];
     const resolved = requireResolved(
@@ -2005,11 +2015,19 @@ describe("battle runtime: Hunter's Prey", () => {
       total: 25,
       naturalD20: 20,
     });
+    const criticalHit = [...throughSecondTarget, criticalHordeRoll];
+    const order = simultaneousEffectOrderFill(
+      requireHole(
+        resolveBattleSubject({ state, subject, fills: criticalHit }),
+        "simultaneousEffectOrder",
+      ),
+      ["Remarkable Athlete", "The attack's damage"],
+    );
     const movementDecision = requireHole(
       resolveBattleSubject({
         state,
         subject,
-        fills: [...throughSecondTarget, criticalHordeRoll],
+        fills: [...criticalHit, order],
       }),
       "triggeredUseDecision",
     );
@@ -2018,8 +2036,8 @@ describe("battle runtime: Hunter's Prey", () => {
       point: { attackRollHoleId: hordeRoll.holeId, outcome: "attackHit" },
     });
     const throughMovementDecision = [
-      ...throughSecondTarget,
-      criticalHordeRoll,
+      ...criticalHit,
+      order,
       triggeredUseDecisionFill(movementDecision, "use"),
     ];
     const movement = requireHole(
