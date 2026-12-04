@@ -14,7 +14,7 @@
   "name": "Scale Mail",
   "provenance": {
     "kind": "srd-5.2.1",
-    "section": "Equipment#Armor"
+    "section": "equipment.md:520-526"
   },
   "stealthDisadvantage": true,
   "weightPounds": 45

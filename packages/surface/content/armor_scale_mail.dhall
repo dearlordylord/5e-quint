@@ -4,7 +4,7 @@ let armor =
       , id = "armor_scale_mail"
       , name = "Scale Mail"
       , category = "medium"
-      , provenance = { kind = "srd-5.2.1", section = "Equipment#Armor" }
+      , provenance = { kind = "srd-5.2.1", section = "equipment.md:520-526" }
 
       , acFormula = { kind = "medium_dex_max_2", base = 14 }
       , stealthDisadvantage = True
