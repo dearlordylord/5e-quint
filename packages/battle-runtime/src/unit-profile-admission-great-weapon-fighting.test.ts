@@ -432,14 +432,16 @@ function resolveWeaponHit(input: {
     }),
     "attackRoll",
   );
+  const attackRoll = attackRollFill(roll, {
+    total: 15,
+    naturalD20: 10,
+    rollMode: roll.rollMode ?? "normal",
+  });
   const damage = requireResultHole(
     resolveBattleSubject({
       state: input.state.state,
       subject,
-      fills: [
-        targetChoice,
-        attackRollFill(roll, { total: 15, naturalD20: 10 }),
-      ],
+      fills: [targetChoice, attackRoll],
     }),
     "rolledDice",
   );
@@ -466,7 +468,7 @@ function resolveWeaponHit(input: {
     subject,
     fills: [
       targetChoice,
-      attackRollFill(roll, { total: 15, naturalD20: 10 }),
+      attackRoll,
       damageRollFillWithGroups(
         damage,
         input.damageGroups,
