@@ -2,7 +2,9 @@ import { Result, Schema } from "effect";
 import { describe, expect, test } from "vitest";
 
 import alarmInput from "../../content/alarm.json";
+import animateDeadInput from "../../content/animate_dead.json";
 import counterspellInput from "../../content/counterspell.json";
+import createUndeadInput from "../../content/create_undead.json";
 import illusoryScriptInput from "../../content/illusory_script.json";
 import magicMouthInput from "../../content/magic_mouth.json";
 import mirrorImageInput from "../../content/mirror_image.json";
@@ -19,10 +21,14 @@ import {
   AnchorTargetSchema,
   CreatureSpeedSchema,
   DurationSchema,
+  EffectAtomSchema,
   ModalActivationMechanicsSchema,
   PassiveHitInterceptMechanicsSchema,
+  ReanimationSlotEntrySchema,
   SixAbilityScoresSchema,
+  ShapeShiftKnownFormsRosterSourceSchema,
   StatBlockValueSchema,
+  TargetCountSlotScalingSchema,
   TriggeredReactionMechanicsSchema,
   WrittenIllusionMechanicsSchema,
 } from "./schema-spell.ts";
@@ -31,6 +37,101 @@ const decode = <A>(schema: Schema.ConstraintDecoder<A>, input: unknown): A =>
   Schema.decodeUnknownSync(schema)(input);
 
 describe("Surface spell schema readers", () => {
+  test("checks the base slot level of target-count scaling", () => {
+    const scaling = {
+      kind: "linear",
+      base: 2,
+      perSlotAboveBase: 1,
+      baseLevel: 9,
+    };
+    expect(decode(TargetCountSlotScalingSchema, scaling)).toEqual(scaling);
+    for (const baseLevel of [-1, 0, 1.5, 10]) {
+      expect(() =>
+        decode(TargetCountSlotScalingSchema, { ...scaling, baseLevel }),
+      ).toThrow();
+    }
+  });
+
+  test("checks spell-slot levels and creature counts in reanimation menu rows", () => {
+    const option = { monsterId: "synthetic_undead", count: 1 };
+    const entry = { slotLevel: 1, options: [option] };
+    expect(decode(ReanimationSlotEntrySchema, entry)).toEqual(entry);
+    const levelNineEntry = { ...entry, slotLevel: 9 };
+    expect(
+      Schema.encodeSync(ReanimationSlotEntrySchema)(
+        decode(ReanimationSlotEntrySchema, levelNineEntry),
+      ),
+    ).toEqual(levelNineEntry);
+
+    for (const slotLevel of [-1, 0, 1.5, 10]) {
+      expect(() =>
+        decode(ReanimationSlotEntrySchema, { ...entry, slotLevel }),
+      ).toThrow();
+    }
+    for (const count of [-1, 0, 1.5, Number.MAX_SAFE_INTEGER + 1]) {
+      expect(() =>
+        decode(ReanimationSlotEntrySchema, {
+          ...entry,
+          options: [{ ...option, count }],
+        }),
+      ).toThrow();
+    }
+  });
+
+  test.each([animateDeadInput, createUndeadInput])(
+    "retains $name authored reanimation rows and options",
+    (input) => {
+      expect(decodeSpellRecordSync(input).mechanics).toMatchObject({
+        family: "reanimated_creature",
+        menu: input.mechanics.menu,
+      });
+    },
+  );
+
+  test("checks the spell level of light dispelled by magical Darkness", () => {
+    const kind = "end_overlapping_spell_created_bright_or_dim_light";
+    for (const maxSpellLevel of [0, 2, 9]) {
+      const effect = { kind, maxSpellLevel };
+      expect(decode(EffectAtomSchema, effect)).toEqual(effect);
+    }
+    for (const maxSpellLevel of [-1, 1.5, 10]) {
+      expect(() => decode(EffectAtomSchema, { kind, maxSpellLevel })).toThrow();
+    }
+  });
+
+  test("keeps challenge rating tiers in the authored challenge rating domain", () => {
+    const decodeRatings = Schema.decodeUnknownSync(
+      ShapeShiftKnownFormsRosterSourceSchema.fields.maxChallengeRating,
+    );
+    const ratings = {
+      kind: "threshold_tiers",
+      axis: "class",
+      base: 0.25,
+      tiers: [{ atLevel: 4, value: 0.5 }],
+    };
+    expect(decodeRatings(ratings)).toEqual(ratings);
+    expect(() => decodeRatings({ ...ratings, base: -1 })).toThrow();
+    expect(() =>
+      decodeRatings({ ...ratings, tiers: [{ atLevel: 4, value: 0.3 }] }),
+    ).toThrow();
+  });
+
+  test("checks the starting level against the linear scaling axis", () => {
+    const scaling = {
+      kind: "linear_per_level",
+      axis: "slot",
+      base: 20,
+      perLevel: 20,
+      startingAtLevel: 1,
+    };
+    expect(decode(StatBlockValueSchema, scaling)).toEqual(scaling);
+    for (const startingAtLevel of [0, 1.5, 10]) {
+      expect(() =>
+        decode(StatBlockValueSchema, { ...scaling, startingAtLevel }),
+      ).toThrow();
+    }
+  });
+
   test("reads the remaining spell-mechanics families directly", () => {
     expect(
       decode(ModalActivationMechanicsSchema, plantGrowthInput.mechanics),

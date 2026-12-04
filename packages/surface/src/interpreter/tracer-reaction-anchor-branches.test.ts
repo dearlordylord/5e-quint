@@ -1,3 +1,4 @@
+import { DistanceFeet } from "@dnd/shared/types";
 import { expect, test } from "vitest";
 
 import type { TraceNode } from "./tracer-model.ts";
@@ -15,7 +16,7 @@ test("traces location anchors and non-waking mental signals", () => {
       kind: "location",
       description: "door_or_window",
     },
-    { kind: "point", feet: 30 },
+    { kind: "point", feet: DistanceFeet.make(30) },
     nodes,
     idGen(),
   );

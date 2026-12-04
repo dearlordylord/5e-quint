@@ -86,7 +86,6 @@ import {
   spellPositiveIntegerFromSurface,
   spellProcedureHasRedundantSignature,
   spellProcedureNonEmpty,
-  spellSlotLevelFromSurface,
   spellUniqueMechanicsIssues,
   type SpellMechanicsAdmissionSource,
   type SpellProcedureMechanicsEvidence,
@@ -620,15 +619,12 @@ function spellAttackSequenceSlotCountFacts(
 ): SpellAttackSequenceSlotCountFacts | undefined {
   if (!isSpellAttackSequenceSlotCountEnvelope(count)) return undefined;
   const base = multiRaySpellAttackRayCount(count.base);
-  const baseLevel = spellSlotLevelFromSurface(count.baseLevel);
   const perSlotAboveBase = spellPositiveIntegerFromSurface(
     count.perSlotAboveBase,
   );
-  return base === null ||
-    baseLevel === undefined ||
-    perSlotAboveBase === undefined
+  return base === null || perSlotAboveBase === undefined
     ? undefined
-    : { kind: "slot", base, baseLevel, perSlotAboveBase };
+    : { kind: "slot", base, baseLevel: count.baseLevel, perSlotAboveBase };
 }
 
 function spellAttackSequenceDamageAmountIsCanonical<

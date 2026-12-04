@@ -1,3 +1,4 @@
+import { SpellSlotLevel } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 
 import { srdUnitCollection } from "../surface/unit-catalog.ts";
@@ -168,9 +169,9 @@ describe("Surface trace helper branches", () => {
           upTo: { amount: 1, unit: "minute" },
         },
         tiers: [
-          { atSlot: 8, duration: { kind: "permanent" } },
+          { atSlot: SpellSlotLevel.make(8), duration: { kind: "permanent" } },
           {
-            atSlot: 9,
+            atSlot: SpellSlotLevel.make(9),
             duration: { kind: "permanent", endsOn: ["dispel"] },
           },
         ],

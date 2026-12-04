@@ -493,6 +493,10 @@ export function describeAreaShape(s: AreaShapeSpec): string {
   return `choice of:\n  ${s.options.map(describeAreaShapeFixed).join("\n  ")}`;
 }
 
+export function describeCubeArea(sideFeet: number): string {
+  return `cube ${sideFeet} ft side`;
+}
+
 export function describeAreaShapeFixed(s: AreaShapeDescriptor): string {
   return Match.value(s).pipe(
     Match.discriminatorsExhaustive("kind")({
@@ -503,7 +507,7 @@ export function describeAreaShapeFixed(s: AreaShapeDescriptor): string {
       sphere_cluster: (shape) =>
         `${shape.count} spheres r=${describeAreaDimension(shape.radiusFeet)} ft (${shape.overlapResolution})`,
       cone: (shape) => `cone ${shape.lengthFeet} ft`,
-      cube: (shape) => `cube ${shape.sideFeet} ft side`,
+      cube: (shape) => describeCubeArea(shape.sideFeet),
       ground_square: (shape) => `ground square ${shape.sideFeet} ft side`,
       cube_cluster: (shape) => {
         const contiguity = shape.contiguous === true ? ", contiguous" : "";

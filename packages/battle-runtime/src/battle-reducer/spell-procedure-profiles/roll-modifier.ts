@@ -1157,7 +1157,7 @@ function selfEmanationFallbackEnvelopeMatches(
     attachment.rangeFeet === envelope.radiusFeet,
     hasExactFields(mechanics.attachment, ["kind", "origin", "shape"]),
     hasExactFields(mechanics.attachment.origin, ["kind"]),
-    mechanics.attachment.shape.radiusFeet === envelope.radiusFeet,
+    mechanics.attachment.shape.radiusFeet === Number(envelope.radiusFeet),
     hasExactFields(mechanics.attachment.shape, ["kind", "radiusFeet"]),
     hasExactFallbackComponents(mechanics, envelope.material),
   ].every(Boolean);

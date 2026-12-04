@@ -74,7 +74,12 @@ test("repeated target slot scaling preserves its base below the declared thresho
       mode: "choose_up_to",
       repeatsAllowed: true,
       targetKinds: ["creature"],
-      count: { kind: "linear", base: 2, perSlotAboveBase: 1, baseLevel: 3 },
+      count: {
+        kind: "linear",
+        base: 2,
+        perSlotAboveBase: 1,
+        baseLevel: spellSlotLevel(3),
+      },
     },
     3,
   );

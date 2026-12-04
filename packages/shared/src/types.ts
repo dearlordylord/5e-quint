@@ -402,6 +402,16 @@ export function proficiencyBonus(n: number): ProficiencyBonus {
   return ProficiencyBonus.make(PROFICIENCY_BONUSES[value - MIN]!);
 }
 
+export const DistanceFeet = Schema.Number.pipe(
+  Schema.check(
+    Schema.isInt(),
+    Schema.isGreaterThanOrEqualTo(0),
+    Schema.isLessThanOrEqualTo(Number.MAX_SAFE_INTEGER),
+  ),
+  Schema.brand("DistanceFeet"),
+);
+export type DistanceFeet = typeof DistanceFeet.Type;
+
 export const MovementFeet = Schema.Number.pipe(
   Schema.check(Schema.isInt(), Schema.isGreaterThanOrEqualTo(0)),
   Schema.brand("MovementFeet"),
@@ -477,18 +487,26 @@ export function abilityScoreToMod(score: number): number {
   return Math.floor((score - 10) / 2);
 }
 
+export const SPELL_SLOT_LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
+const MIN_SPELL_SLOT_LEVEL = Math.min(...SPELL_SLOT_LEVELS);
+const MAX_SPELL_SLOT_LEVEL = Math.max(...SPELL_SLOT_LEVELS);
+
 export const SpellSlotLevel = Schema.Number.pipe(
   Schema.check(
     Schema.isInt(),
-    Schema.isGreaterThanOrEqualTo(1),
-    Schema.isLessThanOrEqualTo(9),
+    Schema.isGreaterThanOrEqualTo(MIN_SPELL_SLOT_LEVEL),
+    Schema.isLessThanOrEqualTo(MAX_SPELL_SLOT_LEVEL),
   ),
   Schema.brand("SpellSlotLevel"),
 );
 export type SpellSlotLevel = typeof SpellSlotLevel.Type;
 export function spellSlotLevel(n: number): SpellSlotLevel {
-  const MAX = 9;
-  return SpellSlotLevel.make(Math.max(1, Math.min(MAX, Math.floor(n))));
+  return SpellSlotLevel.make(
+    Math.max(
+      MIN_SPELL_SLOT_LEVEL,
+      Math.min(MAX_SPELL_SLOT_LEVEL, Math.floor(n)),
+    ),
+  );
 }
 
 export const ResourceCount = Schema.Number.pipe(

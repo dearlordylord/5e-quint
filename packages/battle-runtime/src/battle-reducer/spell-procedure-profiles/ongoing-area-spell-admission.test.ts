@@ -1,12 +1,18 @@
 import { describe, expect, test } from "vitest";
 import { unitId } from "@dnd/shared/game-facts";
-import { PositiveInteger } from "@dnd/shared/types";
+import { AreaDistanceFeet } from "@dnd/surface/surface/schema";
+import {
+  DistanceFeet,
+  PositiveInteger,
+  SpellSlotLevel,
+} from "@dnd/shared/types";
 import {
   battleSpellExecutionSourceFromAdmission,
   type BattleSpellAdmissionSource,
 } from "../../battle-state-execution.ts";
 import { projectSpellDefinitionRuleFacts } from "../../procedure-admission/spell-definition-rule-facts.ts";
 import {
+  decodeSpellAreaShapeForTest,
   spellAdmissionSource,
   spellRecord,
 } from "../../unit-profile-admission-spell-record.test-support.ts";
@@ -170,7 +176,10 @@ function malformedAreaAttachment(
         ...attachment,
         value: {
           ...area,
-          shape: { ...shape, sideFeet: shape.sideFeet + 1 },
+          shape: {
+            ...shape,
+            sideFeet: AreaDistanceFeet.make(shape.sideFeet + 1),
+          },
         },
       },
     };
@@ -182,7 +191,7 @@ function malformedAreaAttachment(
         ...attachment,
         value: {
           ...area,
-          shape: { ...shape, radiusFeet: 1 },
+          shape: { ...shape, radiusFeet: AreaDistanceFeet.make(1) },
         },
       },
     };
@@ -194,7 +203,7 @@ function malformedAreaAttachment(
         ...attachment,
         value: {
           ...area,
-          shape: { ...shape, radiusFeet: 1 },
+          shape: decodeSpellAreaShapeForTest({ ...shape, radiusFeet: 1 }),
         },
       },
     };
@@ -633,7 +642,7 @@ describe("ongoing area spell static admission", () => {
       const result = profile.admitMechanics(
         sourceWith(spellId, (mechanics) => ({
           ...mechanics,
-          range: { kind: "point" as const, feet: 1 },
+          range: { kind: "point" as const, feet: DistanceFeet.make(1) },
         })),
       );
       expectUnsupportedFailure(
@@ -860,7 +869,7 @@ describe("ongoing area spell static admission", () => {
             ...mechanics.duration,
             value: {
               ...mechanics.duration.value,
-              upcastTiers: [{ atSlot: 2, amount: 2 }],
+              upcastTiers: [{ atSlot: SpellSlotLevel.make(2), amount: 2 }],
             },
           },
         };
@@ -1122,7 +1131,7 @@ describe("ongoing area spell static admission", () => {
             },
             tiers: [
               {
-                atSlot: 2,
+                atSlot: SpellSlotLevel.make(2),
                 duration: {
                   kind: "timed",
                   value: { unit: "minute", amount: 2 },

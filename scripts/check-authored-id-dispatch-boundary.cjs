@@ -1831,10 +1831,6 @@ const EXECUTION_IDENTITY_COLLISION_EXEMPTIONS = [
         roles: ["declaration-identifier"],
       },
       { identifier: "dispelLight", roles: ["declaration-identifier"] },
-      {
-        identifier: "dispelLightEffectLevel",
-        roles: ["declaration-identifier"],
-      },
       { identifier: "dispelLightIndex", roles: ["declaration-identifier"] },
       { identifier: "dispelLightOperation", roles: ["declaration-identifier"] },
       { identifier: "dispelLightOrdinal", roles: ["declaration-identifier"] },
@@ -2845,9 +2841,9 @@ EXECUTION_IDENTITY_COLLISION_EXEMPTIONS.push(
 );
 
 const EXECUTION_IDENTITY_COLLISION_SITE_EVIDENCE = {
-  sha256: "a85522bc32121ca7a945eebf6e2c664c3cda84a0f2eae6960790e9f11abf0a4d",
-  siteCount: 1783,
-  violationCount: 1915,
+  sha256: "3ce2bd5300abd065789a5e8728b87848d49fa3b027f4eb91c400c95117a154f5",
+  siteCount: 1782,
+  violationCount: 1914,
 };
 
 function escapeForRegExp(text) {

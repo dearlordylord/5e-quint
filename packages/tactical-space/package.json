@@ -11,6 +11,9 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
+  "dependencies": {
+    "@dnd/shared": "workspace:*"
+  },
   "devDependencies": {
     "@types/node": "22.19.15",
     "fast-check": "3.23.2",

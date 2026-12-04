@@ -1,5 +1,5 @@
 import { admittedCantripCastingFacts } from "./battle-reducer/spell-procedure-profiles/profile.ts";
-import { characterLevel } from "@dnd/shared/types";
+import { DistanceFeet, characterLevel } from "@dnd/shared/types";
 import { movementFeet, spellSlotLevel } from "@dnd/shared/types";
 import {
   unitId as parseSharedUnitId,
@@ -130,7 +130,7 @@ describe("save-gate helper admission boundaries", () => {
           kind: "threshold_tiers",
           axis: "character",
           base: 1,
-          tiers: [{ atLevel: 5, value: 2 }],
+          tiers: [{ atLevel: characterLevel(5), value: 2 }],
         },
       },
       {
@@ -138,7 +138,7 @@ describe("save-gate helper admission boundaries", () => {
         count: {
           kind: "linear",
           base: 2,
-          baseLevel: 2,
+          baseLevel: spellSlotLevel(2),
           perSlotAboveBase: 1,
         },
       },
@@ -147,7 +147,7 @@ describe("save-gate helper admission boundaries", () => {
         count: {
           kind: "linear",
           base: 1,
-          baseLevel: 1,
+          baseLevel: spellSlotLevel(1),
           perSlotAboveBase: 1,
         },
       },
@@ -156,7 +156,7 @@ describe("save-gate helper admission boundaries", () => {
         count: {
           kind: "linear",
           base: 1,
-          baseLevel: 2,
+          baseLevel: spellSlotLevel(2),
           perSlotAboveBase: 2,
         },
       },
@@ -170,7 +170,7 @@ describe("save-gate helper admission boundaries", () => {
   });
 
   test("range-bearing targeting projections derive range only from compatible authored origins", () => {
-    const pointRange = { kind: "point", feet: 60 } as const;
+    const pointRange = { kind: "point", feet: DistanceFeet.make(60) } as const;
     const selfRange = { kind: "self" } as const;
     const pointTargetings = [
       { kind: "pointOriginSphere", radiusFeet: movementFeet(20) },
@@ -223,7 +223,7 @@ describe("save-gate helper admission boundaries", () => {
       count: {
         kind: "linear",
         base: 1,
-        baseLevel: 2,
+        baseLevel: spellSlotLevel(2),
         perSlotAboveBase: 1,
       },
       targetKinds: ["object"],

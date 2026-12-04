@@ -1,8 +1,13 @@
 import { Effect, Schema, Tuple } from "effect";
 import {
   AbilityScore,
+  CharacterLevel,
+  ClassLevel,
   DamageDieSizeSchema,
+  DistanceFeet,
+  ProficiencyBonus,
   SPELL_SCHOOLS,
+  SpellSlotLevel as CheckedSpellSlotLevel,
   type ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
 import {
@@ -67,6 +72,7 @@ import {
   nonEmpty,
 } from "./schema-helpers.ts";
 import {
+  SRD_CHALLENGE_RATINGS,
   type AuthoredStatBlockReactionTrigger,
   type AuthoredStatBlockReactionTriggerEncoded,
   type StandaloneStatBlock,
@@ -190,14 +196,10 @@ const surfaceProjection = <A extends string, I, RD, RE>(
 // Handwritten spell / mechanics surface schema slice built on the shared base
 // vocabulary in schema-base.ts.
 
-export const SPELL_SLOT_LEVELS = [
-  1, 2, 3, 4, 5, 6, 7, 8, 9,
-] as const satisfies ReadonlyArray<number>;
-
 export const SpellLevelSchema = Schema.Literals(
   STAT_BLOCK_REACTION_SPELL_LEVELS,
 );
-export const SpellSlotLevelSchema = Schema.Literals(SPELL_SLOT_LEVELS);
+export const SpellSlotLevelSchema = CheckedSpellSlotLevel;
 const PositiveIntegerSchema = Schema.Number.pipe(
   Schema.check(Schema.isInt(), Schema.isGreaterThanOrEqualTo(1)),
 );
@@ -475,36 +477,122 @@ const SpellCreatedHeldObjectDisappearanceTriggerSchema = Schema.Literals(
   SPELL_CREATED_HELD_OBJECT_DISAPPEARANCE_TRIGGERS,
 );
 
-export const LinearPerLevelNumberSchema = Schema.Struct({
-  kind: Schema.Literal("linear_per_level"),
-  axis: LevelAxisSchema,
-  base: Schema.Finite,
-  perLevel: Schema.Finite,
-  startingAtLevel: Schema.Finite,
-});
+type ScalingValueCodec<Decoded, Encoded, RD, RE> = Schema.ConstraintCodec<
+  Decoded,
+  Encoded,
+  RD,
+  RE
+> & {
+  readonly "~type.optionality": "required";
+  readonly "~encoded.optionality": "required";
+  readonly "~type.mutability": "readonly";
+  readonly "~encoded.mutability": "readonly";
+};
 
-export const ThresholdTierNumberSchema = Schema.Struct({
-  atLevel: Schema.Finite,
-  value: Schema.Finite,
-});
+function levelScalingAxis<Axis extends ScalingAxis>(axis: Axis) {
+  const level = scalingLevelSchemas[axis];
+  return {
+    thresholdTiers: <Decoded, Encoded, RD, RE>(
+      value: ScalingValueCodec<Decoded, Encoded, RD, RE>,
+    ) =>
+      Schema.Struct({
+        kind: Schema.Literal("threshold_tiers"),
+        axis: Schema.Literal(axis),
+        base: value,
+        tiers: nonEmpty(Schema.Struct({ atLevel: level, value })),
+      }),
+    linear: <Base extends Schema.Constraint, Delta extends Schema.Constraint>(
+      base: Base,
+      perLevel: Delta,
+    ) =>
+      Schema.Struct({
+        kind: Schema.Literal("linear_per_level"),
+        axis: Schema.Literal(axis),
+        base,
+        perLevel,
+        startingAtLevel: level,
+      }),
+  };
+}
 
-export const ThresholdTiersNumberSchema = Schema.Struct({
-  kind: Schema.Literal("threshold_tiers"),
-  axis: LevelAxisSchema,
-  base: Schema.Finite,
-  tiers: nonEmpty(ThresholdTierNumberSchema),
-});
-export const TargetCountThresholdTierSchema = Schema.Struct({
-  atLevel: PositiveIntegerSchema,
-  value: PositiveIntegerSchema,
-});
+const scalingLevelSchemas = {
+  proficiency_bonus: ProficiencyBonus,
+  character: CharacterLevel,
+  class: ClassLevel,
+  slot: CheckedSpellSlotLevel,
+  subclass: ClassLevel,
+} satisfies Record<typeof LevelAxisSchema.Type, Schema.Constraint>;
 
-export const TargetCountThresholdTiersSchema = Schema.Struct({
-  kind: Schema.Literal("threshold_tiers"),
-  axis: LevelAxisSchema,
-  base: PositiveIntegerSchema,
-  tiers: nonEmpty(TargetCountThresholdTierSchema),
-});
+type ScalingAxis = keyof typeof scalingLevelSchemas;
+type ScalingLevel<
+  Axis extends ScalingAxis,
+  Side extends "Type" | "Encoded",
+> = (typeof scalingLevelSchemas)[Axis][Side];
+type ThresholdTiers<Value, Side extends "Type" | "Encoded"> = {
+  [Axis in ScalingAxis]: {
+    readonly kind: "threshold_tiers";
+    readonly axis: Axis;
+    readonly base: Value;
+    readonly tiers: ReadonlyNonEmptyArray<{
+      readonly atLevel: ScalingLevel<Axis, Side>;
+      readonly value: Value;
+    }>;
+  };
+}[ScalingAxis];
+type LinearPerLevel<Base, Delta, Side extends "Type" | "Encoded"> = {
+  [Axis in ScalingAxis]: {
+    readonly kind: "linear_per_level";
+    readonly axis: Axis;
+    readonly base: Base;
+    readonly perLevel: Delta;
+    readonly startingAtLevel: ScalingLevel<Axis, Side>;
+  };
+}[ScalingAxis];
+
+const proficiencyScaling = levelScalingAxis("proficiency_bonus");
+const characterScaling = levelScalingAxis("character");
+const classScaling = levelScalingAxis("class");
+const slotScaling = levelScalingAxis("slot");
+const subclassScaling = levelScalingAxis("subclass");
+
+function thresholdTiers<Decoded, Encoded, RD, RE>(
+  value: ScalingValueCodec<Decoded, Encoded, RD, RE>,
+): Schema.Codec<
+  ThresholdTiers<Decoded, "Type">,
+  ThresholdTiers<Encoded, "Encoded">,
+  RD,
+  RE
+> {
+  return Schema.Union([
+    proficiencyScaling.thresholdTiers(value),
+    characterScaling.thresholdTiers(value),
+    classScaling.thresholdTiers(value),
+    slotScaling.thresholdTiers(value),
+    subclassScaling.thresholdTiers(value),
+  ]);
+}
+
+function linearPerLevel<
+  Base extends Schema.Constraint,
+  Delta extends Schema.Constraint,
+>(base: Base, perLevel: Delta) {
+  return Schema.Union([
+    proficiencyScaling.linear(base, perLevel),
+    characterScaling.linear(base, perLevel),
+    classScaling.linear(base, perLevel),
+    slotScaling.linear(base, perLevel),
+    subclassScaling.linear(base, perLevel),
+  ]);
+}
+
+export const LinearPerLevelNumberSchema: Schema.Codec<
+  LinearPerLevel<number, number, "Type">,
+  LinearPerLevel<number, number, "Encoded">
+> = linearPerLevel(Schema.Finite, Schema.Finite);
+export const ChallengeRatingSchema = Schema.Literals(SRD_CHALLENGE_RATINGS);
+export const TargetCountThresholdTiersSchema = thresholdTiers(
+  PositiveIntegerSchema,
+);
 
 export const DiceExprBaseSchema = Schema.Struct({
   dice: Schema.Finite,
@@ -1951,7 +2039,7 @@ type EffectAtom =
   | { readonly kind: "reveal_save_outcome_to_caster" }
   | {
       readonly kind: "end_overlapping_spell_created_bright_or_dim_light";
-      readonly maxSpellLevel: number;
+      readonly maxSpellLevel: typeof SpellLevelSchema.Type;
     }
   | {
       readonly kind: "area_anchor_or_layering_requirement";
@@ -2346,7 +2434,7 @@ export const RangeSchema = Schema.Union([
   Schema.Struct({ kind: Schema.Literal("unlimited") }),
   Schema.Struct({
     kind: Schema.Literal("point"),
-    feet: Schema.Union([Schema.Finite, ThresholdTiersNumberSchema]),
+    feet: Schema.Union([DistanceFeet, thresholdTiers(DistanceFeet)]),
   }),
 ]);
 
@@ -2429,7 +2517,7 @@ type Duration =
       readonly kind: "slot_tiered";
       readonly base: DurationBranch;
       readonly tiers: ReadonlyNonEmptyArray<{
-        readonly atSlot: number;
+        readonly atSlot: typeof SpellSlotLevelSchema.Type;
         readonly duration: DurationBranch;
       }>;
     };
@@ -2469,9 +2557,7 @@ export const DurationSchema: Schema.Codec<Duration, unknown, never, never> =
       base: DurationBranchSchema,
       tiers: nonEmpty(
         Schema.Struct({
-          atSlot: Schema.Number.pipe(
-            Schema.check(Schema.isInt(), Schema.isGreaterThanOrEqualTo(1)),
-          ),
+          atSlot: SpellSlotLevelSchema,
           duration: DurationBranchSchema,
         }),
       ),
@@ -2705,58 +2791,90 @@ export const AreaOriginSchema = Schema.Union([
   Schema.Struct({ kind: Schema.Literal("self") }),
 ]);
 
+export const AreaDistanceFeet = DistanceFeet.pipe(
+  Schema.check(Schema.isGreaterThan(0)),
+  Schema.brand("AreaDistanceFeet"),
+);
+const MeasuredAreaFeet = Schema.Finite.pipe(
+  Schema.check(
+    Schema.isGreaterThan(0),
+    Schema.isLessThanOrEqualTo(Number.MAX_SAFE_INTEGER),
+  ),
+  Schema.brand("MeasuredAreaFeet"),
+);
+const AreaCountSchema = PositiveIntegerSchema.pipe(
+  Schema.check(Schema.isLessThanOrEqualTo(Number.MAX_SAFE_INTEGER)),
+  Schema.brand("AreaShapeCount"),
+);
+const ScaledAreaRadiusSchema: Schema.Codec<
+  LinearPerLevel<
+    typeof AreaDistanceFeet.Type,
+    typeof DistanceFeet.Type,
+    "Type"
+  >,
+  LinearPerLevel<
+    typeof AreaDistanceFeet.Encoded,
+    typeof DistanceFeet.Encoded,
+    "Encoded"
+  >
+> = linearPerLevel(AreaDistanceFeet, DistanceFeet);
+const AreaRadiusSchema = Schema.Union([
+  AreaDistanceFeet,
+  ScaledAreaRadiusSchema,
+]);
+
 export const AreaShapeDescriptorSchema = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("sphere"),
-    radiusFeet: Schema.Union([Schema.Finite, LinearPerLevelNumberSchema]),
+    radiusFeet: Schema.Union([MeasuredAreaFeet, ScaledAreaRadiusSchema]),
   }),
   Schema.Struct({
     kind: Schema.Literal("circle"),
-    radiusFeet: Schema.Union([Schema.Finite, LinearPerLevelNumberSchema]),
+    radiusFeet: AreaRadiusSchema,
   }),
   Schema.Struct({
     kind: Schema.Literal("sphere_cluster"),
-    count: Schema.Finite,
-    radiusFeet: Schema.Union([Schema.Finite, LinearPerLevelNumberSchema]),
+    count: AreaCountSchema,
+    radiusFeet: AreaRadiusSchema,
     overlapResolution: Schema.Literal("affect_once"),
   }),
   Schema.Struct({
     kind: Schema.Literal("cone"),
-    lengthFeet: Schema.Finite,
+    lengthFeet: AreaDistanceFeet,
   }),
   Schema.Struct({
     kind: Schema.Literal("cube"),
-    sideFeet: Schema.Finite,
+    sideFeet: AreaDistanceFeet,
   }),
   Schema.Struct({
     kind: Schema.Literal("ground_square"),
-    sideFeet: Schema.Finite,
+    sideFeet: AreaDistanceFeet,
   }),
   Schema.Struct({
     kind: Schema.Literal("cube_cluster"),
-    maxCubes: Schema.Finite,
-    sideFeet: Schema.Finite,
+    maxCubes: AreaCountSchema,
+    sideFeet: AreaDistanceFeet,
     contiguous: optionalExact(Schema.Literal(true)),
   }),
   Schema.Struct({
     kind: Schema.Literal("cylinder"),
-    radiusFeet: Schema.Union([Schema.Finite, LinearPerLevelNumberSchema]),
-    heightFeet: Schema.Finite,
+    radiusFeet: AreaRadiusSchema,
+    heightFeet: AreaDistanceFeet,
   }),
   Schema.Struct({
     kind: Schema.Literal("emanation"),
-    radiusFeet: Schema.Union([Schema.Finite, LinearPerLevelNumberSchema]),
+    radiusFeet: AreaRadiusSchema,
   }),
   Schema.Struct({
     kind: Schema.Literal("line"),
-    lengthFeet: Schema.Finite,
-    widthFeet: Schema.Finite,
+    lengthFeet: AreaDistanceFeet,
+    widthFeet: AreaDistanceFeet,
   }),
   Schema.Struct({
     kind: Schema.Literal("wall_volume"),
-    maxLengthFeet: Schema.Finite,
-    maxHeightFeet: Schema.Finite,
-    thicknessFeet: Schema.Finite,
+    maxLengthFeet: AreaDistanceFeet,
+    maxHeightFeet: AreaDistanceFeet,
+    thicknessFeet: MeasuredAreaFeet,
   }),
 ]);
 
@@ -3282,7 +3400,7 @@ export const ShapeShiftKnownFormsRosterSourceSchema = Schema.Struct({
     kind: Schema.Literal("long_rest"),
     replacementCount: Schema.Literal(1),
   }),
-  maxChallengeRating: ThresholdTiersNumberSchema,
+  maxChallengeRating: thresholdTiers(ChallengeRatingSchema),
   flySpeed: Schema.Union([
     Schema.Struct({ kind: Schema.Literal("forbidden") }),
     Schema.Struct({
@@ -4648,7 +4766,7 @@ export const EffectAtomSchema: Schema.Codec<EffectAtom, unknown, never, never> =
           kind: Schema.Literal(
             "end_overlapping_spell_created_bright_or_dim_light",
           ),
-          maxSpellLevel: Schema.Finite,
+          maxSpellLevel: SpellLevelSchema,
         }),
         Schema.Struct({
           kind: Schema.Literal("area_anchor_or_layering_requirement"),
@@ -7819,13 +7937,18 @@ export const ReanimationTargetKindSchema = Schema.Literals([
   "corpse_of_small_or_medium_humanoid",
 ]);
 
+export const ReanimationCreatureCount = PositiveIntegerSchema.pipe(
+  Schema.brand("ReanimationCreatureCount"),
+);
+export type ReanimationCreatureCount = typeof ReanimationCreatureCount.Type;
+
 export const ReanimationSlotOptionSchema = Schema.Struct({
   monsterId: surfaceStatBlockDependency(Schema.String, "monster-reference"),
-  count: Schema.Finite,
+  count: ReanimationCreatureCount,
 });
 
 export const ReanimationSlotEntrySchema = Schema.Struct({
-  slotLevel: Schema.Finite,
+  slotLevel: SpellSlotLevelSchema,
   options: nonEmpty(ReanimationSlotOptionSchema),
 });
 

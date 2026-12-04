@@ -1,9 +1,16 @@
+import { Schema } from "effect";
 import { describe, expect, test } from "vitest";
 import { UnitId } from "@dnd/shared/game-facts";
+import { DistanceFeet, spellSlotLevel } from "@dnd/shared/types";
 
 import huntersMarkInput from "../../content/hunters_mark.json";
 import wardingBondInput from "../../content/warding_bond.json";
-import { decodeUnitRecordSync } from "../surface/schema.ts";
+import {
+  AreaDistanceFeet,
+  AreaShapeDescriptorSchema,
+  AreaShapeSpecSchema,
+  decodeUnitRecordSync,
+} from "../surface/schema.ts";
 import {
   capitalizeWords,
   describeAbilityCheck,
@@ -75,6 +82,11 @@ function decodeSyntheticOngoingAttachment(value: unknown) {
   }
   return unit.mechanics.attachment;
 }
+
+const decodeAreaShape = Schema.decodeUnknownSync(AreaShapeSpecSchema);
+const decodeAreaShapeDescriptor = Schema.decodeUnknownSync(
+  AreaShapeDescriptorSchema,
+);
 
 describe("Surface trace rule labels", () => {
   test("describes optional reaction constraints", () => {
@@ -165,49 +177,59 @@ describe("Surface trace rule labels", () => {
       "\naffects: creatures that can see the area effect",
     );
     expect(
-      describeAreaShape({
-        kind: "cube_cluster",
-        maxCubes: 3,
-        sideFeet: 5,
-        contiguous: true,
-      }),
+      describeAreaShape(
+        decodeAreaShape({
+          kind: "cube_cluster",
+          maxCubes: 3,
+          sideFeet: 5,
+          contiguous: true,
+        }),
+      ),
     ).toBe("up to 3 cubes (5 ft side, contiguous)");
     expect(
-      describeAreaShape({
-        kind: "choice",
-        options: [
-          { kind: "circle", radiusFeet: 10 },
-          {
-            kind: "sphere_cluster",
-            count: 2,
-            radiusFeet: 5,
-            overlapResolution: "affect_once",
-          },
-          { kind: "emanation", radiusFeet: 15 },
-        ],
-      }),
+      describeAreaShape(
+        decodeAreaShape({
+          kind: "choice",
+          options: [
+            { kind: "circle", radiusFeet: 10 },
+            {
+              kind: "sphere_cluster",
+              count: 2,
+              radiusFeet: 5,
+              overlapResolution: "affect_once",
+            },
+            { kind: "emanation", radiusFeet: 15 },
+          ],
+        }),
+      ),
     ).toContain("circle r=10 ft");
     expect(
-      describeAreaShapeFixed({
-        kind: "cube_cluster",
-        maxCubes: 2,
-        sideFeet: 10,
-      }),
+      describeAreaShapeFixed(
+        decodeAreaShapeDescriptor({
+          kind: "cube_cluster",
+          maxCubes: 2,
+          sideFeet: 10,
+        }),
+      ),
     ).toBe("up to 2 cubes (10 ft side)");
     expect(
-      describeAreaShape({
-        kind: "cube_cluster",
-        maxCubes: 2,
-        sideFeet: 10,
-      }),
+      describeAreaShape(
+        decodeAreaShape({
+          kind: "cube_cluster",
+          maxCubes: 2,
+          sideFeet: 10,
+        }),
+      ),
     ).toBe("up to 2 cubes (10 ft side)");
     expect(
-      describeAreaShapeFixed({
-        kind: "cube_cluster",
-        maxCubes: 2,
-        sideFeet: 10,
-        contiguous: true,
-      }),
+      describeAreaShapeFixed(
+        decodeAreaShapeDescriptor({
+          kind: "cube_cluster",
+          maxCubes: 2,
+          sideFeet: 10,
+          contiguous: true,
+        }),
+      ),
     ).toBe("up to 2 cubes (10 ft side, contiguous)");
     expect(describeAttachmentRange({ kind: "self" }, undefined)).toBe("Self");
     expect(describeAttachmentRange({ kind: "self" }, "spell_sensor")).toBe(
@@ -264,7 +286,7 @@ describe("Surface trace rule labels", () => {
       describeScaling({
         kind: "linear",
         base: 2,
-        baseLevel: 1,
+        baseLevel: spellSlotLevel(1),
         perSlotAboveBase: 1,
       }),
     ).toBe("2 + 1 per slot above 1");
@@ -272,23 +294,23 @@ describe("Surface trace rule labels", () => {
       describeAreaDimension({
         kind: "linear_per_level",
         axis: "slot",
-        base: 5,
-        perLevel: 5,
-        startingAtLevel: 2,
+        base: AreaDistanceFeet.make(5),
+        perLevel: DistanceFeet.make(5),
+        startingAtLevel: spellSlotLevel(2),
       }),
     ).toBe("5 + 5/level above L2");
     expect(
       describeDurationValue({
         amount: 1,
         unit: "minute",
-        upcastTiers: [{ atSlot: 3, amount: 2 }],
+        upcastTiers: [{ atSlot: spellSlotLevel(3), amount: 2 }],
       }),
     ).toContain("2 minutes @ slot ≥ 3");
     expect(
       describeDurationValue({
         amount: 2,
         unit: "hour",
-        upcastTiers: [{ atSlot: 3, amount: 1 }],
+        upcastTiers: [{ atSlot: spellSlotLevel(3), amount: 1 }],
       }),
     ).toContain("1 hour @ slot ≥ 3");
     expect(describeRandomTableRoll({ die: 20, modifier: 2 })).toBe("d20+2");

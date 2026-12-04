@@ -742,7 +742,9 @@ function grantedAreaSaveDamageConeLengthFeet(
   return areaValue?.shape.kind ===
     GRANTED_AREA_SAVE_DAMAGE_AUTHORED_FACTS.operation.areaShapeKind &&
     areaValue.shape.lengthFeet === GRANTED_AREA_SAVE_DAMAGE_CONE_LENGTH_FEET
-    ? GrantedAreaSaveDamageConeLengthFeetSchema.make(areaValue.shape.lengthFeet)
+    ? GrantedAreaSaveDamageConeLengthFeetSchema.make(
+        GRANTED_AREA_SAVE_DAMAGE_CONE_LENGTH_FEET,
+      )
     : null;
 }
 

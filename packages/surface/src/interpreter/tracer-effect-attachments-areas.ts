@@ -2,6 +2,7 @@ import type { AreaDirectEffectAtom } from "../surface/types.ts";
 import type { TraceEdge, TraceNode, TraceNodeId } from "./tracer-model.ts";
 import {
   describeAreaShape,
+  describeCubeArea,
   describeContainerStorage,
   describeDamageTypeRef,
   describeDc,
@@ -591,7 +592,7 @@ export function traceAttachmentAndAreaEffectAtom(
         atomKind: "area_section_burns_away",
         label: [
           "area_section_burns_away",
-          `${describeAreaShape(e.section)} exposed to ${e.exposure}`,
+          `${describeCubeArea(e.section.sideFeet)} exposed to ${e.exposure}`,
           `after: ${describeDurationValue(e.burnsAwayAfter)}`,
           `start-turn fire: ${describeDiceAmount(
             e.creatureStartsTurnInFireDamage.amount,

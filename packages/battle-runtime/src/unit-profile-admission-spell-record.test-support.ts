@@ -1,10 +1,15 @@
+import { Schema } from "effect";
 import type {
   ActivationPhase,
   ClassName,
   SpellRecord,
 } from "@dnd/surface/surface/types";
 import { spellAdmissionIdentity } from "./procedure-execution/spell-combining-key.ts";
-import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
+import {
+  AreaDistanceFeet,
+  AreaShapeDescriptorSchema,
+  decodeUnitRecordSync,
+} from "@dnd/surface/surface/schema";
 import { expect } from "vitest";
 import { type CharacterBattleCombatantInit } from "./index.ts";
 import { unitLibrary } from "./unit-profile-admission-catalog.test-support.ts";
@@ -19,6 +24,10 @@ export function spellRecord(unitId: string): SpellRecord {
   expect(unit.kind).toBe("spell");
   return unit as SpellRecord;
 }
+
+export const decodeSpellAreaShapeForTest = Schema.decodeUnknownSync(
+  AreaShapeDescriptorSchema,
+);
 
 export function decodeSpellRecordForTest(raw: unknown): SpellRecord {
   const unit = decodeUnitRecordSync(raw);
@@ -201,7 +210,7 @@ export function thunderwaveWithSaveGateCone(
           ...phase,
           attachment: {
             ...phase.attachment,
-            shape: { kind: "cone", lengthFeet: 15 },
+            shape: { kind: "cone", lengthFeet: AreaDistanceFeet.make(15) },
           },
         },
         directPhase,

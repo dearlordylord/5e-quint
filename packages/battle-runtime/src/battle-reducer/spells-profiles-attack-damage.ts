@@ -1715,7 +1715,8 @@ export function primaryTargetOriginEmanationTargeting(
     value.kind === "area" &&
     value.origin.kind === "on_primary_target" &&
     value.shape.kind === "emanation" &&
-    value.shape.radiusFeet === SUPPORTED_POINT_SPHERE_SAVE_GATE_RADIUS_FEET
+    value.shape.radiusFeet ===
+      Number(SUPPORTED_POINT_SPHERE_SAVE_GATE_RADIUS_FEET)
   ) {
     return {
       kind: "primaryTargetOriginEmanation",

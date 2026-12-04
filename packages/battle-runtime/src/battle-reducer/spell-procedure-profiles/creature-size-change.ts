@@ -484,7 +484,7 @@ function creatureSizeChangeFallbackEnvelopeIsRepresented(
     mechanics.school === "transmutation" &&
     mechanics.castingTime.kind === "action" &&
     mechanics.range.kind === "point" &&
-    mechanics.range.feet === CREATURE_SIZE_CHANGE_RANGE_FEET &&
+    mechanics.range.feet === Number(CREATURE_SIZE_CHANGE_RANGE_FEET) &&
     creatureSizeChangeFallbackDurationIsRepresented(mechanics.duration)
   );
 }
@@ -892,7 +892,7 @@ function creatureSizeChangeRangeIssues(
 ): readonly CreatureSizeChangeIssueCoordinate[] {
   const unsupported =
     mechanics.range.kind !== "point" ||
-    mechanics.range.feet !== CREATURE_SIZE_CHANGE_RANGE_FEET ||
+    mechanics.range.feet !== Number(CREATURE_SIZE_CHANGE_RANGE_FEET) ||
     !spellMechanicsObjectHasOnlyKeys(mechanics.range, RANGE_FIELDS);
   return unsupported
     ? [

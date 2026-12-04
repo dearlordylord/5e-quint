@@ -1,3 +1,5 @@
+import { DistanceFeet, characterLevel } from "@dnd/shared/types";
+import { AreaDistanceFeet } from "@dnd/surface/surface/schema";
 import { describe, expect, test } from "vitest";
 import {
   movementFeet,
@@ -23,6 +25,7 @@ import {
   supportedSaveGateFailedSaveEffects,
 } from "./battle-reducer/spell-procedure-profiles/_save-gate-helpers.ts";
 import {
+  decodeSpellAreaShapeForTest,
   decodeSpellRecordForTest,
   spellAdmissionSource,
   spellRecord,
@@ -117,7 +120,7 @@ describe("SR-04 save-gate helper contracts", () => {
       saveGateTargeting({
         kind: "area",
         origin: { kind: "self" },
-        shape: { kind: "cone", lengthFeet: 15 },
+        shape: { kind: "cone", lengthFeet: AreaDistanceFeet.make(15) },
       }),
     ).toEqual({
       kind: "selfOriginCone",
@@ -138,13 +141,13 @@ describe("SR-04 save-gate helper contracts", () => {
       saveGateTargeting({
         kind: "area",
         origin: { kind: "self" },
-        shape: { kind: "sphere", radiusFeet: 5 },
+        shape: decodeSpellAreaShapeForTest({ kind: "sphere", radiusFeet: 5 }),
       }),
     ).toBeNull();
   });
 
   test("keeps range projection coupled to point and self origins", () => {
-    const pointRange = { kind: "point", feet: 60 } as const;
+    const pointRange = { kind: "point", feet: DistanceFeet.make(60) } as const;
     const selfRange = { kind: "self" } as const;
     const pointGroundSquare = {
       kind: "pointOriginGroundSquare",
@@ -165,7 +168,12 @@ describe("SR-04 save-gate helper contracts", () => {
   test("retains only supported linear target-count facts and scales them", () => {
     const valid = {
       mode: "choose_up_to",
-      count: { kind: "linear", base: 1, baseLevel: 2, perSlotAboveBase: 1 },
+      count: {
+        kind: "linear",
+        base: 1,
+        baseLevel: spellSlotLevel(2),
+        perSlotAboveBase: 1,
+      },
     } satisfies TargetSelection;
     expect(saveGateTargetCountFactsFromSelection(valid, 2)).toEqual({
       base: PositiveInteger(1),
@@ -193,7 +201,7 @@ describe("SR-04 save-gate helper contracts", () => {
             kind: "threshold_tiers",
             axis: "character",
             base: 1,
-            tiers: [{ atLevel: 5, value: 2 }],
+            tiers: [{ atLevel: characterLevel(5), value: 2 }],
           },
         },
         2,
@@ -203,7 +211,7 @@ describe("SR-04 save-gate helper contracts", () => {
       saveGateTargetCountFactsFromSelection(
         {
           ...valid,
-          count: { ...valid.count, baseLevel: 1 },
+          count: { ...valid.count, baseLevel: spellSlotLevel(1) },
         },
         2,
       ),

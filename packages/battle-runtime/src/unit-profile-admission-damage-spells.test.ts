@@ -1,3 +1,4 @@
+import { DistanceFeet } from "@dnd/shared/types";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
 import { PositiveInteger, spellSlotLevel } from "@dnd/shared/types";
@@ -264,7 +265,7 @@ describe("repeatedDamageAllocation static admission", () => {
     expectUnsupportedRepeatedDamageMechanics(
       {
         ...source.mechanics,
-        range: { kind: "point", feet: 90 },
+        range: { kind: "point", feet: DistanceFeet.make(90) },
       },
       "range",
       spellMechanicsHeaderPath("range"),

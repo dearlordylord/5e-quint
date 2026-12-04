@@ -1,5 +1,5 @@
 import { Array as Arr, Order, Schema } from "effect";
-import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
+import type { ReadonlyNonEmptyArray, SpellSlotLevel } from "@dnd/shared/types";
 import {
   CREATURE_TYPES as SHARED_CREATURE_TYPES,
   SURFACE_CONDITIONS,
@@ -161,7 +161,7 @@ export type SlotScaling<T> = {
   readonly kind: "linear";
   readonly base: T;
   readonly perSlotAboveBase: T;
-  readonly baseLevel: number;
+  readonly baseLevel: SpellSlotLevel;
 };
 
 export type RollKind = Schema.Schema.Type<typeof SurfaceSchema.RollKindSchema>;
@@ -418,10 +418,10 @@ export type CastingTime = Schema.Schema.Type<
 export type Range = Schema.Schema.Type<typeof SurfaceSchema.RangeSchema>;
 export type PointRange = Extract<Range, { readonly kind: "point" }>;
 export type FixedDistancePointRange = Omit<PointRange, "feet"> & {
-  readonly feet: number;
+  readonly feet: Extract<PointRange["feet"], number>;
 };
 export type ThresholdTierPointRange = Omit<PointRange, "feet"> & {
-  readonly feet: ThresholdTiers<number>;
+  readonly feet: Exclude<PointRange["feet"], number>;
 };
 
 export function isFixedDistancePointRange(

@@ -1,5 +1,9 @@
 import { unitId } from "@dnd/shared/game-facts";
-import { PositiveInteger } from "@dnd/shared/types";
+import {
+  DistanceFeet,
+  PositiveInteger,
+  SpellSlotLevel,
+} from "@dnd/shared/types";
 import type { UnitMechanicsPath } from "@dnd/surface/surface/mechanics-graph-path";
 import {
   spellDurationValuePath,
@@ -19,6 +23,7 @@ import { ongoingAreaSpellDurationTicks } from "../ongoing-concentration-area-spe
 import { spellAdmissionContextFor } from "./admission-context.ts";
 import { projectSpellDefinitionRuleFacts } from "../../procedure-admission/spell-definition-rule-facts.ts";
 import {
+  decodeSpellAreaShapeForTest,
   spellAdmissionSource,
   spellRecord,
 } from "../../unit-profile-admission-spell-record.test-support.ts";
@@ -87,7 +92,12 @@ describe("stationary persistent-area static admission", () => {
       {
         kind: "slot_tiered" as const,
         base: { kind: "instantaneous" as const },
-        tiers: [{ atSlot: 1, duration: { kind: "instantaneous" as const } }],
+        tiers: [
+          {
+            atSlot: SpellSlotLevel.make(1),
+            duration: { kind: "instantaneous" as const },
+          },
+        ],
       },
     ] satisfies readonly OngoingSpellMechanics["duration"][];
 
@@ -260,7 +270,7 @@ describe("stationary persistent-area static admission", () => {
     const unsupportedMechanics = {
       ...source.mechanics,
       castingTime: { kind: "bonus_action" as const },
-      range: { kind: "point" as const, feet: 120 },
+      range: { kind: "point" as const, feet: DistanceFeet.make(120) },
       duration: {
         kind: "concentration" as const,
         upTo: { amount: 1, unit: "minute" as const },
@@ -269,7 +279,10 @@ describe("stationary persistent-area static admission", () => {
         ...attachment,
         value: {
           ...attachment.value,
-          shape: { kind: "sphere" as const, radiusFeet: 10 },
+          shape: decodeSpellAreaShapeForTest({
+            kind: "sphere",
+            radiusFeet: 10,
+          }),
         },
       },
       operations: [
@@ -333,7 +346,7 @@ describe("stationary persistent-area static admission", () => {
     const unsupportedMechanics = {
       ...source.mechanics,
       castingTime: { kind: "bonus_action" as const },
-      range: { kind: "point" as const, feet: 120 },
+      range: { kind: "point" as const, feet: DistanceFeet.make(120) },
       duration: {
         kind: "timed" as const,
         value: { amount: 1, unit: "minute" as const },
@@ -342,7 +355,10 @@ describe("stationary persistent-area static admission", () => {
         ...attachment,
         value: {
           ...attachment.value,
-          shape: { kind: "sphere" as const, radiusFeet: 10 },
+          shape: decodeSpellAreaShapeForTest({
+            kind: "sphere",
+            radiusFeet: 10,
+          }),
         },
       },
       operations: [
@@ -376,7 +392,7 @@ describe("stationary persistent-area static admission", () => {
       "range",
       (mechanics: OngoingSpellMechanics) => ({
         ...mechanics,
-        range: { kind: "point" as const, feet: 120 },
+        range: { kind: "point" as const, feet: DistanceFeet.make(120) },
       }),
       spellMechanicsHeaderPath("range"),
     ],
@@ -390,7 +406,10 @@ describe("stationary persistent-area static admission", () => {
             ...attachment,
             value: {
               ...attachment.value,
-              shape: { kind: "sphere" as const, radiusFeet: 10 },
+              shape: decodeSpellAreaShapeForTest({
+                kind: "sphere",
+                radiusFeet: 10,
+              }),
             },
           },
         };

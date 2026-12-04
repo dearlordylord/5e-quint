@@ -262,7 +262,7 @@ function suspensionRepresentation(
             present:
               activation.range.kind === "point" &&
               activation.range.feet ===
-                CONTROLLED_VERTICAL_SUSPENSION_RANGE_FEET,
+                Number(CONTROLLED_VERTICAL_SUSPENSION_RANGE_FEET),
           },
           {
             name: "duration",
@@ -380,7 +380,8 @@ function suspensionRangeIssues(
   if (
     mechanics.range.kind !== "point" ||
     typeof mechanics.range.feet !== "number" ||
-    mechanics.range.feet !== CONTROLLED_VERTICAL_SUSPENSION_RANGE_FEET ||
+    mechanics.range.feet !==
+      Number(CONTROLLED_VERTICAL_SUSPENSION_RANGE_FEET) ||
     !spellMechanicsObjectHasOnlyKeys(mechanics.range, RANGE_FIELDS)
   )
     push("range", spellMechanicsHeaderPath("range"));
@@ -678,7 +679,7 @@ function suspensionRangeFeet(
   mechanics: ActivationSpellMechanics,
 ): typeof CONTROLLED_VERTICAL_SUSPENSION_RANGE_FEET | undefined {
   return mechanics.range.kind === "point" &&
-    mechanics.range.feet === CONTROLLED_VERTICAL_SUSPENSION_RANGE_FEET
+    mechanics.range.feet === Number(CONTROLLED_VERTICAL_SUSPENSION_RANGE_FEET)
     ? CONTROLLED_VERTICAL_SUSPENSION_RANGE_FEET
     : undefined;
 }

@@ -6,7 +6,11 @@ import {
   UnitId,
   type UnitId as UnitIdType,
 } from "@dnd/shared/game-facts";
-import { AbilityScore, DamageDieSizeSchema } from "@dnd/shared/types";
+import {
+  AbilityScore,
+  DamageDieSizeSchema,
+  SPELL_SLOT_LEVELS,
+} from "@dnd/shared/types";
 
 import {
   AbilitySchema,
@@ -80,7 +84,6 @@ import {
   OngoingPredicateSchema,
   RangeSchema,
   ReactionTriggerSchema,
-  SPELL_SLOT_LEVELS,
   SpellSchoolSchema,
   SpellRecordSchema,
   SpawnedCreatureStatBlockSchema,

@@ -79,6 +79,7 @@ import {
 } from "./unit-profile-admission-catalog.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import {
+  decodeSpellAreaShapeForTest,
   decodeSpellRecordForTest,
   spellAdmissionSource,
 } from "./unit-profile-admission-spell-record.test-support.ts";
@@ -268,7 +269,10 @@ describe("magicalDarknessPointOrigin static admission", () => {
             ...mechanics.attachment,
             value: {
               ...mechanics.attachment.value,
-              shape: { ...mechanics.attachment.value.shape, radiusFeet: 20 },
+              shape: decodeSpellAreaShapeForTest({
+                ...mechanics.attachment.value.shape,
+                radiusFeet: 20,
+              }),
             },
           },
         };
@@ -285,7 +289,7 @@ describe("magicalDarknessPointOrigin static admission", () => {
           "end_overlapping_spell_created_bright_or_dim_light"
             ? {
                 ...operation,
-                effect: { ...operation.effect, maxSpellLevel: 3 },
+                effect: { ...operation.effect, maxSpellLevel: 3 as const },
               }
             : operation,
         ),
