@@ -1,4 +1,6 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.OUTCOME_TRIGGER
+import { Match } from "effect";
+import type { FollowUpAttackProcedure } from "./triggered-use-stage.ts";
 import { weaponAttackIsThrown } from "./thrown-weapon-attack.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
 import { qualifyAttackEnemyProximity } from "./attack-spatial.ts";
@@ -30,6 +32,7 @@ import {
 } from "@dnd/shared-algebras/runtime-hole-algebra";
 import {
   abilityModifier,
+  type AbilityModifier,
   movementDeltaFeet,
   SIZES,
   type ReadonlyNonEmptyArray,
@@ -66,6 +69,7 @@ import {
   weaponMasteryExecutionPropertyForSupportProfile,
   type WeaponMasteryPropertySupportProfile,
   type TacticalMasterReplacementMasteryProperty,
+  type BattleFollowUpAttack,
 } from "../unit-feature-execution-constants.ts";
 import {
   type AttackDamageRider,
@@ -76,6 +80,7 @@ import {
   type BattleDamageRollHole,
   type BattleAttackRollResult,
   type BattleCreatureState,
+  type CharacterBattleCreatureState,
   type BattleFill,
   type BattleShovePushOutcome,
   type BattleTargetChoiceHole,
@@ -180,6 +185,7 @@ import {
   attackOutcomeTriggerFires,
   type AttackGrant,
   type AttackOutcomeEvent,
+  type AttackOutcomeFacts,
   type AttackTargetKind,
 } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import {
@@ -958,30 +964,15 @@ export function applyWeaponMasteryToppleSavingThrow(
   };
 }
 
-export function weaponMasteryCleaveDecisionHole(
-  state: BattleState,
-  attackerId: CombatantId,
-  targetId: CombatantId,
-  attack: SupportedAttackActionOption,
-  grantedBy: AttackGrant,
-): BattleUnitFeatureDecisionHole | null {
-  const selection = weaponMasteryCleaveSelection(
-    state,
-    attackerId,
-    targetId,
-    attack,
-    grantedBy,
-  );
-  return selection !== null
-    ? {
-        kind: "unitFeatureDecision",
-        holeId: WEAPON_MASTERY_CLEAVE_DECISION_HOLE_ID,
-        holeInstanceKey: WEAPON_MASTERY_CLEAVE_DECISION_HOLE_INSTANCE,
-        label: "Use Cleave",
-        choices: ["use", "decline"],
-      }
-    : null;
-}
+/** The decision whether to make Cleave's attack, once it is selected. */
+export const WEAPON_MASTERY_CLEAVE_DECISION_HOLE: BattleUnitFeatureDecisionHole =
+  {
+    kind: "unitFeatureDecision",
+    holeId: WEAPON_MASTERY_CLEAVE_DECISION_HOLE_ID,
+    holeInstanceKey: WEAPON_MASTERY_CLEAVE_DECISION_HOLE_INSTANCE,
+    label: "Use Cleave",
+    choices: ["use", "decline"],
+  };
 
 export function weaponMasteryCleaveTargetHole(
   state: BattleState,
@@ -1031,83 +1022,59 @@ export function weaponMasteryCleaveAttackRollHole(
   };
 }
 
-export function weaponMasteryCleaveDamageHole(
-  attack: CharacterWeaponAttackActionOption,
-  critical: boolean,
-  attackRoll: BattleAttackRollResult,
-  eligibleAttackDamageDieFloorChoiceProcedureRefs: readonly BattleProcedureExecutionRef[] = [],
-): BattleDamageRollHole {
-  const expression = weaponAttackDamageExpression(attack, critical, attackRoll);
-  const damageDieFloorProcedureRefs = attackDamageDieFloorChoiceProcedureRefs(
-    eligibleAttackDamageDieFloorChoiceProcedureRefs,
-  );
-  return {
-    kind: "rolledDice",
-    holeId: WEAPON_MASTERY_CLEAVE_DAMAGE_HOLE_ID,
-    holeInstanceKey: WEAPON_MASTERY_CLEAVE_DAMAGE_HOLE_INSTANCE,
-    label: `Cleave damage (${expression})`,
-    attack,
-    critical,
-    damageDice: attackDamageDiceRequest({ attack, critical, attackRoll }),
-    ...(damageDieFloorProcedureRefs === null
-      ? {}
-      : {
-          attackDamageDieFloorChoiceProcedureRefs: damageDieFloorProcedureRefs,
-        }),
-  };
-}
-
-export function weaponMasteryCleaveExtraAttack(
+/**
+ * The attack a follow-up attack makes with the same weapon. Its damage takes
+ * the attack's ability modifier as the follow-up attack says.
+ */
+export function followUpAttackWithSameWeapon(
   attack: BoundCharacterWeaponAttackActionOption,
+  followUpAttack: BattleFollowUpAttack,
 ): BoundCharacterWeaponAttackActionOption;
-export function weaponMasteryCleaveExtraAttack(
+export function followUpAttackWithSameWeapon(
   attack: CharacterWeaponAttackActionOption,
+  followUpAttack: BattleFollowUpAttack,
 ): CharacterWeaponAttackActionOption;
-export function weaponMasteryCleaveExtraAttack(
+export function followUpAttackWithSameWeapon(
   attack: CharacterWeaponAttackActionOption,
+  followUpAttack: BattleFollowUpAttack,
 ): CharacterWeaponAttackActionOption {
-  return {
-    ...attack,
-    damageAbilityModifier:
-      attack.abilityModifier < 0 ? attack.abilityModifier : abilityModifier(0),
-    ...(attack.alternateAbilityChoices === undefined
-      ? {}
-      : {
-          alternateAbilityChoices: cleaveAbilityChoices(
-            attack.alternateAbilityChoices,
-          ),
-        }),
-  };
+  return Match.value(followUpAttack.damageAbilityModifier).pipe(
+    Match.when("added", () => attack),
+    Match.when("negativeOnly", () => ({
+      ...attack,
+      damageAbilityModifier: negativeOnlyAbilityModifier(
+        attack.abilityModifier,
+      ),
+      ...(attack.alternateAbilityChoices === undefined
+        ? {}
+        : {
+            alternateAbilityChoices: negativeOnlyDamageAbilityChoices(
+              attack.alternateAbilityChoices,
+            ),
+          }),
+    })),
+    Match.exhaustive,
+  );
 }
 
-export type HuntersPreyHordeBreakerSelection = {
+/**
+ * A follow-up attack the attacker may make: the use that grants it, and the
+ * attack it is.
+ */
+export type FollowUpAttackSelection = {
   readonly procedureRef: BattleProcedureExecutionRef;
+  readonly followUpAttack: BattleFollowUpAttack;
 };
 
-export function huntersPreyHordeBreakerDecisionHole(
-  state: BattleState,
-  attackerId: CombatantId,
-  targetId: CombatantId,
-  attack: SupportedAttackActionOption,
-  grantedBy: AttackGrant,
-): BattleUnitFeatureDecisionHole | null {
-  const selection = huntersPreyHordeBreakerSelection(
-    state,
-    attackerId,
-    targetId,
-    attack,
-    grantedBy,
-  );
-  return selection === null
-    ? null
-    : {
-        kind: "unitFeatureDecision",
-        holeId: HUNTERS_PREY_HORDE_BREAKER_DECISION_HOLE_ID,
-        holeInstanceKey: HUNTERS_PREY_HORDE_BREAKER_DECISION_HOLE_INSTANCE,
-        label: "Use Horde Breaker",
-        choices: ["use", "decline"],
-      };
-}
+/** The decision whether to make Horde Breaker's attack, once it is selected. */
+export const HUNTERS_PREY_HORDE_BREAKER_DECISION_HOLE: BattleUnitFeatureDecisionHole =
+  {
+    kind: "unitFeatureDecision",
+    holeId: HUNTERS_PREY_HORDE_BREAKER_DECISION_HOLE_ID,
+    holeInstanceKey: HUNTERS_PREY_HORDE_BREAKER_DECISION_HOLE_INSTANCE,
+    label: "Use Horde Breaker",
+    choices: ["use", "decline"],
+  };
 
 export function huntersPreyHordeBreakerTargetHole(
   state: BattleState,
@@ -1165,51 +1132,59 @@ export function huntersPreyHordeBreakerAttackRollHole(
   };
 }
 
-export function huntersPreyHordeBreakerDamageHole(
-  attack: CharacterWeaponAttackActionOption,
-  critical: boolean,
-  attackRoll: BattleAttackRollResult,
-  attackDamageRiders: readonly AttackDamageRider[] = [],
-  spellWeaponDamageRiders: readonly SpellAttackDamageComponent[] = [],
-  spellMarkedDamageRiders: readonly SpellMarkedDamageRider[] = [],
-  ongoingDamageModifier = 0,
-  eligibleAttackDamageDieFloorChoiceProcedureRefs: readonly BattleProcedureExecutionRef[] = [],
+/** What a follow-up attack's damage roll asks for once the attack hits. */
+export type FollowUpAttackDamageRequest = {
+  readonly attack: CharacterWeaponAttackActionOption;
+  readonly critical: boolean;
+  readonly attackRoll: BattleAttackRollResult;
+  readonly attackDamageRiders: readonly AttackDamageRider[];
+  readonly spellWeaponDamageRiders: readonly SpellAttackDamageComponent[];
+  readonly spellMarkedDamageRiders: readonly SpellMarkedDamageRider[];
+  /** The ongoing features' bonus to the damage, such as Rage Damage. */
+  readonly ongoingDamageModifier: number;
+  readonly damageDieFloorChoiceProcedureRefs: readonly BattleProcedureExecutionRef[];
+};
+
+/** The damage roll hole of Cleave's or Horde Breaker's attack. */
+export function followUpAttackDamageHole(
+  procedure: FollowUpAttackProcedure,
+  request: FollowUpAttackDamageRequest,
 ): BattleDamageRollHole {
+  const { attack, critical, attackRoll } = request;
   const expression = weaponAttackDamageExpression(
     attack,
     critical,
     attackRoll,
-    attackDamageRiders,
-    spellWeaponDamageRiders,
-    spellMarkedDamageRiders,
-    ongoingDamageModifier,
+    request.attackDamageRiders,
+    request.spellWeaponDamageRiders,
+    request.spellMarkedDamageRiders,
+    request.ongoingDamageModifier,
   );
   const damageDieFloorProcedureRefs = attackDamageDieFloorChoiceProcedureRefs(
-    eligibleAttackDamageDieFloorChoiceProcedureRefs,
+    request.damageDieFloorChoiceProcedureRefs,
   );
   return {
     kind: "rolledDice",
-    holeId: HUNTERS_PREY_HORDE_BREAKER_DAMAGE_HOLE_ID,
-    holeInstanceKey: HUNTERS_PREY_HORDE_BREAKER_DAMAGE_HOLE_INSTANCE,
-    label: `Horde Breaker damage (${expression})`,
+    ...followUpAttackDamageHoleIdentity(procedure),
+    label: `${followUpAttackName(procedure)} damage (${expression})`,
     attack,
     critical,
     damageDice: attackDamageDiceRequest({
       attack,
       critical,
       attackRoll,
-      attackDamageRiders,
-      spellWeaponDamageRiders,
-      spellMarkedDamageRiders,
+      attackDamageRiders: request.attackDamageRiders,
+      spellWeaponDamageRiders: request.spellWeaponDamageRiders,
+      spellMarkedDamageRiders: request.spellMarkedDamageRiders,
     }),
-    ...nonEmptyArrayProperty("attackDamageRiders", attackDamageRiders),
+    ...nonEmptyArrayProperty("attackDamageRiders", request.attackDamageRiders),
     ...nonEmptyArrayProperty(
       "spellWeaponDamageRiders",
-      spellWeaponDamageRiders,
+      request.spellWeaponDamageRiders,
     ),
     ...nonEmptyArrayProperty(
       "spellMarkedDamageRiders",
-      spellMarkedDamageRiders,
+      request.spellMarkedDamageRiders,
     ),
     ...(damageDieFloorProcedureRefs === null
       ? {}
@@ -1217,6 +1192,32 @@ export function huntersPreyHordeBreakerDamageHole(
           attackDamageDieFloorChoiceProcedureRefs: damageDieFloorProcedureRefs,
         }),
   };
+}
+
+/** The name a follow-up attack's holes are labelled with. */
+export function followUpAttackName(procedure: FollowUpAttackProcedure): string {
+  return Match.value(procedure).pipe(
+    Match.when("weaponMasteryCleave", () => "Cleave"),
+    Match.when("huntersPreyHordeBreaker", () => "Horde Breaker"),
+    Match.exhaustive,
+  );
+}
+
+/** The ids of a follow-up attack's damage roll hole. */
+export function followUpAttackDamageHoleIdentity(
+  procedure: FollowUpAttackProcedure,
+): Pick<BattleDamageRollHole, "holeId" | "holeInstanceKey"> {
+  return Match.value(procedure).pipe(
+    Match.when("weaponMasteryCleave", () => ({
+      holeId: WEAPON_MASTERY_CLEAVE_DAMAGE_HOLE_ID,
+      holeInstanceKey: WEAPON_MASTERY_CLEAVE_DAMAGE_HOLE_INSTANCE,
+    })),
+    Match.when("huntersPreyHordeBreaker", () => ({
+      holeId: HUNTERS_PREY_HORDE_BREAKER_DAMAGE_HOLE_ID,
+      holeInstanceKey: HUNTERS_PREY_HORDE_BREAKER_DAMAGE_HOLE_INSTANCE,
+    })),
+    Match.exhaustive,
+  );
 }
 
 type AdditionalWeaponAttackTargetAdmission = NonNullable<
@@ -1289,7 +1290,7 @@ export function huntersPreyHordeBreakerSelection(
   targetId: CombatantId,
   attack: SupportedAttackActionOption,
   grantedBy: AttackGrant,
-): HuntersPreyHordeBreakerSelection | null {
+): FollowUpAttackSelection | null {
   if (
     attack.kind !== "weapon" ||
     // Horde Breaker's second attack uses the same weapon, which a throw has
@@ -1310,15 +1311,14 @@ export function huntersPreyHordeBreakerSelection(
     CREATURE_ATTACK_TARGET,
     grantedBy,
   );
-  const binding = attacker.origin.execution.procedureBindings.find(
-    (candidate) => {
+  const selections = attacker.origin.execution.procedureBindings.flatMap(
+    (candidate): readonly FollowUpAttackSelection[] => {
       const procedure = candidate.procedure;
-      return (
-        !state.currentTurnResources.huntersPreyHordeBreakerUsedThisTurn.some(
-          (usage) =>
-            usage.attackerId === attackerId &&
-            usage.procedureRef === candidate.procedureRef,
-        ) &&
+      return !state.currentTurnResources.huntersPreyHordeBreakerUsedThisTurn.some(
+        (usage) =>
+          usage.attackerId === attackerId &&
+          usage.procedureRef === candidate.procedureRef,
+      ) &&
         procedure.kind === "unitSupportProfile" &&
         typeof procedure.execution === "object" &&
         procedure.execution.kind === HUNTERS_PREY_SUPPORT_PROFILE &&
@@ -1329,30 +1329,42 @@ export function huntersPreyHordeBreakerSelection(
           "attackMade",
           facts,
         )
-      );
+        ? [
+            {
+              procedureRef: candidate.procedureRef,
+              followUpAttack: procedure.execution.huntersPrey.followUpAttack,
+            },
+          ]
+        : [];
     },
   );
-  return binding === undefined ? null : { procedureRef: binding.procedureRef };
+  return selections[0] ?? null;
 }
 
-function cleaveAbilityChoices(
+function negativeOnlyDamageAbilityChoices(
   choices: ReadonlyNonEmptyArray<CharacterWeaponAttackAbilityChoice>,
 ): ReadonlyNonEmptyArray<CharacterWeaponAttackAbilityChoice> {
   const [firstChoice, ...remainingChoices] = choices;
   return [
-    cleaveAbilityChoice(firstChoice),
-    ...remainingChoices.map(cleaveAbilityChoice),
+    negativeOnlyDamageAbilityChoice(firstChoice),
+    ...remainingChoices.map(negativeOnlyDamageAbilityChoice),
   ];
 }
 
-function cleaveAbilityChoice(
+function negativeOnlyDamageAbilityChoice(
   choice: CharacterWeaponAttackAbilityChoice,
 ): CharacterWeaponAttackAbilityChoice {
   return {
     ...choice,
-    damageAbilityModifier:
-      choice.abilityModifier < 0 ? choice.abilityModifier : abilityModifier(0),
+    damageAbilityModifier: negativeOnlyAbilityModifier(choice.abilityModifier),
   };
+}
+
+/** An ability modifier added to damage only when it is negative. */
+function negativeOnlyAbilityModifier(
+  modifier: AbilityModifier,
+): AbilityModifier {
+  return modifier < 0 ? modifier : abilityModifier(0);
 }
 
 export function weaponMasteryCleaveTargetAdmission(input: {
@@ -1411,13 +1423,13 @@ export function recordWeaponMasteryCleaveUsed(
       };
 }
 
-function weaponMasteryCleaveSelection(
+export function weaponMasteryCleaveSelection(
   state: BattleState,
   attackerId: CombatantId,
   targetId: CombatantId,
   attack: SupportedAttackActionOption,
   grantedBy: AttackGrant,
-): SelectedWeaponMasteryProperty | null {
+): FollowUpAttackSelection | null {
   if (
     !state.combatants.has(targetId) ||
     state.currentTurnResources.weaponMasteryCleaveAttackersUsedThisTurn.includes(
@@ -1428,15 +1440,37 @@ function weaponMasteryCleaveSelection(
   }
   const attacker = state.combatants.get(attackerId);
   if (attacker === undefined) return null;
-  return selectedWeaponMasteryProperty({
+  const masteryAttack = weaponMasteryPropertyAttack({
     state,
     attacker,
     attack,
     target: CREATURE_ATTACK_TARGET,
     grantedBy,
     supportProfile: WEAPON_MASTERY_CLEAVE_SUPPORT_PROFILE,
-    event: "attackHit",
   });
+  if (masteryAttack === null) return null;
+  const selections =
+    masteryAttack.attacker.origin.execution.procedureBindings.flatMap(
+      (candidate): readonly FollowUpAttackSelection[] => {
+        const procedure = candidate.procedure;
+        return procedure.kind === "unitSupportProfile" &&
+          typeof procedure.execution === "object" &&
+          procedure.execution.kind === WEAPON_MASTERY_CLEAVE_SUPPORT_PROFILE &&
+          attackOutcomeTriggerFires(
+            procedure.execution.trigger,
+            "attackHit",
+            masteryAttack.facts,
+          )
+          ? [
+              {
+                procedureRef: candidate.procedureRef,
+                followUpAttack: procedure.execution.followUpAttack,
+              },
+            ]
+          : [];
+      },
+    );
+  return selections[0] ?? null;
 }
 
 function tacticalMasterReplacementSelection(
@@ -1521,15 +1555,26 @@ function creatureSizeIsAtMost(
  * that mastery property and the mastery's trigger fires at this event of the
  * attack against this kind of target.
  */
-export function selectedWeaponMasteryProperty(input: {
+type WeaponMasteryPropertySelectionInput = {
   readonly state: BattleState;
   readonly attacker: BattleCreatureState;
   readonly attack: SupportedAttackActionOption;
   readonly target: AttackTargetKind;
   readonly grantedBy: AttackGrant;
   readonly supportProfile: WeaponMasteryPropertySupportProfile;
-  readonly event: AttackOutcomeEvent;
-}): SelectedWeaponMasteryProperty | null {
+};
+
+/**
+ * A character's weapon attack whose weapon has the mastery property, with
+ * the attack outcome facts its mastery triggers are tested against.
+ */
+function weaponMasteryPropertyAttack(
+  input: WeaponMasteryPropertySelectionInput,
+): {
+  readonly attack: CharacterWeaponAttackActionOption;
+  readonly attacker: CharacterBattleCreatureState;
+  readonly facts: AttackOutcomeFacts;
+} | null {
   const attack = input.attack;
   const property = weaponMasteryExecutionPropertyForSupportProfile(
     input.supportProfile,
@@ -1553,21 +1598,32 @@ export function selectedWeaponMasteryProperty(input: {
     input.target,
     input.grantedBy,
   );
-  const binding = attacker.origin.execution.procedureBindings.find(
-    (candidate) =>
-      candidate.procedure.kind === "unitSupportProfile" &&
-      typeof candidate.procedure.execution === "object" &&
-      candidate.procedure.execution.kind === input.supportProfile &&
-      "trigger" in candidate.procedure.execution &&
-      attackOutcomeTriggerFires(
-        candidate.procedure.execution.trigger,
-        input.event,
-        facts,
-      ),
-  );
+  return { attack, attacker, facts };
+}
+
+export function selectedWeaponMasteryProperty(
+  input: WeaponMasteryPropertySelectionInput & {
+    readonly event: AttackOutcomeEvent;
+  },
+): SelectedWeaponMasteryProperty | null {
+  const masteryAttack = weaponMasteryPropertyAttack(input);
+  if (masteryAttack === null) return null;
+  const binding =
+    masteryAttack.attacker.origin.execution.procedureBindings.find(
+      (candidate) =>
+        candidate.procedure.kind === "unitSupportProfile" &&
+        typeof candidate.procedure.execution === "object" &&
+        candidate.procedure.execution.kind === input.supportProfile &&
+        "trigger" in candidate.procedure.execution &&
+        attackOutcomeTriggerFires(
+          candidate.procedure.execution.trigger,
+          input.event,
+          masteryAttack.facts,
+        ),
+    );
   return binding === undefined
     ? null
-    : { attack, procedureRef: binding.procedureRef };
+    : { attack: masteryAttack.attack, procedureRef: binding.procedureRef };
 }
 
 export function consumeSelfAttackRollEffects(
