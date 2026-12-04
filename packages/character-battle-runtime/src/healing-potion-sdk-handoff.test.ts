@@ -2,7 +2,9 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.owned-consumable-healing
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection GH599-OWNED-HEALING-POTION potion_of_healing
 import {
+  characterId,
   combatantId,
+  initiativeScore,
   discoverBattleActs,
   restoreBattleRuntimeContinuation,
   retainBattleRuntimeContinuation,
@@ -28,6 +30,7 @@ import {
   Hp,
   OwnedItemInstanceIdSchema,
   movementFeet,
+  resourceCount,
 } from "@dnd/shared/types";
 import {
   buildStatBlockCatalog,
@@ -36,7 +39,10 @@ import {
 import { Schema } from "effect";
 import { expect, test } from "vitest";
 import { buildFor } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
-import { settleCharacterSheetFromBattle } from "./index.ts";
+import {
+  battleCreatureInitFromCharacterBuild,
+  settleCharacterSheetFromBattle,
+} from "./index.ts";
 import {
   battleSessionFromSheets,
   requireSuccess,
@@ -112,6 +118,35 @@ test.each(["drink", "administer"] as const)(
     );
     const actorId = combatantId("potion-holder");
     const otherId = combatantId("potion-recipient");
+    const spentPotionBuild = {
+      ...stocked,
+      equipment: {
+        ...stocked.equipment,
+        loadout,
+        owned: stocked.equipment.owned.map((item) =>
+          item.kind === "itemInstance" && item.instanceId === second.instanceId
+            ? { ...item, remaining: resourceCount(0) }
+            : item,
+        ),
+      },
+    };
+    expect(
+      battleCreatureInitFromCharacterBuild({
+        build: spentPotionBuild,
+        combatantId: actorId,
+        characterId: characterId("character:potion-holder"),
+        displayName: "Potion holder",
+        initiative: initiativeScore(20),
+        ammunitionStocks: [],
+        resourceExpenditures: [],
+        unitLibrary,
+      }),
+    ).toMatchObject({
+      _tag: "Failure",
+      failure: {
+        message: `Held consumable ${second.instanceId} must be intact and has no dawn recharge.`,
+      },
+    });
     const opening = {
       conditions: [],
       companion: { tag: "none" } as const,

@@ -37,7 +37,8 @@ import { resourceCount, spellSlotLevel } from "@dnd/shared/types";
 import { unitId } from "@dnd/shared/game-facts";
 import { srdStatBlockCatalog } from "@dnd/surface/surface/stat-block-catalog";
 import { Option, Result } from "effect";
-import { expect } from "vitest";
+import { expect, test } from "vitest";
+import { buildFor } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
 
 import { defineSelectedIdentityReplayWitness } from "../../battle-runtime/src/selected-identity-witness.test-support.ts";
 import {
@@ -51,6 +52,28 @@ import {
   levelFiveDruidWildShapeKnownFormStatBlockIds,
   unitLibrary,
 } from "./sdk-integration.test-support.ts";
+
+test("rejects a retained Circle Spells land without its owning feature", () => {
+  expect(
+    battleCreatureInitFromCharacterBuild({
+      combatantId: combatantId("druid:without-circle-spells"),
+      characterId: characterId("character:without-circle-spells"),
+      displayName: "Druid",
+      build: buildFor("druid", 1),
+      initiative: initiativeScore(20),
+      ammunitionStocks: [],
+      resourceExpenditures: [],
+      druidCircleLand: { land: "arid" },
+      unitLibrary,
+    }),
+  ).toMatchObject({
+    _tag: "Failure",
+    failure: {
+      message:
+        "Circle of the Land selected land requires the Circle Spells feature.",
+    },
+  });
+});
 
 function castAndRecoverWithNaturalRecovery() {
   const druidUnitId = unitId("class_druid");
