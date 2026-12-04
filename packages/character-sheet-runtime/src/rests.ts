@@ -39,6 +39,7 @@ import {
 } from "@dnd/shared/elapsed-time";
 import type {
   RestTriggeredHeroicInspirationMechanics,
+  SleeplessTranceMechanics,
   UnitRecord,
 } from "@dnd/surface/surface/types";
 import {
@@ -317,13 +318,48 @@ export function startLongRest<History extends SheetBuildHistory>(
       "Long Rest requires waiting 16 hours after finishing the previous Long Rest.",
     );
   }
+  const duration = requiredLongRestDuration(input);
+  if (Result.isFailure(duration)) return Result.fail(duration.failure);
   return Result.succeed({
     tag: "longRestStarted",
     sheet: input.sheet,
-    requiredRestTicks: CHARACTER_SHEET_LONG_REST_BASE_TICKS,
+    requiredRestTicks: duration.success,
     nextLongRestStartWaitTicks: CHARACTER_SHEET_LONG_REST_WAIT_TICKS,
     [characterSheetLongRestStartBrand]: true,
   });
+}
+
+function requiredLongRestDuration(
+  input: CharacterSheetLongRestStartInput<SheetBuildHistory>,
+): Result.Result<ElapsedTimeTicks, CharacterSheetIssue> {
+  if (input.method === undefined) {
+    return Result.succeed(CHARACTER_SHEET_LONG_REST_BASE_TICKS);
+  }
+  const trance = findCharacterSheetRestSpeciesTrait({
+    sheet: input.sheet,
+    unitLibrary: input.method.unitLibrary,
+    matches: isSleeplessTranceFeature,
+  });
+  if (Result.isFailure(trance)) return Result.fail(trance.failure);
+  if (Option.isNone(trance.success)) {
+    return characterSheetIssue(
+      "Trancelike meditation requires an earned species trait for that Long Rest method.",
+    );
+  }
+  return Result.succeed(
+    elapsedTimeTicks(
+      trance.success.value.mechanics.longRest.minimumHours *
+        ELAPSED_TIME_TICKS_PER_HOUR,
+    ),
+  );
+}
+
+function isSleeplessTranceFeature(
+  facts: CharacterSheetSpeciesTraitFacts,
+): facts is CharacterSheetSpeciesTraitFacts & {
+  readonly mechanics: SleeplessTranceMechanics;
+} {
+  return facts.mechanics.family === "sleepless_trance";
 }
 
 export function finishLongRest<History extends SheetBuildHistory>(
@@ -599,6 +635,22 @@ function characterSheetHasLongRestHeroicInspirationGrant(input: {
   readonly sheet: CharacterSheet<SheetBuildHistory>;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<boolean, CharacterSheetIssue> {
+  return Result.map(
+    findCharacterSheetRestSpeciesTrait({
+      ...input,
+      matches: isLongRestHeroicInspirationFeature,
+    }),
+    Option.isSome,
+  );
+}
+
+function findCharacterSheetRestSpeciesTrait<
+  Facts extends CharacterSheetSpeciesTraitFacts,
+>(input: {
+  readonly sheet: CharacterSheet<SheetBuildHistory>;
+  readonly unitLibrary: UnitCatalog;
+  readonly matches: (facts: CharacterSheetSpeciesTraitFacts) => facts is Facts;
+}): Result.Result<Option.Option<Facts>, CharacterSheetIssue> {
   const species = getRequiredUnit(input.unitLibrary, input.sheet.build.species);
   /* v8 ignore start -- @preserve -- Malformed build/catalog correlation: the retained species is missing or has unreadable creation facts. */
   if (Result.isFailure(species)) {
@@ -606,7 +658,7 @@ function characterSheetHasLongRestHeroicInspirationGrant(input: {
   }
   const speciesFacts = readSpeciesCreationFacts(species.success);
   if (speciesFacts.tag !== "readable") {
-    return Result.succeed(false);
+    return Result.succeed(Option.none());
   }
   /* v8 ignore stop -- @preserve */
   for (const traitUnitId of Object.values(speciesFacts.value.traits)) {
@@ -618,14 +670,11 @@ function characterSheetHasLongRestHeroicInspirationGrant(input: {
       return Result.fail(trait.failure);
     }
     const projection = projectCharacterSheetSpeciesTrait(trait.success);
-    if (
-      Option.isSome(projection) &&
-      isLongRestHeroicInspirationFeature(projection.value)
-    ) {
-      return Result.succeed(true);
+    if (Option.isSome(projection) && input.matches(projection.value)) {
+      return Result.succeed(Option.some(projection.value));
     }
   }
-  return Result.succeed(false);
+  return Result.succeed(Option.none());
 }
 
 function isLongRestHeroicInspirationFeature(

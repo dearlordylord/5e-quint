@@ -134,6 +134,27 @@ export function applyInterruptShortRestOperation(
   });
 }
 
+type LongRestStartToolInput = Extract<
+  ApplyCharacterSessionOperationToolInput["operation"],
+  { readonly kind: "completeLongRest" | "interruptLongRest" }
+>;
+
+function startToolLongRest(
+  root: McpPlaySessionRoot,
+  sheet: AvailableCharacterSession,
+  start: LongRestStartToolInput,
+) {
+  return startLongRest({
+    sheet,
+    timing: longRestTimingFromTool(start.timing),
+    ...(start.method === undefined
+      ? {}
+      : {
+          method: { kind: start.method, unitLibrary: root.unitLibrary },
+        }),
+  });
+}
+
 export function applyCompleteLongRestOperation(
   root: McpPlaySessionRoot,
   input: {
@@ -145,10 +166,7 @@ export function applyCompleteLongRestOperation(
     >;
   },
 ) {
-  const started = startLongRest({
-    sheet: input.session,
-    timing: longRestTimingFromTool(input.operation.timing),
-  });
+  const started = startToolLongRest(root, input.session, input.operation);
   if (Result.isFailure(started)) {
     return characterSessionOperationFailure(input.characterId, started.failure);
   }
@@ -170,10 +188,7 @@ export function applyInterruptLongRestOperation(
     >;
   },
 ) {
-  const started = startLongRest({
-    sheet: input.session,
-    timing: longRestTimingFromTool(input.operation.timing),
-  });
+  const started = startToolLongRest(root, input.session, input.operation);
   if (Result.isFailure(started)) {
     return characterSessionOperationFailure(input.characterId, started.failure);
   }

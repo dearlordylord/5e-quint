@@ -609,3 +609,5 @@
 {"ownerPath":"packages/shared-algebras/proofs/rule-core/faithful-steed-examples.qnt","role":"proof-only","evidence":"Three examples cover Paladin-level admission, ordinary Spell Slot coexistence, per-source free-cast spend and exhaustion, rederivation, and Short Rest and Long Rest outcomes."}
 {"ownerPath":"packages/shared-algebras/proofs/rule-core/turn-undead.qnt","role":"semantic-core","evidence":"Models Turn Undead action and resource payment, the linked per-target effect, and Sear damage on the same admitted use."}
 {"ownerPath":"packages/shared-algebras/proofs/rule-core/turn-undead-examples.qnt","role":"proof-only","evidence":"Run-block evidence for mixed Wisdom outcomes, target and use admission, shared Sear dice and effect ending."}
+{"ownerPath":"packages/shared-algebras/proofs/rule-core/long-rest-timing.qnt","role":"semantic-core","evidence":"Shared Long Rest method admission, base duration, and interruption extension."}
+{"ownerPath":"packages/shared-algebras/proofs/rule-core/long-rest-timing-examples.qnt","role":"proof-only","evidence":"Long Rest timing examples cover earned Trance, ordinary rest, and interruption extension."}

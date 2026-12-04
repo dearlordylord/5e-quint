@@ -1180,6 +1180,58 @@ describe("MCP protocol server", () => {
         expect(operationResult(interruptedLongRest)).toMatchObject({
           result: { tag: "longRestCompleted" },
         });
+        const trance = await callStructuredTool(client, {
+          name: "apply_character_session_operation",
+          arguments: {
+            playSessionId,
+            characterId: "character:row-trance-elf",
+            operation: {
+              kind: "completeLongRest",
+              timing: { tag: "noPriorLongRest" },
+              method: "trancelikeMeditation",
+              restedTicks: ELAPSED_TIME_TICKS_PER_HOUR * 4,
+            },
+          },
+        });
+        expect(validateApply(trance).valid).toBe(true);
+        expect(operationResult(trance)).toMatchObject({
+          result: {
+            tag: "longRestCompleted",
+            restedTicks: ELAPSED_TIME_TICKS_PER_HOUR * 4,
+          },
+        });
+
+        const resumedTrance = await callStructuredTool(client, {
+          name: "apply_character_session_operation",
+          arguments: {
+            playSessionId,
+            characterId: "character:row-trance-elf",
+            operation: {
+              kind: "interruptLongRest",
+              timing: {
+                tag: "elapsedSinceLastLongRest",
+                elapsedTicks: ELAPSED_TIME_TICKS_PER_HOUR * 16,
+              },
+              method: "trancelikeMeditation",
+              interruptionSegments: [
+                {
+                  cumulativeRestedTicks: ELAPSED_TIME_TICKS_PER_HOUR,
+                  interruption: "rollInitiative",
+                },
+              ],
+              completion: {
+                cumulativeRestedTicks: ELAPSED_TIME_TICKS_PER_HOUR * 5,
+              },
+            },
+          },
+        });
+        expect(validateApply(resumedTrance).valid).toBe(true);
+        expect(operationResult(resumedTrance)).toMatchObject({
+          result: {
+            tag: "longRestCompleted",
+            restedTicks: ELAPSED_TIME_TICKS_PER_HOUR * 5,
+          },
+        });
       },
     );
   }, 60_000);
@@ -3352,6 +3404,17 @@ async function installCharacterRowCoverageSessions(
           characterId: "character:row-interrupted-rest-fighter",
           build: buildFor("fighter", 1),
           currentHp: Hp(10),
+        },
+        {
+          characterId: "character:row-trance-elf",
+          build: finalizedFixtureBuild("fighter", 1, {
+            speciesUnitId: unitId("species_elf"),
+            fixtureOptionIds: ({ choiceKey }) =>
+              choiceKey === "species_trait_proficiency_choice"
+                ? [creationChoiceOptionId("survival")]
+                : undefined,
+          }),
+          currentHp: Hp(4),
         },
         {
           characterId: "character:row-calendar-fighter",
