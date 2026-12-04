@@ -155,6 +155,8 @@ export const BATTLE_REDUCER_ROUTE_HOLE_KINDS = [
   "triggeredUseDecision",
   "simultaneousEffectOrder",
   "turnStartHeroicInspirationChoice",
+  "heroicInspirationDamageDieDecision",
+  "heroicInspirationDamageDieReplacement",
   "unitFeatureDecision",
   "wildShapeEquipmentDisposition",
 ] as const;
@@ -200,6 +202,8 @@ export const BATTLE_REDUCER_ROUTE_FILL_KINDS = [
   "triggeredUseDecision",
   "simultaneousEffectOrder",
   "turnStartHeroicInspirationChoice",
+  "heroicInspirationDamageDieDecision",
+  "heroicInspirationDamageDieReplacement",
   "unitFeatureDecision",
   "wildShapeEquipmentDisposition",
 ] as const;

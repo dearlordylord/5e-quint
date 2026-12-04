@@ -295,6 +295,9 @@ function projectMechanicalHole(hole: BattleHole): BattleMechanicalHole {
         projectHoleWithoutPresentationLabel(value),
       turnConstraintSomaticSpellFailureOutcome: (value) =>
         projectHoleWithoutPresentationLabel(value),
+      heroicInspirationDamageDieDecision: projectHoleWithoutPresentationLabel,
+      heroicInspirationDamageDieReplacement:
+        projectHoleWithoutPresentationLabel,
       unitFeatureDecision: (value) =>
         projectHoleWithoutPresentationLabel(value),
       weaponAttackDamageEnhancementTargetItem: (value) =>

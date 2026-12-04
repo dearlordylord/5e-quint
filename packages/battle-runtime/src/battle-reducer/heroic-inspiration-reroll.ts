@@ -19,6 +19,7 @@ import {
   type BattleHeroicInspirationRerollDecision,
   type BattleHeroicInspirationRerollOption,
   type BattleState,
+  type CharacterBattleCreatureState,
 } from "../battle-state-execution.ts";
 import {
   d20TestOutcomeReplacementIssue,
@@ -37,6 +38,9 @@ import {
 } from "./d20-test-source-spend.ts";
 
 import type { D20TestDieMinimumFace } from "./d20-test-die-minimum.ts";
+
+import { isCharacterBattleCreatureState } from "./creature-state-queries.ts";
+import { subjectContinuationPhaseFor } from "./subject-continuation-phase.ts";
 
 const HEROIC_INSPIRATION_SPEND_RECORD =
   "acceptedHeroicInspirationRerolls" satisfies D20TestSpendRecord;
@@ -81,6 +85,15 @@ export function combatantHasHeroicInspiration(
   );
 }
 
+export function characterAfterHeroicInspirationSpend(
+  actor: CharacterBattleCreatureState,
+): CharacterBattleCreatureState {
+  return {
+    ...actor,
+    origin: { ...actor.origin, heroicInspiration: NO_HEROIC_INSPIRATION },
+  };
+}
+
 /** Whether a decision takes a reroll (as opposed to declining it). */
 export function d20TestRerollDecisionTakesReroll(decision: {
   readonly kind: "decline" | "reroll" | "rerollRolledDie";
@@ -99,7 +112,7 @@ export function heroicInspirationRerollAvailabilityForRoll(
   scope: D20TestSpendScope,
   roll: BattleD20TestRollKey,
 ): D20TestSpendAvailability {
-  return d20TestSpendAvailability({
+  const availability = d20TestSpendAvailability({
     state,
     scope,
     record: HEROIC_INSPIRATION_SPEND_RECORD,
@@ -108,6 +121,16 @@ export function heroicInspirationRerollAvailabilityForRoll(
       state.combatants.get(roll.rollerId),
     ),
   });
+  if (availability !== "unavailable" || scope.kind !== "subject") {
+    return availability;
+  }
+  const acceptedDamage = subjectContinuationPhaseFor(
+    state,
+    scope.subject,
+  ).acceptedHeroicInspirationDamageReroll;
+  return acceptedDamage?.rollerId === roll.rollerId
+    ? "spentOnAnotherRoll"
+    : availability;
 }
 
 /**
@@ -175,16 +198,16 @@ export function battleStateAfterHeroicInspirationReroll(
     return state;
   const actor = state.combatants.get(use.roll.rollerId);
   /* v8 ignore next -- @preserve -- A validated Heroic Inspiration reroll belongs to a character. */
-  if (actor?.origin.kind !== "character") return state;
+  if (!isCharacterBattleCreatureState(actor)) return state;
   if (actor.origin.heroicInspiration.tag === "none") {
     return state;
   }
   const spent: BattleState = {
     ...state,
-    combatants: new Map(state.combatants).set(use.roll.rollerId, {
-      ...actor,
-      origin: { ...actor.origin, heroicInspiration: NO_HEROIC_INSPIRATION },
-    }),
+    combatants: new Map(state.combatants).set(
+      use.roll.rollerId,
+      characterAfterHeroicInspirationSpend(actor),
+    ),
   };
   return battleStateWithD20TestSourceTaken({
     state: spent,

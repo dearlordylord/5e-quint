@@ -47,6 +47,10 @@ export function acceptedSubjectReplayEvidence(
       source.acceptedAbilityCheckSuccessWindows,
     ),
     ...optionalProperty(
+      "acceptedHeroicInspirationDamageReroll",
+      source.acceptedHeroicInspirationDamageReroll,
+    ),
+    ...optionalProperty(
       "acceptedHeroicInspirationRerolls",
       source.acceptedHeroicInspirationRerolls,
     ),
@@ -103,6 +107,7 @@ export function stateForSubjectContinuation(
   const {
     acceptedReactionRollReductions: _previousReactionRollReductions,
     acceptedAbilityCheckSuccessWindows: _previousAbilityCheckSuccessWindows,
+    acceptedHeroicInspirationDamageReroll: _previousHeroicInspirationDamage,
     acceptedHeroicInspirationRerolls: _previousHeroicInspiration,
     acceptedFailedSavingThrowRerolls: _previousFailedSavingThrowRerolls,
     acceptedBardicInspirationDice: _previousBardicInspirationDice,

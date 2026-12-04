@@ -67,6 +67,8 @@ export const BATTLE_TRACE_HOLE_KINDS = [
   "concentrationSavingThrow",
   "interruptDecision",
   "unitFeatureDecision",
+  "heroicInspirationDamageDieDecision",
+  "heroicInspirationDamageDieReplacement",
   "toolPossessionFacts",
   "movement",
   "controlledVerticalSuspensionAltitudeChange",

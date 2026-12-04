@@ -151,6 +151,23 @@ function candidateDiceInstructions(hole: BattleHole): readonly string[] {
   ];
 }
 
+function heroicInspirationDamageInstructions(
+  hole: BattleHole,
+): readonly string[] {
+  return [
+    ...(hole.kind === "heroicInspirationDamageDieDecision"
+      ? [
+          "Choose keep to use the accepted damage roll. To reroll one die, copy that die’s groupIndex and dieIndex from the offered dice. Wait for the replacement roll request before rolling.",
+        ]
+      : []),
+    ...(hole.kind === "heroicInspirationDamageDieReplacement"
+      ? [
+          `Roll one d${hole.dieSize} and submit its natural face as the value. Use that face even if it is lower or unchanged.`,
+        ]
+      : []),
+  ];
+}
+
 function contextualInputInstructions(
   hole: BattleHole,
   context: {
@@ -175,6 +192,7 @@ function contextualInputInstructions(
       : [
           "Omit relationshipFacts: this input does not request relationship facts.",
         ]),
+    ...heroicInspirationDamageInstructions(hole),
     ...(hole.kind === "fallDamageLanding"
       ? [
           "Supply the table's raw fall damage before applying any mitigation. The result reports the effective damage.",

@@ -1611,6 +1611,24 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.battleContinuation,
     ),
+    heroicInspirationDamageDieDecision: account(
+      "continuation",
+      "heroicInspirationDamageDieDecision",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
+    heroicInspirationDamageDieReplacement: account(
+      "continuation",
+      "heroicInspirationDamageDieReplacement",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
     hitPointHealingDistribution: account(
       "continuation",
       "hitPointHealingDistribution",

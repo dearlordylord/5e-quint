@@ -1,3 +1,4 @@
+import type { DamageDiePosition } from "./battle-reducer/heroic-inspiration-damage-die.ts";
 import type { HeldItemChargePool } from "./held-item-charge-pool.ts";
 import type { BattleDeferredMarkedSecondaryDamage } from "./battle-reducer/marked-secondary-damage.ts";
 import type { BoundSupportedAttackActionOption } from "./battle-action-options.ts";
@@ -4924,6 +4925,13 @@ export type BattleAcceptedSubjectReplayEvidence = {
    * Reaction window, whether a reactor took it or every reactor declined.
    */
   readonly acceptedAbilityCheckSuccessWindows?: ReadonlyNonEmptyArray<BattleHoleId>;
+  /** The accepted physical damage die replacement owned by this subject. */
+  readonly acceptedHeroicInspirationDamageReroll?: {
+    readonly rollerId: CombatantId;
+    readonly damageHoleId: BattleHoleId;
+    readonly position: DamageDiePosition;
+    readonly replacement: DieRollResult;
+  };
   /** The rolls of this subject that spent their roller's Heroic Inspiration. */
   readonly acceptedHeroicInspirationRerolls?: ReadonlyNonEmptyArray<BattleD20TestRollKey>;
   /** The rolls of this subject that spent a use of a failed saving throw reroll. */
@@ -7520,6 +7528,30 @@ export const BONUS_ACTION_HEALING_MOVEMENT_ORDER_CHOICES = [
 export type BonusActionHealingMovementOrder =
   (typeof BONUS_ACTION_HEALING_MOVEMENT_ORDER_CHOICES)[number];
 
+export type BattleHeroicInspirationDamageDieDecisionHole = {
+  readonly holeInstanceKey: HoleInstanceKey;
+  readonly holeId: BattleHoleId;
+  readonly label: string;
+  readonly kind: "heroicInspirationDamageDieDecision";
+  readonly dice: ReadonlyNonEmptyArray<
+    DamageDiePosition & {
+      readonly dieSize: number;
+      readonly face: DieRollResult;
+    }
+  >;
+};
+export type BattleHeroicInspirationDamageDieReplacementHole = {
+  readonly holeInstanceKey: HoleInstanceKey;
+  readonly holeId: BattleHoleId;
+  readonly label: string;
+  readonly kind: "heroicInspirationDamageDieReplacement";
+  readonly position: DamageDiePosition;
+  readonly dieSize: number;
+};
+export type BattleHeroicInspirationDamageDieDecision =
+  | { readonly kind: "keep" }
+  | { readonly kind: "reroll"; readonly position: DamageDiePosition };
+
 export type BattleUnitFeatureDecisionHole = {
   readonly holeInstanceKey: HoleInstanceKey;
   readonly holeId: BattleHoleId;
@@ -8225,6 +8257,8 @@ export type BattleHole =
   | BattleUnitFeatureSavingThrowOutcomeHole
   | BattleUnitFeatureRollHole
   | BattleUnitFeatureDecisionHole
+  | BattleHeroicInspirationDamageDieDecisionHole
+  | BattleHeroicInspirationDamageDieReplacementHole
   | BattleHitPointHealingPoolDistributionHole
   | BattleDeathSavingThrowHole
   | BattleStatBlockRechargeRollHole
@@ -8562,6 +8596,16 @@ export type BattleFill =
       readonly kind: "movableLightPlacement";
       readonly holeId: BattleHoleId;
       readonly value: BattleMovableLightPlacementValue;
+    }
+  | {
+      readonly kind: "heroicInspirationDamageDieDecision";
+      readonly holeId: BattleHoleId;
+      readonly value: BattleHeroicInspirationDamageDieDecision;
+    }
+  | {
+      readonly kind: "heroicInspirationDamageDieReplacement";
+      readonly holeId: BattleHoleId;
+      readonly value: DieRollResult;
     }
   | {
       readonly kind: "unitFeatureDecision";

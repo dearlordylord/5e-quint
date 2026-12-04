@@ -23,6 +23,8 @@ export const BATTLE_CONTINUATION_COMPARABLE_FILL_KINDS = [
   "targetSpatialFacts",
   "attackRoll",
   "rolledDice",
+  "heroicInspirationDamageDieDecision",
+  "heroicInspirationDamageDieReplacement",
   "attackDamageDisposition",
   "concentrationSavingThrow",
   "savingThrowOutcome",
@@ -94,6 +96,14 @@ export function battleContinuationFillEquals(
           left.spellDamageReroll,
           b.spellDamageReroll,
         ),
+      heroicInspirationDamageDieDecision: (left) =>
+        b.kind === "heroicInspirationDamageDieDecision" &&
+        left.holeId === b.holeId &&
+        canonicalStructuralKey(left.value) === canonicalStructuralKey(b.value),
+      heroicInspirationDamageDieReplacement: (left) =>
+        b.kind === "heroicInspirationDamageDieReplacement" &&
+        left.holeId === b.holeId &&
+        left.value === b.value,
       attackDamageDisposition: (left) =>
         b.kind === "attackDamageDisposition" &&
         left.holeId === b.holeId &&

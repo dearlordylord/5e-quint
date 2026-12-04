@@ -22,6 +22,14 @@ export function battleFillKind(fill: BattleFill): BattleFillKind {
         "attackDamageDisposition",
         () => "attackDamageDisposition" as const,
       ),
+      byBattleFillKind(
+        "heroicInspirationDamageDieDecision",
+        () => "heroicInspirationDamageDieDecision" as const,
+      ),
+      byBattleFillKind(
+        "heroicInspirationDamageDieReplacement",
+        () => "heroicInspirationDamageDieReplacement" as const,
+      ),
       byBattleFillKind("attackRoll", () => "attackRoll" as const),
       byBattleFillKind(
         "compelledBehaviorOptionChoice",

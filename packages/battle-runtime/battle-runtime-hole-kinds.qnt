@@ -51,6 +51,8 @@ module battleRuntimeHoleKinds {
     | TriggeredUseDecisionHoleKind
     | SimultaneousEffectOrderHoleKind
     | TurnStartHeroicInspirationChoiceHoleKind
+    | HeroicInspirationDamageDieDecisionHoleKind
+    | HeroicInspirationDamageDieReplacementHoleKind
     | UnitFeatureDecisionHoleKind
     | WildShapeEquipmentDispositionHoleKind
 }

@@ -18976,6 +18976,15 @@ function projectHole(hole: BattleHole): readonly MbtHole[] {
             "Generic battle runtime MBT leaves simultaneous effect order to the focused triggered use witnesses.",
           );
         }),
+        Match.whenOr(
+          { kind: "heroicInspirationDamageDieDecision" },
+          { kind: "heroicInspirationDamageDieReplacement" },
+          () => {
+            throw new Error(
+              "Generic battle runtime MBT leaves Heroic Inspiration damage dice to focused weapon damage witnesses.",
+            );
+          },
+        ),
         Match.exhaustive,
       ),
   ];

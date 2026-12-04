@@ -2,7 +2,10 @@
 import { withDerivedConditions } from "./condition-ledger.test-support.ts";
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
 import { combatantConditions } from "./active-effect/condition-ledger.ts";
-import { HEROIC_INSPIRATION_AVAILABLE } from "@dnd/shared/game-facts";
+import {
+  HEROIC_INSPIRATION_AVAILABLE,
+  NO_HEROIC_INSPIRATION,
+} from "@dnd/shared/game-facts";
 import {
   HEROIC_INSPIRATION_REROLL_EFFECT_KIND,
   type BattleAttackOutcomePoint,
@@ -4597,7 +4600,7 @@ describe("battle runtime: Weapon Mastery", () => {
         subject,
         goblinId,
       );
-      const primaryFills = [
+      const primaryFills: BattleFill[] = [
         attackTargetFill(
           primaryTarget,
           fighterId,
@@ -4607,6 +4610,17 @@ describe("battle runtime: Weapon Mastery", () => {
         attackRollFill(primaryRoll, primaryRollValue),
         damageRollFill(primaryDamage, 1),
       ];
+      if (spendsHeroicInspiration) {
+        const primaryDamageDecision = requireHole(
+          resolveBattleSubject({ state, subject, fills: primaryFills }),
+          "heroicInspirationDamageDieDecision",
+        );
+        primaryFills.push({
+          kind: primaryDamageDecision.kind,
+          holeId: primaryDamageDecision.holeId,
+          value: { kind: "keep" },
+        });
+      }
       const decision = requireHole(
         resolveBattleSubject({
           state,
@@ -4702,6 +4716,11 @@ describe("battle runtime: Weapon Mastery", () => {
         );
       }
 
+      expect(
+        requireCombatant(awaitingCleaveAttackHit.state, fighterId),
+      ).toMatchObject({
+        origin: { kind: "character", heroicInspiration: NO_HEROIC_INSPIRATION },
+      });
       const afterCleaveHitDecline = resolveBattleInterrupt({
         state: awaitingCleaveAttackHit.state,
         fill: interruptDecisionFill(
@@ -4714,6 +4733,16 @@ describe("battle runtime: Weapon Mastery", () => {
       expect(afterCleaveHitDecline).toMatchObject({
         tag: "needsHoles",
         frontier: { kind: "holes", holes: [{ kind: "rolledDice" }] },
+      });
+      if (afterCleaveHitDecline.tag !== "needsHoles") {
+        throw new Error(
+          `Expected Cleave damage roll, got ${afterCleaveHitDecline.tag}.`,
+        );
+      }
+      expect(
+        requireCombatant(afterCleaveHitDecline.state, fighterId),
+      ).toMatchObject({
+        origin: { kind: "character", heroicInspiration: NO_HEROIC_INSPIRATION },
       });
     },
   );

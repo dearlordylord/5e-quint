@@ -1,3 +1,9 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.DAMAGE.HEROIC_INSPIRATION_WEAPON_DAMAGE_DIE
+import {
+  isHeroicInspirationDamageFill,
+  retainAcceptedHeroicInspirationDamageReroll,
+  resolveHeroicInspirationWeaponDamage,
+} from "./heroic-inspiration-weapon-damage.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.OUTCOME_TRIGGER BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
 import {
   withMarkedAttackDamage,
@@ -252,6 +258,7 @@ import type {
 } from "./brutal-strike-effect.ts";
 
 import {
+  attackDamageComponents,
   attackCanCarryKnockOutChoice,
   attackTargetConstraint,
   eligibleAttackDamageRiders,
@@ -300,6 +307,7 @@ import type {
   AttackDamageRider,
   BattleCreatureState,
   BattleFill,
+  BattleRolledDiceFill,
   BattleHoleId,
   BattleInterruptedProcedure,
   BattleResolutionResult,
@@ -1161,6 +1169,116 @@ export function resolveSelectedAttackProcedure<
   );
 }
 
+function selectedAttackFillsWithHeroicInspiration(
+  input: AttackProcedureResolutionInput,
+  attack: BoundSupportedAttackActionOption,
+  attackerId: CombatantId,
+) {
+  const heroicDamageFills = input.fills.filter(isHeroicInspirationDamageFill);
+  const allowsHeroicDamage =
+    input.subject.tag === "action" &&
+    input.subject.action === "attack" &&
+    attack.kind === "weapon";
+  if (heroicDamageFills.length > 0 && !allowsHeroicDamage) {
+    return {
+      heroicDamageFills,
+      allowsHeroicDamage,
+      parsedFillSet: {
+        tag: "invalid" as const,
+        message: "This attack does not own a Heroic Inspiration damage reroll.",
+      },
+    };
+  }
+  const parsedFillSet = selectedAttackFillSet(
+    input.fills.filter((fill) => !isHeroicInspirationDamageFill(fill)),
+    attackerId,
+    input.state,
+  );
+  if (
+    heroicDamageFills.length > 0 &&
+    (parsedFillSet.tag !== "ok" || parsedFillSet.damageRoll === undefined)
+  ) {
+    return {
+      heroicDamageFills,
+      allowsHeroicDamage,
+      parsedFillSet: {
+        tag: "invalid" as const,
+        message:
+          "Resolve the original weapon damage roll before its Heroic Inspiration reroll.",
+      },
+    };
+  }
+  return { heroicDamageFills, allowsHeroicDamage, parsedFillSet };
+}
+
+function primaryAttackDamageReroll(input: {
+  readonly originalState: BattleState;
+  readonly hitAppliedState: BattleState;
+  readonly attackRolledState: BattleState;
+  readonly subject: BattleAttackHostSubject;
+  readonly attackerId: CombatantId;
+  readonly allowsHeroicDamage: boolean;
+  readonly heroicDamageFills: Parameters<
+    typeof resolveHeroicInspirationWeaponDamage
+  >[0]["fills"];
+  readonly components: Parameters<typeof attackDamageComponents>;
+  readonly roll: BattleRolledDiceFill;
+}) {
+  const {
+    originalState,
+    hitAppliedState,
+    attackRolledState,
+    subject,
+    attackerId,
+    allowsHeroicDamage,
+    heroicDamageFills,
+    components,
+    roll,
+  } = input;
+  const heroicDamage = allowsHeroicDamage
+    ? resolveHeroicInspirationWeaponDamage({
+        state: hitAppliedState,
+        subject,
+        attackerId,
+        components: attackDamageComponents(...components),
+        roll,
+        fills: heroicDamageFills,
+      })
+    : {
+        tag: "ready" as const,
+        state: hitAppliedState,
+        roll,
+      };
+  if (heroicDamage.tag === "invalid") {
+    return {
+      tag: "result" as const,
+      result: invalidResult(originalState, "invalidFill", heroicDamage.message),
+    };
+  }
+  if (heroicDamage.tag === "needsHole") {
+    return {
+      tag: "result" as const,
+      result: needsHolesResult(hitAppliedState, subject, [heroicDamage.hole]),
+    };
+  }
+  const damageState = heroicDamage.state;
+  return {
+    ...heroicDamage,
+    redirectReplayState:
+      damageState === hitAppliedState ? attackRolledState : damageState,
+  };
+}
+
+function unexpectedPrimaryAttackSourceDamageRollPenalty(
+  fills: ReturnType<typeof primaryAttackSourceDamageRollPenaltyRolls>,
+  expected: ReturnType<typeof sourceDamageRollPenaltyRollHoleForDamageRoll>,
+) {
+  return unexpectedSourceDamageRollPenaltyRoll(
+    fills,
+    expected === null ? [] : [expected],
+  );
+}
+
 function resolveSelectedAttackBeforeDamage<
   Attack extends BoundSupportedAttackActionOption,
 >(
@@ -1176,11 +1294,8 @@ function resolveSelectedAttackBeforeDamage<
 
   const attackerId = battleAttackHostParticipantId(input.subject);
   const grantedBy = attackGrantForHostSubject(input.subject);
-  const parsedFillSet = selectedAttackFillSet(
-    input.fills,
-    attackerId,
-    input.state,
-  );
+  const { heroicDamageFills, allowsHeroicDamage, parsedFillSet } =
+    selectedAttackFillsWithHeroicInspiration(input, attack, attackerId);
   const targetBranch = Match.value(parsedFillSet).pipe(
     Match.when({ tag: "invalid" }, (invalid) => ({
       tag: "result" as const,
@@ -2537,13 +2652,33 @@ function resolveSelectedAttackBeforeDamage<
     const selectedCunningStrikeContinuation = cunningStrikeDamageContinuation(
       selectedCunningStrike,
     );
+    const heroicDamage = primaryAttackDamageReroll({
+      originalState: input.state,
+      hitAppliedState,
+      attackRolledState,
+      subject: input.subject,
+      attackerId,
+      allowsHeroicDamage,
+      heroicDamageFills,
+      components: [
+        attack,
+        critical,
+        effectiveAttackRoll,
+        selectedDamageRidersAfterCunningStrikeCost,
+        spellWeaponDamageRiders,
+        spellMarkedDamageRiders,
+      ],
+      roll: fillSet.damageRoll,
+    });
+    if (heroicDamage.tag === "result") return heroicDamage.result;
+    const damageState = heroicDamage.state;
     const damageSource = attackRolledState.combatants.get(attackerId);
     const damageRollByType = attackDamageByTypeEntries(
       attackRolledState,
       damageSource,
       attack,
       attack.procedureRef,
-      fillSet.damageRoll,
+      heroicDamage.roll,
       abilityModifierChoice,
       critical,
       effectiveAttackRoll,
@@ -2561,9 +2696,9 @@ function resolveSelectedAttackBeforeDamage<
       primaryAttackSourceDamageRollPenaltyRolls(input.fills);
     /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
     if (
-      unexpectedSourceDamageRollPenaltyRoll(
+      unexpectedPrimaryAttackSourceDamageRollPenalty(
         primarySourceDamageRollPenaltyRolls,
-        expectedSourcePenaltyHole === null ? [] : [expectedSourcePenaltyHole],
+        expectedSourcePenaltyHole,
       ) !== undefined
     ) {
       /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
@@ -2596,7 +2731,7 @@ function resolveSelectedAttackBeforeDamage<
     }
     /* v8 ignore stop -- @preserve */
     if (sourcePenalty.tag === "needsHoles") {
-      return needsHolesResult(hitAppliedState, input.subject, [
+      return needsHolesResult(damageState, input.subject, [
         ...sourcePenalty.holes,
       ]);
     }
@@ -2628,7 +2763,7 @@ function resolveSelectedAttackBeforeDamage<
     }
     /* v8 ignore stop -- @preserve */
     if (spellReduction.tag === "needsHoles") {
-      return needsHolesResult(hitAppliedState, input.subject, [
+      return needsHolesResult(damageState, input.subject, [
         ...spellReduction.holes,
       ]);
     }
@@ -2637,8 +2772,8 @@ function resolveSelectedAttackBeforeDamage<
       damageAmountByTypeMapEntries(spellReduction.damageByType),
     );
     const spellReducedState = {
-      ...hitAppliedState,
-      combatants: new Map(hitAppliedState.combatants).set(
+      ...damageState,
+      combatants: new Map(damageState.combatants).set(
         target.combatantId,
         spellReduction.target,
       ),
@@ -2676,7 +2811,7 @@ function resolveSelectedAttackBeforeDamage<
       );
     }
     if (redirectState.tag === "needsHoles") {
-      return needsHolesResult(attackRolledState, input.subject, [
+      return needsHolesResult(heroicDamage.redirectReplayState, input.subject, [
         ...redirectState.holes,
       ]);
     }
@@ -2711,7 +2846,7 @@ function resolveSelectedAttackBeforeDamage<
     /* v8 ignore stop -- @preserve */
     if (damageDispositionHole !== null) {
       if (!primaryDamageDispositionFilled(fillSet)) {
-        return needsHolesResult(hitAppliedState, input.subject, [
+        return needsHolesResult(damageState, input.subject, [
           damageDispositionHole,
         ]);
       }
@@ -2942,7 +3077,15 @@ function resolveSelectedAttackBeforeDamage<
     if (rolledDamage.tag === "invalid")
       return invalidResult(input.state, "invalidFill", rolledDamage.message);
     if (rolledDamage.tag === "needsHoles")
-      return needsHolesResult(input.state, input.subject, rolledDamage.holes);
+      return needsHolesResult(
+        retainAcceptedHeroicInspirationDamageReroll(
+          input.state,
+          damageState,
+          input.subject,
+        ),
+        input.subject,
+        rolledDamage.holes,
+      );
     const damageAppliedState = rolledDamage.state;
     const cunningStrike = resolveCunningStrikeAfterAttackDamage({
       state: damageAppliedState,
@@ -5767,6 +5910,7 @@ function attackFollowUpFillsAfterPrimaryDamage(
     primaryAttackSourceDamageRollPenaltyRolls(fills);
   return fills.filter(
     (fill) =>
+      !isHeroicInspirationDamageFill(fill) &&
       (fill.kind !== "concentrationSavingThrow" ||
         !primaryConcentrationSavingThrows.includes(fill)) &&
       (fill.kind !== "rolledDice" ||

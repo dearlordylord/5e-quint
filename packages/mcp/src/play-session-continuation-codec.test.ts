@@ -1,3 +1,4 @@
+// KERNEL-COVERAGE: parity-witness BATTLE.DAMAGE.HEROIC_INSPIRATION_WEAPON_DAMAGE_DIE
 import { describe, expect, test } from "vitest";
 import assert from "node:assert/strict";
 import { Effect, Option, Result, Schema } from "effect";
@@ -17,19 +18,30 @@ import {
   reactionModifierChoice,
   reactionModifierReductionRollFill,
   reactionModifierUnitRefWithProfile,
+  requireCharacterSpellProcedureRefForTest,
   savingThrowOutcomeFill,
   skeletonId,
+  spellRecord,
+  spellSlotInvocationRef,
   startBattleSessionRight,
   statBlockCreatureInit,
   targetFill,
   unitFeatureDecisionFill,
+  wizardId,
+  wizardSpellcasting,
 } from "../../battle-runtime/src/battle-runtime.test-support.ts";
+import { HEROIC_INSPIRATION_REROLL_EFFECT_KIND } from "../../battle-runtime/src/battle-state-execution.ts";
 import {
   completeSupportedProgressionDraft,
   testProgression,
 } from "@dnd/character-creation-runtime/test-support";
-import { statBlockId, unitId } from "@dnd/shared/game-facts";
-import { classLevel } from "@dnd/shared/types";
+import {
+  HEROIC_INSPIRATION_AVAILABLE,
+  NO_HEROIC_INSPIRATION,
+  statBlockId,
+  unitId,
+} from "@dnd/shared/game-facts";
+import { classLevel, DieRollResult, movementFeet } from "@dnd/shared/types";
 import {
   discoverBattleActs,
   restoreAuthoredStatBlockExecutionAdmission,
@@ -49,6 +61,16 @@ import { characterIdFromDraftId } from "./session-store.ts";
 import { jsonContentPayload } from "./tool-content.ts";
 import { decodeDiceSeed } from "./dice-sampling-service.ts";
 import { handleToolCall } from "./server.ts";
+import { ChatGptBattleGuidanceSchema } from "./chatgpt/battle-guidance-schema.ts";
+import { createPlaySessionRegistry } from "./play-session.ts";
+import {
+  createLocalPlaySessionRequestIdentity,
+  handleReadPlaySession,
+} from "./play-session-protocol.ts";
+import {
+  createDraft2020JsonSchemaValidator,
+  requireJsonSchema,
+} from "../test-support/json-schema.ts";
 import {
   encodePlaySessionContinuation,
   decodePlaySessionContinuation,
@@ -316,6 +338,289 @@ describe("canonical Play Session continuation codec", () => {
         }),
       ),
     ).toBe(true);
+  });
+
+  test("reopens Heroic Inspiration weapon damage before and after accepting the replacement", async () => {
+    let root = createMcpPlaySessionRoot(undefined, undefined, seed);
+    const fighterSheet = finalize("class_fighter");
+    const warlockSheet = finalize("class_warlock");
+    const fighter = characterSeed({
+      combatantId: fighterId,
+      initiative: 20,
+      heroicInspiration: HEROIC_INSPIRATION_AVAILABLE,
+    });
+    const warlock = characterSeed({
+      combatantId: wizardId,
+      initiative: 10,
+      attack: null,
+      classLevels: [{ className: "warlock", level: 3 }],
+      spellcasting: {
+        ...wizardSpellcasting({
+          cantrips: [],
+          preparedSpells: [spellRecord("hellish_rebuke")],
+          spellSlots: [{ spellLevel: 2, count: 1 }],
+        }),
+        spellcastingSource: {
+          tag: "classSpellcasting",
+          className: "warlock",
+          abilityModifier: 3,
+        },
+      },
+    });
+    const session = startBattleSessionRight({
+      battleId: battleId("heroic-inspiration-damage-continuation"),
+      combatants: [
+        {
+          ...fighter,
+          creatureInit: {
+            ...fighter.creatureInit,
+            characterId: fighterSheet.characterId,
+          },
+        },
+        {
+          ...warlock,
+          creatureInit: {
+            ...warlock.creatureInit,
+            characterId: warlockSheet.characterId,
+          },
+        },
+      ],
+    });
+    value(
+      root.sessionStore.commitBattleStart({
+        nextBattleState: { tag: "activeBattle", session },
+        characterSessions: [fighterSheet, warlockSheet],
+      }),
+    );
+    const discovery = frontier();
+    assert(discovery.kind === "acts");
+    const attack = discovery.acts.find(
+      ({ subject, presentation }) =>
+        subject.tag === "action" &&
+        subject.actorId === fighterId &&
+        subject.action === "attack" &&
+        presentation.kind === "attack" &&
+        presentation.name === "Longsword",
+    );
+    assert(attack !== undefined);
+    const target = combatant(wizardId);
+    const startingHp = target.hp;
+    const sourceBefore = combatant(fighterId);
+    assert(sourceBefore.origin.kind === "character");
+    expect(sourceBefore.origin.heroicInspiration).toEqual(
+      HEROIC_INSPIRATION_AVAILABLE,
+    );
+
+    const targetChoice = targetFill(
+      findHole(attack.initialHoles, "targetChoice"),
+      wizardId,
+    );
+    const hellishRebuke = requireCharacterSpellProcedureRefForTest(
+      session,
+      wizardId,
+      spellSlotInvocationRef("hellish_rebuke", 2, "saveGatedDamage"),
+    );
+    fill({
+      ...targetChoice,
+      spatialFacts: [
+        ...(targetChoice.spatialFacts ?? []),
+        {
+          kind: "reactionSpellDamagerVisibleWithinRange",
+          reactorId: wizardId,
+          damageSourceId: fighterId,
+          sourceProcedureRef: hellishRebuke,
+          rangeFeet: movementFeet(60),
+        },
+      ],
+    });
+    fill(
+      attackRollFill(findHole(holes(), "attackRoll"), {
+        total: 22,
+        naturalD20: 17,
+        d20TestRerolls: [
+          {
+            kind: "decline",
+            effectKind: HEROIC_INSPIRATION_REROLL_EFFECT_KIND,
+          },
+        ],
+      }),
+    );
+    fill(damageRollFillWithGroups(findHole(holes(), "rolledDice"), [[4]]));
+
+    reopen();
+    const choice = findHole(holes(), "heroicInspirationDamageDieDecision");
+    await readDamageInputSchema(choice.holeId);
+    const [die] = choice.dice;
+    expect(die.face).toBe(4);
+    fill({
+      kind: choice.kind,
+      holeId: choice.holeId,
+      value: {
+        kind: "reroll",
+        position: { groupIndex: die.groupIndex, dieIndex: die.dieIndex },
+      },
+    });
+
+    reopen();
+    const replace = findHole(holes(), "heroicInspirationDamageDieReplacement");
+    const validateReplacement =
+      createDraft2020JsonSchemaValidator().getValidator(
+        requireJsonSchema(
+          await readDamageInputSchema(replace.holeId),
+          "current Heroic Inspiration replacement",
+        ),
+      );
+    const replacementFill = { kind: replace.kind, holeId: replace.holeId };
+    expect(
+      validateReplacement({ ...replacementFill, value: replace.dieSize }).valid,
+    ).toBe(true);
+    expect(
+      validateReplacement({ ...replacementFill, value: replace.dieSize + 1 })
+        .valid,
+    ).toBe(false);
+    expect(combatant(wizardId).hp).toBe(startingHp);
+    fill({
+      kind: replace.kind,
+      holeId: replace.holeId,
+      value: DieRollResult(1),
+    });
+
+    const beforeInterrupt = frontier();
+    assert(beforeInterrupt.kind === "interruptDecision");
+    expect(beforeInterrupt.decisionHole.trigger).toBe("afterDamage");
+    expect(beforeInterrupt.decisionHole.eligibleResponders).toContain(wizardId);
+    expect(combatant(wizardId).hp).toBe(startingHp - 4);
+    const paid = combatant(fighterId);
+    assert(paid.origin.kind === "character");
+    expect(paid.origin.heroicInspiration).toEqual(NO_HEROIC_INSPIRATION);
+
+    reopen();
+    const afterInterrupt = frontier();
+    assert(afterInterrupt.kind === "interruptDecision");
+    expect(combatant(wizardId).hp).toBe(startingHp - 4);
+    const retainedSource = combatant(fighterId);
+    assert(retainedSource.origin.kind === "character");
+    expect(retainedSource.origin.heroicInspiration).toEqual(
+      NO_HEROIC_INSPIRATION,
+    );
+    fill(
+      interruptDecisionFill(afterInterrupt.decisionHole, {
+        kind: "decline",
+        responderId: wizardId,
+      }),
+      "resolved",
+    );
+    const settled = combatant(fighterId);
+    assert(settled.origin.kind === "character");
+    expect(settled.origin.heroicInspiration).toEqual(NO_HEROIC_INSPIRATION);
+    expect(combatant(wizardId).hp).toBe(startingHp - 4);
+    expect(root.sessionStore.getPendingBattleSelection()).toBeNull();
+
+    async function readDamageInputSchema(holeId: BattleFill["holeId"]) {
+      const registry = createPlaySessionRegistry({ createRoot: () => root });
+      const { playSessionId } = value(registry.create({ tag: "localProcess" }));
+      const response = await handleReadPlaySession(
+        registry,
+        { playSessionId },
+        createLocalPlaySessionRequestIdentity(),
+        "chatgpt",
+      );
+      const { chatGptBattleOperations: guidance } = Schema.decodeUnknownSync(
+        Schema.Struct({ chatGptBattleOperations: ChatGptBattleGuidanceSchema }),
+      )(jsonContentPayload(response));
+      assert(guidance.kind === "ordinaryContinuation");
+      expect(guidance.routing).toMatchObject({
+        kind: "available",
+        tools: expect.arrayContaining(["provide_battle_input"]),
+      });
+      const input = guidance.inputs.find(
+        (candidate) => candidate.holeId === holeId,
+      );
+      assert(input !== undefined);
+      return input.fillSchema;
+    }
+
+    function finalize(classId: "class_fighter" | "class_warlock") {
+      const draft = completeSupportedProgressionDraft({
+        draftId: `draft:heroic-damage-${classId}`,
+        unitLibrary: root.unitLibrary,
+        progression: testProgression(root.unitLibrary, unitId(classId), 3),
+      });
+      root.sessionStore.drafts.set(draft.draftId, draft);
+      expect(
+        handleToolCall(root, "finalize_character", { draftId: draft.draftId }),
+      ).not.toHaveProperty("isError", true);
+      const sheet = root.sessionStore.characters.get(
+        characterIdFromDraftId(draft.draftId),
+      );
+      assert(sheet?.tag === "available");
+      return sheet;
+    }
+
+    function frontier() {
+      const read = Schema.decodeUnknownSync(BattleSessionOutputSchema)(
+        jsonContentPayload(handleToolCall(root, "read_battle_state", {})),
+      );
+      assert(read.envelope !== null);
+      return read.envelope.frontier;
+    }
+
+    function holes() {
+      const current = frontier();
+      assert(
+        current.kind === "holes",
+        `Expected input holes, got ${current.kind}`,
+      );
+      return current.holes;
+    }
+
+    function fill(
+      entry: BattleFill,
+      expected: "needsHoles" | "resolved" = "needsHoles",
+    ) {
+      assert(attack !== undefined);
+      const current = frontier();
+      const subject =
+        current.kind === "holes" ? current.replaySubject : attack.subject;
+      const response = handleToolCall(root, "fill_battle_hole", {
+        subject,
+        fill: entry,
+      });
+      const payload = jsonContentPayload(response);
+      expect(response, JSON.stringify(payload)).not.toHaveProperty(
+        "isError",
+        true,
+      );
+      expect(
+        Schema.decodeUnknownSync(BattleResolutionOutputSchema)(payload).result
+          .tag,
+      ).toBe(expected);
+    }
+
+    function reopen() {
+      const prior = frontier();
+      const selection = root.sessionStore.getPendingBattleSelection();
+      assert(selection !== null);
+      const graph = value(encodePlaySessionContinuation(root));
+      root = value(
+        decodePlaySessionContinuation(
+          root,
+          seed,
+          value(parseContinuationGraph(JSON.parse(JSON.stringify(graph)))),
+        ),
+      );
+      expect(frontier()).toEqual(prior);
+      expect(root.sessionStore.getPendingBattleSelection()?.selectionId).toBe(
+        selection.selectionId,
+      );
+    }
+
+    function combatant(id: typeof fighterId) {
+      const creature =
+        root.sessionStore.battleSession?.state.combatants.get(id);
+      assert(creature !== undefined);
+      return creature;
+    }
   });
 
   test.each([
