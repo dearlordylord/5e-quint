@@ -32,6 +32,7 @@ import {
 } from "./unit-profile-admission-catalog.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import {
+  bonusSpellAct,
   savingThrowOutcomeFill,
   spellAct,
   spellTargetFill,
@@ -205,6 +206,134 @@ describe("spell attack sequence object-target boundaries", () => {
       throw new Error("Expected object spell attack miss to resolve.");
     }
     expect(resolved.objectDamages).toBeUndefined();
+  });
+
+  test("Scorching Ray reports an earlier object hit when Sanctuary ends the cast", () => {
+    const scorchingRay = spellRecord(scorchingRayUnitId);
+    const sanctuary = spellRecord("sanctuary");
+    const session = spellBattle({
+      preparedSpells: [scorchingRay],
+      spellSlots: [{ spellLevel: 2, count: 1 }],
+      casterClassLevels: [{ className: "wizard", level: 3 }],
+      targetPreparedSpells: [sanctuary],
+      targetClassLevels: [{ className: "cleric", level: 1 }],
+      targetSpellcasting: {
+        ...wizardSpellcasting({
+          preparedSpells: [sanctuary],
+          spellSlots: [{ spellLevel: 1, count: 1 }],
+        }),
+        spellcastingSource: {
+          tag: "classSpellcasting",
+          className: "cleric",
+          abilityModifier: 3,
+        },
+      },
+    });
+    const warderTurn = requireResolved(
+      endTurn({ state: session.state, actorId: spellCasterId }),
+    );
+    const warderSession = battleRuntimeSessionForTest({
+      ...session,
+      state: warderTurn.state,
+    });
+    const ward = bonusSpellAct({
+      session: warderSession,
+      spellId: sanctuary.id,
+      slotLevel: 1,
+    });
+    const warded = requireResolved(
+      resolveBattleSubject({
+        state: warderTurn.state,
+        subject: ward.subject,
+        fills: [
+          spellTargetListFill(
+            requireInitialHole(ward.initialHoles, "spellTargetList"),
+            spellTargetId,
+            sanctuary.id,
+            [spellTargetId],
+          ),
+        ],
+      }),
+    );
+    const casterTurn = requireResolved(
+      endTurn({ state: warded.state, actorId: spellTargetId }),
+    );
+    const rays = spellAct({
+      session: battleRuntimeSessionForTest({
+        ...session,
+        state: casterTurn.state,
+      }),
+      spellId: scorchingRay.id,
+      slotLevel: 2,
+    });
+    const { subject } = rays;
+    const state = casterTurn.state;
+    const objectId = battleObjectId("object-before-sanctuary");
+    const fills: BattleFill[] = [
+      objectTargetFill({
+        hole: requireInitialHole(rays.initialHoles, "objectTargetChoice"),
+        casterId: spellCasterId,
+        objectId,
+        rangeFeet: movementFeet(120),
+        distanceFeet: movementFeet(30),
+        damageDisposition: { kind: "hitPoints", hitPoints: Hp(20) },
+      }),
+    ];
+    const resolve = () => resolveBattleSubject({ state, subject, fills });
+    for (let rayIndex = 1; rayIndex < 3; rayIndex++) {
+      fills.push(
+        spellTargetFill(
+          requireResultHole(resolve(), "targetChoice"),
+          scorchingRay.id,
+          spellCasterId,
+          spellTargetId,
+        ),
+      );
+    }
+    fills.push(
+      attackRollFill(requireResultHole(resolve(), "attackRoll"), {
+        total: 18,
+        naturalD20: 12,
+      }),
+    );
+    fills.push(
+      damageRollFillWithGroups(requireResultHole(resolve(), "rolledDice"), [
+        [3, 4],
+      ]),
+    );
+    const wardSave = requireResultHole(
+      resolve(),
+      "targetingSaveInterdictionOutcome",
+    );
+    fills.push({
+      kind: "targetingSaveInterdictionOutcome",
+      holeId: wardSave.holeId,
+      value: {
+        saveSucceeded: false,
+        outcome: { kind: "loseAttackOrSpell" },
+      },
+    });
+    const resolved = requireResolved(resolve());
+    expect(resolved.objectDamages).toEqual([
+      expect.objectContaining({
+        kind: "hitPoints",
+        objectId,
+        effectiveDamage: 7,
+        priorHitPoints: 20,
+        nextHitPoints: 13,
+      }),
+    ]);
+    expect(resolved.state.combatants.get(spellTargetId)?.hp).toBe(
+      state.combatants.get(spellTargetId)?.hp,
+    );
+    const caster = resolved.state.combatants.get(spellCasterId);
+    if (caster?.origin.kind !== "character")
+      throw new Error("Expected the Scorching Ray caster.");
+    expect(
+      caster.origin.spellcasting?.spellSlots.find(
+        ({ spellLevel }) => spellLevel === 2,
+      )?.expended,
+    ).toBe(1);
   });
 
   test("Scorching Ray creature and object beams consume Ray of Enfeeblement penalty rolls", () => {

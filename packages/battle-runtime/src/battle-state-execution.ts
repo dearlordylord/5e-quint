@@ -201,6 +201,7 @@ import {
   type DamageDieSize,
   type EquipmentHand,
   type ReadonlyNonEmptyArray,
+  type Index,
   type ResourceCount,
   type Round as RoundType,
   type PositiveInteger as PositiveIntegerType,
@@ -1049,6 +1050,16 @@ export type BattleHitOrderResumePoint =
       readonly useRef: BattleProcedureExecutionRef;
     };
 
+/** Progress already applied to the retained BattleState before a spell attack hit window. */
+export type BattleSpellAttackSequenceProgress = {
+  readonly sourceProcedureRef: BattleProcedureExecutionRef;
+  readonly partIndex: Index;
+  readonly hitWindowHandled: boolean;
+  readonly objectDamages: readonly BattleObjectDamageOutcome[];
+  readonly afterDamageEvents: readonly BattleAfterDamageEvent[];
+  readonly completedDamageLifecycleFillHoleIds: readonly BattleFill["holeId"][];
+};
+
 export type BattleInterruptedProcedure = BattleAcceptedSubjectReplayEvidence &
   (
     | {
@@ -1062,6 +1073,7 @@ export type BattleInterruptedProcedure = BattleAcceptedSubjectReplayEvidence &
         readonly objectOutcomes?: BattleObjectOutcomeAccumulation;
         readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: BattleSpatialMeleeSpellAttackProxyCommitCheckpoint;
         readonly siphoningSpellCastCommitCheckpoint?: BattleSiphoningSpellCastCommitCheckpoint;
+        readonly spellAttackSequenceProgress?: BattleSpellAttackSequenceProgress;
       }
     | {
         readonly kind: "replay";
@@ -1074,6 +1086,7 @@ export type BattleInterruptedProcedure = BattleAcceptedSubjectReplayEvidence &
         readonly objectOutcomes?: BattleObjectOutcomeAccumulation;
         readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: never;
         readonly siphoningSpellCastCommitCheckpoint?: never;
+        readonly spellAttackSequenceProgress?: never;
       }
     | {
         readonly kind: "replay";
@@ -1089,6 +1102,7 @@ export type BattleInterruptedProcedure = BattleAcceptedSubjectReplayEvidence &
         readonly objectOutcomes?: BattleObjectOutcomeAccumulation;
         readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: never;
         readonly siphoningSpellCastCommitCheckpoint?: never;
+        readonly spellAttackSequenceProgress?: never;
       }
     | {
         readonly kind: "resolved";
@@ -9036,6 +9050,7 @@ export type BattleInterruptRouteOptions =
       readonly pendingAttackDamageAdditions?: never;
       readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: never;
       readonly siphoningSpellCastCommitCheckpoint?: never;
+      readonly spellAttackSequenceProgress?: never;
     }
   | (BattleHandledInterruptRouteProjection & {
       readonly replayingInterruptedProcedure: true;
@@ -9045,6 +9060,7 @@ export type BattleInterruptRouteOptions =
       readonly pendingAttackDamageAdditions?: ReadonlyNonEmptyArray<AttackSpellDamageAddition>;
       readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: BattleSpatialMeleeSpellAttackProxyCommitCheckpoint;
       readonly siphoningSpellCastCommitCheckpoint?: BattleSiphoningSpellCastCommitCheckpoint;
+      readonly spellAttackSequenceProgress?: BattleSpellAttackSequenceProgress;
     });
 export type BattleInterruptConsumerOptions =
   | {
@@ -9055,6 +9071,7 @@ export type BattleInterruptConsumerOptions =
       readonly pendingAttackDamageAdditions?: never;
       readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: never;
       readonly siphoningSpellCastCommitCheckpoint?: never;
+      readonly spellAttackSequenceProgress?: never;
     }
   | {
       readonly replayingInterruptedProcedure: true;
@@ -9064,6 +9081,7 @@ export type BattleInterruptConsumerOptions =
       readonly pendingAttackDamageAdditions?: ReadonlyNonEmptyArray<AttackSpellDamageAddition>;
       readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: BattleSpatialMeleeSpellAttackProxyCommitCheckpoint;
       readonly siphoningSpellCastCommitCheckpoint?: BattleSiphoningSpellCastCommitCheckpoint;
+      readonly spellAttackSequenceProgress?: BattleSpellAttackSequenceProgress;
     };
 export type AttackBattleResolutionInput = BattleResolutionInputForSubject<
   Extract<BattleSubject, { readonly tag: "action"; readonly action: "attack" }>
@@ -9276,6 +9294,7 @@ export type BattleResolutionResult =
       readonly snapshot: BattleSnapshot;
       /** Set when this result advances the runtime's durable checkpoint. */
       readonly checkpointBoundary?: BattleResolutionCheckpointBoundary;
+      readonly spellAttackSequenceProgress?: BattleSpellAttackSequenceProgress;
       readonly markedSecondaryOutcome?: BattleMarkedSecondaryOutcome;
       readonly routeEvents?: BattleReducerRouteEvents;
     }
