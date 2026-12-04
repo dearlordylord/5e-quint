@@ -23,8 +23,19 @@ module unitFeatureMartialArtsCore {
     attackForm: MartialArtsAttackForm,
   }
 
+  type MartialArtsDamageChoice = KeepOrdinaryDamage | UseMartialArtsDie
+  type MartialArtsAbilityChoice = RetainStrength | UseDexterousAttacks
+
+  type MartialArtsAttackSelection = {
+    damage: MartialArtsDamageChoice,
+    ability: MartialArtsAbilityChoice,
+  }
+
   type MartialArtsAttackProjectionFacts = {
     eligibility: MartialArtsEligibilityFacts,
+    // The caller qualifies the whole wielded loadout, including empty hands.
+    unarmedOrWieldingOnlyMonkWeapons: bool,
+    selection: MartialArtsAttackSelection,
     monkLevel: int,
     strengthModifier: int,
     dexterityModifier: int,
@@ -33,14 +44,16 @@ module unitFeatureMartialArtsCore {
     proficiencyBonus: int,
   }
 
-  type MartialArtsAttackProjectionResult = {
-    eligible: bool,
-    attackAbilityModifier: int,
-    damageAbilityModifier: int,
-    damageDice: int,
-    damageDieSize: int,
-    unarmedStrikeSaveDc: int,
-  }
+  type MartialArtsAttackProjectionResult =
+    | RejectedMartialArtsAttackSelection
+    | ResolvedMartialArtsAttackProjection({
+      eligible: bool,
+      attackAbilityModifier: int,
+      damageAbilityModifier: int,
+      damageDice: int,
+      damageDieSize: int,
+      unarmedStrikeSaveDc: int,
+    })
 
   type MartialArtsBonusUnarmedStrikeResult = {
     turn: TurnProcedureState,
@@ -55,64 +68,31 @@ module unitFeatureMartialArtsCore {
       facts.attackForm == MartialArtsMonkWeapon
     )
 
-  pure def martialArtsChosenAbilityModifier(
-    eligible: bool,
-    strengthModifier: int,
-    dexterityModifier: int
-  ): int =
-    if (eligible and dexterityModifier >= strengthModifier)
-      dexterityModifier
-    else
-      strengthModifier
-
   pure def martialArtsDieSizeAtMonkLevel(monkLevel: int): int =
     if (monkLevel >= 17) 12
     else if (monkLevel >= 11) 10
     else if (monkLevel >= 5) 8
     else 6
 
-  pure def martialArtsDamageDieSize(
-    eligible: bool,
-    monkLevel: int,
-    normalDamageDice: int,
-    normalDamageDieSize: int
-  ): int =
-    {
-      val martialArtsDieSize = martialArtsDieSizeAtMonkLevel(monkLevel)
-      if (
-        eligible and
-        (normalDamageDice == 0 or normalDamageDice == 1) and
-        normalDamageDieSize < martialArtsDieSize
-      )
-        martialArtsDieSize
-      else
-        normalDamageDieSize
-    }
-
   pure def resolveMartialArtsAttackProjection(
     facts: MartialArtsAttackProjectionFacts
   ): MartialArtsAttackProjectionResult = {
-    val eligible = martialArtsAttackEligible(facts.eligibility)
-    val chosenModifier = martialArtsChosenAbilityModifier(
-      eligible,
-      facts.strengthModifier,
-      facts.dexterityModifier
-    )
-    val damageDieSize = martialArtsDamageDieSize(
-      eligible,
-      facts.monkLevel,
-      facts.normalDamageDice,
-      facts.normalDamageDieSize
-    )
-    val damageDice =
-      if (eligible and facts.normalDamageDice == 0) 1 else facts.normalDamageDice
-    {
-      eligible: eligible,
-      attackAbilityModifier: chosenModifier,
-      damageAbilityModifier: chosenModifier,
-      damageDice: damageDice,
-      damageDieSize: damageDieSize,
-      unarmedStrikeSaveDc: 8 + chosenModifier + facts.proficiencyBonus,
+    val eligible = facts.monkLevel >= 1 and facts.unarmedOrWieldingOnlyMonkWeapons
+      and martialArtsAttackEligible(facts.eligibility)
+    val usesMartialArtsDie = facts.selection.damage == UseMartialArtsDie
+    val usesDexterousAttacks = facts.selection.ability == UseDexterousAttacks
+    if (not(eligible) and (usesMartialArtsDie or usesDexterousAttacks))
+      RejectedMartialArtsAttackSelection
+    else {
+      val modifier = if (usesDexterousAttacks) facts.dexterityModifier else facts.strengthModifier
+      ResolvedMartialArtsAttackProjection({
+        eligible: eligible,
+        attackAbilityModifier: modifier,
+        damageAbilityModifier: modifier,
+        damageDice: if (usesMartialArtsDie) 1 else facts.normalDamageDice,
+        damageDieSize: if (usesMartialArtsDie) martialArtsDieSizeAtMonkLevel(facts.monkLevel) else facts.normalDamageDieSize,
+        unarmedStrikeSaveDc: 8 + modifier + facts.proficiencyBonus,
+      })
     }
   }
 
