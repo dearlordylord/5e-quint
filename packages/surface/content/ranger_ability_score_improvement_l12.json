@@ -1,0 +1,21 @@
+{
+  "acquiredAtLevel": 12,
+  "className": "ranger",
+  "id": "ranger_ability_score_improvement_l12",
+  "kind": "class_feature",
+  "mechanics": {
+    "family": "passive",
+    "grants": [
+      {
+        "category": "general",
+        "kind": "grant_feat",
+        "openFallback": "any_qualifying_feat"
+      }
+    ]
+  },
+  "name": "Ability Score Improvement",
+  "provenance": {
+    "kind": "srd-5.2.1",
+    "section": "classes.md:6445-6447"
+  }
+}

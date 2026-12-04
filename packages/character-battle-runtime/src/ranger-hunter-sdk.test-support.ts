@@ -75,6 +75,10 @@ export function ranger(
       [testUnitChoiceSourceKey(unitId("ranger_hunters_prey"), "hunters_prey")]:
         [creationChoiceOptionId("colossus_slayer")],
       [testUnitChoiceSourceKey(
+        unitId("ranger_ability_score_improvement_l12"),
+        "class_feature_ability_score_increase_choice",
+      )]: [creationChoiceOptionId("ability_score:wis:+2:max20")],
+      [testUnitChoiceSourceKey(
         unitId("ranger_defensive_tactics"),
         "attack_roll_defense_choice",
       )]: [creationChoiceOptionId(selection)],

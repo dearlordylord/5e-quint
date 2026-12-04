@@ -198,7 +198,7 @@ const SINGLE_CLASS_LEVEL_FRONTIERS = [
   },
   {
     classUnitId: authoredUnitId(SRD_RANGER_CLASS_UNIT_ID),
-    throughClassLevel: characterClassLevel(10),
+    throughClassLevel: characterClassLevel(13),
   },
   {
     classUnitId: authoredUnitId(SRD_ROGUE_CLASS_UNIT_ID),

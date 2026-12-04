@@ -76,6 +76,7 @@ const UNIT_PROCEDURE_EXPOSURE = {
   saveDamageReplacement: internal(),
   selfRestorationAtTurnEnd: boundContinuation(),
   selfBonusActionHealing: tool("heal_self"),
+  spellConcentrationDamageProtection: internal(),
   spellSlotHealingModifier: internal(),
   stunningStrike: boundContinuation(),
   tacticalMasterReplacement: boundContinuation(),
@@ -203,6 +204,8 @@ export const UNIT_SUPPORT_EXPOSURE = {
   markedDamageSecondaryTarget:
     UNIT_PROCEDURE_EXPOSURE["markedDamageSecondaryTarget"],
   passiveDamageResistance: UNIT_PROCEDURE_EXPOSURE["passiveDamageResistance"],
+  spellConcentrationDamageProtection:
+    UNIT_PROCEDURE_EXPOSURE["spellConcentrationDamageProtection"],
   tacticalMasterReplacement:
     UNIT_PROCEDURE_EXPOSURE["tacticalMasterReplacement"],
   weaponMasteryCleave: UNIT_PROCEDURE_EXPOSURE["weaponMasteryCleave"],

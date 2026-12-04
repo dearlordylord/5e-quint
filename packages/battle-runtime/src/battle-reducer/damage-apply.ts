@@ -1,3 +1,5 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.SPELL_CONCENTRATION_DAMAGE_PROTECTION
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-concentration-damage-protection
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.SPELL_INVOCATION_UNRESTRICTED
 // RAW-COVERAGE: runtime-owner RAW-STAT-BLOCK-SPELLCASTING-CONCENTRATION-001
 // UNIT-PROFILE-COVERAGE: runtime-owner stat-block.spell-invocation.unrestricted
@@ -364,7 +366,8 @@ export function resolveBattleConcentrationDamage(input: {
     combatant?.concentration === null ||
     combatant === undefined ||
     input.damageAmount <= 0 ||
-    input.savingThrowSucceeded
+    input.savingThrowSucceeded ||
+    spellConcentrationIsProtectedFromDamage(combatant)
   ) {
     return input.state;
   }
@@ -508,14 +511,13 @@ export function applyBattleHitPointDamage(input: {
     input.target.hp,
     damaged.hp,
   );
-  const effectiveConcentrationSavingThrow =
-    input.concentrationSavingThrow === undefined
-      ? undefined
-      : concentrationSavingThrowFillThatStands(input.concentrationSavingThrow);
   const afterConcentration =
     input.damageAmount > 0 &&
-    (effectiveConcentrationSavingThrow?.value.succeeded === false ||
-      (input.target.concentration !== null && damaged.concentration === null))
+    concentrationEndsAfterDamage(
+      input.target,
+      damaged,
+      input.concentrationSavingThrow,
+    )
       ? breakBattleConcentrationAfterDamage({
           state: afterMarkDrop,
           combatantId: targetId,
@@ -1680,12 +1682,29 @@ export function processStatBlockRechargeRolls(
   );
 }
 
+function concentrationEndsAfterDamage(
+  target: BattleCreatureState,
+  damaged: BattleCreatureState,
+  fill: ConcentrationSavingThrowFill | undefined,
+): boolean {
+  return (
+    (target.concentration !== null && damaged.concentration === null) ||
+    (fill !== undefined &&
+      concentrationSavingThrowFillThatStands(fill).value.succeeded === false &&
+      !spellConcentrationIsProtectedFromDamage(target))
+  );
+}
+
 export function concentrationSavingThrowHole(
   combatant: BattleCreatureState,
   damageAmount: number,
 ): BattleConcentrationSavingThrowHole | null {
   const effectiveDamage = Math.max(0, Math.floor(damageAmount));
-  if (combatant.concentration === null || effectiveDamage <= 0) {
+  if (
+    combatant.concentration === null ||
+    effectiveDamage <= 0 ||
+    spellConcentrationIsProtectedFromDamage(combatant)
+  ) {
     return null;
   }
   const holeKey = `${CONCENTRATION_SAVING_THROW_HOLE_INSTANCE_PREFIX}:${combatant.combatantId}`;
@@ -1715,6 +1734,27 @@ export function concentrationSavingThrowHole(
       savingThrowRollModeFromContributions(contributions),
     ),
   };
+}
+
+function spellConcentrationIsProtectedFromDamage(
+  combatant: BattleCreatureState,
+): boolean {
+  const { concentration, origin } = combatant;
+  if (
+    concentration?.effectKind !== "spellEffect" ||
+    origin.kind !== "character"
+  )
+    return false;
+
+  return origin.execution.procedureBindings.some(
+    ({ procedure }) =>
+      procedure.kind === "unitSupportProfile" &&
+      typeof procedure.execution === "object" &&
+      procedure.execution.kind === "spellConcentrationDamageProtection" &&
+      procedure.execution.spellProcedureRefs.includes(
+        concentration.sourceProcedureRef,
+      ),
+  );
 }
 
 // Eldritch Mind, or the spell's own Advantage on saves to maintain it.

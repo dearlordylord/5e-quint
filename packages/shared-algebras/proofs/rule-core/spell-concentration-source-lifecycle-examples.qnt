@@ -1,3 +1,4 @@
+// UNIT-PROFILE-COVERAGE: verification-owner:qnt-proof unit-feature.spell-concentration-damage-protection
 // RAW-COVERAGE: verification-owner:qnt-proof RAW-STAT-BLOCK-SPELLCASTING-CONCENTRATION-001
 // UNIT-PROFILE-COVERAGE: verification-owner:qnt-proof stat-block.spell-invocation.unrestricted
 module spellConcentrationSourceLifecycleExamples {
@@ -31,9 +32,29 @@ module spellConcentrationSourceLifecycleExamples {
   run test_damageDuringCastingDropsPendingSource = {
     val state = { concentration: CastingSpellSource(1), effects: Map(30 -> DurationMaintained) }
     all {
-      assert(sourceConcentrationAfterDamage(state, 12, true) == state),
-      assert(sourceConcentrationAfterDamage(state, 12, false).concentration == NoConcentrationSource),
-      assert(sourceConcentrationAfterDamage(state, 0, false) == state),
+      assert(sourceConcentrationAfterDamage(state, Set(), 12, true).state == state),
+      assert(sourceConcentrationAfterDamage(state, Set(), 12, false).state.concentration == NoConcentrationSource),
+      assert(sourceConcentrationAfterDamage(state, Set(), 0, false).state == state),
     }
   }
+
+  run test_protectionOnlyMaintainsTheNamedSpellEffectAgainstDamage = {
+    val marked = {
+      concentration: SpellEffectSource(1),
+      effects: Map(10 -> ConcentrationMaintained(1), 20 -> DurationMaintained),
+    }
+    val otherSpell = { concentration: SpellEffectSource(2), effects: Map(11 -> ConcentrationMaintained(2)) }
+    val duringCasting = { concentration: CastingSpellSource(1), effects: Map() }
+    val prevented = sourceConcentrationWhenPrevented(marked, true)
+    all {
+      assert(sourceConcentrationAfterDamage(marked, Set(1), 22, false) == { state: marked, saveRequired: false, saveDc: 0 }),
+      assert(sourceConcentrationAfterDamage(marked, Set(), 22, false).saveDc == 11),
+      assert(sourceConcentrationAfterDamage(otherSpell, Set(1), 22, false).state.concentration == NoConcentrationSource),
+      assert(sourceConcentrationAfterDamage(duringCasting, Set(1), 22, false).state.concentration == NoConcentrationSource),
+      assert(prevented.concentration == NoConcentrationSource),
+      assert(prevented.effects.keys() == Set(20)),
+      assert(endSourceConcentration(marked) == prevented),
+    }
+  }
+
 }

@@ -54,7 +54,7 @@ import { battleStatBlockProjectionFailureMessage } from "../stat-block-projectio
 
 import {
   admitCharacterSpellInvocationBindings,
-  bindMarkedSecondaryDamageFeature,
+  bindSpellScopedClassFeatures,
 } from "../character-execution-admission.ts";
 import {
   battleCreatureStateAdmissionFromInit,
@@ -1555,7 +1555,7 @@ function admitCharacterSpellExecution(input: {
     input.combatant.origin.execution,
     admitted.invocations,
   );
-  const bound = bindMarkedSecondaryDamageFeature({
+  const bound = bindSpellScopedClassFeatures({
     execution: spellBindings.execution,
     unitRefs: input.runtimeContext.unitPresentationSources,
     classLevels: input.combatant.origin.classLevels,
