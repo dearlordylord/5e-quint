@@ -9,7 +9,7 @@ import type {
 } from "@dnd/surface/surface/types";
 import { describe, expect, test } from "vitest";
 
-import { admitStatBlockSpellInvocationDeltas } from "./stat-block-spell-invocation-deltas.ts";
+import { admitStatBlockSpellInvocationDelta } from "./stat-block-spell-invocation-deltas.ts";
 
 const allDeltas = Schema.decodeUnknownSync(
   StatBlockSpellInvocationDeltasSchema,
@@ -146,11 +146,9 @@ function restrictedDeltas(
 }
 
 describe("Stat Block spell invocation delta admission", () => {
-  test("returns one precise missing semantic owner for every admitted delta", () => {
+  test("admits the included Armor Class effect without consuming other deltas", () => {
     expect(
-      admitStatBlockSpellInvocationDeltas(allDeltas).missingOwners.map(
-        ({ kind }) => kind,
-      ),
+      allDeltas.map(admitStatBlockSpellInvocationDelta).map(({ kind }) => kind),
     ).toEqual([
       "missingTransformationFormCreatureTypeLimitOwner",
       "missingTemporaryHitPointsOwner",
@@ -161,7 +159,7 @@ describe("Stat Block spell invocation delta admission", () => {
       "missingTargetLimitOwner",
       "missingMovementTraceSuppressionOwner",
       "missingAppearanceOptionsOwner",
-      "missingArmorClassAlreadyIncludesEffectOwner",
+      "armorClassAlreadyIncludesEffect",
       "missingApplicationTimingOwner",
     ]);
   });
@@ -180,11 +178,11 @@ describe("Stat Block spell invocation delta admission", () => {
       authoredExpression: "cobalt-only synthetic expression",
     });
 
-    const amberAdmission = admitStatBlockSpellInvocationDeltas(
-      restrictedDeltas(amberRecord),
+    const amberAdmission = restrictedDeltas(amberRecord).map(
+      admitStatBlockSpellInvocationDelta,
     );
-    const cobaltAdmission = admitStatBlockSpellInvocationDeltas(
-      restrictedDeltas(cobaltRecord),
+    const cobaltAdmission = restrictedDeltas(cobaltRecord).map(
+      admitStatBlockSpellInvocationDelta,
     );
 
     expect(amberAdmission).toEqual(cobaltAdmission);

@@ -17,6 +17,7 @@ import type {
   AuthoredExecutableProcedure,
   SpellRecord,
   StatBlockRecord,
+  StatBlockSpellInvocationDeltas,
   StatBlockSpellReference,
 } from "@dnd/surface/surface/types";
 
@@ -103,7 +104,7 @@ describe("complete-catalog Stat Block procedure pressure", () => {
     });
   });
 
-  it("keeps all five dispositions distinct and source-links every catalog occurrence", () => {
+  it("source-links catalog occurrences without runtime admission evidence", () => {
     const report = analyzeStatBlockProcedurePressure(
       srdStatBlockCollection.statBlocks,
       SOURCE_AUTHORITY,
@@ -113,6 +114,8 @@ describe("complete-catalog Stat Block procedure pressure", () => {
       executable: 1149,
       textOnly: 903,
       tableOwned: 54,
+      initializationOwned: 0,
+      tableWorldContinuation: 0,
       missingOwner: 495,
       malformed: 0,
     });
@@ -250,7 +253,21 @@ describe("complete-catalog Stat Block procedure pressure", () => {
     if (source === undefined) {
       throw new Error("Expected one single-spell unrestricted Stat Block.");
     }
-    const restricted = withFirstSpellRestriction(source);
+    const restricted = withFirstSpellRestriction(source, [
+      { kind: "target_limit", target: "self" },
+    ]);
+    const mixed = withFirstSpellRestriction(source, [
+      {
+        kind: "armor_class_already_includes_effect",
+        projection: "already_included",
+      },
+      { kind: "target_limit", target: "self" },
+    ]);
+    const mixedOccurrence = analyzeStatBlockProcedurePressure(
+      [mixed],
+      SOURCE_AUTHORITY,
+    ).occurrences.find(({ kind }) => kind === "spellReference");
+    expect(mixedOccurrence?.disposition.kind).toBe("missingOwner");
     const unrestrictedOccurrence = analyzeStatBlockProcedurePressure(
       [source],
       SOURCE_AUTHORITY,
@@ -926,27 +943,35 @@ function statBlockSpellcastingProcedures(
   );
 }
 
-function withFirstSpellRestriction(record: StatBlockRecord): StatBlockRecord {
+function withFirstSpellRestriction(
+  record: StatBlockRecord,
+  deltas: StatBlockSpellInvocationDeltas,
+): StatBlockRecord {
   const encoded: unknown = JSON.parse(JSON.stringify(record));
-  if (!addFirstSpellRestriction(encoded)) {
+  if (!addFirstSpellRestriction(encoded, deltas)) {
     throw new Error("Expected an unrestricted spell reference.");
   }
   return decodeStatBlockRecordSync(encoded);
 }
 
-function addFirstSpellRestriction(value: unknown): boolean {
+function addFirstSpellRestriction(
+  value: unknown,
+  deltas: StatBlockSpellInvocationDeltas,
+): boolean {
   if (Array.isArray(value)) {
-    return value.some((child) => addFirstSpellRestriction(child));
+    return value.some((child) => addFirstSpellRestriction(child, deltas));
   }
   if (!isUnknownRecord(value)) return false;
   if (typeof value.spellId === "string" && value.restriction === undefined) {
     value.restriction = {
       authoredExpression: "Synthetic table restriction.",
-      deltas: [{ kind: "target_limit", target: "self" }],
+      deltas,
     };
     return true;
   }
-  return Object.values(value).some((child) => addFirstSpellRestriction(child));
+  return Object.values(value).some((child) =>
+    addFirstSpellRestriction(child, deltas),
+  );
 }
 
 function withFirstSpellcastingMaterial(

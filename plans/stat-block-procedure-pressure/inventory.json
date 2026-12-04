@@ -3979,7 +3979,9 @@
     "executable": 1358,
     "textOnly": 903,
     "tableOwned": 54,
-    "missingOwner": 286,
+    "initializationOwned": 2,
+    "tableWorldContinuation": 1,
+    "missingOwner": 283,
     "malformed": 0
   },
   "occurrences": [
@@ -27560,12 +27562,15 @@
       "kind": "spellReference",
       "structuralShape": "{\"restriction\":{\"kind\":\"authoredExpressionPresent\"}}",
       "disposition": {
-        "kind": "missingOwner",
-        "surfaceShape": {
-          "kind": "spellReference",
-          "restrictionPresence": "present"
-        },
-        "failedFacts": ["unsupportedRestriction"]
+        "kind": "tableWorldContinuation",
+        "continuation": {
+          "ordinal": 1,
+          "delta": {
+            "kind": "created_substance_substitution",
+            "replaces": "water",
+            "substitute": "wine"
+          }
+        }
       },
       "witness": {
         "recordOrdinal": 157,
@@ -43090,12 +43095,8 @@
       "kind": "spellReference",
       "structuralShape": "{\"restriction\":{\"kind\":\"authoredExpressionPresent\"}}",
       "disposition": {
-        "kind": "missingOwner",
-        "surfaceShape": {
-          "kind": "spellReference",
-          "restrictionPresence": "present"
-        },
-        "failedFacts": ["unsupportedRestriction"]
+        "kind": "initializationOwned",
+        "effect": "armorClassAlreadyIncludesEffect"
       },
       "witness": {
         "recordOrdinal": 226,
@@ -43990,12 +43991,8 @@
       "kind": "spellReference",
       "structuralShape": "{\"restriction\":{\"kind\":\"authoredExpressionPresent\"}}",
       "disposition": {
-        "kind": "missingOwner",
-        "surfaceShape": {
-          "kind": "spellReference",
-          "restrictionPresence": "present"
-        },
-        "failedFacts": ["unsupportedRestriction"]
+        "kind": "initializationOwned",
+        "effect": "armorClassAlreadyIncludesEffect"
       },
       "witness": {
         "recordOrdinal": 227,
@@ -67465,6 +67462,100 @@
   ],
   "groups": [
     {
+      "structuralKey": "{\"disposition\":{\"continuation\":{\"delta\":{\"kind\":\"created_substance_substitution\",\"replaces\":\"water\",\"substitute\":\"wine\"},\"ordinal\":\"number\"},\"kind\":\"tableWorldContinuation\"},\"kind\":\"spellReference\",\"structuralShape\":\"{\\\"restriction\\\":{\\\"kind\\\":\\\"authoredExpressionPresent\\\"}}\"}",
+      "kind": "spellReference",
+      "structuralShape": "{\"restriction\":{\"kind\":\"authoredExpressionPresent\"}}",
+      "disposition": {
+        "kind": "tableWorldContinuation",
+        "continuation": {
+          "ordinal": 1,
+          "delta": {
+            "kind": "created_substance_substitution",
+            "replaces": "water",
+            "substitute": "wine"
+          }
+        }
+      },
+      "occurrenceCount": 1,
+      "statBlockCount": 1,
+      "memberRowIds": [
+        "stat-block-157:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":2,\"spellOrdinal\":1}"
+      ],
+      "exampleWitnesses": [
+        {
+          "recordOrdinal": 157,
+          "statBlockId": "stat_block_djinni",
+          "statBlockName": "Djinni",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/monsters-A-Z.md",
+            "firstLine": 5031,
+            "lastLine": 5119
+          },
+          "location": {
+            "kind": "spellReference",
+            "section": "actions",
+            "procedureOrdinal": 5,
+            "groupOrdinal": 2,
+            "spellOrdinal": 1
+          }
+        }
+      ]
+    },
+    {
+      "structuralKey": "{\"disposition\":{\"effect\":\"armorClassAlreadyIncludesEffect\",\"kind\":\"initializationOwned\"},\"kind\":\"spellReference\",\"structuralShape\":\"{\\\"restriction\\\":{\\\"kind\\\":\\\"authoredExpressionPresent\\\"}}\"}",
+      "kind": "spellReference",
+      "structuralShape": "{\"restriction\":{\"kind\":\"authoredExpressionPresent\"}}",
+      "disposition": {
+        "kind": "initializationOwned",
+        "effect": "armorClassAlreadyIncludesEffect"
+      },
+      "occurrenceCount": 2,
+      "statBlockCount": 2,
+      "memberRowIds": [
+        "stat-block-226:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":3,\"groupOrdinal\":1,\"spellOrdinal\":3}",
+        "stat-block-227:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":3,\"groupOrdinal\":1,\"spellOrdinal\":6}"
+      ],
+      "exampleWitnesses": [
+        {
+          "recordOrdinal": 226,
+          "statBlockId": "stat_block_mage",
+          "statBlockName": "Mage",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/monsters-A-Z.md",
+            "firstLine": 10731,
+            "lastLine": 10817
+          },
+          "location": {
+            "kind": "spellReference",
+            "section": "actions",
+            "procedureOrdinal": 3,
+            "groupOrdinal": 1,
+            "spellOrdinal": 3
+          }
+        },
+        {
+          "recordOrdinal": 227,
+          "statBlockId": "stat_block_archmage",
+          "statBlockName": "Archmage",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/monsters-A-Z.md",
+            "firstLine": 10819,
+            "lastLine": 10912
+          },
+          "location": {
+            "kind": "spellReference",
+            "section": "actions",
+            "procedureOrdinal": 3,
+            "groupOrdinal": 1,
+            "spellOrdinal": 6
+          }
+        }
+      ]
+    },
+    {
       "structuralKey": "{\"disposition\":{\"explicitTableFact\":{\"kind\":\"lairPresenceForLegendaryActionUses\"},\"kind\":\"tableOwned\"},\"kind\":\"resourceDeclaration\",\"structuralShape\":\"{\\\"additionalUsesInLair\\\":\\\"number\\\",\\\"kind\\\":\\\"lair_bonus\\\",\\\"usesOutsideLair\\\":\\\"number\\\"}\"}",
       "kind": "resourceDeclaration",
       "structuralShape": "{\"additionalUsesInLair\":\"number\",\"kind\":\"lair_bonus\",\"usesOutsideLair\":\"number\"}",
@@ -68917,16 +69008,13 @@
         },
         "failedFacts": ["unsupportedRestriction"]
       },
-      "occurrenceCount": 8,
-      "statBlockCount": 7,
+      "occurrenceCount": 5,
+      "statBlockCount": 4,
       "memberRowIds": [
         "stat-block-142:{\"kind\":\"spellReference\",\"section\":\"bonusActions\",\"procedureOrdinal\":2,\"groupOrdinal\":1,\"spellOrdinal\":1}",
-        "stat-block-157:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":2,\"spellOrdinal\":1}",
         "stat-block-197:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":3,\"groupOrdinal\":1,\"spellOrdinal\":2}",
         "stat-block-197:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":3,\"groupOrdinal\":1,\"spellOrdinal\":3}",
         "stat-block-223:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":1}",
-        "stat-block-226:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":3,\"groupOrdinal\":1,\"spellOrdinal\":3}",
-        "stat-block-227:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":3,\"groupOrdinal\":1,\"spellOrdinal\":6}",
         "stat-block-243:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":2}"
       ],
       "exampleWitnesses": [
@@ -68949,24 +69037,6 @@
           }
         },
         {
-          "recordOrdinal": 157,
-          "statBlockId": "stat_block_djinni",
-          "statBlockName": "Djinni",
-          "source": {
-            "kind": "linked",
-            "path": ".references/srd-5.2.1/monsters-A-Z.md",
-            "firstLine": 5031,
-            "lastLine": 5119
-          },
-          "location": {
-            "kind": "spellReference",
-            "section": "actions",
-            "procedureOrdinal": 5,
-            "groupOrdinal": 2,
-            "spellOrdinal": 1
-          }
-        },
-        {
           "recordOrdinal": 197,
           "statBlockId": "stat_block_green_hag",
           "statBlockName": "Green Hag",
@@ -68982,6 +69052,24 @@
             "procedureOrdinal": 3,
             "groupOrdinal": 1,
             "spellOrdinal": 2
+          }
+        },
+        {
+          "recordOrdinal": 223,
+          "statBlockId": "stat_block_lamia",
+          "statBlockName": "Lamia",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/monsters-A-Z.md",
+            "firstLine": 10462,
+            "lastLine": 10542
+          },
+          "location": {
+            "kind": "spellReference",
+            "section": "actions",
+            "procedureOrdinal": 4,
+            "groupOrdinal": 1,
+            "spellOrdinal": 1
           }
         }
       ]
@@ -80271,85 +80359,6 @@
     },
     {
       "rank": 5,
-      "structuralKey": "{\"failedFacts\":[\"unsupportedRestriction\"],\"occurrenceKind\":\"spellReference\",\"surfaceShape\":{\"kind\":\"spellReference\",\"restrictionPresence\":\"present\"}}",
-      "occurrenceKind": "spellReference",
-      "surfaceShape": {
-        "kind": "spellReference",
-        "restrictionPresence": "present"
-      },
-      "failedFacts": ["unsupportedRestriction"],
-      "occurrenceCount": 8,
-      "statBlockCount": 7,
-      "pressureScore": 15,
-      "memberRowIds": [
-        "stat-block-142:{\"kind\":\"spellReference\",\"section\":\"bonusActions\",\"procedureOrdinal\":2,\"groupOrdinal\":1,\"spellOrdinal\":1}",
-        "stat-block-157:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":2,\"spellOrdinal\":1}",
-        "stat-block-197:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":3,\"groupOrdinal\":1,\"spellOrdinal\":2}",
-        "stat-block-197:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":3,\"groupOrdinal\":1,\"spellOrdinal\":3}",
-        "stat-block-223:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":1}",
-        "stat-block-226:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":3,\"groupOrdinal\":1,\"spellOrdinal\":3}",
-        "stat-block-227:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":3,\"groupOrdinal\":1,\"spellOrdinal\":6}",
-        "stat-block-243:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":2}"
-      ],
-      "exampleWitnesses": [
-        {
-          "recordOrdinal": 142,
-          "statBlockId": "stat_block_cloaker",
-          "statBlockName": "Cloaker",
-          "source": {
-            "kind": "linked",
-            "path": ".references/srd-5.2.1/monsters-A-Z.md",
-            "firstLine": 3811,
-            "lastLine": 3897
-          },
-          "location": {
-            "kind": "spellReference",
-            "section": "bonusActions",
-            "procedureOrdinal": 2,
-            "groupOrdinal": 1,
-            "spellOrdinal": 1
-          }
-        },
-        {
-          "recordOrdinal": 157,
-          "statBlockId": "stat_block_djinni",
-          "statBlockName": "Djinni",
-          "source": {
-            "kind": "linked",
-            "path": ".references/srd-5.2.1/monsters-A-Z.md",
-            "firstLine": 5031,
-            "lastLine": 5119
-          },
-          "location": {
-            "kind": "spellReference",
-            "section": "actions",
-            "procedureOrdinal": 5,
-            "groupOrdinal": 2,
-            "spellOrdinal": 1
-          }
-        },
-        {
-          "recordOrdinal": 197,
-          "statBlockId": "stat_block_green_hag",
-          "statBlockName": "Green Hag",
-          "source": {
-            "kind": "linked",
-            "path": ".references/srd-5.2.1/monsters-A-Z.md",
-            "firstLine": 8367,
-            "lastLine": 8448
-          },
-          "location": {
-            "kind": "spellReference",
-            "section": "actions",
-            "procedureOrdinal": 3,
-            "groupOrdinal": 1,
-            "spellOrdinal": 2
-          }
-        }
-      ]
-    },
-    {
-      "rank": 6,
       "structuralKey": "{\"failedFacts\":[\"unsupportedAttackEffect\",\"unsupportedAttackMechanics\"],\"occurrenceKind\":\"procedure\",\"surfaceShape\":{\"kind\":\"procedure\",\"procedureKind\":\"attack_roll\"}}",
       "occurrenceKind": "procedure",
       "surfaceShape": { "kind": "procedure", "procedureKind": "attack_roll" },
@@ -80411,6 +80420,82 @@
             "kind": "procedure",
             "section": "actions",
             "procedureOrdinal": 1
+          }
+        }
+      ]
+    },
+    {
+      "rank": 6,
+      "structuralKey": "{\"failedFacts\":[\"unsupportedRestriction\"],\"occurrenceKind\":\"spellReference\",\"surfaceShape\":{\"kind\":\"spellReference\",\"restrictionPresence\":\"present\"}}",
+      "occurrenceKind": "spellReference",
+      "surfaceShape": {
+        "kind": "spellReference",
+        "restrictionPresence": "present"
+      },
+      "failedFacts": ["unsupportedRestriction"],
+      "occurrenceCount": 5,
+      "statBlockCount": 4,
+      "pressureScore": 9,
+      "memberRowIds": [
+        "stat-block-142:{\"kind\":\"spellReference\",\"section\":\"bonusActions\",\"procedureOrdinal\":2,\"groupOrdinal\":1,\"spellOrdinal\":1}",
+        "stat-block-197:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":3,\"groupOrdinal\":1,\"spellOrdinal\":2}",
+        "stat-block-197:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":3,\"groupOrdinal\":1,\"spellOrdinal\":3}",
+        "stat-block-223:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":1}",
+        "stat-block-243:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":2}"
+      ],
+      "exampleWitnesses": [
+        {
+          "recordOrdinal": 142,
+          "statBlockId": "stat_block_cloaker",
+          "statBlockName": "Cloaker",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/monsters-A-Z.md",
+            "firstLine": 3811,
+            "lastLine": 3897
+          },
+          "location": {
+            "kind": "spellReference",
+            "section": "bonusActions",
+            "procedureOrdinal": 2,
+            "groupOrdinal": 1,
+            "spellOrdinal": 1
+          }
+        },
+        {
+          "recordOrdinal": 197,
+          "statBlockId": "stat_block_green_hag",
+          "statBlockName": "Green Hag",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/monsters-A-Z.md",
+            "firstLine": 8367,
+            "lastLine": 8448
+          },
+          "location": {
+            "kind": "spellReference",
+            "section": "actions",
+            "procedureOrdinal": 3,
+            "groupOrdinal": 1,
+            "spellOrdinal": 2
+          }
+        },
+        {
+          "recordOrdinal": 223,
+          "statBlockId": "stat_block_lamia",
+          "statBlockName": "Lamia",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/monsters-A-Z.md",
+            "firstLine": 10462,
+            "lastLine": 10542
+          },
+          "location": {
+            "kind": "spellReference",
+            "section": "actions",
+            "procedureOrdinal": 4,
+            "groupOrdinal": 1,
+            "spellOrdinal": 1
           }
         }
       ]

@@ -21,7 +21,7 @@ import {
 import { attackActionOptionName } from "./battle-reducer/statblock-attacks.ts";
 import type { CombatantId } from "./identity.ts";
 import { Match, Result } from "effect";
-import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
+import { PositiveInteger, type ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type { StatBlockProcedureOrdinal } from "@dnd/surface/surface/stat-block-types";
 import type { WeaponRecord } from "@dnd/surface/surface/types";
 import type { StatBlockProjectionIssue } from "./stat-block-execution-state.ts";
@@ -103,10 +103,10 @@ export function statBlockProjectionIssuesForActor(
 ): readonly StatBlockProjectionIssue[] | null {
   const actor = state.combatants.get(actorId);
   if (actor?.origin.kind === "statBlock") {
-    const presentation = context.statBlocks.get(actorId);
-    return presentation === undefined
-      ? null
-      : statBlockProjectionIssues(presentation, actor.origin.execution);
+    return statBlockProjectionIssues(
+      context.statBlocks.get(actorId),
+      actor.origin.execution,
+    );
   }
   const activeForm = activeDruidWildShape(actor);
   if (activeForm === null) return null;
@@ -115,15 +115,20 @@ export function statBlockProjectionIssuesForActor(
     ?.druidWildShapeFormPresentations?.get(
       activeForm.admission.execution.scopeRef,
     );
-  return presentation === undefined
-    ? null
-    : statBlockProjectionIssues(presentation, activeForm.admission.execution);
+  return statBlockProjectionIssues(
+    presentation,
+    activeForm.admission.execution,
+  );
 }
 
 function statBlockProjectionIssues(
-  presentation: BattleStatBlockPresentationSource,
+  presentation: BattleStatBlockPresentationSource | undefined,
   execution: StatBlockExecutionState,
-): readonly StatBlockProjectionIssue[] {
+): readonly StatBlockProjectionIssue[] | null {
+  const invocationIssues = createdSubstanceSubstitutionIssues(execution);
+  if (presentation === undefined) {
+    return invocationIssues.length === 0 ? null : invocationIssues;
+  }
   const admitted = procedureCoordinateIndex(
     execution.procedureBindings.flatMap((binding) =>
       binding.procedure.kind === "unarmedStrike" ||
@@ -199,7 +204,59 @@ function statBlockProjectionIssues(
       ];
     },
   );
-  return [...traitIssues, ...actionIssues];
+  return [...traitIssues, ...actionIssues, ...invocationIssues];
+}
+
+type SpellInvocationIssue = Extract<
+  StatBlockProjectionIssue,
+  { readonly source: { readonly kind: "spellInvocation" } }
+>;
+
+function createdSubstanceSubstitutionIssues(
+  execution: StatBlockExecutionState,
+): readonly SpellInvocationIssue[] {
+  return execution.procedureBindings.flatMap(({ procedure, procedureRef }) => {
+    if (procedure.kind !== "spellcasting") return [];
+    return procedure.groups.flatMap(({ groupOrdinal, invocations }) =>
+      invocations.flatMap((invocation): readonly SpellInvocationIssue[] => {
+        if (
+          invocation.kind !== "restricted" ||
+          invocation.dispatch.kind !== "unsupported"
+        ) {
+          return [];
+        }
+        const { deltas, dispatch, invocationOrdinal } = invocation;
+        const substitutionIndex = deltas.findIndex(
+          ({ kind }) => kind === "created_substance_substitution",
+        );
+        const substitution = deltas[substitutionIndex];
+        if (substitution?.kind !== "created_substance_substitution") return [];
+        return [
+          {
+            tag: "statBlockProjectionIssue",
+            source: {
+              kind: "spellInvocation",
+              invocationRef: {
+                procedureRef,
+                groupOrdinal,
+                invocationOrdinal,
+              },
+              nonExecutableReason: dispatch.reason,
+              tableWorldContinuation: {
+                ordinal: PositiveInteger(substitutionIndex + 1),
+                delta: substitution,
+              },
+              unsupportedDeltas: deltas.flatMap((delta, index) =>
+                index === substitutionIndex
+                  ? []
+                  : [{ ordinal: PositiveInteger(index + 1), delta }],
+              ),
+            },
+          },
+        ];
+      }),
+    );
+  });
 }
 
 function projectionShape(

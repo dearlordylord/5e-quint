@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { Result, Schema } from "effect";
+import { isArmorClassIncludedSpellInvocation } from "../packages/battle-runtime/src/procedure-admission/stat-block-spell-invocation-deltas.ts";
 import { srdStatBlockCollection } from "../packages/surface/src/surface/stat-block-catalog.ts";
 import {
   STAT_BLOCK_SPELL_INVOCATION_DELTA_KINDS,
@@ -22,9 +23,18 @@ const EXECUTABLE_ONI_ROW_ID =
   'stat-block-248:{"kind":"spellReference","section":"bonusActions","procedureOrdinal":1,"groupOrdinal":1,"spellOrdinal":1}';
 
 const EXPECTED_RECONCILIATION_OCCURRENCE_COUNT = 2601;
-const EXPECTED_RECONCILIATION_FAMILY_COUNT = 21;
-const EXPECTED_RESIDUAL_ROW_COUNT = 22;
-const EXPECTED_RESIDUAL_RECORD_COUNT = 20;
+const INITIALIZATION_RESTRICTED_INVOCATION_FAMILY_ID =
+  "stat-block.spell-invocation.armor-class-included";
+
+const TABLE_WORLD_CONTINUATION_FAMILY_ID =
+  "stat-block.spell-invocation.created-substance-substitution";
+const TABLE_WORLD_CONTINUATION_ROW_ID =
+  'stat-block-157:{"kind":"spellReference","section":"actions","procedureOrdinal":5,"groupOrdinal":2,"spellOrdinal":1}';
+
+const EXPECTED_RECONCILIATION_FAMILY_COUNT = 23;
+const EXPECTED_RESIDUAL_ROW_COUNT = 19;
+const EXPECTED_RESIDUAL_RECORD_COUNT = 18;
+const EXPECTED_INITIALIZATION_ROW_COUNT = 2;
 const EXPECTED_RESTRICTED_INVOCATION_ROW_COUNT = 23;
 const EXPECTED_RESTRICTED_INVOCATION_RECORD_COUNT = 21;
 const EXPECTED_DELTA_OCCURRENCE_COUNT = 49;
@@ -66,6 +76,8 @@ export type RestrictedInvocationDeltaEvidence = {
     readonly residualRowCount: typeof EXPECTED_RESIDUAL_ROW_COUNT;
     readonly residualRecordCount: typeof EXPECTED_RESIDUAL_RECORD_COUNT;
     readonly executableRestrictedRowCount: 1;
+    readonly tableWorldContinuationRowCount: 1;
+    readonly initializationOwnedRowCount: typeof EXPECTED_INITIALIZATION_ROW_COUNT;
     readonly restrictedInvocationDisposition: "missingOwner";
   };
   readonly classification: {
@@ -104,6 +116,8 @@ export type RestrictedInvocationDeltaEvidenceIssue =
       readonly actual: number;
     }
   | { readonly kind: "executableRestrictedFamilyMismatch" }
+  | { readonly kind: "initializationOwnedRestrictedFamilyMismatch" }
+  | { readonly kind: "tableWorldContinuationRestrictedFamilyMismatch" }
   | {
       readonly kind: "residualClassificationRecordCountMismatch";
       readonly actual: number;
@@ -220,10 +234,18 @@ export function validateRestrictedInvocationDeltaEvidence(input: {
   readonly reconciliationFamilyCount: number;
   readonly residualFamily: ReconciliationRestrictedFamilyEvidence;
   readonly executableFamily: ReconciliationRestrictedFamilyEvidence;
+  readonly initializationFamily: ReconciliationRestrictedFamilyEvidence;
+  readonly tableWorldContinuationFamily: ReconciliationRestrictedFamilyEvidence;
   readonly rows: readonly RestrictedInvocationClassificationRow[];
 }): RestrictedInvocationDeltaEvidenceResult {
   const issues: RestrictedInvocationDeltaEvidenceIssue[] = [];
-  const { residualFamily, executableFamily, rows } = input;
+  const {
+    residualFamily,
+    executableFamily,
+    initializationFamily,
+    tableWorldContinuationFamily,
+    rows,
+  } = input;
 
   if (
     input.reconciliationOccurrenceCount !==
@@ -270,9 +292,47 @@ export function validateRestrictedInvocationDeltaEvidence(input: {
     issues.push({ kind: "executableRestrictedFamilyMismatch" });
   }
 
+  const initializationRowIds = rows
+    .filter(({ deltas }) => isArmorClassIncludedSpellInvocation(deltas))
+    .map(({ rowId }) => rowId);
+  if (
+    initializationFamily.state !== "initializationOwned" ||
+    initializationFamily.occurrenceCount !==
+      EXPECTED_INITIALIZATION_ROW_COUNT ||
+    initializationFamily.statBlockCount !== EXPECTED_INITIALIZATION_ROW_COUNT ||
+    initializationFamily.memberRowIds.length !==
+      EXPECTED_INITIALIZATION_ROW_COUNT ||
+    initializationRowIds.length !== EXPECTED_INITIALIZATION_ROW_COUNT ||
+    initializationRowIds.some(
+      (rowId) => !initializationFamily.memberRowIds.includes(rowId),
+    )
+  ) {
+    issues.push({ kind: "initializationOwnedRestrictedFamilyMismatch" });
+  }
+
+  const [continuationDelta, ...otherDeltas] =
+    rows.find(({ rowId }) => rowId === TABLE_WORLD_CONTINUATION_ROW_ID)
+      ?.deltas ?? [];
+  if (
+    tableWorldContinuationFamily.state !== "tableWorldContinuation" ||
+    tableWorldContinuationFamily.occurrenceCount !== 1 ||
+    tableWorldContinuationFamily.statBlockCount !== 1 ||
+    tableWorldContinuationFamily.memberRowIds.length !== 1 ||
+    tableWorldContinuationFamily.memberRowIds[0] !==
+      TABLE_WORLD_CONTINUATION_ROW_ID ||
+    continuationDelta?.kind !== "created_substance_substitution" ||
+    continuationDelta.replaces !== "water" ||
+    continuationDelta.substitute !== "wine" ||
+    otherDeltas.length !== 0
+  ) {
+    issues.push({ kind: "tableWorldContinuationRestrictedFamilyMismatch" });
+  }
+
   const memberRowIds = [
+    ...tableWorldContinuationFamily.memberRowIds,
     ...residualFamily.memberRowIds,
     ...executableFamily.memberRowIds,
+    ...initializationFamily.memberRowIds,
   ];
   for (const rowId of duplicateValues(memberRowIds)) {
     issues.push({ kind: "duplicateReconciliationRow", rowId });
@@ -308,9 +368,10 @@ export function validateRestrictedInvocationDeltaEvidence(input: {
     });
   }
 
+  const residualRowIds = new Set(residualFamily.memberRowIds);
   const residualRecordCount = new Set(
     rows
-      .filter(({ rowId }) => rowId !== EXECUTABLE_ONI_ROW_ID)
+      .filter(({ rowId }) => residualRowIds.has(rowId))
       .map(({ recordOrdinal }) => recordOrdinal),
   ).size;
   if (residualRecordCount !== EXPECTED_RESIDUAL_RECORD_COUNT) {
@@ -364,6 +425,8 @@ export function validateRestrictedInvocationDeltaEvidence(input: {
         residualRowCount: EXPECTED_RESIDUAL_ROW_COUNT,
         residualRecordCount: EXPECTED_RESIDUAL_RECORD_COUNT,
         executableRestrictedRowCount: 1,
+        initializationOwnedRowCount: EXPECTED_INITIALIZATION_ROW_COUNT,
+        tableWorldContinuationRowCount: 1,
         restrictedInvocationDisposition: "missingOwner",
       },
       classification: {
@@ -447,7 +510,20 @@ function loadReconciliationRestrictedEvidence(path: string):
     document.families,
     EXECUTABLE_RESTRICTED_INVOCATION_FAMILY_ID,
   );
-  if (residualFamily === undefined || executableFamily === undefined) {
+  const initializationFamily = parseRestrictedFamily(
+    document.families,
+    INITIALIZATION_RESTRICTED_INVOCATION_FAMILY_ID,
+  );
+  const tableWorldContinuationFamily = parseRestrictedFamily(
+    document.families,
+    TABLE_WORLD_CONTINUATION_FAMILY_ID,
+  );
+  if (
+    tableWorldContinuationFamily === undefined ||
+    residualFamily === undefined ||
+    executableFamily === undefined ||
+    initializationFamily === undefined
+  ) {
     return { tag: "invalid", issue: { kind: "malformedReconciliation" } };
   }
   return {
@@ -457,6 +533,8 @@ function loadReconciliationRestrictedEvidence(path: string):
       reconciliationFamilyCount: document.families.length,
       residualFamily,
       executableFamily,
+      initializationFamily,
+      tableWorldContinuationFamily,
     },
   };
 }

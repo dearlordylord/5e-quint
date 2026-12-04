@@ -13,8 +13,12 @@ import {
   battleExecutionScopeCursor,
   type BattleExecutionScopeOrdinal,
   type CombatantId,
+  type StatBlockSpellInvocationRef,
 } from "./identity.ts";
-import type { AdmittedBattleStatBlockCombatant } from "./stat-block-combatant-execution-state.ts";
+import type {
+  AdmittedBattleStatBlockCombatant,
+  BattleStatBlockCombatantInitialization,
+} from "./stat-block-combatant-execution-state.ts";
 import {
   parseStatBlockLegendaryActionUses,
   admitStatBlockResourceGraph,
@@ -23,6 +27,7 @@ import {
   type BattleStatBlockExecutionSourceInput,
   type BattleStatBlockRuntimeResource,
 } from "./stat-block-execution-state.ts";
+import { admitStatBlockSpellInvocationDelta } from "./procedure-admission/stat-block-spell-invocation-deltas.ts";
 import { statBlockExecutionAdmissionCohort } from "./stat-block-execution.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.INITIAL_CONDITION_IMMUNITY
 
@@ -163,6 +168,45 @@ export function admitBattleStatBlockCombatantSource(input: {
       },
     }),
   );
+}
+
+/** Derive evidence from the same bound invocations and Armor Class used at initialization. */
+export function statBlockArmorClassInitializationEvidence(input: {
+  readonly execution: AdmittedBattleStatBlockCombatant["origin"]["execution"];
+  readonly armorClass: BattleStatBlockCombatantInitialization["armorClass"];
+}): {
+  readonly armorClass: BattleStatBlockCombatantInitialization["armorClass"];
+  readonly includedEffects: readonly {
+    readonly invocationRef: StatBlockSpellInvocationRef;
+    readonly deltaOrdinal: PositiveInteger;
+  }[];
+} {
+  const includedEffects = input.execution.procedureBindings.flatMap(
+    ({ procedureRef, procedure }) => {
+      if (procedure.kind !== "spellcasting") return [];
+      return procedure.groups.flatMap((group) =>
+        group.invocations.flatMap((invocation) => {
+          if (invocation.kind !== "restricted") return [];
+          return invocation.deltas.flatMap((delta, index) =>
+            admitStatBlockSpellInvocationDelta(delta).kind ===
+            "armorClassAlreadyIncludesEffect"
+              ? [
+                  {
+                    invocationRef: {
+                      procedureRef,
+                      groupOrdinal: group.groupOrdinal,
+                      invocationOrdinal: invocation.invocationOrdinal,
+                    },
+                    deltaOrdinal: PositiveInteger(index + 1),
+                  },
+                ]
+              : [],
+          );
+        }),
+      );
+    },
+  );
+  return { armorClass: input.armorClass, includedEffects };
 }
 
 function statBlockCombatantMechanics(

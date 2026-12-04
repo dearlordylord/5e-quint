@@ -1,6 +1,7 @@
 import { Result, Schema } from "effect";
 import { describe, expect, test } from "vitest";
 
+import burningHandsInput from "../../surface/content/burning_hands.json";
 import armorChainMailInput from "../../surface/content/armor_chain_mail.json";
 import disguiseSelfInput from "../../surface/content/disguise_self.json";
 import magicMissileInput from "../../surface/content/magic_missile.json";
@@ -31,7 +32,7 @@ const decode = (input: unknown): SrdStatBlockRecord =>
 
 const surface = decodeSrdSurfaceSync({
   kind: "srd-5.2.1-surface-catalog",
-  units: [armorChainMailInput, magicMissileInput],
+  units: [armorChainMailInput, magicMissileInput, burningHandsInput],
   statBlocks: [goblinWarriorInput],
 });
 
@@ -70,7 +71,7 @@ describe("complete Stat Block mechanics admission", () => {
     expect(admitted).toHaveLength(41);
     expect(rejected).toHaveLength(289);
     expect(issueReasonCounts).toEqual({
-      unsupported_mechanics: 1459,
+      unsupported_mechanics: 1455,
       no_admitted_procedure: 118,
       ambiguous_mechanics: 72,
       incomplete_graph: 15,
@@ -668,14 +669,41 @@ describe("complete Stat Block mechanics admission", () => {
                         authoredExpression: "synthetic restriction",
                         deltas: [
                           {
+                            kind: "armor_class_already_includes_effect",
+                            projection: "already_included",
+                          },
+                          {
                             kind: "target_limit",
                             target: "self",
                           },
                         ],
                       },
                     },
+                    {
+                      spellId: burningHandsInput.id,
+                      restriction: {
+                        authoredExpression: "synthetic included armor effect",
+                        deltas: [
+                          {
+                            kind: "armor_class_already_includes_effect",
+                            projection: "already_included",
+                          },
+                        ],
+                      },
+                    },
                     { spellId: armorChainMailInput.id },
-                    { spellId: "unit_missing_synthetic_spell" },
+                    {
+                      spellId: "unit_missing_synthetic_spell",
+                      restriction: {
+                        authoredExpression: "synthetic missing included effect",
+                        deltas: [
+                          {
+                            kind: "armor_class_already_includes_effect",
+                            projection: "already_included",
+                          },
+                        ],
+                      },
+                    },
                   ],
                 },
               ],
@@ -710,14 +738,13 @@ describe("complete Stat Block mechanics admission", () => {
     expect(normalizeAdmissionIssues(result.issues)).toEqual(
       [
         "incomplete_graph|statBlock|occurrence:action:1/singleton:procedure/occurrence:extension:1/occurrence:dependency:1",
-        "incomplete_graph|statBlock|occurrence:action:1/singleton:procedure/occurrence:extension:1/occurrence:reference:2",
         "incomplete_graph|statBlock|occurrence:action:1/singleton:procedure/occurrence:extension:1/occurrence:reference:3",
+        "incomplete_graph|statBlock|occurrence:action:1/singleton:procedure/occurrence:extension:1/occurrence:reference:4",
         // Removing the selected resource also invalidates the owning procedure graph.
         "unsupported_mechanics|statBlock|occurrence:action:1/singleton:procedure",
         "unsupported_mechanics|statBlock|occurrence:action:1/singleton:procedure/occurrence:extension:1",
         "unsupported_mechanics|statBlock|occurrence:action:1/singleton:procedure/occurrence:extension:1/occurrence:reference:1",
-        "unsupported_mechanics|statBlock|occurrence:action:1/singleton:procedure/occurrence:extension:1/occurrence:reference:1/occurrence:extension:1",
-        "unsupported_mechanics|statBlock|occurrence:action:1/singleton:procedure/occurrence:extension:1/occurrence:reference:2",
+        "unsupported_mechanics|statBlock|occurrence:action:1/singleton:procedure/occurrence:extension:1/occurrence:reference:1/occurrence:extension:2",
         "unsupported_mechanics|statBlock|occurrence:action:1/singleton:procedure/occurrence:extension:1/occurrence:reference:3",
       ].sort(),
     );

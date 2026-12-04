@@ -33,7 +33,10 @@ import {
   statBlockProcedureEffectIsSupported,
 } from "./statblock-attack-execution-mechanics.ts";
 import { parseStatBlockRuntimeResource } from "./stat-block-execution-state.ts";
-import { admitStatBlockSpellInvocationDeltas } from "./procedure-admission/stat-block-spell-invocation-deltas.ts";
+import {
+  admitStatBlockSpellInvocationDelta,
+  isArmorClassIncludedSpellInvocation,
+} from "./procedure-admission/stat-block-spell-invocation-deltas.ts";
 import { authoredStatBlockProcedureExecutionDecision } from "./procedure-admission/stat-block-procedure-execution-decision.ts";
 import type { StatBlockProcedureSection } from "./procedure-execution/stat-block-procedure-sections.ts";
 
@@ -647,6 +650,12 @@ function inspectSpellReference(
       "The Stat Block spell reference does not resolve to an installed Unit.",
     );
   }
+  if (
+    spell.restriction !== undefined &&
+    isArmorClassIncludedSpellInvocation(spell.restriction.deltas)
+  ) {
+    return;
+  }
   addIssue(
     issues,
     "unsupported_mechanics",
@@ -654,10 +663,9 @@ function inspectSpellReference(
     "The Stat Block spell invocation has no complete executable interpretation.",
   );
   if (spell.restriction === undefined) return;
-  const admitted = admitStatBlockSpellInvocationDeltas(
-    spell.restriction.deltas,
-  );
-  for (const [index, missingOwner] of admitted.missingOwners.entries()) {
+  for (const [index, delta] of spell.restriction.deltas.entries()) {
+    const admission = admitStatBlockSpellInvocationDelta(delta);
+    if (admission.kind === "armorClassAlreadyIncludesEffect") continue;
     const issue = {
       reason: "unsupported_mechanics" as const,
       mechanicsPath: append(spellPath, {
@@ -669,8 +677,8 @@ function inspectSpellReference(
         "The Stat Block spell invocation extension has no executable support owner.",
     };
     issues.push(
-      missingOwner.kind === "missingDurationOverrideOwner"
-        ? { ...issue, unsupportedSpellInvocationDelta: missingOwner.delta }
+      admission.kind === "missingDurationOverrideOwner"
+        ? { ...issue, unsupportedSpellInvocationDelta: admission.delta }
         : issue,
     );
   }
