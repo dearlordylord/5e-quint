@@ -25,7 +25,7 @@ import {
   type BattleDeferredMarkedSecondaryDamage,
   markedSecondaryWorkMatchesOwner,
 } from "./battle-reducer/marked-secondary-damage.ts";
-import { retainedMarkedSecondaryDamageSourceIsValid } from "./character-execution-admission.ts";
+import { validateRetainedSpellScopedClassFeatures } from "./character-execution-admission.ts";
 import { STRICT_OBJECT_PARSE_OPTIONS } from "@dnd/shared/json-schema";
 // KERNEL-COVERAGE: runtime-owner BATTLE.REACTION.OFFER_DECLINE_RESUME BATTLE.PROTOCOL.INTERRUPT_STACK_RESUME_REPLAY
 
@@ -831,16 +831,12 @@ function validateRetainedProcedureBindings(
   for (const combatant of retained.state.combatants.values()) {
     if (combatant.origin.kind === "character") {
       const execution = combatant.origin.execution;
-      if (
-        !retainedMarkedSecondaryDamageSourceIsValid(
-          execution,
-          combatant.origin.classLevels,
-          retained.characters.get(combatant.combatantId),
-        )
-      )
-        return Result.fail(
-          "Saved marked secondary damage does not match the owning feature and its admitted mark casts.",
-        );
+      const validatedFeatures = validateRetainedSpellScopedClassFeatures(
+        execution,
+        combatant.origin.classLevels,
+        retained.characters.get(combatant.combatantId),
+      );
+      if (Result.isFailure(validatedFeatures)) return validatedFeatures;
       if (
         !execution.procedureBindings.every((binding) =>
           battleProcedureExecutionRefOrdinalIsBefore(

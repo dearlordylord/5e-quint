@@ -1,0 +1,15 @@
+{
+  "acquiredAtLevel": 13,
+  "className": "ranger",
+  "id": "ranger_relentless_hunter",
+  "kind": "class_feature",
+  "mechanics": {
+    "family": "spell_concentration_damage_protection",
+    "spellId": "hunters_mark"
+  },
+  "name": "Relentless Hunter",
+  "provenance": {
+    "kind": "srd-5.2.1",
+    "section": "classes.md:6469-6471"
+  }
+}

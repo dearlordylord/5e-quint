@@ -1,4 +1,5 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.MARKED_SECONDARY_DAMAGE
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.marked-secondary-damage
 import { invalidResult } from "./result-helpers.ts";
 import { allocateBattleEffectExecutionRefForCreature } from "../effect-execution-ref.ts";
 import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spells.ts";

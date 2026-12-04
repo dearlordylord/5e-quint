@@ -2308,6 +2308,13 @@ export const MarkedDamageSecondaryTargetMechanicsSchema = Schema.Struct(
   markedDamageSecondaryTargetMechanicsFields,
 );
 
+export const SpellConcentrationDamageProtectionMechanicsSchema = Schema.Struct(
+  codecFields({
+    family: Schema.Literal("spell_concentration_damage_protection"),
+    spellId: surfaceDependency(NonEmptyStringSchema, "spell-reference"),
+  }),
+);
+
 const markedCreatureDefensesDisclosureMechanicsFields = codecFields({
   family: Schema.Literal("marked_creature_defenses_disclosure"),
   spellId: surfaceDependency(NonEmptyStringSchema, "spell-reference"),
@@ -2596,6 +2603,7 @@ const classFeatureMechanicsMembers = codecMembers(
   HuntersPreyMechanicsSchema,
   MarkedCreatureDefensesDisclosureMechanicsSchema,
   MarkedDamageSecondaryTargetMechanicsSchema,
+  SpellConcentrationDamageProtectionMechanicsSchema,
   AttackRollDefenseChoiceMechanicsSchema,
   SteadyAimMechanicsSchema,
   D20TestDieMinimumMechanicsSchema,
@@ -2755,6 +2763,7 @@ const rangerClassFeatureMechanicsMembers = codecMembers(
   HuntersPreyMechanicsSchema,
   MarkedCreatureDefensesDisclosureMechanicsSchema,
   MarkedDamageSecondaryTargetMechanicsSchema,
+  SpellConcentrationDamageProtectionMechanicsSchema,
   AttackRollDefenseChoiceMechanicsSchema,
 );
 type RangerClassFeatureMechanicsCodec = Schema.Union<

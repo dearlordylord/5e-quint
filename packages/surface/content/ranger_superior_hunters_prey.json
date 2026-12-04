@@ -1,0 +1,29 @@
+{
+  "acquiredAtLevel": 11,
+  "className": "ranger",
+  "id": "ranger_superior_hunters_prey",
+  "kind": "class_feature",
+  "mechanics": {
+    "damage": {
+      "kind": "marked_spell_extra_damage"
+    },
+    "family": "marked_damage_secondary_target",
+    "optional": true,
+    "spellId": "hunters_mark",
+    "target": {
+      "kind": "different_creature_you_can_see",
+      "withinFeetOfOriginalTarget": 30
+    },
+    "trigger": {
+      "kind": "deal_damage_to_creature_marked_by_your_spell"
+    },
+    "usageLimit": {
+      "kind": "once_per_turn"
+    }
+  },
+  "name": "Superior Hunter's Prey",
+  "provenance": {
+    "kind": "srd-5.2.1",
+    "section": "classes.md:6833-6835"
+  }
+}

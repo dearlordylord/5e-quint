@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 207,
-    "covered": 195,
+    "total": 208,
+    "covered": 196,
     "open": 5,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 165,
+      "battle": 166,
       "character-creation": 20,
       "character-sheet": 17,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 195,
+      "covered": 196,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 0,
       "needs-surface-evidence": 0,
@@ -7606,7 +7606,7 @@
           "stepAction": "step"
         }
       ],
-      "profiles": [],
+      "profiles": ["unit-feature.marked-secondary-damage"],
       "qntOwners": [
         "packages/battle-runtime/battle-runtime-marked-secondary-damage.qnt"
       ],
@@ -7711,6 +7711,32 @@
       "status": "covered",
       "surfaceEvidence": [".references/srd-5.2.1/spells.md#Vampiric Touch"],
       "title": "Live Concentration permits an occurrence-owned melee Spell Attack as a Magic Action using the original slot tier and healing from committed Necrotic damage"
+    },
+    {
+      "id": "BATTLE.FEATURE.SPELL_CONCENTRATION_DAMAGE_PROTECTION",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/ranger-hunter-sdk.test.ts"
+        }
+      ],
+      "profiles": ["unit-feature.spell-concentration-damage-protection"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-concentration-source-lifecycle.qnt"
+      ],
+      "reason": "The exception follows the owned active spell procedure. Incapacitation and death still break Concentration.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/character-execution-admission.ts",
+        "packages/battle-runtime/src/battle-reducer/damage-apply.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/classes.md#Level 13: Relentless Hunter",
+        ".references/srd-5.2.1/rules-glossary.md#Concentration"
+      ],
+      "title": "Owned spell Concentration withstands damage with an acquired spell-scoped class feature"
     }
   ],
   "battleHoleFrontier": [
@@ -11130,6 +11156,14 @@
     {
       "obligationIds": ["BATTLE.SPELL.SIPHONING_ATTACK_REPEAT"],
       "profileId": "spell.invocation-siphoning-attack-repeat"
+    },
+    {
+      "obligationIds": ["BATTLE.FEATURE.MARKED_SECONDARY_DAMAGE"],
+      "profileId": "unit-feature.marked-secondary-damage"
+    },
+    {
+      "obligationIds": ["BATTLE.FEATURE.SPELL_CONCENTRATION_DAMAGE_PROTECTION"],
+      "profileId": "unit-feature.spell-concentration-damage-protection"
     }
   ],
   "qntOwnerRoles": [
@@ -14877,6 +14911,7 @@
     {
       "evidence": "Actual public-discovered Stat Block casts use existing source-generic Concentration replacement at start, voluntary end, damage-save failure, death, Incapacitated and maximum-duration cleanup; durable child source identity survives. The126 concentration references overlap other families (41 profiled,85 unprofiled), so this facet owns no additional pressure rows.",
       "obligationIds": [
+        "BATTLE.FEATURE.SPELL_CONCENTRATION_DAMAGE_PROTECTION",
         "BATTLE.STAT_BLOCK.SPELLCASTING_CONCENTRATION",
         "BATTLE.STAT_BLOCK.SPELL_INVOCATION_UNRESTRICTED"
       ],
@@ -23735,6 +23770,34 @@
         "packages/battle-runtime/battle-runtime-siphoning-spell-attack.qnt"
       ],
       "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "import",
+        "variant",
+        "record",
+        "pure-def",
+        "int",
+        "bool",
+        "if-expression",
+        "let-binding",
+        "comparison",
+        "boolean-connective",
+        "pattern-match",
+        "filter",
+        "membership",
+        "record-update",
+        "set"
+      ],
+      "obligationId": "BATTLE.FEATURE.SPELL_CONCENTRATION_DAMAGE_PROTECTION",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-concentration-source-lifecycle-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-concentration-source-lifecycle.qnt"
+      ],
+      "status": "generation-subset-clean"
     }
   ],
   "generatorReadinessBacklog": [],
@@ -24138,6 +24201,7 @@
     "unit-feature.magic-action-area-save-damage-healing",
     "unit-feature.magic-action-healing-pool",
     "unit-feature.magic-action-save-gated-condition",
+    "unit-feature.marked-secondary-damage",
     "unit-feature.martial-arts-attack-projection",
     "unit-feature.metamagic-careful-save-protection",
     "unit-feature.metamagic-cast-component-suppression",
@@ -24171,6 +24235,7 @@
     "unit-feature.save-damage-replacement",
     "unit-feature.self-bonus-action-healing",
     "unit-feature.self-restoration-end-turn",
+    "unit-feature.spell-concentration-damage-protection",
     "unit-feature.spell-slot-healing-modifier",
     "unit-feature.stunning-strike",
     "unit-feature.weapon-critical-range-19",

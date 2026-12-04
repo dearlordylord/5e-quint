@@ -1459,6 +1459,10 @@ export const PaladinSacredWeaponProcedureExecutionSchema = Schema.Struct({
 export const UnitSupportProcedureExecutionSchema = Schema.Union([
   LiteralUnitSupportProcedureExecutionSchema,
   Schema.Struct({
+    kind: Schema.Literal("spellConcentrationDamageProtection"),
+    spellProcedureRefs: Schema.NonEmptyArray(BattleProcedureExecutionRef),
+  }),
+  Schema.Struct({
     kind: Schema.Literal("markedDamageSecondaryTarget"),
     markSpellProcedureRefs: Schema.NonEmptyArray(BattleProcedureExecutionRef),
     secondaryRangeFeet: Schema.Literal(30),

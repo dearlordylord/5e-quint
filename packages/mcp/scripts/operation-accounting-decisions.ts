@@ -4673,6 +4673,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.unitFact,
     ),
+    spellConcentrationDamageProtection: account(
+      "internal",
+      "spellConcentrationDamageProtection",
+      at(
+        "packages/battle-runtime/src/battle-reducer/damage-apply.ts",
+        "spellConcentrationIsProtectedFromDamage",
+      ),
+      REASONS.unitFact,
+    ),
     spellSlotHealingModifier: account(
       "internal",
       "spellSlotHealingModifier",

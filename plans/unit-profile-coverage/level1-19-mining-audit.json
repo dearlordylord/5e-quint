@@ -55,14 +55,14 @@
       "spell-level": 878
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 668,
+      "accepted": 671,
       "accepted-no-battle-effect": 597,
       "battle-runtime-required": 82,
-      "owner-evidence-required": 140
+      "owner-evidence-required": 137
     },
     "rowsByCatalogAdmission": {
-      "installed": 1142,
-      "not-installed": 345
+      "installed": 1145,
+      "not-installed": 342
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 316,
@@ -77,10 +77,10 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 64,
-      "catalog-installed-owner-evidence-present": 672,
+      "catalog-installed-owner-evidence-present": 675,
       "catalog-installed-owner-evidence-required": 1,
       "catalog-only/dead-for-now": 342,
-      "class-progression-follow-up-required": 75,
+      "class-progression-follow-up-required": 72,
       "missing-authored-record": 82,
       "missing-authored-runtime-closed": 23,
       "non-runtime": 228
@@ -131,9 +131,9 @@
       "subclass-spell-access": 5
     },
     "rowsByUnitProfileDisposition": {
-      "not-recorded": 232,
+      "not-recorded": 229,
       "profile-subset-supported": 148,
-      "supported-profile": 391,
+      "supported-profile": 394,
       "unsupported-profile": 716
     }
   },
@@ -9960,7 +9960,7 @@
         "sourceInventoryRowId": "srd521:classes:level-11:subclass-feature-grant:ranger_superior_hunters_prey",
         "state": "present"
       },
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "Owner-specific operational evidence is classified and present.",
       "rowId": "srd521:classes:level-11:subclass-feature-grant:ranger_superior_hunters_prey",
       "rowKind": "subclass-feature-grant",
       "source": {
@@ -9971,22 +9971,25 @@
       "subclassUnitId": "subclass_ranger_hunter",
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/ranger_superior_hunters_prey.json",
+          "state": "authored-record-present",
+          "unitId": "ranger_superior_hunters_prey"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "owner-evidence-required"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
           "state": "not-recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "ranger_superior_hunters_prey"
         },
-        "finalDisposition": "class-progression-follow-up-required",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "state": "not-recorded"
+          "disposition": "supported-profile",
+          "state": "recorded"
         }
       }
     },
@@ -10366,7 +10369,7 @@
         "sourceInventoryRowId": "srd521:classes:level-12:class-feature-grant:ranger_ability_score_improvement",
         "state": "present"
       },
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "Owner-specific operational evidence is classified and present.",
       "relatedSources": [
         {
           "kind": "dedicated-rule-text",
@@ -10386,22 +10389,29 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/ranger_ability_score_improvement_l12.json",
+          "state": "authored-record-present",
+          "unitId": "ranger_ability_score_improvement_l12"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "owner-evidence-required"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "state": "not-recorded"
+          "kind": "selection-grant-container",
+          "owner": "character-creation-runtime class-feature feat choice plus selected feat Unit profiles",
+          "reason": "This class feature grants a feat choice. The selected feat Unit owns its effects.",
+          "source": "unit-claim",
+          "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "ranger_ability_score_improvement_l12"
         },
-        "finalDisposition": "class-progression-follow-up-required",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "state": "not-recorded"
+          "disposition": "supported-profile",
+          "state": "recorded"
         }
       }
     },
@@ -11454,7 +11464,7 @@
         "sourceInventoryRowId": "srd521:classes:level-13:class-feature-grant:ranger_relentless_hunter",
         "state": "present"
       },
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "Owner-specific operational evidence is classified and present.",
       "rowId": "srd521:classes:level-13:class-feature-grant:ranger_relentless_hunter",
       "rowKind": "class-feature-grant",
       "source": {
@@ -11464,22 +11474,25 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/ranger_relentless_hunter.json",
+          "state": "authored-record-present",
+          "unitId": "ranger_relentless_hunter"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "owner-evidence-required"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
           "state": "not-recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "ranger_relentless_hunter"
         },
-        "finalDisposition": "class-progression-follow-up-required",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "state": "not-recorded"
+          "disposition": "supported-profile",
+          "state": "recorded"
         }
       }
     },
