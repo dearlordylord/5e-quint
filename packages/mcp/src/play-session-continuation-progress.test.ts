@@ -3,11 +3,6 @@ import { Result, Schema } from "effect";
 import { characterId, combatantId } from "@dnd/battle-runtime";
 import { Hp } from "@dnd/shared/types";
 import { unitId } from "@dnd/shared/game-facts";
-import {
-  buildUnitCatalog,
-  defineSrdUnitCollection,
-  srdUnitCollection,
-} from "@dnd/surface/surface/unit-catalog";
 import { characterSheetId } from "@dnd/character-sheet-runtime";
 import {
   creationChoiceOptionId,
@@ -26,7 +21,6 @@ import {
   rolledDiceFill,
 } from "../test-support/mcp-acceptance-scenarios.ts";
 import {
-  createMcpApplicationServices,
   createMcpPlaySessionRoot,
   type McpPlaySessionRoot,
 } from "./composition-root.ts";
@@ -280,31 +274,7 @@ describe("MCP continuation progress", () => {
   });
 
   test("reopens the second Scorching Ray's damage after Cutting Words", () => {
-    // The canonical catalog contains Cutting Words. Grant it to the fixture's Lore Bard.
-    const catalog = buildUnitCatalog({
-      collections: [
-        defineSrdUnitCollection({
-          units: srdUnitCollection.units.map((unit) =>
-            unit.kind === "subclass" &&
-            unit.id === "subclass_bard_college_of_lore"
-              ? {
-                  ...unit,
-                  featureGrants: [
-                    ...unit.featureGrants,
-                    { level: 3, unitId: unitId("bard_cutting_words") },
-                  ],
-                }
-              : unit,
-          ),
-        }),
-      ],
-    });
-    if (catalog.tag !== "ok") throw new Error(JSON.stringify(catalog.issues));
-    const root = createMcpPlaySessionRoot(
-      { ...createMcpApplicationServices(), unitLibrary: catalog.catalog },
-      undefined,
-      seed,
-    );
+    const root = createMcpPlaySessionRoot(undefined, undefined, seed);
     const wizard = install(
       root,
       "character:ray-wizard",
