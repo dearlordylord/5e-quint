@@ -811,10 +811,6 @@ describe("public spell-resolution frontiers", () => {
         attackRollFill(seekingHole, {
           total: 5,
           naturalD20: 2,
-          activatedOngoingFeatureProcedureRef:
-            battleProcedureExecutionRefForTest(
-              "spell-complexity-activated-feature",
-            ),
           d20TestRerolls: [
             {
               kind: "reroll",
