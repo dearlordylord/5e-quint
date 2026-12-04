@@ -1691,7 +1691,7 @@ describe("recoverable Play Session protocol", () => {
     TEST_TIMEOUT,
   );
 
-  test("continues an accepted Character Draft mutation after reconstructing the application store", async () => {
+  test("continues a Character Draft with rolled HP after reconstructing the application store", async () => {
     const directory = await mkdtemp(join(tmpdir(), "dnd-play-session-"));
     temporaryDirectories.push(directory);
     const databasePath = join(directory, "play-sessions.sqlite");
@@ -1708,10 +1708,19 @@ describe("recoverable Play Session protocol", () => {
       name: "create_character_draft",
       arguments: { playSessionId, draftId },
     });
-    const progressionFill = discoveredProgressionFill(draftCreated, [
-      "class_fighter",
-      "class_wizard",
-    ]);
+    const progressionFill = {
+      ...discoveredProgressionFill(draftCreated, [
+        "class_fighter",
+        "class_wizard",
+      ]),
+      classPath: [
+        "class_fighter",
+        {
+          classUnitId: "class_wizard",
+          hitPointRule: { tag: "rolledHigherLevelGain", hitDieResult: 6 },
+        },
+      ],
+    };
     const applied = await callStructuredTool(firstConnection.client, {
       name: "apply_character_creation_choices",
       arguments: {
@@ -1754,7 +1763,10 @@ describe("recoverable Play Session protocol", () => {
               advancements: [
                 {
                   classUnitId: "class_wizard",
-                  hitPointRule: { tag: "fixedHigherLevelGain" },
+                  hitPointRule: {
+                    tag: "rolledHigherLevelGain",
+                    hitDieResult: 6,
+                  },
                 },
               ],
             },

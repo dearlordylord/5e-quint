@@ -10,6 +10,8 @@ export {
   creationChoiceOptionId,
   creationHoleId,
   CreationClassPathSchema,
+  CreationProgressionClassFactSchema,
+  RolledCreationClassLevelSchema,
   INITIAL_PROGRESSION_DRAFT_PATH,
   ProgressionCapabilitiesSchema,
   characterEquipmentItemSourceFromId,

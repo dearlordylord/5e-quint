@@ -3619,6 +3619,10 @@ function initialProgressionHole(
     capabilities,
     classes: classUnits
       .filter((unit) => classIds.has(unit.id))
-      .map((unit) => ({ classUnitId: classUnitId(unit.id), label: unit.name })),
+      .map((unit) => ({
+        classUnitId: classUnitId(unit.id),
+        label: unit.name,
+        hitPointDie: unit.hitPointDie,
+      })),
   };
 }

@@ -1,3 +1,4 @@
+import { createDraft2020JsonSchemaValidator } from "../test-support/json-schema.ts";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { AjvJsonSchemaValidator } from "@modelcontextprotocol/sdk/validation/ajv";
@@ -2695,8 +2696,8 @@ describe("MCP protocol server", () => {
       const classes = arrayField(progressionHole, "classes");
       expect(classes).toEqual(
         expect.arrayContaining([
-          { classUnitId: "class_fighter", label: "Fighter" },
-          { classUnitId: "class_wizard", label: "Wizard" },
+          { classUnitId: "class_fighter", label: "Fighter", hitPointDie: 10 },
+          { classUnitId: "class_wizard", label: "Wizard", hitPointDie: 6 },
         ]),
       );
       const guidance = arrayField(creationResult, "creationInputs").find(
@@ -2705,7 +2706,7 @@ describe("MCP protocol server", () => {
       );
       if (!isJsonObject(guidance))
         throw new Error("Expected progression fill guidance.");
-      const validateFill = new AjvJsonSchemaValidator().getValidator(
+      const validateFill = createDraft2020JsonSchemaValidator().getValidator(
         ajvJsonSchema(guidance.fillSchema),
       );
       const progressionFill = {
@@ -2723,6 +2724,20 @@ describe("MCP protocol server", () => {
       ).toBe(false);
       expect(
         validateFill({ ...progressionFill, hitPointRule: "rolled" }).valid,
+      ).toBe(false);
+
+      const rolledWizardLevel = {
+        classUnitId: "class_wizard",
+        hitPointRule: { tag: "rolledHigherLevelGain", hitDieResult: 6 },
+      };
+      const rolledProgressionFill = {
+        ...progressionFill,
+        classPath: ["class_fighter", rolledWizardLevel],
+      };
+      expect(validateFill(rolledProgressionFill).valid).toBe(true);
+      expect(
+        validateFill({ ...progressionFill, classPath: [rolledWizardLevel] })
+          .valid,
       ).toBe(false);
 
       const unsupported = await callStructuredTool(client, {
@@ -2765,11 +2780,23 @@ describe("MCP protocol server", () => {
           playSessionId,
           draftId,
           expectedRevision: 0,
-          fills: [progressionFill],
+          fills: [rolledProgressionFill],
         },
       });
       expect(progressed).toMatchObject({
-        operation: { result: { storedDraft: { revision: 1 } } },
+        operation: {
+          result: {
+            storedDraft: {
+              revision: 1,
+              selections: {
+                progression: {
+                  startingClass: "class_fighter",
+                  advancements: [rolledWizardLevel],
+                },
+              },
+            },
+          },
+        },
       });
       const discovered = await callStructuredTool(client, {
         name: "get_character_creation_choices",

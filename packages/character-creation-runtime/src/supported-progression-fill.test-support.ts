@@ -12,7 +12,6 @@ import {
   creationHoleId,
   discoverCreationHoles,
   fillCreationHoles,
-  progressionClassPath,
   parseCreationHoleId,
   unitChoiceSourceKey,
   unitChoiceSourceUnitId,
@@ -436,7 +435,14 @@ export function completeSupportedProgressionDraft(input: {
     source: UnitChoiceSource,
   ) => boolean;
 }): CharacterDraft {
-  const classPath = progressionClassPath(input.progression);
+  const classPath: ProgressionCreationFill["classPath"] = [
+    input.progression.startingClass,
+    ...input.progression.advancements.map(({ classUnitId, hitPointRule }) =>
+      hitPointRule.tag === "rolledHigherLevelGain"
+        ? { classUnitId, hitPointRule }
+        : classUnitId,
+    ),
+  ];
 
   return completeCreationDraftWithFill({
     draftId: input.draftId,

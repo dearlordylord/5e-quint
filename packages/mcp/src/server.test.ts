@@ -2581,7 +2581,7 @@ describe("MCP server route", () => {
     expect(workflow.limits).toEqual(
       expect.arrayContaining([
         expect.stringContaining(
-          "Guided creation uses fixed HP for later levels.",
+          "For each level after 1, use a class Unit id for fixed HP or supply its rolled Hit Die result in the advertised fill schema.",
         ),
       ]),
     );
@@ -2659,8 +2659,8 @@ describe("MCP server route", () => {
           kind: "progression",
           holeId: "cc:draft:draft.progression.initial",
           classes: expect.arrayContaining([
-            { classUnitId: "class_fighter", label: "Fighter" },
-            { classUnitId: "class_wizard", label: "Wizard" },
+            { classUnitId: "class_fighter", label: "Fighter", hitPointDie: 10 },
+            { classUnitId: "class_wizard", label: "Wizard", hitPointDie: 6 },
           ]),
           capabilities: {
             singleClassLevelFrontiers: expect.arrayContaining([
@@ -2797,9 +2797,10 @@ describe("MCP server route", () => {
     const schemaText = JSON.stringify(fillTool?.inputSchema);
 
     expect(schemaText).toContain('"classPath"');
-    expect(schemaText).toContain(
-      "one per character level, starting at level 1",
-    );
+    expect(schemaText).toContain("One entry per character level");
+    expect(schemaText).toContain("Level 1 is a class Unit id");
+    expect(schemaText).toContain("use a class Unit id for fixed HP");
+    expect(schemaText).toContain("hitPointRule");
     expect(schemaText).not.toContain("class_fighter");
   });
 

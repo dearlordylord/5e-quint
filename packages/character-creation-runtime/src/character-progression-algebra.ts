@@ -116,6 +116,18 @@ export function classUnitIdFromUnitId(input: {
   readonly unitLibrary: UnitCatalog;
   readonly classUnitId: UnitRecord["id"];
 }): Result.Result<ClassUnitId, ClassUnitNameIssue> {
+  return Result.map(classUnitRecordFromUnitId(input), (unit) =>
+    classUnitId(unit.id),
+  );
+}
+
+export function classUnitRecordFromUnitId(input: {
+  readonly unitLibrary: UnitCatalog;
+  readonly classUnitId: UnitRecord["id"];
+}): Result.Result<
+  Extract<UnitRecord, { readonly kind: "class" }>,
+  ClassUnitNameIssue
+> {
   const unit = input.unitLibrary.getUnit(input.classUnitId);
 
   if (Option.isNone(unit)) {
@@ -125,5 +137,11 @@ export function classUnitIdFromUnitId(input: {
     });
   }
 
-  return classUnitIdFromClassUnit(unit.value);
+  return unit.value.kind === "class"
+    ? Result.succeed(unit.value)
+    : Result.fail({
+        code: "nonClassUnit",
+        unitId: unit.value.id,
+        unitKind: unit.value.kind,
+      });
 }
