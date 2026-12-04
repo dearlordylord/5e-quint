@@ -227,6 +227,8 @@ type AfterDamageSequenceContinuation =
       readonly firstTargetId: CombatantId;
       readonly attack: BoundSupportedAttackActionOption;
       readonly fills: readonly BattleFill[];
+      readonly shovePushesBeforeDamage?: BattlePrimaryAttackFollowUp["shovePushesBeforeDamage"];
+      readonly hordeBreakerDamage?: BattlePrimaryAttackFollowUp["hordeBreakerDamage"];
       readonly hitUsesAfterDamage?: BattleAttackHitUsesAfterDamage;
       readonly attackResolvers: BattleAttackResolvers;
     };
@@ -235,6 +237,7 @@ type AfterDamageSequenceWindowInput = {
   readonly state: BattleState;
   readonly events: readonly BattleAfterDamageEvent[];
   readonly deferredMarkedSecondary?: BattleDeferredMarkedSecondaryDamage;
+  readonly shovePushesBeforeDamage?: BattlePrimaryAttackFollowUp["shovePushesBeforeDamage"];
   readonly objectDamages: readonly BattleObjectDamageOutcome[];
   readonly objectIgnitions: readonly BattleObjectIgnitionOutcome[];
   readonly droppedObjects: readonly BattleDroppedObjectOutcome[];
@@ -249,6 +252,7 @@ export function openAfterDamageSequenceInterruptWindow(input: {
   readonly subject: BattleSubject;
   readonly events: readonly BattleAfterDamageEvent[];
   readonly deferredMarkedSecondary?: BattleDeferredMarkedSecondaryDamage;
+  readonly shovePushesBeforeDamage?: BattlePrimaryAttackFollowUp["shovePushesBeforeDamage"];
   readonly objectDamages: readonly BattleObjectDamageOutcome[];
   readonly objectIgnitions: readonly BattleObjectIgnitionOutcome[];
   readonly droppedObjects: readonly BattleDroppedObjectOutcome[];
@@ -260,6 +264,10 @@ export function openAfterDamageSequenceInterruptWindow(input: {
     ...optionalProperty(
       "deferredMarkedSecondary",
       input.deferredMarkedSecondary,
+    ),
+    ...optionalProperty(
+      "shovePushesBeforeDamage",
+      input.shovePushesBeforeDamage,
     ),
     objectDamages: input.objectDamages,
     objectIgnitions: input.objectIgnitions,
@@ -303,6 +311,8 @@ export function openPrimaryAttackAfterDamageSequenceInterruptWindow(input: {
   readonly handledInterruptTrigger: BattleInterruptTrigger | undefined;
   readonly attackResolvers: BattleAttackResolvers;
   /** What the attack's hit left for once a Reaction to its damage has had its turn. */
+  readonly shovePushesBeforeDamage?: BattlePrimaryAttackFollowUp["shovePushesBeforeDamage"];
+  readonly hordeBreakerDamage?: BattlePrimaryAttackFollowUp["hordeBreakerDamage"];
   readonly hitUsesAfterDamage?: BattleAttackHitUsesAfterDamage;
 }): BattleResolutionResult {
   const continuation = {
@@ -311,6 +321,11 @@ export function openPrimaryAttackAfterDamageSequenceInterruptWindow(input: {
     firstTargetId: input.firstTargetId,
     attack: input.attack,
     fills: input.fills,
+    ...optionalProperty(
+      "shovePushesBeforeDamage",
+      input.shovePushesBeforeDamage,
+    ),
+    ...optionalProperty("hordeBreakerDamage", input.hordeBreakerDamage),
     ...optionalProperty("hitUsesAfterDamage", input.hitUsesAfterDamage),
     attackResolvers: input.attackResolvers,
   };
@@ -350,6 +365,7 @@ function openAfterDamageSequenceInterruptWindowInternal(
         tag: "resolved" as const,
         state: input.state,
         snapshot: snapshotBattle(input.state),
+        ...optionalProperty("shovePushes", input.shovePushesBeforeDamage),
         ...nonEmptyArrayProperty("objectDamages", input.objectDamages),
         ...nonEmptyArrayProperty("objectIgnitions", input.objectIgnitions),
         ...nonEmptyArrayProperty("droppedObjects", input.droppedObjects),
@@ -364,6 +380,14 @@ function openAfterDamageSequenceInterruptWindowInternal(
               firstTargetId: continuation.firstTargetId,
               attack: continuation.attack,
               fills: continuation.fills,
+              ...optionalProperty(
+                "hordeBreakerDamage",
+                continuation.hordeBreakerDamage,
+              ),
+              ...optionalProperty(
+                "shovePushesBeforeDamage",
+                continuation.shovePushesBeforeDamage,
+              ),
               ...optionalProperty(
                 "hitUsesAfterDamage",
                 continuation.hitUsesAfterDamage,
@@ -407,6 +431,10 @@ function retainedAfterDamageSequence(
     byAfterDamageSequenceContinuationKind("ordinary", (continuation) => ({
       kind: "afterDamageSequence" as const,
       subject: continuation.subject,
+      ...optionalProperty(
+        "shovePushesBeforeDamage",
+        input.shovePushesBeforeDamage,
+      ),
       events,
       ...optionalProperty(
         "deferredMarkedSecondary",
@@ -424,6 +452,14 @@ function retainedAfterDamageSequence(
         firstTargetId: continuation.firstTargetId,
         attack: continuation.attack,
         fills: continuation.fills,
+        ...optionalProperty(
+          "hordeBreakerDamage",
+          continuation.hordeBreakerDamage,
+        ),
+        ...optionalProperty(
+          "shovePushesBeforeDamage",
+          continuation.shovePushesBeforeDamage,
+        ),
         ...optionalProperty(
           "hitUsesAfterDamage",
           continuation.hitUsesAfterDamage,

@@ -6733,6 +6733,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-level3-attack-movement-features.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-horde-breaker-weapon-mastery.test.ts"
         }
       ],
       "profiles": [
@@ -6761,7 +6765,8 @@
         "packages/battle-runtime/src/battle-reducer/open-hand-technique.ts",
         "packages/battle-runtime/src/battle-reducer/brutal-strike-effect.ts",
         "packages/battle-runtime/src/battle-reducer/punch-and-grab.ts",
-        "packages/battle-runtime/src/battle-reducer/remarkable-athlete-critical-movement.ts"
+        "packages/battle-runtime/src/battle-reducer/remarkable-athlete-critical-movement.ts",
+        "packages/battle-runtime/src/battle-reducer/attack-offhand.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [

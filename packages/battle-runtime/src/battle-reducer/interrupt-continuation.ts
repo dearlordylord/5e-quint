@@ -4,7 +4,10 @@ import {
   CUNNING_STRIKE_SAVE_HOLE_ID,
   CUNNING_STRIKE_TOOL_POSSESSION_HOLE_ID,
 } from "./domain-constants.ts";
-import { optionalProperty } from "../optional-property.ts";
+import {
+  nonEmptyArrayProperty,
+  optionalProperty,
+} from "../optional-property.ts";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import {
   belongsToMarkedSecondaryDamage,
@@ -105,6 +108,10 @@ export function resumeInterruptedProcedure(
         "deferredMarkedSecondary",
         continuation.deferredMarkedSecondary,
       ),
+      ...optionalProperty(
+        "shovePushesBeforeDamage",
+        continuation.shovePushesBeforeDamage,
+      ),
       objectDamages: continuation.objectDamages,
       objectIgnitions: continuation.objectIgnitions,
       droppedObjects: continuation.droppedObjects,
@@ -121,6 +128,14 @@ export function resumeInterruptedProcedure(
       firstTargetId: continuation.firstTargetId,
       attack: continuation.attack,
       fills: continuation.fills,
+      ...optionalProperty(
+        "hordeBreakerDamage",
+        continuation.hordeBreakerDamage,
+      ),
+      ...optionalProperty(
+        "shovePushesBeforeDamage",
+        continuation.shovePushesBeforeDamage,
+      ),
       events: continuation.events,
       ...optionalProperty(
         "deferredMarkedSecondary",
@@ -142,6 +157,10 @@ export function resumeInterruptedProcedure(
   }
   if (continuation.kind === "weaponMasteryCleave") {
     return attackResolvers.resolveWeaponMasteryCleaveContinuation({
+      ...optionalProperty(
+        "primaryHitAfterHordeBreaker",
+        continuation.primaryHitAfterHordeBreaker,
+      ),
       state,
       subject: continuation.subject,
       firstTargetId: continuation.firstTargetId,
@@ -955,6 +974,10 @@ function openAttackDamageAfterDamageSequence(input: {
         firstTargetId: continuation.target.combatantId,
         attack: primary.attack,
         fills: primary.fills,
+        ...optionalProperty(
+          "shovePushesBeforeDamage",
+          primary.shovePushesBeforeDamage,
+        ),
         attackResolvers: input.attackResolvers,
         // The hit's uses after the damage and Slow come once the damage is
         // dealt and a Reaction to it has had its turn (ASSUMPTIONS.md A90).
@@ -965,17 +988,46 @@ function openAttackDamageAfterDamageSequence(input: {
         },
       }),
     ),
-    byAttackDamageContinuationKind("damageOnly", ({ primaryAttackFollowUp }) =>
-      primaryAttackFollowUp === undefined
-        ? openAfterDamageSequenceInterruptWindow(common)
-        : // A follow-up attack's damage: the hit's things ordered after the
-          // follow-up attack come once a Reaction to its damage has had its
-          // turn.
-          openPrimaryAttackAfterDamageSequenceInterruptWindow({
+    byAttackDamageContinuationKind(
+      "damageOnly",
+      ({ primaryAttackFollowUp, shovePushesBeforeDamage, hordeBreakerHit }) => {
+        if (hordeBreakerHit !== undefined) {
+          const { parent, ...attack } = hordeBreakerHit;
+          return openPrimaryAttackAfterDamageSequenceInterruptWindow({
             ...common,
-            ...primaryAttackFollowUp,
+            ...parent,
+            ...nonEmptyArrayProperty("shovePushesBeforeDamage", [
+              ...(parent.shovePushesBeforeDamage ?? []),
+              ...(shovePushesBeforeDamage ?? []),
+            ]),
+            hordeBreakerDamage: {
+              ...attack,
+              damageAmount: input.frame.afterDamageEvent.damageAmount,
+            },
             attackResolvers: input.attackResolvers,
-          }),
+          });
+        }
+        return primaryAttackFollowUp === undefined
+          ? openAfterDamageSequenceInterruptWindow({
+              ...common,
+              ...optionalProperty(
+                "shovePushesBeforeDamage",
+                shovePushesBeforeDamage,
+              ),
+            })
+          : // A follow-up attack's damage: the hit's things ordered after the
+            // follow-up attack come once a Reaction to its damage has had its
+            // turn.
+            openPrimaryAttackAfterDamageSequenceInterruptWindow({
+              ...common,
+              ...primaryAttackFollowUp,
+              ...nonEmptyArrayProperty("shovePushesBeforeDamage", [
+                ...(primaryAttackFollowUp.shovePushesBeforeDamage ?? []),
+                ...(shovePushesBeforeDamage ?? []),
+              ]),
+              attackResolvers: input.attackResolvers,
+            });
+      },
     ),
     Match.exhaustive,
   );

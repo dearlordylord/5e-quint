@@ -882,6 +882,8 @@ export type BattleAttackDamageInterruptionContinuationFacts = {
 export type BattleAttackDamageInterruptionContinuation =
   | (BattleAttackDamageInterruptionContinuationFacts & {
       readonly kind: "damageOnly";
+      readonly hordeBreakerHit?: BattleHordeBreakerHit;
+      readonly shovePushesBeforeDamage?: ReadonlyNonEmptyArray<BattleShovePushOutcome>;
       /**
        * The hit's work still to come after this damage, when it is a
        * follow-up attack's damage: the things ordered after the follow-up
@@ -901,6 +903,7 @@ export type BattleAttackDamageInterruptionContinuation =
       readonly fills: readonly BattleFill[];
       /** The hit's work for once the damage is dealt. */
       readonly hitAfterDamage: BattleAttackHitAfterDamage;
+      readonly shovePushesBeforeDamage?: ReadonlyNonEmptyArray<BattleShovePushOutcome>;
     });
 export type BattleAttackDamageInterruptionFrame = {
   readonly kind: "attackDamage";
@@ -1097,6 +1100,7 @@ export type BattleInterruptedProcedure = BattleAcceptedSubjectReplayEvidence &
       }
     | {
         readonly kind: "afterDamageSequence";
+        readonly shovePushesBeforeDamage?: ReadonlyNonEmptyArray<BattleShovePushOutcome>;
         readonly subject: BattleSubject;
         readonly deferredMarkedSecondary?: BattleDeferredMarkedSecondaryDamage;
         readonly events: readonly BattleAfterDamageEvent[];
@@ -1110,6 +1114,8 @@ export type BattleInterruptedProcedure = BattleAcceptedSubjectReplayEvidence &
         readonly firstTargetId: CombatantId;
         readonly attack: BoundSupportedAttackActionOption;
         readonly fills: readonly BattleFill[];
+        readonly shovePushesBeforeDamage?: ReadonlyNonEmptyArray<BattleShovePushOutcome>;
+        readonly hordeBreakerDamage?: BattleHordeBreakerDamage;
         readonly hitUsesAfterDamage?: BattleAttackHitUsesAfterDamage;
         readonly deferredMarkedSecondary?: BattleDeferredMarkedSecondaryDamage;
         readonly events: readonly BattleAfterDamageEvent[];
@@ -1119,6 +1125,7 @@ export type BattleInterruptedProcedure = BattleAcceptedSubjectReplayEvidence &
       }
     | {
         readonly kind: "weaponMasteryCleave";
+        readonly primaryHitAfterHordeBreaker?: BattlePrimaryHitAfterHordeBreaker;
         readonly subject: BattleAttackHostSubject;
         readonly firstTargetId: CombatantId;
         readonly attack: BoundSupportedAttackActionOption;
@@ -1133,6 +1140,8 @@ export type BattleInterruptedProcedure = BattleAcceptedSubjectReplayEvidence &
         readonly attack: BoundSupportedAttackActionOption;
         readonly fills: readonly BattleFill[];
         /** The hit's work still to come once the follow-up attack is made. */
+        readonly hordeBreakerDamage?: BattleHordeBreakerDamage;
+        readonly shovePushesBeforeDamage?: ReadonlyNonEmptyArray<BattleShovePushOutcome>;
         readonly hitUsesAfterDamage?: BattleAttackHitUsesAfterDamage;
       }
     | {
@@ -1724,13 +1733,35 @@ export type BattleFollowUpAttackFrame = {
   >;
   readonly handledInterruptTrigger: BattleInterruptTrigger;
 };
+/** The admitted additional weapon attack, before its actual damage is known. */
+export type BattleHordeBreakerHit = {
+  readonly attack: BoundSupportedAttackActionOption;
+  readonly targetId: CombatantId;
+  readonly attackRollHoleId: BattleHoleId;
+  readonly hitAfterDamage: BattleAttackHitAfterDamage;
+  readonly parent: BattlePrimaryAttackFollowUp;
+};
+
+export type BattleHordeBreakerDamage = Omit<BattleHordeBreakerHit, "parent"> & {
+  readonly damageAmount: DamageAmount;
+};
+
 /** The primary attack's work after its damage, once its damage is dealt. */
 export type BattlePrimaryAttackFollowUp = {
   readonly subject: BattleAttackHostSubject;
   readonly firstTargetId: CombatantId;
   readonly attack: BoundSupportedAttackActionOption;
   readonly fills: readonly BattleFill[];
+  readonly shovePushesBeforeDamage?: ReadonlyNonEmptyArray<BattleShovePushOutcome>;
+  readonly hordeBreakerDamage?: BattleHordeBreakerDamage;
   readonly hitUsesAfterDamage?: BattleAttackHitUsesAfterDamage;
+};
+/** The primary hit's remaining work when Horde Breaker opens a Cleave attack. */
+export type BattlePrimaryHitAfterHordeBreaker = Omit<
+  BattlePrimaryAttackFollowUp,
+  "hordeBreakerDamage"
+> & {
+  readonly hitUsesAfterDamage: BattleAttackHitUsesAfterDamage;
 };
 export type BattleMarkedSecondaryAfterPrimaryFrame = {
   readonly kind: "markedSecondaryAfterPrimary";

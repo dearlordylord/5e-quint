@@ -1,3 +1,4 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
 // Bonus Action attacks: the Light property attack and the Martial Arts Bonus
 // Unarmed Strike, admitted here and resolved by the attack procedure.
 import * as Result from "effect/Result";

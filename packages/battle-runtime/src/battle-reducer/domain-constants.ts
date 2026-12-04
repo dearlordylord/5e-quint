@@ -550,6 +550,11 @@ export const HUNTERS_PREY_HORDE_BREAKER_TARGET_HOLE_ID = holeId(
 export const HUNTERS_PREY_HORDE_BREAKER_TARGET_HOLE_INSTANCE = holeInstanceKey(
   "battle:hunters-prey:horde-breaker:target",
 );
+export const HUNTERS_PREY_HORDE_BREAKER_TACTICAL_MASTER_HOLE_ID = holeId(
+  "battle:hunters-prey:horde-breaker:tactical-master",
+);
+export const HUNTERS_PREY_HORDE_BREAKER_TACTICAL_MASTER_HOLE_INSTANCE =
+  holeInstanceKey("battle:hunters-prey:horde-breaker:tactical-master");
 export const HUNTERS_PREY_HORDE_BREAKER_ATTACK_ROLL_HOLE_ID = holeId(
   "battle:hunters-prey:horde-breaker:attack-roll",
 );
