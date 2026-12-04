@@ -470,8 +470,8 @@
       "non-runtime": 12
     },
     "levelSixClassRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 8,
-      "catalog-only/dead-for-now": 5,
+      "catalog-installed-owner-evidence-present": 9,
+      "catalog-only/dead-for-now": 4,
       "non-runtime": 12
     },
     "levelSevenClassRowsByDisposition": {
@@ -540,11 +540,11 @@
       "character-creation or progression mechanic": 12
     },
     "allRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 677,
+      "catalog-installed-owner-evidence-present": 678,
       "non-runtime": 240,
       "class-progression-follow-up-required": 80,
       "catalog-installed-owner-evidence-required": 2,
-      "catalog-only/dead-for-now": 355,
+      "catalog-only/dead-for-now": 354,
       "missing-authored-runtime-closed": 11,
       "missing-authored-record": 82,
       "catalog-authored-review-required": 64
@@ -31142,23 +31142,30 @@
         "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
-        "state": "missing-authored-record"
+        "state": "authored-record-present",
+        "unitId": "barbarian_mindless_rage",
+        "sourceRecordPath": "packages/surface/content/barbarian_mindless_rage.json"
       },
       "catalogAdmission": {
-        "state": "not-installed",
+        "state": "installed",
         "unitId": "barbarian_mindless_rage"
       },
-      "unitProfileDisposition": "unsupported-profile",
-      "finalDisposition": "catalog-only/dead-for-now",
-      "battleReadinessClosure": {
-        "source": "unit-claim",
-        "kind": "outside-battle-runtime",
-        "owner": "future battle-runtime active Rage condition-immunity and enter-rage cleanup owner plus subclass feature admission owner",
-        "reason": "The existing Barbarian Rage owner supports activation, use-count spend, duration/extension, Bludgeoning/Piercing/Slashing Resistance, Rage Damage, Concentration break/prevention, and spellcasting restriction, but it does not admit subclass-gated Charmed/Frightened condition immunity or remove existing Charmed/Frightened active effects on entering Rage. Keep this not-installed row closed until a promoted owner consumes typed Surface facts for the selected Berserker feature, derives immunity from the active Rage occurrence, and performs condition cleanup without duplicating Rage state, condition state, subclass selection state, or authored-identity dispatch."
-      },
-      "ownerEvidence": [],
-      "nextAction": "The existing Barbarian Rage owner supports activation, use-count spend, duration/extension, Bludgeoning/Piercing/Slashing Resistance, Rage Damage, Concentration break/prevention, and spellcasting restriction, but it does not admit subclass-gated Charmed/Frightened condition immunity or remove existing Charmed/Frightened active effects on entering Rage. Keep this not-installed row closed until a promoted owner consumes typed Surface facts for the selected Berserker feature, derives immunity from the active Rage occurrence, and performs condition cleanup without duplicating Rage state, condition state, subclass selection state, or authored-identity dispatch.",
-      "battleReadinessStatus": "accepted-no-battle-effect"
+      "unitProfileDisposition": "supported-profile",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
+      "ownerEvidence": [
+        {
+          "owner": "Unit catalog/admission",
+          "evidence": "candidate Unit barbarian_mindless_rage is installed in srdUnitCollection",
+          "status": "catalog evidence"
+        },
+        {
+          "owner": "battle-runtime",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; GH570-BARBARIAN-MINDLESS-RAGE at packages/character-battle-runtime/src/mindless-rage-sdk-handoff.test.ts",
+          "status": "owner evidence present"
+        }
+      ],
+      "nextAction": "Owner-specific operational evidence is classified and present.",
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:classes:level-6:subclass-feature-grant:bard_magical_discoveries",

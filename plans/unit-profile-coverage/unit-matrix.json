@@ -43,14 +43,14 @@
   "generatedBy": "scripts/unit-profile-coverage-check.cjs",
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 566,
-      "numerator": 423,
-      "percent": "74.7%"
+      "denominator": 567,
+      "numerator": 424,
+      "percent": "74.8%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 654,
-      "numerator": 496,
-      "percent": "75.8%"
+      "denominator": 655,
+      "numerator": 497,
+      "percent": "75.9%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -59,62 +59,62 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 497
+      "value": 498
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 263,
-      "numerator": 251,
-      "percent": "95.4%"
+      "denominator": 265,
+      "numerator": 253,
+      "percent": "95.5%"
     },
     "profileClassificationCoverage": {
-      "denominator": 497,
-      "numerator": 497,
+      "denominator": 498,
+      "numerator": 498,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 184,
-      "numerator": 179,
+      "denominator": 186,
+      "numerator": 181,
       "percent": "97.3%"
     },
     "qntProofCoverage": {
-      "denominator": 184,
-      "numerator": 173,
-      "percent": "94%"
+      "denominator": 186,
+      "numerator": 175,
+      "percent": "94.1%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 230,
-      "numerator": 205,
-      "percent": "89.1%"
+      "denominator": 232,
+      "numerator": 207,
+      "percent": "89.2%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 230,
-      "numerator": 228,
+      "denominator": 232,
+      "numerator": 230,
       "percent": "99.1%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 247,
-      "numerator": 202,
-      "percent": "81.8%"
+      "denominator": 249,
+      "numerator": 204,
+      "percent": "81.9%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 184,
-      "numerator": 179,
+      "denominator": 186,
+      "numerator": 181,
       "percent": "97.3%"
     },
     "runtimeParityCoverage": {
-      "denominator": 184,
-      "numerator": 179,
+      "denominator": 186,
+      "numerator": 181,
       "percent": "97.3%"
     },
     "selectedIdentityReplayCoverage": {
-      "denominator": 225,
-      "numerator": 208,
-      "percent": "92.4%"
+      "denominator": 227,
+      "numerator": 210,
+      "percent": "92.5%"
     },
     "supportedProfileCoverage": {
-      "denominator": 424,
-      "numerator": 263,
-      "percent": "62%"
+      "denominator": 425,
+      "numerator": 265,
+      "percent": "62.4%"
     }
   },
   "metricSemantics": [
@@ -8849,19 +8849,89 @@
           "ownerPath": "packages/character-sheet-runtime/src/healing-rest-benefit.test.ts"
         }
       ]
+    },
+    {
+      "id": "unit-feature.ongoing-feature-condition-immunity",
+      "profileKind": "passive",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/mindless-rage.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/character-execution-admission.ts",
+        "packages/battle-runtime/src/battle-reducer/unit-features.ts",
+        "packages/battle-runtime/src/battle-reducer/ongoing-feature-condition-immunity.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-condition-effects-helpers.ts"
+      ],
+      "sourceBoundary": "Battle binds the earned feature to the character's authored Rage procedure. Rage entry ends Charmed and Frightened contributions and preserves independent siblings. Condition admission checks the same active Rage occurrence.",
+      "taskRefs": [
+        "GH570-BARBARIAN-MINDLESS-RAGE-QNT",
+        "GH570-BARBARIAN-MINDLESS-RAGE-RUNTIME"
+      ],
+      "title": "An earned feature grants condition immunity during its linked Ongoing Feature and ends those conditions on entry",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/mindless-rage-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/mindless-rage-sdk-handoff.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "unit-feature.weapon-mastery-vex",
+      "profileKind": "persistent-effect",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/weapon-mastery-vex-core.qnt",
+        "packages/battle-runtime/battle-runtime-end-of-turn-rider-expiration.qnt",
+        "packages/battle-runtime/battle-runtime-turn-order.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/weapon-mastery-uses.ts",
+        "packages/battle-runtime/src/battle-reducer/attack-roll.ts",
+        "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts"
+      ],
+      "sourceBoundary": "Battle admits the selected Vex weapon mastery; positive settled weapon damage to the hit creature creates a source-owned mark. The accepted matching creature attack roll spends it, and the shared turn lifecycle expires unspent marks at the end of the source’s next turn.",
+      "taskRefs": [
+        "GH529-WEAPON-MASTERY-VEX"
+      ],
+      "title": "Weapon Mastery Vex grants Advantage on the wielder’s next attack roll against the damaged creature before the end of the wielder’s next turn",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/battle-runtime/battle-runtime-weapon-mastery-vex-tests.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-attack-roll-mode-collector.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-hunters-prey.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-cunning-strike.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-opportunity-and-light-attacks.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "denominatorRule": "profile records with rules-kernel profile kinds and either QNT owners or explicit profile-obligation mappings; profile-local-semantic-core mappings require every mapped obligation to have a semantic-core QNT owner also named by the profile",
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 230,
-        "numerator": 205,
-        "percent": "89.1%"
+        "denominator": 232,
+        "numerator": 207,
+        "percent": "89.2%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 230,
-        "numerator": 228,
+        "denominator": 232,
+        "numerator": 230,
         "percent": "99.1%"
       }
     },
@@ -12892,6 +12962,40 @@
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/spell-slot-healing-caster-recovery.qnt"
         ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Mindless Rage ends Charmed and Frightened on entering its linked Rage and grants immunity during that occurrence"
+          }
+        ],
+        "profileId": "unit-feature.ongoing-feature-condition-immunity",
+        "profileKind": "passive",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/mindless-rage.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.FEATURE.WEAPON_MASTERY_VEX",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Weapon Mastery Vex grants Advantage on the wielder’s next attack roll against the damaged creature before the end of the wielder’s next turn"
+          }
+        ],
+        "profileId": "unit-feature.weapon-mastery-vex",
+        "profileKind": "persistent-effect",
+        "qntOwners": [
+          "packages/battle-runtime/battle-runtime-end-of-turn-rider-expiration.qnt",
+          "packages/battle-runtime/battle-runtime-turn-order.qnt",
+          "packages/shared-algebras/proofs/rule-core/weapon-mastery-vex-core.qnt"
+        ]
       }
     ],
     "sourceArtifacts": {
@@ -12902,9 +13006,9 @@
       "denominatorRule": "supported Unit ids with at least one rules-kernel-applicable profile",
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 247,
-          "numerator": 202,
-          "percent": "81.8%"
+          "denominator": 249,
+          "numerator": 204,
+          "percent": "81.9%"
         }
       },
       "units": [
@@ -13303,6 +13407,28 @@
             }
           ],
           "unitId": "barbarian_instinctive_pounce"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Mindless Rage ends Charmed and Frightened on entering its linked Rage and grants immunity during that occurrence"
+                }
+              ],
+              "profileId": "unit-feature.ongoing-feature-condition-immunity",
+              "profileKind": "passive",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/mindless-rage.qnt"
+              ]
+            }
+          ],
+          "unitId": "barbarian_mindless_rage"
         },
         {
           "joinStatus": "mapped-open",
@@ -16662,6 +16788,30 @@
             }
           ],
           "unitId": "mastery_topple"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.FEATURE.WEAPON_MASTERY_VEX",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Weapon Mastery Vex grants Advantage on the wielder’s next attack roll against the damaged creature before the end of the wielder’s next turn"
+                }
+              ],
+              "profileId": "unit-feature.weapon-mastery-vex",
+              "profileKind": "persistent-effect",
+              "qntOwners": [
+                "packages/battle-runtime/battle-runtime-end-of-turn-rider-expiration.qnt",
+                "packages/battle-runtime/battle-runtime-turn-order.qnt",
+                "packages/shared-algebras/proofs/rule-core/weapon-mastery-vex-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "mastery_vex"
         },
         {
           "joinStatus": "covered",
@@ -25318,6 +25468,38 @@
         "unit-feature.spell-slot-healing-caster-recovery"
       ],
       "taskId": "GH572-CLERIC-BLESSED-HEALER-RUNTIME"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The focused Quint run-block examples distinguish Rage entry, sustaining, and expiry for both conditions.",
+      "profileIds": [
+        "unit-feature.ongoing-feature-condition-immunity"
+      ],
+      "taskId": "GH570-BARBARIAN-MINDLESS-RAGE-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "The selected Berserker SDK replay and focused condition tests prove normal cast and Rage routes, suppression, and retention of independent Concentration effects.",
+      "profileIds": [
+        "unit-feature.ongoing-feature-condition-immunity"
+      ],
+      "taskId": "GH570-BARBARIAN-MINDLESS-RAGE-RUNTIME"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "Four verified Quint examples cover positive damage and mastery gating, attacker and target scoping, accepted-roll consumption and re-earning, and expiry after an off-turn attack for sources who waited or already acted.",
+      "profileIds": [
+        "unit-feature.weapon-mastery-vex"
+      ],
+      "taskId": "GH529-WEAPON-MASTERY-VEX"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Focused Battle witnesses cover positive mastered damage, target-scoped Advantage and accepted-roll consumption, saved Cunning Strike and Horde Breaker continuations, and off-turn Opportunity Attack expiry. Deterministic selected-identity replay exercises the published Shortsword mastery, and a focused MCP roundtrip reopens the pending Horde Breaker damage while retaining its earned Vex mark.",
+      "profileIds": [
+        "unit-feature.weapon-mastery-vex"
+      ],
+      "taskId": "GH529-WEAPON-MASTERY-VEX"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -25386,17 +25568,17 @@
         "unsupportedOrOtherUnits": 79
       },
       {
-        "executableUnitDenominator": 139,
-        "installedUnitDenominator": 139,
+        "executableUnitDenominator": 140,
+        "installedUnitDenominator": 140,
         "kind": "class_feature",
         "label": "Class-feature Units",
-        "profileFactDenominator": 197,
+        "profileFactDenominator": 198,
         "profileSubsetSupportedUnits": 10,
         "selectedIdentityDeferredNonApplicableUnits": 0,
-        "selectedIdentityReplayDenominator": 102,
+        "selectedIdentityReplayDenominator": 103,
         "selectedIdentityReplayGapUnits": 6,
-        "selectedIdentityReplayWitnessUnits": 96,
-        "supportedProfileUnits": 127,
+        "selectedIdentityReplayWitnessUnits": 97,
+        "supportedProfileUnits": 128,
         "unsupportedOrOtherUnits": 2
       }
     ]
@@ -27475,6 +27657,75 @@
       ],
       "sourceRecordPath": "packages/surface/content/barbarian_frenzy.json",
       "unitId": "barbarian_frenzy"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "unit-feature.ongoing-feature-condition-immunity"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
+        ],
+        "supportedMechanics": [
+          "Path of the Berserker grants Mindless Rage at Barbarian level 6.",
+          "Entering the character's Rage ends Charmed and Frightened on that character.",
+          "New Charmed and Frightened condition applications are prevented while that Rage remains active."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/character-battle-runtime/src/mindless-rage-sdk-handoff.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH570-BARBARIAN-MINDLESS-RAGE"
+        },
+        {
+          "ownerPath": "packages/character-battle-runtime/src/mindless-rage-sdk-handoff.test.ts",
+          "tag": "selected-identity-replay",
+          "taskId": "GH570-BARBARIAN-MINDLESS-RAGE"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [
+        {
+          "id": "unit-feature.ongoing-feature-condition-immunity",
+          "profileKind": "passive",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/mindless-rage.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/character-execution-admission.ts",
+            "packages/battle-runtime/src/battle-reducer/unit-features.ts",
+            "packages/battle-runtime/src/battle-reducer/ongoing-feature-condition-immunity.ts",
+            "packages/battle-runtime/src/battle-reducer/spell-condition-effects-helpers.ts"
+          ],
+          "sourceBoundary": "Battle binds the earned feature to the character's authored Rage procedure. Rage entry ends Charmed and Frightened contributions and preserves independent siblings. Condition admission checks the same active Rage occurrence.",
+          "taskRefs": [
+            "GH570-BARBARIAN-MINDLESS-RAGE-QNT",
+            "GH570-BARBARIAN-MINDLESS-RAGE-RUNTIME"
+          ],
+          "title": "An earned feature grants condition immunity during its linked Ongoing Feature and ends those conditions on entry",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/mindless-rage-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/mindless-rage-sdk-handoff.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/barbarian_mindless_rage.json",
+      "unitId": "barbarian_mindless_rage"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
@@ -38737,20 +38988,72 @@
         "status": "installed"
       },
       "claim": {
-        "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future target-bound next-attack Advantage mastery owner",
-          "reason": "A future owner must gate Vex on an unlocked mastery for a weapon hit that deals damage, grant Advantage only on the wielder's next attack roll against that same creature, consume it on that attack, and expire it at the end of the wielder's next turn without authored-identity dispatch."
-        },
-        "futureProfileOwner": "future target-bound next-attack Advantage mastery owner",
-        "reason": "Vex is authored and installed, but Battle admission rejects its target-bound next-attack Advantage mechanics because no promoted runtime profile owns their creation, consumption, and expiration.",
-        "tag": "unsupported-profile"
+        "profileIds": [
+          "unit-feature.weapon-mastery-vex"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
+        ],
+        "tag": "supported-profile"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [],
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/weapon-mastery-vex-selected-identity.mbt.test.ts",
+          "tag": "selected-identity-replay",
+          "taskId": "weapon-mastery-vex"
+        },
+        {
+          "ownerPath": "packages/battle-runtime/src/procedure-admission/weapon-mastery.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH529-WEAPON-MASTERY-VEX"
+        }
+      ],
       "executableMechanics": true,
       "kind": "mastery",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "unit-feature.weapon-mastery-vex",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/weapon-mastery-vex-core.qnt",
+            "packages/battle-runtime/battle-runtime-end-of-turn-rider-expiration.qnt",
+            "packages/battle-runtime/battle-runtime-turn-order.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/weapon-mastery-uses.ts",
+            "packages/battle-runtime/src/battle-reducer/attack-roll.ts",
+            "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts"
+          ],
+          "sourceBoundary": "Battle admits the selected Vex weapon mastery; positive settled weapon damage to the hit creature creates a source-owned mark. The accepted matching creature attack roll spends it, and the shared turn lifecycle expires unspent marks at the end of the source’s next turn.",
+          "taskRefs": [
+            "GH529-WEAPON-MASTERY-VEX"
+          ],
+          "title": "Weapon Mastery Vex grants Advantage on the wielder’s next attack roll against the damaged creature before the end of the wielder’s next turn",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/battle-runtime/battle-runtime-weapon-mastery-vex-tests.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-attack-roll-mode-collector.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-hunters-prey.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-cunning-strike.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-opportunity-and-light-attacks.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/mastery_vex.json",
       "unitId": "mastery_vex"
     },

@@ -56,9 +56,9 @@ These counts describe the current runtime/catalog state of mined rows. They are 
 | Disposition | Rows |
 | --- | ---: |
 | catalog-authored-review-required | 52 |
-| catalog-installed-owner-evidence-present | 667 |
+| catalog-installed-owner-evidence-present | 668 |
 | catalog-installed-owner-evidence-required | 1 |
-| catalog-only/dead-for-now | 341 |
+| catalog-only/dead-for-now | 340 |
 | class-progression-follow-up-required | 51 |
 | missing-authored-record | 60 |
 | missing-authored-runtime-closed | 11 |
@@ -68,8 +68,8 @@ These counts describe the current runtime/catalog state of mined rows. They are 
 
 | Catalog state | Rows |
 | --- | ---: |
-| installed | 1109 |
-| not-installed | 266 |
+| installed | 1110 |
+| not-installed | 265 |
 
 ### Unit Profile Disposition
 
@@ -77,15 +77,15 @@ These counts describe the current runtime/catalog state of mined rows. They are 
 | --- | ---: |
 | not-recorded | 174 |
 | profile-subset-supported | 140 |
-| supported-profile | 394 |
-| unsupported-profile | 667 |
+| supported-profile | 395 |
+| unsupported-profile | 666 |
 
 ### Battle Readiness Snapshot
 
 | Battle readiness status | Rows |
 | --- | ---: |
-| accepted | 663 |
-| accepted-no-battle-effect | 548 |
+| accepted | 664 |
+| accepted-no-battle-effect | 547 |
 | battle-runtime-required | 60 |
 | owner-evidence-required | 104 |
 
@@ -955,7 +955,7 @@ These counts separate class-list rows from unique Spell Definition identities. A
 | Sorcerer level 6 feature table row | level-6 | character-level | character-creation or progression mechanic | `class_sorcerer` | `.references/srd-5.2.1/classes.md:7347` |  | present |  |  | installed | unsupported-profile | non-runtime | accepted-no-battle-effect | not-recorded | No runtime work; keep classification as explicit closure. |
 | Warlock level 6 feature table row | level-6 | character-level | character-creation or progression mechanic | `class_warlock` | `.references/srd-5.2.1/classes.md:8809` |  | present |  |  | installed | unsupported-profile | non-runtime | accepted-no-battle-effect | not-recorded | No runtime work; keep classification as explicit closure. |
 | Wizard level 6 feature table row | level-6 | character-level | character-creation or progression mechanic | `class_wizard` | `.references/srd-5.2.1/classes.md:9966` |  | present |  |  | installed | unsupported-profile | non-runtime | accepted-no-battle-effect | not-recorded | No runtime work; keep classification as explicit closure. |
-| Barbarian Mindless Rage | level-6 | character-level | subclass feature | `barbarian_mindless_rage` | `.references/srd-5.2.1/classes.md:359` |  | present |  |  | not-installed | unsupported-profile | catalog-only/dead-for-now | accepted-no-battle-effect | outside-battle-runtime: future battle-runtime active Rage condition-immunity and enter-rage cleanup owner plus subclass feature admission owner | The existing Barbarian Rage owner supports activation, use-count spend, duration/extension, Bludgeoning/Piercing/Slashing Resistance, Rage Damage, Concentration break/prevention, and spellcasting restriction, but it does not admit subclass-gated Charmed/Frightened condition immunity or remove existing Charmed/Frightened active effects on entering Rage. Keep this not-installed row closed until a promoted owner consumes typed Surface facts for the selected Berserker feature, derives immunity from the active Rage occurrence, and performs condition cleanup without duplicating Rage state, condition state, subclass selection state, or authored-identity dispatch. |
+| Barbarian Mindless Rage | level-6 | character-level | subclass feature | `barbarian_mindless_rage` | `.references/srd-5.2.1/classes.md:359` |  | present |  |  | installed | supported-profile | catalog-installed-owner-evidence-present | accepted | not-recorded | Owner-specific operational evidence is classified and present. |
 | Bard Magical Discoveries | level-6 | character-level | subclass feature | `bard_magical_discoveries` | `.references/srd-5.2.1/classes.md:1737` |  | present |  |  | installed | supported-profile | catalog-installed-owner-evidence-present | accepted | character-fact-and-runtime-detached-split: character-creation.chosen-prepared-spell-access | Owner-specific operational evidence is classified and present. |
 | Cleric Blessed Healer | level-6 | character-level | subclass feature | `cleric_blessed_healer` | `.references/srd-5.2.1/classes.md:3005` |  | present |  |  | installed | supported-profile | catalog-installed-owner-evidence-present | accepted | not-recorded | Owner-specific operational evidence is classified and present. |
 | Druid Natural Recovery | level-6 | character-level | subclass feature | `druid_natural_recovery` | `.references/srd-5.2.1/classes.md:4536` |  | present |  |  | installed | supported-profile | catalog-installed-owner-evidence-present | accepted | not-recorded | Owner-specific operational evidence is classified and present. |

@@ -1,20 +1,20 @@
 {
   "summary": {
-    "total": 214,
-    "covered": 201,
-    "open": 6,
+    "total": 219,
+    "covered": 203,
+    "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 171,
+      "battle": 174,
       "character-creation": 20,
-      "character-sheet": 18,
+      "character-sheet": 20,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 201,
+      "covered": 203,
       "needs-qnt-owner": 5,
-      "needs-parity-witness": 1,
+      "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
       "boundary-only": 5,
       "unsupported-by-admission": 2
@@ -559,7 +559,6 @@
       "profiles": [],
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/unit-feature-pool-cost-core.qnt",
-        "packages/shared-algebras/proofs/rule-core/second-wind-heroic-inspiration.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-action-count-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-rage-reckless-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-attack-rider-core.qnt",
@@ -614,7 +613,9 @@
         "packages/battle-runtime/battle-runtime-fighter-rage-resistances.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-initiative-activation-movement-core.qnt",
         "packages/shared-algebras/proofs/rule-core/ongoing-feature-fly-speed-grant-core.qnt",
-        "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core.qnt"
+        "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/second-wind-heroic-inspiration.qnt",
+        "packages/shared-algebras/proofs/rule-core/unit-feature-weapon-damage-dice-roll-choice-core.qnt"
       ],
       "runtime": "battle",
       "runtimeOwners": [
@@ -3095,7 +3096,8 @@
         "packages/shared-algebras/proofs/rule-core/unit-feature-archery-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-reaction-reduction-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-martial-arts-core.qnt",
-        "packages/shared-algebras/proofs/rule-core/unit-feature-brutal-strike-core.qnt"
+        "packages/shared-algebras/proofs/rule-core/unit-feature-brutal-strike-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/unit-feature-weapon-damage-dice-roll-choice-core.qnt"
       ],
       "reason": "The attack-roll-damage-dice core also owns Two-Handed attack hand requirements. The weapon-grip contract witnesses holding a Two-Handed weapon in one hand, rejecting its attack (including a stale advertised subject), and admitting its attack after taking the existing two-handed grip. Other mapped MBT scopes retain their existing attack/damage coverage. The deterministic range replay compares the production ranged-attack frontier and Action cost with the same attack-damage semantic owner; other mapped witnesses retain their existing coverage.",
       "runtime": "battle",
@@ -4231,6 +4233,25 @@
         ".references/srd-5.2.1/character-origins.md#Elf"
       ],
       "title": "Character Sheet Hit Point healing, Short Rest, Long Rest, interruption, and Hit Point Dice transitions"
+    },
+    {
+      "id": "SHEET.HP.STABLE_RECOVERY",
+      "kind": "state-transition",
+      "profiles": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/stable-recovery.qnt"
+      ],
+      "reason": "Quint checks the elapsed threshold and cancellation by damage or healing. Existing runtime tests exercise time advancement; a QNT-derived replay can compare the formal threshold with Character Sheet settlement.",
+      "runtime": "character-sheet",
+      "runtimeOwners": [
+        "packages/shared-algebras/src/stable-recovery-algebra.ts",
+        "packages/character-sheet-runtime/src/hit-points.ts"
+      ],
+      "status": "needs-parity-witness",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/playing-the-game.md#Stabilizing a Character"
+      ],
+      "title": "Stable character regains 1 Hit Point after its uninterrupted 1d4-hour interval"
     },
     {
       "id": "SHEET.HIT_POINTS.MAXIMUM_DERIVATION",
@@ -7923,6 +7944,108 @@
         ".references/srd-5.2.1/classes.md#Level 6: Blessed Healer"
       ],
       "title": "Prayer of Healing triggers Blessed Healer only from actual spell healing of another recipient"
+    },
+    {
+      "id": "SHEET.SPELL_ACCESS.FAITHFUL_STEED",
+      "kind": "state-transition",
+      "parityWitnesses": [],
+      "profiles": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/faithful-steed.qnt"
+      ],
+      "reason": "The formal Paladin level 5 grant supplies one source-and-spell keyed cast through existing resource and rest owners. Authored grant, Sheet and SDK admission, and runtime parity evidence remain open. Find Steed companion execution belongs to its own owner.",
+      "runtime": "character-sheet",
+      "runtimeOwners": [],
+      "status": "needs-parity-witness",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/classes.md#Level 5: Faithful Steed"
+      ],
+      "title": "Faithful Steed grants always-prepared Find Steed and one slot-free cast per Long Rest"
+    },
+    {
+      "id": "BATTLE.FEATURE.TURN_UNDEAD",
+      "kind": "state-transition",
+      "profiles": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/turn-undead.qnt"
+      ],
+      "reason": "The rule core models one admitted nonempty use, the associated per-target Wisdom saves, linked effects and ending causes, and the optional Sear dice shared across failed targets. The authored Turn Undead and Sear executions, exact Battle continuation and an earned Cleric SDK witness are pending; whether a deliberately empty selection spends a use remains unresolved.",
+      "runtime": "battle",
+      "runtimeOwners": [],
+      "status": "needs-parity-witness",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/classes.md#Level 2: Channel Divinity",
+        ".references/srd-5.2.1/classes.md#Level 5: Sear Undead"
+      ],
+      "title": "Turn Undead spends Channel Divinity and applies linked failed-save effects, with Sear Undead damage from that use exempt from ending them"
+    },
+    {
+      "id": "BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/character-battle-runtime/src/mindless-rage-sdk-handoff.test.ts"
+        }
+      ],
+      "profiles": ["unit-feature.ongoing-feature-condition-immunity"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/mindless-rage.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/character-execution-admission.ts",
+        "packages/battle-runtime/src/battle-reducer/unit-features.ts",
+        "packages/battle-runtime/src/battle-reducer/ongoing-feature-condition-immunity.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-condition-effects-helpers.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/classes.md#Level 6: Mindless Rage",
+        ".references/srd-5.2.1/playing-the-game.md#Immunity"
+      ],
+      "title": "Mindless Rage ends Charmed and Frightened on entering its linked Rage and grants immunity during that occurrence"
+    },
+    {
+      "id": "BATTLE.FEATURE.WEAPON_MASTERY_VEX",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-attack-roll-mode-collector.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-hunters-prey.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-cunning-strike.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-opportunity-and-light-attacks.test.ts"
+        }
+      ],
+      "profiles": ["unit-feature.weapon-mastery-vex"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/weapon-mastery-vex-core.qnt",
+        "packages/battle-runtime/battle-runtime-end-of-turn-rider-expiration.qnt",
+        "packages/battle-runtime/battle-runtime-turn-order.qnt"
+      ],
+      "reason": "Quint and focused Battle witnesses cover selected mastery, positive creature damage, source and creature scoped consumption, continuation-owned Cunning Strike and Horde Breaker, and the shared end-of-source-next-turn deadline, including off-turn Opportunity Attacks.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/weapon-mastery-uses.ts",
+        "packages/battle-runtime/src/battle-reducer/attack-roll.ts",
+        "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/equipment.md#Vex",
+        ".references/srd-5.2.1/equipment.md#Mastery Properties"
+      ],
+      "title": "Weapon Mastery Vex grants Advantage on the wielder’s next attack roll against the damaged creature before the end of the wielder’s next turn"
     }
   ],
   "battleHoleFrontier": [
@@ -11441,6 +11564,14 @@
         "SHEET.SPELL_REST_BENEFIT.CASTER_RECOVERY"
       ],
       "profileId": "unit-feature.spell-slot-healing-caster-recovery"
+    },
+    {
+      "obligationIds": ["BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY"],
+      "profileId": "unit-feature.ongoing-feature-condition-immunity"
+    },
+    {
+      "obligationIds": ["BATTLE.FEATURE.WEAPON_MASTERY_VEX"],
+      "profileId": "unit-feature.weapon-mastery-vex"
     }
   ],
   "qntOwnerRoles": [
@@ -12097,7 +12228,10 @@
     },
     {
       "evidence": "packages/battle-runtime/battle-runtime-turn-order.qnt is current QNT proof evidence for Alert Initiative Swap feature profile joins; it is not a generator semantic core while its run blocks remain colocated.",
-      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "obligationIds": [
+        "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+        "BATTLE.FEATURE.WEAPON_MASTERY_VEX"
+      ],
       "ownerPath": "packages/battle-runtime/battle-runtime-turn-order.qnt",
       "profileScopes": [
         {
@@ -12473,9 +12607,9 @@
       "role": "semantic-core"
     },
     {
-      "evidence": "Shared Long Rest method admission, base duration, and interruption extension.",
-      "obligationIds": ["SHEET.HP_REST_HIT_DICE.TRANSITIONS"],
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/long-rest-timing.qnt",
+      "evidence": "Models the SRD 5.2.1 Stable 1d4-hour recovery threshold and composes with the Zero-HP Lifecycle and Hit Point Recovery semantic owners.",
+      "obligationIds": ["SHEET.HP.STABLE_RECOVERY"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stable-recovery.qnt",
       "role": "semantic-core"
     },
     {
@@ -12786,7 +12920,7 @@
       "role": "semantic-core"
     },
     {
-      "evidence": "packages/shared-algebras/proofs/rule-core/unit-feature-attack-rider-core.qnt is the covered obligation QNT owner carrying Sneak Attack, Champion Improved Critical, Savage Attacker, and miss-to-hit replacement attack facts without importing authored Unit catalog rows.",
+      "evidence": "Owns Sneak Attack, Champion Critical thresholds, Great Weapon Fighting damage dice, and miss-to-hit replacement. The Archery and Savage Attacker procedures have separate semantic cores.",
       "obligationIds": [
         "BATTLE.DAMAGE.ATTACK_BRANCHES",
         "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"
@@ -12808,10 +12942,6 @@
         {
           "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
           "profileId": "unit-feature.weapon-critical-range-19"
-        },
-        {
-          "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
-          "profileId": "unit-feature.weapon-damage-dice-roll-choice"
         }
       ],
       "role": "semantic-core"
@@ -13017,12 +13147,6 @@
       "evidence": "packages/shared-algebras/proofs/rule-core/hit-point-recovery-examples.qnt is assessed generator-readiness proofOnly example evidence for Hit Point recovery.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/hit-point-recovery-examples.qnt",
-      "role": "proof-only"
-    },
-    {
-      "evidence": "Long Rest timing examples cover earned Trance, ordinary rest, and interruption extension.",
-      "obligationIds": [],
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/long-rest-timing-examples.qnt",
       "role": "proof-only"
     },
     {
@@ -14274,7 +14398,10 @@
     },
     {
       "evidence": "Focused end-of-turn active-effect rider expiration owner.",
-      "obligationIds": ["BATTLE.SPELL.AFTER_HIT_DAMAGE_RIDERS"],
+      "obligationIds": [
+        "BATTLE.FEATURE.WEAPON_MASTERY_VEX",
+        "BATTLE.SPELL.AFTER_HIT_DAMAGE_RIDERS"
+      ],
       "ownerPath": "packages/battle-runtime/battle-runtime-end-of-turn-rider-expiration.qnt",
       "role": "semantic-core"
     },
@@ -15769,6 +15896,87 @@
       "evidence": "Focused examples exercise spell slot levels and eligibility for caster recovery.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-slot-healing-caster-recovery-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Derives the earned Faithful Steed always-prepared Spell Access and initializes its source-and-spell keyed pool once.",
+      "obligationIds": ["SHEET.SPELL_ACCESS.FAITHFUL_STEED"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/faithful-steed.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Three examples cover Paladin-level admission, ordinary Spell Slot coexistence, per-source free-cast spend and exhaustion, rederivation, and Short Rest and Long Rest outcomes.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/faithful-steed-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Models Turn Undead action and resource payment, the linked per-target effect, and Sear damage on the same admitted use.",
+      "obligationIds": ["BATTLE.FEATURE.TURN_UNDEAD"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/turn-undead.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for mixed Wisdom outcomes, target and use admission, shared Sear dice and effect ending.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/turn-undead-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Shared Long Rest method admission, base duration, and interruption extension.",
+      "obligationIds": ["SHEET.HP_REST_HIT_DICE.TRANSITIONS"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/long-rest-timing.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Long Rest timing examples cover earned Trance, ordinary rest, and interruption extension.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/long-rest-timing-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "packages/shared-algebras/proofs/rule-core/unit-feature-weapon-damage-dice-roll-choice-core.qnt owns Savage Attacker damage-dice roll choice, eligibility, and composition with critical damage, Great Weapon Fighting, and target adjustments.",
+      "obligationIds": [
+        "BATTLE.DAMAGE.ATTACK_BRANCHES",
+        "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"
+      ],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-weapon-damage-dice-roll-choice-core.qnt",
+      "profileScopes": [
+        {
+          "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+          "profileId": "unit-feature.weapon-damage-dice-roll-choice"
+        }
+      ],
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "The earned Mindless Rage condition immunity and condition ending depend on the linked canonical Rage occurrence and its admitted entry.",
+      "obligationIds": ["BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/mindless-rage.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block examples cover immunity, unrelated conditions, rejected entry, extension, early ending, and permanent ending on entering Rage.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/mindless-rage-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "The ordinary Battle Rage turn lifecycle witnesses immunity through the next turn and expiry without restoring ended conditions.",
+      "obligationIds": [],
+      "ownerPath": "packages/battle-runtime/battle-runtime-rage-lifecycle-tests.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Vex mastery damage eligibility, matching targets, accepted Attack Roll consumption and replacement of the mark are independent of catalog identity.",
+      "obligationIds": ["BATTLE.FEATURE.WEAPON_MASTERY_VEX"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-mastery-vex-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Four executable Quint examples qualify Vex grant, matching-roll spend, re-earning and off-turn expiration.",
+      "obligationIds": [],
+      "ownerPath": "packages/battle-runtime/battle-runtime-weapon-mastery-vex-tests.qnt",
       "role": "proof-only"
     }
   ],
@@ -17376,6 +17584,16 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/faithful-steed-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/faithful-steed.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/feat-grant-occurrences-examples.qnt",
       "role": "proof-only"
     },
@@ -17507,6 +17725,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/marked-creature-disclosure-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/mindless-rage-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/mindless-rage.qnt",
       "role": "semantic-core"
     },
     {
@@ -17886,6 +18114,17 @@
       "role": "semantic-core"
     },
     {
+      "category": "proof-only-example",
+      "classification": "exempt",
+      "evidence": "Focused examples for the registered Stable recovery semantic core.",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stable-recovery-examples.qnt"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stable-recovery.qnt",
+      "role": "semantic-core"
+    },
+    {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/starting-currency-finalization.qnt",
       "role": "semantic-core"
@@ -18063,6 +18302,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/turn-start-lifecycle-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/turn-undead-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/turn-undead.qnt",
       "role": "semantic-core"
     },
     {
@@ -18392,6 +18641,11 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-weapon-damage-dice-roll-choice-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-zero-hit-point-core-examples.qnt",
       "role": "proof-only"
     },
@@ -18433,6 +18687,11 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-mastery-reselection.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-mastery-vex-core.qnt",
       "role": "semantic-core"
     },
     {
@@ -19033,7 +19292,7 @@
       "qntOwners": [
         {
           "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
-          "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-attack-rider-core.qnt",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-weapon-damage-dice-roll-choice-core.qnt",
           "role": "semantic-core"
         }
       ]
@@ -19537,7 +19796,6 @@
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/unit-feature-pool-cost-core.qnt",
-        "packages/shared-algebras/proofs/rule-core/second-wind-heroic-inspiration.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-action-count-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-rage-reckless-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-attack-rider-core.qnt",
@@ -19572,7 +19830,9 @@
         "packages/battle-runtime/battle-runtime-fighter-rage-resistances.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-initiative-activation-movement-core.qnt",
         "packages/shared-algebras/proofs/rule-core/ongoing-feature-fly-speed-grant-core.qnt",
-        "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core.qnt"
+        "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/second-wind-heroic-inspiration.qnt",
+        "packages/shared-algebras/proofs/rule-core/unit-feature-weapon-damage-dice-roll-choice-core.qnt"
       ],
       "status": "generation-subset-clean"
     },
@@ -21562,7 +21822,8 @@
         "packages/shared-algebras/proofs/rule-core/unit-feature-archery-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-reaction-reduction-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-martial-arts-core.qnt",
-        "packages/shared-algebras/proofs/rule-core/unit-feature-brutal-strike-core.qnt"
+        "packages/shared-algebras/proofs/rule-core/unit-feature-brutal-strike-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/unit-feature-weapon-damage-dice-roll-choice-core.qnt"
       ],
       "status": "generation-subset-clean"
     },
@@ -24469,6 +24730,116 @@
         "packages/shared-algebras/proofs/rule-core/spell-slot-healing-caster-recovery.qnt"
       ],
       "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "import",
+        "variant",
+        "record",
+        "constant-val",
+        "pure-def",
+        "int",
+        "comparison",
+        "if-expression",
+        "pattern-match",
+        "membership"
+      ],
+      "obligationId": "SHEET.SPELL_ACCESS.FAITHFUL_STEED",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/faithful-steed-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/faithful-steed.qnt"
+      ],
+      "status": "semantic-core-candidate"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "variant",
+        "record",
+        "set",
+        "pure-def",
+        "constant-val",
+        "all-block",
+        "bool",
+        "boolean-connective",
+        "int",
+        "comparison",
+        "pattern-match",
+        "if-expression",
+        "let-binding",
+        "import",
+        "list",
+        "fold",
+        "forall",
+        "size",
+        "arithmetic"
+      ],
+      "obligationId": "BATTLE.FEATURE.TURN_UNDEAD",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/turn-undead-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/turn-undead.qnt"
+      ],
+      "status": "semantic-core-candidate"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "import",
+        "variant",
+        "pure-def",
+        "if-expression",
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "set",
+        "filter"
+      ],
+      "obligationId": "BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/mindless-rage-examples.qnt",
+        "packages/battle-runtime/battle-runtime-rage-lifecycle-tests.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/mindless-rage.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "all-block",
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "constant-val",
+        "exists",
+        "filter",
+        "if-expression",
+        "import",
+        "int",
+        "pattern-match",
+        "pure-def",
+        "record",
+        "record-update",
+        "set",
+        "set-operators",
+        "variant"
+      ],
+      "obligationId": "BATTLE.FEATURE.WEAPON_MASTERY_VEX",
+      "proofOnly": [
+        "packages/battle-runtime/battle-runtime-turn-order.qnt",
+        "packages/battle-runtime/battle-runtime-weapon-mastery-vex-tests.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/weapon-mastery-vex-core.qnt",
+        "packages/battle-runtime/battle-runtime-end-of-turn-rider-expiration.qnt"
+      ],
+      "status": "semantic-core-candidate"
     }
   ],
   "generatorReadinessBacklog": [],
@@ -24887,6 +25258,7 @@
     "unit-feature.metamagic-missed-spell-attack-reroll",
     "unit-feature.monk-focus-battle-options",
     "unit-feature.ongoing-feature-activation-movement-rider",
+    "unit-feature.ongoing-feature-condition-immunity",
     "unit-feature.ongoing-feature-fly-speed-grant",
     "unit-feature.ongoing-feature-size-change",
     "unit-feature.open-hand-technique",
@@ -24919,6 +25291,7 @@
     "unit-feature.weapon-mastery-sap",
     "unit-feature.weapon-mastery-slow",
     "unit-feature.weapon-mastery-topple",
+    "unit-feature.weapon-mastery-vex",
     "unit-feature.zero-hit-point-replacement"
   ]
 }

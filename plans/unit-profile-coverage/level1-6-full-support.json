@@ -6299,7 +6299,7 @@
   "generatedBy": "scripts/unit-profile-coverage-check.cjs",
   "groups": [
     {
-      "count": 190,
+      "count": 191,
       "description": "An executable Unit profile exists for this strict accounting scope.",
       "status": "supported-profile",
       "unitIds": [
@@ -6314,6 +6314,7 @@
         "barbarian_extra_attack",
         "barbarian_fast_movement",
         "barbarian_frenzy",
+        "barbarian_mindless_rage",
         "barbarian_primal_knowledge",
         "barbarian_rage",
         "barbarian_reckless_attack",
@@ -6635,24 +6636,24 @@
       "numerator": 816,
       "percent": "100%",
       "rowsByStatus": {
-        "accepted": 526,
-        "accepted-no-battle-effect": 290
+        "accepted": 527,
+        "accepted-no-battle-effect": 289
       }
     },
     "rulesKernelCoveredProfileJoin": {
-      "denominator": 130,
-      "numerator": 118,
+      "denominator": 131,
+      "numerator": 119,
       "percent": "90.8%"
     },
     "rulesKernelProfileJoin": {
-      "denominator": 130,
-      "numerator": 130,
+      "denominator": 131,
+      "numerator": 131,
       "percent": "100%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 188,
-      "numerator": 149,
-      "percent": "79.3%"
+      "denominator": 189,
+      "numerator": 150,
+      "percent": "79.4%"
     },
     "strictFinalSupport": {
       "denominator": 294,
@@ -6660,13 +6661,13 @@
       "percent": "100%"
     },
     "strictRuntimeProfileSupport": {
-      "denominator": 281,
-      "numerator": 190,
-      "percent": "67.6%"
+      "denominator": 282,
+      "numerator": 191,
+      "percent": "67.7%"
     },
     "strictTargetClosure": {
-      "denominator": 281,
-      "numerator": 281,
+      "denominator": 282,
+      "numerator": 282,
       "percent": "100%"
     }
   },
@@ -6698,49 +6699,6 @@
       }
     ],
     "noMatrixSrdPressure": [
-      {
-        "inventoryAccounting": [
-          {
-            "battleReadinessClosure": {
-              "kind": "outside-battle-runtime",
-              "owner": "future battle-runtime active Rage condition-immunity and enter-rage cleanup owner plus subclass feature admission owner",
-              "reason": "The existing Barbarian Rage owner supports activation, use-count spend, duration/extension, Bludgeoning/Piercing/Slashing Resistance, Rage Damage, Concentration break/prevention, and spellcasting restriction, but it does not admit subclass-gated Charmed/Frightened condition immunity or remove existing Charmed/Frightened active effects on entering Rage. Keep this not-installed row closed until a promoted owner consumes typed Surface facts for the selected Berserker feature, derives immunity from the active Rage occurrence, and performs condition cleanup without duplicating Rage state, condition state, subclass selection state, or authored-identity dispatch.",
-              "source": "unit-claim",
-              "state": "recorded"
-            },
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "concept": "Barbarian Mindless Rage",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "levelBand": "level-6",
-            "nextAction": "The existing Barbarian Rage owner supports activation, use-count spend, duration/extension, Bludgeoning/Piercing/Slashing Resistance, Rage Damage, Concentration break/prevention, and spellcasting restriction, but it does not admit subclass-gated Charmed/Frightened condition immunity or remove existing Charmed/Frightened active effects on entering Rage. Keep this not-installed row closed until a promoted owner consumes typed Surface facts for the selected Berserker feature, derives immunity from the active Rage occurrence, and performs condition cleanup without duplicating Rage state, condition state, subclass selection state, or authored-identity dispatch.",
-            "rowId": "srd521:classes:level-6:subclass-feature-grant:barbarian_mindless_rage",
-            "rowKind": "subclass-feature-grant",
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "reason": "The SRD row has level-6 SRD pressure, but no Unit matrix row exists yet.",
-        "sourceRows": [
-          {
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "category": "subclass feature",
-            "concept": "Barbarian Mindless Rage",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "id": "srd521:classes:level-6:subclass-feature-grant:barbarian_mindless_rage",
-            "levelBand": "level-6",
-            "nextAction": "The existing Barbarian Rage owner supports activation, use-count spend, duration/extension, Bludgeoning/Piercing/Slashing Resistance, Rage Damage, Concentration break/prevention, and spellcasting restriction, but it does not admit subclass-gated Charmed/Frightened condition immunity or remove existing Charmed/Frightened active effects on entering Rage. Keep this not-installed row closed until a promoted owner consumes typed Surface facts for the selected Berserker feature, derives immunity from the active Rage occurrence, and performs condition cleanup without duplicating Rage state, condition state, subclass selection state, or authored-identity dispatch.",
-            "rowKind": "subclass-feature-grant",
-            "source": {
-              "lineEnd": 362,
-              "lineStart": 359,
-              "path": ".references/srd-5.2.1/classes.md"
-            },
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "unitId": "barbarian_mindless_rage"
-      },
       {
         "inventoryAccounting": [
           {
@@ -10989,9 +10947,9 @@
     "denominatorRule": "supported Unit ids with at least one rules-kernel-applicable profile",
     "metrics": {
       "rulesKernelSupportedUnitCoverage": {
-        "denominator": 188,
-        "numerator": 149,
-        "percent": "79.3%"
+        "denominator": 189,
+        "numerator": 150,
+        "percent": "79.4%"
       }
     },
     "units": [
@@ -11296,6 +11254,28 @@
           }
         ],
         "unitId": "barbarian_frenzy"
+      },
+      {
+        "joinStatus": "covered",
+        "profiles": [
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
+                "obligationId": "BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY",
+                "runtime": "battle",
+                "status": "covered",
+                "title": "Mindless Rage ends Charmed and Frightened on entering its linked Rage and grants immunity during that occurrence"
+              }
+            ],
+            "profileId": "unit-feature.ongoing-feature-condition-immunity",
+            "profileKind": "passive",
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/mindless-rage.qnt"
+            ]
+          }
+        ],
+        "unitId": "barbarian_mindless_rage"
       },
       {
         "joinStatus": "mapped-open",
@@ -16588,18 +16568,18 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 215,
-      "numerator": 215,
+      "denominator": 216,
+      "numerator": 216,
       "percent": "100%"
     },
     "readyRowsByStatus": {
       "not-applicable": 22,
-      "witness-present": 193
+      "witness-present": 194
     },
     "rowsByStatus": {
       "not-applicable": 22,
       "not-required": 66,
-      "witness-present": 193
+      "witness-present": 194
     }
   },
   "sourceArtifacts": {
@@ -18208,7 +18188,7 @@
     "candidateUnitIdsBeforeExclusions": 307,
     "groupsByClaimTag": {
       "profile-subset-supported": 25,
-      "supported-profile": 190,
+      "supported-profile": 191,
       "unsupported-profile": 66
     },
     "groupsByStatus": {
@@ -18218,9 +18198,9 @@
       "closed-later-level-only": 1,
       "closed-outside-battle-runtime-boundary": 20,
       "closed-runtime-detached-table-adjudication": 54,
-      "supported-profile": 190
+      "supported-profile": 191
     },
     "nonSupportedFrontier": 91,
-    "strictDenominator": 281
+    "strictDenominator": 282
   }
 }

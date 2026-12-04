@@ -15,15 +15,15 @@ Strict level-9 final support blockers: 0.
 
 | Metric | Result |
 | --- | ---: |
-| Strict runtime/profile support | 190/281 (67.6%) |
-| Strict target closure | 281/281 (100%) |
-| Selected identity readiness | 215/215 (100%) |
+| Strict runtime/profile support | 191/282 (67.7%) |
+| Strict target closure | 282/282 (100%) |
+| Selected identity readiness | 216/216 (100%) |
 | Diagnostic product readiness | 816/816 (100%) |
 | Strict level-9 final support | 294/294 (100%) |
 | SRD authored product readiness | 154/154 (100%) |
-| Rules-kernel profile join | 130/130 (100%) |
-| Rules-kernel covered profile join | 118/130 (90.8%) |
-| Supported Unit rules-kernel chain | 149/188 (79.3%) |
+| Rules-kernel profile join | 131/131 (100%) |
+| Rules-kernel covered profile join | 119/131 (90.8%) |
+| Supported Unit rules-kernel chain | 150/189 (79.4%) |
 
 This report records source and Unit-profile dispositions. A passing disposition gate does not assert that every row executes through the default SDK; use the runtime/profile metric and direct SDK witnesses for that claim. Default Character Creation level limits are defined by [the production support gates](../../packages/character-creation-runtime/src/support-gates.ts).
 
@@ -35,8 +35,8 @@ Diagnostic product readiness keeps lower-layer planning pressure visible. Rows i
 
 | Status | Rows |
 | --- | ---: |
-| accepted | 526 |
-| accepted-no-battle-effect | 290 |
+| accepted | 527 |
+| accepted-no-battle-effect | 289 |
 
 ### Selected Identity Replay Accounting
 
@@ -46,7 +46,7 @@ This is the selected-identity gate layer for the strict denominator. `witness-pr
 | --- | ---: |
 | not-applicable | 22 |
 | not-required | 66 |
-| witness-present | 193 |
+| witness-present | 194 |
 
 ### Selected Identity Blockers
 
@@ -58,8 +58,8 @@ This is the selected-identity gate layer for the strict denominator. `witness-pr
 
 | Gate | Status | Result | Blocking issue |
 | --- | --- | ---: | --- |
-| Strict runtime/profile closure | pass | 281/281 (100%) | _none_ |
-| Selected identity readiness | pass | 215/215 (100%) | _none_ |
+| Strict runtime/profile closure | pass | 282/282 (100%) | _none_ |
+| Selected identity readiness | pass | 216/216 (100%) | _none_ |
 | SRD authored product readiness | pass | 154/154 (100%) | _none_ |
 | Strict level-9 final support | pass | 294/294 (100%) | _none_ |
 
@@ -106,16 +106,16 @@ This gate checks authored records and retained Unit references that must resolve
 | --- | ---: |
 | Candidate Unit ids before exclusions | 307 |
 | Companion-worktree exclusions | 1 |
-| SRD pressure with no Unit matrix row | 13 |
+| SRD pressure with no Unit matrix row | 12 |
 | Non-executable class containers | 12 |
-| Strict executable denominator | 281 |
+| Strict executable denominator | 282 |
 | Non-supported frontier | 91 |
 
 ## Status Groups
 
 | Status | Count | Units |
 | --- | ---: | --- |
-| supported-profile | 190 | `acid_arrow`, `acid_splash`, `aid`, `alter_self`, `animal_friendship`, `bane`, `barbarian_ability_score_improvement_l4`, `barbarian_danger_sense`, `barbarian_extra_attack`, `barbarian_fast_movement`, `barbarian_frenzy`, `barbarian_primal_knowledge`, `barbarian_rage`, `barbarian_reckless_attack`, `barbarian_unarmored_defense`, `barbarian_weapon_mastery`, `bard_ability_score_improvement_l4`, `bard_bardic_inspiration`, `bard_bonus_proficiencies`, `bard_cutting_words`, `bard_expertise`, `bard_font_of_inspiration`, `bard_jack_of_all_trades`, `bard_magical_discoveries`, `barkskin`, `bless`, `blindness_deafness`, `blur`, `burning_hands`, `chill_touch`, `chromatic_orb`, `cleric_ability_score_improvement_l4`, `cleric_blessed_healer`, `cleric_channel_divinity`, `cleric_disciple_of_life`, `cleric_divine_order`, `cleric_life_domain_spells`, `cleric_preserve_life`, `color_spray`, `command`, `counterspell`, `cure_wounds`, `dancing_lights`, `dissonant_whispers`, `divine_favor`, `divine_smite`, `dragons_breath`, `druid_ability_score_improvement_l4`, `druid_circle_of_the_land_spells`, `druid_lands_aid`, `druid_natural_recovery`, `druid_primal_order`, `eldritch_blast`, `enhance_ability`, `ensnaring_strike`, `entangle`, `expeditious_retreat`, `faerie_fire`, `false_life`, `feather_fall`, `fighter_ability_score_improvement_l4`, `fighter_action_surge`, `fighter_extra_attack`, `fighter_fighting_style`, `fighter_improved_critical`, `fighter_remarkable_athlete`, `fighter_second_wind`, `fighter_tactical_mind`, `fighter_tactical_shift`, `fighter_weapon_mastery`, `fire_bolt`, `fireball`, `flame_blade`, `flaming_sphere`, `fly`, `fog_cloud`, `grease`, `guidance`, `guiding_bolt`, `haste`, `healing_word`, `heat_metal`, `hellish_rebuke`, `heroism`, `hex`, `hideous_laughter`, `hold_person`, `hunters_mark`, `hypnotic_pattern`, `ice_knife`, `inflict_wounds`, `invisibility`, `jump`, `lesser_restoration`, `light`, `lightning_bolt`, `longstrider`, `mage_armor`, `magic_missile`, `magic_weapon`, `mass_healing_word`, `mirror_image`, `misty_step`, `monk_ability_score_improvement_l4`, `monk_deflect_attacks`, `monk_extra_attack`, `monk_martial_arts`, `monk_open_hand_technique`, `monk_slow_fall`, `monk_stunning_strike`, `monk_unarmored_defense`, `monk_unarmored_movement`, `monk_uncanny_metabolism`, `monk_wholeness_of_body`, `paladin_ability_score_improvement_l4`, `paladin_channel_divinity`, `paladin_extra_attack`, `paladin_fighting_style`, `paladin_lay_on_hands`, `paladin_oath_of_devotion_spells`, `paladin_paladins_smite`, `paladin_sacred_weapon`, `paladin_weapon_mastery`, `poison_spray`, `produce_flame`, `protection_from_energy`, `protection_from_evil_and_good`, `protection_from_poison`, `ranger_ability_score_improvement_l4`, `ranger_deft_explorer`, `ranger_extra_attack`, `ranger_fighting_style`, `ranger_hunters_lore`, `ranger_hunters_prey`, `ranger_roving`, `ranger_weapon_mastery`, `ray_of_enfeeblement`, `ray_of_frost`, `ray_of_sickness`, `resistance`, `rogue_ability_score_improvement_l4`, `rogue_cunning_action`, `rogue_cunning_strike`, `rogue_expertise`, `rogue_second_story_work`, `rogue_sneak_attack`, `rogue_steady_aim`, `rogue_uncanny_dodge`, `rogue_weapon_mastery`, `sacred_flame`, `sanctuary`, `scorching_ray`, `searing_smite`, `see_invisibility`, `shatter`, `shield`, `shield_of_faith`, `shillelagh`, `shining_smite`, `shocking_grasp`, `sleep`, `slow`, `sorcerer_ability_score_improvement_l4`, `sorcerer_draconic_resilience`, `sorcerer_draconic_spells`, `sorcerer_innate_sorcery`, `sorcerer_sorcerous_restoration`, `sorcerous_burst`, `spare_the_dying`, `spider_climb`, `spiritual_weapon`, `starry_wisp`, `thunderwave`, `true_strike`, `vampiric_touch`, `vicious_mockery`, `warding_bond`, `warlock_ability_score_improvement_l4`, `warlock_dark_ones_blessing`, `warlock_dark_ones_own_luck`, `warlock_eldritch_invocations`, `warlock_fiend_spells`, `warlock_magical_cunning`, `web`, `wizard_ability_score_improvement_l4`, `wizard_arcane_recovery`, `wizard_memorize_spell`, `wizard_potent_cantrip`, `wizard_ritual_adept`, `wizard_scholar` |
+| supported-profile | 191 | `acid_arrow`, `acid_splash`, `aid`, `alter_self`, `animal_friendship`, `bane`, `barbarian_ability_score_improvement_l4`, `barbarian_danger_sense`, `barbarian_extra_attack`, `barbarian_fast_movement`, `barbarian_frenzy`, `barbarian_mindless_rage`, `barbarian_primal_knowledge`, `barbarian_rage`, `barbarian_reckless_attack`, `barbarian_unarmored_defense`, `barbarian_weapon_mastery`, `bard_ability_score_improvement_l4`, `bard_bardic_inspiration`, `bard_bonus_proficiencies`, `bard_cutting_words`, `bard_expertise`, `bard_font_of_inspiration`, `bard_jack_of_all_trades`, `bard_magical_discoveries`, `barkskin`, `bless`, `blindness_deafness`, `blur`, `burning_hands`, `chill_touch`, `chromatic_orb`, `cleric_ability_score_improvement_l4`, `cleric_blessed_healer`, `cleric_channel_divinity`, `cleric_disciple_of_life`, `cleric_divine_order`, `cleric_life_domain_spells`, `cleric_preserve_life`, `color_spray`, `command`, `counterspell`, `cure_wounds`, `dancing_lights`, `dissonant_whispers`, `divine_favor`, `divine_smite`, `dragons_breath`, `druid_ability_score_improvement_l4`, `druid_circle_of_the_land_spells`, `druid_lands_aid`, `druid_natural_recovery`, `druid_primal_order`, `eldritch_blast`, `enhance_ability`, `ensnaring_strike`, `entangle`, `expeditious_retreat`, `faerie_fire`, `false_life`, `feather_fall`, `fighter_ability_score_improvement_l4`, `fighter_action_surge`, `fighter_extra_attack`, `fighter_fighting_style`, `fighter_improved_critical`, `fighter_remarkable_athlete`, `fighter_second_wind`, `fighter_tactical_mind`, `fighter_tactical_shift`, `fighter_weapon_mastery`, `fire_bolt`, `fireball`, `flame_blade`, `flaming_sphere`, `fly`, `fog_cloud`, `grease`, `guidance`, `guiding_bolt`, `haste`, `healing_word`, `heat_metal`, `hellish_rebuke`, `heroism`, `hex`, `hideous_laughter`, `hold_person`, `hunters_mark`, `hypnotic_pattern`, `ice_knife`, `inflict_wounds`, `invisibility`, `jump`, `lesser_restoration`, `light`, `lightning_bolt`, `longstrider`, `mage_armor`, `magic_missile`, `magic_weapon`, `mass_healing_word`, `mirror_image`, `misty_step`, `monk_ability_score_improvement_l4`, `monk_deflect_attacks`, `monk_extra_attack`, `monk_martial_arts`, `monk_open_hand_technique`, `monk_slow_fall`, `monk_stunning_strike`, `monk_unarmored_defense`, `monk_unarmored_movement`, `monk_uncanny_metabolism`, `monk_wholeness_of_body`, `paladin_ability_score_improvement_l4`, `paladin_channel_divinity`, `paladin_extra_attack`, `paladin_fighting_style`, `paladin_lay_on_hands`, `paladin_oath_of_devotion_spells`, `paladin_paladins_smite`, `paladin_sacred_weapon`, `paladin_weapon_mastery`, `poison_spray`, `produce_flame`, `protection_from_energy`, `protection_from_evil_and_good`, `protection_from_poison`, `ranger_ability_score_improvement_l4`, `ranger_deft_explorer`, `ranger_extra_attack`, `ranger_fighting_style`, `ranger_hunters_lore`, `ranger_hunters_prey`, `ranger_roving`, `ranger_weapon_mastery`, `ray_of_enfeeblement`, `ray_of_frost`, `ray_of_sickness`, `resistance`, `rogue_ability_score_improvement_l4`, `rogue_cunning_action`, `rogue_cunning_strike`, `rogue_expertise`, `rogue_second_story_work`, `rogue_sneak_attack`, `rogue_steady_aim`, `rogue_uncanny_dodge`, `rogue_weapon_mastery`, `sacred_flame`, `sanctuary`, `scorching_ray`, `searing_smite`, `see_invisibility`, `shatter`, `shield`, `shield_of_faith`, `shillelagh`, `shining_smite`, `shocking_grasp`, `sleep`, `slow`, `sorcerer_ability_score_improvement_l4`, `sorcerer_draconic_resilience`, `sorcerer_draconic_spells`, `sorcerer_innate_sorcery`, `sorcerer_sorcerous_restoration`, `sorcerous_burst`, `spare_the_dying`, `spider_climb`, `spiritual_weapon`, `starry_wisp`, `thunderwave`, `true_strike`, `vampiric_touch`, `vicious_mockery`, `warding_bond`, `warlock_ability_score_improvement_l4`, `warlock_dark_ones_blessing`, `warlock_dark_ones_own_luck`, `warlock_eldritch_invocations`, `warlock_fiend_spells`, `warlock_magical_cunning`, `web`, `wizard_ability_score_improvement_l4`, `wizard_arcane_recovery`, `wizard_memorize_spell`, `wizard_potent_cantrip`, `wizard_ritual_adept`, `wizard_scholar` |
 | closed-runtime-detached-table-adjudication | 54 | `alarm`, `animal_messenger`, `arcane_lock`, `arcanists_magic_aura`, `augury`, `calm_emotions`, `charm_person`, `clairvoyance`, `comprehend_languages`, `darkness`, `darkvision`, `detect_evil_and_good`, `detect_magic`, `detect_poison_and_disease`, `detect_thoughts`, `disguise_self`, `druidcraft`, `elementalism`, `enthrall`, `find_traps`, `gentle_repose`, `gust_of_wind`, `identify`, `illusory_script`, `knock`, `locate_animals_or_plants`, `locate_object`, `mage_hand`, `magic_mouth`, `major_image`, `mending`, `message`, `mind_spike`, `minor_illusion`, `monk_monks_focus`, `nondetection`, `pass_without_trace`, `plant_growth`, `prestidigitation`, `rope_trick`, `sending`, `silence`, `silent_image`, `speak_with_animals`, `speak_with_dead`, `speak_with_plants`, `spike_growth`, `suggestion`, `thaumaturgy`, `tiny_hut`, `tongues`, `water_breathing`, `water_walk`, `zone_of_truth` |
 | closed-outside-battle-runtime-boundary | 20 | `beacon_of_hope`, `bestow_curse`, `call_lightning`, `continual_flame`, `create_food_and_water`, `daylight`, `enlarge_reduce`, `fear`, `levitate`, `moonbeam`, `phantasmal_force`, `prayer_of_healing`, `remove_curse`, `revivify`, `rogue_fast_hands`, `sleet_storm`, `sorcerer_metamagic`, `spirit_guardians`, `stinking_cloud`, `wind_wall` |
 | blocked-follow-up-split | 9 | `blink`, `conjure_animals`, `dispel_magic`, `gaseous_form`, `glyph_of_warding`, `magic_circle`, `meld_into_stone`, `phantom_steed`, `wizard_evocation_savant` |
@@ -300,7 +300,6 @@ This gate checks authored records and retained Unit references that must resolve
 
 | Unit | Source rows | Reason | Final dispositions | Readiness closures | Next actions | Adopted decision artifact | Concepts |
 | --- | ---: | --- | --- | --- | --- | --- | --- |
-| `barbarian_mindless_rage` | 1 | The SRD row has level-6 SRD pressure, but no Unit matrix row exists yet. | catalog-only/dead-for-now | outside-battle-runtime: future battle-runtime active Rage condition-immunity and enter-rage cleanup owner plus subclass feature admission owner | The existing Barbarian Rage owner supports activation, use-count spend, duration/extension, Bludgeoning/Piercing/Slashing Resistance, Rage Damage, Concentration break/prevention, and spellcasting restriction, but it does not admit subclass-gated Charmed/Frightened condition immunity or remove existing Charmed/Frightened active effects on entering Rage. Keep this not-installed row closed until a promoted owner consumes typed Surface facts for the selected Berserker feature, derives immunity from the active Rage occurrence, and performs condition cleanup without duplicating Rage state, condition state, subclass selection state, or authored-identity dispatch. | _none_ | Barbarian Mindless Rage |
 | `cleric_sear_undead` | 1 | The SRD row has level-5 class-feature pressure, but no Unit matrix row exists yet. | catalog-only/dead-for-now | resource-option-rider-boundary: future Turn Undead Channel Divinity option execution owner | SRD Sear Undead triggers only when the Cleric uses Turn Undead: it optionally rolls Wisdom-modifier d8s, minimum 1d8, and applies Radiant damage to each Undead that fails that use's Wisdom saving throw, while the damage does not end the turn effect. The future Turn Undead owner must derive Sear Undead from the selected Cleric feature and existing Channel Divinity procedure state instead of adding a separate Sear Undead action, resource, target list, or Turn Undead cleanup rule. | _none_ | Cleric Sear Undead |
 | `create_or_destroy_water` | 2 | The SRD row has spell-level-1 spell-list Unit pressure and an adopted no-matrix frontier decision artifact; no Unit matrix row exists. | catalog-only/dead-for-now | not-recorded | Creation/destruction of water, rain extinguishing exposed flames, and fog removal are exploration/environment effects outside the current promoted character-creation and battle-runtime owners. | `plans/unit-profile-coverage/frontier-decisions/create_or_destroy_water.md` | Cleric spell list Create or Destroy Water; Druid spell list Create or Destroy Water |
 | `druid_wild_resurgence` | 1 | The SRD row has level-5 class-feature pressure, but no Unit matrix row exists yet. | catalog-only/dead-for-now | character-fact-and-runtime-detached-split: future character-sheet-runtime Wild Resurgence resource-restoration owner plus existing Druid Wild Shape and Spell Slot state owners | SRD Wild Resurgence lets a Druid once on each turn expend a Spell Slot with no action to regain one Wild Shape use only when no Wild Shape uses remain, and separately lets the Druid expend one Wild Shape use with no action to gain one level 1 Spell Slot once per Long Rest. The future Character Sheet owner must consume the existing druid_wild_shape use-count resource, existing Spell Slot state, and a Long Rest-cleared Wild Resurgence use marker instead of adding a battle action, duplicate Wild Shape pool, duplicate Spell Slot pool, or authored-identity dispatch. | _none_ | Druid Wild Resurgence |
