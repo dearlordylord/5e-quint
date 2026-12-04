@@ -7,6 +7,7 @@ module battleRuntimeAttackFacts {
   import attackActionAdditionalAttacks.* from "../shared-algebras/proofs/rule-core/attack-action-additional-attacks"
   import unitFeatureReactionReductionCore as ReactionReduction from "../shared-algebras/proofs/rule-core/unit-feature-reaction-reduction-core"
   import battleRuntimeFeatureBridge.* from "./battle-runtime-feature-bridge"
+  import damageComponentAdjustments as DamageComponents from "../shared-algebras/proofs/rule-core/damage-component-adjustments"
   import battleRuntimeModel.* from "./battle-runtime-model"
   import battleRuntimeDamageTypeAdjustment.* from "./battle-runtime-damage-type-adjustment"
 
@@ -135,20 +136,16 @@ module battleRuntimeAttackFacts {
     spellcastingAbilityModifier: int,
     characterLevel: int,
     selectedDamageType: DamageType,
+    targetAdjustments: DamageComponents::DamageAdjustmentFacts,
   ): int =
-    damageAfterAdjustments(
-      weaponDamageRoll + spellcastingAbilityModifier,
-      selectedDamageType,
-      Set(),
-      Set(),
-      Set(),
-    ) +
-    damageAfterAdjustments(
-      trueStrikeBonusDamage(bonusDamageRoll, characterLevel),
-      Radiant,
-      Set(),
-      Set(),
-      Set(),
+    DamageComponents::totalDamageAfterTargetAdjustments(
+      DamageComponents::aggregateDamagePair({
+        firstType: ruleDamageType(selectedDamageType),
+        firstAmount: weaponDamageRoll + spellcastingAbilityModifier,
+        secondType: DamageComponents::RadiantDamage,
+        secondAmount: trueStrikeBonusDamage(bonusDamageRoll, characterLevel),
+      }),
+      targetAdjustments,
     )
 
   pure def fighterSneakAttackEligible(

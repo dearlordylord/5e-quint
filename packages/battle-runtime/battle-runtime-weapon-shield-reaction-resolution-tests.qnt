@@ -2,6 +2,7 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:qnt-proof spell.reaction-shield
 
 module battleRuntimeWeaponShieldReactionResolutionTests {
+  import damageComponentAdjustments as DamageComponents from "../shared-algebras/proofs/rule-core/damage-component-adjustments"
   import battleRuntimeModel.* from "./battle-runtime-model"
   import battleRuntimeReactionWindow.* from "./battle-runtime-reaction-window"
   import battleRuntimeWeaponAttacks.* from "./battle-runtime-weapon-attacks"
@@ -18,9 +19,10 @@ module battleRuntimeWeaponShieldReactionResolutionTests {
       5,
       Radiant,
       Slashing,
+      DamageComponents::noDamageAdjustmentFacts,
       true,
     )
-    val resolved = resolveWeaponShieldReactionOffer(awaiting, Goblin)
+    val resolved = resolveWeaponShieldReactionOffer(awaiting, Goblin, DamageComponents::noDamageAdjustmentFacts)
     all {
       assert(resolved.interruptStack == []),
       assert(resolved.goblin.activeEffects.contains(ShieldArmorClassBonus)),
@@ -31,6 +33,10 @@ module battleRuntimeWeaponShieldReactionResolutionTests {
   }
 
   run test_weapon_shield_decline_closes_and_replays_true_strike = {
+    val radiantResistance = {
+      ...DamageComponents::noDamageAdjustmentFacts,
+      resistances: Set(DamageComponents::RadiantDamage),
+    }
     val awaiting = resolveTrueStrikeWeaponAttack(
       initialState,
       15,
@@ -41,13 +47,14 @@ module battleRuntimeWeaponShieldReactionResolutionTests {
       5,
       Radiant,
       Slashing,
+      radiantResistance,
       true,
     )
-    val resumed = declineWeaponShieldReactionOfferAndResume(awaiting, Goblin)
+    val resumed = declineWeaponShieldReactionOfferAndResume(awaiting, Goblin, radiantResistance)
     all {
       assert(resumed.interruptStack == []),
       assert(resumed.goblin.reactionAvailable),
-      assert(resumed.goblin.hp == 0),
+      assert(resumed.goblin.hp == 4),
       assert(not(resumed.actionAvailable)),
     }
   }
@@ -57,8 +64,8 @@ module battleRuntimeWeaponShieldReactionResolutionTests {
       request: AttackHitShieldReactionRequest(ShieldResumesRayOfFrost),
     })
     all {
-      assert(resolveWeaponShieldReactionOffer(awaiting, Goblin) == awaiting),
-      assert(declineWeaponShieldReactionOfferAndResume(awaiting, Goblin) == awaiting),
+      assert(resolveWeaponShieldReactionOffer(awaiting, Goblin, DamageComponents::noDamageAdjustmentFacts) == awaiting),
+      assert(declineWeaponShieldReactionOfferAndResume(awaiting, Goblin, DamageComponents::noDamageAdjustmentFacts) == awaiting),
     }
   }
 }

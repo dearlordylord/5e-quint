@@ -8,6 +8,7 @@ module battleRuntimeWeaponAttacks {
   import battleRuntimeMovementBridge.* from "./battle-runtime-movement-bridge"
   import battleRuntimeStatBlockMultiattackBridge.* from "./battle-runtime-stat-block-multiattack-bridge"
   import battleRuntimeFeatureBridge.* from "./battle-runtime-feature-bridge"
+  import damageComponentAdjustments as DamageComponents from "../shared-algebras/proofs/rule-core/damage-component-adjustments"
   import battleRuntimeModel.* from "./battle-runtime-model"
   import battleRuntimeSpellcastingFacts.* from "./battle-runtime-spellcasting-facts"
   import battleRuntimeActorCombatants.* from "./battle-runtime-actor-combatants"
@@ -235,11 +236,11 @@ module battleRuntimeWeaponAttacks {
     }
   }
 
-  pure def resolveTrueStrikeWeaponAttack(state: BattleState, attackTotal: int, naturalD20: int, weaponDamageRoll: int, bonusDamageRoll: int, spellcastingAbilityModifier: int, characterLevel: int, selectedDamageType: DamageType, weaponDamageType: DamageType, concentrationSaveSucceeded: bool): BattleState = resolveTrueStrikeWeaponAttackAtShieldOfferBoundary(state, attackTotal, naturalD20, weaponDamageRoll, bonusDamageRoll, spellcastingAbilityModifier, characterLevel, selectedDamageType, weaponDamageType, concentrationSaveSucceeded, TrueStrikeShieldOfferPending)
+  pure def resolveTrueStrikeWeaponAttack(state: BattleState, attackTotal: int, naturalD20: int, weaponDamageRoll: int, bonusDamageRoll: int, spellcastingAbilityModifier: int, characterLevel: int, selectedDamageType: DamageType, weaponDamageType: DamageType, targetAdjustments: DamageComponents::DamageAdjustmentFacts, concentrationSaveSucceeded: bool): BattleState = resolveTrueStrikeWeaponAttackAtShieldOfferBoundary(state, attackTotal, naturalD20, weaponDamageRoll, bonusDamageRoll, spellcastingAbilityModifier, characterLevel, selectedDamageType, weaponDamageType, targetAdjustments, concentrationSaveSucceeded, TrueStrikeShieldOfferPending)
 
   type TrueStrikeShieldOfferBoundary = | TrueStrikeShieldOfferPending | TrueStrikeShieldOfferConsidered
 
-  pure def resolveTrueStrikeWeaponAttackAtShieldOfferBoundary(state: BattleState, attackTotal: int, naturalD20: int, weaponDamageRoll: int, bonusDamageRoll: int, spellcastingAbilityModifier: int, characterLevel: int, selectedDamageType: DamageType, weaponDamageType: DamageType, concentrationSaveSucceeded: bool, shieldOfferBoundary: TrueStrikeShieldOfferBoundary): BattleState = {
+  pure def resolveTrueStrikeWeaponAttackAtShieldOfferBoundary(state: BattleState, attackTotal: int, naturalD20: int, weaponDamageRoll: int, bonusDamageRoll: int, spellcastingAbilityModifier: int, characterLevel: int, selectedDamageType: DamageType, weaponDamageType: DamageType, targetAdjustments: DamageComponents::DamageAdjustmentFacts, concentrationSaveSucceeded: bool, shieldOfferBoundary: TrueStrikeShieldOfferBoundary): BattleState = {
     val attacker = combatantForActor(state, Fighter)
     val defender = combatantForActor(state, Goblin)
     if (
@@ -271,6 +272,7 @@ module battleRuntimeWeaponAttacks {
         spellcastingAbilityModifier,
         characterLevel,
         selectedDamageType,
+        targetAdjustments,
       )
       { ...stateWithActorCombatant(rolled, Goblin, applyDamageFromSource(defender, damage, if (attackIsCritical(naturalD20, fighterCriticalThreshold(state))) 2 else 1, concentrationSaveSucceeded, OrdinaryDamage, Fighter)), actionAvailable: false }
     }
