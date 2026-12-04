@@ -106,10 +106,7 @@ import {
   wildShapeActiveEquipmentDispositions,
   wildShapeEquipmentObjectRefs,
 } from "./wild-shape-equipment.ts";
-import {
-  battleStateWithGroundObjects,
-  wildShapeGroundObjectPlacement,
-} from "./battle-object-lifecycle.ts";
+import { battleStateWithWildShapeGroundObjects } from "./battle-object-lifecycle.ts";
 import type {
   ActiveOngoingFeatureOccurrence,
   BattleCreatureState,
@@ -1369,21 +1366,12 @@ export function resolveDruidWildShapeUnitFeature(
     BattleDroppedObjectOutcome["source"],
     { readonly kind: "druidWildShape" }
   >;
-  const placement = battleStateWithGroundObjects(
-    stateWithActiveForm,
-    equipmentDisposition.dispositions.flatMap((disposition) =>
-      disposition.disposition === "falls"
-        ? [
-            wildShapeGroundObjectPlacement({
-              actorId: actor.combatantId,
-              objectId: disposition.item.objectId,
-              positionId: disposition.fallInActorSpace.positionId,
-              source: dropSource,
-            }),
-          ]
-        : [],
-    ),
-  );
+  const placement = battleStateWithWildShapeGroundObjects({
+    state: stateWithActiveForm,
+    actor,
+    dispositions: equipmentDisposition.dispositions,
+    source: dropSource,
+  });
   if (placement.tag === "conflict") {
     return invalidResult(input.state, "staleSubject", placement.message);
   }

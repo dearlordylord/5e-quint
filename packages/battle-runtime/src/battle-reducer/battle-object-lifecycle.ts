@@ -12,12 +12,9 @@ import type {
   BattleState,
   CharacterBattleCreatureState,
 } from "../battle-state-execution.ts";
-import type {
-  BattleObjectId,
-  BattleTablePositionId,
-  CombatantId,
-} from "../identity.ts";
+import type { BattleObjectId, CombatantId } from "../identity.ts";
 import type { LoadoutWeaponSlot } from "../battle-subjects.ts";
+import type { ResolvedWildShapeEquipmentDisposition } from "../procedure-execution/wild-shape-equipment.ts";
 
 export type BattleGroundObjectPlacement = BattleGroundObjectState & {
   readonly actorId: CombatantId;
@@ -37,9 +34,22 @@ export function battleStateWithGroundObjects(
   state: BattleState,
   placements: readonly BattleGroundObjectPlacement[],
 ): BattleGroundObjectPlacementResult {
+  return placeBattleGroundObjects(state, placements, () => false);
+}
+
+function placeBattleGroundObjects(
+  state: BattleState,
+  placements: readonly BattleGroundObjectPlacement[],
+  mayReplaceStowed: (placement: BattleGroundObjectPlacement) => boolean,
+): BattleGroundObjectPlacementResult {
   let placed = state;
-  for (const { actorId, objectId, ...groundObject } of placements) {
-    if (placed.objectCustody.get(actorId)?.has(objectId) === true) {
+  for (const placement of placements) {
+    const { actorId, objectId, ...groundObject } = placement;
+    const custody = placed.objectCustody.get(actorId)?.get(objectId);
+    if (
+      custody !== undefined &&
+      !(custody.kind === "stowed" && mayReplaceStowed(placement))
+    ) {
       return {
         tag: "conflict",
         actorId,
@@ -178,14 +188,38 @@ function battleActorObjectCustodyFromEntries(
   return new Map(entries) as unknown as BattleActorObjectCustody;
 }
 
-export function wildShapeGroundObjectPlacement(input: {
-  readonly actorId: CombatantId;
-  readonly objectId: BattleObjectId;
-  readonly positionId: BattleTablePositionId;
+/** Applies the falls choices from a validated Wild Shape equipment disposition. */
+export function battleStateWithWildShapeGroundObjects(input: {
+  readonly state: BattleState;
+  readonly actor: CharacterBattleCreatureState;
+  readonly dispositions: readonly ResolvedWildShapeEquipmentDisposition[];
   readonly source: Extract<
     BattleDroppedObjectSource,
     { readonly kind: "druidWildShape" }
   >;
-}): BattleGroundObjectPlacement {
-  return input;
+}): BattleGroundObjectPlacementResult {
+  const { state, actor, dispositions, source } = input;
+  return placeBattleGroundObjects(
+    state,
+    dispositions.flatMap((disposition) =>
+      disposition.disposition === "falls"
+        ? [
+            {
+              actorId: actor.combatantId,
+              objectId: disposition.item.objectId,
+              positionId: disposition.fallInActorSpace.positionId,
+              source,
+            },
+          ]
+        : [],
+    ),
+    ({ objectId }) =>
+      loadoutWeaponSlot(actor.origin.selectedLoadout, objectId) !== null &&
+      dispositions.some(
+        ({ disposition, item }) =>
+          disposition === "falls" &&
+          item.kind === "carriedWeapon" &&
+          item.objectId === objectId,
+      ),
+  );
 }

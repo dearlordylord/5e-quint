@@ -173,6 +173,8 @@ import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle
 import { shillelaghUnitId } from "./unit-profile-admission-catalog.test-support.ts";
 import { bonusSpellAct } from "./unit-profile-admission-spell-fill.test-support.ts";
 
+import { stateWithOwnedWeaponChange } from "./battle-reducer/owned-weapon-custody.ts";
+
 const druidId = combatantId("wild-shape-druid");
 const ratId = statBlockId("stat_block_rat");
 const ridingHorseId = statBlockId("stat_block_riding_horse");
@@ -1166,6 +1168,91 @@ test.each(["falls", "merges", "worn"] as const)(
         ({ weaponObjectId }) => weaponObjectId,
       ),
     ).toContain(spareId);
+  },
+);
+
+test.each(["falls", "merges", "worn"] as const)(
+  "Wild Shape settles a stowed selected weapon that %s without drawing it",
+  (disposition) => {
+    const objectId = battleObjectId("main:weapon_quarterstaff");
+    const initial = druidWildShapeBattle({
+      attack: testCharacterWeaponAttackForUnit(
+        parseSharedUnitId("weapon_quarterstaff"),
+      ),
+      selectedLoadout: {
+        weapon: {
+          itemId: objectId,
+          unitId: parseSharedUnitId("weapon_quarterstaff"),
+          grip: "one_handed",
+        },
+      },
+    });
+    const stowed = stateWithOwnedWeaponChange(initial, druidId, {
+      kind: "stow",
+      objectId,
+    });
+    if (stowed.tag !== "applied") throw new Error(stowed.message);
+
+    const subject = wildShapeSubject(stowed.state, {
+      action: "assumeForm",
+      formStatBlockId: ridingHorseId,
+    });
+    const requested = resolveDruidWildShape(stowed.state, subject);
+    if (requested.tag !== "needsHoles")
+      throw new Error("Expected Wild Shape equipment choice.");
+    const hole = requireWildShapeEquipmentDispositionHole(
+      battleResolutionHolesForTest(requested),
+    );
+    const item = { kind: "carriedWeapon", objectId } as const;
+    expect(hole.candidates).toEqual([item]);
+    const choice: WildShapeEquipmentDispositionChoice =
+      disposition === "falls"
+        ? {
+            item,
+            disposition,
+            fallInActorSpace: {
+              kind: "actorSpace",
+              positionId: druidGroundPositionId,
+            },
+          }
+        : disposition === "worn"
+          ? { item, disposition, practicality: { kind: "practicalToWear" } }
+          : { item, disposition };
+    const assumed = requireResolved(
+      resolveDruidWildShape(stowed.state, subject, [
+        wildShapeDispositionFill(hole, [choice]),
+      ]),
+    ).state;
+    const active = requireCharacter(assumed, druidId);
+    expect(activeDruidWildShapeEffect(active)?.equipmentDisposition).toEqual(
+      disposition === "falls" ? [] : [{ item, disposition }],
+    );
+    const custodyKind = disposition === "falls" ? "onGround" : "stowed";
+    expect(assumed.objectCustody.get(druidId)?.get(objectId)?.kind).toBe(
+      custodyKind,
+    );
+    expect(characterEffectiveLoadout(assumed, active).weapon).toBeUndefined();
+
+    const goblinTurn = requireResolved(
+      endTurn({ state: assumed, actorId: druidId }),
+    ).state;
+    const dismissible = requireResolved(
+      endTurn({ state: goblinTurn, actorId: goblinId }),
+    ).state;
+    const dismissed = requireResolved(
+      resolveDruidWildShape(
+        dismissible,
+        wildShapeSubject(dismissible, { action: "dismiss" }),
+      ),
+    ).state;
+    const restored = requireCharacter(dismissed, druidId);
+    expect(restored.origin.selectedLoadout.weapon?.itemId).toBe(objectId);
+    expect(
+      characterEffectiveLoadout(dismissed, restored).weapon,
+    ).toBeUndefined();
+    expect(dismissed.objectCustody.get(druidId)?.get(objectId)?.kind).toBe(
+      custodyKind,
+    );
   },
 );
 

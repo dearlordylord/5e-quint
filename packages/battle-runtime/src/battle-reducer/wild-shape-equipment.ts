@@ -11,6 +11,7 @@ import type {
 import {
   characterEffectiveLoadoutFromOrigin,
   heldItemBattleObjectId,
+  loadoutWeaponIsStowed,
 } from "./character-effective-loadout.ts";
 import {
   battleObjectIsOnGround,
@@ -89,7 +90,7 @@ export function wildShapeLoadoutObjectRefs(
   ];
 }
 
-/** The loadout and carried spare weapons that still accompany this character. */
+/** The effective loadout and carried weapons that still accompany this character. */
 export function wildShapeEquipmentObjectRefs(
   state: BattleState,
   actor: CharacterBattleCreatureState,
@@ -114,8 +115,9 @@ export function wildShapeEquipmentObjectRefs(
           },
         ]),
     ...ownedWeaponObjectIds(actor).flatMap((objectId) =>
-      selected.some((item) => item.objectId === objectId) ||
-      battleObjectIsOnGround(state, actor.combatantId, objectId)
+      battleObjectIsOnGround(state, actor.combatantId, objectId) ||
+      (selected.some((item) => item.objectId === objectId) &&
+        !loadoutWeaponIsStowed(state, actor.combatantId, objectId))
         ? []
         : [{ kind: "carriedWeapon" as const, objectId }],
     ),
