@@ -55,7 +55,8 @@ function expectedEquipment(packageChoice: EquipmentPackageChoice) {
       ...(packageChoice === "option_a"
         ? [
             { kind: "catalogItem", itemId: armor, quantity: 1 },
-            { kind: "authoredStartingItem", itemName: "Mace", quantity: 1 },
+            { kind: "catalogItem", itemId: "main:weapon_mace", quantity: 1 },
+            { kind: "catalogItem", itemId: "main:weapon_dagger", quantity: 1 },
             {
               kind: "authoredStartingItem",
               itemName: "Holy Symbol",
