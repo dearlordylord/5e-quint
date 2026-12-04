@@ -3,8 +3,8 @@ import { createRequire } from "node:module";
 
 import type { Schema as SchemaTypes } from "effect";
 
+import type { SurfacePublicationArtifacts } from "../packages/surface/src/surface/publication-members.ts";
 import {
-  type SurfacePublicationArtifacts,
   serializeSurfacePublicationArtifact,
   SRD_SURFACE_PUBLICATION_SCHEMA_ARTIFACT,
 } from "../packages/surface/src/surface/publication-artifacts.ts";

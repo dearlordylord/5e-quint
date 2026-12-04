@@ -393,6 +393,29 @@ pnpm check:surface-content-publication
 
 Generated JSON remains an output of Dhall; it is never the discovery authority.
 
+### Live SRD publication
+
+Use an existing directory outside `packages/surface/publication` for the
+live store. Its lease requires Linux and util-linux `flock`. Each invocation
+on the same store uses the directory's identity, including through symlink
+aliases. `write` aliases `generate`. `check` compares both live members to
+deterministic generation without changing the store. `recover` validates
+ownership and clears interrupted work. `read` emits one JSON object with both
+members' exact bytes as base64 strings.
+
+From the repository root, publish to a separate live store:
+
+```sh
+mkdir -p .output/srd-publication
+pnpm surface:publication generate --store-parent .output/srd-publication
+```
+
+Regenerate the checked-in release and test snapshot with
+`pnpm generate:surface-publication`. It updates the input aggregates, the
+SRD pair, and the Mushroom projection without using the live store.
+`pnpm check:surface-content-publication` verifies the checked-in snapshot
+with the native Dhall toolchain.
+
 Generate the review trace from the compiled JSON:
 
 ```sh

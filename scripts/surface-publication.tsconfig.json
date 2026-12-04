@@ -7,6 +7,8 @@
     "check-srd-stat-block-aggregate.test.ts",
     "verify-surface-publication-delta.ts",
     "generate-surface-publication.ts",
+    "surface-publication-cli.ts",
+    "surface-publication-cli.test.ts",
     "generate-srd-unit-aggregate.ts",
     "check-srd-unit-aggregate.ts",
     "generate-srd-stat-block-aggregate.ts",
