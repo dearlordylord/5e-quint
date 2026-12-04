@@ -444,30 +444,31 @@ import unitPeer442 from "../../../content/water_breathing.json";
 import unitPeer443 from "../../../content/water_walk.json";
 import unitPeer444 from "../../../content/weapon_club.json";
 import unitPeer445 from "../../../content/weapon_dagger.json";
-import unitPeer446 from "../../../content/weapon_flail.json";
-import unitPeer447 from "../../../content/weapon_greataxe.json";
-import unitPeer448 from "../../../content/weapon_javelin.json";
-import unitPeer449 from "../../../content/weapon_longsword.json";
-import unitPeer450 from "../../../content/weapon_mace.json";
-import unitPeer451 from "../../../content/weapon_morningstar.json";
-import unitPeer452 from "../../../content/weapon_quarterstaff.json";
-import unitPeer453 from "../../../content/weapon_shortbow.json";
-import unitPeer454 from "../../../content/weapon_shortsword.json";
-import unitPeer455 from "../../../content/weapon_sling.json";
-import unitPeer456 from "../../../content/weapon_spear.json";
-import unitPeer457 from "../../../content/weapon_whip.json";
-import unitPeer458 from "../../../content/web.json";
-import unitPeer459 from "../../../content/wind_walk.json";
-import unitPeer460 from "../../../content/wizard_ability_score_improvement_l4.json";
-import unitPeer461 from "../../../content/wizard_arcane_recovery.json";
-import unitPeer462 from "../../../content/wizard_empowered_evocation.json";
-import unitPeer463 from "../../../content/wizard_evocation_savant.json";
-import unitPeer464 from "../../../content/wizard_memorize_spell.json";
-import unitPeer465 from "../../../content/wizard_potent_cantrip.json";
-import unitPeer466 from "../../../content/wizard_ritual_adept.json";
-import unitPeer467 from "../../../content/wizard_scholar.json";
-import unitPeer468 from "../../../content/word_of_recall.json";
-import unitPeer469 from "../../../content/zone_of_truth.json";
+import unitPeer446 from "../../../content/weapon_dart.json";
+import unitPeer447 from "../../../content/weapon_flail.json";
+import unitPeer448 from "../../../content/weapon_greataxe.json";
+import unitPeer449 from "../../../content/weapon_javelin.json";
+import unitPeer450 from "../../../content/weapon_longsword.json";
+import unitPeer451 from "../../../content/weapon_mace.json";
+import unitPeer452 from "../../../content/weapon_morningstar.json";
+import unitPeer453 from "../../../content/weapon_quarterstaff.json";
+import unitPeer454 from "../../../content/weapon_shortbow.json";
+import unitPeer455 from "../../../content/weapon_shortsword.json";
+import unitPeer456 from "../../../content/weapon_sling.json";
+import unitPeer457 from "../../../content/weapon_spear.json";
+import unitPeer458 from "../../../content/weapon_whip.json";
+import unitPeer459 from "../../../content/web.json";
+import unitPeer460 from "../../../content/wind_walk.json";
+import unitPeer461 from "../../../content/wizard_ability_score_improvement_l4.json";
+import unitPeer462 from "../../../content/wizard_arcane_recovery.json";
+import unitPeer463 from "../../../content/wizard_empowered_evocation.json";
+import unitPeer464 from "../../../content/wizard_evocation_savant.json";
+import unitPeer465 from "../../../content/wizard_memorize_spell.json";
+import unitPeer466 from "../../../content/wizard_potent_cantrip.json";
+import unitPeer467 from "../../../content/wizard_ritual_adept.json";
+import unitPeer468 from "../../../content/wizard_scholar.json";
+import unitPeer469 from "../../../content/word_of_recall.json";
+import unitPeer470 from "../../../content/zone_of_truth.json";
 
 // Generated from the ordered SRD Unit publication membership and canonical strict JSON peers.
 // Regenerate with pnpm generate:surface-unit-aggregate.
@@ -615,13 +616,13 @@ export const srdUnitAggregateInputs = [
   unitPeer433,
   unitPeer438,
   unitPeer434,
-  unitPeer466,
-  unitPeer461,
   unitPeer467,
-  unitPeer460,
   unitPeer462,
+  unitPeer468,
+  unitPeer461,
   unitPeer463,
-  unitPeer465,
+  unitPeer464,
+  unitPeer466,
   unitPeer139,
   unitPeer140,
   unitPeer141,
@@ -725,8 +726,8 @@ export const srdUnitAggregateInputs = [
   unitPeer428,
   unitPeer429,
   unitPeer442,
-  unitPeer459,
-  unitPeer468,
+  unitPeer460,
+  unitPeer469,
   unitPeer1,
   unitPeer0,
   unitPeer2,
@@ -907,7 +908,7 @@ export const srdUnitAggregateInputs = [
   unitPeer426,
   unitPeer413,
   unitPeer414,
-  unitPeer469,
+  unitPeer470,
   unitPeer420,
   unitPeer425,
   unitPeer126,
@@ -917,7 +918,7 @@ export const srdUnitAggregateInputs = [
   unitPeer195,
   unitPeer199,
   unitPeer432,
-  unitPeer458,
+  unitPeer459,
   unitPeer196,
   unitPeer197,
   unitPeer13,
@@ -927,19 +928,20 @@ export const srdUnitAggregateInputs = [
   unitPeer133,
   unitPeer444,
   unitPeer445,
-  unitPeer447,
-  unitPeer449,
-  unitPeer456,
-  unitPeer446,
-  unitPeer453,
-  unitPeer454,
-  unitPeer452,
-  unitPeer450,
-  unitPeer451,
-  unitPeer457,
-  unitPeer455,
   unitPeer448,
-  unitPeer464,
+  unitPeer450,
+  unitPeer457,
+  unitPeer447,
+  unitPeer454,
+  unitPeer455,
+  unitPeer453,
+  unitPeer451,
+  unitPeer452,
+  unitPeer458,
+  unitPeer456,
+  unitPeer449,
+  unitPeer446,
+  unitPeer465,
   unitPeer29,
   unitPeer31,
 ] as const;
