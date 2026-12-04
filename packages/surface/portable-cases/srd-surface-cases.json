@@ -35113,6 +35113,32 @@
             "rulesExcerpt": "<tr>\n      <td>Handaxe</td>\n      <td>1d6 Slashing</td>\n      <td>Light, Thrown (Range 20/60)</td>\n      <td>Vex</td>\n      <td>2 lb.</td>\n      <td>5 GP</td>\n    </tr>"
           },
           {
+            "id": "weapon_rapier",
+            "name": "Rapier",
+            "kind": "weapon",
+            "category": "martial",
+            "usage": "melee",
+            "damage": {
+              "kind": "dice",
+              "dice": 1,
+              "dieSize": 8,
+              "damageType": "piercing"
+            },
+            "properties": [
+              {
+                "kind": "finesse"
+              }
+            ],
+            "masteryUnitId": "mastery_vex",
+            "weightPounds": 2,
+            "costGp": 25,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "equipment.md:337-344"
+            },
+            "rulesExcerpt": "<tr>\n      <td>Rapier</td>\n      <td>1d8 Piercing</td>\n      <td>Finesse</td>\n      <td>Vex</td>\n      <td>2 lb.</td>\n      <td>25 GP</td>\n    </tr>"
+          },
+          {
             "id": "wizard_memorize_spell",
             "name": "Memorize Spell",
             "kind": "class_feature",
