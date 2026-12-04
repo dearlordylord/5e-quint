@@ -211,8 +211,8 @@
                     "itemName": "Greataxe"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Handaxe",
+                    "kind": "unit_ref",
+                    "unitId": "weapon_handaxe",
                     "quantity": 4
                   },
                   {
@@ -34728,6 +34728,39 @@
               "section": "equipment.md:238-245"
             },
             "rulesExcerpt": "<tr>\n      <td>Sling</td>\n      <td>1d4 Bludgeoning</td>\n      <td>Ammunition (Range 30/120; Bullet)</td>\n      <td>Slow</td>\n      <td>—</td>\n      <td>1 SP</td>\n    </tr>"
+          },
+          {
+            "id": "weapon_handaxe",
+            "name": "Handaxe",
+            "kind": "weapon",
+            "category": "simple",
+            "usage": "melee",
+            "damage": {
+              "kind": "dice",
+              "dice": 1,
+              "dieSize": 6,
+              "damageType": "slashing"
+            },
+            "properties": [
+              {
+                "kind": "light"
+              },
+              {
+                "kind": "thrown",
+                "range": {
+                  "normal": 20,
+                  "long": 60
+                }
+              }
+            ],
+            "masteryUnitId": "mastery_vex",
+            "weightPounds": 2,
+            "costGp": 5,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "equipment.md:155-162"
+            },
+            "rulesExcerpt": "<tr>\n      <td>Handaxe</td>\n      <td>1d6 Slashing</td>\n      <td>Light, Thrown (Range 20/60)</td>\n      <td>Vex</td>\n      <td>2 lb.</td>\n      <td>5 GP</td>\n    </tr>"
           },
           {
             "id": "wizard_memorize_spell",
@@ -97111,8 +97144,8 @@
                     "itemName": "Greataxe"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Handaxe",
+                    "kind": "unit_ref",
+                    "unitId": "weapon_handaxe",
                     "quantity": 4
                   },
                   {
@@ -98261,8 +98294,8 @@
                     "itemName": "Greataxe"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Handaxe",
+                    "kind": "unit_ref",
+                    "unitId": "weapon_handaxe",
                     "quantity": 4
                   },
                   {
@@ -98417,8 +98450,8 @@
                     "itemName": "Greataxe"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Handaxe",
+                    "kind": "unit_ref",
+                    "unitId": "weapon_handaxe",
                     "quantity": 4
                   },
                   {
@@ -98756,6 +98789,13 @@
             },
             {
               "code": "dangling-authored-dependency",
+              "path": "$.units[0].startingEquipment[0].items[1].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_handaxe",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
               "path": "$.units[1].featureGrants[0].unitId",
               "targetKind": "unit",
               "targetId": "barbarian_rage",
@@ -98844,6 +98884,13 @@
               "targetKind": "unit",
               "targetId": "barbarian_brutal_strike",
               "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[1].startingEquipment[0].items[1].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_handaxe",
+              "relation": "item-reference"
             }
           ]
         },
@@ -98943,6 +98990,13 @@
             },
             {
               "code": "dangling-authored-dependency",
+              "path": "$.units[0].startingEquipment[0].items[1].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_handaxe",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
               "path": "$.units[1].featureGrants[0].unitId",
               "targetKind": "unit",
               "targetId": "barbarian_rage",
@@ -99031,6 +99085,13 @@
               "targetKind": "unit",
               "targetId": "barbarian_feral_instinct",
               "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[1].startingEquipment[0].items[1].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_handaxe",
+              "relation": "item-reference"
             },
             {
               "code": "duplicate-authored-identity",
@@ -102612,8 +102673,8 @@
                     "itemName": "Greataxe"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Handaxe",
+                    "kind": "unit_ref",
+                    "unitId": "weapon_handaxe",
                     "quantity": 4
                   },
                   {
@@ -102939,8 +103000,8 @@
                     "itemName": "Greataxe"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Handaxe",
+                    "kind": "unit_ref",
+                    "unitId": "weapon_handaxe",
                     "quantity": 4
                   },
                   {
@@ -104668,8 +104729,8 @@
                     "itemName": "Greataxe"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Handaxe",
+                    "kind": "unit_ref",
+                    "unitId": "weapon_handaxe",
                     "quantity": 4
                   },
                   {
@@ -113187,6 +113248,13 @@
             },
             {
               "code": "dangling-authored-dependency",
+              "path": "$.units[0].startingEquipment[0].items[1].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_handaxe",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
               "path": "$.units[1].featureGrants[0].unitId",
               "targetKind": "unit",
               "targetId": "bard_bardic_inspiration",
@@ -114795,16 +114863,16 @@
             },
             {
               "code": "dangling-authored-dependency",
-              "path": "$.units[0].featureGrants[1].unitId",
+              "path": "$.units[0].featureGrants[11].unitId",
               "targetKind": "unit",
-              "targetId": "barbarian_unarmored_defense",
+              "targetId": "barbarian_ability_score_improvement_l4",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
-              "path": "$.units[0].featureGrants[11].unitId",
+              "path": "$.units[0].featureGrants[1].unitId",
               "targetKind": "unit",
-              "targetId": "barbarian_ability_score_improvement_l4",
+              "targetId": "barbarian_unarmored_defense",
               "relation": "unit-reference"
             },
             {
@@ -114865,52 +114933,10 @@
             },
             {
               "code": "dangling-authored-dependency",
-              "path": "$.units[1].featureGrants[0].unitId",
+              "path": "$.units[0].startingEquipment[0].items[1].unitId",
               "targetKind": "unit",
-              "targetId": "bard_bardic_inspiration",
-              "relation": "unit-reference"
-            },
-            {
-              "code": "dangling-authored-dependency",
-              "path": "$.units[1].featureGrants[1].unitId",
-              "targetKind": "unit",
-              "targetId": "bard_expertise",
-              "relation": "unit-reference"
-            },
-            {
-              "code": "dangling-authored-dependency",
-              "path": "$.units[1].featureGrants[2].unitId",
-              "targetKind": "unit",
-              "targetId": "bard_jack_of_all_trades",
-              "relation": "unit-reference"
-            },
-            {
-              "code": "dangling-authored-dependency",
-              "path": "$.units[1].featureGrants[3].unitId",
-              "targetKind": "unit",
-              "targetId": "bard_ability_score_improvement_l4",
-              "relation": "unit-reference"
-            },
-            {
-              "code": "dangling-authored-dependency",
-              "path": "$.units[1].featureGrants[5].unitId",
-              "targetKind": "unit",
-              "targetId": "bard_ability_score_improvement_l4",
-              "relation": "unit-reference"
-            },
-            {
-              "code": "dangling-authored-dependency",
-              "path": "$.units[1].featureGrants[6].unitId",
-              "targetKind": "unit",
-              "targetId": "bard_expertise",
-              "relation": "unit-reference"
-            },
-            {
-              "code": "dangling-authored-dependency",
-              "path": "$.units[1].featureGrants[7].unitId",
-              "targetKind": "unit",
-              "targetId": "bard_magical_secrets",
-              "relation": "unit-reference"
+              "targetId": "weapon_handaxe",
+              "relation": "item-reference"
             },
             {
               "code": "dangling-authored-dependency",
@@ -115124,59 +115150,52 @@
             },
             {
               "code": "dangling-authored-dependency",
-              "path": "$.units[2].featureGrants[0].unitId",
+              "path": "$.units[1].featureGrants[0].unitId",
               "targetKind": "unit",
-              "targetId": "cleric_divine_order",
+              "targetId": "bard_bardic_inspiration",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
-              "path": "$.units[2].featureGrants[1].unitId",
+              "path": "$.units[1].featureGrants[1].unitId",
               "targetKind": "unit",
-              "targetId": "cleric_channel_divinity",
+              "targetId": "bard_expertise",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
-              "path": "$.units[2].featureGrants[2].unitId",
+              "path": "$.units[1].featureGrants[2].unitId",
               "targetKind": "unit",
-              "targetId": "cleric_ability_score_improvement_l4",
+              "targetId": "bard_jack_of_all_trades",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
-              "path": "$.units[2].featureGrants[3].unitId",
+              "path": "$.units[1].featureGrants[3].unitId",
               "targetKind": "unit",
-              "targetId": "cleric_ability_score_improvement_l4",
+              "targetId": "bard_ability_score_improvement_l4",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
-              "path": "$.units[2].featureGrants[4].unitId",
+              "path": "$.units[1].featureGrants[5].unitId",
               "targetKind": "unit",
-              "targetId": "cleric_divine_intervention",
+              "targetId": "bard_ability_score_improvement_l4",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
-              "path": "$.units[2].startingEquipment[0].items[0].unitId",
+              "path": "$.units[1].featureGrants[6].unitId",
               "targetKind": "unit",
-              "targetId": "armor_chain_shirt",
-              "relation": "item-reference"
+              "targetId": "bard_expertise",
+              "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
-              "path": "$.units[2].startingEquipment[0].items[1].unitId",
+              "path": "$.units[1].featureGrants[7].unitId",
               "targetKind": "unit",
-              "targetId": "equipment_shield",
-              "relation": "item-reference"
-            },
-            {
-              "code": "dangling-authored-dependency",
-              "path": "$.units[2].startingEquipment[0].items[2].unitId",
-              "targetKind": "unit",
-              "targetId": "weapon_mace",
-              "relation": "item-reference"
+              "targetId": "bard_magical_secrets",
+              "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
@@ -115334,37 +115353,58 @@
             },
             {
               "code": "dangling-authored-dependency",
-              "path": "$.units[3].featureGrants[1].unitId",
+              "path": "$.units[2].featureGrants[0].unitId",
               "targetKind": "unit",
-              "targetId": "druid_primal_order",
+              "targetId": "cleric_divine_order",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
-              "path": "$.units[3].featureGrants[2].unitId",
+              "path": "$.units[2].featureGrants[1].unitId",
               "targetKind": "unit",
-              "targetId": "druid_wild_shape",
+              "targetId": "cleric_channel_divinity",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
-              "path": "$.units[3].featureGrants[4].unitId",
+              "path": "$.units[2].featureGrants[2].unitId",
               "targetKind": "unit",
-              "targetId": "druid_ability_score_improvement_l4",
+              "targetId": "cleric_ability_score_improvement_l4",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
-              "path": "$.units[3].featureGrants[5].unitId",
+              "path": "$.units[2].featureGrants[3].unitId",
               "targetKind": "unit",
-              "targetId": "druid_ability_score_improvement_l4",
+              "targetId": "cleric_ability_score_improvement_l4",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
-              "path": "$.units[3].startingEquipment[0].items[2].unitId",
+              "path": "$.units[2].featureGrants[4].unitId",
               "targetKind": "unit",
-              "targetId": "weapon_sickle",
+              "targetId": "cleric_divine_intervention",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[2].startingEquipment[0].items[0].unitId",
+              "targetKind": "unit",
+              "targetId": "armor_chain_shirt",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[2].startingEquipment[0].items[1].unitId",
+              "targetKind": "unit",
+              "targetId": "equipment_shield",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[2].startingEquipment[0].items[2].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_mace",
               "relation": "item-reference"
             },
             {
@@ -115453,107 +115493,37 @@
             },
             {
               "code": "dangling-authored-dependency",
-              "path": "$.units[4].featureGrants[0].unitId",
+              "path": "$.units[3].featureGrants[1].unitId",
               "targetKind": "unit",
-              "targetId": "fighter_fighting_style",
+              "targetId": "druid_primal_order",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
-              "path": "$.units[4].featureGrants[1].unitId",
+              "path": "$.units[3].featureGrants[2].unitId",
               "targetKind": "unit",
-              "targetId": "fighter_second_wind",
+              "targetId": "druid_wild_shape",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
-              "path": "$.units[4].featureGrants[10].unitId",
+              "path": "$.units[3].featureGrants[4].unitId",
               "targetKind": "unit",
-              "targetId": "fighter_indomitable",
+              "targetId": "druid_ability_score_improvement_l4",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
-              "path": "$.units[4].featureGrants[11].unitId",
+              "path": "$.units[3].featureGrants[5].unitId",
               "targetKind": "unit",
-              "targetId": "fighter_tactical_master",
+              "targetId": "druid_ability_score_improvement_l4",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
-              "path": "$.units[4].featureGrants[12].unitId",
+              "path": "$.units[3].startingEquipment[0].items[2].unitId",
               "targetKind": "unit",
-              "targetId": "fighter_two_extra_attacks",
-              "relation": "unit-reference"
-            },
-            {
-              "code": "dangling-authored-dependency",
-              "path": "$.units[4].featureGrants[13].unitId",
-              "targetKind": "unit",
-              "targetId": "fighter_ability_score_improvement_l4",
-              "relation": "unit-reference"
-            },
-            {
-              "code": "dangling-authored-dependency",
-              "path": "$.units[4].featureGrants[14].unitId",
-              "targetKind": "unit",
-              "targetId": "fighter_three_extra_attacks",
-              "relation": "unit-reference"
-            },
-            {
-              "code": "dangling-authored-dependency",
-              "path": "$.units[4].featureGrants[2].unitId",
-              "targetKind": "unit",
-              "targetId": "fighter_weapon_mastery",
-              "relation": "unit-reference"
-            },
-            {
-              "code": "dangling-authored-dependency",
-              "path": "$.units[4].featureGrants[3].unitId",
-              "targetKind": "unit",
-              "targetId": "fighter_action_surge",
-              "relation": "unit-reference"
-            },
-            {
-              "code": "dangling-authored-dependency",
-              "path": "$.units[4].featureGrants[5].unitId",
-              "targetKind": "unit",
-              "targetId": "fighter_ability_score_improvement_l4",
-              "relation": "unit-reference"
-            },
-            {
-              "code": "dangling-authored-dependency",
-              "path": "$.units[4].featureGrants[6].unitId",
-              "targetKind": "unit",
-              "targetId": "fighter_extra_attack",
-              "relation": "unit-reference"
-            },
-            {
-              "code": "dangling-authored-dependency",
-              "path": "$.units[4].featureGrants[8].unitId",
-              "targetKind": "unit",
-              "targetId": "fighter_ability_score_improvement_l4",
-              "relation": "unit-reference"
-            },
-            {
-              "code": "dangling-authored-dependency",
-              "path": "$.units[4].featureGrants[9].unitId",
-              "targetKind": "unit",
-              "targetId": "fighter_ability_score_improvement_l4",
-              "relation": "unit-reference"
-            },
-            {
-              "code": "dangling-authored-dependency",
-              "path": "$.units[4].startingEquipment[0].items[0].unitId",
-              "targetKind": "unit",
-              "targetId": "armor_chain_mail",
-              "relation": "item-reference"
-            },
-            {
-              "code": "dangling-authored-dependency",
-              "path": "$.units[4].startingEquipment[1].items[0].unitId",
-              "targetKind": "unit",
-              "targetId": "armor_studded_leather_armor",
+              "targetId": "weapon_sickle",
               "relation": "item-reference"
             },
             {
@@ -115733,87 +115703,108 @@
             },
             {
               "code": "dangling-authored-dependency",
-              "path": "$.units[5].featureGrants[0].unitId",
+              "path": "$.units[4].featureGrants[0].unitId",
               "targetKind": "unit",
-              "targetId": "monk_martial_arts",
+              "targetId": "fighter_fighting_style",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
-              "path": "$.units[5].featureGrants[1].unitId",
+              "path": "$.units[4].featureGrants[10].unitId",
               "targetKind": "unit",
-              "targetId": "monk_unarmored_defense",
+              "targetId": "fighter_indomitable",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
-              "path": "$.units[5].featureGrants[10].unitId",
+              "path": "$.units[4].featureGrants[11].unitId",
               "targetKind": "unit",
-              "targetId": "monk_evasion",
+              "targetId": "fighter_tactical_master",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
-              "path": "$.units[5].featureGrants[11].unitId",
+              "path": "$.units[4].featureGrants[12].unitId",
               "targetKind": "unit",
-              "targetId": "monk_ability_score_improvement_l4",
+              "targetId": "fighter_two_extra_attacks",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
-              "path": "$.units[5].featureGrants[12].unitId",
+              "path": "$.units[4].featureGrants[13].unitId",
               "targetKind": "unit",
-              "targetId": "monk_acrobatic_movement",
+              "targetId": "fighter_ability_score_improvement_l4",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
-              "path": "$.units[5].featureGrants[13].unitId",
+              "path": "$.units[4].featureGrants[14].unitId",
               "targetKind": "unit",
-              "targetId": "monk_heightened_focus",
+              "targetId": "fighter_three_extra_attacks",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
-              "path": "$.units[5].featureGrants[14].unitId",
+              "path": "$.units[4].featureGrants[1].unitId",
               "targetKind": "unit",
-              "targetId": "monk_self_restoration",
+              "targetId": "fighter_second_wind",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
-              "path": "$.units[5].featureGrants[2].unitId",
+              "path": "$.units[4].featureGrants[2].unitId",
               "targetKind": "unit",
-              "targetId": "monk_monks_focus",
+              "targetId": "fighter_weapon_mastery",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
-              "path": "$.units[5].featureGrants[3].unitId",
+              "path": "$.units[4].featureGrants[3].unitId",
               "targetKind": "unit",
-              "targetId": "monk_unarmored_movement",
+              "targetId": "fighter_action_surge",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
-              "path": "$.units[5].featureGrants[6].unitId",
+              "path": "$.units[4].featureGrants[5].unitId",
               "targetKind": "unit",
-              "targetId": "monk_ability_score_improvement_l4",
+              "targetId": "fighter_ability_score_improvement_l4",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
-              "path": "$.units[5].featureGrants[7].unitId",
+              "path": "$.units[4].featureGrants[6].unitId",
               "targetKind": "unit",
-              "targetId": "monk_slow_fall",
+              "targetId": "fighter_extra_attack",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
-              "path": "$.units[5].featureGrants[8].unitId",
+              "path": "$.units[4].featureGrants[8].unitId",
               "targetKind": "unit",
-              "targetId": "monk_extra_attack",
+              "targetId": "fighter_ability_score_improvement_l4",
               "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[4].featureGrants[9].unitId",
+              "targetKind": "unit",
+              "targetId": "fighter_ability_score_improvement_l4",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[4].startingEquipment[0].items[0].unitId",
+              "targetKind": "unit",
+              "targetId": "armor_chain_mail",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[4].startingEquipment[1].items[0].unitId",
+              "targetKind": "unit",
+              "targetId": "armor_studded_leather_armor",
+              "relation": "item-reference"
             },
             {
               "code": "dangling-authored-dependency",
@@ -116139,16 +116130,16 @@
             },
             {
               "code": "dangling-authored-dependency",
-              "path": "$.units[56].mechanics.creature.normalForms[1].statBlockId",
+              "path": "$.units[56].mechanics.creature.normalForms[10].statBlockId",
               "targetKind": "statBlock",
-              "targetId": "stat_block_cat",
+              "targetId": "stat_block_weasel",
               "relation": "stat-block-reference"
             },
             {
               "code": "dangling-authored-dependency",
-              "path": "$.units[56].mechanics.creature.normalForms[10].statBlockId",
+              "path": "$.units[56].mechanics.creature.normalForms[1].statBlockId",
               "targetKind": "statBlock",
-              "targetId": "stat_block_weasel",
+              "targetId": "stat_block_cat",
               "relation": "stat-block-reference"
             },
             {
@@ -116213,6 +116204,90 @@
               "targetKind": "unit",
               "targetId": "barbarian_rage",
               "relation": "resource-link"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[5].featureGrants[0].unitId",
+              "targetKind": "unit",
+              "targetId": "monk_martial_arts",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[5].featureGrants[10].unitId",
+              "targetKind": "unit",
+              "targetId": "monk_evasion",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[5].featureGrants[11].unitId",
+              "targetKind": "unit",
+              "targetId": "monk_ability_score_improvement_l4",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[5].featureGrants[12].unitId",
+              "targetKind": "unit",
+              "targetId": "monk_acrobatic_movement",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[5].featureGrants[13].unitId",
+              "targetKind": "unit",
+              "targetId": "monk_heightened_focus",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[5].featureGrants[14].unitId",
+              "targetKind": "unit",
+              "targetId": "monk_self_restoration",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[5].featureGrants[1].unitId",
+              "targetKind": "unit",
+              "targetId": "monk_unarmored_defense",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[5].featureGrants[2].unitId",
+              "targetKind": "unit",
+              "targetId": "monk_monks_focus",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[5].featureGrants[3].unitId",
+              "targetKind": "unit",
+              "targetId": "monk_unarmored_movement",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[5].featureGrants[6].unitId",
+              "targetKind": "unit",
+              "targetId": "monk_ability_score_improvement_l4",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[5].featureGrants[7].unitId",
+              "targetKind": "unit",
+              "targetId": "monk_slow_fall",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[5].featureGrants[8].unitId",
+              "targetKind": "unit",
+              "targetId": "monk_extra_attack",
+              "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
@@ -116342,13 +116417,6 @@
             },
             {
               "code": "dangling-authored-dependency",
-              "path": "$.units[8].featureGrants[1].unitId",
-              "targetKind": "unit",
-              "targetId": "rogue_sneak_attack",
-              "relation": "unit-reference"
-            },
-            {
-              "code": "dangling-authored-dependency",
               "path": "$.units[8].featureGrants[10].unitId",
               "targetKind": "unit",
               "targetId": "rogue_reliable_talent",
@@ -116373,6 +116441,13 @@
               "path": "$.units[8].featureGrants[13].unitId",
               "targetKind": "unit",
               "targetId": "rogue_slippery_mind",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[8].featureGrants[1].unitId",
+              "targetKind": "unit",
+              "targetId": "rogue_sneak_attack",
               "relation": "unit-reference"
             },
             {
@@ -117263,8 +117338,8 @@
                     "itemName": "Greataxe"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Handaxe",
+                    "kind": "unit_ref",
+                    "unitId": "weapon_handaxe",
                     "quantity": 4
                   },
                   {
@@ -117592,6 +117667,13 @@
               "targetKind": "unit",
               "targetId": "barbarian_brutal_strike",
               "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[0].startingEquipment[0].items[1].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_handaxe",
+              "relation": "item-reference"
             }
           ]
         },
@@ -117688,6 +117770,13 @@
               "targetKind": "unit",
               "targetId": "barbarian_feral_instinct",
               "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[0].startingEquipment[0].items[1].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_handaxe",
+              "relation": "item-reference"
             }
           ]
         }
@@ -307400,34 +307489,39 @@
         "kind": "srd-5.2.1-surface-catalog",
         "units": [
           {
-            "id": "class_cleric",
-            "name": "Cleric",
+            "id": "class_barbarian",
+            "name": "Barbarian",
             "kind": "class",
             "primaryAbilities": {
               "kind": "all_of",
               "abilities": [
-                "wis"
+                "str"
               ]
             },
-            "hitPointDie": 8,
+            "hitPointDie": 12,
             "savingThrowProficiencies": [
-              "wis",
-              "cha"
+              "str",
+              "con"
             ],
             "skillProficiencyChoice": {
               "choose": 2,
               "options": [
-                "history",
-                "insight",
-                "medicine",
-                "persuasion",
-                "religion"
+                "animal_handling",
+                "athletics",
+                "intimidation",
+                "nature",
+                "perception",
+                "survival"
               ]
             },
             "weaponProficiencies": [
               {
                 "kind": "weapon_category",
                 "category": "simple"
+              },
+              {
+                "kind": "weapon_category",
+                "category": "martial"
               }
             ],
             "toolProficiencies": {
@@ -307447,66 +307541,87 @@
                 "kind": "item_bundle",
                 "items": [
                   {
-                    "kind": "unit_ref",
-                    "unitId": "armor_chain_shirt"
+                    "kind": "draft_owned_item",
+                    "itemName": "Greataxe"
                   },
                   {
                     "kind": "unit_ref",
-                    "unitId": "equipment_shield"
-                  },
-                  {
-                    "kind": "unit_ref",
-                    "unitId": "weapon_mace"
+                    "unitId": "weapon_handaxe",
+                    "quantity": 4
                   },
                   {
                     "kind": "draft_owned_item",
-                    "itemName": "Holy Symbol"
-                  },
-                  {
-                    "kind": "draft_owned_item",
-                    "itemName": "Priest's Pack"
+                    "itemName": "Explorer's Pack"
                   }
                 ],
-                "coinsGp": 7
+                "coinsGp": 15
               },
               {
                 "id": "option_b",
                 "kind": "coin_grant",
-                "coinsGp": 110
+                "coinsGp": 75
               }
             ],
             "featureGrants": [
               {
-                "unitId": "cleric_divine_order",
+                "unitId": "barbarian_rage",
                 "level": 1
               },
               {
-                "unitId": "cleric_channel_divinity",
+                "unitId": "barbarian_unarmored_defense",
+                "level": 1
+              },
+              {
+                "unitId": "barbarian_weapon_mastery",
+                "level": 1
+              },
+              {
+                "unitId": "barbarian_danger_sense",
                 "level": 2
               },
               {
-                "unitId": "cleric_ability_score_improvement_l4",
+                "unitId": "barbarian_reckless_attack",
+                "level": 2
+              },
+              {
+                "unitId": "barbarian_primal_knowledge",
+                "level": 3
+              },
+              {
+                "unitId": "barbarian_ability_score_improvement_l4",
                 "level": 4
               },
               {
-                "unitId": "cleric_ability_score_improvement_l4",
+                "unitId": "barbarian_extra_attack",
+                "level": 5
+              },
+              {
+                "unitId": "barbarian_fast_movement",
+                "level": 5
+              },
+              {
+                "unitId": "barbarian_feral_instinct",
+                "level": 7
+              },
+              {
+                "unitId": "barbarian_instinctive_pounce",
+                "level": 7
+              },
+              {
+                "unitId": "barbarian_ability_score_improvement_l4",
                 "level": 8
               },
               {
-                "unitId": "cleric_divine_intervention",
-                "level": 10
+                "unitId": "barbarian_brutal_strike",
+                "level": 9
               }
             ],
             "multiclassProficiencies": {
               "kind": "fixed",
               "proficiencies": [
                 {
-                  "kind": "armor_category",
-                  "category": "light"
-                },
-                {
-                  "kind": "armor_category",
-                  "category": "medium"
+                  "kind": "weapon_category",
+                  "category": "martial"
                 },
                 {
                   "kind": "armor_category",
@@ -307518,545 +307633,16 @@
               {
                 "level": 3,
                 "options": [
-                  "subclass_cleric_life_domain"
+                  "subclass_barbarian_path_of_the_berserker"
                 ]
               }
             ],
-            "className": "cleric",
-            "spellcasting": {
-              "kind": "list_prepared_spellcasting_progression_creation",
-              "featureLevel": 1,
-              "spellcastingAbility": "wis",
-              "cantripAccess": {
-                "kind": "known_cantrips_from_class_spell_list",
-                "choose": 3,
-                "spellIds": [
-                  "guidance",
-                  "light",
-                  "mending",
-                  "resistance",
-                  "sacred_flame",
-                  "spare_the_dying",
-                  "thaumaturgy"
-                ],
-                "changeOn": {
-                  "kind": "class_level",
-                  "count": 1
-                }
-              },
-              "preparedAccess": {
-                "kind": "prepared_from_class_spell_list",
-                "choose": 4,
-                "spells": [
-                  {
-                    "spellId": "bane",
-                    "spellLevel": 1
-                  },
-                  {
-                    "spellId": "bless",
-                    "spellLevel": 1
-                  },
-                  {
-                    "spellId": "command",
-                    "spellLevel": 1
-                  },
-                  {
-                    "spellId": "create_or_destroy_water",
-                    "spellLevel": 1
-                  },
-                  {
-                    "spellId": "cure_wounds",
-                    "spellLevel": 1
-                  },
-                  {
-                    "spellId": "detect_evil_and_good",
-                    "spellLevel": 1
-                  },
-                  {
-                    "spellId": "detect_magic",
-                    "spellLevel": 1
-                  },
-                  {
-                    "spellId": "detect_poison_and_disease",
-                    "spellLevel": 1
-                  },
-                  {
-                    "spellId": "guiding_bolt",
-                    "spellLevel": 1
-                  },
-                  {
-                    "spellId": "healing_word",
-                    "spellLevel": 1
-                  },
-                  {
-                    "spellId": "inflict_wounds",
-                    "spellLevel": 1
-                  },
-                  {
-                    "spellId": "protection_from_evil_and_good",
-                    "spellLevel": 1
-                  },
-                  {
-                    "spellId": "purify_food_and_drink",
-                    "spellLevel": 1
-                  },
-                  {
-                    "spellId": "sanctuary",
-                    "spellLevel": 1
-                  },
-                  {
-                    "spellId": "shield_of_faith",
-                    "spellLevel": 1
-                  },
-                  {
-                    "spellId": "aid",
-                    "spellLevel": 2
-                  },
-                  {
-                    "spellId": "augury",
-                    "spellLevel": 2
-                  },
-                  {
-                    "spellId": "blindness_deafness",
-                    "spellLevel": 2
-                  },
-                  {
-                    "spellId": "calm_emotions",
-                    "spellLevel": 2
-                  },
-                  {
-                    "spellId": "continual_flame",
-                    "spellLevel": 2
-                  },
-                  {
-                    "spellId": "enhance_ability",
-                    "spellLevel": 2
-                  },
-                  {
-                    "spellId": "find_traps",
-                    "spellLevel": 2
-                  },
-                  {
-                    "spellId": "gentle_repose",
-                    "spellLevel": 2
-                  },
-                  {
-                    "spellId": "hold_person",
-                    "spellLevel": 2
-                  },
-                  {
-                    "spellId": "lesser_restoration",
-                    "spellLevel": 2
-                  },
-                  {
-                    "spellId": "locate_object",
-                    "spellLevel": 2
-                  },
-                  {
-                    "spellId": "prayer_of_healing",
-                    "spellLevel": 2
-                  },
-                  {
-                    "spellId": "protection_from_poison",
-                    "spellLevel": 2
-                  },
-                  {
-                    "spellId": "silence",
-                    "spellLevel": 2
-                  },
-                  {
-                    "spellId": "spiritual_weapon",
-                    "spellLevel": 2
-                  },
-                  {
-                    "spellId": "warding_bond",
-                    "spellLevel": 2
-                  },
-                  {
-                    "spellId": "zone_of_truth",
-                    "spellLevel": 2
-                  },
-                  {
-                    "spellId": "animate_dead",
-                    "spellLevel": 3
-                  },
-                  {
-                    "spellId": "beacon_of_hope",
-                    "spellLevel": 3
-                  },
-                  {
-                    "spellId": "bestow_curse",
-                    "spellLevel": 3
-                  },
-                  {
-                    "spellId": "clairvoyance",
-                    "spellLevel": 3
-                  },
-                  {
-                    "spellId": "create_food_and_water",
-                    "spellLevel": 3
-                  },
-                  {
-                    "spellId": "daylight",
-                    "spellLevel": 3
-                  },
-                  {
-                    "spellId": "dispel_magic",
-                    "spellLevel": 3
-                  },
-                  {
-                    "spellId": "glyph_of_warding",
-                    "spellLevel": 3
-                  },
-                  {
-                    "spellId": "magic_circle",
-                    "spellLevel": 3
-                  },
-                  {
-                    "spellId": "mass_healing_word",
-                    "spellLevel": 3
-                  },
-                  {
-                    "spellId": "meld_into_stone",
-                    "spellLevel": 3
-                  },
-                  {
-                    "spellId": "protection_from_energy",
-                    "spellLevel": 3
-                  },
-                  {
-                    "spellId": "remove_curse",
-                    "spellLevel": 3
-                  },
-                  {
-                    "spellId": "revivify",
-                    "spellLevel": 3
-                  },
-                  {
-                    "spellId": "sending",
-                    "spellLevel": 3
-                  },
-                  {
-                    "spellId": "speak_with_dead",
-                    "spellLevel": 3
-                  },
-                  {
-                    "spellId": "spirit_guardians",
-                    "spellLevel": 3
-                  },
-                  {
-                    "spellId": "tongues",
-                    "spellLevel": 3
-                  },
-                  {
-                    "spellId": "water_walk",
-                    "spellLevel": 3
-                  },
-                  {
-                    "spellId": "aura_of_life",
-                    "spellLevel": 4
-                  },
-                  {
-                    "spellId": "banishment",
-                    "spellLevel": 4
-                  },
-                  {
-                    "spellId": "control_water",
-                    "spellLevel": 4
-                  },
-                  {
-                    "spellId": "death_ward",
-                    "spellLevel": 4
-                  },
-                  {
-                    "spellId": "divination",
-                    "spellLevel": 4
-                  },
-                  {
-                    "spellId": "freedom_of_movement",
-                    "spellLevel": 4
-                  },
-                  {
-                    "spellId": "guardian_of_faith",
-                    "spellLevel": 4
-                  },
-                  {
-                    "spellId": "locate_creature",
-                    "spellLevel": 4
-                  },
-                  {
-                    "spellId": "stone_shape",
-                    "spellLevel": 4
-                  },
-                  {
-                    "spellId": "commune",
-                    "spellLevel": 5
-                  },
-                  {
-                    "spellId": "contagion",
-                    "spellLevel": 5
-                  },
-                  {
-                    "spellId": "dispel_evil_and_good",
-                    "spellLevel": 5
-                  },
-                  {
-                    "spellId": "flame_strike",
-                    "spellLevel": 5
-                  },
-                  {
-                    "spellId": "geas",
-                    "spellLevel": 5
-                  },
-                  {
-                    "spellId": "greater_restoration",
-                    "spellLevel": 5
-                  },
-                  {
-                    "spellId": "hallow",
-                    "spellLevel": 5
-                  },
-                  {
-                    "spellId": "insect_plague",
-                    "spellLevel": 5
-                  },
-                  {
-                    "spellId": "legend_lore",
-                    "spellLevel": 5
-                  },
-                  {
-                    "spellId": "mass_cure_wounds",
-                    "spellLevel": 5
-                  },
-                  {
-                    "spellId": "planar_binding",
-                    "spellLevel": 5
-                  },
-                  {
-                    "spellId": "raise_dead",
-                    "spellLevel": 5
-                  },
-                  {
-                    "spellId": "scrying",
-                    "spellLevel": 5
-                  }
-                ],
-                "changeOn": {
-                  "kind": "long_rest",
-                  "replacementCount": "any"
-                }
-              },
-              "spellSlotProjection": {
-                "kind": "leveled_spell_slots",
-                "slots": [
-                  {
-                    "spellLevel": 1,
-                    "count": 2
-                  }
-                ],
-                "resetCadence": {
-                  "kind": "long_rest"
-                }
-              },
-              "spellcastingProgression": [
-                {
-                  "atLevel": 1,
-                  "cantripCount": 3,
-                  "preparedSpellCount": 4,
-                  "spellSlots": [
-                    {
-                      "spellLevel": 1,
-                      "count": 2
-                    }
-                  ]
-                },
-                {
-                  "atLevel": 2,
-                  "cantripCount": 3,
-                  "preparedSpellCount": 5,
-                  "spellSlots": [
-                    {
-                      "spellLevel": 1,
-                      "count": 3
-                    }
-                  ]
-                },
-                {
-                  "atLevel": 3,
-                  "cantripCount": 3,
-                  "preparedSpellCount": 6,
-                  "spellSlots": [
-                    {
-                      "spellLevel": 1,
-                      "count": 4
-                    },
-                    {
-                      "spellLevel": 2,
-                      "count": 2
-                    }
-                  ]
-                },
-                {
-                  "atLevel": 4,
-                  "cantripCount": 4,
-                  "preparedSpellCount": 7,
-                  "spellSlots": [
-                    {
-                      "spellLevel": 1,
-                      "count": 4
-                    },
-                    {
-                      "spellLevel": 2,
-                      "count": 3
-                    }
-                  ]
-                },
-                {
-                  "atLevel": 5,
-                  "cantripCount": 4,
-                  "preparedSpellCount": 9,
-                  "spellSlots": [
-                    {
-                      "spellLevel": 1,
-                      "count": 4
-                    },
-                    {
-                      "spellLevel": 2,
-                      "count": 3
-                    },
-                    {
-                      "spellLevel": 3,
-                      "count": 2
-                    }
-                  ]
-                },
-                {
-                  "atLevel": 6,
-                  "cantripCount": 4,
-                  "preparedSpellCount": 10,
-                  "spellSlots": [
-                    {
-                      "spellLevel": 1,
-                      "count": 4
-                    },
-                    {
-                      "spellLevel": 2,
-                      "count": 3
-                    },
-                    {
-                      "spellLevel": 3,
-                      "count": 3
-                    }
-                  ]
-                },
-                {
-                  "atLevel": 7,
-                  "cantripCount": 4,
-                  "preparedSpellCount": 11,
-                  "spellSlots": [
-                    {
-                      "spellLevel": 1,
-                      "count": 4
-                    },
-                    {
-                      "spellLevel": 2,
-                      "count": 3
-                    },
-                    {
-                      "spellLevel": 3,
-                      "count": 3
-                    },
-                    {
-                      "spellLevel": 4,
-                      "count": 1
-                    }
-                  ]
-                },
-                {
-                  "atLevel": 8,
-                  "cantripCount": 4,
-                  "preparedSpellCount": 12,
-                  "spellSlots": [
-                    {
-                      "spellLevel": 1,
-                      "count": 4
-                    },
-                    {
-                      "spellLevel": 2,
-                      "count": 3
-                    },
-                    {
-                      "spellLevel": 3,
-                      "count": 3
-                    },
-                    {
-                      "spellLevel": 4,
-                      "count": 2
-                    }
-                  ]
-                },
-                {
-                  "atLevel": 9,
-                  "cantripCount": 4,
-                  "preparedSpellCount": 14,
-                  "spellSlots": [
-                    {
-                      "spellLevel": 1,
-                      "count": 4
-                    },
-                    {
-                      "spellLevel": 2,
-                      "count": 3
-                    },
-                    {
-                      "spellLevel": 3,
-                      "count": 3
-                    },
-                    {
-                      "spellLevel": 4,
-                      "count": 3
-                    },
-                    {
-                      "spellLevel": 5,
-                      "count": 1
-                    }
-                  ]
-                },
-                {
-                  "atLevel": 10,
-                  "cantripCount": 5,
-                  "preparedSpellCount": 15,
-                  "spellSlots": [
-                    {
-                      "spellLevel": 1,
-                      "count": 4
-                    },
-                    {
-                      "spellLevel": 2,
-                      "count": 3
-                    },
-                    {
-                      "spellLevel": 3,
-                      "count": 3
-                    },
-                    {
-                      "spellLevel": 4,
-                      "count": 3
-                    },
-                    {
-                      "spellLevel": 5,
-                      "count": 2
-                    }
-                  ]
-                }
-              ],
-              "spellcastingFocus": "holy_symbol"
-            },
+            "className": "barbarian",
             "provenance": {
               "kind": "srd-5.2.1",
-              "section": "classes.md:1747-1782; classes.md#Becoming a Cleric …; classes.md#Cleric Class Features; classes.md#Cleric Subclass: Life Domain; classes.md#Cleric Spell List"
+              "section": "classes.md:3-38; classes.md#Becoming a Barbarian …; classes.md#Barbarian Class Features; classes.md#Barbarian Subclass: Path of the Berserker"
             },
-            "rulesExcerpt": "## Cleric\n\n**Core Cleric Traits**\n\n<table>\n  <tbody>\n    <tr>\n      <td>Primary Ability</td>\n      <td>Wisdom</td>\n    </tr>\n    <tr>\n      <td>Hit Point Die</td>\n      <td>D8 per Cleric level</td>\n    </tr>\n    <tr>\n      <td>Saving Throw Proficiencies</td>\n      <td>Wisdom and Charisma</td>\n    </tr>\n    <tr>\n      <td>Skill Proficiencies</td>\n      <td>Choose 2: History, Insight, Medicine, Persuasion, or Religion</td>\n    </tr>\n    <tr>\n      <td>Weapon Proficiencies</td>\n      <td>Simple weapons</td>\n    </tr>\n    <tr>\n      <td>Armor Training</td>\n      <td>Light and Medium armor and Shields</td>\n    </tr>\n    <tr>\n      <td>Starting Equipment</td>\n      <td>Choose A or B: (A) Chain Shirt, Shield, Mace, Holy Symbol, Priest's Pack, and 7 GP; or (B) 110 GP</td>\n    </tr>\n  </tbody>\n</table>\n\n# Classes\n## Cleric\n### Becoming a Cleric …\n\n#### As a Level 1 Character\n\n- Gain all the traits in the Core Cleric Traits table.\n- Gain the Cleric's level 1 features, which are listed in the Cleric Features table.\n\n#### As a Multiclass Character\n\n- Gain the following traits from the Core Cleric Traits table: Hit Point Die and training with Light and Medium armor and Shields.\n- Gain the Cleric's level 1 features, which are listed in the Cleric Features table. See the multiclassing rules in \"Character Creation\" to determine your available spell slots.\n\n# Classes\n## Cleric\n### Cleric Class Features\n\nAs a Cleric, you gain the following class features when you reach the specified Cleric levels. These features are listed in the Cleric Features table.\n\n**Cleric Features**\n\n<table>\n  <thead>\n    <tr>\n      <th>Level</th>\n      <th>Proficiency Bonus</th>\n      <th>Class Features</th>\n      <th>Channel Divinity</th>\n      <th>Cantrips</th>\n      <th>Prepared Spells</th>\n      <th colspan=\"9\">——Spell Slots per Spell Level——</th>\n    </tr>\n    <tr>\n      <th>\n      </th>\n      <th>\n      </th>\n      <th>\n      </th>\n      <th>\n      </th>\n      <th>\n      </th>\n      <th>\n      </th>\n      <th>1</th>\n      <th>2</th>\n      <th>3</th>\n      <th>4</th>\n      <th>5</th>\n      <th>6</th>\n      <th>7</th>\n      <th>8</th>\n      <th>9</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>1</td>\n      <td>+2</td>\n      <td>Spellcasting, Divine Order</td>\n      <td>—</td>\n      <td>3</td>\n      <td>4</td>\n      <td>2</td>\n      <td>—</td>\n      <td>—</td>\n      <td>—</td>\n      <td>—</td>\n      <td>—</td>\n      <td>—</td>\n      <td>—</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>2</td>\n      <td>+2</td>\n      <td>Channel Divinity</td>\n      <td>2</td>\n      <td>3</td>\n      <td>5</td>\n      <td>3</td>\n      <td>—</td>\n      <td>—</td>\n      <td>—</td>\n      <td>—</td>\n      <td>—</td>\n      <td>—</td>\n      <td>—</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>3</td>\n      <td>+2</td>\n      <td>Cleric Subclass</td>\n      <td>2</td>\n      <td>3</td>\n      <td>6</td>\n      <td>4</td>\n      <td>2</td>\n      <td>—</td>\n      <td>—</td>\n      <td>—</td>\n      <td>—</td>\n      <td>—</td>\n      <td>—</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>4</td>\n      <td>+2</td>\n      <td>Ability Score Improvement</td>\n      <td>2</td>\n      <td>4</td>\n      <td>7</td>\n      <td>4</td>\n      <td>3</td>\n      <td>—</td>\n      <td>—</td>\n      <td>—</td>\n      <td>—</td>\n      <td>—</td>\n      <td>—</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>5</td>\n      <td>+3</td>\n      <td>Sear Undead</td>\n      <td>2</td>\n      <td>4</td>\n      <td>9</td>\n      <td>4</td>\n      <td>3</td>\n      <td>2</td>\n      <td>—</td>\n      <td>—</td>\n      <td>—</td>\n      <td>—</td>\n      <td>—</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>6</td>\n      <td>+3</td>\n      <td>Subclass feature</td>\n      <td>3</td>\n      <td>4</td>\n      <td>10</td>\n      <td>4</td>\n      <td>3</td>\n      <td>3</td>\n      <td>—</td>\n      <td>—</td>\n      <td>—</td>\n      <td>—</td>\n      <td>—</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>7</td>\n      <td>+3</td>\n      <td>Blessed Strikes</td>\n      <td>3</td>\n      <td>4</td>\n      <td>11</td>\n      <td>4</td>\n      <td>3</td>\n      <td>3</td>\n      <td>1</td>\n      <td>—</td>\n      <td>—</td>\n      <td>—</td>\n      <td>—</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>8</td>\n      <td>+3</td>\n      <td>Ability Score Improvement</td>\n      <td>3</td>\n      <td>4</td>\n      <td>12</td>\n      <td>4</td>\n      <td>3</td>\n      <td>3</td>\n      <td>2</td>\n      <td>—</td>\n      <td>—</td>\n      <td>—</td>\n      <td>—</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>9</td>\n      <td>+4</td>\n      <td>—</td>\n      <td>3</td>\n      <td>4</td>\n      <td>14</td>\n      <td>4</td>\n      <td>3</td>\n      <td>3</td>\n      <td>3</td>\n      <td>1</td>\n      <td>—</td>\n      <td>—</td>\n      <td>—</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>10</td>\n      <td>+4</td>\n      <td>Divine Intervention</td>\n      <td>3</td>\n      <td>5</td>\n      <td>15</td>\n      <td>4</td>\n      <td>3</td>\n      <td>3</td>\n      <td>3</td>\n      <td>2</td>\n      <td>—</td>\n      <td>—</td>\n      <td>—</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>11</td>\n      <td>+4</td>\n      <td>—</td>\n      <td>3</td>\n      <td>5</td>\n      <td>16</td>\n      <td>4</td>\n      <td>3</td>\n      <td>3</td>\n      <td>3</td>\n      <td>2</td>\n      <td>1</td>\n      <td>—</td>\n      <td>—</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>12</td>\n      <td>+4</td>\n      <td>Ability Score Improvement</td>\n      <td>3</td>\n      <td>5</td>\n      <td>16</td>\n      <td>4</td>\n      <td>3</td>\n      <td>3</td>\n      <td>3</td>\n      <td>2</td>\n      <td>1</td>\n      <td>—</td>\n      <td>—</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>13</td>\n      <td>+5</td>\n      <td>—</td>\n      <td>3</td>\n      <td>5</td>\n      <td>17</td>\n      <td>4</td>\n      <td>3</td>\n      <td>3</td>\n      <td>3</td>\n      <td>2</td>\n      <td>1</td>\n      <td>1</td>\n      <td>—</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>14</td>\n      <td>+5</td>\n      <td>Improved Blessed Strikes</td>\n      <td>3</td>\n      <td>5</td>\n      <td>17</td>\n      <td>4</td>\n      <td>3</td>\n      <td>3</td>\n      <td>3</td>\n      <td>2</td>\n      <td>1</td>\n      <td>1</td>\n      <td>—</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>15</td>\n      <td>+5</td>\n      <td>—</td>\n      <td>3</td>\n      <td>5</td>\n      <td>18</td>\n      <td>4</td>\n      <td>3</td>\n      <td>3</td>\n      <td>3</td>\n      <td>2</td>\n      <td>1</td>\n      <td>1</td>\n      <td>1</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>16</td>\n      <td>+5</td>\n      <td>Ability Score Improvement</td>\n      <td>3</td>\n      <td>5</td>\n      <td>18</td>\n      <td>4</td>\n      <td>3</td>\n      <td>3</td>\n      <td>3</td>\n      <td>2</td>\n      <td>1</td>\n      <td>1</td>\n      <td>1</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>17</td>\n      <td>+6</td>\n      <td>Subclass feature</td>\n      <td>3</td>\n      <td>5</td>\n      <td>19</td>\n      <td>4</td>\n      <td>3</td>\n      <td>3</td>\n      <td>3</td>\n      <td>2</td>\n      <td>1</td>\n      <td>1</td>\n      <td>1</td>\n      <td>1</td>\n    </tr>\n    <tr>\n      <td>18</td>\n      <td>+6</td>\n      <td>—</td>\n      <td>4</td>\n      <td>5</td>\n      <td>20</td>\n      <td>4</td>\n      <td>3</td>\n      <td>3</td>\n      <td>3</td>\n      <td>3</td>\n      <td>1</td>\n      <td>1</td>\n      <td>1</td>\n      <td>1</td>\n    </tr>\n    <tr>\n      <td>19</td>\n      <td>+6</td>\n      <td>Epic Boon</td>\n      <td>4</td>\n      <td>5</td>\n      <td>21</td>\n      <td>4</td>\n      <td>3</td>\n      <td>3</td>\n      <td>3</td>\n      <td>3</td>\n      <td>2</td>\n      <td>1</td>\n      <td>1</td>\n      <td>1</td>\n    </tr>\n    <tr>\n      <td>20</td>\n      <td>+6</td>\n      <td>Greater Divine Intervention</td>\n      <td>4</td>\n      <td>5</td>\n      <td>22</td>\n      <td>4</td>\n      <td>3</td>\n      <td>3</td>\n      <td>3</td>\n      <td>3</td>\n      <td>2</td>\n      <td>2</td>\n      <td>1</td>\n      <td>1</td>\n    </tr>\n  </tbody>\n</table>\n\n#### Level 1: Spellcasting\n\nYou have learned to cast spells through prayer and meditation. See \"Spells\" for the rules on spellcasting. The information below details how you use those rules with Cleric spells, which appear on the Cleric spell list later in the class's description.\n\n_Cantrips._ You know three cantrips of your choice from the Cleric spell list. _Guidance_, _Sacred Flame_, and _Thaumaturgy_ are recommended.\n\nWhenever you gain a Cleric level, you can replace one of your cantrips with another cantrip of your choice from the Cleric spell list.\n\nWhen you reach Cleric levels 4 and 10, you learn another cantrip of your choice from the Cleric spell list, as shown in the Cantrips column of the Cleric Features table.\n\n_Spell Slots._ The Cleric Features table shows how many spell slots you have to cast your level 1+ spells. You regain all expended slots when you finish a Long Rest.\n\n_Prepared Spells of Level 1+._ You prepare the list of level 1+ spells that are available for you to cast with this feature. To start, choose four level 1 spells from the Cleric spell list. _Bless_, _Cure Wounds_, _Guiding Bolt_, and _Shield of Faith_ are recommended.\n\nThe number of spells on your list increases as you gain Cleric levels, as shown in the Prepared Spells column of the Cleric Features table. Whenever that number increases, choose additional spells from the Cleric spell list until the number of spells on your list matches the number on the table. The chosen spells must be of a level for which you have spell slots. For example, if you're a level 3 Cleric, your list of prepared spells can include six spells of levels 1 and 2 in any combination.\n\nIf another Cleric feature gives you spells that you always have prepared, those spells don't count against the number of spells you can prepare with this feature, but those spells otherwise count as Cleric spells for you.\n\n_Changing Your Prepared Spells._ Whenever you finish a Long Rest, you can change your list of prepared spells, replacing any of the spells there with other Cleric spells for which you have spell slots.\n\n_Spellcasting Ability._ Wisdom is your spellcasting ability for your Cleric spells.\n\n_Spellcasting Focus._ You can use a Holy Symbol as a Spellcasting Focus for your Cleric spells.\n\n#### Level 1: Divine Order\n\nYou have dedicated yourself to one of the following sacred roles of your choice.\n\n_Protector._ Trained for battle, you gain proficiency with Martial weapons and training with Heavy armor.\n\n_Thaumaturge._ You know one extra cantrip from the Cleric spell list. In addition, your mystical connection to the divine gives you a bonus to your Intelligence (Arcana or Religion) checks. The bonus equals your Wisdom modifier (minimum of +1).\n\n#### Level 2: Channel Divinity\n\nYou can channel divine energy directly from the Outer Planes to fuel magical effects. You start with two such effects: Divine Spark and Turn Undead, each of which is described below. Each time you use this class's Channel Divinity, choose which Channel Divinity effect from this class to create. You gain additional effect options at higher Cleric levels.\n\nYou can use this class's Channel Divinity twice. You regain one of its expended uses when you finish a Short Rest, and you regain all expended uses when you finish a Long Rest. You gain additional uses when you reach certain Cleric levels, as shown in the Channel Divinity column of the Cleric Features table.\n\nIf a Channel Divinity effect requires a saving throw, the DC equals the spell save DC from this class's Spellcasting feature.\n\n_Divine Spark._ As a Magic action, you point your Holy Symbol at another creature you can see within 30 feet of yourself and focus divine energy at it. Roll 1d8 and add your Wisdom modifier. You either restore Hit Points to the creature equal to that total or force the creature to make a Constitution saving throw. On a failed save, the creature takes Necrotic or Radiant damage (your choice) equal to that total. On a successful save, the creature takes half as much damage (round down).\n\nYou roll an additional d8 when you reach Cleric levels 7 (2d8), 13 (3d8), and 18 (4d8).\n\n_Turn Undead._ As a Magic action, you present your Holy Symbol and censure Undead creatures. Each Undead of your choice within 30 feet of you must make a Wisdom saving throw. If the creature fails its save, it has the Frightened and Incapacitated conditions for 1 minute. For that duration, it tries to move as far from you as it can on its turns. This effect ends early on the creature if it takes any damage, if you have the Incapacitated condition, or if you die.\n\n#### Level 3: Cleric Subclass\n\nYou gain a Cleric subclass of your choice. The Life Domain subclass is detailed after this class's description. A subclass is a specialization that grants you features at certain Cleric levels. For the rest of your career, you gain each of your subclass's features that are of your Cleric level or lower.\n\n#### Level 4: Ability Score Improvement\n\nYou gain the Ability Score Improvement feat (see \"Feats\") or another feat of your choice for which you qualify. You gain this feature again at Cleric levels 8, 12, and 16.\n\n#### Level 5: Sear Undead\n\nWhenever you use Turn Undead, you can roll a number of d8s equal to your Wisdom modifier (minimum of 1d8) and add the rolls together. Each Undead that fails its saving throw against that use of Turn Undead takes Radiant damage equal to the roll's total. This damage doesn't end the turn effect.\n\n#### Level 7: Blessed Strikes\n\nDivine power infuses you in battle. You gain one of the following options of your choice (if you get either option from a Cleric subclass in an older book, use only the option you choose for this feature).\n\n_Divine Strike._ Once on each of your turns when you hit a creature with an attack roll using a weapon, you can cause the target to take an extra 1d8 Necrotic or Radiant damage (your choice).\n\n_Potent Spellcasting._ Add your Wisdom modifier to the damage you deal with any Cleric cantrip.\n\n#### Level 10: Divine Intervention\n\nYou can call on your deity or pantheon to intervene on your behalf. As a Magic action, choose any Cleric spell of level 5 or lower that doesn't require a Reaction to cast. As part of the same action, you cast that spell without expending a spell slot or needing Material components. You can't use this feature again until you finish a Long Rest.\n\n#### Level 14: Improved Blessed Strikes\n\nThe option you chose for Blessed Strikes grows more powerful.\n\n_Divine Strike._ The extra damage of your Divine Strike increases to 2d8.\n\n_Potent Spellcasting._ When you cast a Cleric cantrip and deal damage to a creature with it, you can give vitality to yourself or another creature within 60 feet of yourself, granting a number of Temporary Hit Points equal to twice your Wisdom modifier.\n\n#### Level 19: Epic Boon\n\nYou gain an Epic Boon feat (see \"Feats\") or another feat of your choice for which you qualify. Boon of Fate is recommended.\n\n#### Level 20: Greater Divine Intervention\n\nYou can call on even more powerful divine intervention. When you use your Divine Intervention feature, you can choose _Wish_ when you select a spell. If you do so, you can't use Divine Intervention again until you finish 2d4 Long Rests.\n\n# Classes\n## Cleric\n### Cleric Subclass: Life Domain\n\n_Soothe the Hurts of the World_\n\nThe Life Domain focuses on the positive energy that helps sustain all life in the multiverse. Clerics who tap into this domain are masters of healing, using that life force to cure many hurts.\n\nExistence itself relies on the positive energy associated with this domain, so a Cleric of almost any religious tradition might choose it. This domain is particularly associated with agricultural deities, gods of healing or endurance, and gods of home and community. Religious orders of healing also seek the magic of this domain.\n\n#### Level 3: Disciple of Life\n\nWhen a spell you cast with a spell slot restores Hit Points to a creature, that creature regains additional Hit Points on the turn you cast the spell. The additional Hit Points equal 2 plus the spell slot's level.\n\n#### Level 3: Life Domain Spells\n\nYour connection to this divine domain ensures you always have certain spells ready. When you reach a Cleric level specified in the Life Domain Spells table, you thereafter always have the listed spells prepared.\n\n**Life Domain Spells**\n\n<table>\n  <thead>\n    <tr>\n      <th>Cleric Level</th>\n      <th>Prepared Spells</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>3</td>\n      <td>Aid, Bless, Cure Wounds, Lesser Restoration</td>\n    </tr>\n    <tr>\n      <td>5</td>\n      <td>Mass Healing Word, Revivify</td>\n    </tr>\n    <tr>\n      <td>7</td>\n      <td>Aura of Life, Death Ward</td>\n    </tr>\n    <tr>\n      <td>9</td>\n      <td>Greater Restoration, Mass Cure Wounds</td>\n    </tr>\n  </tbody>\n</table>\n\n#### Level 3: Preserve Life\n\nAs a Magic action, you present your Holy Symbol and expend a use of your Channel Divinity to evoke healing energy that can restore a number of Hit Points equal to five times your Cleric level. Choose Bloodied creatures within 30 feet of yourself (which can include you), and divide those Hit Points among them. This feature can restore a creature to no more than half its Hit Point maximum.\n\n#### Level 6: Blessed Healer\n\nThe healing spells you cast on others heal you as well. Immediately after you cast a spell with a spell slot that restores Hit Points to one or more creatures other than yourself, you regain Hit Points equal to 2 plus the spell slot's level.\n\n#### Level 17: Supreme Healing\n\nWhen you would normally roll one or more dice to restore Hit Points to a creature with a spell or Channel Divinity, don't roll those dice for the healing; instead use the highest number possible for each die. For example, instead of restoring 2d6 Hit Points to a creature with a spell, you restore 12.\n\n# Classes\n## Cleric\n### Cleric Spell List\n\nThis section presents the Cleric spell list. The spells are organized by spell level and then alphabetized, and each spell's school of magic is listed. In the Special column, _C_ means the spell requires Concentration, _R_ means it's a Ritual, and _M_ means it requires a specific Material component.\n\n#### Cantrips (Level 0 Cleric Spells)\n\n<table>\n  <thead>\n    <tr>\n      <th>Spell</th>\n      <th>School</th>\n      <th>Special</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Guidance</td>\n      <td>Divination</td>\n      <td>C</td>\n    </tr>\n    <tr>\n      <td>Light</td>\n      <td>Evocation</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>Mending</td>\n      <td>Transmutation</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>Resistance</td>\n      <td>Abjuration</td>\n      <td>C</td>\n    </tr>\n    <tr>\n      <td>Sacred Flame</td>\n      <td>Evocation</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>Spare the Dying</td>\n      <td>Necromancy</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>Thaumaturgy</td>\n      <td>Transmutation</td>\n      <td>—</td>\n    </tr>\n  </tbody>\n</table>\n\n#### Level 1 Cleric Spells\n\n<table>\n  <thead>\n    <tr>\n      <th>Spell</th>\n      <th>School</th>\n      <th>Special</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Bane</td>\n      <td>Enchantment</td>\n      <td>C</td>\n    </tr>\n    <tr>\n      <td>Bless</td>\n      <td>Enchantment</td>\n      <td>C, M</td>\n    </tr>\n    <tr>\n      <td>Command</td>\n      <td>Enchantment</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>Create or Destroy Water</td>\n      <td>Transmutation</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>Cure Wounds</td>\n      <td>Abjuration</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>Detect Evil and Good</td>\n      <td>Divination</td>\n      <td>C</td>\n    </tr>\n    <tr>\n      <td>Detect Magic</td>\n      <td>Divination</td>\n      <td>C, R</td>\n    </tr>\n    <tr>\n      <td>Detect Poison and Disease</td>\n      <td>Divination</td>\n      <td>C, R</td>\n    </tr>\n    <tr>\n      <td>Guiding Bolt</td>\n      <td>Evocation</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>Healing Word</td>\n      <td>Abjuration</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>Inflict Wounds</td>\n      <td>Necromancy</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>Protection from Evil and Good</td>\n      <td>Abjuration</td>\n      <td>C, M</td>\n    </tr>\n    <tr>\n      <td>Purify Food and Drink</td>\n      <td>Transmutation</td>\n      <td>R</td>\n    </tr>\n    <tr>\n      <td>Sanctuary</td>\n      <td>Abjuration</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>Shield of Faith</td>\n      <td>Abjuration</td>\n      <td>C</td>\n    </tr>\n  </tbody>\n</table>\n\n#### Level 2 Cleric Spells\n\n<table>\n  <thead>\n    <tr>\n      <th>Spell</th>\n      <th>School</th>\n      <th>Special</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Aid</td>\n      <td>Abjuration</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>Augury</td>\n      <td>Divination</td>\n      <td>R, M</td>\n    </tr>\n    <tr>\n      <td>Blindness/Deafness</td>\n      <td>Transmutation</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>Calm Emotions</td>\n      <td>Enchantment</td>\n      <td>C</td>\n    </tr>\n    <tr>\n      <td>Continual Flame</td>\n      <td>Evocation</td>\n      <td>M</td>\n    </tr>\n    <tr>\n      <td>Enhance Ability</td>\n      <td>Transmutation</td>\n      <td>C</td>\n    </tr>\n    <tr>\n      <td>Find Traps</td>\n      <td>Divination</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>Gentle Repose</td>\n      <td>Necromancy</td>\n      <td>R, M</td>\n    </tr>\n    <tr>\n      <td>Hold Person</td>\n      <td>Enchantment</td>\n      <td>C</td>\n    </tr>\n    <tr>\n      <td>Lesser Restoration</td>\n      <td>Abjuration</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>Locate Object</td>\n      <td>Divination</td>\n      <td>C</td>\n    </tr>\n    <tr>\n      <td>Prayer of Healing</td>\n      <td>Abjuration</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>Protection from Poison</td>\n      <td>Abjuration</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>Silence</td>\n      <td>Illusion</td>\n      <td>C, R</td>\n    </tr>\n    <tr>\n      <td>Spiritual Weapon</td>\n      <td>Evocation</td>\n      <td>C</td>\n    </tr>\n    <tr>\n      <td>Warding Bond</td>\n      <td>Abjuration</td>\n      <td>M</td>\n    </tr>\n    <tr>\n      <td>Zone of Truth</td>\n      <td>Enchantment</td>\n      <td>—</td>\n    </tr>\n  </tbody>\n</table>\n\n#### Level 3 Cleric Spells\n\n<table>\n  <thead>\n    <tr>\n      <th>Spell</th>\n      <th>School</th>\n      <th>Special</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Animate Dead</td>\n      <td>Necromancy</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>Beacon of Hope</td>\n      <td>Abjuration</td>\n      <td>C</td>\n    </tr>\n    <tr>\n      <td>Bestow Curse</td>\n      <td>Necromancy</td>\n      <td>C</td>\n    </tr>\n    <tr>\n      <td>Clairvoyance</td>\n      <td>Divination</td>\n      <td>C, M</td>\n    </tr>\n    <tr>\n      <td>Create Food and Water</td>\n      <td>Conjuration</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>Daylight</td>\n      <td>Evocation</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>Dispel Magic</td>\n      <td>Abjuration</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>Glyph of Warding</td>\n      <td>Abjuration</td>\n      <td>M</td>\n    </tr>\n    <tr>\n      <td>Magic Circle</td>\n      <td>Abjuration</td>\n      <td>M</td>\n    </tr>\n    <tr>\n      <td>Mass Healing Word</td>\n      <td>Abjuration</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>Meld into Stone</td>\n      <td>Transmutation</td>\n      <td>R</td>\n    </tr>\n    <tr>\n      <td>Protection from Energy</td>\n      <td>Abjuration</td>\n      <td>C</td>\n    </tr>\n    <tr>\n      <td>Remove Curse</td>\n      <td>Abjuration</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>Revivify</td>\n      <td>Necromancy</td>\n      <td>M</td>\n    </tr>\n    <tr>\n      <td>Sending</td>\n      <td>Divination</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>Speak with Dead</td>\n      <td>Necromancy</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>Spirit Guardians</td>\n      <td>Conjuration</td>\n      <td>C</td>\n    </tr>\n    <tr>\n      <td>Tongues</td>\n      <td>Divination</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>Water Walk</td>\n      <td>Transmutation</td>\n      <td>R</td>\n    </tr>\n  </tbody>\n</table>\n\n#### Level 4 Cleric Spells\n\n<table>\n  <thead>\n    <tr>\n      <th>Spell</th>\n      <th>School</th>\n      <th>Special</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Aura of Life</td>\n      <td>Abjuration</td>\n      <td>C</td>\n    </tr>\n    <tr>\n      <td>Banishment</td>\n      <td>Abjuration</td>\n      <td>C</td>\n    </tr>\n    <tr>\n      <td>Control Water</td>\n      <td>Transmutation</td>\n      <td>C</td>\n    </tr>\n    <tr>\n      <td>Death Ward</td>\n      <td>Abjuration</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>Divination</td>\n      <td>Divination</td>\n      <td>R, M</td>\n    </tr>\n    <tr>\n      <td>Freedom of Movement</td>\n      <td>Abjuration</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>Guardian of Faith</td>\n      <td>Conjuration</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>Locate Creature</td>\n      <td>Divination</td>\n      <td>C</td>\n    </tr>\n    <tr>\n      <td>Stone Shape</td>\n      <td>Transmutation</td>\n      <td>—</td>\n    </tr>\n  </tbody>\n</table>\n\n#### Level 5 Cleric Spells\n\n<table>\n  <thead>\n    <tr>\n      <th>Spell</th>\n      <th>School</th>\n      <th>Special</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Commune</td>\n      <td>Divination</td>\n      <td>R</td>\n    </tr>\n    <tr>\n      <td>Contagion</td>\n      <td>Necromancy</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>Dispel Evil and Good</td>\n      <td>Abjuration</td>\n      <td>C</td>\n    </tr>\n    <tr>\n      <td>Flame Strike</td>\n      <td>Evocation</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>Geas</td>\n      <td>Enchantment</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>Greater Restoration</td>\n      <td>Abjuration</td>\n      <td>M</td>\n    </tr>\n    <tr>\n      <td>Hallow</td>\n      <td>Abjuration</td>\n      <td>M</td>\n    </tr>\n    <tr>\n      <td>Insect Plague</td>\n      <td>Conjuration</td>\n      <td>C</td>\n    </tr>\n    <tr>\n      <td>Legend Lore</td>\n      <td>Divination</td>\n      <td>M</td>\n    </tr>\n    <tr>\n      <td>Mass Cure Wounds</td>\n      <td>Abjuration</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>Planar Binding</td>\n      <td>Abjuration</td>\n      <td>M</td>\n    </tr>\n    <tr>\n      <td>Raise Dead</td>\n      <td>Necromancy</td>\n      <td>M</td>\n    </tr>\n    <tr>\n      <td>Scrying</td>\n      <td>Divination</td>\n      <td>C, M</td>\n    </tr>\n  </tbody>\n</table>\n\n#### Level 6 Cleric Spells\n\n<table>\n  <thead>\n    <tr>\n      <th>Spell</th>\n      <th>School</th>\n      <th>Special</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Blade Barrier</td>\n      <td>Evocation</td>\n      <td>C</td>\n    </tr>\n    <tr>\n      <td>Create Undead</td>\n      <td>Necromancy</td>\n      <td>M</td>\n    </tr>\n    <tr>\n      <td>Find the Path</td>\n      <td>Divination</td>\n      <td>C, M</td>\n    </tr>\n    <tr>\n      <td>Forbiddance</td>\n      <td>Abjuration</td>\n      <td>R, M</td>\n    </tr>\n    <tr>\n      <td>Harm</td>\n      <td>Necromancy</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>Heal</td>\n      <td>Abjuration</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>Heroes' Feast</td>\n      <td>Conjuration</td>\n      <td>M</td>\n    </tr>\n    <tr>\n      <td>Planar Ally</td>\n      <td>Conjuration</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>Sunbeam</td>\n      <td>Evocation</td>\n      <td>C</td>\n    </tr>\n    <tr>\n      <td>True Seeing</td>\n      <td>Divination</td>\n      <td>M</td>\n    </tr>\n    <tr>\n      <td>Word of Recall</td>\n      <td>Conjuration</td>\n      <td>—</td>\n    </tr>\n  </tbody>\n</table>\n\n#### Level 7 Cleric Spells\n\n<table>\n  <thead>\n    <tr>\n      <th>Spell</th>\n      <th>School</th>\n      <th>Special</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Conjure Celestial</td>\n      <td>Conjuration</td>\n      <td>C</td>\n    </tr>\n    <tr>\n      <td>Divine Word</td>\n      <td>Evocation</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>Etherealness</td>\n      <td>Conjuration</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>Fire Storm</td>\n      <td>Evocation</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>Plane Shift</td>\n      <td>Conjuration</td>\n      <td>M</td>\n    </tr>\n    <tr>\n      <td>Regenerate</td>\n      <td>Transmutation</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>Resurrection</td>\n      <td>Necromancy</td>\n      <td>M</td>\n    </tr>\n    <tr>\n      <td>Symbol</td>\n      <td>Abjuration</td>\n      <td>M</td>\n    </tr>\n  </tbody>\n</table>\n\n#### Level 8 Cleric Spells\n\n<table>\n  <thead>\n    <tr>\n      <th>Spell</th>\n      <th>School</th>\n      <th>Special</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Antimagic Field</td>\n      <td>Abjuration</td>\n      <td>C</td>\n    </tr>\n    <tr>\n      <td>Control Weather</td>\n      <td>Transmutation</td>\n      <td>C</td>\n    </tr>\n    <tr>\n      <td>Earthquake</td>\n      <td>Transmutation</td>\n      <td>C</td>\n    </tr>\n    <tr>\n      <td>Holy Aura</td>\n      <td>Abjuration</td>\n      <td>C, M</td>\n    </tr>\n    <tr>\n      <td>Sunburst</td>\n      <td>Evocation</td>\n      <td>—</td>\n    </tr>\n  </tbody>\n</table>\n\n#### Level 9 Cleric Spells\n\n<table>\n  <thead>\n    <tr>\n      <th>Spell</th>\n      <th>School</th>\n      <th>Special</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Astral Projection</td>\n      <td>Necromancy</td>\n      <td>M</td>\n    </tr>\n    <tr>\n      <td>Gate</td>\n      <td>Conjuration</td>\n      <td>C, M</td>\n    </tr>\n    <tr>\n      <td>Mass Heal</td>\n      <td>Abjuration</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>Power Word Heal</td>\n      <td>Enchantment</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>True Resurrection</td>\n      <td>Necromancy</td>\n      <td>M</td>\n    </tr>\n  </tbody>\n</table>"
+            "rulesExcerpt": "## Barbarian\n\n**Core Barbarian Traits**\n\n<table>\n  <tbody>\n    <tr>\n      <td>Primary Ability</td>\n      <td>Strength</td>\n    </tr>\n    <tr>\n      <td>Hit Point Die</td>\n      <td>D12 per Barbarian level</td>\n    </tr>\n    <tr>\n      <td>Saving Throw Proficiencies</td>\n      <td>Strength and Constitution</td>\n    </tr>\n    <tr>\n      <td>Skill Proficiencies</td>\n      <td>Choose 2: Animal Handling, Athletics, Intimidation, Nature, Perception, or Survival</td>\n    </tr>\n    <tr>\n      <td>Weapon Proficiencies</td>\n      <td>Simple and Martial weapons</td>\n    </tr>\n    <tr>\n      <td>Armor Training</td>\n      <td>Light and Medium armor and Shields</td>\n    </tr>\n    <tr>\n      <td>Starting Equipment</td>\n      <td>Choose A or B: (A) Greataxe, 4 Handaxes, Explorer's Pack, and 15 GP; or (B) 75 GP</td>\n    </tr>\n  </tbody>\n</table>\n\n# Classes\n## Barbarian\n### Becoming a Barbarian …\n\n#### As a Level 1 Character\n\n• Gain all the traits in the Core Barbarian Traits table.\n\n• Gain the Barbarian's level 1 features, which are listed in the Barbarian Features table.\n\n#### As a Multiclass Character\n\n• Gain the following traits from the Core Barbarian Traits table: Hit Point Die, proficiency with Martial weapons, and training with Shields.\n• Gain the Barbarian's level 1 features, which are listed in the Barbarian Features table.\n\n# Classes\n## Barbarian\n### Barbarian Class Features\n\nAs a Barbarian, you gain the following class features when you reach the specified Barbarian levels. These features are listed in the Barbarian Features table.\n\n**Barbarian Features**\n\n<table>\n  <thead>\n    <tr>\n      <th>Level</th>\n      <th>Proficiency Bonus</th>\n      <th>Class Features</th>\n      <th>Rages</th>\n      <th>Rage Damage</th>\n      <th>Weapon Mastery</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>1</td>\n      <td>+2</td>\n      <td>Rage, Unarmored Defense, Weapon Mastery</td>\n      <td>2</td>\n      <td>+2</td>\n      <td>2</td>\n    </tr>\n    <tr>\n      <td>2</td>\n      <td>+2</td>\n      <td>Danger Sense, Reckless Attack</td>\n      <td>2</td>\n      <td>+2</td>\n      <td>2</td>\n    </tr>\n    <tr>\n      <td>3</td>\n      <td>+2</td>\n      <td>Barbarian Subclass, Primal Knowledge</td>\n      <td>3</td>\n      <td>+2</td>\n      <td>2</td>\n    </tr>\n    <tr>\n      <td>4</td>\n      <td>+2</td>\n      <td>Ability Score Improvement</td>\n      <td>3</td>\n      <td>+2</td>\n      <td>3</td>\n    </tr>\n    <tr>\n      <td>5</td>\n      <td>+3</td>\n      <td>Extra Attack, Fast Movement</td>\n      <td>3</td>\n      <td>+2</td>\n      <td>3</td>\n    </tr>\n    <tr>\n      <td>6</td>\n      <td>+3</td>\n      <td>Subclass feature</td>\n      <td>4</td>\n      <td>+2</td>\n      <td>3</td>\n    </tr>\n    <tr>\n      <td>7</td>\n      <td>+3</td>\n      <td>Feral Instinct, Instinctive Pounce</td>\n      <td>4</td>\n      <td>+2</td>\n      <td>3</td>\n    </tr>\n    <tr>\n      <td>8</td>\n      <td>+3</td>\n      <td>Ability Score Improvement</td>\n      <td>4</td>\n      <td>+2</td>\n      <td>3</td>\n    </tr>\n    <tr>\n      <td>9</td>\n      <td>+4</td>\n      <td>Brutal Strike</td>\n      <td>4</td>\n      <td>+3</td>\n      <td>3</td>\n    </tr>\n    <tr>\n      <td>10</td>\n      <td>+4</td>\n      <td>Subclass feature</td>\n      <td>4</td>\n      <td>+3</td>\n      <td>4</td>\n    </tr>\n    <tr>\n      <td>11</td>\n      <td>+4</td>\n      <td>Relentless Rage</td>\n      <td>4</td>\n      <td>+3</td>\n      <td>4</td>\n    </tr>\n    <tr>\n      <td>12</td>\n      <td>+4</td>\n      <td>Ability Score Improvement</td>\n      <td>5</td>\n      <td>+3</td>\n      <td>4</td>\n    </tr>\n    <tr>\n      <td>13</td>\n      <td>+5</td>\n      <td>Improved Brutal Strike</td>\n      <td>5</td>\n      <td>+3</td>\n      <td>4</td>\n    </tr>\n    <tr>\n      <td>14</td>\n      <td>+5</td>\n      <td>Subclass feature</td>\n      <td>5</td>\n      <td>+3</td>\n      <td>4</td>\n    </tr>\n    <tr>\n      <td>15</td>\n      <td>+5</td>\n      <td>Persistent Rage</td>\n      <td>5</td>\n      <td>+3</td>\n      <td>4</td>\n    </tr>\n    <tr>\n      <td>16</td>\n      <td>+5</td>\n      <td>Ability Score Improvement</td>\n      <td>5</td>\n      <td>+4</td>\n      <td>4</td>\n    </tr>\n    <tr>\n      <td>17</td>\n      <td>+6</td>\n      <td>Improved Brutal Strike</td>\n      <td>6</td>\n      <td>+4</td>\n      <td>4</td>\n    </tr>\n    <tr>\n      <td>18</td>\n      <td>+6</td>\n      <td>Indomitable Might</td>\n      <td>6</td>\n      <td>+4</td>\n      <td>4</td>\n    </tr>\n    <tr>\n      <td>19</td>\n      <td>+6</td>\n      <td>Epic Boon</td>\n      <td>6</td>\n      <td>+4</td>\n      <td>4</td>\n    </tr>\n    <tr>\n      <td>20</td>\n      <td>+6</td>\n      <td>Primal Champion</td>\n      <td>6</td>\n      <td>+4</td>\n      <td>4</td>\n    </tr>\n  </tbody>\n</table>\n\n#### Level 1: Rage\n\nYou can imbue yourself with a primal power called Rage, a force that grants you extraordinary might and resilience. You can enter it as a Bonus Action if you aren't wearing Heavy armor.\n\nYou can enter your Rage the number of times shown for your Barbarian level in the Rages column of the Barbarian Features table. You regain one expended use when you finish a Short Rest, and you regain all expended uses when you finish a Long Rest.\n\nWhile active, your Rage follows the rules below.\n\n_Damage Resistance._ You have Resistance to Bludgeoning, Piercing, and Slashing damage.\n\n_Rage Damage._ When you make an attack using Strength—with either a weapon or an Unarmed Strike—and deal damage to the target, you gain a bonus to the damage that increases as you gain levels as a Barbarian, as shown in the Rage Damage column of the Barbarian Features table.\n\n_Strength Advantage._ You have Advantage on Strength checks and Strength saving throws.\n\n_No Concentration or Spells._ You can't maintain Concentration, and you can't cast spells.\n\n_Duration._ The Rage lasts until the end of your next turn, and it ends early if you don Heavy armor or have the Incapacitated condition. If your Rage is still active on your next turn, you can extend the Rage for another round by doing one of the following:\n\n- Make an attack roll against an enemy.\n- Force an enemy to make a saving throw.\n- Take a Bonus Action to extend your Rage.\n\nEach time the Rage is extended, it lasts until the end of your next turn. You can maintain a Rage for up to 10 minutes.\n\n#### Level 1: Unarmored Defense\n\nWhile you aren't wearing any armor, your base Armor Class equals 10 plus your Dexterity and Constitution modifiers. You can use a Shield and still gain this benefit.\n\n#### Level 1: Weapon Mastery\n\nYour training with weapons allows you to use the mastery properties of two kinds of Simple or Martial Melee weapons of your choice, such as Greataxes and Handaxes. Whenever you finish a Long Rest, you can practice weapon drills and change one of those weapon choices.\n\nWhen you reach certain Barbarian levels, you gain the ability to use the mastery properties of more kinds of weapons, as shown in the Weapon Mastery column of the Barbarian Features table.\n\n#### Level 2: Danger Sense\n\nYou gain an uncanny sense of when things aren't as they should be, giving you an edge when you dodge perils. You have Advantage on Dexterity saving throws unless you have the Incapacitated condition.\n\n#### Level 2: Reckless Attack\n\nYou can throw aside all concern for defense to attack with increased ferocity. When you make your first attack roll on your turn, you can decide to attack recklessly. Doing so gives you Advantage on attack rolls using Strength until the start of your next turn, but attack rolls against you have Advantage during that time.\n\n#### Level 3: Barbarian Subclass\n\nYou gain a Barbarian subclass of your choice. The Path of the Berserker subclass is detailed after this class's description. A subclass is a specialization that grants you features at certain Barbarian levels. For the rest of your career, you gain each of your subclass's features that are of your Barbarian level or lower.\n\n#### Level 3: Primal Knowledge\n\nYou gain proficiency in another skill of your choice from the skill list available to Barbarians at level 1.\n\nIn addition, while your Rage is active, you can channel primal power when you attempt certain tasks; whenever you make an ability check using one of the following skills, you can make it as a Strength check even if it normally uses a different ability: Acrobatics, Intimidation, Perception, Stealth, or Survival. When you use this ability, your Strength represents primal power coursing through you, honing your agility, bearing, and senses.\n\n#### Level 4: Ability Score Improvement\n\nYou gain the Ability Score Improvement feat (see \"Feats\") or another feat of your choice for which you qualify. You gain this feature again at Barbarian levels 8, 12, and 16.\n\n#### Level 5: Extra Attack\n\nYou can attack twice instead of once whenever you take the Attack action on your turn.\n\n#### Level 5: Fast Movement\n\nYour speed increases by 10 feet while you aren't wearing Heavy armor.\n\n#### Level 7: Feral Instinct\n\nYour instincts are so honed that you have Advantage on Initiative rolls.\n\n#### Level 7: Instinctive Pounce\n\nAs part of the Bonus Action you take to enter your Rage, you can move up to half your Speed.\n\n#### Level 9: Brutal Strike\n\nIf you use Reckless Attack, you can forgo any Advantage on one Strength-based attack roll of your choice on your turn. The chosen attack roll mustn't have Disadvantage. If the chosen attack roll hits, the target takes an extra 1d10 damage of the same type dealt by the weapon or Unarmed Strike, and you can cause one Brutal Strike effect of your choice. You have the following effect options.\n\n_Forceful Blow._ The target is pushed 15 feet straight away from you. You can then move up to half your Speed straight toward the target without provoking Opportunity Attacks.\n_Hamstring Blow._ The target's Speed is reduced by 15 feet until the start of your next turn. A target can be affected by only one Hamstring Blow at a time—the most recent one.\n\n#### Level 11: Relentless Rage\n\nYour Rage can keep you fighting despite grievous wounds. If you drop to 0 Hit Points while your Rage is active and don't die outright, you can make a DC 10 Constitution saving throw. If you succeed, your Hit Points instead change to a number equal to twice your Barbarian level.\n\nEach time you use this feature after the first, the DC increases by 5. When you finish a Short or Long Rest, the DC resets to 10.\n\n#### Level 13: Improved Brutal Strike\n\nYou have honed new ways to attack furiously. The following effects are now among your Brutal Strike options.\n\n_Staggering Blow._ The target has Disadvantage on the next saving throw it makes, and it can't make Opportunity Attacks until the start of your next turn.\n\n_Sundering Blow._ Before the start of your next turn, the next attack roll made by another creature against the target gains a +5 bonus to the roll. An attack roll can gain only one Sundering Blow bonus.\n\n#### Level 15: Persistent Rage\n\nWhen you roll Initiative, you can regain all expended uses of Rage. After you regain uses of Rage in this way, you can't do so again until you finish a Long Rest.\n\nIn addition, your Rage is so fierce that it now lasts for 10 minutes without you needing to do anything to extend it from round to round. Your Rage ends early if you have the Unconscious condition (not just the Incapacitated condition) or don Heavy armor.\n\n#### Level 17: Improved Brutal Strike\n\nThe extra damage of your Brutal Strike increases to 2d10. In addition, you can use two different Brutal Strike effects whenever you use your Brutal Strike feature.\n\n#### Level 18: Indomitable Might\n\nIf your total for a Strength check or Strength saving throw is less than your Strength score, you can use that score in place of the total.\n\n#### Level 19: Epic Boon\n\nYou gain an Epic Boon feat (see \"Feats\") or another feat of your choice for which you qualify. Boon of Irresistible Offense is recommended.\n\n#### Level 20: Primal Champion\n\nYou embody primal power. Your Strength and Constitution scores increase by 4, to a maximum of 25.\n\n# Classes\n## Barbarian\n### Barbarian Subclass: Path of the Berserker\n\n_Channel Rage into Violent Fury_\n\nBarbarians who walk the Path of the Berserker direct their Rage primarily toward violence. Their path is one of untrammeled fury, and they thrill in the chaos of battle as they allow their Rage to seize and empower them.\n\n#### Level 3: Frenzy\n\nIf you use Reckless Attack while your Rage is active, you deal extra damage to the first target you hit on your turn with a Strength-based attack. To determine the extra damage, roll a number of d6s equal to your Rage Damage bonus, and add them together. The damage has the same type as the weapon or Unarmed Strike used for the attack.\n\n#### Level 6: Mindless Rage\n\nYou have Immunity to the Charmed and Frightened conditions while your Rage is active. If you're Charmed or Frightened when you enter your Rage, the condition ends on you.\n\n#### Level 10: Retaliation\n\nWhen you take damage from a creature that is within 5 feet of you, you can take a Reaction to make one melee attack against that creature, using a weapon or an Unarmed Strike.\n\n#### Level 14: Intimidating Presence\n\nAs a Bonus Action, you can strike terror into others with your menacing presence and primal power. When you do so, each creature of your choice in a 30-foot Emanation originating from you must make a Wisdom saving throw (DC 8 plus your Strength modifier and Proficiency Bonus). On a failed save, a creature has the Frightened condition for 1 minute. At the end of each of the Frightened creature's turns, the creature repeats the save, ending the effect on itself on a success.\n\nOnce you use this feature, you can't use it again until you finish a Long Rest unless you expend a use of your Rage (no action required) to restore your use of it."
           }
         ],
         "statBlocks": [
@@ -308202,56 +307788,98 @@
               "code": "dangling-authored-dependency",
               "path": "$.units[0].featureGrants[0].unitId",
               "targetKind": "unit",
-              "targetId": "cleric_divine_order",
+              "targetId": "barbarian_rage",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
               "path": "$.units[0].featureGrants[1].unitId",
               "targetKind": "unit",
-              "targetId": "cleric_channel_divinity",
+              "targetId": "barbarian_unarmored_defense",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
               "path": "$.units[0].featureGrants[2].unitId",
               "targetKind": "unit",
-              "targetId": "cleric_ability_score_improvement_l4",
+              "targetId": "barbarian_weapon_mastery",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
               "path": "$.units[0].featureGrants[3].unitId",
               "targetKind": "unit",
-              "targetId": "cleric_ability_score_improvement_l4",
+              "targetId": "barbarian_danger_sense",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
               "path": "$.units[0].featureGrants[4].unitId",
               "targetKind": "unit",
-              "targetId": "cleric_divine_intervention",
+              "targetId": "barbarian_reckless_attack",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
-              "path": "$.units[0].startingEquipment[0].items[0].unitId",
+              "path": "$.units[0].featureGrants[5].unitId",
               "targetKind": "unit",
-              "targetId": "armor_chain_shirt",
-              "relation": "item-reference"
+              "targetId": "barbarian_primal_knowledge",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[0].featureGrants[6].unitId",
+              "targetKind": "unit",
+              "targetId": "barbarian_ability_score_improvement_l4",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[0].featureGrants[7].unitId",
+              "targetKind": "unit",
+              "targetId": "barbarian_extra_attack",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[0].featureGrants[8].unitId",
+              "targetKind": "unit",
+              "targetId": "barbarian_fast_movement",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[0].featureGrants[9].unitId",
+              "targetKind": "unit",
+              "targetId": "barbarian_feral_instinct",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[0].featureGrants[10].unitId",
+              "targetKind": "unit",
+              "targetId": "barbarian_instinctive_pounce",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[0].featureGrants[11].unitId",
+              "targetKind": "unit",
+              "targetId": "barbarian_ability_score_improvement_l4",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[0].featureGrants[12].unitId",
+              "targetKind": "unit",
+              "targetId": "barbarian_brutal_strike",
+              "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
               "path": "$.units[0].startingEquipment[0].items[1].unitId",
               "targetKind": "unit",
-              "targetId": "equipment_shield",
-              "relation": "item-reference"
-            },
-            {
-              "code": "dangling-authored-dependency",
-              "path": "$.units[0].startingEquipment[0].items[2].unitId",
-              "targetKind": "unit",
-              "targetId": "weapon_mace",
+              "targetId": "weapon_handaxe",
               "relation": "item-reference"
             }
           ]
@@ -308263,56 +307891,98 @@
               "code": "dangling-authored-dependency",
               "path": "$.units[0].featureGrants[0].unitId",
               "targetKind": "unit",
-              "targetId": "cleric_divine_order",
+              "targetId": "barbarian_rage",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
               "path": "$.units[0].featureGrants[1].unitId",
               "targetKind": "unit",
-              "targetId": "cleric_channel_divinity",
+              "targetId": "barbarian_unarmored_defense",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[0].featureGrants[10].unitId",
+              "targetKind": "unit",
+              "targetId": "barbarian_instinctive_pounce",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[0].featureGrants[11].unitId",
+              "targetKind": "unit",
+              "targetId": "barbarian_ability_score_improvement_l4",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[0].featureGrants[12].unitId",
+              "targetKind": "unit",
+              "targetId": "barbarian_brutal_strike",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
               "path": "$.units[0].featureGrants[2].unitId",
               "targetKind": "unit",
-              "targetId": "cleric_ability_score_improvement_l4",
+              "targetId": "barbarian_weapon_mastery",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
               "path": "$.units[0].featureGrants[3].unitId",
               "targetKind": "unit",
-              "targetId": "cleric_ability_score_improvement_l4",
+              "targetId": "barbarian_danger_sense",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
               "path": "$.units[0].featureGrants[4].unitId",
               "targetKind": "unit",
-              "targetId": "cleric_divine_intervention",
+              "targetId": "barbarian_reckless_attack",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
-              "path": "$.units[0].startingEquipment[0].items[0].unitId",
+              "path": "$.units[0].featureGrants[5].unitId",
               "targetKind": "unit",
-              "targetId": "armor_chain_shirt",
-              "relation": "item-reference"
+              "targetId": "barbarian_primal_knowledge",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[0].featureGrants[6].unitId",
+              "targetKind": "unit",
+              "targetId": "barbarian_ability_score_improvement_l4",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[0].featureGrants[7].unitId",
+              "targetKind": "unit",
+              "targetId": "barbarian_extra_attack",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[0].featureGrants[8].unitId",
+              "targetKind": "unit",
+              "targetId": "barbarian_fast_movement",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[0].featureGrants[9].unitId",
+              "targetKind": "unit",
+              "targetId": "barbarian_feral_instinct",
+              "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
               "path": "$.units[0].startingEquipment[0].items[1].unitId",
               "targetKind": "unit",
-              "targetId": "equipment_shield",
-              "relation": "item-reference"
-            },
-            {
-              "code": "dangling-authored-dependency",
-              "path": "$.units[0].startingEquipment[0].items[2].unitId",
-              "targetKind": "unit",
-              "targetId": "weapon_mace",
+              "targetId": "weapon_handaxe",
               "relation": "item-reference"
             }
           ]

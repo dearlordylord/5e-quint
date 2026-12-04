@@ -20,7 +20,7 @@ Strict level-9 final support blockers: 0.
 | Selected identity readiness | 213/213 (100%) |
 | Diagnostic product readiness | 816/816 (100%) |
 | Strict level-9 final support | 294/294 (100%) |
-| SRD authored product readiness | 147/147 (100%) |
+| SRD authored product readiness | 151/151 (100%) |
 | Rules-kernel profile join | 128/128 (100%) |
 | Rules-kernel covered profile join | 116/128 (90.6%) |
 | Supported Unit rules-kernel chain | 148/186 (79.6%) |
@@ -60,7 +60,7 @@ This is the selected-identity gate layer for the strict denominator. `witness-pr
 | --- | --- | ---: | --- |
 | Strict runtime/profile closure | pass | 279/279 (100%) | _none_ |
 | Selected identity readiness | pass | 213/213 (100%) | _none_ |
-| SRD authored product readiness | pass | 147/147 (100%) | _none_ |
+| SRD authored product readiness | pass | 151/151 (100%) | _none_ |
 | Strict level-9 final support | pass | 294/294 (100%) | _none_ |
 
 These gate rows govern the Unit-profile disposition only. A 100% result in one layer does not satisfy another layer, failed gates are not combined into a weighted completion percentage, and diagnostic product-readiness rows are intentionally absent unless they enter the SRD-authored blocker set.
@@ -85,8 +85,8 @@ This gate checks authored records and retained Unit references that must resolve
 | SRD species records | complete | 9/9 (100%) | Every SRD species selectable at character creation must be installed. |
 | SRD species trait refs | complete | 30/30 (100%) | Every finalized species trait ref must resolve through the Unit catalog before character-to-battle admission can be claimed. |
 | SRD class feature grants through level 6 | complete | 78/78 (100%) | Every level-scoped class feature grant retained by finalization must resolve through the Unit catalog. |
-| SRD class concrete equipment refs | complete | 8/8 (100%) | Every concrete Unit ref in SRD class starting equipment must resolve through the Unit catalog. |
-| Unique SRD concrete equipment refs | complete | 10/10 (100%) | Unique concrete weapon, armor, and shield Unit refs reachable from SRD starting equipment. |
+| SRD class concrete equipment refs | complete | 10/10 (100%) | Every concrete Unit ref in SRD class starting equipment must resolve through the Unit catalog. |
+| Unique SRD concrete equipment refs | complete | 12/12 (100%) | Unique concrete weapon, armor, and shield Unit refs reachable from SRD starting equipment. |
 
 ### Readiness Blockers
 

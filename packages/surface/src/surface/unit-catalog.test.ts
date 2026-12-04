@@ -2861,7 +2861,7 @@ describe("SRD Unit catalog boundary", () => {
       unitCatalog: result.catalog,
     });
 
-    expect(weaponRoots).toHaveLength(13);
+    expect(weaponRoots).toHaveLength(15);
     expect(
       graph.resolved.map(({ weapon, mastery }) => ({
         weaponUnitId: weapon.id,
@@ -2872,6 +2872,7 @@ describe("SRD Unit catalog boundary", () => {
       { weaponUnitId: "weapon_dagger", masteryUnitId: "mastery_nick" },
       { weaponUnitId: "weapon_greataxe", masteryUnitId: "mastery_cleave" },
       { weaponUnitId: "weapon_longsword", masteryUnitId: "mastery_sap" },
+      { weaponUnitId: "weapon_sickle", masteryUnitId: "mastery_nick" },
       { weaponUnitId: "weapon_spear", masteryUnitId: "mastery_sap" },
       { weaponUnitId: "weapon_flail", masteryUnitId: "mastery_sap" },
       { weaponUnitId: "weapon_shortbow", masteryUnitId: "mastery_vex" },
@@ -2884,6 +2885,7 @@ describe("SRD Unit catalog boundary", () => {
       { weaponUnitId: "weapon_morningstar", masteryUnitId: "mastery_sap" },
       { weaponUnitId: "weapon_whip", masteryUnitId: "mastery_slow" },
       { weaponUnitId: "weapon_sling", masteryUnitId: "mastery_slow" },
+      { weaponUnitId: "weapon_handaxe", masteryUnitId: "mastery_vex" },
     ]);
     expect(graph.issues).toEqual([]);
   });
