@@ -404,8 +404,8 @@
           "kind": "draft_owned_item"
         },
         {
-          "itemName": "Sickle",
-          "kind": "draft_owned_item"
+          "kind": "unit_ref",
+          "unitId": "weapon_sickle"
         },
         {
           "itemName": "Dagger",

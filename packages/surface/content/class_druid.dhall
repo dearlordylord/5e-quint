@@ -215,18 +215,18 @@
   [ { coinsGp = 9
     , id = "option_a"
     , items = Some
-      [ { itemName = "Leather Armor", kind = "draft_owned_item" }
-      , { itemName = "Shield", kind = "draft_owned_item" }
-      , { itemName = "Sickle", kind = "draft_owned_item" }
-      , { itemName = "Druidic Focus (Quarterstaff)", kind = "draft_owned_item" }
-      , { itemName = "Explorer's Pack", kind = "draft_owned_item" }
-      , { itemName = "Herbalism Kit", kind = "draft_owned_item" }
+      [ { itemName = Some "Leather Armor", kind = "draft_owned_item", unitId = None Text }
+      , { itemName = Some "Shield", kind = "draft_owned_item", unitId = None Text }
+      , { itemName = None Text, kind = "unit_ref", unitId = Some "weapon_sickle" }
+      , { itemName = Some "Druidic Focus (Quarterstaff)", kind = "draft_owned_item", unitId = None Text }
+      , { itemName = Some "Explorer's Pack", kind = "draft_owned_item", unitId = None Text }
+      , { itemName = Some "Herbalism Kit", kind = "draft_owned_item", unitId = None Text }
       ]
     , kind = "item_bundle"
     }
   , { coinsGp = 50
     , id = "option_b"
-    , items = None (List { itemName : Text, kind : Text })
+    , items = None (List { itemName : Optional Text, kind : Text, unitId : Optional Text })
     , kind = "coin_grant"
     }
   ]

@@ -618,8 +618,8 @@
           "unitId": "equipment_shield"
         },
         {
-          "itemName": "Mace",
-          "kind": "draft_owned_item"
+          "kind": "unit_ref",
+          "unitId": "weapon_mace"
         },
         {
           "itemName": "Holy Symbol",
