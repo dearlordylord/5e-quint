@@ -37,6 +37,7 @@ export {
   AreaAttachmentBaseSchema,
   AreaAttachmentSchema,
   AreaDirectEffectAtomSchema,
+  AreaDistanceFeet,
   AreaExclusionSchema,
   AudibleEffectSchema,
   AreaOccupantDispositionFilterSchema,

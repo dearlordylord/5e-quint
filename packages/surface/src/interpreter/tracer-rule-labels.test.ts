@@ -6,6 +6,7 @@ import { DistanceFeet, spellSlotLevel } from "@dnd/shared/types";
 import huntersMarkInput from "../../content/hunters_mark.json";
 import wardingBondInput from "../../content/warding_bond.json";
 import {
+  AreaDistanceFeet,
   AreaShapeDescriptorSchema,
   AreaShapeSpecSchema,
   decodeUnitRecordSync,
@@ -293,7 +294,7 @@ describe("Surface trace rule labels", () => {
       describeAreaDimension({
         kind: "linear_per_level",
         axis: "slot",
-        base: DistanceFeet.make(5),
+        base: AreaDistanceFeet.make(5),
         perLevel: DistanceFeet.make(5),
         startingAtLevel: spellSlotLevel(2),
       }),

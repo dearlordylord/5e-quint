@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { unitId } from "@dnd/shared/game-facts";
+import { AreaDistanceFeet } from "@dnd/surface/surface/schema";
 import {
   DistanceFeet,
   PositiveInteger,
@@ -175,7 +176,10 @@ function malformedAreaAttachment(
         ...attachment,
         value: {
           ...area,
-          shape: { ...shape, sideFeet: DistanceFeet.make(shape.sideFeet + 1) },
+          shape: {
+            ...shape,
+            sideFeet: AreaDistanceFeet.make(shape.sideFeet + 1),
+          },
         },
       },
     };
@@ -187,7 +191,7 @@ function malformedAreaAttachment(
         ...attachment,
         value: {
           ...area,
-          shape: { ...shape, radiusFeet: DistanceFeet.make(1) },
+          shape: { ...shape, radiusFeet: AreaDistanceFeet.make(1) },
         },
       },
     };

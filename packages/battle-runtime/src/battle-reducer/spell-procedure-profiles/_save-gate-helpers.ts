@@ -19,7 +19,6 @@ import {
   DAMAGE_TYPES,
   PositiveInteger,
   movementFeet,
-  spellSlotLevel,
   type Ability,
   type Condition,
   type DamageType,
@@ -3110,16 +3109,15 @@ export function saveGateTargetCountFactsFromSelection(
     return null;
   }
   const base = positiveIntegerFromParsedCount(count.base);
-  const baseLevel = spellSlotLevelFromParsedCount(count.baseLevel);
   const perSlotAboveBase = positiveIntegerFromParsedCount(
     count.perSlotAboveBase,
   );
-  if (base === null || baseLevel === null || perSlotAboveBase === null) {
+  if (base === null || perSlotAboveBase === null) {
     return null;
   }
   return {
     base,
-    baseLevel,
+    baseLevel: count.baseLevel,
     perSlotAboveBase,
   };
 }
@@ -3153,12 +3151,6 @@ function isSupportedSaveGateTargetCount(
 
 function positiveIntegerFromParsedCount(value: number): PositiveInteger | null {
   return Number.isInteger(value) && value > 0 ? PositiveInteger(value) : null;
-}
-
-function spellSlotLevelFromParsedCount(value: number): SpellSlotLevel | null {
-  return Number.isInteger(value) && value >= 1 && value <= 9
-    ? spellSlotLevel(value)
-    : null;
 }
 
 /** Parse D20 test roll-mode mechanics without retaining actor-bound effects. */

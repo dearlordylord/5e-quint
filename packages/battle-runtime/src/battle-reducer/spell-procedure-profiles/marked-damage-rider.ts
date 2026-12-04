@@ -125,7 +125,6 @@ import {
   spellMechanicsObjectHasOnlyKeys,
   spellPositiveIntegerFromSurface,
   spellProcedureNonEmpty,
-  spellSlotLevelFromSurface,
   spellUniqueMechanicsIssues,
   type SpellMechanicsAdmissionSource,
   type SpellProcedureMechanicsEvidence,
@@ -710,18 +709,16 @@ function markedDamageRiderDurationVariantFacts(
 function markedDamageRiderParsedDurationTier(
   tier: MarkedDamageRiderSourceDurationTier,
 ): readonly MarkedDamageRiderParsedDurationTier[] {
-  const atSlot = spellSlotLevelFromSurface(tier.atSlot);
   const amount = spellPositiveIntegerFromSurface(tier.amount);
   if (
     !spellMechanicsObjectHasOnlyKeys(
       tier,
       MARKED_DAMAGE_RIDER_DURATION_TIER_FIELDS,
     ) ||
-    atSlot === undefined ||
     amount === undefined
   )
     return [];
-  return [{ ...tier, atSlot, amount }];
+  return [{ ...tier, amount }];
 }
 
 function markedDamageRiderMatchingDuration(

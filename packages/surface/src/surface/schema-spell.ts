@@ -448,10 +448,8 @@ type ScalingValueCodec<Decoded, Encoded, RD, RE> = Schema.ConstraintCodec<
   readonly "~encoded.mutability": "readonly";
 };
 
-function levelScalingAxis<
-  Axis extends typeof LevelAxisSchema.Type,
-  Level extends Schema.Constraint,
->(axis: Axis, level: Level) {
+function levelScalingAxis<Axis extends ScalingAxis>(axis: Axis) {
+  const level = scalingLevelSchemas[axis];
   return {
     thresholdTiers: <Decoded, Encoded, RD, RE>(
       value: ScalingValueCodec<Decoded, Encoded, RD, RE>,
@@ -510,20 +508,11 @@ type LinearPerLevel<Base, Delta, Side extends "Type" | "Encoded"> = {
   };
 }[ScalingAxis];
 
-const proficiencyScaling = levelScalingAxis(
-  "proficiency_bonus",
-  scalingLevelSchemas.proficiency_bonus,
-);
-const characterScaling = levelScalingAxis(
-  "character",
-  scalingLevelSchemas.character,
-);
-const classScaling = levelScalingAxis("class", scalingLevelSchemas.class);
-const slotScaling = levelScalingAxis("slot", scalingLevelSchemas.slot);
-const subclassScaling = levelScalingAxis(
-  "subclass",
-  scalingLevelSchemas.subclass,
-);
+const proficiencyScaling = levelScalingAxis("proficiency_bonus");
+const characterScaling = levelScalingAxis("character");
+const classScaling = levelScalingAxis("class");
+const slotScaling = levelScalingAxis("slot");
+const subclassScaling = levelScalingAxis("subclass");
 
 function thresholdTiers<Decoded, Encoded, RD, RE>(
   value: ScalingValueCodec<Decoded, Encoded, RD, RE>,
@@ -2751,7 +2740,10 @@ export const AreaOriginSchema = Schema.Union([
   Schema.Struct({ kind: Schema.Literal("self") }),
 ]);
 
-const AreaDistanceFeet = DistanceFeet.check(Schema.isGreaterThan(0));
+export const AreaDistanceFeet = DistanceFeet.pipe(
+  Schema.check(Schema.isGreaterThan(0)),
+  Schema.brand("AreaDistanceFeet"),
+);
 const MeasuredAreaFeet = Schema.Finite.pipe(
   Schema.check(
     Schema.isGreaterThan(0),

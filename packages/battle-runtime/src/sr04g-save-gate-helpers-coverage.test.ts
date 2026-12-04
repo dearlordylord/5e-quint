@@ -1,4 +1,5 @@
 import { DistanceFeet, characterLevel } from "@dnd/shared/types";
+import { AreaDistanceFeet } from "@dnd/surface/surface/schema";
 import { describe, expect, test } from "vitest";
 import {
   movementFeet,
@@ -119,7 +120,7 @@ describe("SR-04 save-gate helper contracts", () => {
       saveGateTargeting({
         kind: "area",
         origin: { kind: "self" },
-        shape: { kind: "cone", lengthFeet: DistanceFeet.make(15) },
+        shape: { kind: "cone", lengthFeet: AreaDistanceFeet.make(15) },
       }),
     ).toEqual({
       kind: "selfOriginCone",

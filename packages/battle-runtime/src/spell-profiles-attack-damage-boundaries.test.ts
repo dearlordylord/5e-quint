@@ -1,7 +1,10 @@
-import { DistanceFeet, spellSlotLevel } from "@dnd/shared/types";
+import { spellSlotLevel } from "@dnd/shared/types";
 import { unitId as parseUnitId } from "@dnd/shared/game-facts";
 import { proficiencyBonus } from "@dnd/shared/types";
-import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
+import {
+  AreaDistanceFeet,
+  decodeUnitRecordSync,
+} from "@dnd/surface/surface/schema";
 import type { SpellRecord } from "@dnd/surface/surface/types";
 import { Match } from "effect";
 import { describe, expect, test } from "vitest";
@@ -645,7 +648,7 @@ function iceKnifeBoundaryCases(): {
                   ...attachment.value,
                   shape: {
                     kind: "emanation",
-                    radiusFeet: DistanceFeet.make(10),
+                    radiusFeet: AreaDistanceFeet.make(10),
                   },
                 },
               },
