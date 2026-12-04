@@ -657,16 +657,21 @@ function inspectSpellReference(
   const admitted = admitStatBlockSpellInvocationDeltas(
     spell.restriction.deltas,
   );
-  for (const [index] of admitted.missingOwners.entries()) {
-    addIssue(
-      issues,
-      "unsupported_mechanics",
-      append(spellPath, {
+  for (const [index, missingOwner] of admitted.missingOwners.entries()) {
+    const issue = {
+      reason: "unsupported_mechanics" as const,
+      mechanicsPath: append(spellPath, {
         kind: "occurrence",
         role: "extension",
         ordinal: occurrenceOrdinalAt(index),
       }),
-      "The Stat Block spell invocation extension has no executable support owner.",
+      message:
+        "The Stat Block spell invocation extension has no executable support owner.",
+    };
+    issues.push(
+      missingOwner.kind === "missingDurationOverrideOwner"
+        ? { ...issue, unsupportedSpellInvocationDelta: missingOwner.delta }
+        : issue,
     );
   }
 }

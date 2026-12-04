@@ -4,7 +4,10 @@ import type {
   UnitMechanicsPath as SurfaceUnitMechanicsPath,
 } from "./mechanics-graph-path.ts";
 import type { ActivatedAbilityMechanics } from "./schema-nonspell.ts";
-import type { SrdStatBlockRecord } from "./stat-block-types.ts";
+import type {
+  SrdStatBlockRecord,
+  StatBlockSpellInvocationDelta,
+} from "./stat-block-types.ts";
 import type { ClassFeatureRecord, SrdSurface, SrdUnitRecord } from "./types.ts";
 
 export const SURFACE_MECHANICS_ADMISSION_REASONS = [
@@ -34,10 +37,21 @@ export type StatBlockMechanicsAdmissionIssueDraft<
   StatBlockMechanicsPath extends SurfaceStatBlockMechanicsPath =
     SurfaceStatBlockMechanicsPath,
 > = {
-  readonly reason: SurfaceMechanicsAdmissionReason;
   readonly mechanicsPath: StatBlockMechanicsPath;
   readonly message: string;
-};
+} & (
+  | {
+      readonly reason: SurfaceMechanicsAdmissionReason;
+      readonly unsupportedSpellInvocationDelta?: never;
+    }
+  | {
+      readonly reason: "unsupported_mechanics";
+      readonly unsupportedSpellInvocationDelta: Extract<
+        StatBlockSpellInvocationDelta,
+        { readonly kind: "duration_override" }
+      >;
+    }
+);
 
 export type UnitMechanicsAdmissionResult<
   UnitMechanicsPath extends SurfaceUnitMechanicsPath = SurfaceUnitMechanicsPath,
