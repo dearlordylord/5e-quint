@@ -7,6 +7,24 @@ module battleRuntimeHellishRebukeTests {
   import battleRuntimeHellishRebukeReaction.* from "./battle-runtime-hellish-rebuke-reaction"
   import battleRuntimeReactionWindow.* from "./battle-runtime-reaction-window"
   import battleRuntimeTurnAdvancement.* from "./battle-runtime-turn-advancement"
+  import d20TestRollMode.* from "../shared-algebras/proofs/rule-core/d20-test-roll-mode"
+
+  pure def rolledHellishRebukeSave(mode: D20TestRollMode, succeeded: bool): HellishRebukeSaveOutcome =
+    RolledHellishRebukeSave({
+      otherSources: { advantage: false, disadvantage: false },
+      mode: mode,
+      succeeded: succeeded,
+    })
+
+  pure val ordinaryFailedSave: HellishRebukeSavingThrow = {
+    hasDangerSense: false,
+    hasEvasion: false,
+    outcome: rolledHellishRebukeSave(NormalD20TestRoll, false),
+  }
+  pure val ordinarySuccessfulSave: HellishRebukeSavingThrow = {
+    ...ordinaryFailedSave,
+    outcome: rolledHellishRebukeSave(NormalD20TestRoll, true),
+  }
 
   run test_hellish_rebuke_after_damage_reaction_opens_srd_window_with_continuation_facts = {
     val awaiting = openHellishRebukeAfterDamageReactionWindow(
@@ -79,7 +97,7 @@ module battleRuntimeHellishRebukeTests {
     val failedSave = resolveHellishRebukeReactionOffer(
       failedWindow,
       Fighter,
-      false,
+      ordinaryFailedSave,
       3,
       true,
     )
@@ -94,7 +112,7 @@ module battleRuntimeHellishRebukeTests {
     val successfulSave = resolveHellishRebukeReactionOffer(
       successfulWindow,
       Fighter,
-      true,
+      ordinarySuccessfulSave,
       5,
       true,
     )
@@ -110,7 +128,7 @@ module battleRuntimeHellishRebukeTests {
     val offTurnResolved = resolveHellishRebukeReactionOffer(
       offTurnWindow,
       Fighter,
-      false,
+      ordinaryFailedSave,
       3,
       true,
     )
@@ -131,6 +149,88 @@ module battleRuntimeHellishRebukeTests {
     }
   }
 
+  run test_hellish_rebuke_composes_danger_sense_and_evasion = {
+    val awaiting = openHellishRebukeAfterDamageReactionWindow(
+      initialState,
+      Goblin,
+      Fighter,
+      HellishRebukeDamageFromVisibleCreatureWithin60Feet,
+      true,
+      1,
+    )
+    val incapacitatedTarget = {
+      ...awaiting,
+      goblin: { ...awaiting.goblin, incapacitated: true },
+    }
+    val bothFeatures = {
+      hasDangerSense: true,
+      hasEvasion: true,
+      outcome: rolledHellishRebukeSave(AdvantageD20TestRoll, true),
+    }
+    val dangerSenseOnly = { ...bothFeatures, hasEvasion: false }
+    val evasionOnly = { ...ordinaryFailedSave, hasEvasion: true }
+    val suppressedFeatures = { ...ordinaryFailedSave, hasDangerSense: true, hasEvasion: true }
+    val evaded = resolveHellishRebukeReactionOffer(awaiting, Fighter, bothFeatures, 5, true)
+    val advantageHalf = resolveHellishRebukeReactionOffer(awaiting, Fighter, dangerSenseOnly, 5, true)
+    val failedEvasion = resolveHellishRebukeReactionOffer(awaiting, Fighter, evasionOnly, 5, true)
+    val suppressedFailure = resolveHellishRebukeReactionOffer(incapacitatedTarget, Fighter, suppressedFeatures, 5, true)
+    val suppressedSuccess = resolveHellishRebukeReactionOffer(
+      incapacitatedTarget,
+      Fighter,
+      { ...suppressedFeatures, outcome: ordinarySuccessfulSave.outcome },
+      5,
+      true,
+    )
+    all {
+      assert(evaded.goblin == awaiting.goblin),
+      assert(advantageHalf.goblin.hp == 8),
+      assert(failedEvasion.goblin.hp == 8),
+      assert(suppressedFailure.goblin.hp == 5),
+      assert(suppressedSuccess.goblin.hp == 8),
+      assert(resolveHellishRebukeReactionOffer(incapacitatedTarget, Fighter, bothFeatures, 5, true) == incapacitatedTarget),
+      assert(resolveHellishRebukeReactionOffer(awaiting, Fighter, suppressedFeatures, 5, true) == awaiting),
+      assert(evaded.interruptStack == []),
+      assert(not(evaded.fighter.reactionAvailable)),
+      assert(battleActorHasCommittedSpellSlotUse(evaded, Fighter)),
+      assert(not(battleActorHasCommittedSpellSlotUse(evaded, Goblin))),
+      assert(resolveHellishRebukeReactionOffer(evaded, Fighter, bothFeatures, 5, true) == evaded),
+    }
+  }
+
+  run test_hellish_rebuke_accepts_automatic_failure_and_cancels_opposing_roll_sources = {
+    val awaiting = openHellishRebukeAfterDamageReactionWindow(
+      initialState,
+      Goblin,
+      Fighter,
+      HellishRebukeDamageFromVisibleCreatureWithin60Feet,
+      true,
+      1,
+    )
+    val cancellingSources: HellishRebukeSavingThrow = {
+      hasDangerSense: true,
+      hasEvasion: false,
+      outcome: RolledHellishRebukeSave({
+        otherSources: { advantage: false, disadvantage: true },
+        mode: NormalD20TestRoll,
+        succeeded: true,
+      }),
+    }
+    val unconsciousTarget = {
+      ...awaiting,
+      goblin: { ...awaiting.goblin, unconscious: true },
+    }
+    val automaticFailure = {
+      hasDangerSense: true,
+      hasEvasion: true,
+      outcome: AutomaticHellishRebukeSaveFailure,
+    }
+    all {
+      assert(resolveHellishRebukeReactionOffer(awaiting, Fighter, cancellingSources, 5, true).goblin.hp == 8),
+      assert(resolveHellishRebukeReactionOffer(unconsciousTarget, Fighter, ordinarySuccessfulSave, 5, true) == unconsciousTarget),
+      assert(resolveHellishRebukeReactionOffer(unconsciousTarget, Fighter, automaticFailure, 5, true).goblin.hp == 5),
+    }
+  }
+
   run test_hellish_rebuke_after_damage_reaction_uses_specific_typed_owner = {
     // After-damage spell Reactions use their specific typed owner; there is no
     // generic no-op Reaction procedure that can consume an unrelated reactor.
@@ -145,7 +245,7 @@ module battleRuntimeHellishRebukeTests {
     val resolved = resolveHellishRebukeReactionOffer(
       awaiting,
       Fighter,
-      false,
+      ordinaryFailedSave,
       3,
       true,
     )
@@ -212,8 +312,8 @@ module battleRuntimeHellishRebukeTests {
     all {
       assert(openHellishRebukeAfterDamageReactionWindow(incapacitated, Goblin, Fighter, HellishRebukeDamageFromVisibleCreatureWithin60Feet, true, 1) == incapacitated),
       assert(openHellishRebukeAfterDamageReactionWindow(terminal, Goblin, Fighter, HellishRebukeDamageFromVisibleCreatureWithin60Feet, true, 1) == terminal),
-      assert(resolveHellishRebukeReactionOffer(incapacitatedAwaiting, Fighter, false, 3, true) == incapacitatedAwaiting),
-      assert(resolveHellishRebukeReactionOffer(terminalAwaiting, Fighter, false, 3, true) == terminalAwaiting),
+      assert(resolveHellishRebukeReactionOffer(incapacitatedAwaiting, Fighter, ordinaryFailedSave, 3, true) == incapacitatedAwaiting),
+      assert(resolveHellishRebukeReactionOffer(terminalAwaiting, Fighter, ordinaryFailedSave, 3, true) == terminalAwaiting),
     }
   }
 
@@ -225,9 +325,9 @@ module battleRuntimeHellishRebukeTests {
     val noSlot = commitActorSpellSlotUse(initialState, Fighter)
     val continuation = { damaged: Fighter, slotLevel: 1 }
     all {
-      assert(resolveHellishRebukeAfterDamage(noReaction, continuation, false, 3, true) == noReaction),
-      assert(resolveHellishRebukeAfterDamage(noSlot, continuation, false, 3, true) == noSlot),
-      assert(resolveHellishRebukeAfterDamage(initialState, { damaged: Fighter, slotLevel: 0 }, false, 3, true) == initialState),
+      assert(resolveHellishRebukeAfterDamage(noReaction, continuation, ordinaryFailedSave, 3, true) == HellishRebukeRejected),
+      assert(resolveHellishRebukeAfterDamage(noSlot, continuation, ordinaryFailedSave, 3, true) == HellishRebukeRejected),
+      assert(resolveHellishRebukeAfterDamage(initialState, { damaged: Fighter, slotLevel: 0 }, ordinaryFailedSave, 3, true) == HellishRebukeRejected),
     }
   }
 

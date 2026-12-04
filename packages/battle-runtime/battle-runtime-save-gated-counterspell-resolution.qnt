@@ -6,6 +6,7 @@ module battleRuntimeSaveGatedCounterspellResolution {
   import battleRuntimeModel.* from "./battle-runtime-model"
   import battleRuntimeCounterspellReactionDecision.* from "./battle-runtime-counterspell-reaction-decision"
   import battleRuntimeSaveGatedDamageResolution.* from "./battle-runtime-save-gated-damage-resolution"
+  import damageComponentAdjustments as Damage from "../shared-algebras/proofs/rule-core/damage-component-adjustments"
 
   type SaveGatedCounterspellContinuation =
     | SaveGatedCounterspellIceKnife
@@ -45,7 +46,20 @@ module battleRuntimeSaveGatedCounterspellResolution {
       | SaveGatedCounterspellIceKnife =>
           resolveIceKnife(state, 15, 10, 4, false, true, false, 6, true, true)
       | SaveGatedCounterspellDamage =>
-          resolveAcidSplash(state, false, true, 4, true, true)
+          resolveAcidSplash(
+            state,
+            {
+              savingThrowSucceeded: true,
+              adjustments: Damage::noDamageAdjustmentFacts,
+              concentrationSaveSucceeded: true,
+            },
+            {
+              savingThrowSucceeded: false,
+              adjustments: Damage::noDamageAdjustmentFacts,
+              concentrationSaveSucceeded: true,
+            },
+            4,
+          )
     }
 
   pure def resolveSaveGatedCounterspellReactionFrame(

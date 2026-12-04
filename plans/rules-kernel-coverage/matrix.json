@@ -3518,6 +3518,9 @@
       "title": "Battle protocol hole-family, fill-kind, and subject-kind vocabulary leaves are executable QNT semantic core joined to current TypeScript protocol unions"
     },
     {
+      "bridgeOwners": [
+        "packages/battle-runtime/battle-runtime-sacred-flame-cast.qnt"
+      ],
       "id": "BATTLE.PROTOCOL.HOLE_FRONTIER_ORDERING",
       "kind": "hole-frontier",
       "parityWitnesses": [
@@ -13664,6 +13667,12 @@
       "role": "semantic-core"
     },
     {
+      "evidence": "Projects Sacred Flame targeting, saving throw, and damage evidence into the focused BattleState cast progression shared by resolution and replay.",
+      "obligationIds": [],
+      "ownerPath": "packages/battle-runtime/battle-runtime-sacred-flame-cast.qnt",
+      "role": "bridge"
+    },
+    {
       "evidence": "packages/battle-runtime/battle-runtime-save-condition-blindness.qnt is a focused QNT owner extracted from a former catch-all production closure.",
       "obligationIds": ["BATTLE.SPELL.SAVE_GATED_CONDITION_LIFECYCLE"],
       "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-blindness.qnt",
@@ -16175,6 +16184,11 @@
       "classification": "exempt",
       "evidence": "Exact reducer-route choice payload vocabulary leaf imported by focused route connector MBT drivers without owning reducer semantics.",
       "ownerPath": "packages/battle-runtime/battle-runtime-route-choice-payloads.qnt"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/battle-runtime/battle-runtime-sacred-flame-cast.qnt",
+      "role": "bridge"
     },
     {
       "classification": "qnt-owner-role",
@@ -21804,6 +21818,9 @@
     },
     {
       "blockedBy": [],
+      "bridgeOwners": [
+        "packages/battle-runtime/battle-runtime-sacred-flame-cast.qnt"
+      ],
       "generatorSubset": [
         "import",
         "variant",

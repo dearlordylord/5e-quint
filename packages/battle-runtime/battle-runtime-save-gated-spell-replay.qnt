@@ -4,6 +4,7 @@
 module battleRuntimeSaveGatedSpellReplay {
   import battleRuntimeModel.* from "./battle-runtime-model"
   import battleRuntimeSaveGatedFacts.* from "./battle-runtime-save-gated-facts"
+  import battleRuntimeSacredFlameCast.* from "./battle-runtime-sacred-flame-cast"
 
   pure def attackBurstSaveDamageReplayHoles(
     invocation: AttackBurstSaveDamageInvocation,
@@ -74,7 +75,7 @@ module battleRuntimeSaveGatedSpellReplay {
       Set()
 
   pure def saveGatedDamageReplayHoles(
-    invocation: SaveGatedDamageInvocation,
+    targeting: SaveGatedTargeting,
     canCastSpells: bool,
     targetFilled: bool,
     savingThrowOutcomesFilled: bool,
@@ -82,7 +83,7 @@ module battleRuntimeSaveGatedSpellReplay {
   ): Set[Hole] =
     if (not(canCastSpells))
       Set()
-    else if (saveGatedTargeting(invocation) == SingleSaveTarget and not(targetFilled))
+    else if (targeting == SingleSaveTarget and not(targetFilled))
       Set(TargetChoice)
     else if (not(savingThrowOutcomesFilled))
       Set(SavingThrowOutcome)
@@ -91,10 +92,20 @@ module battleRuntimeSaveGatedSpellReplay {
     else
       Set()
 
+  pure def sacredFlameReplayHoles(state: BattleState, cast: SacredFlameCast): Set[Hole] =
+    match sacredFlameCastProgress(state, cast) {
+      | SacredFlameNeedsTarget => Set(TargetChoice)
+      | SacredFlameNeedsSave => Set(SavingThrowOutcome)
+      | SacredFlameNeedsDamage => Set(DamageRoll)
+      | SacredFlameCastUnavailable => Set()
+      | SacredFlameTargetSaved => Set()
+      | SacredFlameDamageReady(_) => Set()
+    }
+
   pure def acidSplashReplayHoles(
     canCastSpells: bool,
     savingThrowOutcomesFilled: bool,
     anyFailedSavingThrow: bool,
   ): Set[Hole] =
-    saveGatedDamageReplayHoles(AcidSplashSaveGate, canCastSpells, true, savingThrowOutcomesFilled, anyFailedSavingThrow)
+    saveGatedDamageReplayHoles(saveGatedTargeting(AcidSplashSaveGate), canCastSpells, true, savingThrowOutcomesFilled, anyFailedSavingThrow)
 }

@@ -54,4 +54,28 @@ module battleRuntimeSaveGatedCounterspellResolutionTests {
       assert(resumed.goblin.reactionAvailable),
     }
   }
+  run test_declined_counterspell_resumes_acid_splash_without_slot_or_reaction_spend = {
+    val awaiting = openReactionWindow(initialState, {
+      request: SpellCastCounterspellReactionRequest({
+        counterspell: {
+          triggeringCaster: Fighter,
+          triggeringCastingResource: CounterspellMagicAction,
+          triggeringSpellUsesSlot: false,
+          triggeringCasterConSaveSucceeded: false,
+          counterspellSpellCastReaction: CounterspellSpellCastNoNestedReactionAttempt,
+        },
+        continuation: CounterspellResumesSaveGateDamage,
+      }),
+    })
+    val resumed = declineSaveGatedCounterspellReactionOfferAndResume(awaiting)
+    all {
+      assert(resumed.interruptStack == []),
+      assert(not(resumed.actionAvailable)),
+      assert(resumed.fighter.hp == awaiting.fighter.hp),
+      assert(resumed.goblin.hp == awaiting.goblin.hp - 4),
+      assert(resumed.goblin.reactionAvailable),
+      assert(not(battleActorHasCommittedSpellSlotUse(resumed, Fighter))),
+      assert(not(battleActorHasCommittedSpellSlotUse(resumed, Goblin))),
+    }
+  }
 }

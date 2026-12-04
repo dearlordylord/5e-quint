@@ -22,6 +22,9 @@ module battleRuntimeSaveGatedDamageResolution {
 
   import battleRuntimeMirrorImage.* from "./battle-runtime-mirror-image"
   import battleRuntimeSaveGatedDamageTarget.* from "./battle-runtime-save-gated-damage-target"
+  import damageComponentAdjustments as Damage from "../shared-algebras/proofs/rule-core/damage-component-adjustments"
+  import savingThrowModifierCollectorCore as Saves from "../shared-algebras/proofs/rule-core/saving-throw-modifier-collector-core"
+  import battleRuntimeSacredFlameCast.* from "./battle-runtime-sacred-flame-cast"
 
   pure def mindSpikeDurationTicks: int = 60 * 10
   pure def saveGatedDamageConcentrationDurationEffects(
@@ -40,13 +43,39 @@ module battleRuntimeSaveGatedDamageResolution {
       | MindSpikeSaveGate => Set(MindSpikeConcentrationDuration({ durationTicks: mindSpikeDurationTicks }))
     }
 
+  type AcidSplashTargetResolution = {
+    savingThrowSucceeded: bool,
+    adjustments: Damage::DamageAdjustmentFacts,
+    concentrationSaveSucceeded: bool,
+  }
+
   pure def acidSplashDamageTarget(
     target: Combatant,
-    failedSavingThrow: bool,
+    resolution: AcidSplashTargetResolution,
     damageRoll: int,
-    concentrationSaveSucceeded: bool,
-  ): Combatant =
-    saveGatedDamageTarget(AcidSplashSaveGate, target, not(failedSavingThrow), damageRoll, concentrationSaveSucceeded, Fighter)
+  ): Combatant = {
+    val saveRequirement = Saves::savingThrowRequirement({
+      ability: Saves::DexteritySave,
+      dodgeBenefit: false,
+      restrained: false,
+      failsStrengthAndDexteritySaves: target.unconscious,
+      succeedsAutomatically: false,
+      otherAdvantageSources: 0,
+      otherDisadvantageSources: 0,
+      bonuses: [],
+    })
+    val savingThrowSucceeded =
+      saveRequirement != Saves::AutomaticallyFailedSave and resolution.savingThrowSucceeded
+    saveGatedTargetAfterDamageAmount(
+      AcidSplashSaveGate,
+      target,
+      saveGatedDamageAmount(AcidSplashSaveGate, damageRoll, savingThrowSucceeded),
+      resolution.adjustments,
+      resolution.concentrationSaveSucceeded,
+      Fighter,
+    )
+  }
+
   pure def dexHalfSaveDamageAfterReplacement(
     damageRoll: int,
     saveSucceeded: bool,
@@ -57,19 +86,17 @@ module battleRuntimeSaveGatedDamageResolution {
     else damageRoll
   pure def resolveAcidSplash(
     state: BattleState,
-    fighterFailedSavingThrow: bool,
-    goblinFailedSavingThrow: bool,
+    fighterTarget: AcidSplashTargetResolution,
+    goblinTarget: AcidSplashTargetResolution,
     damageRoll: int,
-    fighterConcentrationSaveSucceeded: bool,
-    goblinConcentrationSaveSucceeded: bool,
   ): BattleState =
     if (not(state.actionAvailable) or currentActor(state) != Fighter or state.fighter.unconscious or state.fighter.incapacitated or fighterHasRage(state))
       state
     else
       {
         ...state,
-        fighter: acidSplashDamageTarget(state.fighter, fighterFailedSavingThrow, damageRoll, fighterConcentrationSaveSucceeded),
-        goblin: acidSplashDamageTarget(state.goblin, goblinFailedSavingThrow, damageRoll, goblinConcentrationSaveSucceeded),
+        fighter: acidSplashDamageTarget(state.fighter, fighterTarget, damageRoll),
+        goblin: acidSplashDamageTarget(state.goblin, goblinTarget, damageRoll),
         actionAvailable: false,
       }
   pure def resolveBurningHands(
@@ -212,11 +239,19 @@ module battleRuntimeSaveGatedDamageResolution {
     }
   pure def resolveSacredFlame(
     state: BattleState,
-    savingThrowSucceeded: bool,
-    damageRoll: int,
+    cast: SacredFlameCast,
     concentrationSaveSucceeded: bool,
   ): BattleState =
-    resolveSingleTargetSaveGatedDamage(state, SacredFlameSaveGate, savingThrowSucceeded, damageRoll, concentrationSaveSucceeded)
+    match sacredFlameCastProgress(state, cast) {
+      | SacredFlameTargetSaved =>
+          resolveSingleTargetSaveGatedDamage(state, SacredFlameSaveGate, true, 0, concentrationSaveSucceeded)
+      | SacredFlameDamageReady(amount) =>
+          resolveSingleTargetSaveGatedDamage(state, SacredFlameSaveGate, false, amount, concentrationSaveSucceeded)
+      | SacredFlameCastUnavailable => state
+      | SacredFlameNeedsTarget => state
+      | SacredFlameNeedsSave => state
+      | SacredFlameNeedsDamage => state
+    }
   pure def resolveInflictWounds(
     state: BattleState,
     savingThrowSucceeded: bool,
