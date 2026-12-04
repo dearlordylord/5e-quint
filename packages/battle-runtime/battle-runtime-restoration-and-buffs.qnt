@@ -15,6 +15,10 @@ module battleRuntimeRestorationAndBuffs {
   import battleRuntimeFallingCreatureMitigationReaction.* from "./battle-runtime-falling-creature-mitigation-reaction"
   import battleRuntimeFeatherFall.* from "./battle-runtime-feather-fall"
 
+  import unitFeaturePoolCostCore.resolveTemporaryHitPointsChoice from "../shared-algebras/proofs/rule-core/unit-feature-pool-cost-core"
+
+  type ScalarBuffTemporaryHitPointChoice = NoTemporaryHitPointChoice | KeepTemporaryHitPoints | ReplaceTemporaryHitPoints
+
   type ScalarBuffSpellResolutionResult = {
     state: BattleState,
     admitted: bool,
@@ -274,10 +278,11 @@ module battleRuntimeRestorationAndBuffs {
     invocation: ScalarBuffSpell,
     slotLevel: int,
     rolledDice: int,
+    temporaryHitPointChoice: ScalarBuffTemporaryHitPointChoice,
   ): Combatant = {
     val activeEffects = scalarBuffActiveEffects(invocation, slotLevel)
     if (invocation == FalseLifeScalarBuff)
-      { ...combatant, tempHp: if (combatant.tempHp > scalarBuffTemporaryHitPoints(invocation, slotLevel, rolledDice)) combatant.tempHp else scalarBuffTemporaryHitPoints(invocation, slotLevel, rolledDice) }
+      { ...combatant, tempHp: resolveTemporaryHitPointsChoice(combatant.tempHp, scalarBuffTemporaryHitPoints(invocation, slotLevel, rolledDice), temporaryHitPointChoice == ReplaceTemporaryHitPoints) }
     else if (invocation == AidScalarBuff)
       combatantWithAidHitPointMaximumIncrease(combatant, activeEffects)
     else
@@ -290,11 +295,12 @@ module battleRuntimeRestorationAndBuffs {
     targets: Set[Actor],
     slotLevel: int,
     rolledDice: int,
+    temporaryHitPointChoice: ScalarBuffTemporaryHitPointChoice,
   ): BattleState =
     {
       ...state,
-      fighter: if (targets.contains(Fighter)) scalarBuffCombatant(state.fighter, invocation, slotLevel, rolledDice) else state.fighter,
-      goblin: if (targets.contains(Goblin)) scalarBuffCombatant(state.goblin, invocation, slotLevel, rolledDice) else state.goblin,
+      fighter: if (targets.contains(Fighter)) scalarBuffCombatant(state.fighter, invocation, slotLevel, rolledDice, temporaryHitPointChoice) else state.fighter,
+      goblin: if (targets.contains(Goblin)) scalarBuffCombatant(state.goblin, invocation, slotLevel, rolledDice, temporaryHitPointChoice) else state.goblin,
     }
 
   pure def resolveScalarBuffSpell(
@@ -304,6 +310,7 @@ module battleRuntimeRestorationAndBuffs {
     knownWillingTargets: Set[Actor],
     slotLevel: int,
     rolledDice: int,
+    temporaryHitPointChoice: ScalarBuffTemporaryHitPointChoice,
   ): BattleState = {
     resolveScalarBuffSpellWithActionCost(
       state,
@@ -313,6 +320,7 @@ module battleRuntimeRestorationAndBuffs {
       knownWillingTargets,
       slotLevel,
       rolledDice,
+      temporaryHitPointChoice,
     ).state
   }
 
@@ -324,12 +332,16 @@ module battleRuntimeRestorationAndBuffs {
     knownWillingTargets: Set[Actor],
     slotLevel: int,
     rolledDice: int,
+    temporaryHitPointChoice: ScalarBuffTemporaryHitPointChoice,
   ): ScalarBuffSpellResolutionResult = {
     val targetCount = targets.size()
     val validTargetCount = targetCount >= 1 and targetCount <= scalarBuffMaximumTargets(invocation, slotLevel)
     val validTargetDisposition = scalarBuffTargetDispositionIsSatisfied(invocation, targets, knownWillingTargets)
     val canSpendActionCost = canSpendFighterSpellActionCost(state, actionCost)
+    val needsTemporaryHitPointChoice = invocation == FalseLifeScalarBuff and state.fighter.tempHp > 0
     val admitted = all {
+      invocation != FalseLifeScalarBuff or targets == Set(Fighter),
+      needsTemporaryHitPointChoice == (temporaryHitPointChoice != NoTemporaryHitPointChoice),
       currentActor(state) == Fighter,
       validTargetCount,
       validTargetDisposition,
@@ -352,7 +364,7 @@ module battleRuntimeRestorationAndBuffs {
             }
         else
           state
-      val effected = scalarBuffTargetedState(concentrationBase, invocation, targets, slotLevel, rolledDice)
+      val effected = scalarBuffTargetedState(concentrationBase, invocation, targets, slotLevel, rolledDice, temporaryHitPointChoice)
       val spent = spendFighterSpellActionCost(effected, actionCost).state
       {
         state: commitActorSpellSlotUse({

@@ -30,6 +30,7 @@ module battleRuntimeMetamagicOptionAndQuickenedRestorationTests {
   import battleRuntimeMetamagicQuickenedCommon.* from "./battle-runtime-metamagic-quickened-common"
   import battleRuntimeSpellCastResources.* from "./battle-runtime-spell-cast-resources"
   import battleRuntimeMetamagicQuickenedRestorationBuffs.* from "./battle-runtime-metamagic-quickened-restoration-buffs"
+  import battleRuntimeRestorationAndBuffs.NoTemporaryHitPointChoice from "./battle-runtime-restoration-and-buffs"
   import battleRuntimeMetamagicQuickenedRollModifier.* from "./battle-runtime-metamagic-quickened-roll-modifier"
 
   pure val empoweredDamageDieSize = 8
@@ -1011,6 +1012,7 @@ module battleRuntimeMetamagicOptionAndQuickenedRestorationTests {
           Set(),
           1,
           7,
+          NoTemporaryHitPointChoice,
           Set(quickenedSpellMetamagicFact),
           Set(quickenedSpellMetamagicFact),
           4,

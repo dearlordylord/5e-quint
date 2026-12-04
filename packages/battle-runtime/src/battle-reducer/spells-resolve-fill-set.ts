@@ -362,11 +362,44 @@ export type SpellFillSet =
       readonly attackBurstDamageRoll:
         | Extract<BattleFill, { readonly kind: "rolledDice" }>
         | undefined;
+      readonly temporaryHitPointChoices: readonly Extract<
+        BattleFill,
+        { readonly kind: "temporaryHitPointChoice" }
+      >[];
       readonly healingRoll:
         | Extract<BattleFill, { readonly kind: "rolledDice" }>
         | undefined;
     }
   | { readonly tag: "invalid"; readonly message: string };
+
+function partitionSpellTemporaryHitPointChoices(
+  fills: readonly BattleFill[],
+  invocation: RuntimeSpellProcedure,
+): {
+  readonly ordinaryFills: readonly BattleFill[];
+  readonly temporaryHitPointChoices: readonly Extract<
+    BattleFill,
+    { readonly kind: "temporaryHitPointChoice" }
+  >[];
+} {
+  if (
+    invocation.procedure !== "scalarBuff" ||
+    invocation.effect.kind !== "temporaryHitPoints"
+  ) {
+    return { ordinaryFills: fills, temporaryHitPointChoices: [] };
+  }
+  const ordinaryFills: BattleFill[] = [];
+  const temporaryHitPointChoices: Extract<
+    BattleFill,
+    { readonly kind: "temporaryHitPointChoice" }
+  >[] = [];
+  for (const fill of fills) {
+    if (fill.kind === "temporaryHitPointChoice")
+      temporaryHitPointChoices.push(fill);
+    else ordinaryFills.push(fill);
+  }
+  return { ordinaryFills, temporaryHitPointChoices };
+}
 
 export function spellFillSet(
   fills: readonly BattleFill[],
@@ -521,7 +554,9 @@ export function spellFillSet(
   let healingRoll:
     | Extract<BattleFill, { readonly kind: "rolledDice" }>
     | undefined;
-  for (const fill of fills) {
+  const { ordinaryFills, temporaryHitPointChoices } =
+    partitionSpellTemporaryHitPointChoices(fills, invocation);
+  for (const fill of ordinaryFills) {
     const enemyProximity = qualifySpellAttackFill({
       fill,
       invocation,
@@ -2174,6 +2209,7 @@ export function spellFillSet(
     sourceDamageRollPenaltyRolls,
     attackBurstDamageRoll,
     healingRoll,
+    temporaryHitPointChoices,
   };
 }
 

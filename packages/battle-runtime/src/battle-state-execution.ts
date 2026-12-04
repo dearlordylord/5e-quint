@@ -7787,15 +7787,25 @@ export type BattleTemporaryHitPointChoiceHole = {
   readonly label: string;
   readonly sourceCombatantId: CombatantId;
   readonly sourceProcedureRef: BattleProcedureExecutionRef;
-  readonly effectRef: BattleEffectExecutionRef;
-  readonly sourceTurn: {
-    readonly actorId: CombatantId;
-    readonly round: RoundType;
-  };
-  readonly occurrenceId: BattleStartTurnOccurrenceOption["occurrenceId"];
   readonly existingTemporaryHitPoints: Hp;
   readonly grantedTemporaryHitPoints: Hp;
-};
+} & (
+  | {
+      readonly recipientId: CombatantId;
+      readonly effectRef?: never;
+      readonly sourceTurn?: never;
+      readonly occurrenceId?: never;
+    }
+  | {
+      readonly recipientId?: never;
+      readonly effectRef: BattleEffectExecutionRef;
+      readonly sourceTurn: {
+        readonly actorId: CombatantId;
+        readonly round: RoundType;
+      };
+      readonly occurrenceId: BattleStartTurnOccurrenceOption["occurrenceId"];
+    }
+);
 export const BATTLE_TURN_START_HEROIC_INSPIRATION_CHOICES = [
   "giveHeroicInspiration",
   "decline",

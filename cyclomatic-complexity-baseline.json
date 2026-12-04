@@ -346,9 +346,6 @@
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/persistent-armor-effect.ts": {
       "module/binding:resolvePersistentArmorEffect": 13
     },
-    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/scalar-buff.ts": {
-      "module/binding:resolveScalarBuff": 9
-    },
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/source-turn-translation-persistent-area-save-damage.ts": {
       "module/binding:translatingPersistentAreaSaveGateDamageAmount": 15
     },

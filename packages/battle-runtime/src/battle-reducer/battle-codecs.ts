@@ -2708,129 +2708,149 @@ const ConsumableHealingRecipientHoleSchema = Schema.Struct({
   administerRangeFeet: MovementFeet,
 });
 
-const AdditionalStructuralHolePayloadMembers = [
-  Schema.Struct({
-    ...BattleHoleBaseSchema,
-    kind: Schema.Literal("startTurnOccurrenceOrder"),
-    actorId: CombatantId,
-    occurrences: Schema.TupleWithRest(
-      Schema.Tuple([
-        BattleStartTurnOccurrenceOptionSchema,
-        BattleStartTurnOccurrenceOptionSchema,
-      ]),
-      [BattleStartTurnOccurrenceOptionSchema],
-    ),
-  }),
-  Schema.Struct({
-    ...BattleHoleBaseSchema,
-    kind: Schema.Literal("temporaryHitPointChoice"),
-    sourceCombatantId: CombatantId,
-    sourceProcedureRef: BattleProcedureExecutionRef,
-    effectRef: BattleEffectExecutionRef,
-    sourceTurn: BattleStartTurnSourceTurnSchema,
-    occurrenceId: BattleStartTurnOccurrenceId,
-    existingTemporaryHitPoints: HpSchema,
-    grantedTemporaryHitPoints: HpSchema,
-  }),
-  Schema.Struct({
-    ...BattleHoleBaseSchema,
-    kind: Schema.Literal("persistentAreaSourceTurnTranslation"),
-    sourceCombatantId: CombatantId,
-    sourceProcedureRef: BattleProcedureExecutionRef,
-    effectRef: BattleEffectExecutionRef,
-    areaId: BattleAreaId,
-    distanceFeet: MovementFeet,
-    directionRequirement: Schema.Literal("awayFromSource"),
-    requiresTableSpatialFact: Schema.Literal(true),
-  }),
-  Schema.Struct({
-    ...BattleHoleBaseSchema,
-    kind: Schema.Literal("turnStartHeroicInspirationChoice"),
-    sourceProcedureRef: BattleProcedureExecutionRef,
-    sourceTurn: BattleStartTurnSourceTurnSchema,
-    occurrenceId: BattleStartTurnOccurrenceId,
-  }),
-  Schema.Struct({
-    ...BattleHoleBaseSchema,
-    kind: Schema.Literal("triggeredUseDecision"),
-    useRef: BattleProcedureExecutionRef,
-    actorId: CombatantId,
-    point: BattleAttackOutcomePointSchema,
-    choices: Schema.Union([
-      Schema.Tuple([
-        Schema.Literal(USE_OR_DECLINE_CHOICES[0]),
-        Schema.Literal(USE_OR_DECLINE_CHOICES[1]),
-      ]),
-      Schema.Tuple([
-        Schema.Literal(OPEN_HAND_TECHNIQUE_DECISION_CHOICES[0]),
-        Schema.Literal(OPEN_HAND_TECHNIQUE_DECISION_CHOICES[1]),
-        Schema.Literal(OPEN_HAND_TECHNIQUE_DECISION_CHOICES[2]),
-        Schema.Literal(OPEN_HAND_TECHNIQUE_DECISION_CHOICES[3]),
-      ]),
-      Schema.Tuple([
-        Schema.Literal(BRUTAL_STRIKE_EFFECT_DECISION_CHOICES[0]),
-        Schema.Literal(BRUTAL_STRIKE_EFFECT_DECISION_CHOICES[1]),
-        Schema.Literal(BRUTAL_STRIKE_EFFECT_DECISION_CHOICES[2]),
-      ]),
-    ]),
-  }),
-  Schema.Struct({
-    ...BattleHoleBaseSchema,
-    kind: Schema.Literal("simultaneousEffectOrder"),
-    actorId: CombatantId,
-    point: BattleAttackOutcomePointSchema,
-    effects: Schema.TupleWithRest(
-      Schema.Tuple([
-        BattleSimultaneousEffectOrderOptionSchema,
-        BattleSimultaneousEffectOrderOptionSchema,
-      ]),
-      [BattleSimultaneousEffectOrderOptionSchema],
-    ),
-  }),
-  EndTurnOccurrenceOrderHoleSchema,
-  SelfRestorationChoiceHoleSchema,
-] as const;
+function pairedBattleHoleSchemaFromLabeled<
+  const Fields extends Schema.Struct.Fields & { readonly label: Schema.Top },
+>(labeled: Schema.Struct<Fields>) {
+  return {
+    labeled,
+    mechanical: mechanicalBattleHoleSchemaFromLabeled(labeled),
+  };
+}
 
-const AdditionalStructuralMechanicalHolePayloadMembers = [
-  Schema.Struct({
-    ...BattleHoleBaseFieldsSchema,
-    kind: Schema.Literal("startTurnOccurrenceOrder"),
-    actorId: CombatantId,
-    occurrences: Schema.TupleWithRest(
-      Schema.Tuple([
-        BattleMechanicalStartTurnOccurrenceOptionSchema,
-        BattleMechanicalStartTurnOccurrenceOptionSchema,
+const AdditionalStructuralHolePayloadMembers = [
+  {
+    labeled: Schema.Struct({
+      ...BattleHoleBaseSchema,
+      kind: Schema.Literal("startTurnOccurrenceOrder"),
+      actorId: CombatantId,
+      occurrences: Schema.TupleWithRest(
+        Schema.Tuple([
+          BattleStartTurnOccurrenceOptionSchema,
+          BattleStartTurnOccurrenceOptionSchema,
+        ]),
+        [BattleStartTurnOccurrenceOptionSchema],
+      ),
+    }),
+    mechanical: Schema.Struct({
+      ...BattleHoleBaseFieldsSchema,
+      kind: Schema.Literal("startTurnOccurrenceOrder"),
+      actorId: CombatantId,
+      occurrences: Schema.TupleWithRest(
+        Schema.Tuple([
+          BattleMechanicalStartTurnOccurrenceOptionSchema,
+          BattleMechanicalStartTurnOccurrenceOptionSchema,
+        ]),
+        [BattleMechanicalStartTurnOccurrenceOptionSchema],
+      ),
+    }),
+  },
+  pairedBattleHoleSchemaFromLabeled(
+    Schema.Struct({
+      ...BattleHoleBaseSchema,
+      kind: Schema.Literal("temporaryHitPointChoice"),
+      sourceCombatantId: CombatantId,
+      sourceProcedureRef: BattleProcedureExecutionRef,
+      effectRef: BattleEffectExecutionRef,
+      sourceTurn: BattleStartTurnSourceTurnSchema,
+      occurrenceId: BattleStartTurnOccurrenceId,
+      recipientId: Schema.optionalKey(Schema.Never),
+      existingTemporaryHitPoints: HpSchema,
+      grantedTemporaryHitPoints: HpSchema,
+    }),
+  ),
+  pairedBattleHoleSchemaFromLabeled(
+    Schema.Struct({
+      ...BattleHoleBaseSchema,
+      kind: Schema.Literal("temporaryHitPointChoice"),
+      sourceCombatantId: CombatantId,
+      sourceProcedureRef: BattleProcedureExecutionRef,
+      recipientId: CombatantId,
+      effectRef: Schema.optionalKey(Schema.Never),
+      sourceTurn: Schema.optionalKey(Schema.Never),
+      occurrenceId: Schema.optionalKey(Schema.Never),
+      existingTemporaryHitPoints: HpSchema,
+      grantedTemporaryHitPoints: HpSchema,
+    }),
+  ),
+  pairedBattleHoleSchemaFromLabeled(
+    Schema.Struct({
+      ...BattleHoleBaseSchema,
+      kind: Schema.Literal("persistentAreaSourceTurnTranslation"),
+      sourceCombatantId: CombatantId,
+      sourceProcedureRef: BattleProcedureExecutionRef,
+      effectRef: BattleEffectExecutionRef,
+      areaId: BattleAreaId,
+      distanceFeet: MovementFeet,
+      directionRequirement: Schema.Literal("awayFromSource"),
+      requiresTableSpatialFact: Schema.Literal(true),
+    }),
+  ),
+  pairedBattleHoleSchemaFromLabeled(
+    Schema.Struct({
+      ...BattleHoleBaseSchema,
+      kind: Schema.Literal("turnStartHeroicInspirationChoice"),
+      sourceProcedureRef: BattleProcedureExecutionRef,
+      sourceTurn: BattleStartTurnSourceTurnSchema,
+      occurrenceId: BattleStartTurnOccurrenceId,
+    }),
+  ),
+  pairedBattleHoleSchemaFromLabeled(
+    Schema.Struct({
+      ...BattleHoleBaseSchema,
+      kind: Schema.Literal("triggeredUseDecision"),
+      useRef: BattleProcedureExecutionRef,
+      actorId: CombatantId,
+      point: BattleAttackOutcomePointSchema,
+      choices: Schema.Union([
+        Schema.Tuple([
+          Schema.Literal(USE_OR_DECLINE_CHOICES[0]),
+          Schema.Literal(USE_OR_DECLINE_CHOICES[1]),
+        ]),
+        Schema.Tuple([
+          Schema.Literal(OPEN_HAND_TECHNIQUE_DECISION_CHOICES[0]),
+          Schema.Literal(OPEN_HAND_TECHNIQUE_DECISION_CHOICES[1]),
+          Schema.Literal(OPEN_HAND_TECHNIQUE_DECISION_CHOICES[2]),
+          Schema.Literal(OPEN_HAND_TECHNIQUE_DECISION_CHOICES[3]),
+        ]),
+        Schema.Tuple([
+          Schema.Literal(BRUTAL_STRIKE_EFFECT_DECISION_CHOICES[0]),
+          Schema.Literal(BRUTAL_STRIKE_EFFECT_DECISION_CHOICES[1]),
+          Schema.Literal(BRUTAL_STRIKE_EFFECT_DECISION_CHOICES[2]),
+        ]),
       ]),
-      [BattleMechanicalStartTurnOccurrenceOptionSchema],
-    ),
-  }),
-  mechanicalBattleHoleSchemaFromLabeled(
-    AdditionalStructuralHolePayloadMembers[1],
+    }),
   ),
-  mechanicalBattleHoleSchemaFromLabeled(
-    AdditionalStructuralHolePayloadMembers[2],
-  ),
-  mechanicalBattleHoleSchemaFromLabeled(
-    AdditionalStructuralHolePayloadMembers[3],
-  ),
-  mechanicalBattleHoleSchemaFromLabeled(
-    AdditionalStructuralHolePayloadMembers[4],
-  ),
-  Schema.Struct({
-    ...BattleHoleBaseFieldsSchema,
-    kind: Schema.Literal("simultaneousEffectOrder"),
-    actorId: CombatantId,
-    point: BattleAttackOutcomePointSchema,
-    effects: Schema.TupleWithRest(
-      Schema.Tuple([
-        BattleMechanicalSimultaneousEffectOrderOptionSchema,
-        BattleMechanicalSimultaneousEffectOrderOptionSchema,
-      ]),
-      [BattleMechanicalSimultaneousEffectOrderOptionSchema],
-    ),
-  }),
-  mechanicalBattleHoleSchemaFromLabeled(EndTurnOccurrenceOrderHoleSchema),
-  mechanicalBattleHoleSchemaFromLabeled(SelfRestorationChoiceHoleSchema),
+  {
+    labeled: Schema.Struct({
+      ...BattleHoleBaseSchema,
+      kind: Schema.Literal("simultaneousEffectOrder"),
+      actorId: CombatantId,
+      point: BattleAttackOutcomePointSchema,
+      effects: Schema.TupleWithRest(
+        Schema.Tuple([
+          BattleSimultaneousEffectOrderOptionSchema,
+          BattleSimultaneousEffectOrderOptionSchema,
+        ]),
+        [BattleSimultaneousEffectOrderOptionSchema],
+      ),
+    }),
+    mechanical: Schema.Struct({
+      ...BattleHoleBaseFieldsSchema,
+      kind: Schema.Literal("simultaneousEffectOrder"),
+      actorId: CombatantId,
+      point: BattleAttackOutcomePointSchema,
+      effects: Schema.TupleWithRest(
+        Schema.Tuple([
+          BattleMechanicalSimultaneousEffectOrderOptionSchema,
+          BattleMechanicalSimultaneousEffectOrderOptionSchema,
+        ]),
+        [BattleMechanicalSimultaneousEffectOrderOptionSchema],
+      ),
+    }),
+  },
+  pairedBattleHoleSchemaFromLabeled(EndTurnOccurrenceOrderHoleSchema),
+  pairedBattleHoleSchemaFromLabeled(SelfRestorationChoiceHoleSchema),
+  pairedBattleHoleSchemaFromLabeled(ConsumableHealingRecipientHoleSchema),
 ] as const;
 
 const BattleSpellSaveCoverSchema = Schema.Union([
@@ -4299,8 +4319,7 @@ const BattleHolePayloadUnionSchema = Schema.Union([
   ...RemainingBattleHolePayloadMembers.map(({ labeled }) => labeled),
   ...GenericSavingThrowHolePayloadMembers,
   DirectionalPersistentAreaDirectionChoiceHolePayloadMember,
-  ...AdditionalStructuralHolePayloadMembers,
-  ConsumableHealingRecipientHoleSchema,
+  ...AdditionalStructuralHolePayloadMembers.map(({ labeled }) => labeled),
 ]);
 
 const BattleHolePayloadSchema = exhaustiveBattleHoleSchema(
@@ -4322,8 +4341,7 @@ const BattleOrdinaryHolePayloadUnionSchema = Schema.Union([
   ...RemainingBattleHolePayloadMembers.map(({ labeled }) => labeled),
   ...GenericSavingThrowHolePayloadMembers,
   DirectionalPersistentAreaDirectionChoiceHolePayloadMember,
-  ...AdditionalStructuralHolePayloadMembers,
-  ConsumableHealingRecipientHoleSchema,
+  ...AdditionalStructuralHolePayloadMembers.map(({ labeled }) => labeled),
 ]);
 export const BattleOrdinaryHoleSchema: Schema.Codec<
   BattleOrdinaryHole,
@@ -4352,8 +4370,7 @@ const BattleMechanicalOrdinaryHoleCodecSchema = Schema.Union([
   mechanicalBattleHoleSchemaFromLabeled(
     DirectionalPersistentAreaDirectionChoiceHolePayloadMember,
   ),
-  ...AdditionalStructuralMechanicalHolePayloadMembers,
-  mechanicalBattleHoleSchemaFromLabeled(ConsumableHealingRecipientHoleSchema),
+  ...AdditionalStructuralHolePayloadMembers.map(({ mechanical }) => mechanical),
 ]);
 export const BattleMechanicalOrdinaryHoleSchema: typeof BattleMechanicalOrdinaryHoleCodecSchema =
   BattleMechanicalOrdinaryHoleCodecSchema.annotate({
@@ -9892,11 +9909,15 @@ function serializedBattleHoleExecutionReferences(
       consumableHealingRecipient: noSerializedExecutionReferences,
       temporaryHitPointChoice: (value) => [
         source(value.sourceProcedureRef, value.sourceCombatantId),
-        boundOccurrence(
-          value.effectRef,
-          activeEffect("turnStartTemporaryHitPoints"),
-          value.sourceTurn.actorId,
-        ),
+        ...(value.effectRef !== undefined
+          ? [
+              boundOccurrence(
+                value.effectRef,
+                activeEffect("turnStartTemporaryHitPoints"),
+                value.sourceTurn.actorId,
+              ),
+            ]
+          : []),
       ],
       turnStartHeroicInspirationChoice: (value) => [
         source(value.sourceProcedureRef, value.sourceTurn.actorId),

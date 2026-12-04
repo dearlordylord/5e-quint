@@ -43,6 +43,7 @@ import {
   NonNegativeInteger,
   PositiveInteger,
   HP,
+  Hp,
   type NonNegativeInteger as NonNegativeIntegerType,
   type PositiveInteger as PositiveIntegerType,
   type SpellSlotLevel,
@@ -53,21 +54,22 @@ import {
   type BattleActDiscoveryCandidate,
   type BattleActiveEffectExpiration,
   type BattleExecutableSpellInvocation,
-  type BattleFill,
   type BattleHole,
+  type BattleTemporaryHitPointChoiceHole,
   type BattleResolutionResult,
   type BattleState,
   type HealingSpellActionCost,
   type SupportedSpellInvocation,
 } from "../../battle-state-execution.ts";
+import {
+  holeId,
+  holeInstanceKey,
+} from "@dnd/shared-algebras/runtime-hole-algebra";
 import { CombatantId } from "../../identity.ts";
 import { BattleActiveEffectExpirationSchema } from "../../active-effect/codecs.ts";
 import { battleCreatureWithSpellActiveEffects } from "../../active-effect/lifecycle.ts";
 import { allocateBattleEffectOccurrenceForCreature } from "../../effect-execution-ref.ts";
-import {
-  applyHitPointMaximumIncrease,
-  applyTemporaryHitPoints,
-} from "../damage-apply.ts";
+import { applyHitPointMaximumIncrease } from "../damage-apply.ts";
 import {
   battleStateWithFlySpeedGrantEndFallCleanupFrames,
   grantedFlightEndFallCleanupFramesForExpiredEffects,
@@ -1959,14 +1961,140 @@ function scalarBuffInitialHoles(
     : [];
 }
 
+function scalarBuffTemporaryHitPointChoiceKey(
+  cast: ScalarBuffResolveInput,
+  recipientId: CombatantId,
+): string {
+  return `battle:scalar-buff:temporary-hit-point-choice:${JSON.stringify([
+    cast.actorId,
+    cast.invocation.sourceProcedureRef,
+    recipientId,
+  ])}`;
+}
+
+function validateScalarBuffTemporaryHitPointChoiceAddresses(
+  cast: ScalarBuffResolveInput,
+  targetIds: readonly CombatantId[],
+): string | null {
+  const choices = cast.fillSet.temporaryHitPointChoices;
+  if (choices.length === 0) return null;
+  if (cast.fillSet.healingRoll === undefined) {
+    return "Temporary Hit Point choices require a completed grant roll.";
+  }
+  const targetChoices = new Set(
+    targetIds.map((targetId) =>
+      holeId(scalarBuffTemporaryHitPointChoiceKey(cast, targetId)),
+    ),
+  );
+  return choices.every((choice) => targetChoices.delete(choice.holeId))
+    ? null
+    : "Each Temporary Hit Point choice must answer a different recipient.";
+}
+
+function scalarBuffTemporaryHitPointChoiceHole(input: {
+  readonly cast: ScalarBuffResolveInput;
+  readonly recipientId: CombatantId;
+  readonly existingTemporaryHitPoints: Hp;
+  readonly grantedTemporaryHitPoints: Hp;
+}): BattleTemporaryHitPointChoiceHole {
+  const {
+    cast,
+    recipientId,
+    existingTemporaryHitPoints,
+    grantedTemporaryHitPoints,
+  } = input;
+  const sourceProcedureRef = cast.invocation.sourceProcedureRef;
+  const key = scalarBuffTemporaryHitPointChoiceKey(cast, recipientId);
+  return {
+    kind: "temporaryHitPointChoice",
+    holeId: holeId(key),
+    holeInstanceKey: holeInstanceKey(key),
+    label: "Choose which Temporary Hit Points to keep",
+    sourceCombatantId: cast.actorId,
+    sourceProcedureRef,
+    recipientId,
+    existingTemporaryHitPoints,
+    grantedTemporaryHitPoints,
+  };
+}
+
+type ScalarBuffTemporaryHitPointSettlement =
+  | {
+      readonly tag: "ready";
+      readonly amounts: ReadonlyMap<CombatantId, Hp>;
+    }
+  | { readonly tag: "result"; readonly result: BattleResolutionResult };
+
+function scalarBuffTemporaryHitPointSettlement(
+  input: ScalarBuffResolveInput,
+  targetIds: readonly CombatantId[],
+  grantedTemporaryHitPoints: Hp,
+): ScalarBuffTemporaryHitPointSettlement {
+  const state = input.input.state;
+  const choices = input.fillSet.temporaryHitPointChoices;
+  const pending: BattleTemporaryHitPointChoiceHole[] = [];
+  const answered = new Set<BattleTemporaryHitPointChoiceHole["holeId"]>();
+  const amounts = new Map<CombatantId, Hp>();
+  for (const recipientId of targetIds) {
+    const recipient = state.combatants.get(recipientId);
+    if (recipient === undefined) {
+      return {
+        tag: "result",
+        result: invalidResult(
+          state,
+          "invalidFill",
+          "Temporary Hit Points require an admitted recipient.",
+        ),
+      };
+    }
+    if (recipient.tempHp === 0) {
+      amounts.set(recipientId, grantedTemporaryHitPoints);
+      continue;
+    }
+    const hole = scalarBuffTemporaryHitPointChoiceHole({
+      cast: input,
+      recipientId,
+      existingTemporaryHitPoints: recipient.tempHp,
+      grantedTemporaryHitPoints,
+    });
+    const choice = choices.find((fill) => fill.holeId === hole.holeId);
+    if (choice === undefined) {
+      pending.push(hole);
+      continue;
+    }
+    answered.add(hole.holeId);
+    amounts.set(
+      recipientId,
+      choice.value === "replaceWithGranted"
+        ? grantedTemporaryHitPoints
+        : recipient.tempHp,
+    );
+  }
+  if (answered.size !== choices.length) {
+    return {
+      tag: "result",
+      result: invalidResult(
+        state,
+        "invalidFill",
+        "Each Temporary Hit Point choice must answer a different offered choice.",
+      ),
+    };
+  }
+  const [first, ...rest] = pending;
+  return first === undefined
+    ? { tag: "ready", amounts }
+    : {
+        tag: "result",
+        result: needsHolesResult(state, input.input.subject, [first, ...rest]),
+      };
+}
+
 function applyScalarBuffEffect(
   state: BattleState,
   actorId: CombatantId,
   targetIds: readonly CombatantId[],
   invocation: BattleExecutableSpellInvocation<ScalarBuffInvocation>,
-  temporaryHitPointsRoll:
-    | Extract<BattleFill, { readonly kind: "rolledDice" }>
-    | undefined,
+  temporaryHitPointAmounts: ReadonlyMap<CombatantId, Hp>,
 ): BattleState {
   const scalarEffect = invocation.effect;
   return targetIds.reduce((nextState, targetId) => {
@@ -1975,20 +2103,16 @@ function applyScalarBuffEffect(
       return nextState;
     }
     if (scalarEffect.kind === "temporaryHitPoints") {
-      const nextTarget =
-        temporaryHitPointsRoll === undefined
-          ? target
-          : applyTemporaryHitPoints(
-              target,
-              scalarBuffTemporaryHitPointsAmount(
-                invocation,
-                temporaryHitPointsRoll,
-              ),
-            );
-      return {
-        ...nextState,
-        combatants: new Map(nextState.combatants).set(targetId, nextTarget),
-      };
+      const tempHp = temporaryHitPointAmounts.get(targetId);
+      return tempHp === undefined
+        ? nextState
+        : {
+            ...nextState,
+            combatants: new Map(nextState.combatants).set(targetId, {
+              ...target,
+              tempHp,
+            }),
+          };
     }
     const allocation = allocateBattleEffectOccurrenceForCreature({
       owner: target,
@@ -2030,16 +2154,61 @@ function applyScalarBuffEffect(
   }, state);
 }
 
+function resolveScalarBuffTemporaryHitPoints(
+  input: ScalarBuffResolveInput,
+  targetIds: readonly CombatantId[],
+): ScalarBuffTemporaryHitPointSettlement {
+  const roll = input.fillSet.healingRoll;
+  if (roll === undefined) {
+    return {
+      tag: "result",
+      result: needsHolesResult(input.input.state, input.input.subject, [
+        spellScalarBuffRollHole(input.invocation),
+      ]),
+    };
+  }
+  const validation = validateScalarBuffTemporaryHitPointsFill(
+    roll,
+    input.invocation,
+  );
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (validation !== null) {
+    return {
+      tag: "result",
+      result: invalidResult(input.input.state, "invalidFill", validation),
+    };
+  }
+  /* v8 ignore stop -- @preserve */
+  const grant = scalarBuffTemporaryHitPointsAmount(input.invocation, roll);
+  if (grant > 0)
+    return scalarBuffTemporaryHitPointSettlement(input, targetIds, Hp(grant));
+  return input.fillSet.temporaryHitPointChoices.length === 0
+    ? { tag: "ready", amounts: new Map() }
+    : {
+        tag: "result",
+        result: invalidResult(
+          input.input.state,
+          "invalidFill",
+          "Temporary Hit Point choices require a positive grant.",
+        ),
+      };
+}
+
 function resolveScalarBuff(
   input: ScalarBuffResolveInput,
 ): BattleResolutionResult {
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (
-    !fillsBelongToSpellCastHoles(input.input.fills, [
-      ATTACK_TARGET_HOLE_ID,
-      spellTargetListHoleId(input.invocation),
-      spellScalarBuffRollHole(input.invocation).holeId,
-    ])
+    !fillsBelongToSpellCastHoles(
+      input.input.fills.filter(
+        (fill) => fill.kind !== "temporaryHitPointChoice",
+      ),
+      [
+        ATTACK_TARGET_HOLE_ID,
+        spellTargetListHoleId(input.invocation),
+        spellScalarBuffRollHole(input.invocation).holeId,
+      ],
+    )
   ) {
     return invalidResult(
       input.input.state,
@@ -2057,6 +2226,14 @@ function resolveScalarBuff(
     return targetSelectionResolution.result;
   const targetSelection = targetSelectionResolution.selection;
 
+  const choiceAddressError = validateScalarBuffTemporaryHitPointChoiceAddresses(
+    input,
+    targetSelection.targetIds,
+  );
+  if (choiceAddressError !== null) {
+    return invalidResult(input.input.state, "invalidFill", choiceAddressError);
+  }
+
   const spellCastReactionWindow = maybeOpenConfiguredSpellCastReactionWindow({
     resolution: input,
     targetIds: targetSelection.targetIds,
@@ -2065,28 +2242,11 @@ function resolveScalarBuff(
     return spellCastReactionWindow;
   }
 
-  if (
-    input.invocation.effect.kind === "temporaryHitPoints" &&
-    input.fillSet.healingRoll == null
-  ) {
-    return needsHolesResult(input.input.state, input.input.subject, [
-      spellScalarBuffRollHole(input.invocation),
-    ]);
-  }
-  if (
-    input.invocation.effect.kind === "temporaryHitPoints" &&
-    input.fillSet.healingRoll !== undefined
-  ) {
-    const validation = validateScalarBuffTemporaryHitPointsFill(
-      input.fillSet.healingRoll,
-      input.invocation,
-    );
-    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-    if (validation !== null) {
-      return invalidResult(input.input.state, "invalidFill", validation);
-    }
-    /* v8 ignore stop -- @preserve */
-  }
+  const temporaryHitPoints: ScalarBuffTemporaryHitPointSettlement =
+    input.invocation.effect.kind === "temporaryHitPoints"
+      ? resolveScalarBuffTemporaryHitPoints(input, targetSelection.targetIds)
+      : ({ tag: "ready", amounts: new Map<CombatantId, Hp>() } as const);
+  if (temporaryHitPoints.tag === "result") return temporaryHitPoints.result;
 
   return completeSpellActiveEffectCast({
     resolution: input,
@@ -2098,7 +2258,7 @@ function resolveScalarBuff(
         input.actorId,
         targetSelection.targetIds,
         input.invocation,
-        input.fillSet.healingRoll,
+        temporaryHitPoints.amounts,
       ),
   });
 }

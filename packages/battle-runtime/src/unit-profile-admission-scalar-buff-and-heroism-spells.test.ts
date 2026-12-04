@@ -6,7 +6,7 @@ import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { unitId } from "@dnd/shared/game-facts";
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
-import type { BattleProcedureExecutionRef } from "./index.ts";
+import { BattleHoleSchema, type BattleProcedureExecutionRef } from "./index.ts";
 import type {
   BattleActiveEffect,
   BattleSpellSpeedModifierEffect,
@@ -62,6 +62,7 @@ import {
   damageRollFillWithGroups,
   requireCombatant,
   requireHole,
+  requireResultHole,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import {
@@ -422,6 +423,157 @@ describe("SRDINV30A deterministic scalar buff Spell Unit admission", () => {
       },
     });
   });
+
+  test.each([
+    {
+      existing: 20,
+      level: 1,
+      dice: [1, 1],
+      granted: 6,
+      choice: "replaceWithGranted",
+      expected: 6,
+    },
+    {
+      existing: 3,
+      level: 2,
+      dice: [4, 3],
+      granted: 16,
+      choice: "keepExisting",
+      expected: 3,
+    },
+  ] as const)(
+    "False Life lets the caster choose $expected Temporary Hit Points",
+    ({ existing, level, dice, granted, choice, expected }) => {
+      const baseline = spellBattle({
+        preparedSpells: [
+          spellRecord(falseLifeUnitId),
+          spellRecord(longstriderUnitId),
+        ],
+        spellSlots: [{ spellLevel: level, count: 1 }],
+      });
+      const caster = requireCombatant(baseline.state, spellCasterId);
+      const state = {
+        ...baseline.state,
+        combatants: new Map(baseline.state.combatants).set(spellCasterId, {
+          ...caster,
+          tempHp: Hp(existing),
+        }),
+      };
+      const session = battleRuntimeSessionForTest({ ...baseline, state });
+      const act = spellAct({
+        session,
+        spellId: falseLifeUnitId,
+        slotLevel: level,
+      });
+      const roll = damageRollFillWithGroups(
+        requireHole(act.initialHoles, "rolledDice"),
+        [dice],
+      );
+      const pending = resolveBattleSubject({
+        state,
+        subject: act.subject,
+        fills: [roll],
+      });
+      if (pending.tag !== "needsHoles") {
+        throw new Error(
+          "Expected False Life to ask which Temporary Hit Points to keep.",
+        );
+      }
+      const hole = requireResultHole(pending, "temporaryHitPointChoice");
+      expect(hole).toMatchObject({
+        recipientId: spellCasterId,
+        existingTemporaryHitPoints: existing,
+        grantedTemporaryHitPoints: granted,
+      });
+      expect(
+        Schema.decodeUnknownSync(BattleHoleSchema)(
+          Schema.encodeSync(BattleHoleSchema)(hole),
+        ),
+      ).toEqual(hole);
+      expect(pending.snapshot.combatants).toEqual(
+        snapshotBattle(state).combatants,
+      );
+      const selection = {
+        kind: "temporaryHitPointChoice",
+        holeId: hole.holeId,
+        value: choice,
+      } as const;
+      expect(
+        resolveBattleSubject({
+          state,
+          subject: act.subject,
+          fills: [roll, selection, selection],
+        }),
+      ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
+      expect(
+        resolveBattleSubject({
+          state: baseline.state,
+          subject: act.subject,
+          fills: [roll, selection],
+        }),
+      ).toMatchObject({
+        tag: "invalid",
+        reason: "invalidFill",
+        message:
+          "Each Temporary Hit Point choice must answer a different offered choice.",
+      });
+      const longstrider = spellAct({
+        session,
+        spellId: longstriderUnitId,
+        slotLevel: level,
+      });
+      for (const invalid of [
+        resolveBattleSubject({
+          state,
+          subject: act.subject,
+          fills: [selection],
+        }),
+        resolveBattleSubject({
+          state,
+          subject: act.subject,
+          fills: [
+            roll,
+            {
+              ...selection,
+              holeId: holeId("foreign-temporary-hit-point-choice"),
+            },
+          ],
+        }),
+        resolveBattleSubject({
+          state,
+          subject: longstrider.subject,
+          fills: [selection],
+        }),
+      ]) {
+        expect(invalid).toMatchObject({
+          tag: "invalid",
+          reason: "invalidFill",
+        });
+      }
+      const resolved = resolveBattleSubject({
+        state: pending.state,
+        subject: act.subject,
+        fills: [roll, selection],
+      });
+      if (resolved.tag !== "resolved") {
+        throw new Error(
+          "Expected the Temporary Hit Point choice to resolve False Life.",
+        );
+      }
+      expect(requireCombatant(resolved.state, spellCasterId).tempHp).toBe(
+        expected,
+      );
+      expect(
+        snapshotBattle(resolved.state).combatants.find(
+          (combatant) => combatant.combatantId === spellCasterId,
+        )?.origin,
+      ).toMatchObject({
+        spellcasting: {
+          spellSlots: [{ spellLevel: level, count: 1, expended: 1 }],
+        },
+      });
+    },
+  );
 
   test("longstrider is admitted as timed Speed increase with slot-scaled targets", () => {
     const spell = spellRecord(longstriderUnitId);

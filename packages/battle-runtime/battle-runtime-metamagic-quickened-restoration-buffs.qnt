@@ -97,6 +97,7 @@ module battleRuntimeMetamagicQuickenedRestorationBuffs {
     knownWillingTargets: Set[Actor],
     slotLevel: int,
     rolledDice: int,
+    temporaryHitPointChoice: ScalarBuffTemporaryHitPointChoice,
     knownOptions: Set[BattleRuntimeMetamagicOptionFact],
     selectedOptions: Set[BattleRuntimeMetamagicOptionFact],
     sorceryPointsRemaining: int,
@@ -119,6 +120,7 @@ module battleRuntimeMetamagicQuickenedRestorationBuffs {
           knownWillingTargets,
           slotLevel,
           rolledDice,
+          temporaryHitPointChoice,
         )
       else {
         state: state,
