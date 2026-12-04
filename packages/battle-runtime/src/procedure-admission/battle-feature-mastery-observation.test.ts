@@ -43,6 +43,7 @@ const EXPECTED_OBSERVED_ROOT_IDS = [
   "barbarian_retaliation",
   "bard_bardic_inspiration",
   "bard_cutting_words",
+  "cleric_blessed_healer",
   "cleric_disciple_of_life",
   "cleric_preserve_life",
   "defense",
