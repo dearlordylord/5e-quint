@@ -105,6 +105,11 @@ const canonicalWeaponMasteries = [
     masteryUnitId: "mastery_push",
     masteryProperty: "push",
   },
+  {
+    weaponUnitId: "weapon_rapier",
+    masteryUnitId: "mastery_vex",
+    masteryProperty: "vex",
+  },
 ] as const;
 
 const weaponMasteryReferencePath = {
@@ -215,6 +220,7 @@ describe("weapon definition admission", () => {
         { weaponUnitId: "weapon_dagger", masteryUnitId: "mastery_nick" },
         { weaponUnitId: "weapon_shortsword", masteryUnitId: "mastery_vex" },
         { weaponUnitId: "weapon_shortbow", masteryUnitId: "mastery_vex" },
+        { weaponUnitId: "weapon_rapier", masteryUnitId: "mastery_vex" },
       ]
         .map((expected) => ({
           ...expected,
@@ -229,6 +235,22 @@ describe("weapon definition admission", () => {
       expect(admission.facts).not.toHaveProperty("weaponUnitId");
       expect(admission.facts).not.toHaveProperty("masteryUnitId");
     }
+  });
+
+  test("the published Rapier admits Finesse and 1d8 Piercing for an ordinary attack", () => {
+    const weapon = requireWeapon("weapon_rapier");
+    expect(
+      admitWeaponDefinition({ weapon, unitCatalog: unitLibrary }),
+    ).toMatchObject({
+      tag: "admitted",
+      masterySupport: "unsupported",
+      facts: {
+        category: "martial",
+        usage: "melee",
+        damage: { kind: "dice", dice: 1, dieSize: 8, damageType: "piercing" },
+        properties: [{ kind: "finesse" }],
+      },
+    });
   });
 
   test("accumulates independent missing, wrong-kind and ambiguous rooted issues", () => {
