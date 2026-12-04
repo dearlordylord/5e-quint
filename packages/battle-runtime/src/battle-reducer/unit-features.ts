@@ -127,6 +127,8 @@ import type {
   CharacterBattleCreatureState,
   UnitFeatureBattleResolutionInput,
 } from "../battle-state-execution.ts";
+import { characterAfterHeroicInspirationSpend } from "./heroic-inspiration-reroll.ts";
+import { resolveSelfHealingRoll } from "./self-healing-heroic-inspiration.ts";
 import type { UnitFeatureRolledDiceFill } from "./battle-runtime-protocol.ts";
 import { validateRolledDiceFillForDiceExpr } from "../battle-state-execution.ts";
 import { failedSavingThrowTargetIds } from "./saving-throw-outcomes.ts";
@@ -3205,21 +3207,19 @@ export function resolveSelfBonusActionHealingUnitFeature(
   }
   /* v8 ignore stop -- @preserve */
   if (healingRoll.value === undefined) {
-    if (input.fills.length > 0) {
-      return invalidResult(
-        input.state,
-        "invalidFill",
-        unitFeature.abilityHealing === undefined
-          ? "Second Wind healing roll fill does not match its hole."
-          : "Self-healing roll fill does not match its hole.",
-      );
-    }
-    return needsHolesResult(input.state, input.subject, [hole]);
+    return missingSelfHealingRoll(input, unitFeature, hole);
   }
 
-  const healingAmount = selfBonusActionHealingAmount(
+  const roll = resolveSelfHealingRoll(
+    input,
+    actor,
     unitFeature,
     healingRoll.value,
+  );
+  if (roll.tag === "result") return roll.result;
+  const healingAmount = selfBonusActionHealingAmount(
+    unitFeature,
+    roll.roll,
     actor,
   );
   const healedState = {
@@ -3236,7 +3236,7 @@ export function resolveSelfBonusActionHealingUnitFeature(
     subject: input.subject,
     actor,
     resourcePoolRef: resource.resourcePoolRef,
-    fills: input.fills.filter((fill) => fill.holeId !== hole.holeId),
+    fills: roll.remainingFills,
   });
   if (movement.tag === "result") return movement.result;
   return finishSelfBonusActionHealingUnitFeature(
@@ -3245,7 +3245,24 @@ export function resolveSelfBonusActionHealingUnitFeature(
     movement,
     healingAmount,
     spent.success,
+    roll.spendsHeroicInspiration,
   );
+}
+
+function missingSelfHealingRoll(
+  input: UnitFeatureBattleResolutionInput,
+  unitFeature: MechanicalUnitFeature<"selfBonusActionHealing">,
+  hole: BattleUnitFeatureRollHole,
+): BattleResolutionResult {
+  return input.fills.length === 0
+    ? needsHolesResult(input.state, input.subject, [hole])
+    : invalidResult(
+        input.state,
+        "invalidFill",
+        unitFeature.abilityHealing === undefined
+          ? "Second Wind healing roll fill does not match its hole."
+          : "Self-healing roll fill does not match its hole.",
+      );
 }
 
 function finishSelfBonusActionHealingUnitFeature(
@@ -3257,9 +3274,10 @@ function finishSelfBonusActionHealingUnitFeature(
   >,
   healingAmount: number,
   currentTurnResources: BattleState["currentTurnResources"],
+  spendsHeroicInspiration: boolean,
 ): BattleResolutionResult {
   const movedActor = movement.state.combatants.get(input.subject.actorId);
-  if (movedActor?.origin.kind !== "character") {
+  if (!isCharacterBattleCreatureState(movedActor)) {
     return invalidResult(
       input.state,
       "staleSubject",
@@ -3267,11 +3285,14 @@ function finishSelfBonusActionHealingUnitFeature(
     );
   }
 
+  const actor = spendsHeroicInspiration
+    ? characterAfterHeroicInspirationSpend(movedActor)
+    : movedActor;
   const resourcedActor = {
-    ...movedActor,
+    ...actor,
     origin: {
-      ...movedActor.origin,
-      resources: movedActor.origin.resources.map((candidate) =>
+      ...actor.origin,
+      resources: actor.origin.resources.map((candidate) =>
         candidate.resourcePoolRef === resource.resourcePoolRef &&
         resourceHasUsesRemaining(candidate)
           ? spendCharacterResourceUse(candidate)

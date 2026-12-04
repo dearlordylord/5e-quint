@@ -12,6 +12,7 @@ import { Brand, Match } from "effect";
 import {
   HEROIC_INSPIRATION_REROLL_EFFECT_KIND,
   type BattleCreatureState,
+  type CharacterBattleCreatureState,
   type BattleD20TestRoll,
   type BattleD20TestRollKey,
   type BattleHeroicInspirationDieRerollDecision,
@@ -21,6 +22,7 @@ import {
   type BattleState,
   type CharacterBattleCreatureState,
 } from "../battle-state-execution.ts";
+import { isCharacterBattleCreatureState } from "./creature-state-queries.ts";
 import {
   d20TestOutcomeReplacementIssue,
   d20TestRolledDieRollReplacementIssue,

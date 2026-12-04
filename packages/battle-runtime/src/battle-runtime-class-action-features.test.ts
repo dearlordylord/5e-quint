@@ -10,6 +10,7 @@ import {
   combatantId,
 } from "./identity.ts";
 import {
+  HEROIC_INSPIRATION_AVAILABLE,
   statBlockId,
   unitId as parseSharedUnitId,
 } from "@dnd/shared/game-facts";
@@ -137,6 +138,7 @@ import type {
   BattleSubject,
 } from "./battle-runtime.test-support.ts";
 import type { BattleRuntimeSession } from "./index.ts";
+import type { BattleFill } from "./battle-state-execution.ts";
 import { describe, expect, test } from "vitest";
 import { attackExecutionSelectionForOption } from "./battle-action-options.ts";
 import { selectedStatBlockAttackRollOptions } from "./statblock-attack-damage-support.ts";
@@ -605,6 +607,91 @@ describe("battle runtime: class action features", () => {
       ),
     ).toBe(false);
   });
+
+  test.each([
+    { decision: "use", expectedHp: 8, inspiration: "none" },
+    { decision: "decline", expectedHp: 15, inspiration: "available" },
+  ] as const)(
+    "Second Wind Heroic Inspiration $decision spends the feature once",
+    ({ decision, expectedHp, inspiration }) => {
+      const session = startBattleSessionRight({
+        battleId: battleId("battle-second-wind-heroic-inspiration"),
+        combatants: [
+          characterSeed({
+            initiative: 20,
+            classLevel: 2,
+            currentHp: 4,
+            maxHp: 30,
+            resources: [resource()],
+            heroicInspiration: HEROIC_INSPIRATION_AVAILABLE,
+          }),
+          statBlockCreatureInit({ initiative: 10 }),
+        ],
+      });
+      const act = discoverBattleActs(session).find(
+        (candidate) =>
+          candidate.subject.tag === "unitFeature" &&
+          battleActUnitPresentation(candidate)?.unitId ===
+            "fighter_second_wind",
+      );
+      if (act === undefined) throw new Error("Expected Second Wind act.");
+      const resolve = (...fills: readonly BattleFill[]) =>
+        resolveBattleSubject({
+          state: session.state,
+          subject: act.subject,
+          fills,
+        });
+      const original = damageRollFill(
+        findHole(act.initialHoles, "rolledDice"),
+        9,
+      );
+      const offered = requireHole(resolve(original), "unitFeatureDecision");
+      expect(offered.choices).toEqual(["use", "decline"]);
+      const choice = unitFeatureDecisionFill(offered, decision);
+
+      let settled = resolve(original, choice);
+      if (decision === "use") {
+        const replacement = requireHole(settled, "rolledDice");
+        const rolled = damageRollFillWithGroups(replacement, [[2]]);
+        for (const invalid of [
+          resolve(choice, original),
+          resolve(original, rolled),
+          resolve(original, unitFeatureDecisionFill(offered, "healFirst")),
+          resolve(original, choice, {
+            ...rolled,
+            holeId: holeId("battle:test:unrelated-self-healing-replacement"),
+          }),
+          resolve(original, choice, {
+            ...rolled,
+            selectedAttackDamageRiderProcedureRefs: [],
+          }),
+          resolve(original, choice, damageRollFill(replacement, 11)),
+        ]) {
+          expect(invalid).toMatchObject({
+            tag: "invalid",
+            reason: "invalidFill",
+            snapshot: { turn: { bonusActionQuotaAvailable: true } },
+          });
+        }
+        settled = resolve(original, choice, rolled);
+      }
+
+      const resolved = requireResolved(settled);
+      expect(resolved.snapshot.turn.bonusActionQuotaAvailable).toBe(false);
+      const fighter = resolved.state.combatants.get(fighterId);
+      expect(fighter).toMatchObject({
+        hp: expectedHp,
+        origin: { heroicInspiration: { tag: inspiration } },
+      });
+      const updated = battleRuntimeSessionForTest({
+        ...session,
+        state: resolved.state,
+      });
+      expect(
+        requireOwnedCharacterResource(updated, "fighter_second_wind"),
+      ).toMatchObject({ usesRemaining: 1 });
+    },
+  );
 
   test("Tactical Shift moves on Second Wind without spending ordinary movement or provoking", () => {
     const tacticalShift = supportedBattleUnitRef(

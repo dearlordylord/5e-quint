@@ -559,6 +559,7 @@
       "profiles": [],
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/unit-feature-pool-cost-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/second-wind-heroic-inspiration.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-action-count-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-rage-reckless-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-attack-rider-core.qnt",
@@ -12725,6 +12726,12 @@
       "role": "semantic-core"
     },
     {
+      "evidence": "Owns Heroic Inspiration admission, forced use of the replacement healing die, and inspiration spend for Second Wind, before the existing feature-pool healing and cost procedure.",
+      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/second-wind-heroic-inspiration.qnt",
+      "role": "semantic-core"
+    },
+    {
       "evidence": "packages/shared-algebras/proofs/rule-core/unit-feature-action-count-core.qnt is the covered obligation QNT owner carrying Action Surge non-Magic action grants and Attack action attack-count scaling semantics without importing authored Unit catalog rows.",
       "obligationIds": [
         "BATTLE.DAMAGE.ATTACK_BRANCHES",
@@ -17596,6 +17603,11 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/second-wind-heroic-inspiration.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/shove-outcome-examples.qnt",
       "role": "proof-only"
     },
@@ -19497,6 +19509,7 @@
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/unit-feature-pool-cost-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/second-wind-heroic-inspiration.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-action-count-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-rage-reckless-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-attack-rider-core.qnt",

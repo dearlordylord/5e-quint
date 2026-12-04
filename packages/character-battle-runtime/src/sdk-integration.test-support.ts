@@ -321,6 +321,9 @@ export function characterSheet<History extends FixtureHistory>(input: {
   readonly build: FixtureBuild<History>;
   readonly initiative: number;
   readonly currentHp?: number;
+  readonly heroicInspiration?: Parameters<
+    typeof rebuildCharacterSheet
+  >[0]["heroicInspiration"];
   readonly druidWildShapeKnownFormStatBlockIds?: readonly StatBlockRecord["id"][];
   readonly druidCircleLand?: CharacterSheetDruidCircleLand;
   readonly resourceExpenditures?: readonly CharacterSheetResourceExpenditure[];
@@ -340,6 +343,9 @@ export function characterSheet<History extends FixtureHistory>(input: {
         ...(input.currentHp === undefined
           ? {}
           : { currentHp: Hp(input.currentHp) }),
+        ...(input.heroicInspiration === undefined
+          ? {}
+          : { heroicInspiration: input.heroicInspiration }),
         tempHp: Hp(0),
         conditions: [],
         companion: { tag: "none" },
