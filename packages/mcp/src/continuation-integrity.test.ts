@@ -268,7 +268,7 @@ describe("continuation storage integrity", () => {
           ...retained,
           sessions: retained.sessions.map((session) => ({
             ...session,
-            characters: new Map(
+            characters: new Map<ReturnType<typeof combatantId>, unknown>(
               Array.from(session.characters, ([id, character]) => {
                 const presentation = character.spellcastingPresentationSource;
                 if (presentation === undefined) return [id, character] as const;
