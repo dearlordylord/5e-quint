@@ -33,14 +33,14 @@ The metric distinguishes reducer parity witnesses from MCP scenario evidence by 
 | --- | --- | ---: | ---: |
 | level-1 | pass | 4/4 | 48 |
 | level-1-2 | pass | 4/4 | 51 |
-| level-1-3 | pass | 4/4 | 77 |
-| level-1-4 | pass | 4/4 | 78 |
-| level-1-5 | pass | 4/4 | 85 |
-| level-1-6 | pass | 4/4 | 87 |
-| level-1-7 | pass | 4/4 | 88 |
-| level-1-8 | pass | 4/4 | 88 |
-| level-1-9 | pass | 4/4 | 88 |
-| level-1-10 | pass | 4/4 | 89 |
+| level-1-3 | pass | 4/4 | 78 |
+| level-1-4 | pass | 4/4 | 79 |
+| level-1-5 | pass | 4/4 | 86 |
+| level-1-6 | pass | 4/4 | 88 |
+| level-1-7 | pass | 4/4 | 89 |
+| level-1-8 | pass | 4/4 | 89 |
+| level-1-9 | pass | 4/4 | 89 |
+| level-1-10 | pass | 4/4 | 90 |
 
 ## Layer Results
 

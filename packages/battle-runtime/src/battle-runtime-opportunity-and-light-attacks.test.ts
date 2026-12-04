@@ -751,7 +751,7 @@ describe("battle runtime: Light property and Opportunity Attacks", () => {
       },
     });
 
-    // The Bonus Action attack offers no triggered use.
+    // Its weapon has no Graze, so the miss offers no Graze decision.
     expect(
       resolveBattleSubject({
         state: afterQualifyingAttack,
@@ -772,7 +772,8 @@ describe("battle runtime: Light property and Opportunity Attacks", () => {
     ).toMatchObject({
       tag: "invalid",
       reason: "invalidFill",
-      message: "Light Property Bonus Action Attack offers no triggered use.",
+      message:
+        "A triggered use decision names a use the attackMissed outcome did not offer.",
     });
   });
 
@@ -1001,8 +1002,7 @@ describe("battle runtime: Light property and Opportunity Attacks", () => {
     ).toMatchObject({
       tag: "invalid",
       reason: "invalidFill",
-      message:
-        "Light Property Bonus Action Attack damage can only be filled after a hit.",
+      message: "Attack damage can only be filled after a hit.",
     });
 
     expect(

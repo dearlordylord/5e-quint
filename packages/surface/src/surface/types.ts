@@ -978,11 +978,8 @@ export type WeaponAttackDamageDieFloorTrigger = Schema.Schema.Type<
 export type WeaponAttackDamageDieFloorEffect = Schema.Schema.Type<
   typeof SurfaceSchema.WeaponAttackDamageDieFloorEffectSchema
 >;
-export type SecondaryTargetSelection = Schema.Schema.Type<
-  typeof SurfaceSchema.SecondaryTargetSelectionSchema
->;
-export type GrantWeaponAttackRider = Schema.Schema.Type<
-  typeof SurfaceSchema.GrantWeaponAttackRiderSchema
+export type FollowUpAttack = Schema.Schema.Type<
+  typeof SurfaceSchema.FollowUpAttackSchema
 >;
 export type ModifyRollAdvantageRider = Schema.Schema.Type<
   typeof SurfaceSchema.ModifyRollAdvantageRiderSchema

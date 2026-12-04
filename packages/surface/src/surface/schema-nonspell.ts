@@ -2260,6 +2260,27 @@ type SacredWeaponMechanicsCodec = Schema.Struct<
 export const SacredWeaponMechanicsSchema: SacredWeaponMechanicsCodec =
   Schema.Struct(sacredWeaponMechanicsFields);
 
+/**
+ * Another attack with the same weapon against a different creature near the
+ * first target: Cleave ("a melee attack roll with the weapon against a second
+ * creature within 5 feet of the first that is also within your reach") and
+ * Horde Breaker ("another attack with the same weapon against a different
+ * creature that is within 5 feet of the original target, that is within the
+ * weapon's range, and that you haven't attacked this turn").
+ */
+export const FollowUpAttackSchema = Schema.Struct({
+  kind: Schema.Literal("follow_up_attack"),
+  weapon: Schema.Literal("same_weapon"),
+  attackRange: Schema.Literals(["melee", "any"]),
+  target: Schema.Struct({
+    kind: Schema.Literal("different_creature_near_first_target"),
+    withinFeetOfFirstTarget: Schema.Literal(5),
+    alsoWithin: Schema.Literals(["your_reach", "weapon_range"]),
+    notAttackedThisTurn: Schema.Boolean,
+  }),
+  damageAbilityModifier: Schema.Literals(["added", "negative_only"]),
+});
+
 /* v8 ignore start -- @preserve -- declarative mechanics-schema construction initializes before V8 attribution; canonical Hunter's Prey records are decoded by the catalog tests */
 const huntersPreyMechanicsFields = codecFields({
   family: Schema.Literal("hunters_prey"),
@@ -2286,15 +2307,7 @@ const huntersPreyMechanicsFields = codecFields({
       id: surfaceIdentity(Schema.Literal("horde_breaker"), "id"),
       trigger: AttackMadeTriggerSchema,
       usageLimit: Schema.Struct({ kind: Schema.Literal("once_per_turn") }),
-      extraAttack: Schema.Struct({
-        weapon: Schema.Literal("same_weapon"),
-        target: Schema.Struct({
-          kind: Schema.Literal("different_creature_near_original_target"),
-          withinFeetOfOriginalTarget: Schema.Literal(5),
-          withinWeaponRange: Schema.Literal(true),
-          notAttackedThisTurn: Schema.Literal(true),
-        }),
-      }),
+      followUpAttack: FollowUpAttackSchema,
     }),
   ]),
 });
@@ -2875,21 +2888,6 @@ export const AddAttackDamageDiceRiderSchema = Schema.Struct({
 });
 /* v8 ignore stop -- @preserve */
 
-export const SecondaryTargetSelectionSchema = Schema.Struct({
-  kind: Schema.Literal("adjacent_to_primary"),
-  constraint: Schema.Literal("within_5ft_and_reach"),
-});
-
-export const GrantWeaponAttackRiderSchema = Schema.Struct({
-  kind: Schema.Literal("grant_weapon_attack"),
-  attackKind: Schema.Literal("melee_weapon_attack"),
-  secondaryTarget: SecondaryTargetSelectionSchema,
-  onHit: Schema.Struct({
-    kind: Schema.Literal("weapon_damage"),
-    abilityModifier: Schema.Literal("negative_only"),
-  }),
-});
-
 export const ModifyRollAdvantageRiderSchema = Schema.Struct({
   kind: Schema.Literal("modify_roll_advantage"),
   mode: Schema.Literals(["advantage", "disadvantage"]),
@@ -3160,7 +3158,7 @@ export const MasteryEffectSchema = Schema.Union([
   WeaponHitMasteryEffectSchema,
   SlowMasteryEffectSchema,
   VexMasteryEffectSchema,
-  GrantWeaponAttackRiderSchema,
+  FollowUpAttackSchema,
 ]);
 /* v8 ignore stop -- @preserve */
 
@@ -3215,7 +3213,7 @@ export const CleaveMasteryMechanicsSchema = Schema.Struct({
   ...OnHitTriggerMechanicsBaseFields,
   optional: Schema.Literal(true),
   trigger: AttackHitTriggerSchema,
-  effect: GrantWeaponAttackRiderSchema,
+  effect: FollowUpAttackSchema,
   usageLimit: OncePerTurnUsageLimitSchema,
 });
 
