@@ -38,12 +38,15 @@
         }
       },
       {
-        "extraAttack": {
+        "followUpAttack": {
+          "attackRange": "any",
+          "damageAbilityModifier": "added",
+          "kind": "follow_up_attack",
           "target": {
-            "kind": "different_creature_near_original_target",
+            "alsoWithin": "weapon_range",
+            "kind": "different_creature_near_first_target",
             "notAttackedThisTurn": true,
-            "withinFeetOfOriginalTarget": 5,
-            "withinWeaponRange": true
+            "withinFeetOfFirstTarget": 5
           },
           "weapon": "same_weapon"
         },
