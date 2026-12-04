@@ -6,18 +6,31 @@ module d20TestFailedTestAddedDiceCoreExamples {
   import zeroHitPointLifecycle.* from "./zero-hit-point-lifecycle"
   import attackRollDamageDiceCore.* from "./attack-roll-damage-dice-core"
 
+  pure val tacticalMind: FeatureDieFacts = {
+    dieSize: 10,
+    pool: "boost",
+    onAbilityChecks: true,
+    onSavingThrows: false,
+    refundsStillFailed: true,
+    onAnyRoll: false,
+  }
+  pure val ownLuck: FeatureDieFacts = {
+    ...tacticalMind,
+    onSavingThrows: true,
+    refundsStillFailed: false,
+    onAnyRoll: true,
+  }
+  pure val boostDie = D20TestFeatureDie("boost")
+  pure val luckDie = D20TestFeatureDie("luck")
+
   // A Fighter's Stealth check of 13 against DC 15, holding a d8 Bardic
   // Inspiration die and with one use of Second Wind left for Tactical Mind,
   // a feature die on ability checks that refunds a check that still fails.
   pure val failedCheck: AddedDiceFacts = {
     test: AbilityCheckTest({ total: 13, dc: 15 }),
     bardicInspirationDieSize: 8,
-    featureDieDieSize: 10,
-    featureDieUsesRemaining: 1,
-    featureDieOnAbilityChecks: true,
-    featureDieOnSavingThrows: false,
-    featureDieRefundsStillFailed: true,
-    featureDieOnAnyRoll: false,
+    featureDice: Map("boost" -> tacticalMind),
+    featureDiePools: Map("boost" -> 1),
     decisions: [],
   }
 
@@ -26,24 +39,15 @@ module d20TestFailedTestAddedDiceCoreExamples {
   pure val failedSave: AddedDiceFacts = {
     test: RuledSavingThrow({ succeeded: false }),
     bardicInspirationDieSize: 6,
-    featureDieDieSize: 10,
-    featureDieUsesRemaining: 1,
-    featureDieOnAbilityChecks: true,
-    featureDieOnSavingThrows: false,
-    featureDieRefundsStillFailed: true,
-    featureDieOnAnyRoll: false,
+    featureDice: Map("boost" -> tacticalMind),
+    featureDiePools: Map("boost" -> 1),
     decisions: [],
   }
 
   // Dark One's Own Luck: a feature die on any ability check or saving throw,
   // one that succeeds too, with no refund.
-  pure def withOwnLuck(facts: AddedDiceFacts): AddedDiceFacts = {
-    ...facts,
-    featureDieOnAbilityChecks: true,
-    featureDieOnSavingThrows: true,
-    featureDieRefundsStillFailed: false,
-    featureDieOnAnyRoll: true,
-  }
+  pure def withOwnLuck(facts: AddedDiceFacts): AddedDiceFacts =
+    { ...facts, featureDice: Map("boost" -> ownLuck) }
 
   pure def rolled(source: AddedDieSource, dieRoll: int): AddedDieDecision =
     { source: source, choice: AddedDieRolled({ dieRoll: dieRoll, ruledSucceeded: false }) }
@@ -56,7 +60,7 @@ module d20TestFailedTestAddedDiceCoreExamples {
     all {
       assert(not(result.invalid)),
       assert(result.bardicInspirationOffered),
-      assert(result.featureDieOffered),
+      assert(result.featureDiceOffered.contains("boost")),
       assert(not(result.succeeded)),
     }
   }
@@ -64,13 +68,13 @@ module d20TestFailedTestAddedDiceCoreExamples {
   run test_boost_that_turns_the_check_spends_its_use = {
     val result = resolveAddedDice({
       ...failedCheck,
-      decisions: [rolled(D20TestFeatureDie, 3)],
+      decisions: [rolled(boostDie, 3)],
     })
     all {
       assert(not(result.invalid)),
       assert(result.succeeded),
       assert(result.test == AbilityCheckTest({ total: 16, dc: 15 })),
-      assert(result.featureDieUsesRemainingAfter == 0),
+      assert(result.featureDiePoolsAfter.get("boost") == 0),
       assert(not(result.bardicInspirationOffered)),
     }
   }
@@ -79,13 +83,13 @@ module d20TestFailedTestAddedDiceCoreExamples {
     val result = resolveAddedDice({
       ...failedCheck,
       bardicInspirationDieSize: 0,
-      decisions: [rolled(D20TestFeatureDie, 1)],
+      decisions: [rolled(boostDie, 1)],
     })
     all {
       assert(not(result.invalid)),
       assert(not(result.succeeded)),
       assert(result.test == AbilityCheckTest({ total: 14, dc: 15 })),
-      assert(result.featureDieUsesRemainingAfter == 1),
+      assert(result.featureDiePoolsAfter.get("boost") == 1),
     }
   }
 
@@ -93,7 +97,7 @@ module d20TestFailedTestAddedDiceCoreExamples {
     val result = resolveAddedDice({
       ...failedCheck,
       decisions: [
-        rolled(D20TestFeatureDie, 1),
+        rolled(boostDie, 1),
         rolled(BardicInspirationDie, 2),
       ],
     })
@@ -101,7 +105,7 @@ module d20TestFailedTestAddedDiceCoreExamples {
       assert(not(result.invalid)),
       assert(result.succeeded),
       assert(result.bardicInspirationDieExpended),
-      assert(result.featureDieUsesRemainingAfter == 0),
+      assert(result.featureDiePoolsAfter.get("boost") == 0),
     }
   }
 
@@ -110,21 +114,21 @@ module d20TestFailedTestAddedDiceCoreExamples {
       ...failedCheck,
       decisions: [
         rolled(BardicInspirationDie, 1),
-        rolled(D20TestFeatureDie, 1),
+        rolled(boostDie, 1),
       ],
     })
     all {
       assert(not(result.invalid)),
       assert(result.succeeded),
       assert(result.bardicInspirationDieExpended),
-      assert(result.featureDieUsesRemainingAfter == 0),
+      assert(result.featureDiePoolsAfter.get("boost") == 0),
     }
   }
 
   run test_bardic_die_is_expended_even_when_the_check_still_fails = {
     val result = resolveAddedDice({
       ...failedCheck,
-      featureDieUsesRemaining: 0,
+      featureDiePools: Map("boost" -> 0),
       decisions: [rolled(BardicInspirationDie, 1)],
     })
     all {
@@ -140,13 +144,13 @@ module d20TestFailedTestAddedDiceCoreExamples {
       ...failedCheck,
       decisions: [
         declined(BardicInspirationDie),
-        rolled(D20TestFeatureDie, 1),
+        rolled(boostDie, 1),
       ],
     })
     all {
       assert(not(result.invalid)),
       assert(result.bardicInspirationOffered),
-      assert(not(result.featureDieOffered)),
+      assert(not(result.featureDiceOffered.contains("boost"))),
     }
   }
 
@@ -157,7 +161,7 @@ module d20TestFailedTestAddedDiceCoreExamples {
     })
     all {
       assert(not(result.bardicInspirationOffered)),
-      assert(not(result.featureDieOffered)),
+      assert(not(result.featureDiceOffered.contains("boost"))),
       assert(result.succeeded),
     }
   }
@@ -175,24 +179,24 @@ module d20TestFailedTestAddedDiceCoreExamples {
     val result = resolveAddedDice({
       ...failedCheck,
       decisions: [
-        rolled(D20TestFeatureDie, 5),
+        rolled(boostDie, 5),
         rolled(BardicInspirationDie, 1),
       ],
     })
     all {
       assert(result.invalid),
       assert(not(result.bardicInspirationDieExpended)),
-      assert(result.featureDieUsesRemainingAfter == 1),
+      assert(result.featureDiePoolsAfter.get("boost") == 1),
     }
   }
 
   run test_boost_without_a_use_is_not_offered_and_is_invalid = {
-    val noUse = { ...failedCheck, featureDieUsesRemaining: 0 }
+    val noUse = { ...failedCheck, featureDiePools: Map("boost" -> 0) }
     all {
-      assert(not(resolveAddedDice(noUse).featureDieOffered)),
+      assert(not(resolveAddedDice(noUse).featureDiceOffered.contains("boost"))),
       assert(resolveAddedDice({
         ...noUse,
-        decisions: [rolled(D20TestFeatureDie, 3)],
+        decisions: [rolled(boostDie, 3)],
       }).invalid),
     }
   }
@@ -235,10 +239,10 @@ module d20TestFailedTestAddedDiceCoreExamples {
     val result = resolveAddedDice(failedSave)
     all {
       assert(result.bardicInspirationOffered),
-      assert(not(result.featureDieOffered)),
+      assert(not(result.featureDiceOffered.contains("boost"))),
       assert(resolveAddedDice({
         ...failedSave,
-        decisions: [rolled(D20TestFeatureDie, 3)],
+        decisions: [rolled(boostDie, 3)],
       }).invalid),
     }
   }
@@ -266,7 +270,7 @@ module d20TestFailedTestAddedDiceCoreExamples {
     val result = resolveAddedDice(failedDeathSave)
     all {
       assert(result.bardicInspirationOffered),
-      assert(not(result.featureDieOffered)),
+      assert(not(result.featureDiceOffered.contains("boost"))),
       assert(not(result.succeeded)),
     }
   }
@@ -325,7 +329,7 @@ module d20TestFailedTestAddedDiceCoreExamples {
   run test_an_ability_check_feature_die_is_refused_on_a_death_save = {
     val result = resolveAddedDice({
       ...failedDeathSave,
-      decisions: [rolled(D20TestFeatureDie, 5)],
+      decisions: [rolled(boostDie, 5)],
     })
     assert(result.invalid)
   }
@@ -346,7 +350,7 @@ module d20TestFailedTestAddedDiceCoreExamples {
     val result = resolveAddedDice(missedAttack(10, 14))
     all {
       assert(result.bardicInspirationOffered),
-      assert(not(result.featureDieOffered)),
+      assert(not(result.featureDiceOffered.contains("boost"))),
       assert(not(result.succeeded)),
     }
   }
@@ -417,11 +421,11 @@ module d20TestFailedTestAddedDiceCoreExamples {
   run test_a_feature_die_is_refused_on_an_attack_roll = {
     val result = resolveAddedDice({
       ...withOwnLuck(missedAttack(10, 14)),
-      decisions: [rolled(D20TestFeatureDie, 5)],
+      decisions: [rolled(boostDie, 5)],
     })
     all {
       assert(result.invalid),
-      assert(not(resolveAddedDice(withOwnLuck(missedAttack(10, 14))).featureDieOffered)),
+      assert(not(resolveAddedDice(withOwnLuck(missedAttack(10, 14))).featureDiceOffered.contains("boost"))),
     }
   }
 
@@ -429,19 +433,19 @@ module d20TestFailedTestAddedDiceCoreExamples {
     val result = resolveAddedDice(withOwnLuck(failedSave))
     all {
       assert(result.bardicInspirationOffered),
-      assert(result.featureDieOffered),
+      assert(result.featureDiceOffered.contains("boost")),
     }
   }
 
   run test_own_luck_spends_its_use_on_a_save_that_still_fails = {
     val result = resolveAddedDice({
       ...withOwnLuck(failedSave),
-      decisions: [rolled(D20TestFeatureDie, 2), declined(BardicInspirationDie)],
+      decisions: [rolled(boostDie, 2), declined(BardicInspirationDie)],
     })
     all {
       assert(not(result.invalid)),
       assert(not(result.succeeded)),
-      assert(result.featureDieUsesRemainingAfter == 0),
+      assert(result.featureDiePoolsAfter.get("boost") == 0),
     }
   }
 
@@ -449,14 +453,14 @@ module d20TestFailedTestAddedDiceCoreExamples {
     val result = resolveAddedDice({
       ...withOwnLuck(failedSave),
       decisions: [{
-        source: D20TestFeatureDie,
+        source: boostDie,
         choice: AddedDieRolled({ dieRoll: 7, ruledSucceeded: true }),
       }],
     })
     all {
       assert(not(result.invalid)),
       assert(result.succeeded),
-      assert(result.featureDieUsesRemainingAfter == 0),
+      assert(result.featureDiePoolsAfter.get("boost") == 0),
       assert(not(result.bardicInspirationOffered)),
     }
   }
@@ -464,22 +468,22 @@ module d20TestFailedTestAddedDiceCoreExamples {
   run test_own_luck_counts_toward_10_on_a_death_save = {
     val result = resolveAddedDice({
       ...withOwnLuck(failedDeathSave),
-      decisions: [rolled(D20TestFeatureDie, 4)],
+      decisions: [rolled(boostDie, 4)],
     })
     all {
       assert(not(result.invalid)),
       assert(result.succeeded),
-      assert(result.featureDieUsesRemainingAfter == 0),
+      assert(result.featureDiePoolsAfter.get("boost") == 0),
     }
   }
 
   run test_own_luck_adds_once_per_roll = {
     val result = resolveAddedDice({
       ...withOwnLuck(failedCheck),
-      featureDieUsesRemaining: 3,
+      featureDiePools: Map("boost" -> 3),
       decisions: [
-        rolled(D20TestFeatureDie, 1),
-        rolled(D20TestFeatureDie, 1),
+        rolled(boostDie, 1),
+        rolled(boostDie, 1),
       ],
     })
     assert(result.invalid)
@@ -496,7 +500,7 @@ module d20TestFailedTestAddedDiceCoreExamples {
     all {
       assert(not(result.invalid)),
       assert(result.succeeded),
-      assert(result.featureDieOffered),
+      assert(result.featureDiceOffered.contains("boost")),
       assert(not(result.bardicInspirationOffered)),
     }
   }
@@ -504,25 +508,25 @@ module d20TestFailedTestAddedDiceCoreExamples {
   run test_own_luck_added_to_a_check_that_succeeds_spends_its_use = {
     val result = resolveAddedDice({
       ...withOwnLuck(succeededCheck),
-      decisions: [rolled(D20TestFeatureDie, 5)],
+      decisions: [rolled(boostDie, 5)],
     })
     all {
       assert(not(result.invalid)),
       assert(result.succeeded),
       assert(result.test == AbilityCheckTest({ total: 21, dc: 15 })),
-      assert(result.featureDieUsesRemainingAfter == 0),
+      assert(result.featureDiePoolsAfter.get("boost") == 0),
     }
   }
 
   run test_own_luck_declined_on_a_check_that_succeeds_keeps_its_use = {
     val result = resolveAddedDice({
       ...withOwnLuck(succeededCheck),
-      decisions: [declined(D20TestFeatureDie)],
+      decisions: [declined(boostDie)],
     })
     all {
       assert(not(result.invalid)),
-      assert(not(result.featureDieOffered)),
-      assert(result.featureDieUsesRemainingAfter == 1),
+      assert(not(result.featureDiceOffered.contains("boost"))),
+      assert(result.featureDiePoolsAfter.get("boost") == 1),
     }
   }
 
@@ -532,7 +536,7 @@ module d20TestFailedTestAddedDiceCoreExamples {
       test: RuledSavingThrow({ succeeded: true }),
     })
     all {
-      assert(result.featureDieOffered),
+      assert(result.featureDiceOffered.contains("boost")),
       assert(not(result.bardicInspirationOffered)),
     }
   }
@@ -545,15 +549,89 @@ module d20TestFailedTestAddedDiceCoreExamples {
     all {
       assert(not(result.invalid)),
       assert(result.succeeded),
-      assert(result.featureDieOffered),
+      assert(result.featureDiceOffered.contains("boost")),
     }
   }
 
   run test_own_luck_without_uses_is_not_offered = {
     val result = resolveAddedDice({
       ...withOwnLuck(failedSave),
-      featureDieUsesRemaining: 0,
+      featureDiePools: Map("boost" -> 0),
     })
-    assert(not(result.featureDieOffered))
+    assert(not(result.featureDiceOffered.contains("boost")))
   }
+  pure val competingFeatures: AddedDiceFacts = {
+    ...failedCheck,
+    test: AbilityCheckTest({ total: 10, dc: 15 }),
+    bardicInspirationDieSize: 0,
+    featureDice: Map("boost" -> tacticalMind, "luck" -> { ...ownLuck, pool: "luck" }),
+    featureDiePools: Map("boost" -> 1, "luck" -> 1),
+  }
+
+  run test_both_feature_dice_are_offered_on_a_failed_check =
+    assert(resolveAddedDice(competingFeatures).featureDiceOffered == Set("boost", "luck"))
+
+  run test_each_feature_can_follow_a_different_feature_that_fell_short = {
+    val mindFirst = resolveAddedDice({
+      ...competingFeatures,
+      decisions: [rolled(boostDie, 2), rolled(luckDie, 3)],
+    })
+    val luckFirst = resolveAddedDice({
+      ...competingFeatures,
+      decisions: [rolled(luckDie, 2), rolled(boostDie, 3)],
+    })
+    all {
+      assert(mindFirst == luckFirst),
+      assert(mindFirst.succeeded),
+      assert(mindFirst.featureDiePoolsAfter == Map("boost" -> 0, "luck" -> 0)),
+    }
+  }
+
+  run test_only_tactical_mind_refunds_when_both_dice_leave_a_failure = {
+    val result = resolveAddedDice({
+      ...competingFeatures,
+      decisions: [rolled(boostDie, 1), rolled(luckDie, 1)],
+    })
+    all {
+      assert(not(result.invalid)),
+      assert(not(result.succeeded)),
+      assert(result.featureDiePoolsAfter == Map("boost" -> 1, "luck" -> 0)),
+    }
+  }
+
+  run test_repeating_a_feature_after_a_different_one_is_invalid =
+    assert(resolveAddedDice({
+      ...competingFeatures,
+      decisions: [rolled(boostDie, 1), rolled(luckDie, 1), rolled(boostDie, 1)],
+    }).invalid)
+  pure val sharedPoolFeatures: AddedDiceFacts = {
+    ...competingFeatures,
+    featureDice: Map("boost" -> tacticalMind, "luck" -> ownLuck),
+    featureDiePools: Map("boost" -> 1),
+  }
+
+  run test_shared_pool_overdraw_rejects_the_success_and_preserves_the_use = {
+    val result = resolveAddedDice({
+      ...sharedPoolFeatures,
+      decisions: [rolled(boostDie, 2), rolled(luckDie, 3)],
+    })
+    all {
+      assert(result.invalid),
+      assert(result.test == sharedPoolFeatures.test),
+      assert(result.featureDiePoolsAfter == Map("boost" -> 1)),
+    }
+  }
+
+  run test_shared_pool_pays_one_use_when_the_failed_check_refunds_the_other = {
+    val result = resolveAddedDice({
+      ...sharedPoolFeatures,
+      decisions: [rolled(boostDie, 1), rolled(luckDie, 1)],
+    })
+    all {
+      assert(not(result.invalid)),
+      assert(not(result.succeeded)),
+      assert(result.featureDiePoolsAfter == Map("boost" -> 0)),
+    }
+  }
+
 }

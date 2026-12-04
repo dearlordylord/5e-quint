@@ -298,7 +298,6 @@ import type {
   BattleExhaustionLevel,
   ExhaustionD20TestPenalty,
 } from "./battle-reducer/exhaustion.ts";
-import type { D20TestAddedDieOfferWindow } from "./unit-feature-execution-constants.ts";
 import type { BattleCompanionDurableId } from "./companion-state.ts";
 
 export type BattleStatBlockExecutionCatalog = {
@@ -4897,17 +4896,9 @@ export type BattleExpendedBardicInspirationDie = BattleD20TestRollKey & {
 
 /** A roll that took its roller's D20 Test feature die. */
 export type BattleTakenD20TestFeatureDie = BattleD20TestRollKey & {
-  readonly dieSize: DamageDieSize;
-  /**
-   * Whether the roll spent a use: always, but for a feature that refunds a
-   * test that still fails with every added die.
-   */
+  readonly procedureRef: BattleProcedureExecutionRef;
+  /** Refunded checks also retain the procedure to preserve the decision on replay. */
   readonly useSpent: boolean;
-  /**
-   * The rolls the feature that added the die is offered on, which a decline
-   * on another roll of the subject is checked against once the use is gone.
-   */
-  readonly offeredOn: D20TestAddedDieOfferWindow;
 };
 
 /** Accepted roll and attack outcomes owned by a subject while its resolution can replay. */
@@ -4929,9 +4920,8 @@ export type BattleAcceptedSubjectReplayEvidence = {
    */
   readonly acceptedBardicInspirationDice?: ReadonlyNonEmptyArray<BattleExpendedBardicInspirationDie>;
   /**
-   * The rolls of this subject that took a D20 Test feature die: the
-   * die it added, and whether it spent a use. A roll whose feature refunded
-   * it is recorded too, so a replay finds the die decided on it.
+   * The feature procedures that added a die to each roll of this subject.
+   * A refunded use is recorded too, so replay keeps the same choice.
    */
   readonly acceptedD20TestFeatureDice?: ReadonlyNonEmptyArray<BattleTakenD20TestFeatureDie>;
   readonly acceptedAttackAmmunitionSpend?: BattleAcceptedAttackAmmunitionSpend;
@@ -5497,7 +5487,7 @@ export type BattleD20TestAddedDieHoleOptions = {
  */
 export type BattleCheckOrSaveAddedDieHoleOptions =
   BattleD20TestAddedDieHoleOptions & {
-    readonly d20TestFeatureDice?: readonly [BattleD20TestFeatureDieOption];
+    readonly d20TestFeatureDice?: ReadonlyNonEmptyArray<BattleD20TestFeatureDieOption>;
   };
 /**
  * What a saving throw hole offers its roller after the roll: its rerolls,
@@ -6195,6 +6185,8 @@ export type BattleD20TestFeatureDieOption = {
   /** The creature whose test it adds to. */
   readonly rollerId: CombatantId;
   readonly dieSize: DamageDieSize;
+  readonly procedureRef: BattleProcedureExecutionRef;
+  readonly refundSpendOnStillFailed: boolean;
 };
 /**
  * A decision on one die a source may add to a D20 Test with a total (an
@@ -6227,10 +6219,15 @@ export type BattleD20TestOutcomeAddedDieDecision<EffectKind extends string> =
       readonly dieRoll: DieRollResult;
       readonly succeeded: boolean;
     };
+type BattleD20TestFeatureDieDecision<Decision> = Decision & {
+  readonly procedureRef: BattleProcedureExecutionRef;
+};
 /** One source's decision on a die added to an ability check, named by its effect kind. */
 export type BattleAbilityCheckAddedDieDecision =
   | BattleD20TestAddedDieDecision<typeof BARDIC_INSPIRATION_DIE_EFFECT_KIND>
-  | BattleD20TestAddedDieDecision<typeof D20_TEST_FEATURE_DIE_EFFECT_KIND>;
+  | BattleD20TestFeatureDieDecision<
+      BattleD20TestAddedDieDecision<typeof D20_TEST_FEATURE_DIE_EFFECT_KIND>
+    >;
 /**
  * An ability check's added-die decisions in the order the roller made them,
  * each on the check as the decisions before it left it (ASSUMPTIONS.md A68).
@@ -6244,8 +6241,10 @@ export type BattleRolledOutcomeAddedDieDecision =
   | BattleD20TestOutcomeAddedDieDecision<
       typeof BARDIC_INSPIRATION_DIE_EFFECT_KIND
     >
-  | BattleD20TestOutcomeAddedDieDecision<
-      typeof D20_TEST_FEATURE_DIE_EFFECT_KIND
+  | BattleD20TestFeatureDieDecision<
+      BattleD20TestOutcomeAddedDieDecision<
+        typeof D20_TEST_FEATURE_DIE_EFFECT_KIND
+      >
     >;
 /** A rolled outcome's added-die decisions in the order the roller made them. */
 export type BattleRolledOutcomeAddedDieDecisions = readonly [
@@ -6307,7 +6306,9 @@ export type BattleDeathSavingThrowD20TestRerollDecisions = readonly [
  */
 export type BattleDeathSavingThrowAddedDieDecision =
   | BattleD20TestAddedDieDecision<typeof BARDIC_INSPIRATION_DIE_EFFECT_KIND>
-  | BattleD20TestAddedDieDecision<typeof D20_TEST_FEATURE_DIE_EFFECT_KIND>;
+  | BattleD20TestFeatureDieDecision<
+      BattleD20TestAddedDieDecision<typeof D20_TEST_FEATURE_DIE_EFFECT_KIND>
+    >;
 /** A Death Saving Throw's added-die decisions in the order the roller made them. */
 export type BattleDeathSavingThrowAddedDieDecisions = readonly [
   BattleDeathSavingThrowAddedDieDecision,
@@ -7379,7 +7380,7 @@ export type BattleSpellSavingThrowOutcomeHole = {
     BattleFailedSavingThrowRerollOption,
   ];
   readonly bardicInspirationDice?: readonly [BattleBardicInspirationDieOption];
-  readonly d20TestFeatureDice?: readonly [BattleD20TestFeatureDieOption];
+  readonly d20TestFeatureDice?: ReadonlyNonEmptyArray<BattleD20TestFeatureDieOption>;
   readonly relationshipFactRequest?: BattleSavingThrowRelationshipFactRequest;
 } & (
   | {
@@ -7419,7 +7420,7 @@ export type BattleGrantedAreaSaveDamageActionSavingThrowOutcomeHole = {
     BattleFailedSavingThrowRerollOption,
   ];
   readonly bardicInspirationDice?: readonly [BattleBardicInspirationDieOption];
-  readonly d20TestFeatureDice?: readonly [BattleD20TestFeatureDieOption];
+  readonly d20TestFeatureDice?: ReadonlyNonEmptyArray<BattleD20TestFeatureDieOption>;
   readonly relationshipFactRequest?: BattleSavingThrowRelationshipFactRequest;
 };
 export type BattleGlyphExplosiveRuneSavingThrowOutcomeHole = {
@@ -7447,7 +7448,7 @@ export type BattleGlyphExplosiveRuneSavingThrowOutcomeHole = {
     BattleFailedSavingThrowRerollOption,
   ];
   readonly bardicInspirationDice?: readonly [BattleBardicInspirationDieOption];
-  readonly d20TestFeatureDice?: readonly [BattleD20TestFeatureDieOption];
+  readonly d20TestFeatureDice?: ReadonlyNonEmptyArray<BattleD20TestFeatureDieOption>;
 };
 export type BattleUnitFeatureSavingThrowOutcomeHole = {
   readonly holeInstanceKey: HoleInstanceKey;
@@ -7468,7 +7469,7 @@ export type BattleUnitFeatureSavingThrowOutcomeHole = {
     BattleFailedSavingThrowRerollOption,
   ];
   readonly bardicInspirationDice?: readonly [BattleBardicInspirationDieOption];
-  readonly d20TestFeatureDice?: readonly [BattleD20TestFeatureDieOption];
+  readonly d20TestFeatureDice?: ReadonlyNonEmptyArray<BattleD20TestFeatureDieOption>;
   readonly relationshipFactRequest?: BattleSavingThrowRelationshipFactRequest;
 } & (
   | {
@@ -7560,7 +7561,7 @@ export type BattleDeathSavingThrowHole = {
     BattleFailedSavingThrowRerollOption,
   ];
   readonly bardicInspirationDice?: readonly [BattleBardicInspirationDieOption];
-  readonly d20TestFeatureDice?: readonly [BattleD20TestFeatureDieOption];
+  readonly d20TestFeatureDice?: ReadonlyNonEmptyArray<BattleD20TestFeatureDieOption>;
 };
 export type BattleStatBlockRechargeRollHole = {
   readonly holeInstanceKey: HoleInstanceKey;
@@ -7593,7 +7594,7 @@ export type BattleConcentrationSavingThrowHole = {
     BattleFailedSavingThrowRerollOption,
   ];
   readonly bardicInspirationDice?: readonly [BattleBardicInspirationDieOption];
-  readonly d20TestFeatureDice?: readonly [BattleD20TestFeatureDieOption];
+  readonly d20TestFeatureDice?: ReadonlyNonEmptyArray<BattleD20TestFeatureDieOption>;
 };
 export type BattleInterruptDecisionHole = {
   readonly holeInstanceKey: HoleInstanceKey;

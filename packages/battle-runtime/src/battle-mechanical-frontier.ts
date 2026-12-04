@@ -392,13 +392,15 @@ function mechanicalBardicInspirationDieOptions(
 function mechanicalD20TestFeatureDieOptions(
   options: BattleCheckOrSaveAddedDieHoleOptions,
 ) {
-  return options.d20TestFeatureDice === undefined
-    ? {}
-    : {
-        d20TestFeatureDice: [
-          projectNestedPresentationLabel(options.d20TestFeatureDice[0]),
-        ] as const,
-      };
+  const dice = options.d20TestFeatureDice;
+  if (dice === undefined) return {};
+  const [first, ...rest] = dice;
+  return {
+    d20TestFeatureDice: [
+      projectNestedPresentationLabel(first),
+      ...rest.map(projectNestedPresentationLabel),
+    ] as const,
+  };
 }
 
 /** A saving throw hole's failed saving throw reroll option, without its label. */

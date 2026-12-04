@@ -18,14 +18,14 @@
 // use is spent when the die is added, but a feature that refunds a test that
 // still fails spends it only when the test succeeds once every added die is in
 // (ASSUMPTIONS.md A68). A Death Saving Throw is a saving throw.
-// Support limit, not a reading of the SRD: a roll takes one feature die, so a
-// roller with two such features (a Fighter who is also a Fiend Warlock) adds
-// one of them to a roll, the first offered on the roll as it stands.
+// A roller with both features may decide on each separately. Each procedure
+// contributes at most one die to the roll.
 
-import type { DamageDieSize } from "@dnd/shared/types";
 import { Brand } from "effect";
 
 import {
+  characterBattleResourceIsUnlimited,
+  characterBattleResourceIsUseCount,
   resourceHasUsesRemaining,
   spendCharacterResourceUse,
 } from "../character-battle-resource-execution.ts";
@@ -33,29 +33,26 @@ import type { UnitFeatureProcedureExecution } from "../character-execution-vocab
 import { characterUnitProcedureBindings } from "../character-execution-queries.ts";
 import {
   D20_TEST_FEATURE_DIE_EFFECT_KIND,
-  type BattleCreatureState,
+  type CharacterBattleCreatureState,
   type BattleD20TestRollKey,
   type BattleD20TestFeatureDieOption,
   type BattleState,
   type BattleTakenD20TestFeatureDie,
 } from "../battle-state-execution.ts";
-import type { BattleResourcePoolExecutionRef } from "../identity.ts";
 import type {
-  D20TestAddedDieOfferWindow,
-  D20TestFeatureDieTest,
-} from "../unit-feature-execution-constants.ts";
+  BattleProcedureExecutionRef,
+  BattleResourcePoolExecutionRef,
+} from "../identity.ts";
+import type { D20TestFeatureDieTest } from "../unit-feature-execution-constants.ts";
 import {
   d20TestAddedDieDecisionIssue,
-  inOfferWindow,
   type D20TestAddedDieMessages,
   type D20TestAddedDieSourceForRoll,
 } from "./d20-test-added-die.ts";
 import {
   battleStateWithD20TestSourceTaken,
-  d20TestSourceTakenOnRoll,
-  d20TestSourceTakeOnRoll,
+  d20TestSourceTakesOnRoll,
   d20TestSpendPaidByRoller,
-  d20TestSpendUnavailability,
   type D20TestSpendRecord,
   type D20TestSpendScope,
 } from "./d20-test-source-spend.ts";
@@ -76,101 +73,52 @@ type D20TestFeatureDieExecution = Extract<
   { readonly kind: "d20TestFeatureDie" }
 >;
 
-/** The roller's D20 Test feature dice for this test, in binding order. */
+type D20TestFeatureDieCandidate = {
+  readonly procedureRef: BattleProcedureExecutionRef;
+  readonly execution: D20TestFeatureDieExecution;
+};
+
 function rollerD20TestFeatureDice(
-  actor: BattleCreatureState | undefined,
-  test: D20TestFeatureDieTest,
-): readonly D20TestFeatureDieExecution[] {
-  if (actor?.origin.kind !== "character") return [];
-  return characterUnitProcedureBindings(actor.origin.execution).flatMap(
-    ({ procedure }) =>
+  execution: CharacterBattleCreatureState["origin"]["execution"],
+): readonly D20TestFeatureDieCandidate[] {
+  return characterUnitProcedureBindings(execution).flatMap(
+    ({ procedure, procedureRef }) =>
       procedure.kind === "unitFeature" &&
-      procedure.execution.kind === "d20TestFeatureDie" &&
-      procedure.execution.d20Test.tests.includes(test)
-        ? [procedure.execution]
+      procedure.execution.kind === "d20TestFeatureDie"
+        ? [{ procedureRef, execution: procedure.execution }]
         : [],
   );
 }
 
-/**
- * The roller's feature for this test that pays for the die on the roll as it
- * stands, if any. The roller adds one feature die to a roll: the first in
- * binding order whose offer window covers the roll and that has a use left,
- * so a feature that isn't offered on this roll never hides one that is.
- * Failing that, the first with a use left, whose window then refuses the
- * decision.
- */
-function payableD20TestFeatureDie(
-  actor: BattleCreatureState | undefined,
-  features: readonly D20TestFeatureDieExecution[],
-  standsFailed: boolean,
-): D20TestFeatureDieExecution | undefined {
-  if (actor?.origin.kind !== "character") return undefined;
-  const resources = actor.origin.resources;
-  const payable = features.filter((execution) =>
-    resources.some(
-      (resource) =>
-        resource.resourcePoolRef === execution.d20Test.spends.resourcePoolRef &&
-        resourceHasUsesRemaining(resource),
-    ),
-  );
-  return (
-    payable.find((execution) =>
-      inOfferWindow(execution.d20Test.offeredOn, standsFailed),
-    ) ?? payable[0]
-  );
-}
+type AvailableD20TestFeatureDie = Extract<
+  D20TestAddedDieSourceForRoll,
+  { readonly availability: "available" }
+> & {
+  readonly refundSpendOnStillFailed: boolean;
+  readonly payment:
+    | { readonly tag: "settledOnReplay" }
+    | {
+        readonly tag: "payable";
+        readonly resourcePoolRef: BattleResourcePoolExecutionRef;
+      };
+};
 
-/**
- * The widest offer window among the features that paid for a die on another
- * roll of the subject: any roll when one of them is offered on any roll. A
- * decline on a roll whose use another roll spent is checked against it,
- * since on the pass that recorded the decline that feature answered the
- * offer.
- */
-function widestPaidD20TestFeatureDieOfferWindow(
-  paid: readonly BattleTakenD20TestFeatureDie[],
-): D20TestAddedDieOfferWindow {
-  return paid.some((taken) => taken.offeredOn === "anyD20Test")
-    ? "anyD20Test"
-    : "failedD20Test";
-}
-
-/**
- * Where the roller's D20 Test feature die stands for one roll: the die
- * of the feature it can pay with, the rolls it is offered on, and what that
- * feature spends; or on a replay of the roll that took it, the die it added
- * then, already settled.
- */
-export type D20TestFeatureDieForRoll =
-  | {
-      readonly availability: "available";
-      readonly dieSize: DamageDieSize;
-      readonly offeredOn: D20TestAddedDieOfferWindow;
-      readonly payment:
-        | { readonly tag: "settledOnReplay" }
-        | {
-            readonly tag: "payable";
-            readonly resourcePoolRef: BattleResourcePoolExecutionRef;
-            readonly refundSpendOnStillFailed: boolean;
-          };
-    }
+export type D20TestFeatureDieForRoll = {
+  readonly procedureRef: BattleProcedureExecutionRef;
+} & (
+  | AvailableD20TestFeatureDie
   | Exclude<
       D20TestAddedDieSourceForRoll,
       { readonly availability: "available" }
-    >;
+    >
+);
 
-/**
- * The roller's D20 Test feature die for this roll of this test, as the roll
- * stands: failed or not.
- */
-export function d20TestFeatureDieForRoll(input: {
+export function d20TestFeatureDiceForRoll(input: {
   readonly state: BattleState;
   readonly scope: D20TestSpendScope;
   readonly roll: BattleD20TestRollKey;
   readonly test: D20TestFeatureDieTest;
-  readonly standsFailed: boolean;
-}): D20TestFeatureDieForRoll {
+}): readonly D20TestFeatureDieForRoll[] {
   const { state, scope, roll } = input;
   const spend = {
     state,
@@ -178,41 +126,60 @@ export function d20TestFeatureDieForRoll(input: {
     record: D20_TEST_FEATURE_DIE_SPEND_RECORD,
     roll,
   };
-  const taken = d20TestSourceTakeOnRoll(spend);
-  if (taken !== undefined)
-    return {
-      availability: "available",
-      dieSize: taken.dieSize,
-      offeredOn: taken.offeredOn,
-      payment: { tag: "settledOnReplay" },
-    };
+  const taken = d20TestSourceTakesOnRoll(spend);
+  const paid = d20TestSpendPaidByRoller(spend);
   const actor = state.combatants.get(roll.rollerId);
-  const features = rollerD20TestFeatureDice(actor, input.test);
-  const execution = payableD20TestFeatureDie(
-    actor,
-    features,
-    input.standsFailed,
+  if (actor?.origin.kind !== "character") return [];
+  const resources = actor.origin.resources;
+  const features = rollerD20TestFeatureDice(actor.origin.execution);
+  const paidProcedures = new Set(paid.map((record) => record.procedureRef));
+  const paidPools = new Set(
+    features
+      .filter(({ procedureRef }) => paidProcedures.has(procedureRef))
+      .map(({ execution }) => execution.d20Test.spends.resourcePoolRef),
   );
-  if (execution === undefined)
-    return {
-      availability: d20TestSpendUnavailability(spend),
-      offeredOn: widestPaidD20TestFeatureDieOfferWindow(
-        d20TestSpendPaidByRoller(spend),
-      ),
-    };
-  return {
-    availability: "available",
-    dieSize: execution.d20Test.bonus.dieSize,
-    offeredOn: execution.d20Test.offeredOn,
-    payment: {
-      tag: "payable",
-      resourcePoolRef: execution.d20Test.spends.resourcePoolRef,
-      refundSpendOnStillFailed: execution.d20Test.refundSpendOnStillFailed,
-    },
-  };
+  return features
+    .filter(({ execution }) => execution.d20Test.tests.includes(input.test))
+    .map(({ procedureRef, execution }): D20TestFeatureDieForRoll => {
+      const replay = taken.find(
+        (record) => record.procedureRef === procedureRef,
+      );
+      if (replay !== undefined)
+        return {
+          procedureRef,
+          availability: "available",
+          dieSize: execution.d20Test.bonus.dieSize,
+          offeredOn: execution.d20Test.offeredOn,
+          refundSpendOnStillFailed: execution.d20Test.refundSpendOnStillFailed,
+          payment: { tag: "settledOnReplay" },
+        };
+      const test = execution.d20Test;
+      const resourcePoolRef = test.spends.resourcePoolRef;
+      if (
+        resources.some(
+          (resource) =>
+            resource.resourcePoolRef === resourcePoolRef &&
+            resourceHasUsesRemaining(resource),
+        )
+      )
+        return {
+          procedureRef,
+          availability: "available",
+          dieSize: test.bonus.dieSize,
+          offeredOn: test.offeredOn,
+          refundSpendOnStillFailed: test.refundSpendOnStillFailed,
+          payment: { tag: "payable", resourcePoolRef },
+        };
+      return {
+        procedureRef,
+        availability: paidPools.has(resourcePoolRef)
+          ? "spentOnAnotherRoll"
+          : "unavailable",
+        offeredOn: test.offeredOn,
+      };
+    });
 }
 
-/** The option a test's hole is asked again with for this roller's feature die. */
 export function d20TestFeatureDieOption(
   featureDie: Extract<
     D20TestFeatureDieForRoll,
@@ -222,20 +189,27 @@ export function d20TestFeatureDieOption(
 ): BattleD20TestFeatureDieOption {
   return {
     effectKind: D20_TEST_FEATURE_DIE_EFFECT_KIND,
-    label: "D20 Test feature die",
+    label:
+      featureDie.offeredOn === "failedD20Test"
+        ? "D20 Test feature die on a failed roll"
+        : "D20 Test feature die on any roll",
     rollerId: roll.rollerId,
     dieSize: featureDie.dieSize,
+    procedureRef: featureDie.procedureRef,
+    refundSpendOnStillFailed: featureDie.refundSpendOnStillFailed,
   };
 }
 
 /** The issue with a feature die decision on a test as it stands, if any. */
 export function d20TestFeatureDieDecisionIssue(input: {
-  readonly featureDie: D20TestFeatureDieForRoll;
+  readonly featureDie: D20TestFeatureDieForRoll | undefined;
   readonly standsFailed: boolean;
   readonly decision:
     | { readonly kind: "decline" }
     | { readonly kind: "addDie"; readonly dieRoll: number };
 }): string | null {
+  if (input.featureDie === undefined)
+    return D20_TEST_FEATURE_DIE_MESSAGES.unavailable;
   return d20TestAddedDieDecisionIssue({
     source: input.featureDie,
     standsFailed: input.standsFailed,
@@ -292,11 +266,37 @@ export function d20TestFeatureDieUseForRoll(input: {
     scope: input.scope,
     roll: {
       ...input.roll,
-      dieSize: featureDie.dieSize,
-      useSpent: input.succeeded || !featureDie.payment.refundSpendOnStillFailed,
-      offeredOn: featureDie.offeredOn,
+      procedureRef: featureDie.procedureRef,
+      useSpent: input.succeeded || !featureDie.refundSpendOnStillFailed,
     },
     resourcePoolRef: featureDie.payment.resourcePoolRef,
+  });
+}
+
+/** Validate all charges on one roll together when features use the same pool. */
+export function d20TestFeatureDieUsesArePayable(input: {
+  readonly state: BattleState;
+  readonly rollerId: BattleD20TestRollKey["rollerId"];
+  readonly uses: readonly D20TestFeatureDieUse[];
+}): boolean {
+  const charges = new Map<BattleResourcePoolExecutionRef, number>();
+  for (const use of input.uses) {
+    if (!use.taken || !use.roll.useSpent) continue;
+    const pool = use.resourcePoolRef;
+    charges.set(pool, (charges.get(pool) ?? 0) + 1);
+  }
+  const origin = input.state.combatants.get(input.rollerId)?.origin;
+  if (origin?.kind !== "character") return charges.size === 0;
+  return [...charges].every(([pool, count]) => {
+    const resource = origin.resources.find(
+      (candidate) => candidate.resourcePoolRef === pool,
+    );
+    return (
+      resource !== undefined &&
+      characterBattleResourceIsUseCount(resource) &&
+      (characterBattleResourceIsUnlimited(resource) ||
+        resource.usesRemaining >= count)
+    );
   });
 }
 
@@ -311,12 +311,12 @@ export function battleStateAfterD20TestFeatureDie(
 ): BattleState {
   if (
     !use.taken ||
-    d20TestSourceTakenOnRoll({
+    d20TestSourceTakesOnRoll({
       state,
       scope: use.scope,
       record: D20_TEST_FEATURE_DIE_SPEND_RECORD,
       roll: use.roll,
-    })
+    }).some((taken) => taken.procedureRef === use.roll.procedureRef)
   )
     return state;
   return battleStateWithD20TestSourceTaken({
