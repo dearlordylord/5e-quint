@@ -93,10 +93,10 @@ let fighter =
               , quantity = None Natural
               , unitId = None Text
               }
-            , { itemName = Some "Javelin"
-              , kind = "draft_owned_item"
+            , { itemName = None Text
+              , kind = "unit_ref"
               , quantity = Some 8
-              , unitId = None Text
+              , unitId = Some "weapon_javelin"
               }
             , { itemName = Some "Dungeoneer's Pack"
               , kind = "draft_owned_item"

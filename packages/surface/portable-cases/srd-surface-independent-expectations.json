@@ -5,7 +5,7 @@
   "cases": [
     {
       "name": "valid published aggregate",
-      "inputSha256": "04f8c7b5bd4c6da257bc16d113e28c823bf491bccaea873f0ccaf60064e1043c",
+      "inputSha256": "8eda276f4809de9efbc1490497820dc0fe6383e6746b8a394a729d7c98abcf09",
       "expected": {
         "tag": "accepted"
       }
@@ -395,7 +395,7 @@
     },
     {
       "name": "all canonical dependency fields are checked",
-      "inputSha256": "38cd39a3426f7c3c2070f8d58c83b5918fea0db91c7f097e7000e027328d4db5",
+      "inputSha256": "cbf62ca4881c1b165ddb626b69abd03b62ca7451ac5afee33436d1afec0bcb0a",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -1143,6 +1143,13 @@
           },
           {
             "code": "dangling-authored-dependency",
+            "path": "$.units[4].startingEquipment[0].items[3].unitId",
+            "targetKind": "unit",
+            "targetId": "weapon_javelin",
+            "relation": "item-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
             "path": "$.units[4].startingEquipment[1].items[0].unitId",
             "targetKind": "unit",
             "targetId": "armor_studded_leather_armor",
@@ -1861,6 +1868,13 @@
             "targetKind": "unit",
             "targetId": "paladin_aura_of_courage",
             "relation": "unit-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[6].startingEquipment[0].items[3].unitId",
+            "targetKind": "unit",
+            "targetId": "weapon_javelin",
+            "relation": "item-reference"
           },
           {
             "code": "dangling-authored-dependency",

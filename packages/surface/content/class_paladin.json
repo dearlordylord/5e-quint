@@ -412,9 +412,9 @@
           "kind": "draft_owned_item"
         },
         {
-          "itemName": "Javelin",
-          "kind": "draft_owned_item",
-          "quantity": 6
+          "kind": "unit_ref",
+          "quantity": 6,
+          "unitId": "weapon_javelin"
         },
         {
           "itemName": "Holy Symbol",

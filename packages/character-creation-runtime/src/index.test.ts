@@ -1216,6 +1216,7 @@ describe("character creation hole discovery", () => {
         "weapon_flail",
         "weapon_greataxe",
         "weapon_quarterstaff",
+        "weapon_javelin",
       ]),
     );
     if (weaponMasteryHole === undefined) {
@@ -1223,6 +1224,9 @@ describe("character creation hole discovery", () => {
     }
     expect(supportedHoleOptionIds(weaponMasteryHole)).toEqual(
       expect.arrayContaining(["weapon_greataxe", "weapon_quarterstaff"]),
+    );
+    expect(supportedHoleOptionIds(weaponMasteryHole)).not.toContain(
+      "weapon_javelin",
     );
     expect(
       holeById(
@@ -2212,6 +2216,7 @@ describe("character creation hole discovery", () => {
         { optionId: "weapon_quarterstaff" },
         { optionId: "weapon_flail" },
         { optionId: "equipment_shield" },
+        { optionId: "weapon_javelin" },
       ],
     });
     expect(
@@ -10684,6 +10689,69 @@ describe("character creation finalization", () => {
     expect(result.build.equipment.startingEquipmentCurrencyRemainderCp).toBe(
       10480,
     );
+  });
+
+  test.each([
+    { classId: "class_fighter", coinOption: "option_c", startingGp: 205 },
+    { classId: "class_paladin", coinOption: "option_b", startingGp: 200 },
+  ] as const)(
+    "buys and equips one Javelin for $classId at 50 CP",
+    ({ classId, coinOption, startingGp }) => {
+      const classUnitId = authoredUnitId(classId);
+      const draft = completeSupportedProgressionDraft({
+        draftId: `draft:${classId}-javelin-purchase`,
+        unitLibrary,
+        progression: testProgression(unitLibrary, classUnitId, 1),
+        preferredOptionIdsBySource: {
+          [testUnitChoiceSourceKey(classUnitId, "class_equipment_choice")]: [
+            creationChoiceOptionId(coinOption),
+          ],
+          [testUnitChoiceSourceKey(classUnitId, "equipment_purchase")]: [
+            creationChoiceOptionId("weapon_javelin"),
+          ],
+        },
+        fixtureOptionIds: manifestFixtureOptionIds,
+      });
+      const result = finalizeCharacterDraft({ draft, unitLibrary });
+
+      expect(result.tag, JSON.stringify(result)).toBe("ready");
+      if (result.tag !== "ready") return;
+      const javelinId = testCharacterEquipmentItemId("main", "weapon_javelin");
+      expect(result.build.equipment).toEqual({
+        startingEquipmentCurrencyRemainderCp: startingGp * 100 - 50,
+        owned: [{ kind: "catalogItem", itemId: javelinId, quantity: 1 }],
+        loadout: { weapon: { itemId: javelinId, grip: "one_handed" } },
+      });
+    },
+  );
+
+  test("offers no Javelin purchase on the Wizard coin route", () => {
+    const holes = discoverCreationHoles({
+      draft: draftWithSelections({
+        progression: testProgression(
+          unitLibrary,
+          authoredUnitId("class_wizard"),
+          1,
+        ),
+        background: authoredUnitId("background_soldier"),
+        choices: [
+          selectedChoice("class_wizard", "class_equipment_choice", "option_b"),
+          selectedChoice(
+            "background_soldier",
+            "background_equipment_choice",
+            "option_b",
+          ),
+        ],
+      }),
+      unitLibrary,
+    });
+
+    const purchase = holeById(
+      holes,
+      testUnitHoleId("class_wizard", "equipment_purchase"),
+    );
+    expect(optionIds(purchase)).toContain("weapon_dagger");
+    expect(optionIds(purchase)).not.toContain("weapon_javelin");
   });
 
   test("converts a two-decimal GP catalog price to exact CP", () => {
