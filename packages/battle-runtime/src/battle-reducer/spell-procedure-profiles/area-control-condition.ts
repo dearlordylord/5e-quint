@@ -1091,7 +1091,11 @@ function applySaveGatedAreaControlControlEffects(
       continue;
     }
     if (
-      conditionApplicationPreventedByConditionImmunity(target, "charmed") ||
+      conditionApplicationPreventedByConditionImmunity(
+        state,
+        target,
+        "charmed",
+      ) ||
       conditionApplicationPreventedByCreatureTypeProtection(
         state,
         actorId,

@@ -332,6 +332,7 @@ export const BATTLE_UNIT_SUPPORT_PROFILES = [
   DRUID_WILD_COMPANION_SPELL_CAST_SUPPORT_PROFILE,
   BONUS_ACTION_DASH_TEMPORARY_HIT_POINTS_SUPPORT_PROFILE,
   D20_TEST_FEATURE_DIE_SUPPORT_PROFILE,
+  "ongoingFeatureConditionImmunity",
   FAILED_SAVING_THROW_REROLL_SUPPORT_PROFILE,
   MONK_FOCUS_BATTLE_OPTIONS_SUPPORT_PROFILE,
   SPELL_SLOT_HEALING_MODIFIER_SUPPORT_PROFILE,
@@ -534,6 +535,11 @@ export type D20TestFeatureDieProfile = {
 export type BattleD20TestFeatureDieSupportProfile = {
   readonly kind: typeof D20_TEST_FEATURE_DIE_SUPPORT_PROFILE;
   readonly d20Test: D20TestFeatureDieProfile;
+};
+export type BattleOngoingFeatureConditionImmunitySupportProfile = {
+  readonly kind: "ongoingFeatureConditionImmunity";
+  readonly sourceUnitId: AuthoredUnitSource["id"];
+  readonly conditions: readonly ["charmed", "frightened"];
 };
 export type BattleOngoingFeatureActivationMovementRiderSupportProfile = {
   readonly kind: "ongoingFeatureActivationMovementRider";
@@ -1174,6 +1180,7 @@ export type BattleUnitSupportProfile =
   | BattleBonusActionDashTemporaryHitPointsSupportProfile
   | BattleD20TestFeatureDieSupportProfile
   | BattleOngoingFeatureActivationMovementRiderSupportProfile
+  | BattleOngoingFeatureConditionImmunitySupportProfile
   | BattlePassiveInitiativeRollModeSupportProfile
   | BattleBonusActionHealingMovementRiderSupportProfile
   | BattleFailedSavingThrowRerollSupportProfile
@@ -1224,6 +1231,7 @@ export type BattleUnitSupportProfile =
       | "attackActionAttackCountScaling"
       | "bonusActionDashTemporaryHitPoints"
       | "d20TestFeatureDie"
+      | "ongoingFeatureConditionImmunity"
       | "bonusActionHealingMovementRider"
       | "failedSavingThrowReroll"
       | "spellSlotHealingModifier"
@@ -1354,6 +1362,21 @@ function bonusActionHealingMovementRiderProfilesForUnit(
   ];
 }
 
+function ongoingFeatureConditionImmunitySupportProfiles(
+  unit: BattleUnitSupportSource,
+): readonly BattleOngoingFeatureConditionImmunitySupportProfile[] {
+  return unit.kind === "class_feature" &&
+    unit.mechanics.family === "ongoing_feature_condition_immunity"
+    ? [
+        {
+          kind: "ongoingFeatureConditionImmunity",
+          sourceUnitId: unit.mechanics.sourceUnitId,
+          conditions: unit.mechanics.conditions,
+        },
+      ]
+    : [];
+}
+
 function markedCreatureDisclosureSupportProfiles(
   unit: BattleUnitSupportSource,
 ): BattleUnitSupportProfile[] {
@@ -1470,6 +1493,7 @@ function battleUnitSupportProfilesForInputWithHuntersPreyAdmission(
     ...markedCreatureDisclosureSupportProfiles(input.unit),
     ...combatTurnStartHeroicInspirationSupportProfiles(input.unit),
     ...selfRestorationSupportProfiles(input.unit),
+    ...ongoingFeatureConditionImmunitySupportProfiles(input.unit),
   ];
 
   const bonusActionStandardActionSupport =

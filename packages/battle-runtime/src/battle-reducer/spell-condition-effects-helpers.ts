@@ -1,3 +1,5 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ongoing-feature-condition-immunity
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.MARKED_CREATURE_DISCLOSURE
 // UNIT-PROFILE-COVERAGE: runtime-owner table-caller.marked-creature-defenses
 // Spell-condition effect helpers shared between M (damage_apply) and
@@ -29,6 +31,8 @@ import {
 } from "@dnd/shared-algebras/runtime-hole-algebra";
 import type { CreatureType } from "@dnd/shared/game-facts";
 import type { Condition } from "@dnd/shared/types";
+import { isReadonlyArrayNonEmpty } from "effect/Array";
+import { conditionApplicationPreventedByOngoingFeatureImmunity } from "./ongoing-feature-condition-immunity.ts";
 import { Match } from "effect";
 import {
   creatureTypeProtectionGrantsExistingEffectSaveAdvantage,
@@ -123,6 +127,54 @@ export function battleAfterConditionRemoval(
   };
 }
 
+export function battleAfterEndingConditionContributions(
+  state: BattleState,
+  targetId: CombatantId,
+  conditions: readonly Condition[],
+): BattleState {
+  const target = state.combatants.get(targetId);
+  if (target === undefined || conditions.length === 0) return state;
+
+  const sourceEffects = conditions.flatMap((condition) =>
+    concentrationSpellEffectSourcesDirectlyApplyingCondition(target, condition),
+  );
+  const remainingEffects = target.activeEffects.flatMap(
+    (effect): readonly BattleActiveEffect[] => {
+      if (!isConditionActiveEffect(effect)) return [effect];
+      const remaining = effect.conditions.filter(
+        (condition) => !conditions.includes(condition),
+      );
+      if (remaining.length === effect.conditions.length) return [effect];
+      if (
+        !isReadonlyArrayNonEmpty(remaining) ||
+        isConditionActiveEffectEndingBy(effect, "repeatSave")
+      )
+        return [];
+      return [
+        {
+          ...effect,
+          conditions: remaining,
+          speed: remaining.includes("charmed") ? effect.speed : null,
+        },
+      ];
+    },
+  );
+  const nextTarget = battleCreatureStateWithKnockOutPreservedConditions(
+    { ...target, activeEffects: remainingEffects },
+    conditions.reduce(removeCondition, target.standaloneConditions),
+  );
+  const combatants: ReadonlyMap<CombatantId, BattleCreatureState> = new Map(
+    state.combatants,
+  ).set(targetId, nextTarget);
+  return {
+    ...state,
+    combatants: sourceEffects.reduce(
+      combatantsAfterConcentrationSpellEffectsEndedIfNoEffects,
+      combatants,
+    ),
+  };
+}
+
 export function concentrationSpellEffectSourcesDirectlyApplyingCondition(
   combatant: BattleCreatureState,
   condition: Condition,
@@ -185,10 +237,16 @@ export function combatantActiveConditionImmunities(
 }
 
 export function conditionApplicationPreventedByConditionImmunity(
+  state: BattleState,
   target: BattleCreatureState,
   condition: Condition,
 ): boolean {
   return (
+    conditionApplicationPreventedByOngoingFeatureImmunity(
+      state,
+      target,
+      condition,
+    ) ||
     combatantActiveConditionImmunities(target).includes(condition) ||
     (target.origin.kind === "statBlock" &&
       target.origin.mechanics.immunities.conditions.includes(condition))

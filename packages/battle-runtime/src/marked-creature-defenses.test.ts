@@ -47,7 +47,11 @@ describe("marked creature defense disclosure", () => {
       },
     });
     expect(
-      conditionApplicationPreventedByConditionImmunity(target, "charmed"),
+      conditionApplicationPreventedByConditionImmunity(
+        defended.state,
+        target,
+        "charmed",
+      ),
     ).toBe(true);
     const afterExpiry = expired.state.combatants.get(skeletonId);
     if (afterExpiry === undefined)
@@ -78,7 +82,11 @@ describe("marked creature defense disclosure", () => {
       defenses: { immunities: { conditions: ["exhaustion", "poisoned"] } },
     });
     expect(
-      conditionApplicationPreventedByConditionImmunity(afterExpiry, "charmed"),
+      conditionApplicationPreventedByConditionImmunity(
+        expired.state,
+        afterExpiry,
+        "charmed",
+      ),
     ).toBe(false);
   });
   test("distinguishes a marked creature with no defenses from unavailable character defenses", () => {

@@ -543,7 +543,9 @@ export function grappleHoldForTarget(
       message: "Grapple requires a free hand.",
     };
   }
-  if (conditionApplicationPreventedByConditionImmunity(target, "grappled")) {
+  if (
+    conditionApplicationPreventedByConditionImmunity(state, target, "grappled")
+  ) {
     return {
       tag: "rejected",
       rejection: "targetImmune",

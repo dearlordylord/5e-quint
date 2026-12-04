@@ -3,6 +3,7 @@ let pathOfTheBerserker =
 
       , featureGrants =
           [ { level = 3, unitId = "barbarian_frenzy" }
+          , { level = 6, unitId = "barbarian_mindless_rage" }
           , { level = 10, unitId = "barbarian_retaliation" }
           ]
       , id = "subclass_barbarian_path_of_the_berserker"

@@ -142,6 +142,10 @@ const UNIT_SUPPORT_EMPTY_CONTEXT_ADDITIONAL_FAILURES = [
     kind: "ongoingFeatureActivationMovementRider",
   },
   {
+    unitId: unitId("barbarian_mindless_rage"),
+    kind: "ongoingFeatureConditionImmunity",
+  },
+  {
     unitId: unitId("fighter_tactical_shift"),
     kind: "bonusActionHealingMovementRider",
   },

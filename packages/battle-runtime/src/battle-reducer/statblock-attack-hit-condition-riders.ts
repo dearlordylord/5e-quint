@@ -51,7 +51,11 @@ function applyStatBlockAttackHitConditionRider(
       combatantEffectiveSize(state, target),
       rider.targetSizePredicate.maxCreatureSize,
     ) ||
-    conditionApplicationPreventedByConditionImmunity(target, rider.condition)
+    conditionApplicationPreventedByConditionImmunity(
+      state,
+      target,
+      rider.condition,
+    )
   ) {
     return target;
   }

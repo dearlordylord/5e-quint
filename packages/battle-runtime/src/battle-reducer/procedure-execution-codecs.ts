@@ -1481,6 +1481,14 @@ export const UnitSupportProcedureExecutionSchema = Schema.Union([
     }),
   }),
   Schema.Struct({
+    kind: Schema.Literal("ongoingFeatureConditionImmunity"),
+    ongoingFeatureRef: BattleProcedureExecutionRef,
+    conditions: Schema.Tuple([
+      Schema.Literal("charmed"),
+      Schema.Literal("frightened"),
+    ]),
+  }),
+  Schema.Struct({
     kind: Schema.Literal("ongoingFeatureActivationMovementRider"),
     activatesWith: Schema.Struct({
       resourcePoolRef: BattleResourcePoolExecutionRef,

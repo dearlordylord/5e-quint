@@ -21,6 +21,9 @@ import {
 } from "./effect-execution-ref.ts";
 import {
   battleEffectExecutionRefForTest,
+  battleId,
+  characterSeed,
+  endTurn,
   battleProcedureExecutionRefForTest,
   combatantId,
   elapsedTimeTicks,
@@ -28,14 +31,22 @@ import {
   fighterVsGoblinBattle,
   goblinId,
   KNOCKED_OUT_UNCONSCIOUS,
+  rageResource,
+  requireCharacterUnitProcedureRefForTest,
+  requireResolved,
+  startBattleSessionRight,
+  supportedBattleUnitRef,
+  unitLibrary,
 } from "./battle-runtime.test-support.ts";
 import { difficultyClass } from "./unit-profile-admission.test-support.ts";
+import { resolveBattleSubject } from "./index.ts";
 import {
   applyProtectionRelevantEffectSaveOutcome,
   battleCreatureAfterConditionRemoval,
   combatantsAfterConcentrationSpellEffectsEndedIfNoEffects,
   concentrationSpellEffectSourcesDirectlyApplyingCondition,
   conditionShakeTargetChoices,
+  conditionApplicationPreventedByConditionImmunity,
   protectionRelevantEffectsForTarget,
   removeShakeEndedConditionEffectsFromTarget,
   removeConditionEffectFromTarget,
@@ -65,6 +76,164 @@ function allocateActiveEffectForTest<
     effect: allocation.effect,
   };
 }
+
+describe("Mindless Rage condition immunity", () => {
+  test.each([
+    { conditions: ["charmed"], hasSibling: false },
+    { conditions: ["charmed", "poisoned"], hasSibling: true },
+  ] as const)(
+    "Rage ends Charmed and keeps Concentration when another condition survives ($hasSibling)",
+    ({ conditions, hasSibling }) => {
+      const session = startBattleSessionRight({
+        battleId: battleId("mindless-rage-condition-ownership"),
+        combatants: [
+          characterSeed({
+            initiative: 20,
+            classLevels: [{ className: "barbarian", level: 6 }],
+            conditions: ["frightened"],
+            resources: [rageResource()],
+            characterUnitRefs: [
+              supportedBattleUnitRef(
+                unitLibrary.requireUnit("barbarian_mindless_rage"),
+              ),
+            ],
+          }),
+          characterSeed({
+            combatantId: goblinId,
+            initiative: 10,
+            classLevels: [{ className: "wizard", level: 1 }],
+          }),
+        ],
+      });
+      const actor = session.state.combatants.get(fighterId);
+      const caster = session.state.combatants.get(goblinId);
+      if (actor === undefined || caster === undefined)
+        throw new Error("Expected the Berserker and the spell caster.");
+      const sourceProcedureRef = battleProcedureExecutionRefForTest(
+        "synthetic-mindless-rage-spell-source",
+      );
+      const concentration = {
+        sourceProcedureRef,
+        effectKind: "spellEffect",
+      } as const;
+      const contribution = allocateActiveEffectForTest(actor, {
+        kind: "condition",
+        sourceProcedureRef,
+        sourceCombatantId: goblinId,
+        conditions,
+        speed: null,
+        end: { kind: "expiry" },
+        expiresAt: {
+          kind: "concentration",
+          combatantId: goblinId,
+          durationTicks: elapsedTimeTicks(10),
+        },
+        turnRestriction: null,
+        turnStartDamage: null,
+      });
+      const afflicted = {
+        ...session.state,
+        combatants: new Map(session.state.combatants)
+          .set(fighterId, contribution.owner)
+          .set(goblinId, { ...caster, concentration }),
+      };
+      expect(
+        hasCondition(combatantConditions(contribution.owner), "charmed"),
+      ).toBe(true);
+      expect(
+        conditionApplicationPreventedByConditionImmunity(
+          afflicted,
+          contribution.owner,
+          "charmed",
+        ),
+      ).toBe(false);
+
+      const procedureRef = requireCharacterUnitProcedureRefForTest(
+        session,
+        fighterId,
+        "barbarian_rage",
+      );
+      const { state: raging } = requireResolved(
+        resolveBattleSubject({
+          state: afflicted,
+          subject: { tag: "unitFeature", actorId: fighterId, procedureRef },
+          fills: [],
+        }),
+      );
+      const ragingActor = raging.combatants.get(fighterId);
+      if (ragingActor === undefined)
+        throw new Error("Expected the raging Berserker.");
+      expect(
+        ragingActor.activeOngoingFeatureOccurrences.has(procedureRef),
+      ).toBe(true);
+      expect(ragingActor.activeEffects).toEqual(
+        hasSibling
+          ? [{ ...contribution.effect, conditions: ["poisoned"], speed: null }]
+          : [],
+      );
+      expect(raging.combatants.get(goblinId)?.concentration).toEqual(
+        hasSibling ? concentration : null,
+      );
+      expect(hasCondition(combatantConditions(ragingActor), "poisoned")).toBe(
+        hasSibling,
+      );
+      expect(hasCondition(combatantConditions(ragingActor), "charmed")).toBe(
+        false,
+      );
+      expect(hasCondition(combatantConditions(ragingActor), "frightened")).toBe(
+        false,
+      );
+      expect(
+        conditionApplicationPreventedByConditionImmunity(
+          raging,
+          ragingActor,
+          "charmed",
+        ),
+      ).toBe(true);
+      expect(
+        conditionApplicationPreventedByConditionImmunity(
+          raging,
+          ragingActor,
+          "frightened",
+        ),
+      ).toBe(true);
+      expect(
+        conditionApplicationPreventedByConditionImmunity(
+          raging,
+          ragingActor,
+          "poisoned",
+        ),
+      ).toBe(false);
+
+      const casterTurn = requireResolved(
+        endTurn({ state: raging, actorId: fighterId }),
+      ).state;
+      const nextRageTurn = requireResolved(
+        endTurn({ state: casterTurn, actorId: goblinId }),
+      ).state;
+      const afterRage = requireResolved(
+        endTurn({ state: nextRageTurn, actorId: fighterId }),
+      ).state;
+      const expired = afterRage.combatants.get(fighterId);
+      if (expired === undefined)
+        throw new Error("Expected the Berserker after Rage.");
+      expect(expired.activeOngoingFeatureOccurrences.has(procedureRef)).toBe(
+        false,
+      );
+      expect(
+        conditionApplicationPreventedByConditionImmunity(
+          afterRage,
+          expired,
+          "charmed",
+        ),
+      ).toBe(false);
+      expect(hasCondition(combatantConditions(expired), "charmed")).toBe(false);
+      expect(hasCondition(combatantConditions(expired), "frightened")).toBe(
+        false,
+      );
+    },
+  );
+});
 
 describe("spell condition effect source ownership", () => {
   test("an Unconscious unit-feature effect gives Prone, which outlasts it", () => {

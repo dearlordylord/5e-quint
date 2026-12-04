@@ -4337,6 +4337,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.unitActivation,
     ),
+    ongoingFeatureConditionImmunity: account(
+      "internal",
+      "ongoingFeatureConditionImmunity",
+      at(
+        "packages/battle-runtime/src/battle-reducer/ongoing-feature-condition-immunity.ts",
+        "conditionApplicationPreventedByOngoingFeatureImmunity",
+      ),
+      REASONS.unitFact,
+    ),
     ongoingFeatureActivationMovementRider: account(
       "continuation",
       "ongoingFeatureActivationMovementRider",

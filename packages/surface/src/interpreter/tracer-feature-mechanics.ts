@@ -60,6 +60,16 @@ export function traceClassFeatureMechanics(
 
   return Match.value(m).pipe(
     Match.discriminatorsExhaustive("family")({
+      ongoing_feature_condition_immunity: (m) => {
+        const immunityId = ids("ongoing-feature-condition-immunity");
+        nodes.push({
+          id: immunityId,
+          category: "effect",
+          atomKind: m.family,
+          label: `Immunity to ${m.conditions.join(", ")} while ${m.sourceUnitId} is active; ends those conditions on entry`,
+        });
+        return [immunityId];
+      },
       ongoing_feature_activation_movement_rider: (m) => {
         const movementId = ids("activation-movement");
         nodes.push({
