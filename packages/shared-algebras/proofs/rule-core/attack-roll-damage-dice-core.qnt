@@ -45,10 +45,7 @@ module attackRollDamageDiceCore {
   pure def legalAttackRollProcedureFacts(facts: AttackRollProcedureFacts): bool = all {
     facts.naturalD20 >= 1,
     facts.naturalD20 <= 20,
-    facts.total >= 0,
-    facts.total <= 40,
     facts.armorClass >= 1,
-    facts.armorClass <= 30,
     facts.criticalThreshold == 19 or facts.criticalThreshold == 20,
   }
 
