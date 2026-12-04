@@ -172,6 +172,26 @@ describe("character battle resource projections", () => {
       bardBardicInspirationUnitId,
     );
     const cuttingWords = unitLibrary.requireUnit(bardCuttingWordsUnitId);
+    if (
+      cuttingWords.kind !== "class_feature" ||
+      cuttingWords.mechanics.family !== "reaction_roll_or_damage_reduction"
+    ) {
+      throw new Error("Expected a reaction reduction fixture template.");
+    }
+    const resourceWithoutMinimum = decodeUnitRecordSync({
+      ...cuttingWords,
+      id: authoredUnitId("synthetic_reaction_reduction_use_count"),
+      name: "Synthetic Reaction Reduction Use Count",
+      mechanics: {
+        family: cuttingWords.mechanics.family,
+        modifiers: cuttingWords.mechanics.modifiers,
+        resetCadence: { kind: "long_rest" },
+        resource: {
+          kind: "use_count",
+          cap: { kind: "ability_modifier", ability: "cha" },
+        },
+      },
+    });
 
     expect(
       characterBattleResourceMaxUses({
@@ -182,7 +202,7 @@ describe("character battle resource projections", () => {
     ).toBe(1);
     expect(
       characterBattleResourceMaxUses({
-        unit: cuttingWords,
+        unit: resourceWithoutMinimum,
         classLevels: classLevelsFor("bard", 5),
         capAbilityModifier: abilityModifier(4),
       }),

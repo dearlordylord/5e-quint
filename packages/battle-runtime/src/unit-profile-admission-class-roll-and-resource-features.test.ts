@@ -861,7 +861,10 @@ describe("QMBT65 Cutting Words deterministic Unit profile admission", () => {
               dice: 1,
               dieSize: 6,
               flatModifier: 0,
-              spends: { resourceUnitId: bardCuttingWordsUnitId, amount: 1 },
+              spends: {
+                resourceUnitId: bardBardicInspirationUnitId,
+                amount: 1,
+              },
             },
           },
           {
@@ -873,7 +876,10 @@ describe("QMBT65 Cutting Words deterministic Unit profile admission", () => {
               dice: 1,
               dieSize: 6,
               flatModifier: 0,
-              spends: { resourceUnitId: bardCuttingWordsUnitId, amount: 1 },
+              spends: {
+                resourceUnitId: bardBardicInspirationUnitId,
+                amount: 1,
+              },
             },
           },
           {
@@ -885,7 +891,10 @@ describe("QMBT65 Cutting Words deterministic Unit profile admission", () => {
               dice: 1,
               dieSize: 6,
               flatModifier: 0,
-              spends: { resourceUnitId: bardCuttingWordsUnitId, amount: 1 },
+              spends: {
+                resourceUnitId: bardBardicInspirationUnitId,
+                amount: 1,
+              },
             },
           },
         ],
@@ -970,7 +979,9 @@ describe("QMBT65 Cutting Words deterministic Unit profile admission", () => {
     const malformedUnit = decodeUnitRecordSync({
       ...unit,
       mechanics: {
-        ...unit.mechanics,
+        family: unit.mechanics.family,
+        modifiers: unit.mechanics.modifiers,
+        resetCadence: { kind: "long_rest" },
         resource: {
           kind: "use_count" as const,
           cap: { kind: "ability_modifier" as const, ability: "wis" as const },

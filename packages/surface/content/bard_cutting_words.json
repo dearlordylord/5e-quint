@@ -40,16 +40,7 @@
         }
       }
     ],
-    "resetCadence": {
-      "kind": "long_rest"
-    },
-    "resource": {
-      "cap": {
-        "ability": "cha",
-        "kind": "ability_modifier"
-      },
-      "kind": "use_count"
-    }
+    "resourceUnitId": "bard_bardic_inspiration"
   },
   "name": "Cutting Words",
   "provenance": {

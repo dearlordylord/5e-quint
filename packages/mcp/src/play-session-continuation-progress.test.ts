@@ -402,6 +402,252 @@ describe("MCP continuation progress", () => {
     ]);
   });
 
+  test("reopens the second Scorching Ray's damage after Cutting Words", () => {
+    const root = createMcpPlaySessionRoot(undefined, undefined, seed);
+    const wizard = install(
+      root,
+      "character:ray-wizard",
+      reactionWizard(root.unitLibrary),
+    );
+    const bard = install(
+      root,
+      "character:ray-bard",
+      finalizedBuild({
+        draftId: "draft:ray-lore-bard",
+        standardArrayAssignment: {
+          str: 12,
+          dex: 14,
+          con: 13,
+          int: 8,
+          wis: 10,
+          cha: 15,
+        },
+        unitLibrary: root.unitLibrary,
+        progression: testProgression(root.unitLibrary, unitId("class_bard"), 3),
+      }),
+    );
+    const opened = tool(root, "start_battle", {
+      battleId: "battle:ray-continuation",
+      initiativeMode: "direct",
+      companionAdmissions: [],
+      initialCombatants: [
+        {
+          kind: "characterSession",
+          characterId: wizard,
+          combatantId: "ray-wizard",
+          initiative: 20,
+          ammunitionStocks: [],
+        },
+        {
+          kind: "characterSession",
+          characterId: bard,
+          combatantId: "ray-bard",
+          initiative: 10,
+          ammunitionStocks: [],
+        },
+      ],
+    });
+    if (opened.envelope?.frontier.kind !== "acts")
+      throw new Error("Expected the Wizard's available Acts.");
+    const ray = opened.envelope.frontier.acts.find(
+      ({ presentation }) =>
+        presentation.kind === "spell" &&
+        presentation.invocation.spellId === "scorching_ray" &&
+        presentation.invocation.tag === "spellSlot" &&
+        presentation.invocation.slotLevel === 2,
+    );
+    if (ray === undefined || ray.presentation.kind !== "spell")
+      throw new Error("Expected an admitted level 2 Scorching Ray.");
+    const sourceProcedureRef = ray.presentation.procedureRef;
+    const subject = ray.subject;
+    const ordinary = (session: McpPlaySessionRoot) => {
+      const frontier = envelope(session).frontier;
+      if (frontier.kind !== "holes") throw new Error("Expected ray input.");
+      return frontier;
+    };
+    for (let rayIndex = 0; rayIndex < 3; rayIndex++) {
+      const current = rayIndex === 0 ? null : ordinary(root);
+      const holes = current?.holes ?? ray.initialHoles;
+      const target = holes.find((hole) => hole.kind === "targetChoice");
+      if (target === undefined) throw new Error("Expected a ray target.");
+      tool(root, "fill_battle_hole", {
+        subject: current?.replaySubject ?? subject,
+        fill: {
+          kind: "targetChoice",
+          holeId: target.holeId,
+          value: "ray-bard",
+          spatialFacts: [
+            {
+              kind: "spellTarget",
+              casterId: "ray-wizard",
+              targetId: "ray-bard",
+              sourceProcedureRef,
+              distanceFeet: 30,
+            },
+            {
+              kind: "rangedAttackEnemyProximity",
+              attackerId: "ray-wizard",
+              procedureRef: sourceProcedureRef,
+              enemies: [],
+            },
+          ],
+        },
+      });
+    }
+    const attack = (session: McpPlaySessionRoot) => {
+      const frontier = ordinary(session);
+      const roll = frontier.holes.find((hole) => hole.kind === "attackRoll");
+      if (roll === undefined) throw new Error("Expected a ray attack roll.");
+      tool(session, "fill_battle_hole", {
+        subject: frontier.replaySubject,
+        fill: { ...attackRollFill(24, 19), holeId: roll.holeId },
+      });
+      return roll.holeId;
+    };
+    const reactionWindow = () => {
+      const frontier = envelope(root).frontier;
+      if (
+        frontier.kind !== "interruptDecision" ||
+        frontier.trigger !== "attackHit"
+      )
+        throw new Error("Expected a Reaction to this ray's hit.");
+      const choice = frontier.choices.find(
+        ({ choice }) =>
+          choice.kind === "reactionModifier" &&
+          choice.responderId === "ray-bard" &&
+          choice.modifier.kind === "attackRollReduction",
+      )?.choice;
+      if (choice?.kind !== "reactionModifier")
+        throw new Error("Expected the Bard's Cutting Words choice.");
+      const reduction = choice.modifier.reduction;
+      if (reduction.kind !== "rolled" || !("spends" in reduction))
+        throw new Error("Expected Cutting Words to spend a rolled resource.");
+      return {
+        decisionHole: frontier.decisionHole,
+        choice,
+        resourcePoolRef: reduction.spends.resourcePoolRef,
+      };
+    };
+    const damage = (session: McpPlaySessionRoot) => {
+      const frontier = ordinary(session);
+      const hole = frontier.holes.find((hole) => hole.kind === "rolledDice");
+      if (hole === undefined) throw new Error("Expected a ray damage roll.");
+      tool(session, "fill_battle_hole", {
+        subject: frontier.replaySubject,
+        fill: rolledDiceFill(hole.holeId, [[1, 1]]),
+      });
+      return hole.holeId;
+    };
+    const firstRoll = attack(root);
+    const first = reactionWindow();
+    const usesRemaining = (session: McpPlaySessionRoot) => {
+      const combatant = envelope(session).checkpoint.combatants.find(
+        ({ combatantId }) => combatantId === "ray-bard",
+      );
+      const pool =
+        combatant?.origin.kind === "character"
+          ? combatant.origin.resources.find(
+              ({ resourcePoolRef }) =>
+                resourcePoolRef === first.resourcePoolRef,
+            )
+          : undefined;
+      if (pool?.usage !== "limited")
+        throw new Error("Expected the Bard's limited Cutting Words resource.");
+      return pool.usesRemaining;
+    };
+    const beforeDecline = usesRemaining(root);
+    expect(beforeDecline).toBeGreaterThanOrEqual(2);
+    tool(root, "fill_battle_hole", {
+      subject,
+      fill: {
+        kind: "interruptDecision",
+        holeId: first.decisionHole.holeId,
+        value: { kind: "decline", responderId: "ray-bard" },
+      },
+    });
+    const afterDecline = usesRemaining(root);
+    expect(afterDecline).toBe(beforeDecline);
+    const firstDamage = damage(root);
+    const secondRoll = attack(root);
+    expect(secondRoll).not.toBe(firstRoll);
+    const second = reactionWindow();
+    expect(second.resourcePoolRef).toBe(first.resourcePoolRef);
+    expect(usesRemaining(root)).toBe(afterDecline);
+    const reduction = second.choice.initialHoles.find(
+      (hole) => hole.kind === "rolledDice",
+    );
+    if (reduction === undefined)
+      throw new Error("Expected the Cutting Words die.");
+    tool(root, "fill_battle_hole", {
+      subject,
+      fill: {
+        kind: "interruptDecision",
+        holeId: second.decisionHole.holeId,
+        value: {
+          kind: "resolve",
+          responderId: "ray-bard",
+          choice: {
+            kind: "reactionRollOrDamageReduction",
+            procedureRef: second.choice.modifier.procedureRef,
+            modifierKind: "attackRollReduction",
+            fills: [rolledDiceFill(reduction.holeId, [[1]])],
+          },
+        },
+      },
+    });
+    const pendingDamage = ordinary(root);
+    const pendingHole = pendingDamage.holes.find(
+      (hole) => hole.kind === "rolledDice",
+    );
+    if (pendingHole === undefined)
+      throw new Error("Expected the second ray's damage.");
+    expect(pendingHole.holeId).not.toBe(firstDamage);
+
+    function retainedRay(session: McpPlaySessionRoot) {
+      const { battle } = value(retainPlaySessionContinuation(session));
+      if (battle.tag !== "activeBattle")
+        throw new Error("Expected an active retained Battle.");
+      return battle.battle;
+    }
+    const copy = restored(root);
+    for (const session of [root, copy]) {
+      expect(usesRemaining(session)).toBe(afterDecline - 1);
+      const retained = retainedRay(session);
+      expect(retained.pending?.frontier).toMatchObject({
+        kind: "spellAttackSequenceHoles",
+        holeIds: [pendingHole.holeId],
+      });
+      const state = retained.sessions[retained.currentSession]?.state;
+      if (state === undefined)
+        throw new Error("Expected the retained Battle state.");
+      expect(state.interruptStack.at(-1)).toMatchObject({
+        kind: "replayContinuation",
+        continuation: {
+          kind: "replay",
+          spellAttackSequenceProgress: { partIndex: 1 },
+        },
+      });
+      expect(state.combatants.get(combatantId("ray-bard"))).toMatchObject({
+        hp: Hp(8),
+        reactionAvailable: false,
+      });
+    }
+    expect(ordinary(copy)).toEqual(pendingDamage);
+    expect(damage(copy)).toBe(pendingHole.holeId);
+    const thirdRoll = attack(copy);
+    expect([firstRoll, secondRoll]).not.toContain(thirdRoll);
+    damage(copy);
+    expect(envelope(copy).frontier.kind).toBe("acts");
+    expect(usesRemaining(copy)).toBe(afterDecline - 1);
+    const settled = retainedRay(copy);
+    expect(settled.pending).toBeNull();
+    expect(
+      settled.sessions[settled.currentSession]?.state.combatants.get(
+        combatantId("ray-bard"),
+      ),
+    ).toMatchObject({ hp: Hp(4), reactionAvailable: false });
+  });
+
   test("resumes a nested reaction and its parent damage through MCP without resetting resources", () => {
     const root = createMcpPlaySessionRoot(undefined, undefined, seed);
     const first = install(

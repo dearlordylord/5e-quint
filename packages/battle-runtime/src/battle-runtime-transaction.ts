@@ -38,6 +38,7 @@ import {
 import { SpellSiphoningAttackActiveEffectSchema } from "./active-effect/codecs.ts";
 import {
   creatureRetainedSpellProcedureExecution,
+  creatureSpellProcedure,
   creatureSiphoningSpellAttackSource,
   spellAttackHasSiphoningRepeat,
 } from "./creature-spell-procedure.ts";
@@ -91,6 +92,7 @@ import {
 } from "./battle-reducer/spell-active-effect-binding.ts";
 import { spellEndTargetStateLethargyOwnershipIsValid } from "./battle-reducer/spell-end-target-state.ts";
 import { optionalProperty } from "./optional-property.ts";
+import { spellAttackSequencePartAttackRollHoleId } from "./battle-reducer/spells-damage-fills.ts";
 import {
   currentInterruptCheckpoint,
   interruptDecisionFrontier,
@@ -119,6 +121,7 @@ import type {
   BattleSiphoningSpellCastCommitCheckpoint,
   BattleHole,
   BattleInterruptedProcedure,
+  BattleSpellAttackSequenceProgress,
   BattleFallingCreatureMitigationTriggerFact,
   BattleStatBlockExecutionCatalog,
 } from "./battle-state-execution.ts";
@@ -361,6 +364,14 @@ const pendingTransactionReplay = new WeakMap<
 
 type RetainedTransactionFrontier =
   | {
+      readonly kind: "spellAttackSequenceHoles";
+      readonly continuation: Extract<
+        BattlePendingTransactionFrontier,
+        { readonly kind: "ordinaryHoles" }
+      >["continuation"];
+      readonly holeIds: readonly BattleHoleId[];
+    }
+  | {
       readonly kind: "heldChargeRoll";
       readonly holeId: BattleHoleId;
     }
@@ -495,10 +506,25 @@ export function retainBattleRuntimeContinuation(
       frontier: Match.value(data.frontier).pipe(
         Match.when(
           { kind: "ordinaryHoles" },
-          ({ kind, continuation, holes }) =>
-            isHeldChargeActivationSubject(data.subject)
-              ? { kind: "heldChargeRoll" as const, holeId: holes[0].holeId }
-              : { kind, continuation },
+          ({ kind, continuation, holes }) => {
+            if (isHeldChargeActivationSubject(data.subject))
+              return {
+                kind: "heldChargeRoll" as const,
+                holeId: holes[0].holeId,
+              };
+            if (
+              ownsSpellAttackSequenceReplay(
+                data.currentSession.state,
+                data.subject,
+              )
+            )
+              return {
+                kind: "spellAttackSequenceHoles" as const,
+                continuation,
+                holeIds: holes.map(({ holeId }) => holeId),
+              };
+            return { kind, continuation };
+          },
         ),
         Match.when({ kind: "interruptDecision" }, ({ kind }) => ({ kind })),
         Match.exhaustive,
@@ -1228,6 +1254,136 @@ function unpairedRetainedRevealIssue(
     : undefined;
 }
 
+type RetainedSequenceWindow = Extract<
+  BattleRuntimeSessionContinuation["state"]["interruptStack"][number],
+  { kind: "interruptCheckpoint" | "replayContinuation" }
+>;
+
+function validateRetainedSpellAttackSequenceProgress(
+  state: BattleRuntimeSessionContinuation["state"],
+): Result.Result<void, string> {
+  for (const entry of state.interruptStack) {
+    if (
+      entry.kind !== "interruptCheckpoint" &&
+      entry.kind !== "replayContinuation"
+    )
+      continue;
+    const continuation =
+      entry.kind === "interruptCheckpoint"
+        ? entry.frame.continuation
+        : entry.continuation;
+    if (continuation.kind !== "replay") continue;
+    const progress = continuation.spellAttackSequenceProgress;
+    if (progress === undefined) continue;
+    const issue = retainedSpellAttackSequenceProgressIssue(
+      state,
+      entry,
+      continuation,
+      progress,
+    );
+    if (issue !== null) return Result.fail(issue);
+  }
+  return Result.succeed(undefined);
+}
+
+function retainedSpellAttackSequenceProgressIssue(
+  state: BattleRuntimeSessionContinuation["state"],
+  entry: RetainedSequenceWindow,
+  continuation: Extract<BattleInterruptedProcedure, { kind: "replay" }>,
+  progress: BattleSpellAttackSequenceProgress,
+): string | null {
+  const { subject } = continuation;
+  if (
+    (subject.tag !== "actionSpell" && subject.tag !== "bonusActionSpell") ||
+    subject.mode.tag !== "cast" ||
+    subject.procedureRef !== progress.sourceProcedureRef
+  )
+    return "Saved spell attack sequence progress does not belong to its cast.";
+
+  const invocation = retainedSpellAttackSequenceRay(
+    state,
+    subject.actorId,
+    progress,
+  );
+  if (invocation === undefined)
+    return "Saved spell attack sequence progress has no admitted ray.";
+
+  const windowIssue = retainedSpellAttackSequenceWindowIssue(
+    entry,
+    subject.actorId,
+    progress,
+    spellAttackSequencePartAttackRollHoleId(invocation, progress.partIndex),
+  );
+  if (windowIssue !== null) return windowIssue;
+
+  return retainedSpellAttackSequenceHasAcceptedPrefix(
+    invocation,
+    continuation.fills,
+    progress.partIndex,
+  )
+    ? null
+    : "Saved spell attack sequence progress skips a ray without an accepted roll.";
+}
+
+function retainedSpellAttackSequenceHasAcceptedPrefix(
+  invocation: NonNullable<ReturnType<typeof retainedSpellAttackSequenceRay>>,
+  fills: readonly BattleFill[],
+  partIndex: BattleSpellAttackSequenceProgress["partIndex"],
+): boolean {
+  for (let index = 0; index < partIndex; index++) {
+    const acceptedRollHoleId = spellAttackSequencePartAttackRollHoleId(
+      invocation,
+      index,
+    );
+    if (
+      !fills.some(
+        (fill) =>
+          fill.kind === "attackRoll" && fill.holeId === acceptedRollHoleId,
+      )
+    )
+      return false;
+  }
+  return true;
+}
+
+function retainedSpellAttackSequenceRay(
+  state: BattleRuntimeSessionContinuation["state"],
+  actorId: CombatantId,
+  progress: BattleSpellAttackSequenceProgress,
+) {
+  const actor = state.combatants.get(actorId);
+  const invocation =
+    actor === undefined
+      ? undefined
+      : creatureSpellProcedure(actor, progress.sourceProcedureRef);
+  return invocation?.procedure === "spellAttackSequence" &&
+    Number.isInteger(progress.partIndex) &&
+    progress.partIndex >= 0 &&
+    progress.partIndex < invocation.targeting.attackCount
+    ? invocation
+    : undefined;
+}
+
+function retainedSpellAttackSequenceWindowIssue(
+  entry: RetainedSequenceWindow,
+  actorId: CombatantId,
+  progress: BattleSpellAttackSequenceProgress,
+  attackRollHoleId: BattleHoleId,
+): string | null {
+  if (entry.kind === "replayContinuation")
+    return entry.handledInterruptOccurrence.trigger === "attackHit"
+      ? null
+      : "Saved spell attack sequence replay does not resume an attack-hit window.";
+
+  const frame = entry.frame;
+  return frame.trigger === "attackHit" &&
+    frame.attackerId === actorId &&
+    progress.hitWindowHandled &&
+    frame.attackRollHoleId === attackRollHoleId
+    ? null
+    : "Saved spell attack sequence progress does not match its attack-hit window.";
+}
+
 function validateRetainedSiphoningAttackHitCheckpoints(
   retained: BattleRuntimeSessionContinuation,
 ): Result.Result<void, string> {
@@ -1412,6 +1568,7 @@ function validateRetainedSession(
     yield* validateRetainedCreatureRevealPairs(retained);
     yield* validateRetainedSiphoningSpellAttacks(retained);
     yield* validateRetainedSiphoningAttackHitCheckpoints(retained);
+    yield* validateRetainedSpellAttackSequenceProgress(retained.state);
   });
 }
 
@@ -1619,6 +1776,7 @@ export function restoreBattleRuntimeContinuation(
           retained: retained.frontier,
           derived: frontier.success,
           subject: retained.subject,
+          state: currentSession.state,
         }),
         () =>
           `Saved ${retained.frontier.kind} transaction derived ${frontier.success.kind} for ${retained.subject.tag}; checkpoint stack ${currentSession.state.interruptStack.length}.`,
@@ -3215,10 +3373,24 @@ function battlePendingTransactionFrontierForResolution(
   );
 }
 
+function ownsSpellAttackSequenceReplay(
+  state: BattleRuntimeSessionContinuation["state"],
+  subject: BattleSubject,
+): boolean {
+  const entry = state.interruptStack.at(-1);
+  return (
+    entry?.kind === "replayContinuation" &&
+    entry.continuation.kind === "replay" &&
+    entry.continuation.spellAttackSequenceProgress !== undefined &&
+    sameBattleSubject(entry.continuation.subject, subject)
+  );
+}
+
 function restoreRetainedTransactionFrontier(input: {
   readonly retained: RetainedTransactionFrontier;
   readonly derived: BattlePendingTransactionFrontier;
   readonly subject: BattleSubject;
+  readonly state: BattleRuntimeSessionContinuation["state"];
 }): Result.Result<
   BattlePendingTransactionFrontier,
   { readonly tag: "frontierKindMismatch" }
@@ -3233,6 +3405,8 @@ function restoreRetainedTransactionFrontier(input: {
       ? Result.succeed(derived)
       : Result.fail({ tag: "frontierKindMismatch" });
   }
+  if (ownsSpellAttackSequenceReplay(input.state, subject))
+    return restoreRetainedSpellAttackSequenceFrontier(retained, derived);
   return Match.value(derived).pipe(
     Match.when({ kind: "ordinaryHoles" }, (derived) =>
       retained.kind === "ordinaryHoles"
@@ -3246,6 +3420,18 @@ function restoreRetainedTransactionFrontier(input: {
     ),
     Match.exhaustive,
   );
+}
+
+function restoreRetainedSpellAttackSequenceFrontier(
+  retained: RetainedTransactionFrontier,
+  derived: BattlePendingTransactionFrontier,
+) {
+  return retained.kind === "spellAttackSequenceHoles" &&
+    derived.kind === "ordinaryHoles" &&
+    retained.holeIds.length === derived.holes.length &&
+    retained.holeIds.every((id, index) => id === derived.holes[index]?.holeId)
+    ? Result.succeed({ ...derived, continuation: retained.continuation })
+    : Result.fail({ tag: "frontierKindMismatch" as const });
 }
 
 function ancestorTransactionForSubject(
