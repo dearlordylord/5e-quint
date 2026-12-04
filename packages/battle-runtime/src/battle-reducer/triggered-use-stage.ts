@@ -513,6 +513,10 @@ export function triggeredUsesAfterAttackDamageFromOrder(
   const id = simultaneousEffectOrderHoleId(input.point);
   const order = input.fills.orders.find((fill) => fill.holeId === id);
   if (order === undefined) {
+    // A body and the damage would have required an order at the hit.
+    // The implicit follow-up attack uses its own decision hole.
+    const issue = triggeredUseFillsAtPointIssue(input.fills, input.point, []);
+    if (issue !== null) return { tag: "invalid", message: issue };
     return {
       tag: "ok",
       afterDamage: {

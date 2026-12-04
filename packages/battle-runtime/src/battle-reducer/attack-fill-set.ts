@@ -47,6 +47,7 @@ import {
   ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_TARGET_HOLE_ID,
   BRUTAL_STRIKE_DECISION_HOLE_ID,
   TACTICAL_MASTER_REPLACEMENT_DECISION_HOLE_ID,
+  HUNTERS_PREY_HORDE_BREAKER_TACTICAL_MASTER_HOLE_ID,
   WEAPON_MASTERY_CLEAVE_ATTACK_ROLL_HOLE_ID,
   WEAPON_MASTERY_CLEAVE_DAMAGE_DISPOSITION_HOLE_ID,
   WEAPON_MASTERY_CLEAVE_DAMAGE_HOLE_ID,
@@ -76,11 +77,25 @@ export function attackDamageReductionRedirectDamageTypeValue(
   return fillSet.attackDamageReductionRedirectDamageType?.value;
 }
 
+function hordeBreakerTacticalMasterFillIssue(
+  context: ReturnType<typeof createSelectedAttackFillContext>,
+  options: { readonly hordeBreakerTacticalMasterAllowed: true } | undefined,
+) {
+  return context.hordeBreakerTacticalMasterReplacementDecision !== undefined &&
+    (options?.hordeBreakerTacticalMasterAllowed !== true ||
+      context.objectTarget !== undefined)
+    ? selectedAttackFillError(
+        "Horde Breaker Tactical Master requires a creature attack that can host Horde Breaker.",
+      )
+    : null;
+}
+
 export function selectedAttackFillSet(
   fills: readonly BattleFill[],
   attackerId: CombatantId,
   state: BattleState,
   attackRollRelationshipFactsAllowed = false,
+  options?: { readonly hordeBreakerTacticalMasterAllowed: true },
 ): SelectedAttackFillSet {
   const attackRelationshipDecisionRequired =
     ongoingFeatureEnemyRelationshipDecisionRequired(
@@ -97,6 +112,8 @@ export function selectedAttackFillSet(
     attackRollRelationshipFactsAllowed,
   });
   if (collectionIssue !== null) return collectionIssue;
+  const masteryIssue = hordeBreakerTacticalMasterFillIssue(context, options);
+  if (masteryIssue !== null) return masteryIssue;
 
   const {
     targetId,
@@ -123,6 +140,7 @@ export function selectedAttackFillSet(
     attackDamageReductionRedirectSave,
     attackDamageReductionRedirectDamage,
     tacticalMasterReplacementDecision,
+    hordeBreakerTacticalMasterReplacementDecision,
     brutalStrikeDecision,
     cunningStrikeSavingThrow,
     cunningStrikeMovement,
@@ -217,6 +235,7 @@ export function selectedAttackFillSet(
     attackDamageReductionRedirectSave,
     attackDamageReductionRedirectDamage,
     tacticalMasterReplacementDecision,
+    hordeBreakerTacticalMasterReplacementDecision,
     brutalStrikeDecision,
     cunningStrikeSavingThrow,
     cunningStrikeMovement,
@@ -320,6 +339,7 @@ function createSelectedAttackFillContext(): SelectedAttackFillContext {
     attackDamageReductionRedirectSave: undefined,
     attackDamageReductionRedirectDamage: undefined,
     tacticalMasterReplacementDecision: undefined,
+    hordeBreakerTacticalMasterReplacementDecision: undefined,
     brutalStrikeDecision: undefined,
     cunningStrikeSavingThrow: undefined,
     cunningStrikeMovement: undefined,
@@ -353,25 +373,17 @@ function rememberSelectedAttackFill<T>(
   return null;
 }
 
-/**
- * The Outcome Points an attack offers triggered uses at: each Outcome
- * Point of its attack roll, the miss of a Horde Breaker attack (Graze), and
- * the hit of a Horde Breaker attack or of Cleave's attack (Remarkable
- * Athlete). Those two attacks offer no damage-dealt use.
- */
+/** Outcome points that can carry a triggered-use fill. */
 const ATTACK_OUTCOME_POINTS_WITH_USES: readonly BattleAttackOutcomePoint[] = [
-  ...ATTACK_OUTCOME_POINT_EVENTS.map((outcome) => ({
-    attackRollHoleId: ATTACK_ROLL_HOLE_ID,
-    outcome,
-  })),
-  {
-    attackRollHoleId: HUNTERS_PREY_HORDE_BREAKER_ATTACK_ROLL_HOLE_ID,
-    outcome: "attackMissed",
-  },
-  {
-    attackRollHoleId: HUNTERS_PREY_HORDE_BREAKER_ATTACK_ROLL_HOLE_ID,
-    outcome: "attackHit",
-  },
+  ...[
+    ATTACK_ROLL_HOLE_ID,
+    HUNTERS_PREY_HORDE_BREAKER_ATTACK_ROLL_HOLE_ID,
+  ].flatMap((attackRollHoleId) =>
+    ATTACK_OUTCOME_POINT_EVENTS.map((outcome) => ({
+      attackRollHoleId,
+      outcome,
+    })),
+  ),
   {
     attackRollHoleId: WEAPON_MASTERY_CLEAVE_ATTACK_ROLL_HOLE_ID,
     outcome: "attackHit",
@@ -687,6 +699,16 @@ function processUnitFeatureDecisionGroupB(
       "Tactical Master replacement decision was filled twice.",
       (value) => {
         context.tacticalMasterReplacementDecision = value;
+      },
+    );
+  }
+  if (fill.holeId === HUNTERS_PREY_HORDE_BREAKER_TACTICAL_MASTER_HOLE_ID) {
+    return rememberSelectedAttackFill(
+      context.hordeBreakerTacticalMasterReplacementDecision,
+      fill,
+      "Horde Breaker Tactical Master replacement decision was filled twice.",
+      (value) => {
+        context.hordeBreakerTacticalMasterReplacementDecision = value;
       },
     );
   }
@@ -1240,6 +1262,7 @@ export function attackFillSet(
   attackerId: CombatantId,
   state: BattleState,
   attackRollRelationshipFactsAllowed = false,
+  options?: { readonly hordeBreakerTacticalMasterAllowed: true },
 ): AttackFillSet {
   return Match.value(
     selectedAttackFillSet(
@@ -1247,6 +1270,7 @@ export function attackFillSet(
       attackerId,
       state,
       attackRollRelationshipFactsAllowed,
+      options,
     ),
   ).pipe(
     Match.when({ tag: "ok" }, (fillSet) => fillSet),

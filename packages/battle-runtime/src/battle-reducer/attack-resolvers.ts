@@ -10,6 +10,7 @@ import type {
   BattleFollowUpAttackFrame,
   BattlePrimaryAttackFollowUp,
   BattlePrimaryAttackFollowUpFrame,
+  BattlePrimaryHitAfterHordeBreaker,
   BattleResolutionResult,
   BattleResolutionInputForSubject,
   BattleState,
@@ -29,6 +30,7 @@ export type BattleAttackContinuationResolutionInput = {
    * order put after the damage (or after that follow-up attack), then Slow.
    */
   readonly hitUsesAfterDamage?: BattleAttackHitUsesAfterDamage;
+  readonly primaryHitAfterHordeBreaker?: BattlePrimaryHitAfterHordeBreaker;
 };
 
 export type BattleAttackResolvers = {

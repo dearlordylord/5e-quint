@@ -56,7 +56,7 @@
     "packages/battle-runtime/src/battle-reducer/attack-main.ts": {
       "module/binding:brutalStrikeSelection": 10,
       "module/binding:resolveAdditionalWeaponAttackDamage": 9,
-      "module/binding:resolveSelectedAttackBeforeDamage": 181
+      "module/binding:resolveSelectedAttackBeforeDamage": 180
     },
     "packages/battle-runtime/src/battle-reducer/attack-resolution.ts": {
       "module/binding:classFeatureExtraAttackForActor": 10,
