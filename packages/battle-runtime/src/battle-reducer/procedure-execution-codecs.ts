@@ -30,6 +30,7 @@ import {
   WeaponUsageSchema,
 } from "@dnd/surface/surface/schema";
 import {
+  BATTLE_ATTACK_ACTION_ADDITIONAL_ATTACKS,
   BATTLE_CUNNING_STRIKE_OPTION_SELECTION_IDS,
   DRACONIC_ANCESTRY_DAMAGE_TYPES,
   DRACONIC_ANCESTRY_DAMAGE_TYPE_HOLE_ID,
@@ -183,7 +184,7 @@ export const AttackRollMissToHitReplacementProcedureExecutionSchema =
 export const AttackActionAttackCountScalingProcedureExecutionSchema =
   Schema.Struct({
     kind: Schema.Literal("attackActionAttackCountScaling"),
-    additionalAttacks: Schema.Literals([1, 2, 3]),
+    additionalAttacks: Schema.Literals(BATTLE_ATTACK_ACTION_ADDITIONAL_ATTACKS),
   });
 
 export const AttackActionAreaSaveDamageReplacementProcedureExecutionSchema =

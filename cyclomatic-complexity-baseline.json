@@ -68,7 +68,7 @@
       "module/binding:resolveShakeAwakeFromHitPointBudgetCondition": 9,
       "module/binding:resolveShakeAwakeFromSaveGatedAreaControl": 9,
       "module/binding:resolveShove": 13,
-      "module/binding:spendAttackAction": 11,
+      "module/binding:spendAttackAction": 10,
       "module/binding:spendAttackTurnResources": 10,
       "module/binding:validateAttackDamageFill": 15,
       "module/binding:validateRolledDiceForWeaponAttack": 11

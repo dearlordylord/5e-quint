@@ -1,4 +1,6 @@
 import { heldHealingPotionActs } from "./held-healing-potion.ts";
+// KERNEL-COVERAGE: runtime-owner BATTLE.EQUIPMENT.LOADING_WEAPON
+import { loadingWeaponFireAllowedForAttackAction } from "./loading-weapon.ts";
 import { heldItemChargeActivationActs } from "./held-item-charge-activation.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.COMPOSITION.SHARED_TURN_START
 // KERNEL-COVERAGE: runtime-owner BATTLE.ACTION.ATTACK_WEAPON_CHANGE BATTLE.ATTACK.THROWN_WEAPON_ATTACK
@@ -480,8 +482,14 @@ function appendOrdinaryAttackActs(
   const attackActionOptions = attackActionOptionsForActor(
     state,
     actorId,
-  ).filter((attack) =>
-    attackActionOptionIsOrdinaryAttackAction(state, actorId, attack),
+  ).filter(
+    (attack) =>
+      attackActionOptionIsOrdinaryAttackAction(state, actorId, attack) &&
+      loadingWeaponFireAllowedForAttackAction(
+        state.currentTurnResources,
+        actorId,
+        attack,
+      ),
   );
   if (
     attackActionOptions.some(
@@ -545,12 +553,22 @@ function weaponChangeAttackActs(
 ): BattleActDiscoveryCandidate[] {
   const actor = state.combatants.get(actorId);
   if (actor === undefined) return [];
-  return ownedWeaponChanges(state, actor).flatMap((change) => {
+  const canFire = (
+    attack: ReturnType<typeof attackActionOptionsForActor>[number],
+  ) =>
+    loadingWeaponFireAllowedForAttackAction(
+      state.currentTurnResources,
+      actorId,
+      attack,
+    );
+  return ownedWeaponChanges(state, actor, canFire).flatMap((change) => {
     const dropHoles = weaponChangeInitialHoles(actorId, change);
     return (
       attackActionOptionsAfterWeaponChange(state, actorId, change)
-        .filter((attack) =>
-          attackActionOptionIsOrdinaryAttackAction(state, actorId, attack),
+        .filter(
+          (attack) =>
+            attackActionOptionIsOrdinaryAttackAction(state, actorId, attack) &&
+            canFire(attack),
         )
         .flatMap((attack) => ordinaryAttackActs(state, actorId, attack, change))
         // Only the character Attack action subject carries a weapon change.

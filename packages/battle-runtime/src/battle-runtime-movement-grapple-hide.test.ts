@@ -5102,6 +5102,8 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
           {
             kind: "action",
             source: "classFeatureExtraAttack",
+            remainingAttacks: 1,
+            firedLoadingWeaponObjectIds: [],
             sourceOwnerId: goblinId,
             sourceProcedureRef: battleProcedureExecutionRefForTest(
               "escape-grapple-extra-attack",

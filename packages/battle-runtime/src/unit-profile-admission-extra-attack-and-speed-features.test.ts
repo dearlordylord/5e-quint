@@ -488,11 +488,14 @@ function fighterExtraAttackProvenanceSection(
 }
 
 function classFeatureExtraAttackSlotCount(state: BattleState): number {
-  return snapshotBattle(state).turn.actionResources.filter(
+  const continuation = snapshotBattle(state).turn.actionResources.find(
     (resource) =>
       resource.source === "classFeatureExtraAttack" &&
       resource.sourceOwnerId === spellCasterId,
-  ).length;
+  );
+  return continuation?.source === "classFeatureExtraAttack"
+    ? continuation.remainingAttacks
+    : 0;
 }
 
 function resolveWeaponAttackMiss(

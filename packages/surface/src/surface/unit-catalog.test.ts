@@ -319,6 +319,7 @@ const requiredFirstVerticalUnitIds = [
   "equipment_shield",
   "weapon_dagger",
   "weapon_greataxe",
+  "weapon_light_crossbow",
   "weapon_longsword",
   "weapon_sickle",
   "weapon_spear",
@@ -2909,7 +2910,7 @@ describe("SRD Unit catalog boundary", () => {
       unitCatalog: result.catalog,
     });
 
-    expect(weaponRoots).toHaveLength(23);
+    expect(weaponRoots).toHaveLength(24);
     expect(
       graph.resolved.map(({ weapon, mastery }) => ({
         weaponUnitId: weapon.id,
@@ -2919,6 +2920,7 @@ describe("SRD Unit catalog boundary", () => {
       { weaponUnitId: "weapon_club", masteryUnitId: "mastery_slow" },
       { weaponUnitId: "weapon_dagger", masteryUnitId: "mastery_nick" },
       { weaponUnitId: "weapon_greataxe", masteryUnitId: "mastery_cleave" },
+      { weaponUnitId: "weapon_light_crossbow", masteryUnitId: "mastery_slow" },
       { weaponUnitId: "weapon_longsword", masteryUnitId: "mastery_sap" },
       { weaponUnitId: "weapon_sickle", masteryUnitId: "mastery_nick" },
       { weaponUnitId: "weapon_spear", masteryUnitId: "mastery_sap" },

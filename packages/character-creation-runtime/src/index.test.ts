@@ -2231,6 +2231,10 @@ describe("character creation hole discovery", () => {
       cardinality: { tag: "between", min: 1, max: 3 },
       options: [
         { optionId: "armor_hide_armor" },
+        {
+          optionId: "weapon_light_crossbow",
+          unitRef: { unitId: "weapon_light_crossbow" },
+        },
         { optionId: "armor_chain_mail" },
         { optionId: "weapon_longsword" },
         { optionId: "weapon_dagger" },

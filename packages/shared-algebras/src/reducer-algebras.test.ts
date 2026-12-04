@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import type { ActionRestriction } from "@dnd/surface/surface/types";
 import {
+  battleObjectId,
   CreatureId as CreatureIdSchema,
   CONDITIONS,
   type BattleEffectExecutionRef,
@@ -135,6 +136,8 @@ const statBlockMultiattackActionResource = {
 const classFeatureExtraAttackActionResource = {
   kind: "action",
   source: "classFeatureExtraAttack",
+  remainingAttacks: 1,
+  firedLoadingWeaponObjectIds: [],
   sourceOwnerId,
   sourceProcedureRef: unitActionProcedureRef,
   restriction: attackOnlyRestriction,
@@ -359,6 +362,29 @@ describe("action-economy-algebra", () => {
       { kind: "action", source: "turn" },
     ]);
     expect(spent.success.actionTakenThisTurn).toBe(true);
+  });
+
+  it("retains the fired Loading weapon until the final extra attack is spent", () => {
+    const extraAttack = {
+      ...classFeatureExtraAttackActionResource,
+      remainingAttacks: 3,
+      firedLoadingWeaponObjectIds: [battleObjectId("loading-crossbow")],
+    } as const;
+    let state: ActionEconomyState = {
+      ...emptyActionEconomyState(),
+      actionResources: [turnActionResource, extraAttack],
+    };
+
+    for (const remainingAttacks of [2, 1] as const) {
+      state = spendActionResourceAtIndex(state, 1);
+      expect(state.actionResources).toEqual([
+        turnActionResource,
+        { ...extraAttack, remainingAttacks },
+      ]);
+    }
+    expect(spendActionResourceAtIndex(state, 1).actionResources).toEqual([
+      turnActionResource,
+    ]);
   });
 
   for (const { resource, takesAction } of actionResourceConsumptionCases) {
@@ -741,6 +767,8 @@ describe("action-economy-algebra", () => {
       actionResourceAllowsAdditionalAttacks({
         kind: "action",
         source: "classFeatureExtraAttack",
+        remainingAttacks: 1,
+        firedLoadingWeaponObjectIds: [],
         sourceOwnerId,
         sourceProcedureRef: unitActionProcedureRef,
         restriction: unrestricted,

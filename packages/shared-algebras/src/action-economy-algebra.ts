@@ -13,11 +13,18 @@ import {
   type StandardActionKind,
 } from "@dnd/shared/game-facts";
 import type {
+  BattleObjectId,
   BattleProcedureExecutionRef,
   BattleEffectExecutionRef,
   BattleStatBlockProcedureExecutionRef,
   CreatureId,
 } from "@dnd/shared/types";
+
+export const BATTLE_ATTACK_ACTION_ADDITIONAL_ATTACKS = [
+  1, 2, 3,
+] as const satisfies ReadonlyArray<number>;
+export type BattleAttackActionAdditionalAttacks =
+  (typeof BATTLE_ATTACK_ACTION_ADDITIONAL_ATTACKS)[number];
 
 const STANDARD_ACTION_KIND_SET: ReadonlySet<string> = new Set(
   STANDARD_ACTION_KINDS,
@@ -120,6 +127,8 @@ export type RuntimeActionResource =
       readonly sourceOwnerId: CreatureId;
       readonly sourceProcedureRef: BattleProcedureExecutionRef;
       readonly restriction: ActionRestriction;
+      readonly remainingAttacks: BattleAttackActionAdditionalAttacks;
+      readonly firedLoadingWeaponObjectIds: readonly BattleObjectId[];
     }
   | {
       readonly kind: "action";
@@ -589,9 +598,17 @@ export function spendActionResourceAtIndex<T extends ActionEconomyState>(
       actionTakenThisTurn:
         state.actionTakenThisTurn ||
         actionResourceConsumptionTakesAction(spentResource),
-      actionResources: state.actionResources.filter(
-        (_, index) => index !== actionResourceIndex,
-      ),
+      actionResources: state.actionResources.flatMap((resource, index) => {
+        if (index !== actionResourceIndex) return [resource];
+        if (
+          resource.source !== "classFeatureExtraAttack" ||
+          resource.remainingAttacks === 1
+        ) {
+          return [];
+        }
+        const remainingAttacks = resource.remainingAttacks === 3 ? 2 : 1;
+        return [{ ...resource, remainingAttacks }];
+      }),
     }),
   );
 }

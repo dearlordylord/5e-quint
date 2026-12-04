@@ -277,6 +277,14 @@ export const CreatureId = Schema.Trimmed.pipe(
 );
 export type CreatureId = typeof CreatureId.Type;
 
+export const BattleObjectId = Schema.Trimmed.pipe(
+  Schema.check(Schema.isNonEmpty()),
+  Schema.brand("BattleObjectId"),
+);
+export type BattleObjectId = typeof BattleObjectId.Type;
+export const battleObjectId: (value: string) => BattleObjectId =
+  BattleObjectId.make;
+
 export type BattleProcedureExecutionRef = string &
   Brand.Brand<"BattleProcedureExecutionRef">;
 export type BattleEffectExecutionRef = string &

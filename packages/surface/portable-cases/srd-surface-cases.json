@@ -34915,6 +34915,43 @@
             "rulesExcerpt": "<tr>\n      <td>Greataxe</td>\n      <td>1d12 Slashing</td>\n      <td>Heavy, Two-Handed</td>\n      <td>Cleave</td>\n      <td>7 lb.</td>\n      <td>30 GP</td>\n    </tr>"
           },
           {
+            "id": "weapon_light_crossbow",
+            "name": "Light Crossbow",
+            "kind": "weapon",
+            "category": "simple",
+            "usage": "ranged",
+            "damage": {
+              "kind": "dice",
+              "dice": 1,
+              "dieSize": 8,
+              "damageType": "piercing"
+            },
+            "properties": [
+              {
+                "kind": "ammunition",
+                "range": {
+                  "normal": 80,
+                  "long": 320
+                },
+                "ammunition": "bolt"
+              },
+              {
+                "kind": "loading"
+              },
+              {
+                "kind": "two_handed"
+              }
+            ],
+            "masteryUnitId": "mastery_slow",
+            "weightPounds": 5,
+            "costGp": 25,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "equipment.md:222-229"
+            },
+            "rulesExcerpt": "<tr>\n      <td>Light Crossbow</td>\n      <td>1d8 Piercing</td>\n      <td>Ammunition (Range 80/320; Bolt), Loading, Two-Handed</td>\n      <td>Slow</td>\n      <td>5 lb.</td>\n      <td>25 GP</td>\n    </tr>"
+          },
+          {
             "id": "weapon_longsword",
             "name": "Longsword",
             "kind": "weapon",
