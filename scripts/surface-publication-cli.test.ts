@@ -15,10 +15,14 @@ import {
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { inspect } from "node:util";
-import { Schema } from "effect";
+import { Effect, Schema } from "effect";
 import { expect, it } from "vitest";
 
-import { SRD_SURFACE_PUBLICATION_FILE_NAMES as FILES } from "../packages/surface/src/surface/publication-members.ts";
+import {
+  SRD_SURFACE_PUBLICATION_FILE_NAMES as FILES,
+  type SurfacePublicationArtifacts,
+} from "../packages/surface/src/surface/publication-members.ts";
+import { makeSurfacePublicationStore } from "../packages/surface/src/surface/publication-store.ts";
 
 const slotA = ".surface-publication-a";
 const slotB = ".surface-publication-b";
@@ -125,17 +129,40 @@ function watchArrivals(path: string, count: number) {
   return { arrived, close: () => controller.abort() };
 }
 
+const previousPair = {
+  aggregate: Buffer.from('{"fixture":"previous aggregate"}\n'),
+  schema: Buffer.from('{"fixture":"previous schema"}\n'),
+};
+
+function checkedInPair(): SurfacePublicationArtifacts {
+  const tracked = join(process.cwd(), "packages", "surface", "publication");
+  return {
+    aggregate: readFileSync(join(tracked, FILES.aggregate)),
+    schema: readFileSync(join(tracked, FILES.schema)),
+  };
+}
+
+function encodedPair(pair: SurfacePublicationArtifacts) {
+  return {
+    aggregate: Buffer.from(pair.aggregate).toString("base64"),
+    schema: Buffer.from(pair.schema).toString("base64"),
+  };
+}
+
+function seedPair(parent: string, pair: SurfacePublicationArtifacts) {
+  const store = makeSurfacePublicationStore({
+    parent,
+    acquireArtifacts: Effect.succeed(pair),
+  });
+  return Effect.runPromise(store("publish"));
+}
+
 it.skipIf(process.platform !== "linux")(
-  "publishes and observes one complete pair through concurrent external CLIs and recovers an interrupted write",
+  "publishes the checked-in pair through the pnpm live CLI",
   async () => {
-    const temporary = mkdtempSync(join(tmpdir(), "surface-publication-cli-"));
-    const parent = join(temporary, "store");
-    const alias = join(temporary, "alias");
-    mkdirSync(parent);
-    symlinkSync(parent, alias);
+    const parent = mkdtempSync(join(tmpdir(), "surface-publication-generate-"));
     try {
       await expectCheckFailure(parent, { kind: "missingPublication" });
-
       const generated = await launch(
         "pnpm",
         [
@@ -149,24 +176,28 @@ it.skipIf(process.platform !== "linux")(
       ).result;
       expect(generated.code, generated.stderr).toBe(0);
       expect(generated.signal, generated.stderr).toBeNull();
-      const tracked = join(process.cwd(), "packages", "surface", "publication");
-      const expected = {
-        aggregate: readFileSync(join(tracked, FILES.aggregate)).toString(
-          "base64",
-        ),
-        schema: readFileSync(join(tracked, FILES.schema)).toString("base64"),
-      };
+      expect(readPair(await run("read", parent))).toEqual(
+        encodedPair(checkedInPair()),
+      );
+    } finally {
+      rmSync(parent, { recursive: true, force: true });
+    }
+  },
+  300_000,
+);
 
-      // Seed a distinguishable prior pair before starting external readers/writers.
-      const oldAggregate = Buffer.from('{"fixture":"previous aggregate"}\n');
-      const oldSchema = Buffer.from('{"fixture":"previous schema"}\n');
-      const old = {
-        aggregate: oldAggregate.toString("base64"),
-        schema: oldSchema.toString("base64"),
-      };
-      const active = join(parent, "publication");
-      writeFileSync(join(active, FILES.aggregate), oldAggregate);
-      writeFileSync(join(active, FILES.schema), oldSchema);
+it.skipIf(process.platform !== "linux")(
+  "shares the lease across concurrent readers, writers and directory aliases",
+  async () => {
+    const temporary = mkdtempSync(join(tmpdir(), "surface-publication-cli-"));
+    const parent = join(temporary, "store");
+    const alias = join(temporary, "alias");
+    mkdirSync(parent);
+    symlinkSync(parent, alias);
+    try {
+      await seedPair(parent, previousPair);
+      const old = encodedPair(previousPair);
+      const expected = encodedPair(checkedInPair());
       await expectCheckFailure(parent, {
         kind: "stalePublication",
         members: ["aggregate", "schema"],
@@ -255,6 +286,30 @@ it.skipIf(process.platform !== "linux")(
         if (!holder.stdin.writableEnded) holder.stdin.end();
         await holderExited;
       }
+      expect(readPair(await run("read", alias))).toEqual(expected);
+    } finally {
+      rmSync(temporary, { recursive: true, force: true });
+    }
+  },
+  300_000,
+);
+
+it.skipIf(process.platform !== "linux")(
+  "checks and recovers the inactive slot without changing the active pair",
+  async () => {
+    const temporary = mkdtempSync(
+      join(tmpdir(), "surface-publication-recover-"),
+    );
+    const parent = join(temporary, "store");
+    const alias = join(temporary, "alias");
+    mkdirSync(parent);
+    symlinkSync(parent, alias);
+    try {
+      const pair = checkedInPair();
+      await seedPair(parent, previousPair);
+      await seedPair(parent, pair);
+      const expected = encodedPair(pair);
+      const active = join(parent, "publication");
       const inactive = readlinkSync(active) === slotA ? slotB : slotA;
       symlinkSync(inactive, join(parent, staging));
       const beforeInspection = tree(parent);
