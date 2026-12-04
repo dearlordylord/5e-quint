@@ -550,31 +550,37 @@ module unitFeatureProcedureProfilesInductive {
 
   action doArcheryAttackRollBonus = {
     nondet weaponCategory = Set(RangedWeaponCategory, MeleeWeaponCategory).oneOf()
-    match resolveArcheryAttackRoll({
+    val result = match resolveArcheryAttackRoll({
       weaponCategory: weaponCategory,
       criticalTier: StandardCriticalTier,
       baseAttackRollTotal: 14,
       targetArmorClass: 16,
       naturalD20: 10,
     }) {
-      | InvalidArcheryAttackRoll => false
-      | ArcheryAttackRollResolved(result) => all {
-          qLastDamageAmount' = result.bonus,
-          qLastArmorClass' = result.effectiveAttackRollTotal,
-          qFeatureUsesRemaining' = qFeatureUsesRemaining,
-          qFeatureMaximumUses' = qFeatureMaximumUses,
-          qActionSurgeGrant' = qActionSurgeGrant,
-          qRageOccurrence' = qRageOccurrence,
-          qInterruptedConcentration' = qInterruptedConcentration,
-          qReactorConcentration' = qReactorConcentration,
-          qRecklessOccurrence' = qRecklessOccurrence,
-          qAttackRollMadeThisTurn' = qAttackRollMadeThisTurn,
-          qSneakAttackUsedThisTurn' = qSneakAttackUsedThisTurn,
-          qFrenzyUsedThisTurn' = qFrenzyUsedThisTurn,
-          qWeaponDamageDiceRollChoiceUsedThisTurn' = qWeaponDamageDiceRollChoiceUsedThisTurn,
-          qAttackRollMissToHitReplacementUsedSinceTurnStart' = qAttackRollMissToHitReplacementUsedSinceTurnStart,
-          recordTurn(qTurn),
+      | InvalidArcheryAttackRoll => { admitted: false, bonus: 0, effectiveAttackRollTotal: 14 }
+      | ArcheryAttackRollResolved(roll) => {
+          admitted: true,
+          bonus: roll.bonus,
+          effectiveAttackRollTotal: roll.effectiveAttackRollTotal,
         }
+    }
+    all {
+      result.admitted,
+      qLastDamageAmount' = result.bonus,
+      qLastArmorClass' = result.effectiveAttackRollTotal,
+      qFeatureUsesRemaining' = qFeatureUsesRemaining,
+      qFeatureMaximumUses' = qFeatureMaximumUses,
+      qActionSurgeGrant' = qActionSurgeGrant,
+      qRageOccurrence' = qRageOccurrence,
+      qInterruptedConcentration' = qInterruptedConcentration,
+      qReactorConcentration' = qReactorConcentration,
+      qRecklessOccurrence' = qRecklessOccurrence,
+      qAttackRollMadeThisTurn' = qAttackRollMadeThisTurn,
+      qSneakAttackUsedThisTurn' = qSneakAttackUsedThisTurn,
+      qFrenzyUsedThisTurn' = qFrenzyUsedThisTurn,
+      qWeaponDamageDiceRollChoiceUsedThisTurn' = qWeaponDamageDiceRollChoiceUsedThisTurn,
+      qAttackRollMissToHitReplacementUsedSinceTurnStart' = qAttackRollMissToHitReplacementUsedSinceTurnStart,
+      recordTurn(qTurn),
     }
   }
 
