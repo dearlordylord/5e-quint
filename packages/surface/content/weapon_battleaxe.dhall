@@ -23,7 +23,7 @@ let weapon =
       , name = "Battleaxe"
       , category = "martial"
       , usage = "melee"
-      , provenance = { kind = "srd-5.2.1", section = "Equipment#Weapons" }
+      , provenance = { kind = "srd-5.2.1", section = "equipment.md:250-255" }
 
       , damage =
         { kind = "dice"

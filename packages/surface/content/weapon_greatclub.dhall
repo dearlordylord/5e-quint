@@ -23,7 +23,7 @@ let weapon =
       , name = "Greatclub"
       , category = "simple"
       , usage = "melee"
-      , provenance = { kind = "srd-5.2.1", section = "Equipment#Weapons" }
+      , provenance = { kind = "srd-5.2.1", section = "equipment.md:148-153" }
 
       , damage =
         { kind = "dice"
