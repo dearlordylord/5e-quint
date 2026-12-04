@@ -1764,8 +1764,8 @@
                     "itemName": "Shield"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Sickle"
+                    "kind": "unit_ref",
+                    "unitId": "weapon_sickle"
                   },
                   {
                     "kind": "draft_owned_item",
@@ -4605,8 +4605,8 @@
                     "itemName": "Leather Armor"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Sickle"
+                    "kind": "unit_ref",
+                    "unitId": "weapon_sickle"
                   },
                   {
                     "kind": "draft_owned_item",
@@ -34443,6 +34443,32 @@
               "section": "equipment.md:305-312"
             },
             "rulesExcerpt": "<tr>\n      <td>Longsword</td>\n      <td>1d8 Slashing</td>\n      <td>Versatile (1d10)</td>\n      <td>Sap</td>\n      <td>3 lb.</td>\n      <td>15 GP</td>\n    </tr>"
+          },
+          {
+            "id": "weapon_sickle",
+            "name": "Sickle",
+            "kind": "weapon",
+            "category": "simple",
+            "usage": "melee",
+            "damage": {
+              "kind": "dice",
+              "dice": 1,
+              "dieSize": 4,
+              "damageType": "slashing"
+            },
+            "properties": [
+              {
+                "kind": "light"
+              }
+            ],
+            "masteryUnitId": "mastery_nick",
+            "weightPounds": 2,
+            "costGp": 1,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "equipment.md:195-202"
+            },
+            "rulesExcerpt": "<tr>\n      <td>Sickle</td>\n      <td>1d4 Slashing</td>\n      <td>Light</td>\n      <td>Nick</td>\n      <td>2 lb.</td>\n      <td>1 GP</td>\n    </tr>"
           },
           {
             "id": "weapon_spear",
@@ -106195,8 +106221,8 @@
                     "itemName": "Shield"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Sickle"
+                    "kind": "unit_ref",
+                    "unitId": "weapon_sickle"
                   },
                   {
                     "kind": "draft_owned_item",
@@ -109036,8 +109062,8 @@
                     "itemName": "Leather Armor"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Sickle"
+                    "kind": "unit_ref",
+                    "unitId": "weapon_sickle"
                   },
                   {
                     "kind": "draft_owned_item",
@@ -113287,6 +113313,13 @@
             },
             {
               "code": "dangling-authored-dependency",
+              "path": "$.units[3].startingEquipment[0].items[2].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_sickle",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
               "path": "$.units[4].featureGrants[0].unitId",
               "targetKind": "unit",
               "targetId": "fighter_fighting_style",
@@ -113753,6 +113786,13 @@
               "targetKind": "unit",
               "targetId": "warlock_ability_score_improvement_l4",
               "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[10].startingEquipment[0].items[1].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_sickle",
+              "relation": "item-reference"
             },
             {
               "code": "dangling-authored-dependency",
@@ -114902,6 +114942,13 @@
             },
             {
               "code": "dangling-authored-dependency",
+              "path": "$.units[10].startingEquipment[0].items[1].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_sickle",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
               "path": "$.units[11].featureGrants[0].unitId",
               "targetKind": "unit",
               "targetId": "wizard_ritual_adept",
@@ -115298,6 +115345,13 @@
               "targetKind": "unit",
               "targetId": "druid_ability_score_improvement_l4",
               "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[3].startingEquipment[0].items[2].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_sickle",
+              "relation": "item-reference"
             },
             {
               "code": "dangling-authored-dependency",

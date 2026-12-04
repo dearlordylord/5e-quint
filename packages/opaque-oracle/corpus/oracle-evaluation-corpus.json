@@ -2844,6 +2844,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -3146,6 +3152,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -3676,6 +3688,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -4193,6 +4211,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -4666,6 +4690,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -5098,6 +5128,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -5489,6 +5525,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -5844,6 +5886,12 @@
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
                     }
                   },
                   {
@@ -8922,6 +8970,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -9224,6 +9278,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -9754,6 +9814,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -10271,6 +10337,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -10744,6 +10816,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -11176,6 +11254,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -11567,6 +11651,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -11922,6 +12012,12 @@
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
                     }
                   },
                   {
@@ -14639,6 +14735,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -14941,6 +15043,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -15471,6 +15579,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -15988,6 +16102,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -16461,6 +16581,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -16893,6 +17019,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -17284,6 +17416,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -17639,6 +17777,12 @@
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
                     }
                   },
                   {
@@ -20457,6 +20601,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -20759,6 +20909,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -21289,6 +21445,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -21806,6 +21968,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -22279,6 +22447,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -22711,6 +22885,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -23102,6 +23282,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -23457,6 +23643,12 @@
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
                     }
                   },
                   {
@@ -26039,6 +26231,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -26341,6 +26539,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -26871,6 +27075,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -27388,6 +27598,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -27861,6 +28077,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -28293,6 +28515,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -28684,6 +28912,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -29039,6 +29273,12 @@
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
                     }
                   },
                   {
@@ -31852,6 +32092,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -32154,6 +32400,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -32684,6 +32936,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -33201,6 +33459,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -33674,6 +33938,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -34106,6 +34376,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -34497,6 +34773,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -34852,6 +35134,12 @@
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
                     }
                   },
                   {
@@ -37667,6 +37955,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -37969,6 +38263,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -38499,6 +38799,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -39016,6 +39322,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -39489,6 +39801,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -39921,6 +40239,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -40312,6 +40636,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -40667,6 +40997,12 @@
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
                     }
                   },
                   {
@@ -43554,6 +43890,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -43856,6 +44198,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -44386,6 +44734,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -44903,6 +45257,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -45376,6 +45736,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -45808,6 +46174,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -46199,6 +46571,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -46554,6 +46932,12 @@
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
                     }
                   },
                   {
@@ -49521,6 +49905,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -49823,6 +50213,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -50353,6 +50749,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -50870,6 +51272,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -51343,6 +51751,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -51775,6 +52189,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -52166,6 +52586,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -52521,6 +52947,12 @@
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
                     }
                   },
                   {
@@ -55465,6 +55897,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -55767,6 +56205,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -56297,6 +56741,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -56814,6 +57264,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -57287,6 +57743,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -57719,6 +58181,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -58110,6 +58578,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -58465,6 +58939,12 @@
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
                     }
                   },
                   {
