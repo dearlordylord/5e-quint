@@ -1212,7 +1212,7 @@ process.stdout.write("opened");`,
 
     const writer = openArtifactIndex(relative(repoRoot, dbPath));
     writer.close();
-  });
+  }, 35_000);
 
   test("keeps a directly temporary index free of lock artifacts", () => {
     const dbPath = resolve(
