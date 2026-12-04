@@ -138,7 +138,13 @@ it.skipIf(process.platform !== "linux")(
 
       const generated = await launch(
         "pnpm",
-        ["--silent", "generate:surface-publication", "--store-parent", parent],
+        [
+          "--silent",
+          "surface:publication",
+          "generate",
+          "--store-parent",
+          parent,
+        ],
         process.env,
       ).result;
       expect(generated.code, generated.stderr).toBe(0);

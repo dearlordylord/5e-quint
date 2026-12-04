@@ -6,6 +6,7 @@
     "check-srd-stat-block-catalog.test.ts",
     "check-srd-stat-block-aggregate.test.ts",
     "verify-surface-publication-delta.ts",
+    "generate-surface-publication.ts",
     "surface-publication-cli.ts",
     "surface-publication-cli.test.ts",
     "generate-srd-unit-aggregate.ts",

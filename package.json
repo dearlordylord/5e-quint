@@ -48,7 +48,7 @@
     "check:surface-publication-self-test:body": "scripts/assert-resource-lock.sh broad && pnpm exec vitest run scripts/surface-publication-cli.test.ts scripts/check-surface-content-json-sync.test.ts scripts/srd-unit-aggregate.test.ts scripts/srd-stat-block-aggregate.test.ts scripts/srd521-stat-block-parity.test.ts scripts/check-srd-stat-block-aggregate.test.ts scripts/check-srd-stat-block-catalog.test.ts --pool=threads --maxWorkers=1",
     "generate:surface-unit-aggregate": "pnpm exec tsx scripts/generate-srd-unit-aggregate.ts",
     "generate:surface-stat-block-aggregate": "pnpm exec tsx scripts/generate-srd-stat-block-aggregate.ts",
-    "generate:surface-publication": "pnpm surface:publication generate",
+    "generate:surface-publication": "pnpm generate:surface-unit-aggregate && pnpm generate:surface-stat-block-aggregate && pnpm exec tsx scripts/generate-surface-publication.ts && pnpm --filter @dnd/surface generate:mushroom-publication",
     "surface:publication": "pnpm exec tsx scripts/surface-publication-cli.ts",
     "generate:stat-block-procedure-pressure": "pnpm exec tsx scripts/stat-block-procedure-pressure.ts --write",
     "generate:stat-block-execution-reconciliation": "node scripts/stat-block-execution-reconciliation.cjs --write",

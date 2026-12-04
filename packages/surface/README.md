@@ -403,35 +403,18 @@ deterministic generation without changing the store. `recover` validates
 ownership and clears interrupted work. `read` emits one JSON object with both
 members' exact bytes as base64 strings.
 
-The checked-in pair serves as the release and test snapshot. Run the
-following from the repository root to regenerate the input aggregates,
-publish the SRD pair, export it to the checkout, and regenerate the separate
-Mushroom projection.
+From the repository root, publish to a separate live store:
 
 ```sh
-store=.output/srd-publication
-snapshot=$(mktemp -d)
-mkdir -p "$store"
-pnpm generate:surface-unit-aggregate
-pnpm generate:surface-stat-block-aggregate
-pnpm generate:surface-publication --store-parent "$store"
-pnpm surface:publication check --store-parent "$store"
-pnpm --silent surface:publication read --store-parent "$store" > "$snapshot/pair.json"
-node --input-type=module - "$snapshot" <<'NODE'
-import { readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
-const directory = process.argv[2];
-const { aggregate, schema } = JSON.parse(readFileSync(join(directory, "pair.json"), "utf8"));
-writeFileSync(join(directory, "srd-surface.json"), Buffer.from(aggregate, "base64"));
-writeFileSync(join(directory, "srd-surface.schema.json"), Buffer.from(schema, "base64"));
-NODE
-cp "$snapshot/srd-surface.json" "$snapshot/srd-surface.schema.json" packages/surface/publication/
-pnpm --filter @dnd/surface generate:mushroom-publication
-pnpm check:surface-content-publication
+mkdir -p .output/srd-publication
+pnpm surface:publication generate --store-parent .output/srd-publication
 ```
 
-The final check uses the native Dhall toolchain and compares the checked-in
-pair to the same generator. It can run independently of the live store.
+Regenerate the checked-in release and test snapshot with
+`pnpm generate:surface-publication`. It updates the input aggregates, the
+SRD pair, and the Mushroom projection without using the live store.
+`pnpm check:surface-content-publication` verifies the checked-in snapshot
+with the native Dhall toolchain.
 
 Generate the review trace from the compiled JSON:
 
