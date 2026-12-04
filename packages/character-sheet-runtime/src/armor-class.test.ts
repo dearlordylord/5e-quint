@@ -2,6 +2,7 @@
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SRDINV91B barbarian_unarmored_defense monk_unarmored_defense
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L13UG-A15 sorcerer_draconic_resilience
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
+import { baseArmorClassValue } from "@dnd/shared-algebras/armor-class-algebra";
 import { Option } from "effect";
 import { describe, expect, test } from "vitest";
 import {
@@ -64,6 +65,32 @@ describe("Character Sheet runtime / armor class", () => {
       sourceUnitId: authoredUnitId("barbarian_unarmored_defense"),
     });
     expect(currentArmorClass(state)).toBe(15);
+  });
+
+  test("adds the trained Shield bonus to a zero Barbarian Armor Class base", () => {
+    const build = {
+      ...armorClassBuild({ startingClass: "class_barbarian", shield: true }),
+      abilityScores: expectSuccess(
+        abilityScoreAssignment({
+          str: 10,
+          dex: 1,
+          con: 1,
+          int: 10,
+          wis: 10,
+          cha: 10,
+        }),
+      ),
+    };
+    const state = requireSuccess(
+      characterSheetArmorClassState({ build, unitLibrary }),
+    );
+
+    expect(state.base).toMatchObject({
+      source: "unarmored_defense",
+      sourceUnitId: authoredUnitId("barbarian_unarmored_defense"),
+    });
+    expect(baseArmorClassValue(state)).toBe(0);
+    expect(currentArmorClass(state)).toBe(2);
   });
 
   test(draconicResilienceArmorClassProjectionTestName, () => {

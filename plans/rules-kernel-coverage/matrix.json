@@ -3448,7 +3448,8 @@
       "profiles": ["character-sheet.armor-class-base-formula"],
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/armor-class-base.qnt",
-        "packages/character-sheet-runtime/character-sheet-armor-class-base-selected-identity.mbt.qnt"
+        "packages/character-sheet-runtime/character-sheet-armor-class-base-selected-identity.mbt.qnt",
+        "packages/shared-algebras/proofs/rule-core/armor-class-base-examples.qnt"
       ],
       "runtime": "character-sheet",
       "runtimeOwners": [
@@ -12299,6 +12300,12 @@
       "role": "semantic-core"
     },
     {
+      "evidence": "Executable closed examples verify a zero Unarmored Defense base with a trained Shield and preserve the legality boundary for a nonpositive total and a zero heavy-armor base.",
+      "obligationIds": ["SHEET.ARMOR_CLASS.BASE_FORMULA_CHOICE"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/armor-class-base-examples.qnt",
+      "role": "proof-only"
+    },
+    {
       "evidence": "packages/character-sheet-runtime/character-sheet-armor-class-base-selected-identity.mbt.qnt is a bounded replay owner for Character Sheet Armor Class parity evidence; the reusable semantics live in packages/shared-algebras/proofs/rule-core/armor-class-base.qnt.",
       "obligationIds": ["SHEET.ARMOR_CLASS.BASE_FORMULA_CHOICE"],
       "ownerPath": "packages/character-sheet-runtime/character-sheet-armor-class-base-selected-identity.mbt.qnt",
@@ -17154,6 +17161,11 @@
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/ammunition-lifecycle.qnt",
       "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/armor-class-base-examples.qnt",
+      "role": "proof-only"
     },
     {
       "classification": "qnt-owner-role",

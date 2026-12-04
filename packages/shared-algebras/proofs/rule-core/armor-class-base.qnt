@@ -53,20 +53,28 @@ module armorClassBase {
         if (data.wieldingShield and data.shieldTraining) data.bonus else 0
     }
 
-  pure def currentArmorClass(facts: ArmorClassFacts): int = {
-    val total = facts.bonuses.foldl(baseArmorClassValue(facts), (armorClass, bonus) =>
+  pure def armorClassWithBonuses(facts: ArmorClassFacts): int =
+    facts.bonuses.foldl(baseArmorClassValue(facts), (armorClass, bonus) =>
       armorClass + armorClassBonusValue(bonus)
     )
+
+  pure def currentArmorClass(facts: ArmorClassFacts): int = {
+    val total = armorClassWithBonuses(facts)
     if (total < 1) 1 else total
   }
 
   pure def legalArmorClassFacts(facts: ArmorClassFacts): bool = all {
-    baseArmorClassValue(facts) > 0,
+    match facts.baseSource {
+      | AbilitySumArmorClassBase(_) => baseArmorClassValue(facts) >= 0
+      | LightDexArmorClassBase(_) => baseArmorClassValue(facts) > 0
+      | MediumDexMax2ArmorClassBase(_) => baseArmorClassValue(facts) > 0
+      | HeavyFixedArmorClassBase(_) => baseArmorClassValue(facts) > 0
+    },
     facts.bonuses.foldl(true, (legal, bonus) =>
       legal and match bonus {
         | ShieldArmorClassBonus(data) => data.bonus >= 0
       }
     ),
-    currentArmorClass(facts) > 0,
+    armorClassWithBonuses(facts) > 0,
   }
 }
