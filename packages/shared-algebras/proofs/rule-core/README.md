@@ -87,7 +87,7 @@ Out of scope for QCORE2:
 - ordinary healing spells/features beyond the natural-20 Death Saving Throw
   result;
 - positive-HP Knock Out lifecycle;
-- Stable 1d4-hour recovery;
+- [Stable recovery after 1d4 hours](#stable-recovery-after-1d4-hours);
 - damage type Resistance, Vulnerability, and Immunity;
 - broad battle action sequencing.
 
@@ -120,13 +120,27 @@ Out of scope for QCORE3:
 
 - damage type Resistance, Vulnerability, and Immunity;
 - attack roll and melee eligibility facts for choosing Knock Out;
-- Stable 1d4-hour recovery;
+- [Stable recovery after 1d4 hours](#stable-recovery-after-1d4-hours);
 - broad battle action sequencing.
 
 `hit-point-recovery-examples.qnt` contains concrete SRD example checks.
 `hit-point-recovery-inductive.qnt` is the owned proof machine and shallow
 composition check with QCORE1/QCORE2. Its `step` action records the branch
 budget near the `any` action.
+
+## Stable recovery after 1d4 hours
+
+[SRD 5.2.1, Stabilizing a Character](../../../../.references/srd-5.2.1/playing-the-game.md#stabilizing-a-character)
+states that a Stable creature that isn't healed regains 1 Hit Point after 1d4
+hours. [`stable-recovery.qnt`](stable-recovery.qnt) takes the d4 result and
+elapsed time of the current uninterrupted Stable interval. It checks the
+Zero-HP Lifecycle and uses Hit Point Recovery to regain the Hit Point and end
+Unconsciousness from the zero-HP lifecycle.
+
+[`stable-recovery-examples.qnt`](stable-recovery-examples.qnt) checks the
+timing of each d4 result and composes the rule with damage and healing. The
+caller supplies elapsed time and the roll. The Character Sheet owns when to
+request that roll.
 
 ## QCORE4: Damage Component Adjustments
 
