@@ -114,6 +114,14 @@ module attackDamageCompositionExamples {
     }
   }
 
+  run test_negative_adjusted_attack_total_is_a_miss = {
+    val roll = { naturalD20: 2, total: -1, armorClass: 10, criticalThreshold: 20 }
+    all {
+      assert(legalAttackRollProcedureFacts(roll)),
+      assert(resolveAttackRoll(roll) == Miss),
+    }
+  }
+
   run test_natural_one_misses_regardless_of_total = {
     val outcome = resolveAttackRoll({
       naturalD20: 1,

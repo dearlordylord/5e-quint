@@ -39,6 +39,25 @@ module rangedCreatureCantripCastExamples {
     ...poisonSprayAtRangeLimit, distanceFeet: 120, damageDice: [10],
   }
 
+  run test_negative_adjusted_cantrip_attack_spends_action_without_damage = {
+    val spellcasting = initialSpellcastingProcedureState
+    Set(
+      { profile: PoisonSprayCreatureCantrip, facts: poisonSprayAtRangeLimit },
+      { profile: FireBoltCreatureCantrip, facts: fireBoltAtRangeLimit },
+    ).forall(example => assert(match resolveRangedCreatureCantripCast(
+      spellcasting, example.profile, {
+        ...example.facts, naturalD20: 2, attackTotal: -1, damageDice: [],
+      }
+    ) {
+      | RejectedRangedCreatureCantripCast => false
+      | ResolvedRangedCreatureCantripCast(cast) => all {
+          cast.attackOutcome == Miss,
+          cast.targetVitals == example.facts.targetVitals,
+          cast.spellcasting.turn == { ...spellcasting.turn, actionQuota: ActionSpent },
+        }
+    }))
+  }
+
   run test_ranged_creature_cantrip_cast_derives_all_damage_tiers = {
     val spellcasting = initialSpellcastingProcedureState
     val scenarios = Set(
