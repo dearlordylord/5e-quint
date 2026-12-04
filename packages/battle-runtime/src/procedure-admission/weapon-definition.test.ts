@@ -268,7 +268,7 @@ describe("weapon definition admission", () => {
       admitWeaponDefinition({ weapon, unitCatalog: unitLibrary }),
     ).toMatchObject({
       tag: "admitted",
-      masterySupport: "unsupported",
+      masterySupport: "supported",
       facts: {
         category: "martial",
         usage: "melee",

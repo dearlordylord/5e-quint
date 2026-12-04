@@ -118,7 +118,7 @@ type BattleSuppressionActiveEffectKind =
   | "spellObjectContactDamage"
   | "spatialMeleeSpellAttackProxy";
 
-type BattleSpellLightEmitterRef = {
+type BattleSpellIlluminationEmitterRef = {
   readonly kind: "spellLightEmitter";
   readonly effectRef: BattleEffectExecutionRef;
 };
@@ -132,11 +132,11 @@ type BattleOngoingSpellActiveEffectRef<
 };
 
 export type BattleMagicSuppressionOngoingSpellEffectRef =
-  | BattleSpellLightEmitterRef
+  | BattleSpellIlluminationEmitterRef
   | BattleOngoingSpellActiveEffectRef<BattleSuppressionActiveEffectKind>;
 
 export type BattleOngoingSpellOccurrenceRef =
-  | BattleSpellLightEmitterRef
+  | BattleSpellIlluminationEmitterRef
   | BattleOngoingSpellActiveEffectRef<
       BattleSuppressionActiveEffectKind | "spellEndTargetState"
     >;

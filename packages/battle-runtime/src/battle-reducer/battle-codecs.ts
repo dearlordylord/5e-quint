@@ -1661,7 +1661,7 @@ const BattleLightEmitterAttachmentSchema = Schema.Union([
   }),
 ]);
 
-const BattleOngoingSpellLightEmitterRefSchema = Schema.Struct({
+const BattleOngoingSpellIlluminationEmitterRefSchema = Schema.Struct({
   kind: Schema.Literal("spellLightEmitter"),
   effectRef: BattleEffectExecutionRef,
 });
@@ -1674,7 +1674,7 @@ const BattleOngoingSpellActiveEffectRefFields = {
   effectRef: BattleEffectExecutionRef,
 };
 const BattleMagicSuppressionOngoingSpellEffectRefSchema = Schema.Union([
-  BattleOngoingSpellLightEmitterRefSchema,
+  BattleOngoingSpellIlluminationEmitterRefSchema,
   Schema.Struct({
     ...BattleOngoingSpellActiveEffectRefFields,
     activeEffectKind: Schema.Literals(BattleMagicSuppressionActiveEffectKinds),
@@ -1688,11 +1688,11 @@ const BattleOngoingSpellActiveEffectRefSchema = Schema.Struct({
   ]),
 });
 const BattleOngoingSpellOccurrenceRefSchema = Schema.Union([
-  BattleOngoingSpellLightEmitterRefSchema,
+  BattleOngoingSpellIlluminationEmitterRefSchema,
   BattleOngoingSpellActiveEffectRefSchema,
 ]);
 const BattleOngoingSpellEffectRefSchema = Schema.Union([
-  BattleOngoingSpellLightEmitterRefSchema,
+  BattleOngoingSpellIlluminationEmitterRefSchema,
   BattleOngoingSpellActiveEffectRefSchema,
   Schema.Struct({
     kind: Schema.Literal("magicSuppressionEmanation"),
