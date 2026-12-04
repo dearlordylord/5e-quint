@@ -453,7 +453,7 @@ function openSpellAttackSequencePartHitWindow(input: {
   readonly attackRolledState: SpellAttackSequenceActInput["input"]["state"];
   readonly target: BattleCreatureState;
   readonly effectiveAttackRoll: Extract<
-    ReturnType<typeof attackRollAfterRollDecisions>,
+    ReturnType<typeof spellAttackRollAfterRollDecisions>,
     { tag: "resolved" }
   >["roll"];
   readonly spellMarkedDamageRiders: ReturnType<typeof activeMarkedDamageRiders>;
