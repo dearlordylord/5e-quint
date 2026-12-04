@@ -9,6 +9,7 @@ import {
   initiativeScore,
   startBattle,
   combatantId,
+  characterId,
   discoverBattleActs,
   resolveBattleRuntimeSubject,
 } from "@dnd/battle-runtime";
@@ -35,11 +36,12 @@ import {
 import { resourceCount, spellSlotLevel } from "@dnd/shared/types";
 import { unitId } from "@dnd/shared/game-facts";
 import { srdStatBlockCatalog } from "@dnd/surface/surface/stat-block-catalog";
-import { Result } from "effect";
+import { Option, Result } from "effect";
 import { expect } from "vitest";
 
 import { defineSelectedIdentityReplayWitness } from "../../battle-runtime/src/selected-identity-witness.test-support.ts";
 import {
+  battleCreatureInitFromCharacterBuild,
   characterSheetBattleInit,
   settleCharacterSheetFromBattle,
 } from "./index.ts";
@@ -70,6 +72,55 @@ function castAndRecoverWithNaturalRecovery() {
       `Expected legal level-six Druid: ${JSON.stringify(finalized)}`,
     );
   }
+  const buildEntry = {
+    combatantId: actorId,
+    characterId: characterId("character:natural-recovery"),
+    displayName: "Land Druid",
+    build: finalized.build,
+    initiative: initiativeScore(20),
+    ammunitionStocks: [],
+    resourceExpenditures: [],
+    unitLibrary,
+  };
+  expect(battleCreatureInitFromCharacterBuild(buildEntry)).toMatchObject({
+    _tag: "Failure",
+    failure: {
+      message:
+        "Natural Recovery requires a retained Circle Spells land choice.",
+    },
+  });
+  expect(
+    battleCreatureInitFromCharacterBuild({
+      ...buildEntry,
+      druidCircleLand: { land: "arid" },
+      unitLibrary: {
+        getUnit: (id) =>
+          id === unitId("blur") ? Option.none() : unitLibrary.getUnit(id),
+        listUnits: () => unitLibrary.listUnits(),
+        requireUnit: (id) => unitLibrary.requireUnit(id),
+      },
+    }),
+  ).toMatchObject({
+    _tag: "Failure",
+    failure: { message: expect.stringContaining("blur") },
+  });
+
+  expect(
+    battleCreatureInitFromCharacterBuild({
+      ...buildEntry,
+      druidCircleLand: { land: "arid" },
+      unitLibrary: {
+        getUnit: (id) =>
+          unitLibrary.getUnit(id === unitId("blur") ? druidUnitId : id),
+        listUnits: () => unitLibrary.listUnits(),
+        requireUnit: (id) => unitLibrary.requireUnit(id),
+      },
+    }),
+  ).toMatchObject({
+    _tag: "Failure",
+    failure: { message: "Expected spell Unit: blur" },
+  });
+
   const druid = characterSheet({
     characterIdText: "character:natural-recovery",
     combatantId: actorId,
