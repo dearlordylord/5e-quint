@@ -223,6 +223,8 @@ function projectMechanicalHole(hole: BattleHole): BattleMechanicalHole {
         projectHoleWithoutPresentationLabel(value),
       compelledDropPosition: (value) =>
         projectHoleWithoutPresentationLabel(value),
+      consumableHealingRecipient: (value) =>
+        projectHoleWithoutPresentationLabel(value),
       weaponDropPosition: (value) => projectHoleWithoutPresentationLabel(value),
       helpAttackAllyDecision: (value) =>
         projectHoleWithoutPresentationLabel(value),

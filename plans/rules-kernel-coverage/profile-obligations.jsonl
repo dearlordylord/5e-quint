@@ -224,3 +224,4 @@
 {"profileId":"spell.invocation-siphoning-attack-repeat","obligationIds":["BATTLE.SPELL.SIPHONING_ATTACK_REPEAT"]}
 {"profileId":"unit-feature.marked-secondary-damage","obligationIds":["BATTLE.FEATURE.MARKED_SECONDARY_DAMAGE"]}
 {"profileId":"unit-feature.spell-concentration-damage-protection","obligationIds":["BATTLE.FEATURE.SPELL_CONCENTRATION_DAMAGE_PROTECTION"]}
+{"profileId":"magic-item.owned-consumable-healing","obligationIds":["BATTLE.ITEM.OWNED_CONSUMABLE_HEALING"]}

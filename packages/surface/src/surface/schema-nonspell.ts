@@ -5636,7 +5636,7 @@ export const CompositeMagicItemMechanicsSchema: CompositeMagicItemMechanicsCodec
 const ItemChargeCountSchema = PositiveIntegerSchema.check(
   Schema.isLessThanOrEqualTo(Number.MAX_SAFE_INTEGER),
 );
-const ItemChargeHealingAmountSchema = Schema.Struct({
+const ItemRolledHealingAmountSchema = Schema.Struct({
   kind: Schema.Literal("fixed"),
   expr: Schema.Struct({
     dice: ItemChargeCountSchema,
@@ -5692,7 +5692,7 @@ const ItemChargeActivationSchema = Schema.Struct({
     effects: Schema.NonEmptyArray(
       Schema.Struct({
         ...HealHitPointsEffectSchema.fields,
-        amount: ItemChargeHealingAmountSchema,
+        amount: ItemRolledHealingAmountSchema,
         target: Schema.Literal("self"),
       }),
     ),
@@ -5732,10 +5732,22 @@ export const SharedChargePoolMagicItemMechanicsSchema = Schema.Struct({
   }),
 );
 
+export const ConsumableHealingMagicItemMechanicsSchema = Schema.Struct({
+  family: Schema.Literal("consumable_healing"),
+  activationCost: Schema.Struct({ kind: Schema.Literal("bonus_action") }),
+  recipient: Schema.Struct({
+    kind: Schema.Literal("drink_or_administer"),
+    administerRangeFeet: Schema.Literal(5),
+    requirement: Schema.Literal("swallow"),
+  }),
+  amount: ItemRolledHealingAmountSchema,
+});
+
 const magicItemMechanicsMembers = codecMembers(
   MagicItemComponentMechanicsSchema,
   CompositeMagicItemMechanicsSchema,
   SharedChargePoolMagicItemMechanicsSchema,
+  ConsumableHealingMagicItemMechanicsSchema,
 );
 type MagicItemMechanicsCodec = Schema.Union<typeof magicItemMechanicsMembers>;
 export type MagicItemMechanics = Schema.Schema.Type<MagicItemMechanicsCodec>;

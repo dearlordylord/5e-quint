@@ -66,6 +66,7 @@ const MIXED_SURFACE_EXECUTION_SAFE_SYMBOLS = new Map([
       "D20_TEST_DIE_MINIMUM_FACE",
       "ClassNameSchema",
       "CastingTimeSchema",
+      "ConsumableHealingMagicItemMechanicsSchema",
       "DamageTypeSchema",
       "DcSourceSchema",
       "DiceExprSchema",
@@ -1124,6 +1125,10 @@ function runSelfTests() {
     );
     assertSurfaceImportRequiresAdmission(
       'import { HELD_ITEM_LAST_CHARGE_DESTRUCTION, ItemChargeActivationIdSchema, SharedChargePoolMagicItemMechanicsSchema } from "@dnd/surface/surface/schema";\n',
+      false,
+    );
+    assertSurfaceImportRequiresAdmission(
+      'import { ConsumableHealingMagicItemMechanicsSchema } from "@dnd/surface/surface/schema";',
       false,
     );
     assertSurfaceImportRequiresAdmission(

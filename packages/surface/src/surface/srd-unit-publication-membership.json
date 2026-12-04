@@ -492,6 +492,7 @@
     "weapon_trident",
     "weapon_war_pick",
     "weapon_battleaxe",
-    "weapon_warhammer"
+    "weapon_warhammer",
+    "potion_of_healing"
   ]
 }

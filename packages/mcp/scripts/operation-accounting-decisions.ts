@@ -1099,6 +1099,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.admittedSubject,
     ),
+    "runtimeCommand.consumeHeldHealingPotion": account(
+      "operation",
+      "runtimeCommand.consumeHeldHealingPotion",
+      at(
+        "packages/battle-runtime/src/battle-reducer/held-healing-potion.ts",
+        "resolveHeldHealingPotion",
+      ),
+      REASONS.admittedSubject,
+    ),
     "runtimeCommand.activateHeldItemCharge": account(
       "operation",
       "runtimeCommand.activateHeldItemCharge",
@@ -1938,6 +1947,15 @@ export const OPERATION_ACCOUNTING = {
     temporaryAbilityCheckRollModeActiveEffectCount: account(
       "continuation",
       "temporaryAbilityCheckRollModeActiveEffectCount",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
+    consumableHealingRecipient: account(
+      "continuation",
+      "consumableHealingRecipient",
       at(
         "packages/battle-runtime/src/battle-runtime-transaction.ts",
         "settleBattleRuntimeTransaction",

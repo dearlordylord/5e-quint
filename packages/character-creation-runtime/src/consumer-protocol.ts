@@ -189,6 +189,8 @@ export type {
 
 export {
   ownedItemChargePoolDefinition,
+  ownedConsumableHealingDefinition,
+  ownedConsumableIsIntact,
   applyOwnedItemDawnRecharge,
   discoverOwnedItemDawnRecharge,
   type CheckedDawnOccurrence,

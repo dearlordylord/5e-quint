@@ -1,3 +1,4 @@
+import { resolveHeldHealingPotion } from "./held-healing-potion.ts";
 import { resolveHeldItemChargeActivation } from "./held-item-charge-activation.ts";
 import type { BattleBlindsight } from "../battle-state-execution.ts";
 export { interruptedProcedureSubject } from "./subject-continuation-phase.ts";
@@ -1031,6 +1032,15 @@ function routeImmediateBattleSubject(
 ) {
   const subject = input.subject;
   if (subject.tag === "runtimeCommand") {
+    if (subject.command === "consumeHeldHealingPotion") {
+      return {
+        kind: "immediate",
+        result: consumeOrCloseLegendaryActionWindow(
+          subject,
+          resolveHeldHealingPotion({ ...input, subject }),
+        ),
+      } as const;
+    }
     if (subject.command === "activateHeldItemCharge") {
       return {
         kind: "immediate",

@@ -690,3 +690,4 @@
 {"unitId":"ranger_superior_hunters_prey","evidence":{"tag":"deterministic-admission-projection","taskId":"BATTLE.FEATURE.MARKED_SECONDARY_DAMAGE","ownerPath":"packages/character-battle-runtime/src/ranger-hunter-sdk.test.ts"}}
 {"unitId":"ranger_ability_score_improvement_l12","evidence":{"tag":"deterministic-admission-projection","taskId":"RANGER-12-ABILITY-SCORE-IMPROVEMENT","ownerPath":"packages/character-battle-runtime/src/ranger-hunter-sdk.test.ts"}}
 {"unitId":"ranger_relentless_hunter","evidence":{"tag":"deterministic-admission-projection","taskId":"RANGER-13-RELENTLESS-HUNTER","ownerPath":"packages/character-battle-runtime/src/ranger-hunter-sdk.test.ts"}}
+{"unitId":"potion_of_healing","evidence":{"tag":"deterministic-admission-projection","taskId":"GH599-OWNED-HEALING-POTION","ownerPath":"packages/character-battle-runtime/src/healing-potion-sdk-handoff.test.ts"}}

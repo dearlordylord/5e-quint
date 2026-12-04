@@ -7,8 +7,10 @@ import {
 } from "./battle-reducer/held-item-charge-activation.ts";
 import type {
   BattleHoleId,
+  BattleObjectCustody,
   CharacterBattleCreatureState,
 } from "./battle-state-execution.ts";
+import { heldConsumableHealingIssue } from "./held-consumable-healing.ts";
 import { heldItemChargePoolIssue } from "./held-item-charge-pool.ts";
 import {
   canonicalStructuralKey,
@@ -642,7 +644,15 @@ function retainedHeldItemIssue(
   const held = origin.selectedLoadout.heldItem;
   const pool = origin.heldItemChargePool;
   const poolIssue = heldItemChargePoolIssue(held, pool);
-  if (poolIssue !== null || held === undefined) return poolIssue;
+  const itemIssue =
+    poolIssue ??
+    heldConsumableHealingIssue(
+      held,
+      pool,
+      origin.heldConsumableHealing,
+      "retained",
+    );
+  if (itemIssue !== null || held === undefined) return itemIssue;
   return retainedHeldItemCustodyIssue(state, id, origin, held);
 }
 
@@ -652,30 +662,39 @@ function retainedHeldItemCustodyIssue(
   origin: CharacterBattleCreatureState["origin"],
   held: HeldOwnedItem,
 ): string | null {
-  const pool = origin.heldItemChargePool;
   const objectId = heldItemBattleObjectId(
     origin.execution.scopeRef,
     held.instanceId,
   );
   const custody = state.objectCustody.get(id)?.get(objectId);
-  if (pool?.disposition.kind === "destroyed") {
-    if (
-      !heldChargeDestructionOccurrenceMatches(
-        state.battleId,
-        origin,
-        held,
-        pool,
-      )
-    )
-      return "Saved Battle held item destruction has the wrong roll occurrence.";
+  const consumable = origin.heldConsumableHealing?.disposition;
+  if (consumable?.kind === "consumed")
     return retainedDestructionCustodyIssue(
       custody !== undefined,
-      pool.disposition.round > state.initiative.round,
+      consumable.round > state.initiative.round,
     );
-  }
-  return custody?.kind === "stowed"
-    ? "Saved Battle held item cannot be stowed."
-    : null;
+  return retainedHeldChargeCustodyIssue(state, origin, held, custody);
+}
+
+function retainedHeldChargeCustodyIssue(
+  state: BattleRuntimeSessionContinuation["state"],
+  origin: CharacterBattleCreatureState["origin"],
+  held: HeldOwnedItem,
+  custody: BattleObjectCustody | undefined,
+): string | null {
+  const pool = origin.heldItemChargePool;
+  if (pool?.disposition.kind !== "destroyed")
+    return custody?.kind === "stowed"
+      ? "Saved Battle held item cannot be stowed."
+      : null;
+  if (
+    !heldChargeDestructionOccurrenceMatches(state.battleId, origin, held, pool)
+  )
+    return "Saved Battle held item destruction has the wrong roll occurrence.";
+  return retainedDestructionCustodyIssue(
+    custody !== undefined,
+    pool.disposition.round > state.initiative.round,
+  );
 }
 
 function retainedDestructionCustodyIssue(
