@@ -147,6 +147,7 @@ export function selectedAttackFillSet(
           (fill.kind === "objectTargetChoice" &&
             fill.holeId === ATTACK_TARGET_HOLE_ID) ||
           (fill.kind === "attackRoll" && fill.holeId === ATTACK_ROLL_HOLE_ID) ||
+          fill === frenzyDamageTypeChoice ||
           fill === damageRoll
         ),
     );
@@ -163,6 +164,7 @@ export function selectedAttackFillSet(
       tag: "objectTarget",
       target: objectTarget,
       attackRoll,
+      frenzyDamageTypeChoice,
       damageRoll,
     };
   }

@@ -466,9 +466,7 @@
     },
     "packages/battle-runtime/src/battle-reducer/statblock-attacks.ts": {
       "module/binding:attackRollMissToHitReplacementForProcedure": 9,
-      "module/binding:eligibleAttackDamageRiders/call:attacker.origin.execution.procedureBindings.flatMap:argument-0": 10,
-      "module/binding:passiveRangedAttackRollBonus": 12,
-      "module/binding:selectedAttackDamageTypeForProfile": 9
+      "module/binding:passiveRangedAttackRollBonus": 12
     },
     "packages/battle-runtime/src/battle-reducer/triggered-reaction-spell-procedures.ts": {
       "module/binding:resolveCastTriggeredReactionSpellCommand": 26,

@@ -3,8 +3,19 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
+import { Schema } from "effect";
 import { describe, expect, test } from "vitest";
 import {
+  fighterAttackSubject,
+  fighterId,
+  fighterVsGoblinBattle,
+  goblinId,
+  longswordWeaponMasterySelections,
+  requireHole,
+  resolveBattleSubject,
+} from "./battle-runtime.test-support.ts";
+import {
+  BattleFillSchema,
   battleFillKind,
   battleHoleAcceptsFill,
   battleHoleFamilyKind,
@@ -137,6 +148,54 @@ describe("battle hole family kind vocabulary", () => {
     expect(
       battleHoleAcceptsFill(spellcastingAbilityCheckHole, unrelatedFill),
     ).toBe(false);
+  });
+
+  test("accepts an object fill only when the ordinary attack target hole opts in", () => {
+    const withoutMastery = fighterVsGoblinBattle();
+    const withMastery = fighterVsGoblinBattle({
+      weaponMasteries: longswordWeaponMasterySelections(),
+    });
+    const targetHole = (state: typeof withoutMastery) =>
+      requireHole(
+        resolveBattleSubject({
+          state,
+          subject: fighterAttackSubject(state),
+          fills: [],
+        }),
+        "targetChoice",
+      );
+    const optedIn = targetHole(withoutMastery);
+    const other = targetHole(withMastery);
+    const decodeFill = Schema.decodeUnknownSync(BattleFillSchema);
+    const objectFill = decodeFill({
+      kind: "objectTargetChoice",
+      holeId: optedIn.holeId,
+      value: "training-dummy",
+      spatialFacts: [
+        {
+          kind: "attackObjectTarget",
+          actorId: fighterId,
+          objectId: "training-dummy",
+          range: { kind: "meleeReach" },
+          attackerCanSeeObject: true,
+          cover: "none",
+          armorClass: 15,
+          damageDisposition: { kind: "hitPoints", hitPoints: 30 },
+        },
+      ],
+    });
+    const creatureFill = decodeFill({
+      kind: "targetChoice",
+      holeId: optedIn.holeId,
+      value: goblinId,
+    });
+
+    expect(optedIn.attack?.acceptsObjectTarget).toBe(true);
+    expect(other.attack?.acceptsObjectTarget).toBeUndefined();
+    expect(battleHoleAcceptsFill(optedIn, objectFill)).toBe(true);
+    expect(battleHoleAcceptsFill(other, objectFill)).toBe(false);
+    expect(battleHoleAcceptsFill(optedIn, creatureFill)).toBe(true);
+    expect(battleHoleAcceptsFill(other, creatureFill)).toBe(true);
   });
 
   test("BattleSubject mapping matches the frontier registry", () => {

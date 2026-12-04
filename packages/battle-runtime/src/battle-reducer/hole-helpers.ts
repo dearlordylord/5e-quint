@@ -155,7 +155,10 @@ export function battleHoleAcceptsFill(
   const fillKind = battleFillKind(fill);
   return (
     holeKind === fillKind ||
-    (holeKind === "spellcastingAbilityCheck" && fillKind === "abilityCheck")
+    (holeKind === "spellcastingAbilityCheck" && fillKind === "abilityCheck") ||
+    (fillKind === "objectTargetChoice" &&
+      hole.kind === "targetChoice" &&
+      hole.attack?.acceptsObjectTarget === true)
   );
 }
 
@@ -454,7 +457,9 @@ export function ordinaryObjectAttackOptionIsSupported(
         actor.origin.execution.procedureBindings.every(
           (binding) =>
             binding.procedure.kind !== "unitFeature" ||
-            binding.procedure.execution.kind !== "attackDamageRider",
+            binding.procedure.execution.kind !== "attackDamageRider" ||
+            binding.procedure.execution.trigger ===
+              "rageActiveRecklessStrengthBasedAttackFirstHit",
         ) &&
         attackRollMissToHitReplacementHolePayloadForAttacker(actor)
           .missToHitReplacements === undefined

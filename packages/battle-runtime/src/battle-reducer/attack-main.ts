@@ -5,6 +5,8 @@ import {
   resolveHeroicInspirationWeaponDamage,
 } from "./heroic-inspiration-weapon-damage.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.OUTCOME_TRIGGER BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
+import { canonicalStructuralKey } from "@dnd/shared/structural-value";
+import { subjectContinuationPhaseFor } from "./subject-continuation-phase.ts";
 import {
   withMarkedAttackDamage,
   type SettleAttackDamage,
@@ -101,6 +103,7 @@ import {
   consumeHelpAttackForAttackRoll,
   recordWeaponMasteryCleaveUsed,
   recordAttackRollOngoingFeatures,
+  recordCurrentTurnAttackRoll,
   requiredAttackRollMode,
   requiredOrdinaryObjectAttackRollMode,
   tacticalMasterAttackWithReplacement,
@@ -132,6 +135,7 @@ import {
   concentrationSavingThrowHole,
   damageLifecycleConcentrationSavingThrowFillCheck,
   damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveFillCheck,
+  recordAttackDamageUnitsUsed,
 } from "./damage-apply.ts";
 import { saveGatedConditionDamageOccurrenceKeyForHole } from "./staged-condition-repeat-save.ts";
 import { damageRelationshipDecisionFillCheck } from "./damage-relationship-decisions.ts";
@@ -263,6 +267,7 @@ import {
   attackTargetConstraint,
   eligibleAttackDamageRiders,
   frenzyDamageTypeDecision,
+  frenzyAttackDamageRiders,
   eligibleAttackDamageDieFloorProcedureRefs,
   eligibleWeaponDamageDiceRollChoiceProcedureRefs,
   recordAttackRollMissToHitReplacementUsed,
@@ -743,9 +748,17 @@ function ordinaryObjectAttackTargetIssues<
 type OrdinaryObjectAttackRollPreparation =
   | { readonly tag: "result"; readonly result: BattleResolutionResult }
   | {
+      readonly tag: "accepted";
+      readonly effectiveAttackRoll: BattleAttackRollResult;
+    }
+  | {
       readonly tag: "ready";
+      readonly roll: BattleAttackRollResult;
       readonly effectiveAttackRoll: BattleAttackRollResult;
       readonly afterRollUses: AttackRollAfterRollUses;
+      readonly activation: ReturnType<
+        typeof attackRollOngoingFeatureActivationProfile
+      >;
     };
 
 type OrdinaryObjectAttackRollContext<
@@ -782,14 +795,36 @@ function ordinaryObjectAttackRollHits<
   );
 }
 
+function ordinaryObjectAttackRollHole(
+  input: OrdinaryObjectAttackRollContext<BoundSupportedAttackActionOption>,
+  rollMode: ReturnType<typeof requiredOrdinaryObjectAttackRollMode>,
+) {
+  const { state } = input.input;
+  return attackRollHole(
+    state.combatants.get(input.attackerId),
+    input.attack,
+    rollMode,
+    attackRollOngoingFeatureActivations(state, input.attackerId, input.attack),
+  );
+}
+
 function prepareOrdinaryObjectAttackRoll<
   Attack extends BoundSupportedAttackActionOption,
 >(
   input: OrdinaryObjectAttackRollContext<Attack>,
 ): OrdinaryObjectAttackRollPreparation {
   const attackRoll = input.fillSet.attackRoll;
+  const accepted = acceptedOrdinaryObjectAttackPreparation(input);
+  if (accepted !== null) return accepted;
+  const baselineRollMode = requiredOrdinaryObjectAttackRollMode(
+    input.input.state,
+    input.attackerId,
+    input.attack,
+    input.objectFact,
+  );
   if (attackRoll === undefined) {
-    return input.fillSet.damageRoll !== undefined
+    return input.fillSet.damageRoll !== undefined ||
+      input.fillSet.frenzyDamageTypeChoice !== undefined
       ? {
           tag: "result",
           result: invalidResult(
@@ -801,29 +836,25 @@ function prepareOrdinaryObjectAttackRoll<
       : {
           tag: "result",
           result: needsHolesResult(input.input.state, input.input.subject, [
-            attackRollHole(
-              input.input.state.combatants.get(input.attackerId),
-              input.attack,
-              requiredOrdinaryObjectAttackRollMode(
-                input.input.state,
-                input.attackerId,
-                input.attack,
-                input.objectFact,
-              ),
-            ),
+            ordinaryObjectAttackRollHole(input, baselineRollMode),
           ]),
         };
   }
-  const requiredRollMode = requiredOrdinaryObjectAttackRollMode(
+  const activation = attackRollOngoingFeatureActivationProfile(
     input.input.state,
     input.attackerId,
     input.attack,
-    input.objectFact,
+    attackRoll.activatedOngoingFeatureProcedureRef,
+    false,
+  );
+  const requiredRollMode = attackRollModeWithOptionalOngoingFeature(
+    baselineRollMode,
+    activation,
   );
   const rollIssue = ordinaryObjectAttackRollIssue({
-    context: input,
     attackRoll,
     requiredRollMode,
+    activation,
   });
   if (rollIssue !== null) {
     return {
@@ -831,7 +862,6 @@ function prepareOrdinaryObjectAttackRoll<
       result: invalidResult(input.input.state, "invalidFill", rollIssue),
     };
   }
-  const attacker = input.input.state.combatants.get(input.attackerId);
   const afterRoll = attackRollAfterRollDecisions({
     state: input.input.state,
     subject: input.input.subject,
@@ -846,7 +876,7 @@ function prepareOrdinaryObjectAttackRoll<
       tag: "result",
       result: needsHolesResult(input.input.state, input.input.subject, [
         attackRollHoleAskedAfterRoll(
-          attackRollHole(attacker, input.attack, requiredRollMode),
+          ordinaryObjectAttackRollHole(input, requiredRollMode),
           afterRoll.ask,
         ),
       ]),
@@ -860,32 +890,68 @@ function prepareOrdinaryObjectAttackRoll<
   }
   return {
     tag: "ready",
+    roll: attackRoll,
     effectiveAttackRoll: afterRoll.roll,
     afterRollUses: afterRoll.uses,
+    activation,
   };
 }
 
-function ordinaryObjectAttackRollIssue<
-  Attack extends BoundSupportedAttackActionOption,
->(input: {
-  readonly context: OrdinaryObjectAttackRollContext<Attack>;
+// Direct reducer resumes carry an admitted BattleState. Public archives must
+// replay their submitted operations from a settled root and match the result.
+function acceptedOrdinaryObjectAttackPreparation(
+  context: OrdinaryObjectAttackRollContext<BoundSupportedAttackActionOption>,
+): Extract<
+  OrdinaryObjectAttackRollPreparation,
+  { readonly tag: "accepted" | "result" }
+> | null {
+  const { state, subject } = context.input;
+  const accepted = subjectContinuationPhaseFor(
+    state,
+    subject,
+  ).acceptedOrdinaryObjectAttackRoll;
+  if (accepted === undefined) return null;
+  if (
+    canonicalStructuralKey(accepted.target) !==
+      canonicalStructuralKey(context.objectFact) ||
+    canonicalStructuralKey(accepted.roll) !==
+      canonicalStructuralKey(context.fillSet.attackRoll)
+  ) {
+    return {
+      tag: "result",
+      result: invalidResult(
+        state,
+        "invalidFill",
+        "The accepted object attack target and roll cannot change while it resumes.",
+      ),
+    };
+  }
+  return { tag: "accepted", effectiveAttackRoll: accepted.effectiveRoll };
+}
+
+function ordinaryObjectAttackRollIssue(input: {
   readonly attackRoll: BattleAttackRollResult;
+  readonly activation: ReturnType<
+    typeof attackRollOngoingFeatureActivationProfile
+  >;
   readonly requiredRollMode: ReturnType<
     typeof requiredOrdinaryObjectAttackRollMode
   >;
 }): string | null {
   if (
     !attackRollResultIsValid(input.attackRoll) ||
-    input.attackRoll.activatedOngoingFeatureProcedureRef !== undefined ||
     input.attackRoll.missToHitReplacementProcedureRef !== undefined ||
     spellAttackRerollUnsupportedIssue(input.attackRoll) !== null
   ) {
     return "Object attack roll does not match the ordinary attack-roll protocol.";
   }
   if (
-    !input.context.input.state.currentTurnResources.attackRollMadeThisTurn &&
-    !attackRollModeMatches(input.attackRoll, input.requiredRollMode)
+    input.attackRoll.activatedOngoingFeatureProcedureRef !== undefined &&
+    input.activation === null
   ) {
+    return "Attack-roll ongoing feature activation is not available for this attack roll.";
+  }
+  if (!attackRollModeMatches(input.attackRoll, input.requiredRollMode)) {
     return "Attack roll mode does not match the current object attack rule.";
   }
   return null;
@@ -910,10 +976,17 @@ function resolveOrdinaryObjectAttackRoll<
   readonly objectFact: OrdinaryObjectAttackTableFact;
   readonly rollPreparation: Extract<
     OrdinaryObjectAttackRollPreparation,
-    { readonly tag: "ready" }
+    { readonly tag: "ready" | "accepted" }
   >;
   readonly targetCover: DirectTargetCover;
 }): OrdinaryObjectAttackRollOutcome {
+  if (input.rollPreparation.tag === "accepted") {
+    return {
+      tag: "hit",
+      state: input.input.state,
+      effectiveAttackRoll: input.rollPreparation.effectiveAttackRoll,
+    };
+  }
   const hit = ordinaryObjectAttackRollHits(
     input,
     input.rollPreparation.effectiveAttackRoll,
@@ -925,19 +998,18 @@ function resolveOrdinaryObjectAttackRoll<
     ),
     input.rollPreparation.afterRollUses,
   );
-  const attackRollObservedState = {
-    ...revealHidden(attackRollState, input.attackerId),
-    currentTurnResources: {
-      ...attackRollState.currentTurnResources,
-      attackRollMadeThisTurn: true,
-    },
-  };
+  const attackRollObservedState = recordCurrentTurnAttackRoll(
+    revealHidden(attackRollState, input.attackerId),
+    input.attackerId,
+    input.rollPreparation.activation,
+  );
   const attackRolledState = consumeSelfAttackRollEffects(
     attackRollObservedState,
     input.attackerId,
   );
   if (!hit) {
-    return input.fillSet.damageRoll !== undefined
+    return input.fillSet.damageRoll !== undefined ||
+      input.fillSet.frenzyDamageTypeChoice !== undefined
       ? {
           tag: "result",
           result: invalidResult(
@@ -948,10 +1020,21 @@ function resolveOrdinaryObjectAttackRoll<
         }
       : { tag: "miss", state: attackRolledState };
   }
+  const effectiveAttackRoll = input.rollPreparation.effectiveAttackRoll;
   return {
     tag: "hit",
-    state: attackRolledState,
-    effectiveAttackRoll: input.rollPreparation.effectiveAttackRoll,
+    state: {
+      ...attackRolledState,
+      subjectResolutionPhase: {
+        ...subjectContinuationPhaseFor(attackRolledState, input.input.subject),
+        acceptedOrdinaryObjectAttackRoll: {
+          target: input.objectFact,
+          roll: input.rollPreparation.roll,
+          effectiveRoll: effectiveAttackRoll,
+        },
+      },
+    },
+    effectiveAttackRoll,
   };
 }
 
@@ -967,6 +1050,31 @@ function resolveOrdinaryObjectAttackHit<
   readonly effectiveAttackRoll: BattleAttackRollResult;
   readonly spendAttackProcedure: SpendAttackProcedure<Attack>;
 }): BattleResolutionResult {
+  const frenzyDamageType = frenzyDamageTypeDecision({
+    state: input.attackRolledState,
+    attackerId: input.attackerId,
+    attack: input.attack,
+    hitWithAttackRoll: true,
+    selectedDamageType: input.fillSet.frenzyDamageTypeChoice?.value,
+  });
+  if (frenzyDamageType.tag === "decisionRequired") {
+    return needsHolesResult(input.attackRolledState, input.input.subject, [
+      frenzyDamageType.hole,
+    ]);
+  }
+  if (frenzyDamageType.tag === "invalid") {
+    return invalidResult(
+      input.input.state,
+      "invalidFill",
+      frenzyDamageType.message,
+    );
+  }
+  const attackDamageRiders = frenzyAttackDamageRiders({
+    state: input.attackRolledState,
+    attackerId: input.attackerId,
+    attack: input.attack,
+    frenzyDamageType,
+  });
   const spellWeaponDamageRiders = activeSpellWeaponDamageRiders(
     input.attackRolledState.combatants.get(input.attackerId),
     input.attack,
@@ -979,6 +1087,7 @@ function resolveOrdinaryObjectAttackHit<
     attackRolledState: input.attackRolledState,
     effectiveAttackRoll: input.effectiveAttackRoll,
     spellWeaponDamageRiders,
+    attackDamageRiders,
   });
   if (damage.tag === "resolution") return damage.result;
   const primaryDamage = damage.entries[0];
@@ -994,8 +1103,13 @@ function resolveOrdinaryObjectAttackHit<
     components: [primaryDamage, ...damage.entries.slice(1)],
     disposition: input.objectFact.damageDisposition,
   });
+  const { acceptedOrdinaryObjectAttackRoll: _acceptedRoll, ...remainingPhase } =
+    subjectContinuationPhaseFor(input.attackRolledState, input.input.subject);
   const spent = input.spendAttackProcedure(
-    input.attackRolledState,
+    recordAttackDamageUnitsUsed(
+      { ...input.attackRolledState, subjectResolutionPhase: remainingPhase },
+      attackDamageRiders,
+    ),
     input.attackerId,
     input.attack,
     { kind: "acceptedAttack" },
@@ -1037,6 +1151,7 @@ function ordinaryObjectAttackDamage<
   readonly fillSet: OrdinaryObjectAttackFillSet;
   readonly attackRolledState: BattleState;
   readonly effectiveAttackRoll: BattleAttackRollResult;
+  readonly attackDamageRiders: ReturnType<typeof frenzyAttackDamageRiders>;
   readonly spellWeaponDamageRiders: readonly SpellAttackDamageComponent[];
 }): OrdinaryObjectAttackDamage {
   const fixedDamage = fixedAttackDamageByTypeEntries(
@@ -1080,7 +1195,7 @@ function ordinaryObjectAttackDamage<
             input.attack,
             critical,
             input.effectiveAttackRoll,
-            [],
+            input.attackDamageRiders,
             input.spellWeaponDamageRiders,
           ),
         ],
@@ -1092,7 +1207,7 @@ function ordinaryObjectAttackDamage<
     input.attack,
     critical,
     input.effectiveAttackRoll,
-    [],
+    input.attackDamageRiders,
     input.spellWeaponDamageRiders,
   );
   if (Result.isFailure(damageIssue)) {

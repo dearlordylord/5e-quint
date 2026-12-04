@@ -67,6 +67,10 @@ export function acceptedSubjectReplayEvidence(
       source.acceptedD20TestFeatureDice,
     ),
     ...optionalProperty(
+      "acceptedOrdinaryObjectAttackRoll",
+      source.acceptedOrdinaryObjectAttackRoll,
+    ),
+    ...optionalProperty(
       "acceptedAttackAmmunitionSpend",
       source.acceptedAttackAmmunitionSpend,
     ),
@@ -112,6 +116,7 @@ export function stateForSubjectContinuation(
     acceptedFailedSavingThrowRerolls: _previousFailedSavingThrowRerolls,
     acceptedBardicInspirationDice: _previousBardicInspirationDice,
     acceptedD20TestFeatureDice: _previousD20TestFeatureDice,
+    acceptedOrdinaryObjectAttackRoll: _previousOrdinaryObjectAttack,
     acceptedAttackAmmunitionSpend: _previousAmmunition,
     acceptedThrownWeaponRelease: _previousThrow,
     ...phase

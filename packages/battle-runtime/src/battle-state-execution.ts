@@ -4948,6 +4948,7 @@ export type BattleAcceptedSubjectReplayEvidence = {
    * A refunded use is recorded too, so replay keeps the same choice.
    */
   readonly acceptedD20TestFeatureDice?: ReadonlyNonEmptyArray<BattleTakenD20TestFeatureDie>;
+  readonly acceptedOrdinaryObjectAttackRoll?: BattleAcceptedOrdinaryObjectAttackRoll;
   readonly acceptedAttackAmmunitionSpend?: BattleAcceptedAttackAmmunitionSpend;
   readonly acceptedThrownWeaponRelease?: BattleAcceptedThrownWeaponRelease;
 };
@@ -4963,6 +4964,15 @@ export type BattleSubjectResolutionPhase =
         { readonly kind: "movement" }
       >["movement"];
     });
+
+export type BattleAcceptedOrdinaryObjectAttackRoll = {
+  readonly target: Extract<
+    BattleTargetSpatialFact,
+    { kind: "attackObjectTarget" }
+  >;
+  readonly roll: BattleAttackRollResult;
+  readonly effectiveRoll: BattleAttackRollResult;
+};
 
 export type BattleAcceptedAttackAmmunitionSpend = {
   readonly actorId: CombatantId;
