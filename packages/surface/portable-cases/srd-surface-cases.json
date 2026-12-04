@@ -34430,6 +34430,74 @@
             "rulesExcerpt": "<td>Chain Mail</td>\n      <td>16</td>\n      <td>Str 13</td>\n      <td>Disadvantage</td>\n      <td>55 lb.</td>\n      <td>75 GP</td>\n    </tr>"
           },
           {
+            "id": "armor_ring_mail",
+            "name": "Ring Mail",
+            "kind": "armor",
+            "stealthDisadvantage": true,
+            "weightPounds": 40,
+            "costGp": 30,
+            "donDoff": {
+              "donMinutes": 10,
+              "doffMinutes": 5
+            },
+            "category": "heavy",
+            "acFormula": {
+              "kind": "heavy_fixed",
+              "ac": 14
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "equipment.md:546-553"
+            },
+            "rulesExcerpt": "<tr>\n      <td>Ring Mail</td>\n      <td>14</td>\n      <td>—</td>\n      <td>Disadvantage</td>\n      <td>40 lb.</td>\n      <td>30 GP</td>\n    </tr>"
+          },
+          {
+            "id": "armor_splint_armor",
+            "name": "Splint Armor",
+            "kind": "armor",
+            "strengthRequirement": 15,
+            "stealthDisadvantage": true,
+            "weightPounds": 60,
+            "costGp": 200,
+            "donDoff": {
+              "donMinutes": 10,
+              "doffMinutes": 5
+            },
+            "category": "heavy",
+            "acFormula": {
+              "kind": "heavy_fixed",
+              "ac": 17
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "equipment.md:562-569"
+            },
+            "rulesExcerpt": "<tr>\n      <td>Splint Armor</td>\n      <td>17</td>\n      <td>Str 15</td>\n      <td>Disadvantage</td>\n      <td>60 lb.</td>\n      <td>200 GP</td>\n    </tr>"
+          },
+          {
+            "id": "armor_plate",
+            "name": "Plate Armor",
+            "kind": "armor",
+            "strengthRequirement": 15,
+            "stealthDisadvantage": true,
+            "weightPounds": 65,
+            "costGp": 1500,
+            "donDoff": {
+              "donMinutes": 10,
+              "doffMinutes": 5
+            },
+            "category": "heavy",
+            "acFormula": {
+              "kind": "heavy_fixed",
+              "ac": 18
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "equipment.md:571-577"
+            },
+            "rulesExcerpt": "<td>Plate Armor</td>\n      <td>18</td>\n      <td>Str 15</td>\n      <td>Disadvantage</td>\n      <td>65 lb.</td>\n      <td>1,500 GP</td>\n    </tr>"
+          },
+          {
             "id": "armor_chain_shirt",
             "name": "Chain Shirt",
             "kind": "armor",
@@ -34449,6 +34517,93 @@
               "section": "equipment.md:512-518"
             },
             "rulesExcerpt": "<td>Chain Shirt</td>\n      <td>13 + Dex modifier (max 2)</td>\n      <td>—</td>\n      <td>—</td>\n      <td>20 lb.</td>\n      <td>50 GP</td>\n    </tr>"
+          },
+          {
+            "id": "armor_hide_armor",
+            "name": "Hide Armor",
+            "kind": "armor",
+            "weightPounds": 12,
+            "costGp": 10,
+            "donDoff": {
+              "donMinutes": 5,
+              "doffMinutes": 1
+            },
+            "category": "medium",
+            "acFormula": {
+              "kind": "medium_dex_max_2",
+              "base": 12
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "equipment.md:504-510"
+            },
+            "rulesExcerpt": "<td>Hide Armor</td>\n      <td>12 + Dex modifier (max 2)</td>\n      <td>—</td>\n      <td>—</td>\n      <td>12 lb.</td>\n      <td>10 GP</td>\n    </tr>"
+          },
+          {
+            "id": "armor_scale_mail",
+            "name": "Scale Mail",
+            "kind": "armor",
+            "stealthDisadvantage": true,
+            "weightPounds": 45,
+            "costGp": 50,
+            "donDoff": {
+              "donMinutes": 5,
+              "doffMinutes": 1
+            },
+            "category": "medium",
+            "acFormula": {
+              "kind": "medium_dex_max_2",
+              "base": 14
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "equipment.md:520-526"
+            },
+            "rulesExcerpt": "<td>Scale Mail</td>\n      <td>14 + Dex modifier (max 2)</td>\n      <td>—</td>\n      <td>Disadvantage</td>\n      <td>45 lb.</td>\n      <td>50 GP</td>\n    </tr>"
+          },
+          {
+            "id": "armor_padded_armor",
+            "name": "Padded Armor",
+            "kind": "armor",
+            "stealthDisadvantage": true,
+            "weightPounds": 8,
+            "costGp": 5,
+            "donDoff": {
+              "donMinutes": 1,
+              "doffMinutes": 1
+            },
+            "category": "light",
+            "acFormula": {
+              "kind": "light_dex",
+              "base": 11
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "equipment.md:474-482"
+            },
+            "rulesExcerpt": "<th colspan=\"6\"><em>Light Armor (1 Minute to Don or Doff)</em></th>\n    </tr>\n    <tr>\n      <td>Padded Armor</td>\n      <td>11 + Dex modifier</td>\n      <td>—</td>\n      <td>Disadvantage</td>\n      <td>8 lb.</td>\n      <td>5 GP</td>"
+          },
+          {
+            "id": "armor_half_plate_armor",
+            "name": "Half Plate Armor",
+            "kind": "armor",
+            "stealthDisadvantage": true,
+            "weightPounds": 40,
+            "costGp": 750,
+            "donDoff": {
+              "donMinutes": 5,
+              "doffMinutes": 1
+            },
+            "category": "medium",
+            "acFormula": {
+              "kind": "medium_dex_max_2",
+              "base": 15
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "equipment.md:536-542"
+            },
+            "rulesExcerpt": "<td>Half Plate Armor</td>\n      <td>15 + Dex modifier (max 2)</td>\n      <td>—</td>\n      <td>Disadvantage</td>\n      <td>40 lb.</td>\n      <td>750 GP</td>\n    </tr>"
           },
           {
             "id": "armor_leather",
