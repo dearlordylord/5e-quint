@@ -53,6 +53,11 @@ export const ATTACK_ROLL_MODES = [
 ] as const;
 export type AttackRollMode = (typeof ATTACK_ROLL_MODES)[number];
 
+export const ATTACK_ROLL_FEATURE_ACTIVATION_MODES = [
+  "normal",
+  "advantage",
+] as const satisfies readonly AttackRollMode[];
+
 export const D20_TEST_ROLLED_DIE_KEYS = ["first", "second"] as const;
 export type D20TestRolledDieKey = (typeof D20_TEST_ROLLED_DIE_KEYS)[number];
 export const D20_TEST_MULTIPLE_ROLL_MODES = [

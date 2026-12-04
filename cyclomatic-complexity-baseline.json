@@ -78,7 +78,7 @@
       "module/binding:activeEffectGrantsAttackRollMode/call:target?.activeEffects.some:argument-0": 17
     },
     "packages/battle-runtime/src/battle-reducer/attack-roll.ts": {
-      "module/binding:attackRollOngoingFeatureActivationProfile": 13
+      "module/binding:attackRollOngoingFeatureActivationProfile": 12
     },
     "packages/battle-runtime/src/battle-reducer/attack-routes.ts": {
       "module/binding:battleActionRouteForResolution": 11,
@@ -403,7 +403,7 @@
     "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-sequence.ts": {
       "module/binding:resolveSpellAttackSequenceAct": 20,
       "module/binding:resolveSpellAttackSequenceCreaturePart": 62,
-      "module/binding:resolveSpellAttackSequenceObjectPart": 20
+      "module/binding:resolveSpellAttackSequenceObjectPart": 19
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts": {
       "module/binding:chainedSpellFillSet": 37,
@@ -423,7 +423,7 @@
       "module/binding:validateObjectContactTargets": 15
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-object-target.ts": {
-      "module/binding:resolveObjectTargetSpellAttackCore": 34
+      "module/binding:resolveObjectTargetSpellAttackCore": 33
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-prepared-slot.ts": {
       "module/binding:resolvePreparedSlotSpellAct": 45

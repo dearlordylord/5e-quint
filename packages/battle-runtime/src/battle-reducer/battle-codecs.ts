@@ -41,6 +41,7 @@ import { registeredSpellProcedureDeclarations } from "./spell-procedure-profiles
 // This module owns Effect Schema values for battle state execution.
 
 import {
+  ATTACK_ROLL_FEATURE_ACTIVATION_MODES,
   ATTACK_ROLL_MODES,
   D20_TEST_MULTIPLE_ROLL_MODES,
   D20_TEST_ROLLED_DIE_KEYS,
@@ -2064,11 +2065,11 @@ const AttackRollFeatureActivationFields = (() => {
       procedureRef: BattleProcedureExecutionRef,
       unitId: Schema.optionalKey(Schema.Never),
       label: Schema.optionalKey(Schema.Never),
-      rollMode: Schema.Literals(ATTACK_ROLL_MODES),
+      rollMode: Schema.Literals(ATTACK_ROLL_FEATURE_ACTIVATION_MODES),
     },
     {
       procedureRef: BattleProcedureExecutionRef,
-      rollMode: Schema.Literals(ATTACK_ROLL_MODES),
+      rollMode: Schema.Literals(ATTACK_ROLL_FEATURE_ACTIVATION_MODES),
     },
   );
   return {
@@ -3241,7 +3242,10 @@ const BattleHolePayloadMembers = [
       ...BattleD20RollModifierTermsField,
     },
     mergeBattleHoleFieldPairs(
-      AttackRollMissToHitReplacementFields,
+      mergeBattleHoleFieldPairs(
+        AttackRollFeatureActivationFields,
+        AttackRollMissToHitReplacementFields,
+      ),
       mergeBattleHoleFieldPairs(
         SpellAttackRerollHoleOptionsFields,
         mergeBattleHoleFieldPairs(
@@ -9668,6 +9672,9 @@ function serializedBattleHoleExecutionReferences(
           Match.when({ sourceProcedureRef: Match.any }, (hole) => [
             source(hole.sourceProcedureRef),
             ...d20RollModifierTermReferences(hole.d20RollModifiers),
+            ...(hole.ongoingFeatureActivations ?? []).map((activation) =>
+              bound(activation.procedureRef),
+            ),
             ...(hole.missToHitReplacements ?? []).map((replacement) =>
               bound(replacement.procedureRef),
             ),

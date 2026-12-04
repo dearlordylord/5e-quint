@@ -145,7 +145,7 @@ import {
 } from "./damage-helpers.ts";
 import type { MissedSpellAttackRerollSource } from "./attack-roll-d20-test-rerolls.ts";
 import {
-  attackRollAfterRollDecisions,
+  spellAttackRollAfterRollDecisions,
   attackRollHoleAskedAfterRoll,
   battleStateAfterAttackRollAfterRollUses,
   type AttackRollAfterRollAsk,
@@ -446,6 +446,10 @@ type InitialSpellAttackRollResolution =
       /** The roll after its reroll and added-die decisions, the one that hits or misses. */
       readonly effectiveAttackRoll: BattleAttackRollResult;
       readonly afterRollUses: AttackRollAfterRollUses;
+      readonly activation: Extract<
+        ReturnType<typeof spellAttackRollAfterRollDecisions>,
+        { readonly activation: unknown }
+      >["activation"];
       readonly requiredRollMode: Exclude<
         ReturnType<typeof requiredSpellAttackRollMode>,
         { readonly tag: "invalid" }
@@ -486,6 +490,7 @@ function spellAttackRollHoleAskedAfterRoll(input: {
 }
 
 function resolveInitialSpellAttackRoll(input: {
+  readonly replayingAcceptedOpeningRoll: boolean;
   readonly castingState: BattleState;
   readonly errorState: BattleState;
   readonly subject: SpellActInternalInput["subject"];
@@ -559,7 +564,8 @@ function resolveInitialSpellAttackRoll(input: {
           targetArmorClass: input.targetArmorClass,
           ...input.seekingSpell,
         });
-  const afterRoll = attackRollAfterRollDecisions({
+  const afterRoll = spellAttackRollAfterRollDecisions({
+    replayingAcceptedOpeningRoll: input.replayingAcceptedOpeningRoll,
     state: input.castingState,
     subject: input.subject,
     attackerId: input.actorId,
@@ -598,6 +604,7 @@ function resolveInitialSpellAttackRoll(input: {
     attackRoll: attackRoll,
     effectiveAttackRoll: afterRoll.roll,
     afterRollUses: afterRoll.uses,
+    activation: afterRoll.activation,
     requiredRollMode,
   };
 }
@@ -2820,6 +2827,8 @@ function resolveSpellActInternal(
       targetAdmission.cover,
     );
     const initialAttackRoll = resolveInitialSpellAttackRoll({
+      replayingAcceptedOpeningRoll:
+        input.handledInterruptTrigger === "attackHit",
       castingState: spellAttackCastingState,
       errorState: input.state,
       subject: input.subject,
@@ -2895,7 +2904,7 @@ function resolveSpellActInternal(
           ),
           subject.actorId,
           target.combatantId,
-          null,
+          initialAttackRoll.activation,
           fillSet.targetRelationshipFacts,
           hit,
         ),

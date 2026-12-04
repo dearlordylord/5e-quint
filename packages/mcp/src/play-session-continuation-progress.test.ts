@@ -5,6 +5,7 @@ import { Hp } from "@dnd/shared/types";
 import { unitId } from "@dnd/shared/game-facts";
 import { characterSheetId } from "@dnd/character-sheet-runtime";
 import {
+  FIENDISH_LEGACY_CHOICE_KEY,
   creationChoiceOptionId,
   finalizeCharacterDraft,
   type CharacterBuild,
@@ -182,6 +183,134 @@ function reaction(
 }
 
 describe("MCP continuation progress", () => {
+  test("reopens a Reckless spell attack waiting for Shield", () => {
+    const root = createMcpPlaySessionRoot(undefined, undefined, seed);
+    const casterId = "reckless-caster";
+    const targetId = "shield-caster";
+    const caster = install(
+      root,
+      "character:reckless-spell",
+      finalizedBuild({
+        draftId: "draft:reckless-spell",
+        unitLibrary: root.unitLibrary,
+        speciesUnitId: unitId("species_tiefling"),
+        progression: testProgression(
+          root.unitLibrary,
+          unitId("class_barbarian"),
+          2,
+        ),
+        fixtureOptionIds: ({ choiceKey }) =>
+          choiceKey === FIENDISH_LEGACY_CHOICE_KEY
+            ? [creationChoiceOptionId("chthonic")]
+            : undefined,
+      }),
+    );
+    const target = install(
+      root,
+      "character:reckless-spell-target",
+      reactionWizard(root.unitLibrary),
+    );
+    const opening = tool(root, "start_battle", {
+      battleId: "reckless-spell",
+      initiativeMode: "direct",
+      companionAdmissions: [],
+      initialCombatants: [
+        {
+          kind: "characterSession",
+          characterId: caster,
+          combatantId: casterId,
+          initiative: 20,
+          ammunitionStocks: [],
+        },
+        {
+          kind: "characterSession",
+          characterId: target,
+          combatantId: targetId,
+          initiative: 10,
+          ammunitionStocks: [],
+        },
+      ],
+    }).envelope?.frontier;
+    if (opening?.kind !== "acts") throw new Error("Expected spell choices.");
+    const act = opening.acts.find(
+      (candidate) =>
+        candidate.presentation?.kind === "spell" &&
+        candidate.presentation.invocation?.spellId === "chill_touch",
+    );
+    const targetHole = act?.initialHoles.find(
+      (hole) => hole.kind === "targetChoice",
+    );
+    const request = targetHole?.spellTargetSpatialFactRequest;
+    if (act === undefined || targetHole === undefined || request === undefined)
+      throw new Error("Expected the Chill Touch target.");
+    const selected = tool(root, "fill_battle_hole", {
+      subject: act.subject,
+      fill: {
+        kind: "targetChoice",
+        holeId: targetHole.holeId,
+        value: targetId,
+        spatialFacts: [
+          {
+            kind: "spellTarget",
+            casterId,
+            targetId,
+            sourceProcedureRef: request.sourceProcedureRef,
+          },
+        ],
+      },
+    }).envelope?.frontier;
+    if (selected?.kind !== "holes")
+      throw new Error("Expected a Spell Attack Roll.");
+    const roll = selected.holes.find((hole) => hole.kind === "attackRoll");
+    const activation = roll?.ongoingFeatureActivations?.[0];
+    if (roll === undefined || activation === undefined)
+      throw new Error("Expected the Reckless Attack offer.");
+    expect(activation.rollMode).toBe("normal");
+    const fill = attackRollFill(14, 10);
+    const beforeSave = tool(root, "fill_battle_hole", {
+      subject: selected.replaySubject,
+      fill: {
+        ...fill,
+        holeId: roll.holeId,
+        value: {
+          ...fill.value,
+          activatedOngoingFeatureProcedureRef: activation.procedureRef,
+        },
+      },
+    }).envelope?.frontier;
+    if (beforeSave?.kind !== "interruptDecision")
+      throw new Error("Expected Shield after the spell hits.");
+    const reopened = restored(root);
+    const afterSave = envelope(reopened).frontier;
+    expect(afterSave).toEqual(beforeSave);
+    if (afterSave.kind !== "interruptDecision")
+      throw new Error("Expected the reopened Shield decision.");
+    const shield = reaction(afterSave, targetId);
+    const afterShield = tool(reopened, "fill_battle_hole", {
+      subject: selected.replaySubject,
+      fill: {
+        kind: "interruptDecision",
+        holeId: afterSave.decisionHole.holeId,
+        value: {
+          kind: "resolve",
+          responderId: targetId,
+          choice: {
+            kind: "castTriggeredReactionSpell",
+            procedureRef: shield.subject.procedureRef,
+            fills: [],
+          },
+        },
+      },
+    });
+    expect(afterShield.envelope?.frontier.kind).toBe("acts");
+    const attacker = reopened.sessionStore.battleSession?.state.combatants.get(
+      combatantId(casterId),
+    );
+    expect(
+      attacker?.activeOngoingFeatureOccurrences.has(activation.procedureRef),
+    ).toBe(true);
+  });
+
   test("restores a Long Rest mastery selection into the session store", () => {
     const root = createMcpPlaySessionRoot(undefined, undefined, seed);
     const characterId = install(
