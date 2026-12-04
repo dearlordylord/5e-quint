@@ -541,10 +541,7 @@ export type StatBlockProjectionIssue =
         };
         readonly unsupportedDeltas: readonly {
           readonly ordinal: PositiveIntegerType;
-          readonly delta: Exclude<
-            RestrictedStatBlockSpellDelta,
-            CreatedSubstanceSubstitution
-          >;
+          readonly delta: RestrictedStatBlockSpellDelta;
         }[];
       };
     };

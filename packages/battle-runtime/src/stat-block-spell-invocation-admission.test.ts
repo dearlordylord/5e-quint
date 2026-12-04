@@ -89,7 +89,6 @@ describe("Stat Block created substance continuation", () => {
     replaces: "water",
     substitute: "wine",
   } as const;
-  const laterSubstitution = { ...substitution, substitute: "tea" } as const;
   const targetLimit = { kind: "target_limit", target: "self" } as const;
 
   it.each(["Djinni", "Synthetic Mixed Invocation"] as const)(
@@ -144,11 +143,7 @@ describe("Stat Block created substance continuation", () => {
                         spellId: syntheticSpell.id,
                         restriction: {
                           authoredExpression: "Synthetic mixed restriction.",
-                          deltas: [
-                            targetLimit,
-                            substitution,
-                            laterSubstitution,
-                          ],
+                          deltas: [targetLimit, substitution, substitution],
                         },
                       },
                     ],
@@ -219,7 +214,7 @@ describe("Stat Block created substance continuation", () => {
           ? []
           : [
               { ordinal: 1, delta: targetLimit },
-              { ordinal: 3, delta: laterSubstitution },
+              { ordinal: 3, delta: substitution },
             ],
       });
       const selection = selectStatBlockSpellInvocation(
