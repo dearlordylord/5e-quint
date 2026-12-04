@@ -12,28 +12,79 @@ module unitFeatureAttackRiderCoreExamples {
       naturalD20: 19,
       total: 1,
       armorClass: 30,
-      criticalThreshold: attackCriticalThreshold(ChampionImprovedCriticalThresholdProfile({
-        attackForm: ChampionWeaponAttack,
-      })),
+      criticalThreshold: attackCriticalThreshold({ attackForm: ChampionWeaponAttack, tier: ImprovedCriticalTier }),
     })
     val unarmedOutcome = resolveAttackRoll({
       naturalD20: 19,
       total: 1,
       armorClass: 30,
-      criticalThreshold: attackCriticalThreshold(ChampionImprovedCriticalThresholdProfile({
-        attackForm: ChampionUnarmedStrikeAttack,
-      })),
+      criticalThreshold: attackCriticalThreshold({ attackForm: ChampionUnarmedStrikeAttack, tier: ImprovedCriticalTier }),
     })
     val nonEligibleAttackOutcome = resolveAttackRoll({
       naturalD20: 19,
       total: 1,
       armorClass: 30,
-      criticalThreshold: attackCriticalThreshold(StandardAttackCriticalThresholdProfile),
+      criticalThreshold: attackCriticalThreshold({ attackForm: ChampionWeaponAttack, tier: StandardCriticalTier }),
     })
     all {
       assert(weaponOutcome == CriticalHit),
       assert(unarmedOutcome == CriticalHit),
       assert(nonEligibleAttackOutcome == Miss),
+    }
+  }
+
+  run test_champion_superior_critical_admits_weapon_and_unarmed_attack_rolls = {
+    Set(ChampionWeaponAttack, ChampionUnarmedStrikeAttack).forall(attackForm => {
+      val profile = { attackForm: attackForm, tier: SuperiorCriticalTier }
+      val threshold = attackCriticalThreshold(profile)
+      val naturalEighteen = {
+        naturalD20: 18,
+        total: 18,
+        armorClass: 30,
+      }
+      val resolution = resolveProfiledAttackRoll(naturalEighteen, profile)
+      all {
+        assert(threshold == 18),
+        assert(resolution == ProfiledAttackRollResolved(CriticalHit)),
+        assert(match resolution {
+          | InvalidProfiledAttackRoll => false
+          | ProfiledAttackRollResolved(outcome) =>
+              criticalDamageDiceCount(2, attackRollOutcomeIsCriticalHit(outcome)) == 4
+        }),
+        assert(resolveProfiledAttackRoll({ ...naturalEighteen, naturalD20: 17 }, profile) == ProfiledAttackRollResolved(Miss)),
+        assert(resolveProfiledAttackRoll({ ...naturalEighteen, naturalD20: 17, total: 30 }, profile) == ProfiledAttackRollResolved(NormalHit)),
+        assert(resolveProfiledAttackRoll({ ...naturalEighteen, naturalD20: 1, total: 30 }, profile) == ProfiledAttackRollResolved(Miss)),
+      }
+    })
+  }
+
+  run test_superior_critical_leaves_ordinary_attack_roll_admission_intact = {
+    val naturalEighteen = { naturalD20: 18, total: 18, armorClass: 30 }
+    val improved = { attackForm: ChampionWeaponAttack, tier: ImprovedCriticalTier }
+    val standard = { attackForm: ChampionWeaponAttack, tier: StandardCriticalTier }
+    val priorProfiles = Set(improved, standard).forall(profile => {
+      val facts = {
+        naturalD20: naturalEighteen.naturalD20,
+        total: naturalEighteen.total,
+        armorClass: naturalEighteen.armorClass,
+        criticalThreshold: attackCriticalThreshold(profile),
+      }
+      all {
+        assert(legalAttackRollProcedureFacts(facts)),
+        assert(resolveAttackRoll(facts) == Miss),
+        assert(resolveProfiledAttackRoll(naturalEighteen, profile) == ProfiledAttackRollResolved(Miss)),
+        assert(resolveAttackRoll({ ...facts, total: 30 }) == NormalHit),
+      }
+    })
+    all {
+      priorProfiles,
+      assert(not(legalAttackRollProcedureFacts({ naturalD20: 18, total: 18, armorClass: 30, criticalThreshold: 18 }))),
+      assert(resolveProfiledAttackRoll(
+        { ...naturalEighteen, naturalD20: 0 },
+        standard,
+      ) == InvalidProfiledAttackRoll),
+      assert(not(legalAttackRollProcedureFacts({ naturalD20: 18, total: 18, armorClass: 30, criticalThreshold: 17 }))),
+      assert(not(legalAttackRollProcedureFacts({ naturalD20: 18, total: 18, armorClass: 30, criticalThreshold: 21 }))),
     }
   }
 
@@ -108,29 +159,6 @@ module unitFeatureAttackRiderCoreExamples {
       assert(admitted.damageDice == 4),
       assert(not(blocked.admitted)),
       assert(not(canceledAdvantage.admitted)),
-    }
-  }
-
-  run test_archery_adds_two_to_ranged_weapon_attack_rolls = {
-    val ranged = resolveArcheryAttackRoll({
-      weaponKind: RangedWeapon,
-      baseAttackRollTotal: 14,
-      targetArmorClass: 16,
-      naturalD20: 10,
-    })
-    val nonRanged = resolveArcheryAttackRoll({
-      weaponKind: OtherWeapon,
-      baseAttackRollTotal: 14,
-      targetArmorClass: 16,
-      naturalD20: 10,
-    })
-    all {
-      assert(ranged.bonus == 2),
-      assert(ranged.effectiveAttackRollTotal == 16),
-      assert(ranged.hits),
-      assert(nonRanged.bonus == 0),
-      assert(nonRanged.effectiveAttackRollTotal == 14),
-      assert(not(nonRanged.hits)),
     }
   }
 

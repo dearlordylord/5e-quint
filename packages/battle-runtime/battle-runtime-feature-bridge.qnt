@@ -90,12 +90,10 @@ module battleRuntimeFeatureBridge {
     rageDamageBonus(barbarianLevel)
 
   pure def battleRuntimeChampionCriticalThreshold(improvedCriticalRange: bool): int =
-    attackCriticalThreshold(
-      if (improvedCriticalRange)
-        ChampionImprovedCriticalThresholdProfile({ attackForm: ChampionWeaponAttack })
-      else
-        StandardAttackCriticalThresholdProfile
-    )
+    attackCriticalThreshold({
+      attackForm: ChampionWeaponAttack,
+      tier: if (improvedCriticalRange) ImprovedCriticalTier else StandardCriticalTier,
+    })
 
   pure def battleRuntimeTacticalMasterEligible(
     fighterLevel: int,

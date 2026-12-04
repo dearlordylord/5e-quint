@@ -42,12 +42,15 @@ module attackRollDamageDiceCore {
 
   pure val unconsciousCriticalHitDistanceFeet: int = 5
 
-  pure def legalAttackRollProcedureFacts(facts: AttackRollProcedureFacts): bool = all {
+  pure def legalAttackRollProcedureShape(facts: AttackRollProcedureFacts): bool = all {
     facts.naturalD20 >= 1,
     facts.naturalD20 <= 20,
     facts.armorClass >= 1,
-    facts.criticalThreshold == 19 or facts.criticalThreshold == 20,
   }
+
+  pure def legalAttackRollProcedureFacts(facts: AttackRollProcedureFacts): bool =
+    legalAttackRollProcedureShape(facts) and
+      (facts.criticalThreshold == 19 or facts.criticalThreshold == 20)
 
   pure def naturalD20MeetsCriticalThreshold(naturalD20: int, criticalThreshold: int): bool =
     naturalD20 >= criticalThreshold

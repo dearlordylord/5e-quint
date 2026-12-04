@@ -864,7 +864,7 @@
       "id": "unit-feature.passive-ranged-attack-roll-bonus",
       "profileKind": "passive",
       "qntOwners": [
-        "packages/shared-algebras/proofs/rule-core/unit-feature-attack-rider-core.qnt"
+        "packages/shared-algebras/proofs/rule-core/unit-feature-archery-core.qnt"
       ],
       "runtimeOwners": [
         "packages/battle-runtime/src/unit-feature-support.ts",
@@ -9149,7 +9149,7 @@
         "profileId": "unit-feature.passive-ranged-attack-roll-bonus",
         "profileKind": "passive",
         "qntOwners": [
-          "packages/shared-algebras/proofs/rule-core/unit-feature-attack-rider-core.qnt"
+          "packages/shared-algebras/proofs/rule-core/unit-feature-archery-core.qnt"
         ]
       },
       {
@@ -14671,7 +14671,7 @@
               "profileId": "unit-feature.passive-ranged-attack-roll-bonus",
               "profileKind": "passive",
               "qntOwners": [
-                "packages/shared-algebras/proofs/rule-core/unit-feature-attack-rider-core.qnt"
+                "packages/shared-algebras/proofs/rule-core/unit-feature-archery-core.qnt"
               ]
             }
           ],
@@ -35366,7 +35366,7 @@
           "id": "unit-feature.passive-ranged-attack-roll-bonus",
           "profileKind": "passive",
           "qntOwners": [
-            "packages/shared-algebras/proofs/rule-core/unit-feature-attack-rider-core.qnt"
+            "packages/shared-algebras/proofs/rule-core/unit-feature-archery-core.qnt"
           ],
           "runtimeOwners": [
             "packages/battle-runtime/src/unit-feature-support.ts",

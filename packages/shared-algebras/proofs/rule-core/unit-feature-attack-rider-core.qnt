@@ -1,6 +1,6 @@
 // -*- mode: Bluespec; -*-
 // RAW-COVERAGE: qnt-owner RAW-QCORE9-UNIT-FEATURE-PROFILES-001
-// UNIT-PROFILE-COVERAGE: qnt-owner unit-feature.attack-damage-die-floor unit-feature.attack-damage-rider unit-feature.attack-roll-miss-to-hit-replacement unit-feature.passive-ranged-attack-roll-bonus unit-feature.weapon-critical-range-19 unit-feature.weapon-damage-dice-roll-choice
+// UNIT-PROFILE-COVERAGE: qnt-owner unit-feature.attack-damage-die-floor unit-feature.attack-damage-rider unit-feature.attack-roll-miss-to-hit-replacement unit-feature.weapon-critical-range-19 unit-feature.weapon-damage-dice-roll-choice
 // KERNEL-COVERAGE: qnt-owner BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS BATTLE.DAMAGE.ATTACK_BRANCHES
 
 module unitFeatureAttackRiderCore {
@@ -12,20 +12,22 @@ module unitFeatureAttackRiderCore {
   // RAW anchors:
   // - classes.md: Sneak Attack.
   // - classes.md: Champion Improved Critical.
-  // - feats.md: Archery, Great Weapon Fighting, Savage Attacker, and Boon of Combat Prowess.
+  // - feats.md: Great Weapon Fighting, Savage Attacker, and Boon of Combat Prowess.
   // - playing-the-game.md: Attack Rolls, Damage Rolls, and Critical Hits.
   // - UBIQUITOUS_LANGUAGE.md: Attack Roll, Critical Hit, Advantage, and
   //   Disadvantage.
 
-  type ChampionImprovedCriticalAttackForm =
+  type ChampionCriticalAttackForm =
     | ChampionWeaponAttack
     | ChampionUnarmedStrikeAttack
 
-  type AttackCriticalThresholdProfile =
-    | StandardAttackCriticalThresholdProfile
-    | ChampionImprovedCriticalThresholdProfile({
-      attackForm: ChampionImprovedCriticalAttackForm,
-    })
+  // classes.md: Champion Superior Critical.
+  type AttackCriticalTier = StandardCriticalTier | ImprovedCriticalTier | SuperiorCriticalTier
+
+  type AttackCriticalThresholdProfile = {
+    attackForm: ChampionCriticalAttackForm,
+    tier: AttackCriticalTier,
+  }
 
   type WeaponProcedureKind =
     | FinesseWeapon
@@ -49,19 +51,6 @@ module unitFeatureAttackRiderCore {
     usedThisTurn: bool,
     damageDice: int,
     damageType: RuleDamageType,
-  }
-
-  type PassiveRangedAttackRollBonusFacts = {
-    weaponKind: WeaponProcedureKind,
-    baseAttackRollTotal: int,
-    targetArmorClass: int,
-    naturalD20: int,
-  }
-
-  type PassiveRangedAttackRollBonusResult = {
-    bonus: int,
-    effectiveAttackRollTotal: int,
-    hits: bool,
   }
 
   type WeaponDamageDiceRollChoiceFacts = {
@@ -116,27 +105,6 @@ module unitFeatureAttackRiderCore {
     ordinaryHits: bool,
     effectiveHits: bool,
     critical: bool,
-  }
-
-  pure def archeryAttackRollBonus(facts: PassiveRangedAttackRollBonusFacts): int =
-    if (facts.weaponKind == RangedWeapon) 2 else 0
-
-  pure def resolveArcheryAttackRoll(
-    facts: PassiveRangedAttackRollBonusFacts
-  ): PassiveRangedAttackRollBonusResult = {
-    val bonus = archeryAttackRollBonus(facts)
-    val total = facts.baseAttackRollTotal + bonus
-    val outcome = resolveAttackRoll({
-      naturalD20: facts.naturalD20,
-      total: total,
-      armorClass: facts.targetArmorClass,
-      criticalThreshold: 20,
-    })
-    {
-      bonus: bonus,
-      effectiveAttackRollTotal: total,
-      hits: attackRollOutcomeHits(outcome),
-    }
   }
 
   pure def savageAttackerCandidateDiceCount(facts: WeaponDamageDiceRollChoiceFacts): int =
@@ -261,17 +229,32 @@ module unitFeatureAttackRiderCore {
     }
   }
 
-  pure def championImprovedCriticalThreshold: int = 19
-
   pure def attackCriticalThreshold(profile: AttackCriticalThresholdProfile): int =
-    match profile {
-      | StandardAttackCriticalThresholdProfile => 20
-      | ChampionImprovedCriticalThresholdProfile(v) =>
-        match v.attackForm {
-          | ChampionWeaponAttack => championImprovedCriticalThreshold
-          | ChampionUnarmedStrikeAttack => championImprovedCriticalThreshold
-        }
+    match profile.tier {
+      | StandardCriticalTier => 20
+      | ImprovedCriticalTier => 19
+      | SuperiorCriticalTier => 18
     }
+
+  type ProfiledAttackRollResolution =
+    | InvalidProfiledAttackRoll
+    | ProfiledAttackRollResolved(AttackRollOutcome)
+
+  pure def resolveProfiledAttackRoll(
+    roll: { naturalD20: int, total: int, armorClass: int },
+    profile: AttackCriticalThresholdProfile,
+  ): ProfiledAttackRollResolution = {
+    val facts = {
+      naturalD20: roll.naturalD20,
+      total: roll.total,
+      armorClass: roll.armorClass,
+      criticalThreshold: attackCriticalThreshold(profile),
+    }
+    if (legalAttackRollProcedureShape(facts))
+      ProfiledAttackRollResolved(resolveAttackRoll(facts))
+    else
+      InvalidProfiledAttackRoll
+  }
 
   pure def sneakAttackDiceForRogueLevel(rogueLevel: int): int =
     if (rogueLevel >= 19) 10
