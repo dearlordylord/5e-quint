@@ -5,6 +5,7 @@ import type {
   BattleMagicSuppressionOngoingSpellEffectRef,
   BattleLightEmitterMechanicalFacts,
   BattleOngoingSpellEffectRef,
+  BattleOngoingSpellOccurrenceRef,
   BattleState,
   BattleTrackedOngoingSpellLightEmitter,
   BattleTrackedOngoingSpellLightEmitterMechanicalFacts,
@@ -12,18 +13,18 @@ import type {
 import type { BattleAreaId, CombatantId } from "../identity.ts";
 import { Match } from "effect";
 
-type TrackedOngoingSpellActiveEffect = Extract<
-  BattleActiveEffect,
-  { readonly kind: "spellObjectContactDamage" | "spatialMeleeSpellAttackProxy" }
->;
 type TrackedMagicSuppressionOngoingSpellActiveEffect = Extract<
   BattleActiveEffect,
   { readonly kind: "spellObjectContactDamage" | "spatialMeleeSpellAttackProxy" }
 >;
 
+type TrackedOngoingSpellActiveEffect =
+  | TrackedMagicSuppressionOngoingSpellActiveEffect
+  | Extract<BattleActiveEffect, { readonly kind: "spellEndTargetState" }>;
+
 export function ongoingSpellEffectRefForEmitter(
   emitter: BattleTrackedOngoingSpellLightEmitter,
-): BattleOngoingSpellEffectRef {
+): BattleOngoingSpellOccurrenceRef {
   return {
     kind: "spellLightEmitter",
     effectRef: emitter.effectRef,
@@ -41,7 +42,7 @@ export function magicSuppressionOngoingSpellEffectRefForEmitter(
 
 export function ongoingSpellEffectRefForActiveEffect(
   effect: TrackedOngoingSpellActiveEffect,
-): BattleOngoingSpellEffectRef {
+): BattleOngoingSpellOccurrenceRef {
   return {
     kind: "spellActiveEffect",
     activeEffectKind: effect.kind,

@@ -52,8 +52,8 @@ import {
   type BattleExecutableSpellInvocation,
   type BattleActiveEffect,
   type BattleCreatureState,
-  type BattleMagicSuppressionOngoingSpellEffectRef,
   type BattleOngoingSpellEffectRef,
+  type BattleOngoingSpellOccurrenceRef,
   type BattleOngoingSpellTarget,
   type BattleOngoingSpellTargetChoiceHole,
   type BattleOngoingSpellTargetWithinRangeFact,
@@ -74,14 +74,13 @@ import { needsHolesResult } from "../needs-holes-result.ts";
 import { invalidResult, resolutionFromStateResult } from "../result-helpers.ts";
 import {
   isTrackedOngoingSpellLightEmitter,
-  magicSuppressionOngoingSpellEffectRefForActiveEffect,
-  magicSuppressionOngoingSpellEffectRefForEmitter,
   ongoingSpellEffectRefEquals,
   ongoingSpellEffectRefForMagicSuppressionEmanation,
   ongoingSpellEffectRefForActiveEffect,
   ongoingSpellEffectRefForEmitter,
   ongoingSpellEffectRefKey,
 } from "../magic-suppression-ongoing-effect.ts";
+import { breakBattleConcentration } from "../damage-apply.ts";
 import { combatantsAfterConcentrationSpellEffectsEndedIfNoEffects } from "../spell-condition-effects-helpers.ts";
 import type { BattleSpellEffectLevel } from "../spells-effective-level.ts";
 import type { SpellFillSet } from "../spells-resolve-fill-set.ts";
@@ -951,6 +950,11 @@ type TrackedDispellableOngoingSpellActiveEffect = Extract<
   }
 >;
 
+type SpellEndTargetStateEffect = Extract<
+  BattleActiveEffect,
+  { readonly kind: "spellEndTargetState" }
+>;
+
 type BattleTrackedOngoingSpellOccurrence =
   | {
       readonly kind: "lightEmitter";
@@ -962,6 +966,12 @@ type BattleTrackedOngoingSpellOccurrence =
       readonly kind: "activeEffect";
       readonly ownerId: CombatantId;
       readonly effect: TrackedDispellableOngoingSpellActiveEffect;
+      readonly sourceSpellLevel: BattleSpellEffectLevel;
+    }
+  | {
+      readonly kind: "concentratedTargetBuffWithAftermath";
+      readonly ownerId: CombatantId;
+      readonly effect: SpellEndTargetStateEffect;
       readonly sourceSpellLevel: BattleSpellEffectLevel;
     };
 type MagicSuppressionEmanationOngoingSpellEffectRef = Extract<
@@ -1197,8 +1207,54 @@ function resolveOngoingSpellEndSpellAct(input: {
     const fill = abilityCheckByHoleId.get(hole.holeId);
     return fill !== undefined && fill.value.total >= Number(hole.dc);
   });
+  return settleOngoingSpellEnding({
+    state: input.input.state,
+    actorId: input.actorId,
+    invocation: input.invocation,
+    endedOccurrences: [...automaticallyEnded, ...successfullyChecked],
+  });
+}
+
+function settleOngoingSpellEnding(input: {
+  readonly state: BattleState;
+  readonly actorId: CombatantId;
+  readonly invocation: BattleExecutableSpellInvocation<OngoingSpellEndInvocation>;
+  readonly endedOccurrences: readonly BattleTrackedOngoingSpellOccurrence[];
+}): BattleResolutionResult {
+  const resourced = spendSpellCastResources({
+    state: battleWithoutDispelledEffects(input.state, input.endedOccurrences),
+    actorId: input.actorId,
+    invocation: input.invocation,
+    errorState: input.state,
+  });
+  if (resourced.tag === "invalid") return resourced;
+  return resolutionFromStateResult({
+    tag: "resolved",
+    state: endDispelledTargetBuffs(resourced.state, input.endedOccurrences),
+  });
+}
+
+function endDispelledTargetBuffs(
+  paidState: BattleState,
+  endedOccurrences: readonly BattleTrackedOngoingSpellOccurrence[],
+): BattleState {
+  return endedOccurrences.reduce((state, occurrence) => {
+    if (occurrence.kind !== "concentratedTargetBuffWithAftermath") {
+      return state;
+    }
+    const source = state.combatants.get(occurrence.effect.sourceCombatantId);
+    return sourceConcentratesOnTargetBuff(source, occurrence.effect)
+      ? breakBattleConcentration(state, occurrence.effect.sourceCombatantId)
+      : state;
+  }, paidState);
+}
+
+function battleWithoutDispelledEffects(
+  state: BattleState,
+  endedOccurrences: readonly BattleTrackedOngoingSpellOccurrence[],
+): BattleState {
   const endedKeys = new Set(
-    [...automaticallyEnded, ...successfullyChecked].map((occurrence) =>
+    endedOccurrences.map((occurrence) =>
       ongoingSpellEffectRefKey(ongoingSpellOccurrenceRef(occurrence)),
     ),
   );
@@ -1206,7 +1262,7 @@ function resolveOngoingSpellEndSpellAct(input: {
     CombatantId,
     BattleCreatureState
   > = new Map(
-    [...input.input.state.combatants].map(([combatantId, combatant]) => {
+    [...state.combatants].map(([combatantId, combatant]) => {
       let removedTrackedEffect = false;
       const activeEffects = combatant.activeEffects.filter((effect) => {
         const keep =
@@ -1228,7 +1284,7 @@ function resolveOngoingSpellEndSpellAct(input: {
     }),
   );
   const concentrationSources = uniqueConcentrationSources(
-    [...automaticallyEnded, ...successfullyChecked].flatMap((occurrence) =>
+    endedOccurrences.flatMap((occurrence) =>
       occurrence.kind === "activeEffect" &&
       occurrence.effect.expiresAt.kind === "concentration"
         ? [
@@ -1250,10 +1306,10 @@ function resolveOngoingSpellEndSpellAct(input: {
       ),
     combatantsWithoutDispelledEffects,
   );
-  const effected: BattleState = {
-    ...input.input.state,
+  return {
+    ...state,
     combatants,
-    lightEmitters: input.input.state.lightEmitters.filter(
+    lightEmitters: state.lightEmitters.filter(
       (emitter) =>
         !(
           isTrackedOngoingSpellLightEmitter(emitter) &&
@@ -1263,13 +1319,6 @@ function resolveOngoingSpellEndSpellAct(input: {
         ),
     ),
   };
-  const resourced = spendSpellCastResources({
-    state: effected,
-    actorId: input.actorId,
-    invocation: input.invocation,
-    errorState: input.input.state,
-  });
-  return resolutionFromStateResult(resourced);
 }
 
 function ongoingSpellEndDispelException(
@@ -1411,33 +1460,45 @@ function ongoingSpellTargetChoices(
   }
   for (const combatant of state.combatants.values()) {
     for (const effect of combatant.activeEffects) {
-      if (effect.kind === "magicSuppressionEmanation") {
-        pushUniqueOngoingSpellTarget(choices, {
-          kind: "magicalEffect",
-          effect: ongoingSpellEffectRefForMagicSuppressionEmanation({
-            effectRef: effect.effectRef,
-            areaId: effect.areaId,
-            sourceCombatantId: effect.sourceCombatantId,
-          }),
-        });
-        continue;
+      for (const target of activeEffectOngoingSpellTargets(state, effect)) {
+        pushUniqueOngoingSpellTarget(choices, target);
       }
-      if (!isTrackedDispellableOngoingSpellActiveEffect(effect)) {
-        continue;
-      }
-      if (effect.kind === "spellObjectContactDamage") {
-        pushUniqueOngoingSpellTarget(choices, {
-          kind: "object",
-          objectId: effect.objectId,
-        });
-      }
-      pushUniqueOngoingSpellTarget(choices, {
-        kind: "magicalEffect",
-        effect: ongoingSpellEffectRefForActiveEffect(effect),
-      });
     }
   }
   return choices;
+}
+
+function activeEffectOngoingSpellTargets(
+  state: BattleState,
+  effect: BattleActiveEffect,
+): readonly BattleOngoingSpellTarget[] {
+  if (effect.kind === "magicSuppressionEmanation") {
+    return [
+      {
+        kind: "magicalEffect",
+        effect: ongoingSpellEffectRefForMagicSuppressionEmanation(effect),
+      },
+    ];
+  }
+  if (effect.kind === "spellEndTargetState") {
+    return concentratedTargetBuffWithAftermathSource(state, effect) ===
+      undefined
+      ? []
+      : [
+          {
+            kind: "magicalEffect",
+            effect: ongoingSpellEffectRefForActiveEffect(effect),
+          },
+        ];
+  }
+  if (!isTrackedDispellableOngoingSpellActiveEffect(effect)) return [];
+  const targetedEffect = {
+    kind: "magicalEffect",
+    effect: ongoingSpellEffectRefForActiveEffect(effect),
+  } satisfies BattleOngoingSpellTarget;
+  return effect.kind === "spellObjectContactDamage"
+    ? [{ kind: "object", objectId: effect.objectId }, targetedEffect]
+    : [targetedEffect];
 }
 
 function matchingTrackedOngoingSpellOccurrences(
@@ -1465,16 +1526,91 @@ function matchingTrackedOngoingSpellOccurrences(
       : [],
   );
   const activeEffects = [...state.combatants.values()].flatMap((combatant) =>
-    combatant.activeEffects.flatMap((effect) => {
-      const occurrence = matchingTrackedOngoingSpellActiveEffectOccurrence(
-        combatant,
-        effect,
-        target,
-      );
-      return occurrence === undefined ? [] : [occurrence];
-    }),
+    combatant.activeEffects.flatMap(
+      (effect): BattleTrackedOngoingSpellOccurrence[] => {
+        if (effect.kind === "spellEndTargetState") {
+          if (
+            !targetBuffWithAftermathMatchesTarget(
+              combatant.combatantId,
+              effect,
+              target,
+            )
+          )
+            return [];
+          const source = concentratedTargetBuffWithAftermathSource(
+            state,
+            effect,
+          );
+          return source === undefined
+            ? []
+            : [
+                {
+                  kind: "concentratedTargetBuffWithAftermath",
+                  ownerId: combatant.combatantId,
+                  effect,
+                  sourceSpellLevel: spellInvocationEffectiveSpellLevel(source),
+                },
+              ];
+        }
+        const occurrence = matchingTrackedOngoingSpellActiveEffectOccurrence(
+          combatant,
+          effect,
+          target,
+        );
+        return occurrence === undefined ? [] : [occurrence];
+      },
+    ),
   );
   return [...lightEmitters, ...activeEffects];
+}
+
+function targetBuffWithAftermathMatchesTarget(
+  ownerId: CombatantId,
+  effect: SpellEndTargetStateEffect,
+  target: BattleOngoingSpellTarget,
+): boolean {
+  return Match.value(target).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      combatant: ({ combatantId }) => ownerId === combatantId,
+      magicalEffect: ({ effect: targetEffect }) =>
+        ongoingSpellEffectRefEquals(
+          ongoingSpellEffectRefForActiveEffect(effect),
+          targetEffect,
+        ),
+      object: () => false,
+    }),
+  );
+}
+
+function sourceConcentratesOnTargetBuff(
+  source: BattleCreatureState | undefined,
+  effect: SpellEndTargetStateEffect,
+): source is BattleCreatureState {
+  return (
+    effect.expiresAt.kind === "concentration" &&
+    source?.concentration?.effectKind === "spellEffect" &&
+    source.concentration.sourceProcedureRef === effect.sourceProcedureRef
+  );
+}
+
+function concentratedTargetBuffWithAftermathSource(
+  state: BattleState,
+  effect: SpellEndTargetStateEffect,
+) {
+  const caster = state.combatants.get(effect.sourceCombatantId);
+  if (
+    !sourceConcentratesOnTargetBuff(caster, effect) ||
+    caster.origin.kind !== "character"
+  ) {
+    return undefined;
+  }
+  const source = characterRetainedSpellProcedureExecution(
+    caster.origin.execution,
+    effect.sourceProcedureRef,
+  );
+  return source?.procedure === "compositeTargetBuffWithAftermath"
+    ? source
+    : undefined;
 }
 
 function matchingTrackedOngoingSpellActiveEffectOccurrence(
@@ -1628,10 +1764,10 @@ function isTrackedDispellableOngoingSpellActiveEffect(
 
 function ongoingSpellOccurrenceRef(
   occurrence: BattleTrackedOngoingSpellOccurrence,
-): BattleMagicSuppressionOngoingSpellEffectRef {
+): BattleOngoingSpellOccurrenceRef {
   return occurrence.kind === "lightEmitter"
-    ? magicSuppressionOngoingSpellEffectRefForEmitter(occurrence.emitter)
-    : magicSuppressionOngoingSpellEffectRefForActiveEffect(occurrence.effect);
+    ? ongoingSpellEffectRefForEmitter(occurrence.emitter)
+    : ongoingSpellEffectRefForActiveEffect(occurrence.effect);
 }
 
 function ongoingSpellOccurrenceSourceSpellLevel(

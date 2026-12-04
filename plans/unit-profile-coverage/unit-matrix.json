@@ -45502,10 +45502,10 @@
             "battleReadinessClosure": {
               "kind": "outside-battle-runtime",
               "owner": "broader ongoing Spell Effect occurrence model",
-              "reason": "The real battle reducer path enumerates only tracked spell-light emitters, tracked spellObjectContactDamage active-effect occurrences, and tracked Spiritual Weapon active-effect occurrences as Dispel Magic-removable ongoing Spell Effect carriers. Broader creature-attached, area, object, and spell-specific exception families are not represented with stable occurrence identity, source spell level, target association, and cleanup semantics, so Dispel Magic must wait for that shared occurrence owner instead of adding a table-only profile."
+              "reason": "The real battle reducer path enumerates only tracked spell-light emitters, tracked spellObjectContactDamage active-effect occurrences, tracked Spiritual Weapon active-effect occurrences, and concentrated Haste occurrences as Dispel Magic-removable ongoing Spell Effect carriers. Broader creature-attached, area, object, and spell-specific exception families are not represented with stable occurrence identity, source spell level, target association, and cleanup semantics, so Dispel Magic must wait for that shared occurrence owner instead of adding a table-only profile."
             },
             "followUpTaskId": "L12G-FOLLOWUP-BROADER-ONGOING-SPELL-EFFECT-DISPEL",
-            "mechanic": "ongoing spell effects not yet represented as tracked ongoing spell occurrences beyond tracked spell-light emitters, tracked spellObjectContactDamage active-effect occurrences, and tracked Spiritual Weapon active-effect occurrences, including other creature-attached active effects, area effects, other object effects, and additional spell-specific dispel exceptions or immunities such as force barriers"
+            "mechanic": "ongoing spell effects not yet represented as tracked ongoing spell occurrences beyond tracked spell-light emitters, tracked spellObjectContactDamage active-effect occurrences, tracked Spiritual Weapon active-effect occurrences, and concentrated Haste occurrences, including other creature-attached active effects, area effects, other object effects, and additional spell-specific dispel exceptions or immunities such as force barriers"
           },
           {
             "battleReadinessClosure": {
@@ -45519,7 +45519,7 @@
         "followUpTasks": [
           {
             "id": "L12G-FOLLOWUP-BROADER-ONGOING-SPELL-EFFECT-DISPEL",
-            "mechanic": "Promote Dispel Magic beyond tracked spell-light emitters, tracked spellObjectContactDamage active-effect occurrences, tracked Spiritual Weapon active-effect occurrences, and the Antimagic Field aura no-effect exception by representing broader ongoing Spell Effect occurrences for additional creature-attached active effects, area effects, object effects, and additional spell-specific dispel exceptions or immunities with stable occurrence identity, source spell level, target association, and cleanup semantics.",
+            "mechanic": "Promote Dispel Magic beyond tracked spell-light emitters, tracked spellObjectContactDamage active-effect occurrences, tracked Spiritual Weapon active-effect occurrences, concentrated Haste occurrences, and the Antimagic Field aura no-effect exception by representing broader ongoing Spell Effect occurrences for additional creature-attached active effects, area effects, object effects, and additional spell-specific dispel exceptions or immunities with stable occurrence identity, source spell level, target association, and cleanup semantics.",
             "owner": "battle-runtime Spell Effect occurrence model plus promoted Quint/runtime parity",
             "requiredOutput": "Supported-profile or profile-subset-supported Dispel Magic claim update, deterministic admission/projection evidence, focused runtime tests, and promoted Quint/runtime parity for ending broader generic ongoing Spell Effect occurrences while preserving explicit closures for additional spell-specific exceptions and table-owned target identity/range derivation.",
             "title": "Broader Ongoing Spell Effect Dispel Runtime"
@@ -45543,6 +45543,7 @@
           "same-object multi-owner tracked spellObjectContactDamage occurrences are removed by object target, while magical-effect targeting removes only the selected tracked occurrence by stable occurrence identity",
           "magical-effect targeting ends a tracked Spiritual Weapon active-effect occurrence by stable sourceEffectId identity when its source spell level is at or below the Dispel Magic slot level",
           "higher-level tracked Spiritual Weapon active-effect occurrences require the same spellcasting ability check gate or a higher-level slot",
+          "creature or exact magical-effect targeting ends an eligible concentrated Haste occurrence, applying the same automatic and checked source-level rules and promoting Haste's lethargy through the canonical Concentration teardown",
           "ending the final tracked Concentration active-effect occurrence clears the source caster's Concentration through the shared spell-effect cleanup owner",
           "object-attached Continual Flame cleanup is handled through generic tracked spell-light emitter facts, not a Continual Flame-specific remover registry",
           "magical-effect targeting leaves an active Antimagic Field aura active through a typed no-effect exception matched by stable area identity and source combatant identity"

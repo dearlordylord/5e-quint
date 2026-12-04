@@ -335,7 +335,6 @@
     },
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/ongoing-spell-end.ts": {
       "module/binding:ongoingSpellEndUnrelatedFill": 32,
-      "module/binding:ongoingSpellTargetChoices": 9,
       "module/binding:resolveOngoingSpellEndSpellAct": 11
     },
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/persistent-area-save-composite.ts": {

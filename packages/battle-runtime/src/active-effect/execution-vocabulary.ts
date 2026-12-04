@@ -114,30 +114,41 @@ export type SpellConditionRepeatSave = {
   readonly dc: DcSource;
 };
 
+type BattleSuppressionActiveEffectKind =
+  | "spellObjectContactDamage"
+  | "spatialMeleeSpellAttackProxy";
+
+type BattleSpellLightEmitterRef = {
+  readonly kind: "spellLightEmitter";
+  readonly effectRef: BattleEffectExecutionRef;
+};
+
+type BattleOngoingSpellActiveEffectRef<
+  Kind extends BattleSuppressionActiveEffectKind | "spellEndTargetState",
+> = {
+  readonly kind: "spellActiveEffect";
+  readonly activeEffectKind: Kind;
+  readonly effectRef: BattleEffectExecutionRef;
+};
+
+export type BattleMagicSuppressionOngoingSpellEffectRef =
+  | BattleSpellLightEmitterRef
+  | BattleOngoingSpellActiveEffectRef<BattleSuppressionActiveEffectKind>;
+
+export type BattleOngoingSpellOccurrenceRef =
+  | BattleSpellLightEmitterRef
+  | BattleOngoingSpellActiveEffectRef<
+      BattleSuppressionActiveEffectKind | "spellEndTargetState"
+    >;
+
 export type BattleOngoingSpellEffectRef =
-  | {
-      readonly kind: "spellLightEmitter";
-      readonly effectRef: BattleEffectExecutionRef;
-    }
-  | {
-      readonly kind: "spellActiveEffect";
-      readonly activeEffectKind:
-        | "spellObjectContactDamage"
-        | "spatialMeleeSpellAttackProxy";
-      readonly effectRef: BattleEffectExecutionRef;
-    }
+  | BattleOngoingSpellOccurrenceRef
   | {
       readonly kind: "magicSuppressionEmanation";
       readonly effectRef: BattleEffectExecutionRef;
       readonly areaId: BattleAreaId;
       readonly sourceCombatantId: CombatantId;
     };
-export type BattleOngoingSpellOccurrenceRef = Exclude<
-  BattleOngoingSpellEffectRef,
-  { readonly kind: "magicSuppressionEmanation" }
->;
-export type BattleMagicSuppressionOngoingSpellEffectRef =
-  BattleOngoingSpellOccurrenceRef;
 
 export type BattleMagicSuppressionEmanationMembership = {
   readonly kind: "magicSuppressionEmanationMembership";

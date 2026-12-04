@@ -74,6 +74,7 @@ import {
 } from "./battle-state-execution.ts";
 import {
   BattleCheckpointFrontierEnvelopeSchema,
+  endTurn,
   BattleHoleSchema,
   BattleSnapshotSchema,
 } from "./index.ts";
@@ -81,6 +82,7 @@ import {
   antimagicFieldUnitId,
   continualFlameUnitId,
   dispelMagicUnitId,
+  hasteUnitId,
   heatMetalUnitId,
   spellCasterId,
   spellTargetId,
@@ -92,7 +94,10 @@ import {
   requireResultHole,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
-import { spellAct } from "./unit-profile-admission-spell-fill.test-support.ts";
+import {
+  knownWillingSpellTargetFill,
+  spellAct,
+} from "./unit-profile-admission-spell-fill.test-support.ts";
 import {
   decodeSpellRecordForTest,
   spellAdmissionSource,
@@ -1988,6 +1993,132 @@ describe("SRD Dispel Magic ongoing spell ending admission", () => {
       message:
         "Ongoing-spell ending suppression target must reference an active aura.",
     });
+  });
+
+  test("Dispel Magic restores an upcast Haste check for the exact recipient occurrence", () => {
+    const setup = spellBattle({
+      preparedSpells: [
+        spellRecord(hasteUnitId),
+        spellRecord(dispelMagicUnitId),
+      ],
+      spellSlots: [
+        { spellLevel: 3, count: 1 },
+        { spellLevel: 4, count: 1 },
+      ],
+    });
+    const haste = spellAct({
+      session: setup,
+      spellId: hasteUnitId,
+      slotLevel: 4,
+    });
+    const hastened = requireResolved(
+      resolveBattleSubject({
+        state: setup.state,
+        subject: haste.subject,
+        fills: [
+          knownWillingSpellTargetFill(
+            requireHole(haste.initialHoles, "targetChoice"),
+            hasteUnitId,
+            spellCasterId,
+            spellTargetId,
+          ),
+        ],
+      }),
+    );
+    const marker = requireCombatant(
+      hastened.state,
+      spellTargetId,
+    ).activeEffects.find((effect) => effect.kind === "spellEndTargetState");
+    const targetTurn = requireResolved(
+      endTurn({ state: hastened.state, actorId: spellCasterId }),
+    );
+    const casterTurn = requireResolved(
+      endTurn({ state: targetTurn.state, actorId: spellTargetId }),
+    );
+    const act = spellAct({
+      session: battleRuntimeSessionForTest({
+        ...setup,
+        state: casterTurn.state,
+      }),
+      spellId: dispelMagicUnitId,
+      slotLevel: 3,
+    });
+    const fill = ongoingSpellTargetFill({
+      hole: requireHole(act.initialHoles, "ongoingSpellTargetChoice"),
+      target: { kind: "combatant", combatantId: spellTargetId },
+    });
+    const pending = resolveBattleSubject({
+      state: casterTurn.state,
+      subject: act.subject,
+      fills: [fill],
+    });
+    const check = requireResultHole(pending, "spellcastingAbilityCheck");
+    expect(check).toMatchObject({
+      dc: 14,
+      spellcastingAbilityCheck: {
+        target: fill.value,
+        checkedOccurrence: {
+          ownerId: spellTargetId,
+          effect: {
+            kind: "spellActiveEffect",
+            activeEffectKind: "spellEndTargetState",
+            effectRef: marker?.effectRef,
+          },
+        },
+      },
+    });
+    const envelopeSchema = BattleCheckpointFrontierEnvelopeSchema;
+    const envelope = Schema.encodeSync(envelopeSchema)({
+      checkpoint: pending.snapshot,
+      frontier: {
+        kind: "acts",
+        acts: [{ subject: act.subject, initialHoles: [check] }],
+      },
+    });
+    expect(
+      Result.isSuccess(Schema.decodeUnknownResult(envelopeSchema)(envelope)),
+    ).toBe(true);
+    const mismatchedRecipient = {
+      ...check,
+      spellcastingAbilityCheck: {
+        ...check.spellcastingAbilityCheck,
+        target: { kind: "combatant", combatantId: spellCasterId },
+      },
+    };
+    expect(
+      Result.isFailure(
+        Schema.decodeUnknownResult(envelopeSchema)({
+          ...envelope,
+          frontier: {
+            kind: "acts",
+            acts: [
+              { subject: act.subject, initialHoles: [mismatchedRecipient] },
+            ],
+          },
+        }),
+      ),
+    ).toBe(true);
+    for (const total of [13, 14]) {
+      const resolved = requireResolved(
+        resolveBattleSubject({
+          state: casterTurn.state,
+          subject: act.subject,
+          fills: [fill, abilityCheckFill(check, total)],
+        }),
+      );
+      expect(
+        requireCombatant(resolved.state, spellCasterId).concentration
+          ?.sourceProcedureRef,
+      ).toBe(total === 13 ? haste.subject.procedureRef : undefined);
+      expect(
+        requireCombatant(resolved.state, spellTargetId).activeEffects.some(
+          ({ effectRef }) => effectRef === marker?.effectRef,
+        ),
+      ).toBe(total === 13);
+      expect(canSpendAction(resolved.state.currentTurnResources, "magic")).toBe(
+        false,
+      );
+    }
   });
 
   test("higher-level tracked Spiritual Weapon occurrences use the Dispel Magic ability-check gate", () => {

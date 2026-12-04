@@ -10,12 +10,14 @@
 //   turn.
 // - .references/srd-5.2.1/rules-glossary.md#Concentration: a Concentration
 //   effect ends when its creator loses Concentration.
+// - .references/srd-5.2.1/spells.md#Dispel-Magic: a level-3 Dispel Magic
+//   ends an ongoing level-3 Haste on the chosen creature.
 // - UBIQUITOUS_LANGUAGE.md: Concentration, Incapacitated, Speed, Spell Effect.
 //
 // Boundary: literal lifecycle projection witness. Haste positive-effect
 // arithmetic is owned by BATTLE.SPELL.HASTE_POSITIVE_EFFECTS; this slice covers
 // only promotion, target Concentration break from promoted Incapacitated,
-// duration expiry, replacement, and target-turn cleanup of the spell-end
+// dispel, duration expiry, replacement, and target-turn cleanup of the spell-end
 // lethargy rider.
 module battleRuntimeHasteLethargyLifecycleMbt {
   import battleRuntimeWitnessProtocol.* from "./battle-runtime-witness-protocol"
@@ -25,6 +27,7 @@ module battleRuntimeHasteLethargyLifecycleMbt {
   type HasteLethargyLifecycleScenario =
     | Init
     | ConcentrationEnded
+    | DispelEnded
     | DurationExpired
     | RecastReplacement
     | TargetConcentrationBroken
@@ -128,6 +131,25 @@ module battleRuntimeHasteLethargyLifecycleMbt {
     ),
   }
 
+  action doDispelHaste = all {
+    qScenario == Init,
+    recordProjection(
+      DispelEnded,
+      false,
+      0,
+      true,
+      true,
+      true,
+      0,
+      false,
+      false,
+      2,
+      0,
+      false,
+      witnessResolved(HasteLethargyLifecycle),
+    ),
+  }
+
   action doExpireDuration = all {
     qScenario == Init,
     recordProjection(
@@ -206,6 +228,7 @@ module battleRuntimeHasteLethargyLifecycleMbt {
 
   action step = any {
     doBreakConcentration,
+    doDispelHaste,
     doExpireDuration,
     doRecastReplacement,
     doBreakTargetConcentration,
