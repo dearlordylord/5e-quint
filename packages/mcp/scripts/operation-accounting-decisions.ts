@@ -4173,6 +4173,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.unitFact,
     ),
+    spellSlotHealingCasterRecovery: account(
+      "internal",
+      "spellSlotHealingCasterRecovery",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/direct-hit-point-restoration.ts",
+        "restoreCasterAfterSlottedSpellHealing",
+      ),
+      REASONS.unitFact,
+    ),
     stunningStrike: account(
       "continuation",
       "stunningStrike",
@@ -4724,6 +4733,15 @@ export const OPERATION_ACCOUNTING = {
       at(
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/direct-hit-point-restoration.ts",
         "spellSlotHealingModifierAmount",
+      ),
+      REASONS.unitFact,
+    ),
+    spellSlotHealingCasterRecovery: account(
+      "internal",
+      "spellSlotHealingCasterRecovery",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/direct-hit-point-restoration.ts",
+        "restoreCasterAfterSlottedSpellHealing",
       ),
       REASONS.unitFact,
     ),

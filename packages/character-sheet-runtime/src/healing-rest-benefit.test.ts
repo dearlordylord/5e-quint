@@ -1,9 +1,19 @@
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.spell-slot-healing-caster-recovery
+// KERNEL-COVERAGE: parity-witness SHEET.SPELL_REST_BENEFIT.CASTER_RECOVERY
 // KERNEL-COVERAGE: parity-witness SHEET.SPELL_REST_BENEFIT.APPLICATION
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-sheet.healing-resource-action
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-sheet.spell-rest-benefit-application
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-sheet.sorcerous-restoration-sorcery-point-recovery
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SRDINV91B paladin_lay_on_hands
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L12G-FOLLOWUP-PRAYER-OF-HEALING-CHARACTER-SHEET-REST prayer_of_healing
+import {
+  creationChoiceOptionId,
+  finalizeCharacterDraft,
+} from "@dnd/character-creation-runtime";
+import {
+  completeSupportedProgressionDraft,
+  testProgression,
+} from "@dnd/character-creation-runtime/test-support";
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 import { describe, expect, test } from "vitest";
 import {
@@ -284,6 +294,114 @@ describe("Character Sheet runtime / healing and rest benefit spells", () => {
       }),
     ]);
   });
+
+  test.each([
+    { allyHp: 1, expectedCasterHp: 7, expectedAllyHp: 3 },
+    { allyHp: 10, expectedCasterHp: 3, expectedAllyHp: 11 },
+  ])(
+    "settles Prayer of Healing and caster recovery together from ally HP $allyHp",
+    (scenario) => {
+      const draft = completeSupportedProgressionDraft({
+        draftId: "draft:blessed-healer-prayer",
+        unitLibrary,
+        progression: testProgression(
+          unitLibrary,
+          authoredUnitId("class_cleric"),
+          6,
+        ),
+        fixtureOptionIds: (source) => {
+          if (source.choiceKey === "class_subclass_choice") {
+            return [creationChoiceOptionId("subclass_cleric_life_domain")];
+          }
+          if (source.choiceKey === "class_prepared_spell_choices") {
+            return [
+              creationChoiceOptionId("prayer_of_healing"),
+              ...unitLibrary
+                .listUnits()
+                .filter(
+                  (unit) =>
+                    unit.kind === "spell" && unit.id !== "prayer_of_healing",
+                )
+                .map((unit) => creationChoiceOptionId(unit.id)),
+            ];
+          }
+          return undefined;
+        },
+      });
+      const finalized = finalizeCharacterDraft({ draft, unitLibrary });
+      if (finalized.tag !== "ready") {
+        throw new Error(
+          `Expected a legal Life Domain Cleric, got ${finalized.tag}.`,
+        );
+      }
+      const caster = requireSuccess(
+        rebuildCharacterSheetFixture({
+          characterId: characterSheetId("character:blessed-healer-prayer"),
+          build: finalized.build,
+          currentHp: Hp(1),
+          tempHp: Hp(0),
+          unitLibrary,
+        }),
+      );
+      const ally = requireSuccess(
+        rebuildCharacterSheetFixture({
+          characterId: characterSheetId("character:blessed-healer-prayer-ally"),
+          build: armorClassBuild({ startingClass: "class_fighter" }),
+          currentHp: Hp(scenario.allyHp),
+          tempHp: Hp(0),
+          unitLibrary,
+        }),
+      );
+      const result = requireSuccess(
+        applyCharacterSheetSpellRestBenefit({
+          caster,
+          spellId: authoredUnitId("prayer_of_healing"),
+          unitLibrary,
+          castLevel: spellSlotLevel(2),
+          recipients: [
+            {
+              sheet: caster,
+              eligibility: { remainedWithinRangeForEntireCasting: true },
+              healingRolls: [DieRollResult(1), DieRollResult(1)],
+            },
+            {
+              sheet: ally,
+              eligibility: { remainedWithinRangeForEntireCasting: true },
+              healingRolls: [DieRollResult(1), DieRollResult(1)],
+              ...(scenario.allyHp === 10
+                ? {
+                    spendHitDice: [
+                      {
+                        classUnitId: authoredUnitId("class_fighter"),
+                        roll: DieRollResult(10),
+                      },
+                    ],
+                  }
+                : {}),
+            },
+          ],
+        }),
+      );
+      expect(result.recipients).toEqual([
+        result.caster,
+        expect.objectContaining({
+          hitPoints: {
+            tag: "positive",
+            currentHp: scenario.expectedAllyHp,
+            tempHp: 0,
+          },
+        }),
+      ]);
+      expect(characterSheetCurrentHp(result.caster)).toBe(
+        scenario.expectedCasterHp,
+      );
+      expect(characterSheetSpellSlots(result.caster)).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ spellLevel: 2, expended: 1 }),
+        ]),
+      );
+    },
+  );
 
   test(prayerOfHealingRestBenefitApplicationTestName, () => {
     const caster = requireSuccess(

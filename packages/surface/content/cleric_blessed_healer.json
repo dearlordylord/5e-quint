@@ -1,0 +1,18 @@
+{
+  "acquiredAtLevel": 6,
+  "className": "cleric",
+  "id": "cleric_blessed_healer",
+  "kind": "class_feature",
+  "mechanics": {
+    "amount": {
+      "flat": 2,
+      "kind": "flat_plus_spell_slot_level"
+    },
+    "family": "spell_slot_healing_caster_recovery"
+  },
+  "name": "Blessed Healer",
+  "provenance": {
+    "kind": "srd-5.2.1",
+    "section": "classes.md#Level 6: Blessed Healer"
+  }
+}

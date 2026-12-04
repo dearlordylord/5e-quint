@@ -239,6 +239,16 @@ export function traceClassFeatureMechanics(
         });
         return [healingId];
       },
+      spell_slot_healing_caster_recovery: (m) => {
+        const recoveryId = ids("spell-slot-healing-caster-recovery");
+        nodes.push({
+          id: recoveryId,
+          category: "effect",
+          atomKind: "spell_slot_healing_caster_recovery",
+          label: `spell_slot_healing_caster_recovery\n${m.amount.kind} +${m.amount.flat}`,
+        });
+        return [recoveryId];
+      },
       magic_action_healing_pool: (m) => {
         const poolId = ids("healing-pool");
         nodes.push({

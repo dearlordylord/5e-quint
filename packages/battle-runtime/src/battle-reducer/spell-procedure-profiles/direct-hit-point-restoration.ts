@@ -1,3 +1,5 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-slot-healing-caster-recovery
+// KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.SLOTTED_SPELL_CASTER_RECOVERY
 import { leveledSpellInvocationOptions } from "./profile.ts";
 
 import { optionalProperty } from "../../optional-property.ts";
@@ -5,6 +7,7 @@ import { maybeOpenSpellCastReactionWindow } from "../spell-cast-reaction-window.
 import type { BattleSpellExecutionSource } from "../../battle-state-execution.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.hit-point-restoration unit-feature.spell-slot-healing-modifier
 import { DiceExprSchema } from "@dnd/surface/surface/schema";
+import { spellSlotHealingCasterRecoveryAmount } from "@dnd/shared-algebras/spell-slot-healing-caster-recovery-algebra";
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.HIT_POINT_RESTORATION BATTLE.PROTOCOL.HOLE_FRONTIER_ORDERING
 //
 // The directHitPointRestoration Spell Procedure Profile: prepared spells that
@@ -43,7 +46,10 @@ import type {
 import { topLevelSpellCastingTime } from "@dnd/surface/surface/types";
 import { Match, Schema } from "effect";
 
-import { characterUnitProcedureBindings } from "../../character-execution-queries.ts";
+import {
+  characterUnitProcedureBindings,
+  characterUnitProcedureExecutionsOfKind,
+} from "../../character-execution-queries.ts";
 import {
   type BattleActDiscoveryCandidate,
   type BattleExecutableSpellInvocation,
@@ -59,7 +65,7 @@ import {
   needsHolesResult,
   spellSelectionResolution,
 } from "../needs-holes-result.ts";
-import { invalidResult } from "../result-helpers.ts";
+import { invalidResult, resolvedResult } from "../result-helpers.ts";
 import { fillsBelongToSpellCastHoles } from "../fill-hole-protocol.ts";
 import { ATTACK_TARGET_HOLE_ID } from "../battle-runtime-protocol.ts";
 import { spellHealingAmount } from "../spell-effects.ts";
@@ -986,26 +992,78 @@ function resolveDirectHitPointRestoration(
     input.actorId,
     input.invocation,
   );
-  const healed = targetSelection.targetIds.reduce((state, targetId) => {
-    const target = state.combatants.get(targetId);
-    return target === undefined
-      ? state
-      : {
-          ...state,
-          combatants: new Map(state.combatants).set(
-            targetId,
-            applyHpHealing(target, healingAmount + healingModifierAmount),
-          ),
-        };
-  }, input.input.state);
-  return spendSpellCastResources({
-    state: healed,
+  const healing = applyDirectSpellHealing(
+    input.input.state,
+    input.actorId,
+    targetSelection.targetIds,
+    healingAmount + healingModifierAmount,
+  );
+  const settled = spendSpellCastResources({
+    state: healing.state,
     actorId: input.actorId,
     invocation: input.invocation,
     errorState: input.input.state,
     ...optionalProperty("actionCostOverride", input.actionCostOverride),
     ...optionalProperty("metamagicApplications", input.metamagicApplications),
   });
+  return restoreCasterAfterSlottedSpellHealing(
+    settled,
+    input.actorId,
+    input.invocation.resource,
+    healing.restoredOther,
+  );
+}
+
+function applyDirectSpellHealing(
+  state: BattleState,
+  actorId: CombatantId,
+  targetIds: readonly CombatantId[],
+  amount: number,
+): { readonly state: BattleState; readonly restoredOther: boolean } {
+  const combatants = new Map(state.combatants);
+  let restoredOther = false;
+  for (const targetId of targetIds) {
+    const target = combatants.get(targetId);
+    if (target === undefined) continue;
+    const healed = applyHpHealing(target, amount);
+    combatants.set(targetId, healed);
+    restoredOther ||= targetId !== actorId && healed.hp > target.hp;
+  }
+  return { state: { ...state, combatants }, restoredOther };
+}
+
+function restoreCasterAfterSlottedSpellHealing(
+  resolution: ReturnType<typeof spendSpellCastResources>,
+  actorId: CombatantId,
+  resource: DirectHitPointRestorationInvocation["resource"],
+  restoredOther: boolean,
+): typeof resolution {
+  if (
+    resolution.tag !== "resolved" ||
+    resource.tag !== "spellSlot" ||
+    !restoredOther
+  )
+    return resolution;
+  const actor = resolution.state.combatants.get(actorId);
+  if (actor?.origin.kind !== "character") return resolution;
+  const [recovery] = characterUnitProcedureExecutionsOfKind(
+    actor.origin.execution,
+    "spellSlotHealingCasterRecovery",
+  );
+  if (recovery === undefined) return resolution;
+  const healed = applyHpHealing(
+    actor,
+    spellSlotHealingCasterRecoveryAmount(
+      recovery.flatHealing,
+      resource.slotLevel,
+    ),
+  );
+  return healed === actor
+    ? resolution
+    : resolvedResult({
+        ...resolution.state,
+        combatants: new Map(resolution.state.combatants).set(actorId, healed),
+      });
 }
 
 function spellSlotHealingModifierAmount(

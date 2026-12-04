@@ -12,6 +12,10 @@
     {
       "level": 3,
       "unitId": "cleric_preserve_life"
+    },
+    {
+      "level": 6,
+      "unitId": "cleric_blessed_healer"
     }
   ],
   "id": "subclass_cleric_life_domain",

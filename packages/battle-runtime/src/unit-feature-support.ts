@@ -1,3 +1,4 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-slot-healing-caster-recovery
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.OUTCOME_TRIGGER
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.passive-initiative-roll-mode unit-feature.ongoing-feature-activation-movement-rider
 import type { AttackRollDefenseSelection as SharedAttackRollDefenseSelection } from "@dnd/shared/game-facts";
@@ -236,6 +237,8 @@ export const DRUID_WILD_COMPANION_SPELL_CAST_SUPPORT_PROFILE =
   "druidWildCompanionSpellCast";
 export const SPELL_SLOT_HEALING_MODIFIER_SUPPORT_PROFILE =
   "spellSlotHealingModifier";
+export const SPELL_SLOT_HEALING_CASTER_RECOVERY_SUPPORT_PROFILE =
+  "spellSlotHealingCasterRecovery";
 export const MAGIC_ACTION_HEALING_POOL_SUPPORT_PROFILE =
   "magicActionHealingPool";
 export const MAGIC_ACTION_AREA_SAVE_DAMAGE_HEALING_SUPPORT_PROFILE =
@@ -331,6 +334,7 @@ export const BATTLE_UNIT_SUPPORT_PROFILES = [
   FAILED_SAVING_THROW_REROLL_SUPPORT_PROFILE,
   MONK_FOCUS_BATTLE_OPTIONS_SUPPORT_PROFILE,
   SPELL_SLOT_HEALING_MODIFIER_SUPPORT_PROFILE,
+  SPELL_SLOT_HEALING_CASTER_RECOVERY_SUPPORT_PROFILE,
   MAGIC_ACTION_HEALING_POOL_SUPPORT_PROFILE,
   MAGIC_ACTION_AREA_SAVE_DAMAGE_HEALING_SUPPORT_PROFILE,
   MAGIC_ACTION_SAVE_GATED_CONDITION_SUPPORT_PROFILE,
@@ -577,6 +581,10 @@ export type SpellSlotHealingModifierProfile = {
 export type BattleSpellSlotHealingModifierSupportProfile = {
   readonly kind: typeof SPELL_SLOT_HEALING_MODIFIER_SUPPORT_PROFILE;
   readonly healingModifier: SpellSlotHealingModifierProfile;
+};
+type BattleSpellSlotHealingCasterRecoverySupportProfile = {
+  readonly kind: typeof SPELL_SLOT_HEALING_CASTER_RECOVERY_SUPPORT_PROFILE;
+  readonly flatHealing: 2;
 };
 export type MagicActionHealingPoolProfile = {
   readonly activationCost: {
@@ -1169,6 +1177,7 @@ export type BattleUnitSupportProfile =
   | BattleBonusActionHealingMovementRiderSupportProfile
   | BattleFailedSavingThrowRerollSupportProfile
   | BattleSpellSlotHealingModifierSupportProfile
+  | BattleSpellSlotHealingCasterRecoverySupportProfile
   | BattleMagicActionHealingPoolSupportProfile
   | BattleMagicActionAreaSaveDamageHealingSupportProfile
   | BattleMagicActionSaveGatedConditionSupportProfile
@@ -1217,6 +1226,7 @@ export type BattleUnitSupportProfile =
       | "bonusActionHealingMovementRider"
       | "failedSavingThrowReroll"
       | "spellSlotHealingModifier"
+      | "spellSlotHealingCasterRecovery"
       | "magicActionHealingPool"
       | "magicActionAreaSaveDamageHealing"
       | "magicActionSaveGatedCondition"
@@ -1902,8 +1912,18 @@ function battleUnitSupportProfilesForInputWithHuntersPreyAdmission(
     );
   }
   /* v8 ignore stop -- @preserve */
-  if (spellSlotHealingModifierSupport !== null) {
-    supportProfiles.push(spellSlotHealingModifierSupport);
+  supportProfiles.push(
+    ...presentSupportProfiles(spellSlotHealingModifierSupport),
+  );
+
+  const casterRecovery = spellSlotHealingCasterRecoveryProfileForUnit(
+    input.unit,
+  );
+  if (casterRecovery !== null) {
+    supportProfiles.push({
+      kind: casterRecovery.kind,
+      flatHealing: casterRecovery.flatHealing,
+    });
   }
 
   const magicActionHealingPoolSupport =
@@ -2759,6 +2779,7 @@ export type SupportedUnitFeatureFacts =
       readonly kind: "spellSlotHealingModifier";
       readonly healingModifier: SpellSlotHealingModifierProfile;
     }
+  | BattleSpellSlotHealingCasterRecoverySupportProfile
   | {
       readonly kind: "magicActionHealingPool";
       readonly className: ClassName;
@@ -4447,6 +4468,29 @@ export function failedSavingThrowRerollProfileForUnit(
   );
 }
 
+function spellSlotHealingFeatureProfileForUnit(unit: AuthoredUnitSource) {
+  return (
+    spellSlotHealingModifierProfileForUnit(unit) ??
+    spellSlotHealingCasterRecoveryProfileForUnit(unit)
+  );
+}
+
+function spellSlotHealingCasterRecoveryProfileForUnit(
+  unit: AuthoredUnitSource,
+): Extract<
+  SupportedUnitFeatureProfile,
+  { readonly kind: "spellSlotHealingCasterRecovery" }
+> | null {
+  return unit.kind === "class_feature" &&
+    unit.mechanics.family === "spell_slot_healing_caster_recovery"
+    ? {
+        kind: SPELL_SLOT_HEALING_CASTER_RECOVERY_SUPPORT_PROFILE,
+        unit,
+        flatHealing: unit.mechanics.amount.flat,
+      }
+    : null;
+}
+
 export function spellSlotHealingModifierProfileForUnit(
   unit: AuthoredUnitSource,
 ): Extract<
@@ -6113,7 +6157,7 @@ export function parseSupportedUnitFeatureProfile(
     bonusActionDashTemporaryHitPointsProfileForUnit(unit) ??
     d20TestFeatureDieProfileForUnit(unit) ??
     failedSavingThrowRerollProfileForUnit(unit) ??
-    spellSlotHealingModifierProfileForUnit(unit) ??
+    spellSlotHealingFeatureProfileForUnit(unit) ??
     magicActionHealingPoolProfileForUnit(unit) ??
     magicActionAreaSaveDamageHealingProfileForUnit(unit, classLevels) ??
     magicActionSaveGatedConditionProfileForUnit(unit, classLevels) ??

@@ -1,11 +1,19 @@
 import {
+  creationChoiceOptionId,
   decodeStoredCharacterBuild,
+  finalizeCharacterDraft,
   retainCharacterBuild,
 } from "@dnd/character-creation-runtime/consumer-protocol";
 import {
   characterSheetId,
   retainCharacterSheetState,
 } from "@dnd/character-sheet-runtime";
+import {
+  completeSupportedProgressionDraft,
+  testProgression,
+  testUnitChoiceSourceKey,
+} from "@dnd/character-creation-runtime/test-support";
+import { unitId } from "@dnd/shared/game-facts";
 import { Hp, classLevel, proficiencyBonus } from "@dnd/shared/types";
 import assert from "node:assert/strict";
 import { spellRecord } from "../../battle-runtime/src/battle-runtime.test-support.ts";
@@ -159,6 +167,85 @@ describe("continuation storage integrity", () => {
       _tag: "Failure",
       failure: expect.stringContaining("requires positive current HP"),
     });
+  });
+
+  test("reopens the earned Blessed Healer Battle procedure", () => {
+    const seed = generatedDiceSeed();
+    const root = createMcpPlaySessionRoot(undefined, undefined, seed);
+    const { unitLibrary, statBlockCatalog } = root;
+    const cleric = unitId("class_cleric");
+    const draft = completeSupportedProgressionDraft({
+      draftId: "draft:blessed-healer-continuation",
+      unitLibrary,
+      progression: testProgression(unitLibrary, cleric, 6),
+      preferredOptionIdsBySource: {
+        [testUnitChoiceSourceKey(cleric, "class_subclass_choice")]: [
+          creationChoiceOptionId("subclass_cleric_life_domain"),
+        ],
+      },
+    });
+    const finalized = finalizeCharacterDraft({ draft, unitLibrary });
+    if (finalized.tag !== "ready") {
+      throw new Error(
+        `Expected level-six Life Domain Cleric, got ${finalized.tag}.`,
+      );
+    }
+    const sheet = value(
+      availableCharacterSession({
+        characterId: characterSheetId("character:blessed-healer-continuation"),
+        build: finalized.build,
+        currentHp: Hp(1),
+        tempHp: Hp(0),
+        hitPointMaximumReduction: Hp(0),
+        conditions: [],
+        companion: { tag: "none" },
+        unitLibrary,
+        statBlockCatalog,
+      }),
+    );
+    root.sessionStore.characters.set(sheet);
+    const actorId = combatantId("blessed-healer-cleric");
+    const started = handleToolCall(root, "start_battle", {
+      battleId: "blessed-healer-continuation",
+      initiativeMode: "direct",
+      companionAdmissions: [],
+      initialCombatants: [
+        {
+          kind: "characterSession",
+          characterId: sheet.characterId,
+          combatantId: actorId,
+          initiative: 20,
+          ammunitionStocks: [],
+        },
+      ],
+    });
+    expect("isError" in started && started.isError).not.toBe(true);
+    const saved = value(encodePlaySessionContinuation(root));
+    const wire = value(
+      parseContinuationGraph(JSON.parse(JSON.stringify(saved))),
+    );
+    const restored = value(decodePlaySessionContinuation(root, seed, wire));
+    for (const playSession of [root, restored]) {
+      const battle = playSession.sessionStore.battleSession;
+      const actor = battle?.state.combatants.get(actorId);
+      if (actor?.origin.kind !== "character") {
+        throw new Error(
+          "Expected the active Cleric in the Battle continuation.",
+        );
+      }
+      const owner = battle?.context.characters
+        .get(actorId)
+        ?.unitProcedureOwnership.find(
+          ({ unitId: source }) => source === unitId("cleric_blessed_healer"),
+        );
+      expect(owner).toBeDefined();
+      const binding = actor.origin.execution.procedureBindings.find(
+        ({ procedureRef }) => procedureRef === owner?.procedureRef,
+      );
+      expect(binding?.procedure).toMatchObject({
+        execution: { kind: "spellSlotHealingCasterRecovery", flatHealing: 2 },
+      });
+    }
   });
 
   test("rejects Character Session occupancy that contradicts the retained Battle", () => {
