@@ -116,7 +116,9 @@ function hasFixedAttackRollMode(hole: BattleHole): hole is FixedAttackRollHole {
     hole.rollMode !== undefined &&
     !(
       "ongoingFeatureActivations" in hole &&
-      hole.ongoingFeatureActivations?.length
+      hole.ongoingFeatureActivations?.some(
+        (activation) => activation.rollMode === "advantage",
+      )
     )
   );
 }
