@@ -3300,10 +3300,35 @@ describe("battle runtime: Weapon Mastery", () => {
       options: {
         readonly concentratingGoblin?: boolean;
         readonly reactionAttack?: "opportunityAttack" | "releaseReadiedAttack";
-        /** A Skeleton beside the Goblin, for a follow-up attack. */
-        readonly secondTarget?: "skeleton";
+        /**
+         * A second creature beside the Goblin, for a follow-up attack: a
+         * Skeleton, or a Rogue with Uncanny Dodge.
+         */
+        readonly secondTarget?: "skeleton" | "uncannyDodgeRogue";
+        /** The Goblin's place taken by a Rogue with Uncanny Dodge. */
+        readonly firstTarget?: "uncannyDodgeRogue";
+        /** `false` when the Wizard ends its turn without Readying a spell. */
+        readonly readied?: false;
       } = {},
     ) {
+      const uncannyDodgeRogue = (
+        combatantId: CombatantId,
+        displayName: string,
+        initiative: number,
+      ) =>
+        characterSeed({
+          combatantId,
+          displayName,
+          initiative,
+          classLevels: [{ className: "rogue", level: 5 }],
+          attack: null,
+          unitFeatures: [
+            characterBattleFeatureInitForTest(uncannyDodgeUnit(), [
+              { className: "rogue", level: classLevel(5) },
+            ]),
+          ],
+          characterUnitRefs: [reactionModifierUnitRef("rogue_uncanny_dodge")],
+        });
       let session = startBattleSessionRight({
         battleId: battleId(name),
         combatants: [
@@ -3315,7 +3340,9 @@ describe("battle runtime: Weapon Mastery", () => {
             spellcasting: wizardSpellcasting(),
           }),
           characterSeed({ initiative: 20, ...fighter }),
-          statBlockCreatureInit({ combatantId: goblinId, initiative: 10 }),
+          options.firstTarget === "uncannyDodgeRogue"
+            ? uncannyDodgeRogue(goblinId, "First Target", 10)
+            : statBlockCreatureInit({ combatantId: goblinId, initiative: 10 }),
           ...(options.secondTarget === "skeleton"
             ? [
                 statBlockCreatureInit({
@@ -3324,7 +3351,9 @@ describe("battle runtime: Weapon Mastery", () => {
                   initiative: 9,
                 }),
               ]
-            : []),
+            : options.secondTarget === "uncannyDodgeRogue"
+              ? [uncannyDodgeRogue(skeletonId, "Second Target", 9)]
+              : []),
         ],
       });
       const goblin = session.state.combatants.get(goblinId);
@@ -3370,20 +3399,23 @@ describe("battle runtime: Weapon Mastery", () => {
         }
         return result;
       };
-      settle({
-        kind: "ordinarySubject",
-        subject: {
-          tag: "actionSpell",
-          actorId: wizardId,
-          procedureRef: requireMechanicalCharacterProcedureRef(
-            session.state,
-            wizardId,
-            "spellAttackDamage",
-          ),
-          mode: { tag: "ready", trigger: "afterDamage" },
-        },
-        fills: [],
-      });
+      const readied = options.readied !== false;
+      if (readied) {
+        settle({
+          kind: "ordinarySubject",
+          subject: {
+            tag: "actionSpell",
+            actorId: wizardId,
+            procedureRef: requireMechanicalCharacterProcedureRef(
+              session.state,
+              wizardId,
+              "spellAttackDamage",
+            ),
+            mode: { tag: "ready", trigger: "afterDamage" },
+          },
+          fills: [],
+        });
+      }
       settle({
         kind: "ordinarySubject",
         subject: {
@@ -3560,11 +3592,31 @@ describe("battle runtime: Weapon Mastery", () => {
           }),
         });
       };
+      const declineReaction = (
+        result: ReturnType<typeof settle>,
+        trigger: "attackHit" | "afterDamage",
+        responderId: CombatantId,
+      ) => {
+        const frontier = pendingFrontier(result);
+        if (frontier.kind !== "interruptDecision") {
+          throw new Error(`Expected the ${trigger} reaction.`);
+        }
+        expect(frontier.trigger).toBe(trigger);
+        return settle({
+          kind: "interruptDecision",
+          fill: interruptDecisionFill(frontier.decisionHole, {
+            kind: "decline",
+            responderId,
+          }),
+        });
+      };
       return {
         subject: attack,
         answer,
         refused,
         decline,
+        declineReaction,
+        readied,
         state: () => session.state,
         session: () => session,
         reactionAttackStarted: opportunity?.started ?? null,
@@ -3589,6 +3641,75 @@ describe("battle runtime: Weapon Mastery", () => {
         throw new Error(`Expected holes, got ${frontier.kind}.`);
       }
       return findHole(frontier.holes, kind);
+    }
+
+    /**
+     * Cleave's attack roll hole after the first attack hits the Goblin and its
+     * damage is dealt, when the Wizard has Readied a spell, the Wizard
+     * declining a Reaction to that damage. With `declineFirstHit`, the Goblin
+     * first declines a Reaction to the hit.
+     */
+    function cleaveRollAfterDamageReaction(
+      table: ReturnType<typeof readiedWizardTable>,
+      order: readonly string[],
+      options: { readonly declineFirstHit?: boolean } = {},
+    ): Extract<BattleHole, { readonly kind: "attackRoll" }> {
+      const selection = attackExecutionSelectionForSubjectForTest(
+        table.subject,
+      );
+      const rollHole = pendingHole(
+        table.answer(
+          attackTargetFill(
+            attackInitialTargetHole(table.state(), table.subject),
+            fighterId,
+            goblinId,
+            selection,
+          ),
+        ),
+        "attackRoll",
+      );
+      const hit = table.answer(
+        attackRollFill(rollHole, { total: 15, naturalD20: 10 }),
+      );
+      const rolled =
+        options.declineFirstHit === true
+          ? table.declineReaction(hit, "attackHit", goblinId)
+          : hit;
+      const damageHole =
+        order.length === 0
+          ? pendingHole(rolled, "rolledDice")
+          : pendingHole(
+              table.answer(
+                simultaneousEffectOrderFill(
+                  pendingHole(rolled, "simultaneousEffectOrder"),
+                  order,
+                ),
+              ),
+              "rolledDice",
+            );
+      const damaged = table.answer(damageRollFill(damageHole, 1));
+      const cleaveDecision = pendingHole(
+        table.readied ? table.decline(damaged) : damaged,
+        "unitFeatureDecision",
+      );
+      const cleaveTarget = pendingHole(
+        table.answer(unitFeatureDecisionFill(cleaveDecision, "use")),
+        "targetChoice",
+      );
+      return pendingHole(
+        table.answer(
+          targetFill(cleaveTarget, skeletonId, [
+            attackTargetSpatialFact(fighterId, skeletonId, selection),
+            {
+              kind: "cleaveSecondTargetWithin5FeetOfFirstTarget" as const,
+              attackerId: fighterId,
+              firstTargetId: goblinId,
+              secondTargetId: skeletonId,
+            },
+          ]),
+        ),
+        "attackRoll",
+      );
     }
 
     function goblinIsProne(state: BattleState): boolean {
@@ -3990,6 +4111,194 @@ describe("battle runtime: Weapon Mastery", () => {
         table.state().currentTurnResources
           .weaponMasteryCleaveAttackersUsedThisTurn,
       ).toEqual([fighterId]);
+    });
+
+    test("lets the table go on after a Reaction to Cleave's hit", () => {
+      const table = readiedWizardTable(
+        "battle-cleave-hit-reaction-lone",
+        {
+          characterUnitRefs: masteryCleaveUnitRefs(),
+          weaponMasteries: greataxeWeaponMasterySelections(),
+          attack: testGreataxeAttack(),
+        },
+        "Greataxe",
+        { secondTarget: "uncannyDodgeRogue" },
+      );
+      const cleaveRoll = cleaveRollAfterDamageReaction(table, []);
+      const cleaveDamage = pendingHole(
+        table.declineReaction(
+          table.answer(
+            attackRollFill(cleaveRoll, { total: 15, naturalD20: 10 }),
+          ),
+          "attackHit",
+          skeletonId,
+        ),
+        "rolledDice",
+      );
+      const damaged = table.answer(damageRollFill(cleaveDamage, 1));
+      expect(table.declineReaction(damaged, "afterDamage", wizardId).tag).toBe(
+        "settled",
+      );
+      expect(table.state().combatants.get(skeletonId)?.hp).toBeLessThan(
+        table.state().combatants.get(skeletonId)?.maxHp ?? 0,
+      );
+    });
+
+    test("opens Cleave's own Reaction window after a Reaction to the first hit", () => {
+      const table = readiedWizardTable(
+        "battle-cleave-hit-reaction-after-first-hit-reaction",
+        {
+          characterUnitRefs: masteryCleaveUnitRefs(),
+          weaponMasteries: greataxeWeaponMasterySelections(),
+          attack: testGreataxeAttack(),
+        },
+        "Greataxe",
+        {
+          firstTarget: "uncannyDodgeRogue",
+          secondTarget: "uncannyDodgeRogue",
+          readied: false,
+        },
+      );
+      const cleaveRoll = cleaveRollAfterDamageReaction(table, [], {
+        declineFirstHit: true,
+      });
+      const cleaveDamage = pendingHole(
+        table.declineReaction(
+          table.answer(
+            attackRollFill(cleaveRoll, { total: 15, naturalD20: 10 }),
+          ),
+          "attackHit",
+          skeletonId,
+        ),
+        "rolledDice",
+      );
+      expect(table.answer(damageRollFill(cleaveDamage, 1)).tag).toBe("settled");
+      expect(table.state().combatants.get(skeletonId)?.hp).toBeLessThan(
+        table.state().combatants.get(skeletonId)?.maxHp ?? 0,
+      );
+    });
+
+    test("lets Horde Breaker ordered after Cleave be decided after a Reaction to Cleave's hit", () => {
+      const table = readiedWizardTable(
+        "battle-cleave-hit-reaction-then-horde-breaker",
+        {
+          characterUnitRefs: [
+            huntersPreyUnitRef("hordeBreaker"),
+            ...masteryCleaveUnitRefs(),
+          ],
+          weaponMasteries: greataxeWeaponMasterySelections(),
+          attack: testGreataxeAttack(),
+        },
+        "Greataxe",
+        { secondTarget: "uncannyDodgeRogue" },
+      );
+      const cleaveRoll = cleaveRollAfterDamageReaction(table, [
+        "The attack's damage",
+        "Use Cleave",
+        "Use Horde Breaker",
+      ]);
+      const cleaveDamage = pendingHole(
+        table.declineReaction(
+          table.answer(
+            attackRollFill(cleaveRoll, { total: 15, naturalD20: 10 }),
+          ),
+          "attackHit",
+          skeletonId,
+        ),
+        "rolledDice",
+      );
+      const hordeDecision = pendingHole(
+        table.declineReaction(
+          table.answer(damageRollFill(cleaveDamage, 1)),
+          "afterDamage",
+          wizardId,
+        ),
+        "unitFeatureDecision",
+      );
+      expect(hordeDecision).toMatchObject({ label: "Use Horde Breaker" });
+      expect(
+        table.answer(unitFeatureDecisionFill(hordeDecision, "decline")).tag,
+      ).toBe("settled");
+    });
+
+    test("opens Horde Breaker's own Reaction windows after those of Cleave's attack", () => {
+      const table = readiedWizardTable(
+        "battle-cleave-then-horde-breaker-windows",
+        {
+          characterUnitRefs: [
+            huntersPreyUnitRef("hordeBreaker"),
+            ...masteryCleaveUnitRefs(),
+          ],
+          weaponMasteries: greataxeWeaponMasterySelections(),
+          attack: testGreataxeAttack(),
+        },
+        "Greataxe",
+        { secondTarget: "uncannyDodgeRogue" },
+      );
+      const cleaveRoll = cleaveRollAfterDamageReaction(table, [
+        "The attack's damage",
+        "Use Cleave",
+        "Use Horde Breaker",
+      ]);
+      const cleaveDamage = pendingHole(
+        table.declineReaction(
+          table.answer(
+            attackRollFill(cleaveRoll, { total: 15, naturalD20: 10 }),
+          ),
+          "attackHit",
+          skeletonId,
+        ),
+        "rolledDice",
+      );
+      const hordeDecision = pendingHole(
+        table.declineReaction(
+          table.answer(damageRollFill(cleaveDamage, 1)),
+          "afterDamage",
+          wizardId,
+        ),
+        "unitFeatureDecision",
+      );
+      const hordeTarget = pendingHole(
+        table.answer(unitFeatureDecisionFill(hordeDecision, "use")),
+        "targetChoice",
+      );
+      const hordeRoll = pendingHole(
+        table.answer(
+          targetFill(hordeTarget, skeletonId, [
+            attackTargetSpatialFact(
+              fighterId,
+              skeletonId,
+              attackExecutionSelectionForSubjectForTest(table.subject),
+            ),
+            {
+              kind: "hordeBreakerSecondTargetEligible",
+              attackerId: fighterId,
+              sourceProcedureRef:
+                battleProcedureExecutionRefForSpellHoleForTest(hordeTarget),
+              originalTargetId: goblinId,
+              secondTargetId: skeletonId,
+            },
+          ]),
+        ),
+        "attackRoll",
+      );
+      const hordeDamage = pendingHole(
+        table.declineReaction(
+          table.answer(
+            attackRollFill(hordeRoll, { total: 15, naturalD20: 10 }),
+          ),
+          "attackHit",
+          skeletonId,
+        ),
+        "rolledDice",
+      );
+      expect(
+        table.declineReaction(
+          table.answer(damageRollFill(hordeDamage, 1)),
+          "afterDamage",
+          wizardId,
+        ).tag,
+      ).toBe("settled");
     });
 
     test("comes before the Slow decision", () => {

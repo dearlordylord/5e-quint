@@ -600,7 +600,8 @@ function resolvePendingInterruptSubject(input: {
       ),
     });
     if (activeContinuation.tag === "resolved") {
-      return activeFrame.kind === "primaryAttackFollowUp"
+      return activeFrame.kind === "primaryAttackFollowUp" ||
+        activeFrame.kind === "followUpAttack"
         ? completeResolvedActiveInterruptForSubject(
             activeContinuation.result,
             interruptLifecycleExecution(

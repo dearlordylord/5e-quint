@@ -878,6 +878,22 @@ function validateRetainedProcedureBindings(
 type RetainedBattleState = BattleRuntimeSessionContinuation["state"];
 type RetainedInterruptFrame = RetainedBattleState["interruptStack"][number];
 
+/** Frames that keep an attack's own work after its paid attack began. */
+const ATTACK_WORK_FRAME_KINDS = [
+  "markedSecondaryAfterPrimary",
+  "primaryAttackFollowUp",
+  "followUpAttack",
+] as const;
+
+function isAttackWorkFrame(
+  frame: RetainedInterruptFrame,
+): frame is Extract<
+  RetainedInterruptFrame,
+  { kind: (typeof ATTACK_WORK_FRAME_KINDS)[number] }
+> {
+  return ATTACK_WORK_FRAME_KINDS.some((kind) => kind === frame.kind);
+}
+
 function paidAttackHost(frame: RetainedInterruptFrame) {
   if (frame.kind === "interruptCheckpoint") {
     const checkpoint = frame.frame;
@@ -887,11 +903,7 @@ function paidAttackHost(frame: RetainedInterruptFrame) {
       return interruptedProcedureSubject(checkpoint.continuation);
     return undefined;
   }
-  if (
-    frame.kind === "markedSecondaryAfterPrimary" ||
-    frame.kind === "primaryAttackFollowUp"
-  )
-    return frame.continuation.subject;
+  if (isAttackWorkFrame(frame)) return frame.continuation.subject;
   if ("continuation" in frame && frame.continuation.kind === "attackDamage")
     return frame.continuation.participant;
   return undefined;

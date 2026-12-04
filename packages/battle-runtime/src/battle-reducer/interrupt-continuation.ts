@@ -608,6 +608,17 @@ export class InterruptContinuationExecution {
     return this.attackResolvers.resumePrimaryAttackFollowUp(input);
   }
 
+  resumeFollowUpAttack(input: {
+    readonly state: BattleState;
+    readonly frame: Extract<
+      BattleInterruptFrame,
+      { readonly kind: "followUpAttack" }
+    >;
+    readonly fills: readonly BattleFill[];
+  }): BattleResolutionResult {
+    return this.attackResolvers.resumeFollowUpAttack(input);
+  }
+
   resolveAttackDamageCunningStrike(
     input: Omit<
       Parameters<typeof resolveAttackDamageContinuationCunningStrike>[0],
@@ -632,6 +643,7 @@ type ActiveInterruptContinuationResolution =
         | { readonly kind: "attackDamageContinuationCunningStrike" }
         | { readonly kind: "markedSecondaryAfterPrimary" }
         | { readonly kind: "primaryAttackFollowUp" }
+        | { readonly kind: "followUpAttack" }
         | { readonly kind: "replayContinuation" }
       >;
     }
@@ -697,6 +709,21 @@ export function resolveActiveInterruptContinuation(input: {
               input.state,
               "staleSubject",
               "The attack's work after its damage must be resolved before other battle subjects.",
+            ),
+      ),
+    ),
+    byInterruptFrameKind("followUpAttack", (frame) =>
+      activeContinuationResult(
+        sameBattleSubject(input.subject, frame.continuation.subject)
+          ? input.execution.resumeFollowUpAttack({
+              state: input.state,
+              frame,
+              fills: input.fills,
+            })
+          : invalidResult(
+              input.state,
+              "staleSubject",
+              "The follow-up attack must be resolved before other battle subjects.",
             ),
       ),
     ),
