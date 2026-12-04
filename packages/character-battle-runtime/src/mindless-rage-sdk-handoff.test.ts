@@ -8,6 +8,7 @@ import {
   combatantId,
   discoverBattleActs,
   resolveBattleRuntimeSubject,
+  spellId,
   type BattleCreatureState,
   type BattleFill,
   type BattleHole,
@@ -48,6 +49,7 @@ import {
 const barbarianId = combatantId("barbarian:mindless-rage");
 const wizardId = combatantId("wizard:charm-person");
 const charmPerson = unitId("charm_person");
+const charmPersonSpellId = spellId(charmPerson);
 
 function mindlessRageBattle() {
   const barbarian = unitId("class_barbarian");
@@ -108,7 +110,7 @@ function castCharmPerson(session: BattleRuntimeSession) {
     const invocation = battleActSpellPresentation(candidate)?.invocation;
     return (
       invocation?.tag === "spellSlot" &&
-      invocation.spellId === charmPerson &&
+      invocation.spellId === charmPersonSpellId &&
       invocation.slotLevel === 1
     );
   });
