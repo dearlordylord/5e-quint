@@ -25,7 +25,7 @@ import {
 } from "../optional-property.ts";
 import { attackRollIsCriticalHit } from "./attack-resolution.ts";
 import {
-  attackRollAfterRollDecisions,
+  spellAttackRollAfterRollDecisions,
   attackRollHoleAskedAfterRoll,
   battleStateAfterAttackRollAfterRollUses,
 } from "./attack-roll-after-roll-decisions.ts";
@@ -33,8 +33,8 @@ import {
   attackRollModeMatches,
   consumeSelfAttackRollEffects,
   requiredSpellObjectTargetAttackRollMode,
+  recordCurrentTurnAttackRoll,
 } from "./attack-roll.ts";
-import { currentActorId } from "./creature-state-leaves.ts";
 import { maybeOpenInterruptWindow } from "./interrupt-execution.ts";
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
@@ -196,21 +196,6 @@ export function resolveReadiedSpellObjectTarget(
   return resolvedObjectTargetSpellAttackResult(coreResult);
 }
 
-function stateWithObjectTargetAttackRollRecorded(
-  state: BattleState,
-  actorId: CombatantId,
-): BattleState {
-  return {
-    ...state,
-    currentTurnResources: {
-      ...state.currentTurnResources,
-      attackRollMadeThisTurn:
-        currentActorId(state) === actorId ||
-        state.currentTurnResources.attackRollMadeThisTurn,
-    },
-  };
-}
-
 function resolveObjectTargetSpellAttackCore(
   input: ObjectTargetSpellAttackCoreInput,
 ): ObjectTargetSpellAttackCoreResult {
@@ -298,7 +283,8 @@ function resolveObjectTargetSpellAttackCore(
     requestRoll: (requiredRollMode) =>
       needsHolesResult(input.input.state, input.input.subject, [
         spellObjectAttackRollHole(
-          input.input.state.combatants.get(input.actorId),
+          input.input.state,
+          input.actorId,
           input.invocation,
           requiredRollMode,
         ),
@@ -341,7 +327,7 @@ function resolveObjectTargetSpellAttackCore(
     objectFact.armorClass,
     objectFact.cover,
   );
-  const afterRoll = attackRollAfterRollDecisions({
+  const afterRoll = spellAttackRollAfterRollDecisions({
     state: input.input.state,
     subject: input.input.subject,
     attackerId: input.actorId,
@@ -354,7 +340,8 @@ function resolveObjectTargetSpellAttackCore(
     return needsHolesResult(input.input.state, input.input.subject, [
       attackRollHoleAskedAfterRoll(
         spellObjectAttackRollHole(
-          input.input.state.combatants.get(input.actorId),
+          input.input.state,
+          input.actorId,
           input.invocation,
           requiredRollMode,
         ),
@@ -369,15 +356,12 @@ function resolveObjectTargetSpellAttackCore(
   }
   /* v8 ignore stop -- @preserve */
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (
-    attackRoll.activatedOngoingFeatureProcedureRef !== undefined ||
-    attackRoll.missToHitReplacementProcedureRef !== undefined
-  ) {
+  if (attackRoll.missToHitReplacementProcedureRef !== undefined) {
     /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
     return invalidResult(
       input.input.state,
       "invalidFill",
-      "Object-target spell attacks do not use combatant attack-roll feature selections.",
+      "Object-target spell attacks do not use miss-to-hit replacements.",
     );
   }
   /* v8 ignore stop -- @preserve */
@@ -390,7 +374,11 @@ function resolveObjectTargetSpellAttackCore(
     afterRoll.uses,
   );
   const attackRolledState = consumeSelfAttackRollEffects(
-    stateWithObjectTargetAttackRollRecorded(spentState, input.actorId),
+    recordCurrentTurnAttackRoll(
+      spentState,
+      input.actorId,
+      afterRoll.activation,
+    ),
     input.actorId,
   );
   const hitUses = resolveAnyAttackHitUsesForSubject({

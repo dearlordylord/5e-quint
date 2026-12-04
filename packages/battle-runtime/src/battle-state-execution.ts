@@ -171,6 +171,7 @@ import type {
 import { validateRolledDiceForDiceExpr } from "@dnd/shared-algebras/runtime-dice-algebra";
 import type { BattleDamageRelationshipQuestionId } from "./battle-reducer/damage-relationship-question-id.ts";
 import {
+  type ATTACK_ROLL_FEATURE_ACTIVATION_MODES,
   type AttackRollMode,
   type AttackRollResult,
   type D20TestRoll,
@@ -1470,7 +1471,7 @@ export type BattleInterruptCheckpoint =
       readonly attackRollDependentFillHoleIds: readonly BattleHoleId[];
       readonly attackerId: CombatantId;
       readonly targetId: CombatantId;
-      readonly attackRoll: AttackRollResult;
+      readonly attackRoll: BattleAttackRollResult;
       readonly attackKind: BattleAttackKindForRedirect;
       readonly attackHitTriggerKind: BattleAttackHitTriggerKind;
       readonly damageTypes: readonly DamageType[];
@@ -5984,7 +5985,7 @@ export type BattleAttackRollHole = Extract<
 } & BattleD20TestAddedDieHoleOptions;
 export type AttackRollFeatureActivation = {
   readonly procedureRef: BattleProcedureExecutionRef;
-  readonly rollMode: AttackRollMode;
+  readonly rollMode: (typeof ATTACK_ROLL_FEATURE_ACTIVATION_MODES)[number];
 };
 export type AttackRollMissToHitReplacement = {
   readonly procedureRef: BattleProcedureExecutionRef;
@@ -6352,6 +6353,7 @@ export type BattleSpellAttackRollHole = Extract<
   readonly rollMode?: AttackRollMode;
   /** The roll modifier effects that reach this roll, when any does. */
   readonly d20RollModifiers?: ReadonlyNonEmptyArray<BattleD20RollModifierTerm>;
+  readonly ongoingFeatureActivations?: ReadonlyNonEmptyArray<AttackRollFeatureActivation>;
   readonly missToHitReplacements?: ReadonlyNonEmptyArray<AttackRollMissToHitReplacement>;
   readonly spellAttackRerolls?: readonly BattleSpellAttackRerollOption[];
   readonly d20TestNaturalOneRerolls?: readonly BattleD20TestNaturalOneRerollOption[];

@@ -70,7 +70,7 @@ import {
   unexpectedSourceDamageRollPenaltyRoll,
 } from "./damage-helpers.ts";
 import {
-  attackRollAfterRollDecisions,
+  spellAttackRollAfterRollDecisions,
   attackRollHoleAskedAfterRoll,
   battleStateAfterAttackRollAfterRollUses,
 } from "./attack-roll-after-roll-decisions.ts";
@@ -484,7 +484,9 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
     target,
     targetAdmission.cover,
   );
-  const afterRoll = attackRollAfterRollDecisions({
+  const afterRoll = spellAttackRollAfterRollDecisions({
+    replayingAcceptedOpeningRoll:
+      input.input.handledInterruptTrigger === "attackHit",
     state: input.input.state,
     subject: input.input.subject,
     attackerId: input.actorId,
@@ -548,7 +550,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
         ),
         input.actorId,
         target.combatantId,
-        null,
+        afterRoll.activation,
         input.fillSet.targetRelationshipFacts,
         hit,
       ),

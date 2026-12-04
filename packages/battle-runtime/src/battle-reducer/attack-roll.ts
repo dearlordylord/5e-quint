@@ -1,6 +1,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.OUTCOME_TRIGGER
 import { Match } from "effect";
 import type { FollowUpAttackProcedure } from "./triggered-use-stage.ts";
+import type { BattleInterruptTrigger } from "../battle-interrupt-triggers.ts";
 import { weaponAttackIsThrown } from "./thrown-weapon-attack.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
 import { qualifyAttackEnemyProximity } from "./attack-spatial.ts";
@@ -404,14 +405,9 @@ export function attackRollHasAdvantageSource(
     : contributions.some((contribution) => contribution.mode === "advantage");
 }
 
-type FirstAttackRollActivationMode = "normal" | "advantage";
-type FirstAttackRollActivation = AttackRollFeatureActivation & {
-  readonly rollMode: FirstAttackRollActivationMode;
-};
-
 export function attackRollModeWithOptionalOngoingFeature(
   baseline: AttackRollMode | undefined,
-  activation: Pick<FirstAttackRollActivation, "rollMode"> | null,
+  activation: Pick<AttackRollFeatureActivation, "rollMode"> | null,
 ): AttackRollMode | undefined {
   if (activation?.rollMode !== "advantage") return baseline;
   if (baseline === "normal" || baseline === "disadvantage") return "normal";
@@ -419,12 +415,16 @@ export function attackRollModeWithOptionalOngoingFeature(
 }
 
 function ongoingFeatureActivationRollMode(
-  attack: CharacterAttackActionOption,
+  attack: CharacterAttackActionOption | "spellAttack",
   feature: Extract<
     UnitFeatureProcedureExecution,
     { readonly kind: "ongoingFeature" }
   >,
-): FirstAttackRollActivationMode | undefined {
+): AttackRollFeatureActivation["rollMode"] | undefined {
+  if (attack === "spellAttack")
+    return ongoingFeatureProfileIsRecklessAttackForFrenzy(feature)
+      ? "normal"
+      : undefined;
   if (
     feature.rollModifiers.some(
       (modifier) =>
@@ -455,21 +455,38 @@ function canTriggerFirstAttackRollActivation(
   );
 }
 
+function supportsFirstAttackRollActivation(
+  attack: SupportedAttackActionOption | "spellAttack",
+): attack is CharacterAttackActionOption | "spellAttack" {
+  return (
+    attack === "spellAttack" ||
+    attack.kind === "weapon" ||
+    attack.kind === "unarmedStrike"
+  );
+}
+
+export function replayingFirstAttackRollOfSequence(
+  index: number,
+  handledInterruptTrigger: BattleInterruptTrigger | undefined,
+): boolean {
+  return index === 0 && handledInterruptTrigger === "attackHit";
+}
+
 export function attackRollOngoingFeatureActivations(
   state: BattleState,
   attackerId: CombatantId,
-  attack: SupportedAttackActionOption,
-): readonly FirstAttackRollActivation[] {
+  attack: SupportedAttackActionOption | "spellAttack",
+): readonly AttackRollFeatureActivation[] {
   const attacker = state.combatants.get(attackerId);
   if (
     !isCharacterBattleCreatureState(attacker) ||
     state.currentTurnResources.attackRollMadeThisTurn ||
-    (attack.kind !== "weapon" && attack.kind !== "unarmedStrike")
+    !supportsFirstAttackRollActivation(attack)
   ) {
     return [];
   }
   return attacker.origin.execution.procedureBindings.flatMap(
-    (binding): readonly FirstAttackRollActivation[] => {
+    (binding): readonly AttackRollFeatureActivation[] => {
       const procedure = binding.procedure;
       if (
         procedure.kind !== "unitFeature" ||
@@ -498,11 +515,11 @@ export function attackRollOngoingFeatureActivations(
 export function attackRollOngoingFeatureActivationProfile(
   state: BattleState,
   attackerId: CombatantId,
-  attack: SupportedAttackActionOption,
+  attack: SupportedAttackActionOption | "spellAttack",
   procedureRef: BattleProcedureExecutionRef | undefined,
   allowAlreadyActiveReplay: boolean,
 ):
-  | (FirstAttackRollActivation & {
+  | (AttackRollFeatureActivation & {
       readonly execution: Extract<
         UnitFeatureProcedureExecution,
         { readonly kind: "ongoingFeature" }
@@ -513,7 +530,7 @@ export function attackRollOngoingFeatureActivationProfile(
   const attacker = state.combatants.get(attackerId);
   if (
     !isCharacterBattleCreatureState(attacker) ||
-    (attack.kind !== "weapon" && attack.kind !== "unarmedStrike")
+    !supportsFirstAttackRollActivation(attack)
   ) {
     return null;
   }
@@ -548,12 +565,8 @@ export function attackRollOngoingFeatureActivationProfile(
   ) {
     return null;
   }
-  return {
-    procedureRef,
-    execution,
-    rollMode:
-      ongoingFeatureActivationRollMode(attack, execution) ?? "advantage",
-  };
+  const rollMode = ongoingFeatureActivationRollMode(attack, execution);
+  return rollMode === undefined ? null : { procedureRef, execution, rollMode };
 }
 
 export function consumeHelpAttackForAttackRoll(
@@ -1784,24 +1797,43 @@ export function extendSavingThrowOngoingFeatures(
   };
 }
 
+type AcceptedOngoingFeatureActivation = Pick<
+  NonNullable<ReturnType<typeof attackRollOngoingFeatureActivationProfile>>,
+  "procedureRef" | "execution"
+>;
+
 export function recordAttackRollOngoingFeatures(
   state: BattleState,
   attackerId: CombatantId,
   targetId: CombatantId,
-  activatedOngoingFeatureProfile: {
-    readonly procedureRef: BattleProcedureExecutionRef;
-    readonly execution: Extract<
-      UnitFeatureProcedureExecution,
-      { readonly kind: "ongoingFeature" }
-    >;
-  } | null,
+  activatedOngoingFeatureProfile: AcceptedOngoingFeatureActivation | null,
   relationshipFacts: readonly BattleAttackRollRelationshipFact[],
   hit: boolean,
 ): BattleState {
   const hitState = recordAttackRollDefenseHit(state, attackerId, targetId, hit);
-  const attacker = hitState.combatants.get(attackerId);
+  const recorded = recordCurrentTurnAttackRoll(
+    hitState,
+    attackerId,
+    activatedOngoingFeatureProfile,
+  );
+  return attackerId === currentActorId(state)
+    ? extendAttackRollOngoingFeatures(
+        recorded,
+        attackerId,
+        targetId,
+        relationshipFacts,
+      )
+    : recorded;
+}
+
+export function recordCurrentTurnAttackRoll(
+  state: BattleState,
+  attackerId: CombatantId,
+  activatedOngoingFeatureProfile: AcceptedOngoingFeatureActivation | null,
+): BattleState {
+  const attacker = state.combatants.get(attackerId);
   if (attacker === undefined || attackerId !== currentActorId(state)) {
-    return hitState;
+    return state;
   }
   const recklessAttackWhileRagingUses =
     isCharacterBattleCreatureState(attacker) &&
@@ -1817,30 +1849,24 @@ export function recordAttackRollOngoingFeatures(
       : [];
   const withActivatedOngoingFeature =
     activatedOngoingFeatureProfile === null
-      ? hitState
+      ? state
       : stateWithActiveOngoingFeatureOccurrence(
-          hitState,
+          state,
           attacker,
           attackerId,
           activatedOngoingFeatureProfile,
         );
-  const withExtendedOngoingFeatures = extendAttackRollOngoingFeatures(
-    withActivatedOngoingFeature,
-    attackerId,
-    targetId,
-    relationshipFacts,
-  );
   return {
-    ...withExtendedOngoingFeatures,
+    ...withActivatedOngoingFeature,
     currentTurnResources: {
-      ...withExtendedOngoingFeatures.currentTurnResources,
+      ...withActivatedOngoingFeature.currentTurnResources,
       attackRollMadeThisTurn: true,
       recklessAttackWhileRagingUsedThisTurn: [
-        ...withExtendedOngoingFeatures.currentTurnResources
+        ...withActivatedOngoingFeature.currentTurnResources
           .recklessAttackWhileRagingUsedThisTurn,
         ...recklessAttackWhileRagingUses.filter(
           (usage) =>
-            !withExtendedOngoingFeatures.currentTurnResources.recklessAttackWhileRagingUsedThisTurn.some(
+            !withActivatedOngoingFeature.currentTurnResources.recklessAttackWhileRagingUsedThisTurn.some(
               (existing) =>
                 existing.attackerId === usage.attackerId &&
                 existing.recklessAttackSourceKey ===
