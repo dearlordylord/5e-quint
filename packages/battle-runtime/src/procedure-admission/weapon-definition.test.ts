@@ -120,6 +120,16 @@ const canonicalWeaponMasteries = [
     masteryUnitId: "mastery_vex",
     masteryProperty: "vex",
   },
+  {
+    weaponUnitId: "weapon_javelin",
+    masteryUnitId: "mastery_slow",
+    masteryProperty: "slow",
+  },
+  {
+    weaponUnitId: "weapon_dart",
+    masteryUnitId: "mastery_vex",
+    masteryProperty: "vex",
+  },
 ] as const;
 
 const weaponMasteryReferencePath = {
@@ -233,6 +243,7 @@ describe("weapon definition admission", () => {
         { weaponUnitId: "weapon_handaxe", masteryUnitId: "mastery_vex" },
         { weaponUnitId: "weapon_sickle", masteryUnitId: "mastery_nick" },
         { weaponUnitId: "weapon_rapier", masteryUnitId: "mastery_vex" },
+        { weaponUnitId: "weapon_dart", masteryUnitId: "mastery_vex" },
       ]
         .map((expected) => ({
           ...expected,

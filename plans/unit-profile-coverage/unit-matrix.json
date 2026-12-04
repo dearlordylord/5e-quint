@@ -43,14 +43,14 @@
   "generatedBy": "scripts/unit-profile-coverage-check.cjs",
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 561,
-      "numerator": 417,
-      "percent": "74.3%"
+      "denominator": 564,
+      "numerator": 420,
+      "percent": "74.5%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 649,
-      "numerator": 472,
-      "percent": "72.7%"
+      "denominator": 652,
+      "numerator": 492,
+      "percent": "75.5%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -59,62 +59,62 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 473
+      "value": 493
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 257,
-      "numerator": 245,
-      "percent": "95.3%"
+      "denominator": 260,
+      "numerator": 248,
+      "percent": "95.4%"
     },
     "profileClassificationCoverage": {
-      "denominator": 473,
-      "numerator": 473,
+      "denominator": 493,
+      "numerator": 493,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 180,
-      "numerator": 175,
-      "percent": "97.2%"
+      "denominator": 182,
+      "numerator": 177,
+      "percent": "97.3%"
     },
     "qntProofCoverage": {
-      "denominator": 180,
-      "numerator": 170,
-      "percent": "94.4%"
+      "denominator": 182,
+      "numerator": 171,
+      "percent": "94%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 226,
-      "numerator": 201,
-      "percent": "88.9%"
+      "denominator": 228,
+      "numerator": 203,
+      "percent": "89%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 226,
-      "numerator": 224,
+      "denominator": 228,
+      "numerator": 226,
       "percent": "99.1%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 241,
-      "numerator": 198,
-      "percent": "82.2%"
+      "denominator": 244,
+      "numerator": 200,
+      "percent": "82%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 180,
-      "numerator": 175,
-      "percent": "97.2%"
+      "denominator": 182,
+      "numerator": 177,
+      "percent": "97.3%"
     },
     "runtimeParityCoverage": {
-      "denominator": 180,
-      "numerator": 175,
-      "percent": "97.2%"
+      "denominator": 182,
+      "numerator": 177,
+      "percent": "97.3%"
     },
     "selectedIdentityReplayCoverage": {
-      "denominator": 219,
+      "denominator": 222,
       "numerator": 206,
-      "percent": "94.1%"
+      "percent": "92.8%"
     },
     "supportedProfileCoverage": {
-      "denominator": 418,
-      "numerator": 257,
-      "percent": "61.5%"
+      "denominator": 421,
+      "numerator": 260,
+      "percent": "61.8%"
     }
   },
   "metricSemantics": [
@@ -8720,19 +8720,70 @@
           "ownerPath": "packages/mcp/src/mcp-level-five-sheet-scenario.test.ts"
         }
       ]
+    },
+    {
+      "id": "unit-feature.marked-secondary-damage",
+      "profileKind": "battle-procedure",
+      "qntOwners": [
+        "packages/battle-runtime/battle-runtime-marked-secondary-damage.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/marked-secondary-damage.ts"
+      ],
+      "sourceBoundary": "A typed class feature links to its named mark spell. Positive damage to a creature with that owned mark can offer the spell's extra damage against one different visible creature within the authored distance of the first target, once per turn.",
+      "taskRefs": [
+        "BATTLE.FEATURE.MARKED_SECONDARY_DAMAGE"
+      ],
+      "title": "Apply optional secondary damage from an owned mark",
+      "verificationOwners": [
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/ranger-hunter-sdk.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/dragonborn-breath-weapon-runtime.mbt.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "unit-feature.spell-concentration-damage-protection",
+      "profileKind": "battle-procedure",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-concentration-source-lifecycle.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/character-execution-admission.ts",
+        "packages/battle-runtime/src/battle-reducer/damage-apply.ts"
+      ],
+      "sourceBoundary": "An acquired class feature references a named spell. Its admitted cast procedures skip the damage-triggered Concentration save while maintaining that spell effect.",
+      "taskRefs": [
+        "BATTLE.FEATURE.SPELL_CONCENTRATION_DAMAGE_PROTECTION"
+      ],
+      "title": "Protect Concentration on an owned spell from damage",
+      "verificationOwners": [
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/ranger-hunter-sdk.test.ts"
+        },
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-concentration-source-lifecycle-examples.qnt"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "denominatorRule": "profile records with rules-kernel profile kinds and either QNT owners or explicit profile-obligation mappings; profile-local-semantic-core mappings require every mapped obligation to have a semantic-core QNT owner also named by the profile",
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 226,
-        "numerator": 201,
-        "percent": "88.9%"
+        "denominator": 228,
+        "numerator": 203,
+        "percent": "89%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 226,
-        "numerator": 224,
+        "denominator": 228,
+        "numerator": 226,
         "percent": "99.1%"
       }
     },
@@ -12692,6 +12743,38 @@
         "qntOwners": [
           "packages/battle-runtime/battle-runtime-siphoning-spell-attack.qnt"
         ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.FEATURE.MARKED_SECONDARY_DAMAGE",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Attributed marked secondary damage pays the feature between the two actual after-damage Reaction windows"
+          }
+        ],
+        "profileId": "unit-feature.marked-secondary-damage",
+        "profileKind": "battle-procedure",
+        "qntOwners": [
+          "packages/battle-runtime/battle-runtime-marked-secondary-damage.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.FEATURE.SPELL_CONCENTRATION_DAMAGE_PROTECTION",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Owned spell Concentration withstands damage with an acquired spell-scoped class feature"
+          }
+        ],
+        "profileId": "unit-feature.spell-concentration-damage-protection",
+        "profileKind": "battle-procedure",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-concentration-source-lifecycle.qnt"
+        ]
       }
     ],
     "sourceArtifacts": {
@@ -12702,9 +12785,9 @@
       "denominatorRule": "supported Unit ids with at least one rules-kernel-applicable profile",
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 241,
-          "numerator": 198,
-          "percent": "82.2%"
+          "denominator": 244,
+          "numerator": 200,
+          "percent": "82%"
         }
       },
       "units": [
@@ -17349,6 +17432,26 @@
               "profileId": "character-creation.class-feature-feat-choice",
               "profileKind": "character-creation",
               "qntOwners": []
+            }
+          ],
+          "unitId": "ranger_ability_score_improvement_l12"
+        },
+        {
+          "joinStatus": "mapped-open",
+          "profiles": [
+            {
+              "joinStatus": "mapped-open",
+              "obligations": [
+                {
+                  "obligationId": "CREATION.CLASS_FEATURE_FEAT.CHOICE_FINALIZATION",
+                  "runtime": "character-creation",
+                  "status": "covered",
+                  "title": "Character Creation finalizes class-feature feat choices as selected CharacterBuild class-choice refs without owning selected feat behavior"
+                }
+              ],
+              "profileId": "character-creation.class-feature-feat-choice",
+              "profileKind": "character-creation",
+              "qntOwners": []
             },
             {
               "joinStatus": "covered",
@@ -17558,6 +17661,28 @@
               "joinStatus": "covered",
               "obligations": [
                 {
+                  "obligationId": "BATTLE.FEATURE.SPELL_CONCENTRATION_DAMAGE_PROTECTION",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Owned spell Concentration withstands damage with an acquired spell-scoped class feature"
+                }
+              ],
+              "profileId": "unit-feature.spell-concentration-damage-protection",
+              "profileKind": "battle-procedure",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/spell-concentration-source-lifecycle.qnt"
+              ]
+            }
+          ],
+          "unitId": "ranger_relentless_hunter"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
                   "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
                   "runtime": "battle",
                   "status": "covered",
@@ -17572,6 +17697,28 @@
             }
           ],
           "unitId": "ranger_roving"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.FEATURE.MARKED_SECONDARY_DAMAGE",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Attributed marked secondary damage pays the feature between the two actual after-damage Reaction windows"
+                }
+              ],
+              "profileId": "unit-feature.marked-secondary-damage",
+              "profileKind": "battle-procedure",
+              "qntOwners": [
+                "packages/battle-runtime/battle-runtime-marked-secondary-damage.qnt"
+              ]
+            }
+          ],
+          "unitId": "ranger_superior_hunters_prey"
         },
         {
           "joinStatus": "mapped-open",
@@ -19489,7 +19636,7 @@
       "evidenceTag": "selected-identity-replay"
     },
     "deferredNonApplicableRows": [],
-    "rowCount": 16,
+    "rowCount": 19,
     "rows": [
       {
         "catalogAdmissionStatus": "installed",
@@ -19524,6 +19671,57 @@
           "tag": "supported-profile"
         },
         "unitId": "fighter_two_extra_attacks"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "class_feature",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/ranger_ability_score_improvement_l12.json",
+        "support": {
+          "profileIds": [
+            "character-creation.class-feature-feat-choice"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "ranger_ability_score_improvement_l12"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "class_feature",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/ranger_relentless_hunter.json",
+        "support": {
+          "profileIds": [
+            "unit-feature.spell-concentration-damage-protection"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "ranger_relentless_hunter"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "class_feature",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/ranger_superior_hunters_prey.json",
+        "support": {
+          "profileIds": [
+            "unit-feature.marked-secondary-damage"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "ranger_superior_hunters_prey"
       },
       {
         "catalogAdmissionStatus": "installed",
@@ -24815,6 +25013,27 @@
         "spell.invocation-siphoning-attack-repeat"
       ],
       "taskId": "SUR-009"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "profileIds": [
+        "unit-feature.marked-secondary-damage"
+      ],
+      "taskId": "BATTLE.FEATURE.MARKED_SECONDARY_DAMAGE"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "profileIds": [
+        "unit-feature.spell-concentration-damage-protection"
+      ],
+      "taskId": "BATTLE.FEATURE.SPELL_CONCENTRATION_DAMAGE_PROTECTION"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "profileIds": [
+        "unit-feature.spell-concentration-damage-protection"
+      ],
+      "taskId": "BATTLE.FEATURE.SPELL_CONCENTRATION_DAMAGE_PROTECTION"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -24883,17 +25102,17 @@
         "unsupportedOrOtherUnits": 79
       },
       {
-        "executableUnitDenominator": 134,
-        "installedUnitDenominator": 134,
+        "executableUnitDenominator": 137,
+        "installedUnitDenominator": 137,
         "kind": "class_feature",
         "label": "Class-feature Units",
-        "profileFactDenominator": 189,
+        "profileFactDenominator": 192,
         "profileSubsetSupportedUnits": 10,
         "selectedIdentityDeferredNonApplicableUnits": 0,
-        "selectedIdentityReplayDenominator": 97,
-        "selectedIdentityReplayGapUnits": 3,
+        "selectedIdentityReplayDenominator": 100,
+        "selectedIdentityReplayGapUnits": 6,
         "selectedIdentityReplayWitnessUnits": 94,
-        "supportedProfileUnits": 122,
+        "supportedProfileUnits": 125,
         "unsupportedOrOtherUnits": 2
       }
     ]
@@ -31052,6 +31271,61 @@
       "claim": {
         "battleReadinessClosure": {
           "kind": "selection-grant-container",
+          "owner": "character-creation-runtime class-feature feat choice plus selected feat Unit profiles",
+          "reason": "This class feature grants a feat choice. The selected feat Unit owns its effects."
+        },
+        "profileIds": [
+          "character-creation.class-feature-feat-choice"
+        ],
+        "supportedMechanics": [
+          "Earned Ranger level 12 requires a qualifying feat choice from the authored Ability Score Improvement grant.",
+          "The public typed advancement route records the selected repeatable Ability Score Improvement feat and applies the chosen score increase."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/character-battle-runtime/src/ranger-hunter-sdk.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "RANGER-12-ABILITY-SCORE-IMPROVEMENT"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [
+        {
+          "id": "character-creation.class-feature-feat-choice",
+          "profileKind": "character-creation",
+          "qntOwners": [],
+          "runtimeOwners": [
+            "packages/character-creation-runtime/src/index.ts"
+          ],
+          "sourceBoundary": "Surface class-feature grant_feat records plus Character Draft Unit-backed selections; selected feat execution remains owned by the selected feat Unit profile.",
+          "taskRefs": [
+            "AT-L1-03S"
+          ],
+          "title": "Character Creation finalizes class-feature feat choices as selected build feature refs",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/ranger_ability_score_improvement_l12.json",
+      "unitId": "ranger_ability_score_improvement_l12"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "selection-grant-container",
           "owner": "Character Creation feat grant occurrences plus selected feat Unit profiles",
           "reason": "The canonical feature owns selection at each authored class grant level. Each selected feat owns execution."
         },
@@ -37076,6 +37350,117 @@
       ],
       "sourceRecordPath": "packages/surface/content/ranger_defensive_tactics.json",
       "unitId": "ranger_defensive_tactics"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "unit-feature.marked-secondary-damage"
+        ],
+        "supportedMechanics": [
+          "Earned Hunter Ranger level 11 grants the option to apply Hunter's Mark extra damage to a different visible creature within 30 feet of the damaged marked creature, once per turn."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/character-battle-runtime/src/ranger-hunter-sdk.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "BATTLE.FEATURE.MARKED_SECONDARY_DAMAGE"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [
+        {
+          "id": "unit-feature.marked-secondary-damage",
+          "profileKind": "battle-procedure",
+          "qntOwners": [
+            "packages/battle-runtime/battle-runtime-marked-secondary-damage.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/marked-secondary-damage.ts"
+          ],
+          "sourceBoundary": "A typed class feature links to its named mark spell. Positive damage to a creature with that owned mark can offer the spell's extra damage against one different visible creature within the authored distance of the first target, once per turn.",
+          "taskRefs": [
+            "BATTLE.FEATURE.MARKED_SECONDARY_DAMAGE"
+          ],
+          "title": "Apply optional secondary damage from an owned mark",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/ranger-hunter-sdk.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/dragonborn-breath-weapon-runtime.mbt.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/ranger_superior_hunters_prey.json",
+      "unitId": "ranger_superior_hunters_prey"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "unit-feature.spell-concentration-damage-protection"
+        ],
+        "supportedMechanics": [
+          "Earned Ranger 13 protects Concentration on Hunter's Mark from damage, including damage received after restoring the Battle continuation."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/character-battle-runtime/src/ranger-hunter-sdk.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "RANGER-13-RELENTLESS-HUNTER"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [
+        {
+          "id": "unit-feature.spell-concentration-damage-protection",
+          "profileKind": "battle-procedure",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-concentration-source-lifecycle.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/character-execution-admission.ts",
+            "packages/battle-runtime/src/battle-reducer/damage-apply.ts"
+          ],
+          "sourceBoundary": "An acquired class feature references a named spell. Its admitted cast procedures skip the damage-triggered Concentration save while maintaining that spell effect.",
+          "taskRefs": [
+            "BATTLE.FEATURE.SPELL_CONCENTRATION_DAMAGE_PROTECTION"
+          ],
+          "title": "Protect Concentration on an owned spell from damage",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/ranger-hunter-sdk.test.ts"
+            },
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-concentration-source-lifecycle-examples.qnt"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/ranger_relentless_hunter.json",
+      "unitId": "ranger_relentless_hunter"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
@@ -56339,6 +56724,60 @@
         "status": "installed"
       },
       "claim": {
+        "reason": "Character Sheet uses this authored armor data for Armor Class. The armor record is not represented as an executable Unit profile row.",
+        "tag": "unsupported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": false,
+      "kind": "armor",
+      "profiles": [],
+      "sourceRecordPath": "packages/surface/content/armor_ring_mail.json",
+      "unitId": "armor_ring_mail"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "reason": "Character Sheet uses this authored armor data for Armor Class and Battle projects its Strength requirement for movement. The armor record is not represented as an executable Unit profile row.",
+        "tag": "unsupported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": false,
+      "kind": "armor",
+      "profiles": [],
+      "sourceRecordPath": "packages/surface/content/armor_splint_armor.json",
+      "unitId": "armor_splint_armor"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "reason": "Character Sheet uses this authored armor data for Armor Class and Battle projects its Strength requirement for movement. The armor record is not represented as an executable Unit profile row.",
+        "tag": "unsupported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": false,
+      "kind": "armor",
+      "profiles": [],
+      "sourceRecordPath": "packages/surface/content/armor_plate.json",
+      "unitId": "armor_plate"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
         "reason": "Equipment AC data is authored and consumed by Character Sheet Armor Class projection, but the armor record is not represented as an executable Unit profile row.",
         "tag": "unsupported-profile"
       },
@@ -56349,6 +56788,78 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/armor_chain_shirt.json",
       "unitId": "armor_chain_shirt"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "reason": "Character Sheet uses this authored armor data for Armor Class. The armor record is not represented as an executable Unit profile row.",
+        "tag": "unsupported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": false,
+      "kind": "armor",
+      "profiles": [],
+      "sourceRecordPath": "packages/surface/content/armor_hide_armor.json",
+      "unitId": "armor_hide_armor"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "reason": "Character Sheet uses this authored armor data for Armor Class. The armor record is not represented as an executable Unit profile row.",
+        "tag": "unsupported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": false,
+      "kind": "armor",
+      "profiles": [],
+      "sourceRecordPath": "packages/surface/content/armor_scale_mail.json",
+      "unitId": "armor_scale_mail"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "reason": "Equipment AC data is authored and consumed by Character Sheet Armor Class projection, but the armor record is not represented as an executable Unit profile row.",
+        "tag": "unsupported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": false,
+      "kind": "armor",
+      "profiles": [],
+      "sourceRecordPath": "packages/surface/content/armor_padded_armor.json",
+      "unitId": "armor_padded_armor"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "reason": "Equipment AC data is authored and consumed by Character Sheet Armor Class projection, but the armor record is not represented as an executable Unit profile row.",
+        "tag": "unsupported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": false,
+      "kind": "armor",
+      "profiles": [],
+      "sourceRecordPath": "packages/surface/content/armor_half_plate_armor.json",
+      "unitId": "armor_half_plate_armor"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
@@ -56475,6 +56986,24 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/weapon_longsword.json",
       "unitId": "weapon_longsword"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "reason": "Weapon data is runtime input to ordinary attacks, not a standalone Unit execution profile in this matrix.",
+        "tag": "unsupported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": false,
+      "kind": "weapon",
+      "profiles": [],
+      "sourceRecordPath": "packages/surface/content/weapon_sickle.json",
+      "unitId": "weapon_sickle"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
@@ -56637,6 +57166,78 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/weapon_sling.json",
       "unitId": "weapon_sling"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "reason": "Weapon data is runtime input to ordinary attacks, not a standalone Unit execution profile in this matrix.",
+        "tag": "unsupported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": false,
+      "kind": "weapon",
+      "profiles": [],
+      "sourceRecordPath": "packages/surface/content/weapon_handaxe.json",
+      "unitId": "weapon_handaxe"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "reason": "Weapon data is runtime input to ordinary attacks, not a standalone Unit execution profile in this matrix.",
+        "tag": "unsupported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": false,
+      "kind": "weapon",
+      "profiles": [],
+      "sourceRecordPath": "packages/surface/content/weapon_rapier.json",
+      "unitId": "weapon_rapier"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "reason": "Weapon data is runtime input to attacks, not a standalone Unit execution profile in this matrix.",
+        "tag": "unsupported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": false,
+      "kind": "weapon",
+      "profiles": [],
+      "sourceRecordPath": "packages/surface/content/weapon_javelin.json",
+      "unitId": "weapon_javelin"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "reason": "Weapon data is runtime input to attacks, not a standalone Unit execution profile in this matrix.",
+        "tag": "unsupported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": false,
+      "kind": "weapon",
+      "profiles": [],
+      "sourceRecordPath": "packages/surface/content/weapon_dart.json",
+      "unitId": "weapon_dart"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
@@ -56833,6 +57434,96 @@
       ],
       "sourceRecordPath": "packages/surface/content/barbarian_instinctive_pounce.json",
       "unitId": "barbarian_instinctive_pounce"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "reason": "Weapon data is runtime input to attacks, not a standalone Unit execution profile in this matrix.",
+        "tag": "unsupported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": false,
+      "kind": "weapon",
+      "profiles": [],
+      "sourceRecordPath": "packages/surface/content/weapon_greatclub.json",
+      "unitId": "weapon_greatclub"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "reason": "Weapon data is runtime input to attacks, not a standalone Unit execution profile in this matrix.",
+        "tag": "unsupported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": false,
+      "kind": "weapon",
+      "profiles": [],
+      "sourceRecordPath": "packages/surface/content/weapon_trident.json",
+      "unitId": "weapon_trident"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "reason": "Weapon data is runtime input to attacks, not a standalone Unit execution profile in this matrix.",
+        "tag": "unsupported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": false,
+      "kind": "weapon",
+      "profiles": [],
+      "sourceRecordPath": "packages/surface/content/weapon_war_pick.json",
+      "unitId": "weapon_war_pick"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "reason": "Weapon data is runtime input to attacks, not a standalone Unit execution profile in this matrix.",
+        "tag": "unsupported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": false,
+      "kind": "weapon",
+      "profiles": [],
+      "sourceRecordPath": "packages/surface/content/weapon_battleaxe.json",
+      "unitId": "weapon_battleaxe"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "reason": "Weapon data is runtime input to attacks, not a standalone Unit execution profile in this matrix.",
+        "tag": "unsupported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": false,
+      "kind": "weapon",
+      "profiles": [],
+      "sourceRecordPath": "packages/surface/content/weapon_warhammer.json",
+      "unitId": "weapon_warhammer"
     },
     {
       "catalogAdmission": {
@@ -57036,132 +57727,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/armor_breastplate.json",
       "unitId": "armor_breastplate"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "non-runtime-authored-data",
-          "planningLane": "no promoted runtime lane",
-          "reason": "Authored SRD data has no mechanics payload, so catalog absence is not promoted runtime execution pressure."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": false,
-      "kind": "armor",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/armor_half_plate_armor.json",
-      "unitId": "armor_half_plate_armor"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "non-runtime-authored-data",
-          "planningLane": "no promoted runtime lane",
-          "reason": "Authored SRD data has no mechanics payload, so catalog absence is not promoted runtime execution pressure."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": false,
-      "kind": "armor",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/armor_hide_armor.json",
-      "unitId": "armor_hide_armor"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "non-runtime-authored-data",
-          "planningLane": "no promoted runtime lane",
-          "reason": "Authored SRD data has no mechanics payload, so catalog absence is not promoted runtime execution pressure."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": false,
-      "kind": "armor",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/armor_padded_armor.json",
-      "unitId": "armor_padded_armor"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "non-runtime-authored-data",
-          "planningLane": "no promoted runtime lane",
-          "reason": "Authored SRD data has no mechanics payload, so catalog absence is not promoted runtime execution pressure."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": false,
-      "kind": "armor",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/armor_plate.json",
-      "unitId": "armor_plate"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "non-runtime-authored-data",
-          "planningLane": "no promoted runtime lane",
-          "reason": "Authored SRD data has no mechanics payload, so catalog absence is not promoted runtime execution pressure."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": false,
-      "kind": "armor",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/armor_ring_mail.json",
-      "unitId": "armor_ring_mail"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "non-runtime-authored-data",
-          "planningLane": "no promoted runtime lane",
-          "reason": "Authored SRD data has no mechanics payload, so catalog absence is not promoted runtime execution pressure."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": false,
-      "kind": "armor",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/armor_scale_mail.json",
-      "unitId": "armor_scale_mail"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "non-runtime-authored-data",
-          "planningLane": "no promoted runtime lane",
-          "reason": "Authored SRD data has no mechanics payload, so catalog absence is not promoted runtime execution pressure."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": false,
-      "kind": "armor",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/armor_splint_armor.json",
-      "unitId": "armor_splint_armor"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
@@ -60002,24 +60567,6 @@
       "executableMechanics": false,
       "kind": "weapon",
       "profiles": [],
-      "sourceRecordPath": "packages/surface/content/weapon_battleaxe.json",
-      "unitId": "weapon_battleaxe"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "non-runtime-authored-data",
-          "planningLane": "no promoted runtime lane",
-          "reason": "Authored SRD data has no mechanics payload, so catalog absence is not promoted runtime execution pressure."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": false,
-      "kind": "weapon",
-      "profiles": [],
       "sourceRecordPath": "packages/surface/content/weapon_blowgun.json",
       "unitId": "weapon_blowgun"
     },
@@ -60038,44 +60585,8 @@
       "executableMechanics": false,
       "kind": "weapon",
       "profiles": [],
-      "sourceRecordPath": "packages/surface/content/weapon_dart.json",
-      "unitId": "weapon_dart"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "non-runtime-authored-data",
-          "planningLane": "no promoted runtime lane",
-          "reason": "Authored SRD data has no mechanics payload, so catalog absence is not promoted runtime execution pressure."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": false,
-      "kind": "weapon",
-      "profiles": [],
       "sourceRecordPath": "packages/surface/content/weapon_glaive.json",
       "unitId": "weapon_glaive"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "non-runtime-authored-data",
-          "planningLane": "no promoted runtime lane",
-          "reason": "Authored SRD data has no mechanics payload, so catalog absence is not promoted runtime execution pressure."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": false,
-      "kind": "weapon",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/weapon_greatclub.json",
-      "unitId": "weapon_greatclub"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
@@ -60146,44 +60657,8 @@
       "executableMechanics": false,
       "kind": "weapon",
       "profiles": [],
-      "sourceRecordPath": "packages/surface/content/weapon_handaxe.json",
-      "unitId": "weapon_handaxe"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "non-runtime-authored-data",
-          "planningLane": "no promoted runtime lane",
-          "reason": "Authored SRD data has no mechanics payload, so catalog absence is not promoted runtime execution pressure."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": false,
-      "kind": "weapon",
-      "profiles": [],
       "sourceRecordPath": "packages/surface/content/weapon_heavy_crossbow.json",
       "unitId": "weapon_heavy_crossbow"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "non-runtime-authored-data",
-          "planningLane": "no promoted runtime lane",
-          "reason": "Authored SRD data has no mechanics payload, so catalog absence is not promoted runtime execution pressure."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": false,
-      "kind": "weapon",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/weapon_javelin.json",
-      "unitId": "weapon_javelin"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
@@ -60344,98 +60819,8 @@
       "executableMechanics": false,
       "kind": "weapon",
       "profiles": [],
-      "sourceRecordPath": "packages/surface/content/weapon_rapier.json",
-      "unitId": "weapon_rapier"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "non-runtime-authored-data",
-          "planningLane": "no promoted runtime lane",
-          "reason": "Authored SRD data has no mechanics payload, so catalog absence is not promoted runtime execution pressure."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": false,
-      "kind": "weapon",
-      "profiles": [],
       "sourceRecordPath": "packages/surface/content/weapon_scimitar.json",
       "unitId": "weapon_scimitar"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "non-runtime-authored-data",
-          "planningLane": "no promoted runtime lane",
-          "reason": "Authored SRD data has no mechanics payload, so catalog absence is not promoted runtime execution pressure."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": false,
-      "kind": "weapon",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/weapon_sickle.json",
-      "unitId": "weapon_sickle"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "non-runtime-authored-data",
-          "planningLane": "no promoted runtime lane",
-          "reason": "Authored SRD data has no mechanics payload, so catalog absence is not promoted runtime execution pressure."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": false,
-      "kind": "weapon",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/weapon_trident.json",
-      "unitId": "weapon_trident"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "non-runtime-authored-data",
-          "planningLane": "no promoted runtime lane",
-          "reason": "Authored SRD data has no mechanics payload, so catalog absence is not promoted runtime execution pressure."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": false,
-      "kind": "weapon",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/weapon_war_pick.json",
-      "unitId": "weapon_war_pick"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "non-runtime-authored-data",
-          "planningLane": "no promoted runtime lane",
-          "reason": "Authored SRD data has no mechanics payload, so catalog absence is not promoted runtime execution pressure."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": false,
-      "kind": "weapon",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/weapon_warhammer.json",
-      "unitId": "weapon_warhammer"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

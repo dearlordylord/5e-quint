@@ -160,26 +160,35 @@
   [ { coinsGp = 9
     , id = "option_a"
     , items = Some
-      [ { itemName = "Chain Mail"
+      [ { itemName = Some "Chain Mail"
         , kind = "draft_owned_item"
         , quantity = None Natural
+        , unitId = None Text
         }
-      , { itemName = "Shield"
+      , { itemName = Some "Shield"
         , kind = "draft_owned_item"
         , quantity = None Natural
+        , unitId = None Text
         }
-      , { itemName = "Longsword"
+      , { itemName = Some "Longsword"
         , kind = "draft_owned_item"
         , quantity = None Natural
+        , unitId = None Text
         }
-      , { itemName = "Javelin", kind = "draft_owned_item", quantity = Some 6 }
-      , { itemName = "Holy Symbol"
-        , kind = "draft_owned_item"
-        , quantity = None Natural
+      , { itemName = None Text
+        , kind = "unit_ref"
+        , quantity = Some 6
+        , unitId = Some "weapon_javelin"
         }
-      , { itemName = "Priest's Pack"
+      , { itemName = Some "Holy Symbol"
         , kind = "draft_owned_item"
         , quantity = None Natural
+        , unitId = None Text
+        }
+      , { itemName = Some "Priest's Pack"
+        , kind = "draft_owned_item"
+        , quantity = None Natural
+        , unitId = None Text
         }
       ]
     , kind = "item_bundle"
@@ -188,7 +197,13 @@
     , id = "option_b"
     , items =
         None
-          (List { itemName : Text, kind : Text, quantity : Optional Natural })
+          ( List
+              { itemName : Optional Text
+              , kind : Text
+              , quantity : Optional Natural
+              , unitId : Optional Text
+              }
+          )
     , kind = "coin_grant"
     }
   ]

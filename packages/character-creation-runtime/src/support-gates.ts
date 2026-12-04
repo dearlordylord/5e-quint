@@ -445,6 +445,14 @@ export const CHARACTER_CREATION_SUPPORT_PROFILE = {
       buildSlot: "weapon",
       grip: "one_handed",
     },
+    {
+      slot: LOADOUT_WEAPON_SLOT,
+      unitId: authoredUnitId("weapon_javelin"),
+      optionId: PHASE1_LOADOUT_WEAPON_OPTION_ID,
+      label: "Wielded one-handed",
+      buildSlot: "weapon",
+      grip: "one_handed",
+    },
   ],
   manifest: {
     languages: STANDARD_LANGUAGES.filter(

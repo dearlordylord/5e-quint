@@ -10,7 +10,7 @@ import { loadoutWeaponIsStowed } from "./battle-reducer/character-effective-load
 // make a ranged attack with the ability modifier of its melee attack, and the
 // thrown weapon lands where the table says, out of its owner's hand.
 import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
-import { movementFeet } from "@dnd/shared/types";
+import { movementDeltaFeet, movementFeet } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 import {
   attackActionOptionsForActor,
@@ -160,8 +160,7 @@ function sessionWithDaggers(input: DaggerBattleInput) {
 const spearId = battleObjectId("main:weapon_spear");
 
 /**
- * A Spear goes through Battle's own weapon admission, with no synthetic
- * mastery: of the published Thrown weapons, it is the one Battle admits today.
+ * Battle admits the Spear directly from its published weapon Unit.
  */
 function battleWithSpear(
   grip: "one_handed" | "two_handed" = "one_handed",
@@ -741,6 +740,87 @@ describe("battle runtime: thrown weapon attacks", () => {
       );
     },
   );
+
+  test("the published Javelin has a 30/120 throw and offers Slow after dealing damage", () => {
+    const weapon = unitLibrary.requireUnit("weapon_javelin");
+    if (weapon.kind !== "weapon") throw new Error("Expected the Javelin Unit.");
+    const itemId = battleObjectId("main:weapon_javelin");
+    const { state } = startBattleSessionRight({
+      battleId: battleId("battle-thrown-javelin"),
+      combatants: [
+        characterSeed({
+          initiative: 20,
+          attack: {
+            kind: "weapon",
+            ...admitCharacterWeaponAttackExecutionWeapon(weapon, itemId),
+            ability: "str",
+            abilityModifier: battleAbilityModifier(3),
+          },
+          weaponMasteries: [{ weaponUnitId: weapon.id }],
+          characterUnitRefs: [
+            admittedWeaponMasteryUnitRef(weapon.masteryUnitId),
+          ],
+          selectedLoadout: {
+            weapon: { itemId, unitId: weapon.id, grip: "one_handed" },
+          },
+        }),
+        statBlockCreatureInit({ initiative: 10 }),
+      ],
+    });
+    const subject = attackSubjectFor(state, "thrown");
+    const targetHole = requireHole(
+      resolveBattleSubject({ state, subject, fills: [] }),
+      "targetChoice",
+    );
+    expect(targetHole.attack).toMatchObject({
+      targetConstraint: {
+        kind: "rangedRange",
+        normalFeet: movementFeet(30),
+        longFeet: movementFeet(120),
+      },
+      requiresThrownWeaponLanding: true,
+    });
+    const target = thrownTargetFill(state, subject, [
+      noEnemyNear(subject),
+      landingFact(subject),
+    ]);
+    const rollHole = requireHole(
+      resolveBattleSubject({ state, subject, fills: [target] }),
+      "attackRoll",
+    );
+    const roll = attackRollFill(rollHole, { total: 20, naturalD20: 10 });
+    const damageHole = requireHole(
+      resolveBattleSubject({ state, subject, fills: [target, roll] }),
+      "rolledDice",
+    );
+    const fills = [target, roll, damageRollFill(damageHole, 3)];
+    const slow = requireHole(
+      resolveBattleSubject({ state, subject, fills }),
+      "triggeredUseDecision",
+    );
+    expect(slow).toMatchObject({
+      label: "Use Slow",
+      point: {
+        attackRollHoleId: rollHole.holeId,
+        outcome: "attackDamageDealt",
+      },
+    });
+    const hit = requireResolved(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [...fills, triggeredUseDecisionFill(slow, "use")],
+      }),
+    );
+    expect(battleObjectIsOnGround(hit.state, fighterId, itemId)).toBe(true);
+    expect(hit.state.combatants.get(goblinId)?.activeEffects).toContainEqual(
+      expect.objectContaining({
+        kind: "speedModifier",
+        change: { kind: "delta", deltaFeet: movementDeltaFeet(-10) },
+        expiresAt: { kind: "startOfTurn", combatantId: fighterId },
+      }),
+    );
+  });
 
   test("a thrown Dagger also leaves the hand on a miss", () => {
     const state = battleWithDaggers({ mainHand: "dagger" });

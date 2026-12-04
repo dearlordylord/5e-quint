@@ -2844,6 +2844,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -2886,9 +2892,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -3182,6 +3200,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -3224,9 +3248,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -3748,6 +3784,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -3790,9 +3832,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -4301,6 +4355,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -4343,9 +4403,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -4810,6 +4882,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -4852,9 +4930,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -5278,6 +5368,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -5320,9 +5416,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -5705,6 +5813,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -5747,9 +5861,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -6099,6 +6225,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -6141,9 +6273,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -8030,8 +8174,8 @@
                   "quantity": 1
                 },
                 {
-                  "kind": "authoredStartingItem",
-                  "itemName": "Handaxe",
+                  "kind": "catalogItem",
+                  "itemId": "main:weapon_handaxe",
                   "quantity": 4
                 },
                 {
@@ -9210,6 +9354,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -9252,9 +9402,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -9548,6 +9710,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -9590,9 +9758,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -10114,6 +10294,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -10156,9 +10342,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -10667,6 +10865,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -10709,9 +10913,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -11176,6 +11392,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -11218,9 +11440,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -11644,6 +11878,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -11686,9 +11926,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -12071,6 +12323,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -12113,9 +12371,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -12465,6 +12735,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -12507,9 +12783,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -14396,8 +14684,8 @@
                   "quantity": 1
                 },
                 {
-                  "kind": "authoredStartingItem",
-                  "itemName": "Handaxe",
+                  "kind": "catalogItem",
+                  "itemId": "main:weapon_handaxe",
                   "quantity": 4
                 },
                 {
@@ -15215,6 +15503,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -15257,9 +15551,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -15553,6 +15859,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -15595,9 +15907,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -16119,6 +16443,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -16161,9 +16491,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -16672,6 +17014,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -16714,9 +17062,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -17181,6 +17541,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -17223,9 +17589,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -17649,6 +18027,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -17691,9 +18075,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -18076,6 +18472,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -18118,9 +18520,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -18470,6 +18884,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -18512,9 +18932,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -20401,8 +20833,8 @@
                   "quantity": 1
                 },
                 {
-                  "kind": "authoredStartingItem",
-                  "itemName": "Handaxe",
+                  "kind": "catalogItem",
+                  "itemId": "main:weapon_handaxe",
                   "quantity": 4
                 },
                 {
@@ -20518,9 +20950,31 @@
                     "tag": "action",
                     "actorId": "corpus:character",
                     "action": "attack",
+                    "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"oracle:battle\\\",\\\"combatantId\\\":\\\"corpus:character\\\",\\\"kind\\\":\\\"attackExecution\\\",\\\"ordinal\\\":1}\",\"kind\":\"procedure\",\"ordinal\":2}",
+                    "attackAbility": "str",
+                    "attackDamageType": "slashing",
+                    "weaponDelivery": "thrown"
+                  },
+                  {
+                    "tag": "action",
+                    "actorId": "corpus:character",
+                    "action": "attack",
                     "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"oracle:battle\\\",\\\"combatantId\\\":\\\"corpus:character\\\",\\\"kind\\\":\\\"attackExecution\\\",\\\"ordinal\\\":1}\",\"kind\":\"procedure\",\"ordinal\":1}",
                     "attackAbility": "str",
                     "attackDamageType": "bludgeoning"
+                  },
+                  {
+                    "tag": "action",
+                    "actorId": "corpus:character",
+                    "action": "attack",
+                    "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"oracle:battle\\\",\\\"combatantId\\\":\\\"corpus:character\\\",\\\"kind\\\":\\\"attackExecution\\\",\\\"ordinal\\\":1}\",\"kind\":\"procedure\",\"ordinal\":2}",
+                    "attackAbility": "str",
+                    "attackDamageType": "slashing",
+                    "weaponDelivery": "thrown",
+                    "weaponChange": {
+                      "kind": "stow",
+                      "objectId": "main:weapon_longsword"
+                    }
                   },
                   {
                     "tag": "action",
@@ -20538,12 +20992,51 @@
                     "tag": "action",
                     "actorId": "corpus:character",
                     "action": "attack",
+                    "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"oracle:battle\\\",\\\"combatantId\\\":\\\"corpus:character\\\",\\\"kind\\\":\\\"attackExecution\\\",\\\"ordinal\\\":1}\",\"kind\":\"procedure\",\"ordinal\":2}",
+                    "attackAbility": "str",
+                    "attackDamageType": "slashing",
+                    "weaponDelivery": "thrown",
+                    "weaponChange": {
+                      "kind": "drop",
+                      "objectId": "main:weapon_longsword"
+                    }
+                  },
+                  {
+                    "tag": "action",
+                    "actorId": "corpus:character",
+                    "action": "attack",
                     "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"oracle:battle\\\",\\\"combatantId\\\":\\\"corpus:character\\\",\\\"kind\\\":\\\"attackExecution\\\",\\\"ordinal\\\":1}\",\"kind\":\"procedure\",\"ordinal\":1}",
                     "attackAbility": "str",
                     "attackDamageType": "bludgeoning",
                     "weaponChange": {
                       "kind": "drop",
                       "objectId": "main:weapon_longsword"
+                    }
+                  },
+                  {
+                    "tag": "action",
+                    "actorId": "corpus:character",
+                    "action": "attack",
+                    "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"oracle:battle\\\",\\\"combatantId\\\":\\\"corpus:character\\\",\\\"kind\\\":\\\"attackExecution\\\",\\\"ordinal\\\":1}\",\"kind\":\"procedure\",\"ordinal\":0}",
+                    "attackAbility": "str",
+                    "attackDamageType": "slashing",
+                    "weaponChange": {
+                      "kind": "equip",
+                      "objectId": "main:weapon_handaxe",
+                      "slot": "offWeapon"
+                    }
+                  },
+                  {
+                    "tag": "action",
+                    "actorId": "corpus:character",
+                    "action": "attack",
+                    "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"oracle:battle\\\",\\\"combatantId\\\":\\\"corpus:character\\\",\\\"kind\\\":\\\"attackExecution\\\",\\\"ordinal\\\":1}\",\"kind\":\"procedure\",\"ordinal\":1}",
+                    "attackAbility": "str",
+                    "attackDamageType": "bludgeoning",
+                    "weaponChange": {
+                      "kind": "equip",
+                      "objectId": "main:weapon_handaxe",
+                      "slot": "offWeapon"
                     }
                   },
                   {
@@ -20611,6 +21104,16 @@
                     "weaponChange": {
                       "kind": "drop",
                       "objectId": "main:weapon_longsword"
+                    }
+                  },
+                  {
+                    "tag": "action",
+                    "actorId": "corpus:character",
+                    "action": "shove",
+                    "weaponChange": {
+                      "kind": "equip",
+                      "objectId": "main:weapon_handaxe",
+                      "slot": "offWeapon"
                     }
                   },
                   {
@@ -21321,6 +21824,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -21363,9 +21872,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -21659,6 +22180,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -21701,9 +22228,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -22225,6 +22764,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -22267,9 +22812,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -22778,6 +23335,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -22820,9 +23383,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -23287,6 +23862,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -23329,9 +23910,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -23755,6 +24348,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -23797,9 +24396,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -24182,6 +24793,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -24224,9 +24841,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -24576,6 +25205,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -24618,9 +25253,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -26507,8 +27154,8 @@
                   "quantity": 1
                 },
                 {
-                  "kind": "authoredStartingItem",
-                  "itemName": "Handaxe",
+                  "kind": "catalogItem",
+                  "itemId": "main:weapon_handaxe",
                   "quantity": 4
                 },
                 {
@@ -27191,6 +27838,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -27233,9 +27886,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -27529,6 +28194,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -27571,9 +28242,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -28095,6 +28778,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -28137,9 +28826,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -28648,6 +29349,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -28690,9 +29397,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -29157,6 +29876,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -29199,9 +29924,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -29625,6 +30362,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -29667,9 +30410,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -30052,6 +30807,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -30094,9 +30855,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -30446,6 +31219,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -30488,9 +31267,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -32377,8 +33168,8 @@
                   "quantity": 1
                 },
                 {
-                  "kind": "authoredStartingItem",
-                  "itemName": "Handaxe",
+                  "kind": "catalogItem",
+                  "itemId": "main:weapon_handaxe",
                   "quantity": 4
                 },
                 {
@@ -33292,6 +34083,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -33334,9 +34131,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -33630,6 +34439,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -33672,9 +34487,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -34196,6 +35023,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -34238,9 +35071,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -34749,6 +35594,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -34791,9 +35642,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -35258,6 +36121,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -35300,9 +36169,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -35726,6 +36607,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -35768,9 +36655,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -36153,6 +37052,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -36195,9 +37100,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -36547,6 +37464,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -36589,9 +37512,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -38478,8 +39413,8 @@
                   "quantity": 1
                 },
                 {
-                  "kind": "authoredStartingItem",
-                  "itemName": "Handaxe",
+                  "kind": "catalogItem",
+                  "itemId": "main:weapon_handaxe",
                   "quantity": 4
                 },
                 {
@@ -39395,6 +40330,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -39437,9 +40378,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -39733,6 +40686,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -39775,9 +40734,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -40299,6 +41270,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -40341,9 +41318,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -40852,6 +41841,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -40894,9 +41889,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -41361,6 +42368,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -41403,9 +42416,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -41829,6 +42854,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -41871,9 +42902,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -42256,6 +43299,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -42298,9 +43347,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -42650,6 +43711,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -42692,9 +43759,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -44581,8 +45660,8 @@
                   "quantity": 1
                 },
                 {
-                  "kind": "authoredStartingItem",
-                  "itemName": "Handaxe",
+                  "kind": "catalogItem",
+                  "itemId": "main:weapon_handaxe",
                   "quantity": 4
                 },
                 {
@@ -45570,6 +46649,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -45612,9 +46697,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -45908,6 +47005,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -45950,9 +47053,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -46474,6 +47589,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -46516,9 +47637,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -47027,6 +48160,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -47069,9 +48208,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -47536,6 +48687,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -47578,9 +48735,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -48004,6 +49173,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -48046,9 +49221,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -48431,6 +49618,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -48473,9 +49666,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -48825,6 +50030,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -48867,9 +50078,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -50756,8 +51979,8 @@
                   "quantity": 1
                 },
                 {
-                  "kind": "authoredStartingItem",
-                  "itemName": "Handaxe",
+                  "kind": "catalogItem",
+                  "itemId": "main:weapon_handaxe",
                   "quantity": 4
                 },
                 {
@@ -51825,6 +53048,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -51867,9 +53096,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -52163,6 +53404,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -52205,9 +53452,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -52729,6 +53988,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -52771,9 +54036,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -53282,6 +54559,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -53324,9 +54607,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -53791,6 +55086,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -53833,9 +55134,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -54259,6 +55572,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -54301,9 +55620,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -54686,6 +56017,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -54728,9 +56065,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -55080,6 +56429,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -55122,9 +56477,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -57011,8 +58378,8 @@
                   "quantity": 1
                 },
                 {
-                  "kind": "authoredStartingItem",
-                  "itemName": "Handaxe",
+                  "kind": "catalogItem",
+                  "itemId": "main:weapon_handaxe",
                   "quantity": 4
                 },
                 {
@@ -58057,6 +59424,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -58099,9 +59472,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -58395,6 +59780,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -58437,9 +59828,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -58961,6 +60364,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -59003,9 +60412,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -59514,6 +60935,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -59556,9 +60983,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -60023,6 +61462,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -60065,9 +61510,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -60491,6 +61948,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -60533,9 +61996,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -60918,6 +62393,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -60960,9 +62441,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -61312,6 +62805,12 @@
                     }
                   },
                   {
+                    "optionId": "weapon_sickle",
+                    "unitRef": {
+                      "unitId": "weapon_sickle"
+                    }
+                  },
+                  {
                     "optionId": "weapon_spear",
                     "unitRef": {
                       "unitId": "weapon_spear"
@@ -61354,9 +62853,21 @@
                     }
                   },
                   {
+                    "optionId": "weapon_handaxe",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
                     "optionId": "weapon_rapier",
                     "unitRef": {
                       "unitId": "weapon_rapier"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_javelin",
+                    "unitRef": {
+                      "unitId": "weapon_javelin"
                     }
                   },
                   {
@@ -63243,8 +64754,8 @@
                   "quantity": 1
                 },
                 {
-                  "kind": "authoredStartingItem",
-                  "itemName": "Handaxe",
+                  "kind": "catalogItem",
+                  "itemId": "main:weapon_handaxe",
                   "quantity": 4
                 },
                 {

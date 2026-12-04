@@ -17247,8 +17247,8 @@
         "group": "class-starting-equipment-unit-refs",
         "label": "SRD class concrete equipment refs",
         "metrics": {
-          "denominator": 10,
-          "numerator": 10,
+          "denominator": 12,
+          "numerator": 12,
           "percent": "100%"
         },
         "rows": [
@@ -17315,6 +17315,17 @@
           },
           {
             "group": "starting-equipment-unit-refs",
+            "kind": "weapon",
+            "ownerUnitId": "class_fighter",
+            "quantity": 8,
+            "ready": true,
+            "relation": "startingEquipment.option_a.unit_ref",
+            "sourceRecordPath": "packages/surface/content/weapon_javelin.json",
+            "status": "installed",
+            "unitId": "weapon_javelin"
+          },
+          {
+            "group": "starting-equipment-unit-refs",
             "kind": "armor",
             "ownerUnitId": "class_fighter",
             "ready": true,
@@ -17322,6 +17333,17 @@
             "sourceRecordPath": "packages/surface/content/armor_studded_leather_armor.json",
             "status": "installed",
             "unitId": "armor_studded_leather_armor"
+          },
+          {
+            "group": "starting-equipment-unit-refs",
+            "kind": "weapon",
+            "ownerUnitId": "class_paladin",
+            "quantity": 6,
+            "ready": true,
+            "relation": "startingEquipment.option_a.unit_ref",
+            "sourceRecordPath": "packages/surface/content/weapon_javelin.json",
+            "status": "installed",
+            "unitId": "weapon_javelin"
           },
           {
             "group": "starting-equipment-unit-refs",
@@ -17356,7 +17378,7 @@
           }
         ],
         "rowsByStatus": {
-          "installed": 10
+          "installed": 12
         }
       },
       {
@@ -17366,8 +17388,8 @@
         "group": "starting-equipment-concrete-unit-refs",
         "label": "Unique SRD concrete equipment refs",
         "metrics": {
-          "denominator": 12,
-          "numerator": 12,
+          "denominator": 13,
+          "numerator": 13,
           "percent": "100%"
         },
         "rows": [
@@ -17446,6 +17468,17 @@
           {
             "group": "starting-equipment-unit-refs",
             "kind": "weapon",
+            "ownerUnitId": "class_fighter",
+            "quantity": 8,
+            "ready": true,
+            "relation": "startingEquipment.option_a.unit_ref",
+            "sourceRecordPath": "packages/surface/content/weapon_javelin.json",
+            "status": "installed",
+            "unitId": "weapon_javelin"
+          },
+          {
+            "group": "starting-equipment-unit-refs",
+            "kind": "weapon",
             "ownerUnitId": "class_cleric",
             "ready": true,
             "relation": "startingEquipment.option_a.unit_ref",
@@ -17495,13 +17528,13 @@
           }
         ],
         "rowsByStatus": {
-          "installed": 12
+          "installed": 13
         }
       }
     ],
     "metrics": {
-      "denominator": 149,
-      "numerator": 149,
+      "denominator": 152,
+      "numerator": 152,
       "percent": "100%"
     },
     "openBlockerCount": 0
