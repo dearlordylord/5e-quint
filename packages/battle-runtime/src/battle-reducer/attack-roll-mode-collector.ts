@@ -754,6 +754,38 @@ function spellInvocationCastingSource(invocation: RuntimeSpellProcedure) {
     : invocation.spell.castingSource;
 }
 
+function attackerEffectsGrantAttackRollMode(
+  state: BattleState,
+  effects: BattleCreatureState["activeEffects"] | undefined,
+  target: BattleCreatureState | undefined,
+  mode: AttackRollMode,
+  attack: SupportedAttackActionOption | undefined,
+): boolean {
+  if (effects === undefined) return false;
+  return (
+    effects.some(
+      (effect) =>
+        (effect.kind === "nextAttackRollBySelf" ||
+          (effect.kind === "abilityD20TestRollModeEndTurnSave" &&
+            attackUsesAbility(attack, effect.ability)) ||
+          (effect.kind === "selfAttackRollAndAbilityCheckRollMode" &&
+            !ongoingSpellEffectSuppressedByMagicSuppressionEmanation(state, {
+              kind: "spellActiveEffect",
+              activeEffectKind: "spellObjectContactDamage",
+              effectRef: effect.sourceEffectRef,
+            }))) &&
+        effect.mode === mode,
+    ) ||
+    (mode === "advantage" &&
+      target !== undefined &&
+      effects.some(
+        (effect) =>
+          effect.kind === "vexNextAttackRoll" &&
+          effect.targetId === target.combatantId,
+      ))
+  );
+}
+
 export function activeEffectGrantsAttackRollMode(
   state: BattleState,
   attacker: BattleCreatureState | undefined,
@@ -774,19 +806,13 @@ export function activeEffectGrantsAttackRollMode(
       target !== undefined &&
       combatantCanSee(state, attacker.combatantId, target.combatantId));
   return (
-    attacker?.activeEffects.some(
-      (effect) =>
-        (effect.kind === "nextAttackRollBySelf" ||
-          (effect.kind === "abilityD20TestRollModeEndTurnSave" &&
-            attackUsesAbility(context.attack, effect.ability)) ||
-          (effect.kind === "selfAttackRollAndAbilityCheckRollMode" &&
-            !ongoingSpellEffectSuppressedByMagicSuppressionEmanation(state, {
-              kind: "spellActiveEffect",
-              activeEffectKind: "spellObjectContactDamage",
-              effectRef: effect.sourceEffectRef,
-            }))) &&
-        effect.mode === mode,
-    ) === true ||
+    attackerEffectsGrantAttackRollMode(
+      state,
+      attacker?.activeEffects,
+      target,
+      mode,
+      context.attack,
+    ) ||
     target?.activeEffects.some(
       (effect) =>
         (effect.kind === "nextAttackRollAgainstSelf" && effect.mode === mode) ||

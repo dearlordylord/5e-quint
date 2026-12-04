@@ -2082,6 +2082,10 @@ export function unitSupportProcedureExecution(
         kind: value.kind,
         trigger: value.trigger,
       }),
+      weaponMasteryVex: (value) => ({
+        kind: value.kind,
+        trigger: value.trigger,
+      }),
       weaponMasteryGraze: (value) => ({
         kind: value.kind,
         trigger: value.trigger,

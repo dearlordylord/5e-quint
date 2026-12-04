@@ -1,3 +1,5 @@
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.weapon-mastery-vex
+// KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.WEAPON_MASTERY_VEX
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { triggeredUseDecisionHoleId } from "./battle-reducer/triggered-use-stage.ts";
 import { battleObjectId } from "./identity.ts";
@@ -39,6 +41,9 @@ import {
   characterSeed,
   testDaggerAttack,
   testShortswordAttack,
+  testVexShortswordAttack,
+  vexShortswordMasteries,
+  admittedWeaponMasteryUnitRef,
   statBlockCreatureInit,
   authoredProcedureOrdinal,
   reactionModifierUnitRef,
@@ -95,15 +100,6 @@ function goblinOpportunityAttackThreat(state: BattleState) {
   const subject = goblinAttackSubject(state, "Scimitar");
   return {
     reactorId: goblinId,
-    distanceFeet: movementFeet(5),
-    ...attackExecutionSelectionForSubjectForTest(subject),
-  };
-}
-
-function fighterUnarmedOpportunityAttackThreat(state: BattleState) {
-  const subject = fighterAttackSubject(state, "Unarmed Strike");
-  return {
-    reactorId: fighterId,
     distanceFeet: movementFeet(5),
     ...attackExecutionSelectionForSubjectForTest(subject),
   };
@@ -230,7 +226,13 @@ function resolveGoblinOpportunityAttackDamage(input: {
   };
 }
 
-function startFighterUnarmedOpportunityAttack(state: BattleState) {
+function startFighterOpportunityAttack(
+  state: BattleState,
+  attackName: "Unarmed Strike" | "Shortsword",
+) {
+  const selection = attackExecutionSelectionForSubjectForTest(
+    fighterAttackSubject(state, attackName),
+  );
   const moveSubject: BattleSubject = {
     tag: "runtimeCommand",
     actorId: goblinId,
@@ -247,30 +249,38 @@ function startFighterUnarmedOpportunityAttack(state: BattleState) {
       movementFill(moveHole, {
         distanceFeet: 5,
         provokedOpportunityAttacks: [
-          fighterUnarmedOpportunityAttackThreat(state),
+          {
+            reactorId: fighterId,
+            distanceFeet: movementFeet(5),
+            ...selection,
+          },
         ],
       }),
     ],
   });
   if (awaitingReaction.tag !== "needsHoles") {
-    throw new Error("Expected unarmed Opportunity Attack Reaction window.");
+    throw new Error("Expected fighter Opportunity Attack Reaction window.");
   }
-  const choice = reactionChoiceWithSubject(
-    pendingInterruptForNeedsHoles(awaitingReaction).choices,
+  const pending = pendingInterruptForNeedsHoles(awaitingReaction);
+  const choice = pending.choices.find(
+    (candidate) =>
+      candidate.kind === "nestedProcedure" &&
+      candidate.subject.command === "opportunityAttack" &&
+      candidate.subject.procedureRef === selection.procedureRef,
   );
+  if (choice === undefined || choice.kind !== "nestedProcedure") {
+    throw new Error("Expected the fighter's selected Opportunity Attack.");
+  }
   const startedReaction = resolveBattleInterrupt({
     state: awaitingReaction.state,
-    fill: interruptDecisionFill(
-      pendingInterruptForNeedsHoles(awaitingReaction).decisionHole,
-      {
-        kind: "resolve",
-        responderId: fighterId,
-        choice: opportunityAttackProcedureSelectionForTest(choice),
-      },
-    ),
+    fill: interruptDecisionFill(pending.decisionHole, {
+      kind: "resolve",
+      responderId: fighterId,
+      choice: opportunityAttackProcedureSelectionForTest(choice),
+    }),
   });
   if (startedReaction.tag !== "needsHoles") {
-    throw new Error("Expected unarmed Opportunity Attack roll hole.");
+    throw new Error("Expected fighter Opportunity Attack roll hole.");
   }
   return {
     state: startedReaction.state,
@@ -1951,6 +1961,64 @@ describe("battle runtime: Light property and Opportunity Attacks", () => {
     });
   });
 
+  test("Vex from an Opportunity Attack expires at the end of the fighter's next turn", () => {
+    const state = fighterVsGoblinBattle({
+      attack: testVexShortswordAttack(),
+      weaponMasteries: vexShortswordMasteries,
+      characterUnitRefs: [admittedWeaponMasteryUnitRef("mastery_vex")],
+    });
+    const dodged = requireResolved(
+      resolveBattleSubject({
+        state,
+        subject: { tag: "action", actorId: fighterId, action: "dodge" },
+        fills: [],
+      }),
+    );
+    const goblinTurn = requireResolved(
+      endTurn({ state: dodged.state, actorId: fighterId }),
+    ).state;
+    const attack = startFighterOpportunityAttack(goblinTurn, "Shortsword");
+    const roll = attackRollFill(attack.attackRoll, {
+      total: 20,
+      naturalD20: 15,
+    });
+    const damage = requireHole(
+      resolveBattleSubject({
+        state: attack.state,
+        subject: attack.subject,
+        fills: [roll],
+      }),
+      "rolledDice",
+    );
+    const hit = requireResolved(
+      resolveBattleSubject({
+        state: attack.state,
+        subject: attack.subject,
+        fills: [roll, damageRollFillWithGroups(damage, [[1]])],
+      }),
+    ).state;
+    expect(hit.combatants.get(goblinId)?.hp).toBe(6);
+    expect(hit.combatants.get(fighterId)?.reactionAvailable).toBe(false);
+    const vexEffect = (battle: BattleState) =>
+      battle.combatants
+        .get(fighterId)
+        ?.activeEffects.find((effect) => effect.kind === "vexNextAttackRoll");
+
+    const mark = vexEffect(hit);
+    expect(mark).toMatchObject({
+      targetId: goblinId,
+      effectRef: expect.any(String),
+    });
+    const fighterNextTurn = requireResolved(
+      endTurn({ state: hit, actorId: goblinId }),
+    ).state;
+    expect(vexEffect(fighterNextTurn)).toEqual(mark);
+    const afterFighterNextTurn = requireResolved(
+      endTurn({ state: fighterNextTurn, actorId: fighterId }),
+    ).state;
+    expect(vexEffect(afterFighterNextTurn)).toBeUndefined();
+  });
+
   test("a Halfling Opportunity Attack rerolls a natural 1 and resolves fixed damage without a damage-roll hole", () => {
     const halflingLuck = unitLibrary.requireUnit(speciesHalflingLuckUnitId);
     const halflingLuckRef = battleUnitRefWithSupportProfiles({
@@ -1976,7 +2044,10 @@ describe("battle runtime: Light property and Opportunity Attacks", () => {
         actorId: fighterId,
       }),
     ).state;
-    const startedReaction = startFighterUnarmedOpportunityAttack(state);
+    const startedReaction = startFighterOpportunityAttack(
+      state,
+      "Unarmed Strike",
+    );
     const originalRoll = {
       total: 5,
       naturalD20: 1,

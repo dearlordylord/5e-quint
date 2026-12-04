@@ -155,7 +155,7 @@ describe("weapon definition admission", () => {
     );
   });
 
-  test("admits every published weapon root, and marks the Nick and Vex masteries unsupported", () => {
+  test("admits every published weapon root and reports Nick as the only unsupported mastery", () => {
     const weaponRoots = unitLibrary.listUnits().filter(isWeaponDefinitionUnit);
     const surfaceGraph = inspectWeaponMasteryReferenceGraph({
       weaponRoots,
@@ -232,7 +232,9 @@ describe("weapon definition admission", () => {
     expect(supported.sort(byWeapon)).toEqual(
       [...canonicalWeaponMasteries]
         .filter(({ masteryProperty }) =>
-          ["cleave", "push", "sap", "slow", "topple"].includes(masteryProperty),
+          ["cleave", "push", "sap", "slow", "topple", "vex"].includes(
+            masteryProperty,
+          ),
         )
         .map(({ weaponUnitId, masteryProperty }) => ({
           weaponUnitId,
@@ -243,12 +245,7 @@ describe("weapon definition admission", () => {
     expect(unsupported.sort(byWeapon)).toEqual(
       [
         { weaponUnitId: "weapon_dagger", masteryUnitId: "mastery_nick" },
-        { weaponUnitId: "weapon_shortsword", masteryUnitId: "mastery_vex" },
-        { weaponUnitId: "weapon_shortbow", masteryUnitId: "mastery_vex" },
-        { weaponUnitId: "weapon_handaxe", masteryUnitId: "mastery_vex" },
         { weaponUnitId: "weapon_sickle", masteryUnitId: "mastery_nick" },
-        { weaponUnitId: "weapon_rapier", masteryUnitId: "mastery_vex" },
-        { weaponUnitId: "weapon_dart", masteryUnitId: "mastery_vex" },
       ]
         .map((expected) => ({
           ...expected,

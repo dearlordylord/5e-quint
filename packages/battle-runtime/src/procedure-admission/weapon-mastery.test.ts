@@ -1,3 +1,4 @@
+// UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection GH529-WEAPON-MASTERY-VEX mastery_vex
 // KERNEL-COVERAGE: parity-witness BATTLE.ATTACK.OUTCOME_TRIGGER
 import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
 import { Result } from "effect";
@@ -94,9 +95,19 @@ const canonicalMasteries = [
       },
     },
   ],
+  [
+    "mastery_vex",
+    {
+      kind: "weaponMasteryVex",
+      trigger: {
+        on: "attackDamageDealt",
+        filter: { anyOf: [weaponAttackOnACreature] },
+      },
+    },
+  ],
 ] as const;
 
-const canonicalUnsupportedMasteries = ["mastery_nick", "mastery_vex"] as const;
+const canonicalUnsupportedMasteries = ["mastery_nick"] as const;
 
 describe("atomic Weapon Mastery procedure admission", () => {
   test.each(canonicalMasteries)(
@@ -160,6 +171,7 @@ describe("atomic Weapon Mastery procedure admission", () => {
     ["mastery_push", { maxDistanceFeet: 5 }],
     ["mastery_sap", { count: 2 }],
     ["mastery_slow", { deltaFeet: -5 }],
+    ["mastery_vex", { count: 2 }],
   ] as const)(
     "%s rejects malformed atomic mechanics",
     (unitId, effectPatch) => {
@@ -295,6 +307,17 @@ describe("atomic Weapon Mastery procedure admission", () => {
         filter: { anyOf: [{ attackSource: "weapon", target: "creature" }] },
       },
     },
+    {
+      unitId: "mastery_vex",
+      name: "restricts damage to melee attacks",
+      trigger: {
+        kind: "attack_outcome",
+        on: "attack_damage_dealt",
+        filter: {
+          anyOf: [{ ...weaponAttackOnACreature, attackRange: "melee" }],
+        },
+      },
+    },
   ] as const)("$unitId rejects a trigger that $name", ({ unitId, trigger }) => {
     const procedure = canonicalMasteries.find(([id]) => id === unitId)?.[1]
       .kind;
@@ -313,7 +336,7 @@ describe("atomic Weapon Mastery procedure admission", () => {
     });
   });
 
-  test("rejects a represented mastery outside the admitted atomic five", () => {
+  test("rejects a mismatched Advantage mastery and an unknown mechanics family", () => {
     const sap = unitLibrary.requireUnit("mastery_sap");
     if (sap.kind !== "mastery" || sap.mechanics.family !== "on_hit_trigger") {
       throw new Error("Expected Sap mastery.");

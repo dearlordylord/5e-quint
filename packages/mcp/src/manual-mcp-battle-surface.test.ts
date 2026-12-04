@@ -1,4 +1,8 @@
 import { classLevel } from "@dnd/shared/types";
+import {
+  completeSupportedProgressionDraft,
+  testProgression,
+} from "@dnd/character-creation-runtime/test-support";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.weapon-mastery-graze
 // KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.WEAPON_MASTERY_GRAZE
 import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
@@ -57,6 +61,15 @@ import {
   BattleResolutionOutputSchema,
   BattleSessionOutputSchema,
 } from "./battle-tool-output.ts";
+
+import { decodeDiceSeed } from "./dice-sampling-service.ts";
+import {
+  decodePlaySessionContinuation,
+  encodePlaySessionContinuation,
+  parseContinuationGraph,
+} from "./play-session-continuation-codec.ts";
+import { retainPlaySessionContinuation } from "./play-session-continuation.ts";
+import { characterIdFromDraftId } from "./session-store.ts";
 
 const fighterId = combatantId("fighter");
 const goblinId = combatantId("goblin");
@@ -728,6 +741,250 @@ describe("manual MCP battle surface coverage", () => {
         }),
       ]),
     );
+  });
+
+  test("reopens a Horde Breaker damage frontier with earned Vex and spends it on the next attack against its target", () => {
+    const seed = Result.getOrThrow(
+      decodeDiceSeed(["12345678", "87654321", "11223344", "55667788"]),
+    );
+    const root = createMcpPlaySessionRoot(undefined, undefined, seed);
+    const fighterSheet = finalizeBattleFixtureSheet(root, "ranger", 3);
+    const goblinSheet = finalizeBattleFixtureSheet(root, "warlock", 1);
+    const huntersPrey = root.unitLibrary.requireUnit("ranger_hunters_prey");
+    const classLevels: CharacterBattleClassLevelInits = [
+      { className: "ranger", level: 3 },
+    ];
+    const hordeRef = Result.getOrThrow(
+      battleUnitRefWithSupportProfiles({
+        unit: huntersPrey,
+        classLevels,
+        unitRef: {
+          unitId: huntersPrey.id,
+          selectedOption: {
+            kind: "huntersPrey",
+            selection: "nearbyDifferentTargetSameWeaponAttack",
+          },
+        },
+      }),
+    );
+    const session = startBattleRight(root, [
+      character(root, {
+        combatantId: fighterId,
+        characterId: fighterSheet.characterId,
+        initiative: 20,
+        classLevels,
+        attack: weaponAttack(root, "weapon_shortsword", "dex", 3),
+        characterUnitRefs: [
+          admittedMasteryUnitRef(root, "mastery_vex"),
+          hordeRef,
+        ],
+        weaponMasteries: [
+          { weaponUnitId: authoredUnitId("weapon_shortsword") },
+        ],
+      }),
+      character(root, {
+        combatantId: goblinId,
+        characterId: goblinSheet.characterId,
+        initiative: 10,
+        attack: null,
+        spellcasting: spellcasting(root, {
+          sourceClassName: "warlock",
+          abilityModifier: 3,
+          preparedSpells: ["hellish_rebuke"],
+          slots: [{ spellLevel: 1, count: 1 }],
+        }),
+      }),
+      statBlock(root, { combatantId: allyId, initiative: 9 }),
+    ]);
+    Result.getOrThrow(
+      root.sessionStore.commitBattleStart({
+        nextBattleState: { tag: "activeBattle", session },
+        characterSessions: [fighterSheet, goblinSheet],
+      }),
+    );
+
+    const attack = requireAct(root, "Attack", "Shortsword");
+    const selectedPrimary = attackTargetFill(
+      "battle:attack:target",
+      "fighter",
+      "goblin",
+      attack.subject,
+    );
+    const targetedPrimary = call(root, "fill_battle_hole", {
+      subject: attack.subject,
+      fill: {
+        ...selectedPrimary,
+        spatialFacts: [
+          ...selectedPrimary.spatialFacts,
+          {
+            kind: "reactionSpellDamagerVisibleWithinRange",
+            reactorId: "goblin",
+            damageSourceId: "fighter",
+            sourceProcedureRef: spellProcedureRef(
+              root,
+              goblinId,
+              "hellish_rebuke",
+              1,
+            ),
+            rangeFeet: 60,
+          },
+        ],
+      },
+    });
+    const primaryRoll = requireHole(
+      requireBattleHoles(targetedPrimary).holes,
+      "attackRoll",
+    );
+    const rolledPrimary = call(root, "fill_battle_hole", {
+      subject: requireBattleHoles(targetedPrimary).replaySubject,
+      fill: attackRollFill(primaryRoll.holeId, 18, 12, primaryRoll.rollMode),
+    });
+    const primaryDamage = requireHole(
+      requireBattleHoles(rolledPrimary).holes,
+      "rolledDice",
+    );
+    const afterDamage = call(root, "fill_battle_hole", {
+      subject: requireBattleHoles(rolledPrimary).replaySubject,
+      fill: rolledDiceFill(primaryDamage.holeId, [[1]]),
+    });
+    requireTriggeredSpellChoice(afterDamage, "goblin", "hellish_rebuke", 1);
+    const reaction = requireBattleInterruptFrontier(afterDamage);
+    const earnedMark = retainedVexHordeAttack(root).mark;
+    expect(earnedMark).toMatchObject({
+      sourceCombatantId: fighterId,
+      targetId: goblinId,
+      sourceProcedureRef: expect.any(String),
+      effectRef: expect.any(String),
+    });
+    const afterReaction = call(root, "fill_battle_hole", {
+      subject: attack.subject,
+      fill: {
+        kind: "interruptDecision",
+        holeId: reaction.decisionHole.holeId,
+        value: { kind: "decline", responderId: "goblin" },
+      },
+    });
+    const horde = requireHole(
+      requireBattleHoles(afterReaction).holes,
+      "unitFeatureDecision",
+    );
+    expect(horde.label).toBe("Use Horde Breaker");
+    const afterHorde = call(root, "fill_battle_hole", {
+      subject: requireBattleHoles(afterReaction).replaySubject,
+      fill: { kind: "unitFeatureDecision", holeId: horde.holeId, value: "use" },
+    });
+    const target = requireHole(
+      requireBattleHoles(afterHorde).holes,
+      "targetChoice",
+    );
+    if (!("procedureRef" in target) || target.procedureRef === undefined) {
+      throw new Error(
+        "Expected the Horde Breaker target's procedure reference.",
+      );
+    }
+    const selected = attackTargetFill(
+      target.holeId,
+      "fighter",
+      "ally",
+      requireProcedureSubject(requireBattleHoles(afterHorde).replaySubject),
+    );
+    const targeted = call(root, "fill_battle_hole", {
+      subject: requireBattleHoles(afterHorde).replaySubject,
+      fill: {
+        ...selected,
+        spatialFacts: [
+          ...selected.spatialFacts,
+          {
+            kind: "hordeBreakerSecondTargetEligible",
+            attackerId: "fighter",
+            sourceProcedureRef: target.procedureRef,
+            originalTargetId: "goblin",
+            secondTargetId: "ally",
+          },
+        ],
+      },
+    });
+    const roll = requireHole(requireBattleHoles(targeted).holes, "attackRoll");
+    expect(roll.rollMode).toBeUndefined();
+    const pending = call(root, "fill_battle_hole", {
+      subject: requireBattleHoles(targeted).replaySubject,
+      fill: attackRollFill(roll.holeId, 18, 12, roll.rollMode),
+    });
+    const damage = requireHole(requireBattleHoles(pending).holes, "rolledDice");
+    const before = retainedVexHordeAttack(root);
+    expect(before.mark).toEqual(earnedMark);
+
+    const graph = Result.getOrThrow(encodePlaySessionContinuation(root));
+    const reopened = Result.getOrThrow(
+      decodePlaySessionContinuation(
+        root,
+        seed,
+        Result.getOrThrow(
+          parseContinuationGraph(JSON.parse(JSON.stringify(graph))),
+        ),
+      ),
+    );
+    expect(retainedVexHordeAttack(reopened)).toEqual(before);
+    for (const { characterId } of [fighterSheet, goblinSheet]) {
+      expect(reopened.sessionStore.characters.get(characterId)).toMatchObject({
+        tag: "inBattle",
+        battleId: session.state.battleId,
+      });
+    }
+    const resolved = call(reopened, "fill_battle_hole", {
+      subject: requireBattleHoles(pending).replaySubject,
+      fill: rolledDiceFill(damage.holeId, [[1]]),
+    });
+    expect(resolved.result.tag).toBe("resolved");
+    expect(resolved.envelope.checkpoint.combatants).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ combatantId: "goblin", hp: 8 }),
+        expect.objectContaining({ combatantId: "ally", hp: 6 }),
+      ]),
+    );
+    expect(vexAgainst(reopened, goblinId)).toEqual(before.mark);
+    expect(vexAgainst(reopened, allyId)).toBeDefined();
+
+    for (const actorId of [fighterId, goblinId, allyId]) {
+      expect(call(reopened, "end_turn", { actorId }).result.tag).toBe(
+        "resolved",
+      );
+    }
+    const next = requireAct(reopened, "Attack", "Shortsword");
+    const nextTargeted = call(reopened, "fill_battle_hole", {
+      subject: next.subject,
+      fill: attackTargetFill(
+        "battle:attack:target",
+        "fighter",
+        "goblin",
+        next.subject,
+      ),
+    });
+    const nextRoll = requireHole(
+      requireBattleHoles(nextTargeted).holes,
+      "attackRoll",
+    );
+    expect(nextRoll.rollMode).toBe("advantage");
+    const missed = call(reopened, "fill_battle_hole", {
+      subject: next.subject,
+      fill: attackRollFill(nextRoll.holeId, 6, 1, nextRoll.rollMode),
+    });
+    const nextHorde = requireHole(
+      requireBattleHoles(missed).holes,
+      "unitFeatureDecision",
+    );
+    expect(
+      call(reopened, "fill_battle_hole", {
+        subject: requireBattleHoles(missed).replaySubject,
+        fill: {
+          kind: "unitFeatureDecision",
+          holeId: nextHorde.holeId,
+          value: "decline",
+        },
+      }).result.tag,
+    ).toBe("resolved");
+    expect(vexAgainst(reopened, goblinId)).toBeUndefined();
+    expect(vexAgainst(reopened, allyId)).toBeDefined();
   });
 
   test.each([
@@ -2241,10 +2498,39 @@ function statBlock(
   };
 }
 
+function finalizeBattleFixtureSheet(
+  root: Root,
+  className: "ranger" | "warlock",
+  level: number,
+) {
+  const draft = completeSupportedProgressionDraft({
+    draftId: `draft:vex-continuation-${className}`,
+    unitLibrary: root.unitLibrary,
+    progression: testProgression(
+      root.unitLibrary,
+      authoredUnitId(`class_${className}`),
+      level,
+    ),
+  });
+  root.sessionStore.drafts.set(draft.draftId, draft);
+  const finalized = handleToolCall(root, "finalize_character", {
+    draftId: draft.draftId,
+  });
+  expect(finalized).not.toHaveProperty("isError", true);
+  const sheet = root.sessionStore.characters.get(
+    characterIdFromDraftId(draft.draftId),
+  );
+  if (sheet?.tag !== "available") {
+    throw new Error(`Expected a finalized ${className} Sheet.`);
+  }
+  return sheet;
+}
+
 function character(
   root: Root,
   input: {
     readonly combatantId: ReturnType<typeof combatantId>;
+    readonly characterId?: CharacterCreatureInit["characterId"];
     readonly displayName?: string;
     readonly initiative: number;
     readonly classLevels?: CharacterBattleClassLevelInits;
@@ -2314,7 +2600,8 @@ function character(
     creatureInit: {
       kind: "character",
       ammunitionStocks: [],
-      characterId: characterId(`${input.combatantId}-character`),
+      characterId:
+        input.characterId ?? characterId(`${input.combatantId}-character`),
       characterUnitRefs,
       unitFeatures: input.unitFeatures ?? [],
       invocationFeatures: input.invocationFeatures ?? [],
@@ -2407,6 +2694,30 @@ function weaponAttack(
     attackBonus: attackBonus(mod + 2),
     damageAbilityModifier: abilityModifier(mod),
   };
+}
+
+function retainedVexHordeAttack(root: Root) {
+  const { battle } = Result.getOrThrow(retainPlaySessionContinuation(root));
+  if (battle.tag !== "activeBattle" || battle.battle.pending === null) {
+    throw new Error("Expected a pending Horde Breaker attack.");
+  }
+  const { pending, sessions } = battle.battle;
+  const mark = sessions[pending.currentSession]?.state.combatants
+    .get(fighterId)
+    ?.activeEffects.find(
+      (effect) =>
+        effect.kind === "vexNextAttackRoll" && effect.targetId === goblinId,
+    );
+  return { mark, pending };
+}
+
+function vexAgainst(root: Root, targetId: ReturnType<typeof combatantId>) {
+  return root.sessionStore.battleSession?.state.combatants
+    .get(fighterId)
+    ?.activeEffects.find(
+      (effect) =>
+        effect.kind === "vexNextAttackRoll" && effect.targetId === targetId,
+    );
 }
 
 const SYNTHETIC_GRAZE_WEAPON_NAME = "Synthetic Graze Weapon";

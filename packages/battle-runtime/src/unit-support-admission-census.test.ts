@@ -59,11 +59,6 @@ const KNOWN_ADMISSION_FAILURES = [
     claimTag: "unsupported-profile",
     message: "Unsupported battle Weapon Mastery Unit hook: mastery_nick.",
   },
-  {
-    unitId: unitId("mastery_vex"),
-    claimTag: "unsupported-profile",
-    message: "Unsupported battle Weapon Mastery Unit hook: mastery_vex.",
-  },
 ] as const satisfies ReadonlyArray<KnownAdmissionFailure>;
 
 describe("unit support admission census", () => {

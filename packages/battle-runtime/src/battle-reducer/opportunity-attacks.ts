@@ -158,6 +158,7 @@ import {
 import { resolveWeaponMasteryGraze } from "./weapon-mastery-graze.ts";
 import {
   resolveWeaponMasteryDamageDealtUses,
+  stateAfterVexWeaponDamage,
   weaponMasteryDamageDealtUsesWithoutDamageIssue,
 } from "./weapon-mastery-uses.ts";
 import { HUNTERS_PREY_HORDE_BREAKER_ATTACK_ROLL_HOLE_ID } from "./domain-constants.ts";
@@ -1853,14 +1854,22 @@ function resolveReactionAttackDamageTransaction(input: {
     relationshipDecisions: relationshipCheck.decisions,
   });
 
+  const vexState = stateAfterVexWeaponDamage({
+    state: damagedState,
+    attackerId: subject.reactorId,
+    targetId: subject.targetId,
+    attack: input.attack,
+    grantedBy: attackGrantForHostSubject(subject),
+    damageAmount: Number(reducedDamageAmount),
+  });
   const afterDamagePath = Match.value(path).pipe(
     byReactionAttackDamagePathKind("fixed", () => ({
       tag: "ok" as const,
-      state: damagedState,
+      state: vexState,
     })),
     byReactionAttackDamagePathKind("rolled", (rolled) =>
       resolveCunningStrikeAfterAttackDamage({
-        state: damagedState,
+        state: vexState,
         selected: rolled.cunningStrike,
         savingThrow: fillSet.cunningStrikeSavingThrow,
         movement: fillSet.cunningStrikeMovement,

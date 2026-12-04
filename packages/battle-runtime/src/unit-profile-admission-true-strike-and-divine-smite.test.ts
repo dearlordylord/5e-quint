@@ -37,7 +37,12 @@ import {
   zeroAbilityWeaponAttack,
   zeroAbilityWeaponAttackWithSyntheticMastery,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
-import { testBattleCreatureStateWithConditions } from "./battle-runtime.test-support.ts";
+import {
+  admittedWeaponMasteryUnitRef,
+  testBattleCreatureStateWithConditions,
+  testVexShortswordAttack,
+  vexShortswordMasteries,
+} from "./battle-runtime.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import { spellAct } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
@@ -64,6 +69,14 @@ import type { BattleFill } from "./unit-profile-admission.test-support.ts";
 
 describe("SRDINV31 deterministic True Strike and Divine Smite admission", () => {
   test("true_strike casts through its material weapon using spellcasting ability and cantrip Radiant scaling", () => {
+    assertTrueStrikeWeaponDamage(false);
+  });
+
+  test("true_strike casts through its material weapon using spellcasting ability and cantrip Radiant scaling with Vex Shortsword", () => {
+    assertTrueStrikeWeaponDamage(true);
+  });
+
+  function assertTrueStrikeWeaponDamage(withVex: boolean): void {
     const unit = decodeUnitRecordSync(trueStrikeInput);
     expect(unit.kind).toBe("spell");
     if (unit.kind !== "spell") return;
@@ -71,11 +84,25 @@ describe("SRDINV31 deterministic True Strike and Divine Smite admission", () => 
     const state = spellBattle({
       cantrips: [spell],
       spellSlots: [],
-      attack: zeroAbilityWeaponAttackWithSyntheticMastery("weapon_dagger"),
-      casterClassLevels: [{ className: "wizard", level: classLevel(5) }],
+      attack: withVex
+        ? testVexShortswordAttack()
+        : zeroAbilityWeaponAttackWithSyntheticMastery("weapon_dagger"),
+      casterClassLevels: [
+        { className: "wizard", level: classLevel(5) },
+        ...(withVex
+          ? [{ className: "fighter" as const, level: classLevel(1) }]
+          : []),
+      ],
+      ...(withVex
+        ? {
+            casterSpellcastingSourceClassName: "wizard",
+            casterUnitRefs: [admittedWeaponMasteryUnitRef("mastery_vex")],
+            casterWeaponMasteries: vexShortswordMasteries,
+          }
+        : {}),
       casterProficiencyBonus: proficiencyBonus(3),
       casterWeaponProficiencies: [
-        { kind: "weapon_category", category: "simple" },
+        { kind: "weapon_category", category: withVex ? "martial" : "simple" },
       ],
       targetHp: 20,
       targetMaxHp: 20,
@@ -183,7 +210,14 @@ describe("SRDINV31 deterministic True Strike and Divine Smite admission", () => 
       throw new Error("Expected True Strike to resolve.");
     }
     expect(requireCombatant(resolved.state, spellTargetId).hp).toBe(Hp(8));
-  });
+    expect(
+      requireCombatant(resolved.state, spellCasterId).activeEffects.filter(
+        (effect) => effect.kind === "vexNextAttackRoll",
+      ),
+    ).toEqual(
+      withVex ? [expect.objectContaining({ targetId: spellTargetId })] : [],
+    );
+  }
   test("true_strike preserves the selected held-weapon identity for matching main- and off-hand weapons", () => {
     const spell = spellRecord(trueStrikeUnitId);
     const clubAttack = zeroAbilityWeaponAttack("weapon_club");

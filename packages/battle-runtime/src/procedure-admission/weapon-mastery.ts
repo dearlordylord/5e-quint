@@ -23,6 +23,7 @@ import {
   WEAPON_MASTERY_SAP_SUPPORT_PROFILE,
   WEAPON_MASTERY_SLOW_SUPPORT_PROFILE,
   WEAPON_MASTERY_TOPPLE_SUPPORT_PROFILE,
+  WEAPON_MASTERY_VEX_SUPPORT_PROFILE,
   type WeaponMasteryPropertySupportProfile,
 } from "../unit-feature-execution-constants.ts";
 import { attackOutcomeTriggerForAuthoredTrigger } from "./attack-outcome-trigger.ts";
@@ -188,7 +189,18 @@ function weaponMasterySupportForUnit(
     ),
     Match.when(
       { effect: { kind: "modify_roll_advantage", mode: "advantage" } },
-      unrecognizedMasterySupport,
+      (mechanics) =>
+        inspectedMasterySupport(
+          WEAPON_MASTERY_VEX_SUPPORT_PROFILE,
+          hasSupportedVexMechanics(mechanics, mechanics.effect)
+            ? {
+                kind: WEAPON_MASTERY_VEX_SUPPORT_PROFILE,
+                trigger: attackOutcomeTriggerForAuthoredTrigger(
+                  mechanics.trigger,
+                ),
+              }
+            : "unsupported",
+        ),
     ),
     Match.when({ effect: { kind: "push_creature" } }, () =>
       inspectedMasterySupport(
@@ -379,6 +391,32 @@ function hasSupportedSapMechanics(
     effect.on.length === 1 &&
     effect.on[0] === "attack_roll" &&
     effect.expiresOn.kind === "target_uses_or_turn_start"
+  );
+}
+
+function hasSupportedVexMechanics(
+  mechanics: OnHitTriggerMasteryMechanics,
+  effect: MasteryEffect<"modify_roll_advantage">,
+): boolean {
+  return (
+    hasVexDamageTrigger(mechanics.trigger) &&
+    mechanics.optional === false &&
+    effect.count === 1 &&
+    effect.on.length === 1 &&
+    effect.on[0] === "attack_roll" &&
+    effect.expiresOn.kind === "end_of_next_turn"
+  );
+}
+
+function hasVexDamageTrigger(trigger: AuthoredAttackOutcomeTrigger): boolean {
+  if (trigger.filter === undefined) return false;
+  const { anyOf } = trigger.filter;
+  return (
+    anyOf.length === 1 &&
+    Object.keys(anyOf[0]).length === 2 &&
+    firesForCreaturesAt(trigger, "attackDamageDealt", {
+      attackSource: "weapon",
+    })
   );
 }
 

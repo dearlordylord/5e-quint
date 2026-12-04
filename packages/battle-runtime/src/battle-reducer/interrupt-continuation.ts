@@ -1,3 +1,8 @@
+import { attackGrantForHostSubject } from "./statblock-attacks.ts";
+import {
+  stateAfterVexDamage,
+  stateAfterVexWeaponDamage,
+} from "./weapon-mastery-uses.ts";
 import {
   CUNNING_STRIKE_END_TURN_COVER_HOLE_ID,
   CUNNING_STRIKE_MOVEMENT_HOLE_ID,
@@ -413,7 +418,11 @@ function settleResumedAttackDamage(
     }),
   } satisfies BattleAfterDamageEvent;
   return resolveAttackDamageContinuationCunningStrike({
-    state: damage.state,
+    state: stateAfterResumedVexDamage(
+      damage.state,
+      continuation,
+      afterDamageEvent,
+    ),
     frame: {
       kind: "attackDamageContinuationCunningStrike",
       continuation,
@@ -428,6 +437,35 @@ function settleResumedAttackDamage(
     fills: attackDamageContinuationCunningStrikePrefixFills(continuation),
     attackResolvers,
   });
+}
+
+function stateAfterResumedVexDamage(
+  state: BattleState,
+  continuation: Extract<
+    BattleInterruptedProcedure,
+    { readonly kind: "attackDamage" }
+  >,
+  event: BattleAfterDamageEvent,
+): BattleState {
+  const damage = {
+    state,
+    attackerId: event.damageSourceId,
+    targetId: event.damagedId,
+    damageAmount: Number(event.damageAmount),
+  };
+  return Match.value(continuation.continuation).pipe(
+    byAttackDamageContinuationKind("primaryAttackDamage", ({ attack }) =>
+      stateAfterVexWeaponDamage({
+        ...damage,
+        attack,
+        grantedBy: attackGrantForHostSubject(continuation.participant),
+      }),
+    ),
+    byAttackDamageContinuationKind("damageOnly", ({ vexProcedureRef }) =>
+      stateAfterVexDamage({ ...damage, sourceProcedureRef: vexProcedureRef }),
+    ),
+    Match.exhaustive,
+  );
 }
 
 function resumeMovementContinuation(

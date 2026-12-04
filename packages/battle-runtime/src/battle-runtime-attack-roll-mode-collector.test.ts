@@ -1,3 +1,5 @@
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.weapon-mastery-vex
+// KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.WEAPON_MASTERY_VEX
 // KERNEL-COVERAGE: parity-witness BATTLE.ATTACK.ROLL_MODE_COLLECTOR
 // RAW: .references/srd-5.2.1/rules-glossary.md
 // - Grappled, "Attacks Affected.": "You have Disadvantage on attack rolls
@@ -26,8 +28,14 @@ import {
   type AttackRollModeContext,
 } from "./battle-reducer/attack-roll-mode-collector.ts";
 import { battleCreatureStateWithKnockOutPreservedConditions } from "./battle-reducer/creature-hit-point-state.ts";
+import { consumeOneShotAttackRollEffects } from "./battle-reducer/attack-roll.ts";
+import {
+  stateAfterVexDamage,
+  stateAfterVexWeaponDamage,
+} from "./battle-reducer/weapon-mastery-uses.ts";
 import { attackExecutionSelectionForOption } from "./battle-action-options.ts";
 import {
+  attackRollFill,
   attackTargetDistanceSpatialFact,
   attackTargetFill,
   battleId,
@@ -42,6 +50,7 @@ import {
   magicSubject,
   objectTargetFill,
   requireHole,
+  requireResolved,
   resolveBattleSubject,
   skeletonCreatureInit,
   skeletonId,
@@ -316,6 +325,54 @@ function fireBoltRollModeAgainstObject(
   ).rollMode;
 }
 
+function withVexProcedure(state: BattleState) {
+  const fighter = requireCombatant(state, fighterId);
+  if (fighter.origin.kind !== "character") {
+    throw new Error("Expected the Fighter to be a character.");
+  }
+  const execution = fighter.origin.execution;
+  const ordinal = Number(execution.nextProcedureOrdinal);
+  const procedureRef = battleProcedureExecutionRef(
+    execution.scopeRef,
+    NonNegativeInteger(ordinal),
+  );
+  return {
+    procedureRef,
+    state: {
+      ...state,
+      combatants: new Map(state.combatants).set(fighterId, {
+        ...fighter,
+        origin: {
+          ...fighter.origin,
+          execution: {
+            ...execution,
+            nextProcedureOrdinal: battleProcedureExecutionCursor(ordinal + 1),
+            procedureBindings: [
+              ...execution.procedureBindings,
+              {
+                procedureRef,
+                procedure: {
+                  kind: "unitSupportProfile",
+                  source: { kind: "intrinsic" },
+                  execution: {
+                    kind: "weaponMasteryVex",
+                    trigger: {
+                      on: "attackDamageDealt",
+                      filter: {
+                        anyOf: [{ attackSource: "weapon", target: "creature" }],
+                      },
+                    },
+                  },
+                },
+              },
+            ],
+          },
+        },
+      }),
+    },
+  };
+}
+
 describe("attack-roll mode collector: one rule on every route", () => {
   test.each([
     { strength: 12, mode: "disadvantage" },
@@ -342,6 +399,86 @@ describe("attack-roll mode collector: one rule on every route", () => {
       expect(fighterRollModeAgainstObject(state, "Greataxe")).toBe(mode);
     },
   );
+
+  test("Vex grants Advantage against its creature and is spent on a miss", () => {
+    const { state } = withVexProcedure(fighterVsGoblinBattle());
+    const attack = firstMeleeAttack(state, fighterId);
+    if (attack.kind !== "weapon") throw new Error("Expected a weapon attack.");
+    const damage = {
+      state,
+      attackerId: fighterId,
+      targetId: goblinId,
+      grantedBy: "attackAction" as const,
+      attack: {
+        ...attack,
+        weapon: { ...attack.weapon, masteryProperty: "vex" as const },
+      },
+    };
+    expect(stateAfterVexWeaponDamage({ ...damage, damageAmount: 0 })).toBe(
+      state,
+    );
+    const vexed = stateAfterVexWeaponDamage({ ...damage, damageAmount: 1 });
+    expect(fighterRollModeAgainstGoblin(vexed)).toBe("advantage");
+    expect(fighterRollModeAgainstObject(vexed)).toBeUndefined();
+
+    const subject = fighterAttackSubject(vexed);
+    const targetHole = requireHole(
+      resolveBattleSubject({ state: vexed, subject, fills: [] }),
+      "targetChoice",
+    );
+    const target = attackTargetFill(targetHole, fighterId, goblinId);
+    const rollHole = requireHole(
+      resolveBattleSubject({ state: vexed, subject, fills: [target] }),
+      "attackRoll",
+    );
+    const missed = requireResolved(
+      resolveBattleSubject({
+        state: vexed,
+        subject,
+        fills: [
+          target,
+          attackRollFill(rollHole, {
+            total: 4,
+            naturalD20: 2,
+            rollMode: "advantage",
+            rolledD20s: { first: 1, second: 2 },
+          }),
+        ],
+      }),
+    );
+    expect(
+      requireCombatant(missed.state, fighterId).activeEffects,
+    ).not.toContainEqual(
+      expect.objectContaining({ kind: "vexNextAttackRoll" }),
+    );
+  });
+
+  test("Vex keeps other targets and consumes the current attacker snapshot", () => {
+    const { state, procedureRef } = withVexProcedure(fighterVsGoblinBattle());
+    const damage = {
+      attackerId: fighterId,
+      damageAmount: 1,
+      sourceProcedureRef: procedureRef,
+    };
+    const vexedGoblin = stateAfterVexDamage({
+      ...damage,
+      state,
+      targetId: goblinId,
+    });
+    const vexedBoth = stateAfterVexDamage({
+      ...damage,
+      state: vexedGoblin,
+      targetId: fighterId,
+    });
+    const remaining = consumeOneShotAttackRollEffects(
+      vexedBoth,
+      fighterId,
+      fighterId,
+    );
+    expect(requireCombatant(remaining, fighterId).activeEffects).toEqual(
+      requireCombatant(vexedGoblin, fighterId).activeEffects,
+    );
+  });
 
   test("a Grappled attacker has Disadvantage against an object with a weapon or a spell", () => {
     const weaponBattle = fighterVsGoblinBattle();

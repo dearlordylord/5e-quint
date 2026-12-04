@@ -4853,6 +4853,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.unitContinuation,
     ),
+    weaponMasteryVex: account(
+      "internal",
+      "weaponMasteryVex",
+      at(
+        "packages/battle-runtime/src/battle-reducer/weapon-mastery-uses.ts",
+        "stateAfterVexDamage",
+      ),
+      REASONS.unitFact,
+    ),
     weaponOrUnarmedCriticalRange19: account(
       "internal",
       "weaponOrUnarmedCriticalRange19",

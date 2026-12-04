@@ -769,6 +769,14 @@ export type BattleActiveEffect = (
       readonly mode: AttackRollMode;
       readonly expiresAt: BattleActiveEffectExpiration;
     })
+  | (BattleUnitFeatureEffectBase & {
+      readonly kind: "vexNextAttackRoll";
+      readonly targetId: CombatantId;
+      readonly expiresAt: Extract<
+        BattleActiveEffectExpiration,
+        { readonly kind: "endOfTurn" }
+      >;
+    })
   | ((BattleSpellEffectBase | BattleUnitFeatureEffectBase) & {
       readonly kind: "nextAttackRollAgainstSelf";
       readonly mode: AttackRollMode;
@@ -1074,6 +1082,7 @@ export const BATTLE_ACTIVE_EFFECT_KINDS = [
   "duplicateHitInterception",
   "nextAttackRollAgainstSelf",
   "nextAttackRollBySelf",
+  "vexNextAttackRoll",
   "opportunityAttackDenied",
   "paladinSacredWeapon",
   "possession",
