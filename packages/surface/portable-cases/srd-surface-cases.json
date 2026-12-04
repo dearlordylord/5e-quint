@@ -1097,8 +1097,8 @@
                     "unitId": "equipment_shield"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Mace"
+                    "kind": "unit_ref",
+                    "unitId": "weapon_mace"
                   },
                   {
                     "kind": "draft_owned_item",
@@ -105554,8 +105554,8 @@
                     "unitId": "equipment_shield"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Mace"
+                    "kind": "unit_ref",
+                    "unitId": "weapon_mace"
                   },
                   {
                     "kind": "draft_owned_item",
@@ -113285,6 +113285,13 @@
             },
             {
               "code": "dangling-authored-dependency",
+              "path": "$.units[2].startingEquipment[0].items[2].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_mace",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
               "path": "$.units[3].featureGrants[1].unitId",
               "targetKind": "unit",
               "targetId": "druid_primal_order",
@@ -115162,6 +115169,13 @@
               "path": "$.units[2].startingEquipment[0].items[1].unitId",
               "targetKind": "unit",
               "targetId": "equipment_shield",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[2].startingEquipment[0].items[2].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_mace",
               "relation": "item-reference"
             },
             {
@@ -307441,8 +307455,8 @@
                     "unitId": "equipment_shield"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Mace"
+                    "kind": "unit_ref",
+                    "unitId": "weapon_mace"
                   },
                   {
                     "kind": "draft_owned_item",
@@ -308232,6 +308246,13 @@
               "targetKind": "unit",
               "targetId": "equipment_shield",
               "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[0].startingEquipment[0].items[2].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_mace",
+              "relation": "item-reference"
             }
           ]
         },
@@ -308285,6 +308306,13 @@
               "path": "$.units[0].startingEquipment[0].items[1].unitId",
               "targetKind": "unit",
               "targetId": "equipment_shield",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[0].startingEquipment[0].items[2].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_mace",
               "relation": "item-reference"
             }
           ]
