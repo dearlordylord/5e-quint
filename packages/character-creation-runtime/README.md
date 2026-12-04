@@ -127,7 +127,9 @@ Sheet.
   add another selected-option store beside `CharacterBuild.features`.
 - Eldritch Invocation options are creation-owned option evidence from
   [eldritch-invocations.ts](src/eldritch-invocations.ts), not Unit refs. The
-  granting feature remains a retained Unit ref; execution belongs downstream.
+  granting feature remains a retained Unit ref. The Armor of Shadows option
+  owns its Mage Armor reference. Character-to-Battle composition resolves that
+  reference against the Unit catalog. Execution belongs downstream.
 
 ### Progression and spellcasting
 

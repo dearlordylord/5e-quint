@@ -11752,6 +11752,30 @@ describe("Character Build battle projection", () => {
     expect(spellcasting.invocationSpellAccesses).toEqual([]);
   });
 
+  test("rejects an Armor of Shadows reference that resolves to a non-Spell Unit", () => {
+    const weapon = srdUnitCollection.units.find(
+      (unit) => unit.id === "weapon_longsword",
+    );
+    if (weapon?.kind !== "weapon") {
+      throw new Error("Expected an SRD weapon for the mismatch fixture.");
+    }
+    const replacement = {
+      ...weapon,
+      id: authoredUnitId("mage_armor"),
+      name: "Synthetic Weapon at Invocation Spell Id",
+    };
+
+    expect(
+      characterSpellcasting({
+        build: armorOfShadowsWarlockBuild(),
+        unitLibrary: unitCatalogReplacingUnit(replacement),
+      }),
+    ).toMatchObject({
+      _tag: "Failure",
+      failure: { message: "Expected spell Unit: mage_armor" },
+    });
+  });
+
   test("projects selected Pact of the Chain as no-slot Find Familiar Spell Access", () => {
     const spellcasting = expectSuccess(
       characterSpellcasting({
