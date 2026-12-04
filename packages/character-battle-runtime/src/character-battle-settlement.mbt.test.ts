@@ -231,7 +231,13 @@ function settleHitPointsConditionsSlotsAndPreservedSheetState(): BattleSettlemen
     spentHitDice: [
       { classUnitId: authoredUnitId("class_wizard"), spent: resourceCount(1) },
     ],
-    restFeatureUses: [{ tag: "arcaneRecovery", usedSinceLongRest: true }],
+    restFeatureUses: [
+      {
+        tag: "spellSlotRecovery",
+        featureUnitId: authoredUnitId("wizard_arcane_recovery"),
+        usedSinceLongRest: true,
+      },
+    ],
   });
   const battle = startCharacterBattle({
     battleIdText: "battle:settlement-sheet-state",
@@ -900,7 +906,10 @@ function projectFromSheet(input: {
         (pool) => pool.classUnitId === "class_wizard",
       )?.spent ?? 0,
     restFeatureUsed: input.sheet.restFeatureUses.some(
-      (use) => use.tag === "arcaneRecovery" && use.usedSinceLongRest,
+      (use) =>
+        use.tag === "spellSlotRecovery" &&
+        use.featureUnitId === authoredUnitId("wizard_arcane_recovery") &&
+        use.usedSinceLongRest,
     ),
     buildUnchanged:
       JSON.stringify(input.sheet.build) === JSON.stringify(input.originalBuild),

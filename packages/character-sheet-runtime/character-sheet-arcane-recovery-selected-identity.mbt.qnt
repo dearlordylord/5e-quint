@@ -97,7 +97,7 @@ module characterSheetArcaneRecoverySelectedIdentityMbt {
       1,
       false,
       false,
-      "Arcane Recovery cannot refund more Spell Slots than are expended.",
+      "Recovery cannot refund more Spell Slots than are expended.",
       0,
       CharacterSheetArcaneRecoverySelectedIdentityPactSlotRejected,
     ),

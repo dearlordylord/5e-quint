@@ -173,6 +173,25 @@ export function traceClassFeatureMechanics(
         });
         return [recoveryId];
       },
+      circle_spell_recovery: (m) => {
+        const recoveryId = ids("slot-recovery");
+        const freeCastId = ids("circle-free-cast");
+        nodes.push(
+          {
+            id: recoveryId,
+            category: "resource",
+            atomKind: "rest_spell_slot_recovery",
+            label: `trigger ${m.recoveryTrigger}\n${m.recoveredSlotLevelCap.kind}\nslot level < ${m.recoveredSlotLevelCap.maximumSlotLevelExclusive}\nreset ${m.resetCadence.kind}`,
+          },
+          {
+            id: freeCastId,
+            category: "resource",
+            atomKind: m.family,
+            label: `source ${m.preparedSpellFreeCast.sourceUnitId}\nspell level ≥ ${m.preparedSpellFreeCast.minimumSpellLevel}\nuses ${m.preparedSpellFreeCast.resource.cap.uses}\nreset ${m.preparedSpellFreeCast.resetCadence.kind}`,
+          },
+        );
+        return [recoveryId, freeCastId];
+      },
       wizard_spellbook_learning: (m) => {
         const learningId = ids("wizard-spellbook-learning");
         nodes.push({

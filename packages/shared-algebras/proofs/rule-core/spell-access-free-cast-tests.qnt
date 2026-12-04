@@ -43,6 +43,24 @@ module spellAccessFreeCastTests {
     }
   }
 
+  run eligiblePreparedSpellsUseOneSharedPool = {
+    val pool = { capacity: 1, expended: 0 }
+    val circle = "synthetic_circle_spells"
+    val first = { sourceUnitId: circle, level: 1 }
+    val other = { sourceUnitId: circle, level: 3 }
+    val cantrip = { sourceUnitId: circle, level: 0 }
+    val otherPreparation = { ...first, sourceUnitId: "synthetic_class_preparation" }
+    val spent = spendSharedPreparedSpellFreeCast(pool, circle, first)
+    all {
+      assert(canSpendSharedPreparedSpellFreeCast(pool, circle, first)),
+      assert(canSpendSharedPreparedSpellFreeCast(pool, circle, other)),
+      assert(spendSharedPreparedSpellFreeCast(pool, circle, cantrip) == pool),
+      assert(spendSharedPreparedSpellFreeCast(pool, circle, otherPreparation) == pool),
+      assert(spent == { capacity: 1, expended: 1 }),
+      assert(spendSharedPreparedSpellFreeCast(spent, circle, other) == spent),
+    }
+  }
+
   run restLifecycle = {
     val spent = spendSpellAccessFreeCast(fresh, firstAccess)
     val shortRested = completeShortRestSpellAccessFreeCast(spent)

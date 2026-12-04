@@ -135,7 +135,8 @@ export const CHARACTER_SHEET_POINT_POOL_RESOURCE_UNIT_IDS = [
 ] as const satisfies ReadonlyArray<UnitRecord["id"]>;
 export type CharacterSheetPointPoolResourceUnitId =
   (typeof CHARACTER_SHEET_POINT_POOL_RESOURCE_UNIT_IDS)[number];
-export const ARCANE_RECOVERY_REST_FEATURE_TAG = "arcaneRecovery" as const;
+export const SPELL_SLOT_RECOVERY_REST_FEATURE_TAG =
+  "spellSlotRecovery" as const;
 export const MAGICAL_CUNNING_REST_FEATURE_TAG = "magicalCunning" as const;
 export const UNCANNY_METABOLISM_REST_FEATURE_TAG = "uncannyMetabolism" as const;
 export const SORCEROUS_RESTORATION_REST_FEATURE_TAG =
@@ -885,7 +886,8 @@ export type CharacterSheetHitPointRecoveryOverflow =
 
 export type CharacterSheetRestFeatureUse =
   | {
-      readonly tag: typeof ARCANE_RECOVERY_REST_FEATURE_TAG;
+      readonly tag: typeof SPELL_SLOT_RECOVERY_REST_FEATURE_TAG;
+      readonly featureUnitId: UnitRecord["id"];
       readonly usedSinceLongRest: true;
     }
   | {
@@ -1019,7 +1021,12 @@ export type CharacterSheetMonkUncannyMetabolismInitiativeInput<
   readonly martialArtsRoll: DieRollResult;
 };
 
-export type CharacterSheetArcaneRecoverySlotRefund = {
+export type CharacterSheetSpellSlotRecoveryChoice = {
+  readonly featureUnitId: UnitRecord["id"];
+  readonly refundSpellSlots: readonly CharacterSheetSpellSlotRecoveryRefund[];
+};
+
+export type CharacterSheetSpellSlotRecoveryRefund = {
   readonly spellLevel: SpellSlotLevel;
   readonly count: ResourceCount;
 };
@@ -1115,9 +1122,7 @@ export type CharacterSheetShortRestInput<
   readonly preparedSpellReplacement?: CharacterSheetPreparedSpellRestReplacement;
   readonly unitLibrary: UnitCatalog;
   readonly spendHitDice?: readonly CharacterSheetHitDieSpend[];
-  readonly arcaneRecovery?: {
-    readonly refundSpellSlots: readonly CharacterSheetArcaneRecoverySlotRefund[];
-  };
+  readonly spellSlotRecoveries?: ReadonlyNonEmptyArray<CharacterSheetSpellSlotRecoveryChoice>;
   readonly sorcerousRestoration?: {
     readonly recoverSorceryPoints: ResourceCount;
   };
@@ -1299,9 +1304,7 @@ export type CharacterSheetLongRestInterruptionInput<
   };
   readonly interruption: CharacterSheetLongRestInterruption;
   readonly spendHitDice?: readonly CharacterSheetHitDieSpend[];
-  readonly arcaneRecovery?: {
-    readonly refundSpellSlots: readonly CharacterSheetArcaneRecoverySlotRefund[];
-  };
+  readonly spellSlotRecoveries?: ReadonlyNonEmptyArray<CharacterSheetSpellSlotRecoveryChoice>;
   readonly sorcerousRestoration?: {
     readonly recoverSorceryPoints: ResourceCount;
   };
@@ -1378,9 +1381,7 @@ export type CharacterSheetSpellRestBenefitRecipient<
   readonly eligibility: CharacterSheetSpellRestBenefitRecipientEligibility;
   readonly healingRolls: readonly DieRollResult[];
   readonly spendHitDice?: readonly CharacterSheetHitDieSpend[];
-  readonly arcaneRecovery?: {
-    readonly refundSpellSlots: readonly CharacterSheetArcaneRecoverySlotRefund[];
-  };
+  readonly spellSlotRecoveries?: ReadonlyNonEmptyArray<CharacterSheetSpellSlotRecoveryChoice>;
   readonly sorcerousRestoration?: {
     readonly recoverSorceryPoints: ResourceCount;
   };
@@ -1783,12 +1784,12 @@ export type CharacterSheetAbilityCheckProficiencyBonusProjection = {
   ];
 };
 
-export type CharacterSheetArcaneRecoveryRestRouteResult<
+export type CharacterSheetSpellSlotRecoveryRestRouteResult<
   History extends SheetBuildHistory = CanonicalDevelopment,
 > =
   | {
       readonly tag: "accepted";
-      readonly route: "arcaneRecovery";
+      readonly route: "spellSlotRecovery";
       readonly sheet: CharacterSheet<History>;
       readonly qRoute: readonly [CharacterSheetRouteEvent];
     }
@@ -1800,7 +1801,7 @@ export type CharacterSheetArcaneRecoveryRestRouteResult<
     }
   | {
       readonly tag: "rejected";
-      readonly route: "arcaneRecovery";
+      readonly route: "spellSlotRecovery";
       readonly issue: CharacterSheetIssue;
       readonly qRoute: readonly [CharacterSheetRouteEvent];
     }

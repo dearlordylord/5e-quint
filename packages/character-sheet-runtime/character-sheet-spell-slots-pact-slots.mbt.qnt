@@ -46,21 +46,21 @@ module characterSheetSpellSlotsPactSlotsMbt {
   pure def shortRestPactSpentSlots: SheetSlotFacts = {
     ordinary: ordinarySlotsFromTable(fullCasterSpellSlotTable(FullCasterLevelOne), 1, 0, 0, 0),
     pact: pactSlotsFromTable(pactMagicSpellSlotTable(PactMagicLevelOne), 1),
-    arcaneRecoveryUsedSinceLongRest: false,
+    spellSlotRecoveryUsedSinceLongRest: Set(),
     magicalCunningUsedSinceLongRest: false,
   }
 
   pure def arcaneRecoveryLevel2SpentSlots: SheetSlotFacts = {
     ordinary: ordinarySlotsFromTable(fullCasterSpellSlotTable(FullCasterLevelFour), 2, 1, 0, 0),
     pact: pactSlotsFromTable(pactMagicSpellSlotTable(PactMagicLevelOne), 1),
-    arcaneRecoveryUsedSinceLongRest: false,
+    spellSlotRecoveryUsedSinceLongRest: Set(),
     magicalCunningUsedSinceLongRest: false,
   }
 
   pure def longRestCreatedSlotSpentSlots: SheetSlotFacts = {
     ordinary: ordinarySlotsFromTable(fullCasterSpellSlotTable(FullCasterLevelTwo), 2, 0, 1, 0),
     pact: pactSlotsFromTable(pactMagicSpellSlotTable(PactMagicLevelTwo), 1),
-    arcaneRecoveryUsedSinceLongRest: false,
+    spellSlotRecoveryUsedSinceLongRest: Set(),
     magicalCunningUsedSinceLongRest: false,
   }
 
@@ -114,7 +114,7 @@ module characterSheetSpellSlotsPactSlotsMbt {
       pactSlotLevel: sheet.pact.slotLevel,
       pactSlotCapacity: sheet.pact.capacity,
       pactSlotExpended: sheet.pact.expended,
-      arcaneRecoveryUsedSinceLongRest: sheet.arcaneRecoveryUsedSinceLongRest,
+      arcaneRecoveryUsedSinceLongRest: sheet.spellSlotRecoveryUsedSinceLongRest.contains("wizard_arcane_recovery"),
       magicalCunningUsedSinceLongRest: sheet.magicalCunningUsedSinceLongRest,
       replayIndex: replayIndex,
     },
@@ -170,10 +170,10 @@ module characterSheetSpellSlotsPactSlotsMbt {
       CharacterSheetSpellSlotsPactSlotsShortRestArcaneRecoveryRefundsOrdinarySpellSlot,
       true,
       "none",
-      applyArcaneRecovery(recoverPactSlots(arcaneRecoveryLevel2SpentSlots), 0, 1),
+      applySpellSlotRecovery(recoverPactSlots(arcaneRecoveryLevel2SpentSlots), "wizard_arcane_recovery", 0, 1),
       4,
     ),
-    canRecoverOrdinarySpellSlots(recoverPactSlots(arcaneRecoveryLevel2SpentSlots), 0, 1),
+    canRecoverOrdinarySpellSlots(recoverPactSlots(arcaneRecoveryLevel2SpentSlots), "wizard_arcane_recovery", 0, 1),
   }
 
   action doCompleteLongRestRestoresOrdinaryPactAndClearsCreatedSlots = all {
@@ -249,11 +249,11 @@ module characterSheetSpellSlotsPactSlotsMbt {
     recordProjection(
       CharacterSheetSpellSlotsPactSlotsArcaneRecoveryPactSlotRefundRejected,
       false,
-      "Arcane Recovery cannot refund more Spell Slots than are expended.",
+      "Recovery cannot refund more Spell Slots than are expended.",
       arcaneRecoveryNoExpendedOrdinarySlots,
       11,
     ),
-    not(canRecoverOrdinarySpellSlots(arcaneRecoveryNoExpendedOrdinarySlots, 1, 0)),
+    not(canRecoverOrdinarySpellSlots(arcaneRecoveryNoExpendedOrdinarySlots, "wizard_arcane_recovery", 1, 0)),
   }
 
   action doMagicalCunningWarlockNineteen = {

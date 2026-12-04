@@ -17,7 +17,7 @@ import {
   resourceCount,
   spellSlotLevel,
 } from "@dnd/shared/types";
-import { Result, Schema } from "effect";
+import { Array as Arr, Result, Schema } from "effect";
 
 import type { McpPlaySessionRoot } from "./composition-root.ts";
 import type { ApplyCharacterSessionOperationToolInput } from "./character-session-operation-tool-input.ts";
@@ -48,7 +48,7 @@ type RestRecoveryToolInput = Pick<
     ApplyCharacterSessionOperationToolInput["operation"],
     { readonly kind: "completeShortRest" }
   >,
-  "spendHitDice" | "arcaneRecovery" | "sorcerousRestoration"
+  "spendHitDice" | "spellSlotRecoveries" | "sorcerousRestoration"
 >;
 
 export function applyCompleteShortRestOperation(
@@ -342,7 +342,7 @@ function characterSessionOperationSuccess(
   });
 }
 
-function restRecoveryFromTool(input: RestRecoveryToolInput) {
+export function restRecoveryFromTool(input: RestRecoveryToolInput) {
   return {
     ...(input.spendHitDice === undefined
       ? {}
@@ -352,17 +352,19 @@ function restRecoveryFromTool(input: RestRecoveryToolInput) {
             roll: DieRollResult(spend.roll),
           })),
         }),
-    ...(input.arcaneRecovery === undefined
+    ...(input.spellSlotRecoveries === undefined
       ? {}
       : {
-          arcaneRecovery: {
-            refundSpellSlots: input.arcaneRecovery.refundSpellSlots.map(
-              (refund) => ({
+          spellSlotRecoveries: Arr.map(
+            input.spellSlotRecoveries,
+            (recovery) => ({
+              featureUnitId: recovery.featureUnitId,
+              refundSpellSlots: recovery.refundSpellSlots.map((refund) => ({
                 spellLevel: spellSlotLevel(refund.spellLevel),
                 count: resourceCount(refund.count),
-              }),
-            ),
-          },
+              })),
+            }),
+          ),
         }),
     ...(input.sorcerousRestoration === undefined
       ? {}

@@ -23,7 +23,7 @@ module spellSlotTransitions {
   type SheetSlotFacts = {
     ordinary: OrdinarySpellSlotFacts,
     pact: PactSlotFacts,
-    arcaneRecoveryUsedSinceLongRest: bool,
+    spellSlotRecoveryUsedSinceLongRest: Set[str],
     magicalCunningUsedSinceLongRest: bool,
   }
 
@@ -45,7 +45,7 @@ module spellSlotTransitions {
   pure def emptySlotFacts: SheetSlotFacts = {
     ordinary: noOrdinarySpellSlots,
     pact: noPactSlots,
-    arcaneRecoveryUsedSinceLongRest: false,
+    spellSlotRecoveryUsedSinceLongRest: Set(),
     magicalCunningUsedSinceLongRest: false,
   }
 
@@ -87,20 +87,26 @@ module spellSlotTransitions {
         .with("createdLevel1Capacity", 0)
         .with("createdLevel1Expended", 0))
       .with("pact", sheet.pact.with("expended", 0))
-      .with("arcaneRecoveryUsedSinceLongRest", false)
+      .with("spellSlotRecoveryUsedSinceLongRest", Set())
       .with("magicalCunningUsedSinceLongRest", false)
 
   pure def canRecoverOrdinarySpellSlots(
     sheet: SheetSlotFacts,
+    featureUnitId: str,
     level1Count: int,
     level2Count: int,
   ): bool = all {
+    not(sheet.spellSlotRecoveryUsedSinceLongRest.contains(featureUnitId)),
+    level1Count >= 0,
+    level2Count >= 0,
+    level1Count + level2Count > 0,
     level1Count <= sheet.ordinary.level1Expended,
     level2Count <= sheet.ordinary.level2Expended,
   }
 
-  pure def applyArcaneRecovery(
+  pure def applySpellSlotRecovery(
     sheet: SheetSlotFacts,
+    featureUnitId: str,
     level1Count: int,
     level2Count: int,
   ): SheetSlotFacts =
@@ -108,7 +114,8 @@ module spellSlotTransitions {
       .with("ordinary", sheet.ordinary
         .with("level1Expended", sheet.ordinary.level1Expended - level1Count)
         .with("level2Expended", sheet.ordinary.level2Expended - level2Count))
-      .with("arcaneRecoveryUsedSinceLongRest", true)
+      .with("spellSlotRecoveryUsedSinceLongRest",
+        sheet.spellSlotRecoveryUsedSinceLongRest.union(Set(featureUnitId)))
 
   pure def canApplyMagicalCunning(sheet: SheetSlotFacts): bool =
     sheet.pact.expended > 0 and not(sheet.magicalCunningUsedSinceLongRest)

@@ -409,6 +409,7 @@ function withDefinedCharacterBattleSheetState(
       | "zeroHpLifecycle"
       | "spellSlots"
       | "bookOfShadowsPresence"
+      | "druidCircleLand"
       | "exhaustionLevel"
     >
   > {
@@ -423,6 +424,9 @@ function withDefinedCharacterBattleSheetState(
     ...(sheet.bookOfShadowsPresence === undefined
       ? {}
       : { bookOfShadowsPresence: sheet.bookOfShadowsPresence }),
+    ...(sheet.druidCircleLand === undefined
+      ? {}
+      : { druidCircleLand: sheet.druidCircleLand }),
     resourceExpenditures: sheet.resourceExpenditures,
     heroicInspiration: sheet.heroicInspiration,
     ...(exhaustionLevel === 0 ? {} : { exhaustionLevel }),

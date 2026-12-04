@@ -1501,6 +1501,23 @@ export const DRUID_CIRCLE_LAND_CHOICES = [
   "tropical",
 ] as const;
 export type DruidCircleLandChoice = (typeof DRUID_CIRCLE_LAND_CHOICES)[number];
+export function unitOwnsCircleSpellRecovery(unit: UnitRecord): boolean {
+  return (
+    unit.kind === "class_feature" &&
+    unit.mechanics.family === "circle_spell_recovery"
+  );
+}
+
+export function circleLandPreparedSpellIds(
+  grant: LandChoicePreparedSpellAccessGrant,
+  land: DruidCircleLandChoice,
+  druidLevel: number,
+): readonly string[] {
+  return grant.spellsByLand[land]
+    .filter((tier) => tier.minimumClassLevel <= druidLevel)
+    .flatMap((tier) => tier.spellIds);
+}
+
 type ClassFeatureUnitRecord = Extract<
   UnitRecord,
   { readonly kind: "class_feature" }

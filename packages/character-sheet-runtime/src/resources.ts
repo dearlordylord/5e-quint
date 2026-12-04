@@ -1023,6 +1023,14 @@ function admittedUseCountResourceResetCadence(
   ) {
     return Option.some(projection.value.mechanics.resetCadence);
   }
+  if (
+    Option.isSome(projection) &&
+    projection.value.mechanics.family === "circle_spell_recovery"
+  ) {
+    return Option.some(
+      projection.value.mechanics.preparedSpellFreeCast.resetCadence,
+    );
+  }
   const restExhaustionActivation = Option.isSome(projection)
     ? shortRestExhaustionActivation(projection.value.mechanics)
     : undefined;

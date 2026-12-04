@@ -1349,20 +1349,48 @@ type SpellbookRitualAccessMechanicsCodec = Schema.Struct<
 export const SpellbookRitualAccessMechanicsSchema: SpellbookRitualAccessMechanicsCodec =
   Schema.Struct(spellbookRitualAccessMechanicsFields);
 
-const restSpellSlotRecoveryMechanicsFields = codecFields({
-  family: Schema.Literal("rest_spell_slot_recovery"),
+const restSpellSlotRecoveryFields = {
   recoveryTrigger: Schema.Literal("short_rest"),
   resetCadence: Schema.Struct({ kind: Schema.Literal("long_rest") }),
   recoveredSlotLevelCap: Schema.Struct({
     kind: Schema.Literal("half_class_level_rounded_up"),
     maximumSlotLevelExclusive: Schema.Literal(6),
   }),
+};
+const restSpellSlotRecoveryMechanicsFields = codecFields({
+  family: Schema.Literal("rest_spell_slot_recovery"),
+  ...restSpellSlotRecoveryFields,
 });
 type RestSpellSlotRecoveryMechanicsCodec = Schema.Struct<
   typeof restSpellSlotRecoveryMechanicsFields
 >;
 export const RestSpellSlotRecoveryMechanicsSchema: RestSpellSlotRecoveryMechanicsCodec =
   Schema.Struct(restSpellSlotRecoveryMechanicsFields);
+
+const circleSpellRecoveryMechanicsFields = codecFields({
+  family: Schema.Literal("circle_spell_recovery"),
+  ...restSpellSlotRecoveryFields,
+  preparedSpellFreeCast: Schema.Struct({
+    sourceUnitId: surfaceExactDependency(
+      "druid_circle_of_the_land_spells",
+      "unit-reference",
+    ),
+    minimumSpellLevel: Schema.Literal(1),
+    resource: Schema.Struct({
+      kind: Schema.Literal("use_count"),
+      cap: Schema.Struct({
+        kind: Schema.Literal("fixed"),
+        uses: Schema.Literal(1),
+      }),
+    }),
+    resetCadence: Schema.Struct({ kind: Schema.Literal("long_rest") }),
+  }),
+});
+type CircleSpellRecoveryMechanicsCodec = Schema.Struct<
+  typeof circleSpellRecoveryMechanicsFields
+>;
+const CircleSpellRecoveryMechanicsSchema: CircleSpellRecoveryMechanicsCodec =
+  Schema.Struct(circleSpellRecoveryMechanicsFields);
 
 const sorcererSorcerousRestorationMechanicsFields = codecFields({
   family: Schema.Literal("sorcery_point_short_rest_recovery"),
@@ -2577,6 +2605,7 @@ const classFeatureMechanicsMembers = codecMembers(
   WeaponMasteryChoiceMechanicsSchema,
   SpellbookRitualAccessMechanicsSchema,
   RestSpellSlotRecoveryMechanicsSchema,
+  CircleSpellRecoveryMechanicsSchema,
   SorcererSorcerousRestorationMechanicsSchema,
   WizardSpellbookLearningMechanicsSchema,
   DruidWildCompanionSpellCastMechanicsSchema,
@@ -2676,6 +2705,7 @@ const druidClassFeatureMechanicsMembers = codecMembers(
   ClassGeneralFeatureMechanicsSchema,
   DruidWildCompanionSpellCastMechanicsSchema,
   MagicActionAreaSaveDamageHealingMechanicsSchema,
+  CircleSpellRecoveryMechanicsSchema,
 );
 type DruidClassFeatureMechanicsCodec = Schema.Union<
   typeof druidClassFeatureMechanicsMembers

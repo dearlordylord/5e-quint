@@ -5,15 +5,11 @@ import {
   type CharacterSheetSpellRestBenefitRecipient,
 } from "@dnd/character-sheet-runtime";
 import type { CharacterId } from "@dnd/battle-runtime";
-import {
-  DieRollResult,
-  Hp,
-  resourceCount,
-  spellSlotLevel,
-} from "@dnd/shared/types";
+import { DieRollResult, Hp, spellSlotLevel } from "@dnd/shared/types";
 import { Result, Match } from "effect";
 
 import type { McpPlaySessionRoot } from "./composition-root.ts";
+import { restRecoveryFromTool } from "./character-session-rest-operation.ts";
 import type { ApplyCharacterSessionOperationToolInput } from "./character-session-operation-tool-input.ts";
 import {
   healingTargetIssueCode,
@@ -253,34 +249,7 @@ function spellRestBenefitRecipientFromTool(input: {
     healingRolls: input.recipient.healingRolls.map((roll) =>
       DieRollResult(roll),
     ),
-    ...(input.recipient.spendHitDice === undefined
-      ? {}
-      : {
-          spendHitDice: input.recipient.spendHitDice.map((spend) => ({
-            classUnitId: spend.classUnitId,
-            roll: DieRollResult(spend.roll),
-          })),
-        }),
-    ...(input.recipient.arcaneRecovery === undefined
-      ? {}
-      : {
-          arcaneRecovery: {
-            refundSpellSlots:
-              input.recipient.arcaneRecovery.refundSpellSlots.map((refund) => ({
-                spellLevel: spellSlotLevel(refund.spellLevel),
-                count: resourceCount(refund.count),
-              })),
-          },
-        }),
-    ...(input.recipient.sorcerousRestoration === undefined
-      ? {}
-      : {
-          sorcerousRestoration: {
-            recoverSorceryPoints: resourceCount(
-              input.recipient.sorcerousRestoration.recoverSorceryPoints,
-            ),
-          },
-        }),
+    ...restRecoveryFromTool(input.recipient),
   };
 }
 

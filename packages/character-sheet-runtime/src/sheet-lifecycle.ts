@@ -71,7 +71,7 @@ import {
   parseStoredCharacterSheetCompanion,
 } from "./companions.ts";
 import {
-  ARCANE_RECOVERY_REST_FEATURE_TAG,
+  SPELL_SLOT_RECOVERY_REST_FEATURE_TAG,
   COMMUNE_CASTING_REST_FEATURE_TAG,
   CHARACTER_SHEET_CONDITIONS,
   MAGICAL_CUNNING_REST_FEATURE_TAG,
@@ -1069,9 +1069,24 @@ function restFeatureUsesFromInput(
 }
 
 function restFeatureUseStateKey(use: CharacterSheetRestFeatureUse): string {
-  return use.tag === SPELL_RECIPIENT_REST_LOCKOUT_TAG
-    ? `${use.tag}:${use.spellId}`
-    : use.tag;
+  return Match.value(use).pipe(
+    Match.when(
+      { tag: SPELL_RECIPIENT_REST_LOCKOUT_TAG },
+      ({ tag, spellId }) => `${tag}:${spellId}`,
+    ),
+    Match.when(
+      { tag: SPELL_SLOT_RECOVERY_REST_FEATURE_TAG },
+      ({ tag, featureUnitId }) => `${tag}:${featureUnitId}`,
+    ),
+    Match.whenOr(
+      { tag: MAGICAL_CUNNING_REST_FEATURE_TAG },
+      { tag: UNCANNY_METABOLISM_REST_FEATURE_TAG },
+      { tag: SORCEROUS_RESTORATION_REST_FEATURE_TAG },
+      { tag: COMMUNE_CASTING_REST_FEATURE_TAG },
+      ({ tag }) => tag,
+    ),
+    Match.exhaustive,
+  );
 }
 
 function restFeatureUseStateMatchesBuild(
@@ -1102,15 +1117,19 @@ function restFeatureUseStateMatchesBuild(
     /* v8 ignore stop -- @preserve */
     return Result.succeed(undefined);
   }
-  if (use.tag === ARCANE_RECOVERY_REST_FEATURE_TAG) {
-    /* v8 ignore start -- @preserve -- Malformed retained rest state: Arcane Recovery use requires the admitted Wizard recovery profile that created it. */
+  if (use.tag === SPELL_SLOT_RECOVERY_REST_FEATURE_TAG) {
+    /* v8 ignore start -- @preserve -- Malformed retained rest state: Spell Slot recovery use requires the admitted recovery profile that created it. */
     if (
       Result.isFailure(
-        restSpellSlotRecoveryProfileForBuild(input.build, input.unitLibrary),
+        restSpellSlotRecoveryProfileForBuild(
+          input.build,
+          input.unitLibrary,
+          use.featureUnitId,
+        ),
       )
     ) {
       return characterSheetIssue(
-        "Arcane Recovery rest feature use requires the Wizard Arcane Recovery feature.",
+        "Spell Slot recovery use requires an earned recovery feature.",
       );
     }
     /* v8 ignore stop -- @preserve */
@@ -1258,7 +1277,7 @@ function parseStoredRestFeatureUses(
       return characterSheetIssue("Expected Character Sheet rest feature use.");
     }
     if (
-      (use.tag !== ARCANE_RECOVERY_REST_FEATURE_TAG &&
+      (use.tag !== SPELL_SLOT_RECOVERY_REST_FEATURE_TAG &&
         use.tag !== MAGICAL_CUNNING_REST_FEATURE_TAG &&
         use.tag !== UNCANNY_METABOLISM_REST_FEATURE_TAG &&
         use.tag !== SORCEROUS_RESTORATION_REST_FEATURE_TAG &&
@@ -1269,42 +1288,22 @@ function parseStoredRestFeatureUses(
       return characterSheetIssue("Expected supported rest feature use state.");
     }
     if (use.tag === SPELL_RECIPIENT_REST_LOCKOUT_TAG) {
-      if (!recordHasExactKeys(use, ["tag", "spellId", "usedSinceLongRest"])) {
-        return characterSheetIssue(
-          "Spell recipient rest lockout state must contain exactly tag, spell Unit id, and Long Rest use flag.",
-        );
-      }
-      if (typeof use.spellId !== "string") {
-        return characterSheetIssue(
-          "Spell recipient rest lockout requires a spell Unit id.",
-        );
-      }
       /* v8 ignore stop -- @preserve */
-      const spellId = Schema.decodeUnknownResult(UnitId)(use.spellId);
-      if (Result.isFailure(spellId))
-        return characterSheetIssue(spellId.failure.message);
-      uses.push({
-        tag: use.tag,
-        spellId: spellId.success,
-        usedSinceLongRest: true,
-      });
+      const parsed = parseStoredSpellRecipientRestLockout(use);
+      if (Result.isFailure(parsed)) return Result.fail(parsed.failure);
+      uses.push(parsed.success);
+      continue;
+    }
+    if (use.tag === SPELL_SLOT_RECOVERY_REST_FEATURE_TAG) {
+      const parsed = parseStoredSpellSlotRecoveryUse(use);
+      if (Result.isFailure(parsed)) return Result.fail(parsed.failure);
+      uses.push(parsed.success);
       continue;
     }
     if (use.tag === COMMUNE_CASTING_REST_FEATURE_TAG) {
-      /* v8 ignore start -- @preserve -- Malformed stored sheet: Commune use state has extra fields or an invalid cast-count value. */
-      if (!recordHasExactKeys(use, ["tag", "usedSinceLongRest", "castCount"])) {
-        return characterSheetIssue(
-          "Commune casting state must contain exactly tag, Long Rest use flag, and cast count.",
-        );
-      }
-      const castCount = parseResourceCount(use.castCount);
-      if (Result.isFailure(castCount)) return Result.fail(castCount.failure);
-      /* v8 ignore stop -- @preserve */
-      uses.push({
-        tag: use.tag,
-        usedSinceLongRest: true,
-        castCount: castCount.success,
-      });
+      const parsed = parseStoredCommuneCastingUse(use);
+      if (Result.isFailure(parsed)) return Result.fail(parsed.failure);
+      uses.push(parsed.success);
       continue;
     }
     /* v8 ignore start -- @preserve -- Malformed stored sheet: a simple rest-feature use record carries fields beyond its tag and Long-Rest flag. */
@@ -1317,4 +1316,84 @@ function parseStoredRestFeatureUses(
     uses.push({ tag: use.tag, usedSinceLongRest: true });
   }
   return Result.succeed(uses);
+}
+
+function parseStoredSpellRecipientRestLockout(
+  use: Readonly<Record<string, unknown>>,
+): Result.Result<
+  Extract<
+    CharacterSheetRestFeatureUse,
+    { readonly tag: typeof SPELL_RECIPIENT_REST_LOCKOUT_TAG }
+  >,
+  CharacterSheetIssue
+> {
+  /* v8 ignore start -- @preserve -- Malformed retained spell-recipient lockout does not match the canonical exact record. */
+  if (!recordHasExactKeys(use, ["tag", "spellId", "usedSinceLongRest"])) {
+    return characterSheetIssue(
+      "Spell recipient rest lockout state must contain exactly tag, spell Unit id, and Long Rest use flag.",
+    );
+  }
+  if (typeof use.spellId !== "string") {
+    return characterSheetIssue(
+      "Spell recipient rest lockout requires a spell Unit id.",
+    );
+  }
+  /* v8 ignore stop -- @preserve */
+  const spellId = Schema.decodeUnknownResult(UnitId)(use.spellId);
+  if (Result.isFailure(spellId))
+    return characterSheetIssue(spellId.failure.message);
+  return Result.succeed({
+    tag: SPELL_RECIPIENT_REST_LOCKOUT_TAG,
+    spellId: spellId.success,
+    usedSinceLongRest: true,
+  });
+}
+
+function parseStoredSpellSlotRecoveryUse(
+  use: Readonly<Record<string, unknown>>,
+): Result.Result<
+  Extract<
+    CharacterSheetRestFeatureUse,
+    { readonly tag: typeof SPELL_SLOT_RECOVERY_REST_FEATURE_TAG }
+  >,
+  CharacterSheetIssue
+> {
+  if (!recordHasExactKeys(use, ["tag", "featureUnitId", "usedSinceLongRest"])) {
+    return characterSheetIssue(
+      "Spell Slot recovery use must contain exactly tag, feature Unit id, and Long Rest use flag.",
+    );
+  }
+  const featureUnitId = Schema.decodeUnknownResult(UnitId)(use.featureUnitId);
+  if (Result.isFailure(featureUnitId))
+    return characterSheetIssue(featureUnitId.failure.message);
+  return Result.succeed({
+    tag: SPELL_SLOT_RECOVERY_REST_FEATURE_TAG,
+    featureUnitId: featureUnitId.success,
+    usedSinceLongRest: true,
+  });
+}
+
+function parseStoredCommuneCastingUse(
+  use: Readonly<Record<string, unknown>>,
+): Result.Result<
+  Extract<
+    CharacterSheetRestFeatureUse,
+    { readonly tag: typeof COMMUNE_CASTING_REST_FEATURE_TAG }
+  >,
+  CharacterSheetIssue
+> {
+  /* v8 ignore start -- @preserve -- Malformed stored sheet: Commune use state has extra fields or an invalid cast-count value. */
+  if (!recordHasExactKeys(use, ["tag", "usedSinceLongRest", "castCount"])) {
+    return characterSheetIssue(
+      "Commune casting state must contain exactly tag, Long Rest use flag, and cast count.",
+    );
+  }
+  const castCount = parseResourceCount(use.castCount);
+  if (Result.isFailure(castCount)) return Result.fail(castCount.failure);
+  /* v8 ignore stop -- @preserve */
+  return Result.succeed({
+    tag: COMMUNE_CASTING_REST_FEATURE_TAG,
+    usedSinceLongRest: true,
+    castCount: castCount.success,
+  });
 }

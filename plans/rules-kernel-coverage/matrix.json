@@ -12257,10 +12257,16 @@
       "role": "semantic-core"
     },
     {
-      "evidence": "packages/shared-algebras/proofs/rule-core/spell-slot-transitions.qnt carries executable Character Sheet Spell Slot, Pact Slot, Arcane Recovery, Long Rest, and Magical Cunning transition semantics.",
+      "evidence": "packages/shared-algebras/proofs/rule-core/spell-slot-transitions.qnt carries executable Character Sheet Spell Slot, Pact Slot, per-feature recovery, Long Rest, and Magical Cunning transition semantics.",
       "obligationIds": ["SHEET.SPELL_SLOTS_PACT_SLOTS.TRANSITIONS"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-slot-transitions.qnt",
       "role": "semantic-core"
+    },
+    {
+      "evidence": "Two recovery sources independently refund the same ordinary Spell Slot ledger and reset together on Long Rest.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-slot-transitions-examples.qnt",
+      "role": "proof-only"
     },
     {
       "evidence": "packages/character-sheet-runtime/character-sheet-spell-slots-pact-slots.mbt.qnt is a bounded replay owner for Spell Slot/Pact Slot parity evidence; the reusable transition semantics live in packages/shared-algebras/proofs/rule-core/spell-slot-transitions.qnt and table-capacity semantics live in packages/shared-algebras/proofs/rule-core/spell-slot-table.qnt.",
@@ -17641,6 +17647,11 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-slot-transitions-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-slot-transitions.qnt",
       "role": "semantic-core"
     },
@@ -21940,6 +21951,7 @@
       ],
       "obligationId": "SHEET.SPELL_SLOTS_PACT_SLOTS.TRANSITIONS",
       "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-slot-transitions-examples.qnt",
         "packages/character-sheet-runtime/character-sheet-spell-slots-pact-slots.mbt.qnt"
       ],
       "semanticCore": [

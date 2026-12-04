@@ -80,6 +80,13 @@
     },
     {
       "sourceKind": "unit",
+      "path": "mechanics.preparedSpellFreeCast.sourceUnitId",
+      "fieldName": "sourceUnitId",
+      "targetKind": "unit",
+      "relation": "unit-reference"
+    },
+    {
+      "sourceKind": "unit",
       "path": "mechanics.recovery.resourceUnitId",
       "fieldName": "resourceUnitId",
       "targetKind": "unit",

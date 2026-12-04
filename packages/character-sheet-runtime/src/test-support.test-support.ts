@@ -92,11 +92,11 @@ import {
   characterSheetSpellbookRitualInvocationProjection,
   characterSheetSpellSlotSourceState,
   characterSheetSpellSlots,
-  completeLongRestArcaneRecoveryResetWithRoute as completeLongRestArcaneRecoveryResetWithRouteCore,
+  completeLongRestSpellSlotRecoveryResetWithRoute as completeLongRestSpellSlotRecoveryResetWithRouteCore,
   completeLongRestWeaponMasteryReselectionWithRoute as completeLongRestWeaponMasteryReselectionWithRouteCore,
   completeLongRest as completeLongRestCore,
   completeMagicalCunningRite,
-  completeShortRestArcaneRecoveryWithRoute as completeShortRestArcaneRecoveryWithRouteCore,
+  completeShortRestSpellSlotRecoveryWithRoute as completeShortRestSpellSlotRecoveryWithRouteCore,
   completeShortRest as completeShortRestCore,
   convertFontOfMagicSpellSlotToSorceryPoints,
   convertFontOfMagicSorceryPointsToSpellSlot,
@@ -604,17 +604,17 @@ export function completeLongRest<History extends SheetBuildHistory>(
   });
 }
 
-export function completeShortRestArcaneRecoveryWithRoute<
+export function completeShortRestSpellSlotRecoveryWithRoute<
   History extends SheetBuildHistory,
 >(
   input: Omit<
     CharacterSheetShortRestInput<History>,
-    "completion" | "arcaneRecovery"
+    "completion" | "spellSlotRecovery"
   > & {
     readonly sheet: CharacterSheet<History>;
     readonly restedTicks?: ElapsedTimeTicks;
-    readonly arcaneRecovery: NonNullable<
-      CharacterSheetShortRestInput<History>["arcaneRecovery"]
+    readonly spellSlotRecoveries: NonNullable<
+      CharacterSheetShortRestInput<History>["spellSlotRecoveries"]
     >;
   },
 ) {
@@ -626,13 +626,13 @@ export function completeShortRestArcaneRecoveryWithRoute<
       restedTicks: restedTicks ?? CHARACTER_SHEET_SHORT_REST_TICKS,
     }),
   );
-  return completeShortRestArcaneRecoveryWithRouteCore({
+  return completeShortRestSpellSlotRecoveryWithRouteCore({
     ...benefits,
     completion,
   });
 }
 
-export function completeLongRestArcaneRecoveryResetWithRoute<
+export function completeLongRestSpellSlotRecoveryResetWithRoute<
   History extends SheetBuildHistory,
 >(
   input: Omit<CharacterSheetLongRestInput<History>, "completion"> & {
@@ -660,7 +660,7 @@ export function completeLongRestArcaneRecoveryResetWithRoute<
       restedTicks: restedTicks ?? rest.requiredRestTicks,
     }),
   );
-  return completeLongRestArcaneRecoveryResetWithRouteCore({
+  return completeLongRestSpellSlotRecoveryResetWithRouteCore({
     ...benefits,
     completion,
     statBlockCatalog: inputStatBlockCatalog ?? statBlockCatalog,

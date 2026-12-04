@@ -2,6 +2,7 @@ export {
   characterSheetId,
   type CharacterSheet,
   type CharacterSheetArmorClassBaseChoice,
+  type CharacterSheetDruidCircleLand,
   type CharacterSheetResourceExpenditure,
   type CharacterSheetSpellSlotState,
   type CharacterSheetStableRecovery,
@@ -12,7 +13,10 @@ export {
   characterSheetTempHp,
   type CharacterSheetHitPointMaximumProjectionIssue,
 } from "./hit-points.ts";
-export { characterSheetDruidWildShapeKnownForms } from "./druid-features-core.ts";
+export {
+  druidCircleLandPreparedSpellAccessForBuild,
+  characterSheetDruidWildShapeKnownForms,
+} from "./druid-features-core.ts";
 export {
   characterSheetPactSlots,
   characterSheetSpellSlots,

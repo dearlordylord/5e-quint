@@ -417,14 +417,15 @@ describe("Character Sheet runtime / resources", () => {
 
   test.each([
     {
-      name: "Arcane Recovery",
+      name: "Spell Slot recovery",
       use: {
-        tag: "arcaneRecovery",
+        tag: "spellSlotRecovery",
+        featureUnitId: authoredUnitId("wizard_arcane_recovery"),
         usedSinceLongRest: true,
         count: 1,
       },
       message:
-        "Character Sheet rest feature use state must contain exactly tag and Long Rest use flag.",
+        "Spell Slot recovery use must contain exactly tag, feature Unit id, and Long Rest use flag.",
     },
     {
       name: "Magical Cunning",

@@ -36,21 +36,24 @@ const RestRecoveryArgsFields = {
       }),
     ),
   ),
-  arcaneRecovery: Schema.optionalKey(
-    Schema.Struct({
-      refundSpellSlots: Schema.NonEmptyArray(
-        Schema.Struct({
-          spellLevel: Schema.Number.pipe(
-            Schema.check(
-              Schema.isInt(),
-              Schema.isGreaterThanOrEqualTo(1),
-              Schema.isLessThanOrEqualTo(9),
+  spellSlotRecoveries: Schema.optionalKey(
+    Schema.NonEmptyArray(
+      Schema.Struct({
+        featureUnitId: UnitId,
+        refundSpellSlots: Schema.NonEmptyArray(
+          Schema.Struct({
+            spellLevel: Schema.Number.pipe(
+              Schema.check(
+                Schema.isInt(),
+                Schema.isGreaterThanOrEqualTo(1),
+                Schema.isLessThanOrEqualTo(9),
+              ),
             ),
-          ),
-          count: PositiveIntegerSchema,
-        }),
-      ),
-    }),
+            count: PositiveIntegerSchema,
+          }),
+        ),
+      }),
+    ),
   ),
   sorcerousRestoration: Schema.optionalKey(
     Schema.Struct({

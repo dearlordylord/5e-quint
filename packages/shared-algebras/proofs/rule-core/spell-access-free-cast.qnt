@@ -16,6 +16,30 @@ module spellAccessFreeCast {
     spellSlotsExpended: int,
   }
 
+  // SRD 5.2.1 classes.md, Level 6: Natural Recovery.
+  type PreparedFeatureSpell = { sourceUnitId: str, level: int }
+
+  pure def canSpendSharedPreparedSpellFreeCast(
+    pool: FreeCastPool,
+    eligiblePreparationSource: str,
+    spell: PreparedFeatureSpell,
+  ): bool = and {
+    spell.sourceUnitId == eligiblePreparationSource,
+    spell.level >= 1,
+    pool.capacity > 0,
+    pool.expended >= 0,
+    pool.expended < pool.capacity,
+  }
+
+  pure def spendSharedPreparedSpellFreeCast(
+    pool: FreeCastPool,
+    eligiblePreparationSource: str,
+    spell: PreparedFeatureSpell,
+  ): FreeCastPool =
+    if (canSpendSharedPreparedSpellFreeCast(pool, eligiblePreparationSource, spell)) {
+      { ...pool, expended: pool.expended + 1 }
+    } else pool
+
   pure def sameSpellAccess(first: SpellAccessKey, second: SpellAccessKey): bool = and {
     first.sourceUnitId == second.sourceUnitId,
     first.spellId == second.spellId,

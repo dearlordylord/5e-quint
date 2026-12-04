@@ -606,8 +606,8 @@
       "module/binding:featurePreparedSpellAccess": 11
     },
     "packages/character-battle-runtime/src/battle-creature-init.ts": {
-      "module/binding:battleCreatureInitFromCharacterBuild/call:Result.gen:argument-0": 30,
-      "module/binding:characterBattlePersistedUsesRemaining": 15
+      "module/binding:battleCreatureInitFromCharacterBuild/call:Result.gen:argument-0": 28,
+      "module/binding:characterBattlePersistedUsesRemaining": 14
     },
     "packages/character-battle-runtime/src/battle-support-profiles.ts": {
       "module/binding:characterBattleWeaponMasterySelections": 9
@@ -719,7 +719,6 @@
     },
     "packages/character-sheet-runtime/src/healing-rest-benefit.ts": {
       "module/binding:applyCharacterSheetSpellRestBenefit": 9,
-      "module/binding:arcaneRecoverySpellSlotRefund": 11,
       "module/binding:characterSheetSpellRestBenefitEffects": 18,
       "module/binding:characterSheetSpellRestBenefitProfile": 19,
       "module/binding:characterSheetSpellSlotSpendSource": 13,
@@ -765,7 +764,7 @@
       "module/binding:seemingTargetIssue": 11
     },
     "packages/character-sheet-runtime/src/sheet-lifecycle.ts": {
-      "module/binding:parseStoredRestFeatureUses": 19,
+      "module/binding:parseStoredRestFeatureUses": 18,
       "module/binding:rebuildCharacterSheet": 24,
       "module/binding:restFeatureUseStateMatchesBuild": 15,
       "module/binding:spentHitDiceFromInput": 11

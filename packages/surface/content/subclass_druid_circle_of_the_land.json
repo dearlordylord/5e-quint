@@ -10,6 +10,10 @@
       "unitId": "druid_lands_aid"
     },
     {
+      "level": 6,
+      "unitId": "druid_natural_recovery"
+    },
+    {
       "level": 10,
       "unitId": "druid_natures_ward"
     }
