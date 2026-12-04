@@ -44,13 +44,13 @@
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
       "denominator": 564,
-      "numerator": 420,
-      "percent": "74.5%"
+      "numerator": 421,
+      "percent": "74.6%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
       "denominator": 652,
-      "numerator": 492,
-      "percent": "75.5%"
+      "numerator": 493,
+      "percent": "75.6%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -59,61 +59,61 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 493
+      "value": 494
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 260,
-      "numerator": 248,
+      "denominator": 261,
+      "numerator": 249,
       "percent": "95.4%"
     },
     "profileClassificationCoverage": {
-      "denominator": 493,
-      "numerator": 493,
+      "denominator": 494,
+      "numerator": 494,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 182,
-      "numerator": 177,
+      "denominator": 183,
+      "numerator": 178,
       "percent": "97.3%"
     },
     "qntProofCoverage": {
-      "denominator": 182,
-      "numerator": 171,
+      "denominator": 183,
+      "numerator": 172,
       "percent": "94%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 228,
-      "numerator": 203,
-      "percent": "89%"
+      "denominator": 229,
+      "numerator": 204,
+      "percent": "89.1%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 228,
-      "numerator": 226,
+      "denominator": 229,
+      "numerator": 227,
       "percent": "99.1%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 244,
-      "numerator": 200,
+      "denominator": 245,
+      "numerator": 201,
       "percent": "82%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 182,
-      "numerator": 177,
+      "denominator": 183,
+      "numerator": 178,
       "percent": "97.3%"
     },
     "runtimeParityCoverage": {
-      "denominator": 182,
-      "numerator": 177,
+      "denominator": 183,
+      "numerator": 178,
       "percent": "97.3%"
     },
     "selectedIdentityReplayCoverage": {
-      "denominator": 222,
+      "denominator": 223,
       "numerator": 206,
-      "percent": "92.8%"
+      "percent": "92.4%"
     },
     "supportedProfileCoverage": {
-      "denominator": 421,
-      "numerator": 260,
+      "denominator": 422,
+      "numerator": 261,
       "percent": "61.8%"
     }
   },
@@ -8771,19 +8771,45 @@
           "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-concentration-source-lifecycle-examples.qnt"
         }
       ]
+    },
+    {
+      "id": "magic-item.owned-consumable-healing",
+      "profileKind": "resource",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core-examples.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/held-healing-potion.ts"
+      ],
+      "sourceBoundary": "The Common Potion of Healing is a nonattuned owned consumable. A Battle-selected intact vial funds one Bonus Action healing instance for the actor or another creature within 5 feet. The table supplies swallowing and other-recipient distance. A validated authored healing roll consumes only the selected vial and updates the recipient through the canonical Hit Point recovery transition. Character Sheet settlement removes that Battle-consumed copy.",
+      "taskRefs": [
+        "GH599-OWNED-HEALING-POTION"
+      ],
+      "title": "Owned held healing potion is drunk or administered with a Bonus Action",
+      "verificationOwners": [
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/healing-potion-sdk-handoff.test.ts"
+        },
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core-examples.qnt"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "denominatorRule": "profile records with rules-kernel profile kinds and either QNT owners or explicit profile-obligation mappings; profile-local-semantic-core mappings require every mapped obligation to have a semantic-core QNT owner also named by the profile",
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 228,
-        "numerator": 203,
-        "percent": "89%"
+        "denominator": 229,
+        "numerator": 204,
+        "percent": "89.1%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 228,
-        "numerator": 226,
+        "denominator": 229,
+        "numerator": 227,
         "percent": "99.1%"
       }
     },
@@ -12775,6 +12801,23 @@
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/spell-concentration-source-lifecycle.qnt"
         ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_HEALING",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Owned common healing potion consumption and Hit Point recovery"
+          }
+        ],
+        "profileId": "magic-item.owned-consumable-healing",
+        "profileKind": "resource",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core-examples.qnt",
+          "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core.qnt"
+        ]
       }
     ],
     "sourceArtifacts": {
@@ -12785,8 +12828,8 @@
       "denominatorRule": "supported Unit ids with at least one rules-kernel-applicable profile",
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 244,
-          "numerator": 200,
+          "denominator": 245,
+          "numerator": 201,
           "percent": "82%"
         }
       },
@@ -17309,6 +17352,29 @@
               "joinStatus": "covered",
               "obligations": [
                 {
+                  "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_HEALING",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Owned common healing potion consumption and Hit Point recovery"
+                }
+              ],
+              "profileId": "magic-item.owned-consumable-healing",
+              "profileKind": "resource",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core-examples.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "potion_of_healing"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
                   "obligationId": "BATTLE.SPELL.DAMAGE_SAVE_OR_ATTACK_PROCEDURE",
                   "runtime": "battle",
                   "status": "covered",
@@ -19636,7 +19702,7 @@
       "evidenceTag": "selected-identity-replay"
     },
     "deferredNonApplicableRows": [],
-    "rowCount": 19,
+    "rowCount": 20,
     "rows": [
       {
         "catalogAdmissionStatus": "installed",
@@ -19790,6 +19856,23 @@
           "tag": "supported-profile"
         },
         "unitId": "feat_magic_initiate_wizard"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "magic_item",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/magic_item_potions_of_healing.json",
+        "support": {
+          "profileIds": [
+            "magic-item.owned-consumable-healing"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "potion_of_healing"
       },
       {
         "catalogAdmissionStatus": "installed",
@@ -25034,6 +25117,22 @@
         "unit-feature.spell-concentration-damage-protection"
       ],
       "taskId": "BATTLE.FEATURE.SPELL_CONCENTRATION_DAMAGE_PROTECTION"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "Focused Quint examples exercise eligibility, exact potion consumption, recipient qualification, Hit Point recovery and stale occurrence rejection.",
+      "profileIds": [
+        "magic-item.owned-consumable-healing"
+      ],
+      "taskId": "GH599-OWNED-HEALING-POTION"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "Focused SDK witness exercises both drink and administering paths from an owned published record through Battle transaction, restore and Character Sheet settlement.",
+      "profileIds": [
+        "magic-item.owned-consumable-healing"
+      ],
+      "taskId": "GH599-OWNED-HEALING-POTION"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -57526,6 +57625,62 @@
       "unitId": "weapon_warhammer"
     },
     {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "magic-item.owned-consumable-healing"
+        ],
+        "supportedMechanics": [
+          "Trusted owned inventory and an active held copy admit one Bonus Action to drink or administer the common potion, immediate 2d4 + 2 healing for the recipient, and removal of the consumed copy when settling the Character Sheet."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/character-battle-runtime/src/healing-potion-sdk-handoff.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH599-OWNED-HEALING-POTION"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [
+        {
+          "id": "magic-item.owned-consumable-healing",
+          "profileKind": "resource",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core-examples.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/held-healing-potion.ts"
+          ],
+          "sourceBoundary": "The Common Potion of Healing is a nonattuned owned consumable. A Battle-selected intact vial funds one Bonus Action healing instance for the actor or another creature within 5 feet. The table supplies swallowing and other-recipient distance. A validated authored healing roll consumes only the selected vial and updates the recipient through the canonical Hit Point recovery transition. Character Sheet settlement removes that Battle-consumed copy.",
+          "taskRefs": [
+            "GH599-OWNED-HEALING-POTION"
+          ],
+          "title": "Owned held healing potion is drunk or administered with a Bonus Action",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/healing-potion-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core-examples.qnt"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_potions_of_healing.json",
+      "unitId": "potion_of_healing"
+    },
+    {
       "catalogAdmission": {
         "collectionId": "classic-2024-non-srd-mechanics",
         "status": "installed"
@@ -59355,24 +59510,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/magic_item_potion_of_water_breathing.json",
       "unitId": "magic_item_potion_of_water_breathing"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "intentional-backlog",
-          "planningLane": "future magic item profile intake",
-          "reason": "SRD magic item mechanics are authored, but this QMBT lane is focused on Unit feature and spell admission."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "magic_item",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/magic_item_potions_of_healing.json",
-      "unitId": "potion_of_healing"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

@@ -35580,6 +35580,40 @@
               "section": "equipment.md:370-375"
             },
             "rulesExcerpt": "<td>Warhammer</td>\n      <td>1d8 Bludgeoning</td>\n      <td>Versatile (1d10)</td>\n      <td>Push</td>\n      <td>5 lb.</td>\n      <td>15 GP</td>"
+          },
+          {
+            "id": "potion_of_healing",
+            "name": "Potion of Healing",
+            "kind": "magic_item",
+            "rarity": "common",
+            "mechanics": {
+              "family": "consumable_healing",
+              "activationCost": {
+                "kind": "bonus_action"
+              },
+              "recipient": {
+                "kind": "drink_or_administer",
+                "administerRangeFeet": 5,
+                "requirement": "swallow"
+              },
+              "amount": {
+                "kind": "fixed",
+                "expr": {
+                  "dice": 2,
+                  "dieSize": 4,
+                  "flat": 2
+                }
+              }
+            },
+            "destruction": {
+              "kind": "permanent_on_empty"
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "equipment.md:1596;magic-items.md:229"
+            },
+            "rulesExcerpt": "This potion is a magic item. As a Bonus Action, you can drink it or administer it to another creature within 5 feet of yourself. The creature that drinks the magical red fluid in this vial regains 2d4 + 2 Hit Points.\n\nSome items are consumed—used up, in other words—when they are activated. A _Potion of Healing_ must be swallowed, for example, while the writing vanishes from a scroll when it is read. Once used, a consumable item loses its magic."
           }
         ],
         "statBlocks": [
