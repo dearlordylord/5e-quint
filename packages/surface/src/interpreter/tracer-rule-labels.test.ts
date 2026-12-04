@@ -302,14 +302,14 @@ describe("Surface trace rule labels", () => {
       describeDurationValue({
         amount: 1,
         unit: "minute",
-        upcastTiers: [{ atSlot: 3, amount: 2 }],
+        upcastTiers: [{ atSlot: spellSlotLevel(3), amount: 2 }],
       }),
     ).toContain("2 minutes @ slot ≥ 3");
     expect(
       describeDurationValue({
         amount: 2,
         unit: "hour",
-        upcastTiers: [{ atSlot: 3, amount: 1 }],
+        upcastTiers: [{ atSlot: spellSlotLevel(3), amount: 1 }],
       }),
     ).toContain("1 hour @ slot ≥ 3");
     expect(describeRandomTableRoll({ die: 20, modifier: 2 })).toBe("d20+2");
