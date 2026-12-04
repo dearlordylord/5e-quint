@@ -1570,8 +1570,8 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 213,
-              "numerator": 213,
+              "denominator": 215,
+              "numerator": 215,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
@@ -1585,8 +1585,8 @@
               "percent": "100%"
             },
             "strictTargetClosure": {
-              "denominator": 279,
-              "numerator": 279,
+              "denominator": 281,
+              "numerator": 281,
               "percent": "100%"
             }
           },
@@ -1597,12 +1597,12 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 76,
-              "numerator": 76
+              "denominator": 79,
+              "numerator": 79
             },
             "qntCoveredObligations": {
-              "denominator": 87,
-              "numerator": 87
+              "denominator": 90,
+              "numerator": 90
             }
           },
           "generatorBlockingRows": [],
@@ -1614,11 +1614,11 @@
           "blockingCount": 0,
           "evidence": {
             "parityWitnessedObligations": {
-              "denominator": 87,
-              "numerator": 87
+              "denominator": 90,
+              "numerator": 90
             },
             "witnessKinds": {
-              "contract-test": 19,
+              "contract-test": 23,
               "deterministic-qnt-replay": 18,
               "focused-mbt": 83,
               "runtime-test": 56
@@ -1725,6 +1725,7 @@
         "BATTLE.DAMAGE.TYPE_CHOICE_AND_REDUCTION",
         "BATTLE.FEATURE.MARKED_CREATURE_DISCLOSURE",
         "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+        "BATTLE.FEATURE.SLOTTED_SPELL_CASTER_RECOVERY",
         "BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND",
         "BATTLE.REACTION.OFFER_DECLINE_RESUME",
         "BATTLE.SANCTUARY.TARGETING_INTERDICTION",
@@ -1779,6 +1780,7 @@
         "BATTLE.SPELL.SPIRITUAL_WEAPON_ATTACK_PROXY",
         "BATTLE.SPELL.WEAPON_HOSTED_ATTACK_AND_RIDERS",
         "BATTLE.SPELL.WEB_RESTRAINT_HAZARD_LIFECYCLE",
+        "BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING",
         "CREATION.ADVANCEMENT.CLASS_FEATURE_REPLACEMENT",
         "CREATION.CLASS_FEATURE_FEAT.CHOICE_FINALIZATION",
         "CREATION.CLASS_FEATURE_OPTION.PROJECTION",
@@ -1801,6 +1803,7 @@
         "SHEET.SPELLBOOK_RITUAL.SPELL_ACCESS_PROJECTION",
         "SHEET.SPELL_ACCESS.CLASS_FEATURE_PREPARED_PROJECTION",
         "SHEET.SPELL_ACCESS.SHORT_REST_PREPARED_REPLACEMENT",
+        "SHEET.SPELL_REST_BENEFIT.CASTER_RECOVERY",
         "SHEET.SPELL_SLOTS_PACT_SLOTS.TRANSITIONS",
         "SHEET.WEAPON_MASTERY.CLASS_LEVEL_RESELECTION",
         "SHEET.WEAPON_MASTERY.RESELECTION"
@@ -1827,8 +1830,8 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 220,
-              "numerator": 220,
+              "denominator": 222,
+              "numerator": 222,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
@@ -1842,8 +1845,8 @@
               "percent": "100%"
             },
             "strictTargetClosure": {
-              "denominator": 312,
-              "numerator": 312,
+              "denominator": 314,
+              "numerator": 314,
               "percent": "100%"
             }
           },
@@ -1854,12 +1857,12 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 77,
-              "numerator": 77
+              "denominator": 80,
+              "numerator": 80
             },
             "qntCoveredObligations": {
-              "denominator": 88,
-              "numerator": 88
+              "denominator": 91,
+              "numerator": 91
             }
           },
           "generatorBlockingRows": [],
@@ -1871,11 +1874,11 @@
           "blockingCount": 0,
           "evidence": {
             "parityWitnessedObligations": {
-              "denominator": 88,
-              "numerator": 88
+              "denominator": 91,
+              "numerator": 91
             },
             "witnessKinds": {
-              "contract-test": 19,
+              "contract-test": 23,
               "deterministic-qnt-replay": 19,
               "focused-mbt": 83,
               "runtime-test": 58
@@ -1983,6 +1986,7 @@
         "BATTLE.FEATURE.ATTACK_ROLL_DEFENSE",
         "BATTLE.FEATURE.MARKED_CREATURE_DISCLOSURE",
         "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+        "BATTLE.FEATURE.SLOTTED_SPELL_CASTER_RECOVERY",
         "BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND",
         "BATTLE.REACTION.OFFER_DECLINE_RESUME",
         "BATTLE.SANCTUARY.TARGETING_INTERDICTION",
@@ -2037,6 +2041,7 @@
         "BATTLE.SPELL.SPIRITUAL_WEAPON_ATTACK_PROXY",
         "BATTLE.SPELL.WEAPON_HOSTED_ATTACK_AND_RIDERS",
         "BATTLE.SPELL.WEB_RESTRAINT_HAZARD_LIFECYCLE",
+        "BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING",
         "CREATION.ADVANCEMENT.CLASS_FEATURE_REPLACEMENT",
         "CREATION.CLASS_FEATURE_FEAT.CHOICE_FINALIZATION",
         "CREATION.CLASS_FEATURE_OPTION.PROJECTION",
@@ -2059,6 +2064,7 @@
         "SHEET.SPELLBOOK_RITUAL.SPELL_ACCESS_PROJECTION",
         "SHEET.SPELL_ACCESS.CLASS_FEATURE_PREPARED_PROJECTION",
         "SHEET.SPELL_ACCESS.SHORT_REST_PREPARED_REPLACEMENT",
+        "SHEET.SPELL_REST_BENEFIT.CASTER_RECOVERY",
         "SHEET.SPELL_SLOTS_PACT_SLOTS.TRANSITIONS",
         "SHEET.WEAPON_MASTERY.CLASS_LEVEL_RESELECTION",
         "SHEET.WEAPON_MASTERY.RESELECTION"
@@ -2085,8 +2091,8 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 221,
-              "numerator": 221,
+              "denominator": 223,
+              "numerator": 223,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
@@ -2100,8 +2106,8 @@
               "percent": "100%"
             },
             "strictTargetClosure": {
-              "denominator": 313,
-              "numerator": 313,
+              "denominator": 315,
+              "numerator": 315,
               "percent": "100%"
             }
           },
@@ -2112,12 +2118,12 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 77,
-              "numerator": 77
+              "denominator": 80,
+              "numerator": 80
             },
             "qntCoveredObligations": {
-              "denominator": 88,
-              "numerator": 88
+              "denominator": 91,
+              "numerator": 91
             }
           },
           "generatorBlockingRows": [],
@@ -2129,11 +2135,11 @@
           "blockingCount": 0,
           "evidence": {
             "parityWitnessedObligations": {
-              "denominator": 88,
-              "numerator": 88
+              "denominator": 91,
+              "numerator": 91
             },
             "witnessKinds": {
-              "contract-test": 19,
+              "contract-test": 23,
               "deterministic-qnt-replay": 19,
               "focused-mbt": 83,
               "runtime-test": 58
@@ -2241,6 +2247,7 @@
         "BATTLE.FEATURE.ATTACK_ROLL_DEFENSE",
         "BATTLE.FEATURE.MARKED_CREATURE_DISCLOSURE",
         "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+        "BATTLE.FEATURE.SLOTTED_SPELL_CASTER_RECOVERY",
         "BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND",
         "BATTLE.REACTION.OFFER_DECLINE_RESUME",
         "BATTLE.SANCTUARY.TARGETING_INTERDICTION",
@@ -2295,6 +2302,7 @@
         "BATTLE.SPELL.SPIRITUAL_WEAPON_ATTACK_PROXY",
         "BATTLE.SPELL.WEAPON_HOSTED_ATTACK_AND_RIDERS",
         "BATTLE.SPELL.WEB_RESTRAINT_HAZARD_LIFECYCLE",
+        "BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING",
         "CREATION.ADVANCEMENT.CLASS_FEATURE_REPLACEMENT",
         "CREATION.CLASS_FEATURE_FEAT.CHOICE_FINALIZATION",
         "CREATION.CLASS_FEATURE_OPTION.PROJECTION",
@@ -2317,6 +2325,7 @@
         "SHEET.SPELLBOOK_RITUAL.SPELL_ACCESS_PROJECTION",
         "SHEET.SPELL_ACCESS.CLASS_FEATURE_PREPARED_PROJECTION",
         "SHEET.SPELL_ACCESS.SHORT_REST_PREPARED_REPLACEMENT",
+        "SHEET.SPELL_REST_BENEFIT.CASTER_RECOVERY",
         "SHEET.SPELL_SLOTS_PACT_SLOTS.TRANSITIONS",
         "SHEET.WEAPON_MASTERY.CLASS_LEVEL_RESELECTION",
         "SHEET.WEAPON_MASTERY.RESELECTION"
@@ -2343,8 +2352,8 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 267,
-              "numerator": 267,
+              "denominator": 269,
+              "numerator": 269,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
@@ -2358,8 +2367,8 @@
               "percent": "100%"
             },
             "strictTargetClosure": {
-              "denominator": 359,
-              "numerator": 359,
+              "denominator": 361,
+              "numerator": 361,
               "percent": "100%"
             }
           },
@@ -2370,12 +2379,12 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 77,
-              "numerator": 77
+              "denominator": 80,
+              "numerator": 80
             },
             "qntCoveredObligations": {
-              "denominator": 88,
-              "numerator": 88
+              "denominator": 91,
+              "numerator": 91
             }
           },
           "generatorBlockingRows": [],
@@ -2387,11 +2396,11 @@
           "blockingCount": 0,
           "evidence": {
             "parityWitnessedObligations": {
-              "denominator": 88,
-              "numerator": 88
+              "denominator": 91,
+              "numerator": 91
             },
             "witnessKinds": {
-              "contract-test": 19,
+              "contract-test": 23,
               "deterministic-qnt-replay": 19,
               "focused-mbt": 83,
               "runtime-test": 58
@@ -2487,6 +2496,7 @@
         "BATTLE.FEATURE.ATTACK_ROLL_DEFENSE",
         "BATTLE.FEATURE.MARKED_CREATURE_DISCLOSURE",
         "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+        "BATTLE.FEATURE.SLOTTED_SPELL_CASTER_RECOVERY",
         "BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND",
         "BATTLE.REACTION.OFFER_DECLINE_RESUME",
         "BATTLE.SANCTUARY.TARGETING_INTERDICTION",
@@ -2541,6 +2551,7 @@
         "BATTLE.SPELL.SPIRITUAL_WEAPON_ATTACK_PROXY",
         "BATTLE.SPELL.WEAPON_HOSTED_ATTACK_AND_RIDERS",
         "BATTLE.SPELL.WEB_RESTRAINT_HAZARD_LIFECYCLE",
+        "BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING",
         "CREATION.ADVANCEMENT.CLASS_FEATURE_REPLACEMENT",
         "CREATION.CLASS_FEATURE_FEAT.CHOICE_FINALIZATION",
         "CREATION.CLASS_FEATURE_OPTION.PROJECTION",
@@ -2563,6 +2574,7 @@
         "SHEET.SPELLBOOK_RITUAL.SPELL_ACCESS_PROJECTION",
         "SHEET.SPELL_ACCESS.CLASS_FEATURE_PREPARED_PROJECTION",
         "SHEET.SPELL_ACCESS.SHORT_REST_PREPARED_REPLACEMENT",
+        "SHEET.SPELL_REST_BENEFIT.CASTER_RECOVERY",
         "SHEET.SPELL_SLOTS_PACT_SLOTS.TRANSITIONS",
         "SHEET.WEAPON_MASTERY.CLASS_LEVEL_RESELECTION",
         "SHEET.WEAPON_MASTERY.RESELECTION"
@@ -2589,8 +2601,8 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 279,
-              "numerator": 279,
+              "denominator": 281,
+              "numerator": 281,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
@@ -2604,8 +2616,8 @@
               "percent": "100%"
             },
             "strictTargetClosure": {
-              "denominator": 371,
-              "numerator": 371,
+              "denominator": 373,
+              "numerator": 373,
               "percent": "100%"
             }
           },
@@ -2616,12 +2628,12 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 78,
-              "numerator": 78
+              "denominator": 81,
+              "numerator": 81
             },
             "qntCoveredObligations": {
-              "denominator": 89,
-              "numerator": 89
+              "denominator": 92,
+              "numerator": 92
             }
           },
           "generatorBlockingRows": [],
@@ -2633,11 +2645,11 @@
           "blockingCount": 0,
           "evidence": {
             "parityWitnessedObligations": {
-              "denominator": 89,
-              "numerator": 89
+              "denominator": 92,
+              "numerator": 92
             },
             "witnessKinds": {
-              "contract-test": 19,
+              "contract-test": 23,
               "deterministic-qnt-replay": 19,
               "focused-mbt": 83,
               "runtime-test": 60
@@ -2734,6 +2746,7 @@
         "BATTLE.FEATURE.MARKED_CREATURE_DISCLOSURE",
         "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
         "BATTLE.FEATURE.SELF_RESTORATION_END_TURN",
+        "BATTLE.FEATURE.SLOTTED_SPELL_CASTER_RECOVERY",
         "BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND",
         "BATTLE.REACTION.OFFER_DECLINE_RESUME",
         "BATTLE.SANCTUARY.TARGETING_INTERDICTION",
@@ -2788,6 +2801,7 @@
         "BATTLE.SPELL.SPIRITUAL_WEAPON_ATTACK_PROXY",
         "BATTLE.SPELL.WEAPON_HOSTED_ATTACK_AND_RIDERS",
         "BATTLE.SPELL.WEB_RESTRAINT_HAZARD_LIFECYCLE",
+        "BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING",
         "CREATION.ADVANCEMENT.CLASS_FEATURE_REPLACEMENT",
         "CREATION.CLASS_FEATURE_FEAT.CHOICE_FINALIZATION",
         "CREATION.CLASS_FEATURE_OPTION.PROJECTION",
@@ -2810,6 +2824,7 @@
         "SHEET.SPELLBOOK_RITUAL.SPELL_ACCESS_PROJECTION",
         "SHEET.SPELL_ACCESS.CLASS_FEATURE_PREPARED_PROJECTION",
         "SHEET.SPELL_ACCESS.SHORT_REST_PREPARED_REPLACEMENT",
+        "SHEET.SPELL_REST_BENEFIT.CASTER_RECOVERY",
         "SHEET.SPELL_SLOTS_PACT_SLOTS.TRANSITIONS",
         "SHEET.WEAPON_MASTERY.CLASS_LEVEL_RESELECTION",
         "SHEET.WEAPON_MASTERY.RESELECTION"
@@ -2925,15 +2940,15 @@
       {
         "metrics": {
           "auditedEvidenceRows": {
-            "denominator": 177,
-            "numerator": 177
+            "denominator": 179,
+            "numerator": 179
           },
           "joinedEvidenceRows": {
-            "denominator": 177,
-            "numerator": 177
+            "denominator": 179,
+            "numerator": 179
           },
           "missingJoinRows": {
-            "denominator": 177,
+            "denominator": 179,
             "numerator": 0
           }
         },
@@ -2944,15 +2959,15 @@
       {
         "metrics": {
           "auditedEvidenceRows": {
-            "denominator": 182,
-            "numerator": 182
+            "denominator": 184,
+            "numerator": 184
           },
           "joinedEvidenceRows": {
-            "denominator": 182,
-            "numerator": 182
+            "denominator": 184,
+            "numerator": 184
           },
           "missingJoinRows": {
-            "denominator": 182,
+            "denominator": 184,
             "numerator": 0
           }
         },
@@ -2963,15 +2978,15 @@
       {
         "metrics": {
           "auditedEvidenceRows": {
-            "denominator": 183,
-            "numerator": 183
+            "denominator": 185,
+            "numerator": 185
           },
           "joinedEvidenceRows": {
-            "denominator": 183,
-            "numerator": 183
+            "denominator": 185,
+            "numerator": 185
           },
           "missingJoinRows": {
-            "denominator": 183,
+            "denominator": 185,
             "numerator": 0
           }
         },
@@ -2982,15 +2997,15 @@
       {
         "metrics": {
           "auditedEvidenceRows": {
-            "denominator": 191,
-            "numerator": 191
+            "denominator": 193,
+            "numerator": 193
           },
           "joinedEvidenceRows": {
-            "denominator": 191,
-            "numerator": 190
+            "denominator": 193,
+            "numerator": 192
           },
           "missingJoinRows": {
-            "denominator": 191,
+            "denominator": 193,
             "numerator": 1
           }
         },
@@ -3028,15 +3043,15 @@
       {
         "metrics": {
           "auditedEvidenceRows": {
-            "denominator": 196,
-            "numerator": 196
+            "denominator": 198,
+            "numerator": 198
           },
           "joinedEvidenceRows": {
-            "denominator": 196,
-            "numerator": 195
+            "denominator": 198,
+            "numerator": 197
           },
           "missingJoinRows": {
-            "denominator": 196,
+            "denominator": 198,
             "numerator": 1
           }
         },

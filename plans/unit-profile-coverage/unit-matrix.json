@@ -43,14 +43,14 @@
   "generatedBy": "scripts/unit-profile-coverage-check.cjs",
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 564,
-      "numerator": 421,
-      "percent": "74.6%"
+      "denominator": 566,
+      "numerator": 423,
+      "percent": "74.7%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 652,
-      "numerator": 493,
-      "percent": "75.6%"
+      "denominator": 654,
+      "numerator": 496,
+      "percent": "75.8%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -59,62 +59,62 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 494
+      "value": 497
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 261,
-      "numerator": 249,
+      "denominator": 263,
+      "numerator": 251,
       "percent": "95.4%"
     },
     "profileClassificationCoverage": {
-      "denominator": 494,
-      "numerator": 494,
+      "denominator": 497,
+      "numerator": 497,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 183,
-      "numerator": 178,
+      "denominator": 184,
+      "numerator": 179,
       "percent": "97.3%"
     },
     "qntProofCoverage": {
-      "denominator": 183,
-      "numerator": 172,
+      "denominator": 184,
+      "numerator": 173,
       "percent": "94%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 229,
-      "numerator": 204,
+      "denominator": 230,
+      "numerator": 205,
       "percent": "89.1%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 229,
-      "numerator": 227,
+      "denominator": 230,
+      "numerator": 228,
       "percent": "99.1%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 245,
-      "numerator": 201,
-      "percent": "82%"
+      "denominator": 247,
+      "numerator": 202,
+      "percent": "81.8%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 183,
-      "numerator": 178,
+      "denominator": 184,
+      "numerator": 179,
       "percent": "97.3%"
     },
     "runtimeParityCoverage": {
-      "denominator": 183,
-      "numerator": 178,
+      "denominator": 184,
+      "numerator": 179,
       "percent": "97.3%"
     },
     "selectedIdentityReplayCoverage": {
-      "denominator": 223,
-      "numerator": 206,
+      "denominator": 225,
+      "numerator": 208,
       "percent": "92.4%"
     },
     "supportedProfileCoverage": {
-      "denominator": 422,
-      "numerator": 261,
-      "percent": "61.8%"
+      "denominator": 424,
+      "numerator": 263,
+      "percent": "62%"
     }
   },
   "metricSemantics": [
@@ -1648,15 +1648,19 @@
         "packages/character-sheet-runtime/src/healing-rest-benefit.ts",
         "packages/character-sheet-runtime/src/rests.ts"
       ],
-      "sourceBoundary": "CharacterBuild Wizard progression plus installed Arcane Recovery class-feature Unit; ordinary Spell Slot expenditure state remains separate from Pact Slot recovery",
+      "sourceBoundary": "Earned Surface class-feature recovery facts, owning Character Build class level, and ordinary Spell Slot expenditure state. Pact Magic Spell Slots remain separate.",
       "taskRefs": [
         "SRDINV24"
       ],
-      "title": "Character Sheet applies Short Rest ordinary Spell Slot recovery from Wizard Arcane Recovery and resets that use on Long Rest",
+      "title": "Character Sheet applies feature-owned Short Rest ordinary Spell Slot recovery and resets each use on Long Rest",
       "verificationOwners": [
         {
           "kind": "runtime-test",
           "ownerPath": "packages/character-sheet-runtime/src/rests.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
         }
       ]
     },
@@ -3933,6 +3937,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/character-battle-runtime/src/index.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
         }
       ]
     },
@@ -5392,11 +5400,11 @@
         "packages/character-battle-runtime/src/index.ts",
         "packages/character-battle-runtime/src/battle-creature-init.ts"
       ],
-      "sourceBoundary": "Character Build and Character Sheet handoff facts provide typed Spell Access sources: a Magic Initiate feat with its selected spells, or a species trait with the cantrips and always-prepared spells the Character Sheet derives from its selected lineage; each carries its chosen spellcasting ability and source-and-spell free-cast resource identity. Battle consumes those facts by shape, admits only the spells and free casts the source grants, admits cantrip no-slot casting and, for a prepared spell, a free cast while one remains or an ordinary Spell Slot of the spell's level or higher, spends one casting action with the selected payment as one transition, preserves class-versus-feat-versus-species source identity and slot/free-cast independence, and settles free-cast expenditure through the existing Character Sheet projection. Target selection, geometry, spell effects, saves, damage, and authored Unit identity remain outside this access-and-payment profile.",
+      "sourceBoundary": "Character Build and Character Sheet handoff facts provide typed Spell Access sources: a Magic Initiate feat with its selected spells, or a species trait with the cantrips and always-prepared spells the Character Sheet derives from its selected lineage; each carries its chosen spellcasting ability and source-and-spell free-cast resource identity. Battle consumes those facts by shape, admits only the spells and free casts the source grants, admits cantrip no-slot casting and, for a prepared spell, a free cast while one remains or an ordinary Spell Slot of the spell's level or higher, spends one casting action with the selected payment as one transition, preserves class-versus-feat-versus-species source identity and slot/free-cast independence, and settles free-cast expenditure through the existing Character Sheet projection. Target selection, geometry, spell effects, saves, damage, and authored Unit identity remain outside this access-and-payment profile. Circle Spells derive from selected land and Druid level. Eligible prepared spells share the earned Natural Recovery feature pool.",
       "taskRefs": [
         "ISSUE-278-MAGIC-INITIATE-SPELL-ACCESS"
       ],
-      "title": "Battle source-scoped Spell Access casting admits cantrip, ordinary-slot, and free-cast options for feat and species trait sources with atomic action payment",
+      "title": "Battle source-scoped Spell Access offers cantrip, ordinary-slot, and free-cast options with atomic action payment",
       "verificationOwners": [
         {
           "kind": "qnt-proof",
@@ -5409,6 +5417,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/character-battle-runtime/src/species-lineage-battle.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
         }
       ]
     },
@@ -5471,6 +5483,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/character-sheet-runtime/src/druid-features.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
         }
       ]
     },
@@ -8801,19 +8817,51 @@
           "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core-examples.qnt"
         }
       ]
+    },
+    {
+      "id": "unit-feature.spell-slot-healing-caster-recovery",
+      "profileKind": "passive",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-slot-healing-caster-recovery.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/unit-feature-support.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/direct-hit-point-restoration.ts",
+        "packages/character-sheet-runtime/src/healing-rest-benefit.ts"
+      ],
+      "sourceBoundary": "Battle direct restoration and Character Sheet Prayer of Healing settlement consume the actual other-creature Hit Point gain from the spell and the spent Spell Slot level. Each eligible cast offers the caster one recovery through the existing Hit Point transition.",
+      "taskRefs": [
+        "GH572-CLERIC-BLESSED-HEALER-QNT",
+        "GH572-CLERIC-BLESSED-HEALER-RUNTIME"
+      ],
+      "title": "Unit feature restores caster Hit Points after restoring another creature with a Spell Slot",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-slot-healing-caster-recovery-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/blessed-healer.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-sheet-runtime/src/healing-rest-benefit.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "denominatorRule": "profile records with rules-kernel profile kinds and either QNT owners or explicit profile-obligation mappings; profile-local-semantic-core mappings require every mapped obligation to have a semantic-core QNT owner also named by the profile",
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 229,
-        "numerator": 204,
+        "denominator": 230,
+        "numerator": 205,
         "percent": "89.1%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 229,
-        "numerator": 227,
+        "denominator": 230,
+        "numerator": 228,
         "percent": "99.1%"
       }
     },
@@ -12822,6 +12870,28 @@
           "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core-examples.qnt",
           "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core.qnt"
         ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.FEATURE.SLOTTED_SPELL_CASTER_RECOVERY",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "A character with Blessed Healer recovers once when a slotted healing spell restores another creature in Battle"
+          },
+          {
+            "obligationId": "SHEET.SPELL_REST_BENEFIT.CASTER_RECOVERY",
+            "runtime": "character-sheet",
+            "status": "covered",
+            "title": "Prayer of Healing triggers Blessed Healer only from actual spell healing of another recipient"
+          }
+        ],
+        "profileId": "unit-feature.spell-slot-healing-caster-recovery",
+        "profileKind": "passive",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-slot-healing-caster-recovery.qnt"
+        ]
       }
     ],
     "sourceArtifacts": {
@@ -12832,9 +12902,9 @@
       "denominatorRule": "supported Unit ids with at least one rules-kernel-applicable profile",
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 245,
-          "numerator": 201,
-          "percent": "82%"
+          "denominator": 247,
+          "numerator": 202,
+          "percent": "81.8%"
         }
       },
       "units": [
@@ -13911,6 +13981,34 @@
           "unitId": "cleric_ability_score_improvement_l4"
         },
         {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.FEATURE.SLOTTED_SPELL_CASTER_RECOVERY",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "A character with Blessed Healer recovers once when a slotted healing spell restores another creature in Battle"
+                },
+                {
+                  "obligationId": "SHEET.SPELL_REST_BENEFIT.CASTER_RECOVERY",
+                  "runtime": "character-sheet",
+                  "status": "covered",
+                  "title": "Prayer of Healing triggers Blessed Healer only from actual spell healing of another recipient"
+                }
+              ],
+              "profileId": "unit-feature.spell-slot-healing-caster-recovery",
+              "profileKind": "passive",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/spell-slot-healing-caster-recovery.qnt"
+              ]
+            }
+          ],
+          "unitId": "cleric_blessed_healer"
+        },
+        {
           "joinStatus": "mapped-open",
           "profiles": [
             {
@@ -14457,6 +14555,73 @@
             }
           ],
           "unitId": "druid_lands_aid"
+        },
+        {
+          "joinStatus": "mapped-open",
+          "profiles": [
+            {
+              "joinStatus": "mapped-open",
+              "obligations": [
+                {
+                  "obligationId": "SHEET.SPELL_ACCESS.CLASS_FEATURE_PREPARED_PROJECTION",
+                  "runtime": "character-sheet",
+                  "status": "covered",
+                  "title": "Character Sheet projects retained class-feature always-prepared Spell Access without duplicating class prepared-spell state"
+                }
+              ],
+              "profileId": "character-sheet.druid-circle-land-spell-access",
+              "profileKind": "character-sheet",
+              "qntOwners": []
+            },
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "SHEET.SPELL_SLOTS_PACT_SLOTS.TRANSITIONS",
+                  "runtime": "character-sheet",
+                  "status": "covered",
+                  "title": "Character Sheet Spell Slot, created Spell Slot, Pact Slot, Arcane Recovery, and Magical Cunning transitions"
+                }
+              ],
+              "profileId": "character-sheet.short-rest-spell-slot-recovery",
+              "profileKind": "character-sheet",
+              "qntOwners": []
+            },
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "SHEET.FEATURE_RESOURCES.TRANSITIONS",
+                  "runtime": "character-sheet",
+                  "status": "covered",
+                  "title": "Character Sheet non-slot feature-resource spend, recovery, reset, conversion, and battle bridge transitions"
+                }
+              ],
+              "profileId": "character-sheet.class-feature-use-count-resource",
+              "profileKind": "character-sheet",
+              "qntOwners": [
+                "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt",
+                "packages/shared-algebras/proofs/rule-core/feature-resource-pool.qnt"
+              ]
+            },
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Battle source-scoped Magic Initiate and species trait cantrip and prepared casting with independent free-cast and slot cast options"
+                }
+              ],
+              "profileId": "battle.spell-access-source-scoped-casting",
+              "profileKind": "spell-invocation",
+              "qntOwners": [
+                "packages/battle-runtime/battle-runtime-spell-access-casting.qnt"
+              ]
+            }
+          ],
+          "unitId": "druid_natural_recovery"
         },
         {
           "joinStatus": "mapped-open",
@@ -25137,6 +25302,22 @@
         "magic-item.owned-consumable-healing"
       ],
       "taskId": "GH599-OWNED-HEALING-POTION"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The shared Quint examples test the minimum and maximum slot boundary and require both a spent Spell Slot and actual noncaster spell healing.",
+      "profileIds": [
+        "unit-feature.spell-slot-healing-caster-recovery"
+      ],
+      "taskId": "GH572-CLERIC-BLESSED-HEALER-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle and Character Sheet tests exercise earned Blessed Healer, slot payment, multi-target restoration, and the Short Rest versus spell healing boundary.",
+      "profileIds": [
+        "unit-feature.spell-slot-healing-caster-recovery"
+      ],
+      "taskId": "GH572-CLERIC-BLESSED-HEALER-RUNTIME"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -25205,17 +25386,17 @@
         "unsupportedOrOtherUnits": 79
       },
       {
-        "executableUnitDenominator": 137,
-        "installedUnitDenominator": 137,
+        "executableUnitDenominator": 139,
+        "installedUnitDenominator": 139,
         "kind": "class_feature",
         "label": "Class-feature Units",
-        "profileFactDenominator": 192,
+        "profileFactDenominator": 197,
         "profileSubsetSupportedUnits": 10,
         "selectedIdentityDeferredNonApplicableUnits": 0,
-        "selectedIdentityReplayDenominator": 100,
+        "selectedIdentityReplayDenominator": 102,
         "selectedIdentityReplayGapUnits": 6,
-        "selectedIdentityReplayWitnessUnits": 94,
-        "supportedProfileUnits": 125,
+        "selectedIdentityReplayWitnessUnits": 96,
+        "supportedProfileUnits": 127,
         "unsupportedOrOtherUnits": 2
       }
     ]
@@ -28987,6 +29168,78 @@
       },
       "claim": {
         "profileIds": [
+          "unit-feature.spell-slot-healing-caster-recovery"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
+        ],
+        "supportedMechanics": [
+          "Life Domain grants Blessed Healer at Cleric level 6.",
+          "A slotted healing spell restores 2 plus the slot level to the caster once when another creature actually regains Hit Points from the spell.",
+          "Prayer of Healing checks the spell recovery after Short Rest benefits."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/character-battle-runtime/src/blessed-healer-sdk-handoff.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH572-CLERIC-BLESSED-HEALER"
+        },
+        {
+          "ownerPath": "packages/character-battle-runtime/src/blessed-healer-sdk-handoff.test.ts",
+          "tag": "selected-identity-replay",
+          "taskId": "GH572-CLERIC-BLESSED-HEALER"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [
+        {
+          "id": "unit-feature.spell-slot-healing-caster-recovery",
+          "profileKind": "passive",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-slot-healing-caster-recovery.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/direct-hit-point-restoration.ts",
+            "packages/character-sheet-runtime/src/healing-rest-benefit.ts"
+          ],
+          "sourceBoundary": "Battle direct restoration and Character Sheet Prayer of Healing settlement consume the actual other-creature Hit Point gain from the spell and the spent Spell Slot level. Each eligible cast offers the caster one recovery through the existing Hit Point transition.",
+          "taskRefs": [
+            "GH572-CLERIC-BLESSED-HEALER-QNT",
+            "GH572-CLERIC-BLESSED-HEALER-RUNTIME"
+          ],
+          "title": "Unit feature restores caster Hit Points after restoring another creature with a Spell Slot",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-slot-healing-caster-recovery-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/blessed-healer.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/healing-rest-benefit.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/cleric_blessed_healer.json",
+      "unitId": "cleric_blessed_healer"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
           "character-creation.class-feature-option-projection"
         ],
         "supportedMechanics": [
@@ -29384,6 +29637,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-sheet-runtime/src/druid-features.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
             }
           ]
         }
@@ -29488,6 +29745,176 @@
       ],
       "sourceRecordPath": "packages/surface/content/druid_lands_aid.json",
       "unitId": "druid_lands_aid"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "character-sheet.druid-circle-land-spell-access",
+          "character-sheet.short-rest-spell-slot-recovery",
+          "character-sheet.class-feature-use-count-resource",
+          "battle.spell-access-source-scoped-casting"
+        ],
+        "supportedMechanics": [
+          "Circle of the Land grants Natural Recovery at Druid level 6.",
+          "All level 1+ spells prepared through the retained Circle Spells land share one no-slot cast that resets on a Long Rest.",
+          "Short Rest recovery refunds expended ordinary Spell Slots up to half Druid level rounded up; slot levels 6 and higher are excluded. This independent use resets on a Long Rest.",
+          "Battle settlement retains the spent cast on the Character Sheet without expending a Spell Slot."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH573-DRUID-NATURAL-RECOVERY"
+        },
+        {
+          "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts",
+          "tag": "selected-identity-replay",
+          "taskId": "GH573-DRUID-NATURAL-RECOVERY"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [
+        {
+          "id": "character-sheet.druid-circle-land-spell-access",
+          "profileKind": "character-sheet",
+          "qntOwners": [],
+          "runtimeOwners": [
+            "packages/character-sheet-runtime/src/druid-features-core.ts"
+          ],
+          "sourceBoundary": "Character Sheet consumes the retained Circle of the Land feature ref from CharacterBuild, the installed Surface Long Rest land-choice spell table, current selected land sheet state, and the Druid spellcasting source and class level. It requires explicit selected-land state, changes that state only through Long Rest choice input, derives prepared Spell Access without storing the resulting spell list, and leaves individual Spell Definition invocation support to spell profiles.",
+          "taskRefs": [
+            "L12G-FOLLOWUP-DRUID-CIRCLE-LAND-SPELL-ACCESS"
+          ],
+          "title": "Character Sheet derives Circle of the Land prepared Spell Access from selected land state",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/druid-features.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "character-sheet.short-rest-spell-slot-recovery",
+          "profileKind": "character-sheet",
+          "qntOwners": [],
+          "runtimeOwners": [
+            "packages/character-sheet-runtime/src/healing-rest-benefit.ts",
+            "packages/character-sheet-runtime/src/rests.ts"
+          ],
+          "sourceBoundary": "Earned Surface class-feature recovery facts, owning Character Build class level, and ordinary Spell Slot expenditure state. Pact Magic Spell Slots remain separate.",
+          "taskRefs": [
+            "SRDINV24"
+          ],
+          "title": "Character Sheet applies feature-owned Short Rest ordinary Spell Slot recovery and resets each use on Long Rest",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/rests.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "character-sheet.class-feature-use-count-resource",
+          "profileKind": "character-sheet",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/feature-resource-pool.qnt",
+            "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/character-sheet-runtime/src/resources.ts",
+            "packages/app/src/components/character-creation/characterCreationRuntime.ts",
+            "packages/mcp/src/session-store.ts",
+            "packages/mcp/src/character-tools.ts",
+            "packages/character-battle-runtime/src/index.ts"
+          ],
+          "sourceBoundary": "CharacterBuild class-feature resources plus installed Surface reset cadence, option metadata, save DC source facts, and known-form roster facts; Character Sheet stores expended use-count state, derives capacity and Short Rest or Long Rest recovery from the feature and class progression, and exposes per-feature projections such as Druid Wild Shape known forms and Monk's Focus save DC without storing duplicate derived state. Wild Shape builds must provide explicit selected known-form identities, and App, MCP, and Character Sheet battle handoff boundaries must pass through or preserve that selected known-form state rather than defaulting from recommendations.",
+          "taskRefs": [
+            "L12G-FOLLOWUP-DRUID-WILD-SHAPE-CHARACTER-FACTS",
+            "L12G-FOLLOWUP-MONK-MONKS-FOCUS-CHARACTER-FACTS"
+          ],
+          "title": "Character Sheet tracks rest-reset class-feature use-count resources",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/resources.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/app/src/components/character-creation/characterCreationRuntime.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/session-store.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "battle.spell-access-source-scoped-casting",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/battle-runtime/battle-runtime-spell-access-casting.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/character-battle-resources.ts",
+            "packages/battle-runtime/src/character-execution-admission.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-profiles.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve-resources.ts",
+            "packages/character-battle-runtime/src/battle-character-build-projection.ts",
+            "packages/character-battle-runtime/src/index.ts",
+            "packages/character-battle-runtime/src/battle-creature-init.ts"
+          ],
+          "sourceBoundary": "Character Build and Character Sheet handoff facts provide typed Spell Access sources: a Magic Initiate feat with its selected spells, or a species trait with the cantrips and always-prepared spells the Character Sheet derives from its selected lineage; each carries its chosen spellcasting ability and source-and-spell free-cast resource identity. Battle consumes those facts by shape, admits only the spells and free casts the source grants, admits cantrip no-slot casting and, for a prepared spell, a free cast while one remains or an ordinary Spell Slot of the spell's level or higher, spends one casting action with the selected payment as one transition, preserves class-versus-feat-versus-species source identity and slot/free-cast independence, and settles free-cast expenditure through the existing Character Sheet projection. Target selection, geometry, spell effects, saves, damage, and authored Unit identity remain outside this access-and-payment profile. Circle Spells derive from selected land and Druid level. Eligible prepared spells share the earned Natural Recovery feature pool.",
+          "taskRefs": [
+            "ISSUE-278-MAGIC-INITIATE-SPELL-ACCESS"
+          ],
+          "title": "Battle source-scoped Spell Access offers cantrip, ordinary-slot, and free-cast options with atomic action payment",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/battle-runtime/battle-runtime-spell-access-casting-tests.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-spellcasting-actions-and-slots.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/species-lineage-battle.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/druid_natural_recovery.json",
+      "unitId": "druid_natural_recovery"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
@@ -29805,6 +30232,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
             }
           ]
         },
@@ -30129,6 +30560,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
             }
           ]
         },
@@ -31328,6 +31763,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
             }
           ]
         },
@@ -35012,15 +35451,19 @@
             "packages/character-sheet-runtime/src/healing-rest-benefit.ts",
             "packages/character-sheet-runtime/src/rests.ts"
           ],
-          "sourceBoundary": "CharacterBuild Wizard progression plus installed Arcane Recovery class-feature Unit; ordinary Spell Slot expenditure state remains separate from Pact Slot recovery",
+          "sourceBoundary": "Earned Surface class-feature recovery facts, owning Character Build class level, and ordinary Spell Slot expenditure state. Pact Magic Spell Slots remain separate.",
           "taskRefs": [
             "SRDINV24"
           ],
-          "title": "Character Sheet applies Short Rest ordinary Spell Slot recovery from Wizard Arcane Recovery and resets that use on Long Rest",
+          "title": "Character Sheet applies feature-owned Short Rest ordinary Spell Slot recovery and resets each use on Long Rest",
           "verificationOwners": [
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-sheet-runtime/src/rests.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
             }
           ]
         }
@@ -35915,11 +36358,11 @@
             "packages/character-battle-runtime/src/index.ts",
             "packages/character-battle-runtime/src/battle-creature-init.ts"
           ],
-          "sourceBoundary": "Character Build and Character Sheet handoff facts provide typed Spell Access sources: a Magic Initiate feat with its selected spells, or a species trait with the cantrips and always-prepared spells the Character Sheet derives from its selected lineage; each carries its chosen spellcasting ability and source-and-spell free-cast resource identity. Battle consumes those facts by shape, admits only the spells and free casts the source grants, admits cantrip no-slot casting and, for a prepared spell, a free cast while one remains or an ordinary Spell Slot of the spell's level or higher, spends one casting action with the selected payment as one transition, preserves class-versus-feat-versus-species source identity and slot/free-cast independence, and settles free-cast expenditure through the existing Character Sheet projection. Target selection, geometry, spell effects, saves, damage, and authored Unit identity remain outside this access-and-payment profile.",
+          "sourceBoundary": "Character Build and Character Sheet handoff facts provide typed Spell Access sources: a Magic Initiate feat with its selected spells, or a species trait with the cantrips and always-prepared spells the Character Sheet derives from its selected lineage; each carries its chosen spellcasting ability and source-and-spell free-cast resource identity. Battle consumes those facts by shape, admits only the spells and free casts the source grants, admits cantrip no-slot casting and, for a prepared spell, a free cast while one remains or an ordinary Spell Slot of the spell's level or higher, spends one casting action with the selected payment as one transition, preserves class-versus-feat-versus-species source identity and slot/free-cast independence, and settles free-cast expenditure through the existing Character Sheet projection. Target selection, geometry, spell effects, saves, damage, and authored Unit identity remain outside this access-and-payment profile. Circle Spells derive from selected land and Druid level. Eligible prepared spells share the earned Natural Recovery feature pool.",
           "taskRefs": [
             "ISSUE-278-MAGIC-INITIATE-SPELL-ACCESS"
           ],
-          "title": "Battle source-scoped Spell Access casting admits cantrip, ordinary-slot, and free-cast options for feat and species trait sources with atomic action payment",
+          "title": "Battle source-scoped Spell Access offers cantrip, ordinary-slot, and free-cast options with atomic action payment",
           "verificationOwners": [
             {
               "kind": "qnt-proof",
@@ -35932,6 +36375,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/species-lineage-battle.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
             }
           ]
         }
@@ -35985,11 +36432,11 @@
             "packages/character-battle-runtime/src/index.ts",
             "packages/character-battle-runtime/src/battle-creature-init.ts"
           ],
-          "sourceBoundary": "Character Build and Character Sheet handoff facts provide typed Spell Access sources: a Magic Initiate feat with its selected spells, or a species trait with the cantrips and always-prepared spells the Character Sheet derives from its selected lineage; each carries its chosen spellcasting ability and source-and-spell free-cast resource identity. Battle consumes those facts by shape, admits only the spells and free casts the source grants, admits cantrip no-slot casting and, for a prepared spell, a free cast while one remains or an ordinary Spell Slot of the spell's level or higher, spends one casting action with the selected payment as one transition, preserves class-versus-feat-versus-species source identity and slot/free-cast independence, and settles free-cast expenditure through the existing Character Sheet projection. Target selection, geometry, spell effects, saves, damage, and authored Unit identity remain outside this access-and-payment profile.",
+          "sourceBoundary": "Character Build and Character Sheet handoff facts provide typed Spell Access sources: a Magic Initiate feat with its selected spells, or a species trait with the cantrips and always-prepared spells the Character Sheet derives from its selected lineage; each carries its chosen spellcasting ability and source-and-spell free-cast resource identity. Battle consumes those facts by shape, admits only the spells and free casts the source grants, admits cantrip no-slot casting and, for a prepared spell, a free cast while one remains or an ordinary Spell Slot of the spell's level or higher, spends one casting action with the selected payment as one transition, preserves class-versus-feat-versus-species source identity and slot/free-cast independence, and settles free-cast expenditure through the existing Character Sheet projection. Target selection, geometry, spell effects, saves, damage, and authored Unit identity remain outside this access-and-payment profile. Circle Spells derive from selected land and Druid level. Eligible prepared spells share the earned Natural Recovery feature pool.",
           "taskRefs": [
             "ISSUE-278-MAGIC-INITIATE-SPELL-ACCESS"
           ],
-          "title": "Battle source-scoped Spell Access casting admits cantrip, ordinary-slot, and free-cast options for feat and species trait sources with atomic action payment",
+          "title": "Battle source-scoped Spell Access offers cantrip, ordinary-slot, and free-cast options with atomic action payment",
           "verificationOwners": [
             {
               "kind": "qnt-proof",
@@ -36002,6 +36449,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/species-lineage-battle.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
             }
           ]
         }
@@ -36055,11 +36506,11 @@
             "packages/character-battle-runtime/src/index.ts",
             "packages/character-battle-runtime/src/battle-creature-init.ts"
           ],
-          "sourceBoundary": "Character Build and Character Sheet handoff facts provide typed Spell Access sources: a Magic Initiate feat with its selected spells, or a species trait with the cantrips and always-prepared spells the Character Sheet derives from its selected lineage; each carries its chosen spellcasting ability and source-and-spell free-cast resource identity. Battle consumes those facts by shape, admits only the spells and free casts the source grants, admits cantrip no-slot casting and, for a prepared spell, a free cast while one remains or an ordinary Spell Slot of the spell's level or higher, spends one casting action with the selected payment as one transition, preserves class-versus-feat-versus-species source identity and slot/free-cast independence, and settles free-cast expenditure through the existing Character Sheet projection. Target selection, geometry, spell effects, saves, damage, and authored Unit identity remain outside this access-and-payment profile.",
+          "sourceBoundary": "Character Build and Character Sheet handoff facts provide typed Spell Access sources: a Magic Initiate feat with its selected spells, or a species trait with the cantrips and always-prepared spells the Character Sheet derives from its selected lineage; each carries its chosen spellcasting ability and source-and-spell free-cast resource identity. Battle consumes those facts by shape, admits only the spells and free casts the source grants, admits cantrip no-slot casting and, for a prepared spell, a free cast while one remains or an ordinary Spell Slot of the spell's level or higher, spends one casting action with the selected payment as one transition, preserves class-versus-feat-versus-species source identity and slot/free-cast independence, and settles free-cast expenditure through the existing Character Sheet projection. Target selection, geometry, spell effects, saves, damage, and authored Unit identity remain outside this access-and-payment profile. Circle Spells derive from selected land and Druid level. Eligible prepared spells share the earned Natural Recovery feature pool.",
           "taskRefs": [
             "ISSUE-278-MAGIC-INITIATE-SPELL-ACCESS"
           ],
-          "title": "Battle source-scoped Spell Access casting admits cantrip, ordinary-slot, and free-cast options for feat and species trait sources with atomic action payment",
+          "title": "Battle source-scoped Spell Access offers cantrip, ordinary-slot, and free-cast options with atomic action payment",
           "verificationOwners": [
             {
               "kind": "qnt-proof",
@@ -36072,6 +36523,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/species-lineage-battle.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
             }
           ]
         }
@@ -38587,11 +39042,11 @@
             "packages/character-battle-runtime/src/index.ts",
             "packages/character-battle-runtime/src/battle-creature-init.ts"
           ],
-          "sourceBoundary": "Character Build and Character Sheet handoff facts provide typed Spell Access sources: a Magic Initiate feat with its selected spells, or a species trait with the cantrips and always-prepared spells the Character Sheet derives from its selected lineage; each carries its chosen spellcasting ability and source-and-spell free-cast resource identity. Battle consumes those facts by shape, admits only the spells and free casts the source grants, admits cantrip no-slot casting and, for a prepared spell, a free cast while one remains or an ordinary Spell Slot of the spell's level or higher, spends one casting action with the selected payment as one transition, preserves class-versus-feat-versus-species source identity and slot/free-cast independence, and settles free-cast expenditure through the existing Character Sheet projection. Target selection, geometry, spell effects, saves, damage, and authored Unit identity remain outside this access-and-payment profile.",
+          "sourceBoundary": "Character Build and Character Sheet handoff facts provide typed Spell Access sources: a Magic Initiate feat with its selected spells, or a species trait with the cantrips and always-prepared spells the Character Sheet derives from its selected lineage; each carries its chosen spellcasting ability and source-and-spell free-cast resource identity. Battle consumes those facts by shape, admits only the spells and free casts the source grants, admits cantrip no-slot casting and, for a prepared spell, a free cast while one remains or an ordinary Spell Slot of the spell's level or higher, spends one casting action with the selected payment as one transition, preserves class-versus-feat-versus-species source identity and slot/free-cast independence, and settles free-cast expenditure through the existing Character Sheet projection. Target selection, geometry, spell effects, saves, damage, and authored Unit identity remain outside this access-and-payment profile. Circle Spells derive from selected land and Druid level. Eligible prepared spells share the earned Natural Recovery feature pool.",
           "taskRefs": [
             "ISSUE-278-MAGIC-INITIATE-SPELL-ACCESS"
           ],
-          "title": "Battle source-scoped Spell Access casting admits cantrip, ordinary-slot, and free-cast options for feat and species trait sources with atomic action payment",
+          "title": "Battle source-scoped Spell Access offers cantrip, ordinary-slot, and free-cast options with atomic action payment",
           "verificationOwners": [
             {
               "kind": "qnt-proof",
@@ -38604,6 +39059,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/species-lineage-battle.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
             }
           ]
         }
@@ -39490,11 +39949,11 @@
             "packages/character-battle-runtime/src/index.ts",
             "packages/character-battle-runtime/src/battle-creature-init.ts"
           ],
-          "sourceBoundary": "Character Build and Character Sheet handoff facts provide typed Spell Access sources: a Magic Initiate feat with its selected spells, or a species trait with the cantrips and always-prepared spells the Character Sheet derives from its selected lineage; each carries its chosen spellcasting ability and source-and-spell free-cast resource identity. Battle consumes those facts by shape, admits only the spells and free casts the source grants, admits cantrip no-slot casting and, for a prepared spell, a free cast while one remains or an ordinary Spell Slot of the spell's level or higher, spends one casting action with the selected payment as one transition, preserves class-versus-feat-versus-species source identity and slot/free-cast independence, and settles free-cast expenditure through the existing Character Sheet projection. Target selection, geometry, spell effects, saves, damage, and authored Unit identity remain outside this access-and-payment profile.",
+          "sourceBoundary": "Character Build and Character Sheet handoff facts provide typed Spell Access sources: a Magic Initiate feat with its selected spells, or a species trait with the cantrips and always-prepared spells the Character Sheet derives from its selected lineage; each carries its chosen spellcasting ability and source-and-spell free-cast resource identity. Battle consumes those facts by shape, admits only the spells and free casts the source grants, admits cantrip no-slot casting and, for a prepared spell, a free cast while one remains or an ordinary Spell Slot of the spell's level or higher, spends one casting action with the selected payment as one transition, preserves class-versus-feat-versus-species source identity and slot/free-cast independence, and settles free-cast expenditure through the existing Character Sheet projection. Target selection, geometry, spell effects, saves, damage, and authored Unit identity remain outside this access-and-payment profile. Circle Spells derive from selected land and Druid level. Eligible prepared spells share the earned Natural Recovery feature pool.",
           "taskRefs": [
             "ISSUE-278-MAGIC-INITIATE-SPELL-ACCESS"
           ],
-          "title": "Battle source-scoped Spell Access casting admits cantrip, ordinary-slot, and free-cast options for feat and species trait sources with atomic action payment",
+          "title": "Battle source-scoped Spell Access offers cantrip, ordinary-slot, and free-cast options with atomic action payment",
           "verificationOwners": [
             {
               "kind": "qnt-proof",
@@ -39507,6 +39966,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/species-lineage-battle.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
             }
           ]
         }
@@ -40375,11 +40838,11 @@
             "packages/character-battle-runtime/src/index.ts",
             "packages/character-battle-runtime/src/battle-creature-init.ts"
           ],
-          "sourceBoundary": "Character Build and Character Sheet handoff facts provide typed Spell Access sources: a Magic Initiate feat with its selected spells, or a species trait with the cantrips and always-prepared spells the Character Sheet derives from its selected lineage; each carries its chosen spellcasting ability and source-and-spell free-cast resource identity. Battle consumes those facts by shape, admits only the spells and free casts the source grants, admits cantrip no-slot casting and, for a prepared spell, a free cast while one remains or an ordinary Spell Slot of the spell's level or higher, spends one casting action with the selected payment as one transition, preserves class-versus-feat-versus-species source identity and slot/free-cast independence, and settles free-cast expenditure through the existing Character Sheet projection. Target selection, geometry, spell effects, saves, damage, and authored Unit identity remain outside this access-and-payment profile.",
+          "sourceBoundary": "Character Build and Character Sheet handoff facts provide typed Spell Access sources: a Magic Initiate feat with its selected spells, or a species trait with the cantrips and always-prepared spells the Character Sheet derives from its selected lineage; each carries its chosen spellcasting ability and source-and-spell free-cast resource identity. Battle consumes those facts by shape, admits only the spells and free casts the source grants, admits cantrip no-slot casting and, for a prepared spell, a free cast while one remains or an ordinary Spell Slot of the spell's level or higher, spends one casting action with the selected payment as one transition, preserves class-versus-feat-versus-species source identity and slot/free-cast independence, and settles free-cast expenditure through the existing Character Sheet projection. Target selection, geometry, spell effects, saves, damage, and authored Unit identity remain outside this access-and-payment profile. Circle Spells derive from selected land and Druid level. Eligible prepared spells share the earned Natural Recovery feature pool.",
           "taskRefs": [
             "ISSUE-278-MAGIC-INITIATE-SPELL-ACCESS"
           ],
-          "title": "Battle source-scoped Spell Access casting admits cantrip, ordinary-slot, and free-cast options for feat and species trait sources with atomic action payment",
+          "title": "Battle source-scoped Spell Access offers cantrip, ordinary-slot, and free-cast options with atomic action payment",
           "verificationOwners": [
             {
               "kind": "qnt-proof",
@@ -40392,6 +40855,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/species-lineage-battle.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
             }
           ]
         }
@@ -40464,11 +40931,11 @@
             "packages/character-battle-runtime/src/index.ts",
             "packages/character-battle-runtime/src/battle-creature-init.ts"
           ],
-          "sourceBoundary": "Character Build and Character Sheet handoff facts provide typed Spell Access sources: a Magic Initiate feat with its selected spells, or a species trait with the cantrips and always-prepared spells the Character Sheet derives from its selected lineage; each carries its chosen spellcasting ability and source-and-spell free-cast resource identity. Battle consumes those facts by shape, admits only the spells and free casts the source grants, admits cantrip no-slot casting and, for a prepared spell, a free cast while one remains or an ordinary Spell Slot of the spell's level or higher, spends one casting action with the selected payment as one transition, preserves class-versus-feat-versus-species source identity and slot/free-cast independence, and settles free-cast expenditure through the existing Character Sheet projection. Target selection, geometry, spell effects, saves, damage, and authored Unit identity remain outside this access-and-payment profile.",
+          "sourceBoundary": "Character Build and Character Sheet handoff facts provide typed Spell Access sources: a Magic Initiate feat with its selected spells, or a species trait with the cantrips and always-prepared spells the Character Sheet derives from its selected lineage; each carries its chosen spellcasting ability and source-and-spell free-cast resource identity. Battle consumes those facts by shape, admits only the spells and free casts the source grants, admits cantrip no-slot casting and, for a prepared spell, a free cast while one remains or an ordinary Spell Slot of the spell's level or higher, spends one casting action with the selected payment as one transition, preserves class-versus-feat-versus-species source identity and slot/free-cast independence, and settles free-cast expenditure through the existing Character Sheet projection. Target selection, geometry, spell effects, saves, damage, and authored Unit identity remain outside this access-and-payment profile. Circle Spells derive from selected land and Druid level. Eligible prepared spells share the earned Natural Recovery feature pool.",
           "taskRefs": [
             "ISSUE-278-MAGIC-INITIATE-SPELL-ACCESS"
           ],
-          "title": "Battle source-scoped Spell Access casting admits cantrip, ordinary-slot, and free-cast options for feat and species trait sources with atomic action payment",
+          "title": "Battle source-scoped Spell Access offers cantrip, ordinary-slot, and free-cast options with atomic action payment",
           "verificationOwners": [
             {
               "kind": "qnt-proof",
@@ -40481,6 +40948,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/species-lineage-battle.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
             }
           ]
         }
@@ -57083,6 +57554,24 @@
         "status": "installed"
       },
       "claim": {
+        "reason": "Weapon data is runtime input to ordinary attacks, not a standalone Unit execution profile in this matrix.",
+        "tag": "unsupported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": false,
+      "kind": "weapon",
+      "profiles": [],
+      "sourceRecordPath": "packages/surface/content/weapon_light_crossbow.json",
+      "unitId": "weapon_light_crossbow"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
         "reason": "Weapon data is runtime input to attacks, not a standalone Unit execution profile in this matrix.",
         "tag": "unsupported-profile"
       },
@@ -60822,24 +61311,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/weapon_lance.json",
       "unitId": "weapon_lance"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "non-runtime-authored-data",
-          "planningLane": "no promoted runtime lane",
-          "reason": "Authored SRD data has no mechanics payload, so catalog absence is not promoted runtime execution pressure."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": false,
-      "kind": "weapon",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/weapon_light_crossbow.json",
-      "unitId": "weapon_light_crossbow"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

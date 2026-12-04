@@ -8306,7 +8306,7 @@
   "generatedBy": "scripts/unit-profile-coverage-check.cjs",
   "groups": [
     {
-      "count": 195,
+      "count": 197,
       "description": "An executable Unit profile exists for this strict accounting scope.",
       "status": "supported-profile",
       "unitIds": [
@@ -8344,6 +8344,7 @@
         "chill_touch",
         "chromatic_orb",
         "cleric_ability_score_improvement_l4",
+        "cleric_blessed_healer",
         "cleric_channel_divinity",
         "cleric_disciple_of_life",
         "cleric_divine_order",
@@ -8361,6 +8362,7 @@
         "druid_ability_score_improvement_l4",
         "druid_circle_of_the_land_spells",
         "druid_lands_aid",
+        "druid_natural_recovery",
         "druid_primal_order",
         "eldritch_blast",
         "enhance_ability",
@@ -8674,24 +8676,24 @@
       "numerator": 954,
       "percent": "100%",
       "rowsByStatus": {
-        "accepted": 543,
-        "accepted-no-battle-effect": 411
+        "accepted": 545,
+        "accepted-no-battle-effect": 409
       }
     },
     "rulesKernelCoveredProfileJoin": {
-      "denominator": 132,
-      "numerator": 120,
-      "percent": "90.9%"
+      "denominator": 134,
+      "numerator": 122,
+      "percent": "91%"
     },
     "rulesKernelProfileJoin": {
-      "denominator": 132,
-      "numerator": 132,
+      "denominator": 134,
+      "numerator": 134,
       "percent": "100%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 193,
-      "numerator": 154,
-      "percent": "79.8%"
+      "denominator": 195,
+      "numerator": 155,
+      "percent": "79.5%"
     },
     "strictFinalSupport": {
       "denominator": 341,
@@ -8699,13 +8701,13 @@
       "percent": "100%"
     },
     "strictRuntimeProfileSupport": {
-      "denominator": 313,
-      "numerator": 195,
-      "percent": "62.3%"
+      "denominator": 315,
+      "numerator": 197,
+      "percent": "62.5%"
     },
     "strictTargetClosure": {
-      "denominator": 313,
-      "numerator": 313,
+      "denominator": 315,
+      "numerator": 315,
       "percent": "100%"
     }
   },
@@ -8865,49 +8867,6 @@
           }
         ],
         "unitId": "black_tentacles"
-      },
-      {
-        "inventoryAccounting": [
-          {
-            "battleReadinessClosure": {
-              "kind": "outside-battle-runtime",
-              "owner": "future-owner-before-SDK battle-runtime spell healing rider owner plus selected Life Domain feature admission owner and existing spell Hit Point restoration profiles",
-              "reason": "SRD Blessed Healer triggers immediately after the Cleric casts a spell with a Spell Slot that restores Hit Points to one or more creatures other than the caster, then restores Hit Points to the caster equal to 2 plus that Spell Slot level. Existing spell.hit-point-restoration profiles own Spell Slot spend, target healing facts, and Hit Point restoration for Cure Wounds, Healing Word, Mass Cure Wounds, and Mass Healing Word, and the Disciple of Life spell-slot healing modifier owner adds 2 plus Spell Slot level to each healed target. They do not admit a selected-feature, post-cast self-heal once per qualifying spell cast. A future owner must consume typed Surface facts for the selected Life Domain feature, the existing Spell Slot invocation level, and the resolved healed-target set with at least one non-caster target, then apply caster Hit Point restoration through the shared healing transition without duplicating Spell Slot state, prepared Spell Access, healing target state, caster Hit Point state, subclass selection state, or dispatching on Cleric, Life Domain, Blessed Healer, or healing spell authored identity.",
-              "source": "unit-claim",
-              "state": "recorded"
-            },
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "concept": "Cleric Blessed Healer",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "levelBand": "level-6",
-            "nextAction": "SRD Blessed Healer triggers immediately after the Cleric casts a spell with a Spell Slot that restores Hit Points to one or more creatures other than the caster, then restores Hit Points to the caster equal to 2 plus that Spell Slot level. Existing spell.hit-point-restoration profiles own Spell Slot spend, target healing facts, and Hit Point restoration for Cure Wounds, Healing Word, Mass Cure Wounds, and Mass Healing Word, and the Disciple of Life spell-slot healing modifier owner adds 2 plus Spell Slot level to each healed target. They do not admit a selected-feature, post-cast self-heal once per qualifying spell cast. A future owner must consume typed Surface facts for the selected Life Domain feature, the existing Spell Slot invocation level, and the resolved healed-target set with at least one non-caster target, then apply caster Hit Point restoration through the shared healing transition without duplicating Spell Slot state, prepared Spell Access, healing target state, caster Hit Point state, subclass selection state, or dispatching on Cleric, Life Domain, Blessed Healer, or healing spell authored identity.",
-            "rowId": "srd521:classes:level-6:subclass-feature-grant:cleric_blessed_healer",
-            "rowKind": "subclass-feature-grant",
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "reason": "The SRD row has level-6 SRD pressure, but no Unit matrix row exists yet.",
-        "sourceRows": [
-          {
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "category": "subclass feature",
-            "concept": "Cleric Blessed Healer",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "id": "srd521:classes:level-6:subclass-feature-grant:cleric_blessed_healer",
-            "levelBand": "level-6",
-            "nextAction": "SRD Blessed Healer triggers immediately after the Cleric casts a spell with a Spell Slot that restores Hit Points to one or more creatures other than the caster, then restores Hit Points to the caster equal to 2 plus that Spell Slot level. Existing spell.hit-point-restoration profiles own Spell Slot spend, target healing facts, and Hit Point restoration for Cure Wounds, Healing Word, Mass Cure Wounds, and Mass Healing Word, and the Disciple of Life spell-slot healing modifier owner adds 2 plus Spell Slot level to each healed target. They do not admit a selected-feature, post-cast self-heal once per qualifying spell cast. A future owner must consume typed Surface facts for the selected Life Domain feature, the existing Spell Slot invocation level, and the resolved healed-target set with at least one non-caster target, then apply caster Hit Point restoration through the shared healing transition without duplicating Spell Slot state, prepared Spell Access, healing target state, caster Hit Point state, subclass selection state, or dispatching on Cleric, Life Domain, Blessed Healer, or healing spell authored identity.",
-            "rowKind": "subclass-feature-grant",
-            "source": {
-              "lineEnd": 3008,
-              "lineStart": 3005,
-              "path": ".references/srd-5.2.1/classes.md"
-            },
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "unitId": "cleric_blessed_healer"
       },
       {
         "inventoryAccounting": [
@@ -9106,49 +9065,6 @@
           }
         ],
         "unitId": "druid_elemental_fury"
-      },
-      {
-        "inventoryAccounting": [
-          {
-            "battleReadinessClosure": {
-              "kind": "character-fact-and-runtime-detached-split",
-              "owner": "future-owner-before-SDK character-sheet-runtime Natural Recovery rest feature owner plus existing Spell Slot and Circle Spells owners",
-              "reason": "SRD Natural Recovery grants a once-per-Long-Rest no-slot cast of a prepared level 1+ spell from Circle Spells, and separately lets the Druid recover expended Spell Slots when finishing a Short Rest with a combined slot-level budget of half Druid level rounded up and no recovered slot at level 6 or higher. Existing character-sheet.short-rest-spell-slot-recovery and character-sheet.class-feature-long-rest-use-state owners cover shared Spell Slot refund and Long Rest use-state patterns, while character-sheet.druid-circle-land-spell-access owns selected-land prepared Spell Access. They do not admit a selected level-6 Circle of the Land feature that combines the no-slot Circle Spell cast resource, Druid-level recovery budget, Short Rest trigger, and Long Rest reset. A future owner must consume typed Surface facts for the selected Natural Recovery feature, existing Circle Spells prepared access, existing Druid class level, and existing Spell Slot expenditure state, then update the canonical Character Sheet Spell Slot owner and rest-feature use state without adding duplicate Spell Slot state, prepared Spell Access, subclass selection state, or dispatching on Druid, Circle of the Land, Natural Recovery, or spell authored identity.",
-              "source": "unit-claim",
-              "state": "recorded"
-            },
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "concept": "Druid Natural Recovery",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "levelBand": "level-6",
-            "nextAction": "SRD Natural Recovery grants a once-per-Long-Rest no-slot cast of a prepared level 1+ spell from Circle Spells, and separately lets the Druid recover expended Spell Slots when finishing a Short Rest with a combined slot-level budget of half Druid level rounded up and no recovered slot at level 6 or higher. Existing character-sheet.short-rest-spell-slot-recovery and character-sheet.class-feature-long-rest-use-state owners cover shared Spell Slot refund and Long Rest use-state patterns, while character-sheet.druid-circle-land-spell-access owns selected-land prepared Spell Access. They do not admit a selected level-6 Circle of the Land feature that combines the no-slot Circle Spell cast resource, Druid-level recovery budget, Short Rest trigger, and Long Rest reset. A future owner must consume typed Surface facts for the selected Natural Recovery feature, existing Circle Spells prepared access, existing Druid class level, and existing Spell Slot expenditure state, then update the canonical Character Sheet Spell Slot owner and rest-feature use state without adding duplicate Spell Slot state, prepared Spell Access, subclass selection state, or dispatching on Druid, Circle of the Land, Natural Recovery, or spell authored identity.",
-            "rowId": "srd521:classes:level-6:subclass-feature-grant:druid_natural_recovery",
-            "rowKind": "subclass-feature-grant",
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "reason": "The SRD row has level-6 SRD pressure, but no Unit matrix row exists yet.",
-        "sourceRows": [
-          {
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "category": "subclass feature",
-            "concept": "Druid Natural Recovery",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "id": "srd521:classes:level-6:subclass-feature-grant:druid_natural_recovery",
-            "levelBand": "level-6",
-            "nextAction": "SRD Natural Recovery grants a once-per-Long-Rest no-slot cast of a prepared level 1+ spell from Circle Spells, and separately lets the Druid recover expended Spell Slots when finishing a Short Rest with a combined slot-level budget of half Druid level rounded up and no recovered slot at level 6 or higher. Existing character-sheet.short-rest-spell-slot-recovery and character-sheet.class-feature-long-rest-use-state owners cover shared Spell Slot refund and Long Rest use-state patterns, while character-sheet.druid-circle-land-spell-access owns selected-land prepared Spell Access. They do not admit a selected level-6 Circle of the Land feature that combines the no-slot Circle Spell cast resource, Druid-level recovery budget, Short Rest trigger, and Long Rest reset. A future owner must consume typed Surface facts for the selected Natural Recovery feature, existing Circle Spells prepared access, existing Druid class level, and existing Spell Slot expenditure state, then update the canonical Character Sheet Spell Slot owner and rest-feature use state without adding duplicate Spell Slot state, prepared Spell Access, subclass selection state, or dispatching on Druid, Circle of the Land, Natural Recovery, or spell authored identity.",
-            "rowKind": "subclass-feature-grant",
-            "source": {
-              "lineEnd": 4541,
-              "lineStart": 4536,
-              "path": ".references/srd-5.2.1/classes.md"
-            },
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "unitId": "druid_natural_recovery"
       },
       {
         "inventoryAccounting": [
@@ -14186,9 +14102,9 @@
     "denominatorRule": "supported Unit ids with at least one rules-kernel-applicable profile",
     "metrics": {
       "rulesKernelSupportedUnitCoverage": {
-        "denominator": 193,
-        "numerator": 154,
-        "percent": "79.8%"
+        "denominator": 195,
+        "numerator": 155,
+        "percent": "79.5%"
       }
     },
     "units": [
@@ -15193,6 +15109,34 @@
         "unitId": "cleric_ability_score_improvement_l4"
       },
       {
+        "joinStatus": "covered",
+        "profiles": [
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
+                "obligationId": "BATTLE.FEATURE.SLOTTED_SPELL_CASTER_RECOVERY",
+                "runtime": "battle",
+                "status": "covered",
+                "title": "A character with Blessed Healer recovers once when a slotted healing spell restores another creature in Battle"
+              },
+              {
+                "obligationId": "SHEET.SPELL_REST_BENEFIT.CASTER_RECOVERY",
+                "runtime": "character-sheet",
+                "status": "covered",
+                "title": "Prayer of Healing triggers Blessed Healer only from actual spell healing of another recipient"
+              }
+            ],
+            "profileId": "unit-feature.spell-slot-healing-caster-recovery",
+            "profileKind": "passive",
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/spell-slot-healing-caster-recovery.qnt"
+            ]
+          }
+        ],
+        "unitId": "cleric_blessed_healer"
+      },
+      {
         "joinStatus": "mapped-open",
         "profiles": [
           {
@@ -15687,6 +15631,73 @@
           }
         ],
         "unitId": "druid_lands_aid"
+      },
+      {
+        "joinStatus": "mapped-open",
+        "profiles": [
+          {
+            "joinStatus": "mapped-open",
+            "obligations": [
+              {
+                "obligationId": "SHEET.SPELL_ACCESS.CLASS_FEATURE_PREPARED_PROJECTION",
+                "runtime": "character-sheet",
+                "status": "covered",
+                "title": "Character Sheet projects retained class-feature always-prepared Spell Access without duplicating class prepared-spell state"
+              }
+            ],
+            "profileId": "character-sheet.druid-circle-land-spell-access",
+            "profileKind": "character-sheet",
+            "qntOwners": []
+          },
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
+                "obligationId": "SHEET.SPELL_SLOTS_PACT_SLOTS.TRANSITIONS",
+                "runtime": "character-sheet",
+                "status": "covered",
+                "title": "Character Sheet Spell Slot, created Spell Slot, Pact Slot, Arcane Recovery, and Magical Cunning transitions"
+              }
+            ],
+            "profileId": "character-sheet.short-rest-spell-slot-recovery",
+            "profileKind": "character-sheet",
+            "qntOwners": []
+          },
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
+                "obligationId": "SHEET.FEATURE_RESOURCES.TRANSITIONS",
+                "runtime": "character-sheet",
+                "status": "covered",
+                "title": "Character Sheet non-slot feature-resource spend, recovery, reset, conversion, and battle bridge transitions"
+              }
+            ],
+            "profileId": "character-sheet.class-feature-use-count-resource",
+            "profileKind": "character-sheet",
+            "qntOwners": [
+              "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt",
+              "packages/shared-algebras/proofs/rule-core/feature-resource-pool.qnt"
+            ]
+          },
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
+                "obligationId": "BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING",
+                "runtime": "battle",
+                "status": "covered",
+                "title": "Battle source-scoped Magic Initiate and species trait cantrip and prepared casting with independent free-cast and slot cast options"
+              }
+            ],
+            "profileId": "battle.spell-access-source-scoped-casting",
+            "profileKind": "spell-invocation",
+            "qntOwners": [
+              "packages/battle-runtime/battle-runtime-spell-access-casting.qnt"
+            ]
+          }
+        ],
+        "unitId": "druid_natural_recovery"
       },
       {
         "joinStatus": "mapped-open",
@@ -19845,18 +19856,18 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 221,
-      "numerator": 221,
+      "denominator": 223,
+      "numerator": 223,
       "percent": "100%"
     },
     "readyRowsByStatus": {
       "not-applicable": 23,
-      "witness-present": 198
+      "witness-present": 200
     },
     "rowsByStatus": {
       "not-applicable": 23,
       "not-required": 92,
-      "witness-present": 198
+      "witness-present": 200
     }
   },
   "sourceArtifacts": {
@@ -21618,7 +21629,7 @@
     "candidateUnitIdsBeforeExclusions": 354,
     "groupsByClaimTag": {
       "profile-subset-supported": 26,
-      "supported-profile": 195,
+      "supported-profile": 197,
       "unsupported-profile": 92
     },
     "groupsByStatus": {
@@ -21628,9 +21639,9 @@
       "closed-later-level-only": 1,
       "closed-outside-battle-runtime-boundary": 38,
       "closed-runtime-detached-table-adjudication": 62,
-      "supported-profile": 195
+      "supported-profile": 197
     },
     "nonSupportedFrontier": 118,
-    "strictDenominator": 313
+    "strictDenominator": 315
   }
 }

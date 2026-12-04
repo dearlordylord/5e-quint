@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 211,
-    "covered": 198,
+    "total": 214,
+    "covered": 201,
     "open": 6,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 169,
+      "battle": 171,
       "character-creation": 20,
-      "character-sheet": 17,
+      "character-sheet": 18,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 198,
+      "covered": 201,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 1,
       "needs-surface-evidence": 0,
@@ -7831,6 +7831,85 @@
         ".references/srd-5.2.1/rules-glossary.md#Dead"
       ],
       "title": "Owned common healing potion consumption and Hit Point recovery"
+    },
+    {
+      "id": "BATTLE.EQUIPMENT.LOADING_WEAPON",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/loading-weapon.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-loading-weapon.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/loading-weapon.test.ts"
+        }
+      ],
+      "profiles": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/loading-weapon-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/loading-weapon-core-examples.qnt"
+      ],
+      "reason": "Battle uses accepted fires from the ordinary Attack action continuation, keyed to each physical weapon. The witness covers spend on a miss, preservation of Extra Attack, and the distinction between an accepted roll and a prevented attack. Bonus Action and Reaction multi-attack contexts remain formal only. Loading weapon publication is a separate admission decision.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/loading-weapon.ts",
+        "packages/battle-runtime/src/battle-reducer/attack-resolution.ts",
+        "packages/battle-runtime/src/battle-reducer/attack-damage-apply.ts",
+        "packages/battle-runtime/src/battle-reducer/battle-discovery.ts",
+        "packages/battle-runtime/src/battle-reducer/owned-weapon-custody.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [".references/srd-5.2.1/equipment.md#Loading"],
+      "title": "An ordinary Attack action can fire one piece of ammunition per physical Loading weapon"
+    },
+    {
+      "id": "BATTLE.FEATURE.SLOTTED_SPELL_CASTER_RECOVERY",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/character-battle-runtime/src/blessed-healer-sdk-handoff.test.ts"
+        }
+      ],
+      "profiles": ["unit-feature.spell-slot-healing-caster-recovery"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-slot-healing-caster-recovery.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/direct-hit-point-restoration.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/classes.md#Level 6: Blessed Healer"
+      ],
+      "title": "A character with Blessed Healer recovers once when a slotted healing spell restores another creature in Battle"
+    },
+    {
+      "id": "SHEET.SPELL_REST_BENEFIT.CASTER_RECOVERY",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/character-sheet-runtime/src/healing-rest-benefit.test.ts"
+        }
+      ],
+      "profiles": ["unit-feature.spell-slot-healing-caster-recovery"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-slot-healing-caster-recovery.qnt"
+      ],
+      "runtime": "character-sheet",
+      "runtimeOwners": [
+        "packages/character-sheet-runtime/src/healing-rest-benefit.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/classes.md#Level 6: Blessed Healer"
+      ],
+      "title": "Prayer of Healing triggers Blessed Healer only from actual spell healing of another recipient"
     }
   ],
   "battleHoleFrontier": [
@@ -11342,6 +11421,13 @@
     {
       "obligationIds": ["BATTLE.ITEM.OWNED_CONSUMABLE_HEALING"],
       "profileId": "magic-item.owned-consumable-healing"
+    },
+    {
+      "obligationIds": [
+        "BATTLE.FEATURE.SLOTTED_SPELL_CASTER_RECOVERY",
+        "SHEET.SPELL_REST_BENEFIT.CASTER_RECOVERY"
+      ],
+      "profileId": "unit-feature.spell-slot-healing-caster-recovery"
     }
   ],
   "qntOwnerRoles": [
@@ -15620,6 +15706,33 @@
       "obligationIds": ["BATTLE.ITEM.OWNED_CONSUMABLE_HEALING"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core-examples.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "Owns eligibility for a fresh fire from a Loading weapon using the accepted fires for its physical identity and action occurrence.",
+      "obligationIds": ["BATTLE.EQUIPMENT.LOADING_WEAPON"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/loading-weapon-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Exercises physical weapon copies, distinct action, Bonus Action, and Reaction occurrences, and composition with ammunition and Extra Attack.",
+      "obligationIds": ["BATTLE.EQUIPMENT.LOADING_WEAPON"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/loading-weapon-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Shared Battle and Character Sheet settlement facts express slot payment and actual Hit Point restoration of another creature.",
+      "obligationIds": [
+        "BATTLE.FEATURE.SLOTTED_SPELL_CASTER_RECOVERY",
+        "SHEET.SPELL_REST_BENEFIT.CASTER_RECOVERY"
+      ],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-slot-healing-caster-recovery.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Focused examples exercise spell slot levels and eligibility for caster recovery.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-slot-healing-caster-recovery-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -17321,6 +17434,16 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/loading-weapon-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/loading-weapon-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/long-rest-prepared-spells-examples.qnt",
       "role": "proof-only"
     },
@@ -17643,6 +17766,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-slot-expenditure.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-slot-healing-caster-recovery-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-slot-healing-caster-recovery.qnt",
       "role": "semantic-core"
     },
     {
@@ -24210,6 +24343,71 @@
         "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core.qnt"
       ],
       "status": "semantic-core-candidate"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "variant",
+        "record",
+        "pure-def",
+        "int",
+        "bool",
+        "boolean-connective",
+        "set",
+        "membership"
+      ],
+      "obligationId": "BATTLE.EQUIPMENT.LOADING_WEAPON",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/loading-weapon-core-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/loading-weapon-core.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "variant",
+        "pure-def",
+        "int",
+        "bool",
+        "if-expression",
+        "arithmetic",
+        "comparison",
+        "boolean-connective",
+        "pattern-match"
+      ],
+      "obligationId": "BATTLE.FEATURE.SLOTTED_SPELL_CASTER_RECOVERY",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-slot-healing-caster-recovery-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-slot-healing-caster-recovery.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "variant",
+        "pure-def",
+        "int",
+        "bool",
+        "if-expression",
+        "arithmetic",
+        "comparison",
+        "boolean-connective",
+        "pattern-match"
+      ],
+      "obligationId": "SHEET.SPELL_REST_BENEFIT.CASTER_RECOVERY",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-slot-healing-caster-recovery-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-slot-healing-caster-recovery.qnt"
+      ],
+      "status": "generation-subset-clean"
     }
   ],
   "generatorReadinessBacklog": [],
@@ -24649,6 +24847,7 @@
     "unit-feature.self-bonus-action-healing",
     "unit-feature.self-restoration-end-turn",
     "unit-feature.spell-concentration-damage-protection",
+    "unit-feature.spell-slot-healing-caster-recovery",
     "unit-feature.spell-slot-healing-modifier",
     "unit-feature.stunning-strike",
     "unit-feature.weapon-critical-range-19",
