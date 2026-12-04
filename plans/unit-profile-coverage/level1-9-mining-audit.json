@@ -35,12 +35,12 @@
       "spell-level": 667
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 640,
-      "accepted-no-battle-effect": 414
+      "accepted": 641,
+      "accepted-no-battle-effect": 413
     },
     "rowsByCatalogAdmission": {
-      "installed": 946,
-      "not-installed": 108
+      "installed": 947,
+      "not-installed": 107
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 196,
@@ -54,8 +54,8 @@
       "subclass selection": 12
     },
     "rowsByFinalDisposition": {
-      "catalog-installed-owner-evidence-present": 644,
-      "catalog-only/dead-for-now": 281,
+      "catalog-installed-owner-evidence-present": 645,
+      "catalog-only/dead-for-now": 280,
       "missing-authored-runtime-closed": 21,
       "non-runtime": 108
     },
@@ -93,8 +93,8 @@
     "rowsByUnitProfileDisposition": {
       "not-recorded": 11,
       "profile-subset-supported": 137,
-      "supported-profile": 373,
-      "unsupported-profile": 533
+      "supported-profile": 374,
+      "unsupported-profile": 532
     }
   },
   "rows": [
@@ -14183,7 +14183,7 @@
         "sourceInventoryRowId": "srd521:classes:level-6:subclass-feature-grant:cleric_blessed_healer",
         "state": "present"
       },
-      "nextAction": "SRD Blessed Healer triggers immediately after the Cleric casts a spell with a Spell Slot that restores Hit Points to one or more creatures other than the caster, then restores Hit Points to the caster equal to 2 plus that Spell Slot level. Existing spell.hit-point-restoration profiles own Spell Slot spend, target healing facts, and Hit Point restoration for Cure Wounds, Healing Word, Mass Cure Wounds, and Mass Healing Word, and the Disciple of Life spell-slot healing modifier owner adds 2 plus Spell Slot level to each healed target. They do not admit a selected-feature, post-cast self-heal once per qualifying spell cast. A future owner must consume typed Surface facts for the selected Life Domain feature, the existing Spell Slot invocation level, and the resolved healed-target set with at least one non-caster target, then apply caster Hit Point restoration through the shared healing transition without duplicating Spell Slot state, prepared Spell Access, healing target state, caster Hit Point state, subclass selection state, or dispatching on Cleric, Life Domain, Blessed Healer, or healing spell authored identity.",
+      "nextAction": "Owner-specific operational evidence is classified and present.",
       "rowId": "srd521:classes:level-6:subclass-feature-grant:cleric_blessed_healer",
       "rowKind": "subclass-feature-grant",
       "source": {
@@ -14194,26 +14194,24 @@
       "subclassUnitId": "subclass_cleric_life_domain",
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/cleric_blessed_healer.json",
+          "state": "authored-record-present",
+          "unitId": "cleric_blessed_healer"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future-owner-before-SDK battle-runtime spell healing rider owner plus selected Life Domain feature admission owner and existing spell Hit Point restoration profiles",
-          "reason": "SRD Blessed Healer triggers immediately after the Cleric casts a spell with a Spell Slot that restores Hit Points to one or more creatures other than the caster, then restores Hit Points to the caster equal to 2 plus that Spell Slot level. Existing spell.hit-point-restoration profiles own Spell Slot spend, target healing facts, and Hit Point restoration for Cure Wounds, Healing Word, Mass Cure Wounds, and Mass Healing Word, and the Disciple of Life spell-slot healing modifier owner adds 2 plus Spell Slot level to each healed target. They do not admit a selected-feature, post-cast self-heal once per qualifying spell cast. A future owner must consume typed Surface facts for the selected Life Domain feature, the existing Spell Slot invocation level, and the resolved healed-target set with at least one non-caster target, then apply caster Hit Point restoration through the shared healing transition without duplicating Spell Slot state, prepared Spell Access, healing target state, caster Hit Point state, subclass selection state, or dispatching on Cleric, Life Domain, Blessed Healer, or healing spell authored identity.",
-          "source": "unit-claim",
-          "state": "recorded"
+          "state": "not-recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "cleric_blessed_healer"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "supported-profile",
           "state": "recorded"
         }
       }

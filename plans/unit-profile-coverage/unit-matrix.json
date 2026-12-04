@@ -43,13 +43,13 @@
   "generatedBy": "scripts/unit-profile-coverage-check.cjs",
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 558,
-      "numerator": 414,
+      "denominator": 559,
+      "numerator": 415,
       "percent": "74.2%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 646,
-      "numerator": 469,
+      "denominator": 647,
+      "numerator": 470,
       "percent": "72.6%"
     },
     "classicNonSrdExpressionGate": {
@@ -59,62 +59,62 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 470
+      "value": 471
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 257,
-      "numerator": 245,
+      "denominator": 258,
+      "numerator": 246,
       "percent": "95.3%"
     },
     "profileClassificationCoverage": {
-      "denominator": 470,
-      "numerator": 470,
+      "denominator": 471,
+      "numerator": 471,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 180,
-      "numerator": 175,
+      "denominator": 181,
+      "numerator": 176,
       "percent": "97.2%"
     },
     "qntProofCoverage": {
-      "denominator": 180,
-      "numerator": 170,
-      "percent": "94.4%"
+      "denominator": 181,
+      "numerator": 171,
+      "percent": "94.5%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 226,
-      "numerator": 201,
-      "percent": "88.9%"
+      "denominator": 227,
+      "numerator": 202,
+      "percent": "89%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 226,
-      "numerator": 224,
+      "denominator": 227,
+      "numerator": 225,
       "percent": "99.1%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 241,
-      "numerator": 198,
+      "denominator": 242,
+      "numerator": 199,
       "percent": "82.2%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 180,
-      "numerator": 175,
+      "denominator": 181,
+      "numerator": 176,
       "percent": "97.2%"
     },
     "runtimeParityCoverage": {
-      "denominator": 180,
-      "numerator": 175,
+      "denominator": 181,
+      "numerator": 176,
       "percent": "97.2%"
     },
     "selectedIdentityReplayCoverage": {
-      "denominator": 219,
-      "numerator": 206,
+      "denominator": 220,
+      "numerator": 207,
       "percent": "94.1%"
     },
     "supportedProfileCoverage": {
-      "denominator": 415,
-      "numerator": 257,
-      "percent": "61.9%"
+      "denominator": 416,
+      "numerator": 258,
+      "percent": "62%"
     }
   },
   "metricSemantics": [
@@ -8720,19 +8720,51 @@
           "ownerPath": "packages/mcp/src/mcp-level-five-sheet-scenario.test.ts"
         }
       ]
+    },
+    {
+      "id": "unit-feature.spell-slot-healing-caster-recovery",
+      "profileKind": "passive",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-slot-healing-caster-recovery.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/unit-feature-support.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/direct-hit-point-restoration.ts",
+        "packages/character-sheet-runtime/src/healing-rest-benefit.ts"
+      ],
+      "sourceBoundary": "Battle direct restoration and Character Sheet Prayer of Healing settlement consume the actual other-creature Hit Point gain from the spell and the spent Spell Slot level. Each eligible cast offers the caster one recovery through the existing Hit Point transition.",
+      "taskRefs": [
+        "GH572-CLERIC-BLESSED-HEALER-QNT",
+        "GH572-CLERIC-BLESSED-HEALER-RUNTIME"
+      ],
+      "title": "Unit feature restores caster Hit Points after restoring another creature with a Spell Slot",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-slot-healing-caster-recovery-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/blessed-healer.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-sheet-runtime/src/healing-rest-benefit.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "denominatorRule": "profile records with rules-kernel profile kinds and either QNT owners or explicit profile-obligation mappings; profile-local-semantic-core mappings require every mapped obligation to have a semantic-core QNT owner also named by the profile",
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 226,
-        "numerator": 201,
-        "percent": "88.9%"
+        "denominator": 227,
+        "numerator": 202,
+        "percent": "89%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 226,
-        "numerator": 224,
+        "denominator": 227,
+        "numerator": 225,
         "percent": "99.1%"
       }
     },
@@ -12692,6 +12724,28 @@
         "qntOwners": [
           "packages/battle-runtime/battle-runtime-siphoning-spell-attack.qnt"
         ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.FEATURE.SLOTTED_SPELL_CASTER_RECOVERY",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "A character with Blessed Healer recovers once when a slotted healing spell restores another creature in Battle"
+          },
+          {
+            "obligationId": "SHEET.SPELL_REST_BENEFIT.CASTER_RECOVERY",
+            "runtime": "character-sheet",
+            "status": "covered",
+            "title": "Prayer of Healing triggers Blessed Healer only from actual spell healing of another recipient"
+          }
+        ],
+        "profileId": "unit-feature.spell-slot-healing-caster-recovery",
+        "profileKind": "passive",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-slot-healing-caster-recovery.qnt"
+        ]
       }
     ],
     "sourceArtifacts": {
@@ -12702,8 +12756,8 @@
       "denominatorRule": "supported Unit ids with at least one rules-kernel-applicable profile",
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 241,
-          "numerator": 198,
+          "denominator": 242,
+          "numerator": 199,
           "percent": "82.2%"
         }
       },
@@ -13779,6 +13833,34 @@
             }
           ],
           "unitId": "cleric_ability_score_improvement_l4"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.FEATURE.SLOTTED_SPELL_CASTER_RECOVERY",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "A character with Blessed Healer recovers once when a slotted healing spell restores another creature in Battle"
+                },
+                {
+                  "obligationId": "SHEET.SPELL_REST_BENEFIT.CASTER_RECOVERY",
+                  "runtime": "character-sheet",
+                  "status": "covered",
+                  "title": "Prayer of Healing triggers Blessed Healer only from actual spell healing of another recipient"
+                }
+              ],
+              "profileId": "unit-feature.spell-slot-healing-caster-recovery",
+              "profileKind": "passive",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/spell-slot-healing-caster-recovery.qnt"
+              ]
+            }
+          ],
+          "unitId": "cleric_blessed_healer"
         },
         {
           "joinStatus": "mapped-open",
@@ -24815,6 +24897,22 @@
         "spell.invocation-siphoning-attack-repeat"
       ],
       "taskId": "SUR-009"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The shared Quint examples test the minimum and maximum slot boundary and require both a spent Spell Slot and actual noncaster spell healing.",
+      "profileIds": [
+        "unit-feature.spell-slot-healing-caster-recovery"
+      ],
+      "taskId": "GH572-CLERIC-BLESSED-HEALER-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle and Character Sheet tests exercise earned Blessed Healer, slot payment, multi-target restoration, and the Short Rest versus spell healing boundary.",
+      "profileIds": [
+        "unit-feature.spell-slot-healing-caster-recovery"
+      ],
+      "taskId": "GH572-CLERIC-BLESSED-HEALER-RUNTIME"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -24883,17 +24981,17 @@
         "unsupportedOrOtherUnits": 76
       },
       {
-        "executableUnitDenominator": 134,
-        "installedUnitDenominator": 134,
+        "executableUnitDenominator": 135,
+        "installedUnitDenominator": 135,
         "kind": "class_feature",
         "label": "Class-feature Units",
-        "profileFactDenominator": 189,
+        "profileFactDenominator": 190,
         "profileSubsetSupportedUnits": 10,
         "selectedIdentityDeferredNonApplicableUnits": 0,
-        "selectedIdentityReplayDenominator": 97,
+        "selectedIdentityReplayDenominator": 98,
         "selectedIdentityReplayGapUnits": 3,
-        "selectedIdentityReplayWitnessUnits": 94,
-        "supportedProfileUnits": 122,
+        "selectedIdentityReplayWitnessUnits": 95,
+        "supportedProfileUnits": 123,
         "unsupportedOrOtherUnits": 2
       }
     ]
@@ -28656,6 +28754,78 @@
       ],
       "sourceRecordPath": "packages/surface/content/cleric_disciple_of_life.json",
       "unitId": "cleric_disciple_of_life"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "unit-feature.spell-slot-healing-caster-recovery"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
+        ],
+        "supportedMechanics": [
+          "Life Domain grants Blessed Healer at Cleric level 6.",
+          "A slotted healing spell restores 2 plus the slot level to the caster once when another creature actually regains Hit Points from the spell.",
+          "Prayer of Healing checks the spell recovery after Short Rest benefits."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/character-battle-runtime/src/blessed-healer-sdk-handoff.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH572-CLERIC-BLESSED-HEALER"
+        },
+        {
+          "ownerPath": "packages/character-battle-runtime/src/blessed-healer-sdk-handoff.test.ts",
+          "tag": "selected-identity-replay",
+          "taskId": "GH572-CLERIC-BLESSED-HEALER"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [
+        {
+          "id": "unit-feature.spell-slot-healing-caster-recovery",
+          "profileKind": "passive",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-slot-healing-caster-recovery.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/direct-hit-point-restoration.ts",
+            "packages/character-sheet-runtime/src/healing-rest-benefit.ts"
+          ],
+          "sourceBoundary": "Battle direct restoration and Character Sheet Prayer of Healing settlement consume the actual other-creature Hit Point gain from the spell and the spent Spell Slot level. Each eligible cast offers the caster one recovery through the existing Hit Point transition.",
+          "taskRefs": [
+            "GH572-CLERIC-BLESSED-HEALER-QNT",
+            "GH572-CLERIC-BLESSED-HEALER-RUNTIME"
+          ],
+          "title": "Unit feature restores caster Hit Points after restoring another creature with a Spell Slot",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-slot-healing-caster-recovery-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/blessed-healer.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/healing-rest-benefit.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/cleric_blessed_healer.json",
+      "unitId": "cleric_blessed_healer"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

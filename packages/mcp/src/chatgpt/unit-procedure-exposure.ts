@@ -77,6 +77,7 @@ const UNIT_PROCEDURE_EXPOSURE = {
   selfRestorationAtTurnEnd: boundContinuation(),
   selfBonusActionHealing: tool("heal_self"),
   spellSlotHealingModifier: internal(),
+  spellSlotHealingCasterRecovery: internal(),
   stunningStrike: boundContinuation(),
   tacticalMasterReplacement: boundContinuation(),
   weaponDamageDiceRollChoice: boundContinuation(),
@@ -153,6 +154,8 @@ const SHARED_UNIT_PROCEDURE_EXPOSURE = {
   rogueSteadyAim: UNIT_PROCEDURE_EXPOSURE["rogueSteadyAim"],
   saveDamageReplacement: UNIT_PROCEDURE_EXPOSURE["saveDamageReplacement"],
   spellSlotHealingModifier: UNIT_PROCEDURE_EXPOSURE["spellSlotHealingModifier"],
+  spellSlotHealingCasterRecovery:
+    UNIT_PROCEDURE_EXPOSURE["spellSlotHealingCasterRecovery"],
   stunningStrike: UNIT_PROCEDURE_EXPOSURE["stunningStrike"],
   weaponDamageDiceRollChoice:
     UNIT_PROCEDURE_EXPOSURE["weaponDamageDiceRollChoice"],

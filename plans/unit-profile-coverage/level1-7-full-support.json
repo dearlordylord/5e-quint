@@ -8039,7 +8039,7 @@
   "generatedBy": "scripts/unit-profile-coverage-check.cjs",
   "groups": [
     {
-      "count": 194,
+      "count": 195,
       "description": "An executable Unit profile exists for this strict accounting scope.",
       "status": "supported-profile",
       "unitIds": [
@@ -8077,6 +8077,7 @@
         "chill_touch",
         "chromatic_orb",
         "cleric_ability_score_improvement_l4",
+        "cleric_blessed_healer",
         "cleric_channel_divinity",
         "cleric_disciple_of_life",
         "cleric_divine_order",
@@ -8403,24 +8404,24 @@
       "numerator": 930,
       "percent": "100%",
       "rowsByStatus": {
-        "accepted": 531,
-        "accepted-no-battle-effect": 399
+        "accepted": 532,
+        "accepted-no-battle-effect": 398
       }
     },
     "rulesKernelCoveredProfileJoin": {
-      "denominator": 132,
-      "numerator": 120,
-      "percent": "90.9%"
+      "denominator": 133,
+      "numerator": 121,
+      "percent": "91%"
     },
     "rulesKernelProfileJoin": {
-      "denominator": 132,
-      "numerator": 132,
+      "denominator": 133,
+      "numerator": 133,
       "percent": "100%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 192,
-      "numerator": 154,
-      "percent": "80.2%"
+      "denominator": 193,
+      "numerator": 155,
+      "percent": "80.3%"
     },
     "strictFinalSupport": {
       "denominator": 340,
@@ -8428,13 +8429,13 @@
       "percent": "100%"
     },
     "strictRuntimeProfileSupport": {
-      "denominator": 309,
-      "numerator": 194,
-      "percent": "62.8%"
+      "denominator": 310,
+      "numerator": 195,
+      "percent": "62.9%"
     },
     "strictTargetClosure": {
-      "denominator": 309,
-      "numerator": 309,
+      "denominator": 310,
+      "numerator": 310,
       "percent": "100%"
     }
   },
@@ -8594,49 +8595,6 @@
           }
         ],
         "unitId": "black_tentacles"
-      },
-      {
-        "inventoryAccounting": [
-          {
-            "battleReadinessClosure": {
-              "kind": "outside-battle-runtime",
-              "owner": "future-owner-before-SDK battle-runtime spell healing rider owner plus selected Life Domain feature admission owner and existing spell Hit Point restoration profiles",
-              "reason": "SRD Blessed Healer triggers immediately after the Cleric casts a spell with a Spell Slot that restores Hit Points to one or more creatures other than the caster, then restores Hit Points to the caster equal to 2 plus that Spell Slot level. Existing spell.hit-point-restoration profiles own Spell Slot spend, target healing facts, and Hit Point restoration for Cure Wounds, Healing Word, Mass Cure Wounds, and Mass Healing Word, and the Disciple of Life spell-slot healing modifier owner adds 2 plus Spell Slot level to each healed target. They do not admit a selected-feature, post-cast self-heal once per qualifying spell cast. A future owner must consume typed Surface facts for the selected Life Domain feature, the existing Spell Slot invocation level, and the resolved healed-target set with at least one non-caster target, then apply caster Hit Point restoration through the shared healing transition without duplicating Spell Slot state, prepared Spell Access, healing target state, caster Hit Point state, subclass selection state, or dispatching on Cleric, Life Domain, Blessed Healer, or healing spell authored identity.",
-              "source": "unit-claim",
-              "state": "recorded"
-            },
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "concept": "Cleric Blessed Healer",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "levelBand": "level-6",
-            "nextAction": "SRD Blessed Healer triggers immediately after the Cleric casts a spell with a Spell Slot that restores Hit Points to one or more creatures other than the caster, then restores Hit Points to the caster equal to 2 plus that Spell Slot level. Existing spell.hit-point-restoration profiles own Spell Slot spend, target healing facts, and Hit Point restoration for Cure Wounds, Healing Word, Mass Cure Wounds, and Mass Healing Word, and the Disciple of Life spell-slot healing modifier owner adds 2 plus Spell Slot level to each healed target. They do not admit a selected-feature, post-cast self-heal once per qualifying spell cast. A future owner must consume typed Surface facts for the selected Life Domain feature, the existing Spell Slot invocation level, and the resolved healed-target set with at least one non-caster target, then apply caster Hit Point restoration through the shared healing transition without duplicating Spell Slot state, prepared Spell Access, healing target state, caster Hit Point state, subclass selection state, or dispatching on Cleric, Life Domain, Blessed Healer, or healing spell authored identity.",
-            "rowId": "srd521:classes:level-6:subclass-feature-grant:cleric_blessed_healer",
-            "rowKind": "subclass-feature-grant",
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "reason": "The SRD row has level-6 SRD pressure, but no Unit matrix row exists yet.",
-        "sourceRows": [
-          {
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "category": "subclass feature",
-            "concept": "Cleric Blessed Healer",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "id": "srd521:classes:level-6:subclass-feature-grant:cleric_blessed_healer",
-            "levelBand": "level-6",
-            "nextAction": "SRD Blessed Healer triggers immediately after the Cleric casts a spell with a Spell Slot that restores Hit Points to one or more creatures other than the caster, then restores Hit Points to the caster equal to 2 plus that Spell Slot level. Existing spell.hit-point-restoration profiles own Spell Slot spend, target healing facts, and Hit Point restoration for Cure Wounds, Healing Word, Mass Cure Wounds, and Mass Healing Word, and the Disciple of Life spell-slot healing modifier owner adds 2 plus Spell Slot level to each healed target. They do not admit a selected-feature, post-cast self-heal once per qualifying spell cast. A future owner must consume typed Surface facts for the selected Life Domain feature, the existing Spell Slot invocation level, and the resolved healed-target set with at least one non-caster target, then apply caster Hit Point restoration through the shared healing transition without duplicating Spell Slot state, prepared Spell Access, healing target state, caster Hit Point state, subclass selection state, or dispatching on Cleric, Life Domain, Blessed Healer, or healing spell authored identity.",
-            "rowKind": "subclass-feature-grant",
-            "source": {
-              "lineEnd": 3008,
-              "lineStart": 3005,
-              "path": ".references/srd-5.2.1/classes.md"
-            },
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "unitId": "cleric_blessed_healer"
       },
       {
         "inventoryAccounting": [
@@ -14155,9 +14113,9 @@
     "denominatorRule": "supported Unit ids with at least one rules-kernel-applicable profile",
     "metrics": {
       "rulesKernelSupportedUnitCoverage": {
-        "denominator": 192,
-        "numerator": 154,
-        "percent": "80.2%"
+        "denominator": 193,
+        "numerator": 155,
+        "percent": "80.3%"
       }
     },
     "units": [
@@ -15160,6 +15118,34 @@
           }
         ],
         "unitId": "cleric_ability_score_improvement_l4"
+      },
+      {
+        "joinStatus": "covered",
+        "profiles": [
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
+                "obligationId": "BATTLE.FEATURE.SLOTTED_SPELL_CASTER_RECOVERY",
+                "runtime": "battle",
+                "status": "covered",
+                "title": "A character with Blessed Healer recovers once when a slotted healing spell restores another creature in Battle"
+              },
+              {
+                "obligationId": "SHEET.SPELL_REST_BENEFIT.CASTER_RECOVERY",
+                "runtime": "character-sheet",
+                "status": "covered",
+                "title": "Prayer of Healing triggers Blessed Healer only from actual spell healing of another recipient"
+              }
+            ],
+            "profileId": "unit-feature.spell-slot-healing-caster-recovery",
+            "profileKind": "passive",
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/spell-slot-healing-caster-recovery.qnt"
+            ]
+          }
+        ],
+        "unitId": "cleric_blessed_healer"
       },
       {
         "joinStatus": "mapped-open",
@@ -19793,18 +19779,18 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 220,
-      "numerator": 220,
+      "denominator": 221,
+      "numerator": 221,
       "percent": "100%"
     },
     "readyRowsByStatus": {
       "not-applicable": 23,
-      "witness-present": 197
+      "witness-present": 198
     },
     "rowsByStatus": {
       "not-applicable": 23,
       "not-required": 89,
-      "witness-present": 197
+      "witness-present": 198
     }
   },
   "sourceArtifacts": {
@@ -21353,7 +21339,7 @@
     "candidateUnitIdsBeforeExclusions": 353,
     "groupsByClaimTag": {
       "profile-subset-supported": 26,
-      "supported-profile": 194,
+      "supported-profile": 195,
       "unsupported-profile": 89
     },
     "groupsByStatus": {
@@ -21363,9 +21349,9 @@
       "closed-later-level-only": 1,
       "closed-outside-battle-runtime-boundary": 38,
       "closed-runtime-detached-table-adjudication": 59,
-      "supported-profile": 194
+      "supported-profile": 195
     },
     "nonSupportedFrontier": 115,
-    "strictDenominator": 309
+    "strictDenominator": 310
   }
 }

@@ -6510,6 +6510,10 @@
               {
                 "unitId": "cleric_preserve_life",
                 "level": 3
+              },
+              {
+                "unitId": "cleric_blessed_healer",
+                "level": 6
               }
             ],
             "provenance": {
@@ -8335,6 +8339,25 @@
               "section": "classes.md#Level 3: Disciple of Life"
             },
             "rulesExcerpt": "# Classes\n## Cleric\n### Cleric Subclass: Life Domain\n#### Level 3: Disciple of Life\n\nWhen a spell you cast with a spell slot restores Hit Points to a creature, that creature regains additional Hit Points on the turn you cast the spell. The additional Hit Points equal 2 plus the spell slot's level."
+          },
+          {
+            "id": "cleric_blessed_healer",
+            "name": "Blessed Healer",
+            "kind": "class_feature",
+            "acquiredAtLevel": 6,
+            "className": "cleric",
+            "mechanics": {
+              "family": "spell_slot_healing_caster_recovery",
+              "amount": {
+                "kind": "flat_plus_spell_slot_level",
+                "flat": 2
+              }
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "classes.md#Level 6: Blessed Healer"
+            },
+            "rulesExcerpt": "# Classes\n## Cleric\n### Cleric Subclass: Life Domain\n#### Level 6: Blessed Healer\n\nThe healing spells you cast on others heal you as well. Immediately after you cast a spell with a spell slot that restores Hit Points to one or more creatures other than yourself, you regain Hit Points equal to 2 plus the spell slot's level."
           },
           {
             "id": "cleric_divine_order",
@@ -110657,6 +110680,10 @@
               {
                 "unitId": "cleric_preserve_life",
                 "level": 3
+              },
+              {
+                "unitId": "cleric_blessed_healer",
+                "level": 6
               }
             ],
             "provenance": {
@@ -113910,6 +113937,13 @@
             },
             {
               "code": "dangling-authored-dependency",
+              "path": "$.units[18].featureGrants[3].unitId",
+              "targetKind": "unit",
+              "targetId": "cleric_blessed_healer",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
               "path": "$.units[19].featureGrants[0].unitId",
               "targetKind": "unit",
               "targetId": "druid_circle_of_the_land_spells",
@@ -115052,6 +115086,13 @@
               "path": "$.units[18].featureGrants[1].unitId",
               "targetKind": "unit",
               "targetId": "cleric_disciple_of_life",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[18].featureGrants[3].unitId",
+              "targetKind": "unit",
+              "targetId": "cleric_blessed_healer",
               "relation": "unit-reference"
             },
             {

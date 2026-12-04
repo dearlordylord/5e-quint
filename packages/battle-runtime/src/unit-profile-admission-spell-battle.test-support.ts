@@ -89,6 +89,8 @@ export function spellBattle(input: {
   readonly extraTargetHp?: number;
   readonly extraTargetMaxHp?: number;
   readonly targetHp?: number;
+  readonly casterHp?: number;
+  readonly casterMaxHp?: number;
   readonly casterConditions?: Parameters<
     typeof characterCreature
   >[0]["conditions"];
@@ -182,6 +184,8 @@ export function spellBattle(input: {
         combatantId: casterId,
         displayName: "Spellcaster",
         initiative: 20,
+        ...optionalProperty("currentHp", input.casterHp),
+        ...optionalProperty("maxHp", input.casterMaxHp),
         spellcasting: {
           spellcastingSource: {
             tag: "classSpellcasting",

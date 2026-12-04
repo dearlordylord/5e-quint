@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "schemaSha256": "11e23197f2bc93eecd2273f654f2263f9ce56e3b2a57c4a6664b7cb407774494",
+  "schemaSha256": "c8e7e81a2ed55bffe8b6d9e638d033838fd6dfe63a3eb69de5f839549de21913",
   "dependencyContractSha256": "6ecb4623b66ef89ea994d4233be1f9cd6717ca2a7b6c1e21383cefa674b23155",
   "cases": [
     {
       "name": "valid published aggregate",
-      "inputSha256": "04f8c7b5bd4c6da257bc16d113e28c823bf491bccaea873f0ccaf60064e1043c",
+      "inputSha256": "8258c613cb1584ed7f2127517079ab629681f0ed7e9f5afebb270d4c21a2d1fd",
       "expected": {
         "tag": "accepted"
       }
@@ -395,7 +395,7 @@
     },
     {
       "name": "all canonical dependency fields are checked",
-      "inputSha256": "38cd39a3426f7c3c2070f8d58c83b5918fea0db91c7f097e7000e027328d4db5",
+      "inputSha256": "2580d4fedbbf14f7f144b19380dabc5592b60db26fee7f99a547069ba40f6408",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -712,6 +712,13 @@
             "path": "$.units[18].featureGrants[1].unitId",
             "targetKind": "unit",
             "targetId": "cleric_disciple_of_life",
+            "relation": "unit-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[18].featureGrants[3].unitId",
+            "targetKind": "unit",
+            "targetId": "cleric_blessed_healer",
             "relation": "unit-reference"
           },
           {
