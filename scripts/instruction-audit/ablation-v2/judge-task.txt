@@ -1,0 +1,3 @@
+Evaluate the submitted implementation using only task.txt, rubric.json, changes.patch and built/runtime.mjs in this directory. The compiled artifact is available for inspection; use focused searches rather than printing it in full. Do not inspect external workspaces, model transcripts, instruction files, Git history or worker notes. Do not run repository-wide tests.
+
+Award maintainability 0-2 and regression-tests 0-2 using rubric.json. Give concise file/line or compiled-function evidence for each score. Return only the JSON object required by the supplied output schema. Do not infer condition labels or use presumed automated-test outcomes.

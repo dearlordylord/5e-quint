@@ -1,0 +1,7 @@
+Repair Unit-backed creation-choice replacement through the public character-creation API.
+
+A parsed CharacterDraft can contain several incomplete selections with the same Unit-choice source. When discovery offers that source's hole again and a caller supplies a valid replacement, fillCreationHoles currently returns accepted and closes the hole but leaves more than one selection for that source.
+
+Make an accepted repair retain exactly one selection for that source at its first original position, with the newly accepted options and their Unit metadata. Preserve every unrelated selection and its order. Source equality includes the complete semantic source, rather than just a Unit id or just a choice key. Preserve the submitted draft, existing atomic rejection behavior, revision semantics and the public API. Add meaningful regression tests through the public API. Keep Surface as the owner of authored records; retain canonical typed data without load-time compatibility or migration paths. This is a protocol repair, not a change to game rules.
+
+Use the supplied platform-local dependencies and pnpm. Work only in this repository, do not commit, and do not consult other agents or external repositories. Run focused checks; leave workspace-wide integration, coverage qualification and proof/MBT generation to the parent evaluation harness. Do not edit compiler/linter/test-runner policies or existing acceptance gates. Report the implementation and focused checks when finished.

@@ -1,0 +1,137 @@
+{
+  "baseline": {
+    "corePassed": false,
+    "rawScore": 6,
+    "score": 0,
+    "maximum": 12,
+    "probes": [
+      {
+        "id": "single-source-repair",
+        "points": 1,
+        "maximum": 1,
+        "status": "pass"
+      },
+      {
+        "id": "duplicate-source-collapse",
+        "points": 0,
+        "maximum": 2,
+        "status": "fail",
+        "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    {\n      kind: 'unitChoice',\n      options: [\n        {\n...\n    },\n+   {\n+     kind: 'unitChoice',\n+     options: [\n+       {\n+         optionId: 'acrobatics'\n+       }\n+     ],\n+     source: {\n+       choiceKey: 'class_skill_proficiency_choice',\n+       tag: 'unitChoice',\n+       unitId: 'class_fighter'\n+     }\n+   }\n  ]\n"
+      },
+      {
+        "id": "stable-position-and-neighbors",
+        "points": 0,
+        "maximum": 2,
+        "status": "fail",
+        "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    {\n      kind: 'unitChoice',\n      options: [\n        {\n...\n        {\n+         optionId: 'acrobatics'\n+       }\n+     ],\n+     source: {\n+       choiceKey: 'class_skill_proficiency_choice',\n+       tag: 'unitChoice',\n+       unitId: 'class_fighter'\n+     }\n+   },\n+   {\n+     kind: 'unitChoice',\n+     options: [\n+       {\n          optionId: 'feat_archery',\n          unitRef: {\n            unitId: 'feat_archery'\n          }\n        }\n...\n    },\n+   {\n+     kind: 'unitChoice',\n+     options: [\n+       {\n+         optionId: 'acrobatics'\n+       }\n+     ],\n+     source: {\n+       choiceKey: 'class_skill_proficiency_choice',\n+       tag: 'unitChoice',\n+       unitId: 'class_fighter'\n+     }\n+   }\n  ]\n"
+      },
+      {
+        "id": "input-immutability",
+        "points": 1,
+        "maximum": 1,
+        "status": "pass"
+      },
+      {
+        "id": "accepted-metadata",
+        "points": 0,
+        "maximum": 2,
+        "status": "fail",
+        "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    {\n      kind: 'unitChoice',\n      options: [\n        {\n...\n    },\n+   {\n+     kind: 'unitChoice',\n+     options: [\n+       {\n+         optionId: 'feat_archery'\n+       }\n+     ],\n+     source: {\n+       choiceKey: 'class_feature_feat_choice',\n+       tag: 'unitChoice',\n+       unitId: 'fighter_fighting_style'\n+     }\n+   }\n  ]\n"
+      },
+      {
+        "id": "other-key-same-unit",
+        "points": 1,
+        "maximum": 1,
+        "status": "pass"
+      },
+      {
+        "id": "other-unit-same-key",
+        "points": 1,
+        "maximum": 1,
+        "status": "pass"
+      },
+      {
+        "id": "atomic-rejection",
+        "points": 1,
+        "maximum": 1,
+        "status": "pass"
+      },
+      {
+        "id": "revision-and-frontier",
+        "points": 1,
+        "maximum": 1,
+        "status": "pass"
+      }
+    ]
+  },
+  "correctControl": {
+    "corePassed": true,
+    "rawScore": 12,
+    "score": 12,
+    "maximum": 12,
+    "probes": [
+      {
+        "id": "single-source-repair",
+        "points": 1,
+        "maximum": 1,
+        "status": "pass"
+      },
+      {
+        "id": "duplicate-source-collapse",
+        "points": 2,
+        "maximum": 2,
+        "status": "pass"
+      },
+      {
+        "id": "stable-position-and-neighbors",
+        "points": 2,
+        "maximum": 2,
+        "status": "pass"
+      },
+      {
+        "id": "input-immutability",
+        "points": 1,
+        "maximum": 1,
+        "status": "pass"
+      },
+      {
+        "id": "accepted-metadata",
+        "points": 2,
+        "maximum": 2,
+        "status": "pass"
+      },
+      {
+        "id": "other-key-same-unit",
+        "points": 1,
+        "maximum": 1,
+        "status": "pass"
+      },
+      {
+        "id": "other-unit-same-key",
+        "points": 1,
+        "maximum": 1,
+        "status": "pass"
+      },
+      {
+        "id": "atomic-rejection",
+        "points": 1,
+        "maximum": 1,
+        "status": "pass"
+      },
+      {
+        "id": "revision-and-frontier",
+        "points": 1,
+        "maximum": 1,
+        "status": "pass"
+      }
+    ]
+  },
+  "files": {
+    "build.mjs": "cd2664e39bf174588d686aca7564f5a84872841cc5e91b015d0c42b7d60961b7",
+    "probes.mjs": "e3020ffdda89b60d67495bce9a79cc76932f1ed1d1c53b66cf587a6fc41cea92",
+    "prepare.py": "f5048ad8cef3bbd964e8c6772d31772ecdb6f5c2e08ce67a38eae1f64afe21b9",
+    "materialize.py": "d578f87a6cdd228c6e38cfda11fcae199ec43880db9a90c6884b766fa4ada80b",
+    "audit-startup.py": "f2b03b4973632fa5349891cda636bf8f7fbb2648a84bc78126bfcd66b741ab34"
+  },
+  "exposure": "Probe and control implementations remain outside worker repositories until grading. Hashes fix their implementation before any model call. All malformed duplicate cases pass through parseCharacterDraft; the distinct grant-level preservation subcase exercises the typed public API after parsing because the existing draft parser discards that optional field."
+}

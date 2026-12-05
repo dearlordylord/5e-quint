@@ -57,7 +57,7 @@
     "job": 145763137769,
     "head": "8fff04dadc1137cfdca9071540b20b9dc6ff18e9",
     "failure": "CI single-run TypeScript parser supplied the existing on-disk app AST to lintText, causing simple-import-sort range errors.",
-    "reproduction": "CI=true node --test --test-name-pattern=live-workspace-app (same focused test name regex as recorded command output)",
+    "reproduction": "CI=true node --test --test-name-pattern='live workspace lint.*packages/app' scripts/eslint-rules/type-safety.test.mjs",
     "fix": "Write all uniquely named on-disk probes before linting; preserve the representative basename and real directory policy. lintFiles uses matching source/AST and removes fixtures in finally.",
     "passingControl": "CI=true full 68-test self-test, with no lint rules disabled."
   },
