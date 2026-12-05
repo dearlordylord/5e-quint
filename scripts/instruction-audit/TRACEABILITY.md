@@ -65,6 +65,17 @@ prompt's upper bound, not observed unbounded retries. Actual injection,
 per-file exposure, judge access and exact blind packets are linked in that
 report. These results do not close the outstanding enforce-before-prune work.
 
+The [root clause index](root-claim-index.json) binds 118 located source units
+to exact UTF-8 byte spans in the original root. It accounts for every
+non-heading source line, not necessarily every independent semantic claim.
+Ninety-four judgment clauses are removed after both fixed retention decisions;
+four verified code restatements are also removed. The live root falls from
+12,891 bytes to about 2.3 KB. Nineteen mechanical units and one previously
+misclassified caller-protocol unit remain pending splitting, enforcement and
+scope review. This intermediate root is not tested C and is not a qualified
+final instruction set. Original source offsets and unresolved statuses remain
+visible rather than declaring those parent claims complete.
+
 A second completed family removes 32 generated coverage reports: 13,472,197
 tracked Markdown bytes. Their structured records and renderers remain canonical.
 The two existing coverage gates now compare complete sorted SHA-256 receipts
