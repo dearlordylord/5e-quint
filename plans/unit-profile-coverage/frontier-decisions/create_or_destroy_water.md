@@ -61,7 +61,7 @@
   `plans/unit-profile-coverage/unit-evidence.jsonl`, and
   `plans/unit-profile-coverage/task-claims.jsonl` have no
   `create_or_destroy_water` rows.
-- `plans/unit-profile-coverage/LEVEL1_FULL_SUPPORT.md` lists
+- `plans/unit-profile-coverage/level1-full-support.json` lists
   `create_or_destroy_water` under No Matrix SRD Pressure, outside the strict
   executable denominator.
 - The existing `fog_cloud` Unit is installed and subset-supported through

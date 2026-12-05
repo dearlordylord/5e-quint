@@ -23,3 +23,11 @@ Together, the two elapsed median differences are about 1.45 seconds. That is a s
 This run adds no mandatory CI stage. Existing production coverage runs the five new creation tests, and the existing QNT owner runs the new deterministic assertion. The MBT keeps its existing trace budget and now prints an explicit replayable seed.
 
 Raw work counts, command exit codes, child CPU and elapsed samples are in [check-cost-current-samples.json](check-cost-current-samples.json). The rerunnable measurement script is [benchmark-check-cost.py](benchmark-check-cost.py). Early harness preflights are recorded separately and were not performance samples.
+
+The generated-report migration separately measured only exact output comparison
+for 32 cached reports (13.47 MB), using five alternating pairs. Median wall time
+was 52.13 ms for reading/comparing Markdown and 39.81 ms for computing/checking
+receipts; ranges overlap (28.41–59.40 and 30.52–48.43 ms). Median process CPU was
+36.83 and 34.13 ms. This excludes rendering, source scans, self-tests and lock
+waits; it establishes no whole-check speedup. [Samples](generated-report-comparison-cost.json)
+and the [comparison script](benchmark-generated-reports.cjs) retain the method.

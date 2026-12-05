@@ -137,7 +137,7 @@ On the audited SHA, direct `jq` inspection of
 
 The current checked-in support report independently names 399/399 as its final
 Unit denominator
-([`LEVEL1_9_FULL_SUPPORT.md`](../../plans/unit-profile-coverage/LEVEL1_9_FULL_SUPPORT.md#L14-L28)).
+([`LEVEL1_9_FULL_SUPPORT.md`](../../plans/unit-profile-coverage/level1-9-full-support.json)).
 That is useful lower-layer evidence but is not Static Mechanics Admission; the
 report itself warns that its accounting views do not substitute for other
 claims (lines 28–34).
@@ -186,9 +186,9 @@ scripts check QNT inventory, proof closure, proof harness behavior, lane
 separation, and the full proof command
 ([`package.json`](../../package.json#L26-L40)). The current rules-kernel report
 contains 147 obligations, with 139 covered and two still needing QNT owners
-([`REPORT.md`](../../plans/rules-kernel-coverage/REPORT.md#L7-L29)). Those two
+([`REPORT.md`](../../plans/rules-kernel-coverage/matrix.json)). Those two
 are precisely Insect Plague and Cloudkill
-([`REPORT.md`](../../plans/rules-kernel-coverage/REPORT.md#L33-L41)).
+([`REPORT.md`](../../plans/rules-kernel-coverage/matrix.json)).
 
 What is absent is the #31 relation that derives the eligible denominator from
 the generated Slice and proves, role by role, that every runtime-bearing QNT

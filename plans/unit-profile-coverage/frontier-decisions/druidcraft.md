@@ -52,7 +52,7 @@
 - `packages/surface/content/class_druid.*` references `druidcraft` only as
   cantrip Spell Access source data, not as an authored/admitted Druidcraft
   UnitRecord.
-- `plans/unit-profile-coverage/LEVEL1_FULL_SUPPORT.md` lists `druidcraft` under
+- `plans/unit-profile-coverage/level1-full-support.json` lists `druidcraft` under
   No Matrix SRD Pressure, outside the strict executable denominator.
 
 ## Owner Classification

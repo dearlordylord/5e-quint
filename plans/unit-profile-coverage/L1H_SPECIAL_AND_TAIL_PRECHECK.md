@@ -6,9 +6,9 @@ this precheck.
 
 ## Source Artifacts
 
-- `plans/unit-profile-coverage/LEVEL1_FULL_SUPPORT.md`
 - `plans/unit-profile-coverage/level1-full-support.json`
-- `plans/unit-profile-coverage/UNIT_REPORT.md`
+- `plans/unit-profile-coverage/level1-full-support.json`
+- `plans/unit-profile-coverage/unit-matrix.json`
 - `plans/unit-profile-coverage/unit-matrix.json`
 - `plans/unit-profile-coverage/unit-evidence.jsonl`
 - historical D/G/E/F/H loop run artifacts; the standalone top-level plan files

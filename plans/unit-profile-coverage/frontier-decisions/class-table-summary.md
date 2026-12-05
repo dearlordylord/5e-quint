@@ -30,8 +30,8 @@
   - `plans/unit-profile-coverage/srd-unit-inventory.json`
   - `plans/unit-profile-coverage/unit-matrix.json`
   - `plans/unit-profile-coverage/level1-full-support.json`
-  - `plans/unit-profile-coverage/LEVEL1_FULL_SUPPORT.md`
-  - `plans/unit-profile-coverage/SRD_UNIT_INVENTORY.md`
+  - `plans/unit-profile-coverage/level1-full-support.json`
+  - `plans/unit-profile-coverage/srd-unit-inventory.json`
   - `scripts/srd-unit-inventory.cjs`
 - Current states:
   - `surface.state`: `outside-surface-runtime-mechanics` for all 12 rows.
@@ -88,6 +88,6 @@ none
 
 ## Verification
 
-- RAW/source files read: `.references/srd-5.2.1/character-creation.md`, all 12 files under `.references/srd-5.2.1/Classes/`, `UBIQUITOUS_LANGUAGE.md`, `packages/character-creation-runtime/VOCABULARY.md`, `plans/unit-profile-coverage/srd-unit-inventory.json`, `plans/unit-profile-coverage/unit-matrix.json`, `plans/unit-profile-coverage/level1-full-support.json`, `plans/unit-profile-coverage/LEVEL1_FULL_SUPPORT.md`, `plans/unit-profile-coverage/SRD_UNIT_INVENTORY.md`, `scripts/srd-unit-inventory.cjs`, `packages/surface/src/surface/character-creation-readers.ts`, `packages/character-creation-runtime/src/support-gates.ts`, and `packages/character-creation-runtime/src/finalization.ts`.
+- RAW/source files read: `.references/srd-5.2.1/character-creation.md`, all 12 files under `.references/srd-5.2.1/Classes/`, `UBIQUITOUS_LANGUAGE.md`, `packages/character-creation-runtime/VOCABULARY.md`, `plans/unit-profile-coverage/srd-unit-inventory.json`, `plans/unit-profile-coverage/unit-matrix.json`, `plans/unit-profile-coverage/level1-full-support.json`, `plans/unit-profile-coverage/level1-full-support.json`, `plans/unit-profile-coverage/srd-unit-inventory.json`, `scripts/srd-unit-inventory.cjs`, `packages/surface/src/surface/character-creation-readers.ts`, `packages/character-creation-runtime/src/support-gates.ts`, and `packages/character-creation-runtime/src/finalization.ts`.
 - Coverage verification: `pnpm unit-profile-coverage:check`.
 - MBT: not run; this decision artifact changes no promoted runtime behavior.

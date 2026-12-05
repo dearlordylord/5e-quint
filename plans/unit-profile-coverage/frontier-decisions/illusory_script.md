@@ -25,7 +25,7 @@ generated results are pending regeneration and the owner checks.
   `accepted-no-battle-effect`.
 - The [Unit matrix](../unit-matrix.json) records the installed spell's
   `unsupported-profile` disposition from the [Unit claims](../unit-claims.jsonl).
-  The [Level 1 support report](../LEVEL1_FULL_SUPPORT.md) accounts for its
+  The [Level 1 support report](../level1-full-support.json) accounts for its
   `outside-runtime-presentation-exploration` closure as
   `closed-runtime-detached-table-adjudication`.
 

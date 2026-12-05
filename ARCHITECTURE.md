@@ -136,7 +136,7 @@ Coverage and accounting live in two registries:
 - `plans/unit-profile-coverage/` — authored Unit/profile support breadth,
   with the join view to rules-kernel coverage in
   `plans/rules-kernel-coverage/profile-obligations.jsonl`. The end-to-end
-  gate is `plans/unit-profile-coverage/ULTRA_GOLDEN_GATE.md`.
+  gate is `plans/unit-profile-coverage/ultra-golden-gate.json`.
 
 Generator readiness is a separate axis from parity. A QNT owner that is shaped
 as semantic core (suitable input for a future QNT-to-Rust generator) is

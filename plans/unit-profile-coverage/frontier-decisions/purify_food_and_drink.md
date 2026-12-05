@@ -51,7 +51,7 @@
   `plans/unit-profile-coverage/unit-evidence.jsonl`, and
   `plans/unit-profile-coverage/task-claims.jsonl` have no
   `purify_food_and_drink` rows.
-- `plans/unit-profile-coverage/LEVEL1_FULL_SUPPORT.md` lists
+- `plans/unit-profile-coverage/level1-full-support.json` lists
   `purify_food_and_drink` under No Matrix SRD Pressure, outside the strict
   executable denominator.
 - `packages/surface/src/surface/schema-nonspell.ts` references

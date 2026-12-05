@@ -75,11 +75,11 @@ the control surface for progress.
 - `.references/srd-5.2.1/spells.md`
 - `UBIQUITOUS_LANGUAGE.md`
 - `ASSUMPTIONS.md`
-- `plans/unit-profile-coverage/LEVEL1_FULL_SUPPORT.md`
-- `plans/unit-profile-coverage/LEVEL1_2_FULL_SUPPORT.md`
-- `plans/unit-profile-coverage/LEVEL1_3_FULL_SUPPORT.md`
-- `plans/unit-profile-coverage/LEVEL1_4_FULL_SUPPORT.md`
-- `plans/unit-profile-coverage/LEVEL1_7_MINING_AUDIT.md`
+- `plans/unit-profile-coverage/level1-full-support.json`
+- `plans/unit-profile-coverage/level1-2-full-support.json`
+- `plans/unit-profile-coverage/level1-3-full-support.json`
+- `plans/unit-profile-coverage/level1-4-full-support.json`
+- `plans/unit-profile-coverage/level1-7-mining-audit.json`
 - `plans/unit-profile-coverage/unit-claims.jsonl`
 - `plans/unit-profile-coverage/unit-evidence.jsonl`
 - `plans/unit-profile-coverage/character-creation-owner-evidence.json`

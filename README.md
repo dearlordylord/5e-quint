@@ -6,7 +6,7 @@ An executable, formally specified implementation of D&D 5e SRD 5.2.1 rules
 for character creation, progression, character sheets, and combat.
 
 Supports every SRD class and its abilities through
-[level 10](plans/unit-profile-coverage/LEVEL1_10_FULL_SUPPORT.md), within the
+[level 10](plans/unit-profile-coverage/level1-10-full-support.json), within the
 documented runtime and table-adjudication boundaries.
 
 The [shipped SRD catalog](plans/unit-profile-coverage/README.md#collection-boundaries)

@@ -32,6 +32,7 @@ function writeFile(filePath, text) {
 }
 
 function runSelfTest() {
+  require("./generated-markdown-snapshots.test.cjs").runSelfTest();
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "rules-kernel-coverage-"));
   writeFile(
     path.join(root, ".ralph", "ignored.md"),

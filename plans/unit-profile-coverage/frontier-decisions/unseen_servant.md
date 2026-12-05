@@ -73,7 +73,7 @@
   `plans/unit-profile-coverage/unit-evidence.jsonl`, and
   `plans/unit-profile-coverage/task-claims.jsonl` have no `unseen_servant`
   rows.
-- `plans/unit-profile-coverage/LEVEL1_FULL_SUPPORT.md` lists
+- `plans/unit-profile-coverage/level1-full-support.json` lists
   `unseen_servant` under No Matrix SRD Pressure, outside the strict executable
   denominator, and this task adopts this decision artifact for that row.
 - `packages/battle-runtime/README.md:3` through

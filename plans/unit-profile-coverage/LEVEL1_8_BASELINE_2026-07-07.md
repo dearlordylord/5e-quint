@@ -49,9 +49,9 @@ Base check:
 Missing generated scopes at baseline:
 
 - `plans/unit-profile-coverage/level1-7-full-support.json`
-- `plans/unit-profile-coverage/LEVEL1_7_FULL_SUPPORT.md`
+- `plans/unit-profile-coverage/level1-7-full-support.json`
 - `plans/unit-profile-coverage/level1-8-full-support.json`
-- `plans/unit-profile-coverage/LEVEL1_8_FULL_SUPPORT.md`
+- `plans/unit-profile-coverage/level1-8-full-support.json`
 
 ## Verification
 

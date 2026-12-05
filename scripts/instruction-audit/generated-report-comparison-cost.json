@@ -1,0 +1,71 @@
+{
+  "scope": "Only the exact rendered-output comparison, not report generation, source scanning, lock waits, self-tests or the complete public checks. Same process, cached input strings, warm filesystem, five alternating pairs, original 32 committed UTF-8 reports. Before uses the original real writeOrCompare; after uses current aggregate receipt implementation. No whole-check latency claim.",
+  "reportCount": 32,
+  "bytes": 13472197,
+  "node": "v24.20.0",
+  "platform": "linux",
+  "arch": "arm64",
+  "samples": [
+    {
+      "pair": 1,
+      "mode": "before",
+      "wallMilliseconds": 55.30231799999996,
+      "cpuMilliseconds": 50.006
+    },
+    {
+      "pair": 1,
+      "mode": "after",
+      "wallMilliseconds": 35.30064600000003,
+      "cpuMilliseconds": 33.562
+    },
+    {
+      "pair": 2,
+      "mode": "after",
+      "wallMilliseconds": 48.42810600000007,
+      "cpuMilliseconds": 35.867
+    },
+    {
+      "pair": 2,
+      "mode": "before",
+      "wallMilliseconds": 59.39542700000004,
+      "cpuMilliseconds": 47.555
+    },
+    {
+      "pair": 3,
+      "mode": "before",
+      "wallMilliseconds": 52.13450599999999,
+      "cpuMilliseconds": 36.829
+    },
+    {
+      "pair": 3,
+      "mode": "after",
+      "wallMilliseconds": 39.80567600000006,
+      "cpuMilliseconds": 34.126
+    },
+    {
+      "pair": 4,
+      "mode": "after",
+      "wallMilliseconds": 39.844967,
+      "cpuMilliseconds": 36.589
+    },
+    {
+      "pair": 4,
+      "mode": "before",
+      "wallMilliseconds": 31.744163999999955,
+      "cpuMilliseconds": 28.589
+    },
+    {
+      "pair": 5,
+      "mode": "before",
+      "wallMilliseconds": 28.414434999999912,
+      "cpuMilliseconds": 28.268
+    },
+    {
+      "pair": 5,
+      "mode": "after",
+      "wallMilliseconds": 30.518614999999954,
+      "cpuMilliseconds": 28.059
+    }
+  ],
+  "implementation": "benchmark-generated-reports.cjs reproduces this comparison with checkout paths supplied as arguments."
+}

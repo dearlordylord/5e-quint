@@ -4,6 +4,9 @@ const fs = require("node:fs");
 const path = require("node:path");
 const ts = require("typescript");
 const {
+  createGeneratedMarkdownSnapshots,
+} = require("./generated-markdown-snapshots.cjs");
+const {
   battleFrontierClassifications,
   battleFrontierSubjects,
   coveragePaths,
@@ -3208,6 +3211,19 @@ async function main() {
     process.exitCode = 1;
     return;
   }
+  const markdown = createGeneratedMarkdownSnapshots({
+    root,
+    receiptPath: path.join(
+      path.dirname(paths.report),
+      "generated-reports.sha256",
+    ),
+    write,
+    render: process.argv.includes("--render-reports"),
+  });
+  markdown.record(
+    paths.report,
+    await formatGeneratedOutput(paths.report, result.report),
+  );
   const outputIssues = [
     ...compareOrWrite(
       root,
@@ -3218,12 +3234,7 @@ async function main() {
         `${JSON.stringify(result.matrix, null, 2)}\n`,
       ),
     ),
-    ...compareOrWrite(
-      root,
-      write,
-      paths.report,
-      await formatGeneratedOutput(paths.report, result.report),
-    ),
+    ...markdown.finish(),
   ];
   if (outputIssues.length > 0) {
     for (const issue of outputIssues) {

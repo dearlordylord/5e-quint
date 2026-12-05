@@ -224,8 +224,8 @@ A `SupportProfile` proves an authored shape matches an implemented procedure.
 It is an admission value, not another authored DSL, status label, or stored state.
 Its type/parser own the executable inventory.
 
-- [Unit report](../../plans/unit-profile-coverage/UNIT_REPORT.md): authored breadth.
-- [Rules-kernel report](../../plans/rules-kernel-coverage/REPORT.md): obligations and parity.
+- [Unit report](../../plans/unit-profile-coverage/unit-matrix.json): authored breadth.
+- [Rules-kernel report](../../plans/rules-kernel-coverage/matrix.json): obligations and parity.
 - Focused tests beside each owner: admission and replay evidence.
 
 When widening behavior, update the owner, registry, and QNT/runtime evidence

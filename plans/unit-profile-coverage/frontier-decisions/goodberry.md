@@ -51,7 +51,7 @@
   `plans/unit-profile-coverage/profiles.jsonl`,
   `plans/unit-profile-coverage/unit-evidence.jsonl`, and
   `plans/unit-profile-coverage/task-claims.jsonl` have no `goodberry` rows.
-- `plans/unit-profile-coverage/LEVEL1_FULL_SUPPORT.md` lists `goodberry` under
+- `plans/unit-profile-coverage/level1-full-support.json` lists `goodberry` under
   No Matrix SRD Pressure, outside the strict executable denominator.
 - `packages/character-sheet-runtime/README.md:14` through
   `packages/character-sheet-runtime/README.md:66` list current Character Sheet

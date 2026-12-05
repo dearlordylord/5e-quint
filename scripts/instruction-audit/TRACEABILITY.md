@@ -41,6 +41,16 @@ Its 28 destinations remain reviewable; this is one completed document, not the
 whole repository audit. [Exposure evidence](ablation-v2/TASK-1-EXPOSURE.md)
 separates injected text, returned file content and paths without direct reads.
 
+A second completed family removes 32 generated coverage reports: 13,472,197
+tracked Markdown bytes. Their structured records and renderers remain canonical.
+The two existing coverage gates now compare complete sorted SHA-256 receipts
+instead of retaining the generated Markdown. Receipts were seeded from committed
+blobs before either renderer ran; both public gates reproduced them exactly.
+On-demand rendering after removal also reproduced all 32 original byte hashes.
+[Per-report destinations and evidence](generated-report-migration.json) include
+that limit: rendering a statement does not prove its runtime semantics. This
+removal is reproducible-projection cleanup, not closure of every semantic claim.
+
 The existing inventory gate also rejects missing or mismatched installed pnpm
 lock metadata. A [real stale-installation control](installed-lockfile-probe.json)
 reproduces the rc.112 dependency error discovered during this recovery. Checks

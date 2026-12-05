@@ -84,7 +84,7 @@ adjudication.
   `plans/unit-profile-coverage/profiles.jsonl`,
   `plans/unit-profile-coverage/unit-evidence.jsonl`, and
   `plans/unit-profile-coverage/task-claims.jsonl` have no `thaumaturgy` rows.
-- `plans/unit-profile-coverage/LEVEL1_FULL_SUPPORT.md` lists `thaumaturgy`
+- `plans/unit-profile-coverage/level1-full-support.json` lists `thaumaturgy`
   under No Matrix SRD Pressure, outside the strict executable denominator.
 
 ## Owner Classification

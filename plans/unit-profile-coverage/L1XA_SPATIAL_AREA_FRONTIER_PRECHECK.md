@@ -10,8 +10,8 @@ generated reports.
 
 ## Source Artifacts Checked
 
-- `plans/unit-profile-coverage/LEVEL1_FULL_SUPPORT.md`
-- `plans/unit-profile-coverage/UNIT_REPORT.md`
+- `plans/unit-profile-coverage/level1-full-support.json`
+- `plans/unit-profile-coverage/unit-matrix.json`
 - `plans/unit-profile-coverage/unit-claims.jsonl`
 - `plans/unit-profile-coverage/unit-evidence.jsonl`
 - `packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts`

@@ -99,7 +99,7 @@ lines 92–130 and 175–217, and
 lines 750–789 and 882–911, use the same all-gold path and resolve a Longsword hit.
 That proves the path exists; it does not cover every bundle or mixed-gold branch.
 
-The [level-support gate](../../plans/unit-profile-coverage/LEVEL1_10_FULL_SUPPORT.md),
+The [level-support gate](../../plans/unit-profile-coverage/level1-10-full-support.json),
 lines 58–69, combines four lower-level closure/readiness checks. Its equipment
 readiness rows at lines 84–89 check that concrete references resolve, not that
 every named starting item produces an executable loadout. The separate

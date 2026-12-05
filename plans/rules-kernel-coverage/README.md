@@ -378,3 +378,11 @@ reaction x effect` as one state space.
 Model reusable procedure shapes and shallow composition contracts. Surface
 catalog breadth remains deterministic admission/projection coverage. Integrated
 MBT remains selective and high-risk.
+
+Generated Markdown is an on-demand view of the structured records.
+`generated-reports.sha256` retains the exact rendering check, including report
+membership. To render the ignored reports at their original paths:
+
+```sh
+node scripts/rules-kernel-coverage-check.cjs --render-reports
+```

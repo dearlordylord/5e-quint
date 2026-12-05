@@ -235,6 +235,156 @@
       "ordinaryGate": "Existing character-creation-runtime production tests in the CI coverage shard; no new mandatory stage.",
       "disposition": "Enforced before deleting the redundant explanatory diagram.",
       "parentResidual": "Does not enforce every future domain-state ownership decision or all persisted schemas."
+    },
+    {
+      "id": "generated-report-fidelity",
+      "classification": "mechanically-enforceable",
+      "requirement": "The complete generated report set and every rendered UTF-8 byte must remain in sync with the committed expected outputs.",
+      "sources": [
+        {
+          "path": "plans/unit-profile-coverage/UNIT_REPORT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/SRD_UNIT_INVENTORY.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_FULL_SUPPORT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_2_FULL_SUPPORT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_2_QNT_MBT_JOIN.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_2_ULTRA_GOLDEN_SUMMARY.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/SPELL_PROCEDURE_MBT_EVIDENCE_GATE.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/FEATURE_PROCEDURE_MBT_EVIDENCE_GATE.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_3_FULL_SUPPORT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_4_FULL_SUPPORT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_5_FULL_SUPPORT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_6_FULL_SUPPORT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_7_FULL_SUPPORT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_8_FULL_SUPPORT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_9_FULL_SUPPORT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_10_FULL_SUPPORT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_7_MINING_AUDIT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_8_MINING_AUDIT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_9_MINING_AUDIT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_10_MINING_AUDIT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_11_MINING_AUDIT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_12_MINING_AUDIT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_13_MINING_AUDIT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_14_MINING_AUDIT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_15_MINING_AUDIT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_16_MINING_AUDIT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_17_MINING_AUDIT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_18_MINING_AUDIT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_19_MINING_AUDIT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_20_MINING_AUDIT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/ULTRA_GOLDEN_GATE.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/rules-kernel-coverage/REPORT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        }
+      ],
+      "scope": "31 Unit profile reports and one Rules Kernel report. Exact rendering and membership only; constant prose in a renderer is not independent runtime-semantic evidence.",
+      "mechanism": [
+        "scripts/generated-markdown-snapshots.cjs",
+        "scripts/unit-profile-coverage-io.cjs:writeOrCompare",
+        "scripts/unit-profile-coverage-check.cjs:main",
+        "scripts/rules-kernel-coverage-check.cjs:main",
+        "plans/unit-profile-coverage/generated-reports.sha256",
+        "plans/rules-kernel-coverage/generated-reports.sha256"
+      ],
+      "negativeControls": [
+        "scripts/generated-markdown-snapshots.test.cjs:missing or corrupted receipt, changed bytes/final newline, missing/renamed/added reports, duplicate paths, and unchanged expected receipt during checks"
+      ],
+      "ordinaryGate": "Existing pnpm unit-profile-coverage:check and pnpm rules-kernel-coverage:check; both existing self-test paths invoke the shared negative controls. No new mandatory stage.",
+      "disposition": "32 generated Markdown projections removed after committed-blob-derived receipts matched independent rendering. On-demand --render-reports reproduces ignored original paths; links use tracked structured owners.",
+      "parentResidual": "Factual/runtime meaning of normative renderer text is not established by output equality; all other corpus claim reconciliation remains open."
     }
   ],
   "stillRequired": [

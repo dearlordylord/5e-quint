@@ -1858,6 +1858,7 @@ function assertMiningAuditClassAccess(root) {
 }
 
 function runSelfTest(root) {
+  require("./generated-markdown-snapshots.test.cjs").runSelfTest();
   assertMiningSourceCompleteness(root);
   assertMiningAuditClassAccess(root);
   const levelTwoBands = characterLevelBands(2);

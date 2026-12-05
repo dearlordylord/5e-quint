@@ -87,7 +87,7 @@ do not add duplicate runtime catalog state.
 
 [Support gates](src/support-gates.ts) own executable admission: class-level
 frontiers, multiclass-entry capabilities, origins, choices, purchases, and
-loadout requirements. Consult the [level-1–10 report](../../plans/unit-profile-coverage/LEVEL1_10_FULL_SUPPORT.md)
+loadout requirements. Consult the [level-1–10 report](../../plans/unit-profile-coverage/level1-10-full-support.json)
 for the product's checked scope and [profile coverage](../../plans/unit-profile-coverage/README.md)
 for authored breadth. Direct creation and subsequent advancement have distinct
 entry paths; do not infer direct-draft support from a product-level claim.

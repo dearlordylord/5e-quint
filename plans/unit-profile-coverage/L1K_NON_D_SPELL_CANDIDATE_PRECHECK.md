@@ -17,7 +17,7 @@ and matrix remain the source of truth for current checker state.
 
 Generated coverage artifacts checked:
 
-- `plans/unit-profile-coverage/UNIT_REPORT.md`: authored Surface records absent
+- `plans/unit-profile-coverage/unit-matrix.json`: authored Surface records absent
   from the installed Unit catalog include 127 SRD spell records with executable
   mechanics.
 - `plans/unit-profile-coverage/unit-matrix.json`: the same 127 spell records

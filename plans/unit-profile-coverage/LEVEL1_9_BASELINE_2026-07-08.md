@@ -24,9 +24,9 @@ Captured at `2026-07-08T03:30:25Z`.
 - Pre-plan `level-9` rows: 0.
 - Pre-plan `spell-level-5` rows: 0.
 - `plans/unit-profile-coverage/level1-9-full-support.json`: absent.
-- `plans/unit-profile-coverage/LEVEL1_9_FULL_SUPPORT.md`: absent.
+- `plans/unit-profile-coverage/level1-9-full-support.json`: absent.
 - `plans/unit-profile-coverage/level1-9-mining-audit.json`: absent.
-- `plans/unit-profile-coverage/LEVEL1_9_MINING_AUDIT.md`: absent.
+- `plans/unit-profile-coverage/level1-9-mining-audit.json`: absent.
 - `plans/unit-profile-coverage/ultra-golden-gate.json` scopes currently stop at `level-1-8`.
 - `plans/unit-profile-coverage/mcp-scenario-evidence.json` required flows currently stop at `level-1-8`.
 

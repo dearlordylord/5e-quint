@@ -18,9 +18,9 @@ rules-kernel obligation, or generated coverage artifact changed.
 - `scripts/level1-full-support-report.cjs`
 - `scripts/unit-profile-coverage-check.cjs`
 - `plans/unit-profile-coverage/srd-unit-inventory.json`
-- `plans/unit-profile-coverage/SRD_UNIT_INVENTORY.md`
+- `plans/unit-profile-coverage/srd-unit-inventory.json`
 - `plans/unit-profile-coverage/level1-2-full-support.json`
-- `plans/unit-profile-coverage/LEVEL1_2_FULL_SUPPORT.md`
+- `plans/unit-profile-coverage/level1-2-full-support.json`
 - `plans/unit-profile-coverage/unit-matrix.json`
 - `plans/unit-profile-coverage/unit-claims.jsonl`
 - `.references/srd-5.2.1/classes.md`

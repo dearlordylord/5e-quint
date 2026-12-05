@@ -53,7 +53,7 @@
   `plans/unit-profile-coverage/unit-evidence.jsonl`, and
   `plans/unit-profile-coverage/task-claims.jsonl` have no `floating_disk`
   rows.
-- `plans/unit-profile-coverage/LEVEL1_FULL_SUPPORT.md` lists `floating_disk`
+- `plans/unit-profile-coverage/level1-full-support.json` lists `floating_disk`
   under No Matrix SRD Pressure, outside the strict executable denominator.
 
 ## Owner Classification

@@ -43,7 +43,7 @@
 - `packages/surface/content/magic_item_hat_of_disguise.*` references the spell
   id in a granted-spell-access payload, but that is not an authored/admitted
   Disguise Self UnitRecord.
-- `plans/unit-profile-coverage/LEVEL1_FULL_SUPPORT.md` lists `disguise_self`
+- `plans/unit-profile-coverage/level1-full-support.json` lists `disguise_self`
   under No Matrix SRD Pressure, outside the strict executable denominator.
 - The strict denominator rule is unique candidate Unit ids joined to executable
   Unit matrix rows, so `disguise_self` is outside the `93`-Unit strict

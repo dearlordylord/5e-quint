@@ -6,7 +6,7 @@ artifact changed.
 
 ## Source Artifacts
 
-- `plans/unit-profile-coverage/UNIT_REPORT.md`
+- `plans/unit-profile-coverage/unit-matrix.json`
 - `plans/unit-profile-coverage/srd-unit-inventory.json`
 - `plans/unit-profile-coverage/unit-claims.jsonl`
 - `UBIQUITOUS_LANGUAGE.md`
