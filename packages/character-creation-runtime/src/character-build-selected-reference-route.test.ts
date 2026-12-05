@@ -23,7 +23,10 @@ import {
 } from "./index.ts";
 
 import { characterBuildResources } from "./finalization.ts";
-import { testProgression } from "./supported-progression-fill.test-support.ts";
+import {
+  constitutionModifierOf,
+  testBuildProgression,
+} from "./supported-progression-fill.test-support.ts";
 
 const catalogResult = buildUnitCatalog({ collections: [srdUnitCollection] });
 if (catalogResult.tag !== "ok") {
@@ -130,7 +133,15 @@ describe("characterBuildSelectedReferencesWithRoute", () => {
       ],
     });
     const resources = characterBuildResources(
-      { ...build, progression: testProgression(unitLibrary, druid, 6) },
+      {
+        ...build,
+        progression: testBuildProgression({
+          unitLibrary,
+          classUnitId: druid,
+          classLevel: 6,
+          constitutionModifierAtGain: constitutionModifierOf(build),
+        }),
+      },
       unitLibrary,
     );
 
