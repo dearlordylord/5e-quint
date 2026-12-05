@@ -41,12 +41,9 @@ Target SDKs. npm MCP delivery is also separate from
 2. Bump both distribution manifests to the same SemVer version for a release.
    Use `alpha.N`, `beta.N`, or `rc.N` suffixes for prereleases. Document the
    consumer-visible change in [release notes](../../distribution/CHANGELOG.md).
-3. Run `pnpm check:distribution`. This builds both packages, packs them, checks
-   the file allowlist and notices, installs the tarballs outside the workspace,
-   compiles a TypeScript consumer, imports the SDK at runtime, and initializes
-   the packaged MCP through stdio and creates a Play Session.
+3. Run `pnpm check:distribution`.
 4. Review affected RAW/provenance, domain language, architecture/connascence,
-   and code quality according to the [review rules](../../.claude/review-rules.md).
+   and code quality.
    Fix findings and recheck affected behavior until no reasonable findings
    remain. Packaging changes do not authorize changes to rules semantics.
 5. Run `pnpm quality:milestone` on the stable integration revision. Existing

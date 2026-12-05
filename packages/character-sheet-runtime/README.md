@@ -122,6 +122,5 @@ checks; [package scripts](package.json) separate ordinary tests from MBT.
 New reducer semantics must extend a
 [rules-kernel semantic obligation](../../plans/rules-kernel-coverage/) and
 connect QNT ownership to production TypeScript through MBT or deterministic QNT
-replay. Follow the [QNT/MBT execution policy](../../docs/agents/QNT-MBT.md) for
-those checks and the [repository verification policy](../../CLAUDE.md) for
-broad gates and reviewer convergence.
+replay. Direct proof/MBT commands use the [shared lock wrapper](../../scripts/with-mbt-lock.sh);
+the [integration plan](../../scripts/quality-milestone-plan.cjs) owns broad gates.

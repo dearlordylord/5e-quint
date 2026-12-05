@@ -2,6 +2,7 @@ import js from "@eslint/js";
 import globals from "globals";
 import prettierConfig from "eslint-config-prettier";
 import tseslint from "typescript-eslint";
+import conditionalAssignment from "./scripts/eslint-rules/conditional-assignment.mjs";
 import explicitCallResults from "./scripts/eslint-rules/explicit-call-results.mjs";
 
 import appConfig from "./packages/app/eslint.config.mjs";
@@ -10,6 +11,13 @@ import surfaceConfig from "./packages/surface/eslint.config.mjs";
 
 const TYPESCRIPT_FILES = ["**/*.ts", "**/*.tsx", "**/*.mts", "**/*.cts"];
 const JAVASCRIPT_FILES = ["**/*.js", "**/*.mjs", "**/*.cjs"];
+
+const dnd = {
+  rules: {
+    ...explicitCallResults.rules,
+    "conditional-assignment": conditionalAssignment,
+  },
+};
 
 const doubleAssertionSelector = {
   selector: "TSAsExpression > TSAsExpression",
@@ -37,6 +45,10 @@ export default [
       "**/coverage/**",
       "**/*.gen.*",
       ".output/**",
+      ".audit/**",
+      ".artifacts/**",
+      ".scratch/**",
+      ".agents/skills/**",
       ".quint-cache/**",
       ".references/**",
       "scripts/raw-swarm/out/**",
@@ -68,7 +80,9 @@ export default [
         tsconfigRootDir: import.meta.dirname,
       },
     },
+    plugins: { dnd },
     rules: {
+      "dnd/conditional-assignment": "error",
       "@typescript-eslint/no-unused-vars": [
         "error",
         { ignoreRestSiblings: true },
@@ -103,7 +117,6 @@ export default [
       "packages/battle-runtime/src/battle-reducer/willing-target-save-gate.ts",
     ],
     languageOptions: { parserOptions: { projectService: true } },
-    plugins: { dnd: explicitCallResults },
     rules: { "dnd/explicit-call-results": "error" },
   },
   {

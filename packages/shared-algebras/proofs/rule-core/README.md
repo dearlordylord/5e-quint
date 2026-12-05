@@ -423,16 +423,14 @@ while keeping feature facts projection-shaped and Surface-free.
 
 ## QCORE10: Spell Procedure Profiles
 
+Executable details: [Spell Slot expenditure](spell-slot-expenditure.qnt) and
+[object Hit Point damage](spell-object-hit-point-damage-core.qnt).
+
 `spell-save-gate.qnt` models the reusable spell Saving Throw gate atom:
 Saving Throw success/failure is represented as a typed branch, failure effects
 and success effects are explicit branch facts, and save-gated damage resolves
 to full damage, half damage rounded down, or no damage without naming authored
 spells.
-
-`spell-slot-expenditure.qnt` models the reusable Spell Slot expenditure atom:
-slotless casting leaves the ledger unchanged, leveled casting spends one
-matching available Spell Slot, and a second Spell Slot expenditure on the same
-turn is rejected.
 
 `spell-invocation-resource-core.qnt` models the Spell Invocation resource core:
 Magic Action or Bonus Action cost, Spell Slot expenditure through the reusable
@@ -465,10 +463,6 @@ policy.
 `spell-independent-attack-sequence-core.qnt` projects independent spell attack
 sequence profiles into Damage Type, object-target support, attack counts, and
 needs-targets/needs-attack-roll/needs-damage-roll/complete step states.
-
-`spell-object-hit-point-damage-core.qnt` models object Hit Point damage:
-Damage Threshold blocking, full-damage application when the threshold is met,
-Hit Point clamping at 0, and destruction at 0 Hit Points.
 
 `spell-hit-point-restoration-core.qnt` projects direct spell Hit Point
 restoration facts: a restoration-specific profile union, healing dice by
@@ -536,11 +530,6 @@ Scope:
   turn-start Temporary Hit Points, once-per-turn reset, one-round Shield expiry,
   and timed duration ticking without importing authored Spell Definition
   records;
-- object Hit Point damage facts live in
-  `spell-object-hit-point-damage-core.qnt`; they project Damage Threshold
-  blocking, whole-instance damage once the threshold is met, Hit Point
-  clamping at 0, and destruction at 0 Hit Points without importing authored
-  Spell Definition records;
 - direct Hit Point restoration facts for Healing Word, Cure Wounds, Mass
   Healing Word, and Mass Cure Wounds live in
   `spell-hit-point-restoration-core.qnt`; they use a restoration-specific

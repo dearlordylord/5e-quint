@@ -199,14 +199,11 @@ author prompt names only the operations and declaration imports needed for its
 role. The complete transcript, replay evidence, findings, and retained review
 results remain the authorities.
 
-The [consumer distribution module](sdk-player/consumer-distribution.ts) owns
-its reviewed declaration manifest, required roots, forbidden paths, and caps.
-The emitter retains the complete compiler dependency closure from its explicit
-public and compiler-entry roots, removing other implementation declarations.
-Deterministic verification checks exact-manifest acceptance and cap boundaries.
-Changing a bound, admitted path, or declaration content requires a measured
-graph and review; reproduce the manifest with the clean-consumer distribution
-test.
+The [consumer distribution owner](sdk-player/consumer-distribution.ts) defines
+and checks the declaration manifest, required roots, forbidden paths, and caps.
+The [clean-consumer distribution checks](sdk-player/consumer-distribution.test.ts)
+exercise that boundary. Changes to admitted declarations or bounds require a
+remeasured, reviewed manifest.
 
 The [declaration cache](sdk-player/declaration-cache.ts) stores only successful
 strict emissions admitted by the owning consumer distribution module. Its
@@ -606,18 +603,6 @@ reporting normalizes the one player invocation by both continuations and
 canonical SDK calls.
 `evidence/supervisor-timings.jsonl` separates continuation typechecking,
 prior-call verification/replay, new SDK execution, and evidence writes.
-The deterministic tracer profile for [#496](https://github.com/dearlordylord/5e-quint/issues/496)
-used these existing [supervisor timing owners](sdk-player/supervisor-cli.ts),
-with separate scratch directories for discovery and state-changing End Turn
-continuations. Repeated turn profiles matched their canonical input-session and
-result hashes, and each retained transcript passed deterministic replay.
-Submitted-source typechecking dominated the recorded continuation phases;
-prefix replay, SDK execution, and evidence writes were small in this bounded
-case. This supports evaluating compilation reuse, while providing no measured
-reason to restructure scenario execution or cache replay. No model calls were
-included, so these observations do not estimate whole model-backed Execution
-cost. Exact timings and artifact hashes remain in the profiling evidence rather
-than defining a performance budget here.
 `performance-comparison.ts summarize` combines those records with typed model
 invocation ledgers. The review invocation evidence binds each retained
 milestone/final source input to the corresponding replay input and measured
@@ -1179,8 +1164,7 @@ Verdict classes are `bug`, `adapter-defect`, `unsupported-capability`,
 
 Hash-linked execution artifacts own immutable execution and review evidence. SQLite
 owns their searchable index and immutable verdict records. GitHub Issues owns
-triage, assignment, priority, discussion, and open/closed status, as required by
-[`docs/agents/issue-tracker.md`](../../docs/agents/issue-tracker.md). Do not
+triage, assignment, priority, discussion, and open/closed status. Do not
 delete an SQLite issue to represent a fix, and do not add a second local
 open/closed status that can disagree with GitHub.
 
@@ -1270,12 +1254,4 @@ local link workers while keeping SQLite transactions short.
 
 ## Files
 
-- Direct-SDK tracer: `sdk-player/`, `run-sdk-player.ts`, and
-  `replay-sdk-player.ts`.
-- Player inputs: `freeplay/` and `run-freeplay.ts`.
-- Reviewer inputs: `reviews/` and `run-raw-review.sh`.
-- Evidence: `mcp-recording-shim.ts`, `transcript.ts`,
-  `replay-freeplay.ts`, and `report.ts`.
-- Agent-facing SDK interaction: `battle-slice-server.ts` and
-  `battle-slice-tools.ts`.
-- Generated evidence: `out/` (gitignored).
+See the [package navigation](README.md) and executable entrypoints linked above.

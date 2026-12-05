@@ -175,7 +175,7 @@ of the same issue. These occasional scans may continue during the fix phase;
 only explicitly adopted issues extend the queue, not every future labelled
 issue. Record each scan checkpoint and adoption in the ledger.
 
-Create or reuse tasks through [the GitHub workflow](../../docs/agents/issue-tracker.md).
+Create or reuse GitHub Issues.
 Each task needs the finding key, tested revision, reproduction, expected and
 actual behavior, evidence, scope, and acceptance checks. Rules claims need
 local RAW references. Do not label a usability preference as a rules bug. Send
@@ -216,8 +216,7 @@ Never reinstall dependencies in the shared host checkout. Search canonical
 owners before adding state or helpers and preserve all repository contracts.
 
 The implementation plan includes review of RAW traceability, domain language,
-architecture/connascence, and code quality. Reviewers read
-[review-rules.md](../../.claude/review-rules.md). Use up to four review rounds:
+architecture/connascence, and code quality. Use up to four review rounds:
 review, fix substantiated findings, and recheck the affected delta. Unchanged
 passes need not be repeated. Four rounds are sufficient for review convergence;
 after the fourth, resolve concrete findings from that round, verify the

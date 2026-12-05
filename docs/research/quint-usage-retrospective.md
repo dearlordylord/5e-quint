@@ -250,15 +250,12 @@ Important current operating facts:
 
 - The driver kit defaults to **one trace** and a 120-second test timeout
   ([driver kit](../../packages/battle-runtime/src/battle-runtime-mbt-driver-kit.test-support.ts#L187-L202)).
-- `MBT_TRACES` controls generated walks, while `MBT_MAX_SAMPLES` is an
-  invariant-search budget and does not add traces
-  ([agent rules](../../docs/agents/QNT-MBT.md#L122-L125)).
 - Battle MBT is officially “scarce”: one focused process at a time, shared lock,
   seed reproduction, and offline trace analysis after failure
-  ([agent rules](../../docs/agents/QNT-MBT.md#L18-L49)).
+  ([lock implementation](../../scripts/with-mbt-lock.sh)).
 - Simulated drivers may import pure leaves, not behavioral modules; computed
   oracles are exceptional
-  ([agent rules](../../docs/agents/QNT-MBT.md#L82-L100)).
+  ([driver closure check](../../scripts/check-mbt-driver-closure.cjs)).
 - Literal witnesses are fast but can move expected behavior out of the reusable
   semantic core. Reviewers must ensure they state independent RAW facts rather
   than quietly duplicate a reducer algorithm. The representative “literal”

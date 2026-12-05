@@ -427,8 +427,6 @@ omit accepted Battle subjects/fills. Model-facing projections preserve canonical
 root branches, fields, requiredness, and outer types; exact codecs remain the
 encoding authority.
 
-The complete advertised inventory is measured as serialized model context;
-see the [MCP context review rules](../../.claude/review-rules.md#mcp-context-cost).
 Compare captured `tools.json` inventories without starting a model or server:
 
 ```sh

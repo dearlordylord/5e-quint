@@ -271,7 +271,7 @@ pnpm check:battle-runtime-test-support-boundary
 
 The import-ownership gate checks the reachable execution closure and rejects
 admission/presentation paths, unresolved imports, and non-literal dynamic loading.
-For proof/MBT work, follow [QNT/MBT limits](../../docs/agents/QNT-MBT.md); run
+For direct proof/MBT commands, use the [shared lock wrapper](../../scripts/with-mbt-lock.sh); run
 `pnpm check:qnt-inventory` with package-local proofs. The root proof/milestone
 lanes already run that gate, which rejects QNT files unreachable from executable
 roots.

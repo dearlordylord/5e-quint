@@ -309,7 +309,7 @@ The important differences and implementation requirements are:
   `RUN_QNT_INDUCTIVE_PROOFS`; do not let an inherited opt-in turn the ordinary
   coverage lane into heavy proof execution. This is an existing direct-coverage
   exposure, not a regression introduced by removing ordinary tests. Preserve
-  the separate [proof-lane contract](../agents/QNT-MBT.md#qnt-proof-lane).
+  the separate [proof harness](../../scripts/qnt-proof-harness.ts).
 - **Ownership:** extend the [existing inventory](../../scripts/workspace-quality-harness.mjs#L211)
   to catch custom test commands, filters/config selectors, hooks, and future
   prototype tests. Invoking the canonical package test script with coverage

@@ -33,6 +33,7 @@ import {
   sourceGlobsUnder,
 } from "./workspace-source-policy.mjs";
 import { SHARED_HOST_TEST_TIMEOUT_MILLISECONDS } from "./shared-host-test-policy.mjs";
+import { workspacePrivateManifestIssues } from "./workspace-private-manifests.mjs";
 import qualityMilestonePlan from "./quality-milestone-plan.cjs";
 import { readVerificationDeadlinePolicy } from "./verification-deadline-policy.mjs";
 
@@ -287,6 +288,12 @@ function testExecutionIssues(discovered) {
 }
 
 function checkInventory() {
+  const publicManifests = workspacePrivateManifestIssues(ROOT);
+  if (publicManifests.length > 0) {
+    throw new Error(
+      `Internal workspace manifests must declare private: true: ${publicManifests.join(", ")}.`,
+    );
+  }
   const discovered = discoveredPackages();
   const kindIssues = packageKindIssues(discovered);
   if (kindIssues.length > 0) {
@@ -1246,6 +1253,7 @@ function selfTest() {
     "--test",
     "scripts/verification-workflow.test.mjs",
     "scripts/linux-verification/runner.test.mjs",
+    "scripts/workspace-private-manifests.test.mjs",
   ]);
   assert.equal(
     workflowControls.status,

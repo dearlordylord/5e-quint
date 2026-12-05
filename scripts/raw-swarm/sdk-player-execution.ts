@@ -46,6 +46,7 @@ import {
   retainedScenarioStagePlanPath,
   validateAdmittedScenarioStagePlanEvidence,
 } from "./stage-plan-authority.ts";
+import { executionStartAuthority } from "./sdk-player/supervisor-initialization.ts";
 import { evaluateScenarioCharacters } from "./sdk-player/scenario-character-runtime.ts";
 import {
   RAW_SWARM_STAGE_PLAN_REASONS,
@@ -493,7 +494,15 @@ export async function executeSdkPlayer({
     new Date().toISOString(),
   );
   if (Result.isFailure(startedAtResult)) fail(startedAtResult.failure.message);
-  const startedAt = startedAtResult.success;
+  const executionStart = executionStartAuthority({
+    type: "raw-swarm-execution-start",
+    schemaVersion: 1,
+    executionId: acceptedExecutionId,
+    evidenceSetId: acceptedEvidenceSetId,
+    scenarioId: acceptedScenarioId,
+    gitSha,
+    startedAt: startedAtResult.success,
+  });
   if (existsSync(output)) {
     fail(`Refusing to overwrite SDK player evidence: ${output}`);
   }
@@ -574,23 +583,7 @@ export async function executeSdkPlayer({
     );
   }
   const executionStartPath = resolve(output, "evidence/execution-start.json");
-  writeFileSync(
-    executionStartPath,
-    `${JSON.stringify(
-      {
-        type: "raw-swarm-execution-start",
-        schemaVersion: 1,
-        executionId: acceptedExecutionId,
-        evidenceSetId: acceptedEvidenceSetId,
-        scenarioId: acceptedScenarioId,
-        gitSha,
-        startedAt,
-      },
-      null,
-      2,
-    )}\n`,
-    { flag: "wx" },
-  );
+  writeFileSync(executionStartPath, executionStart.recordJson, { flag: "wx" });
   const retainedPlan =
     customStagePlanPath === undefined ||
     customStagePlanFindingsPath === undefined
@@ -629,7 +622,7 @@ export async function executeSdkPlayer({
       executionStartPath,
       scenarioId: acceptedScenarioId,
       gitSha,
-      startedAt,
+      startedAt: executionStart.record.startedAt,
       stage: "generation",
       category: "scenario-author-defect",
       kind: "generation-rejection",
@@ -682,7 +675,7 @@ export async function executeSdkPlayer({
       executionStartPath,
       scenarioId: acceptedScenarioId,
       gitSha,
-      startedAt,
+      startedAt: executionStart.record.startedAt,
       stage: "generation",
       category: "scenario-author-defect",
       kind: "generation-rejection",
@@ -726,7 +719,7 @@ export async function executeSdkPlayer({
       executionStartPath,
       scenarioId: acceptedScenarioId,
       gitSha,
-      startedAt,
+      startedAt: executionStart.record.startedAt,
       stage: "character-authoring",
       category: "model-controller-mistake",
       kind: "character-obstruction",
@@ -786,7 +779,7 @@ export async function executeSdkPlayer({
         executionStartPath,
         scenarioId: acceptedScenarioId,
         gitSha,
-        startedAt,
+        startedAt: executionStart.record.startedAt,
         stage: "character-authoring",
         category: "model-controller-mistake",
         kind: "character-obstruction",
@@ -857,19 +850,14 @@ export async function executeSdkPlayer({
       : "instructionalFallback";
     runCommand(
       process.execPath,
-      [
-        "supervisor.mjs",
-        "init",
-        acceptedScenarioId,
-        revision.sha,
+      executionStart.supervisorInitialization({
         consumerIsolation,
-        startedAt,
-        createHash("sha256")
+        replaySupervisorSha256: createHash("sha256")
           .update(readFileSync(resolve(trusted, "supervisor.mjs")))
           .digest("hex"),
-        admission.success.scenarioSha256,
-        admission.success.scenarioReviewSha256,
-      ],
+        scenarioSha256: admission.success.scenarioSha256,
+        scenarioReviewSha256: admission.success.scenarioReviewSha256,
+      }),
       trusted,
       { ...process.env, RAW_SWARM_PLAYER_ROOT: scratch },
     );
@@ -990,7 +978,7 @@ export async function executeSdkPlayer({
             executionStartPath,
             scenarioId: acceptedScenarioId,
             gitSha,
-            startedAt,
+            startedAt: executionStart.record.startedAt,
             stage: "setup-authoring",
             category: "experiment-boundary-obstruction",
             kind: "setup-obstruction",

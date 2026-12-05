@@ -79,7 +79,6 @@
     "spell-lifecycle-owner-manifest:write": "node scripts/spell-lifecycle-owner-manifest.cjs --write",
     "check:workspace-quality-inventory": "sh scripts/verification-platform.sh node scripts/workspace-quality-harness.mjs --self-test",
     "lint": "pnpm lint:eslint && prettier --check \"packages/**/*.{ts,tsx,mts,cts,js,mjs,cjs}\" \"scripts/**/*.{ts,tsx,mts,cts,js,mjs,cjs}\" eslint.config.mjs eslint.complexity.config.mjs vitest.config.ts && prettier --check --parser json .madgerc cyclomatic-complexity-baseline.json",
-    "check:explicit-call-results:self-test": "node --test scripts/eslint-rules/explicit-call-results.test.mjs",
     "lint:eslint": "node --max-old-space-size=4096 node_modules/eslint/bin/eslint.js . --max-warnings=0 --report-unused-disable-directives",
     "check:complexity": "node scripts/workspace-quality-harness.mjs complexity",
     "check:complexity:self-test": "pnpm exec vitest run scripts/cyclomatic-complexity-policy.test.ts scripts/cyclomatic-complexity-identities.test.ts --pool=threads --maxWorkers=1",
@@ -118,7 +117,10 @@
     "check:distribution": ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh sh -c 'pnpm check:distribution:self-test && node scripts/distribution/qualify.mjs'",
     "local-release": "node scripts/distribution/release.mjs",
     "check:distribution:self-test": "node --test scripts/distribution/release.test.mjs scripts/distribution/build.test.mjs",
-    "review:traits": "node scripts/semantic-review/traits-server.mjs"
+    "review:traits": "node scripts/semantic-review/traits-server.mjs",
+    "srd:passage": "node scripts/srd521/passage.mjs",
+    "check:eslint-rules:self-test": "node --test scripts/eslint-rules/*.test.mjs",
+    "check:instruction-audit:self-test": "node --test scripts/instruction-audit/*.test.mjs scripts/srd521/passage.test.mjs"
   },
   "devDependencies": {
     "@dnd/battle-runtime": "workspace:*",

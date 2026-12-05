@@ -218,7 +218,7 @@ When changing reducer behavior, update its runtime owner, focused tests, affecte
 Quint models, and bridge together. Add or extend the obligation in
 [rules-kernel coverage](../../plans/rules-kernel-coverage/README.md), connecting
 production TypeScript to its QNT owner through MBT or deterministic QNT replay.
-For proof/MBT execution, follow [the resource and verification rules](../../docs/agents/QNT-MBT.md).
+Direct proof/MBT execution uses the [shared lock wrapper](../../scripts/with-mbt-lock.sh).
 
 ## Files And Verification
 

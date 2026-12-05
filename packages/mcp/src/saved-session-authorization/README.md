@@ -5,8 +5,7 @@ saved Play Sessions. The normal public Node process serves both `/mcp` and
 `/api/auth`; no provider-specific worker, function, proxy, or second MCP process
 is required.
 
-Guest catalog exploration, character creation, and battles require no sign-in.
-When a user elects to save a session, the authorization flow creates a
+The authorization flow creates a
 pseudonymous Saved Session Vault through Better Auth's anonymous plugin. It
 asks for no email address, password, profile, or additional machine
 permission. Both authorization pages identify the requesting client from
