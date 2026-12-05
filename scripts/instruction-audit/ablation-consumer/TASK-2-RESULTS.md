@@ -80,6 +80,21 @@ artifact were accessed. Judges saw no worker notes, automatic scores, branch
 names or commit SHAs. [Exact blind packets](task-2-blind-artifacts.zip) contain
 those inputs, with per-file hashes in the scorecard.
 
+## Measured context use
+
+[Numeric usage extracted from persisted events](task-2-token-usage.json) shows
+median first-request inputs of A 17,999, B 15,218 and C 14,855 tokens. A starts
+with 3,144 more input tokens than C; B starts with 363 more. These startup
+measurements include the assigned root/catalog and common system/tool/task
+context; they do not charge all available repository files to the prompt.
+Median peak request inputs are A 87,295, B 79,442 and C 78,532 tokens.
+
+Cumulative input medians are A 2,722,128, B 2,056,117 and C 2,696,016 tokens;
+most are cached repeated conversation prefixes. Median uncached inputs are
+80,720, 62,559 and 61,023 respectively. Cumulative counts are not simultaneous
+context occupancy or dollar costs. Tool output and number of turns vary, so
+these totals do not identify a causal per-file cost.
+
 ## Timing and retention scope
 
 Worker elapsed medians were A 579.8 s, B 342.0 s, C 363.3 s, with no deadlines.

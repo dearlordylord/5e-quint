@@ -408,6 +408,26 @@
       "ordinaryGate": "Existing check:eslint-rules:self-test glob then normal pnpm lint in milestone; no new stage.",
       "disposition": "Two actual duplicate definitions repaired; broader source clause retained pending remaining scope.",
       "parentResidual": "Not a universal proof that every domain value has one owner, or a mandate to add unused runtime arrays for type-only unions. The broader root clause remains unclosed. Identifier affinity is a syntactic selector, not proof of domain equivalence. Cross-file aliases, nullable/mixed unions and unrelated names are outside it."
+    },
+    {
+      "id": "nested-verification-locks",
+      "classification": "restates-code",
+      "requirement": "The broad and MBT public wrappers reject all four nested lock-kind combinations before launching the payload.",
+      "sources": [
+        {
+          "path": "CLAUDE.md",
+          "clause": "never nest the broad and MBT wrappers."
+        }
+      ],
+      "scope": "Admission guard under DND_RESOURCE_LOCK_KIND=broad or mbt. The new controls exercise this protocol field; existing resource-lock tests separately exercise real exclusion. This is not proof that agents cannot bypass public entry points.",
+      "mechanism": ["scripts/with-resource-lock.sh:existing nested-kind guard"],
+      "negativeControls": [
+        "scripts/resource-lock-self-test.cjs:assertNestedLocksAreRejected",
+        "scripts/instruction-audit/nested-lock-probe.json"
+      ],
+      "ordinaryGate": "Existing pnpm check:resource-lock; no new stage.",
+      "disposition": "Existing repository guard receives four regression controls; broader caller-protocol instruction remains pending.",
+      "parentResidual": "Choosing public wrappers, avoiding raw Turbo and using the required command are caller behavior, not enforced by this guard."
     }
   ],
   "stillRequired": [

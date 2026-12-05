@@ -207,5 +207,24 @@
     "cgroupMemoryBytes": 1008140288,
     "cgroupOomEvents": 0,
     "hostLoadAverage": [28.42, 44.44, 45.89]
+  },
+  "laterIntegrationQualification": {
+    "commit": "e214399c5ef5d61f081b8efb7ea8e4535ef3fb88",
+    "fullTypecheckJob": 145847332119,
+    "workflow": "https://github.com/dearlordylord/5e-quint/actions/runs/47575363810",
+    "result": "success",
+    "otherWorkflows": [
+      {
+        "name": "Raw Swarm deterministic",
+        "runId": 47575363835,
+        "result": "success"
+      },
+      {
+        "name": "QNT proofs",
+        "runId": 47575363813,
+        "result": "success"
+      }
+    ],
+    "scope": "CI qualifies the repaired parent fixture and integration at this published revision. It does not retroactively repair frozen trial baselines, turn the cancelled local compiler into a pass, or qualify later local changes."
   }
 }

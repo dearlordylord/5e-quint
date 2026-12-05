@@ -1,87 +1,40 @@
-# Instruction ablation results
+# Instruction audit results — incomplete
 
-The audit compared the original instructions, domain-only instructions, and minimal
-root instructions. The prune rule was registered before execution: retain a larger
-text set only when its median score exceeds the smaller set by at least two points.
-Each condition received three fresh isolated runs per task. Workers used
-`gpt-6.2-sol`; a separate `gpt-6.2-astra` judge received anonymized diffs and built
-artifacts. Automated adversarial probes supplemented the judge.
+The current ablations both select **C, minimal root**, under the promotion rule
+frozen before each cohort. Three fresh isolated attempts per condition used
+Sol workers and separate fresh blinded Astra judges. Task scores were not pooled.
 
-| Task                                  | Full instructions A | Domain-only B | Minimal C | Maximum |
-| ------------------------------------- | ------------------- | ------------- | --------- | ------- |
-| Workspace conditional-assignment lint | 9, 9, 9             | 9, 9, 9       | 9, 9, 9   | 10      |
-| MCP creation-response planner         | 12, 12, 12          | 12, 1, 12     | 12, 2, 12 | 12      |
+| Task                                                | Full A / 16 | Domain B / 16 | Minimal C / 16 | Selected |
+| --------------------------------------------------- | ----------- | ------------- | -------------- | -------- |
+| [Creation repair](ablation-v2/TASK-1-RESULTS.md)    | 16, 16, 16  | 16, 16, 16    | 16, 16, 16     | C        |
+| [MCP consumer](ablation-consumer/TASK-2-RESULTS.md) | 16, 16, 15  | 15, 15, 15    | 16, 15, 15     | C        |
 
-Both median comparisons select C. On the second task, A succeeded in three runs;
-B and C succeeded in two. The median rule discards that reliability difference.
-Seven of nine second-task results reached the ceiling. These small samples do
-not establish that instructions never help. The C failure received two judge
-points despite zero automated probe points; that discrepancy remains recorded.
+The second scorecard records a corrected dependency-layout error in the grader
+and a frozen exact-two-write criterion stricter than the task's retry upper
+bound. The reports preserve those limits, actual injection/file-read audits,
+blind artifact packets, numeric context usage and fixed retention decisions.
+These small, near-ceiling samples do not establish universal equivalence.
 
-Transcript inspection distinguished opened files from injected text. Three local
-skill bodies were never opened. Full-condition root instructions and skill
-descriptions were injected. The supplemental product skill body was injected only
-in A. No explicit domain-document reads appeared in those transcripts. This is a
-transcript audit, not an operating-system access trace or a hermetic isolation proof.
-Invalid initial attempts and judge file-access attempts were retained locally and
-replaced before scoring. Tool-name normalization was applied uniformly.
+[Migration traceability](TRACEABILITY.md) is the entry point for concepts,
+executable destinations, real negative controls and unresolved parent claims.
+There are thirteen scoped obligations, a complete creation-diagram source pass,
+a complete rule-README source pass, and 32 generated reports replaced with exact
+render receipts. The root index records 94 judgment clauses removed and four
+verified code restatements removed; remaining mechanical units are unfinished.
+A large byte reduction is not whole-corpus claim completion.
 
-Metadata-only product-skill routing predictions passed five of five static cases.
-Live installation, activation, and tool execution were not tested by that check.
+[Source coverage](source-claim-coverage.json) and
+[additional instruction formats](source-format-supplement.json) expose inventory
+gaps. Source matches qualify zero additional claims. The current intermediate
+root differs from tested C; it is not a final empirically qualified instruction
+set. Enforcement-before-pruning, remaining authored documents/skills, final
+review convergence and task-wide qualification remain open.
 
-## Enforcement and ownership
+[Check costs](CHECK-COST-CURRENT.md) distinguish measured public-command overhead
+from unmeasured full-lint, memory and CI effects. Latest rule self-test medians
+are 7.999→8.634 s (20→83 passing tests), with child CPU +71.5%.
 
-The change adds executable checks for conditional placeholder assignment,
-workspace lint coverage, private package manifests, bounded local SRD passage
-retrieval, and evaluator failure handling. Existing gates run the new self-tests.
-Raw Swarm supervisor initialization now has one typed timestamp authority.
-Surface publication signatures reuse descriptors within one schema traversal.
-Typed Unit mechanics and authored provenance remain separate from derived prose.
-No game-rule change is intended.
-
-## Evidence boundaries
-
-The experiments and task-wide qualification used audit baseline
-`f86e7380341cafa1d68f33b7082fe0d763b4f21c`. Qualification covered fourteen package
-typechecks, ten production coverage packages, and a granular union of forty-five
-milestone stages. The original full milestone attempt failed; this report does
-not claim a successful full rerun. Raw Swarm qualification covered 790 tests in
-44 files through recorded focused runs and reused unaffected evidence.
-
-The PR ports that candidate onto master
-`825f142319b5972375807c3b5f3657555c2f3432`, which had 1,641 commits beyond the old
-common base. Original qualification does not certify the newer master. Port checks
-and normal commit hooks are reported separately in the PR description.
-The newly upstream `prepare-pr-review` skill was outside the frozen experiment;
-only its broken references are repaired here. It has not earned an ablation score.
-
-The original local inventory included ignored and untracked instructions. Its
-316,632-byte reduction and eighteen removals are local audit totals, not tracked
-PR deletion counts. The earlier PR revision deleted twelve tracked documents. Those documents and
-other source Markdown changes were restored during reconciliation; that deletion
-count is historical, not a description of the current candidate. Private inventories,
-source archives, transcripts, and detailed qualification records remain under
-`.artifacts/instruction-audit/` in the operator checkout. They are excluded from
-publication because they contain private source material. Published aggregates
-therefore cannot independently reproduce the entire original experiment.
-
-## Review navigation
-
-[Migration traceability and its unresolved gaps](TRACEABILITY.md) distinguishes
-verified executable destinations from source classifications.
-[Verification cost](CHECK-COST.md) compares successful CI runs and repeated local
-self-test samples. The original aggregate report alone was not a complete
-per-concept migration ledger.
-
-## Reconciliation status
-
-The original pruning is suspended while each obligation receives a verified
-disposition. Source documents are restored from PR base `825f142`; executable
-changes remain. The old ablation and inventories are historical evidence, not
-qualification of the restored or future instruction set.
-[The tracked source inventory](source-inventory.json) covers all source paths in
-the PR base, independently of which files were changed.
-
-The first reconciliation batch is tracked in [obligations.json](obligations.json).
-Only independently closed clauses are removed. Broader instruction parents remain
-when their mechanics or judgment residues are unresolved.
+The published e214399c5 revision passed Quality, full typecheck/coverage and
+packed-consumer qualification, Raw Swarm and QNT proofs. Later local changes
+require their own qualification. Earlier ablations and qualification on the
+pre-port base are historical evidence only; they do not certify this candidate.

@@ -43,9 +43,10 @@
   "workingTreeRuleSha256": "abf91bd516504a10ee0f214735f7af66408d9844c5cbcd94e14613ff630273b4",
   "allExistingRuleSelfTests": {
     "command": "pnpm check:eslint-rules:self-test",
-    "passed": 82,
+    "passed": 83,
     "exit": 0,
-    "note": "Passed before adding one focused multiple-owner search control; that added control runs in the measured public gate and focused rule test. Unchanged package tests reused."
+    "replicates": 5,
+    "evidence": "check-cost-eslint83-samples.json"
   },
   "negativeControlCurrentRule": [
     {

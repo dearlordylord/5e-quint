@@ -21,3 +21,13 @@ The two capped A observations measure time spent, not completed-task latency. Th
 The initial sandbox-invalid cohort is excluded under the committed infrastructure amendment. Task 2 remains separately registered in scope and will not be pooled to change this result. [File exposure accounting](TASK-1-EXPOSURE.md) records injected text, returned content and paths without direct reads. The complete claim-to-enforcement inventory remains unfinished.
 
 Machine-readable criterion scores and independent judge evidence are in [task-1-scorecard.json](task-1-scorecard.json).
+
+## Measured context use
+
+[Actual numeric usage](task-1-token-usage.json) has median first-request inputs
+of A 17,766, B 15,133 and C 14,761 tokens; median peak inputs are 107,533,
+93,562 and 83,883. These are request context measurements, not all available
+document bytes. Cumulative input includes repeated cached prefixes. Two A
+deadline rows retain their last reported counts and may omit final unreported
+usage; they are not complete cost measurements. The extraction publishes only
+whitelisted numeric counters and transcript hashes, without account metadata.

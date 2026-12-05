@@ -98,7 +98,7 @@ The new fixed-values lint rejects scalar-union aliases that duplicate a literal
 const tuple with a related vocabulary name in the same file. It caught two unchanged repository definitions;
 MBT now reuses its existing derived result type and Animals derives its section
 type from its shared tuple. [Actual failure and repair evidence](shared-fixed-values-probe.json)
-includes 15 new rule controls, 82 previously passing existing/new rule tests, and 19 affected
+includes 15 new rule controls, all 83 existing/new rule tests, and 19 affected
 production tests. Dynamic tuples, type-only unions and cross-file ownership
 remain outside this selector; the broader root instruction remains pending.
 

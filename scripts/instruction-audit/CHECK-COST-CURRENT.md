@@ -1,5 +1,35 @@
 # Current repeated check costs
 
+The latest expanded ESLint self-test gate (83 tests) took a median **0.635 s
+longer** than the original gate (20 tests), about 7.9%, in five alternating
+pairs. This measures the public self-test commands, not full lint or CI.
+
+| Latest self-test measurement | Original                                   | Current                                    |
+| ---------------------------- | ------------------------------------------ | ------------------------------------------ |
+| Revision                     | `825f142319b5972375807c3b5f3657555c2f3432` | `cea24c2cd9d51d6ec398518b17ec6986680b9d02` |
+| Passing tests per sample     | 20                                         | 83                                         |
+| Wall median                  | 7.999 s                                    | 8.634 s                                    |
+| Wall range                   | 7.666–8.047 s                              | 8.187–8.766 s                              |
+| Child CPU median             | 12.415 s                                   | 21.291 s                                   |
+
+All ten samples passed. Sampled wall ranges are separated; child CPU rose
+71.5%. The extra CPU covers the entire expanded fixture set, not just the newest
+fixed-values rule. Node v24.20.0, pnpm 10.29.3, Linux arm64, native dependency
+bytes and the frozen lockfile stayed the same. Commands ran sequentially under
+the existing broad lock with `CI=true`; warm filesystem caches and external
+host load were not controlled. Lock admission is excluded from command timing.
+No aggregate memory, per-rule profile, full-lint traversal or whole-CI critical
+path was measured. [Raw samples](check-cost-eslint83-samples.json) include work
+counts, exits, child CPU, load and output hashes. The existing runner now accepts
+`--scope eslint-self-tests` to avoid repeating an unaffected inventory benchmark.
+
+The inventory result below remains its last measurement: +0.943 s median,
+about 11%. The inventory workload was not changed by adding this rule, so that
+benchmark was reused. Medians from different batches are not summed into a
+whole-CI overhead estimate.
+
+## Earlier measurement with 68 rule tests
+
 The inventory command took longer in these samples. ESLint self-test wall time has no clear difference; its CPU cost increased. This measures two changed public commands, not the full CI path.
 
 Before is `825f142319b5972375807c3b5f3657555c2f3432`; after is `cef8d53c44237f897203c745804014d666257769`. Both use Node v24.20.0, Linux arm64, pnpm 10.29.3 and the same Effect 4.1.4 native package bytes and frozen lockfile. Five alternating samples per side ran sequentially under the broad verification lock with `CI=true`. No failed command is counted as a fast sample.
