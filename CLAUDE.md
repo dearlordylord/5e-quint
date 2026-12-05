@@ -11,11 +11,6 @@ from their authenticated host with `pnpm local-release`; agents use the explicit
 `--dry-run` flag when testing the release command. Retain all existing
 acceptance gates.
 
-## System-wide design
-
-Make invalid provenance, ownership, support, and derived-state combinations
-unrepresentable.
-
 ## Authored identity and PHB+ content
 
 Authored record identity and protected expression may appear only at authored catalog/schema/content boundaries, SRD or synthetic
@@ -30,7 +25,6 @@ slugs, or provenance sections. This applies to SRD records too.
 - Parse once at a boundary and pass the narrowed type forward. Boundary adapters
   may accept `unknown`; typed internals must not.
 - Return the narrowest available type.
-- Brand primitives when they acquire protocol or domain meaning.
 - Define fixed domain values as a typed `as const` array and derive the union
   from `typeof VALUES[number]`; never maintain both separately.
 - Match literal and discriminated unions with `effect/Match` and
@@ -50,8 +44,7 @@ Every modeled rule must trace to local RAW.
 Do not wrap public lock-taking commands in another lock, run raw Turbo,
 or call their internal `:body`/`:turbo` scripts.
 
-Direct Quint or filtered MBT commands must use `scripts/with-mbt-lock.sh`;
-never nest the broad and MBT wrappers.
+Direct Quint or filtered MBT commands must use `scripts/with-mbt-lock.sh`.
 
 ## Agent behavior and scoped instructions
 

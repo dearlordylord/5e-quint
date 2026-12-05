@@ -68,13 +68,17 @@ report. These results do not close the outstanding enforce-before-prune work.
 The [root clause index](root-claim-index.json) binds 118 located source units
 to exact UTF-8 byte spans in the original root. It accounts for every
 non-heading source line, not necessarily every independent semantic claim.
-Ninety-four judgment clauses are removed after both fixed retention decisions;
+Ninety-six judgment clauses are removed after both fixed retention decisions;
 four verified code restatements are also removed. The live root falls from
-12,891 bytes to about 2.3 KB. Nineteen mechanical units and one previously
+12,891 bytes to 2,083 bytes. Seventeen mechanical units and one previously
 misclassified caller-protocol unit remain pending splitting, enforcement and
 scope review. This intermediate root is not tested C and is not a qualified
 final instruction set. Original source offsets and unresolved statuses remain
-visible rather than declaring those parent claims complete.
+visible rather than declaring those parent claims complete. The
+[root residual dispositions](root-residual-dispositions.json) separate the
+editorial and engineering outcome for all twenty units from the first residue.
+Only the nested-wrapper subclaim is additionally removed after guard controls;
+publishing, memory consent and host waiting restrictions retain their authority.
 
 A second completed family removes 32 generated coverage reports: 13,472,197
 tracked Markdown bytes. Their structured records and renderers remain canonical.
@@ -190,3 +194,9 @@ contracts have positive and negative probes; semantic workflow and preference
 judgments failed both bundle retention rules. The provider was absent from eval
 tools, so this measures the available text, not live Traits effectiveness. Manual
 tooling and the unvaried Hapsland rule remain; its source claim is still open.
+
+The [authored identity probe](authored-identity-probe.json) records the unchanged
+normal gate on 1,099 checked source files and its rejection of a controlled real
+production file dispatching on an SRD name. Lexicon, AST-role, path and collision
+exemptions are explicit. This demonstrates the existing selector, not all possible
+semantic identity flow, so the broader Surface dispatch requirement remains.

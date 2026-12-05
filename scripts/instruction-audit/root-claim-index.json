@@ -12,8 +12,8 @@
   ],
   "counts": {
     "deleted-restatement": 4,
-    "pending-enforcement-and-scope-review": 19,
-    "deleted-judgment-failed-prune-rule": 94,
+    "pending-enforcement-and-scope-review": 17,
+    "deleted-judgment-failed-prune-rule": 96,
     "pending-code-owner-validation": 1
   },
   "nonmatchingHistoricalRecords": 9,
@@ -195,10 +195,12 @@
       "sourceLines": [33, 34],
       "sourceUtf8Bytes": [1509, 1601],
       "sourceSha256": "18f319a155da39106be794c9b14ee51d1856f0825bf7d2806c7cda0f51932e76",
-      "classification": "mechanically-enforceable",
-      "status": "pending-enforcement-and-scope-review",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
       "ownerCandidates": [],
-      "qualification": "Classification/locator only; not a verified executable destination."
+      "qualification": "Choosing which provenance/ownership/support/state combinations are invalid requires a domain contract. This generic design-selection sentence supplies no enumerated combinations. Concrete SRD provenance/collection subclaims are separately demonstrated in obligations.json; no proof of all invalid domain states is claimed.",
+      "historicalClassification": "mechanically-enforceable",
+      "obligationDisposition": "Generic selection judgment removed under both bundle C decisions. Specific enumerated contracts remain independently owned; broader correctness is not declared mechanically complete."
     },
     {
       "id": "root-71472b31cc577d4f",
@@ -465,10 +467,12 @@
       "sourceLines": [84, 84],
       "sourceUtf8Bytes": [4297, 4361],
       "sourceSha256": "376d253c0834e171095c98671cd58346bd013c60682cfe227d1c10f301b62d41",
-      "classification": "mechanically-enforceable",
-      "status": "pending-enforcement-and-scope-review",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
       "ownerCandidates": [],
-      "qualification": "Classification/locator only; not a verified executable destination."
+      "qualification": "Deciding when a primitive acquires protocol/domain meaning is a semantic design choice. Once a particular API requires a brand, the compiler enforces that concrete contract; this sentence neither identifies every such API nor enumerates forbidden assignments. No universal branding guarantee is claimed.",
+      "historicalClassification": "mechanically-enforceable",
+      "obligationDisposition": "Generic selection judgment removed under both bundle C decisions. Specific enumerated contracts remain independently owned; broader correctness is not declared mechanically complete."
     },
     {
       "id": "root-e6a444eb7f59b83b",
@@ -1232,10 +1236,17 @@
   ],
   "rootPruning": {
     "decision": "Both preregistered tasks select C; no individual-file causal attribution. Remove all classified judgment clauses without adding replacement instructions.",
-    "judgmentClausesRemoved": 94,
-    "remaining": "Mechanical claims remain pending their scoped enforcement; mixed claims remain unclosed. This live root is smaller than A but is not identical to tested C.",
+    "judgmentClausesRemoved": 96,
+    "remaining": "Seventeen mechanical parent units plus one previously misclassified caller-protocol unit remain pending scoped enforcement. The nested-lock subclaim is removed after existing guard and four controls; arbitrary command choice remains open.",
     "beforeBytes": 12891,
-    "afterBytes": 2304,
-    "wordingRepair": "Removed dangling antecedents after clause deletion: retained mechanical references name authored identity/protected expression and public lock-taking commands explicitly. No new policy added."
+    "afterBytes": 2083,
+    "wordingRepair": "Removed dangling antecedents after clause deletion: retained mechanical references name authored identity/protected expression and public lock-taking commands explicitly. No new policy added.",
+    "additionalSourceReview": "Two generic semantic-selection judgments corrected from historical mechanical candidates with explicit reasons. No general class of syntax constraints was relabeled to bypass enforcement.",
+    "nestedLockSubclaim": {
+      "sourceParentId": "root-f68736bf1aa447c0",
+      "classification": "restates-code",
+      "disposition": "Deleted only never-nest clause after guard qualification; direct Quint/MBT caller routing requirement remains.",
+      "evidence": "nested-lock-probe.json"
+    }
   }
 }

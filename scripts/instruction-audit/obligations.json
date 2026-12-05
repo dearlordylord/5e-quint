@@ -428,6 +428,26 @@
       "ordinaryGate": "Existing pnpm check:resource-lock; no new stage.",
       "disposition": "Existing repository guard receives four regression controls; broader caller-protocol instruction remains pending.",
       "parentResidual": "Choosing public wrappers, avoiding raw Turbo and using the required command are caller behavior, not enforced by this guard."
+    },
+    {
+      "id": "authored-identity-dispatch-selector",
+      "classification": "mechanically-enforceable",
+      "requirement": "Reject recognized authored identity literal/alias/AST execution roles outside the existing approved package-source boundaries.",
+      "sources": [
+        {
+          "path": "CLAUDE.md",
+          "clause": "Production execution must dispatch on parsed Surface shape, typed procedure facts, and runtime state\u2014not names, ids, slugs, or provenance sections."
+        }
+      ],
+      "scope": "Existing package-source scanner, discovered authored literal lexicon, defined AST/pattern roles, explicit test/artifact exclusions, nine whole-file allowlisted files and exact reviewed collision certificate. It includes SRD identities. Not universal semantic data-flow enforcement.",
+      "mechanism": ["scripts/check-authored-id-dispatch-boundary.cjs"],
+      "negativeControls": [
+        "Built-in ordinary-gate identity/presentation/alias and cohort controls",
+        "scripts/instruction-audit/authored-identity-probe.json:temporary real package-source file rejected by ordinary public command"
+      ],
+      "ordinaryGate": "Existing pnpm check:authored-id-dispatch, unchanged stage.",
+      "disposition": "Existing scope demonstrated on current source and a real controlled defect; full root policy retained.",
+      "parentResidual": "Semantic disguises, unknown/new identifiers outside the discovered lexicon and unmodeled source/AST roles remain outside the demonstrated selector. Choosing legal semantic versus presentation/support roles still requires judgment."
     }
   ],
   "stillRequired": [
