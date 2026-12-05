@@ -13,8 +13,8 @@ Run `pnpm check:distribution` for distribution changes. The operator publishes
 from their authenticated host with `pnpm local-release`; agents use the explicit
 `--dry-run` flag when testing the release command. Container npm authentication
 is not a handoff prerequisite. Follow the linked shared-checkout guidance before
-installing dependencies across host/container platforms. Keep internal workspace
-packages private and retain all existing acceptance gates.
+installing dependencies across host/container platforms. Retain all existing
+acceptance gates.
 
 ## System-wide design
 
@@ -46,7 +46,7 @@ Keep these concepts distinct:
 - **runtime projection** — derived execution facts consumed by the engine.
 
 SRD is provenance for shipped SRD monsters. 5e-tools may be structured input or
-normalization inspiration, but is never provenance. A collection presented as
+normalization inspiration. A collection presented as
 the SRD catalog must make mixed provenance or licensing unrepresentable.
 
 **PHB+** is official D&D content outside this repository's redistributable SRD

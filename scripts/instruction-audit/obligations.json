@@ -1,0 +1,175 @@
+{
+  "formatVersion": 1,
+  "base": "825f142319b5972375807c3b5f3657555c2f3432",
+  "status": "Incremental reconciliation, not completion. These are reviewed unique obligations/subclaims, not an exhaustive corpus classification. Parent source instructions remain whenever a residual is unresolved.",
+  "sourceInventory": "source-inventory.json",
+  "obligations": [
+    {
+      "id": "internal-package-privacy",
+      "classification": "mechanically-enforceable",
+      "requirement": "Root and internal workspace package manifests must declare the boolean private: true.",
+      "sources": [
+        {
+          "path": "CLAUDE.md",
+          "clause": "Keep internal workspace packages private."
+        },
+        {
+          "path": "scripts/distribution/README.md",
+          "clause": "Internal @dnd/* workspace packages remain private."
+        }
+      ],
+      "scope": "Root package.json and direct packages/*/package.json manifests, including future unclassified package directories. Distribution publication inputs and nested dependencies are outside this obligation.",
+      "mechanism": [
+        "scripts/workspace-private-manifests.mjs",
+        "scripts/workspace-quality-harness.mjs:checkInventory"
+      ],
+      "negativeControls": [
+        "scripts/workspace-private-manifests.test.mjs:root and every internal package require literal private true",
+        "scripts/workspace-private-manifests.test.mjs:distribution inputs and nested dependencies are outside internal manifest scope",
+        "scripts/instruction-audit/private-manifest-probe.json"
+      ],
+      "ordinaryGate": "pnpm check:workspace-quality-inventory",
+      "disposition": "Both duplicated prose clauses removed after passing gate and actual controlled-defect probe.",
+      "parentResidual": "Public distribution-input privacy and publishing authorization are separate obligations; neither is declared closed here."
+    },
+    {
+      "id": "workspace-install-manager",
+      "classification": "mechanically-enforceable",
+      "requirement": "The normal root preinstall lifecycle must reject an absent or non-pnpm package-manager identity.",
+      "sources": [
+        {
+          "path": "CLAUDE.md",
+          "clause": "This is a pnpm workspace. Never use npm."
+        }
+      ],
+      "scope": "The root preinstall lifecycle and its declared pnpm manager; not arbitrary terminal commands, forged user agents, or --ignore-scripts.",
+      "mechanism": [
+        "scripts/package-manager-policy.mjs",
+        "package.json:scripts.preinstall"
+      ],
+      "negativeControls": ["scripts/package-manager-policy.test.mjs"],
+      "ordinaryGate": "pnpm check:workspace-quality-inventory",
+      "disposition": "Installation subclaim enforced; original broader instruction retained.",
+      "parentResidual": "The instruction about all package-manager commands is not fully encoded by an install hook."
+    },
+    {
+      "id": "explicit-any",
+      "classification": "mechanically-enforceable",
+      "requirement": "Workspace TypeScript must reject explicit any annotations under its normal lint configuration.",
+      "sources": [
+        {
+          "path": ".claude/review-rules.md",
+          "clause": "Reject any."
+        }
+      ],
+      "scope": "The actual root TypeScript lint configuration, exercised in battle-runtime, MCP, Surface, app and scripts. Existing suppression behavior is not changed.",
+      "mechanism": [
+        "eslint.config.mjs:typescript-eslint recommended rules",
+        "packages/app/eslint.config.mjs:@typescript-eslint/no-explicit-any"
+      ],
+      "negativeControls": [
+        "scripts/eslint-rules/type-safety.test.mjs:live workspace lint rejects explicit any and chained assertions"
+      ],
+      "ordinaryGate": "pnpm check:eslint-rules:self-test, then pnpm lint in the milestone",
+      "disposition": "Existing enforcement demonstrated with negative controls; broader parent prose retained.",
+      "parentResidual": "Inferred any, decoder/dependency result flow, and justification of existing suppressions require separate treatment."
+    },
+    {
+      "id": "implicit-any",
+      "classification": "mechanically-enforceable",
+      "requirement": "An unannotated parameter with no inferred type must fail the effective compiler options of every current TypeScript workspace package.",
+      "sources": [
+        {
+          "path": ".claude/review-rules.md",
+          "clause": "Reject any."
+        }
+      ],
+      "scope": "All 14 current package tsconfig.json files and the options selected by their typecheck script. The diagnostic fixture preserves strict/noImplicitAny settings, strips the native scheduling flag, and omits libraries to avoid recompiling the workspace.",
+      "mechanism": [
+        "packages/*/tsconfig.json:strict",
+        "packages/*/package.json:scripts.typecheck"
+      ],
+      "negativeControls": [
+        "scripts/eslint-rules/type-safety.test.mjs:the actual package compiler options reject implicit any"
+      ],
+      "ordinaryGate": "pnpm check:eslint-rules:self-test; normal package typechecks remain unchanged",
+      "disposition": "Existing compiler policy demonstrated; broader parent prose retained.",
+      "parentResidual": "This fixture is not a new full package typecheck or a proof of all type-safety requirements."
+    },
+    {
+      "id": "structured-input-provenance",
+      "classification": "restates-code",
+      "requirement": "A structured-input source label such as 5e-tools is not a legal authored Surface provenance kind.",
+      "sources": [
+        {
+          "path": "CLAUDE.md",
+          "clause": "5e-tools may be structured input or normalization inspiration, but is never provenance."
+        }
+      ],
+      "scope": "Declared provenance accepted by the canonical Surface record schema. Source honesty, legal rights, and the permission to use structured input remain distinct.",
+      "mechanism": [
+        "packages/surface/src/surface/schema-base.ts:ProvenanceSchema",
+        "packages/surface/src/surface/schema.ts:SrdProvenanceSchema"
+      ],
+      "negativeControls": [
+        "packages/surface/src/surface/stat-block-catalog-ingest.test.ts:rejects the structured-input source as authored provenance"
+      ],
+      "ordinaryGate": "Surface production tests and its CI coverage shard",
+      "disposition": "The duplicated prohibition subclause removed after the decoder controls passed. Permission to use structured input remains concise prose.",
+      "parentResidual": "Does not establish truthful attribution of an otherwise schema-valid record."
+    },
+    {
+      "id": "srd-stat-block-homogeneity",
+      "classification": "mechanically-enforceable",
+      "requirement": "An SRD Stat Block collection cannot admit a record carrying non-SRD declared provenance.",
+      "sources": [
+        {
+          "path": "CLAUDE.md",
+          "clause": "A collection presented as the SRD catalog must make mixed provenance or licensing unrepresentable."
+        }
+      ],
+      "scope": "SrdStatBlockCollection and the actual Stat Block catalog construction boundary, not every collection in the repository.",
+      "mechanism": [
+        "packages/surface/src/surface/stat-block-catalog-core.ts:SrdStatBlockCollection",
+        "packages/surface/src/surface/stat-block-catalog-core.ts:collectStatBlockCatalogIssues"
+      ],
+      "negativeControls": [
+        "packages/surface/src/surface/stat-block-catalog.test.ts:rejects malformed SRD collections with mixed provenance",
+        "packages/surface/src/surface/stat-block-catalog-ingest.test.ts:separates non-SRD records while retaining all valid SRD records"
+      ],
+      "ordinaryGate": "Surface production tests and its CI coverage shard",
+      "disposition": "Existing typed and runtime subclaim verified; broader parent prose retained.",
+      "parentResidual": "Unit catalogs, licensing truth and other provenance/ownership combinations still require their own reconciliation."
+    },
+    {
+      "id": "conditional-assignment",
+      "classification": "mechanically-enforceable",
+      "requirement": "Use an expression, returned record or extracted function for conditional assignment rather than a mutable placeholder.",
+      "sources": [
+        {
+          "path": ".claude/review-rules.md",
+          "clause": "No let for conditional assignment: use a const/ternary, returned record, extracted function, or Either.gen/Effect.gen."
+        }
+      ],
+      "scope": "The existing rule targets uninitialized local placeholders with mutually exclusive plain writes and later reads.",
+      "mechanism": [
+        "scripts/eslint-rules/conditional-assignment.mjs",
+        "eslint.config.mjs:dnd/conditional-assignment"
+      ],
+      "negativeControls": [
+        "scripts/eslint-rules/conditional-assignment.test.mjs",
+        "scripts/eslint-rules/workspace-scope.test.mjs"
+      ],
+      "ordinaryGate": "pnpm check:eslint-rules:self-test, then pnpm lint",
+      "disposition": "Partial enforcement only; original source instruction restored and retained.",
+      "parentResidual": "Initialized placeholders and semantic selection of accumulators are not fully covered."
+    }
+  ],
+  "stillRequired": [
+    "Reconcile every source in the complete public and private inventory, including unchanged documents and newly upstream skills.",
+    "Resolve overlapping original records to unique obligations and exactly the requested three claim categories.",
+    "Verify each removed restatement and each mechanical migration at its actual scope.",
+    "Select concise judgment candidates and run a newly preregistered A/B/C experiment on the common post-enforcement code base.",
+    "Produce final per-obligation dispositions, leak audit, scorecard, timing/resource report and integration qualification."
+  ]
+}

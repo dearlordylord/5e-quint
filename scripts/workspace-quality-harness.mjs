@@ -1254,6 +1254,7 @@ function selfTest() {
     "scripts/verification-workflow.test.mjs",
     "scripts/linux-verification/runner.test.mjs",
     "scripts/workspace-private-manifests.test.mjs",
+    "scripts/package-manager-policy.test.mjs",
   ]);
   assert.equal(
     workflowControls.status,

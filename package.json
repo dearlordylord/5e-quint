@@ -120,7 +120,8 @@
     "review:traits": "node scripts/semantic-review/traits-server.mjs",
     "srd:passage": "node scripts/srd521/passage.mjs",
     "check:eslint-rules:self-test": "node --test scripts/eslint-rules/*.test.mjs",
-    "check:instruction-audit:self-test": "node --test scripts/instruction-audit/*.test.mjs scripts/srd521/passage.test.mjs"
+    "check:instruction-audit:self-test": "node --test scripts/instruction-audit/*.test.mjs scripts/srd521/passage.test.mjs",
+    "preinstall": "node scripts/package-manager-policy.mjs"
   },
   "devDependencies": {
     "@dnd/battle-runtime": "workspace:*",

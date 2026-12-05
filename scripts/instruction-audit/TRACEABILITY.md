@@ -6,6 +6,24 @@ published an experiment summary, not that complete migration ledger. That was an
 incomplete handoff. This report separates verified migrations from classification
 records that still lack a verified destination.
 
+## Current reconciliation
+
+Original source Markdown was restored before resuming migration. The historical
+CSV below is not the current completion ledger. The tracked base inventory has
+346 paths; local untracked/ignored source reconciliation remains separate.
+
+[Reviewed obligations](obligations.json) records the current incremental work,
+with source clauses, exact scope, mechanisms, negative controls, normal gates,
+prose disposition, and unresolved parent obligations. A verified child does not
+close its broader source sentence. In particular, conditional assignment remains
+partial and its original instruction is restored.
+
+The first completed removals concern internal-package privacy and the schema's
+exclusion of structured-input source labels from authored provenance. Root
+installation now has an executable manager guard. Existing explicit/implicit-any
+checks have live negative controls, but broader type and boundary policies remain
+in prose pending reconciliation. No result here authorizes another bulk deletion.
+
 ## Conditional assignment
 
 Original policy from `.claude/review-rules.md`:

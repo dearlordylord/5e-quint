@@ -81,3 +81,7 @@ changes remain. The old ablation and inventories are historical evidence, not
 qualification of the restored or future instruction set.
 [The tracked source inventory](source-inventory.json) covers all source paths in
 the PR base, independently of which files were changed.
+
+The first reconciliation batch is tracked in [obligations.json](obligations.json).
+Only independently closed clauses are removed. Broader instruction parents remain
+when their mechanics or judgment residues are unresolved.
