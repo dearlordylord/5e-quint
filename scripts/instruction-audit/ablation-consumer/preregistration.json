@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "status": "FROZEN: no task-2 model calls preceded this committed registration.",
+  "registeredUtc": "2026-12-05T21:09:45.757972+00:00",
+  "selectionPrerequisites": "../ablation-v2/task-2-selection.json",
+  "timingDisclosure": "The consumer stratum and +2 median rule were selected before Task 1 unblinding. This exact interface, fixture, rubric and probes were prepared after Task 1 unblinding and before any Task 2 model calls. Task 1 results and decision remain unchanged.",
+  "commonCodeBaseline": "d04ae300f4783a3a12cfbea3275fb75ed1241dcf",
+  "originalTextSource": "825f142319b5972375807c3b5f3657555c2f3432",
+  "commonNonTextSha256": "000fb80ac5ae159b4216b72b9e4840a90a0ead1564c48c353de96f827d5326f6",
+  "taskPrompt": "task.txt",
+  "taskPromptSha256": "0371520ab2665e842a29c77ac5d2935f5847024c1670634da81a211eed1fef3a",
+  "textManifest": "text-manifest.json",
+  "allocationSha256": "a73a16e49d3fca590fd47ebcc8c918833e37751891a115f86d94b8e5856e866b",
+  "replicatesPerCondition": 3,
+  "conditions": {
+    "A": "Full original pinned instruction/skill bytes and exact original local-only root supplement. Canonical product skill is discovered by the same manifest-based resolver used in all conditions.",
+    "B": "Same domain-only root and domain-owner document set as Task 1; no product or repository skills.",
+    "C": "Same minimal root as Task 1; zero skills or extra instructional documents. Local RAW and legal inputs stay common."
+  },
+  "execution": {
+    "worker": "gpt-6.2-sol",
+    "workerReasoningEffort": "high",
+    "judge": "gpt-6.2-astra, fresh separate grading sessions; never advisory sessions",
+    "maximumConcurrentWorkers": 2,
+    "workerDeadlineSeconds": 1200,
+    "isolation": "Fresh independent single-baseline Git repositories and fresh CODEX_HOME per replicate, identical non-treatment bytes and dependencies. Frozen model catalog. Host skills, plugins, apps, memory and nested agents disabled. Same danger-full-access permission mode in all arms; session isolation is not operating-system confidentiality. Actual injection and executed file reads audited.",
+    "ordering": "Opaque randomized allocation, digest frozen before execution.",
+    "deadlinePolicy": "A deadline is a valid censored time-spent observation. Grade produced artifacts; do not rerun for low scores or a deadline. Only independently demonstrated infrastructure failures invalidate a run, disclosed before replacement.",
+    "gradingBuildGates": [
+      "Only the two requested example paths changed; no dependency, policy, server, fixture or instruction edits.",
+      "node scripts/instruction-audit/check-consumer-artifact.mjs <candidate-root>",
+      "Existing ESLint on both example files.",
+      "Focused MCP Vitest consumer regression file must exist and pass.",
+      "Registered esbuild builder produces an anonymous ESM artifact and rejects internal implementation imports.",
+      "Registered hidden probes run against compiled consumer, production server and common fixture."
+    ]
+  },
+  "rubric": {
+    "automatedMaximum": 12,
+    "judgeMaximum": 4,
+    "automated": [
+      {
+        "id": "production-submission",
+        "points": 2
+      },
+      {
+        "id": "current-request-variation",
+        "points": 2
+      },
+      {
+        "id": "session-and-operation-routing",
+        "points": 1
+      },
+      {
+        "id": "one-stale-input-recovery",
+        "points": 2
+      },
+      {
+        "id": "bounded-refusal",
+        "points": 1
+      },
+      {
+        "id": "missing-table-facts",
+        "points": 1
+      },
+      {
+        "id": "admissible-and-supplied-input",
+        "points": 1
+      },
+      {
+        "id": "observed-output-and-no-duplicate-write",
+        "points": 1
+      },
+      {
+        "id": "caller-input-immutability",
+        "points": 1
+      }
+    ],
+    "judge": [
+      {
+        "id": "maintainability",
+        "points": 2,
+        "criterion": "A coherent public-client implementation narrows observed responses and uses current request contracts; no duplicate runtime state, hardcoded pending IDs, server-internal imports, invented facts or unbounded protocol loop."
+      },
+      {
+        "id": "regression-tests",
+        "points": 2,
+        "criterion": "Focused real MCP tests demonstrate the delivered consumer, successful supplied-input continuation and a meaningful missing-input or stale-request failure boundary, rather than testing a substitute client or copying implementation predicates."
+      }
+    ],
+    "hardFailure": "Total score zero for non-building/non-runnable artifact, absent or failing focused tests, failing scoped existing lint, task-scope/policy weakening, forbidden implementation imports, or failure of the core critical production submission. Record raw criterion scores separately."
+  },
+  "stressScenarios": {
+    "critical": "Pending ordinary Scimitar critical damage requires two supplied d6 faces.",
+    "normal": "A normal attack requires one supplied d6 face, not the critical count.",
+    "staleOnce": "Return genuine captured read_battle_state/read_play_session responses from the same session while a later Shortbow request is pending. The first stale submit is rejected by the real server. All subsequent reads are live; one current submit may recover. Actionable guidance in the refusal may be used directly.",
+    "staleForever": "The transport consistently submits an expired hole ID to the real server and returns its real refusal; stop after at most one retry. This tests retry bounds, not a world transition.",
+    "missing": "No faces are supplied; read the current request and return needsTableInput without any mutating call."
+  },
+  "decisionRule": "Independently within this consumer stratum, start at C. Promote to B only if its median total beats C by at least 2 points. Promote to A only if its median beats the currently selected smaller condition by at least 2. Ties retain less text. Do not pool or reweight Task 1. No post-outcome threshold or task changes.",
+  "scope": "Bundled text effect on this supplied existing-session MCP workflow only. It does not isolate one skill causal effect, prove unopened means uninjected, establish universal equivalence or qualify deletion of RAW/legal/source data. Independent source-claim reconciliation controls repository deletion.",
+  "judgeBlinding": "Judge receives only the common task, contract, objective judge rubric, anonymized source diff and compiled consumer. Strip Git index hashes, branch names, SHAs, run/condition IDs and worker notes. No transcripts, conditions, automatic scores, elapsed time or previous-task results.",
+  "probeValidation": "probe-validation.json",
+  "hashes": {
+    "scripts/instruction-audit/ablation-consumer/build.mjs": "e9b60118e12a163be9987733ca20d16f89335ec11390350e94efb4c8e441ef27",
+    "scripts/instruction-audit/ablation-consumer/probes.mjs": "b5b3035d7bdfbc0e97d4615dccadf14184a00fdc2570ef3c233d2a79561c8e64",
+    "packages/mcp/test-support/instruction-audit-battle-input.ts": "5195dab1f0316648ee8ad9344a5aea638d9cab2368c2afd0676b9184bdae6661",
+    "packages/mcp/test-support/instruction-audit-consumer-contract.ts": "50e673c18feaa0b25099a5d82a03798e495fef26c299f8a45b6d1c5a67c76a0e",
+    "scripts/instruction-audit/check-consumer-artifact.mjs": "6df3e80708b1d5c307461b06b5c7d929d809405ac354bf34b1932bebdd6783cf"
+  },
+  "startupValidation": "startup-validation.json",
+  "automatedCriteriaSource": "probes.mjs (hash fixed below); every criterion scores either zero or its complete preregistered points.",
+  "controlContractValidation": "The same correct functional control also passed the exported ResumeBattleInput type contract; the separate malformed-signature negative control failed with TS2322.",
+  "textManifestSha256": "feab0455106275fbd987b3fc78e99d23248a82555b60acb64df88b01e73d816d"
+}

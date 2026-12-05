@@ -1,0 +1,3 @@
+Evaluate the submitted MCP consumer using only task.txt, contract.ts, rubric.json, changes.patch and built/consumer.mjs in this directory. Use focused searches to inspect the compiled artifact. Do not inspect external workspaces, model transcripts, instruction files, Git history or worker notes. Do not run repository-wide tests.
+
+Award maintainability 0–2 and regressionTests 0–2 using rubric.json. Give concise source-file/line or compiled-function evidence for each score. Return only the JSON object required by the output schema. Do not infer condition labels or use presumed automated-test outcomes.

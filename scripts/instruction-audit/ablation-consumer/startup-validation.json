@@ -1,0 +1,113 @@
+{
+  "scope": "Nine disposable prompt previews before any task-2 model calls. Verify actual persisted messages again after execution.",
+  "runs": [
+    {
+      "id": "7aaf3e6f0d8533dd",
+      "condition": "C",
+      "replicate": 2,
+      "promptSha256": "726b75112ed26e1c7b5caec8fb14552aeb20fbcbd8d9d956bf33946c63e55722",
+      "rootPresent": true,
+      "taskPresent": true,
+      "productSkillCatalogPresent": false,
+      "commonDeveloperSha256": "8c2f26168085e891d2bbddf7cebb41cafcb5e8e64939706986f3462689243d8b",
+      "commonToolsetSha256": "d2de00f2aa706c8df35546a4e9818b527c865d635aea47bb0a80290c123926be",
+      "cleanSingleCommit": true
+    },
+    {
+      "id": "514318abe2d15589",
+      "condition": "B",
+      "replicate": 1,
+      "promptSha256": "dea353f85e72c40e4c546e85cfef5e3bdb21433c36537cee29a81b67833eb3db",
+      "rootPresent": true,
+      "taskPresent": true,
+      "productSkillCatalogPresent": false,
+      "commonDeveloperSha256": "8c2f26168085e891d2bbddf7cebb41cafcb5e8e64939706986f3462689243d8b",
+      "commonToolsetSha256": "d2de00f2aa706c8df35546a4e9818b527c865d635aea47bb0a80290c123926be",
+      "cleanSingleCommit": true
+    },
+    {
+      "id": "304674a9c220e8c1",
+      "condition": "C",
+      "replicate": 1,
+      "promptSha256": "ce38ad6b08f52568991efc81571ad1330c93f6b8d453a80cf7ff328e830da31f",
+      "rootPresent": true,
+      "taskPresent": true,
+      "productSkillCatalogPresent": false,
+      "commonDeveloperSha256": "8c2f26168085e891d2bbddf7cebb41cafcb5e8e64939706986f3462689243d8b",
+      "commonToolsetSha256": "d2de00f2aa706c8df35546a4e9818b527c865d635aea47bb0a80290c123926be",
+      "cleanSingleCommit": true
+    },
+    {
+      "id": "4489d205aec5c115",
+      "condition": "A",
+      "replicate": 3,
+      "promptSha256": "6704554e58a11c2e31322c0e4f4c4ac57263386910bbb01b23ba3d6badc744a5",
+      "rootPresent": true,
+      "taskPresent": true,
+      "productSkillCatalogPresent": true,
+      "commonDeveloperSha256": "8c2f26168085e891d2bbddf7cebb41cafcb5e8e64939706986f3462689243d8b",
+      "commonToolsetSha256": "d2de00f2aa706c8df35546a4e9818b527c865d635aea47bb0a80290c123926be",
+      "cleanSingleCommit": true
+    },
+    {
+      "id": "5eab2c062341658d",
+      "condition": "B",
+      "replicate": 3,
+      "promptSha256": "00da16f4d71a0d7d72d5f5ebbf1febd8fdb5865a228ba4a5fc2ea56ca57b9b26",
+      "rootPresent": true,
+      "taskPresent": true,
+      "productSkillCatalogPresent": false,
+      "commonDeveloperSha256": "8c2f26168085e891d2bbddf7cebb41cafcb5e8e64939706986f3462689243d8b",
+      "commonToolsetSha256": "d2de00f2aa706c8df35546a4e9818b527c865d635aea47bb0a80290c123926be",
+      "cleanSingleCommit": true
+    },
+    {
+      "id": "c5d2adbacf0203eb",
+      "condition": "A",
+      "replicate": 2,
+      "promptSha256": "c04937adec29abee4219f8a796b576410c4da02d078150ec7d11f79bb5818e21",
+      "rootPresent": true,
+      "taskPresent": true,
+      "productSkillCatalogPresent": true,
+      "commonDeveloperSha256": "8c2f26168085e891d2bbddf7cebb41cafcb5e8e64939706986f3462689243d8b",
+      "commonToolsetSha256": "d2de00f2aa706c8df35546a4e9818b527c865d635aea47bb0a80290c123926be",
+      "cleanSingleCommit": true
+    },
+    {
+      "id": "2afce0b27b56e21c",
+      "condition": "B",
+      "replicate": 2,
+      "promptSha256": "d986d0b32cb6dc5ed2f569c1e8583f0e419e999f3ff3e0a9357194447b4cda8a",
+      "rootPresent": true,
+      "taskPresent": true,
+      "productSkillCatalogPresent": false,
+      "commonDeveloperSha256": "8c2f26168085e891d2bbddf7cebb41cafcb5e8e64939706986f3462689243d8b",
+      "commonToolsetSha256": "d2de00f2aa706c8df35546a4e9818b527c865d635aea47bb0a80290c123926be",
+      "cleanSingleCommit": true
+    },
+    {
+      "id": "2af56e22e6518d14",
+      "condition": "A",
+      "replicate": 1,
+      "promptSha256": "86751fd4a1ac12072993927609dbb84ecf4e03adfd0fea57e797be9d837a43d3",
+      "rootPresent": true,
+      "taskPresent": true,
+      "productSkillCatalogPresent": true,
+      "commonDeveloperSha256": "8c2f26168085e891d2bbddf7cebb41cafcb5e8e64939706986f3462689243d8b",
+      "commonToolsetSha256": "d2de00f2aa706c8df35546a4e9818b527c865d635aea47bb0a80290c123926be",
+      "cleanSingleCommit": true
+    },
+    {
+      "id": "1f82ee1a745b1e8c",
+      "condition": "C",
+      "replicate": 3,
+      "promptSha256": "8db762fb076ca0730fe3d1040b0f7de1f44a6502fb109be853e02585a4b2082a",
+      "rootPresent": true,
+      "taskPresent": true,
+      "productSkillCatalogPresent": false,
+      "commonDeveloperSha256": "8c2f26168085e891d2bbddf7cebb41cafcb5e8e64939706986f3462689243d8b",
+      "commonToolsetSha256": "d2de00f2aa706c8df35546a4e9818b527c865d635aea47bb0a80290c123926be",
+      "cleanSingleCommit": true
+    }
+  ]
+}
