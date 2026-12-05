@@ -121,6 +121,7 @@ import {
 import {
   projectCharacterCreationClassFeatureSources,
   projectCharacterCreationFeature,
+  type CharacterCreationClassFeatureFacts,
   type CharacterCreationSpeciesTraitFacts,
 } from "./character-feature-projection.ts";
 import { characterBuildClassFeatureOwnerLevel } from "./class-feature-facts.ts";
@@ -6563,27 +6564,10 @@ function supportedCharacterBuildResourceForUnit(
   )
     return undefined;
   const mechanics = projection.value.facts.mechanics;
-  const projectedResource = Match.value(mechanics).pipe(
-    Match.when(
-      { family: "martial_arts_self_healing" },
-      ({ resource }) => resource,
-    ),
-    Match.when(
-      { family: "circle_spell_recovery" },
-      ({ preparedSpellFreeCast }) => preparedSpellFreeCast.resource,
-    ),
-    Match.option,
-  );
-  if (Option.isSome(projectedResource)) {
-    return { unitId: unit.id, resource: projectedResource.value };
+  const projectedResource = classFeatureExecutionResource(mechanics);
+  if (projectedResource !== undefined) {
+    return { unitId: unit.id, resource: projectedResource };
   }
-  const restExhaustionActivation = shortRestExhaustionActivation(mechanics);
-  if (restExhaustionActivation !== undefined) {
-    return { unitId: unit.id, resource: restExhaustionActivation.resource };
-  }
-  const ownUse = d20TestFeatureDieOwnUse(mechanics);
-  if (ownUse !== undefined)
-    return { unitId: unit.id, resource: ownUse.resource };
   if (!supportsCharacterBuildResourceUnitId(unit.id, supportProfile))
     return undefined;
   const resource = Match.value(mechanics).pipe(
@@ -6595,6 +6579,22 @@ function supportedCharacterBuildResourceForUnit(
     Option.getOrUndefined,
   );
   return resource === undefined ? undefined : { unitId: unit.id, resource };
+}
+
+function classFeatureExecutionResource(
+  mechanics: CharacterCreationClassFeatureFacts["mechanics"],
+): CharacterBuildResource["resource"] | undefined {
+  if (mechanics.family === "martial_arts_self_healing") {
+    return mechanics.resource;
+  }
+  if (mechanics.family === "circle_spell_recovery") {
+    return mechanics.preparedSpellFreeCast.resource;
+  }
+  const restExhaustionActivation = shortRestExhaustionActivation(mechanics);
+  if (restExhaustionActivation !== undefined) {
+    return restExhaustionActivation.resource;
+  }
+  return d20TestFeatureDieOwnUse(mechanics)?.resource;
 }
 
 export function unitRefs(

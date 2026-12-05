@@ -11409,7 +11409,7 @@ describe("Character Build battle projection", () => {
     ).toMatchObject(expectedIssue);
   });
 
-  test("rejects duplicate admitted Wild Shape resource profiles", () => {
+  test("requires Druid progression and exactly one admitted Wild Shape resource profile", () => {
     const wildShape = unitLibrary.requireUnit("druid_wild_shape");
     if (wildShape.kind !== "class_feature") {
       throw new Error("Expected Druid Wild Shape class feature.");
@@ -11427,6 +11427,19 @@ describe("Character Build battle projection", () => {
     );
     if (admission === undefined)
       throw new Error("Expected Wild Shape admission.");
+    expect(
+      characterBattleDruidWildShapeProjection(
+        [admission],
+        parsedClassLevelsForTest("fighter", 1),
+      ),
+    ).toEqual(
+      Result.fail({
+        tag: "battleCreatureInitIssue",
+        reason: "characterBuildProjection",
+        phase: "derivedState",
+        message: "Wild Shape binding requires the canonical Druid class level.",
+      }),
+    );
     expect(
       characterBattleDruidWildShapeProjection(
         [admission, admission],
