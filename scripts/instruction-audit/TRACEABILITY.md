@@ -1,0 +1,79 @@
+# Instruction migration traceability
+
+The requested audit includes a claim inventory, a disposition for every claim,
+and executable enforcement before enforceable prose is deleted. The initial PR
+published an experiment summary, not that complete migration ledger. That was an
+incomplete handoff. This report separates verified migrations from classification
+records that still lack a verified destination.
+
+## Conditional assignment
+
+Original policy from `.claude/review-rules.md`:
+
+> No `let` for conditional assignment: use a const/ternary, returned record,
+> extracted function, or `Either.gen`/`Effect.gen`.
+
+| Obligation                                     | Executable destination                                                                                       | Evidence                                                                                                        |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| Reject branch-assigned placeholders            | [ESLint implementation](../eslint-rules/conditional-assignment.mjs), rule `dnd/conditional-assignment`       | [Negative cases and valid controls](../eslint-rules/conditional-assignment.test.mjs)                            |
+| Apply it to workspace TypeScript               | [Root ESLint configuration](../../eslint.config.mjs), `error` severity                                       | [Workspace scope tests](../eslint-rules/workspace-scope.test.mjs)                                               |
+| Run the rule and its tests in qualification    | [Milestone plan](../quality-milestone-plan.cjs), `eslint-rules-self-test` prerequisite of `lint`             | [Passing Quality run on f79694ce7](https://github.com/dearlordylord/5e-quint/actions/runs/47537581919)          |
+| Demonstrate it catches actual repository cases | [Port fix commit](https://github.com/dearlordylord/5e-quint/commit/f79694ce787a241e34c1614b3b58055ff2886fd7) | Initial CI rejected three newly upstream test helpers; corrected helpers and all 42 tests in their files passed |
+
+The rule is deliberately a syntactic subset, not a universal ban on `let`.
+It targets uninitialized local identifier declarations with multiple plain writes
+in mutually exclusive branches and a later value read. It excludes accumulators,
+loop-carried writes, cross-function writes, exports, and initialized bindings.
+For example, `let result = 0; if (flag) result = 1; else result = 2;` is outside
+its selector. It does not prove that a returned record has the right domain
+meaning, or mandate a particular ternary, function, or Effect implementation.
+The original unrestricted sentence has therefore not been fully encoded.
+
+## Verified changes and their limits
+
+| Concept                                                                       | Destination                                                                                                                                                                                      | Remaining limit                                                                                                    |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| Keep internal workspace packages private                                      | [Manifest check](../workspace-private-manifests.mjs), [negative controls](../workspace-private-manifests.test.mjs), existing [workspace inventory gate](../workspace-quality-harness.mjs)        | Checks manifests, not release authorization                                                                        |
+| Bound SRD discovery and prove exact local reads                               | [Passage CLI](../srd521/passage.mjs), [tests including linked worktrees](../srd521/passage.test.mjs)                                                                                             | Does not force an agent to invoke it or prove a game-rule interpretation                                           |
+| Exclude archived/dependency trees from lint, include authored workspace files | [ESLint configuration](../../eslint.config.mjs), [scope tests](../eslint-rules/workspace-scope.test.mjs)                                                                                         | Scope checks cover named boundary examples                                                                         |
+| Keep one supervisor timestamp authority                                       | [Typed initialization authority](../raw-swarm/sdk-player/supervisor-initialization.ts), [consumer](../raw-swarm/sdk-player-execution.ts), [runner tests](../raw-swarm/runner-boundaries.test.ts) | Addresses this initialization protocol, not every duplicated fact in the repository                                |
+| Preserve bounded container resource defaults and explicit overrides           | [Linux runner tests](../linux-verification/runner.test.mjs)                                                                                                                                      | Existing launcher behavior is asserted; no new resource scheduler                                                  |
+| Make inventory fail safely on unreadable, aliased, or nonregular sources      | [Inventory](inventory.mjs), [tests](inventory.test.mjs)                                                                                                                                          | Semantic classification remains a reviewed activity                                                                |
+| Reject evaluator shortcuts and malformed or asynchronous artifacts            | [Lint-task probes](probes.mjs), [planner probes](creation-planner-probes.mjs), adjacent tests                                                                                                    | The two sampled tasks do not establish universal instruction usefulness                                            |
+| Keep typed Unit mechanics, provenance, and derived prose distinct             | Existing Surface catalog and runtime admission owners; [architecture explanation](../../packages/character-creation-runtime/EXPLANATORY_TIME_DIAGRAM.md)                                         | This PR does not make every nested prose field mechanically irrelevant; no new universal ownership gate is claimed |
+| Avoid repeated schema descriptor construction                                 | [Publication signature implementation](../../packages/surface/src/surface/publication-delta-verifier-core.ts)                                                                                    | This is an implementation optimization, not a prose policy enforcement; causal speedup is unmeasured               |
+
+## Source-unit ledger
+
+[CLAIM-LEDGER.csv](CLAIM-LEDGER.csv) publishes the original reviewed units for the
+27 changed Markdown sources covered by the frozen audit.
+[Summary counts](claim-ledger-summary.json) are machine-readable. Search the
+`statement` column for a policy, then read `destination` and
+`destination_evidence`. An empty destination means no verified per-unit migration
+was recorded, not that no implementation exists.
+
+There are 3,531 rows. They include overlapping semantic groups and structural or
+historical units; they are not 3,531 unique atomic concepts. Of those rows,
+1,420 have no independently verified per-unit destination recorded, 817 have
+only an original audit evidence pointer, 1,293 retain their source text, and one
+has the verified conditional-assignment subset described above. Those are
+publication statuses, not a completed enforcement proof.
+
+The ledger preserves original unresolved categories, including historical data,
+mixed groups, and mechanical candidates. These do not satisfy a completed
+three-category claim audit merely by being listed. The rows expose that remaining
+work. The verified-change table above supplies specific owners for the new code;
+it does not silently upgrade every related ledger row to verified.
+
+Source line numbers belong to the original local audit snapshots. They can differ
+from lines on Git master. Each source unit has a SHA-256. Statements are published
+only when they occur in the public PR base; 98 differing local-source units have
+their text withheld. The newly upstream `prepare-pr-review` skill and the new
+results reports are outside this ledger. The private full inventory includes
+additional unchanged, generated, ignored, and untracked files.
+
+Document deletion is reported separately from semantic disposition. A deleted
+source document does not prove that each concept moved into executable code.
+The PR still needs per-claim reconciliation before it can be described as a
+complete migration of every enforceable instruction. The two-task median ablation
+cannot substitute for that reconciliation.

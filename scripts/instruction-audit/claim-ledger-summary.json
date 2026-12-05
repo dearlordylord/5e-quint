@@ -1,0 +1,31 @@
+{
+  "scope": "Changed Markdown paths in 825f142..f79694ce7 only; excludes newly upstream prepare-pr-review and new audit results. Original source lines refer to local audit snapshots, not necessarily Git base line numbers. Overlapping semantic units are retained, not counted as unique atomic concepts.",
+  "rows": 3531,
+  "sourceFiles": 27,
+  "classifications": {
+    "irreducible-judgment": 774,
+    "restates-code": 61,
+    "mechanically-enforceable": 1880,
+    "context/history-data": 32,
+    "judgment": 176,
+    "mechanical-candidate": 385,
+    "mixed-explicit-subclaims": 1,
+    "context-history-data": 173,
+    "non-instruction": 49
+  },
+  "visibility": {
+    "matches-public-base-text": 3433,
+    "local-source-text-withheld": 98
+  },
+  "destinationEvidence": {
+    "no independently verified per-unit destination recorded": 1420,
+    "verified syntactic subset; see TRACEABILITY.md for exact limits": 1,
+    "original audit evidence pointer; not proof of executable enforcement": 817,
+    "text retained; no executable migration claimed": 1293
+  },
+  "sourceStates": {
+    "source-document-deleted": 1181,
+    "source-unit-edited-or-removed": 424,
+    "source-unit-retained-verbatim": 1926
+  }
+}

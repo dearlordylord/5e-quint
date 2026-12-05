@@ -62,3 +62,11 @@ source archives, transcripts, and detailed qualification records remain under
 `.artifacts/instruction-audit/` in the operator checkout. They are excluded from
 publication because they contain private source material. Published aggregates
 therefore cannot independently reproduce the entire original experiment.
+
+## Review navigation
+
+[Migration traceability and its unresolved gaps](TRACEABILITY.md) distinguishes
+verified executable destinations from source classifications.
+[Verification cost](CHECK-COST.md) compares successful CI runs and repeated local
+self-test samples. The original aggregate report alone was not a complete
+per-concept migration ledger.
