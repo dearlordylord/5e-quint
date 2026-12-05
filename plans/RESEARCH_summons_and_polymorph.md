@@ -169,7 +169,7 @@ Classify §B on DEFERRED.
 
 ## 3. Conjure X spells — NOT summons in SRD 5.2.1
 
-Important RAW update: the local SRD 5.2.1 describes the Conjure
+Important RAW update: the SRD 5.2.1 / PHB 2024 rewrote the Conjure
 family. They no longer spawn creatures you control. They're movable
 damage emanations.
 
@@ -242,31 +242,78 @@ permanent. Coalesces with §A10.
 
 ---
 
-## 5. Synthetic extension questions
+## 5. XPHB Summon family (2024 PHB — research scope, NOT shipped code)
 
-The following are independently constructed test shapes, not catalog entries,
-rule claims, or correspondence records. Local SRD passages remain the rules
-authority for admitted SRD behavior. The standing publication boundary is owned
-by [the authoring policy](../docs/mushroom-playbook/AUTHORING.md).
+User policy (2026-04-16): **XPHB content is included in research and
+surface modeling with the same weight as SRD**, but NEVER checked into
+this public git repo as code, Dhall, JSON, or content files. Clean-room
+style: we design the surface to accommodate XPHB shapes so that when
+XPHB content is eventually authored through its own lane (the
+`.references/xphb-srd-pairing/phb-survey/` workspace + `provenance-check.sh`
+gate), it does not force another round of widenings.
 
-A synthetic **Lanterncap Attendant** fixture could vary a stat-block field with
-an explicitly supplied rank and choose between invented `glow` and `mist`
-modes. A synthetic **Pebble Choir** fixture could create several separately
-identified companions from one activation. These names and shapes do not
-identify another source record or prescribe game behavior.
+### Full XPHB Summon inventory (from 5etools data)
 
-Questions for a future typed payload design:
+All concentration, hour-long, action-cast, and share the same family
+structure: inline stat block parameterized by spell level + caster picks
+a mode/subtype at cast time that branches specific stat-block fields.
 
-- Which fields are fixed, rank-derived, or derived from the controlling actor?
-- Which mode choices affect executable fields, and when is a choice fixed?
-- How are individual spawned actors related to the activation and controller?
-- Which owner handles command eligibility, turn placement, and dismissal?
-- Can a single activation produce several independently tracked actors without
-  duplicating the canonical source or controller facts?
+| Spell             | Level | Mode picker                         | Stat block                   |
+| ----------------- | ----- | ----------------------------------- | ---------------------------- |
+| Summon Beast      | 2     | Air / Land / Water (environment)    | Bestial Spirit               |
+| Summon Fey        | 3     | Fuming / Mirthful / Tricksy         | Fey Spirit                   |
+| Summon Undead     | 3     | Ghostly / Putrid / Skeletal         | Undead Spirit                |
+| Summon Aberration | 4     | Beholderkin / Slaadi / Star Spawn   | Aberrant Spirit              |
+| Summon Construct  | 4     | Clay / Metal / Stone                | Construct Spirit             |
+| Summon Elemental  | 4     | Air / Earth / Fire / Water          | Elemental Spirit             |
+| Summon Celestial  | 5     | Avenger / Defender                  | Celestial Spirit             |
+| Summon Dragon     | 5     | (Resistance choice, no stat branch) | Draconic Spirit (**in SRD**) |
+| Summon Fiend      | 6     | Demon / Devil / Yugoloth            | Fiendish Spirit              |
 
-Use synthetic fixtures to test these representational distinctions separately
-from admission of any authored record. A fixture demonstrates a type shape;
-it does not establish RAW support or authorize publication of private material.
+The healing-allies 5th-level spirit the user remembered is
+**Summon Celestial — Defender mode**: each turn, caster or spirit can
+heal a creature within 30 ft by 2d6 + spell level. (The spell is
+Cleric/Paladin, not Ranger — close enough in memory to ranger-tier
+utility, but the actual class list doesn't include Ranger.)
+
+### Modeling implications
+
+All 9 XPHB Summon X spells share the **Pattern A** shape from §2:
+
+- Level-parameterized inline stat block.
+- Caster-chosen mode at cast time that indexes into branch tables.
+- Stat-block fields formulaic in spell level: AC, HP, attack bonus = spell attack modifier, damage includes `+ spell level` or `+ 2 × spell level`.
+- Control model identical across the family: shared initiative, obeys verbal commands (no action required), Dodge fallback, disappear on 0 HP / spell end.
+
+This family is the dominant pressure case for §C4a (spawned-companion
+payload). SRD-side (Summon Dragon, Find Steed, Find Familiar) is 3 units
+pressuring the same pattern; XPHB adds 8 more, bringing total Pattern-A
+pressure to 11+ units. **Designing C4a without modeling the XPHB family
+would leave 8 future units forcing another widening — not acceptable
+given user's "XPHB = SRD in importance" policy.**
+
+### Additional XPHB units touching §C4 sub-problems
+
+- **Conjure Animals / Minor Elementals / Woodland Beings / Elemental / Fey / Celestial** (L3–L7) — all non-summon emanations, §A15 cluster (same as SRD 5.2.1 which shares these rewrites).
+- **Conjure Barrage** (L3), **Conjure Volley** (L5) — instantaneous AoE attack conjurations, NOT summons. Belong in activation family with area attack.
+
+### Research vs code boundary
+
+- **Research and surface design**: cite XPHB spells, analyze their shape, factor them into §C4 type grammar.
+- **Authored content**: only SRD 5.2.1 Dhall/JSON files land in `packages/surface/content/`.
+- **XPHB content**: authored under `.references/xphb-srd-pairing/phb-survey/workspace/content/` when that lane runs, gated by `provenance-check.sh`. That tree is git-ignored per repo policy.
+
+### Ranger companion note
+
+User mentioned Ranger spirit-heal. Two candidate interpretations:
+
+1. **Summon Fey (L3, Ranger)** — Fuming/Mirthful/Tricksy modes; Mirthful has some supportive utility but not direct HP heal.
+2. **Summon Celestial Defender (L5, Cleric/Paladin)** — explicit per-turn ally heal. Memory near-match but class-list doesn't include Ranger.
+
+No Ranger-specific healing-spirit spell in XPHB core. **Healing Spirit**
+(an older XGTE spell) was NOT ported into XPHB 2024. If it's something
+the user wants in the corpus, flag as "XGE legacy inclusion" outside
+XPHB — different provenance, same research-only / no-ship policy.
 
 ---
 
@@ -280,14 +327,32 @@ it does not establish RAW support or authorize publication of private material.
 
 ---
 
-## 7. Design questions to carry forward
+## 7. Recommended next step
 
-The local SRD inventory above motivates investigating the spawned-companion
-payload before dependent replacement and reanimation shapes. This is a research
-ordering proposal, not an accepted implementation contract.
+Scope confirmed 2026-04-16: **XPHB included in research + surface
+modeling, excluded from code/content** (clean-room). Pattern-A pressure
+cases: Find Familiar, Find Steed, Summon Dragon (SRD) + Summon
+Beast/Fey/Undead/Aberration/Construct/Elemental/Celestial/Fiend (XPHB).
+**11 units** pressuring the spawned-companion payload grammar alone.
 
-A design should distinguish stat-block parameterization, retained fields,
-caster-derived fields, mode choices, and per-instance lifecycle ownership.
-Compare the local SRD cases with the synthetic shapes in §5, and record any
-unrepresented distinction before choosing a grammar. Keep ongoing area effects
-separate from spawned actors when the local rule describes no companion.
+Design path:
+
+1. **C4a (spawned-companion payload)** first. It's the cleanest
+   sub-problem, has the most pressure cases, and the stat-block grammar
+   it produces is reused by C4b/c/d.
+2. **C4d (target stat-block replacement)** second. Builds on C4a's
+   stat-block grammar by adding a retained-field selector for Polymorph
+   / Shapechange / True Polymorph / Wild Shape.
+3. **C4b (catalog reanimation)** third. Overlaps with C4a for stat-block
+   grammar but adds slot-tiered menu + refresh-control-window pattern.
+4. **C4c (templated multi-spawn)** fourth. Covers Animate Objects'
+   size-branch + count-by-spellcasting-mod.
+5. **C4e/f/g/h** as they're forced.
+
+**Park non-summon Conjure spells in §A15** — they're movable emanations,
+not companions.
+
+When user approves start, first deliverable: a design doc for **C4a**
+keyed on the 11-unit pressure set, proposing the stat-block grammar
+(retention / parameterization / caster-derived fields / mode branches)
+that covers both the SRD and XPHB families without further widening.

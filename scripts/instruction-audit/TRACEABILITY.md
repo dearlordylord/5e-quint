@@ -59,6 +59,9 @@ only an original audit evidence pointer, 1,293 retain their source text, and one
 has the verified conditional-assignment subset described above. Those are
 publication statuses, not a completed enforcement proof.
 
+The CSV is a frozen snapshot of `825f142..f79694ce7`, not the current restored
+source state. Its deletion counts must not be read as current deletions.
+
 The ledger preserves original unresolved categories, including historical data,
 mixed groups, and mechanical candidates. These do not satisfy a completed
 three-category claim audit merely by being listed. The rows expose that remaining

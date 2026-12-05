@@ -42,6 +42,8 @@ scope as receipts and are Mac-boundary checks, not extra Linux milestone stages.
 Failed or interrupted jobs stop without another source-verification pass.
 No host dependency installation, Docker socket mount,
 privileged container, global prune or other task's container/volume is used.
+The default payload limits are 2 CPUs, 8 GiB memory without additional swap and
+512 PIDs. Image construction is Docker's normal cached tools-image build.
 
 ## Results and lifecycle
 

@@ -63,6 +63,7 @@ only the credentials needed for this evaluation.
 ## Read before execution
 
 - `AGENTS.md`
+- `docs/agents/issue-tracker.md`
 - `plugins/dnd-srd-oracle/README.md`
 - `plugins/dnd-srd-oracle/evals/evaluation-inventory.json`
 - `plugins/dnd-srd-oracle/evals/installed-chatgpt-evidence.json`

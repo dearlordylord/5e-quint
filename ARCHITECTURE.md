@@ -448,9 +448,15 @@ publications; the protocol host retains no anonymous session root. Plugin Skills
 orchestrate these operations but own no application or rules state.
 
 The accepted public tenure and ownership boundary is defined by
-[ADR 0007](docs/adr/0007-public-play-session-tenure-and-ownership.md). Hosting
+[ADR 0007](docs/adr/0007-public-play-session-tenure-and-ownership.md). Public
+Play Sessions begin as Guest Play Sessions with an access grant distinct from
+their correlation identity, so the complete experience remains available
+without sign-in. Saving atomically changes the same canonical session into a
+single-principal Saved Play Session through standard MCP OAuth. Hosting
 transports and persistence integrations implement that boundary without
-becoming alternate session owners.
+becoming alternate session owners. Until the public persistence increments
+land, the process-lifetime behavior above remains the truth of the executable
+developer-mode server.
 
 The first public host follows
 [ADR 0008](docs/adr/0008-public-mcp-runs-in-a-provider-neutral-node-container.md):

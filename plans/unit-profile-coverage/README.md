@@ -4,6 +4,9 @@ This directory is the content/profile coverage layer for authored Surface Units.
 It is intentionally separate from `plans/raw-coverage/`, which tracks coverage
 of SRD rules text spans.
 
+The proposed level-20 orchestration loop is in the
+[factory preparation guideline](../../docs/agents/level-20-workflow-preparation.md).
+
 The Unit profile matrix answers which authored Units instantiate supported
 mechanics profiles, which installed Units are explicitly unsupported or need
 widening, which authored Surface Units are not yet admitted to the Unit catalog,

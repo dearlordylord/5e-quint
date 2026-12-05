@@ -1,9 +1,5 @@
 # Battle Runtime Architecture Graph
 
-Executable composition: [dispatcher](src/battle-reducer/dispatcher.ts),
-[replay continuation](src/battle-reducer/replay-continuation.ts), and
-[route composition](src/battle-reducer/reducer-route-composition.ts).
-
 This is a data-flow map of the `@dnd/battle-runtime` reducer. It owns the
 battle protocol for package callers: initialize combatants, discover battle
 subjects, replay caller fills, resolve state transitions, and expose snapshots.
@@ -18,7 +14,8 @@ directly.
 
 Within the TypeScript reducer, `battle-reducer/dispatcher.ts` owns admitted
 subject selection and the exhaustive typed-procedure dispatch table; procedure
-algorithms remain in their focused owners. That replay owner reconstructs the
+algorithms remain in their focused owners. It delegates replay execution to
+`battle-reducer/replay-continuation.ts`. That replay owner reconstructs the
 recorded fill prefix and submitted suffix, resumes ordinary and stored-glyph
 procedures, and restores replay frames when more holes remain. Mechanical
 equality for continuation fills is owned by
@@ -68,7 +65,10 @@ feature actions, spatial effects, marked-damage riders,
 condition-immunity/temporary-HP lifecycle, and protection/charm behavior live
 in their corresponding focused `*-routes.ts` owners, alongside the movement,
 weapon-hosted spell, after-hit spell, metamagic, reaction-spell,
-spell-invocation, Wild Shape, and passive-projection owners.
+spell-invocation, Wild Shape, and passive-projection owners. Route families
+return terminal or composable results explicitly rather than relying on callers
+to remember short-circuit rules.
+
 Interrupt windows are split by lifecycle responsibility. Opening and discovery
 belong to `battle-reducer/interrupt-execution.ts`; decision admission, Reaction
 resource spending, active interrupt re-entry, responder progression, checkpoint

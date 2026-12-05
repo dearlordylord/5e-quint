@@ -57,7 +57,9 @@ only its broken references are repaired here. It has not earned an ablation scor
 
 The original local inventory included ignored and untracked instructions. Its
 316,632-byte reduction and eighteen removals are local audit totals, not tracked
-PR deletion counts. This PR deletes twelve tracked documents. Private inventories,
+PR deletion counts. The earlier PR revision deleted twelve tracked documents. Those documents and
+other source Markdown changes were restored during reconciliation; that deletion
+count is historical, not a description of the current candidate. Private inventories,
 source archives, transcripts, and detailed qualification records remain under
 `.artifacts/instruction-audit/` in the operator checkout. They are excluded from
 publication because they contain private source material. Published aggregates
@@ -70,3 +72,12 @@ verified executable destinations from source classifications.
 [Verification cost](CHECK-COST.md) compares successful CI runs and repeated local
 self-test samples. The original aggregate report alone was not a complete
 per-concept migration ledger.
+
+## Reconciliation status
+
+The original pruning is suspended while each obligation receives a verified
+disposition. Source documents are restored from PR base `825f142`; executable
+changes remain. The old ablation and inventories are historical evidence, not
+qualification of the restored or future instruction set.
+[The tracked source inventory](source-inventory.json) covers all source paths in
+the PR base, independently of which files were changed.

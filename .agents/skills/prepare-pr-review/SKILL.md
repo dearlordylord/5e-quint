@@ -7,7 +7,8 @@ description: Prepare or update this project's human-facing PR reviews, coordinat
 
 Give the operator enough evidence and explanation to decide what to change,
 accept, defer, or discuss. Apply the project's
-[project checks](../../../package.json) for automated quality checks. This skill owns review coordination and presentation.
+[review rules](../../../.claude/review-rules.md); they own defect analysis and
+quality standards. This skill owns review coordination and presentation.
 
 ## Establish the review
 
@@ -31,7 +32,7 @@ and broad verification within the user's separately authorized scope.
 
 For fresh code review, invoke `$code-review` from the available skills. Supply
 the pinned comparison, originating issue/spec, project standards, and
-originating issue metadata. Its independent
+[issue-tracker workflow](../../../docs/agents/issue-tracker.md). Its independent
 Standards and Spec reviews own the initial code findings. Retain their separate
 outputs and ordering; attach proof dispositions without merging or reranking
 the axes. Reuse those outputs for explanation-only updates when inputs are
@@ -46,8 +47,8 @@ than silently substituting one.
 When independent PR analysis benefits from delegation, assign bounded groups
 with separate artifact ownership. Pass checked revisions, source and evidence
 paths, the requested scope, and verification limits. The integrator owns synthesis and acceptance of the combined report.
-Follow the project's [verification entrypoints](../../../package.json)
-when executing proofs and its [proof and MBT entrypoints](../../../package.json)
+Follow the project's [verification instructions](../../../docs/agents/verification.md)
+when executing proofs and its [QNT/MBT limits](../../../docs/agents/QNT-MBT.md)
 for formal or model-based checks. Preserve a requested close review loop.
 
 Treat reviewer findings as leads. For a claimed gameplay or user-visible defect,
@@ -57,7 +58,7 @@ An internal function result proves that result; persistence, display, and later
 runtime effects require their own evidence. A bug-reproducing test passing means
 it observed the asserted defect.
 
-Establish cause, affected consumers, correction scope,
+Apply the review rules to establish cause, affected consumers, correction scope,
 and introduced versus inherited behavior. Keep source-backed structural findings,
 explicitly deferred scope, coverage gaps, and unresolved leads distinct from
 reproduced failures. Preserve uncertainty about origin or reach where evidence
