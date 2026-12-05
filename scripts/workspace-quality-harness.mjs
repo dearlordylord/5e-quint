@@ -34,6 +34,7 @@ import {
 } from "./workspace-source-policy.mjs";
 import { SHARED_HOST_TEST_TIMEOUT_MILLISECONDS } from "./shared-host-test-policy.mjs";
 import { workspacePrivateManifestIssues } from "./workspace-private-manifests.mjs";
+import { installedLockfileIssue } from "./installed-lockfile.mjs";
 import qualityMilestonePlan from "./quality-milestone-plan.cjs";
 import { readVerificationDeadlinePolicy } from "./verification-deadline-policy.mjs";
 
@@ -288,6 +289,8 @@ function testExecutionIssues(discovered) {
 }
 
 function checkInventory() {
+  const installationIssue = installedLockfileIssue(ROOT);
+  if (installationIssue !== undefined) throw new Error(installationIssue);
   const publicManifests = workspacePrivateManifestIssues(ROOT);
   if (publicManifests.length > 0) {
     throw new Error(
@@ -1255,6 +1258,7 @@ function selfTest() {
     "scripts/linux-verification/runner.test.mjs",
     "scripts/workspace-private-manifests.test.mjs",
     "scripts/package-manager-policy.test.mjs",
+    "scripts/installed-lockfile.test.mjs",
   ]);
   assert.equal(
     workflowControls.status,

@@ -25,6 +25,25 @@ installation now has an executable manager guard. Existing explicit/implicit-any
 checks have live negative controls, but broader type and boundary policies remain
 in prose pending reconciliation. No result here authorizes another bulk deletion.
 
+The creation-runtime diagram has now had a complete source pass:
+[28 concepts and 432 source fragments](creation-runtime-reconciliation.json),
+grouped into source ranges,
+including diagram statements and table rows. The reducer's rejection contract
+now has independent input snapshots and an accepted-prefix defect probe.
+Implementation traces, obsolete support claims, and cached build fields are
+removal candidates; the owning package README retains its boundary and extension judgments
+as candidates pending the new ablation. A parser-admissible duplicate-source
+repair still leaves two entries after acceptance; that mechanical gap is the
+selected new ablation task. The source document remains until that
+obligation is enforced; judgment retention still requires the experiment.
+
+The existing inventory gate also rejects missing or mismatched installed pnpm
+lock metadata. A [real stale-installation control](installed-lockfile-probe.json)
+reproduces the rc.112 dependency error discovered during this recovery. Checks
+run before the isolated frozen install are diagnostic only; current creation
+evidence uses the locked Effect 4.1.4 installation. Metadata equality does not
+attest individual package bytes or platform ABI.
+
 ## Conditional assignment
 
 Original policy from `.claude/review-rules.md`:
@@ -59,7 +78,7 @@ The original unrestricted sentence has therefore not been fully encoded.
 | Preserve bounded container resource defaults and explicit overrides           | [Linux runner tests](../linux-verification/runner.test.mjs)                                                                                                                                      | Existing launcher behavior is asserted; no new resource scheduler                                                  |
 | Make inventory fail safely on unreadable, aliased, or nonregular sources      | [Inventory](inventory.mjs), [tests](inventory.test.mjs)                                                                                                                                          | Semantic classification remains a reviewed activity                                                                |
 | Reject evaluator shortcuts and malformed or asynchronous artifacts            | [Lint-task probes](probes.mjs), [planner probes](creation-planner-probes.mjs), adjacent tests                                                                                                    | The two sampled tasks do not establish universal instruction usefulness                                            |
-| Keep typed Unit mechanics, provenance, and derived prose distinct             | Existing Surface catalog and runtime admission owners; [architecture explanation](../../packages/character-creation-runtime/EXPLANATORY_TIME_DIAGRAM.md)                                         | This PR does not make every nested prose field mechanically irrelevant; no new universal ownership gate is claimed |
+| Keep typed Unit mechanics, provenance, and derived prose distinct             | Existing Surface catalog and runtime admission owners; [per-concept reconciliation](creation-runtime-reconciliation.json)                                                                        | This PR does not make every nested prose field mechanically irrelevant; no new universal ownership gate is claimed |
 | Avoid repeated schema descriptor construction                                 | [Publication signature implementation](../../packages/surface/src/surface/publication-delta-verifier-core.ts)                                                                                    | This is an implementation optimization, not a prose policy enforcement; causal speedup is unmeasured               |
 
 ## Source-unit ledger

@@ -166,6 +166,51 @@
       "ordinaryGate": "pnpm check:eslint-rules:self-test, then pnpm lint",
       "disposition": "Partial enforcement only; original source instruction restored and retained.",
       "parentResidual": "Initialized placeholders and semantic selection of accumulators are not fully covered."
+    },
+    {
+      "id": "creation-batch-atomicity",
+      "classification": "mechanically-enforceable",
+      "requirement": "A rejected batch must preserve the entire submitted draft and revision, even after a valid first fill; returned holes and finalization describe the unchanged draft.",
+      "sources": [
+        {
+          "path": "packages/character-creation-runtime/EXPLANATORY_TIME_DIAGRAM.md",
+          "clause": "It rediscovers the current frontier from the submitted draft, validates the entire batch, and only then applies."
+        }
+      ],
+      "scope": "Production fillCreationHoles; seven later-fill refusal families plus stale revision and a legal batch control.",
+      "mechanism": [
+        "packages/character-creation-runtime/src/fill-reducer.ts:fillCreationHoles",
+        "packages/character-creation-runtime/src/index.test.ts:preserves the entire draft when a later fill fails with $code"
+      ],
+      "negativeControls": [
+        "scripts/instruction-audit/creation-atomicity-probe.json"
+      ],
+      "ordinaryGate": "Character-creation-runtime production tests and its existing CI coverage shard.",
+      "disposition": "Removed duplicate source prose after independent deep-copy assertions and a real accepted-prefix mutation were checked.",
+      "parentResidual": "The wider corpus, support extension judgments and unmodeled parity domains remain separate obligations."
+    },
+    {
+      "id": "installed-frozen-lockfile",
+      "classification": "mechanically-enforceable",
+      "requirement": "The existing workspace inventory gate must reject missing, unreadable or different installed pnpm lock metadata before qualifying workspace checks.",
+      "sources": [
+        {
+          "path": "scripts/distribution/README.md",
+          "clause": "Build and smoke prerequisites are the root manifest's Node/pnpm versions, an installed frozen lockfile, and tar."
+        }
+      ],
+      "scope": "Byte equality of pnpm-lock.yaml and node_modules/.pnpm/lock.yaml in the checked-out workspace; not package-byte integrity, binary ABI or all terminal invocations.",
+      "mechanism": [
+        "scripts/installed-lockfile.mjs:installedLockfileIssue",
+        "scripts/workspace-quality-harness.mjs:checkInventory"
+      ],
+      "negativeControls": [
+        "scripts/installed-lockfile.test.mjs",
+        "scripts/instruction-audit/installed-lockfile-probe.json"
+      ],
+      "ordinaryGate": "pnpm check:workspace-quality-inventory, already required before broader milestone checks.",
+      "disposition": "Metadata prerequisite is enforced; the larger install/platform/source policy remains a candidate. No claim that metadata equality proves the complete installed dependency graph.",
+      "parentResidual": "Platform-local installation, individual dependency integrity, release qualification and retained instruction usefulness remain separate."
     }
   ],
   "stillRequired": [
@@ -174,5 +219,13 @@
     "Verify each removed restatement and each mechanical migration at its actual scope.",
     "Select concise judgment candidates and run a newly preregistered A/B/C experiment on the common post-enforcement code base.",
     "Produce final per-obligation dispositions, leak audit, scorecard, timing/resource report and integration qualification."
+  ],
+  "documentReconciliations": [
+    {
+      "source": "packages/character-creation-runtime/EXPLANATORY_TIME_DIAGRAM.md",
+      "report": "creation-runtime-reconciliation.json",
+      "scope": "All 652 source lines, including diagrams, tables and code examples. 28 reviewed concepts; boundary/extension judgments were already present in the owning README and remain candidates for fresh ablation.",
+      "disposition": "Source retained. Source review and atomicity controls are complete; same-source repair must be enforced before prose removal, followed by the instruction-bundle ablation."
+    }
   ]
 }

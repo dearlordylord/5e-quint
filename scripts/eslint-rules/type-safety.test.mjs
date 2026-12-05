@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { join, resolve } from "node:path";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { ESLint } from "eslint";
@@ -17,38 +25,50 @@ for (const filePath of [
   "scripts/check-srd-stat-block-aggregate.test.ts",
 ]) {
   test(`live workspace lint rejects explicit any and chained assertions in ${filePath}`, async () => {
-    for (const [code, expectedRule] of [
-      [
-        "export const value: any = undefined;",
-        "@typescript-eslint/no-explicit-any",
-      ],
-      [
-        "export const value = undefined as unknown as string;",
-        "no-restricted-syntax",
-      ],
-    ]) {
-      const [result] = await eslint.lintText(code, { filePath });
-      assert.equal(result.fatalErrorCount, 0, JSON.stringify(result.messages));
-      assert(
-        result.messages.some(
-          ({ ruleId, severity }) => ruleId === expectedRule && severity === 2,
-        ),
-        JSON.stringify(result.messages),
-      );
+    const directory = mkdtempSync(
+      join(dirname(resolve(root, filePath)), "instruction-type-probe-"),
+    );
+    const cases = [
+      {
+        code: "export const value: any = undefined;",
+        expectedRule: "@typescript-eslint/no-explicit-any",
+      },
+      {
+        code: "export const value = undefined as unknown as string;",
+        expectedRule: "no-restricted-syntax",
+      },
+      { code: "export const value: unknown = undefined;" },
+    ];
+    try {
+      const probes = cases.map((probe, index) => {
+        const parent = join(directory, String(index));
+        mkdirSync(parent);
+        const path = join(parent, basename(filePath));
+        writeFileSync(path, probe.code);
+        return { ...probe, path };
+      });
+      for (const { path, expectedRule } of probes) {
+        const [result] = await eslint.lintFiles([path]);
+        assert.equal(
+          result.fatalErrorCount,
+          0,
+          JSON.stringify(result.messages),
+        );
+        const policyErrors = result.messages.filter(
+          ({ ruleId, severity }) =>
+            severity === 2 &&
+            (ruleId === "@typescript-eslint/no-explicit-any" ||
+              ruleId === "no-restricted-syntax"),
+        );
+        assert.deepEqual(
+          policyErrors.map(({ ruleId }) => ruleId),
+          expectedRule === undefined ? [] : [expectedRule],
+          JSON.stringify(result.messages),
+        );
+      }
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
     }
-    const [allowed] = await eslint.lintText(
-      "export const value: unknown = undefined;",
-      { filePath },
-    );
-    assert.equal(allowed.fatalErrorCount, 0, JSON.stringify(allowed.messages));
-    assert.equal(
-      allowed.messages.some(
-        ({ ruleId }) =>
-          ruleId === "@typescript-eslint/no-explicit-any" ||
-          ruleId === "no-restricted-syntax",
-      ),
-      false,
-    );
   });
 }
 
