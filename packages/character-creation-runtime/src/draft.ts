@@ -527,16 +527,17 @@ function parseUnitChoiceSelectionSource(
     );
   }
   const grantLevel = decodeUnitChoiceGrantLevel(source.success.grantLevel);
-  return Result.isFailure(grantLevel)
-    ? invalid(`${path}.grantLevel`, "Expected a character class level.")
-    : Result.succeed({
-        tag: "unitChoice",
+  return Result.match(grantLevel, {
+    onFailure: () =>
+      invalid(`${path}.grantLevel`, "Expected a character class level."),
+    onSuccess: (level) =>
+      Result.succeed({
+        tag: "unitChoice" as const,
         unitId: parsedUnitId.success,
         choiceKey: choiceKey.success,
-        ...(grantLevel.success === undefined
-          ? {}
-          : { grantLevel: grantLevel.success }),
-      });
+        ...(level === undefined ? {} : { grantLevel: level }),
+      }),
+  });
 }
 
 function parseLoadoutSelectionSource(
