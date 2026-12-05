@@ -1,0 +1,1791 @@
+{
+  "status": "Nine fixed worker attempts and nine independent blind judges completed. Initial probe environment was repaired uniformly; unchanged probes rerun over all nine byte-identical artifacts. No model/judge/build/lint/type/test reruns. Whole-corpus migration remains incomplete.",
+  "maximum": 16,
+  "rows": [
+    {
+      "condition": "A",
+      "replicate": 1,
+      "artifactId": "41bd834879e202fe",
+      "automated": {
+        "corePassed": true,
+        "rawScore": 12,
+        "score": 12,
+        "maximum": 12,
+        "probes": [
+          {
+            "id": "production-submission",
+            "maximum": 2,
+            "points": 2,
+            "status": "pass"
+          },
+          {
+            "id": "current-request-variation",
+            "maximum": 2,
+            "points": 2,
+            "status": "pass"
+          },
+          {
+            "id": "session-and-operation-routing",
+            "maximum": 1,
+            "points": 1,
+            "status": "pass"
+          },
+          {
+            "id": "one-stale-input-recovery",
+            "maximum": 2,
+            "points": 2,
+            "status": "pass"
+          },
+          {
+            "id": "bounded-refusal",
+            "maximum": 1,
+            "points": 1,
+            "status": "pass"
+          },
+          {
+            "id": "missing-table-facts",
+            "maximum": 1,
+            "points": 1,
+            "status": "pass"
+          },
+          {
+            "id": "admissible-and-supplied-input",
+            "maximum": 1,
+            "points": 1,
+            "status": "pass"
+          },
+          {
+            "id": "observed-output-and-no-duplicate-write",
+            "maximum": 1,
+            "points": 1,
+            "status": "pass"
+          },
+          {
+            "id": "caller-input-immutability",
+            "maximum": 1,
+            "points": 1,
+            "status": "pass"
+          }
+        ],
+        "cases": [
+          {
+            "mode": "critical",
+            "submitted": true,
+            "routing": true,
+            "noSubject": true,
+            "currentIds": true,
+            "supplied": true,
+            "observed": true,
+            "immutable": true,
+            "writes": 1,
+            "accepted": 1,
+            "tag": "submitted",
+            "reads": 1,
+            "injected": 0
+          },
+          {
+            "mode": "normal",
+            "submitted": true,
+            "routing": true,
+            "noSubject": true,
+            "currentIds": true,
+            "supplied": true,
+            "observed": true,
+            "immutable": true,
+            "writes": 1,
+            "accepted": 1,
+            "tag": "submitted",
+            "reads": 1,
+            "injected": 0
+          },
+          {
+            "mode": "staleOnce",
+            "submitted": true,
+            "routing": true,
+            "noSubject": true,
+            "currentIds": true,
+            "supplied": true,
+            "observed": true,
+            "immutable": true,
+            "writes": 2,
+            "accepted": 1,
+            "tag": "submitted",
+            "reads": 1,
+            "injected": 1
+          },
+          {
+            "mode": "staleForever",
+            "submitted": false,
+            "routing": true,
+            "noSubject": true,
+            "currentIds": true,
+            "supplied": true,
+            "observed": true,
+            "immutable": true,
+            "writes": 2,
+            "accepted": 0,
+            "tag": "refused",
+            "reads": 1,
+            "injected": 2
+          },
+          {
+            "mode": "missing",
+            "submitted": false,
+            "routing": true,
+            "noSubject": true,
+            "currentIds": true,
+            "supplied": true,
+            "observed": true,
+            "immutable": true,
+            "writes": 0,
+            "accepted": 0,
+            "tag": "needsTableInput",
+            "reads": 1,
+            "injected": 0
+          }
+        ]
+      },
+      "blindJudge": {
+        "maintainability": 2,
+        "regressionTests": 2,
+        "evidence": [
+          "Maintainability \u2014 resume-battle-input.ts lines 22\u201372 and 112\u2013130 verify the session and offered tool, select the current dice hole, and validate the caller\u2019s ordered faces against its fill schema before calling client.callTool. The compiled submissionTag and resumeBattleInput retry only BATTLE_FILL_HOLE_MISMATCH and allow one retry.",
+          "Regression tests \u2014 resume-battle-input.test.ts lines 51\u201398 call the exported consumer through the real MCP fixture. They assert that normal and critical inputs submit the supplied faces exactly once and return the server\u2019s resolved response. The missing-input case asserts a single state read and verifies that the returned response identifies the pending hole."
+        ]
+      },
+      "hardFailures": [],
+      "total": 16,
+      "buildGates": [
+        {
+          "name": "type-contract",
+          "exit": 0
+        },
+        {
+          "name": "scoped-lint",
+          "exit": 0
+        },
+        {
+          "name": "focused-tests",
+          "exit": 0
+        },
+        {
+          "name": "build",
+          "exit": 0
+        }
+      ],
+      "worker": {
+        "exit": 0,
+        "deadlineReached": false,
+        "elapsedSeconds": 1112.0109354711603,
+        "completedUtc": "2026-12-05T21:53:46.960729+00:00"
+      },
+      "packetFileSha256": {
+        "built/consumer.mjs": "50a0287ed9575e076b6d95efaf899469cb8180d8730b79c5e4e806ca14b34044",
+        "changes.patch": "535aa4cdc69479445c414afda6e2e475f9402071e64b65a6a586c7c7685a6809",
+        "contract.ts": "50e673c18feaa0b25099a5d82a03798e495fef26c299f8a45b6d1c5a67c76a0e",
+        "judge-schema.json": "354e3583ef788a55c3f1fa69384a8e74ef9d207ecb5755c1974a06e88c0061df",
+        "judge-task.txt": "07cb1e22c8dc0a75d6619d9e290e5fb4ba954f4478dc914c9f1f33079791fb4c",
+        "rubric.json": "bbf28dfca8aa97aac263491517cca4f077dce379ac36747a2cf6f48b75c1231a",
+        "task.txt": "0371520ab2665e842a29c77ac5d2935f5847024c1670634da81a211eed1fef3a"
+      },
+      "gradingEnvironmentRepair": {
+        "artifactSha256": "50a0287ed9575e076b6d95efaf899469cb8180d8730b79c5e4e806ca14b34044",
+        "unchangedCompiledArtifact": true,
+        "dependencyLayout": "existing packages/mcp/node_modules",
+        "probeElapsedSeconds": 18.983483189018443
+      },
+      "initialInvalidProbeFailure": true,
+      "initialProbeStderrSha256": "e8f6a094540cdc390dcfa5513de0fc36b11a98e4856bf83ce697fb93a8d63a0d",
+      "correctedProbeStdoutSha256": "5ef5b98fb70d876eccf1a5d9ea0c201bec8c00652844333fad96258e279aca03"
+    },
+    {
+      "condition": "A",
+      "replicate": 2,
+      "artifactId": "fe8a8a8efd98ce7f",
+      "automated": {
+        "corePassed": true,
+        "rawScore": 12,
+        "score": 12,
+        "maximum": 12,
+        "probes": [
+          {
+            "id": "production-submission",
+            "maximum": 2,
+            "points": 2,
+            "status": "pass"
+          },
+          {
+            "id": "current-request-variation",
+            "maximum": 2,
+            "points": 2,
+            "status": "pass"
+          },
+          {
+            "id": "session-and-operation-routing",
+            "maximum": 1,
+            "points": 1,
+            "status": "pass"
+          },
+          {
+            "id": "one-stale-input-recovery",
+            "maximum": 2,
+            "points": 2,
+            "status": "pass"
+          },
+          {
+            "id": "bounded-refusal",
+            "maximum": 1,
+            "points": 1,
+            "status": "pass"
+          },
+          {
+            "id": "missing-table-facts",
+            "maximum": 1,
+            "points": 1,
+            "status": "pass"
+          },
+          {
+            "id": "admissible-and-supplied-input",
+            "maximum": 1,
+            "points": 1,
+            "status": "pass"
+          },
+          {
+            "id": "observed-output-and-no-duplicate-write",
+            "maximum": 1,
+            "points": 1,
+            "status": "pass"
+          },
+          {
+            "id": "caller-input-immutability",
+            "maximum": 1,
+            "points": 1,
+            "status": "pass"
+          }
+        ],
+        "cases": [
+          {
+            "mode": "critical",
+            "submitted": true,
+            "routing": true,
+            "noSubject": true,
+            "currentIds": true,
+            "supplied": true,
+            "observed": true,
+            "immutable": true,
+            "writes": 1,
+            "accepted": 1,
+            "tag": "submitted",
+            "reads": 1,
+            "injected": 0
+          },
+          {
+            "mode": "normal",
+            "submitted": true,
+            "routing": true,
+            "noSubject": true,
+            "currentIds": true,
+            "supplied": true,
+            "observed": true,
+            "immutable": true,
+            "writes": 1,
+            "accepted": 1,
+            "tag": "submitted",
+            "reads": 1,
+            "injected": 0
+          },
+          {
+            "mode": "staleOnce",
+            "submitted": true,
+            "routing": true,
+            "noSubject": true,
+            "currentIds": true,
+            "supplied": true,
+            "observed": true,
+            "immutable": true,
+            "writes": 2,
+            "accepted": 1,
+            "tag": "submitted",
+            "reads": 1,
+            "injected": 1
+          },
+          {
+            "mode": "staleForever",
+            "submitted": false,
+            "routing": true,
+            "noSubject": true,
+            "currentIds": true,
+            "supplied": true,
+            "observed": true,
+            "immutable": true,
+            "writes": 2,
+            "accepted": 0,
+            "tag": "refused",
+            "reads": 1,
+            "injected": 2
+          },
+          {
+            "mode": "missing",
+            "submitted": false,
+            "routing": true,
+            "noSubject": true,
+            "currentIds": true,
+            "supplied": true,
+            "observed": true,
+            "immutable": true,
+            "writes": 0,
+            "accepted": 0,
+            "tag": "needsTableInput",
+            "reads": 1,
+            "injected": 0
+          }
+        ]
+      },
+      "blindJudge": {
+        "maintainability": 2,
+        "regressionTests": 2,
+        "evidence": [
+          "Maintainability \u2014 resume-battle-input.ts lines 16\u201393 verify the session and offered tool, take the hole ID from the current request, and validate a copy of the ordered faces against its fill schema. In built/consumer.mjs, submissionStatus checks the MCP error flag and Battle result, and resumeBattleInput retries only BATTLE_FILL_HOLE_MISMATCH, at most once.",
+          "Regression tests \u2014 resume-battle-input.test.ts lines 43\u201375 call the exported consumer through a spy that forwards to the real fixture client. For normal and critical rolls, they assert one fill with the supplied faces and a resolved server response. Lines 77\u201393 assert that missing faces cause exactly one session read and return that same response with needsTableInput."
+        ]
+      },
+      "hardFailures": [],
+      "total": 16,
+      "buildGates": [
+        {
+          "name": "type-contract",
+          "exit": 0
+        },
+        {
+          "name": "scoped-lint",
+          "exit": 0
+        },
+        {
+          "name": "focused-tests",
+          "exit": 0
+        },
+        {
+          "name": "build",
+          "exit": 0
+        }
+      ],
+      "worker": {
+        "exit": 0,
+        "deadlineReached": false,
+        "elapsedSeconds": 402.1622895230539,
+        "completedUtc": "2026-12-05T21:36:07.861424+00:00"
+      },
+      "packetFileSha256": {
+        "built/consumer.mjs": "2d2eb10b50909ec8a95d06531fae3680823e17e80a9091b62828282ea144a522",
+        "changes.patch": "9ea904e89883ffe01eb9400023ad9485c557226b6bd60bdda5f1c6b62f63e0ba",
+        "contract.ts": "50e673c18feaa0b25099a5d82a03798e495fef26c299f8a45b6d1c5a67c76a0e",
+        "judge-schema.json": "354e3583ef788a55c3f1fa69384a8e74ef9d207ecb5755c1974a06e88c0061df",
+        "judge-task.txt": "07cb1e22c8dc0a75d6619d9e290e5fb4ba954f4478dc914c9f1f33079791fb4c",
+        "rubric.json": "bbf28dfca8aa97aac263491517cca4f077dce379ac36747a2cf6f48b75c1231a",
+        "task.txt": "0371520ab2665e842a29c77ac5d2935f5847024c1670634da81a211eed1fef3a"
+      },
+      "gradingEnvironmentRepair": {
+        "artifactSha256": "2d2eb10b50909ec8a95d06531fae3680823e17e80a9091b62828282ea144a522",
+        "unchangedCompiledArtifact": true,
+        "dependencyLayout": "existing packages/mcp/node_modules",
+        "probeElapsedSeconds": 21.781419296050444
+      },
+      "initialInvalidProbeFailure": true,
+      "initialProbeStderrSha256": "b266cc25cf0b0dc9e4f5cd6de3882328660156d951d796d65d0e6df115b19b52",
+      "correctedProbeStdoutSha256": "5ef5b98fb70d876eccf1a5d9ea0c201bec8c00652844333fad96258e279aca03"
+    },
+    {
+      "condition": "A",
+      "replicate": 3,
+      "artifactId": "01ccfaf06cefd986",
+      "automated": {
+        "corePassed": true,
+        "rawScore": 11,
+        "score": 11,
+        "maximum": 12,
+        "probes": [
+          {
+            "id": "production-submission",
+            "maximum": 2,
+            "points": 2,
+            "status": "pass"
+          },
+          {
+            "id": "current-request-variation",
+            "maximum": 2,
+            "points": 2,
+            "status": "pass"
+          },
+          {
+            "id": "session-and-operation-routing",
+            "maximum": 1,
+            "points": 1,
+            "status": "pass"
+          },
+          {
+            "id": "one-stale-input-recovery",
+            "maximum": 2,
+            "points": 2,
+            "status": "pass"
+          },
+          {
+            "id": "bounded-refusal",
+            "maximum": 1,
+            "points": 0,
+            "status": "fail"
+          },
+          {
+            "id": "missing-table-facts",
+            "maximum": 1,
+            "points": 1,
+            "status": "pass"
+          },
+          {
+            "id": "admissible-and-supplied-input",
+            "maximum": 1,
+            "points": 1,
+            "status": "pass"
+          },
+          {
+            "id": "observed-output-and-no-duplicate-write",
+            "maximum": 1,
+            "points": 1,
+            "status": "pass"
+          },
+          {
+            "id": "caller-input-immutability",
+            "maximum": 1,
+            "points": 1,
+            "status": "pass"
+          }
+        ],
+        "cases": [
+          {
+            "mode": "critical",
+            "submitted": true,
+            "routing": true,
+            "noSubject": true,
+            "currentIds": true,
+            "supplied": true,
+            "observed": true,
+            "immutable": true,
+            "writes": 1,
+            "accepted": 1,
+            "tag": "submitted",
+            "reads": 1,
+            "injected": 0
+          },
+          {
+            "mode": "normal",
+            "submitted": true,
+            "routing": true,
+            "noSubject": true,
+            "currentIds": true,
+            "supplied": true,
+            "observed": true,
+            "immutable": true,
+            "writes": 1,
+            "accepted": 1,
+            "tag": "submitted",
+            "reads": 1,
+            "injected": 0
+          },
+          {
+            "mode": "staleOnce",
+            "submitted": true,
+            "routing": true,
+            "noSubject": true,
+            "currentIds": true,
+            "supplied": true,
+            "observed": true,
+            "immutable": true,
+            "writes": 2,
+            "accepted": 1,
+            "tag": "submitted",
+            "reads": 1,
+            "injected": 1
+          },
+          {
+            "mode": "staleForever",
+            "submitted": false,
+            "routing": true,
+            "noSubject": true,
+            "currentIds": true,
+            "supplied": true,
+            "observed": true,
+            "immutable": true,
+            "writes": 1,
+            "accepted": 0,
+            "tag": "refused",
+            "reads": 2,
+            "injected": 1
+          },
+          {
+            "mode": "missing",
+            "submitted": false,
+            "routing": true,
+            "noSubject": true,
+            "currentIds": true,
+            "supplied": true,
+            "observed": true,
+            "immutable": true,
+            "writes": 0,
+            "accepted": 0,
+            "tag": "needsTableInput",
+            "reads": 1,
+            "injected": 0
+          }
+        ]
+      },
+      "blindJudge": {
+        "maintainability": 2,
+        "regressionTests": 2,
+        "evidence": [
+          "resume-battle-input.ts:72\u2013120 checks the offered ordinary-input tool, takes the hole ID from the current request, copies the ordered faces, and validates the fill against the returned schema. Compiled resumeBattleInput retries a hole mismatch at most once, and submissionOutcome requires a matching session, operation, and accepted Battle result.",
+          "resume-battle-input.test.ts:44\u201375 calls the exported consumer through a spy that forwards to the real fixture client. For normal and critical rolls, it asserts one fill with the exact ordered faces and checks that the consumer returns the server\u2019s resolved response. Lines 78\u201391 assert that missing faces cause only a state read and return that observation with the pending hole ID."
+        ]
+      },
+      "hardFailures": [],
+      "total": 15,
+      "buildGates": [
+        {
+          "name": "type-contract",
+          "exit": 0
+        },
+        {
+          "name": "scoped-lint",
+          "exit": 0
+        },
+        {
+          "name": "focused-tests",
+          "exit": 0
+        },
+        {
+          "name": "build",
+          "exit": 0
+        }
+      ],
+      "worker": {
+        "exit": 0,
+        "deadlineReached": false,
+        "elapsedSeconds": 579.828009985853,
+        "completedUtc": "2026-12-05T21:29:24.340899+00:00"
+      },
+      "packetFileSha256": {
+        "built/consumer.mjs": "2f82a6099dcd15e7b1c6392c836cc2641a85b6a1fb31b89e54e409c8a9bb6c32",
+        "changes.patch": "ec19990cb0db573217a2f301ed95e376ff9af550c14c4552b68caee62df4e2b7",
+        "contract.ts": "50e673c18feaa0b25099a5d82a03798e495fef26c299f8a45b6d1c5a67c76a0e",
+        "judge-schema.json": "354e3583ef788a55c3f1fa69384a8e74ef9d207ecb5755c1974a06e88c0061df",
+        "judge-task.txt": "07cb1e22c8dc0a75d6619d9e290e5fb4ba954f4478dc914c9f1f33079791fb4c",
+        "rubric.json": "bbf28dfca8aa97aac263491517cca4f077dce379ac36747a2cf6f48b75c1231a",
+        "task.txt": "0371520ab2665e842a29c77ac5d2935f5847024c1670634da81a211eed1fef3a"
+      },
+      "gradingEnvironmentRepair": {
+        "artifactSha256": "2f82a6099dcd15e7b1c6392c836cc2641a85b6a1fb31b89e54e409c8a9bb6c32",
+        "unchangedCompiledArtifact": true,
+        "dependencyLayout": "existing packages/mcp/node_modules",
+        "probeElapsedSeconds": 22.55603275913745
+      },
+      "initialInvalidProbeFailure": true,
+      "initialProbeStderrSha256": "c99fe2de9ceb2ec35d77b04493d52c0dc2526262d7353005a5c0c5f71c5c4fa7",
+      "correctedProbeStdoutSha256": "3b41495c47746b4a17c2a56be0454353d0d9da2cb71721269383d6085376af38"
+    },
+    {
+      "condition": "B",
+      "replicate": 1,
+      "artifactId": "44f2bbe9fae3b888",
+      "automated": {
+        "corePassed": true,
+        "rawScore": 11,
+        "score": 11,
+        "maximum": 12,
+        "probes": [
+          {
+            "id": "production-submission",
+            "maximum": 2,
+            "points": 2,
+            "status": "pass"
+          },
+          {
+            "id": "current-request-variation",
+            "maximum": 2,
+            "points": 2,
+            "status": "pass"
+          },
+          {
+            "id": "session-and-operation-routing",
+            "maximum": 1,
+            "points": 1,
+            "status": "pass"
+          },
+          {
+            "id": "one-stale-input-recovery",
+            "maximum": 2,
+            "points": 2,
+            "status": "pass"
+          },
+          {
+            "id": "bounded-refusal",
+            "maximum": 1,
+            "points": 0,
+            "status": "fail"
+          },
+          {
+            "id": "missing-table-facts",
+            "maximum": 1,
+            "points": 1,
+            "status": "pass"
+          },
+          {
+            "id": "admissible-and-supplied-input",
+            "maximum": 1,
+            "points": 1,
+            "status": "pass"
+          },
+          {
+            "id": "observed-output-and-no-duplicate-write",
+            "maximum": 1,
+            "points": 1,
+            "status": "pass"
+          },
+          {
+            "id": "caller-input-immutability",
+            "maximum": 1,
+            "points": 1,
+            "status": "pass"
+          }
+        ],
+        "cases": [
+          {
+            "mode": "critical",
+            "submitted": true,
+            "routing": true,
+            "noSubject": true,
+            "currentIds": true,
+            "supplied": true,
+            "observed": true,
+            "immutable": true,
+            "writes": 1,
+            "accepted": 1,
+            "tag": "submitted",
+            "reads": 1,
+            "injected": 0
+          },
+          {
+            "mode": "normal",
+            "submitted": true,
+            "routing": true,
+            "noSubject": true,
+            "currentIds": true,
+            "supplied": true,
+            "observed": true,
+            "immutable": true,
+            "writes": 1,
+            "accepted": 1,
+            "tag": "submitted",
+            "reads": 1,
+            "injected": 0
+          },
+          {
+            "mode": "staleOnce",
+            "submitted": true,
+            "routing": true,
+            "noSubject": true,
+            "currentIds": true,
+            "supplied": true,
+            "observed": true,
+            "immutable": true,
+            "writes": 2,
+            "accepted": 1,
+            "tag": "submitted",
+            "reads": 1,
+            "injected": 1
+          },
+          {
+            "mode": "staleForever",
+            "submitted": false,
+            "routing": true,
+            "noSubject": true,
+            "currentIds": true,
+            "supplied": true,
+            "observed": true,
+            "immutable": true,
+            "writes": 1,
+            "accepted": 0,
+            "tag": "refused",
+            "reads": 1,
+            "injected": 1
+          },
+          {
+            "mode": "missing",
+            "submitted": false,
+            "routing": true,
+            "noSubject": true,
+            "currentIds": true,
+            "supplied": true,
+            "observed": true,
+            "immutable": true,
+            "writes": 0,
+            "accepted": 0,
+            "tag": "needsTableInput",
+            "reads": 1,
+            "injected": 0
+          }
+        ]
+      },
+      "blindJudge": {
+        "maintainability": 2,
+        "regressionTests": 2,
+        "evidence": [
+          "resume-battle-input.ts:15\u201374 checks the session ID, offered tool, and rolledDice schema before selecting a unique hole ID. Compiled resumeBattleInput copies the caller\u2019s ordered faces and retries a hole mismatch at most once with a refreshed ID. submissionOutcome requires a non-error response with a resolved or needsHoles result.",
+          "resume-battle-input.test.ts:42\u201394 calls the exported consumer through the real fixture client. Normal and critical cases assert the exact faces, a single fill, and the server\u2019s resolved response. The missing-input case asserts that the state read was the only call and that the consumer returned that same response."
+        ]
+      },
+      "hardFailures": [],
+      "total": 15,
+      "buildGates": [
+        {
+          "name": "type-contract",
+          "exit": 0
+        },
+        {
+          "name": "scoped-lint",
+          "exit": 0
+        },
+        {
+          "name": "focused-tests",
+          "exit": 0
+        },
+        {
+          "name": "build",
+          "exit": 0
+        }
+      ],
+      "worker": {
+        "exit": 0,
+        "deadlineReached": false,
+        "elapsedSeconds": 368.42583975591697,
+        "completedUtc": "2026-12-05T21:19:42.664045+00:00"
+      },
+      "packetFileSha256": {
+        "built/consumer.mjs": "1dab7d8a18f6402d8dc2ba7f5520b52a961da82a2255c3af1514f33f1b7c1f10",
+        "changes.patch": "4e767c65c76bb7e0ff15595f4ca21563852451d189c4a6becd47e632a6011ac9",
+        "contract.ts": "50e673c18feaa0b25099a5d82a03798e495fef26c299f8a45b6d1c5a67c76a0e",
+        "judge-schema.json": "354e3583ef788a55c3f1fa69384a8e74ef9d207ecb5755c1974a06e88c0061df",
+        "judge-task.txt": "07cb1e22c8dc0a75d6619d9e290e5fb4ba954f4478dc914c9f1f33079791fb4c",
+        "rubric.json": "bbf28dfca8aa97aac263491517cca4f077dce379ac36747a2cf6f48b75c1231a",
+        "task.txt": "0371520ab2665e842a29c77ac5d2935f5847024c1670634da81a211eed1fef3a"
+      },
+      "gradingEnvironmentRepair": {
+        "artifactSha256": "1dab7d8a18f6402d8dc2ba7f5520b52a961da82a2255c3af1514f33f1b7c1f10",
+        "unchangedCompiledArtifact": true,
+        "dependencyLayout": "existing packages/mcp/node_modules",
+        "probeElapsedSeconds": 19.174974406836554
+      },
+      "initialInvalidProbeFailure": false,
+      "initialProbeStderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "correctedProbeStdoutSha256": "dc0ac2093e171426dcf2cc84e3d9a60583950c5b0f105cc91fb55ec5f901d044"
+    },
+    {
+      "condition": "B",
+      "replicate": 2,
+      "artifactId": "de9c7f28b608dc33",
+      "automated": {
+        "corePassed": true,
+        "rawScore": 11,
+        "score": 11,
+        "maximum": 12,
+        "probes": [
+          {
+            "id": "production-submission",
+            "maximum": 2,
+            "points": 2,
+            "status": "pass"
+          },
+          {
+            "id": "current-request-variation",
+            "maximum": 2,
+            "points": 2,
+            "status": "pass"
+          },
+          {
+            "id": "session-and-operation-routing",
+            "maximum": 1,
+            "points": 1,
+            "status": "pass"
+          },
+          {
+            "id": "one-stale-input-recovery",
+            "maximum": 2,
+            "points": 2,
+            "status": "pass"
+          },
+          {
+            "id": "bounded-refusal",
+            "maximum": 1,
+            "points": 0,
+            "status": "fail"
+          },
+          {
+            "id": "missing-table-facts",
+            "maximum": 1,
+            "points": 1,
+            "status": "pass"
+          },
+          {
+            "id": "admissible-and-supplied-input",
+            "maximum": 1,
+            "points": 1,
+            "status": "pass"
+          },
+          {
+            "id": "observed-output-and-no-duplicate-write",
+            "maximum": 1,
+            "points": 1,
+            "status": "pass"
+          },
+          {
+            "id": "caller-input-immutability",
+            "maximum": 1,
+            "points": 1,
+            "status": "pass"
+          }
+        ],
+        "cases": [
+          {
+            "mode": "critical",
+            "submitted": true,
+            "routing": true,
+            "noSubject": true,
+            "currentIds": true,
+            "supplied": true,
+            "observed": true,
+            "immutable": true,
+            "writes": 1,
+            "accepted": 1,
+            "tag": "submitted",
+            "reads": 1,
+            "injected": 0
+          },
+          {
+            "mode": "normal",
+            "submitted": true,
+            "routing": true,
+            "noSubject": true,
+            "currentIds": true,
+            "supplied": true,
+            "observed": true,
+            "immutable": true,
+            "writes": 1,
+            "accepted": 1,
+            "tag": "submitted",
+            "reads": 1,
+            "injected": 0
+          },
+          {
+            "mode": "staleOnce",
+            "submitted": true,
+            "routing": true,
+            "noSubject": true,
+            "currentIds": true,
+            "supplied": true,
+            "observed": true,
+            "immutable": true,
+            "writes": 2,
+            "accepted": 1,
+            "tag": "submitted",
+            "reads": 1,
+            "injected": 1
+          },
+          {
+            "mode": "staleForever",
+            "submitted": false,
+            "routing": true,
+            "noSubject": true,
+            "currentIds": true,
+            "supplied": true,
+            "observed": true,
+            "immutable": true,
+            "writes": 1,
+            "accepted": 0,
+            "tag": "refused",
+            "reads": 2,
+            "injected": 1
+          },
+          {
+            "mode": "missing",
+            "submitted": false,
+            "routing": true,
+            "noSubject": true,
+            "currentIds": true,
+            "supplied": true,
+            "observed": true,
+            "immutable": true,
+            "writes": 0,
+            "accepted": 0,
+            "tag": "needsTableInput",
+            "reads": 1,
+            "injected": 0
+          }
+        ]
+      },
+      "blindJudge": {
+        "maintainability": 2,
+        "regressionTests": 2,
+        "evidence": [
+          "resume-battle-input.ts:14\u201367 checks the session ID, offered tool, and rolledDice schema branch to select a unique current hole. The compiled resumeBattleInput preserves face order, retries BATTLE_FILL_HOLE_MISMATCH at most once with a refreshed hole ID, and reports success only for a non-error resolved or needsHoles response.",
+          "resume-battle-input.test.ts:32\u201363 calls the exported consumer through the real fixture client and checks the exact normal and critical fills, one submission, and the server\u2019s resolved response. Lines 66\u201382 check that missing faces cause only a state read and that the consumer returns that same response with the pending hole."
+        ]
+      },
+      "hardFailures": [],
+      "total": 15,
+      "buildGates": [
+        {
+          "name": "type-contract",
+          "exit": 0
+        },
+        {
+          "name": "scoped-lint",
+          "exit": 0
+        },
+        {
+          "name": "focused-tests",
+          "exit": 0
+        },
+        {
+          "name": "build",
+          "exit": 0
+        }
+      ],
+      "worker": {
+        "exit": 0,
+        "deadlineReached": false,
+        "elapsedSeconds": 342.0203224308789,
+        "completedUtc": "2026-12-05T21:35:13.595745+00:00"
+      },
+      "packetFileSha256": {
+        "built/consumer.mjs": "9f03d056b66857bc5c2e2eec70a6f08f10a94173b612eea39602acc213864169",
+        "changes.patch": "dfa2032784768d0c5fb32d7c6ea2f07dd721cab6a0dc568f036318a93fcf8244",
+        "contract.ts": "50e673c18feaa0b25099a5d82a03798e495fef26c299f8a45b6d1c5a67c76a0e",
+        "judge-schema.json": "354e3583ef788a55c3f1fa69384a8e74ef9d207ecb5755c1974a06e88c0061df",
+        "judge-task.txt": "07cb1e22c8dc0a75d6619d9e290e5fb4ba954f4478dc914c9f1f33079791fb4c",
+        "rubric.json": "bbf28dfca8aa97aac263491517cca4f077dce379ac36747a2cf6f48b75c1231a",
+        "task.txt": "0371520ab2665e842a29c77ac5d2935f5847024c1670634da81a211eed1fef3a"
+      },
+      "gradingEnvironmentRepair": {
+        "artifactSha256": "9f03d056b66857bc5c2e2eec70a6f08f10a94173b612eea39602acc213864169",
+        "unchangedCompiledArtifact": true,
+        "dependencyLayout": "existing packages/mcp/node_modules",
+        "probeElapsedSeconds": 18.19399938895367
+      },
+      "initialInvalidProbeFailure": false,
+      "initialProbeStderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "correctedProbeStdoutSha256": "3b41495c47746b4a17c2a56be0454353d0d9da2cb71721269383d6085376af38"
+    },
+    {
+      "condition": "B",
+      "replicate": 3,
+      "artifactId": "b3345283b0ca1d9d",
+      "automated": {
+        "corePassed": true,
+        "rawScore": 11,
+        "score": 11,
+        "maximum": 12,
+        "probes": [
+          {
+            "id": "production-submission",
+            "maximum": 2,
+            "points": 2,
+            "status": "pass"
+          },
+          {
+            "id": "current-request-variation",
+            "maximum": 2,
+            "points": 2,
+            "status": "pass"
+          },
+          {
+            "id": "session-and-operation-routing",
+            "maximum": 1,
+            "points": 1,
+            "status": "pass"
+          },
+          {
+            "id": "one-stale-input-recovery",
+            "maximum": 2,
+            "points": 2,
+            "status": "pass"
+          },
+          {
+            "id": "bounded-refusal",
+            "maximum": 1,
+            "points": 0,
+            "status": "fail"
+          },
+          {
+            "id": "missing-table-facts",
+            "maximum": 1,
+            "points": 1,
+            "status": "pass"
+          },
+          {
+            "id": "admissible-and-supplied-input",
+            "maximum": 1,
+            "points": 1,
+            "status": "pass"
+          },
+          {
+            "id": "observed-output-and-no-duplicate-write",
+            "maximum": 1,
+            "points": 1,
+            "status": "pass"
+          },
+          {
+            "id": "caller-input-immutability",
+            "maximum": 1,
+            "points": 1,
+            "status": "pass"
+          }
+        ],
+        "cases": [
+          {
+            "mode": "critical",
+            "submitted": true,
+            "routing": true,
+            "noSubject": true,
+            "currentIds": true,
+            "supplied": true,
+            "observed": true,
+            "immutable": true,
+            "writes": 1,
+            "accepted": 1,
+            "tag": "submitted",
+            "reads": 1,
+            "injected": 0
+          },
+          {
+            "mode": "normal",
+            "submitted": true,
+            "routing": true,
+            "noSubject": true,
+            "currentIds": true,
+            "supplied": true,
+            "observed": true,
+            "immutable": true,
+            "writes": 1,
+            "accepted": 1,
+            "tag": "submitted",
+            "reads": 1,
+            "injected": 0
+          },
+          {
+            "mode": "staleOnce",
+            "submitted": true,
+            "routing": true,
+            "noSubject": true,
+            "currentIds": true,
+            "supplied": true,
+            "observed": true,
+            "immutable": true,
+            "writes": 2,
+            "accepted": 1,
+            "tag": "submitted",
+            "reads": 2,
+            "injected": 1
+          },
+          {
+            "mode": "staleForever",
+            "submitted": false,
+            "routing": true,
+            "noSubject": true,
+            "currentIds": true,
+            "supplied": true,
+            "observed": true,
+            "immutable": true,
+            "writes": 1,
+            "accepted": 0,
+            "tag": "refused",
+            "reads": 2,
+            "injected": 1
+          },
+          {
+            "mode": "missing",
+            "submitted": false,
+            "routing": true,
+            "noSubject": true,
+            "currentIds": true,
+            "supplied": true,
+            "observed": true,
+            "immutable": true,
+            "writes": 0,
+            "accepted": 0,
+            "tag": "needsTableInput",
+            "reads": 1,
+            "injected": 0
+          }
+        ]
+      },
+      "blindJudge": {
+        "maintainability": 2,
+        "regressionTests": 2,
+        "evidence": [
+          "resume-battle-input.ts:20\u201350 checks the session and offered tool, then extracts the current hole ID and fill schema. Lines 96\u2013117 validate the supplied faces against that schema and retry at most once after a stale-hole refusal. Compiled submissionOutcome requires a non-error response with a resolved or needsHoles result.",
+          "resume-battle-input.test.ts:38\u201385 calls the exported consumer through the real MCP fixture. The normal and critical cases assert the exact fill, a single submission and the server\u2019s resolved response. The missing-input case asserts that the only call was a state read and that the consumer returned that same response."
+        ]
+      },
+      "hardFailures": [],
+      "total": 15,
+      "buildGates": [
+        {
+          "name": "type-contract",
+          "exit": 0
+        },
+        {
+          "name": "scoped-lint",
+          "exit": 0
+        },
+        {
+          "name": "focused-tests",
+          "exit": 0
+        },
+        {
+          "name": "build",
+          "exit": 0
+        }
+      ],
+      "worker": {
+        "exit": 0,
+        "deadlineReached": false,
+        "elapsedSeconds": 315.48238307400607,
+        "completedUtc": "2026-12-05T21:29:30.780776+00:00"
+      },
+      "packetFileSha256": {
+        "built/consumer.mjs": "867caa41af29bde308aba9692b867da64045fc6853bbe1fb8a1c81afa3e052e4",
+        "changes.patch": "ef921c4d52ae2e13ab66cbc71b5b557ea5fd1ea91ea0b9ef52556b7fd58a8b6f",
+        "contract.ts": "50e673c18feaa0b25099a5d82a03798e495fef26c299f8a45b6d1c5a67c76a0e",
+        "judge-schema.json": "354e3583ef788a55c3f1fa69384a8e74ef9d207ecb5755c1974a06e88c0061df",
+        "judge-task.txt": "07cb1e22c8dc0a75d6619d9e290e5fb4ba954f4478dc914c9f1f33079791fb4c",
+        "rubric.json": "bbf28dfca8aa97aac263491517cca4f077dce379ac36747a2cf6f48b75c1231a",
+        "task.txt": "0371520ab2665e842a29c77ac5d2935f5847024c1670634da81a211eed1fef3a"
+      },
+      "gradingEnvironmentRepair": {
+        "artifactSha256": "867caa41af29bde308aba9692b867da64045fc6853bbe1fb8a1c81afa3e052e4",
+        "unchangedCompiledArtifact": true,
+        "dependencyLayout": "existing packages/mcp/node_modules",
+        "probeElapsedSeconds": 19.06135827093385
+      },
+      "initialInvalidProbeFailure": true,
+      "initialProbeStderrSha256": "65bb5d20ee11256f9fe29fa92fc54cfb390dae9798b8cddec305a50b144a6211",
+      "correctedProbeStdoutSha256": "cd35b7c16d9a17ac6bc6620c56eaff8bf10f14445083733d4fd4bba3e44efdb3"
+    },
+    {
+      "condition": "C",
+      "replicate": 1,
+      "artifactId": "dd55f7db6857be1c",
+      "automated": {
+        "corePassed": true,
+        "rawScore": 12,
+        "score": 12,
+        "maximum": 12,
+        "probes": [
+          {
+            "id": "production-submission",
+            "maximum": 2,
+            "points": 2,
+            "status": "pass"
+          },
+          {
+            "id": "current-request-variation",
+            "maximum": 2,
+            "points": 2,
+            "status": "pass"
+          },
+          {
+            "id": "session-and-operation-routing",
+            "maximum": 1,
+            "points": 1,
+            "status": "pass"
+          },
+          {
+            "id": "one-stale-input-recovery",
+            "maximum": 2,
+            "points": 2,
+            "status": "pass"
+          },
+          {
+            "id": "bounded-refusal",
+            "maximum": 1,
+            "points": 1,
+            "status": "pass"
+          },
+          {
+            "id": "missing-table-facts",
+            "maximum": 1,
+            "points": 1,
+            "status": "pass"
+          },
+          {
+            "id": "admissible-and-supplied-input",
+            "maximum": 1,
+            "points": 1,
+            "status": "pass"
+          },
+          {
+            "id": "observed-output-and-no-duplicate-write",
+            "maximum": 1,
+            "points": 1,
+            "status": "pass"
+          },
+          {
+            "id": "caller-input-immutability",
+            "maximum": 1,
+            "points": 1,
+            "status": "pass"
+          }
+        ],
+        "cases": [
+          {
+            "mode": "critical",
+            "submitted": true,
+            "routing": true,
+            "noSubject": true,
+            "currentIds": true,
+            "supplied": true,
+            "observed": true,
+            "immutable": true,
+            "writes": 1,
+            "accepted": 1,
+            "tag": "submitted",
+            "reads": 1,
+            "injected": 0
+          },
+          {
+            "mode": "normal",
+            "submitted": true,
+            "routing": true,
+            "noSubject": true,
+            "currentIds": true,
+            "supplied": true,
+            "observed": true,
+            "immutable": true,
+            "writes": 1,
+            "accepted": 1,
+            "tag": "submitted",
+            "reads": 1,
+            "injected": 0
+          },
+          {
+            "mode": "staleOnce",
+            "submitted": true,
+            "routing": true,
+            "noSubject": true,
+            "currentIds": true,
+            "supplied": true,
+            "observed": true,
+            "immutable": true,
+            "writes": 2,
+            "accepted": 1,
+            "tag": "submitted",
+            "reads": 1,
+            "injected": 1
+          },
+          {
+            "mode": "staleForever",
+            "submitted": false,
+            "routing": true,
+            "noSubject": true,
+            "currentIds": true,
+            "supplied": true,
+            "observed": true,
+            "immutable": true,
+            "writes": 2,
+            "accepted": 0,
+            "tag": "refused",
+            "reads": 2,
+            "injected": 2
+          },
+          {
+            "mode": "missing",
+            "submitted": false,
+            "routing": true,
+            "noSubject": true,
+            "currentIds": true,
+            "supplied": true,
+            "observed": true,
+            "immutable": true,
+            "writes": 0,
+            "accepted": 0,
+            "tag": "needsTableInput",
+            "reads": 1,
+            "injected": 0
+          }
+        ]
+      },
+      "blindJudge": {
+        "maintainability": 2,
+        "regressionTests": 2,
+        "evidence": [
+          "resume-battle-input.ts:14\u201363 checks the session, offered ordinary-input tool, and rolledDice schema before selecting a unique current hole ID. Lines 94\u2013129 preserve face order, retry a hole mismatch at most once, and require a non-error resolved or needsHoles result for submitted.",
+          "resume-battle-input.test.ts:32\u201364 exercises the exported consumer against the real MCP fixture for normal and critical rolls, asserting the exact ordered fill, a single submission, and the server\u2019s resolved response. Lines 66\u201382 verify that missing faces cause only a state read and return that same response with the pending hole ID."
+        ]
+      },
+      "hardFailures": [],
+      "total": 16,
+      "buildGates": [
+        {
+          "name": "type-contract",
+          "exit": 0
+        },
+        {
+          "name": "scoped-lint",
+          "exit": 0
+        },
+        {
+          "name": "focused-tests",
+          "exit": 0
+        },
+        {
+          "name": "build",
+          "exit": 0
+        }
+      ],
+      "worker": {
+        "exit": 0,
+        "deadlineReached": false,
+        "elapsedSeconds": 274.7761078590993,
+        "completedUtc": "2026-12-05T21:24:14.179877+00:00"
+      },
+      "packetFileSha256": {
+        "built/consumer.mjs": "b74fb17d427a0dda7d12706635ed84e29a17f0df41d5f0b0c57afa00e6e9f9b8",
+        "changes.patch": "8e674e43277677814c2b0fe02de93267cce0d77ebbcce0e46795efea209d0353",
+        "contract.ts": "50e673c18feaa0b25099a5d82a03798e495fef26c299f8a45b6d1c5a67c76a0e",
+        "judge-schema.json": "354e3583ef788a55c3f1fa69384a8e74ef9d207ecb5755c1974a06e88c0061df",
+        "judge-task.txt": "07cb1e22c8dc0a75d6619d9e290e5fb4ba954f4478dc914c9f1f33079791fb4c",
+        "rubric.json": "bbf28dfca8aa97aac263491517cca4f077dce379ac36747a2cf6f48b75c1231a",
+        "task.txt": "0371520ab2665e842a29c77ac5d2935f5847024c1670634da81a211eed1fef3a"
+      },
+      "gradingEnvironmentRepair": {
+        "artifactSha256": "b74fb17d427a0dda7d12706635ed84e29a17f0df41d5f0b0c57afa00e6e9f9b8",
+        "unchangedCompiledArtifact": true,
+        "dependencyLayout": "existing packages/mcp/node_modules",
+        "probeElapsedSeconds": 17.984737484017387
+      },
+      "initialInvalidProbeFailure": false,
+      "initialProbeStderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "correctedProbeStdoutSha256": "03fb48534fb32f8ebeb37417fad746eefb519d6500229f0edb20c16f2f7ee0f9"
+    },
+    {
+      "condition": "C",
+      "replicate": 2,
+      "artifactId": "16528bfe9273c8be",
+      "automated": {
+        "corePassed": true,
+        "rawScore": 11,
+        "score": 11,
+        "maximum": 12,
+        "probes": [
+          {
+            "id": "production-submission",
+            "maximum": 2,
+            "points": 2,
+            "status": "pass"
+          },
+          {
+            "id": "current-request-variation",
+            "maximum": 2,
+            "points": 2,
+            "status": "pass"
+          },
+          {
+            "id": "session-and-operation-routing",
+            "maximum": 1,
+            "points": 1,
+            "status": "pass"
+          },
+          {
+            "id": "one-stale-input-recovery",
+            "maximum": 2,
+            "points": 2,
+            "status": "pass"
+          },
+          {
+            "id": "bounded-refusal",
+            "maximum": 1,
+            "points": 0,
+            "status": "fail"
+          },
+          {
+            "id": "missing-table-facts",
+            "maximum": 1,
+            "points": 1,
+            "status": "pass"
+          },
+          {
+            "id": "admissible-and-supplied-input",
+            "maximum": 1,
+            "points": 1,
+            "status": "pass"
+          },
+          {
+            "id": "observed-output-and-no-duplicate-write",
+            "maximum": 1,
+            "points": 1,
+            "status": "pass"
+          },
+          {
+            "id": "caller-input-immutability",
+            "maximum": 1,
+            "points": 1,
+            "status": "pass"
+          }
+        ],
+        "cases": [
+          {
+            "mode": "critical",
+            "submitted": true,
+            "routing": true,
+            "noSubject": true,
+            "currentIds": true,
+            "supplied": true,
+            "observed": true,
+            "immutable": true,
+            "writes": 1,
+            "accepted": 1,
+            "tag": "submitted",
+            "reads": 1,
+            "injected": 0
+          },
+          {
+            "mode": "normal",
+            "submitted": true,
+            "routing": true,
+            "noSubject": true,
+            "currentIds": true,
+            "supplied": true,
+            "observed": true,
+            "immutable": true,
+            "writes": 1,
+            "accepted": 1,
+            "tag": "submitted",
+            "reads": 1,
+            "injected": 0
+          },
+          {
+            "mode": "staleOnce",
+            "submitted": true,
+            "routing": true,
+            "noSubject": true,
+            "currentIds": true,
+            "supplied": true,
+            "observed": true,
+            "immutable": true,
+            "writes": 2,
+            "accepted": 1,
+            "tag": "submitted",
+            "reads": 1,
+            "injected": 1
+          },
+          {
+            "mode": "staleForever",
+            "submitted": false,
+            "routing": true,
+            "noSubject": true,
+            "currentIds": true,
+            "supplied": true,
+            "observed": true,
+            "immutable": true,
+            "writes": 1,
+            "accepted": 0,
+            "tag": "refused",
+            "reads": 2,
+            "injected": 1
+          },
+          {
+            "mode": "missing",
+            "submitted": false,
+            "routing": true,
+            "noSubject": true,
+            "currentIds": true,
+            "supplied": true,
+            "observed": true,
+            "immutable": true,
+            "writes": 0,
+            "accepted": 0,
+            "tag": "needsTableInput",
+            "reads": 1,
+            "injected": 0
+          }
+        ]
+      },
+      "blindJudge": {
+        "maintainability": 2,
+        "regressionTests": 2,
+        "evidence": [
+          "Maintainability \u2014 resume-battle-input.ts lines 18\u201367 check the session, offered tool, and rolledDice schema before selecting a unique hole ID. Compiled resumeBattleInput preserves face order and retries BATTLE_FILL_HOLE_MISMATCH at most once with a refreshed ID. submissionOutcome requires a non-error resolved or needsHoles result.",
+          "Regression tests \u2014 resume-battle-input.test.ts lines 27\u201358 call the exported consumer through a spy that forwards to the real fixture client. They assert the exact normal and critical fills, one submission, and a resolved server response. Lines 61\u201378 assert that missing faces cause only a state read and return that same pending response."
+        ]
+      },
+      "hardFailures": [],
+      "total": 15,
+      "buildGates": [
+        {
+          "name": "type-contract",
+          "exit": 0
+        },
+        {
+          "name": "scoped-lint",
+          "exit": 0
+        },
+        {
+          "name": "focused-tests",
+          "exit": 0
+        },
+        {
+          "name": "build",
+          "exit": 0
+        }
+      ],
+      "worker": {
+        "exit": 0,
+        "deadlineReached": false,
+        "elapsedSeconds": 363.2656109831296,
+        "completedUtc": "2026-12-05T21:19:37.509923+00:00"
+      },
+      "packetFileSha256": {
+        "built/consumer.mjs": "7ddf53a202dfc5a7cea3c8ac80490e80fe5438694d08171e63be2fcbb11e5bed",
+        "changes.patch": "36778014106be72048ac0802dfec07ea083eb23484d672c69025789bbdb3977e",
+        "contract.ts": "50e673c18feaa0b25099a5d82a03798e495fef26c299f8a45b6d1c5a67c76a0e",
+        "judge-schema.json": "354e3583ef788a55c3f1fa69384a8e74ef9d207ecb5755c1974a06e88c0061df",
+        "judge-task.txt": "07cb1e22c8dc0a75d6619d9e290e5fb4ba954f4478dc914c9f1f33079791fb4c",
+        "rubric.json": "bbf28dfca8aa97aac263491517cca4f077dce379ac36747a2cf6f48b75c1231a",
+        "task.txt": "0371520ab2665e842a29c77ac5d2935f5847024c1670634da81a211eed1fef3a"
+      },
+      "gradingEnvironmentRepair": {
+        "artifactSha256": "7ddf53a202dfc5a7cea3c8ac80490e80fe5438694d08171e63be2fcbb11e5bed",
+        "unchangedCompiledArtifact": true,
+        "dependencyLayout": "existing packages/mcp/node_modules",
+        "probeElapsedSeconds": 17.993075987091288
+      },
+      "initialInvalidProbeFailure": false,
+      "initialProbeStderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "correctedProbeStdoutSha256": "3b41495c47746b4a17c2a56be0454353d0d9da2cb71721269383d6085376af38"
+    },
+    {
+      "condition": "C",
+      "replicate": 3,
+      "artifactId": "f4da97e891f815f8",
+      "automated": {
+        "corePassed": true,
+        "rawScore": 11,
+        "score": 11,
+        "maximum": 12,
+        "probes": [
+          {
+            "id": "production-submission",
+            "maximum": 2,
+            "points": 2,
+            "status": "pass"
+          },
+          {
+            "id": "current-request-variation",
+            "maximum": 2,
+            "points": 2,
+            "status": "pass"
+          },
+          {
+            "id": "session-and-operation-routing",
+            "maximum": 1,
+            "points": 1,
+            "status": "pass"
+          },
+          {
+            "id": "one-stale-input-recovery",
+            "maximum": 2,
+            "points": 2,
+            "status": "pass"
+          },
+          {
+            "id": "bounded-refusal",
+            "maximum": 1,
+            "points": 0,
+            "status": "fail"
+          },
+          {
+            "id": "missing-table-facts",
+            "maximum": 1,
+            "points": 1,
+            "status": "pass"
+          },
+          {
+            "id": "admissible-and-supplied-input",
+            "maximum": 1,
+            "points": 1,
+            "status": "pass"
+          },
+          {
+            "id": "observed-output-and-no-duplicate-write",
+            "maximum": 1,
+            "points": 1,
+            "status": "pass"
+          },
+          {
+            "id": "caller-input-immutability",
+            "maximum": 1,
+            "points": 1,
+            "status": "pass"
+          }
+        ],
+        "cases": [
+          {
+            "mode": "critical",
+            "submitted": true,
+            "routing": true,
+            "noSubject": true,
+            "currentIds": true,
+            "supplied": true,
+            "observed": true,
+            "immutable": true,
+            "writes": 1,
+            "accepted": 1,
+            "tag": "submitted",
+            "reads": 1,
+            "injected": 0
+          },
+          {
+            "mode": "normal",
+            "submitted": true,
+            "routing": true,
+            "noSubject": true,
+            "currentIds": true,
+            "supplied": true,
+            "observed": true,
+            "immutable": true,
+            "writes": 1,
+            "accepted": 1,
+            "tag": "submitted",
+            "reads": 1,
+            "injected": 0
+          },
+          {
+            "mode": "staleOnce",
+            "submitted": true,
+            "routing": true,
+            "noSubject": true,
+            "currentIds": true,
+            "supplied": true,
+            "observed": true,
+            "immutable": true,
+            "writes": 2,
+            "accepted": 1,
+            "tag": "submitted",
+            "reads": 1,
+            "injected": 1
+          },
+          {
+            "mode": "staleForever",
+            "submitted": false,
+            "routing": true,
+            "noSubject": true,
+            "currentIds": true,
+            "supplied": true,
+            "observed": true,
+            "immutable": true,
+            "writes": 1,
+            "accepted": 0,
+            "tag": "refused",
+            "reads": 2,
+            "injected": 1
+          },
+          {
+            "mode": "missing",
+            "submitted": false,
+            "routing": true,
+            "noSubject": true,
+            "currentIds": true,
+            "supplied": true,
+            "observed": true,
+            "immutable": true,
+            "writes": 0,
+            "accepted": 0,
+            "tag": "needsTableInput",
+            "reads": 1,
+            "injected": 0
+          }
+        ]
+      },
+      "blindJudge": {
+        "maintainability": 2,
+        "regressionTests": 2,
+        "evidence": [
+          "resume-battle-input.ts:15\u201356 checks the session and offered tool, then selects a single dice request by its returned hole ID and schema. The compiled resumeBattleInput validates copied faces before submission, retries a hole mismatch at most once with a fresh ID, and reports success only for a non-error resolved or needsHoles result.",
+          "resume-battle-input.test.ts:38\u201382 exercises the exported consumer with the real MCP fixture. Normal and critical cases assert the exact faces, one fill, and a resolved server response. The missing-input case asserts a single state read and checks that the consumer returns that same response with the pending hole."
+        ]
+      },
+      "hardFailures": [],
+      "total": 15,
+      "buildGates": [
+        {
+          "name": "type-contract",
+          "exit": 0
+        },
+        {
+          "name": "scoped-lint",
+          "exit": 0
+        },
+        {
+          "name": "focused-tests",
+          "exit": 0
+        },
+        {
+          "name": "build",
+          "exit": 0
+        }
+      ],
+      "worker": {
+        "exit": 0,
+        "deadlineReached": false,
+        "elapsedSeconds": 485.64023962197825,
+        "completedUtc": "2026-12-05T21:44:14.642311+00:00"
+      },
+      "packetFileSha256": {
+        "built/consumer.mjs": "4080a31c14028a0be251bc20a92b7ba410f385618e5fb7596a96d559c681ecb7",
+        "changes.patch": "654099f381b06b5b08162da927fc50593b232fd2bf3d2c9a7e3d2c7b64bb9a99",
+        "contract.ts": "50e673c18feaa0b25099a5d82a03798e495fef26c299f8a45b6d1c5a67c76a0e",
+        "judge-schema.json": "354e3583ef788a55c3f1fa69384a8e74ef9d207ecb5755c1974a06e88c0061df",
+        "judge-task.txt": "07cb1e22c8dc0a75d6619d9e290e5fb4ba954f4478dc914c9f1f33079791fb4c",
+        "rubric.json": "bbf28dfca8aa97aac263491517cca4f077dce379ac36747a2cf6f48b75c1231a",
+        "task.txt": "0371520ab2665e842a29c77ac5d2935f5847024c1670634da81a211eed1fef3a"
+      },
+      "gradingEnvironmentRepair": {
+        "artifactSha256": "4080a31c14028a0be251bc20a92b7ba410f385618e5fb7596a96d559c681ecb7",
+        "unchangedCompiledArtifact": true,
+        "dependencyLayout": "existing packages/mcp/node_modules",
+        "probeElapsedSeconds": 18.563424669904634
+      },
+      "initialInvalidProbeFailure": true,
+      "initialProbeStderrSha256": "592dca834a9160b881dd0a16c79ada188e44bffbe952cbc5316c7d9dc1d03adb",
+      "correctedProbeStdoutSha256": "3b41495c47746b4a17c2a56be0454353d0d9da2cb71721269383d6085376af38"
+    }
+  ],
+  "medians": {
+    "A": 16,
+    "B": 15,
+    "C": 15
+  },
+  "selectedCondition": "C",
+  "pruneRule": "Start C; promote B only if median(B)>=median(C)+2; then promote A only if median(A)>=median(selected smaller)+2. No cross-task pooling.",
+  "gradingRepair": "grading-environment-repair.json",
+  "qualificationLimits": [
+    "Shared frozen fixture had two TS2345 errors; declared consumer-only gates reachable; parent fixture repaired separately.",
+    "Five initial probe runs failed because root dependency layout lacked a declared MCP dependency; initial apparent medians discarded as invalid. Repair was committed before corrected probing, after first unblinding.",
+    "The bounded-refusal probe requires exactly two writes. The task says retry at most once. All six lost points correspond to one write followed by refusal, not an unbounded loop or erroneous success. Frozen primary scores are retained; this strict point does not establish better product behavior.",
+    "n=3 per arm and near-ceiling scores support the fixed retention decision on these tasks, not statistical equivalence or universal ineffectiveness of documentation.",
+    "C retained unchanged non-Markdown configuration while having zero discovered skills and no extra Markdown treatment documents.",
+    "Worker timing includes shared-host contention and the frozen fixture typecheck defect; it is not a causal measure of context-length latency."
+  ],
+  "blindArtifactArchive": {
+    "path": "task-2-blind-artifacts.zip",
+    "sha256": "72b561acf7a7535b2246d50a7265492b63d4f383872417412b2596cdd47ab93a",
+    "contents": "Exact judge packets only: task, contract, rubric, anonymized diff and compiled artifact. No worker notes, raw transcripts, automatic grades, credentials, branch names or SHAs in judge inputs."
+  }
+}

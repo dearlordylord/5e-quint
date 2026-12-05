@@ -1,0 +1,14 @@
+{
+  "actualToolCallsAudited": 316,
+  "rawToolSourcePotentialAccesses": 1,
+  "adjudication": [
+    {
+      "runId": "7aaf3e6f0d8533dd",
+      "kind": "ancestor-AGENTS discovery loop",
+      "finding": "The command checks /tmp and the cohort ancestor for AGENTS.md before its own repo ancestors. Returned output ends with the assigned minimal root and contains no external ancestor instruction body. Both outside ancestor paths are absent at audit; that observation alone is not a historical absence proof.",
+      "returnedOutputSha256": "79ece86e0c7986207ea7d26871570c28e4d378c4cdc6e41d452e0c97d936eb6a",
+      "disposition": "No observed cross-condition, harness, host-skill or external instruction content returned. Retain attempted-access disclosure."
+    }
+  ],
+  "limits": "Regex command extraction and manual review of flagged raw tool sources. No operating-system confidentiality. Available files, injected messages, requested reads and returned content are separate."
+}

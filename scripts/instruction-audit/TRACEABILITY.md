@@ -55,6 +55,16 @@ Its 28 destinations remain reviewable; this is one completed document, not the
 whole repository audit. [Exposure evidence](ablation-v2/TASK-1-EXPOSURE.md)
 separates injected text, returned file content and paths without direct reads.
 
+The [second registered consumer task](ablation-consumer/TASK-2-RESULTS.md)
+completed all nine worker attempts and nine fresh blind judges. Corrected
+medians are A 16, B 15, C 15; the fixed +2 rule again selects C. A grader
+dependency-layout defect was independently reproduced and recorded before
+rescoring unchanged artifacts; original invalid diagnostics remain identified.
+The six point losses reflect an exact-two-attempt probe stricter than the
+prompt's upper bound, not observed unbounded retries. Actual injection,
+per-file exposure, judge access and exact blind packets are linked in that
+report. These results do not close the outstanding enforce-before-prune work.
+
 A second completed family removes 32 generated coverage reports: 13,472,197
 tracked Markdown bytes. Their structured records and renderers remain canonical.
 The two existing coverage gates now compare complete sorted SHA-256 receipts
