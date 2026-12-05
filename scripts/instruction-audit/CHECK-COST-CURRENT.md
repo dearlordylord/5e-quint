@@ -1,0 +1,25 @@
+# Current repeated check costs
+
+The inventory command took longer in these samples. ESLint self-test wall time has no clear difference; its CPU cost increased. This measures two changed public commands, not the full CI path.
+
+Before is `825f142319b5972375807c3b5f3657555c2f3432`; after is `cef8d53c44237f897203c745804014d666257769`. Both use Node v24.20.0, Linux arm64, pnpm 10.29.3 and the same Effect 4.1.4 native package bytes and frozen lockfile. Five alternating samples per side ran sequentially under the broad verification lock with `CI=true`. No failed command is counted as a fast sample.
+
+| Command scope       | Before median and range | After median and range | Work performed                                                                 |
+| ------------------- | ----------------------- | ---------------------- | ------------------------------------------------------------------------------ |
+| eslint-self-tests   | 7.754 s (7.640–9.097)   | 8.256 s (7.834–9.118)  | 20 → 68 passing tests                                                          |
+| workspace-inventory | 8.577 s (8.457–8.801)   | 9.519 s (9.347–11.058) | 28 → 41 passing child tests plus the inventory, deadline and policy assertions |
+
+The baseline ESLint command is `pnpm check:explicit-call-results:self-test`; the expanded current stage is `pnpm check:eslint-rules:self-test`. Inventory uses `pnpm check:workspace-quality-inventory` on both revisions.
+
+eslint-self-tests: child CPU median 11.922 → 20.278 s (+70.1%). CPU seconds include waited-for child processes. They are distinct from elapsed time; parallel test-file work can increase CPU while wall time barely changes.
+workspace-inventory: child CPU median 3.378 → 5.164 s (+52.9%). CPU seconds include waited-for child processes. They are distinct from elapsed time; parallel test-file work can increase CPU while wall time barely changes.
+
+The host has 12 logical CPUs. Load averages changed from [6.20947265625, 7.35546875, 15.69287109375] to [5.6962890625, 6.44140625, 13.89013671875]. Other host users were not controlled. Native package contents were hardlinked into independent workspace link graphs. Filesystem caches were warm and were not flushed. Aggregate memory was not measured.
+
+The inventory median increase is 0.943 seconds, about 11.0%; its sampled ranges do not overlap. ESLint elapsed medians differ by 0.502 seconds, with overlapping ranges. These observations do not establish a reliable ESLint wall-time regression or any whole-CI speedup. The additional CPU work is measurable and expected from the expanded control set. No CPU profile attributes that increase to a particular rule.
+
+Together, the two elapsed median differences are about 1.45 seconds. That is a small portion of the historical 1,097-second Quality job, but it is not an upper bound on PR overhead. Full-lint traversal, production coverage and the new creation tests were not isolated by this measurement. A serious end-to-end regression is not demonstrated; its absence is not proved either.
+
+This run adds no mandatory CI stage. Existing production coverage runs the five new creation tests, and the existing QNT owner runs the new deterministic assertion. The MBT keeps its existing trace budget and now prints an explicit replayable seed.
+
+Raw work counts, command exit codes, child CPU and elapsed samples are in [check-cost-current-samples.json](check-cost-current-samples.json). The rerunnable measurement script is [benchmark-check-cost.py](benchmark-check-cost.py). Early harness preflights are recorded separately and were not performance samples.

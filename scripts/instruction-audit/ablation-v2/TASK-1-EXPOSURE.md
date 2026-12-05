@@ -1,6 +1,6 @@
 # Task 1 text exposure
 
-The full-text condition made 278 treatment paths available. Across its three runs, explicit read commands returned content from 12 paths. The other 266 paths have no observed direct content read. See [the complete list](task-1-never-directly-opened.txt) and [per-run evidence](task-1-exposure.json).
+The full-text condition made 278 treatment paths available. Across its three runs, explicit read commands returned content from 12 paths. The other 266 paths have no observed direct content read. See [the complete list](task-1-never-directly-opened.txt) and [per-run evidence](task-1-exposure.csv).
 
 These counts describe tool access. Root instructions were injected at startup. The A skill catalog exposed skill names and descriptions before any file read. A returned-content witness establishes partial exposure, not that an entire file fit in the response or influenced the model. Some batched responses were truncated.
 

@@ -1,4 +1,6 @@
-# Verification cost before and after the audit
+# Historical verification cost measurements
+
+These measurements predate the recovered native installation and the 68-test lint controls. Use [the current five-pair comparison](CHECK-COST-CURRENT.md) for the latest focused measurements. The CI tables below remain historical observations.
 
 The observed Quality job became shorter; individual checks moved in both
 directions. These measurements do not establish a causal end-to-end speedup. The newly added audit self-test costs about one
