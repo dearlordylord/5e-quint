@@ -1,7 +1,7 @@
 {
   "command": "pnpm check:resource-lock",
   "result": "pass",
-  "collectedAtUtc": "2026-12-05 23:14 UTC",
+  "collectedAtUtc": "2026-12-05 23:12 UTC",
   "sourceSha256": "9b743463f49a41487c043b9041e40d5dfd9f235683b3c252c42340004419a366",
   "controls": [
     "broad inside broad",

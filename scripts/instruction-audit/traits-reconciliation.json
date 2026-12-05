@@ -1,0 +1,434 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "status": "Source pass for four complete files; compound source units split into formal/operational and semantic subclaims where needed. Counts are located units, not a claim of per-sentence causal attribution.",
+  "retentionDecision": "Both frozen task promotion rules select C. None of these A-only instruction files earned bundle retention. All three Traits definitions and the skill were explicitly opened in A trials; no individual-file effect is identified.",
+  "limits": [
+    "Traits MCP tools were absent from the common registered eval tool catalog. This does not measure the workflow with its provider enabled.",
+    "Pinned upstream MCP server still carries workflow instructions; deleting the local skill is not a claim to remove third-party injected text if an operator enables that server later.",
+    "The Hapsland JSONC duplicate of preserve-failure-meaning was common to all arms, not varied; it remains an explicit unclosed source.",
+    "Manual server/client/provider, dependencies, classifier examples, ignored databases and operator configuration are retained. Empty Traits storage performs no assessment, not a compliance pass.",
+    "No new deterministic enforcement is claimed for human permission, semantic preference coverage, meaningful defaults, repair intent or review convergence."
+  ],
+  "codeQualification": {
+    "dependency": "traits@0.5.16 pinned by pnpm-lock.yaml",
+    "sha256ByInstalledModule": {
+      "Trait.js": "8fdc2ca7332c961d85431b22f6ec40d898b601874c81b56a589e7495a8ebe8a6",
+      "TraitStore.js": "a10d9e7a51f128b2deeb4929e48b30290604b78b34d067f35b5cda2fb4f1c4dd",
+      "TraitDerivation.js": "d906ebf3e47c887135752c5aeb986d795acaea2c7d3c8c4643f726d5e5d51394",
+      "traitIgnores.js": "31131278828790aa38474c4e298b423bce78f0873424fd5ee2ec3e72506e41c6",
+      "toolkit/CheckTraits.js": "ed5fb3a8065cf983784f3a46425ddf9b9a57c4bb9a282830eb0f92aa30b334d4",
+      "CheckReport.js": "570ddd695212b132ca13833323ea3dc596fd504884ac658a52bf4a0f90e81f98",
+      "commands/mcp.js": "cf9d3b15412d414ceff4520051a2c08ccc47f3a6594f653a0c6faf12f204fdac"
+    },
+    "command": "node scripts/instruction-audit/traits-contract-probe.mjs",
+    "result": "positive and negative schema/directive probes passed; no live model/server/store access",
+    "approvalCaveat": "TraitDerivation has pending proposal/revision checks, but a first approved:true call is still caller-asserted. It cannot prove actual user consent."
+  },
+  "files": [
+    {
+      "path": ".agents/skills/traits/SKILL.md",
+      "bytes": 8162,
+      "sha256": "b8162e74ae8309dac66bc6681018153c6e0b9048fb1915124539e9c71bcec87a",
+      "claims": [
+        {
+          "sourceLines": [1, 8],
+          "sourceUtf8Bytes": [0, 303],
+          "sourceSha256": "c301e27083162c33f5e95cea6a32f6fdc1eacfadcd2fdaca316487a4695370ec",
+          "classification": "irreducible-judgment",
+          "claim": "When to invoke the optional workflow; skill identity and trigger metadata.",
+          "owners": [],
+          "disposition": "deleted-judgment-failed-bundle-prune-rule",
+          "role": "judgment"
+        },
+        {
+          "sourceLines": [12, 15],
+          "sourceUtf8Bytes": [314, 623],
+          "sourceSha256": "0dddedadd9f7a5963a04e065be6936ac16e92ef03f62342a401e83959675f328",
+          "classification": "irreducible-judgment",
+          "claim": "Choose connected tools and defer to their workflow; this is agent behavior, not repository enforcement.",
+          "owners": [],
+          "disposition": "deleted-judgment-failed-bundle-prune-rule",
+          "role": "judgment"
+        },
+        {
+          "sourceLines": [19, 24],
+          "sourceUtf8Bytes": [649, 1097],
+          "sourceSha256": "87265a3729b87c8fd0e52f10355073e6049f28be7c5efa4b5220d5ca4bc97e3c",
+          "classification": "irreducible-judgment",
+          "claim": "Infer durable preferences from the conversation and choose capture versus one-off decisions.",
+          "owners": [],
+          "disposition": "deleted-judgment-failed-bundle-prune-rule",
+          "role": "judgment"
+        },
+        {
+          "sourceLines": [26, 34],
+          "sourceUtf8Bytes": [1098, 1794],
+          "sourceSha256": "5f8d36d8f785a8c5cd5cd5be7978806d6757e205fc04a1f934204757dcd2da27",
+          "classification": "irreducible-judgment",
+          "claim": "Read/reuse coverage, choose derivation timing and separate persistence from implementation.",
+          "owners": [],
+          "disposition": "deleted-judgment-failed-bundle-prune-rule",
+          "role": "judgment"
+        },
+        {
+          "sourceLines": [36, 39],
+          "sourceUtf8Bytes": [1795, 2044],
+          "sourceSha256": "7ebd55ed8c0578e935f32b037000b9bfa929a0ba4642d599c74dcb09b9f685cf",
+          "classification": "irreducible-judgment",
+          "claim": "Use canonical names and keep references consistent when renaming. Formal syntax/storage facts are separately located below.",
+          "owners": [],
+          "disposition": "deleted-judgment-failed-bundle-prune-rule",
+          "role": "judgment"
+        },
+        {
+          "sourceLines": [41, 49],
+          "sourceUtf8Bytes": [2045, 2430],
+          "sourceSha256": "dde094ea4e2f9fef81bcbdb30829f23d6d591732e6402c8086ce794faa823cbd",
+          "classification": "irreducible-judgment",
+          "claim": "Choose the meaning and useful scope of each proposed field. Required/optional field shape is separately located below.",
+          "owners": [],
+          "disposition": "deleted-judgment-failed-bundle-prune-rule",
+          "role": "judgment"
+        },
+        {
+          "sourceLines": [51, 56],
+          "sourceUtf8Bytes": [2431, 2826],
+          "sourceSha256": "741c713827f58ea8af247baf3be878ebbd0ff880ae194bd98c7d2510e392f023",
+          "classification": "irreducible-judgment",
+          "claim": "Preserve independently applicable meaning, avoid hidden obligations/extra metadata, and submit complete clarifications. Schema shape does not enforce those semantic decisions.",
+          "owners": [],
+          "disposition": "deleted-judgment-failed-bundle-prune-rule",
+          "role": "judgment"
+        },
+        {
+          "sourceLines": [60, 63],
+          "sourceUtf8Bytes": [2841, 3131],
+          "sourceSha256": "a9935bcc3e4f75030c0b8c13ad3cff7d2449d2db116d0ca36a9dab69bd32cb08",
+          "classification": "irreducible-judgment",
+          "claim": "Present an approval UI at the right time and choose its fallback.",
+          "owners": [],
+          "disposition": "deleted-judgment-failed-bundle-prune-rule",
+          "role": "judgment"
+        },
+        {
+          "sourceLines": [65, 70],
+          "sourceUtf8Bytes": [3132, 3599],
+          "sourceSha256": "744552b70c077711a1b955def126ca1b0c6c4b759bbcc6cf1d0bc5a755c4ae95",
+          "classification": "irreducible-judgment",
+          "claim": "Obtain actual user permission, keep pending proposals, interpret revisions/declines. A caller-provided approved flag cannot prove human consent.",
+          "owners": [],
+          "disposition": "deleted-judgment-failed-bundle-prune-rule",
+          "role": "judgment"
+        },
+        {
+          "sourceLines": [72, 76],
+          "sourceUtf8Bytes": [3600, 3978],
+          "sourceSha256": "609eefabf2a3f1348d244cac43cdcdd512c2dfb19be1f6f03fb035431048e4c6",
+          "classification": "irreducible-judgment",
+          "claim": "Interpret tagged outcomes and inspect partial mutations before retrying; semantic coverage assessment is model-backed, not deterministic enforcement.",
+          "owners": [],
+          "disposition": "deleted-judgment-failed-bundle-prune-rule",
+          "role": "judgment"
+        },
+        {
+          "sourceLines": [80, 81],
+          "sourceUtf8Bytes": [3995, 4081],
+          "sourceSha256": "d425208f2b336c4d57eed03d576186e972c342ab8f743fac3251f186aa0c6970",
+          "classification": "irreducible-judgment",
+          "claim": "Read applicable definitions and independently inspect implementation.",
+          "owners": [],
+          "disposition": "deleted-judgment-failed-bundle-prune-rule",
+          "role": "judgment"
+        },
+        {
+          "sourceLines": [82, 85],
+          "sourceUtf8Bytes": [4081, 4365],
+          "sourceSha256": "eac028b98219674b192ec375a711d7d8caf756003f7f8f7171da8d191c71db62",
+          "classification": "irreducible-judgment",
+          "claim": "Choose when and which exact changed files/traits to review.",
+          "owners": [],
+          "disposition": "deleted-judgment-failed-bundle-prune-rule",
+          "role": "judgment"
+        },
+        {
+          "sourceLines": [86, 90],
+          "sourceUtf8Bytes": [4365, 4691],
+          "sourceSha256": "49e1d9e12c0e31b291204ab3bc5ea4fc4d0cf1108545dd87f5de2cfa1092f068",
+          "classification": "irreducible-judgment",
+          "claim": "Choose eligible project scope, exclude sensitive material, and obtain whole-project authorization.",
+          "owners": [],
+          "disposition": "deleted-judgment-failed-bundle-prune-rule",
+          "role": "judgment"
+        },
+        {
+          "sourceLines": [91, 94],
+          "sourceUtf8Bytes": [4691, 4960],
+          "sourceSha256": "2f622bf2d5e9ad3d8d984a1ab82767038341ae5f4e2ceb971e1d3aabf6d1e4fa",
+          "classification": "irreducible-judgment",
+          "claim": "Interpret finding context and re-read a changed snapshot. Returned data shape is separately located below.",
+          "owners": [],
+          "disposition": "deleted-judgment-failed-bundle-prune-rule",
+          "role": "judgment"
+        },
+        {
+          "sourceLines": [95, 98],
+          "sourceUtf8Bytes": [4960, 5224],
+          "sourceSha256": "f9d0429559d588074a9ae4bc44d2c50fcbc0e85c6a9645fd43feb364b09350ab",
+          "classification": "irreducible-judgment",
+          "claim": "Judge applicability and uncertainty; avoid automatic confidence-based dismissal.",
+          "owners": [],
+          "disposition": "deleted-judgment-failed-bundle-prune-rule",
+          "role": "judgment"
+        },
+        {
+          "sourceLines": [99, 102],
+          "sourceUtf8Bytes": [5224, 5530],
+          "sourceSha256": "5b584e38d3a4f1c2e623d562a6be597369ab180a2a0ffadff04101ab33248f01",
+          "classification": "irreducible-judgment",
+          "claim": "Choose legitimate repairs, preserve behavior, converge and seek permission for changed scope.",
+          "owners": [],
+          "disposition": "deleted-judgment-failed-bundle-prune-rule",
+          "role": "judgment"
+        },
+        {
+          "sourceLines": [104, 108],
+          "sourceUtf8Bytes": [5531, 5855],
+          "sourceSha256": "d50a4cc1c250e2e6dc4fad5932fc1be7a42d47cf56d7a662f1dba9a55a034cc0",
+          "classification": "irreducible-judgment",
+          "claim": "Choose proportional verification and avoid uninformative repeated checks.",
+          "owners": [],
+          "disposition": "deleted-judgment-failed-bundle-prune-rule",
+          "role": "judgment"
+        },
+        {
+          "sourceLines": [110, 116],
+          "sourceUtf8Bytes": [5856, 6401],
+          "sourceSha256": "f3cfe5765c3e185cab06eef252263ba1a59594689e83dc27c7796969992c9d93",
+          "classification": "irreducible-judgment",
+          "claim": "Report scope, failures and uncertainty honestly; distinguish limited selection from repository compliance. Empty-store operational behavior is separately located below.",
+          "owners": [],
+          "disposition": "deleted-judgment-failed-bundle-prune-rule",
+          "role": "judgment"
+        },
+        {
+          "sourceLines": [120, 121],
+          "sourceUtf8Bytes": [6423, 6570],
+          "sourceSha256": "0ca065a950b3215d035760da7078241992b652a6b136c3ad287166438e924401",
+          "classification": "irreducible-judgment",
+          "claim": "Judge whether a file exception is justified and obtain permission.",
+          "owners": [],
+          "disposition": "deleted-judgment-failed-bundle-prune-rule",
+          "role": "judgment"
+        },
+        {
+          "sourceLines": [127, 130],
+          "sourceUtf8Bytes": [6664, 6910],
+          "sourceSha256": "969efbd90d9a1d0e4e05faa76f7641a28c4e8562795857facfde5878a73ffd5b",
+          "classification": "irreducible-judgment",
+          "claim": "Choose a legitimate exception rather than silencing a finding. Directive syntax/placement facts are separately located below.",
+          "owners": [],
+          "disposition": "deleted-judgment-failed-bundle-prune-rule",
+          "role": "judgment"
+        },
+        {
+          "sourceLines": [134, 137],
+          "sourceUtf8Bytes": [6934, 7169],
+          "sourceSha256": "5b4c80256a86d388759817f2d59978a8896a4a3b5f65deb75c595e1b77cbb7b8",
+          "classification": "irreducible-judgment",
+          "claim": "Interpret tool failures, retain pending proposals, treat diagnostics as data and avoid credentials in chat.",
+          "owners": [],
+          "disposition": "deleted-judgment-failed-bundle-prune-rule",
+          "role": "judgment"
+        },
+        {
+          "sourceLines": [139, 146],
+          "sourceUtf8Bytes": [7170, 7784],
+          "sourceSha256": "74a82b698b1a94983c8b921510760a2aa6d7bab2266e878e08bf70581cc6d58b",
+          "classification": "irreducible-judgment",
+          "claim": "Choose consent-based repair, preserve valid rules and retry original intent. Store synchronization implementation is separately located below.",
+          "owners": [],
+          "disposition": "deleted-judgment-failed-bundle-prune-rule",
+          "role": "judgment"
+        },
+        {
+          "sourceLines": [148, 152],
+          "sourceUtf8Bytes": [7785, 8162],
+          "sourceSha256": "7e2b06af6ae6d7aa8c3b36ec7c8e254c46c1886f152c3e5c2de4988bdcd8522b",
+          "classification": "irreducible-judgment",
+          "claim": "Choose installation/provider settings and preserve operator configuration; external SETUP pointer is operational guidance, not a compiler check.",
+          "owners": [],
+          "disposition": "deleted-judgment-failed-bundle-prune-rule",
+          "role": "judgment"
+        },
+        {
+          "sourceLines": [36, 39],
+          "sourceUtf8Bytes": [1795, 2044],
+          "sourceSha256": "7ebd55ed8c0578e935f32b037000b9bfa929a0ba4642d599c74dcb09b9f685cf",
+          "classification": "restates-code",
+          "claim": "Stored filename/name identity and kebab-case/no trait- syntax, limited to pinned provider contract. Caller reference maintenance remains separate judgment.",
+          "owners": [
+            "node_modules/traits/dist/Trait.js",
+            "node_modules/traits/dist/TraitStore.js"
+          ],
+          "disposition": "deleted-code-restatement",
+          "role": "formal-contract-subclaim"
+        },
+        {
+          "sourceLines": [41, 49],
+          "sourceUtf8Bytes": [2045, 2430],
+          "sourceSha256": "dde094ea4e2f9fef81bcbdb30829f23d6d591732e6402c8086ce794faa823cbd",
+          "classification": "restates-code",
+          "claim": "Required name/subject/requirement/purpose and optional applicability/context fields. Does not establish useful meanings or standalone semantic quality.",
+          "owners": [
+            "node_modules/traits/dist/Trait.js",
+            "scripts/instruction-audit/traits-contract-probe.mjs"
+          ],
+          "disposition": "deleted-code-restatement",
+          "role": "formal-contract-subclaim"
+        },
+        {
+          "sourceLines": [91, 93],
+          "sourceUtf8Bytes": [4691, 4918],
+          "sourceSha256": "3f7b501902854096410b2e0411b2d04bde04742b43ef19e4d6c23682c5cac402",
+          "classification": "restates-code",
+          "claim": "check_traits returns shared traits/files, file revisions and chunk startLine; exact line selection remains caller judgment.",
+          "owners": [
+            "node_modules/traits/dist/toolkit/CheckTraits.js",
+            "node_modules/traits/dist/CheckReport.js"
+          ],
+          "disposition": "deleted-code-restatement",
+          "role": "formal-contract-subclaim"
+        },
+        {
+          "sourceLines": [113, 114],
+          "sourceUtf8Bytes": [6094, 6247],
+          "sourceSha256": "c857bdedf61afc33680bd8ccd7edcf9b32e29c4da696b22b1345eb1dfe9204c5",
+          "classification": "restates-code",
+          "claim": "Empty selections/stores do not assess a repository. No inference of compliance follows from empty files.",
+          "owners": ["node_modules/traits/dist/toolkit/CheckTraits.js"],
+          "disposition": "deleted-code-restatement",
+          "role": "operational-subclaim"
+        },
+        {
+          "sourceLines": [123, 125],
+          "sourceUtf8Bytes": [6571, 6663],
+          "sourceSha256": "88ae2070ec7db28ec316fb9d404f835d5ae7e904203331af81fe9649d27857dd",
+          "classification": "restates-code",
+          "claim": "Leading traits-ignore-file directive syntax requires an exact name and nonempty reason.",
+          "owners": [
+            "node_modules/traits/dist/traitIgnores.js",
+            "scripts/instruction-audit/traits-contract-probe.mjs"
+          ],
+          "disposition": "deleted-code-restatement",
+          "role": "formal-contract-subclaim"
+        },
+        {
+          "sourceLines": [127, 129],
+          "sourceUtf8Bytes": [6664, 6900],
+          "sourceSha256": "7b50ffda827d7a8059c6165b4ce8708c585425fae8a0f1484a0692f7f4ef40d2",
+          "classification": "restates-code",
+          "claim": "Leading single-line HTML/JS directives apply to the file; directives after code are ignored. Justification is not mechanically proved.",
+          "owners": [
+            "node_modules/traits/dist/traitIgnores.js",
+            "node_modules/traits/dist/toolkit/CheckTraits.js",
+            "scripts/instruction-audit/traits-contract-probe.mjs"
+          ],
+          "disposition": "deleted-code-restatement",
+          "role": "formal-contract-subclaim"
+        },
+        {
+          "sourceLines": [145, 146],
+          "sourceUtf8Bytes": [7629, 7784],
+          "sourceSha256": "e5d771e99f8666ba5326fa87726597478e264b1e2fc7888b63e58bb10714350c",
+          "classification": "restates-code",
+          "claim": "TraitStore watches canonical Markdown and synchronizes storage. Repair intent/permission remains judgment.",
+          "owners": ["node_modules/traits/dist/TraitStore.js"],
+          "disposition": "deleted-code-restatement",
+          "role": "operational-subclaim"
+        }
+      ],
+      "structuralHeadingLines": [10, 17, 58, 78, 118, 132],
+      "uncoveredNonblankLines": []
+    },
+    {
+      "path": ".agents/traits/justify-repository-prose.md",
+      "bytes": 494,
+      "sha256": "03df25710de80521cbeb272021b476c74a9576ce4dca6da4215840682d6b6127",
+      "claims": [
+        {
+          "sourceLines": [1, 10],
+          "sourceUtf8Bytes": [0, 494],
+          "sourceSha256": "03df25710de80521cbeb272021b476c74a9576ce4dca6da4215840682d6b6127",
+          "classification": "irreducible-judgment",
+          "claim": "Judge concrete future usefulness of prose versus reading/search cost and choose whether history belongs in Git/PR/local evidence.",
+          "owners": [],
+          "disposition": "deleted-judgment-failed-bundle-prune-rule",
+          "role": "judgment"
+        }
+      ],
+      "structuralHeadingLines": [],
+      "uncoveredNonblankLines": []
+    },
+    {
+      "path": ".agents/traits/preserve-failure-meaning.md",
+      "bytes": 886,
+      "sha256": "3027b46ab1ed4b66d51e6f4f6310a8ec0d5bf1efa76e048191c4c5dd0a1bd2e1",
+      "claims": [
+        {
+          "sourceLines": [1, 13],
+          "sourceUtf8Bytes": [0, 886],
+          "sourceSha256": "3027b46ab1ed4b66d51e6f4f6310a8ec0d5bf1efa76e048191c4c5dd0a1bd2e1",
+          "classification": "irreducible-judgment",
+          "claim": "Determine meaningful domain outcomes versus missing evidence and choose resolved inputs or typed failures. The synthetic example illustrates that judgment; no universal lint can infer domain defaults.",
+          "owners": [],
+          "disposition": "deleted-judgment-failed-bundle-prune-rule",
+          "role": "judgment"
+        }
+      ],
+      "structuralHeadingLines": [],
+      "uncoveredNonblankLines": []
+    },
+    {
+      "path": ".agents/traits/weigh-library-reuse.md",
+      "bytes": 369,
+      "sha256": "60ca2be3633f9ba3cb03c59df4ed11352ac8a452a7a79049d17882bb896fec61",
+      "claims": [
+        {
+          "sourceLines": [1, 8],
+          "sourceUtf8Bytes": [0, 369],
+          "sourceSha256": "60ca2be3633f9ba3cb03c59df4ed11352ac8a452a7a79049d17882bb896fec61",
+          "classification": "irreducible-judgment",
+          "claim": "Choose existing library reuse or weigh new dependency cost/risk against maintaining local code.",
+          "owners": [],
+          "disposition": "deleted-judgment-failed-bundle-prune-rule",
+          "role": "judgment"
+        }
+      ],
+      "structuralHeadingLines": [],
+      "uncoveredNonblankLines": []
+    }
+  ],
+  "removedBytes": 9911,
+  "relatedPartialDocumentChange": {
+    "path": "scripts/semantic-review/README.md",
+    "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+    "changes": [
+      {
+        "originalLines": [20, 21],
+        "classification": "irreducible-judgment",
+        "disposition": "Removed skill discovery/refresh advice because the failed-retention local skill is deleted; tool rediscovery sentence retains its valid scope."
+      },
+      {
+        "originalLines": [49, 54],
+        "classification": "restates-code",
+        "disposition": "Example now omits the deleted trait selection; optional traitNames is defined by CheckTraits parameters."
+      },
+      {
+        "originalLines": [56, 57],
+        "classification": "irreducible-judgment",
+        "disposition": "Removed expected classifier judgment for deleted Traits rule; synthetic examples remain manual Hapsland inputs. Their expected outcomes are not deterministic proof."
+      }
+    ],
+    "remainingDocument": "Other README claims remain pending; this is not a full README source pass."
+  }
+}

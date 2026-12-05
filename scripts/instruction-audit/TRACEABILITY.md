@@ -183,3 +183,10 @@ source document does not prove that each concept moved into executable code.
 The PR still needs per-claim reconciliation before it can be described as a
 complete migration of every enforceable instruction. The two-task median ablation
 cannot substitute for that reconciliation.
+
+The [Traits reconciliation](traits-reconciliation.json) locates all nonblank source
+units of the local skill and three preference files. Formal schema/directive
+contracts have positive and negative probes; semantic workflow and preference
+judgments failed both bundle retention rules. The provider was absent from eval
+tools, so this measures the available text, not live Traits effectiveness. Manual
+tooling and the unvaried Hapsland rule remain; its source claim is still open.

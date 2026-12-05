@@ -17,8 +17,7 @@ env_vars = ["TYPESAFE_API_KEY", "XDG_CONFIG_HOME", "CODEX_HOME"]
 tool_timeout_sec = 600
 ```
 
-Restart Codex to discover the tools and project skill. Refresh the bundled
-skill when updating the Traits dependency.
+Restart Codex to discover the tools.
 
 The launcher preserves an existing `TYPESAFE_API_KEY`, otherwise loading it
 from `${XDG_CONFIG_HOME:-$HOME/.config}/hapsland/.env`. Use `hapsland --login`
@@ -48,14 +47,11 @@ node scripts/semantic-review/traits-client.mjs check_traits /path/to/input.json
 
 ```json
 {
-  "include": ["scripts/semantic-review/examples/*.ts"],
-  "traitNames": ["preserve-failure-meaning"]
+  "include": ["scripts/semantic-review/examples/*.ts"]
 }
 ```
 
-`examples/missing-target.ts` should produce a finding; the other examples
-should not. They are deliberate classifier inputs. Inspect selections and
-omissions: a skipped check is untested. Hapsland exits zero even with findings;
+Inspect selections and omissions: a skipped check is untested. Hapsland exits zero even with findings;
 Traits reports chunks rather than exact violation lines.
 
 Complete responses go to ignored `.artifacts/semantic-review/`. Keep experiment

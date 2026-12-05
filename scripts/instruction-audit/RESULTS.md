@@ -21,7 +21,9 @@ There are thirteen scoped obligations, a complete creation-diagram source pass,
 a complete rule-README source pass, and 32 generated reports replaced with exact
 render receipts. The root index records 94 judgment clauses removed and four
 verified code restatements removed; remaining mechanical units are unfinished.
-A large byte reduction is not whole-corpus claim completion.
+The local Traits skill and three preference files are also removed after source
+reconciliation and both bundle retention decisions; live-provider effectiveness
+was not measured. A large byte reduction is not whole-corpus claim completion.
 
 [Source coverage](source-claim-coverage.json) and
 [additional instruction formats](source-format-supplement.json) expose inventory
