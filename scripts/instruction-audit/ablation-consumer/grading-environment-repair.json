@@ -1,0 +1,22 @@
+{
+  "recordedBeforeCorrectedProbes": true,
+  "cause": "The anonymous built artifact uses declared bare imports. The grader linked workspace-root node_modules, which does not expose the MCP package dependency ajv. The package-local resolution layout is required for declared MCP dependencies.",
+  "control": {
+    "sameUnchangedAjvImport": true,
+    "rootDependencyLayoutExit": 1,
+    "rootLayoutError": "ERR_MODULE_NOT_FOUND",
+    "mcpPackageLayoutExit": 0,
+    "mcpLayoutOutput": "function"
+  },
+  "repair": "Uniformly use the existing MCP package dependency layout for all nine artifacts. Retain original diagnostics as invalid grading-environment observations. Re-run only unchanged automatic probes for all nine; do not re-run models, compiler, lint, focused tests, builds or blind judges.",
+  "timing": "Detected after initial automatic grades and separate blinded judge completion, at first unblinding. Initial apparent A=0/B=15/C=15 medians are invalid and are not used for retention.",
+  "unchanged": [
+    "nine worker submissions",
+    "nine compiled consumer.mjs bytes",
+    "registered build and probes",
+    "objective rubric and hard-failure definitions",
+    "blind judge packets and scores",
+    "fixed +2 median prune rule"
+  ],
+  "probeSha256": "b5b3035d7bdfbc0e97d4615dccadf14184a00fdc2570ef3c233d2a79561c8e64"
+}
