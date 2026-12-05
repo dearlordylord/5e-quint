@@ -46,7 +46,7 @@ Keep these concepts distinct:
 - **runtime projection** — derived execution facts consumed by the engine.
 
 SRD is provenance for shipped SRD monsters. 5e-tools may be structured input or
-normalization inspiration. A collection presented as
+normalization inspiration, but is never provenance. A collection presented as
 the SRD catalog must make mixed provenance or licensing unrepresentable.
 
 **PHB+** is official D&D content outside this repository's redistributable SRD

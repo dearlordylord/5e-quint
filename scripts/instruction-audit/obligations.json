@@ -18,14 +18,17 @@
           "clause": "Internal @dnd/* workspace packages remain private."
         }
       ],
-      "scope": "Root package.json and direct packages/*/package.json manifests, including future unclassified package directories. Distribution publication inputs and nested dependencies are outside this obligation.",
+      "scope": "Root package.json and every project returned by pnpm list --recursive --depth -1 --json, using pnpm workspace membership including nested directories, other roots and exclusions. Distribution publication inputs and nested dependencies outside that membership are excluded.",
       "mechanism": [
+        "scripts/workspace-projects.mjs:workspaceProjectPaths",
         "scripts/workspace-private-manifests.mjs",
         "scripts/workspace-quality-harness.mjs:checkInventory"
       ],
       "negativeControls": [
         "scripts/workspace-private-manifests.test.mjs:root and every internal package require literal private true",
         "scripts/workspace-private-manifests.test.mjs:distribution inputs and nested dependencies are outside internal manifest scope",
+        "scripts/workspace-private-manifests.test.mjs:uses pnpm membership for nested packages, other roots and exclusions",
+        "scripts/workspace-private-manifests.test.mjs:failed workspace discovery is not treated as an empty private workspace",
         "scripts/instruction-audit/private-manifest-probe.json"
       ],
       "ordinaryGate": "pnpm check:workspace-quality-inventory",
@@ -115,8 +118,8 @@
         "packages/surface/src/surface/stat-block-catalog-ingest.test.ts:rejects the structured-input source as authored provenance"
       ],
       "ordinaryGate": "Surface production tests and its CI coverage shard",
-      "disposition": "The duplicated prohibition subclause removed after the decoder controls passed. Permission to use structured input remains concise prose.",
-      "parentResidual": "Does not establish truthful attribution of an otherwise schema-valid record."
+      "disposition": "Schema-label subclaim verified; full source prohibition restored and retained because attribution is broader than a kind tag.",
+      "parentResidual": "A schema-valid kind paired with an invalid or false source attribution is not ruled out by the tag controls. The original never-provenance obligation remains open."
     },
     {
       "id": "srd-stat-block-homogeneity",

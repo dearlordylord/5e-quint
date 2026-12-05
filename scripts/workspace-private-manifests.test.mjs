@@ -9,6 +9,10 @@ function fixture(t) {
   const root = mkdtempSync(join(tmpdir(), "dnd-private-manifests-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   mkdirSync(join(root, "packages"));
+  writeFileSync(
+    join(root, "pnpm-workspace.yaml"),
+    'packages:\n  - "packages/**"\n',
+  );
   return root;
 }
 
@@ -54,4 +58,31 @@ test("distribution inputs and nested dependencies are outside internal manifest 
   }
   mkdirSync(join(root, "packages", "not-a-package"));
   assert.deepEqual(workspacePrivateManifestIssues(root), []);
+});
+
+test("uses pnpm membership for nested packages, other roots and exclusions", (t) => {
+  const root = fixture(t);
+  writeFileSync(
+    join(root, "pnpm-workspace.yaml"),
+    'packages:\n  - "packages/nested/*"\n  - "modules/*"\n  - "!modules/excluded"\n',
+  );
+  manifest(root, "package.json", { private: true });
+  manifest(root, "packages/nested/runtime/package.json", { private: false });
+  manifest(root, "modules/library/package.json", { private: "true" });
+  manifest(root, "modules/excluded/package.json", { private: false });
+  manifest(root, "packages/outside/package.json", { private: false });
+  assert.deepEqual(workspacePrivateManifestIssues(root), [
+    "modules/library/package.json",
+    "packages/nested/runtime/package.json",
+  ]);
+  manifest(root, "modules/library/package.json", { private: true });
+  manifest(root, "packages/nested/runtime/package.json", { private: true });
+  assert.deepEqual(workspacePrivateManifestIssues(root), []);
+});
+
+test("failed workspace discovery is not treated as an empty private workspace", (t) => {
+  const root = fixture(t);
+  manifest(root, "package.json", { private: true });
+  writeFileSync(join(root, "pnpm-workspace.yaml"), "packages: [\n");
+  assert.throws(() => workspacePrivateManifestIssues(root));
 });

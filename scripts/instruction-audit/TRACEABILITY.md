@@ -18,8 +18,9 @@ prose disposition, and unresolved parent obligations. A verified child does not
 close its broader source sentence. In particular, conditional assignment remains
 partial and its original instruction is restored.
 
-The first completed removals concern internal-package privacy and the schema's
-exclusion of structured-input source labels from authored provenance. Root
+The first removal concerns internal-package privacy. Structured-input provenance
+labels have negative controls, but the broader prohibition is restored because
+label validation does not establish correct attribution. Root
 installation now has an executable manager guard. Existing explicit/implicit-any
 checks have live negative controls, but broader type and boundary policies remain
 in prose pending reconciliation. No result here authorizes another bulk deletion.
