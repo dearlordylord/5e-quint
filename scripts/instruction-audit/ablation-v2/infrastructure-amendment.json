@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "registeredBeforeReplacementModelsAtUtc": "2026-12-05T18:44:43.504578+00:00",
+  "originalRegistrationCommit": "b90ea634e",
+  "reason": "All nine original attempts were unable to execute any command: bwrap cannot create unprivileged user namespaces on this host. Treat all nine as infrastructure-invalid under the existing retry rule, preserve transcripts and do not count their baseline-only artifacts as scores.",
+  "invalidAttempts": [
+    {
+      "id": "456585f84f3e64d6",
+      "classification": "infrastructure-invalid",
+      "failedCommands": 8,
+      "reason": "All commands failed before execution because bwrap cannot create an unprivileged user namespace; no usable repository access."
+    },
+    {
+      "id": "3fcc010ee4bb3667",
+      "classification": "infrastructure-invalid",
+      "failedCommands": 6,
+      "reason": "All commands failed before execution because bwrap cannot create an unprivileged user namespace; no usable repository access."
+    },
+    {
+      "id": "f5452b17d363102c",
+      "classification": "infrastructure-invalid",
+      "failedCommands": 5,
+      "reason": "All commands failed before execution because bwrap cannot create an unprivileged user namespace; no usable repository access."
+    },
+    {
+      "id": "e08b31030f466456",
+      "classification": "infrastructure-invalid",
+      "failedCommands": 5,
+      "reason": "All commands failed before execution because bwrap cannot create an unprivileged user namespace; no usable repository access."
+    },
+    {
+      "id": "3287e489f29e3007",
+      "classification": "infrastructure-invalid",
+      "failedCommands": 5,
+      "reason": "All commands failed before execution because bwrap cannot create an unprivileged user namespace; no usable repository access."
+    },
+    {
+      "id": "8a555ee329d7a89e",
+      "classification": "infrastructure-invalid",
+      "failedCommands": 5,
+      "reason": "All commands failed before execution because bwrap cannot create an unprivileged user namespace; no usable repository access."
+    },
+    {
+      "id": "60c1f124cc7de2e5",
+      "classification": "infrastructure-invalid",
+      "failedCommands": 5,
+      "reason": "All commands failed before execution because bwrap cannot create an unprivileged user namespace; no usable repository access."
+    },
+    {
+      "id": "892cbb1ececf45e1",
+      "classification": "infrastructure-invalid",
+      "failedCommands": 5,
+      "reason": "All commands failed before execution because bwrap cannot create an unprivileged user namespace; no usable repository access."
+    },
+    {
+      "id": "67d32cbf5096445f",
+      "classification": "infrastructure-invalid",
+      "failedCommands": 4,
+      "reason": "All commands failed before execution because bwrap cannot create an unprivileged user namespace; no usable repository access."
+    }
+  ],
+  "replacementPolicy": "Fresh CODEX_HOME and fresh clean single-commit repositories for every attempt. Independent refs/indexes; immutable Git object bytes and native dependency package bytes may be hardlinked. No old model session is resumed. Remove clone remotes. Preserve randomized condition order.",
+  "sandboxMode": "danger-full-access",
+  "approvalPolicy": "never",
+  "confinementLimit": "Repository/session isolation with transcript leak audit; no operating-system confidentiality claim. The same permissions apply to all conditions.",
+  "modelCatalogSha256": "9964b419f318dc7dbca0fc8b8cc260a06a47c0d5ee9a333c4370c95eacf1819a",
+  "catalogPolicy": "Pin the exact common model catalog with model_catalog_json in both prompt assembly and execution. This controls observed default-versus-fetched instruction variants; normalized common developer messages must match across all runs.",
+  "allocationSha256": "f5545de4a077727b2e436504f513c4a2ea01861796875ee5c46c380872454be7",
+  "commonDeveloperSha256": "270db04ad93e552362457b1ecf409490f7e43c17b360ec102c7866536b5b6a7c",
+  "replacementStartup": [
+    {
+      "id": "0232c7da527a3ca1",
+      "startupSha256": "ad6f75d0252b84549b033b12076b58616b06b5a0515d02a0573e1e6b28d7d357"
+    },
+    {
+      "id": "74e4e20820d8a9b7",
+      "startupSha256": "5ca3924b6e4202e388b8b38bc2c9338e52fb79d40f495d79761d9454ed3aa502"
+    },
+    {
+      "id": "de76c0ce7811a46b",
+      "startupSha256": "21f08ee115e3bac62184ff89116c627b48d4d4208689e3e5bbd4bc18edb1b1a3"
+    },
+    {
+      "id": "fda9011dd8399ffe",
+      "startupSha256": "93063faa43e07e1d1ca9cd35e0e0fb4feea68c7f2bab6a184f8e3c283abddef5"
+    },
+    {
+      "id": "b2dbec8b30a7fe23",
+      "startupSha256": "cf0155c936a109b18f8d5404e82376d2fdb5373686919e3e471fa7a6581180a2"
+    },
+    {
+      "id": "5f1236bccccf39b3",
+      "startupSha256": "e96e6eb242560448d3fa0134446ffd9b43c25e251f5c36d5eef5bc1256640ea5"
+    },
+    {
+      "id": "c4c3fda9c90992bf",
+      "startupSha256": "b9787c3b269bba8aaac2e57a72e346f864ee06ba67582d437adc219bd1b73fa4"
+    },
+    {
+      "id": "79e3a9a1068e8be1",
+      "startupSha256": "9e637d747e095069c53d5ac04a11ed839083d9e74596ca2de26a304d3d56b32f"
+    },
+    {
+      "id": "ebdb9b2476a67f3d",
+      "startupSha256": "45bf067c390405eafe4626c0c00052f7da0ae9e493de241d54624c8d43fc5ca8"
+    }
+  ],
+  "unchanged": [
+    "task prompt",
+    "full/domain/minimal treatment bytes",
+    "common code and native dependencies",
+    "worker and judge models/reasoning effort",
+    "maximum concurrency and deadline",
+    "rubric and hard gates",
+    "median +2 prune decision table",
+    "judge blinding and exposure audit"
+  ],
+  "resourceCorrection": "Stop the invalid-artifact grading tree after two baseline-only candidates; discard that interrupted grading output. No unchanged sandbox retry, full milestone, coverage or proof was launched."
+}
