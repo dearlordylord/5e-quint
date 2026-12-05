@@ -1,0 +1,57 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "status": "Supplementary file inventory; NOT a complete claim-level disposition. The original 346-path inventory selected Markdown/mdx/mdc/rules and omitted these agent-facing formats.",
+  "files": [
+    {
+      "path": ".agents/skills/prepare-pr-review/agents/openai.yaml",
+      "bytes": 223,
+      "sha256": "a82c9cbef917a9280e56772fc7c3848c03dd48303fe2f9e4e50efffba1812ddb",
+      "availabilityInRegisteredArms": "Unchanged common non-Markdown configuration in A/B/C; not part of the Markdown treatment manifest.",
+      "role": "Skill UI discovery metadata and invocation prompt",
+      "disposition": "pending",
+      "classification": "Irreducible judgment call",
+      "limit": "Metadata is not itself a discovered skill without SKILL.md. Actual initial messages show no skill catalog in B/C; this does not establish file absence."
+    },
+    {
+      "path": ".agents/skills/state-machine-workflow/agents/openai.yaml",
+      "bytes": 235,
+      "sha256": "9cfe72ebf3dc037954f493556b75fd4ec55c2bc5002e65caaf96397f2dc8c988",
+      "availabilityInRegisteredArms": "Unchanged common non-Markdown configuration in A/B/C; not part of the Markdown treatment manifest.",
+      "role": "Skill UI discovery metadata and invocation prompt",
+      "disposition": "pending",
+      "classification": "Irreducible judgment call",
+      "limit": "Metadata is not itself a discovered skill without SKILL.md. Actual initial messages show no skill catalog in B/C; this does not establish file absence."
+    },
+    {
+      "path": ".agents/skills/state-machine-workflow/examples/review-evidence.txt",
+      "bytes": 140,
+      "sha256": "9343069287e660c45e7d388e7e70995c339537b306c45287d0babd9acc82b432",
+      "availabilityInRegisteredArms": "Unchanged common non-Markdown configuration in A/B/C; not part of the Markdown treatment manifest.",
+      "role": "Synthetic example evidence fixture",
+      "classification": "Restates code or types",
+      "disposition": "pending fixture ownership reconciliation",
+      "limit": "Must inspect executable fixture consumers before removing the example."
+    },
+    {
+      "path": ".hapsland/rules/custom/preserve-failure-meaning.jsonc",
+      "bytes": 1210,
+      "sha256": "9be04dbc5e50eb9b2a13b3c3d6dac82faa0bb6614bf6543c74b818002789929c",
+      "availabilityInRegisteredArms": "Unchanged common non-Markdown configuration in A/B/C; not part of the Markdown treatment manifest.",
+      "role": "Natural-language semantic classifier configuration",
+      "classification": "Irreducible judgment call",
+      "disposition": "pending",
+      "limit": "A natural-language classifier is not deterministic mechanical enforcement. Narrow type/lint checks may encode subsets, but no complete witness is established."
+    },
+    {
+      "path": "plugins/dnd-srd-oracle/skills/dnd-srd-oracle/agents/openai.yaml",
+      "bytes": 203,
+      "sha256": "4b3f01721daf65b3268a741ada420fc1309db2e3436b1ef66d59dde8c25dfe04",
+      "availabilityInRegisteredArms": "Unchanged common non-Markdown configuration in A/B/C; not part of the Markdown treatment manifest.",
+      "role": "Skill UI discovery metadata and invocation prompt",
+      "disposition": "pending",
+      "classification": "Irreducible judgment call",
+      "limit": "Metadata is not itself a discovered skill without SKILL.md. Actual initial messages show no skill catalog in B/C; this does not establish file absence."
+    }
+  ],
+  "ablationLimit": "The registered comparison varied Markdown instruction/skill bundles, not every natural-language configuration value. C means minimal root with zero discovered skills and no extra Markdown treatment docs; it does not mean no other natural-language strings exist. Actual injection and direct/tool-return exposure are audited separately. No retrospective change to conditions, score or prune rule."
+}
