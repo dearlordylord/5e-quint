@@ -1,5 +1,25 @@
 # Current repeated check costs
 
+Full public `pnpm lint` took a median **80.349 → 79.273 s** in three
+alternating pairs, about 1.3% less elapsed time. All six commands completed both
+ESLint and formatting successfully. Before ranges were 80.162–81.559 s; after
+78.501–79.719 s. Child CPU medians were 134.791 → 133.301 s. This small sample
+shows no lint regression in this environment, not a general speedup guarantee
+or proof that pruning prose caused it.
+
+The baseline is `825f142319b5972375807c3b5f3657555c2f3432`; the candidate is
+`82bf2b1d0` (full revision in the samples). Normal lint is uncached. Native
+package bytes, frozen lockfile, Node, pnpm, platform and `CI=true` are shared;
+commands run sequentially under the broad lock. External host load and warm
+filesystem caches remain uncontrolled. This is full lint/formatting, not full
+milestone, coverage, QNT, aggregate RAM or CI critical-path timing.
+[Three-pair samples](check-cost-full-lint-samples.json) include CPU, load,
+exits and output hashes. An earlier [one-pair pilot](check-cost-full-lint-pilot.json)
+(82.178 → 80.170 s) determined feasible measurement cost; it is excluded from
+the confirmation medians. The registered confirmation size was three pairs
+before that batch ran. Use `--scope full-lint --repetitions 3` with the existing
+runner; default `--scope all` still measures only its original two cheap gates.
+
 The latest expanded ESLint self-test gate (83 tests) took a median **0.635 s
 longer** than the original gate (20 tests), about 7.9%, in five alternating
 pairs. This measures the public self-test commands, not full lint or CI.
@@ -18,8 +38,8 @@ fixed-values rule. Node v24.20.0, pnpm 10.29.3, Linux arm64, native dependency
 bytes and the frozen lockfile stayed the same. Commands ran sequentially under
 the existing broad lock with `CI=true`; warm filesystem caches and external
 host load were not controlled. Lock admission is excluded from command timing.
-No aggregate memory, per-rule profile, full-lint traversal or whole-CI critical
-path was measured. [Raw samples](check-cost-eslint83-samples.json) include work
+This self-test batch measures no aggregate memory, per-rule profile or whole-CI
+critical path; full lint is measured separately above. [Raw samples](check-cost-eslint83-samples.json) include work
 counts, exits, child CPU, load and output hashes. The existing runner now accepts
 `--scope eslint-self-tests` to avoid repeating an unaffected inventory benchmark.
 
@@ -48,7 +68,7 @@ The host has 12 logical CPUs. Load averages changed from [6.20947265625, 7.35546
 
 The inventory median increase is 0.943 seconds, about 11.0%; its sampled ranges do not overlap. ESLint elapsed medians differ by 0.502 seconds, with overlapping ranges. These observations do not establish a reliable ESLint wall-time regression or any whole-CI speedup. The additional CPU work is measurable and expected from the expanded control set. No CPU profile attributes that increase to a particular rule.
 
-Together, the two elapsed median differences are about 1.45 seconds. That is a small portion of the historical 1,097-second Quality job, but it is not an upper bound on PR overhead. Full-lint traversal, production coverage and the new creation tests were not isolated by this measurement. A serious end-to-end regression is not demonstrated; its absence is not proved either.
+Together, the two elapsed median differences are about 1.45 seconds. That is a small portion of the historical 1,097-second Quality job, but it is not an upper bound on PR overhead. Production coverage and the new creation tests were not isolated by this measurement; full lint is measured separately above. A serious end-to-end regression is not demonstrated; its absence is not proved either.
 
 This run adds no mandatory CI stage. Existing production coverage runs the five new creation tests, and the existing QNT owner runs the new deterministic assertion. The MBT keeps its existing trace budget and now prints an explicit replayable seed.
 

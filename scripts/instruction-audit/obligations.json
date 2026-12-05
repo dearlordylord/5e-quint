@@ -448,6 +448,25 @@
       "ordinaryGate": "Existing pnpm check:authored-id-dispatch, unchanged stage.",
       "disposition": "Existing scope demonstrated on current source and a real controlled defect; full root policy retained.",
       "parentResidual": "Semantic disguises, unknown/new identifiers outside the discovered lexicon and unmodeled source/AST roles remain outside the demonstrated selector. Choosing legal semantic versus presentation/support roles still requires judgment."
+    },
+    {
+      "id": "declaration-linkage",
+      "classification": "restates-code",
+      "requirement": "Keep overload signatures with their implementation and imported type declarations exported from their owner module.",
+      "sources": [
+        {
+          "path": "packages/battle-runtime/src/battle-reducer/REFACTOR_MAP.md",
+          "clause": "Overload adjacency and dependent type/import visibility subclaims, separated from abandoned layout prescriptions in refactor-map-reconciliation.json."
+        }
+      ],
+      "scope": "Language-level overload adjacency and named type export visibility. Does not prescribe the old module partition, shim workflow, recursive co-location or every historical type location.",
+      "mechanism": ["Existing package tsc typecheck commands"],
+      "negativeControls": [
+        "scripts/instruction-audit/fixtures/compiler-contracts.mjs.txt:actual workspace pnpm exec tsc rejects separated overload TS2391 and hidden export TS2459; valid controls pass"
+      ],
+      "ordinaryGate": "Existing package typecheck and CI; diagnostic fixture adds no mandatory stage.",
+      "disposition": "Compiler restatements removed with the obsolete map; layout/risk/workflow judgments fail both bundle retention decisions.",
+      "parentResidual": "No assertion that the old snapshot metrics or all listed dependencies still describe current code. Current executable import ownership/presentation contracts and verification gates remain intact."
     }
   ],
   "stillRequired": [

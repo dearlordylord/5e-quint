@@ -17,13 +17,20 @@ These small, near-ceiling samples do not establish universal equivalence.
 
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
-There are fourteen scoped obligations, a complete creation-diagram source pass,
-a complete rule-README source pass, and 32 generated reports replaced with exact
+There are fifteen scoped obligations, a complete creation-diagram source pass,
+a complete rule-README source pass, an obsolete 116 KB refactor-map source pass,
+and 32 generated reports replaced with exact
 render receipts. The root index records 96 judgment clauses removed and four
 verified code restatements removed; remaining mechanical units are unfinished.
 The local Traits skill and three preference files are also removed after source
 reconciliation and both bundle retention decisions; live-provider effectiveness
 was not measured. A large byte reduction is not whole-corpus claim completion.
+
+[Corpus progress](corpus-progress.json) counts seven completed authored source
+passes, one partial root, 32 removed projections with semantic subclaims open,
+69 preserved reference-data bodies and **236 authored files still pending**.
+These are original-inventory counts, with non-Markdown/private supplements
+tracked separately.
 
 [Source coverage](source-claim-coverage.json) and
 [additional instruction formats](source-format-supplement.json) expose inventory
@@ -33,7 +40,9 @@ set. Enforcement-before-pruning, remaining authored documents/skills, final
 review convergence and task-wide qualification remain open.
 
 [Check costs](CHECK-COST-CURRENT.md) distinguish measured public-command overhead
-from unmeasured full-lint, memory and CI effects. Latest rule self-test medians
+from unmeasured memory and CI effects. Three full-lint pairs measured medians
+80.349→79.273 s, about 1.3% lower; this is a small sample, not a universal speedup.
+Latest rule self-test medians
 are 7.999→8.634 s (20→83 passing tests), with child CPU +71.5%.
 
 The published e214399c5 revision passed Quality, full typecheck/coverage and

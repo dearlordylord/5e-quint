@@ -1,0 +1,1791 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "scope": "Original tracked inventory only; alias is not a second body. Additional non-Markdown sources remain in source-format-supplement.json; private local supplement is not published. New audit evidence is not recursively claimed as original treatment text.",
+  "counts": {
+    "pending-source-claim-reconciliation": 236,
+    "source-pass-complete": 7,
+    "common-authoritative-or-historical-reference-data": 69,
+    "root-body-alias": 1,
+    "root-partial": 1,
+    "projection-removed-semantic-subclaims-open": 32
+  },
+  "limits": [
+    "Source-pass completion counts reviewed files, not a universal engineering guarantee. Each linked report declares actual scope and open residuals.",
+    "The 69 common reference bodies are authoritative/historical input data, preserved in all arms; the two reference-owning README files remain in the authored review queue. Their game-rule claims are not treated as dead agent instructions.",
+    "32 projection removals establish byte-exact rendering, not independent truth of every normative phrase embedded in renderer strings.",
+    "Source matching alone qualifies no claims. All unreviewed authored files, non-Markdown formats and the private supplement remain open."
+  ],
+  "files": [
+    {
+      "path": ".agents/skills/prepare-pr-review/SKILL.md",
+      "bytes": 8554,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": ".agents/skills/state-machine-workflow/README.md",
+      "bytes": 6765,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": ".agents/skills/state-machine-workflow/SKILL.md",
+      "bytes": 7257,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": ".agents/skills/state-machine-workflow/references/definition.md",
+      "bytes": 5892,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": ".agents/skills/traits/SKILL.md",
+      "bytes": 8162,
+      "status": "source-pass-complete",
+      "receipt": "traits-reconciliation.json"
+    },
+    {
+      "path": ".agents/traits/justify-repository-prose.md",
+      "bytes": 494,
+      "status": "source-pass-complete",
+      "receipt": "traits-reconciliation.json"
+    },
+    {
+      "path": ".agents/traits/preserve-failure-meaning.md",
+      "bytes": 886,
+      "status": "source-pass-complete",
+      "receipt": "traits-reconciliation.json"
+    },
+    {
+      "path": ".agents/traits/weigh-library-reuse.md",
+      "bytes": 369,
+      "status": "source-pass-complete",
+      "receipt": "traits-reconciliation.json"
+    },
+    {
+      "path": ".artifacts/creation-battle-demo/README.md",
+      "bytes": 953,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": ".artifacts/dnd-srd-oracle-public.8e6b3e0fda2701ebb45200340b277b37d4da3414/README.md",
+      "bytes": 687,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": ".artifacts/dnd-srd-oracle-public.8e6b3e0fda2701ebb45200340b277b37d4da3414/skills/dnd-srd-oracle/SKILL.md",
+      "bytes": 4250,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": ".artifacts/dnd-srd-oracle-public/README.md",
+      "bytes": 687,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": ".artifacts/dnd-srd-oracle-public/skills/dnd-srd-oracle/SKILL.md",
+      "bytes": 4250,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": ".artifacts/mcp-review-connection-2026-09-08.md",
+      "bytes": 5855,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": ".claude/review-rules.md",
+      "bytes": 9581,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": ".references/README.md",
+      "bytes": 2199,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": ".references/qa2014/cache/assertions/TAUTOLOGY.md",
+      "bytes": 9066,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-conversion/00-introduction.md",
+      "bytes": 1347,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-conversion/01-playing-the-game.md",
+      "bytes": 3962,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-conversion/02-character-creation.md",
+      "bytes": 2893,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-conversion/03-classes.md",
+      "bytes": 15825,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-conversion/04-character-origins.md",
+      "bytes": 1033,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-conversion/05-feats.md",
+      "bytes": 612,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-conversion/06-equipment.md",
+      "bytes": 2456,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-conversion/07-spells.md",
+      "bytes": 1661,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-conversion/08-rules-glossary.md",
+      "bytes": 2526,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-conversion/09-gameplay-toolbox.md",
+      "bytes": 2269,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-conversion/10-magic-items.md",
+      "bytes": 1970,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-conversion/11-monsters.md",
+      "bytes": 4042,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-conversion/12-capitalization.md",
+      "bytes": 2684,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-reviewed/ATTRIBUTION.md",
+      "bytes": 493,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-reviewed/Animals.md",
+      "bytes": 73249,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-reviewed/Character-Creation.md",
+      "bytes": 37980,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-reviewed/Character-Origins.md",
+      "bytes": 16524,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-reviewed/Classes/Barbarian.md",
+      "bytes": 11411,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-reviewed/Classes/Bard.md",
+      "bytes": 17321,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-reviewed/Classes/Cleric.md",
+      "bytes": 18015,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-reviewed/Classes/Druid.md",
+      "bytes": 22241,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-reviewed/Classes/Fighter.md",
+      "bytes": 8088,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-reviewed/Classes/Monk.md",
+      "bytes": 12554,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-reviewed/Classes/Paladin.md",
+      "bytes": 16428,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-reviewed/Classes/Ranger.md",
+      "bytes": 13488,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-reviewed/Classes/Rogue.md",
+      "bytes": 10681,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-reviewed/Classes/Sorcerer.md",
+      "bytes": 21041,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-reviewed/Classes/Warlock.md",
+      "bytes": 23975,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-reviewed/Classes/Wizard.md",
+      "bytes": 21696,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-reviewed/Equipment.md",
+      "bytes": 62737,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-reviewed/Feats.md",
+      "bytes": 7751,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-reviewed/Gameplay-Toolbox.md",
+      "bytes": 46258,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-reviewed/Legal.md",
+      "bytes": 1093,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-reviewed/Magic-Items/Items-A-H.md",
+      "bytes": 81455,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-reviewed/Magic-Items/Items-I-P.md",
+      "bytes": 45466,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-reviewed/Magic-Items/Items-Q-Z.md",
+      "bytes": 74617,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-reviewed/Magic-Items/Overview.md",
+      "bytes": 20463,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-reviewed/Monsters/Monsters-A-B.md",
+      "bytes": 59399,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-reviewed/Monsters/Monsters-C-D.md",
+      "bytes": 40534,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-reviewed/Monsters/Monsters-E-G.md",
+      "bytes": 55286,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-reviewed/Monsters/Monsters-H-L.md",
+      "bytes": 31215,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-reviewed/Monsters/Monsters-M-O.md",
+      "bytes": 33949,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-reviewed/Monsters/Monsters-P-S.md",
+      "bytes": 71919,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-reviewed/Monsters/Monsters-T-Z.md",
+      "bytes": 57222,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-reviewed/Monsters/Overview.md",
+      "bytes": 16635,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-reviewed/Playing-the-Game.md",
+      "bytes": 59223,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-reviewed/Rules-Glossary.md",
+      "bytes": 67306,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-reviewed/Spells/Descriptions-A-D.md",
+      "bytes": 88650,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-reviewed/Spells/Descriptions-E-L.md",
+      "bytes": 81794,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-reviewed/Spells/Descriptions-M-P.md",
+      "bytes": 53623,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-reviewed/Spells/Descriptions-Q-R.md",
+      "bytes": 9044,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-reviewed/Spells/Descriptions-S-Z.md",
+      "bytes": 74348,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1-reviewed/Spells/Gaining-and-Casting.md",
+      "bytes": 13878,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1/README.md",
+      "bytes": 2446,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": ".references/srd-5.2.1/animals.md",
+      "bytes": 139887,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1/attribution.md",
+      "bytes": 589,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1/character-creation.md",
+      "bytes": 51566,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1/character-origins.md",
+      "bytes": 17267,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1/classes.md",
+      "bytes": 298277,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1/equipment.md",
+      "bytes": 72402,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1/feats.md",
+      "bytes": 7623,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1/gameplay-toolbox.md",
+      "bytes": 50689,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1/legal.md",
+      "bytes": 1093,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1/magic-items.md",
+      "bytes": 244314,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1/monsters-A-Z.md",
+      "bytes": 517110,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1/monsters.md",
+      "bytes": 18735,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1/playing-the-game.md",
+      "bytes": 65265,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1/rules-glossary.md",
+      "bytes": 72860,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": ".references/srd-5.2.1/spells.md",
+      "bytes": 325565,
+      "status": "common-authoritative-or-historical-reference-data"
+    },
+    {
+      "path": "AGENTS.md",
+      "bytes": 9,
+      "status": "root-body-alias",
+      "receipt": "root-claim-index.json"
+    },
+    {
+      "path": "ARCHITECTURE.md",
+      "bytes": 35821,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "ASSUMPTIONS.md",
+      "bytes": 59613,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "CLAUDE.md",
+      "bytes": 12891,
+      "status": "root-partial",
+      "receipt": "root-residual-dispositions.json"
+    },
+    {
+      "path": "CONTEXT-MAP.md",
+      "bytes": 2967,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "README.md",
+      "bytes": 9125,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "UBIQUITOUS_LANGUAGE.md",
+      "bytes": 99856,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "battle/DOMAIN.md",
+      "bytes": 7287,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "battle/README.md",
+      "bytes": 525,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "battle/REQUIREMENTS.md",
+      "bytes": 34483,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "distribution/CHANGELOG.md",
+      "bytes": 27010,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "distribution/mcp/README.md",
+      "bytes": 4295,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "distribution/sdk/README.md",
+      "bytes": 886,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "docs/adr/0001-forest-of-qnt-slices.md",
+      "bytes": 7961,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "docs/adr/0002-character-creature-monster-ownership.md",
+      "bytes": 3957,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "docs/adr/0003-monster-stat-blocks-authored-data-provenance.md",
+      "bytes": 3571,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "docs/adr/0004-light-obscurement-sight-source-facts-and-witnesses.md",
+      "bytes": 3820,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "docs/adr/0005-battle-companion-rule-source-module-naming.md",
+      "bytes": 3743,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "docs/adr/0006-battle-runtime-holes-do-not-expose-partial-state.md",
+      "bytes": 1333,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "docs/adr/0007-public-play-session-tenure-and-ownership.md",
+      "bytes": 4328,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "docs/adr/0008-public-mcp-runs-in-a-provider-neutral-node-container.md",
+      "bytes": 2844,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "docs/adr/0009-battle-continuation-checkpoints-and-frontiers.md",
+      "bytes": 1976,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "docs/adr/0010-battle-pending-procedures-derive-from-execution-requests.md",
+      "bytes": 3557,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "docs/agents/QNT-MBT.md",
+      "bytes": 6101,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "docs/agents/domain.md",
+      "bytes": 932,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "docs/agents/issue-tracker.md",
+      "bytes": 3215,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "docs/agents/level-20-orchestrator-guide.md",
+      "bytes": 8527,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "docs/agents/level-20-workflow-preparation.md",
+      "bytes": 9811,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "docs/agents/verification.md",
+      "bytes": 15949,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "docs/cleanroom/CONTEXT.md",
+      "bytes": 17170,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "docs/mushroom-playbook/ARCHITECTURE.md",
+      "bytes": 7375,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "docs/mushroom-playbook/AUTHORING.md",
+      "bytes": 6193,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "docs/mushroom-playbook/CONTEXT.md",
+      "bytes": 3037,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "docs/research/awesome-mcp-submission-readiness.md",
+      "bytes": 13428,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "docs/research/chatgpt-plugin-submission-rejection-audit.md",
+      "bytes": 35002,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "docs/research/cleanroom-source-readiness-subgraph-refresh.md",
+      "bytes": 38560,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "docs/research/coding-agent-wait-resume-surfaces.md",
+      "bytes": 15098,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "docs/research/glama-mcp-hosting-and-session-model.md",
+      "bytes": 16378,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "docs/research/incursion-ruleset-architecture.md",
+      "bytes": 17864,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "docs/research/iroh-p2p-multiplayer-foundations.md",
+      "bytes": 21856,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "docs/research/level-20-mining-automation.md",
+      "bytes": 10604,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "docs/research/mcp-oauth-provider-alternatives.md",
+      "bytes": 24641,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "docs/research/mcp-starting-equipment-and-weapon-support.md",
+      "bytes": 27758,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "docs/research/oracle-cleanroom-boundary-audit.md",
+      "bytes": 5378,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "docs/research/quint-usage-retrospective.md",
+      "bytes": 32611,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "docs/research/raw-swarm-capability-context-and-complete-path.md",
+      "bytes": 16212,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "docs/research/srd-5.2.1-downfallx-comparison.md",
+      "bytes": 4997,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "docs/research/srd-5.2.1-downfallx-defect-index.md",
+      "bytes": 17466,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "docs/research/srd-5.2.1-monster-stat-block-parity.md",
+      "bytes": 15788,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "docs/research/srd-attribution-comparators.md",
+      "bytes": 7313,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "docs/research/stat-block-restricted-invocation-decomposition.md",
+      "bytes": 33167,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "docs/research/typescript-type-level-seeded-dice.md",
+      "bytes": 21192,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "docs/research/unsupported-mechanics-provenance.md",
+      "bytes": 5954,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "docs/research/workflow-churn-audit.md",
+      "bytes": 29773,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "docs/tooling/ralph/README.md",
+      "bytes": 1616,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "operations/public-mcp/README.md",
+      "bytes": 20588,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "operations/public-mcp/migrations/README.md",
+      "bytes": 8675,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "packages/app/README.md",
+      "bytes": 2244,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "packages/battle-runtime/ARCHITECTURE_GRAPH.md",
+      "bytes": 43288,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "packages/battle-runtime/README.md",
+      "bytes": 17108,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/REFACTOR_MAP.md",
+      "bytes": 116021,
+      "status": "source-pass-complete",
+      "receipt": "refactor-map-reconciliation.json"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/README.md",
+      "bytes": 5131,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "packages/character-battle-runtime/README.md",
+      "bytes": 6106,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "packages/character-creation-runtime/ARCHITECTURE_GRAPH.md",
+      "bytes": 31358,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "packages/character-creation-runtime/EXPLANATORY_TIME_DIAGRAM.md",
+      "bytes": 36853,
+      "status": "source-pass-complete",
+      "receipt": "creation-runtime-reconciliation.json"
+    },
+    {
+      "path": "packages/character-creation-runtime/README.md",
+      "bytes": 13488,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "packages/character-creation-runtime/VOCABULARY.md",
+      "bytes": 5428,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "packages/character-sheet-runtime/README.md",
+      "bytes": 8582,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "packages/mcp/README.md",
+      "bytes": 39933,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "packages/mcp/src/saved-session-authorization/README.md",
+      "bytes": 5110,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "packages/opaque-oracle/ARCHITECTURE.md",
+      "bytes": 6559,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "packages/opaque-oracle/README.md",
+      "bytes": 9016,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "packages/shared-algebras/README.md",
+      "bytes": 10656,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "packages/shared-algebras/proofs/INDUCTIVE_PROOF_SPIKE.md",
+      "bytes": 5569,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "packages/shared-algebras/proofs/rule-core/README.md",
+      "bytes": 34908,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "packages/shared/README.md",
+      "bytes": 1312,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "packages/surface/PUBLICATION-DELTA.md",
+      "bytes": 15155,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "packages/surface/README.md",
+      "bytes": 27391,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "packages/surface/SURFACE_TO_BATTLE_MANUAL_DIAGRAM.md",
+      "bytes": 7382,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "packages/surface/portable-cases/README.md",
+      "bytes": 1618,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "packages/tactical-adjudicator-prototype/README.md",
+      "bytes": 1345,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "packages/tactical-space-cli-prototype/README.md",
+      "bytes": 1000,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "packages/tactical-space-prototype/README.md",
+      "bytes": 2229,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "packages/tactical-space/README.md",
+      "bytes": 6685,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/227_BATTLE_RUNTIME_COVERAGE_CHECKPOINT.md",
+      "bytes": 3110,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/ADMIN_SESSION_MIRROR.md",
+      "bytes": 4895,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/BATTLE_RUNTIME_QNT_TS_CONNECTIVITY.md",
+      "bytes": 13897,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
+      "bytes": 40882,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/COMMAND_DELEGATED_END_TURN_ATOMIC_REPLAY_SPEC.md",
+      "bytes": 14225,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/CREATION_BATTLE_ADMISSION_REACHABILITY_PLAN.md",
+      "bytes": 19476,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/DESIGN_C4a_spawned_companion.md",
+      "bytes": 16998,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/LEVEL1_5_SDK_RAW_INTEGRATION_TEST_PLAN.md",
+      "bytes": 47624,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/PLAY_SESSION_MIGRATION_SPEC.md",
+      "bytes": 8020,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/PRD_SURFACE_BATTLE_FUNCTIONAL_ARCHITECTURE.md",
+      "bytes": 13073,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/QNT_GENERATOR_READINESS_BACKLOG.md",
+      "bytes": 13894,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/README.md",
+      "bytes": 2210,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/RESEARCH_quantized_spatial_models_for_llm_combat.md",
+      "bytes": 61658,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/RESEARCH_summons_and_polymorph.md",
+      "bytes": 18653,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/RESEARCH_witness_literal_capture_gate.md",
+      "bytes": 4643,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/SURFACE_BATTLE_FUNCTIONAL_ARCHITECTURE_PHASE_1_SUPPORT_PARSING.md",
+      "bytes": 6003,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/SURFACE_BATTLE_FUNCTIONAL_ARCHITECTURE_PHASE_2_INVOCATION_CODECS.md",
+      "bytes": 6185,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/SURFACE_BATTLE_FUNCTIONAL_ARCHITECTURE_PHASE_3_PROFILE_COMPOSITION.md",
+      "bytes": 5938,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/SURFACE_BATTLE_FUNCTIONAL_ARCHITECTURE_PHASE_4_DHALL_INTEGRITY.md",
+      "bytes": 5399,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/UNIT_PROFILE_COVERAGE_MATRIX_PLAN.md",
+      "bytes": 19221,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/WILD_SHAPE_SENSE_LANGUAGE_PROJECTION_PLAN.md",
+      "bytes": 11205,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/WILD_SHAPE_STAT_BLOCK_ACTION_PLAN.md",
+      "bytes": 7862,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/raw-coverage/README.md",
+      "bytes": 3277,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/raw-coverage/REPORT.md",
+      "bytes": 496839,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/rules-kernel-coverage/HIT_POINT_DAMAGE_RUST_DRY_RUN.md",
+      "bytes": 10325,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/rules-kernel-coverage/HIT_POINT_RECOVERY_RUST_DRY_RUN.md",
+      "bytes": 20241,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/rules-kernel-coverage/PRD_B_C_COVERAGE_AND_GENERATOR_READINESS.md",
+      "bytes": 9799,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/rules-kernel-coverage/README.md",
+      "bytes": 19921,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/rules-kernel-coverage/REPORT.md",
+      "bytes": 1065056,
+      "status": "projection-removed-semantic-subclaims-open",
+      "receipt": "generated-report-migration.json"
+    },
+    {
+      "path": "plans/sdk-raw-integration/LEVEL1_5_SDK_RAW_INVENTORY.md",
+      "bytes": 289338,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/srd-corpus-audit/authored-prose-policy-research.md",
+      "bytes": 17149,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/srd-corpus-audit/spell-markdown-audit.md",
+      "bytes": 36575,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/srd-corpus-audit/surface-authored-corpus-audit.md",
+      "bytes": 26246,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/stat-block-execution-reconciliation/REPORT.md",
+      "bytes": 9017,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/stat-block-procedure-pressure/REPORT.md",
+      "bytes": 8392,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/FEATURE_PROCEDURE_MBT_EVIDENCE_GATE.md",
+      "bytes": 53195,
+      "status": "projection-removed-semantic-subclaims-open",
+      "receipt": "generated-report-migration.json"
+    },
+    {
+      "path": "plans/unit-profile-coverage/L1F_SPATIAL_WITNESS_PRECHECK.md",
+      "bytes": 4625,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/L1H_SPECIAL_AND_TAIL_PRECHECK.md",
+      "bytes": 6877,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/L1I_CLASS_SPECIES_CATALOG_PRESSURE_PRECHECK.md",
+      "bytes": 7342,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/L1J_EQUIPMENT_DATA_PRECHECK.md",
+      "bytes": 7534,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/L1K_NON_D_SPELL_CANDIDATE_PRECHECK.md",
+      "bytes": 8616,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/L1L_LANGUAGE_ACCESS_PRECHECK.md",
+      "bytes": 10806,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/L1XA_SPATIAL_AREA_FRONTIER_PRECHECK.md",
+      "bytes": 5954,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/L1XB_MOVEMENT_LIGHT_FRONTIER_PRECHECK.md",
+      "bytes": 7267,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/L3MMETA-06_QUICKENED_REMAINING_ACTION_SPELLS_SURVEY.md",
+      "bytes": 9446,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/L3SPELL-02_DARKNESS_OBJECT_ORIGIN_DECISION.md",
+      "bytes": 4270,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/L3_FLY_RUNTIME_SURVEY.md",
+      "bytes": 7453,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/L3_FOLLOWUP_GLYPH_STORED_HOSTILE_CREATURE_SUMMON_LIFECYCLE_RESEARCH.md",
+      "bytes": 7210,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/L3_FOLLOWUP_GLYPH_STORED_HOSTILE_SUMMON_PLACEMENT_RESEARCH.md",
+      "bytes": 2744,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/L3_FOLLOWUP_GLYPH_STORED_REMAINING_CONCENTRATION_RESEARCH.md",
+      "bytes": 3082,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/L3_HASTE_RUNTIME_SURVEY.md",
+      "bytes": 5488,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/L3_HYPNOTIC_PATTERN_RUNTIME_SURVEY.md",
+      "bytes": 7578,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/L3_LIGHTNING_BOLT_RUNTIME_SURVEY.md",
+      "bytes": 3901,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/L3_METRIC_SCOPE_EXPANSION_PRECHECK.md",
+      "bytes": 8845,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/L3_PROTECTION_FROM_ENERGY_RUNTIME_SURVEY.md",
+      "bytes": 5714,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/L3_RULES_KERNEL_JOIN_PRECHECK.md",
+      "bytes": 4611,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/L3_SLOW_RUNTIME_SURVEY.md",
+      "bytes": 6060,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/L3_SPELL_CLAIRVOYANCE_CLOSURE_SURVEY.md",
+      "bytes": 3301,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/L3_SPELL_TONGUES_CLOSURE_SURVEY.md",
+      "bytes": 3740,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/L5_FULL_SRD_REACHABLE_UNIT_ACCOUNTING.md",
+      "bytes": 47795,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+      "bytes": 21783,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/L5_ULTRA_GOLDEN_MCP_VERTICAL_DECISION.md",
+      "bytes": 9411,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/L6_ULTRA_GOLDEN_MCP_VERTICAL_DECISION.md",
+      "bytes": 9691,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_10_FULL_SUPPORT.md",
+      "bytes": 145009,
+      "status": "projection-removed-semantic-subclaims-open",
+      "receipt": "generated-report-migration.json"
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_10_MINING_AUDIT.md",
+      "bytes": 600133,
+      "status": "projection-removed-semantic-subclaims-open",
+      "receipt": "generated-report-migration.json"
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_11_MINING_AUDIT.md",
+      "bytes": 653397,
+      "status": "projection-removed-semantic-subclaims-open",
+      "receipt": "generated-report-migration.json"
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_12_MINING_AUDIT.md",
+      "bytes": 665746,
+      "status": "projection-removed-semantic-subclaims-open",
+      "receipt": "generated-report-migration.json"
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_13_MINING_AUDIT.md",
+      "bytes": 718870,
+      "status": "projection-removed-semantic-subclaims-open",
+      "receipt": "generated-report-migration.json"
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_14_MINING_AUDIT.md",
+      "bytes": 730648,
+      "status": "projection-removed-semantic-subclaims-open",
+      "receipt": "generated-report-migration.json"
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_15_MINING_AUDIT.md",
+      "bytes": 768828,
+      "status": "projection-removed-semantic-subclaims-open",
+      "receipt": "generated-report-migration.json"
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_16_MINING_AUDIT.md",
+      "bytes": 781543,
+      "status": "projection-removed-semantic-subclaims-open",
+      "receipt": "generated-report-migration.json"
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_17_MINING_AUDIT.md",
+      "bytes": 820706,
+      "status": "projection-removed-semantic-subclaims-open",
+      "receipt": "generated-report-migration.json"
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_18_MINING_AUDIT.md",
+      "bytes": 832425,
+      "status": "projection-removed-semantic-subclaims-open",
+      "receipt": "generated-report-migration.json"
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_19_MINING_AUDIT.md",
+      "bytes": 848966,
+      "status": "projection-removed-semantic-subclaims-open",
+      "receipt": "generated-report-migration.json"
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_20_MINING_AUDIT.md",
+      "bytes": 861550,
+      "status": "projection-removed-semantic-subclaims-open",
+      "receipt": "generated-report-migration.json"
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_2_FULL_SUPPORT.md",
+      "bytes": 35416,
+      "status": "projection-removed-semantic-subclaims-open",
+      "receipt": "generated-report-migration.json"
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_2_QNT_MBT_JOIN.md",
+      "bytes": 210138,
+      "status": "projection-removed-semantic-subclaims-open",
+      "receipt": "generated-report-migration.json"
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_2_ULTRA_GOLDEN_SUMMARY.md",
+      "bytes": 4653,
+      "status": "projection-removed-semantic-subclaims-open",
+      "receipt": "generated-report-migration.json"
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_3_FULL_SUPPORT.md",
+      "bytes": 55226,
+      "status": "projection-removed-semantic-subclaims-open",
+      "receipt": "generated-report-migration.json"
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_4_FULL_SUPPORT.md",
+      "bytes": 58632,
+      "status": "projection-removed-semantic-subclaims-open",
+      "receipt": "generated-report-migration.json"
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_5_FULL_SUPPORT.md",
+      "bytes": 88690,
+      "status": "projection-removed-semantic-subclaims-open",
+      "receipt": "generated-report-migration.json"
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_6_FULL_SUPPORT.md",
+      "bytes": 95601,
+      "status": "projection-removed-semantic-subclaims-open",
+      "receipt": "generated-report-migration.json"
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_7_FULL_SUPPORT.md",
+      "bytes": 121002,
+      "status": "projection-removed-semantic-subclaims-open",
+      "receipt": "generated-report-migration.json"
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_7_MINING_AUDIT.md",
+      "bytes": 482854,
+      "status": "projection-removed-semantic-subclaims-open",
+      "receipt": "generated-report-migration.json"
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_8_BASELINE_2026-07-07.md",
+      "bytes": 3429,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_8_FULL_SUPPORT.md",
+      "bytes": 121674,
+      "status": "projection-removed-semantic-subclaims-open",
+      "receipt": "generated-report-migration.json"
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_8_MINING_AUDIT.md",
+      "bytes": 500381,
+      "status": "projection-removed-semantic-subclaims-open",
+      "receipt": "generated-report-migration.json"
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_9_BASELINE_2026-07-08.md",
+      "bytes": 3517,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_9_FULL_SUPPORT.md",
+      "bytes": 143967,
+      "status": "projection-removed-semantic-subclaims-open",
+      "receipt": "generated-report-migration.json"
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_9_MINING_AUDIT.md",
+      "bytes": 587611,
+      "status": "projection-removed-semantic-subclaims-open",
+      "receipt": "generated-report-migration.json"
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_FULL_SUPPORT.md",
+      "bytes": 27555,
+      "status": "projection-removed-semantic-subclaims-open",
+      "receipt": "generated-report-migration.json"
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL_LT4_CHOICE_CLOSURE.md",
+      "bytes": 7872,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/README.md",
+      "bytes": 25337,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/SELECTED_IDENTITY_REDUCER_REPLAY_GATE.md",
+      "bytes": 1859,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/SPELL_PROCEDURE_MBT_EVIDENCE_GATE.md",
+      "bytes": 273158,
+      "status": "projection-removed-semantic-subclaims-open",
+      "receipt": "generated-report-migration.json"
+    },
+    {
+      "path": "plans/unit-profile-coverage/SRDINV28E_STARRY_WISP_OBJECT_TARGET_DECISION.md",
+      "bytes": 3614,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/SRDINV29F_CHROMATIC_ORB_CHAINED_ATTACK_RESEARCH.md",
+      "bytes": 9375,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/SRDINV38_SLEEP_SAVE_LOOP_RESEARCH.md",
+      "bytes": 6999,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/SRDINV50_COMMAND_OPTION_RUNTIME_SPLIT_RESEARCH.md",
+      "bytes": 6664,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/SRDINV54_FEATHER_FALL_FALLING_RUNTIME_BOUNDARY_RESEARCH.md",
+      "bytes": 5347,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/SRDINV58B_FAERIE_FIRE_OBJECT_LIGHT_BOUNDARY_RESEARCH.md",
+      "bytes": 6190,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/SRDINV74B_CLEAVE_TOPPLE_SPLIT_RESEARCH.md",
+      "bytes": 7040,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/SRDINV76A_WARLOCK_LEVEL_1_INVOCATION_BOUNDARY_RESEARCH.md",
+      "bytes": 11701,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/SRDINV76E_PACT_OF_THE_CHAIN_FAMILIAR_BOUNDARY_RESEARCH.md",
+      "bytes": 9332,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/SRDINV76F_PACT_OF_THE_TOME_SPELL_ACCESS_BOUNDARY_RESEARCH.md",
+      "bytes": 8585,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/SRDINV84I_FIND_FAMILIAR_COMPANION_RUNTIME_SPLIT_RESEARCH.md",
+      "bytes": 12272,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/SRD_UNIT_INVENTORY.md",
+      "bytes": 435353,
+      "status": "projection-removed-semantic-subclaims-open",
+      "receipt": "generated-report-migration.json"
+    },
+    {
+      "path": "plans/unit-profile-coverage/ULTRA_GOLDEN_GATE.md",
+      "bytes": 16034,
+      "status": "projection-removed-semantic-subclaims-open",
+      "receipt": "generated-report-migration.json"
+    },
+    {
+      "path": "plans/unit-profile-coverage/UNIT_REPORT.md",
+      "bytes": 668180,
+      "status": "projection-removed-semantic-subclaims-open",
+      "receipt": "generated-report-migration.json"
+    },
+    {
+      "path": "plans/unit-profile-coverage/frontier-decisions/README.md",
+      "bytes": 5846,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/frontier-decisions/class-container.md",
+      "bytes": 5620,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/frontier-decisions/class-table-summary.md",
+      "bytes": 8361,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/frontier-decisions/core-trait.md",
+      "bytes": 12116,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/frontier-decisions/create_or_destroy_water.md",
+      "bytes": 11717,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/frontier-decisions/disguise_self.md",
+      "bytes": 5303,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/frontier-decisions/druidcraft.md",
+      "bytes": 7650,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/frontier-decisions/elementalism.md",
+      "bytes": 9210,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/frontier-decisions/equipment-pressure.md",
+      "bytes": 8777,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/frontier-decisions/floating_disk.md",
+      "bytes": 9296,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/frontier-decisions/goodberry.md",
+      "bytes": 10331,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/frontier-decisions/illusory_script.md",
+      "bytes": 3571,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/frontier-decisions/mage_hand.md",
+      "bytes": 12700,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/frontier-decisions/message.md",
+      "bytes": 8105,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/frontier-decisions/multiclass-entry.md",
+      "bytes": 12576,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/frontier-decisions/purify_food_and_drink.md",
+      "bytes": 9900,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/frontier-decisions/spell-access.md",
+      "bytes": 8308,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/frontier-decisions/thaumaturgy.md",
+      "bytes": 14144,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plans/unit-profile-coverage/frontier-decisions/unseen_servant.md",
+      "bytes": 13559,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plugins/dnd-srd-oracle/README.md",
+      "bytes": 17938,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plugins/dnd-srd-oracle/evals/LOCAL-AGENT-HANDOFF.md",
+      "bytes": 7575,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plugins/dnd-srd-oracle/publication/PACKAGE-README.md",
+      "bytes": 687,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plugins/dnd-srd-oracle/publication/README.md",
+      "bytes": 13235,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "plugins/dnd-srd-oracle/skills/dnd-srd-oracle/SKILL.md",
+      "bytes": 7518,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "prd/01_UNIT_PROFILE_PARITY_MBT.md",
+      "bytes": 16219,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "scripts/distribution/README.md",
+      "bytes": 7582,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "scripts/eslint-rules/README.md",
+      "bytes": 1493,
+      "status": "source-pass-complete",
+      "receipt": "eslint-rule-doc-reconciliation.json"
+    },
+    {
+      "path": "scripts/linux-verification/README.md",
+      "bytes": 6349,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "scripts/optional-input-inventory.md",
+      "bytes": 24797,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "scripts/qa/QA_README.md",
+      "bytes": 731,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "scripts/raw-swarm/CHATGPT_PROMPT_TESTING.md",
+      "bytes": 11744,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "scripts/raw-swarm/EVIDENCE_REVIEW.md",
+      "bytes": 5597,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "scripts/raw-swarm/MCP_FEEDBACK_CAMPAIGN.md",
+      "bytes": 17302,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "scripts/raw-swarm/OPERATIONS.md",
+      "bytes": 74881,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "scripts/raw-swarm/README.md",
+      "bytes": 18463,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "scripts/raw-swarm/SCENARIO_AUTHORING.md",
+      "bytes": 10622,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "scripts/raw-swarm/SCENARIO_EXECUTION.md",
+      "bytes": 4072,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "scripts/raw-swarm/examples/clean-sqlite-execution-row-2-player-example.md",
+      "bytes": 2664,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/PLAYER.md",
+      "bytes": 12618,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/SCENARIO_CHARACTERS.md",
+      "bytes": 1529,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/SCENARIO_SETUP.md",
+      "bytes": 6486,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/SCENARIO_SETUP_CONTROLLER.md",
+      "bytes": 2439,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/four-way-crank-control-cycle.md",
+      "bytes": 3006,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/goblin-warrior-skeleton-tracer.md",
+      "bytes": 1204,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/lantern-intercept-pairwise-control.md",
+      "bytes": 1473,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/mounted-dispatch-through-flooded-orchard.md",
+      "bytes": 4310,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/open-grid-wolf-skeleton-pursuit.md",
+      "bytes": 1631,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/orc-fighter-rogue-close-interception.md",
+      "bytes": 4809,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/prone-target-roll-mode-distance-probe.md",
+      "bytes": 1644,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-dash-extended-route-001.md",
+      "bytes": 1131,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-disengage-crossing-001.md",
+      "bytes": 1272,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-disengage-multiple-reactors-001.md",
+      "bytes": 1330,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-dodge-defense-lifetime-retry-002.md",
+      "bytes": 1731,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-help-attack-held-advantage-retry-002.md",
+      "bytes": 1932,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-large-footprint-route-001.md",
+      "bytes": 2633,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-shortbow-long-range-disadvantage-retry-002.md",
+      "bytes": 1671,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-total-cover-transition-001.md",
+      "bytes": 1435,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-watchfire-rotation-retry-001.md",
+      "bytes": 2594,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-wolf-bite-prone-prefix-001.md",
+      "bytes": 1270,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/sand-band-four-skeleton-skirmish.md",
+      "bytes": 1871,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/synthetic-beacon-eight-round-defense.md",
+      "bytes": 3472,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/table-authored-shove-then-grapple.md",
+      "bytes": 1965,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/table-authored-three-shove-cycle.md",
+      "bytes": 2049,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/table-d20-circumstance-advantage-probe-repair-retry.md",
+      "bytes": 1921,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/two-goblins-pursue-skeleton.md",
+      "bytes": 2303,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/test-fixtures/ready-mixed.md",
+      "bytes": 298,
+      "status": "pending-source-claim-reconciliation"
+    },
+    {
+      "path": "scripts/semantic-review/README.md",
+      "bytes": 2391,
+      "status": "pending-source-claim-reconciliation"
+    }
+  ]
+}

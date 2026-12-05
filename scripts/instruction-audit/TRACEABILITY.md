@@ -200,3 +200,13 @@ normal gate on 1,099 checked source files and its rejection of a controlled real
 production file dispatching on an SRD name. Lexicon, AST-role, path and collision
 exemptions are explicit. This demonstrates the existing selector, not all possible
 semantic identity flow, so the broader Surface dispatch requirement remains.
+
+The obsolete [reducer refactor map](refactor-map-reconciliation.json) is removed
+after a source pass across all 576 lines. Its referenced monolith is absent
+already at the frozen base. Historical inventories/measurements are deleted
+rather than promoted to current truth; proposed partitions, shims, extraction
+order and risk rankings fail both bundle retention decisions. Actual workspace
+compiler controls reject separated overloads (TS2391) and non-exported imports
+(TS2459), with valid controls passing. Existing frontier presentation and typed
+procedure-fact contracts retain their code and production tests. No historical
+module-size/cycle arrangement or per-pass test stage becomes a new gate.
