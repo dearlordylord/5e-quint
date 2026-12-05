@@ -1,4 +1,7 @@
-import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
+import {
+  CharacterClassLevelSchema,
+  unitId as authoredUnitId,
+} from "@dnd/shared/game-facts";
 import {
   ALIGNMENT_MORALITIES,
   ALIGNMENT_ORDERS,
@@ -491,6 +494,10 @@ function parseCharacterChoiceSelection(
   return invalid(path, "Expected a supported character choice selection kind.");
 }
 
+const decodeUnitChoiceGrantLevel = Schema.decodeUnknownResult(
+  Schema.UndefinedOr(CharacterClassLevelSchema),
+);
+
 function parseUnitChoiceSelectionSource(
   value: unknown,
   path: string,
@@ -513,12 +520,22 @@ function parseUnitChoiceSelectionSource(
     return invalid(`${path}.choiceKey`, "Expected a Unit choice key.");
   }
   const choiceKey = unitChoiceKey(choiceKeyValue);
-  return Result.isFailure(choiceKey)
-    ? invalid(`${path}.choiceKey`, "Expected a supported Unit choice key.")
+  if (Result.isFailure(choiceKey)) {
+    return invalid(
+      `${path}.choiceKey`,
+      "Expected a supported Unit choice key.",
+    );
+  }
+  const grantLevel = decodeUnitChoiceGrantLevel(source.success.grantLevel);
+  return Result.isFailure(grantLevel)
+    ? invalid(`${path}.grantLevel`, "Expected a character class level.")
     : Result.succeed({
         tag: "unitChoice",
         unitId: parsedUnitId.success,
         choiceKey: choiceKey.success,
+        ...(grantLevel.success === undefined
+          ? {}
+          : { grantLevel: grantLevel.success }),
       });
 }
 

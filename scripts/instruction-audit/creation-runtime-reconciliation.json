@@ -7,7 +7,7 @@
     "bytes": 36853,
     "sha256": "79fec7e174b7af95fe33cc457db3558563c184472b0a632b90a8b454aa348ae7"
   },
-  "reviewedAgainst": "8fff04dad plus the independent-snapshot tests recorded in creation-atomicity-probe.json",
+  "reviewedAgainst": "Task-1 integration candidate; exact focused receipts in ablation-v2/integration-repair-checks.json",
   "concepts": {
     "scope": {
       "classification": "irreducible-judgment",
@@ -243,8 +243,13 @@
         "packages/character-creation-runtime/src/fill-reducer.ts:applyUnitFill",
         "packages/character-creation-runtime/src/discovery.ts:sameCreationHoleSource"
       ],
-      "disposition": "Open: the production reducer replaces only the first same-source entry. A real parser-admissible duplicate-source draft reproduces two remaining entries after an accepted repair; selected as the new ablation task before final pruning.",
-      "qualification": "The malformed selections remain canonical parser inputs. The current fill closes their hole after replacing one entry, leaving a second entry. The historical in-place wording does not justify preserving this gap."
+      "disposition": "Enforced in the production reducer and public-API regression tests; delete the duplicate prose.",
+      "qualification": "Canonical sameCreationHoleSource compares source tag, Unit ID, choice key and grant level. Replacement collapses all matching occurrences at the first original position. The parser validates and preserves the existing optional grantLevel instead of dropping it.",
+      "tests": [
+        "packages/character-creation-runtime/src/unit-choice-replacement.test.ts",
+        "packages/character-creation-runtime/src/unit-choice-occurrence-repair.test.ts",
+        "scripts/instruction-audit/ablation-v2/integration-repair-checks.json"
+      ]
     },
     "purchase": {
       "classification": "restates-code",
@@ -607,8 +612,8 @@
     "unmappedNonblankLines": 0,
     "sourceRangeGroups": 88
   },
-  "retentionLimit": "Owning README/root judgments are still candidates. This file does not assert that any surviving instructions earned retention in a fresh ablation.",
-  "status": "Source retained pending enforcement: independent-snapshot atomicity is enforced; duplicate-source repair remains a mechanically enforceable gap selected for the new ablation task. Other removal dispositions are candidates until that obligation and the experiment are resolved.",
+  "retentionLimit": "This diagram failed the registered creation-maintenance bundle retention rule. Owning README/root judgments remain subject to whole-corpus reconciliation and separately scoped retention decisions.",
+  "status": "Source deleted after closing duplicate-source replacement and atomicity obligations. All 28 concepts retain explicit destinations. Registered Task 1 selected minimal root C; this does not qualify judgments in other retained owners.",
   "reproduction": {
     "parsed": true,
     "result": "accepted",
@@ -616,7 +621,8 @@
     "expectedMatchingSelections": 1,
     "remainingHole": false,
     "revisionBefore": 1,
-    "revisionAfter": 2
+    "revisionAfter": 2,
+    "status": "Historical pre-fix reproducer; final hidden probes pass 12/12."
   },
   "sourceRanges": [
     {

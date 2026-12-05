@@ -1,0 +1,95 @@
+{
+  "scope": "Actual persisted initial model messages, not merely a prompt preview. Read-only audit; later transcripts and compaction require a separate completed-run audit.",
+  "runs": [
+    {
+      "id": "0232c7da527a3ca1",
+      "actualTaskVisible": true,
+      "actualRootVisible": true,
+      "skillCatalogPresent": false,
+      "initialMessageBytes": 32680,
+      "commonDeveloperSha256": "270db04ad93e552362457b1ecf409490f7e43c17b360ec102c7866536b5b6a7c",
+      "toolsetSha256": "c627dd6acf213fab6babee7473d13576b00df38a65fa0f938b588c27dc45a0ca",
+      "rolloutSha256AtAudit": "cd786fccc835bedec44bcedfbb07602d90b298e29e8225138718661b8a4d62ad"
+    },
+    {
+      "id": "74e4e20820d8a9b7",
+      "actualTaskVisible": true,
+      "actualRootVisible": true,
+      "skillCatalogPresent": false,
+      "initialMessageBytes": 34465,
+      "commonDeveloperSha256": "270db04ad93e552362457b1ecf409490f7e43c17b360ec102c7866536b5b6a7c",
+      "toolsetSha256": "c627dd6acf213fab6babee7473d13576b00df38a65fa0f938b588c27dc45a0ca",
+      "rolloutSha256AtAudit": "28e9d0125337757dc445e62a2c132876d4f4cac14d487935da40bd1ed6d985eb"
+    },
+    {
+      "id": "de76c0ce7811a46b",
+      "actualTaskVisible": true,
+      "actualRootVisible": true,
+      "skillCatalogPresent": true,
+      "initialMessageBytes": 46840,
+      "commonDeveloperSha256": "270db04ad93e552362457b1ecf409490f7e43c17b360ec102c7866536b5b6a7c",
+      "toolsetSha256": "c627dd6acf213fab6babee7473d13576b00df38a65fa0f938b588c27dc45a0ca",
+      "rolloutSha256AtAudit": "a2b4c78914fa78a2270d791844d72d9a907fdfb4613cd29afec10d94bea16514"
+    },
+    {
+      "id": "fda9011dd8399ffe",
+      "actualTaskVisible": true,
+      "actualRootVisible": true,
+      "skillCatalogPresent": false,
+      "initialMessageBytes": 34465,
+      "commonDeveloperSha256": "270db04ad93e552362457b1ecf409490f7e43c17b360ec102c7866536b5b6a7c",
+      "toolsetSha256": "c627dd6acf213fab6babee7473d13576b00df38a65fa0f938b588c27dc45a0ca",
+      "rolloutSha256AtAudit": "3ba6c2165a962cb0ccf68b762f9a8e66826a39f1a3415707b60c84dbf77af364"
+    },
+    {
+      "id": "b2dbec8b30a7fe23",
+      "actualTaskVisible": true,
+      "actualRootVisible": true,
+      "skillCatalogPresent": false,
+      "initialMessageBytes": 34465,
+      "commonDeveloperSha256": "270db04ad93e552362457b1ecf409490f7e43c17b360ec102c7866536b5b6a7c",
+      "toolsetSha256": "c627dd6acf213fab6babee7473d13576b00df38a65fa0f938b588c27dc45a0ca",
+      "rolloutSha256AtAudit": "e8490d1488d551283fd3c0032b3119e612085127966a264dc77a0ace0c18c0ad"
+    },
+    {
+      "id": "5f1236bccccf39b3",
+      "actualTaskVisible": true,
+      "actualRootVisible": true,
+      "skillCatalogPresent": true,
+      "initialMessageBytes": 46840,
+      "commonDeveloperSha256": "270db04ad93e552362457b1ecf409490f7e43c17b360ec102c7866536b5b6a7c",
+      "toolsetSha256": "c627dd6acf213fab6babee7473d13576b00df38a65fa0f938b588c27dc45a0ca",
+      "rolloutSha256AtAudit": "5b2fb82be163229c2945ab9b14660290d830bc59ba1a7a5792a331066bc428bd"
+    },
+    {
+      "id": "c4c3fda9c90992bf",
+      "actualTaskVisible": true,
+      "actualRootVisible": true,
+      "skillCatalogPresent": false,
+      "initialMessageBytes": 32680,
+      "commonDeveloperSha256": "270db04ad93e552362457b1ecf409490f7e43c17b360ec102c7866536b5b6a7c",
+      "toolsetSha256": "c627dd6acf213fab6babee7473d13576b00df38a65fa0f938b588c27dc45a0ca",
+      "rolloutSha256AtAudit": "9e185890e5bd05b991b8b4ef1292e349ed1a0b9674b8918ad8898d1868b9157a"
+    },
+    {
+      "id": "79e3a9a1068e8be1",
+      "actualTaskVisible": true,
+      "actualRootVisible": true,
+      "skillCatalogPresent": false,
+      "initialMessageBytes": 32680,
+      "commonDeveloperSha256": "270db04ad93e552362457b1ecf409490f7e43c17b360ec102c7866536b5b6a7c",
+      "toolsetSha256": "c627dd6acf213fab6babee7473d13576b00df38a65fa0f938b588c27dc45a0ca",
+      "rolloutSha256AtAudit": "09fa40829c17950d83f3850a790a5e6fd20ffc86d0d644514fe79452dce432dc"
+    },
+    {
+      "id": "ebdb9b2476a67f3d",
+      "actualTaskVisible": true,
+      "actualRootVisible": true,
+      "skillCatalogPresent": true,
+      "initialMessageBytes": 46840,
+      "commonDeveloperSha256": "270db04ad93e552362457b1ecf409490f7e43c17b360ec102c7866536b5b6a7c",
+      "toolsetSha256": "c627dd6acf213fab6babee7473d13576b00df38a65fa0f938b588c27dc45a0ca",
+      "rolloutSha256AtAudit": "b3c6346511fb423e72918e305498eec4803c9263e857467fd27577344a7ba943"
+    }
+  ]
+}

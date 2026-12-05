@@ -211,6 +211,30 @@
       "ordinaryGate": "pnpm check:workspace-quality-inventory, already required before broader milestone checks.",
       "disposition": "Metadata prerequisite is enforced; the larger install/platform/source policy remains a candidate. No claim that metadata equality proves the complete installed dependency graph.",
       "parentResidual": "Platform-local installation, individual dependency integrity, release qualification and retained instruction usefulness remain separate."
+    },
+    {
+      "id": "creation-unit-choice-replacement",
+      "classification": "mechanically-enforceable",
+      "requirement": "A successful Unit choice repair keeps exactly one accepted selection at its first original position, preserves unrelated sources and input state, and retains canonical grant-level identity through parsing.",
+      "sources": [
+        {
+          "path": "packages/character-creation-runtime/EXPLANATORY_TIME_DIAGRAM.md",
+          "clause": "Same-source choice replacement and accepted option metadata; full source reconciliation indexes all occurrences."
+        }
+      ],
+      "scope": "Production public parse/discover/fill creation APIs; compare complete canonical source identity, not authored names or a second registry.",
+      "mechanism": [
+        "packages/character-creation-runtime/src/fill-reducer.ts:applyUnitFill",
+        "packages/character-creation-runtime/src/draft.ts:parseUnitChoiceSelectionSource"
+      ],
+      "negativeControls": [
+        "packages/character-creation-runtime/src/unit-choice-replacement.test.ts",
+        "packages/character-creation-runtime/src/unit-choice-occurrence-repair.test.ts",
+        "scripts/instruction-audit/ablation-v2/integration-repair-checks.json"
+      ],
+      "ordinaryGate": "Existing character-creation-runtime production tests in the CI coverage shard; no new mandatory stage.",
+      "disposition": "Enforced before deleting the redundant explanatory diagram.",
+      "parentResidual": "Does not enforce every future domain-state ownership decision or all persisted schemas."
     }
   ],
   "stillRequired": [
@@ -225,7 +249,7 @@
       "source": "packages/character-creation-runtime/EXPLANATORY_TIME_DIAGRAM.md",
       "report": "creation-runtime-reconciliation.json",
       "scope": "All 652 source lines, including diagrams, tables and code examples. 28 reviewed concepts; boundary/extension judgments were already present in the owning README and remain candidates for fresh ablation.",
-      "disposition": "Source retained. Source review and atomicity controls are complete; same-source repair must be enforced before prose removal, followed by the instruction-bundle ablation."
+      "disposition": "Deleted after enforcement and Task 1 ablation selected C. All 28 concept dispositions remain in the linked report."
     }
   ]
 }

@@ -25,17 +25,21 @@ installation now has an executable manager guard. Existing explicit/implicit-any
 checks have live negative controls, but broader type and boundary policies remain
 in prose pending reconciliation. No result here authorizes another bulk deletion.
 
-The creation-runtime diagram has now had a complete source pass:
-[28 concepts and 432 source fragments](creation-runtime-reconciliation.json),
-grouped into source ranges,
-including diagram statements and table rows. The reducer's rejection contract
-now has independent input snapshots and an accepted-prefix defect probe.
-Implementation traces, obsolete support claims, and cached build fields are
-removal candidates; the owning package README retains its boundary and extension judgments
-as candidates pending the new ablation. A parser-admissible duplicate-source
-repair still leaves two entries after acceptance; that mechanical gap is the
-selected new ablation task. The source document remains until that
-obligation is enforced; judgment retention still requires the experiment.
+The creation-runtime diagram has a complete source pass of
+[28 concepts and 432 source fragments](creation-runtime-reconciliation.json).
+Its atomicity obligation has independent snapshots and a real accepted-prefix
+negative control. Same-source replacement now collapses all duplicate selections,
+preserves neighbors and accepted metadata, and retains parsed grant-level identity.
+The new public tests reject the original implementation. The affected MBT passes
+with an explicit seed after a pre-existing Fighter bundle omission was repaired
+in the formal model. [Focused evidence](ablation-v2/integration-repair-checks.json)
+records both failures and successful checks.
+
+The [registered creation ablation](ablation-v2/TASK-1-RESULTS.md) scored all nine
+artifacts 16/16 and selected minimal root C. The explanatory diagram is deleted.
+Its 28 destinations remain reviewable; this is one completed document, not the
+whole repository audit. [Exposure evidence](ablation-v2/TASK-1-EXPOSURE.md)
+separates injected text, returned file content and paths without direct reads.
 
 The existing inventory gate also rejects missing or mismatched installed pnpm
 lock metadata. A [real stale-installation control](installed-lockfile-probe.json)
