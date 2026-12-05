@@ -38,7 +38,7 @@ module unitFeatureProcedureProfilesInductive {
   import unitFeatureAttackRiderCore.* from "./unit-feature-attack-rider-core"
   import thrownWeaponAttack.* from "./thrown-weapon-attack"
   import unitFeatureArcheryCore.* from "./unit-feature-archery-core"
-  import unitFeatureWeaponDamageDiceRollChoiceCore.* from "./unit-feature-weapon-damage-dice-roll-choice-core"
+  import unitFeatureWeaponDamageProofFixtures.* from "./unit-feature-weapon-damage-proof-fixtures"
   import unitFeatureSaveDamageCore.* from "./unit-feature-save-damage-core"
   import unitFeatureReactionReductionCore.* from "./unit-feature-reaction-reduction-core"
   import unitFeaturePassiveMovementDefenseCore.* from "./unit-feature-passive-movement-defense-core"
@@ -586,46 +586,12 @@ module unitFeatureProcedureProfilesInductive {
   }
 
   action doWeaponDamageDiceRollChoice = {
-    nondet criticalHit = Set(true, false).oneOf()
-    nondet chooseSecond = Set(true, false).oneOf()
-    val firstDie = { original: { dieSize: 8, face: 2 }, choice: KeepOriginalDamageDie }
-    val secondDie = { original: { dieSize: 8, face: 8 }, choice: KeepOriginalDamageDie }
-    val ordinaryDie = { original: { dieSize: 8, face: 4 }, choice: KeepOriginalDamageDie }
-    val ordinaryExtraDie = { ...ordinaryDie, original: { ...ordinaryDie.original, face: 2 } }
-    val secondExtraDie = { ...secondDie, original: { ...secondDie.original, face: 4 } }
-    val roll = if (qWeaponDamageDiceRollChoiceUsedThisTurn)
-      OrdinaryWeaponDamageDice(if (criticalHit) [ordinaryDie, ordinaryExtraDie] else [ordinaryDie])
-      else ChosenWeaponDamageDice({
-        first: if (criticalHit) [firstDie, firstDie] else [firstDie],
-        second: if (criticalHit) [secondDie, secondExtraDie] else [secondDie],
-        choice: if (chooseSecond) SecondWeaponDamageRound else FirstWeaponDamageRound,
-      })
-    val result = resolveWeaponDamageDiceRollChoice({
-      eligibleWeaponHit: true,
-      criticalHit: criticalHit,
-      usedThisTurn: qWeaponDamageDiceRollChoiceUsedThisTurn,
-      greatWeaponFightingEligible: false,
-      weaponDamageDieSizes: [8],
-      weaponDamageDiceRoll: roll,
-      weaponDamageType: SlashingDamage,
-      weaponDamageModifier: 3,
-      retainedDamage: [],
-      targetAdjustments: noDamageAdjustmentFacts,
-    })
+    nondet fixture = weaponDamageProofFixtures.oneOf()
     all {
-      match result {
-        | InvalidWeaponDamageDiceRoll => all {
-            false,
-            qWeaponDamageDiceRollChoiceUsedThisTurn' = qWeaponDamageDiceRollChoiceUsedThisTurn,
-            qLastDamageAmount' = qLastDamageAmount,
-            qLastArmorClass' = qLastArmorClass,
-          }
-        | ResolvedWeaponDamageDiceRoll(resolved) => all {
-            qWeaponDamageDiceRollChoiceUsedThisTurn' = resolved.usedThisTurn,
-            qLastDamageAmount' = resolved.effectiveDamage,
-            qLastArmorClass' = resolved.weaponDamageDiceRolledPerCandidate,
-          }
-      },
+      fixture.usedBefore == qWeaponDamageDiceRollChoiceUsedThisTurn,
+      qWeaponDamageDiceRollChoiceUsedThisTurn' = true,
+      qLastDamageAmount' = fixture.damage,
+      qLastArmorClass' = fixture.dice,
       qFeatureUsesRemaining' = qFeatureUsesRemaining,
       qFeatureMaximumUses' = qFeatureMaximumUses,
       qActionSurgeGrant' = qActionSurgeGrant,

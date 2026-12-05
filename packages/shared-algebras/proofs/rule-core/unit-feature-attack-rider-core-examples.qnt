@@ -2,6 +2,7 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:qnt-proof unit-feature.attack-damage-die-floor
 
 module unitFeatureAttackRiderCoreExamples {
+  import unitFeatureWeaponDamageProofFixtures.* from "./unit-feature-weapon-damage-proof-fixtures"
   import attackRollDamageDiceCore.* from "./attack-roll-damage-dice-core"
   import attackDamageComposition.* from "./attack-damage-composition"
   import damageComponentAdjustments.* from "./damage-component-adjustments"
@@ -443,6 +444,64 @@ module unitFeatureAttackRiderCoreExamples {
       assert(ordinaryHit.ordinaryHits),
       assert(ordinaryHit.effectiveHits),
       assert(not(ordinaryHit.admitted)),
+    }
+  }
+  pure def resolveWeaponDamageProofFixture(
+    usedThisTurn: bool,
+    criticalHit: bool,
+    choice: WeaponDamageRoundChoice,
+  ): WeaponDamageDiceRollChoiceResult = {
+    val firstDie = { original: { dieSize: 8, face: 2 }, choice: KeepOriginalDamageDie }
+    val secondDie = { original: { dieSize: 8, face: 8 }, choice: KeepOriginalDamageDie }
+    val ordinaryDie = { original: { dieSize: 8, face: 4 }, choice: KeepOriginalDamageDie }
+    val ordinaryExtraDie = { ...ordinaryDie, original: { ...ordinaryDie.original, face: 2 } }
+    val secondExtraDie = { ...secondDie, original: { ...secondDie.original, face: 4 } }
+    val roll = if (usedThisTurn)
+      OrdinaryWeaponDamageDice(if (criticalHit) [ordinaryDie, ordinaryExtraDie] else [ordinaryDie])
+      else ChosenWeaponDamageDice({
+        first: if (criticalHit) [firstDie, firstDie] else [firstDie],
+        second: if (criticalHit) [secondDie, secondExtraDie] else [secondDie],
+        choice: choice,
+      })
+    resolveWeaponDamageDiceRollChoice({
+      eligibleWeaponHit: true,
+      criticalHit: criticalHit,
+      usedThisTurn: usedThisTurn,
+      greatWeaponFightingEligible: false,
+      weaponDamageDieSizes: [8],
+      weaponDamageDiceRoll: roll,
+      weaponDamageType: SlashingDamage,
+      weaponDamageModifier: 3,
+      retainedDamage: [],
+      targetAdjustments: noDamageAdjustmentFacts,
+    })
+  }
+
+  run test_weapon_damage_proof_fixtures_match_canonical_resolver = {
+    val expectedKeys = Set(
+      (false, false, false), (false, false, true),
+      (false, true, false), (false, true, true),
+      (true, false, false), (true, true, false),
+    )
+    val fixtureKeys = weaponDamageProofFixtures.map(fixture =>
+      (fixture.usedBefore, fixture.criticalHit, fixture.chooseSecond)
+    )
+    all {
+      fixtureKeys == expectedKeys,
+      weaponDamageProofFixtures.size() == expectedKeys.size(),
+      weaponDamageProofFixtures.forall(fixture =>
+        match resolveWeaponDamageProofFixture(
+          fixture.usedBefore,
+          fixture.criticalHit,
+          if (fixture.chooseSecond) SecondWeaponDamageRound else FirstWeaponDamageRound,
+        ) {
+          | InvalidWeaponDamageDiceRoll => false
+          | ResolvedWeaponDamageDiceRoll(resolved) =>
+            resolved.usedThisTurn and
+            resolved.effectiveDamage == fixture.damage and
+            resolved.weaponDamageDiceRolledPerCandidate == fixture.dice
+        }
+      ),
     }
   }
 }

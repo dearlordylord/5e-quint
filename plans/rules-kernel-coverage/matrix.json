@@ -18645,6 +18645,12 @@
       "role": "semantic-core"
     },
     {
+      "category": "leaf-type-vocabulary",
+      "classification": "exempt",
+      "evidence": "Finite fixture constants shared by the inductive Unit profile proof and the example checking each row against the registered weapon damage resolver.",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-weapon-damage-proof-fixtures.qnt"
+    },
+    {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-zero-hit-point-core-examples.qnt",
       "role": "proof-only"

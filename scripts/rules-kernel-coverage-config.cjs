@@ -186,6 +186,13 @@ const qntRegistryExemptionCategories = new Set(
 const qntRegistryExemptions = [
   {
     ownerPath:
+      "packages/shared-algebras/proofs/rule-core/unit-feature-weapon-damage-proof-fixtures.qnt",
+    category: "leaf-type-vocabulary",
+    evidence:
+      "Finite fixture constants shared by the inductive Unit profile proof and the example checking each row against the registered weapon damage resolver.",
+  },
+  {
+    ownerPath:
       "packages/shared-algebras/proofs/rule-core/stable-recovery-examples.qnt",
     category: "proof-only-example",
     evidence:
