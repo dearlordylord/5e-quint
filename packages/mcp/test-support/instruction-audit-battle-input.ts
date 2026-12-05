@@ -97,7 +97,7 @@ export async function withPendingBattleDiceInput<T>(
       assert.equal(guidance.kind, "acts");
       assert(Array.isArray(guidance.acts));
       const offered = guidance.acts
-        .map(record)
+        .map((value) => record(value))
         .find((a) => a.kind === "ready" && String(a.summary).includes(label));
       assert(offered);
       assert(Array.isArray(offered.readyCalls));
@@ -115,7 +115,7 @@ export async function withPendingBattleDiceInput<T>(
       );
       assert(Array.isArray(targetFrontier.holes));
       const target = targetFrontier.holes
-        .map(record)
+        .map((value) => record(value))
         .find((hole) => hole.kind === "targetChoice");
       assert(target);
       const attackRequest = record(target.attack);
