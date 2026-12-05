@@ -1,0 +1,62 @@
+{
+  "checkedFiles": [
+    {
+      "path": "packages/battle-runtime/src/battle-runtime-mbt-driver-kit.test-support.ts",
+      "line": 703,
+      "ruleId": "dnd/shared-fixed-values"
+    },
+    {
+      "path": "packages/surface/src/surface/stat-block-animals-procedure-fidelity.test.ts",
+      "line": 31,
+      "ruleId": "dnd/shared-fixed-values"
+    }
+  ],
+  "negativeControl": "Existing full root ESLint configuration rejects both unchanged repository files before repair with exactly one new-rule finding each.",
+  "repair": "MBT reuses its existing MbtWitnessLastResult derived type; Animals moves its existing fixed tuple to shared module scope and derives ProcedureSection from it. No game behavior changes.",
+  "focusedChecks": [
+    {
+      "command": "node --test scripts/eslint-rules/shared-fixed-values.test.mjs",
+      "exit": 0,
+      "passed": 15
+    },
+    {
+      "command": "pnpm exec eslint <two affected files> <new rule/test/config>",
+      "exit": 0
+    },
+    {
+      "command": "pnpm --filter @dnd/surface exec vitest run src/surface/stat-block-animals-procedure-fidelity.test.ts",
+      "exit": 0,
+      "passed": 10,
+      "durationSeconds": 1.04
+    },
+    {
+      "command": "pnpm --filter @dnd/battle-runtime exec vitest run src/battle-runtime-mbt-driver-kit.test.ts",
+      "exit": 0,
+      "passed": 9,
+      "durationSeconds": 5.83
+    }
+  ],
+  "scope": "Same-file string/number/boolean literal-union aliases and literal as-const tuples with a related vocabulary name (singularized identifier-word subsequence), including nested scopes and satisfies. Equal sets with unrelated domain names are excluded. No typechecker or dependency traversal.",
+  "limits": "Not a universal proof that every domain value has one owner, or a mandate to add unused runtime arrays for type-only unions. The broader root clause remains unclosed. Identifier affinity is a syntactic selector, not proof of domain equivalence. Cross-file aliases, nullable/mixed unions and unrelated names are outside it.",
+  "normalGate": "Existing check:eslint-rules:self-test glob then normal pnpm lint in milestone; no new stage.",
+  "negativeControlBaseRevision": "22640711d",
+  "workingTreeRuleSha256": "abf91bd516504a10ee0f214735f7af66408d9844c5cbcd94e14613ff630273b4",
+  "allExistingRuleSelfTests": {
+    "command": "pnpm check:eslint-rules:self-test",
+    "passed": 82,
+    "exit": 0,
+    "note": "Passed before adding one focused multiple-owner search control; that added control runs in the measured public gate and focused rule test. Unchanged package tests reused."
+  },
+  "negativeControlCurrentRule": [
+    {
+      "path": "packages/battle-runtime/src/battle-runtime-mbt-driver-kit.test-support.ts",
+      "line": 703,
+      "ruleId": "dnd/shared-fixed-values"
+    },
+    {
+      "path": "packages/surface/src/surface/stat-block-animals-procedure-fidelity.test.ts",
+      "line": 31,
+      "ruleId": "dnd/shared-fixed-values"
+    }
+  ]
+}

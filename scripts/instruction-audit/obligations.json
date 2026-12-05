@@ -385,6 +385,29 @@
       "ordinaryGate": "Existing pnpm unit-profile-coverage:check and pnpm rules-kernel-coverage:check; both existing self-test paths invoke the shared negative controls. No new mandatory stage.",
       "disposition": "32 generated Markdown projections removed after committed-blob-derived receipts matched independent rendering. On-demand --render-reports reproduces ignored original paths; links use tracked structured owners.",
       "parentResidual": "Factual/runtime meaning of normative renderer text is not established by output equality; all other corpus claim reconciliation remains open."
+    },
+    {
+      "id": "shared-fixed-values",
+      "classification": "mechanically-enforceable",
+      "requirement": "Reject a scalar literal-union type alias that repeats a literal as-const value tuple in the same TypeScript file.",
+      "sources": [
+        {
+          "path": "CLAUDE.md",
+          "clause": "Define fixed domain values as a typed as const array and derive the union from typeof VALUES[number]; never maintain both separately."
+        }
+      ],
+      "scope": "Same-file string/number/boolean literal-union aliases and literal as-const tuples with a related vocabulary name (singularized identifier-word subsequence), including nested scopes and satisfies. Equal sets with unrelated domain names are excluded. No typechecker or dependency traversal.",
+      "mechanism": [
+        "scripts/eslint-rules/shared-fixed-values.mjs",
+        "eslint.config.mjs:dnd/shared-fixed-values"
+      ],
+      "negativeControls": [
+        "scripts/eslint-rules/shared-fixed-values.test.mjs",
+        "scripts/instruction-audit/shared-fixed-values-probe.json"
+      ],
+      "ordinaryGate": "Existing check:eslint-rules:self-test glob then normal pnpm lint in milestone; no new stage.",
+      "disposition": "Two actual duplicate definitions repaired; broader source clause retained pending remaining scope.",
+      "parentResidual": "Not a universal proof that every domain value has one owner, or a mandate to add unused runtime arrays for type-only unions. The broader root clause remains unclosed. Identifier affinity is a syntactic selector, not proof of domain equivalence. Cross-file aliases, nullable/mixed unions and unrelated names are outside it."
     }
   ],
   "stillRequired": [

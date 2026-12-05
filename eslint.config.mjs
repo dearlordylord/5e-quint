@@ -2,6 +2,7 @@ import js from "@eslint/js";
 import globals from "globals";
 import prettierConfig from "eslint-config-prettier";
 import tseslint from "typescript-eslint";
+import sharedFixedValues from "./scripts/eslint-rules/shared-fixed-values.mjs";
 import conditionalAssignment from "./scripts/eslint-rules/conditional-assignment.mjs";
 import explicitCallResults from "./scripts/eslint-rules/explicit-call-results.mjs";
 
@@ -16,6 +17,7 @@ const dnd = {
   rules: {
     ...explicitCallResults.rules,
     "conditional-assignment": conditionalAssignment,
+    "shared-fixed-values": sharedFixedValues,
   },
 };
 
@@ -83,6 +85,7 @@ export default [
     plugins: { dnd },
     rules: {
       "dnd/conditional-assignment": "error",
+      "dnd/shared-fixed-values": "error",
       "@typescript-eslint/no-unused-vars": [
         "error",
         { ignoreRestSiblings: true },

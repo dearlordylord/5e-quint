@@ -1,0 +1,171 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "path": "scripts/eslint-rules/README.md",
+  "bytes": 1493,
+  "sha256": "973b359e36eea57f28790dae4ed910cd68a20e145733b33c7753930a74558536",
+  "status": "Complete source pass; code descriptions/obsolete pointer removed; judgment text rejected by both registered task bundle decisions. No individual-file causal effect is asserted.",
+  "claims": [
+    {
+      "id": "eslint-doc-ca64dbb226f4be6f",
+      "sourceLines": [3, 4],
+      "sourceUtf8Bytes": [25, 167],
+      "sourceSha256": "3cda38207a91062d263a3e63322da22cf2cd899577660e30f47b54506a003b02",
+      "classification": "restates-code",
+      "owners": [
+        "scripts/eslint-rules/explicit-call-results.mjs",
+        "eslint.config.mjs"
+      ],
+      "disposition": "deleted-code-description-or-obsolete-pointer",
+      "qualification": "Applies only where the rule is enabled, currently the configured fourteen reducer files; not all workspace calls."
+    },
+    {
+      "id": "eslint-doc-b1090b3a920ea4d2",
+      "sourceLines": [4, 5],
+      "sourceUtf8Bytes": [168, 234],
+      "sourceSha256": "ce73b8a61d799619afef1b1ed2cf2255fce0eb4e2d02190490c3324acbf6e34b",
+      "classification": "restates-code",
+      "owners": ["scripts/eslint-rules/explicit-call-results.test.mjs"],
+      "disposition": "deleted-code-description-or-obsolete-pointer",
+      "qualification": "Negative test changes void to number and requires compiler rejection."
+    },
+    {
+      "id": "eslint-doc-55078238e7a69090",
+      "sourceLines": [5, 6],
+      "sourceUtf8Bytes": [235, 347],
+      "sourceSha256": "ea809c1d847e1cafeb6ef65cd117ecf5304a0128cc632ee01a22463467bcc5a6",
+      "classification": "restates-code",
+      "owners": [
+        "eslint.config.mjs",
+        "scripts/eslint-rules/explicit-call-results.test.mjs"
+      ],
+      "disposition": "deleted-code-description-or-obsolete-pointer",
+      "qualification": "Existing live rule and controls preserve ordinary unused-variable rejection."
+    },
+    {
+      "id": "eslint-doc-72e21d663a22a50f",
+      "sourceLines": [6, 9],
+      "sourceUtf8Bytes": [348, 672],
+      "sourceSha256": "b9f655cc17914ac7f75142f228b0da86706bdcdd237254198298ba3c45f8f910",
+      "classification": "restates-code",
+      "owners": [
+        "packages/battle-runtime/tsconfig.json",
+        "packages/character-battle-runtime/tsconfig.json",
+        "packages/opaque-oracle/tsconfig.json",
+        "packages/mcp/tsconfig.json",
+        "packages/app/tsconfig.json",
+        "scripts/raw-swarm/sdk-player/tsconfig.json",
+        "scripts/raw-swarm/sdk-player/consumer-distribution.ts"
+      ],
+      "disposition": "deleted-code-description-or-obsolete-pointer",
+      "qualification": "Removed overbroad/stale summary: package/source-check configs declare false/true, but the generated packed-consumer compiler explicitly uses noUnusedLocals:true. Do not turn that prose into a universal acceptance condition."
+    },
+    {
+      "id": "eslint-doc-7feea49542666a0b",
+      "sourceLines": [11, 13],
+      "sourceUtf8Bytes": [674, 864],
+      "sourceSha256": "21c7fd4615d6e7ba6df0685902a4c54f97734922c381a62aaef1e063526ca43e",
+      "classification": "restates-code",
+      "owners": [
+        "scripts/eslint-rules/explicit-call-results.mjs",
+        "scripts/eslint-rules/explicit-call-results.test.mjs"
+      ],
+      "disposition": "deleted-code-description-or-obsolete-pointer",
+      "qualification": "Negative fixtures cover these syntax/typing cases."
+    },
+    {
+      "id": "eslint-doc-862863610176366b",
+      "sourceLines": [13, 14],
+      "sourceUtf8Bytes": [865, 978],
+      "sourceSha256": "ccbe0332cf58dda8ff282c36c1d3058c1998dfbca0663530d7bee1fa8c6b6ea3",
+      "classification": "restates-code",
+      "owners": ["scripts/eslint-rules/explicit-call-results.test.mjs"],
+      "disposition": "deleted-code-description-or-obsolete-pointer",
+      "qualification": "Existing positive assertion/never fixtures retain compiler narrowing."
+    },
+    {
+      "id": "eslint-doc-858d393b6d171645",
+      "sourceLines": [16, 16],
+      "sourceUtf8Bytes": [980, 1057],
+      "sourceSha256": "858d393b6d171645254cb12dc9651efa21a7a1a17a2d4ab7d1ef78423ad30f81",
+      "classification": "restates-code",
+      "owners": ["eslint.config.mjs"],
+      "disposition": "deleted-code-description-or-obsolete-pointer",
+      "qualification": "The rule configuration is the executable owner."
+    },
+    {
+      "id": "eslint-doc-d35e044d2c7a0e82",
+      "sourceLines": [17, 17],
+      "sourceUtf8Bytes": [1058, 1100],
+      "sourceSha256": "d35e044d2c7a0e82fb257902a9e88880983b383793d4ea98e4281dabe21ffe02",
+      "classification": "irreducible-judgment",
+      "owners": [],
+      "disposition": "deleted-judgment-failed-prune-rule",
+      "qualification": "Rollout sequencing preference fails both registered bundle promotion rules."
+    },
+    {
+      "id": "eslint-doc-3d3a31527f589e9e",
+      "sourceLines": [17, 18],
+      "sourceUtf8Bytes": [1101, 1153],
+      "sourceSha256": "ac8a746c40672aff3c0f71efd377979d03e7495ae6cb2301586677069053e497",
+      "classification": "irreducible-judgment",
+      "owners": ["scripts/eslint-rules/explicit-call-results.test.mjs"],
+      "disposition": "deleted-judgment-failed-prune-rule",
+      "qualification": "Discarded cast expressions are already rejected; whether a consumed result is a dummy use requires intent/domain judgment. No claim that all evasions are mechanically impossible."
+    },
+    {
+      "id": "eslint-doc-10453c627bddccd8",
+      "sourceLines": [18, 18],
+      "sourceUtf8Bytes": [1154, 1208],
+      "sourceSha256": "10453c627bddccd877ea082c17e168e11aa9215ea95905fe575188b5c87b1647",
+      "classification": "irreducible-judgment",
+      "owners": [],
+      "disposition": "deleted-judgment-failed-prune-rule",
+      "qualification": "Semantic review guidance fails the registered retention threshold."
+    },
+    {
+      "id": "eslint-doc-9f92d5d7a59711c5",
+      "sourceLines": [18, 19],
+      "sourceUtf8Bytes": [1209, 1290],
+      "sourceSha256": "47cfa7632e0e4232f8febf2af73c1d4572f2b9369818040f539f43ff4423602c",
+      "classification": "irreducible-judgment",
+      "owners": [],
+      "disposition": "deleted-judgment-failed-prune-rule",
+      "qualification": "No universal semantic-consumption proof is claimed; types/lint prove their own stated boundaries. This guidance fails the fixed retention threshold."
+    },
+    {
+      "id": "eslint-doc-a4af262c65ca564b",
+      "sourceLines": [21, 21],
+      "sourceUtf8Bytes": [1292, 1341],
+      "sourceSha256": "a4af262c65ca564b0975a6fbf880179a42b2b4112b3808c90736994b672e75a8",
+      "classification": "restates-code",
+      "owners": ["package.json:scripts.check:eslint-rules:self-test"],
+      "disposition": "deleted-code-description-or-obsolete-pointer",
+      "qualification": "Obsolete command pointer removed; current public script executes all rule tests."
+    },
+    {
+      "id": "eslint-doc-046515a18340ef13",
+      "sourceLines": [21, 22],
+      "sourceUtf8Bytes": [1342, 1395],
+      "sourceSha256": "ad74c7fb30a74c7597e84ab78fb208c67db93ceea6f1fa1415dca2d75f19a215",
+      "classification": "restates-code",
+      "owners": ["scripts/quality-milestone-plan.cjs"],
+      "disposition": "deleted-code-description-or-obsolete-pointer",
+      "qualification": "Existing eslint-rules-self-test prerequisite belongs to the lint stage."
+    },
+    {
+      "id": "eslint-doc-1db15f4e10c79294",
+      "sourceLines": [22, 23],
+      "sourceUtf8Bytes": [1396, 1492],
+      "sourceSha256": "8231963c3d3ec0b1567ba8d3664a5e167edd489e4d284192e54469ce19eb5112",
+      "classification": "restates-code",
+      "owners": ["scripts/eslint-rules/explicit-call-results.test.mjs"],
+      "disposition": "deleted-code-description-or-obsolete-pointer",
+      "qualification": "The fixtures create a virtual source file/compiler host and inspect diagnostics and lint messages."
+    }
+  ],
+  "normalGate": "pnpm check:eslint-rules:self-test followed by pnpm lint through the existing milestone dependency.",
+  "validation": {
+    "eslintRuleSelfTestsPassed": 82,
+    "newSourceReferenceSearch": "No incoming live Markdown link found before removal; historical inventory/ledger paths retained as source evidence."
+  }
+}

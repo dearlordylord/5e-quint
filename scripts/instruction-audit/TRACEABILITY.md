@@ -86,6 +86,22 @@ On-demand rendering after removal also reproduced all 32 original byte hashes.
 that limit: rendering a statement does not prove its runtime semantics. This
 removal is reproducible-projection cleanup, not closure of every semantic claim.
 
+A further complete source pass removes the explicit-call-results README. Its
+[14 source units](eslint-rule-doc-reconciliation.json) map to the existing
+rule, compiler/lint fixtures, configuration or failed judgment-text retention.
+The old self-test command was stale; the canonical gate already runs all rule
+tests. Its broad compiler-options summary also overstated distribution scope: a
+packed-consumer compiler explicitly enables unused-local checking. That claim
+is removed rather than promoted into an acceptance condition.
+
+The new fixed-values lint rejects scalar-union aliases that duplicate a literal
+const tuple with a related vocabulary name in the same file. It caught two unchanged repository definitions;
+MBT now reuses its existing derived result type and Animals derives its section
+type from its shared tuple. [Actual failure and repair evidence](shared-fixed-values-probe.json)
+includes 15 new rule controls, 82 previously passing existing/new rule tests, and 19 affected
+production tests. Dynamic tuples, type-only unions and cross-file ownership
+remain outside this selector; the broader root instruction remains pending.
+
 The existing inventory gate also rejects missing or mismatched installed pnpm
 lock metadata. A [real stale-installation control](installed-lockfile-probe.json)
 reproduces the rc.112 dependency error discovered during this recovery. Checks
