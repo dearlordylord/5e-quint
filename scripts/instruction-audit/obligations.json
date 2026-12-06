@@ -436,7 +436,7 @@
       "sources": [
         {
           "path": "CLAUDE.md",
-          "clause": "Production execution must dispatch on parsed Surface shape, typed procedure facts, and runtime state—not names, ids, slugs, or provenance sections."
+          "clause": "Production execution must dispatch on parsed Surface shape, typed procedure facts, and runtime state\u2014not names, ids, slugs, or provenance sections."
         }
       ],
       "scope": "Existing package-source scanner, discovered authored literal lexicon, defined AST/pattern roles, explicit test/artifact exclusions, nine whole-file allowlisted files and exact reviewed collision certificate. It includes SRD identities. Not universal semantic data-flow enforcement.",
@@ -852,7 +852,7 @@
       "sources": [
         {
           "path": "plans/unit-profile-coverage/L3MMETA-06_QUICKENED_REMAINING_ACTION_SPELLS_SURVEY.md",
-          "clause": "Small evidence note, original lines 45–49."
+          "clause": "Small evidence note, original lines 45\u201349."
         }
       ],
       "scope": "Two missing assertions in the existing three-run rule-core example module; no claim of whole-model completeness.",
@@ -863,7 +863,7 @@
         "glyph-quickened-research-reconciliation.json:verification/quint/controls"
       ],
       "ordinaryGate": "Existing qnt-proof-harness.ts runProofModule discovery and TypeScript backend, shared-algebras proof tests/CI proof lane. No new stage or run.",
-      "disposition": "Add direct support and selected-option assertions before removing the research note. Same single predicate true→false defect passes old examples (3 passing) and fails augmented examples (QNT508); intact examples pass all 3.",
+      "disposition": "Add direct support and selected-option assertions before removing the research note. Same single predicate true\u2192false defect passes old examples (3 passing) and fails augmented examples (QNT508); intact examples pass all 3.",
       "limits": [
         "Initial no-match attempt excluded; explicit run-name match required.",
         "Runtime/model predicates unchanged. Existing proof lane covers this module; no fresh full proof suite or MBT result claimed."
@@ -1114,6 +1114,29 @@
       "ordinaryGate": "Existing check:instruction-audit:self-test gains five cases; no new stage/dependency.",
       "disposition": "Delete converted recipe and alternative relationship instructions; retain unqualified residual tracker workflow.",
       "parentResidual": "Claim-before-work, assignment races, creation/linking and decision-resolution publication remain open."
+    },
+    {
+      "id": "distinct-public-sqlite-storage",
+      "classification": "mechanically-enforceable",
+      "requirement": "The public Node server must not open Play Session and authorization storage using the same SQLite database identity.",
+      "sources": [
+        {
+          "path": "packages/mcp/src/saved-session-authorization/README.md",
+          "sourceLines": [63, 64],
+          "clause": "Separate SQLite paths for Play Sessions and authorization state"
+        }
+      ],
+      "scope": "Public Node startup filesystem snapshot. External filesystem mutation and broader secret/recovery policy excluded.",
+      "mechanism": [
+        "packages/mcp/src/public-configuration.ts:PublicMcpConfigurationSchema",
+        "packages/mcp/src/public-index.ts:configuration"
+      ],
+      "negativeControls": [
+        "distinct-sqlite-storage-enforcement.json: isolated root-filter removal causes five negative cases to fail; first dangling-link implementation also fails its regression case"
+      ],
+      "ordinaryGate": "Existing package production-test/coverage discovery; six cases, no new CI stage/dependency. Final paired incremental cost unmeasured.",
+      "disposition": "Remove the now-enforced storage separation sentence; secret lifecycle and optional recovery/deletion conditions remain open.",
+      "parentResidual": "Full integration/type qualification, resource cost and remaining authorization policy stay open."
     }
   ],
   "stillRequired": [

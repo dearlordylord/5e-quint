@@ -1,0 +1,56 @@
+{
+  "checkedBaseRevision": "366087c22eafd1049f3092b9e88693cb4a7e90a4",
+  "source": {
+    "path": "packages/mcp/src/saved-session-authorization/README.md",
+    "originalLines": [63, 64]
+  },
+  "requirement": "The public Node server must not open Play Session and authorization storage using the same SQLite database identity.",
+  "mechanism": [
+    "packages/mcp/src/public-configuration.ts:PublicMcpConfigurationSchema",
+    "packages/mcp/src/public-index.ts:configuration"
+  ],
+  "behavior": "The unchanged field schema gains a correlated filesystem identity filter, evaluated before opening either service. Existing real paths compare canonical names and device/inode; missing paths resolve existing ancestors and dangling symlink targets. Unreadable/unresolvable identities reject configuration.",
+  "checks": {
+    "command": ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm --filter @dnd/mcp exec vitest run src/public-configuration.test.ts --maxWorkers=1",
+    "result": "6 passed,exit0; final strengthened relative-dangling and literal-dot-segment fixtures;13.72s Vitest duration, unpaired diagnostic",
+    "controls": [
+      "Distinct existing files and missing nested paths accepted",
+      "Exact/relative/literal-dot-segment aliases rejected",
+      "Existing symlink and hard-link aliases rejected",
+      "Symlinked ancestor aliases rejected before database creation",
+      "Relative dangling symlink to the same missing file rejected",
+      "Cyclic/unresolved identity rejected"
+    ],
+    "focusedLint": "Final three changed/new TypeScript files passed ESLint after fixture strengthening. Full compile/integration qualification OPEN."
+  },
+  "actualFailureAndRepair": "The first helper accepted a dangling symlink to the same missing database. A focused test failed before following the link target; the corrected helper passes that case and the full six-case file.",
+  "negativeControl": {
+    "mutation": "Remove only the root configuration distinct-database filter; preserve all original field constraints.",
+    "exitCode": 1,
+    "result": "5 rejection cases fail; distinct-path positive case passes.",
+    "elapsedSeconds": 11.802671818062663,
+    "sourceSha256": {
+      "packages/mcp/src/public-configuration.ts": "64fd3d49a8253cd339ec84ddfb65df2c6149e0ed2b71b7748ba39282cbca8638",
+      "packages/mcp/src/public-configuration.test.ts": "3870457fe2e13dbc3bb14967c231c36dc054114123c1c66c6cfef322a6e2b78a"
+    },
+    "limits": "Isolated source/test copies; no production mutation. Wall duration is unpaired diagnostic, not performance measurement."
+  },
+  "fieldParity": "Exact extracted schema-text comparison against checkedBaseRevision succeeds: every pre-existing configuration field/constraint is identical before the added root filter.",
+  "ordinaryGate": "Existing package production-test/coverage discovery; six cases, no new CI stage/dependency. Final paired incremental cost unmeasured.",
+  "scopeLimits": [
+    "Filesystem identity at startup, not prevention of external filesystem mutation between validation and use.",
+    "Pure schema/real filesystem tests, not a full public process launch or live deployment witness.",
+    "Earlier isolated filter-removal control used absolute dangling-link and normalized dot-path fixtures; final positive run strengthened those two fixtures without changing production code."
+  ],
+  "proseDisposition": "Remove the now-enforced storage separation sentence; secret lifecycle and optional recovery/deletion conditions remain open.",
+  "candidateSourceSha256": {
+    "packages/mcp/src/public-configuration.ts": "64fd3d49a8253cd339ec84ddfb65df2c6149e0ed2b71b7748ba39282cbca8638",
+    "packages/mcp/src/public-configuration.test.ts": "38482649ccdaa04028e81397461ad21b8bbfca898fb4edce09a1a82701a8ad3d",
+    "packages/mcp/src/public-index.ts": "475852c9a9235624dd893d0f435637462ec1afa7939aef19ad3f3af9206376b1"
+  },
+  "parentReview": {
+    "round1": "Found real dangling-symlink bypass; added failing case, followed target and reran all six cases.",
+    "round2": "Replaced pre-normalized dot-path fixture with a literal dot-segment path and absolute dangling-link fixture with a relative target; all six cases pass.",
+    "scope": "Configuration ownership/type narrowing, early failure and existing field preservation reviewed. No game rule or Surface/Unit semantics changed. Dynamic filesystem mutation remains outside snapshot guarantee."
+  }
+}

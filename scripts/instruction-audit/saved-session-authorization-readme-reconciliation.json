@@ -151,9 +151,12 @@
           "classification": "mechanically-enforceable",
           "concept": "Distinct Play Session and authorization database paths",
           "owners": [
-            "packages/mcp/src/public-index.ts:PublicMcpConfigurationSchema"
+            "packages/mcp/src/public-configuration.ts:PublicMcpConfigurationSchema",
+            "packages/mcp/src/public-index.ts:configuration",
+            "packages/mcp/src/public-configuration.test.ts"
           ],
-          "proseDisposition": "retained concise; enforcement or text-benefit qualification OPEN; current schema accepts two nonempty paths without proving distinct databases"
+          "proseDisposition": "deleted after correlated startup schema rejects same canonical path, existing inode aliases and dangling/path-parent symlink aliases",
+          "enforcementReceipt": "distinct-sqlite-storage-enforcement.json"
         },
         {
           "sourceLines": [66, 69],
@@ -215,11 +218,11 @@
   "sourceInventoryContinuation": {
     "allNonemptyNonheadingLinesLocated": true,
     "overlappingGroups": 18,
-    "afterCurrentBytes": 734,
-    "afterCurrentSha256": "949a50b08798e874cf089346a092285785f3501a76e24871f0302af3c2b89cb9"
+    "afterCurrentBytes": 662,
+    "afterCurrentSha256": "53f2ecee1d236146f932ff4d2a81ca9f241ab783790e9f633a2fa45dc623f7ed"
   },
   "parentResiduals": [
-    "Distinct lexical paths can still alias the same SQLite file; no path or physical-identity control added in this prose-only change.",
+    "Startup storage identity is checked against the observed filesystem; this does not prevent an external actor from changing paths or links after validation.",
     "Existing startup label normalization is implemented behavior, not proof of compliance with the separate canonical-format/no-load-migration policy.",
     "Optional recovery and lifecycle conditions remain candidate judgment text without fresh activation/retention evidence. Frozen coding A/B/C campaigns are unchanged."
   ],

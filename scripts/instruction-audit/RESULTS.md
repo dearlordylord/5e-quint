@@ -21,7 +21,7 @@ supplementary formats/inline sources with file sizes and statuses, followed by
 source groups, not unique rules or proof of whole-corpus completion.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
-There are thirty-eight scoped obligations, a complete creation-diagram source pass,
+There are thirty-nine scoped obligations, a complete creation-diagram source pass,
 a complete rule-README source pass, an obsolete 116 KB refactor-map source pass,
 and 35 generated reports replaced with exact
 render receipts. The root index records 96 judgment clauses removed and four
@@ -533,3 +533,14 @@ registered alternating pairs and two warmups, all 55/60 test work counts passing
 Median paired CPU adds 127 ms; wall adds 155 ms with overlapping ranges and opposite
 aggregate-median sign, so no reliable wall-time change is established. This
 same-tree Node-body comparison excludes pnpm and final whole-CI qualification.
+
+The [public storage separation rule](distinct-sqlite-storage-enforcement.json)
+now runs in configuration admission before either SQLite service opens. Six
+filesystem cases cover existing and missing paths, hard links, directory aliases,
+and dangling symlinks. Disabling only the new filter breaks five rejection
+cases; the first helper also failed the dangling-link regression before repair.
+This adds six cases to the existing package gate, with no new stage/dependency.
+Focused test duration is diagnostic only; incremental paired cost and combined
+compile/coverage qualification remain open. The authorization README now has
+18 located source groups and shrinks 5,110→662 bytes, while lifecycle/recovery
+judgments remain unqualified.
