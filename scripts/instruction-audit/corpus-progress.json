@@ -3,12 +3,12 @@
   "scope": "Original tracked inventory only; alias is not a second body. Additional non-Markdown sources remain in source-format-supplement.json; private local supplement is not published. New audit evidence is not recursively claimed as original treatment text.",
   "counts": {
     "common-authoritative-or-historical-reference-data": 69,
-    "pending-source-claim-reconciliation": 163,
+    "pending-source-claim-reconciliation": 159,
     "projection-removed-semantic-subclaims-open": 4,
     "projection-removed-source-pass-complete": 30,
     "root-body-alias": 1,
     "root-partial": 1,
-    "source-pass-complete": 78
+    "source-pass-complete": 82
   },
   "limits": [
     "Source-pass completion counts reviewed files, not a universal engineering guarantee. Each linked report declares actual scope and open residuals.",
@@ -1210,7 +1210,8 @@
     {
       "path": "plans/unit-profile-coverage/L3MMETA-06_QUICKENED_REMAINING_ACTION_SPELLS_SURVEY.md",
       "bytes": 9446,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "glyph-quickened-research-reconciliation.json"
     },
     {
       "path": "plans/unit-profile-coverage/L3SPELL-02_DARKNESS_OBJECT_ORIGIN_DECISION.md",
@@ -1226,17 +1227,20 @@
     {
       "path": "plans/unit-profile-coverage/L3_FOLLOWUP_GLYPH_STORED_HOSTILE_CREATURE_SUMMON_LIFECYCLE_RESEARCH.md",
       "bytes": 7210,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "glyph-quickened-research-reconciliation.json"
     },
     {
       "path": "plans/unit-profile-coverage/L3_FOLLOWUP_GLYPH_STORED_HOSTILE_SUMMON_PLACEMENT_RESEARCH.md",
       "bytes": 2744,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "glyph-quickened-research-reconciliation.json"
     },
     {
       "path": "plans/unit-profile-coverage/L3_FOLLOWUP_GLYPH_STORED_REMAINING_CONCENTRATION_RESEARCH.md",
       "bytes": 3082,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "glyph-quickened-research-reconciliation.json"
     },
     {
       "path": "plans/unit-profile-coverage/L3_HASTE_RUNTIME_SURVEY.md",

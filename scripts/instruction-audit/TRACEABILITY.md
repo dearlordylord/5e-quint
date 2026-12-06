@@ -412,3 +412,18 @@ and mechanical subclaims. Current declarations and 175 passing focused runtime
 tests replace completed repair/implementation instructions. Canonical closure
 decisions remain unchanged; broad policy and future-owner judgments are not
 claimed enforced by these profile examples.
+
+[Four Glyph/Quickened research sources](glyph-quickened-research-reconciliation.json)
+now map to current typed owners and unchanged canonical deferred contracts.
+The actual missing Quickened save-gated-damage example becomes two assertions
+inside an existing proof run: the old examples accept a one-predicate defect;
+the augmented examples reject it on the CI TypeScript backend, while all three
+intact runs pass. No new CI stage or runtime behavior was added.
+
+The focused runtime run passed 183 tests and timed out on one existing test.
+That test passed separately with the shared-host timeout, taking 1.63 seconds of
+test execution after 186 seconds of imports. This granular continuation qualifies
+the finite test set without repeating its successful prefix; neither run is a
+performance comparison. Hostile-creature summon and additional harmful-object
+requirements remain unsupported and unimplemented in canonical deferred tasks.
+Deleting their duplicate research does not turn backlog prose into enforcement.

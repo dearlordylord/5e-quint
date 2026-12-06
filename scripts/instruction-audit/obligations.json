@@ -844,6 +844,30 @@
       ],
       "ordinaryGate": "Existing pnpm unit-profile-coverage:check self-test and report/source checks. No new stage.",
       "disposition": "Replace Markdown-presence evidence with the canonical compiled declaration used by production, report metadata and fixture setup. Preserve both predicates; add missing rejection counterexamples after both faulty predicates passed the old self-test."
+    },
+    {
+      "id": "quickened-save-gated-damage-positive-example",
+      "classification": "mechanically-enforceable",
+      "requirement": "The admitted QuickenedSaveGatedDamageProcedure must have positive support and selected-Quickened-option examples.",
+      "sources": [
+        {
+          "path": "plans/unit-profile-coverage/L3MMETA-06_QUICKENED_REMAINING_ACTION_SPELLS_SURVEY.md",
+          "clause": "Small evidence note, original lines 45–49."
+        }
+      ],
+      "scope": "Two missing assertions in the existing three-run rule-core example module; no claim of whole-model completeness.",
+      "mechanism": [
+        "packages/shared-algebras/proofs/rule-core/unit-feature-quickened-action-spell-procedure-support-core-examples.qnt"
+      ],
+      "negativeControls": [
+        "glyph-quickened-research-reconciliation.json:verification/quint/controls"
+      ],
+      "ordinaryGate": "Existing qnt-proof-harness.ts runProofModule discovery and TypeScript backend, shared-algebras proof tests/CI proof lane. No new stage or run.",
+      "disposition": "Add direct support and selected-option assertions before removing the research note. Same single predicate true→false defect passes old examples (3 passing) and fails augmented examples (QNT508); intact examples pass all 3.",
+      "limits": [
+        "Initial no-match attempt excluded; explicit run-name match required.",
+        "Runtime/model predicates unchanged. Existing proof lane covers this module; no fresh full proof suite or MBT result claimed."
+      ]
     }
   ],
   "stillRequired": [

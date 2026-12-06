@@ -13,6 +13,9 @@ module unitFeatureQuickenedActionSpellProcedureSupportCoreExamples {
         QuickenedScalarBuffProcedure,
       )),
       assert(quickenedActionSpellProcedureSupportsBonusActionRewrite(
+        QuickenedSaveGatedDamageProcedure,
+      )),
+      assert(quickenedActionSpellProcedureSupportsBonusActionRewrite(
         QuickenedSpellAttackProcedure,
       )),
       assert(quickenedActionSpellProcedureSupportsBonusActionRewrite(
@@ -39,6 +42,10 @@ module unitFeatureQuickenedActionSpellProcedureSupportCoreExamples {
       )),
       assert(selectedMetamagicOptionsSupportedByQuickenedActionSpell(
         QuickenedScalarBuffProcedure,
+        Set(quickenedSpellMetamagicFact),
+      )),
+      assert(selectedMetamagicOptionsSupportedByQuickenedActionSpell(
+        QuickenedSaveGatedDamageProcedure,
         Set(quickenedSpellMetamagicFact),
       )),
       assert(selectedMetamagicOptionsSupportedByQuickenedActionSpell(

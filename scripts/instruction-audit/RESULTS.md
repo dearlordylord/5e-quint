@@ -19,7 +19,7 @@ These small, near-ceiling samples do not establish universal equivalence.
 and status, followed by recorded source dispositions and their receipt links.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
-There are twenty-seven scoped obligations, a complete creation-diagram source pass,
+There are twenty-eight scoped obligations, a complete creation-diagram source pass,
 a complete rule-README source pass, an obsolete 116 KB refactor-map source pass,
 and 34 generated reports replaced with exact
 render receipts. The root index records 96 judgment clauses removed and four
@@ -28,10 +28,10 @@ The local Traits skill and three preference files are also removed after source
 reconciliation and both bundle retention decisions; live-provider effectiveness
 was not measured. A large byte reduction is not whole-corpus claim completion.
 
-[Corpus progress](corpus-progress.json) counts 78 completed authored source
+[Corpus progress](corpus-progress.json) counts 82 completed authored source
 passes, one partial root, 34 removed projections (30 source passes complete,
 4 bodies still semantically open), 69 preserved reference-data bodies
-and **163 authored files still pending**.
+and **159 authored files still pending**.
 [Two level-3 prechecks](l3-prechecks-reconciliation.json) replace stale report and
 profile-join snapshots with structured owners. Their shared band function now has
 one owner; existing controls reject a real off-by-one mutation. Broader support
@@ -243,3 +243,18 @@ and existing test owners. The four-file focused run passed 175 tests in 13.47
 seconds; it is not a controlled performance comparison. Clairvoyance retains
 its unsupported table/perception closure. Spatial inputs remain typed caller
 witnesses. No new test, CI stage, rule interpretation or runtime was added.
+
+[Four Glyph/Quickened research sources](glyph-quickened-research-reconciliation.json)
+now map to current typed owners and unchanged canonical deferred contracts.
+The actual missing Quickened save-gated-damage example becomes two assertions
+inside an existing proof run: the old examples accept a one-predicate defect;
+the augmented examples reject it on the CI TypeScript backend, while all three
+intact runs pass. No new CI stage or runtime behavior was added.
+
+The focused runtime run passed 183 tests and timed out on one existing test.
+That test passed separately with the shared-host timeout, taking 1.63 seconds of
+test execution after 186 seconds of imports. This granular continuation qualifies
+the finite test set without repeating its successful prefix; neither run is a
+performance comparison. Hostile-creature summon and additional harmful-object
+requirements remain unsupported and unimplemented in canonical deferred tasks.
+Deleting their duplicate research does not turn backlog prose into enforcement.
