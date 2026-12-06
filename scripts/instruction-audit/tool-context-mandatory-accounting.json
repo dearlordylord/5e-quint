@@ -13,7 +13,7 @@
     "packages/mcp/src/http-stdio-parity.test.ts:existing local regular transport parity case",
     "packages/mcp/test-support/tool-context/*.snap:all tool sizes and payload SHA256, checked by ordinary MCP Vitest/coverage",
     "packages/mcp/scripts/report-tool-context-changes.ts:compare validated metric artifacts from PR base or push-before and append GitHub step summary; missing evidence fails instead of using zero/current",
-    ".github/workflows/quality.yml:invoke report after the existing quality command, without a separate job or stage"
+    ".github/workflows/quality.yml:invoke report after the existing quality command in a separate command step of the same Quality job; no extra report invocation or server startup"
   ],
   "baseline": {
     "revision": "825f142319b5972375807c3b5f3657555c2f3432",
@@ -104,8 +104,17 @@
     "acceptedObligation": "Operator explicitly required enforceable instruction migration; original review rule119–121 requires this before/after report.",
     "supportedFailure": "The original CLI omitted valid raw metadata and SDK-stripped extensions; the instruction also had no required capture/invocation path.",
     "frequency": "Observe the four requests already executed by required MCP tests; emit one small artifact comparison per Quality run. No extra protocol server startup in the gate.",
-    "maintenance": "Four current snapshots plus four historical bootstrap snapshots, one shared pure metric reader, one report command; no new dependency, job, stage, numeric size budget or production API.",
+    "maintenance": "Four current snapshots plus four historical bootstrap snapshots, one shared pure metric reader, one report command; no new dependency, job, numeric size budget or production API; the existing report invocation has its own named command step.",
     "measurements": "Final focused four existing tests119.07s, three cheap controls3.05s, each unpaired and under uncontrolled shared-host load. These are validation observations, not incremental-cost or whole-CI regression estimates; final combined paired costs remain open."
   },
-  "disposition": "Remove the MCP Context Cost prose only after the live snapshots and automatic report controls pass. Retarget the owning MCP README link. The five other residual review obligations remain open."
+  "disposition": "Remove the MCP Context Cost prose only after the live snapshots and automatic report controls pass. Retarget the owning MCP README link. The five other residual review obligations remain open.",
+  "ciWorkflowRepair": {
+    "failedHead": "5e94b8dc68f6dfcaf5fe1ea5ae9ab38e799f2616",
+    "failedRun": 47700270303,
+    "failedJob": 146242483025,
+    "cause": "Existing workspace-quality self-test requires exactly one single-line run:pnpm quality:milestone --defer. Combining the existing milestone and new report in a block scalar made its exact assertion count zero.",
+    "repair": "Restore the existing single-line milestone step. Move the same report command into the immediately following step of the same job, preserving success dependency, frequency and all existing gates.",
+    "validation": "Native11378:pnpm check:workspace-quality-inventory passes, including the original workflow assertion. No gate weakened or expensive unaffected prefix rerun.",
+    "otherPriorHeadEvidence": "All QNT lanes, Raw Swarm, typecheck and three coverage shards completed successfully at5e94. The failed workspace quality run does not qualify its blocked stages."
+  }
 }
