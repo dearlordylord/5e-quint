@@ -1002,5 +1002,19 @@
     "packages/shared-algebras/src/action-economy-algebra.ts": "e66431c81284780bf943d328aef17e4517e172bb039d9bbb4722ad80bcc33d50",
     "scripts/eslint-rules/workspace-import-direction.mjs": "541e7459e4420ab86cd840e3e2c0116a15fd3c2aa6e89f7315449b165644e0ce",
     "scripts/eslint-rules/workspace-import-direction.test.mjs": "ffc5d8c109cf1cfa1510882aa5e8bfcba5cfaa753e93a443a338f626eef723d4"
+  },
+  "combinedRuleQualification": {
+    "checkedRevision": "a3680da6314c46fe6b57012a958eabed4f29def5",
+    "command": "pnpm check:eslint-rules:self-test",
+    "result": "110/110passed;exit0",
+    "durationSeconds": 22.117,
+    "qualification": "Entire existing rule self-test suite; unpaired shared-host timing, not whole workspace lint, final combined cost or milestone."
+  },
+  "scopedReviewLoop": {
+    "rawTraceability": "No game-rule branches changed. Existing restriction schemas moved with identical3JSONdocuments/24decodeoutcomes; no new RAW interpretation or semantic completeness claim.",
+    "domainLanguage": "Existing ActionRestriction terms and UBIQUITOUS_LANGUAGE.md:162-172 authored-fact/runtime-state separation preserved. Authored records still supply static facts; common contract ownership does not turn Unit identity into runtime dispatch.",
+    "architectureConnascence": "One canonical shared schema; Surface references it and pure resource reducer consumes shared facts. Four direct pure-module guards do not constrain legitimate Surface adapters elsewhere.",
+    "codeQuality": "Initial missing/unused imports found and fixed; affected typechecks/focusedlint pass;21rule tests,42reducer tests and110combinedrule tests pass. No new process/dependency/stage or duplicate state.",
+    "result": "No further reasonable finding identified for this bounded delta; task-wide reviewer convergence remains OPEN."
   }
 }

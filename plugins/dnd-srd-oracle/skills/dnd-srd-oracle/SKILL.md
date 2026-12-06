@@ -57,7 +57,10 @@ its actual `d20TestRoll`; `withoutRoll` applies only when no roll was required.
 Supply an explicit
 empty collection only when the table confirms there are no requested facts to
 report. After a rejected fill, correct the input and retry the returned hole.
-If the response lacks an actionable request, read the Battle state again.
+If the response lacks an actionable request, read the Battle state again. Use
+`cancel_battle_action` only when the returned availability permits it, copying its
+`arguments` with `expectedSelectionId`. Cancellation
+is limited to an unanswered player Act before accepted input or committed effects.
 Respect a cancellation refusal and continue from the returned request. If recovery
 remains blocked, explain the missing input and preserve the saved checkpoint.
 

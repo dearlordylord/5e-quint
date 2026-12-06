@@ -748,18 +748,20 @@ frozen experiment inputs and scores are unchanged.
 
 The [public skill source-group inventory](public-product-skill-reconciliation.json)
 classifies 61 overlapping groups across the canonical 7,518-byte skill and two
-4,250-byte historical copies. Historical copies remain unchanged; the canonical cancellation restatement is pruned. All three
+4,250-byte historical copies. All three original bodies are currently restored/unchanged. All three
 source passes remain pending: candidate code/test owners are discovery pointers,
 not qualified enforcement. Conversation judgments, current-operation identity,
 actual model exposure and player-workflow benefit still require evidence.
 Duplicated workflow/tool-description strings do not count as executable checks;
 the frozen coding-task scorecards remain unchanged.
 
-The canonical public skill no longer repeats cancellation availability, selection-id
-and answered-action restrictions. Production selection/transaction guards own
-these constraints; the existing five-case MCP cancellation suite passed on the
-unchanged runtime. Discovery, refusal recovery and presentation guidance remain
-open. This focused 12.55-second run is not a paired cost comparison.
+Production selection/transaction guards own the cancellation constraints, and
+the existing five-case MCP suite passed. The223-byte Skill deletion candidate
+was restored when the existing publication validator rejected its changed source
+digest. Historical static predictions remain unchanged; they are not new
+activation evidence. Final Skill pruning/retention remains open, and static
+requalification is deferred until that candidate is stable. The focused
+12.55-second cancellation run is not a paired cost comparison.
 
 The [QNT forest ADR reconciliation](forest-qnt-adr-reconciliation.json) inventories
 28 original source groups and reduces the ADR from 7,961 to 1,816 bytes. Existing
@@ -810,3 +812,12 @@ made zero direct reads/body injections of this file; C wins at bundle level,
 without an individual-file causal claim. No retained tracked Markdown backlink
 required repair. This completes one historical source pass: 120 complete and
 120 pending original authored sources; broader goal obligations remain open.
+
+The existing complete ESLint rule self-test command passed **110/110** cases
+on the current import-rule implementation (22.117 seconds, unpaired). This
+qualifies the combined rule delta, not final task-wide milestone or paired
+combined cost. Scope review preserved RAW behavior (same schemas/unchanged
+reducers), authored Surface facts and Unit identity, one canonical shared
+contract, and explicit adapter boundaries. Initial missing/unused imports were
+repaired before affected typechecks and focused lint passed. General purity
+and the remaining corpus obligations are still open.

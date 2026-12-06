@@ -1,7 +1,7 @@
 {
   "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
   "candidateBefore": "96efe8d0c3108371594dc11b0b64d4a54a99c759",
-  "status": "Original source-group classification plus cancellation contract restatement removal. All three complete source passes and retained-text benefit qualification remain OPEN.",
+  "status": "Original source-group classification plus qualified existing cancellation controls. Canonical prose retirement deferred; complete source passes and text-benefit qualification OPEN.",
   "files": [
     {
       "path": "plugins/dnd-srd-oracle/skills/dnd-srd-oracle/SKILL.md",
@@ -225,15 +225,16 @@
           "classification": "mechanically-enforceable",
           "concept": "Cancellation availability, selection identity and irreversible effects",
           "dispositionRef": "battle",
-          "proseDisposition": "partly-deleted",
+          "proseDisposition": "retained-open",
           "closed": false,
-          "qualificationLimit": "Original lines 61-63 plus the trailing Use on line 60 removed after inspecting production guards and running all five existing MCP cancellation tests. Read-state and refusal recovery instructions remain open. This does not enforce model choice, wording or checkpoint narration.",
+          "qualificationLimit": "Existing typed cancellation guards and five tests cover the scoped contract. The223-byte deletion candidate was restored after the ordinary publication source-binding validator rejected its changed Skill digest. Historical forward evidence is preserved, not refreshed or relabeled. Retained prose benefit remains unqualified.",
           "owners": [
             "packages/mcp/src/battle-action-selection-store.ts",
             "packages/battle-runtime/src/battle-runtime-transaction.ts",
             "packages/mcp/src/battle-action-cancellation-guidance.ts"
           ],
-          "tests": ["packages/mcp/src/chatgpt/battle-cancellation.test.ts"]
+          "tests": ["packages/mcp/src/chatgpt/battle-cancellation.test.ts"],
+          "initialPrunedCandidateDisposition": "partly-deleted"
         },
         {
           "sourceLines": [64, 65],
@@ -731,8 +732,17 @@
     "testSeconds": 0.146,
     "qualification": "One focused run, not paired check-cost evidence. No runtime/test source changed. No new stage. Existing tests prove delayed same-action selection rejection, stale-session ownership, checkpoint/turn preservation, rejected-fill cancellation, and accepted-input refusal. No claim all Reaction/event combinations were freshly exercised.",
     "beforeBytes": 7518,
-    "afterBytes": 7295,
-    "afterSha256": "6387e4bf1fe76f99aeb1aa283c971240aa250d99835a4abd05cca6a216f66fc8",
-    "proseDeletion": "Repeated cancellation availability/selection-id/answered-action restriction only; general discovery, recovery and conversational policy retained pending qualification."
+    "proseDeletion": "Repeated cancellation availability/selection-id/answered-action restriction only; general discovery, recovery and conversational policy retained pending qualification.",
+    "prunedCandidateBytes": 7295,
+    "prunedCandidateSha256": "6387e4bf1fe76f99aeb1aa283c971240aa250d99835a4abd05cca6a216f66fc8",
+    "retirementDisposition": "Deferred: restore original7518-byte Skill pending a stable product-guidance decision and valid independent evidence. Five cancellation tests remain useful scoped enforcement evidence, not independent activation qualification."
+  },
+  "publicationBindingContinuation": {
+    "mechanism": "packages/mcp/src/submission-candidate-static.ts:validateLocalSkillEvaluationBinding",
+    "observedPrunedCandidateResult": "exit1: Local Skill evaluation does not bind the current Skill and activation inventory.",
+    "currentBytes": 7518,
+    "currentSha256": "6d1715da69335a22d3f79160195ffe14e912d58f8942c72806dcdc4ea7f5ef18",
+    "action": "Restore canonical source byte-identically; preserve original forward-test-results.json and all historical exported packages. No evidence hash rewritten, acceptance check weakened, new judge/campaign launched or product feature dropped.",
+    "qualification": "Temporary working disposition. Existing static predictions do not prove empirical player-workflow benefit; final retention still unresolved. Avoid paying for static requalification of each small intermediate text edit."
   }
 }
