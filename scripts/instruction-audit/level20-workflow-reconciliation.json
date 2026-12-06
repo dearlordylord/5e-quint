@@ -113,6 +113,20 @@
           "concept": "Factory readiness versus product checkpoint",
           "classification": "irreducible-judgment",
           "disposition": "Retire pilot readiness label and arbitrary checkpoint schedule; retain product target at the coverage owner. No readiness or level-completion claim follows."
+        },
+        {
+          "sourceLines": [14, 21],
+          "sourceSha256": "0f7df1cce8a9d3a58b257cf416f13d0ce161161e11a7245701469eef41032696",
+          "concept": "Semantic adequacy of evidence and owner selection",
+          "classification": "irreducible-judgment",
+          "disposition": "This cannot be inferred from an existing path or hash; concise frontier acceptance survives at the owning plan, and standing RAW review obligations remain."
+        },
+        {
+          "sourceLines": [31, 34],
+          "sourceSha256": "4d173869f82e586007b696ea16a9c585de0e42cbf35f5e70fd112b05549b3a96",
+          "concept": "Observable assignment-record fields within the pilot proposal",
+          "classification": "mechanically-enforceable",
+          "disposition": "Retire the optional pilot assignment format; do not falsely claim semantic owner-fit decisions are schema validation."
         }
       ]
     },
@@ -225,6 +239,13 @@
           "concept": "Pinned pilot witnesses, exactly one production vertical, recorded return exercise and baseline fields",
           "classification": "mechanically-enforceable",
           "disposition": "Retire pilot-only protocol under C; no claim these external actions are enforced by the passive controller."
+        },
+        {
+          "sourceLines": [16, 43],
+          "sourceSha256": "1eb6d4081c831bb8b84022cb9fceabbda0a0b3a53eceaf0c5025ab656f474ebc",
+          "concept": "Proposed pilot dependency ordering within the mixed historical/future diagram",
+          "classification": "mechanically-enforceable",
+          "disposition": "Retire optional factory sequencing under C; only completed thread/review observations are historical restatements."
         }
       ]
     },
@@ -317,6 +338,13 @@
           "concept": "Whole-corpus scope and nonduplicated cross-chapter references",
           "classification": "irreducible-judgment",
           "disposition": "Preserve concise frontier acceptance at inventory owner; do not turn historical RAW matrix into an unrelated prerequisite."
+        },
+        {
+          "sourceLines": [21, 21],
+          "sourceSha256": "9b8e31f5b8c447d01a288374d9f4a51d1211a28365390e0752fe0f060768c550",
+          "concept": "Semantic completeness of class features, replacements and choices",
+          "classification": "irreducible-judgment",
+          "disposition": "Retain concise frontier-closure obligation at the inventory owner. Structural parser counts and access-band fixtures do not prove absence of semantic omissions."
         }
       ]
     }

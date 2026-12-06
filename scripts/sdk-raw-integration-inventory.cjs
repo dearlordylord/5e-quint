@@ -2,6 +2,9 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
+const {
+  createGeneratedMarkdownSnapshots,
+} = require("./generated-markdown-snapshots.cjs");
 
 const { readJson, toRepoPath } = require("./unit-profile-coverage-io.cjs");
 const {
@@ -6319,7 +6322,15 @@ async function checkOrWriteGeneratedArtifacts() {
   ]);
 
   writeSdkRawArtifact(paths.json, json);
-  writeSdkRawArtifact(paths.report, report);
+  const markdown = createGeneratedMarkdownSnapshots({
+    root,
+    receiptPath: path.join(outputDir, "generated-reports.sha256"),
+    write,
+    render: process.argv.includes("--render-reports"),
+  });
+  markdown.record(paths.report, report);
+  const reportIssues = markdown.finish();
+  if (reportIssues.length > 0) throw new Error(reportIssues.join("\n"));
 }
 
 checkOrWriteGeneratedArtifacts().catch((error) => {

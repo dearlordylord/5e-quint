@@ -391,3 +391,10 @@ declared candidate. Runtime owner selection and hypothetical future promotion
 requirements are separated from those finite predicates; the latter do not
 prove the former. The migration CSV expands shared destinations, avoiding a
 second policy text copy for every source block.
+
+The [additional projection ledger](additional-projection-reconciliation.json)
+extends the existing render-fidelity obligation to the historical RAW report and
+SDK integration inventory. Both JSON owners remain byte-identical. Seven actual
+CLI invocations include two corrupted-receipt rejections and exact optional
+render recovery; ordinary checks leave Markdown absent. Their semantic source
+passes remain open, including historical metadata and manual SDK planning cells.

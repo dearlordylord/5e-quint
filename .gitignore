@@ -58,6 +58,8 @@ scripts/raw-swarm/out/
 .hapsland.jsonc.rules-lock/
 
 # On-demand projections; generated-reports.sha256 checks exact rendered bytes.
+/plans/raw-coverage/REPORT.md
+/plans/sdk-raw-integration/LEVEL1_5_SDK_RAW_INVENTORY.md
 /plans/rules-kernel-coverage/REPORT.md
 /plans/unit-profile-coverage/FEATURE_PROCEDURE_MBT_EVIDENCE_GATE.md
 /plans/unit-profile-coverage/LEVEL1_10_FULL_SUPPORT.md

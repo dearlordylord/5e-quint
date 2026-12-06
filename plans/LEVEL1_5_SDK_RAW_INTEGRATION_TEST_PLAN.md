@@ -84,11 +84,10 @@ the control surface for progress.
 - `plans/unit-profile-coverage/unit-evidence.jsonl`
 - `plans/unit-profile-coverage/character-creation-owner-evidence.json`
 - `plans/unit-profile-coverage/character-sheet-owner-evidence.json`
-- `plans/raw-coverage/REPORT.md`
+- `plans/raw-coverage/matrix.json`
 - `plans/raw-coverage/*.jsonl`
 - `scripts/sdk-raw-integration-inventory.cjs`
 - `plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json`
-- `plans/sdk-raw-integration/LEVEL1_5_SDK_RAW_INVENTORY.md`
 - `plans/unit-profile-coverage/L5_FULL_SRD_REACHABLE_UNIT_ACCOUNTING.md`
 - `plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md`
 - package READMEs and focused tests in `packages/character-creation-runtime/`,
@@ -496,7 +495,8 @@ Output:
   integration can be written.
 - Current generated outputs:
   - `plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json`
-  - `plans/sdk-raw-integration/LEVEL1_5_SDK_RAW_INVENTORY.md`
+- Render its Markdown projection locally with
+  `pnpm sdk-raw-integration-inventory:check --render-reports`.
 - Current JSON inventory also includes scenario groups for implementation
   planning; these groups are not coverage evidence until backed by tests or
   explicit closures.

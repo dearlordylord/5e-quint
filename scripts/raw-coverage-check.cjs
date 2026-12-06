@@ -4,6 +4,9 @@ const crypto = require("node:crypto");
 const childProcess = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
+const {
+  createGeneratedMarkdownSnapshots,
+} = require("./generated-markdown-snapshots.cjs");
 
 const root = process.env.RAW_COVERAGE_ROOT ?? process.cwd();
 const rawCoverageDir = path.join(root, "plans/raw-coverage");
@@ -1323,6 +1326,7 @@ function runSelfTests() {
 function main() {
   try {
     if (selfTest) {
+      require("./generated-markdown-snapshots.test.cjs").runSelfTest();
       runSelfTests();
       console.log("RAW coverage checker self-test OK.");
       return;
@@ -1330,23 +1334,25 @@ function main() {
 
     const matrix = buildMatrix();
     const report = renderReport(matrix);
+    const markdown = createGeneratedMarkdownSnapshots({
+      root,
+      receiptPath: path.join(rawCoverageDir, "generated-reports.sha256"),
+      write,
+      render: process.argv.includes("--render-reports"),
+    });
+    markdown.record(paths.report, report);
 
     if (write) {
       fs.writeFileSync(paths.matrix, `${JSON.stringify(matrix, null, 2)}\n`);
-      fs.writeFileSync(paths.report, report);
     } else {
       assertDeepEqual(
         readJson(paths.matrix),
         matrix,
         "plans/raw-coverage/matrix.json",
       );
-      const existingReport = fs.readFileSync(paths.report, "utf8");
-      if (existingReport !== report) {
-        fail(
-          "plans/raw-coverage/REPORT.md is stale. Run node scripts/raw-coverage-check.cjs --write to refresh it.",
-        );
-      }
     }
+    const reportIssues = markdown.finish();
+    if (reportIssues.length > 0) fail(reportIssues.join("\n"));
 
     console.log(
       `RAW coverage tracer OK: ${matrix.summary.classifiedSpans}/${matrix.summary.generatedSpans} spans classified, ` +

@@ -21,7 +21,7 @@ and status, followed by recorded source dispositions and their receipt links.
 executable destinations, real negative controls and unresolved parent claims.
 There are twenty-seven scoped obligations, a complete creation-diagram source pass,
 a complete rule-README source pass, an obsolete 116 KB refactor-map source pass,
-and 32 generated reports replaced with exact
+and 34 generated reports replaced with exact
 render receipts. The root index records 96 judgment clauses removed and four
 verified code restatements removed; remaining mechanical units are unfinished.
 The local Traits skill and three preference files are also removed after source
@@ -29,9 +29,9 @@ reconciliation and both bundle retention decisions; live-provider effectiveness
 was not measured. A large byte reduction is not whole-corpus claim completion.
 
 [Corpus progress](corpus-progress.json) counts 70 completed authored source
-passes, one partial root, 32 removed projections (30 source passes complete,
-2 inventory bodies still semantically open), 69 preserved reference-data bodies
-and **173 authored files still pending**.
+passes, one partial root, 34 removed projections (30 source passes complete,
+4 bodies still semantically open), 69 preserved reference-data bodies
+and **171 authored files still pending**.
 [Two level-3 prechecks](l3-prechecks-reconciliation.json) replace stale report and
 profile-join snapshots with structured owners. Their shared band function now has
 one owner; existing controls reject a real off-by-one mutation. Broader support
@@ -219,3 +219,11 @@ and routing rules are retired, not claimed implemented by the generic controller
 Concise product scope and semantic frontier acceptance remain at the inventory
 owner and are not independently qualified as context assistance. Superseded
 full-restart instructions are removed in favor of existing granular stage reuse.
+
+[Two additional generated reports](additional-projection-reconciliation.json)
+remove 786,177 tracked Markdown bytes while preserving both JSON owners exactly.
+Existing snapshot code checks both render digests; ordinary checks, corrupted
+receipt rejection, and optional byte-identical rendering passed through both
+actual CLIs. Historical RAW metadata and SDK planning/acceptance cells remain
+semantically open; reproducibility does not close those claims. No new CI stage
+or permanent test was added.

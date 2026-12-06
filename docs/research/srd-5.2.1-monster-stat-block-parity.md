@@ -168,9 +168,9 @@ coverage registry is stale or too broad: QCORE11 and QMBT6 are recorded done
 (historical `plans/raw-coverage/task-claims.jsonl`, no longer present), while the generated
 report still gives `RAW-QCORE11-STAT-BLOCK-CONTROLS-001` no runtime or parity
 mapping
-([REPORT.md](../../plans/raw-coverage/REPORT.md#L3210-L3214)). The seven
+([matrix.json](../../plans/raw-coverage/matrix.json)). The seven
 Monsters authored-data requirements also have no owner or task
-([REPORT.md](../../plans/raw-coverage/REPORT.md#L3194-L3201)). Future work should
+([matrix.json](../../plans/raw-coverage/matrix.json)). Future work should
 split this catch-all by procedure family instead of making a blanket parity
 claim.
 

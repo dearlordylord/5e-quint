@@ -31,6 +31,9 @@ To refresh generated report artifacts after intentional matrix edits:
 node scripts/raw-coverage-check.cjs --write
 ```
 
+Markdown is an on-demand projection checked by `generated-reports.sha256`.
+Add `--render-reports` to the command to materialize it locally.
+
 The Reactions section remains the explicit tracer for detailed executable
 ownership. The rest of the corpus is classified and closed at matrix level, with
 out-of-promoted-scope spans marked for future splitting before behavior is
