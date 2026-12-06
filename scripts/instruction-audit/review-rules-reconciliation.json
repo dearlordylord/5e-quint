@@ -388,5 +388,16 @@
     "bytes": 496,
     "requirementItems": 3,
     "status": "Still present; three unresolved mechanical parents differ from tested C. Conditional-assignment syntax is ordinary-lint-owned; its bounded extension and28 probes are recorded in obligations.json. MCP context accounting moved to ordinary tests and existing Quality invocation; see tool-context-mandatory-accounting.json. Independent validation owners and the actual MCP fail-fast repair are recorded in obligations.json#independent-boundary-validation."
+  },
+  "runtimeEvidenceReverseJoin": {
+    "mechanism": "scripts/runtime-evidence-map.mjs",
+    "invocation": ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh node scripts/runtime-evidence-map.mjs <repository-relative runtime owner paths>",
+    "ownership": "Reuses buildKernelCoverage and its live registry validation. Returns all matching obligations, current statuses, QNT owners and parity witnesses; unmapped inputs and invalid registries fail explicitly.",
+    "validation": {
+      "registry": "Native43018 existing rules-kernel-coverage:check self-test and current registry pass:219 obligations.",
+      "reverseJoin": "Three focused tests pass: actual multi-obligation owner, removal of every mapping as a negative control, repository path boundary.",
+      "live": "Native40866 current live movement-procedures.ts reverse join exits0 under existing broad lock."
+    },
+    "limits": "Diagnostic query only, not a new mandatory stage. Exact declared file ownership cannot determine which semantics changed within a file or infer missing transitive ownership. Broad changed-semantics completeness remains open; the remaining review requirement is not removed or credited as enforced."
   }
 }
