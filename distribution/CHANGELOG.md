@@ -2,6 +2,10 @@
 
 ## 0.2.0 — unreleased
 
+- MCP argument errors now report independent invalid fields and array entries
+  together, including malformed creation fills. Error codes and accepted input
+  schemas remain unchanged.
+
 - Cleave and Horde Breaker now share one Surface shape for their extra
   attack, `follow_up_attack`: another attack with the same weapon, its
   `attackRange` (`melee` or `any`), its `target` (a different creature within

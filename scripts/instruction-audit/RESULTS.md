@@ -21,11 +21,17 @@ supplementary formats/inline sources with file sizes and statuses, followed by
 source groups, not unique rules or proof of whole-corpus completion.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
-There are forty-three scoped obligations, a complete creation-diagram source pass,
+There are forty-four scoped obligations, a complete creation-diagram source pass,
 a complete rule-README source pass, an obsolete 116 KB refactor-map source pass,
 and 35 generated reports replaced with exact
 render receipts. The root index records 96 judgment clauses removed and four
 verified code restatements removed; remaining mechanical units are unfinished.
+The existing MCP argument decoder now accumulates independent shape errors; a
+two-fill regression failed on the original first-error default. Existing semantic
+fill, shared traversal, ability-score and Surface collection owners have separate
+checks. This retires the collection-validation review reminder; three mechanical
+review requirements remain. See `independent-boundary-validation` in
+[the obligation registry](obligations.json) for exact scopes and probe results.
 The local Traits skill and three preference files are also removed after source
 reconciliation and both bundle retention decisions; live-provider effectiveness
 was not measured. A large byte reduction is not whole-corpus claim completion.

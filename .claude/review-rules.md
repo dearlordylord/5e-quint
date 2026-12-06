@@ -7,6 +7,4 @@ record qualified scopes and open parents.
 - Map changed reducer semantics to the owning obligation, QNT core and parity witness.
 - Every `as T` needs a locally correct explanation of why a parser, guard,
   constructor or generic cannot replace it.
-- Independent collection validation must accumulate issues; dependencies,
-  ordered mutation and protocol ordering may stop early.
 - Every declaration/export needs a current consumer unless future use was requested.

@@ -165,7 +165,7 @@
       "subclaims": [
         {
           "classification": "mechanically-enforceable",
-          "disposition": "Independent collection error accumulation is retained; no global semantic dependency classifier exists."
+          "disposition": "Shared traverseValidation and concrete Surface/ability-score boundaries already accumulate independent issues. The actual MCP shape decoder now uses errors:all, with a real two-fill negative control and separate post-shape semantic-hole checks. Remove this duplicate reviewer reminder; no global dependency classifier or ordered-mutation atomicity guarantee is claimed."
         },
         {
           "classification": "irreducible-judgment",
@@ -377,7 +377,7 @@
     }
   ],
   "retentionDecision": "Both frozen bundle promotion rules select C. Judgment advice deleted; enforceable open parents are explicitly retained or deduplicated to an existing root parent. Residual text is an acknowledged unfinished difference from tested C.",
-  "qualification": "No game-runtime behavior, required gate or rule corpus changed. The existing conditional-assignment lint now also checks literal-initialized placeholders; its ordinary test and workspace lint evidence is recorded in obligations.json. Existing obligation receipts remain evidence only for their exact stated scope.",
+  "qualification": "No game-runtime behavior, required gate or rule corpus changed. The existing conditional-assignment lint now also checks literal-initialized placeholders; its ordinary test and workspace lint evidence is recorded in obligations.json. MCP schema parsing now accumulates independent errors; exact boundary probes and unchanged-owner controls are recorded in independent-boundary-validation. Existing obligation receipts remain evidence only for their exact stated scope.",
   "limits": [
     "Source-pass-complete means source classification/reconciliation, not completion of the retained mechanical parents.",
     "No fresh semantic review or universal correctness, RAW parity, domain naming or future-code guarantee is asserted.",
@@ -385,8 +385,8 @@
   ],
   "currentPhysicalResidual": {
     "path": ".claude/review-rules.md",
-    "bytes": 678,
-    "requirementItems": 4,
-    "status": "Still present; four unresolved mechanical parents differ from tested C. Conditional-assignment syntax is ordinary-lint-owned; its bounded extension and28 probes are recorded in obligations.json. MCP context accounting moved to ordinary tests and existing Quality invocation; see tool-context-mandatory-accounting.json."
+    "bytes": 547,
+    "requirementItems": 3,
+    "status": "Still present; three unresolved mechanical parents differ from tested C. Conditional-assignment syntax is ordinary-lint-owned; its bounded extension and28 probes are recorded in obligations.json. MCP context accounting moved to ordinary tests and existing Quality invocation; see tool-context-mandatory-accounting.json. Independent validation owners and the actual MCP fail-fast repair are recorded in obligations.json#independent-boundary-validation."
   }
 }

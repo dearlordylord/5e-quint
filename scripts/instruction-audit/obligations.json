@@ -1241,6 +1241,42 @@
       "ordinaryGate": "Existing Raw Swarm deterministic tests discover the regression; no new job, stage, dependency or lowered budget.",
       "disposition": "Repair actual5-versus60-foot and geometry-versus-Table mismatch; preserve original authored source/review, move generic adjacent geometry to a test fixture.",
       "parentResidual": "Other22scenario inputs, later Table decisions, generic semantic source/setup correspondence and final combined qualification remain open."
+    },
+    {
+      "id": "independent-boundary-validation",
+      "classification": "mechanically-enforceable",
+      "requirement": "Report independent invalid collection entries at the actual boundary instead of stopping after the first one.",
+      "sources": [
+        {
+          "path": ".claude/review-rules.md",
+          "clause": "Independent collection validation must accumulate issues; dependencies, ordered mutation and protocol ordering may stop early."
+        }
+      ],
+      "scope": "All schema fields/array entries decoded through MCP decodeToolArgs; post-shape creation fill errors, shared validation traversal, ability-score fields and Mushroom collection members/families have named existing accumulating owners. This is not a universal semantic independence classifier.",
+      "mechanism": [
+        "packages/mcp/src/schema-codec.ts:decodeToolArgs errors:all",
+        "packages/mcp/src/character-creation-fill-tool-input.ts:traverseValidation and invalidFillsContent",
+        "packages/shared/src/validation.ts:traverseValidation",
+        "packages/shared-algebras/src/ability-score-algebra.ts:abilityScoreAssignment",
+        "packages/surface/src/surface/mushroom-collections.ts:decodeMembers/projectMushroomCollections"
+      ],
+      "negativeControls": [
+        "packages/mcp/src/character-creation-fill-tool-input.test.ts:two malformed fills at exact array paths",
+        "packages/mcp/src/character-creation-fill-tool-input.test.ts:two post-shape semantic hole-id issues",
+        "packages/shared/src/validation.test.ts",
+        "packages/shared-algebras/src/ability-score-algebra.test.ts",
+        "packages/surface/src/mushroom-publication.test.ts:three errors across two families"
+      ],
+      "validation": {
+        "before": "Native78736: old parser reports only fills[0].holeId; assertion for fills[1].optionIds[0] fails.",
+        "after": "Native66950:20 tests pass across fill-input and schema-codec files.",
+        "existingOwners": "Native42759:9 selected tests pass,52 unrelated tests skipped, across shared validation, ability-score algebra and Mushroom publication.",
+        "lint": "Native99951:root ESLint passes for the two changed TypeScript files.",
+        "limits": "No final compiler, packed distribution or task-wide qualification is claimed. Run existing check:distribution and final combined gates on the stable candidate. Observed test times are not paired incremental-overhead measurements."
+      },
+      "ordinaryGate": "Existing MCP tests and package compiler; existing shared/algebra/Surface tests remain their owning gates. No new mandatory stage or dependency.",
+      "disposition": "Fix the real MCP fail-fast default, retain existing accumulating owners and remove the duplicate review reminder. Semantic dependence and ordered mutation remain outside these parse-time checks.",
+      "parentResidual": "No universal interdependence classifier, whole-runtime error completeness or changes to sequential mutation semantics."
     }
   ],
   "stillRequired": [
