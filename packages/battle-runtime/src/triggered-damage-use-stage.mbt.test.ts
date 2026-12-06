@@ -106,6 +106,19 @@ type Projection = {
   readonly order: boolean;
   readonly awaited: readonly string[];
 };
+function attackDamageFrontier(
+  input: Parameters<typeof resolveTriggeredUsesBeforeAttackDamage>[0],
+  damageDealt: boolean,
+) {
+  const before = resolveTriggeredUsesBeforeAttackDamage(input);
+  return damageDealt && before.tag === "ok"
+    ? resolveTriggeredUsesAfterAttackDamage({
+        state: before.state,
+        fills: input.fills,
+        afterDamage: before.afterDamage,
+      })
+    : before;
+}
 function projectRuntime(scenario: number): Projection {
   const state = fighterVsGoblinBattle();
   const entries =
@@ -136,18 +149,10 @@ function projectRuntime(scenario: number): Projection {
     entries,
     damageUses,
   };
-  const before =
+  const result =
     scenario === 9 || scenario === 10 || scenario === 12
       ? resolveTriggeredUsesAtPointWithDamageUses(input)
-      : resolveTriggeredUsesBeforeAttackDamage(input);
-  const result =
-    scenario === 8 && before.tag === "ok" && "afterDamage" in before
-      ? resolveTriggeredUsesAfterAttackDamage({
-          state: before.state,
-          fills: input.fills,
-          afterDamage: before.afterDamage,
-        })
-      : before;
+      : attackDamageFrontier(input, scenario === 8);
   expect(result.tag).not.toBe("invalid");
   const holes = result.tag === "needsHoles" ? result.holes : [];
   return {
