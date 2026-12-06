@@ -6293,11 +6293,25 @@ function rogueSneakAttackUnit(input?: {
     mechanics: {
       family: "on_hit_trigger",
       trigger: {
-        kind: "hit_with_attack_roll",
-        weaponFilter: "finesse_or_ranged",
-        eligibility:
-          "advantage_or_non_incapacitated_ally_within_5ft_of_target_without_disadvantage",
+        kind: "attack_outcome",
+        on: "attack_hit",
+        filter: {
+          anyOf: [
+            {
+              attackSource: "weapon",
+              target: "creature",
+              weaponProperties: ["finesse"],
+            },
+            {
+              attackSource: "weapon",
+              target: "creature",
+              weaponUsage: "ranged",
+            },
+          ],
+        },
       },
+      eligibility:
+        "advantage_or_non_incapacitated_ally_within_5ft_of_target_without_disadvantage",
       optional: true,
       usageLimit: { kind: "once_per_turn" },
       effect: {

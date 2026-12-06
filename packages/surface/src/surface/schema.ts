@@ -378,7 +378,6 @@ export {
   FollowUpAttackSchema,
   GrazeMasteryMechanicsSchema,
   AttackDamageRiderMechanicsSchema,
-  AttackDamageRiderTriggerSchema,
   MagicItemAttunementRestrictionSchema,
   MagicItemAttunementSchema,
   MagicItemComponentMechanicsSchema,

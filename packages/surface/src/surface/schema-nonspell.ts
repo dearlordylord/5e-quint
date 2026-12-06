@@ -2884,28 +2884,20 @@ export const WarlockClassFeatureMechanicsSchema: WarlockClassFeatureMechanicsCod
   Schema.Union(warlockClassFeatureMechanicsMembers);
 /* v8 ignore stop -- @preserve */
 
-export const SneakAttackDamageRiderTriggerSchema = Schema.Struct({
-  kind: Schema.Literal("hit_with_attack_roll"),
-  weaponFilter: Schema.Literal("finesse_or_ranged"),
-  eligibility: Schema.Literals([
-    "advantage_or_non_incapacitated_ally_within_5ft_of_target_without_disadvantage",
-  ]),
-});
+/** Sneak Attack's roll requirement, checked beside its Attack Outcome Trigger. */
+export const AttackDamageRiderRollEligibilitySchema = Schema.Literal(
+  "advantage_or_non_incapacitated_ally_within_5ft_of_target_without_disadvantage",
+);
 
-/* v8 ignore next -- @preserve -- this declarative schema factory is initialized during module collection; canonical Frenzy mechanics are decoded by catalog tests */
-export const FrenzyAttackDamageRiderTriggerSchema = Schema.Struct({
-  kind: Schema.Literal("hit_with_attack_roll"),
-  attackFilter: Schema.Literal("strength_based_attack"),
-  prerequisite: Schema.Literals([
-    "rage_active_and_reckless_attack_used_this_turn",
-  ]),
-  hitLimit: Schema.Literal("first_target_hit_this_turn"),
-});
+/** Frenzy's prerequisite, checked beside its Attack Outcome Trigger. */
+export const AttackDamageRiderPrerequisiteSchema = Schema.Literal(
+  "rage_active_and_reckless_attack_used_this_turn",
+);
 
-export const AttackDamageRiderTriggerSchema = Schema.Union([
-  SneakAttackDamageRiderTriggerSchema,
-  FrenzyAttackDamageRiderTriggerSchema,
-]);
+/** Frenzy's limit: only the first target hit on the turn takes the damage. */
+export const AttackDamageRiderHitLimitSchema = Schema.Literal(
+  "first_target_hit_this_turn",
+);
 
 export const ClassLevelDamageDiceSchema = Schema.Struct({
   kind: Schema.Literal("class_level_table"),
@@ -2927,6 +2919,18 @@ export const RageDamageBonusDiceSchema = Schema.Struct({
 export const AddAttackDamageDiceRiderSchema = Schema.Struct({
   kind: Schema.Literal("add_attack_damage_dice"),
   dice: Schema.Union([ClassLevelDamageDiceSchema, RageDamageBonusDiceSchema]),
+  damageType: Schema.Literal("same_as_attack"),
+});
+
+const ClassLevelAttackDamageDiceRiderSchema = Schema.Struct({
+  kind: Schema.Literal("add_attack_damage_dice"),
+  dice: ClassLevelDamageDiceSchema,
+  damageType: Schema.Literal("same_as_attack"),
+});
+
+const RageAttackDamageDiceRiderSchema = Schema.Struct({
+  kind: Schema.Literal("add_attack_damage_dice"),
+  dice: RageDamageBonusDiceSchema,
   damageType: Schema.Literal("same_as_attack"),
 });
 /* v8 ignore stop -- @preserve */
@@ -3314,30 +3318,40 @@ export const MasteryMechanicsSchema: MasteryMechanicsCodec = Schema.Union(
   masteryMechanicsMembers,
 );
 
-export const AttackDamageRiderMechanicsSchema = Schema.Struct({
+/**
+ * Extra attack damage dice whose count comes from a class level table, offered
+ * once per turn on a matching hit that meets the roll requirement (Sneak
+ * Attack).
+ */
+export const ClassLevelAttackDamageRiderMechanicsSchema = Schema.Struct({
   ...OnHitTriggerMechanicsBaseFields,
-  optional: Schema.Boolean,
-  trigger: AttackDamageRiderTriggerSchema,
-  effect: AddAttackDamageDiceRiderSchema,
+  optional: Schema.Literal(true),
+  trigger: AttackHitTriggerSchema,
+  eligibility: AttackDamageRiderRollEligibilitySchema,
+  effect: ClassLevelAttackDamageDiceRiderSchema,
   usageLimit: OncePerTurnUsageLimitSchema,
-}).pipe(
-  Schema.check(
-    Schema.makeFilter(
-      (mechanics) =>
-        (mechanics.optional === true &&
-          "weaponFilter" in mechanics.trigger &&
-          mechanics.effect.dice.kind === "class_level_table") ||
-        (mechanics.optional === false &&
-          "attackFilter" in mechanics.trigger &&
-          mechanics.effect.dice.kind === "rage_damage_bonus"),
-      {
-        /* v8 ignore next 2 -- @preserve -- this annotation formats the diagnostic after a malformed attack rider combines incompatible trigger, optionality, and dice facts */
-        message:
-          "Attack damage riders must use matching optionality, trigger, and dice source.",
-      },
-    ),
-  ),
-);
+});
+
+/**
+ * Extra attack damage dice counted by the Rage Damage bonus, dealt to the
+ * first target a matching hit strikes on the turn once the prerequisite holds
+ * (Frenzy).
+ */
+export const RageAttackDamageRiderMechanicsSchema = Schema.Struct({
+  ...OnHitTriggerMechanicsBaseFields,
+  optional: Schema.Literal(false),
+  trigger: AttackHitTriggerSchema,
+  prerequisite: AttackDamageRiderPrerequisiteSchema,
+  hitLimit: AttackDamageRiderHitLimitSchema,
+  effect: RageAttackDamageDiceRiderSchema,
+  usageLimit: OncePerTurnUsageLimitSchema,
+});
+
+/** An attack damage rider: extra damage dice on a matching hit. */
+export const AttackDamageRiderMechanicsSchema = Schema.Union([
+  ClassLevelAttackDamageRiderMechanicsSchema,
+  RageAttackDamageRiderMechanicsSchema,
+]);
 
 export const WeaponDamageDiceRerollMechanicsSchema = Schema.Struct({
   ...OnHitTriggerMechanicsBaseFields,

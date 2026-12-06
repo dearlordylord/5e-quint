@@ -900,10 +900,10 @@ export const AttackDamageRiderProcedureExecutionSchema = Schema.Union([
     kind: Schema.Literal("attackDamageRider"),
     optional: Schema.Literal(true),
     usageLimit: Schema.Literal("oncePerTurn"),
-    trigger: Schema.Literal("finesseOrRangedAttackWithAdvantageOrAlly"),
-    eligibility: Schema.Literals([
+    trigger: AttackOutcomeTriggerExecutionSchema,
+    eligibility: Schema.Literal(
       "advantageOrNonIncapacitatedAllyWithin5ftOfTargetWithoutDisadvantage",
-    ]),
+    ),
     classLevel: ClassLevel,
     dice: Schema.Struct({
       kind: Schema.Literal("classLevelTable"),
@@ -917,7 +917,9 @@ export const AttackDamageRiderProcedureExecutionSchema = Schema.Union([
     kind: Schema.Literal("attackDamageRider"),
     optional: Schema.Literal(false),
     usageLimit: Schema.Literal("oncePerTurn"),
-    trigger: Schema.Literal("rageActiveRecklessStrengthBasedAttackFirstHit"),
+    trigger: AttackOutcomeTriggerExecutionSchema,
+    prerequisite: Schema.Literal("rageActiveAndRecklessAttackUsedThisTurn"),
+    hitLimit: Schema.Literal("firstTargetHitThisTurn"),
     classLevel: ClassLevel,
     dice: Schema.Struct({
       kind: Schema.Literal("rageDamageBonus"),

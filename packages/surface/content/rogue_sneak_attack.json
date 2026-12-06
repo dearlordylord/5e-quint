@@ -54,12 +54,28 @@
       },
       "kind": "add_attack_damage_dice"
     },
+    "eligibility": "advantage_or_non_incapacitated_ally_within_5ft_of_target_without_disadvantage",
     "family": "on_hit_trigger",
     "optional": true,
     "trigger": {
-      "eligibility": "advantage_or_non_incapacitated_ally_within_5ft_of_target_without_disadvantage",
-      "kind": "hit_with_attack_roll",
-      "weaponFilter": "finesse_or_ranged"
+      "filter": {
+        "anyOf": [
+          {
+            "attackSource": "weapon",
+            "target": "creature",
+            "weaponProperties": [
+              "finesse"
+            ]
+          },
+          {
+            "attackSource": "weapon",
+            "target": "creature",
+            "weaponUsage": "ranged"
+          }
+        ]
+      },
+      "kind": "attack_outcome",
+      "on": "attack_hit"
     },
     "usageLimit": {
       "kind": "once_per_turn"

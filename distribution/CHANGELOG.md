@@ -2,6 +2,23 @@
 
 ## 0.2.0 — unreleased
 
+- Sneak Attack and Frenzy now say when they fire with an Attack Outcome
+  Trigger. Sneak Attack's is `attack_hit` on a creature with a weapon that has
+  the Finesse property or a Ranged weapon; Frenzy's is `attack_hit` with a
+  Strength-based attack on your turn, on any target. This replaces the trigger
+  kind `hit_with_attack_roll` and its `weaponFilter` and `attackFilter`
+  fields. Sneak Attack's `eligibility` and Frenzy's `prerequisite` and
+  `hitLimit` move from the trigger to the mechanics. Battle's
+  `attackDamageRider` support profiles and procedure codec carry the parsed
+  trigger in place of the trigger literals, the Frenzy profile gains
+  `prerequisite` and `hitLimit`, each rider admits only a trigger that fires
+  for the attacks its rule names, and it acts only for an attack its
+  trigger's filter matches. An attack's own `attackSource` may also be
+  `statBlockAttack`, for an attack from a stat block (such as a Wild Shape
+  form's), which no filter names, so Frenzy still applies to it. Saved
+  battles, character executions and continuations that store the old
+  profiles must be migrated by hand.
+
 - Cleave and Horde Breaker now share one Surface shape for their extra
   attack, `follow_up_attack`: another attack with the same weapon, its
   `attackRange` (`melee` or `any`), its `target` (a different creature within

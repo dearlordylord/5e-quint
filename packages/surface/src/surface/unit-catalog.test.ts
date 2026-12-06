@@ -9601,6 +9601,7 @@ describe("SRD Unit catalog boundary", () => {
         trigger: weaponHit,
         effect: addSneakAttackDice,
       },
+      // The retired trigger kind that named Sneak Attack's filter.
       {
         family: "on_hit_trigger",
         optional: true,
@@ -9610,17 +9611,46 @@ describe("SRD Unit catalog boundary", () => {
           eligibility:
             "advantage_or_non_incapacitated_ally_within_5ft_of_target_without_disadvantage",
         },
+        usageLimit: { kind: "once_per_turn" },
+        effect: addSneakAttackDice,
+      },
+      // A roll requirement on a mandatory rider.
+      {
+        family: "on_hit_trigger",
+        optional: false,
+        trigger: weaponHit,
+        eligibility:
+          "advantage_or_non_incapacitated_ally_within_5ft_of_target_without_disadvantage",
+        usageLimit: { kind: "once_per_turn" },
+        effect: addSneakAttackDice,
+      },
+      // A first-target rider needs its prerequisite and its limit.
+      {
+        family: "on_hit_trigger",
+        optional: false,
+        trigger: weaponHit,
+        prerequisite: "rage_active_and_reckless_attack_used_this_turn",
+        usageLimit: { kind: "once_per_turn" },
+        effect: {
+          kind: "add_attack_damage_dice",
+          damageType: "same_as_attack",
+          dice: { kind: "rage_damage_bonus", dieSize: 6 },
+        },
+      },
+      {
+        family: "on_hit_trigger",
+        optional: true,
+        trigger: weaponHit,
+        eligibility:
+          "advantage_or_non_incapacitated_ally_within_5ft_of_target_without_disadvantage",
         effect: sapEffect,
       },
       {
         family: "on_hit_trigger",
         optional: true,
-        trigger: {
-          kind: "hit_with_attack_roll",
-          weaponFilter: "finesse_or_ranged",
-          eligibility:
-            "advantage_or_non_incapacitated_ally_within_5ft_of_target_without_disadvantage",
-        },
+        trigger: weaponHit,
+        eligibility:
+          "advantage_or_non_incapacitated_ally_within_5ft_of_target_without_disadvantage",
         effect: rerollWeaponDamageDice,
       },
       {
@@ -9664,12 +9694,9 @@ describe("SRD Unit catalog boundary", () => {
       {
         family: "on_hit_trigger",
         optional: true,
-        trigger: {
-          kind: "hit_with_attack_roll",
-          weaponFilter: "finesse_or_ranged",
-          eligibility:
-            "advantage_or_non_incapacitated_ally_within_5ft_of_target_without_disadvantage",
-        },
+        trigger: weaponHit,
+        eligibility:
+          "advantage_or_non_incapacitated_ally_within_5ft_of_target_without_disadvantage",
         effect: addSneakAttackDice,
       },
       {
@@ -9682,7 +9709,9 @@ describe("SRD Unit catalog boundary", () => {
       {
         family: "on_hit_trigger",
         optional: false,
-        trigger: { ...weaponHit, weaponFilter: "finesse_or_ranged" },
+        trigger: weaponHit,
+        prerequisite: "rage_active_and_reckless_attack_used_this_turn",
+        hitLimit: "first_target_hit_this_turn",
         effect: sapEffect,
       },
       {
@@ -9802,11 +9831,14 @@ describe("SRD Unit catalog boundary", () => {
             family: "on_hit_trigger",
             optional: true,
             trigger: {
-              kind: "hit_with_attack_roll",
-              weaponFilter: "finesse_or_ranged",
-              eligibility:
-                "advantage_or_non_incapacitated_ally_within_5ft_of_target_without_disadvantage",
+              kind: "attack_outcome",
+              on: "attack_hit",
+              filter: {
+                anyOf: [{ attackSource: "weapon", target: "creature" }],
+              },
             },
+            eligibility:
+              "advantage_or_non_incapacitated_ally_within_5ft_of_target_without_disadvantage",
             usageLimit: { kind: "once_per_turn" },
             effect: addSneakAttackDice,
           },
@@ -9828,11 +9860,14 @@ describe("SRD Unit catalog boundary", () => {
             family: "on_hit_trigger",
             optional: true,
             trigger: {
-              kind: "hit_with_attack_roll",
-              weaponFilter: "finesse_or_ranged",
-              eligibility:
-                "advantage_or_non_incapacitated_ally_within_5ft_of_target_without_disadvantage",
+              kind: "attack_outcome",
+              on: "attack_hit",
+              filter: {
+                anyOf: [{ attackSource: "weapon", target: "creature" }],
+              },
             },
+            eligibility:
+              "advantage_or_non_incapacitated_ally_within_5ft_of_target_without_disadvantage",
             usageLimit: { kind: "once_per_turn" },
             effect: {
               ...addSneakAttackDice,

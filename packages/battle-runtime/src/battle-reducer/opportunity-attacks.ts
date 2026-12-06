@@ -117,6 +117,7 @@ import { invalidResult } from "./result-helpers.ts";
 import { parseAttackRollRelationshipFacts } from "./roll-trigger-relationship-facts.ts";
 import {
   attackGrantForHostSubject,
+  CREATURE_ATTACK_TARGET,
   eligibleAttackDamageRiders,
   frenzyDamageTypeDecision,
   eligibleAttackDamageDieFloorProcedureRefs,
@@ -871,6 +872,8 @@ function resolveReactionAttackAfterRoll(afterRollInput: {
     state: attackRolledState,
     attackerId: subject.reactorId,
     attack,
+    target: CREATURE_ATTACK_TARGET,
+    grantedBy: attackGrantForHostSubject(input.subject),
     hitWithAttackRoll: hit,
     selectedDamageType: fillSet.frenzyDamageTypeChoice?.value,
   });
