@@ -661,10 +661,6 @@ describe("battle runtime: class action features", () => {
             ...rolled,
             holeId: holeId("battle:test:unrelated-self-healing-replacement"),
           }),
-          resolve(original, choice, {
-            ...rolled,
-            selectedAttackDamageRiderProcedureRefs: [],
-          }),
           resolve(original, choice, damageRollFill(replacement, 11)),
         ]) {
           expect(invalid).toMatchObject({

@@ -121,7 +121,6 @@ function resolveSelfHealingReplacement(
   if (
     replacement.kind !== "rolledDice" ||
     replacement.holeId !== holeId(address) ||
-    replacement.selectedAttackDamageRiderProcedureRefs !== undefined ||
     replacement.weaponDamageDiceRollChoice !== undefined
   ) {
     return invalidReroll(input, "Invalid self-healing replacement die.");

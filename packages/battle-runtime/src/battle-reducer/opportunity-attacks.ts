@@ -11,6 +11,7 @@ import { thrownWeaponLandingIssue } from "./thrown-weapon-attack.ts";
 // Opportunity attack resolution owns the movement-triggered Reaction procedure.
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.WEAPON_MASTERY_GRAZE
+// KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.weapon-mastery-graze
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-ray-of-enfeeblement-damage-penalty
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-natural-one-reroll
@@ -91,7 +92,7 @@ import {
 } from "./interrupt-execution.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import { attackTargetHole, revealHidden } from "./hole-helpers.ts";
-import type { CombatantId } from "../identity.ts";
+import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import {
   cunningStrikeDamageContinuation,
@@ -904,7 +905,6 @@ function resolveReactionAttackAfterRoll(afterRollInput: {
     eligibleDamageDieFloorChoiceUnitIds,
     spellWeaponDamageRiders,
     spellMarkedDamageRiders,
-    eligibleCunningStrikeDamageOptions,
   } = hitFacts;
   if (hit && input.handledInterruptTrigger !== "attackHit") {
     const reactionWindow = maybeOpenInterruptWindow(
@@ -961,7 +961,7 @@ function resolveReactionAttackAfterRoll(afterRollInput: {
     eligibleDamageDieFloorChoiceUnitIds,
     spellWeaponDamageRiders,
     spellMarkedDamageRiders,
-    eligibleCunningStrikeDamageOptions,
+    hiddenBeforeAttack,
   });
 }
 
@@ -977,9 +977,6 @@ type ReactionAttackHitFacts = {
     typeof activeSpellWeaponDamageRiders
   >;
   readonly spellMarkedDamageRiders: ReturnType<typeof activeMarkedDamageRiders>;
-  readonly eligibleCunningStrikeDamageOptions: ReturnType<
-    typeof eligibleCunningStrikeContexts
-  >;
 };
 
 type ReactionAttackHitRiderFacts = Pick<
@@ -1065,22 +1062,12 @@ function reactionAttackHitFacts(input: {
         input.attack.procedureRef,
       )
     : [];
-  const eligibleCunningStrikeDamageOptions = input.hit
-    ? eligibleCunningStrikeContexts({
-        state: input.state,
-        attackerId: input.subject.reactorId,
-        targetId: input.subject.targetId,
-        eligibleAttackDamageRiders: eligibleDamageRiders,
-        hiddenBeforeAttack: input.hiddenBeforeAttack,
-      })
-    : [];
   return {
     eligibleDamageRiders,
     eligibleDamageDiceChoiceUnitIds,
     eligibleDamageDieFloorChoiceUnitIds,
     spellWeaponDamageRiders,
     spellMarkedDamageRiders,
-    eligibleCunningStrikeDamageOptions,
   };
 }
 
@@ -1105,14 +1092,28 @@ type ReactionAttackDamagePathInput = {
     typeof activeSpellWeaponDamageRiders
   >;
   readonly spellMarkedDamageRiders: ReturnType<typeof activeMarkedDamageRiders>;
-  readonly eligibleCunningStrikeDamageOptions: ReturnType<
-    typeof eligibleCunningStrikeContexts
-  >;
+  /** Whether the attacker was hidden before the attack, for Cunning Strike. */
+  readonly hiddenBeforeAttack: BattleHiddenState | null;
 };
 
-/** A reaction attack past its hit point, with the uses its order put after the damage. */
-type ReactionAttackAfterHitInput = ReactionAttackDamagePathInput & {
+/**
+ * A reaction attack past its hit point, with the uses its order put after the
+ * damage, the damage riders its damage gets, and the Cunning Strike options
+ * those riders allow.
+ */
+type ReactionAttackAfterHitInput = Omit<
+  ReactionAttackDamagePathInput,
+  | "eligibleDamageRiders"
+  | "eligibleDamageDiceChoiceUnitIds"
+  | "hiddenBeforeAttack"
+> & {
   readonly afterDamage: TriggeredUsesAfterAttackDamage;
+  readonly hitDamageRiders: readonly AttackDamageRider[];
+  /** The weapon damage dice roll choices taken at the hit. */
+  readonly hitWeaponDamageDiceRollChoices: readonly BattleProcedureExecutionRef[];
+  readonly cunningStrikeDamageOptions: ReturnType<
+    typeof eligibleCunningStrikeContexts
+  >;
 };
 
 function resolveReactionAttackDamagePath(
@@ -1202,6 +1203,8 @@ function reactionAttackHitUses(input: ReactionAttackDamagePathInput):
     attackAction: false,
     // A Reaction attack has no Cleave or Horde Breaker after it.
     followUpAttacks: [],
+    damageRiders: input.eligibleDamageRiders,
+    weaponDamageDiceRollChoices: input.eligibleDamageDiceChoiceUnitIds,
   });
   if (hitUses.tag === "invalid") {
     return {
@@ -1243,6 +1246,15 @@ function reactionAttackHitUses(input: ReactionAttackDamagePathInput):
       attackRolledState: hitUses.state,
       target,
       afterDamage: hitUses.afterDamage,
+      hitDamageRiders: hitUses.damageRiders,
+      hitWeaponDamageDiceRollChoices: hitUses.weaponDamageDiceRollChoices,
+      cunningStrikeDamageOptions: eligibleCunningStrikeContexts({
+        state: input.attackRolledState,
+        attackerId: input.context.input.subject.reactorId,
+        targetId: input.context.input.subject.targetId,
+        hitDamageRiders: hitUses.damageRiders,
+        hiddenBeforeAttack: input.hiddenBeforeAttack,
+      }),
     },
     shovePushes: hitUses.shovePushes,
   };
@@ -1410,7 +1422,7 @@ function resolveReactionAttackMissingDamage(
       input.attack,
       input.critical,
       input.effectiveAttackRoll,
-      input.eligibleDamageRiders,
+      input.hitDamageRiders,
       input.spellWeaponDamageRiders,
       input.spellMarkedDamageRiders,
       ongoingFeatureDamageModifier(
@@ -1418,9 +1430,9 @@ function resolveReactionAttackMissingDamage(
         attackRolledState.combatants.get(context.input.subject.reactorId),
         input.attack,
       ),
-      input.eligibleDamageDiceChoiceUnitIds,
+      input.hitWeaponDamageDiceRollChoices,
       input.eligibleDamageDieFloorChoiceUnitIds,
-      cunningStrikeDamageRollOptions(input.eligibleCunningStrikeDamageOptions),
+      cunningStrikeDamageRollOptions(input.cunningStrikeDamageOptions),
     ),
   ]);
 }
@@ -1441,7 +1453,7 @@ function resolveReactionAttackRolledDamage(
     input.attack,
     input.critical,
     input.effectiveAttackRoll,
-    input.eligibleDamageRiders,
+    input.hitDamageRiders,
     input.spellWeaponDamageRiders,
     input.spellMarkedDamageRiders,
     ongoingFeatureDamageModifier(
@@ -1449,9 +1461,9 @@ function resolveReactionAttackRolledDamage(
       attackRolledState.combatants.get(context.input.subject.reactorId),
       input.attack,
     ),
-    input.eligibleDamageDiceChoiceUnitIds,
+    input.hitWeaponDamageDiceRollChoices,
     input.eligibleDamageDieFloorChoiceUnitIds,
-    input.eligibleCunningStrikeDamageOptions,
+    input.cunningStrikeDamageOptions,
   );
   if (Result.isFailure(damageValidation)) {
     return invalidResult(

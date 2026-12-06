@@ -1181,34 +1181,6 @@ function frenzyRecklessAttackWhileRagingUsedThisTurn(input: {
   );
 }
 
-export function selectedAttackDamageRiders(
-  eligibleRiders: readonly AttackDamageRider[],
-  selectedProcedureRefs: readonly BattleProcedureExecutionRef[] | undefined,
-): readonly AttackDamageRider[] | null {
-  const mandatoryRiders = eligibleRiders.filter((rider) => !rider.optional);
-  if (
-    selectedProcedureRefs === undefined ||
-    selectedProcedureRefs.length === 0
-  ) {
-    return mandatoryRiders;
-  }
-  if (new Set(selectedProcedureRefs).size !== selectedProcedureRefs.length) {
-    return null;
-  }
-  const selected: AttackDamageRider[] = [...mandatoryRiders];
-  for (const procedureRef of selectedProcedureRefs) {
-    const rider = eligibleRiders.find(
-      (candidate) =>
-        candidate.procedureRef === procedureRef && candidate.optional,
-    );
-    if (rider === undefined) {
-      return null;
-    }
-    selected.push(rider);
-  }
-  return selected;
-}
-
 export function attackDamageComponents(
   attack: SupportedAttackActionOption,
   critical: boolean,

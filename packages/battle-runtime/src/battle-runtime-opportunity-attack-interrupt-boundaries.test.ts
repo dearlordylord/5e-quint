@@ -1,6 +1,9 @@
+// KERNEL-COVERAGE: parity-witness BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.weapon-damage-dice-roll-choice
 import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import {
+  attackDamageUseDecisionFill,
   battleResolutionHolesForTest,
   withHitOrder,
 } from "./battle-runtime.test-support.ts";
@@ -724,11 +727,21 @@ describe("battle runtime: Opportunity Attack interrupt boundaries", () => {
       total: 30,
       naturalD20: 15,
     });
+    const procedureRef = requireCharacterUnitProcedureRefForTest(
+      session,
+      fighterId,
+      savageAttackerUnitId,
+    );
+    // Savage Attacker is a use the hit offers, taken before the damage roll.
+    const takeSavageAttacker = attackDamageUseDecisionFill(
+      retaliation.attackRoll.holeId,
+      procedureRef,
+    );
     const damage = requireHole(
       resolveBattleSubject({
         state: retaliation.state,
         subject: retaliation.subject,
-        fills: [attack],
+        fills: [attack, takeSavageAttacker],
       }),
       "rolledDice",
     );
@@ -736,11 +749,6 @@ describe("battle runtime: Opportunity Attack interrupt boundaries", () => {
       throw new Error("Expected Savage Attacker weapon-dice choice refs.");
     }
     expect(damage.weaponDamageDiceRollChoiceProcedureRefs).toHaveLength(1);
-    const procedureRef = requireCharacterUnitProcedureRefForTest(
-      session,
-      fighterId,
-      savageAttackerUnitId,
-    );
     const selectedDamage = {
       ...damageRollFillWithGroups(damage, [[8]]),
       weaponDamageDiceRollChoice: {
@@ -757,13 +765,14 @@ describe("battle runtime: Opportunity Attack interrupt boundaries", () => {
       subject: retaliation.subject,
       fills: [
         attack,
+        takeSavageAttacker,
         selectedDamage,
         attackDamageDispositionFill(
           requireHole(
             resolveBattleSubject({
               state: retaliation.state,
               subject: retaliation.subject,
-              fills: [attack, selectedDamage],
+              fills: [attack, takeSavageAttacker, selectedDamage],
             }),
             "attackDamageDisposition",
           ),
@@ -782,6 +791,83 @@ describe("battle runtime: Opportunity Attack interrupt boundaries", () => {
       );
     }
     expect(resolved.tag).toBe("resolved");
+  });
+
+  test("an Opportunity Attack that declines Savage Attacker offers no weapon-dice choice, and one that takes it needs both rolls", () => {
+    const session = retaliationBoundarySession({
+      includeWeaponDamageDiceChoice: true,
+    });
+    const retaliation = startRetaliationAfterSkeletonOpportunityAttack(session);
+    const attack = attackRollFill(retaliation.attackRoll, {
+      total: 30,
+      naturalD20: 15,
+    });
+    const procedureRef = requireCharacterUnitProcedureRefForTest(
+      session,
+      fighterId,
+      savageAttackerUnitId,
+    );
+    const resolve = (fills: readonly BattleFill[]) =>
+      resolveBattleSubject({
+        state: retaliation.state,
+        subject: retaliation.subject,
+        fills,
+      });
+    const choice = {
+      procedureRef,
+      selection: "second" as const,
+      candidates: [
+        { results: [DieRollResult(2)] },
+        { results: [DieRollResult(8)] },
+      ],
+    } as const;
+
+    const declineSavageAttacker = attackDamageUseDecisionFill(
+      retaliation.attackRoll.holeId,
+      procedureRef,
+      "decline",
+    );
+    const declinedDamage = requireHole(
+      resolve([attack, declineSavageAttacker]),
+      "rolledDice",
+    );
+    expect(declinedDamage).not.toHaveProperty(
+      "weaponDamageDiceRollChoiceProcedureRefs",
+    );
+    expect(
+      resolve([
+        attack,
+        declineSavageAttacker,
+        {
+          ...damageRollFillWithGroups(declinedDamage, [[8]]),
+          weaponDamageDiceRollChoice: choice,
+        },
+      ]),
+    ).toMatchObject({
+      tag: "invalid",
+      message:
+        "A weapon damage dice roll choice needs its use taken at the hit.",
+    });
+
+    const takeSavageAttacker = attackDamageUseDecisionFill(
+      retaliation.attackRoll.holeId,
+      procedureRef,
+    );
+    const takenDamage = requireHole(
+      resolve([attack, takeSavageAttacker]),
+      "rolledDice",
+    );
+    expect(
+      resolve([
+        attack,
+        takeSavageAttacker,
+        damageRollFillWithGroups(takenDamage, [[8]]),
+      ]),
+    ).toMatchObject({
+      tag: "invalid",
+      message:
+        "A weapon damage dice roll choice taken at the hit needs its two rolls and the roll chosen.",
+    });
   });
 
   test("a slashing-resistant Opportunity Attack with zero reduced damage skips relationship targets", () => {

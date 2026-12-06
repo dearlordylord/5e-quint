@@ -38,7 +38,7 @@ import { classLevel, difficultyClass, movementFeet } from "@dnd/shared/types";
 import type { BattleRuntimeSession } from "./index.ts";
 import {
   attackDamageDispositionFill,
-  attackDamageHoleAfterHit,
+  attackDamageUseDecisionFill,
   attackExecutionSelectionForSubjectForTest,
   attackInitialTargetHole,
   attackRollFill,
@@ -206,6 +206,34 @@ describe("battle runtime: Cunning Strike", () => {
     });
   });
 
+  test("offers Cunning Strike only when the hit's Sneak Attack is taken", () => {
+    const { session, state, subject, target, roll, attackRoll } =
+      cunningStrikeDamagePreview();
+    const declined = requireHole(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [
+          targetFill(target, goblinId),
+          attackRollFill(roll, attackRoll),
+          attackDamageUseDecisionFill(
+            roll.holeId,
+            requireCharacterUnitProcedureRefForTest(
+              session,
+              fighterId,
+              "rogue_sneak_attack",
+            ),
+            "decline",
+          ),
+        ],
+      }),
+      "rolledDice",
+    );
+
+    expect(declined).not.toHaveProperty("attackDamageRiders");
+    expect(declined).not.toHaveProperty("cunningStrikeOptions");
+  });
+
   test("exposes Supreme Sneak Stealth Attack from the option-grant Surface profile", () => {
     const window = cunningStrikeDamageWindow("stealth_attack", {
       withSupremeSneak: true,
@@ -294,16 +322,10 @@ describe("battle runtime: Cunning Strike", () => {
       fighterId,
       "rogue_cunning_strike",
     );
-    const sneakAttackProcedureRef = requireCharacterUnitProcedureRefForTest(
-      window.session,
-      fighterId,
-      "rogue_sneak_attack",
-    );
-    const omittedSelection = damageRollFillWithGroups(
-      window.damage,
-      [[4], [6, 5]],
-      [sneakAttackProcedureRef],
-    );
+    const omittedSelection = damageRollFillWithGroups(window.damage, [
+      [4],
+      [6, 5],
+    ]);
 
     expect(battleContinuationFillEquals(roll, { ...roll })).toBe(true);
     expect(battleContinuationFillEquals(roll, omittedSelection)).toBe(false);
@@ -1187,6 +1209,21 @@ function supremeSneakUnitRefs(): ReturnType<typeof cunningStrikeUnitRefs> {
   ];
 }
 
+/** The decision taking the rogue's Sneak Attack at the attack's hit. */
+function takeSneakAttackAt(
+  session: BattleRuntimeSession,
+  roll: BattleHole,
+): BattleFill {
+  return attackDamageUseDecisionFill(
+    roll.holeId,
+    requireCharacterUnitProcedureRefForTest(
+      session,
+      fighterId,
+      "rogue_sneak_attack",
+    ),
+  );
+}
+
 function cunningStrikeOptionUnitId(optionId: CunningStrikeOptionId): string {
   return optionId === "stealth_attack"
     ? "rogue_supreme_sneak"
@@ -1204,6 +1241,7 @@ function cunningStrikeDamagePreview(input: CunningStrikeBattleInput = {}): {
     readonly naturalD20: number;
     readonly rollMode: "advantage";
   };
+  readonly takeSneakAttack: BattleFill;
   readonly damage: BattleHole;
 } {
   const session = cunningStrikeBattle(input);
@@ -1219,15 +1257,30 @@ function cunningStrikeDamagePreview(input: CunningStrikeBattleInput = {}): {
     naturalD20: 10,
     rollMode: "advantage" as const,
   };
-  const damage = attackDamageHoleAfterHit(
+  const takeSneakAttack = takeSneakAttackAt(session, roll);
+  const damage = requireHole(
+    resolveBattleSubject({
+      state,
+      subject,
+      fills: [
+        targetFill(target, goblinId),
+        attackRollFill(roll, attackRoll),
+        takeSneakAttack,
+      ],
+    }),
+    "rolledDice",
+  );
+
+  return {
+    session,
     state,
+    subject,
     target,
     roll,
     attackRoll,
-    subject,
-  );
-
-  return { session, state, subject, target, roll, attackRoll, damage };
+    takeSneakAttack,
+    damage,
+  };
 }
 
 type CunningStrikeStagedDamageWindow = {
@@ -1241,8 +1294,16 @@ function cunningStrikeDamageWindow(
   optionId: CunningStrikeOptionId,
   input: CunningStrikeBattleInput = {},
 ): CunningStrikeStagedDamageWindow & { readonly damage: BattleHole } {
-  const { session, state, subject, target, roll, attackRoll, damage } =
-    cunningStrikeDamagePreview(input);
+  const {
+    session,
+    state,
+    subject,
+    target,
+    roll,
+    attackRoll,
+    takeSneakAttack,
+    damage,
+  } = cunningStrikeDamagePreview(input);
 
   return {
     session,
@@ -1256,6 +1317,7 @@ function cunningStrikeDamageWindow(
       prefixFills: [
         targetFill(target, goblinId),
         attackRollFill(roll, attackRoll),
+        takeSneakAttack,
       ],
       damage,
       optionId,
@@ -1326,11 +1388,16 @@ function cunningStrikeOffHandDamageWindow(
     "attackRoll",
   );
   const attackRoll = { total: 15, naturalD20: 10 };
+  const hitFills = [
+    targetSelection,
+    attackRollFill(roll, attackRoll),
+    takeSneakAttackAt(session, roll),
+  ];
   const damage = requireHole(
     resolveBattleSubject({
       state: afterQualifyingAttack,
       subject,
-      fills: [targetSelection, attackRollFill(roll, attackRoll)],
+      fills: hitFills,
     }),
     "rolledDice",
   );
@@ -1349,7 +1416,7 @@ function cunningStrikeOffHandDamageWindow(
       }),
       state: afterQualifyingAttack,
       subject,
-      prefixFills: [targetSelection, attackRollFill(roll, attackRoll)],
+      prefixFills: hitFills,
       damage,
       optionId,
     }),
@@ -1425,11 +1492,15 @@ function cunningStrikeOpportunityAttackDamageWindow(
     naturalD20: 10,
     rollMode: "advantage" as const,
   };
+  const hitFills = [
+    attackRollFill(roll, attackRoll),
+    takeSneakAttackAt(session, roll),
+  ];
   const damage = requireHole(
     resolveBattleSubject({
       state: startedReaction.state,
       subject,
-      fills: [attackRollFill(roll, attackRoll)],
+      fills: hitFills,
     }),
     "rolledDice",
   );
@@ -1448,7 +1519,7 @@ function cunningStrikeOpportunityAttackDamageWindow(
       }),
       state: startedReaction.state,
       subject,
-      prefixFills: [attackRollFill(roll, attackRoll)],
+      prefixFills: hitFills,
       damage,
       optionId,
     }),
@@ -1469,13 +1540,6 @@ function cunningStrikeDamageAppliedFills(input: {
     damageRollFillWithGroups(
       input.damage,
       [[4], [...(input.sneakAttackResultsAfterCost ?? [6, 5])]],
-      [
-        requireCharacterUnitProcedureRefForTest(
-          input.session,
-          fighterId,
-          "rogue_sneak_attack",
-        ),
-      ],
       undefined,
       {
         procedureRef: requireCharacterUnitProcedureRefForTest(

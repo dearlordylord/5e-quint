@@ -22,6 +22,7 @@ import { setCharacterSheetEquipmentLoadout } from "@dnd/character-sheet-runtime"
 import { statBlockId, unitId } from "@dnd/shared/game-facts";
 import { Hp } from "@dnd/shared/types";
 import {
+  attackDamageUsesDecided,
   attackRollFill,
   attackTargetFill,
   battleSessionFromSheets,
@@ -145,18 +146,16 @@ test("Barbarian starting equipment grants four owned Handaxes and a normal attac
     "attackRoll",
   );
   const attack = attackRollFill(roll, { total: 18, naturalD20: 15 });
-  const pending = resolveBattleSubject({
+  const { fills: hitFills, damage } = attackDamageUsesDecided({
     state,
     subject,
-    fills: [selection, attack],
+    prefixFills: [selection, attack],
   });
-  const damage = requireHole(pending, "rolledDice");
-  assert(pending.tag === "needsHoles");
   const resolved = requireResolved(
     resolveBattleSubject({
-      state: pending.state,
+      state,
       subject,
-      fills: [selection, attack, damageRollFillWithGroups(damage, [[4]])],
+      fills: [...hitFills, damageRollFillWithGroups(damage, [[4]])],
     }),
   );
   expect(requireCombatant(resolved.state, targetId).hp).toBe(

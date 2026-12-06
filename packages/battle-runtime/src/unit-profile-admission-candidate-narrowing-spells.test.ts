@@ -343,7 +343,6 @@ describe("QMBT15 Spell Unit admission candidate narrowing", () => {
           [[8, 3, 4], [2]],
           undefined,
           undefined,
-          undefined,
           {
             procedureRef: battleProcedureExecutionRefForTest(
               "synthetic-attack-damage-ability-modifier-choice",

@@ -111,7 +111,8 @@ export function eligibleCunningStrikeContexts(input: {
   readonly state: BattleState;
   readonly attackerId: CombatantId;
   readonly targetId: CombatantId;
-  readonly eligibleAttackDamageRiders: readonly AttackDamageRider[];
+  /** The damage riders the hit's damage gets. */
+  readonly hitDamageRiders: readonly AttackDamageRider[];
   readonly hiddenBeforeAttack: CunningStrikeContext["hiddenBeforeAttack"];
 }): readonly CunningStrikeContext[] {
   const attacker = input.state.combatants.get(input.attackerId);
@@ -119,7 +120,7 @@ export function eligibleCunningStrikeContexts(input: {
   if (
     attacker?.origin.kind !== "character" ||
     target === undefined ||
-    input.eligibleAttackDamageRiders.length === 0
+    input.hitDamageRiders.length === 0
   ) {
     return [];
   }
@@ -162,7 +163,7 @@ export function eligibleCunningStrikeContexts(input: {
     if (baseProfile === undefined) {
       return [];
     }
-    const sourceRider = input.eligibleAttackDamageRiders.find(
+    const sourceRider = input.hitDamageRiders.find(
       (rider) =>
         rider.procedureRef ===
         baseProfile.cunningStrike.trigger.damageRiderProcedureRef,
@@ -236,7 +237,7 @@ export function validateCunningStrikeDamageRollSelection(input: {
   readonly fill: {
     readonly cunningStrikeOption?: BattleCunningStrikeOptionSelection;
   };
-  readonly selectedAttackDamageRiders: readonly AttackDamageRider[];
+  readonly hitDamageRiders: readonly AttackDamageRider[];
   readonly contexts: readonly CunningStrikeContext[];
 }): Result.Result<
   {
@@ -249,7 +250,7 @@ export function validateCunningStrikeDamageRollSelection(input: {
   if (selection === undefined) {
     return Result.succeed({
       cunningStrike: null,
-      attackDamageRiders: input.selectedAttackDamageRiders,
+      attackDamageRiders: input.hitDamageRiders,
     });
   }
   const context = selectedCunningStrikeContext(input.contexts, selection);
@@ -260,13 +261,13 @@ export function validateCunningStrikeDamageRollSelection(input: {
     );
   }
   /* v8 ignore stop -- @preserve */
-  const sourceRider = input.selectedAttackDamageRiders.find(
+  const sourceRider = input.hitDamageRiders.find(
     (rider) => rider.procedureRef === context.sourceDamageRiderProcedureRef,
   );
-  /* v8 ignore start -- @preserve -- Malformed Cunning Strike selection: the option requires its selected Sneak Attack rider. */
+  /* v8 ignore start -- @preserve -- Malformed Cunning Strike selection: the option requires its taken Sneak Attack. */
   if (sourceRider === undefined) {
     return Result.fail(
-      "Cunning Strike requires selecting the triggering Sneak Attack damage rider.",
+      "Cunning Strike requires taking the Sneak Attack it spends.",
     );
   }
   /* v8 ignore stop -- @preserve */
@@ -277,13 +278,13 @@ export function validateCunningStrikeDamageRollSelection(input: {
   /* v8 ignore start -- @preserve -- Malformed Cunning Strike selection: discovery requires enough Sneak Attack dice to pay the cost. */
   if (riderAfterCost === null) {
     return Result.fail(
-      "Cunning Strike requires enough selected Sneak Attack dice to pay the option cost.",
+      "Cunning Strike requires enough Sneak Attack dice to pay the option cost.",
     );
   }
   /* v8 ignore stop -- @preserve */
   return Result.succeed({
     cunningStrike: context,
-    attackDamageRiders: input.selectedAttackDamageRiders.map((rider) =>
+    attackDamageRiders: input.hitDamageRiders.map((rider) =>
       rider.procedureRef === context.sourceDamageRiderProcedureRef
         ? riderAfterCost
         : rider,

@@ -7,7 +7,7 @@ import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
 import {
   attackDamageDispositionFill,
-  attackDamageHoleAfterHit,
+  attackDamageUseDecisionFill,
   attackInitialTargetHole,
   attackRollFill,
   attackRollHoleAfterTarget,
@@ -278,12 +278,14 @@ function cunningStrikeDamageWindow(
     naturalD20: 10,
     rollMode: "advantage" as const,
   };
-  const damage = attackDamageHoleAfterHit(
-    state,
-    target,
-    roll,
-    attackRoll,
-    subject,
+  const hitFills = [
+    targetFill(target, goblinId),
+    attackRollFill(roll, attackRoll),
+    attackDamageUseDecisionFill(roll.holeId, sourceDamageRiderProcedureRef),
+  ];
+  const damage = requireHole(
+    resolveBattleSubject({ state, subject, fills: hitFills }),
+    "rolledDice",
   );
   const boundary = selectedCunningStrikeBoundary(
     damage,
@@ -292,15 +294,11 @@ function cunningStrikeDamageWindow(
     sourceDamageRiderProcedureRef,
   );
   const throughDamageRoll = [
-    targetFill(target, goblinId),
-    attackRollFill(roll, attackRoll),
-    damageRollFillWithGroups(
-      damage,
-      [[4], [6, 5]],
-      [sourceDamageRiderProcedureRef],
-      undefined,
-      { procedureRef: cunningStrikeProcedureRef, optionId },
-    ),
+    ...hitFills,
+    damageRollFillWithGroups(damage, [[4], [6, 5]], undefined, {
+      procedureRef: cunningStrikeProcedureRef,
+      optionId,
+    }),
   ];
   const afterDamageRoll = resolveBattleSubject({
     state,

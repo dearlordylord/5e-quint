@@ -1870,7 +1870,7 @@ describe("battle fill protocol boundary owners", () => {
         procedureRef: battleProcedureExecutionRefForTest(
           "boundary-unsupported-die-floor",
         ),
-        selection: "apply" as const,
+        dice: [["apply" as const]],
       },
     };
     const unsupportedAbilityModifier = {

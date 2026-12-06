@@ -289,11 +289,10 @@ function validateDuplicateHitInterceptionDuplicateRoll(
     return "duplicate-hit interception duplicate roll uses the wrong hole.";
   }
   if (
-    fill.selectedAttackDamageRiderProcedureRefs !== undefined ||
     fill.weaponDamageDiceRollChoice !== undefined ||
     fill.attackDamageDieFloorChoice !== undefined
   ) {
-    return "duplicate-hit interception duplicate roll cannot select attack damage riders, weapon damage dice choices, or attack damage die floor choices.";
+    return "duplicate-hit interception duplicate roll cannot select weapon damage dice choices or attack damage die floor choices.";
   }
   const validation = validateRolledDiceFillForDiceExpr(fill, {
     dice: hole.duplicateHitInterceptionRoll.remainingDuplicates,

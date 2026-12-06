@@ -376,7 +376,7 @@ type WeaponDamageDiceRollChoiceFillEncoded = {
 };
 type AttackDamageDieFloorChoiceFillEncoded = {
   readonly procedureRef: string;
-  readonly selection: (typeof ATTACK_DAMAGE_DIE_FLOOR_CHOICE_SELECTIONS)[number];
+  readonly dice: readonly (readonly (typeof ATTACK_DAMAGE_DIE_FLOOR_CHOICE_SELECTIONS)[number][])[];
 };
 type AttackDamageAbilityModifierChoiceFillEncoded = {
   readonly procedureRef: string;
@@ -5679,7 +5679,6 @@ type BattleFillEncoded =
   | {
       readonly kind: "rolledDice";
       readonly holeId: string;
-      readonly selectedAttackDamageRiderProcedureRefs?: readonly string[];
       readonly cunningStrikeOption?: {
         readonly procedureRef: string;
         readonly optionId: (typeof BATTLE_CUNNING_STRIKE_OPTION_SELECTION_IDS)[number];
@@ -6946,9 +6945,6 @@ export const BattleFillSchema: Schema.Codec<
     Schema.Struct({
       kind: Schema.Literal("rolledDice"),
       holeId: BattleHoleIdSchema,
-      selectedAttackDamageRiderProcedureRefs: Schema.optionalKey(
-        Schema.Array(BattleProcedureExecutionRef),
-      ),
       cunningStrikeOption: Schema.optionalKey(
         Schema.Struct({
           procedureRef: BattleProcedureExecutionRef,
@@ -6970,7 +6966,9 @@ export const BattleFillSchema: Schema.Codec<
         Schema.Struct({
           procedureRef: BattleProcedureExecutionRef,
           unitId: Schema.optionalKey(Schema.Never),
-          selection: AttackDamageDieFloorChoiceSelectionSchema,
+          dice: Schema.Array(
+            Schema.Array(AttackDamageDieFloorChoiceSelectionSchema),
+          ),
         }),
       ),
       attackDamageAbilityModifierChoice: Schema.optionalKey(

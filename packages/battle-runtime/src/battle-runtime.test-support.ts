@@ -13,6 +13,7 @@ import type {
   TriggeredUseChoice,
 } from "./battle-state-execution.ts";
 import { triggeredUseDecisionHoleId } from "./battle-reducer/triggered-use-stage.ts";
+import { ATTACK_DAMAGE_USE_LABEL } from "./battle-reducer/attack-damage-use-label.ts";
 import type { WeaponMasteryPropertySupportProfile } from "./unit-feature-execution-constants.ts";
 import type { SpeedModifierFeature } from "./active-effect/speed-modifier.ts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
@@ -2067,7 +2068,8 @@ export function attackRollHoleAfterTarget(
   );
 }
 
-export function attackDamageHoleAfterHit(
+/** The attack's resolution once its target and its hitting roll are given. */
+export function attackResultAfterHit(
   state: BattleState,
   targetHole: BattleHole,
   rollHole: BattleHole,
@@ -2086,7 +2088,7 @@ export function attackDamageHoleAfterHit(
   targetId: CombatantId = targetHole.kind === "targetChoice"
     ? (targetHole.choices[0] ?? goblinId)
     : goblinId,
-): BattleHole {
+): ReturnType<typeof resolveBattleSubject> {
   if (targetHole.kind !== "targetChoice") {
     throw new Error("Expected targetChoice hole.");
   }
@@ -2097,17 +2099,31 @@ export function attackDamageHoleAfterHit(
     hasCondition(combatantConditions(target), "prone")
       ? { ...attackRoll, rollMode: "advantage" as const }
       : attackRoll;
-  return requireHole(
-    resolveBattleSubject({
-      state,
-      subject,
-      fills: [
-        attackTargetFill(targetHole, subject.actorId, targetId),
-        attackRollFill(rollHole, attackRollWithExpectedProneMode),
-      ],
-    }),
-    "rolledDice",
-  );
+  return resolveBattleSubject({
+    state,
+    subject,
+    fills: [
+      attackTargetFill(targetHole, subject.actorId, targetId),
+      attackRollFill(rollHole, attackRollWithExpectedProneMode),
+    ],
+  });
+}
+
+/** The attack's damage roll hole once its target and its hitting roll are given. */
+export function attackDamageHoleAfterHit(
+  ...args: Parameters<typeof attackResultAfterHit>
+): BattleHole {
+  return requireHole(attackResultAfterHit(...args), "rolledDice");
+}
+
+/**
+ * The use a hit offers for an optional damage rider (Sneak Attack, say), once
+ * the attack's target and its hitting roll are given.
+ */
+export function attackDamageUseHoleAfterHit(
+  ...args: Parameters<typeof attackResultAfterHit>
+): Extract<BattleHole, { readonly kind: "triggeredUseDecision" }> {
+  return requireHole(attackResultAfterHit(...args), "triggeredUseDecision");
 }
 
 export function criticalAttackDamageResult(
@@ -3551,6 +3567,57 @@ export function triggeredUseDecisionFill(
 }
 
 /**
+ * The decision on an optional damage rider (Sneak Attack, say) a hit offers
+ * as a use: taken, its dice join the attack's damage roll.
+ */
+export function attackDamageUseDecisionFill(
+  attackRollHoleId: BattleHoleId,
+  useRef: BattleProcedureExecutionRef,
+  value: TriggeredUseChoice = "use",
+): BattleTriggeredUseDecisionFill {
+  return {
+    kind: "triggeredUseDecision",
+    holeId: triggeredUseDecisionHoleId(
+      { attackRollHoleId, outcome: "attackHit" },
+      useRef,
+    ),
+    value,
+  };
+}
+
+/**
+ * The fills with a decision on each optional damage rider the hit asks about
+ * (Sneak Attack, say): each in `taken` is taken, the rest are declined. Once
+ * they are decided, the attack asks for its damage roll.
+ */
+export function withAttackDamageUseDecisions(
+  input: BattleResolutionInputForTest,
+  taken: readonly BattleProcedureExecutionRef[] = [],
+): {
+  readonly fills: readonly BattleFill[];
+  readonly result: ReturnType<typeof resolveBattleSubjectRuntime>;
+} {
+  const result = resolveBattleSubject(input);
+  const decisions =
+    result.tag === "needsHoles"
+      ? battleResolutionHolesForTest(result).flatMap((hole) =>
+          hole.kind === "triggeredUseDecision" &&
+          hole.label === ATTACK_DAMAGE_USE_LABEL
+            ? [
+                triggeredUseDecisionFill(
+                  hole,
+                  taken.includes(hole.useRef) ? "use" : "decline",
+                ),
+              ]
+            : [],
+        )
+      : [];
+  if (decisions.length === 0) return { fills: input.fills, result };
+  const fills = [...input.fills, ...decisions];
+  return { fills, result: resolveBattleSubject({ ...input, fills }) };
+}
+
+/**
  * The order fill for the things at a point, listing them by label in the
  * given order (the hole's own order when none is given). The attack's damage
  * is listed by its label, "The attack's damage".
@@ -4105,7 +4172,6 @@ export function damageRollFill(
   return damageRollFillWithGroups(
     hole,
     [[dieResult]],
-    undefined,
     attackDamageAbilityModifierChoice,
   );
 }
@@ -4113,7 +4179,6 @@ export function damageRollFill(
 export function damageRollFillWithGroups(
   hole: BattleFillableHole,
   groups: readonly (readonly number[])[],
-  selectedAttackDamageRiderProcedureRefs?: readonly BattleProcedureExecutionRef[],
   attackDamageAbilityModifierChoice?: Extract<
     BattleFill,
     { readonly kind: "rolledDice" }
@@ -4129,9 +4194,6 @@ export function damageRollFillWithGroups(
   return {
     kind: "rolledDice",
     holeId: hole.holeId,
-    ...(selectedAttackDamageRiderProcedureRefs === undefined
-      ? {}
-      : { selectedAttackDamageRiderProcedureRefs }),
     ...(attackDamageAbilityModifierChoice === undefined
       ? {}
       : { attackDamageAbilityModifierChoice }),

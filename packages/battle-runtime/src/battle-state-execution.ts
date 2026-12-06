@@ -1041,6 +1041,11 @@ export type BattleAttackHitAfterDamage = {
   readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
   /** The creatures the uses ordered before the damage moved or pushed. */
   readonly relocatedCreatureIds: readonly CombatantId[];
+  /**
+   * The uses the hit offered to join its damage (Sneak Attack's dice), whose
+   * decisions stay among the hit's fills.
+   */
+  readonly damageUseRefs: readonly BattleProcedureExecutionRef[];
 };
 
 /** The hit's work for after its damage, once the damage it dealt is known. */
@@ -8369,7 +8374,6 @@ export type BattleRolledDiceFill = {
   readonly kind: "rolledDice";
   readonly holeId: BattleHoleId;
   readonly value: readonly [RolledDiceGroup, ...RolledDiceGroup[]];
-  readonly selectedAttackDamageRiderProcedureRefs?: readonly BattleProcedureExecutionRef[];
   readonly cunningStrikeOption?: BattleCunningStrikeOptionSelection;
   readonly weaponDamageDiceRollChoice?: WeaponDamageDiceRollChoiceFill;
   readonly attackDamageDieFloorChoice?: AttackDamageDieFloorChoiceFill;

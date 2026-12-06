@@ -1,4 +1,7 @@
-import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
+import {
+  battleResolutionHolesForTest,
+  withAttackDamageUseDecisions,
+} from "./battle-runtime.test-support.ts";
 import {
   unitId as parseSharedUnitId,
   type UnitId,
@@ -960,7 +963,7 @@ function createRuleCoreFeatureDriver(
       readonly rollMode?: AttackRollMode;
       readonly activatedOngoingFeatureProcedureRef?: BattleProcedureExecutionRef;
       readonly useMissToHitReplacement?: true;
-      readonly selectedAttackDamageRiderProcedureRefs?: readonly BattleProcedureExecutionRef[];
+      readonly takenAttackDamageUseRefs?: readonly BattleProcedureExecutionRef[];
       readonly weaponDamageDiceRollChoice?: Extract<
         BattleFill,
         { readonly kind: "rolledDice" }
@@ -1018,29 +1021,34 @@ function createRuleCoreFeatureDriver(
               missToHitReplacementProcedureRef,
             }),
       };
-      const damage = requireHole(
-        resolveBattleSubject({
+      const decided = withAttackDamageUseDecisions(
+        {
           state: input.state,
           subject,
           fills: [
             attackTargetFill(target, subject.actorId, targetId),
             attackRollFill(attackRoll, rollValue),
           ],
-        }),
-        "rolledDice",
+        },
+        [
+          ...(input.takenAttackDamageUseRefs ?? []),
+          // A weapon damage dice roll choice is a use taken at the hit.
+          ...(input.weaponDamageDiceRollChoice === undefined
+            ? []
+            : [input.weaponDamageDiceRollChoice.procedureRef]),
+        ],
       );
+      const damage = requireHole(decided.result, "rolledDice");
       const result = resolveBattleSubject({
         state: input.state,
         subject,
         fills: [
-          attackTargetFill(target, subject.actorId, targetId),
-          attackRollFill(attackRoll, rollValue),
+          ...decided.fills,
           damageRollFillWithGroups(
             damage,
-            input.selectedAttackDamageRiderProcedureRefs === undefined
+            input.takenAttackDamageUseRefs === undefined
               ? (input.damageGroups ?? [[input.damageRoll]])
               : [[input.damageRoll], [6]],
-            input.selectedAttackDamageRiderProcedureRefs,
             input.weaponDamageDiceRollChoice,
           ),
         ],
@@ -1164,7 +1172,7 @@ function createRuleCoreFeatureDriver(
           attackName: "Dagger",
           damageRoll: 4,
           rollMode: "advantage",
-          selectedAttackDamageRiderProcedureRefs: [
+          takenAttackDamageUseRefs: [
             requireUnitProcedureRef(state, actorId, "attackDamageRider"),
           ],
         });
@@ -2874,7 +2882,6 @@ function savingThrowOutcomeFill(
 function damageRollFillWithGroups(
   hole: Pick<BattleHole, "kind" | "holeId">,
   groups: readonly (readonly number[])[],
-  selectedAttackDamageRiderProcedureRefs?: readonly BattleProcedureExecutionRef[],
   weaponDamageDiceRollChoice?: Extract<
     BattleFill,
     { readonly kind: "rolledDice" }
@@ -2884,9 +2891,6 @@ function damageRollFillWithGroups(
   return {
     kind: "rolledDice",
     holeId: hole.holeId,
-    ...(selectedAttackDamageRiderProcedureRefs === undefined
-      ? {}
-      : { selectedAttackDamageRiderProcedureRefs }),
     ...(weaponDamageDiceRollChoice === undefined
       ? {}
       : { weaponDamageDiceRollChoice }),

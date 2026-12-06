@@ -260,7 +260,6 @@ function rolledPotionHealing(
   if (
     fill.kind !== "rolledDice" ||
     fill.holeId !== hole.holeId ||
-    fill.selectedAttackDamageRiderProcedureRefs !== undefined ||
     fill.weaponDamageDiceRollChoice !== undefined
   )
     return Result.fail("The roll does not answer this potion's healing.");

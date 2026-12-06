@@ -15,6 +15,8 @@ import {
 import {
   attackDamageDispositionFill,
   attackDamageHoleAfterHit,
+  attackDamageUseHoleAfterHit,
+  attackDamageUseDecisionFill,
   attackInitialTargetHole,
   attackRollFill,
   attackRollHoleAfterTarget,
@@ -390,7 +392,7 @@ describe("battle runtime: Hunter's Prey", () => {
     const subject = fighterAttackSubject(state, "Longsword");
     const target = attackInitialTargetHole(state, subject);
     const roll = attackRollHoleAfterTarget(state, target, subject, goblinId);
-    const damage = attackDamageHoleAfterHit(
+    const damageUse = attackDamageUseHoleAfterHit(
       state,
       target,
       roll,
@@ -398,8 +400,24 @@ describe("battle runtime: Hunter's Prey", () => {
       subject,
       goblinId,
     );
-
-    expect(damage).toMatchObject({
+    expect(damageUse).toMatchObject({
+      actorId: fighterId,
+      useRef: huntersPreyProcedureRef(session),
+    });
+    const hitFills = [
+      targetFill(target, goblinId),
+      attackRollFill(roll, { total: 15, naturalD20: 10 }),
+    ];
+    expect(
+      requireHole(
+        resolveBattleSubject({
+          state,
+          subject,
+          fills: [...hitFills, triggeredUseDecisionFill(damageUse, "use")],
+        }),
+        "rolledDice",
+      ),
+    ).toMatchObject({
       attackDamageRiders: [
         {
           attackerId: fighterId,
@@ -410,15 +428,19 @@ describe("battle runtime: Hunter's Prey", () => {
       ],
     });
 
+    const declined = [
+      ...hitFills,
+      triggeredUseDecisionFill(damageUse, "decline"),
+    ];
+    const damage = requireHole(
+      resolveBattleSubject({ state, subject, fills: declined }),
+      "rolledDice",
+    );
     const skipped = requireResolved(
       resolveBattleSubject({
         state,
         subject,
-        fills: [
-          targetFill(target, goblinId),
-          attackRollFill(roll, { total: 15, naturalD20: 10 }),
-          damageRollFillWithGroups(damage, [[1]], []),
-        ],
+        fills: [...declined, damageRollFillWithGroups(damage, [[1]])],
       }),
     );
     expect(skipped.state.combatants.get(goblinId)?.hp).toBe(2);
@@ -433,32 +455,33 @@ describe("battle runtime: Hunter's Prey", () => {
       subject,
       skeletonId,
     );
-    const secondDamage = attackDamageHoleAfterHit(
-      skipped.state,
-      secondTarget,
-      secondRoll,
-      { total: 15, naturalD20: 10 },
-      subject,
-      skeletonId,
+    const secondHitFills = [
+      targetFill(secondTarget, skeletonId),
+      attackRollFill(secondRoll, { total: 15, naturalD20: 10 }),
+      attackDamageUseDecisionFill(
+        secondRoll.holeId,
+        requireCharacterUnitProcedureRefForTest(
+          session,
+          fighterId,
+          "ranger_hunters_prey",
+        ),
+      ),
+    ];
+    const secondDamage = requireHole(
+      resolveBattleSubject({
+        state: skipped.state,
+        subject,
+        fills: secondHitFills,
+      }),
+      "rolledDice",
     );
 
     const result = resolveBattleSubject({
       state: skipped.state,
       subject,
       fills: [
-        targetFill(secondTarget, skeletonId),
-        attackRollFill(secondRoll, { total: 15, naturalD20: 10 }),
-        damageRollFillWithGroups(
-          secondDamage,
-          [[1], [1]],
-          [
-            requireCharacterUnitProcedureRefForTest(
-              session,
-              fighterId,
-              "ranger_hunters_prey",
-            ),
-          ],
-        ),
+        ...secondHitFills,
+        damageRollFillWithGroups(secondDamage, [[1], [1]]),
       ],
     });
 
@@ -3210,28 +3233,41 @@ describe("battle runtime: Hunter's Prey", () => {
       }),
       "attackRoll",
     );
+    const sneakAttackProcedureRef = requireCharacterUnitProcedureRefForTest(
+      session,
+      fighterId,
+      "rogue_sneak_attack",
+    );
+    const hordeHitFills = [
+      ...primaryFills,
+      unitFeatureDecisionFill(decision, "use"),
+      secondTargetFill,
+      attackRollFill(hordeRoll, { total: 15, naturalD20: 10 }),
+    ];
+    // The follow-up attack's hit offers Sneak Attack as a use of its own.
+    expect(
+      requireHole(
+        resolveBattleSubject({ state, subject, fills: hordeHitFills }),
+        "triggeredUseDecision",
+      ),
+    ).toMatchObject({
+      actorId: fighterId,
+      useRef: sneakAttackProcedureRef,
+      point: { attackRollHoleId: hordeRoll.holeId, outcome: "attackHit" },
+    });
+    const takenFills = [
+      ...hordeHitFills,
+      attackDamageUseDecisionFill(hordeRoll.holeId, sneakAttackProcedureRef),
+    ];
     const hordeDamage = requireHole(
-      resolveBattleSubject({
-        state,
-        subject,
-        fills: [
-          ...primaryFills,
-          unitFeatureDecisionFill(decision, "use"),
-          secondTargetFill,
-          attackRollFill(hordeRoll, { total: 15, naturalD20: 10 }),
-        ],
-      }),
+      resolveBattleSubject({ state, subject, fills: takenFills }),
       "rolledDice",
     );
     expect(hordeDamage).toMatchObject({
       attackDamageRiders: [
         {
           attackerId: fighterId,
-          procedureRef: requireCharacterUnitProcedureRefForTest(
-            session,
-            fighterId,
-            "rogue_sneak_attack",
-          ),
+          procedureRef: sneakAttackProcedureRef,
           optional: true,
         },
       ],
@@ -3242,21 +3278,8 @@ describe("battle runtime: Hunter's Prey", () => {
         state,
         subject,
         fills: [
-          ...primaryFills,
-          unitFeatureDecisionFill(decision, "use"),
-          secondTargetFill,
-          attackRollFill(hordeRoll, { total: 15, naturalD20: 10 }),
-          damageRollFillWithGroups(
-            hordeDamage,
-            [[1], [1]],
-            [
-              requireCharacterUnitProcedureRefForTest(
-                session,
-                fighterId,
-                "rogue_sneak_attack",
-              ),
-            ],
-          ),
+          ...takenFills,
+          damageRollFillWithGroups(hordeDamage, [[1], [1]]),
         ],
       }),
     );
@@ -3274,6 +3297,53 @@ describe("battle runtime: Hunter's Prey", () => {
         ),
       },
     ]);
+
+    // Declined, the follow-up damage gets no Sneak Attack dice and the
+    // once-per-turn use stays unspent.
+    const declinedFills = [
+      ...hordeHitFills,
+      attackDamageUseDecisionFill(
+        hordeRoll.holeId,
+        sneakAttackProcedureRef,
+        "decline",
+      ),
+    ];
+    const declinedDamage = requireHole(
+      resolveBattleSubject({ state, subject, fills: declinedFills }),
+      "rolledDice",
+    );
+    expect(declinedDamage).not.toHaveProperty("attackDamageRiders");
+    const declined = requireResolved(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [
+          ...declinedFills,
+          damageRollFillWithGroups(declinedDamage, [[1]]),
+        ],
+      }),
+    );
+    expect(
+      declined.state.currentTurnResources.attackDamageRidersUsedThisTurn,
+    ).toEqual([]);
+
+    // A missed follow-up attack offers no use, so a decision on one is refused.
+    expect(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [
+          ...primaryFills,
+          unitFeatureDecisionFill(decision, "use"),
+          secondTargetFill,
+          attackRollFill(hordeRoll, { total: 5, naturalD20: 2 }),
+          attackDamageUseDecisionFill(
+            hordeRoll.holeId,
+            sneakAttackProcedureRef,
+          ),
+        ],
+      }),
+    ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
   });
 
   test("Horde Breaker rejects invalid second-target fills after the original weapon attack misses", () => {

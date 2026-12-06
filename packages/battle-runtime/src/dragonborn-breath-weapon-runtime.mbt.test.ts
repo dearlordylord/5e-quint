@@ -37,7 +37,10 @@ import {
   unitId as parseSharedUnitId,
 } from "@dnd/shared/game-facts";
 import { HEROIC_INSPIRATION_REROLL_EFFECT_KIND } from "./battle-state-execution.ts";
-import { requireCharacterUnitProcedureRefForTest } from "./battle-runtime.test-support.ts";
+import {
+  requireCharacterUnitProcedureRefForTest,
+  withAttackDamageUseDecisions,
+} from "./battle-runtime.test-support.ts";
 // KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS BATTLE.FEATURE.MARKED_SECONDARY_DAMAGE
 // UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt unit-feature.marked-secondary-damage
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.attack-action-area-save-damage-replacement
@@ -587,10 +590,21 @@ describe("Dragonborn Breath Weapon runtime", () => {
         requireResultHole(apply([target]), "attackRoll"),
         { naturalD20: 20, total: 23 },
       );
-      const primaryDice = requireResultHole(apply([target, hit]), "rolledDice");
+      const decided = withAttackDamageUseDecisions(
+        { state, subject, fills: [target, hit] },
+        cunning
+          ? [
+              requireCharacterUnitProcedureRefForTest(
+                session,
+                spellCasterId,
+                "rogue_sneak_attack",
+              ),
+            ]
+          : [],
+      );
+      const primaryDice = requireResultHole(decided.result, "rolledDice");
       const primary = [
-        target,
-        hit,
+        ...decided.fills,
         damageRollFillWithGroups(
           primaryDice,
           cunning
@@ -605,15 +619,6 @@ describe("Dragonborn Breath Weapon runtime", () => {
                   [2, 2],
                 ]
               : [[2, 2]],
-          cunning
-            ? [
-                requireCharacterUnitProcedureRefForTest(
-                  session,
-                  spellCasterId,
-                  "rogue_sneak_attack",
-                ),
-              ]
-            : undefined,
           undefined,
           cunning
             ? {

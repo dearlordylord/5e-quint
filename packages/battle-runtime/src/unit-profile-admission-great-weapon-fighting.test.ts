@@ -111,7 +111,7 @@ describe("L3-FOLLOWUP-GREAT-WEAPON-FIGHTING-RUNTIME deterministic profile slice"
       state,
       attackName: "Greataxe",
       damageGroups: [[1]],
-      attackDamageDieFloorChoice: { selection: "apply" },
+      attackDamageDieFloorChoice: { dice: [["apply"]] },
     });
 
     expect(resolved).toMatchObject({
@@ -144,7 +144,7 @@ describe("L3-FOLLOWUP-GREAT-WEAPON-FIGHTING-RUNTIME deterministic profile slice"
           procedureRef: battleProcedureExecutionRefForTest(
             "foreign-great-weapon-fighting-procedure",
           ),
-          selection: "apply",
+          dice: [["apply"]],
         },
       }),
     ).toMatchObject({
@@ -171,7 +171,7 @@ describe("L3-FOLLOWUP-GREAT-WEAPON-FIGHTING-RUNTIME deterministic profile slice"
         state,
         attackName: "Greatsword",
         damageGroups: [[1, 2]],
-        attackDamageDieFloorChoice: { selection: "apply" },
+        attackDamageDieFloorChoice: { dice: [["apply", "apply"]] },
       }),
     ).toMatchObject({
       tag: "resolved",
@@ -200,7 +200,7 @@ describe("L3-FOLLOWUP-GREAT-WEAPON-FIGHTING-RUNTIME deterministic profile slice"
         state,
         attackName: "Greatsword",
         damageGroups: [[1, 2]],
-        attackDamageDieFloorChoice: { selection: "decline" },
+        attackDamageDieFloorChoice: { dice: [["decline", "decline"]] },
       }),
     ).toMatchObject({
       tag: "resolved",
@@ -208,6 +208,119 @@ describe("L3-FOLLOWUP-GREAT-WEAPON-FIGHTING-RUNTIME deterministic profile slice"
         combatants: [
           { combatantId: spellCasterId },
           { combatantId: spellTargetId, hp: 9 },
+        ],
+      },
+    });
+  });
+
+  test("Great Weapon Fighting is chosen die by die: one die treated as a 3, the other kept", () => {
+    const attack =
+      zeroAbilityWeaponAttackWithSyntheticMastery("weapon_greatsword");
+    const state = greatWeaponFightingBattle({
+      attack,
+      selectedLoadout: mainWeaponLoadout(
+        parseSharedUnitId("weapon_greatsword"),
+        "two_handed",
+      ),
+    });
+
+    // "You can treat any 1 or 2 on a damage die as a 3": [1, 2] becomes [3, 2].
+    expect(
+      resolveWeaponHit({
+        state,
+        attackName: "Greatsword",
+        damageGroups: [[1, 2]],
+        attackDamageDieFloorChoice: { dice: [["apply", "decline"]] },
+      }),
+    ).toMatchObject({
+      tag: "resolved",
+      snapshot: {
+        combatants: [
+          { combatantId: spellCasterId },
+          { combatantId: spellTargetId, hp: 7 },
+        ],
+      },
+    });
+  });
+
+  test("Great Weapon Fighting refuses the floor on a die showing 3 or more, and a choice that skips a die", () => {
+    const attack =
+      zeroAbilityWeaponAttackWithSyntheticMastery("weapon_greatsword");
+    const state = greatWeaponFightingBattle({
+      attack,
+      selectedLoadout: mainWeaponLoadout(
+        parseSharedUnitId("weapon_greatsword"),
+        "two_handed",
+      ),
+    });
+
+    expect(
+      resolveWeaponHit({
+        state,
+        attackName: "Greatsword",
+        damageGroups: [[1, 3]],
+        attackDamageDieFloorChoice: { dice: [["apply", "apply"]] },
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      reason: "invalidFill",
+      message:
+        "Attack damage die floor applies only to a damage die showing 1 or 2.",
+    });
+    expect(
+      resolveWeaponHit({
+        state,
+        attackName: "Greatsword",
+        damageGroups: [[1, 2]],
+        attackDamageDieFloorChoice: { dice: [["apply"]] },
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      reason: "invalidFill",
+      message:
+        "Attack damage die floor choice must select for each rolled damage die.",
+    });
+  });
+
+  test("Great Weapon Fighting floors no die that takes damage away (Reduce's 1d4 less)", () => {
+    const attack = zeroAbilityWeaponAttack("weapon_greataxe");
+    const state = withAttackerReduced(
+      greatWeaponFightingBattle({
+        attack,
+        selectedLoadout: mainWeaponLoadout(
+          parseSharedUnitId("weapon_greataxe"),
+          "two_handed",
+        ),
+      }),
+    );
+
+    expect(
+      resolveWeaponHit({
+        state,
+        attackName: "Greataxe",
+        damageGroups: [[1], [1]],
+        attackDamageDieFloorChoice: { dice: [["apply"], ["apply"]] },
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      reason: "invalidFill",
+      message:
+        "Attack damage die floor applies only to a die that adds to the damage.",
+    });
+    // The Greataxe's 1 is treated as a 3; Reduce's 1 takes 1 away: 2 damage.
+    expect(
+      resolveWeaponHit({
+        state,
+        attackName: "Greataxe",
+        damageGroups: [[1], [1]],
+        attackDamageDieFloorChoice: { dice: [["apply"], ["decline"]] },
+      }),
+    ).toMatchObject({
+      tag: "resolved",
+      snapshot: {
+        combatants: [
+          { combatantId: spellCasterId },
+          { combatantId: spellTargetId, hp: 10 },
         ],
       },
     });
@@ -228,7 +341,7 @@ describe("L3-FOLLOWUP-GREAT-WEAPON-FIGHTING-RUNTIME deterministic profile slice"
         state,
         attackName: "Longsword",
         damageGroups: [[1]],
-        attackDamageDieFloorChoice: { selection: "apply" },
+        attackDamageDieFloorChoice: { dice: [["apply"]] },
       }),
     ).toMatchObject({
       tag: "resolved",
@@ -327,7 +440,7 @@ describe("L3-FOLLOWUP-GREAT-WEAPON-FIGHTING-RUNTIME deterministic profile slice"
         state,
         attackName: "Spear",
         damageGroups: [[1]],
-        attackDamageDieFloorChoice: { selection: "apply" },
+        attackDamageDieFloorChoice: { dice: [["apply"]] },
       }),
     ).toMatchObject({ tag: "resolved" });
     expect(
@@ -400,12 +513,12 @@ function resolveWeaponHit(input: {
     readonly procedureRef?: ReturnType<
       typeof battleProcedureExecutionRefForTest
     >;
-    readonly selection: NonNullable<
+    readonly dice: NonNullable<
       Extract<
         BattleFill,
         { readonly kind: "rolledDice" }
       >["attackDamageDieFloorChoice"]
-    >["selection"];
+    >["dice"];
   };
 }) {
   const subject = {
@@ -473,7 +586,6 @@ function resolveWeaponHit(input: {
         damage,
         input.damageGroups,
         undefined,
-        undefined,
         input.attackDamageDieFloorChoice === undefined
           ? undefined
           : {
@@ -484,10 +596,40 @@ function resolveWeaponHit(input: {
                   spellCasterId,
                   greatWeaponFightingUnitId,
                 ),
-              selection: input.attackDamageDieFloorChoice.selection,
+              dice: input.attackDamageDieFloorChoice.dice,
             },
       ),
     ],
+  });
+}
+
+function withAttackerReduced(
+  session: BattleRuntimeSession,
+): BattleRuntimeSession {
+  const allocated = battleStateWithAllocatedEffectOccurrencesForTest({
+    state: session.state,
+    occurrences: [
+      {
+        kind: "activeEffect",
+        ownerId: spellCasterId,
+        effect: {
+          kind: "spellCreatureSizeChange",
+          sourceProcedureRef: battleProcedureExecutionRefForTest(
+            "injected-reduce-size-change",
+          ),
+          sourceCombatantId: spellCasterId,
+          direction: "decrease",
+          expiresAt: {
+            kind: "duration",
+            durationTicks: elapsedTimeTicks(10),
+          },
+        },
+      },
+    ],
+  });
+  return battleRuntimeSessionForTest({
+    ...session,
+    state: allocated.state,
   });
 }
 
@@ -555,7 +697,7 @@ defineSelectedIdentityReplayWitness({
               state,
               attackName: "Greatsword",
               damageGroups: [[1, 2]],
-              attackDamageDieFloorChoice: { selection: "apply" },
+              attackDamageDieFloorChoice: { dice: [["apply", "apply"]] },
             });
             if (resolved.tag !== "resolved") {
               throw new Error(
