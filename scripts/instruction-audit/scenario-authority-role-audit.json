@@ -711,5 +711,14 @@
     "Current catalogue role does not establish whether an ablation worker opened the file; actual exposure remains in the frozen transcript receipts.",
     "No canonical data, admission approval, runtime reader, retained history or product acceptance gate changed."
   ],
-  "diagnostic": "Goblin tracer prose specifies theater of mind while its retained purpose calls it an open-grid path. This is a semantic review question, not a schema/hash failure or proved RAW defect; no source silently rewritten."
+  "diagnostic": "Goblin tracer prose specifies theater of mind while its retained purpose calls it an open-grid path. This is a semantic review question, not a schema/hash failure or proved RAW defect; no source silently rewritten.",
+  "setupTestIdentityCorrection": {
+    "candidateBefore": "43a57fcb2",
+    "owner": "scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts",
+    "oldTitle": "retains the four-way scenario's tactical and interactive setup",
+    "actualScenarioId": "synthetic-beacon-eight-round-defense",
+    "change": "Derive the test title and both evaluated fixture paths from one local scenario id. Actual fixture paths and all behavior/assertions are unchanged.",
+    "qualification": "This test body is beacon setup evidence, not four-way crank execution evidence. Before formatting, literal-substitution normalization against the prior committed whole test module was byte-identical; after formatting, parsed TypeScript syntax trees (kinds, literal/identifier text, operators and ordered children, ignoring trivia/trailing commas) are identical after resolving the same title/path substitutions. Focused ESLint passed; unchanged 120-second behavioral case was not rerun for a title/path-constant edit. No scenario authority, registry, raw expectation or runtime behavior changed.",
+    "priorModuleSha256": "4ccc9f8a3079e77f2fea04af814653d933479bb3b831985b151915b5fc5eabf9"
+  }
 }

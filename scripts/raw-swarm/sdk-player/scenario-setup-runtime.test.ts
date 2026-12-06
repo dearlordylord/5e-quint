@@ -3016,24 +3016,20 @@ describe("scenario setup public-SDK boundary", () => {
     ]);
   }, 120_000);
 
-  test("retains the four-way scenario's tactical and interactive setup", async () => {
+  const beaconDefenseScenarioId = "synthetic-beacon-eight-round-defense";
+
+  test(`retains ${beaconDefenseScenarioId} setup`, async () => {
     const scenarioDirectory = resolve(
       repoRoot,
       "scripts/raw-swarm/sdk-player/scenarios",
     );
     const characters = await evaluateScenarioCharacters(
-      resolve(
-        scenarioDirectory,
-        "synthetic-beacon-eight-round-defense.characters.ts",
-      ),
+      resolve(scenarioDirectory, `${beaconDefenseScenarioId}.characters.ts`),
     );
     expect(characters.tag).toBe("ready");
     if (characters.tag !== "ready") return;
     const result = await evaluateScenarioSetup(
-      resolve(
-        scenarioDirectory,
-        "synthetic-beacon-eight-round-defense.setup.ts",
-      ),
+      resolve(scenarioDirectory, `${beaconDefenseScenarioId}.setup.ts`),
       characters.characterSheets,
     );
     expect(result).toMatchObject({
