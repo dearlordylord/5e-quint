@@ -708,7 +708,8 @@ decisions and one disclosure binding). The [constant-relocation witness](format-
 repairs only that disclosure binding after reconstructing the prior repository
 bytes exactly; the other three rate/window owners are unchanged. Its five
 existing policy tests pass. The remaining8,138surface findings stay open;
-their baseline attribution is not established, and unrelated review hashes
+the [matched base/head attribution](plugin-fast-gate-baseline-attribution.json)
+now proves identical issue objects and observed nodes; unrelated review hashes
 were not renewed. Focused compatibility tests do not establish publication
 readiness or final audit completion.
 

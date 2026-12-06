@@ -91,7 +91,7 @@
     "quality": "Remove6900bytes, preserve previous independent static artifact through pinned Git source, replace it with an actual fresh review of exact changed bytes; no historical evidence relabeling."
   },
   "savingThrowSchemaRepair": {
-    "acceptedRequirement": "Current hole fillSchema must admit only its requested input shape; original Skill lines50–52.",
+    "acceptedRequirement": "Current hole fillSchema must admit only its requested input shape; original Skill lines50\u201352.",
     "oldGap": "Explicit singleTarget and targetList save holes advertised a generic value union including area, while runtime already rejected area for those branches. No backend admission hole.",
     "mechanism": [
       "packages/mcp/src/chatgpt/battle-saving-throw-input-schema.ts:requestedSavingThrowValue",
@@ -142,5 +142,9 @@
       "disclosureChildRepair": "format-constant-disclosure-binding-repair.json",
       "remainingSurfaceQualification": "OPEN; no acceptance gate weakened or unrelated schema review signed off. Baseline attribution of remaining8138 findings not established."
     }
+  },
+  "laterBaselineAttribution": {
+    "receipt": "plugin-fast-gate-baseline-attribution.json",
+    "status": "8138current findings match base825, including observed nodes/digests; gate still fails; no unrelated reviews refreshed"
   }
 }
