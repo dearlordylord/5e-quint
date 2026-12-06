@@ -632,8 +632,12 @@
       "qualification": "Unit/StatBlock authored roles do not imply runtime participants, provenance or executable state."
     },
     "rules-authority": {
-      "disposition": "Remove duplicated RAW/assumptions direction; local corpus, root RAW requirement and ASSUMPTIONS.md remain owners.",
-      "owners": ["CLAUDE.md", "ASSUMPTIONS.md", ".references/srd-5.2.1/"],
+      "disposition": "Remove duplicated RAW/assumptions direction; the local corpus, concise architecture rules authority and ASSUMPTIONS.md remain owners. The pruned minimal root owns no RAW policy.",
+      "owners": [
+        "ARCHITECTURE.md#rules-and-proof-authority",
+        "ASSUMPTIONS.md",
+        ".references/srd-5.2.1/"
+      ],
       "closed": false,
       "qualification": "No universal rule traceability checker demonstrated."
     },
@@ -649,8 +653,12 @@
       "qualification": "Existing provenance/schema/publication gates cover named artifacts, not universal protected-expression or license review."
     },
     "identity": {
-      "disposition": "Remove duplicated identity-dispatch directions in favor of root constraint and battle support-profile owner.",
-      "owners": ["CLAUDE.md", "packages/battle-runtime/README.md"],
+      "disposition": "Remove duplicated identity-dispatch directions in favor of the existing scoped executable selector check and battle package execution owner. The pruned minimal root owns no identity policy.",
+      "owners": [
+        "scripts/check-authored-id-dispatch-boundary.cjs",
+        "packages/battle-runtime/README.md",
+        "scripts/instruction-audit/obligations.json:authored-identity-dispatch-selector"
+      ],
       "closed": false,
       "qualification": "Existing selector checks and profiles are scoped; no universal semantic identity-dispatch proof."
     },
@@ -705,7 +713,7 @@
         "scripts/eslint-rules/workspace-import-direction-policy.json",
         "scripts/instruction-audit/workspace-import-direction-enforcement.json"
       ],
-      "qualification": "14 internal packages,43 allowed direct edges; actual old-off/new-on control rejects battle\u2192creation. Includes current shared-algebras\u2192Surface dependency rather than inventing a false total rank. Broader semantic and indirect dependency obligations remain open.",
+      "qualification": "14 internal packages,43 allowed direct edges; actual old-off/new-on control rejects battle→creation. Includes current shared-algebras→Surface dependency rather than inventing a false total rank. Broader semantic and indirect dependency obligations remain open.",
       "closed": false
     },
     "oracle": {
@@ -795,7 +803,6 @@
       "owners": [
         "ARCHITECTURE.md#rules-and-proof-authority",
         "ASSUMPTIONS.md",
-        "CLAUDE.md",
         "packages/battle-runtime/README.md"
       ],
       "closed": false,
@@ -825,7 +832,7 @@
   },
   "limits": [
     "Complete source disposition is editorial reconciliation, not implementation of unresolved mechanical parents.",
-    "Both prior cohorts chose exact C. The concise residual architecture and 2052-byte root have no independent empirical qualification; final retained-text experiment remains open.",
+    "Both prior cohorts chose exact C. The root now matches tested C at 63 bytes; the concise residual architecture has no independent empirical qualification and the complete retained instruction set remains unqualified.",
     "No gameplay, publication data, acceptance gate or package API changed. Existing witness sources are inspected, not reported as newly executed. Direct dependency lint has its separate actual 100-test qualification and negative control."
   ],
   "sourceCoverage": {
@@ -845,5 +852,16 @@
       "architecture": "Direct dependency check is scoped separately from semantic ownership. Surviving licensing, canonical-owner, caller/table and proof-origin contracts retain explicit owners. Live incoming content/runtime/spatial anchors preserved.",
       "quality": "No extra runtime API, parallel registry, check stage or implementation-mirroring test added; existing witness tests inspected without claiming a new run."
     }
+  },
+  "postRootPruneOwnerCorrection": {
+    "candidateBefore": "65c1da2198d3899e1f97387355d3b613cc2e4d7a",
+    "cause": "Root reduced to exact tested C, invalidating former root policy/exception destination links.",
+    "changes": "Link recognized identity dispatch enforcement to its actual executable checker and battle execution owner; remove stale root policy destinations from three source dispositions.",
+    "qualification": "No newly enforced semantic rule, changed exemption, runtime behavior or universal identity-flow proof. Existing scoped obligation remains partial. This repairs destination accuracy, not the unresolved parent requirement.",
+    "checks": [
+      "pnpm check:markdown-links",
+      "node --test scripts/instruction-audit/migration-ledger.test.mjs",
+      "git diff --check"
+    ]
   }
 }

@@ -21,8 +21,9 @@ public/private authoring policy.
 [Surface types](packages/surface/src/surface/types.ts) own authored Unit and
 Stat Block records. Authored content, provenance, runtime execution facts and
 presentation remain separate responsibilities. Production execution dispatches
-on typed support/procedure facts; the [root identity constraint](CLAUDE.md)
-owns exceptions for authored identity.
+on typed support/procedure facts. The [identity boundary check](scripts/check-authored-id-dispatch-boundary.cjs)
+rejects recognized identity selectors and owns its explicit exceptions;
+[battle runtime](packages/battle-runtime/README.md) owns execution boundaries.
 
 ## Runtime Boundaries
 

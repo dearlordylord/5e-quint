@@ -688,3 +688,10 @@ engineering obligations,117 completed authored source passes and123 pending.
 Thirty removed projections have completed source passes; five retain semantic
 subclaims. Full retained-text qualification, final paired check cost, reviewer
 convergence and task-wide qualification remain open.
+
+The main architecture's old root-policy link is corrected after root pruning.
+Its [identity checker](../check-authored-id-dispatch-boundary.cjs) owns recognized
+selectors and explicit exemptions; battle runtime owns its execution boundary.
+The main-architecture receipt no longer names the63-byte root as a RAW or identity
+policy destination. This closes a misleading crosswalk, not universal semantic
+identity flow or RAW-traceability enforcement.
