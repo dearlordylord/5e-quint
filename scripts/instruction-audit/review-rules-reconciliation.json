@@ -25,7 +25,7 @@
       "subclaims": [
         {
           "classification": "mechanically-enforceable",
-          "disposition": "RAW traceability remains an open root parent; specific provenance combinations are rejected by Surface schemas."
+          "disposition": "Historical checkpoint: RAW traceability was retained in root. Current root is the exact frozen C text; provenance combinations have scoped Surface checks, while broader RAW traceability remains an open engineering concern, not retained root prose."
         },
         {
           "classification": "irreducible-judgment",
@@ -39,7 +39,7 @@
       "subclaims": [
         {
           "classification": "mechanically-enforceable",
-          "disposition": "Authored identity parent stays in root; authored-identity-selector obligation covers its declared concrete selector population."
+          "disposition": "Historical checkpoint: authored identity was retained in root. Current editorial disposition is root-residual-dispositions.json; authored-identity-dispatch-selector in obligations.json covers only its declared selector population."
         },
         {
           "classification": "irreducible-judgment",
@@ -91,7 +91,7 @@
       "subclaims": [
         {
           "classification": "mechanically-enforceable",
-          "disposition": "explicit-any and implicit-any obligations already qualified; parse-once/unknown/narrow-output parents remain in root."
+          "disposition": "explicit-any and implicit-any have scoped executable owners. Current root is frozen C; parse-once, internal unknown and narrow-output engineering remain open in root-residual-dispositions.json (root-cb0acba1ac70e90c, root-89338204ed65bd42, root-7d55a40ee8380c3d). The former retained-root disposition is historical."
         },
         {
           "classification": "irreducible-judgment",
@@ -105,7 +105,7 @@
       "subclaims": [
         {
           "classification": "mechanically-enforceable",
-          "disposition": "shared-fixed-values is qualified within its stated selector; root retains its wider parent and exhaustive Match policy."
+          "disposition": "shared-fixed-values is qualified only within its stated selector. Wider fixed-value design and exhaustive Match requirements are not current root text; see root-residual-dispositions.json (root-e6a444eb7f59b83b, root-b1d5e5d5264ab818) and the scoped no-default obligation for actual enforcement limits."
         },
         {
           "classification": "irreducible-judgment",
@@ -137,7 +137,7 @@
       "subclaims": [
         {
           "classification": "mechanically-enforceable",
-          "disposition": "Typed ordinary-failure requirement remains in root; concrete result schemas are checked by existing compiler and boundary tests."
+          "disposition": "Historical checkpoint: typed ordinary failures were retained in root. Current root is frozen C; concrete result schemas have compiler/boundary checks, while root-residual-dispositions.json root-60726132f4c45574 records the open broader engineering contract."
         },
         {
           "classification": "irreducible-judgment",
@@ -385,7 +385,7 @@
   ],
   "currentPhysicalResidual": {
     "path": ".claude/review-rules.md",
-    "bytes": 547,
+    "bytes": 496,
     "requirementItems": 3,
     "status": "Still present; three unresolved mechanical parents differ from tested C. Conditional-assignment syntax is ordinary-lint-owned; its bounded extension and28 probes are recorded in obligations.json. MCP context accounting moved to ordinary tests and existing Quality invocation; see tool-context-mandatory-accounting.json. Independent validation owners and the actual MCP fail-fast repair are recorded in obligations.json#independent-boundary-validation."
   }

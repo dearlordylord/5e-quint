@@ -1,8 +1,7 @@
 # Code Review Rules
 
-Unresolved mechanical obligations from the audit remain below. Root requirements
-are owned by `CLAUDE.md`; [source dispositions](../scripts/instruction-audit/review-rules-reconciliation.json)
-record qualified scopes and open parents.
+Unresolved audit requirements remain below. [Source dispositions](../scripts/instruction-audit/review-rules-reconciliation.json)
+record executable owners and open engineering limits.
 
 - Map changed reducer semantics to the owning obligation, QNT core and parity witness.
 - Every `as T` needs a locally correct explanation of why a parser, guard,

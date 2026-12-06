@@ -142,14 +142,17 @@ explains the exact +132-byte, one-file API delta; reversing those four edits
 reconstructs the entire previously reviewed bundle. The manifest is updated
 without weakening the guard. The full public deterministic rerun passed locally:
 301 + 497 tests across 7 + 37 files. QNT proofs also passed on d82. The
-published Raw Swarm run remains failed until the corrected commit runs in CI.
+published d82 Raw Swarm run was failed at that checkpoint. Later published
+5e94b8dc6 completed Raw Swarm successfully (run47700269669); this is historical
+evidence, not final-head qualification.
 
 The [creation architecture graph](creation-architecture-graph-reconciliation.json)
 is removed after locating its labels, table fields, edges and boundary notes.
 Typed/implementation descriptions and stale throw/signature claims defer to
 existing owners; existing atomicity/replacement controls are reused. Broader
 identity, downstream projection and duplicate-state policies remain in the
-package README/root and are not claimed universally enforced.
+package README and root-residual-dispositions.json; they are not current root
+instructions and are not claimed universally enforced.
 
 The [battle graph ledger](battle-architecture-graph-reconciliation.json) maps its
 procedure/route ownership, graph labels, scoped implementation snapshots and
