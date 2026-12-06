@@ -1030,7 +1030,13 @@ function createRuleCoreFeatureDriver(
             attackRollFill(attackRoll, rollValue),
           ],
         },
-        input.takenAttackDamageUseRefs,
+        [
+          ...(input.takenAttackDamageUseRefs ?? []),
+          // A weapon damage dice roll choice is a use taken at the hit.
+          ...(input.weaponDamageDiceRollChoice === undefined
+            ? []
+            : [input.weaponDamageDiceRollChoice.procedureRef]),
+        ],
       );
       const damage = requireHole(decided.result, "rolledDice");
       const result = resolveBattleSubject({

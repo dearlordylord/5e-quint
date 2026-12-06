@@ -147,7 +147,7 @@ function candidateDiceInstructions(hole: BattleHole): readonly string[] {
   )
     return [];
   return [
-    "If selecting the offered weapon damage dice-roll choice, supply its two candidate rolls and selected candidate together. The extra candidate rolls apply to the base weapon component; return the selected candidate as that component's value group and retain both candidates' actual faces.",
+    "The weapon damage dice-roll choice was taken at the hit, so supply its two candidate rolls and selected candidate together. The extra candidate rolls apply to the base weapon component; return the selected candidate as that component's value group and retain both candidates' actual faces.",
   ];
 }
 

@@ -2311,6 +2311,7 @@ function resolveSelectedAttackBeforeDamage<
     subject: input.subject,
     fillSet,
     damageRiders: eligibleDamageRiders,
+    weaponDamageDiceRollChoices: eligibleDamageDiceChoiceUnitIds,
   });
   if (hitUses.tag === "invalid") {
     return invalidResult(input.state, "invalidFill", hitUses.message);
@@ -2319,6 +2320,7 @@ function resolveSelectedAttackBeforeDamage<
     return needsHolesResult(attackRolledState, input.subject, hitUses.holes);
   }
   const hitDamageRiders = hitUses.damageRiders;
+  const hitWeaponDamageDiceRollChoices = hitUses.weaponDamageDiceRollChoices;
   const eligibleCunningStrikeDamageOptions = hit
     ? eligibleCunningStrikeContexts({
         state: attackRolledState,
@@ -2733,7 +2735,7 @@ function resolveSelectedAttackBeforeDamage<
             attackRolledState.combatants.get(attackerId),
             attack,
           ),
-          eligibleDamageDiceChoiceUnitIds,
+          hitWeaponDamageDiceRollChoices,
           eligibleDamageDieFloorChoiceUnitIds,
           cunningStrikeDamageRollOptions(eligibleCunningStrikeDamageOptions),
         ),
@@ -2788,7 +2790,7 @@ function resolveSelectedAttackBeforeDamage<
         attackRolledState.combatants.get(attackerId),
         attack,
       ),
-      eligibleDamageDiceChoiceUnitIds,
+      hitWeaponDamageDiceRollChoices,
       eligibleDamageDieFloorChoiceUnitIds,
       eligibleCunningStrikeDamageOptions,
     );
@@ -5874,6 +5876,8 @@ function resolveHordeBreakerHitUsesAndMiss(
     fills: input.fillSet.triggeredUseFills,
     followUpAttacks: [],
     damageRiders: stage.riders.eligible,
+    // A follow-up attack's damage takes no weapon damage dice roll choice.
+    weaponDamageDiceRollChoices: [],
   });
   if (hitUses.tag === "invalid") {
     return {

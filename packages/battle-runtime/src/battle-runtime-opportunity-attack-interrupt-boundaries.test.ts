@@ -1,6 +1,7 @@
 import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import {
+  attackDamageUseDecisionFill,
   battleResolutionHolesForTest,
   withHitOrder,
 } from "./battle-runtime.test-support.ts";
@@ -724,11 +725,21 @@ describe("battle runtime: Opportunity Attack interrupt boundaries", () => {
       total: 30,
       naturalD20: 15,
     });
+    const procedureRef = requireCharacterUnitProcedureRefForTest(
+      session,
+      fighterId,
+      savageAttackerUnitId,
+    );
+    // Savage Attacker is a use the hit offers, taken before the damage roll.
+    const takeSavageAttacker = attackDamageUseDecisionFill(
+      retaliation.attackRoll.holeId,
+      procedureRef,
+    );
     const damage = requireHole(
       resolveBattleSubject({
         state: retaliation.state,
         subject: retaliation.subject,
-        fills: [attack],
+        fills: [attack, takeSavageAttacker],
       }),
       "rolledDice",
     );
@@ -736,11 +747,6 @@ describe("battle runtime: Opportunity Attack interrupt boundaries", () => {
       throw new Error("Expected Savage Attacker weapon-dice choice refs.");
     }
     expect(damage.weaponDamageDiceRollChoiceProcedureRefs).toHaveLength(1);
-    const procedureRef = requireCharacterUnitProcedureRefForTest(
-      session,
-      fighterId,
-      savageAttackerUnitId,
-    );
     const selectedDamage = {
       ...damageRollFillWithGroups(damage, [[8]]),
       weaponDamageDiceRollChoice: {
@@ -757,13 +763,14 @@ describe("battle runtime: Opportunity Attack interrupt boundaries", () => {
       subject: retaliation.subject,
       fills: [
         attack,
+        takeSavageAttacker,
         selectedDamage,
         attackDamageDispositionFill(
           requireHole(
             resolveBattleSubject({
               state: retaliation.state,
               subject: retaliation.subject,
-              fills: [attack, selectedDamage],
+              fills: [attack, takeSavageAttacker, selectedDamage],
             }),
             "attackDamageDisposition",
           ),

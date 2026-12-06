@@ -94,6 +94,7 @@ import {
   attackSubject,
   attackTargetFill,
   areaSavingThrowOutcomeFill,
+  attackDamageUsesDecided,
   battleFromSheets,
   battleSessionFromSheets,
   battleProcedureExecutionRefForHole,
@@ -1054,17 +1055,17 @@ describe("level 5 SDK tracer bullets", () => {
 
     expect(save).toMatchObject({ ability: "con", targetIds: [monsterId] });
 
-    const saveFills = [
-      ...hitFills,
-      useStunningStrike,
-      savingThrowOutcomeFill(save, [
-        { targetId: monsterId, succeeded: false, withoutRoll: true },
-      ]),
-    ];
-    const damage = requireHole(
-      resolveBattleSubject({ state, subject, fills: saveFills }),
-      "rolledDice",
-    );
+    const { fills: saveFills, damage } = attackDamageUsesDecided({
+      state,
+      subject,
+      prefixFills: [
+        ...hitFills,
+        useStunningStrike,
+        savingThrowOutcomeFill(save, [
+          { targetId: monsterId, succeeded: false, withoutRoll: true },
+        ]),
+      ],
+    });
     const resolved = requireResolved(
       resolveBattleSubject({
         state,
@@ -1231,7 +1232,7 @@ describe("level 5 SDK tracer bullets", () => {
       "attackRoll",
     );
     const attackRoll = attackRollFill(roll, { total: 18, naturalD20: 13 });
-    const { use, decision, damage } = takenAttackDamageUse({
+    const { use, decisions, damage } = takenAttackDamageUse({
       state,
       subject,
       prefixFills: [targetSelection, attackRoll],
@@ -1270,7 +1271,7 @@ describe("level 5 SDK tracer bullets", () => {
     const damageFills = ordinaryAttackDamageFills({
       state,
       subject,
-      prefixFills: [targetSelection, attackRoll, decision],
+      prefixFills: [targetSelection, attackRoll, ...decisions],
       damage,
       damageDice: [[4], [6, 5]],
       cunningStrikeOption: {
@@ -4793,8 +4794,12 @@ test.each([1, 2])(
     }
     const roll = requireHole(rollFrontier, "attackRoll");
     fills.push(attackRollFill(roll, { total: 20, naturalD20: 15 }));
-    const pending = resolveBattleSubject({ state, subject, fills });
-    const damage = requireHole(pending, "rolledDice");
+    const { fills: hitFills, damage } = attackDamageUsesDecided({
+      state,
+      subject,
+      prefixFills: fills,
+    });
+    const pending = resolveBattleSubject({ state, subject, fills: hitFills });
     expect(pending.tag).toBe("needsHoles");
     if (pending.tag !== "needsHoles")
       throw new Error("Expected damage continuation.");
@@ -4807,7 +4812,7 @@ test.each([1, 2])(
       resolveBattleSubject({
         state: pending.state,
         subject,
-        fills: [...fills, damageRollFillWithGroups(damage, [[4]])],
+        fills: [...hitFills, damageRollFillWithGroups(damage, [[4]])],
       }),
     );
     expect(shot.state.combatants.get(actorId)?.ammunitionStocks).toEqual(

@@ -2,8 +2,18 @@
 
 ## 0.2.0 — unreleased
 
+- Savage Attacker's "you can roll the weapon's damage dice twice" is now a
+  use the hit offers too, decided with a `triggeredUseDecision` fill when the
+  damage's turn comes. Taken, the damage hole lists it in
+  `weaponDamageDiceRollChoiceProcedureRefs` and the damage roll fill must give
+  `weaponDamageDiceRollChoice` (both rolls and the roll chosen); declined, the
+  hole offers no choice and a fill that makes one is refused. The label of
+  every use that joins a hit's damage is now "Use with this hit's damage
+  roll". Saved battles and continuations that left the choice to the damage
+  roll fill must be migrated by hand.
+
 - An optional damage rider (Sneak Attack, Colossus Slayer) is now a use the
-  hit offers, labelled "Add extra damage dice to this hit", instead of a
+  hit offers, labelled "Use with this hit's damage roll", instead of a
   choice in the damage roll fill. It is decided with a `triggeredUseDecision`
   fill when the damage's turn comes in the hit's order, and the taken riders'
   dice join the damage roll; mandatory riders still apply on their own. The

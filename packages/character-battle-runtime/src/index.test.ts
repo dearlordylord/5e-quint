@@ -111,6 +111,7 @@ import {
 } from "@dnd/battle-runtime";
 import { spawnedCompanionFormEligibilityForSpell } from "@dnd/surface/surface/find-familiar-forms";
 import {
+  attackDamageUsesDecided,
   battleResourcePoolExecutionRefForTest,
   simultaneousEffectOrderFillInListedOrder,
   syntheticFinesseWeaponUnitId,
@@ -12510,26 +12511,19 @@ describe("Character Build battle projection", () => {
       }),
       "attackRoll",
     );
-    const damageRoll = requireHole(
-      resolveBattleSubject({
-        state: state.state,
-        subject,
-        fills: [
-          targetFill(target, targetId, [meleeReachFact]),
-          attackRollFill(attackRoll, { total: 15, naturalD20: 10 }),
-        ],
-      }),
-      "rolledDice",
-    );
+    const { fills: hitFills, damage: damageRoll } = attackDamageUsesDecided({
+      state: state.state,
+      subject,
+      prefixFills: [
+        targetFill(target, targetId, [meleeReachFact]),
+        attackRollFill(attackRoll, { total: 15, naturalD20: 10 }),
+      ],
+    });
     const hit = requireResolvedBattleSubject(
       resolveBattleSubject({
         state: state.state,
         subject,
-        fills: [
-          targetFill(target, targetId, [meleeReachFact]),
-          attackRollFill(attackRoll, { total: 15, naturalD20: 10 }),
-          rolledDiceFill(damageRoll, 1),
-        ],
+        fills: [...hitFills, rolledDiceFill(damageRoll, 1)],
       }),
     );
 
@@ -13015,26 +13009,19 @@ describe("Character Build battle projection", () => {
       }),
       "attackRoll",
     );
-    const damageRoll = requireHole(
-      resolveBattleSubject({
-        state: state.state,
-        subject,
-        fills: [
-          targetFill(target, targetId, [meleeReachFact]),
-          attackRollFill(attackRoll, { total: 15, naturalD20: 10 }),
-        ],
-      }),
-      "rolledDice",
-    );
+    const { fills: hitFills, damage: damageRoll } = attackDamageUsesDecided({
+      state: state.state,
+      subject,
+      prefixFills: [
+        targetFill(target, targetId, [meleeReachFact]),
+        attackRollFill(attackRoll, { total: 15, naturalD20: 10 }),
+      ],
+    });
     const cleaveDecision = requireHole(
       resolveBattleSubject({
         state: state.state,
         subject,
-        fills: [
-          targetFill(target, targetId, [meleeReachFact]),
-          attackRollFill(attackRoll, { total: 15, naturalD20: 10 }),
-          rolledDiceFill(damageRoll, 1),
-        ],
+        fills: [...hitFills, rolledDiceFill(damageRoll, 1)],
       }),
       "unitFeatureDecision",
     );
@@ -13458,27 +13445,20 @@ describe("Character Build battle projection", () => {
       }),
       "attackRoll",
     );
-    const damageRoll = requireHole(
-      resolveBattleSubject({
-        state: state.state,
-        subject,
-        fills: [
-          targetFill(target, targetId, [meleeReachFact]),
-          attackRollFill(attackRoll, { total: 15, naturalD20: 10 }),
-        ],
-      }),
-      "rolledDice",
-    );
+    const { fills: hitFills, damage: damageRoll } = attackDamageUsesDecided({
+      state: state.state,
+      subject,
+      prefixFills: [
+        targetFill(target, targetId, [meleeReachFact]),
+        attackRollFill(attackRoll, { total: 15, naturalD20: 10 }),
+      ],
+    });
     expect(damageRoll.label).toBe("weapon_longsword damage (1d8+3-necrotic)");
     const hit = requireResolvedBattleSubject(
       resolveBattleSubject({
         state: state.state,
         subject,
-        fills: [
-          targetFill(target, targetId, [meleeReachFact]),
-          attackRollFill(attackRoll, { total: 15, naturalD20: 10 }),
-          rolledDiceFill(damageRoll, 1),
-        ],
+        fills: [...hitFills, rolledDiceFill(damageRoll, 1)],
       }),
     );
 
@@ -13594,27 +13574,21 @@ describe("Character Build battle projection", () => {
       }),
       "attackRoll",
     );
-    const offHandDamage = requireHole(
-      resolveBattleSubject({
+    const { fills: offHandHitFills, damage: offHandDamage } =
+      attackDamageUsesDecided({
         state: afterMainAttack,
         subject: offHandSubject,
-        fills: [
+        prefixFills: [
           targetFill(offHandTarget, targetId, [offHandMeleeReachFact]),
           attackRollFill(offHandRoll, { total: 15, naturalD20: 10 }),
         ],
-      }),
-      "rolledDice",
-    );
+      });
     expect(offHandDamage.label).toBe("weapon_club damage (1d4-radiant)");
     const offHandHit = requireResolvedBattleSubject(
       resolveBattleSubject({
         state: afterMainAttack,
         subject: offHandSubject,
-        fills: [
-          targetFill(offHandTarget, targetId, [offHandMeleeReachFact]),
-          attackRollFill(offHandRoll, { total: 15, naturalD20: 10 }),
-          rolledDiceFill(offHandDamage, 4),
-        ],
+        fills: [...offHandHitFills, rolledDiceFill(offHandDamage, 4)],
       }),
     );
     expect(offHandHit.state.combatants.get(targetId)?.hp).toBe(Hp(6));

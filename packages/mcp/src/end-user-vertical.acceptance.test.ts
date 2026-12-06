@@ -234,11 +234,15 @@ describe("end-user MCP vertical", () => {
         (hole: { readonly kind: string }) => hole.kind === "attackRoll",
       ),
     ).toMatchObject({ attackBonus: 5 });
-    fillBattleSubject(root, fighterLongswordAttack, {
-      kind: "attackRoll",
-      holeId: "battle:attack:roll",
-      value: { total: 16, d20TestRoll: mcpD20TestRoll(11) },
-    });
+    declineAttackDamageUses(
+      root,
+      fighterLongswordAttack,
+      fillBattleSubject(root, fighterLongswordAttack, {
+        kind: "attackRoll",
+        holeId: "battle:attack:roll",
+        value: { total: 16, d20TestRoll: mcpD20TestRoll(11) },
+      }),
+    );
     const fighterDamage = fillBattleSubject(root, fighterLongswordAttack, {
       kind: "rolledDice",
       holeId: "battle:attack:damage-result:1d8+3-slashing",
@@ -627,11 +631,15 @@ describe("end-user MCP vertical", () => {
       holeId: "battle:attack:target",
       value: "skeleton-a",
     });
-    fillBattleSubject(root, fighterFlailAttack, {
-      kind: "attackRoll",
-      holeId: "battle:attack:roll",
-      value: { total: 18, d20TestRoll: mcpD20TestRoll(15) },
-    });
+    declineAttackDamageUses(
+      root,
+      fighterFlailAttack,
+      fillBattleSubject(root, fighterFlailAttack, {
+        kind: "attackRoll",
+        holeId: "battle:attack:roll",
+        value: { total: 18, d20TestRoll: mcpD20TestRoll(15) },
+      }),
+    );
     const afterBludgeoning = fillBattleSubject(root, fighterFlailAttack, {
       kind: "rolledDice",
       holeId: "battle:attack:damage-result:1d8+3-bludgeoning",
@@ -1439,6 +1447,35 @@ function abilityScoresFillFromHole(
     method: "standardArray",
     value,
   };
+}
+
+/**
+ * Declines each use a hit offers that joins its damage roll (the Soldier's
+ * Savage Attacker, say), and returns the result that then asks for the damage
+ * roll. A result that offers none is returned as it is.
+ */
+function declineAttackDamageUses(
+  root: ReturnType<typeof createMcpPlaySessionRoot>,
+  subject: unknown,
+  payload: ReturnType<typeof callTool>,
+): ReturnType<typeof callTool> {
+  let current = payload;
+  for (;;) {
+    const use = (current.envelope?.frontier?.holes ?? []).find(
+      (hole: { readonly kind: string; readonly label?: string }) =>
+        hole.kind === "triggeredUseDecision" &&
+        hole.label === "Use with this hit's damage roll",
+    );
+    if (use === undefined) return current;
+    current = callTool(root, "fill_battle_hole", {
+      subject,
+      fill: {
+        kind: "triggeredUseDecision",
+        holeId: use.holeId,
+        value: "decline",
+      },
+    });
+  }
 }
 
 function callTool(
@@ -2465,17 +2502,17 @@ function resolveWeaponAttack(
     value: input.targetId,
   });
   const attackRoll = requireHole(target.envelope.frontier.holes, "attackRoll");
-  const afterAttackRoll = fillBattleSubject(
+  const afterAttackRoll = declineAttackDamageUses(
     root,
     target.envelope.frontier.replaySubject,
-    {
+    fillBattleSubject(root, target.envelope.frontier.replaySubject, {
       kind: "attackRoll",
       holeId: attackRoll.holeId,
       value: {
         total: input.total,
         d20TestRoll: mcpD20TestRoll(input.naturalD20, attackRoll.rollMode),
       },
-    },
+    }),
   );
   const damage = requireHole(
     afterAttackRoll.envelope.frontier.holes,

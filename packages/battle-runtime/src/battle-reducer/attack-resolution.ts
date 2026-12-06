@@ -2156,7 +2156,8 @@ export function validateAttackDamageFill(
   spellWeaponDamageRiders: readonly SpellAttackDamageComponent[] = [],
   spellMarkedDamageRiders: readonly SpellMarkedDamageRider[] = [],
   ongoingDamageModifier = 0,
-  eligibleWeaponDamageDiceRollChoiceProcedureRefs: readonly BattleProcedureExecutionRef[] = [],
+  /** The weapon damage dice roll choices (Savage Attacker's) taken at the hit. */
+  takenWeaponDamageDiceRollChoiceProcedureRefs: readonly BattleProcedureExecutionRef[] = [],
   eligibleAttackDamageDieFloorChoiceProcedureRefs: readonly BattleProcedureExecutionRef[] = [],
   eligibleCunningStrikeContexts: readonly CunningStrikeContext[] = [],
 ): Result.Result<ResolvedAttackDamageSelection, string> {
@@ -2191,18 +2192,14 @@ export function validateAttackDamageFill(
     return Result.fail(spellDamageRerollIssue);
   }
 
-  const weaponDamageDiceRollChoice = selectedWeaponDamageDiceRollChoice(
-    eligibleWeaponDamageDiceRollChoiceProcedureRefs,
-    fill.weaponDamageDiceRollChoice,
+  const weaponDamageDiceRollChoiceResult = takenWeaponDamageDiceRollChoice(
+    fill,
+    takenWeaponDamageDiceRollChoiceProcedureRefs,
   );
-  if (
-    fill.weaponDamageDiceRollChoice !== undefined &&
-    weaponDamageDiceRollChoice === null
-  ) {
-    return Result.fail(
-      "Weapon damage dice roll choice is not eligible for this attack.",
-    );
+  if (Result.isFailure(weaponDamageDiceRollChoiceResult)) {
+    return Result.fail(weaponDamageDiceRollChoiceResult.failure);
   }
+  const weaponDamageDiceRollChoice = weaponDamageDiceRollChoiceResult.success;
   const attackDamageDieFloorChoiceIssue = validateAttackDamageDieFloorChoice(
     fill,
     eligibleAttackDamageDieFloorChoiceProcedureRefs,
@@ -2234,6 +2231,31 @@ export function validateAttackDamageFill(
         })
       : Result.fail(diceIssue);
   });
+}
+
+/**
+ * The damage roll fill's weapon damage dice roll choice: one is made exactly
+ * when its use (Savage Attacker's) was taken at the hit.
+ */
+function takenWeaponDamageDiceRollChoice(
+  fill: BattleRolledDiceFill,
+  takenProcedureRefs: readonly BattleProcedureExecutionRef[],
+): Result.Result<WeaponDamageDiceRollChoiceFill | null, string> {
+  const choice = selectedWeaponDamageDiceRollChoice(
+    takenProcedureRefs,
+    fill.weaponDamageDiceRollChoice,
+  );
+  if (fill.weaponDamageDiceRollChoice !== undefined && choice === null) {
+    return Result.fail(
+      "A weapon damage dice roll choice needs its use taken at the hit.",
+    );
+  }
+  if (takenProcedureRefs.length > 0 && choice === null) {
+    return Result.fail(
+      "A weapon damage dice roll choice taken at the hit needs its two rolls and the roll chosen.",
+    );
+  }
+  return Result.succeed(choice);
 }
 
 export function resolveFollowUpAttackDamageChoice(input: {

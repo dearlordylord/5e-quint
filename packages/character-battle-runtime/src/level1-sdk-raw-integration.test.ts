@@ -104,6 +104,7 @@ import {
   attackSubject,
   attackTargetFill,
   areaSavingThrowOutcomeFill,
+  attackDamageUsesDecided,
   battleSessionFromSheets,
   battleProcedureExecutionRefForHole,
   characterResources,
@@ -573,7 +574,7 @@ describe("level 1 SDK RAW integration", () => {
       "attackRoll",
     );
     const attackRoll = attackRollFill(roll, { total: 18, naturalD20: 13 });
-    const { use, decision, damage } = takenAttackDamageUse({
+    const { use, decisions, damage } = takenAttackDamageUse({
       state,
       subject,
       prefixFills: [targetSelection, attackRoll],
@@ -605,7 +606,7 @@ describe("level 1 SDK RAW integration", () => {
         fills: ordinaryAttackDamageFills({
           state,
           subject,
-          prefixFills: [targetSelection, attackRoll, decision],
+          prefixFills: [targetSelection, attackRoll, ...decisions],
           damage,
           damageDice: [[4], [6]],
         }),
@@ -9587,14 +9588,11 @@ function resolveOrdinaryAttackDamage(input: {
     "attackRoll",
   );
   const attackFill = attackRollFill(roll, input.attackRoll);
-  const damage = requireHole(
-    resolveBattleSubject({
-      state: input.state,
-      subject: input.subject,
-      fills: [targetFill, attackFill],
-    }),
-    "rolledDice",
-  );
+  const { fills: hitFills, damage } = attackDamageUsesDecided({
+    state: input.state,
+    subject: input.subject,
+    prefixFills: [targetFill, attackFill],
+  });
   return requireResolved(
     resolveBattleSubject({
       state: input.state,
@@ -9602,7 +9600,7 @@ function resolveOrdinaryAttackDamage(input: {
       fills: ordinaryAttackDamageFills({
         state: input.state,
         subject: input.subject,
-        prefixFills: [targetFill, attackFill],
+        prefixFills: hitFills,
         damage,
         damageDice: input.damageDice,
       }),

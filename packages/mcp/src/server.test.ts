@@ -3751,7 +3751,30 @@ describe("MCP server route", () => {
         },
       }),
     );
+    // The Soldier's Savage Attacker is offered as a use at the hit, before
+    // the damage roll.
     expect(afterAttackRoll).toMatchObject({
+      result: { tag: "needsHoles" },
+      envelope: {
+        frontier: {
+          kind: "holes",
+          holes: [
+            {
+              kind: "triggeredUseDecision",
+              label: "Use with this hit's damage roll",
+              actorId: "fighter",
+              choices: ["use", "decline"],
+            },
+          ],
+        },
+      },
+    });
+    const afterDamageUses = declineAttackDamageUsesThroughTool(
+      root,
+      fighterAttackSubject,
+      afterAttackRoll,
+    );
+    expect(afterDamageUses).toMatchObject({
       result: { tag: "needsHoles" },
       envelope: {
         frontier: {
@@ -3766,7 +3789,7 @@ describe("MCP server route", () => {
         },
       },
     });
-    expect(currentPendingBattleFills(root)?.fills).toHaveLength(2);
+    expect(currentPendingBattleFills(root)?.fills).toHaveLength(3);
 
     const afterDamage = readPayload(
       handleToolCall(root, "fill_battle_hole", {
@@ -4218,21 +4241,19 @@ describe("MCP server route", () => {
       afterTarget.envelope.frontier.replaySubject,
     );
 
-    // Sneak Attack is offered as a use at the hit, before the damage roll.
+    // Sneak Attack and the Soldier's Savage Attacker are offered as uses at
+    // the hit, before the damage roll.
+    const damageUse = {
+      kind: "triggeredUseDecision",
+      label: "Use with this hit's damage roll",
+      useRef: expect.any(String),
+      actorId: "fighter",
+      choices: ["use", "decline"],
+    };
     expect(afterAttackRoll).toMatchObject({
       result: { tag: "needsHoles" },
       envelope: {
-        frontier: {
-          kind: "holes",
-          holes: [
-            {
-              kind: "triggeredUseDecision",
-              useRef: expect.any(String),
-              actorId: "fighter",
-              choices: ["use", "decline"],
-            },
-          ],
-        },
+        frontier: { kind: "holes", holes: [damageUse, damageUse] },
       },
     });
     const sneakAttackUse = afterAttackRoll.envelope.frontier.holes[0] as {
@@ -4240,16 +4261,20 @@ describe("MCP server route", () => {
       readonly useRef: string;
     };
     const sneakAttackProcedureRef = sneakAttackUse.useRef;
-    const afterSneakAttackUse = fillBattleHoleThroughTool(
+    const afterSneakAttackUse = declineAttackDamageUsesThroughTool(
       root,
-      "fighter",
-      MCP_SYNTHETIC_FINESSE_NEEDLE_NAME,
-      {
-        kind: "triggeredUseDecision",
-        holeId: sneakAttackUse.holeId,
-        value: "use",
-      },
       afterAttackRoll.envelope.frontier.replaySubject,
+      fillBattleHoleThroughTool(
+        root,
+        "fighter",
+        MCP_SYNTHETIC_FINESSE_NEEDLE_NAME,
+        {
+          kind: "triggeredUseDecision",
+          holeId: sneakAttackUse.holeId,
+          value: "use",
+        },
+        afterAttackRoll.envelope.frontier.replaySubject,
+      ),
     );
     expect(afterSneakAttackUse).toMatchObject({
       result: { tag: "needsHoles" },
@@ -8368,16 +8393,20 @@ describe("MCP server route", () => {
       ),
     ).toMatchObject({ details: { code: "BATTLE_FILL_SUBJECT_MISMATCH" } });
 
-    const afterAttackRoll = fillBattleHoleThroughTool(
+    const afterAttackRoll = declineAttackDamageUsesThroughTool(
       root,
-      "fighter",
-      "Longsword",
-      {
-        kind: "attackRoll",
-        holeId: currentHole.holeId,
-        value: { total: 18, d20TestRoll: mcpD20TestRoll(12) },
-      },
       validAttackSubject,
+      fillBattleHoleThroughTool(
+        root,
+        "fighter",
+        "Longsword",
+        {
+          kind: "attackRoll",
+          holeId: currentHole.holeId,
+          value: { total: 18, d20TestRoll: mcpD20TestRoll(12) },
+        },
+        validAttackSubject,
+      ),
     );
     expect(afterAttackRoll.result.tag).toBe("needsHoles");
     const damageFrontier = battleMechanicsEnvelopeForSession(
@@ -8787,16 +8816,20 @@ describe("MCP server route", () => {
       fills: [{ kind: "targetChoice", value: "goblin" }],
     });
 
-    const afterFighterAttackRoll = fillBattleHoleThroughTool(
+    const afterFighterAttackRoll = declineAttackDamageUsesThroughTool(
       root,
-      "fighter",
-      "Longsword",
-      {
-        kind: "attackRoll",
-        holeId: "battle:attack:roll",
-        value: { total: 16, d20TestRoll: mcpD20TestRoll(14) },
-      },
       afterFighterTarget.envelope.frontier.replaySubject,
+      fillBattleHoleThroughTool(
+        root,
+        "fighter",
+        "Longsword",
+        {
+          kind: "attackRoll",
+          holeId: "battle:attack:roll",
+          value: { total: 16, d20TestRoll: mcpD20TestRoll(14) },
+        },
+        afterFighterTarget.envelope.frontier.replaySubject,
+      ),
     );
     const afterFighterDamage = fillBattleHoleThroughTool(
       root,
@@ -12570,6 +12603,38 @@ function fillBattleHoleThroughTool(
     throw new Error(JSON.stringify(payload));
   }
   return payload;
+}
+
+/**
+ * Declines, through `fill_battle_hole`, each use a hit offers that joins its
+ * damage roll (Savage Attacker, say), and returns the payload that then asks
+ * for the damage roll. A payload that offers none is returned as it is.
+ */
+function declineAttackDamageUsesThroughTool(
+  root: ReturnType<typeof createMcpPlaySessionRoot>,
+  subject: BattleSubject,
+  payload: ReturnType<typeof readPayload>,
+): ReturnType<typeof readPayload> {
+  let current = payload;
+  for (;;) {
+    const use = (current.envelope?.frontier?.holes ?? []).find(
+      (hole: { readonly kind: string; readonly label?: string }) =>
+        hole.kind === "triggeredUseDecision" &&
+        hole.label === "Use with this hit's damage roll",
+    );
+    if (use === undefined) return current;
+    current = readPayload(
+      handleToolCall(root, "fill_battle_hole", {
+        subject,
+        fill: {
+          kind: "triggeredUseDecision",
+          holeId: use.holeId,
+          value: "decline",
+        },
+      }),
+    );
+    if ("error" in current) throw new Error(JSON.stringify(current));
+  }
 }
 
 function battleAttackSubjectForName(
