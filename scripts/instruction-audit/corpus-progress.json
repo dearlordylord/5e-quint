@@ -1880,7 +1880,8 @@
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/four-way-crank-control-cycle.md",
       "bytes": 3006,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "scenario-input-claim-inventory.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/goblin-warrior-skeleton-tracer.md",
@@ -1891,107 +1892,128 @@
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/lantern-intercept-pairwise-control.md",
       "bytes": 1473,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "scenario-input-claim-inventory.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/mounted-dispatch-through-flooded-orchard.md",
       "bytes": 4310,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "scenario-input-claim-inventory.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/open-grid-wolf-skeleton-pursuit.md",
       "bytes": 1631,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "scenario-input-claim-inventory.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/orc-fighter-rogue-close-interception.md",
       "bytes": 4809,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "scenario-input-claim-inventory.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/prone-target-roll-mode-distance-probe.md",
       "bytes": 1644,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "scenario-input-claim-inventory.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-dash-extended-route-001.md",
       "bytes": 1131,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "scenario-input-claim-inventory.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-disengage-crossing-001.md",
       "bytes": 1272,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "scenario-input-claim-inventory.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-disengage-multiple-reactors-001.md",
       "bytes": 1330,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "scenario-input-claim-inventory.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-dodge-defense-lifetime-retry-002.md",
       "bytes": 1731,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "scenario-input-claim-inventory.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-help-attack-held-advantage-retry-002.md",
       "bytes": 1932,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "scenario-input-claim-inventory.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-large-footprint-route-001.md",
       "bytes": 2633,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "scenario-input-claim-inventory.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-shortbow-long-range-disadvantage-retry-002.md",
       "bytes": 1671,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "scenario-input-claim-inventory.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-total-cover-transition-001.md",
       "bytes": 1435,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "scenario-input-claim-inventory.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-watchfire-rotation-retry-001.md",
       "bytes": 2594,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "scenario-input-claim-inventory.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-wolf-bite-prone-prefix-001.md",
       "bytes": 1270,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "scenario-input-claim-inventory.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/sand-band-four-skeleton-skirmish.md",
       "bytes": 1871,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "scenario-input-claim-inventory.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/synthetic-beacon-eight-round-defense.md",
       "bytes": 3472,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "scenario-input-claim-inventory.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/table-authored-shove-then-grapple.md",
       "bytes": 1965,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "scenario-input-claim-inventory.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/table-authored-three-shove-cycle.md",
       "bytes": 2049,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "scenario-input-claim-inventory.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/table-d20-circumstance-advantage-probe-repair-retry.md",
       "bytes": 1921,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "scenario-input-claim-inventory.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/two-goblins-pursue-skeleton.md",
       "bytes": 2303,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "scenario-input-claim-inventory.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/test-fixtures/ready-mixed.md",

@@ -1,0 +1,1089 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "candidateBefore": "bb3817d5a255948787783e14943ff0c849348466",
+  "scope": "All23 original scenario bodies fully read; paragraph-level source groups separate finite constraints from authored objectives. Groups overlap and are not unique atomic rules. This advances claim inventory, not source-pass completion or general semantic enforcement.",
+  "consumers": [
+    {
+      "path": "scripts/raw-swarm/scenario-admission.ts",
+      "symbol": "admittedScenarioIdentity",
+      "meaning": "Reads authored scenario bytes and binds path, byte length, SHA256 and admission record. Identity checking does not prove setup correspondence."
+    },
+    {
+      "path": "scripts/raw-swarm/scenario-catalogue.ts",
+      "symbol": "readScenarioCatalogueSource",
+      "meaning": "Validates authoredSource/admissionReview/stageFacts authorities for the live and contained catalogues."
+    },
+    {
+      "path": "scripts/raw-swarm/fixed-scenario-benchmark.ts",
+      "sourceLines": [605, 612],
+      "meaning": "Copies exact scenario bytes into the delivered SCENARIO.md task input. No new benchmark or live campaign executed."
+    }
+  ],
+  "files": [
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/four-way-crank-control-cycle.md",
+      "bytes": 3006,
+      "sha256": "b428449321078f448fa61411cc7cc757ff7234fe7bad165d74c385a0e4619e79",
+      "unchangedFromSourceCommit": true,
+      "catalogueScope": "live",
+      "record": "scripts/raw-swarm/sdk-player/scenarios/four-way-crank-control-cycle.scenario.json",
+      "setupPath": "scripts/raw-swarm/sdk-player/scenarios/four-way-crank-control-cycle.setup.ts",
+      "claims": [
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "25dac4d559e079c75617f09e03dff18592173a928b3ee32076334c264c35c41b",
+          "classification": "mechanically-enforceable",
+          "concept": "Four combatants, hostility cycle and crank objectives \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "25dac4d559e079c75617f09e03dff18592173a928b3ee32076334c264c35c41b",
+          "classification": "irreducible-judgment",
+          "concept": "Four combatants, hostility cycle and crank objectives \u2014 authored objective or delegated tactical judgment",
+          "disposition": "Preserve scenario-specific task intent as input to the existing runner, without treating it as generally applicable agent guidance or giving it individual efficacy credit.",
+          "closed": false
+        },
+        {
+          "sourceLines": [3, 3],
+          "sourceSha256": "595049b1257462391d0cef131d0c8e646199f0af3b6e4e4175cf89be333b5d2e",
+          "classification": "mechanically-enforceable",
+          "concept": "Five Table relations, free-hand decision and excluded movement \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [5, 5],
+          "sourceSha256": "a34ab6895f6db0d6cfafb3d09676f45236e805fb99c4aa187ee2e9aae9e01f41",
+          "classification": "mechanically-enforceable",
+          "concept": "Four ordered turns, permitted acts and adaptive final target \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [5, 5],
+          "sourceSha256": "a34ab6895f6db0d6cfafb3d09676f45236e805fb99c4aa187ee2e9aae9e01f41",
+          "classification": "irreducible-judgment",
+          "concept": "Four ordered turns, permitted acts and adaptive final target \u2014 authored objective or delegated tactical judgment",
+          "disposition": "Preserve scenario-specific task intent as input to the existing runner, without treating it as generally applicable agent guidance or giving it individual efficacy credit.",
+          "closed": false
+        }
+      ],
+      "structuralRanges": []
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/goblin-warrior-skeleton-tracer.md",
+      "bytes": 1204,
+      "sha256": "d2b68e4f67e7ed80db02ced51d4d0dd9e15cd1e966c0dc429cc6fe43ada5b196",
+      "unchangedFromSourceCommit": true,
+      "catalogueScope": "live",
+      "record": "scripts/raw-swarm/sdk-player/scenarios/goblin-warrior-skeleton-tracer.scenario.json",
+      "setupPath": "scripts/raw-swarm/sdk-player/scenarios/goblin-warrior-skeleton-tracer.setup.ts",
+      "claims": [
+        {
+          "sourceLines": [3, 3],
+          "sourceSha256": "232069930015ece175c855c33f6f752725fa1086667d1a670b91e87165ef8cb3",
+          "classification": "irreducible-judgment",
+          "concept": "Authored battle purpose \u2014 authored objective or delegated tactical judgment",
+          "disposition": "Preserve scenario-specific task intent as input to the existing runner, without treating it as generally applicable agent guidance or giving it individual efficacy credit.",
+          "closed": false
+        },
+        {
+          "sourceLines": [5, 9],
+          "sourceSha256": "20d6a099e5d406bff3fca94f6b0c190799d06b828bd3a8cd5dee1e496200fb86",
+          "classification": "mechanically-enforceable",
+          "concept": "Initiative and sixty-foot initial Table relation \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [11, 19],
+          "sourceSha256": "ec7beafaec21d5cdc8febf12353705ed8cc9f8aa41968e6bf41dfa8ff337bbe5",
+          "classification": "mechanically-enforceable",
+          "concept": "Controller rolls, recorded replay, adaptive tactics and conclusion \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [11, 19],
+          "sourceSha256": "ec7beafaec21d5cdc8febf12353705ed8cc9f8aa41968e6bf41dfa8ff337bbe5",
+          "classification": "irreducible-judgment",
+          "concept": "Controller rolls, recorded replay, adaptive tactics and conclusion \u2014 authored objective or delegated tactical judgment",
+          "disposition": "Preserve scenario-specific task intent as input to the existing runner, without treating it as generally applicable agent guidance or giving it individual efficacy credit.",
+          "closed": false
+        },
+        {
+          "sourceLines": [21, 23],
+          "sourceSha256": "72a24dc178bd585aa423dc5c448ae5b2e2aa8c0ea9247df9d3ce3107381cb6bf",
+          "classification": "mechanically-enforceable",
+          "concept": "Delivered-context and surfaced-capability boundaries \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        }
+      ],
+      "structuralRanges": [
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "edc26f7453ddd4ab8ceafa28386c7ef75f9b76f1c0afa9784d13ffc34eea2f22"
+        }
+      ]
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/lantern-intercept-pairwise-control.md",
+      "bytes": 1473,
+      "sha256": "931337797a67a7b2e370ba5167f84de4d8ede61351518f151fe46c48ded0740b",
+      "unchangedFromSourceCommit": true,
+      "catalogueScope": "live",
+      "record": "scripts/raw-swarm/sdk-player/scenarios/lantern-intercept-pairwise-control.scenario.json",
+      "setupPath": "scripts/raw-swarm/sdk-player/scenarios/lantern-intercept-pairwise-control.setup.ts",
+      "claims": [
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "931337797a67a7b2e370ba5167f84de4d8ede61351518f151fe46c48ded0740b",
+          "classification": "mechanically-enforceable",
+          "concept": "Crypt geometry, pairwise hostility, traversal objectives and adaptive tactics \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "931337797a67a7b2e370ba5167f84de4d8ede61351518f151fe46c48ded0740b",
+          "classification": "irreducible-judgment",
+          "concept": "Crypt geometry, pairwise hostility, traversal objectives and adaptive tactics \u2014 authored objective or delegated tactical judgment",
+          "disposition": "Preserve scenario-specific task intent as input to the existing runner, without treating it as generally applicable agent guidance or giving it individual efficacy credit.",
+          "closed": false
+        }
+      ],
+      "structuralRanges": []
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/mounted-dispatch-through-flooded-orchard.md",
+      "bytes": 4310,
+      "sha256": "81b3ca56ba4e8bbf24b7f4ecd043794eecb224eda2fad71c8f54c50407b00c72",
+      "unchangedFromSourceCommit": true,
+      "catalogueScope": "live",
+      "record": "scripts/raw-swarm/sdk-player/scenarios/mounted-dispatch-through-flooded-orchard.scenario.json",
+      "setupPath": "scripts/raw-swarm/sdk-player/scenarios/mounted-dispatch-through-flooded-orchard.setup.ts",
+      "claims": [
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "bcdfe8cfbc89b78f6503c7cb5af86c719f9604b9561f30f4c9889914d8a4e3e9",
+          "classification": "mechanically-enforceable",
+          "concept": "Carrier, cylinder properties, transfer operations and gate predicate \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [3, 3],
+          "sourceSha256": "e0cfa43f8aba1ce3db8282b38c7bde2f1d730448855bbfbc73adcec1d44e8459",
+          "classification": "mechanically-enforceable",
+          "concept": "Pursuer composition, initial positions and delegated choices \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [3, 3],
+          "sourceSha256": "e0cfa43f8aba1ce3db8282b38c7bde2f1d730448855bbfbc73adcec1d44e8459",
+          "classification": "irreducible-judgment",
+          "concept": "Pursuer composition, initial positions and delegated choices \u2014 authored objective or delegated tactical judgment",
+          "disposition": "Preserve scenario-specific task intent as input to the existing runner, without treating it as generally applicable agent guidance or giving it individual efficacy credit.",
+          "closed": false
+        },
+        {
+          "sourceLines": [5, 5],
+          "sourceSha256": "33ffa3b460fa9965c8a9d36d93c7fef3d1db2086e0929974093428b12e1438e5",
+          "classification": "mechanically-enforceable",
+          "concept": "Wolf initial relation, target selection and redirection \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [5, 5],
+          "sourceSha256": "33ffa3b460fa9965c8a9d36d93c7fef3d1db2086e0929974093428b12e1438e5",
+          "classification": "irreducible-judgment",
+          "concept": "Wolf initial relation, target selection and redirection \u2014 authored objective or delegated tactical judgment",
+          "disposition": "Preserve scenario-specific task intent as input to the existing runner, without treating it as generally applicable agent guidance or giving it individual efficacy credit.",
+          "closed": false
+        },
+        {
+          "sourceLines": [7, 7],
+          "sourceSha256": "020ff562a29849e27c413fb952425f0bbd9e910347cda5f416e89b470fd2814d",
+          "classification": "mechanically-enforceable",
+          "concept": "Lane geometry, water, detours, tree cover and illumination \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [9, 9],
+          "sourceSha256": "9dd779c6ef170c37d413515a088171c9c301d5898980463dce66f20ef70e9ad8",
+          "classification": "mechanically-enforceable",
+          "concept": "Carrier and escort action choices, fallback ownership and retrieval \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [9, 9],
+          "sourceSha256": "9dd779c6ef170c37d413515a088171c9c301d5898980463dce66f20ef70e9ad8",
+          "classification": "irreducible-judgment",
+          "concept": "Carrier and escort action choices, fallback ownership and retrieval \u2014 authored objective or delegated tactical judgment",
+          "disposition": "Preserve scenario-specific task intent as input to the existing runner, without treating it as generally applicable agent guidance or giving it individual efficacy credit.",
+          "closed": false
+        }
+      ],
+      "structuralRanges": []
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/open-grid-wolf-skeleton-pursuit.md",
+      "bytes": 1631,
+      "sha256": "0a0e06e2179ed3c79d5eedb9cfa4dcce04b3ecff32687da3434faa5b45095723",
+      "unchangedFromSourceCommit": true,
+      "catalogueScope": "live",
+      "record": "scripts/raw-swarm/sdk-player/scenarios/open-grid-wolf-skeleton-pursuit.scenario.json",
+      "setupPath": "scripts/raw-swarm/sdk-player/scenarios/open-grid-wolf-skeleton-pursuit.setup.ts",
+      "claims": [
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "c5ac8ad3eec0086b76a8fef2c59c945cb6bcc7b3a8db5827a6f44e3698722291",
+          "classification": "mechanically-enforceable",
+          "concept": "Grid, initial resources, damage mode and permitted weapons \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [3, 3],
+          "sourceSha256": "701508f1dc742257d002e1ba7bd4f34b87bd304a1cf6186ef7ee8d051c169097",
+          "classification": "mechanically-enforceable",
+          "concept": "Lane pursuit, tactical adaptation, directed relationships and exclusions \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [3, 3],
+          "sourceSha256": "701508f1dc742257d002e1ba7bd4f34b87bd304a1cf6186ef7ee8d051c169097",
+          "classification": "irreducible-judgment",
+          "concept": "Lane pursuit, tactical adaptation, directed relationships and exclusions \u2014 authored objective or delegated tactical judgment",
+          "disposition": "Preserve scenario-specific task intent as input to the existing runner, without treating it as generally applicable agent guidance or giving it individual efficacy credit.",
+          "closed": false
+        }
+      ],
+      "structuralRanges": []
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/orc-fighter-rogue-close-interception.md",
+      "bytes": 4809,
+      "sha256": "2a2685f0137245058375de322443adfe9c029f5d6d9558716586f04b7c08a1a8",
+      "unchangedFromSourceCommit": true,
+      "catalogueScope": "live",
+      "record": "scripts/raw-swarm/sdk-player/scenarios/orc-fighter-rogue-close-interception.scenario.json",
+      "setupPath": "scripts/raw-swarm/sdk-player/scenarios/orc-fighter-rogue-close-interception.setup.ts",
+      "claims": [
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "a51817cf845210d1c2addd829d224fd76c1db0d47ebc883771bb403fe9956d47",
+          "classification": "mechanically-enforceable",
+          "concept": "Character constraints and delegated legal creation choices \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "a51817cf845210d1c2addd829d224fd76c1db0d47ebc883771bb403fe9956d47",
+          "classification": "irreducible-judgment",
+          "concept": "Character constraints and delegated legal creation choices \u2014 authored objective or delegated tactical judgment",
+          "disposition": "Preserve scenario-specific task intent as input to the existing runner, without treating it as generally applicable agent guidance or giving it individual efficacy credit.",
+          "closed": false
+        },
+        {
+          "sourceLines": [3, 3],
+          "sourceSha256": "4eac12a98ba866fbfb5123637c80de8fb91eaf5a843b06eac5ec057d8b2b15cc",
+          "classification": "mechanically-enforceable",
+          "concept": "Yard geometry, racks and initial visibility \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [5, 5],
+          "sourceSha256": "54e95d11966097a3f20f081b6853594b4572a11de3e68a3bb4d98bf96ada5659",
+          "classification": "mechanically-enforceable",
+          "concept": "Prism identity, object properties and initial state \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [7, 7],
+          "sourceSha256": "c4d54495b100c30cba6d01fbc430a4597ad6a266561f898ad215e8a5b33f2414",
+          "classification": "mechanically-enforceable",
+          "concept": "Stat-block resources, ammunition and initiative \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [9, 9],
+          "sourceSha256": "fc8af2ab5588ee3d049f12c42d9fa1b9a923c6c6160fe91ed6deca8b14567ab3",
+          "classification": "mechanically-enforceable",
+          "concept": "Explicit movement, ranged and Opportunity Attack relations \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [11, 11],
+          "sourceSha256": "2ed739cb3ed4d1e053d268c89f4d5b4b275e93944b1b1f71d49d4ade8ebb9e29",
+          "classification": "mechanically-enforceable",
+          "concept": "Hostile pursuit and target-priority policies \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [11, 11],
+          "sourceSha256": "2ed739cb3ed4d1e053d268c89f4d5b4b275e93944b1b1f71d49d4ade8ebb9e29",
+          "classification": "irreducible-judgment",
+          "concept": "Hostile pursuit and target-priority policies \u2014 authored objective or delegated tactical judgment",
+          "disposition": "Preserve scenario-specific task intent as input to the existing runner, without treating it as generally applicable agent guidance or giving it individual efficacy credit.",
+          "closed": false
+        },
+        {
+          "sourceLines": [13, 13],
+          "sourceSha256": "13703a3fa75fd9dea9e586cb441910b8462647067aa3e5c465ad6b81138d412f",
+          "classification": "mechanically-enforceable",
+          "concept": "Player strategic choices and concrete conclusion predicates \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [13, 13],
+          "sourceSha256": "13703a3fa75fd9dea9e586cb441910b8462647067aa3e5c465ad6b81138d412f",
+          "classification": "irreducible-judgment",
+          "concept": "Player strategic choices and concrete conclusion predicates \u2014 authored objective or delegated tactical judgment",
+          "disposition": "Preserve scenario-specific task intent as input to the existing runner, without treating it as generally applicable agent guidance or giving it individual efficacy credit.",
+          "closed": false
+        }
+      ],
+      "structuralRanges": []
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/prone-target-roll-mode-distance-probe.md",
+      "bytes": 1644,
+      "sha256": "49ab6035845f1f09423d7f98ffab81c40a81fbcab340f830a7ff2abda46f4ff9",
+      "unchangedFromSourceCommit": true,
+      "catalogueScope": "live",
+      "record": "scripts/raw-swarm/sdk-player/scenarios/prone-target-roll-mode-distance-probe.scenario.json",
+      "setupPath": "scripts/raw-swarm/sdk-player/scenarios/prone-target-roll-mode-distance-probe.setup.ts",
+      "claims": [
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "f3d772ed16e5becbc406ce07bd230548e00a8ef19ab814e46ee36d1afbde820b",
+          "classification": "mechanically-enforceable",
+          "concept": "Arena, initial Prone, two required attackers and hostile objective \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "f3d772ed16e5becbc406ce07bd230548e00a8ef19ab814e46ee36d1afbde820b",
+          "classification": "irreducible-judgment",
+          "concept": "Arena, initial Prone, two required attackers and hostile objective \u2014 authored objective or delegated tactical judgment",
+          "disposition": "Preserve scenario-specific task intent as input to the existing runner, without treating it as generally applicable agent guidance or giving it individual efficacy credit.",
+          "closed": false
+        },
+        {
+          "sourceLines": [3, 3],
+          "sourceSha256": "a11d147092b4d56f03bd0021fda3f4fb34d56aa705b41cb9e15d77f8d3dd3a62",
+          "classification": "mechanically-enforceable",
+          "concept": "Initiative, isolated roll circumstance, required attack frontier and later tactics \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [3, 3],
+          "sourceSha256": "a11d147092b4d56f03bd0021fda3f4fb34d56aa705b41cb9e15d77f8d3dd3a62",
+          "classification": "irreducible-judgment",
+          "concept": "Initiative, isolated roll circumstance, required attack frontier and later tactics \u2014 authored objective or delegated tactical judgment",
+          "disposition": "Preserve scenario-specific task intent as input to the existing runner, without treating it as generally applicable agent guidance or giving it individual efficacy credit.",
+          "closed": false
+        },
+        {
+          "sourceLines": [5, 5],
+          "sourceSha256": "eb04fbcd0e9e7d3de09bfad3a50402b4b183f46eee3eb917359e54da34df279b",
+          "classification": "mechanically-enforceable",
+          "concept": "Explicitly unsupported setup probe rather than current support promise \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        }
+      ],
+      "structuralRanges": []
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-dash-extended-route-001.md",
+      "bytes": 1131,
+      "sha256": "af9fa6838dffd902bfdbcca1e69eeabb3985e54678bb6f03e785f6d31e8852d6",
+      "unchangedFromSourceCommit": true,
+      "catalogueScope": "contained",
+      "record": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-dash-extended-route-001.scenario.contained.json",
+      "setupPath": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-dash-extended-route-001.setup.ts",
+      "claims": [
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "af9fa6838dffd902bfdbcca1e69eeabb3985e54678bb6f03e785f6d31e8852d6",
+          "classification": "mechanically-enforceable",
+          "concept": "Fifty-foot blocking objective, movement frontier and excluded interactions \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "af9fa6838dffd902bfdbcca1e69eeabb3985e54678bb6f03e785f6d31e8852d6",
+          "classification": "irreducible-judgment",
+          "concept": "Fifty-foot blocking objective, movement frontier and excluded interactions \u2014 authored objective or delegated tactical judgment",
+          "disposition": "Preserve scenario-specific task intent as input to the existing runner, without treating it as generally applicable agent guidance or giving it individual efficacy credit.",
+          "closed": false
+        }
+      ],
+      "structuralRanges": []
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-disengage-crossing-001.md",
+      "bytes": 1272,
+      "sha256": "46d14b8921ba3ec8bb218eb39ca771abacd8beb8635032162e9cbd8e9925d8d5",
+      "unchangedFromSourceCommit": true,
+      "catalogueScope": "contained",
+      "record": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-disengage-crossing-001.scenario.contained.json",
+      "setupPath": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-disengage-crossing-001.setup.ts",
+      "claims": [
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "46d14b8921ba3ec8bb218eb39ca771abacd8beb8635032162e9cbd8e9925d8d5",
+          "classification": "mechanically-enforceable",
+          "concept": "Three-combatant crossing geometry, unresolved choice and reprioritization \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "46d14b8921ba3ec8bb218eb39ca771abacd8beb8635032162e9cbd8e9925d8d5",
+          "classification": "irreducible-judgment",
+          "concept": "Three-combatant crossing geometry, unresolved choice and reprioritization \u2014 authored objective or delegated tactical judgment",
+          "disposition": "Preserve scenario-specific task intent as input to the existing runner, without treating it as generally applicable agent guidance or giving it individual efficacy credit.",
+          "closed": false
+        }
+      ],
+      "structuralRanges": []
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-disengage-multiple-reactors-001.md",
+      "bytes": 1330,
+      "sha256": "c9def26f36c764178f3207a9b9fd7cb14f880d4dfc73f239fcf53b16ddc835e0",
+      "unchangedFromSourceCommit": true,
+      "catalogueScope": "contained",
+      "record": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-disengage-multiple-reactors-001.scenario.contained.json",
+      "setupPath": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-disengage-multiple-reactors-001.setup.ts",
+      "claims": [
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "c9def26f36c764178f3207a9b9fd7cb14f880d4dfc73f239fcf53b16ddc835e0",
+          "classification": "mechanically-enforceable",
+          "concept": "Two-reactor initial relations, den objective and interrupt frontier \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "c9def26f36c764178f3207a9b9fd7cb14f880d4dfc73f239fcf53b16ddc835e0",
+          "classification": "irreducible-judgment",
+          "concept": "Two-reactor initial relations, den objective and interrupt frontier \u2014 authored objective or delegated tactical judgment",
+          "disposition": "Preserve scenario-specific task intent as input to the existing runner, without treating it as generally applicable agent guidance or giving it individual efficacy credit.",
+          "closed": false
+        }
+      ],
+      "structuralRanges": []
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-dodge-defense-lifetime-retry-002.md",
+      "bytes": 1731,
+      "sha256": "d61058e7cc2650b40e9ddcf96d977267a7e30887c1f330afb858acef3a837703",
+      "unchangedFromSourceCommit": true,
+      "catalogueScope": "contained",
+      "record": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-dodge-defense-lifetime-retry-002.scenario.contained.json",
+      "setupPath": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-dodge-defense-lifetime-retry-002.setup.ts",
+      "claims": [
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "77c302b16fead11c69b69c9a16f24afb54df9ce1ef0a7ca3e9c0db5363e03762",
+          "classification": "mechanically-enforceable",
+          "concept": "Fifteen-foot initial separation, neutral modifiers, fixed resources and initiative \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [3, 3],
+          "sourceSha256": "69df5343793809b8fab579bda0e30a2fb4a9af4ae7d3bc7078b09056ee318e97",
+          "classification": "mechanically-enforceable",
+          "concept": "Imposed defensive and attack sequence, player rolls and minimum frontier \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [3, 3],
+          "sourceSha256": "69df5343793809b8fab579bda0e30a2fb4a9af4ae7d3bc7078b09056ee318e97",
+          "classification": "irreducible-judgment",
+          "concept": "Imposed defensive and attack sequence, player rolls and minimum frontier \u2014 authored objective or delegated tactical judgment",
+          "disposition": "Preserve scenario-specific task intent as input to the existing runner, without treating it as generally applicable agent guidance or giving it individual efficacy credit.",
+          "closed": false
+        }
+      ],
+      "structuralRanges": []
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-help-attack-held-advantage-retry-002.md",
+      "bytes": 1932,
+      "sha256": "ca883bdd18536a6535f4ed98a03f749f28c8d081490cc044774b219909a6dbd7",
+      "unchangedFromSourceCommit": true,
+      "catalogueScope": "contained",
+      "record": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-help-attack-held-advantage-retry-002.scenario.contained.json",
+      "setupPath": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-help-attack-held-advantage-retry-002.setup.ts",
+      "claims": [
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "eafcb814b9363a6c580c09fb329bf14d46f2e974000052af54ccfabd87dd89fa",
+          "classification": "mechanically-enforceable",
+          "concept": "Three-combatant placement, hostility and neutral modifiers \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [3, 3],
+          "sourceSha256": "f76dbcf620de87bf830691d5c18f4f871ef092c1b460dda540f58ca54312ce37",
+          "classification": "mechanically-enforceable",
+          "concept": "Turn order and distinct combatant objectives \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [3, 3],
+          "sourceSha256": "f76dbcf620de87bf830691d5c18f4f871ef092c1b460dda540f58ca54312ce37",
+          "classification": "irreducible-judgment",
+          "concept": "Turn order and distinct combatant objectives \u2014 authored objective or delegated tactical judgment",
+          "disposition": "Preserve scenario-specific task intent as input to the existing runner, without treating it as generally applicable agent guidance or giving it individual efficacy credit.",
+          "closed": false
+        },
+        {
+          "sourceLines": [5, 5],
+          "sourceSha256": "e01e40ae2bd2179f90df1aaed4867e86ab1de9d278999a075d3d6c7c2e5292a7",
+          "classification": "mechanically-enforceable",
+          "concept": "Imposed Help-to-attack sequence and target-specific observation frontier \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [7, 7],
+          "sourceSha256": "2ef3a8cbd5908696a6bc7f1246cdff118fd70d4a9750125ad0c7016060a19b6b",
+          "classification": "mechanically-enforceable",
+          "concept": "Excluded competing circumstances and canonical participants \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        }
+      ],
+      "structuralRanges": []
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-large-footprint-route-001.md",
+      "bytes": 2633,
+      "sha256": "1a05e37b54115fa0bf05a7427627eed2523ba27b55ca27d212604ec8e36b2b29",
+      "unchangedFromSourceCommit": true,
+      "catalogueScope": "contained",
+      "record": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-large-footprint-route-001.scenario.contained.json",
+      "setupPath": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-large-footprint-route-001.setup.ts",
+      "claims": [
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "3bea94b0f0c9234ecf608d24160b1ada9faee586c92bf717b99e9d5cdb9bbdd6",
+          "classification": "mechanically-enforceable",
+          "concept": "Explicit unsupported footprint probe and composition \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [3, 3],
+          "sourceSha256": "71e78f13209ae7376878fd79e4a17d280e8c3d5da6af51f04b5a9a982d03f286",
+          "classification": "mechanically-enforceable",
+          "concept": "Arena, footprint-relative positions and directed hostility \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [5, 5],
+          "sourceSha256": "01409e5afa976a0c057e16af6506fb9b4863e13d2424dca509e79189ad2d0355",
+          "classification": "mechanically-enforceable",
+          "concept": "Objective zones, round deadlines and adaptive pursuit \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [5, 5],
+          "sourceSha256": "01409e5afa976a0c057e16af6506fb9b4863e13d2424dca509e79189ad2d0355",
+          "classification": "irreducible-judgment",
+          "concept": "Objective zones, round deadlines and adaptive pursuit \u2014 authored objective or delegated tactical judgment",
+          "disposition": "Preserve scenario-specific task intent as input to the existing runner, without treating it as generally applicable agent guidance or giving it individual efficacy credit.",
+          "closed": false
+        },
+        {
+          "sourceLines": [7, 7],
+          "sourceSha256": "94830ee97d6e27fb16870290f4b2bcaf02904866c50c4b8bbe660ea75abb5f5c",
+          "classification": "mechanically-enforceable",
+          "concept": "Delegated actions and reactions, footprint observations and exclusions \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [7, 7],
+          "sourceSha256": "94830ee97d6e27fb16870290f4b2bcaf02904866c50c4b8bbe660ea75abb5f5c",
+          "classification": "irreducible-judgment",
+          "concept": "Delegated actions and reactions, footprint observations and exclusions \u2014 authored objective or delegated tactical judgment",
+          "disposition": "Preserve scenario-specific task intent as input to the existing runner, without treating it as generally applicable agent guidance or giving it individual efficacy credit.",
+          "closed": false
+        }
+      ],
+      "structuralRanges": []
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-shortbow-long-range-disadvantage-retry-002.md",
+      "bytes": 1671,
+      "sha256": "d56a98bcf64e2f8b8c9cde194647b237fbe7e833a61625b20df237563008186b",
+      "unchangedFromSourceCommit": true,
+      "catalogueScope": "contained",
+      "record": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-shortbow-long-range-disadvantage-retry-002.scenario.contained.json",
+      "setupPath": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-shortbow-long-range-disadvantage-retry-002.setup.ts",
+      "claims": [
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "d56a98bcf64e2f8b8c9cde194647b237fbe7e833a61625b20df237563008186b",
+          "classification": "mechanically-enforceable",
+          "concept": "Hundred-foot attack setup, delegated selection, isolated range frontier and stopping condition \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "d56a98bcf64e2f8b8c9cde194647b237fbe7e833a61625b20df237563008186b",
+          "classification": "irreducible-judgment",
+          "concept": "Hundred-foot attack setup, delegated selection, isolated range frontier and stopping condition \u2014 authored objective or delegated tactical judgment",
+          "disposition": "Preserve scenario-specific task intent as input to the existing runner, without treating it as generally applicable agent guidance or giving it individual efficacy credit.",
+          "closed": false
+        }
+      ],
+      "structuralRanges": []
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-total-cover-transition-001.md",
+      "bytes": 1435,
+      "sha256": "9002c593ea2ac558a30f815f6fd62d2fef2daa48d2e656a8ebd13e13e29c2654",
+      "unchangedFromSourceCommit": true,
+      "catalogueScope": "contained",
+      "record": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-total-cover-transition-001.scenario.contained.json",
+      "setupPath": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-total-cover-transition-001.setup.ts",
+      "claims": [
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "9002c593ea2ac558a30f815f6fd62d2fef2daa48d2e656a8ebd13e13e29c2654",
+          "classification": "mechanically-enforceable",
+          "concept": "Partition geometry, pair-specific target transition and deferred choices \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "9002c593ea2ac558a30f815f6fd62d2fef2daa48d2e656a8ebd13e13e29c2654",
+          "classification": "irreducible-judgment",
+          "concept": "Partition geometry, pair-specific target transition and deferred choices \u2014 authored objective or delegated tactical judgment",
+          "disposition": "Preserve scenario-specific task intent as input to the existing runner, without treating it as generally applicable agent guidance or giving it individual efficacy credit.",
+          "closed": false
+        }
+      ],
+      "structuralRanges": []
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-watchfire-rotation-retry-001.md",
+      "bytes": 2594,
+      "sha256": "9c941aa981140bfb61f39116cc9f406ed66c2a9d61b836d8d3b9ac18fc42b0c7",
+      "unchangedFromSourceCommit": true,
+      "catalogueScope": "live",
+      "record": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-watchfire-rotation-retry-001.scenario.json",
+      "setupPath": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-watchfire-rotation-retry-001.setup.ts",
+      "claims": [
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "71a96e79ce7e8c942eb6a6c401eafc91c558e98f2444ea9b83ce1c213323e7d5",
+          "classification": "mechanically-enforceable",
+          "concept": "Arena, solid pillars, initial positions and hostility \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [3, 3],
+          "sourceSha256": "f2ae4669266f104edeccc1aee23a7490ea00f4dfd6c108e4ed6b26444e70f5c7",
+          "classification": "mechanically-enforceable",
+          "concept": "Four adaptive combatant priorities \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [3, 3],
+          "sourceSha256": "f2ae4669266f104edeccc1aee23a7490ea00f4dfd6c108e4ed6b26444e70f5c7",
+          "classification": "irreducible-judgment",
+          "concept": "Four adaptive combatant priorities \u2014 authored objective or delegated tactical judgment",
+          "disposition": "Preserve scenario-specific task intent as input to the existing runner, without treating it as generally applicable agent guidance or giving it individual efficacy credit.",
+          "closed": false
+        },
+        {
+          "sourceLines": [5, 5],
+          "sourceSha256": "c64f7aa09acdd7e413dfb3e2b221e524522d2a910515d18fae73b4d6243d53f7",
+          "classification": "mechanically-enforceable",
+          "concept": "Three-round frontier, delegated routes and complete continuations \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [5, 5],
+          "sourceSha256": "c64f7aa09acdd7e413dfb3e2b221e524522d2a910515d18fae73b4d6243d53f7",
+          "classification": "irreducible-judgment",
+          "concept": "Three-round frontier, delegated routes and complete continuations \u2014 authored objective or delegated tactical judgment",
+          "disposition": "Preserve scenario-specific task intent as input to the existing runner, without treating it as generally applicable agent guidance or giving it individual efficacy credit.",
+          "closed": false
+        }
+      ],
+      "structuralRanges": []
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-wolf-bite-prone-prefix-001.md",
+      "bytes": 1270,
+      "sha256": "0911f1730798633397fc2c600fe7e82b65de62d3a78a4093eab37df9e76b7a30",
+      "unchangedFromSourceCommit": true,
+      "catalogueScope": "contained",
+      "record": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-wolf-bite-prone-prefix-001.scenario.contained.json",
+      "setupPath": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-wolf-bite-prone-prefix-001.setup.ts",
+      "claims": [
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "ba3742f89e32ee11abc8616f619a39c0601660aac5ac0856b2ac9c6168e08c84",
+          "classification": "mechanically-enforceable",
+          "concept": "Two-Wolf initial conditions and opposed control objectives \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "ba3742f89e32ee11abc8616f619a39c0601660aac5ac0856b2ac9c6168e08c84",
+          "classification": "irreducible-judgment",
+          "concept": "Two-Wolf initial conditions and opposed control objectives \u2014 authored objective or delegated tactical judgment",
+          "disposition": "Preserve scenario-specific task intent as input to the existing runner, without treating it as generally applicable agent guidance or giving it individual efficacy credit.",
+          "closed": false
+        },
+        {
+          "sourceLines": [3, 3],
+          "sourceSha256": "59a59c732f5012f3f913e8f45f35a6d329e2442177c88f24206220a94f3a3255",
+          "classification": "mechanically-enforceable",
+          "concept": "Single imposed Bite continuation and retained-prefix observation frontier \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        }
+      ],
+      "structuralRanges": []
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/sand-band-four-skeleton-skirmish.md",
+      "bytes": 1871,
+      "sha256": "944633366726d04ed1263a822d6f1e401ab4bd2e86cb8297962885e0d32888e5",
+      "unchangedFromSourceCommit": true,
+      "catalogueScope": "live",
+      "record": "scripts/raw-swarm/sdk-player/scenarios/sand-band-four-skeleton-skirmish.scenario.json",
+      "setupPath": "scripts/raw-swarm/sdk-player/scenarios/sand-band-four-skeleton-skirmish.setup.ts",
+      "claims": [
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "944633366726d04ed1263a822d6f1e401ab4bd2e86cb8297962885e0d32888e5",
+          "classification": "mechanically-enforceable",
+          "concept": "Grid, sand band, character construction, fresh resources and open tactical choices \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "944633366726d04ed1263a822d6f1e401ab4bd2e86cb8297962885e0d32888e5",
+          "classification": "irreducible-judgment",
+          "concept": "Grid, sand band, character construction, fresh resources and open tactical choices \u2014 authored objective or delegated tactical judgment",
+          "disposition": "Preserve scenario-specific task intent as input to the existing runner, without treating it as generally applicable agent guidance or giving it individual efficacy credit.",
+          "closed": false
+        }
+      ],
+      "structuralRanges": []
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/synthetic-beacon-eight-round-defense.md",
+      "bytes": 3472,
+      "sha256": "ca42ec447f1f3e91ac4abe84b0cfe6872b2b47dcd8afcf23ecaa7e7c1c87d3ff",
+      "unchangedFromSourceCommit": true,
+      "catalogueScope": "live",
+      "record": "scripts/raw-swarm/sdk-player/scenarios/synthetic-beacon-eight-round-defense.scenario.json",
+      "setupPath": "scripts/raw-swarm/sdk-player/scenarios/synthetic-beacon-eight-round-defense.setup.ts",
+      "claims": [
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "d2f6a85a2b1d959d867ffa634138b6c9019c979990713e2c3ec90608da18b947",
+          "classification": "mechanically-enforceable",
+          "concept": "Four authored characters, choice ownership and initial resources \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "d2f6a85a2b1d959d867ffa634138b6c9019c979990713e2c3ec90608da18b947",
+          "classification": "irreducible-judgment",
+          "concept": "Four authored characters, choice ownership and initial resources \u2014 authored objective or delegated tactical judgment",
+          "disposition": "Preserve scenario-specific task intent as input to the existing runner, without treating it as generally applicable agent guidance or giving it individual efficacy credit.",
+          "closed": false
+        },
+        {
+          "sourceLines": [3, 3],
+          "sourceSha256": "f596c9002800c8fcca30bf36b418e049862515bccfb495b19bbc59bdb263148b",
+          "classification": "mechanically-enforceable",
+          "concept": "Chamber walls, doorways, barricades and terrain \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [5, 5],
+          "sourceSha256": "2016009c363e26f2445bcd0afae1d76642faed77ded927142601e87a56359289",
+          "classification": "mechanically-enforceable",
+          "concept": "Crystal object state and properties \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [7, 7],
+          "sourceSha256": "7bd143e32ea19152078939563faa33ef452567bc80b0b5fefc9320ca52350226",
+          "classification": "mechanically-enforceable",
+          "concept": "Initial placements, player assignment and initiative \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [7, 7],
+          "sourceSha256": "7bd143e32ea19152078939563faa33ef452567bc80b0b5fefc9320ca52350226",
+          "classification": "irreducible-judgment",
+          "concept": "Initial placements, player assignment and initiative \u2014 authored objective or delegated tactical judgment",
+          "disposition": "Preserve scenario-specific task intent as input to the existing runner, without treating it as generally applicable agent guidance or giving it individual efficacy credit.",
+          "closed": false
+        },
+        {
+          "sourceLines": [9, 9],
+          "sourceSha256": "59ae5373f944634fb4fc5b9460250c20ba51846eb489c19ed051d3f3b00ca06d",
+          "classification": "irreducible-judgment",
+          "concept": "Adaptive hostile firing-lane strategy \u2014 authored objective or delegated tactical judgment",
+          "disposition": "Preserve scenario-specific task intent as input to the existing runner, without treating it as generally applicable agent guidance or giving it individual efficacy credit.",
+          "closed": false
+        },
+        {
+          "sourceLines": [11, 11],
+          "sourceSha256": "f8e0fa5bbba4782f184f9f784f17ff10b914c7b709dd64151f631b72f591b52d",
+          "classification": "irreducible-judgment",
+          "concept": "Open player strategy with no tactical rule overrides \u2014 authored objective or delegated tactical judgment",
+          "disposition": "Preserve scenario-specific task intent as input to the existing runner, without treating it as generally applicable agent guidance or giving it individual efficacy credit.",
+          "closed": false
+        },
+        {
+          "sourceLines": [13, 13],
+          "sourceSha256": "85f0860ee515a0197af3b2abf0334f0832b57cdcbaed68f39b1f30d9559143ca",
+          "classification": "mechanically-enforceable",
+          "concept": "Eight-round objective predicates and Table conclusion judgment \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [13, 13],
+          "sourceSha256": "85f0860ee515a0197af3b2abf0334f0832b57cdcbaed68f39b1f30d9559143ca",
+          "classification": "irreducible-judgment",
+          "concept": "Eight-round objective predicates and Table conclusion judgment \u2014 authored objective or delegated tactical judgment",
+          "disposition": "Preserve scenario-specific task intent as input to the existing runner, without treating it as generally applicable agent guidance or giving it individual efficacy credit.",
+          "closed": false
+        }
+      ],
+      "structuralRanges": []
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/table-authored-shove-then-grapple.md",
+      "bytes": 1965,
+      "sha256": "5629ee1ef8adb5764d63602be806c8295ac235c7f09f94f12a715d98d0a63a84",
+      "unchangedFromSourceCommit": true,
+      "catalogueScope": "live",
+      "record": "scripts/raw-swarm/sdk-player/scenarios/table-authored-shove-then-grapple.scenario.json",
+      "setupPath": "scripts/raw-swarm/sdk-player/scenarios/table-authored-shove-then-grapple.setup.ts",
+      "claims": [
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "5629ee1ef8adb5764d63602be806c8295ac235c7f09f94f12a715d98d0a63a84",
+          "classification": "mechanically-enforceable",
+          "concept": "Two hostile objectives, Table fingerprints, imposed act sequence and unprescribed outcomes \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "5629ee1ef8adb5764d63602be806c8295ac235c7f09f94f12a715d98d0a63a84",
+          "classification": "irreducible-judgment",
+          "concept": "Two hostile objectives, Table fingerprints, imposed act sequence and unprescribed outcomes \u2014 authored objective or delegated tactical judgment",
+          "disposition": "Preserve scenario-specific task intent as input to the existing runner, without treating it as generally applicable agent guidance or giving it individual efficacy credit.",
+          "closed": false
+        }
+      ],
+      "structuralRanges": []
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/table-authored-three-shove-cycle.md",
+      "bytes": 2049,
+      "sha256": "6309153a4148436af5968fe3a269827d5222c7c563465c0610c38a64df656dff",
+      "unchangedFromSourceCommit": true,
+      "catalogueScope": "live",
+      "record": "scripts/raw-swarm/sdk-player/scenarios/table-authored-three-shove-cycle.scenario.json",
+      "setupPath": "scripts/raw-swarm/sdk-player/scenarios/table-authored-three-shove-cycle.setup.ts",
+      "claims": [
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "acf12e50cec92033069fada03418a425d299efe4b9e26fccf3136ae6f2db70a1",
+          "classification": "mechanically-enforceable",
+          "concept": "Three combatants and distinct hostile objectives \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "acf12e50cec92033069fada03418a425d299efe4b9e26fccf3136ae6f2db70a1",
+          "classification": "irreducible-judgment",
+          "concept": "Three combatants and distinct hostile objectives \u2014 authored objective or delegated tactical judgment",
+          "disposition": "Preserve scenario-specific task intent as input to the existing runner, without treating it as generally applicable agent guidance or giving it individual efficacy credit.",
+          "closed": false
+        },
+        {
+          "sourceLines": [3, 3],
+          "sourceSha256": "b54f7cb209b9114c0c3f41553e4550d7a4393a793733fc748167d94904a591aa",
+          "classification": "mechanically-enforceable",
+          "concept": "Single spatial fingerprint and exactly three Table decisions \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [5, 5],
+          "sourceSha256": "ca8faba6a5de9403619d66d5b88f1521bad6461568dbb43e67845817940a5364",
+          "classification": "mechanically-enforceable",
+          "concept": "Three ordered no-movement turns and specified act choices \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        }
+      ],
+      "structuralRanges": []
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/table-d20-circumstance-advantage-probe-repair-retry.md",
+      "bytes": 1921,
+      "sha256": "98b16ef0db6e340c6e179fcdcf19abb5562c4cf741bf1becbd6f138122079a52",
+      "unchangedFromSourceCommit": true,
+      "catalogueScope": "live",
+      "record": "scripts/raw-swarm/sdk-player/scenarios/table-d20-circumstance-advantage-probe-repair-retry.scenario.json",
+      "setupPath": "scripts/raw-swarm/sdk-player/scenarios/table-d20-circumstance-advantage-probe-repair-retry.setup.ts",
+      "claims": [
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "5014f9dcdfa601386f479c28c026ce84cc6d932b0b28668b973c445e12d516bf",
+          "classification": "mechanically-enforceable",
+          "concept": "Pursuit lane, initial separation and opposed objectives \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "5014f9dcdfa601386f479c28c026ce84cc6d932b0b28668b973c445e12d516bf",
+          "classification": "irreducible-judgment",
+          "concept": "Pursuit lane, initial separation and opposed objectives \u2014 authored objective or delegated tactical judgment",
+          "disposition": "Preserve scenario-specific task intent as input to the existing runner, without treating it as generally applicable agent guidance or giving it individual efficacy credit.",
+          "closed": false
+        },
+        {
+          "sourceLines": [3, 3],
+          "sourceSha256": "162d23700c0a93d8218ead33f1c6cf94382f44141df8bc05cd6301ee06e36a1b",
+          "classification": "irreducible-judgment",
+          "concept": "Adaptive pursuit choices \u2014 authored objective or delegated tactical judgment",
+          "disposition": "Preserve scenario-specific task intent as input to the existing runner, without treating it as generally applicable agent guidance or giving it individual efficacy credit.",
+          "closed": false
+        },
+        {
+          "sourceLines": [5, 5],
+          "sourceSha256": "08afdf2fc152f900b58649c01ff3c4d601fded2fa0b4a6fe6deb41439e973cce",
+          "classification": "mechanically-enforceable",
+          "concept": "Exact per-test Table circumstance and explicit unsupported-capability probe \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        }
+      ],
+      "structuralRanges": []
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/two-goblins-pursue-skeleton.md",
+      "bytes": 2303,
+      "sha256": "f9d0ef81285267ed94daf97457b4af1d55d21e647034d51eace267e74829ab3a",
+      "unchangedFromSourceCommit": true,
+      "catalogueScope": "live",
+      "record": "scripts/raw-swarm/sdk-player/scenarios/two-goblins-pursue-skeleton.scenario.json",
+      "setupPath": "scripts/raw-swarm/sdk-player/scenarios/two-goblins-pursue-skeleton.setup.ts",
+      "claims": [
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "b7c22904ae10a908e6cc56ca6936d78ea9a4f5ff8ddae16a6371ebce550e2115",
+          "classification": "mechanically-enforceable",
+          "concept": "Canonical composition and directed hostility \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [3, 3],
+          "sourceSha256": "c9c8a57811be731f0514ff3495133767e4680ca4b54c58d5979e01880c9d234d",
+          "classification": "mechanically-enforceable",
+          "concept": "Passage geometry, starting distances and portcullis opening \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        },
+        {
+          "sourceLines": [5, 5],
+          "sourceSha256": "93ac21f8b1a5dee2280fa44b6a494075a12ce5150cb1051998df8a5cc1877100",
+          "classification": "irreducible-judgment",
+          "concept": "Adaptive escaping Skeleton strategy \u2014 authored objective or delegated tactical judgment",
+          "disposition": "Preserve scenario-specific task intent as input to the existing runner, without treating it as generally applicable agent guidance or giving it individual efficacy credit.",
+          "closed": false
+        },
+        {
+          "sourceLines": [7, 7],
+          "sourceSha256": "dfbe0215e472b61cd4dd41effe481f9cba8b8cbbb2c16018106a04859b40d62c",
+          "classification": "irreducible-judgment",
+          "concept": "Two distinct adaptive pursuer strategies \u2014 authored objective or delegated tactical judgment",
+          "disposition": "Preserve scenario-specific task intent as input to the existing runner, without treating it as generally applicable agent guidance or giving it individual efficacy credit.",
+          "closed": false
+        },
+        {
+          "sourceLines": [9, 9],
+          "sourceSha256": "f116639c5b8f87efa69fbec10e89bf5340e629db5ebbaecf32677a3466a46d50",
+          "classification": "mechanically-enforceable",
+          "concept": "Pair-specific Table cover ruling and ordinary opening traversal \u2014 finite initial facts, required operations or observable frontier",
+          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "closed": false
+        }
+      ],
+      "structuralRanges": []
+    }
+  ],
+  "existingConcreteRepair": "scenario-source-setup-drift.json",
+  "retentionLimit": "These are accepted authored encounter task inputs, not optional root/skill guidance. Both frozen coding-task comparisons selected C, which did not deliver these scenario bodies. No claim that scenario prose won those comparisons, that current retained delivery exactly equals frozen C, or that every stated rule is correctly implemented.",
+  "remaining": [
+    "Finite initial conditions and required observation frontiers need existing typed owners or concrete correspondence checks; do not invent a universal natural-language classifier.",
+    "Historical RAW review and authority hashes do not prove that current setup or runtime matches each scenario.",
+    "Nine contained scenarios retain explicit unsupported probes or candidate boundaries; no support, promotion, new RAW decision or feature cancellation is implied.",
+    "The23 source statuses remain pending; this inventory does not award completed-source credit."
+  ]
+}
