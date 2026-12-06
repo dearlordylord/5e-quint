@@ -1,5 +1,6 @@
 import type { RolledDiceGroup } from "@dnd/shared-algebras/runtime-hole-algebra";
 import type { BattleProcedureExecutionRef } from "../identity.ts";
+import type { AttackDamageComponent } from "./statblock-attacks.ts";
 import { ATTACK_DAMAGE_DIE_FLOOR_MINIMUM_RESULT } from "../unit-feature-execution-constants.ts";
 
 export const ATTACK_DAMAGE_DIE_FLOOR_CHOICE_SELECTIONS = [
@@ -45,9 +46,10 @@ export function attackDamageDieFloorApplied(
  * How a damage roll's group counts toward the attack's damage: its dice add
  * to the damage, or take damage away (Enlarge/Reduce's "1d4 less damage").
  */
-export type AttackDamageGroupOperation = {
-  readonly operation?: "add" | "subtract";
-};
+export type AttackDamageGroupOperation = Pick<
+  AttackDamageComponent,
+  "operation"
+>;
 
 /**
  * Why a die-by-die floor choice does not fit the damage roll: it must give one

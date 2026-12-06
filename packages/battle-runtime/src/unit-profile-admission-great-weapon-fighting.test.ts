@@ -282,6 +282,50 @@ describe("L3-FOLLOWUP-GREAT-WEAPON-FIGHTING-RUNTIME deterministic profile slice"
     });
   });
 
+  test("Great Weapon Fighting floors no die that takes damage away (Reduce's 1d4 less)", () => {
+    const attack = zeroAbilityWeaponAttack("weapon_greataxe");
+    const state = withAttackerReduced(
+      greatWeaponFightingBattle({
+        attack,
+        selectedLoadout: mainWeaponLoadout(
+          parseSharedUnitId("weapon_greataxe"),
+          "two_handed",
+        ),
+      }),
+    );
+
+    expect(
+      resolveWeaponHit({
+        state,
+        attackName: "Greataxe",
+        damageGroups: [[1], [1]],
+        attackDamageDieFloorChoice: { dice: [["apply"], ["apply"]] },
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      reason: "invalidFill",
+      message:
+        "Attack damage die floor applies only to a die that adds to the damage.",
+    });
+    // The Greataxe's 1 is treated as a 3; Reduce's 1 takes 1 away: 2 damage.
+    expect(
+      resolveWeaponHit({
+        state,
+        attackName: "Greataxe",
+        damageGroups: [[1], [1]],
+        attackDamageDieFloorChoice: { dice: [["apply"], ["decline"]] },
+      }),
+    ).toMatchObject({
+      tag: "resolved",
+      snapshot: {
+        combatants: [
+          { combatantId: spellCasterId },
+          { combatantId: spellTargetId, hp: 10 },
+        ],
+      },
+    });
+  });
+
   test("two-handed Versatile weapon attacks floor damage dice", () => {
     const attack = zeroAbilityWeaponAttack("weapon_longsword");
     const state = greatWeaponFightingBattle({
@@ -556,6 +600,36 @@ function resolveWeaponHit(input: {
             },
       ),
     ],
+  });
+}
+
+function withAttackerReduced(
+  session: BattleRuntimeSession,
+): BattleRuntimeSession {
+  const allocated = battleStateWithAllocatedEffectOccurrencesForTest({
+    state: session.state,
+    occurrences: [
+      {
+        kind: "activeEffect",
+        ownerId: spellCasterId,
+        effect: {
+          kind: "spellCreatureSizeChange",
+          sourceProcedureRef: battleProcedureExecutionRefForTest(
+            "injected-reduce-size-change",
+          ),
+          sourceCombatantId: spellCasterId,
+          direction: "decrease",
+          expiresAt: {
+            kind: "duration",
+            durationTicks: elapsedTimeTicks(10),
+          },
+        },
+      },
+    ],
+  });
+  return battleRuntimeSessionForTest({
+    ...session,
+    state: allocated.state,
   });
 }
 
