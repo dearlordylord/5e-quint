@@ -684,7 +684,7 @@ No global optional-parameter prohibition or new enforcement is claimed. Both
 frozen A cohorts never directly opened this body; C wins at bundle level only.
 
 Current inventory totals supersede dated checkpoints above:398 files (346
-original plus52 supplementary),4,448 overlapping source groups,34 scoped
+original plus52 supplementary),4,501 overlapping source groups,34 scoped
 engineering obligations,119 completed authored source passes and121 pending.
 Thirty removed projections have completed source passes; five retain semantic
 subclaims. Full retained-text qualification, final paired check cost, reviewer
@@ -737,3 +737,11 @@ The original346-path completion denominator does not change. The table now has
 and misses named/positional producers; four such producers are separately added.
 Discovery is neither complete claim classification nor model-visible exposure.
 The public skill, its historical snapshots and remaining inline bodies stay open.
+
+The Surface README continuation inventories all original nonempty/nonheading
+lines as54 source groups and removes reviewed type/API/command duplication.
+The remaining11,585 bytes retain explicit unqualified or under-enforced claims,
+not a completed source pass or a measured winning bundle. The original source
+stays pending, with119 completed authored files and121 pending. Current receipt
+owners follow removed descriptions into actual schema/manifest/check owners;
+frozen experiment inputs and scores are unchanged.

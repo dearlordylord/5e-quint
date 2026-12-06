@@ -2308,10 +2308,7 @@
       "description": "Retain the unexecuted proposed repair-wave criterion once here. No authored repair occurs in this batch; no second whole-corpus run or permanent double-run gate is added.",
       "adoption": "proposal-only repair-wave procedure, not a standing CI stage",
       "evidenceStatus": "exact two-successive-run protocol not exercised in this batch",
-      "owners": [
-        "scripts/check-surface-content-json-sync.ts",
-        "packages/surface/README.md"
-      ],
+      "owners": ["scripts/check-surface-content-json-sync.ts"],
       "closed": false
     },
     "active-parents": {
@@ -2403,5 +2400,9 @@
       "mechanically-enforceable": 132
     },
     "openProposalPredicateGroups": 8
+  },
+  "surfaceReadmeOwnerContinuation": {
+    "receipt": "surface-readme-reconciliation.json",
+    "qualification": "Optional two-check proposal remains explicitly unexecuted here; actual source-check script remains its executable owner. README command duplication was removed, not converted into a new standing double-run gate."
   }
 }

@@ -626,7 +626,6 @@
       "owners": [
         "packages/surface/src/surface/types.ts",
         "packages/surface/src/surface/schema.ts",
-        "packages/surface/README.md",
         "docs/mushroom-playbook/ARCHITECTURE.md"
       ],
       "qualification": "Unit/StatBlock authored roles do not imply runtime participants, provenance or executable state."
@@ -821,7 +820,7 @@
     "verification-contracts": {
       "disposition": "Delete duplicated escalation table; task-scoped acceptance, package checks and existing required gates retain their owners.",
       "owners": [
-        "packages/surface/README.md",
+        "packages/surface/package.json",
         "packages/battle-runtime/README.md",
         "packages/mcp/README.md",
         "scripts/quality-milestone-plan.cjs"
@@ -863,5 +862,9 @@
       "node --test scripts/instruction-audit/migration-ledger.test.mjs",
       "git diff --check"
     ]
+  },
+  "postSurfaceReadmeOwnerCorrection": {
+    "receipt": "surface-readme-reconciliation.json",
+    "qualification": "Descriptive exports/checks now point to code/manifest after their README duplication was removed. Remaining semantic-boundary README references remain valid; no mechanical parent newly closed."
   }
 }

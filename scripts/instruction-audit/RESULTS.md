@@ -17,7 +17,7 @@ These small, near-ceiling samples do not establish universal equivalence.
 
 [Current migration table](MIGRATIONS.csv) lists 346 original paths and 52
 supplementary formats/inline sources with file sizes and statuses, followed by
-4,448 recorded source dispositions and their receipt links. These are overlapping
+4,501 recorded source dispositions and their receipt links. These are overlapping
 source groups, not unique rules or proof of whole-corpus completion.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
@@ -366,3 +366,13 @@ response guidance. This is discovery evidence, not36 completed source passes:
 the original denominator and119 completed/121 pending authored files are
 unchanged. These non-Markdown strings were not separately varied by the frozen
 cohorts, and no skill activation or model exposure is inferred from copy routes.
+
+The [full Surface README inventory](surface-readme-reconciliation.json) now
+covers every original nonempty/nonheading line in54 overlapping source groups
+from a525-line source and shrinks the
+body from27,391 to11,585 bytes. API/type/command walkthroughs move to existing
+owners. Public/private authority, semantic identity/projection rules, naming,
+class decode details and historical measurement interpretation remain open;
+the source is still counted pending, not as a120th completed pass. Existing
+receipt owners now point to code/manifests where README descriptions were removed.
+The remaining body is not qualified by six attempts that never opened the old one.

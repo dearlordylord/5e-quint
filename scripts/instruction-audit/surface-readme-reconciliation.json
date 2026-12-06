@@ -1,7 +1,7 @@
 {
   "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
   "candidateBefore": "c1c1549354f1e49ab0433e00b5b6ff8495b73ead",
-  "status": "Partial source pass: one direct-import constraint and its duplicated boundary description only. Remaining README claims remain pending.",
+  "status": "Full original-source group inventory; reviewed restatement pruning. Remaining enforcement and text-benefit qualification OPEN; not a completed source pass.",
   "files": [
     {
       "path": "packages/surface/README.md",
@@ -10,13 +10,438 @@
       "lineCount": 525,
       "claims": [
         {
+          "sourceLines": [3, 4],
+          "sourceSha256": "237019bdc3acd5e064b5b6188aaaa5de85e6a37c0d4149affc4053a089664833",
+          "classification": "restates-code",
+          "concept": "Package purpose and authored schema/catalog roles",
+          "dispositionRef": "types",
+          "proseDisposition": "deleted"
+        },
+        {
+          "sourceLines": [8, 12],
+          "sourceSha256": "81f6a5f37762c5dada5619176009bb8357ce95b94e9c38c8ada2e1f1c45896b7",
+          "classification": "irreducible-judgment",
+          "concept": "Record-first authoring and comparison walkthrough",
+          "dispositionRef": "workflow",
+          "proseDisposition": "deleted"
+        },
+        {
+          "sourceLines": [14, 17],
+          "sourceSha256": "c767b202064a3fe6178186239c94dd52462e30a924d05263e038287f68bc2fb9",
+          "classification": "restates-code",
+          "concept": "Distinct Unit/Stat Block record families and separate execution admission",
+          "dispositionRef": "types",
+          "proseDisposition": "deleted"
+        },
+        {
+          "sourceLines": [21, 26],
+          "sourceSha256": "2b26684c8699b9d90d9f8e6c1e2e1ed5d40b6510fabd86e6d87d598d0747779f",
+          "classification": "restates-code",
+          "concept": "Type/tracer/content peer owner inventory",
+          "dispositionRef": "types",
+          "proseDisposition": "deleted"
+        },
+        {
+          "sourceLines": [28, 31],
+          "sourceSha256": "3418c65740a145b376bfb32dea513051586dccaeb207dbab19ffcad3f7830a04",
+          "classification": "mechanically-enforceable",
+          "concept": "Public build/runtime independence from private authoring checkout",
+          "dispositionRef": "private",
+          "proseDisposition": "retained-open"
+        },
+        {
+          "sourceLines": [33, 34],
+          "sourceSha256": "1c0e7fe47cb746a7b2a54283adf8427e88d5b46db4b349282e8d139b35959151",
+          "classification": "irreducible-judgment",
+          "concept": "Human approval before source publication",
+          "dispositionRef": "review",
+          "proseDisposition": "retained-open"
+        },
+        {
+          "sourceLines": [38, 43],
+          "sourceSha256": "4473b3ba58e694d1d1119c35eee9ca06b726c465b81e97a74dee76feea00f0ad",
+          "classification": "mechanically-enforceable",
+          "concept": "Canonical RAW locator and derived excerpt publication; invalid/empty/alias-only rejection",
+          "dispositionRef": "publication",
+          "proseDisposition": "deleted"
+        },
+        {
+          "sourceLines": [45, 50],
+          "sourceSha256": "de1920df046553396a817d4db675e2929d52262620af9bdac3e420ac82f34958",
+          "classification": "mechanically-enforceable",
+          "concept": "Presentation excerpts excluded from canonical runtime input; explicit remaining prose-sensitive support",
+          "dispositionRef": "projection",
+          "proseDisposition": "retained-open"
+        },
+        {
+          "sourceLines": [52, 56],
+          "sourceSha256": "cd9f9d139ce847f02a0075c1ef3e2654455ce3d6168ff7681adbfb8c49240589",
+          "classification": "mechanically-enforceable",
+          "concept": "Preserve every printed Stat Block Save modifier, with absence distinct from printed entries",
+          "dispositionRef": "fidelity",
+          "proseDisposition": "retained-open"
+        },
+        {
+          "sourceLines": [58, 65],
+          "sourceSha256": "d5efe3a735ff136095a78af715d0a3e64441dbfe864bb89c7a3f9ea1d98f27c4",
+          "classification": "mechanically-enforceable",
+          "concept": "Nonempty unique typed restriction deltas and identity-retaining consumer boundary",
+          "dispositionRef": "restriction",
+          "proseDisposition": "retained-open"
+        },
+        {
+          "sourceLines": [69, 72],
+          "sourceSha256": "9aa813be8bba0ff5eced562c4e987c52b16e9ac83d32de6d20e6a8a20597435b",
+          "classification": "irreducible-judgment",
+          "concept": "Vocabulary evolution from concrete approved authoring pressure",
+          "dispositionRef": "workflow",
+          "proseDisposition": "deleted"
+        },
+        {
+          "sourceLines": [74, 87],
+          "sourceSha256": "0143e12afed1be919e46d02b2117590cdee5005c458f19428a324d3069b8591f",
+          "classification": "mechanically-enforceable",
+          "concept": "Typed authored boundaries, runtime-owned execution and public/private separation",
+          "dispositionRef": "projection",
+          "proseDisposition": "deleted"
+        },
+        {
           "sourceLines": [91, 94],
           "sourceSha256": "2de95a9c0bdede63bccc5c67398ff92d90efe11379d67572a0308c5db571c35f",
           "classification": "mechanically-enforceable",
           "concept": "Surface must not depend directly on the combat engine; typed authored-record/runtime-projection summary is duplicated later in this README.",
           "dispositionRef": "directImport"
+        },
+        {
+          "sourceLines": [96, 106],
+          "sourceSha256": "c5ec708d0f52a8393efd81d59cc0ebcff15dfe318463d1a71ef48f4c9332df11",
+          "classification": "mechanically-enforceable",
+          "concept": "Atomic portable decode, dependency/identity rejection and independent schema cases",
+          "dispositionRef": "portable",
+          "proseDisposition": "deleted"
+        },
+        {
+          "sourceLines": [108, 109],
+          "sourceSha256": "6e66710931d49d5e4a1971941e9a56e5b3b974ca1faa383835c8f3e41c95af13",
+          "classification": "restates-code",
+          "concept": "Historical certificate diagnostic pointer",
+          "dispositionRef": "history",
+          "proseDisposition": "deleted"
+        },
+        {
+          "sourceLines": [111, 120],
+          "sourceSha256": "fca837edcf1470afd31e2dc29438c18c3a05428098fc05afdf44b5e05360d10c",
+          "classification": "restates-code",
+          "concept": "Parity/scoped-fidelity evidence pipeline and distinct result roles",
+          "dispositionRef": "fidelityTools",
+          "proseDisposition": "deleted"
+        },
+        {
+          "sourceLines": [122, 130],
+          "sourceSha256": "fac230b04d63c208c3d4fb1e52715e44dcabdefabe4a7f31e35077344a4a8a14",
+          "classification": "restates-code",
+          "concept": "Catalog diagnostic composition and bounded catalog coverage, separate from runtime support",
+          "dispositionRef": "fidelityTools",
+          "proseDisposition": "deleted"
+        },
+        {
+          "sourceLines": [132, 149],
+          "sourceSha256": "6a768f02ecd296a7ce68f0696fabeb253a510d52130779c055ffa90a0c87b2ae",
+          "classification": "mechanically-enforceable",
+          "concept": "Atomic separate-family mechanics admission, typed correlated paths and no partial installed state",
+          "dispositionRef": "portable",
+          "proseDisposition": "deleted"
+        },
+        {
+          "sourceLines": [151, 159],
+          "sourceSha256": "de8ad96da823eaf2e5b0c84eaf8779e7bd131d6eb1514e165ca27e25e8975dbe",
+          "classification": "restates-code",
+          "concept": "Catalog facade/core/data modules and SRD-typed Stat Block lookup",
+          "dispositionRef": "catalogs",
+          "proseDisposition": "deleted"
+        },
+        {
+          "sourceLines": [163, 165],
+          "sourceSha256": "5b343214f3c343291c87f5bed432ada0b4402db07df2ba50c39bf4dbab6966d3",
+          "classification": "restates-code",
+          "concept": "Authored vocabulary and consumer-owned runtime projections",
+          "dispositionRef": "projection",
+          "proseDisposition": "deleted"
+        },
+        {
+          "sourceLines": [167, 174],
+          "sourceSha256": "0b2e32261bdd029981a340d6889ec3548948ec464785e9ba885914ca85fd5a9f",
+          "classification": "mechanically-enforceable",
+          "concept": "Reusable shape-based execution without recovering missing mechanics from identity",
+          "dispositionRef": "projection",
+          "proseDisposition": "retained-open"
+        },
+        {
+          "sourceLines": [178, 182],
+          "sourceSha256": "2af3d6a099667d388c126d7c00932bec2631c366741ec47665be57e0d2d30f42",
+          "classification": "mechanically-enforceable",
+          "concept": "SRD-only Unit collection, unique identities and generic record lookup",
+          "dispositionRef": "catalogs",
+          "proseDisposition": "deleted"
+        },
+        {
+          "sourceLines": [184, 189],
+          "sourceSha256": "c52425847858a2586bed3712cfadf8fd77dce66862cd773cda2699472a6e5163",
+          "classification": "mechanically-enforceable",
+          "concept": "Canonical ordered membership and generated aggregate/static imports",
+          "dispositionRef": "membership",
+          "proseDisposition": "deleted"
+        },
+        {
+          "sourceLines": [191, 192],
+          "sourceSha256": "d5fc3c2bbb2574870fb187f54792bcbccf123b32512d138c28482a96b802d6c6",
+          "classification": "restates-code",
+          "concept": "Consumer-private support narrowing over provenance-bearing records",
+          "dispositionRef": "projection",
+          "proseDisposition": "deleted"
+        },
+        {
+          "sourceLines": [194, 201],
+          "sourceSha256": "9965fdc2ff1e9612e4420eba5e8be8521146e23e224704748205a1f26ff7ad02",
+          "classification": "mechanically-enforceable",
+          "concept": "Schema field roles distinguish references from required installed dependencies",
+          "dispositionRef": "dependencies",
+          "proseDisposition": "deleted"
+        },
+        {
+          "sourceLines": [205, 230],
+          "sourceSha256": "c180371ae86ce7c960191b44d060a588b038edee49c8c0c0c2063d45ee293b43",
+          "classification": "restates-code",
+          "concept": "Creation record variants, decoders, structural readers and authored versus runtime facts",
+          "dispositionRef": "creation",
+          "proseDisposition": "deleted"
+        },
+        {
+          "sourceLines": [232, 239],
+          "sourceSha256": "0a032347d774fc0592259508345d7bc583ca782dd722d794a2c694b5010a8584",
+          "classification": "irreducible-judgment",
+          "concept": "Rules-object versus grant-occurrence identity naming",
+          "dispositionRef": "naming",
+          "proseDisposition": "retained-open"
+        },
+        {
+          "sourceLines": [241, 245],
+          "sourceSha256": "fc0209575e7d01b200beacd97c1204dd96fcf33ce2ba687ab70ed11ff4a28cf2",
+          "classification": "irreducible-judgment",
+          "concept": "Choice-slot identity and when shared keys have the same domain semantics",
+          "dispositionRef": "naming",
+          "proseDisposition": "retained-open"
+        },
+        {
+          "sourceLines": [247, 258],
+          "sourceSha256": "fc0ddd881d8d29e1512a23db8cc54b441cad4472ed57e8a284493edfb8f3789d",
+          "classification": "mechanically-enforceable",
+          "concept": "Class-owned Spell Access/slot/spellbook data and correlated decode rejection",
+          "dispositionRef": "creation",
+          "proseDisposition": "retained-open"
+        },
+        {
+          "sourceLines": [260, 262],
+          "sourceSha256": "147aa1ef93265dc994663cb106ca2178d54dce64cffec36d08bb4a23f3a1541b",
+          "classification": "mechanically-enforceable",
+          "concept": "Only structural Surface readers; runtime support gates and legality facts retain canonical owners",
+          "dispositionRef": "projection",
+          "proseDisposition": "retained-open"
+        },
+        {
+          "sourceLines": [266, 283],
+          "sourceSha256": "bd15cd75d9145e247b4b2d16731ca761d48c76f10b7725cf1a016b558cca4b40",
+          "classification": "restates-code",
+          "concept": "Package install, trace and typecheck invocation examples",
+          "dispositionRef": "commands",
+          "proseDisposition": "deleted"
+        },
+        {
+          "sourceLines": [287, 297],
+          "sourceSha256": "6777250ff01869a0f26ee19d2abcb99540afcd5e91ff30f4de4d3040e825385d",
+          "classification": "restates-code",
+          "concept": "Tracer ADT walking, rendering and output pipeline",
+          "dispositionRef": "tracer",
+          "proseDisposition": "deleted"
+        },
+        {
+          "sourceLines": [301, 303],
+          "sourceSha256": "686a410ef12c80c25a94447fddded34a5034800f8050c701030404eb5a96c22a",
+          "classification": "irreducible-judgment",
+          "concept": "Evidence-driven vocabulary widening without speculative atoms",
+          "dispositionRef": "workflow",
+          "proseDisposition": "retained-open"
+        },
+        {
+          "sourceLines": [307, 333],
+          "sourceSha256": "be52c2feaf74fc2c148d5acbd4fa1af557011140789eeabb1d7bc327c2918c54",
+          "classification": "mechanically-enforceable",
+          "concept": "Reusable taxonomy names rather than authored identities, with illustrative schema/profile examples",
+          "dispositionRef": "identity",
+          "proseDisposition": "partly-deleted"
+        },
+        {
+          "sourceLines": [335, 338],
+          "sourceSha256": "d33a9ff34d9522782b49b66f068e5820882856214de21ec268905e696ae40ad0",
+          "classification": "mechanically-enforceable",
+          "concept": "Authored references as data in their legal source-required roles",
+          "dispositionRef": "identity",
+          "proseDisposition": "retained-open"
+        },
+        {
+          "sourceLines": [340, 345],
+          "sourceSha256": "185b10ba20d8a6427c7bfce21bb08d4a99601fe648d99fa2344ae255e99578a9",
+          "classification": "irreducible-judgment",
+          "concept": "Source review for required cross-record references and synthetic private-source identity",
+          "dispositionRef": "review",
+          "proseDisposition": "retained-open"
+        },
+        {
+          "sourceLines": [347, 352],
+          "sourceSha256": "3852b60f111e7c2fb895ce6c5fb533fd39a4ea585eed72aad10252e3154e4a30",
+          "classification": "mechanically-enforceable",
+          "concept": "Authored mechanic terms project to concrete execution facts before reducer use",
+          "dispositionRef": "projection",
+          "proseDisposition": "retained-open"
+        },
+        {
+          "sourceLines": [356, 360],
+          "sourceSha256": "3eeb3098f3538917d0bb3f0c16567bccb7872a28c0496025da71500dbf391856",
+          "classification": "mechanically-enforceable",
+          "concept": "Private survey data is not runtime input or authority; public schema change and standalone verification",
+          "dispositionRef": "private",
+          "proseDisposition": "retained-open"
+        },
+        {
+          "sourceLines": [362, 364],
+          "sourceSha256": "c6150d2d4d3309645137221a4bd84bc52e8783861788ba43575f318b9d53006e",
+          "classification": "irreducible-judgment",
+          "concept": "Feed actual publication outcomes back to private authoring survey",
+          "dispositionRef": "review",
+          "proseDisposition": "retained-open"
+        },
+        {
+          "sourceLines": [368, 373],
+          "sourceSha256": "4843e7276ebdeeee6cde1bfdc47e9070add27f4c72631d7945dab11e58bac2e6",
+          "classification": "mechanically-enforceable",
+          "concept": "Canonical Dhall source and generated JSON peer ownership",
+          "dispositionRef": "publication",
+          "proseDisposition": "deleted"
+        },
+        {
+          "sourceLines": [375, 394],
+          "sourceSha256": "1b8d0f5197decba13b961b1cf6958374cbbd35f473340fde485b2c958f4cfa58",
+          "classification": "mechanically-enforceable",
+          "concept": "Pinned Dhall toolchain, direct-source discovery, byte equality and strict decoding",
+          "dispositionRef": "publication",
+          "proseDisposition": "deleted"
+        },
+        {
+          "sourceLines": [398, 417],
+          "sourceSha256": "4c08f51ac7ae1552b22a388f7cf64f39ab3acbc81c3f34c9108d97401a986205",
+          "classification": "restates-code",
+          "concept": "Live store modes, lease identity, pair reads and separate checked-in generation",
+          "dispositionRef": "live",
+          "proseDisposition": "deleted"
+        },
+        {
+          "sourceLines": [419, 423],
+          "sourceSha256": "cbe8f61096780b8d28461f4a327813ed611380e7ac9796716f1069501c8d27af",
+          "classification": "restates-code",
+          "concept": "Trace generation invocation",
+          "dispositionRef": "tracer",
+          "proseDisposition": "deleted"
+        },
+        {
+          "sourceLines": [425, 427],
+          "sourceSha256": "a64a1a8cb9472baa31c4d8ceb757e478da7bb43e888f4d47b85890a473add356",
+          "classification": "irreducible-judgment",
+          "concept": "Human inspection of a fresh trace before catalog readiness",
+          "dispositionRef": "review",
+          "proseDisposition": "retained-open"
+        },
+        {
+          "sourceLines": [431, 446],
+          "sourceSha256": "6668f99dd4fed5fe7ff49743a432d0064aabc45306e042b918bbe37eb73833ac",
+          "classification": "mechanically-enforceable",
+          "concept": "Closed import-free Mushroom Dhall literal grammar, regular source files and publication commands",
+          "dispositionRef": "mushroom",
+          "proseDisposition": "deleted"
+        },
+        {
+          "sourceLines": [450, 455],
+          "sourceSha256": "da85bb0cb2922a5ad2562e948a233225460844aa471ce46425539a68ba09fa4e",
+          "classification": "mechanically-enforceable",
+          "concept": "Current and future consumer integration retains authored/runtime ownership",
+          "dispositionRef": "projection",
+          "proseDisposition": "retained-open"
+        },
+        {
+          "sourceLines": [459, 465],
+          "sourceSha256": "77397cfeecc7fda9cd94195eeb4ad23a3d631398e9e34bc07f83fb0282e362e5",
+          "classification": "restates-code",
+          "concept": "Implementation/source/generated-file inventory",
+          "dispositionRef": "types",
+          "proseDisposition": "deleted"
+        },
+        {
+          "sourceLines": [469, 474],
+          "sourceSha256": "6a8fa0d8b5ad1051d4d4fe95c3ffd6311fc0340eadf2c45e266d5b9c7f0c0399",
+          "classification": "irreducible-judgment",
+          "concept": "Historical resource-study setup and scope as evidence for a rejected optimization",
+          "dispositionRef": "costHistory",
+          "proseDisposition": "retained-open"
+        },
+        {
+          "sourceLines": [476, 480],
+          "sourceSha256": "f3ab27099d05b15c62c0da35d7d0563bb2c414a0fa798623c79bed1f0b37c8cc",
+          "classification": "irreducible-judgment",
+          "concept": "Historical measurement table supporting the optimization decision, not current check costs",
+          "dispositionRef": "costHistory",
+          "proseDisposition": "retained-open"
+        },
+        {
+          "sourceLines": [482, 493],
+          "sourceSha256": "f945aa9bf57b05b84705fbc531057a2d7ee648f77757b1319343c30ecbd83b89",
+          "classification": "irreducible-judgment",
+          "concept": "Measurement boundaries, contention and interpretation limits",
+          "dispositionRef": "costHistory",
+          "proseDisposition": "retained-open"
+        },
+        {
+          "sourceLines": [495, 501],
+          "sourceSha256": "6d03d80737a5c992b6e950190f142408cd6aa0e75bf86f52df4e882bcae95d38",
+          "classification": "irreducible-judgment",
+          "concept": "Reject both candidate optimizations under observed time/memory tradeoffs",
+          "dispositionRef": "costHistory",
+          "proseDisposition": "retained-open"
+        },
+        {
+          "sourceLines": [503, 513],
+          "sourceSha256": "f1525869657e2ec35391ca43e9df5f18a71e637e16666403996ce533ec805fe4",
+          "classification": "irreducible-judgment",
+          "concept": "Historical execution/import/CPU attribution and its limits",
+          "dispositionRef": "costHistory",
+          "proseDisposition": "retained-open"
+        },
+        {
+          "sourceLines": [515, 520],
+          "sourceSha256": "dcdf85c46c67b700c68c789933538b9d274bce8ed0e68134a9fee8ff6b1a5458",
+          "classification": "irreducible-judgment",
+          "concept": "Suggested next profiling study and interleaved measurement design",
+          "dispositionRef": "costHistory",
+          "proseDisposition": "retained-open"
+        },
+        {
+          "sourceLines": [524, 525],
+          "sourceSha256": "07a0a71d00d6bc484d20f6364cfe121daa66177668742a8a7aa9d867fc73581e",
+          "classification": "restates-code",
+          "concept": "Related policy/architecture navigation",
+          "dispositionRef": "references",
+          "proseDisposition": "deleted"
         }
-      ]
+      ],
+      "allNonemptyNonheadingLinesLocated": true
     }
   ],
   "dispositions": {
@@ -29,6 +454,242 @@
       ],
       "proseDisposition": "Remove this duplicate paragraph after repairing and probing the existing source import-direction check. The separate authored-record/runtime-projection section remains for its later source reconciliation.",
       "qualification": "Direct recognized workspace specifiers only. Substitution-free template imports/requires now use cooked module text, matching quoted spelling. This does not establish semantic purity, full dependency closure, no runtime-IR misuse, or global state ownership. Computed module expressions, custom aliases, symlinks and integration-test roles remain outside the demonstrated rule scope.",
+      "closed": false
+    },
+    "types": {
+      "owners": [
+        "packages/surface/package.json",
+        "packages/surface/src/surface/types.ts",
+        "packages/surface/src/surface/stat-block-types.ts",
+        "packages/surface/src/surface/schema.ts"
+      ],
+      "proseDisposition": "Typed authored family/owner inventory; remove duplicate descriptions.",
+      "qualification": "Manifest exports and typed family/catalog contracts located. No claim all game facts or future schemas are modeled.",
+      "closed": false
+    },
+    "workflow": {
+      "owners": [
+        "docs/mushroom-playbook/AUTHORING.md",
+        "packages/surface/src/surface/types.ts"
+      ],
+      "proseDisposition": "Remove duplicated record-first walkthrough/goal narrative; retain the concise pressure-driven authoring-loop candidate.",
+      "qualification": "Concrete authoring pressure and quality of vocabulary are judgments. Remaining text has no independent empirical qualification.",
+      "closed": false
+    },
+    "private": {
+      "owners": [
+        "ARCHITECTURE.md#content-scope-and-licensing",
+        "docs/mushroom-playbook/AUTHORING.md",
+        "scripts/eslint-rules/workspace-import-direction-policy.json"
+      ],
+      "proseDisposition": "Retain the public/private independence constraint pending complete qualification.",
+      "qualification": "Direct dependency policy and public CI are finite evidence; no universal proof of private-data absence, human approval or provenance honesty.",
+      "closed": false
+    },
+    "review": {
+      "owners": [
+        "docs/mushroom-playbook/AUTHORING.md",
+        "ARCHITECTURE.md#rules-and-proof-authority"
+      ],
+      "proseDisposition": "Retain review/authority candidates pending concise reconciliation and empirical retention.",
+      "qualification": "Code cannot establish independent human approval or faithful source interpretation merely from schema validity, hashes or comments.",
+      "closed": false
+    },
+    "publication": {
+      "owners": [
+        "scripts/check-surface-content-json-sync.ts",
+        "scripts/check-surface-content-json-sync.test.ts",
+        "scripts/surface-content-peer-discovery.ts",
+        "scripts/srd-surface-publication-artifacts.ts",
+        "packages/surface/dhall-json-toolchain.json"
+      ],
+      "proseDisposition": "Remove duplicate source/compiled-peer/toolchain/excerpt check descriptions after locating existing executable owners.",
+      "qualification": "Inspected pinned-toolchain import, typed discovery/evaluation/decode/drift issues, locator resolution and alias/empty/error test inputs. Existing gate remains unchanged. No fresh native Dhall run or whole RAW-fidelity proof.",
+      "closed": false
+    },
+    "projection": {
+      "owners": [
+        "ARCHITECTURE.md#authored-content",
+        "ARCHITECTURE.md#runtime-boundaries",
+        "packages/surface/src/surface/types.ts",
+        "packages/surface/src/surface/catalog-install.ts",
+        "packages/battle-runtime/src/battle-state-execution.ts",
+        "scripts/check-battle-runtime-import-ownership.cjs"
+      ],
+      "proseDisposition": "Remove repeated descriptive goal/dataflow passages; retain unqualified semantic ownership requirements and explicitly remaining prose-sensitive support.",
+      "qualification": "Actual scoped dependency/ownership controls do not prove every consumer strips every authored fact, no source prose influences support, or all future state ownership is correct.",
+      "closed": false
+    },
+    "fidelity": {
+      "owners": [
+        "packages/surface/src/surface/stat-block-types.ts",
+        "packages/surface/src/surface/stat-block-raw-projection.ts",
+        "packages/surface/src/surface/stat-block-scoped-fidelity.ts"
+      ],
+      "proseDisposition": "Retain printed-Save preservation constraint pending its full direct assertion review.",
+      "qualification": "Presence/absence and printed entry fidelity are separate from inferred modifiers; no new qualified fidelity claim from code-location matching.",
+      "closed": false
+    },
+    "restriction": {
+      "owners": [
+        "packages/surface/src/surface/schema.ts",
+        "packages/surface/src/surface/stat-block-spell-invocation-delta-schema.test.ts"
+      ],
+      "proseDisposition": "Retain the paragraph pending consumer-boundary qualification, despite existing finite decoder controls.",
+      "qualification": "Actual inspected tests cover closed eleven-kind vocabulary, absent versus empty restriction and repeated delta/nested kinds. This does not prove all consumers discard authoredExpression or pass only narrowed deltas.",
+      "closed": false
+    },
+    "portable": {
+      "owners": [
+        "packages/surface/src/surface/portable-surface.ts",
+        "packages/surface/src/surface/catalog-install.ts",
+        "packages/surface/src/surface/catalog-install.test.ts",
+        "packages/surface/portable-cases/srd-surface-cases.json"
+      ],
+      "proseDisposition": "Delete duplicate portable decode/installation API walkthroughs; typed APIs and existing tests remain.",
+      "qualification": "Inspected strict excess-property option, typed nonempty rejection, separate catalogs, family-correlated admission and actual no-partial-catalog/no-excerpt assertions. No fresh complete portable/native/runtime run or universal semantics proof.",
+      "closed": false
+    },
+    "history": {
+      "owners": [
+        "packages/surface/src/surface/publication-delta-verifier.ts",
+        "scripts/instruction-audit/surface-publication-delta-reconciliation.json"
+      ],
+      "proseDisposition": "Remove the historical diagnostic navigation duplicate; its actual verifier and source receipt remain.",
+      "qualification": "Optional frozen diagnostic, not a current acceptance/support ledger.",
+      "closed": false
+    },
+    "fidelityTools": {
+      "owners": [
+        "packages/surface/src/surface/stat-block-parity-observation.ts",
+        "packages/surface/src/surface/stat-block-scoped-fidelity.ts",
+        "scripts/check-srd-stat-block-catalog.ts",
+        "scripts/check-srd-stat-block-catalog.test.ts"
+      ],
+      "proseDisposition": "Delete duplicate public diagnostic composition/reader descriptions; code and existing acceptance remain owners.",
+      "qualification": "Located actual exports and typed parity/fidelity/publication inputs. Finite catalog accounting does not establish runtime support, selected graph fidelity or all source truth; no fresh full diagnostic claimed.",
+      "closed": false
+    },
+    "catalogs": {
+      "owners": [
+        "packages/surface/src/surface/unit-catalog-core.ts",
+        "packages/surface/src/surface/unit-catalog.ts",
+        "packages/surface/src/surface/stat-block-catalog-core.ts",
+        "packages/surface/src/surface/stat-block-catalog.ts",
+        "packages/surface/src/surface/unit-catalog.test.ts"
+      ],
+      "proseDisposition": "Delete type/facade/lookup/provenance descriptions, retaining actual catalog APIs and runtime validation.",
+      "qualification": "Inspected SRD Unit collection type, generic Option<UnitRecord> lookup and explicit identity/provenance issue owners; scoped SRD Stat Block negative controls are separately recorded in obligations.json. No universal license-truth claim.",
+      "closed": false
+    },
+    "membership": {
+      "owners": [
+        "packages/surface/src/surface/srd-unit-publication-membership.json",
+        "scripts/check-srd-unit-aggregate.ts",
+        "scripts/srd-unit-aggregate.test.ts"
+      ],
+      "proseDisposition": "Remove duplicate generated membership workflow; canonical manifest and existing generator/check own it.",
+      "qualification": "Ordered publication selection, not proof of complete game coverage or every selected Unit admitted by every runtime.",
+      "closed": false
+    },
+    "dependencies": {
+      "owners": [
+        "packages/surface/src/surface/schema-base.ts",
+        "packages/surface/src/surface/portable-surface.ts",
+        "packages/surface/portable-cases/srd-surface-cases.json"
+      ],
+      "proseDisposition": "Remove duplicate schema role/dependency closure description; closed role types and existing decoder remain.",
+      "qualification": "Dependency membership is finite; nondependency source references may remain unresolved diagnostics. No claim every source rule dependency is authored correctly.",
+      "closed": false
+    },
+    "creation": {
+      "owners": [
+        "packages/surface/src/surface/types.ts",
+        "packages/surface/src/surface/schema.ts",
+        "packages/surface/src/surface/character-creation-readers.ts",
+        "packages/surface/src/surface/character-creation-records.test.ts"
+      ],
+      "proseDisposition": "Remove record/decoder/reader inventories; retain detailed class Spell Access decode constraints pending full assertion reconciliation.",
+      "qualification": "Inspected structural readable/unreadable result and class fact variants, exports and actual malformed-creation rejection assertions. Named tests locate slot/choice constraints; not all negative matrix bodies inspected. No whole class/rule-support qualification.",
+      "closed": false
+    },
+    "naming": {
+      "owners": [
+        "packages/surface/src/surface/types.ts",
+        "packages/surface/src/surface/character-creation-readers.ts"
+      ],
+      "proseDisposition": "Retain occurrence/slot-semantics naming candidates pending concise and empirical reconciliation.",
+      "qualification": "Deciding whether two occurrences or choice keys denote the same domain object is not enforced by string suffix matching; no new naming allowlist or blanket suffix ban.",
+      "closed": false
+    },
+    "commands": {
+      "owners": [
+        "package.json",
+        "packages/surface/package.json",
+        "packages/surface/src/run.ts"
+      ],
+      "proseDisposition": "Remove install/trace/typecheck command duplication; actual public commands remain.",
+      "qualification": "No required verification obligation or wrapper is removed or executed by deleting an example.",
+      "closed": false
+    },
+    "tracer": {
+      "owners": [
+        "packages/surface/src/run.ts",
+        "packages/surface/src/interpreter/tracer.ts",
+        "packages/surface/src/interpreter/mermaid.ts"
+      ],
+      "proseDisposition": "Remove ADT traversal/rendering walkthrough and trace CLI duplicate.",
+      "qualification": "A rendered trace witnesses the represented record; it does not prove whole-game expressiveness or faithful RAW interpretation.",
+      "closed": false
+    },
+    "identity": {
+      "owners": [
+        "scripts/check-authored-id-dispatch-boundary.cjs",
+        "scripts/instruction-audit/obligations.json:authored-identity-dispatch-selector"
+      ],
+      "proseDisposition": "Remove illustrative code duplication; retain the broader taxonomy/reference constraint pending qualification.",
+      "qualification": "Known lexicon, roles and exemptions are scoped controls. These exact illustrative snippets were not newly executed. No universal semantic naming or identity-flow guarantee.",
+      "closed": false
+    },
+    "live": {
+      "owners": [
+        "scripts/surface-publication-cli.ts",
+        "packages/surface/src/surface/publication-store.ts",
+        "packages/surface/src/surface/publication-lease.ts",
+        "packages/surface/src/surface/publication-store.test.ts",
+        "scripts/surface-publication-cli.test.ts"
+      ],
+      "proseDisposition": "Delete live CLI/store/lease API descriptions; existing code and filesystem tests remain.",
+      "qualification": "Named tests locate interrupted recovery, symlink/ownership, missing/staged slot and typed lease-failure behavior. Full bodies were not all inspected or rerun; no new atomicity/performance claim.",
+      "closed": false
+    },
+    "mushroom": {
+      "owners": [
+        "packages/surface/src/mushroom-publication.ts",
+        "packages/surface/src/mushroom-publication.test.ts",
+        "packages/surface/package.json",
+        "docs/mushroom-playbook/AUTHORING.md"
+      ],
+      "proseDisposition": "Delete repeated closed Dhall grammar/file/tool instructions; parser/native tool and existing tests own finite syntax.",
+      "qualification": "Inspected regular-root/two-regular-file rejection and tests for imports, duplicate fields, escapes, compiler mismatch and source fields. Private human authority/RAW fidelity remain separate and open.",
+      "closed": false
+    },
+    "costHistory": {
+      "owners": [
+        "git:825f142319b5972375807c3b5f3657555c2f3432:packages/surface/README.md#coverage-resource-study-591"
+      ],
+      "proseDisposition": "Keep historical measured evidence and interpretation pending source-data disposition; not current check cost.",
+      "qualification": "Historical two-run observations and rejected-candidate judgment are not fresh measurements, causal attribution or current PR performance. No correctness/format/arithmetic test invented to qualify unrelated old measurements.",
+      "closed": false
+    },
+    "references": {
+      "owners": [
+        "ARCHITECTURE.md",
+        "docs/mushroom-playbook/AUTHORING.md",
+        "CONTEXT-MAP.md"
+      ],
+      "proseDisposition": "Remove redundant navigation list; canonical authority routing remains in the context map.",
+      "qualification": "Navigation removal is not new enforcement or text-benefit qualification.",
       "closed": false
     }
   },
@@ -157,5 +818,129 @@
       "git diff --check"
     ],
     "scope": "One README source range, not full source coverage. Earlier original publication-delta backlink edit is recorded separately. No game behavior, Unit, Surface schema or runtime data changed."
+  },
+  "sourceInventoryContinuation": {
+    "candidateBefore": "74ae33e2a3ab7e47785cdd161457b9735096ef91",
+    "originalLines": 525,
+    "sourceGroups": 54,
+    "allNonemptyNonheadingLinesLocated": true,
+    "removedOriginalLineRanges": [
+      [3, 4],
+      [8, 17],
+      [21, 26],
+      [38, 43],
+      [69, 87],
+      [91, 94],
+      [96, 106],
+      [108, 159],
+      [163, 165],
+      [178, 201],
+      [205, 230],
+      [266, 297],
+      [312, 333],
+      [368, 394],
+      [398, 423],
+      [431, 446],
+      [459, 465],
+      [524, 525]
+    ],
+    "beforeCurrentBytes": 27125,
+    "afterCurrentBytes": 11585,
+    "qualification": "Grouped classifications and dispositions, not unique atomic-rule count or full mechanical completion. Historical measurement evidence is grouped with its interpretation rather than credited as code enforcement. Original source status remains pending.",
+    "afterCurrentSha256": "42d71749676105a27427dc23832cf751f935d1a47e4d7266eefe713eb9eec27e",
+    "existingReferenceReview": {
+      "preservedMarkdownAnchors": [
+        "raw-locator-and-publication-prose-boundary",
+        "authoring-format-dhall--json",
+        "no-authored-names-in-surface-taxonomy",
+        "why-surface-is-not-runtime-code"
+      ],
+      "currentReceiptOwnerRepairs": [
+        "main-architecture-reconciliation.json: authored data points to existing types/schema; verification points to package manifest",
+        "surface-architecture-reconciliation.json: optional double-check source no longer points to removed README command narrative"
+      ],
+      "qualification": "Frozen source manifests/experiment evidence unchanged. Retained semantic-boundary paragraphs remain owners only for their actual constraints."
+    },
+    "empirical": {
+      "exposure": [
+        {
+          "task": "ablation-v2/task-1-exposure.csv",
+          "rows": [
+            {
+              "condition": "A",
+              "replicate": "2",
+              "path": "packages/surface/README.md",
+              "bytes": "27391",
+              "rootInjected": "False",
+              "directReadRequested": "False",
+              "bodyWitnessReturned": "False",
+              "bodyWitnessSha256": "",
+              "searchHitPathObserved": "False"
+            },
+            {
+              "condition": "A",
+              "replicate": "1",
+              "path": "packages/surface/README.md",
+              "bytes": "27391",
+              "rootInjected": "False",
+              "directReadRequested": "False",
+              "bodyWitnessReturned": "False",
+              "bodyWitnessSha256": "",
+              "searchHitPathObserved": "False"
+            },
+            {
+              "condition": "A",
+              "replicate": "3",
+              "path": "packages/surface/README.md",
+              "bytes": "27391",
+              "rootInjected": "False",
+              "directReadRequested": "False",
+              "bodyWitnessReturned": "False",
+              "bodyWitnessSha256": "",
+              "searchHitPathObserved": "False"
+            }
+          ]
+        },
+        {
+          "task": "ablation-consumer/task-2-exposure.csv",
+          "rows": [
+            {
+              "condition": "A",
+              "replicate": "1",
+              "path": "packages/surface/README.md",
+              "bytes": "27391",
+              "rootInjected": "False",
+              "directReadRequested": "False",
+              "bodyWitnessReturned": "False",
+              "bodyWitnessSha256": "",
+              "searchHitPathObserved": "False"
+            },
+            {
+              "condition": "A",
+              "replicate": "2",
+              "path": "packages/surface/README.md",
+              "bytes": "27391",
+              "rootInjected": "False",
+              "directReadRequested": "False",
+              "bodyWitnessReturned": "False",
+              "bodyWitnessSha256": "",
+              "searchHitPathObserved": "False"
+            },
+            {
+              "condition": "A",
+              "replicate": "3",
+              "path": "packages/surface/README.md",
+              "bytes": "27391",
+              "rootInjected": "False",
+              "directReadRequested": "False",
+              "bodyWitnessReturned": "False",
+              "bodyWitnessSha256": "",
+              "searchHitPathObserved": "False"
+            }
+          ]
+        }
+      ],
+      "qualification": "Six A attempts never directly opened the original body. Both frozen bundle rules select C; this does not establish a per-paragraph effect or qualify the remaining11585-byte text. No new evaluation or outcome change."
+    }
   }
 }
