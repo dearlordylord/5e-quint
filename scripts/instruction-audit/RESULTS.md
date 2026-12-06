@@ -17,7 +17,7 @@ These small, near-ceiling samples do not establish universal equivalence.
 
 [Current migration table](MIGRATIONS.csv) lists 346 original paths and 13
 supplementary formats/inline sources with file sizes and statuses, followed by
-4,044 recorded source dispositions and their receipt links. These are overlapping
+4,095 recorded source dispositions and their receipt links. These are overlapping
 source groups, not unique rules or proof of whole-corpus completion.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
@@ -30,10 +30,10 @@ The local Traits skill and three preference files are also removed after source
 reconciliation and both bundle retention decisions; live-provider effectiveness
 was not measured. A large byte reduction is not whole-corpus claim completion.
 
-[Corpus progress](corpus-progress.json) counts 95 completed authored source
+[Corpus progress](corpus-progress.json) counts 97 completed authored source
 passes, one partial root, 34 removed projections (30 source passes complete,
 4 bodies still semantically open), 69 preserved reference-data bodies
-and **146 authored files still pending**.
+and **144 authored files still pending**.
 [Two level-3 prechecks](l3-prechecks-reconciliation.json) replace stale report and
 profile-join snapshots with structured owners. Their shared band function now has
 one owner; existing controls reject a real off-by-one mutation. Broader support
@@ -311,3 +311,14 @@ pass, so authored-file completion counts do not increase. The actual inline
 AUTHORING reference in generate-scenario.ts adds a thirteenth supplementary
 source; its full prompt claims remain pending. Timings are unpaired workloads,
 not a measured speed improvement or regression.
+
+[Mushroom authoring policy and glossary](mushroom-authoring-policy-reconciliation.json)
+have 51 located source groups. The separate glossary is removed; code owns
+public record/collection shapes, while one concise AUTHORING policy retains
+private correspondence, independent expression, exact fidelity, sole-owner
+approval and reviewed candidate/base invalidation. Strict decoding and exact
+public artifact derivation remain executable. Private comparison and promotion
+authorization are explicitly open; public schemas cannot identify every hidden
+private value or prove an owner's decision. The retained policy remains an
+unqualified candidate for context benefit, and no new authority, review store
+or publication was created.

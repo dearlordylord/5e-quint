@@ -4,7 +4,8 @@ This document owns the Mushroom-specific composition of the repository's rules
 foundation, authored corpora, catalogs, and client-facing projections. Root
 package ownership and runtime structure remain in
 [`ARCHITECTURE.md`](../../ARCHITECTURE.md); Mushroom language and authoring
-policy remain in [`CONTEXT.md`](CONTEXT.md) and [`AUTHORING.md`](AUTHORING.md).
+policy remain in [`AUTHORING.md`](AUTHORING.md); public collection shapes are
+owned by the [Surface schemas](../../packages/surface/src/surface/mushroom-collections.ts).
 
 ## Foundation and authored corpora
 

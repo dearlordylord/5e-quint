@@ -65,6 +65,14 @@ Python cases run through one bridge in the existing audit self-test gate. The
 semantic classifier prompt remains unqualified; old cache readers are outside
 this migration. Generated schema bytes still count as delivered context.
 
+[Mushroom policy/glossary source pass](mushroom-authoring-policy-reconciliation.json)
+classifies 51 groups and consolidates the remaining human/private decisions at
+AUTHORING.md. Public types, strict excess-field decoding and deterministic
+artifact generation retain code/test owners. Private hygiene/fidelity, exact
+reviewed-base promotion and authorization remain open; no public fixture or
+metadata claims to certify them. The old glossary and future intersection
+explanations are removed. Retained instructions are not empirically qualified.
+
 [Mushroom cross-family identity](mushroom-collection-contract-reconciliation.json)
 closes one measured collection-validation gap using the existing duplicate-ID
 predicate. The old decoder accepted the collision; decode, encode and source
