@@ -467,6 +467,28 @@
       "ordinaryGate": "Existing package typecheck and CI; diagnostic fixture adds no mandatory stage.",
       "disposition": "Compiler restatements removed with the obsolete map; layout/risk/workflow judgments fail both bundle retention decisions.",
       "parentResidual": "No assertion that the old snapshot metrics or all listed dependencies still describe current code. Current executable import ownership/presentation contracts and verification gates remain intact."
+    },
+    {
+      "id": "quint-variant-own-payload",
+      "classification": "mechanically-enforceable",
+      "requirement": "Normalized parameterized Quint variants read the own value property, preserve falsy or empty values and require the expected tag.",
+      "sources": [
+        {
+          "path": "docs/agents/QNT-MBT.md",
+          "clause": "Parameterized ITF variants have { tag, value } shape; read value rather than the first object value."
+        }
+      ],
+      "scope": "Existing normalized Quint variant test-support API; not a claim to validate arbitrary ITF transports.",
+      "mechanism": [
+        "packages/battle-runtime/src/battle-runtime-mbt-driver-kit.test-support.ts:quintVariantValue",
+        "packages/battle-runtime/src/battle-runtime-mbt-driver-kit.test.ts"
+      ],
+      "negativeControls": [
+        "scripts/instruction-audit/quint-variant-probe.json"
+      ],
+      "ordinaryGate": "Existing battle-runtime production tests/coverage",
+      "disposition": "Prose removed after 11-test positive run and two actual helper mutations each rejected by the new tests.",
+      "parentResidual": "Other backend-specific QNT/ITF guidance remains open."
     }
   ],
   "stillRequired": [

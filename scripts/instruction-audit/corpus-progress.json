@@ -2,8 +2,8 @@
   "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
   "scope": "Original tracked inventory only; alias is not a second body. Additional non-Markdown sources remain in source-format-supplement.json; private local supplement is not published. New audit evidence is not recursively claimed as original treatment text.",
   "counts": {
-    "pending-source-claim-reconciliation": 236,
-    "source-pass-complete": 7,
+    "pending-source-claim-reconciliation": 234,
+    "source-pass-complete": 9,
     "common-authoritative-or-historical-reference-data": 69,
     "root-body-alias": 1,
     "root-partial": 1,
@@ -570,7 +570,8 @@
     {
       "path": "docs/agents/QNT-MBT.md",
       "bytes": 6101,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "qnt-language-reconciliation.json"
     },
     {
       "path": "docs/agents/domain.md",
@@ -725,7 +726,8 @@
     {
       "path": "docs/tooling/ralph/README.md",
       "bytes": 1616,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "ralph-archive-reconciliation.json"
     },
     {
       "path": "operations/public-mcp/README.md",

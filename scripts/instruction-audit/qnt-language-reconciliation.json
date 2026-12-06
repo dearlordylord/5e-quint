@@ -1,0 +1,268 @@
+{
+  "path": "docs/agents/QNT-MBT.md",
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "sourceBytes": 6101,
+  "sourceSha256": "9080c2abe84686f0c4f15768e06040a937b45de0e05151fc69fa38ac3af37fe0",
+  "status": "Source pass complete; explicit mechanical residuals remain open. Overlapping ranges split compound source units; they are not independent atomic-claim counts.",
+  "claims": [
+    {
+      "sourceLines": [3, 5],
+      "sourceSha256": "f66c66857d09946006a6530365a8bdbd0fa92d0ec707317f24c09ff7bfce7c3c",
+      "classification": "irreducible-judgment",
+      "concept": "Context-routing choice",
+      "disposition": "drop"
+    },
+    {
+      "sourceLines": [9, 11],
+      "sourceSha256": "ac7258a5dc9ed8211b81ce801b5790a4c2cd5cfc130960e7ce4d612ba0e278aa",
+      "classification": "mechanically-enforceable",
+      "concept": "Runtime/model/parity alignment across affected behavior",
+      "disposition": "open"
+    },
+    {
+      "sourceLines": [12, 12],
+      "sourceSha256": "d647c0b2c906bade405dc363c73164f30d986a65d4fba84dd4b7da61d0d15eee",
+      "classification": "irreducible-judgment",
+      "concept": "Placement of reusable rule mechanics",
+      "disposition": "drop"
+    },
+    {
+      "sourceLines": [14, 16],
+      "sourceSha256": "dc8b684b45aefaa9ddd756b4101b46a7294007cae0cf6c4a600952174dcab047",
+      "classification": "irreducible-judgment",
+      "concept": "Model-first authoring and evidence-reading workflow",
+      "disposition": "drop"
+    },
+    {
+      "sourceLines": [20, 28],
+      "sourceSha256": "3018c7539501bbb484e9aa7a6cb6b227862253b562fcd4ebd51b180e1a5f80b3",
+      "classification": "mechanically-enforceable",
+      "concept": "All proof entrypoints acquire lock; direct terminal invocation remains caller protocol",
+      "disposition": "root"
+    },
+    {
+      "sourceLines": [30, 30],
+      "sourceSha256": "e44a104381d8f507cfa13b1aba03e59eb0edc162e84650667c43da0a86255309",
+      "classification": "restates-code-or-types",
+      "concept": "Nested wrapper rejection",
+      "disposition": "nested-lock-probe.json"
+    },
+    {
+      "sourceLines": [32, 35],
+      "sourceSha256": "2a16f49c35b331225867a682b5ad195d0473ea3b39818833d02260df05aa5964",
+      "classification": "irreducible-judgment",
+      "concept": "MBT cost and focused selection",
+      "disposition": "drop"
+    },
+    {
+      "sourceLines": [36, 36],
+      "sourceSha256": "0cf37049c2986914f3d1014b4dd789b71b6946b4c3c5d60c8891bbaefb94e6ef",
+      "classification": "mechanically-enforceable",
+      "concept": "One MBT process at a time",
+      "disposition": "open"
+    },
+    {
+      "sourceLines": [37, 40],
+      "sourceSha256": "98c2f59b49003b164d75d83aaf1bac556ef03fca9e40f3b096bb4cd2c48477ed",
+      "classification": "irreducible-judgment",
+      "concept": "Process admission polling and periodic reporting",
+      "disposition": "superseded"
+    },
+    {
+      "sourceLines": [41, 42],
+      "sourceSha256": "20f5fb35bbea3ef89c93dc9182de2e86170195ed25dd94542df1632ed0e56ab5",
+      "classification": "irreducible-judgment",
+      "concept": "Seed reproduction before edits",
+      "disposition": "drop"
+    },
+    {
+      "sourceLines": [44, 45],
+      "sourceSha256": "f5e1ed295ec087ac01cc51f2e6038d94244008d749fd73238e44d7e8d40fada3",
+      "classification": "irreducible-judgment",
+      "concept": "Prefer replay and inspection over new traces",
+      "disposition": "drop"
+    },
+    {
+      "sourceLines": [47, 49],
+      "sourceSha256": "5ab10c5071ee6633616f338f3355dc673ad5ef841ff1c8a60edeeb061a4d86d5",
+      "classification": "irreducible-judgment",
+      "concept": "Seed/bounds reduction and explanation choice",
+      "disposition": "drop"
+    },
+    {
+      "sourceLines": [51, 52],
+      "sourceSha256": "69d02c8eb80601b4cbc05e7833d49771822814797a0ec7660a431a24f2901358",
+      "classification": "irreducible-judgment",
+      "concept": "Emergency response and acceptance judgment",
+      "disposition": "drop"
+    },
+    {
+      "sourceLines": [56, 57],
+      "sourceSha256": "9b45e1e649951dd014f8ec74c8d3d833e03f58e867975c59f47a5d44dbb99c59",
+      "classification": "mechanically-enforceable",
+      "concept": "Run blocks excluded from default test lane",
+      "disposition": "open"
+    },
+    {
+      "sourceLines": [57, 61],
+      "sourceSha256": "617bd533c676b0b7a70b4247c60e5a807f89994094150d301c49951269755583",
+      "classification": "irreducible-judgment",
+      "concept": "Semantic affected-owner selection and retained-evidence explanation",
+      "disposition": "drop"
+    },
+    {
+      "sourceLines": [63, 69],
+      "sourceSha256": "5bc3ee8280ad519c007b4a6cc929ff143b5c3b0b7d2e4fa6c6ee4cbe513a4e56",
+      "classification": "restates-code-or-types",
+      "concept": "Proof harness discovery, timeout, events and selectors",
+      "disposition": "scripts/qnt-proof-harness.ts; scripts/qnt-proof-harness.test.ts"
+    },
+    {
+      "sourceLines": [69, 74],
+      "sourceSha256": "67f13d2e41431be7f2dc1d2e726e2542f058715a1eea2df80d94d5e85cfd50ab",
+      "classification": "irreducible-judgment",
+      "concept": "Owner selection, handoff and full lane choice",
+      "disposition": "drop"
+    },
+    {
+      "sourceLines": [76, 80],
+      "sourceSha256": "5a189820d691f9212b999fb6f04bbc7c12da8c9a5dbf39ddea5a405634ef089e",
+      "classification": "irreducible-judgment",
+      "concept": "When to expand proof qualification; existing gates remain required",
+      "disposition": "drop"
+    },
+    {
+      "sourceLines": [84, 84],
+      "sourceSha256": "d711e3515ccb437e29e4751d45bc6df5ca0b351be1ad5b6c0906b33364df00e3",
+      "classification": "restates-code-or-types",
+      "concept": "Evaluator imports transitive model dependencies",
+      "disposition": "compiler ownership; no new gate"
+    },
+    {
+      "sourceLines": [85, 89],
+      "sourceSha256": "71d1291e73aa6b3df3a5501c3f37606a95d67ce9692db7ee990547c45b4111d5",
+      "classification": "mechanically-enforceable",
+      "concept": "Driver imports pure leaves; closure budget and allowlist",
+      "disposition": "partial"
+    },
+    {
+      "sourceLines": [91, 92],
+      "sourceSha256": "ef2098a9827f1514cfa23ffdf642137ddc23e14c442251f7e58e94dded8b292e",
+      "classification": "mechanically-enforceable",
+      "concept": "All broadly imported vocabulary free from behavioral imports",
+      "disposition": "open"
+    },
+    {
+      "sourceLines": [94, 100],
+      "sourceSha256": "1f962fcda2566f31fe7bfa7e8fcca07f5f26d562b95d70586c3992ed897d6421",
+      "classification": "irreducible-judgment",
+      "concept": "Literal witness vs computed oracle choice and avoiding duplicated semantics",
+      "disposition": "drop"
+    },
+    {
+      "sourceLines": [104, 104],
+      "sourceSha256": "9cdd8c898472f0133f08c3a6884013767f20152b71c361ad279381fe5fe8caab",
+      "classification": "restates-code-or-types",
+      "concept": "Reserved size parameter",
+      "disposition": "quint-contract-probe.json"
+    },
+    {
+      "sourceLines": [105, 105],
+      "sourceSha256": "d5c3fc0e48017de72eb9b66bcc1a1c273491bea3f574702c52376590a24d8671",
+      "classification": "restates-code-or-types",
+      "concept": "Integer division truncates toward zero",
+      "disposition": "quint-contract-probe.json"
+    },
+    {
+      "sourceLines": [106, 106],
+      "sourceSha256": "e4114545d5844468780ddc99d6e2db1b222e791293823065526fa24dddf4c227",
+      "classification": "restates-code-or-types",
+      "concept": "Cross-file imports from clause",
+      "disposition": "quint-contract-probe.json"
+    },
+    {
+      "sourceLines": [107, 107],
+      "sourceSha256": "6cc9f927e855749595c9d4db604034747aad1be3db70c06bf838ca4647a88106",
+      "classification": "restates-code-or-types",
+      "concept": "Multiple assertions syntax",
+      "disposition": "quint-contract-probe.json"
+    },
+    {
+      "sourceLines": [108, 108],
+      "sourceSha256": "34aa382b7af982937744205e6d14685c86e02a78977c50408a1a1bfb8c6bd9eb",
+      "classification": "irreducible-judgment",
+      "concept": "Choose CLI selector for output",
+      "disposition": "drop"
+    },
+    {
+      "sourceLines": [109, 110],
+      "sourceSha256": "48a4efed73ff441e1a6f7cbef2793af13a7ea8dd7c96dd037bc9fa305926d3d8",
+      "classification": "irreducible-judgment",
+      "concept": "Rust evaluator recovery after installation or ABI error",
+      "disposition": "drop"
+    },
+    {
+      "sourceLines": [111, 112],
+      "sourceSha256": "bbfbdb3e9e9c26b055ca9963d2fd302a1d9e06b8330c224d57e0773a130fa2e2",
+      "classification": "irreducible-judgment",
+      "concept": "Investigate worktree QNT404 before regression judgment",
+      "disposition": "drop"
+    },
+    {
+      "sourceLines": [113, 114],
+      "sourceSha256": "32625ad47fdd49e35f90fbad518db9507d181da4da722c55eb18815b719828c8",
+      "classification": "restates-code-or-types",
+      "concept": "Nondet outer expression restriction",
+      "disposition": "quint-contract-probe.json"
+    },
+    {
+      "sourceLines": [115, 115],
+      "sourceSha256": "fa1f5ed94d83dc650230dc348362cd171c4c5ab5d34125078207c5051c701c80",
+      "classification": "mechanically-enforceable",
+      "concept": "Apalache membership before record access",
+      "disposition": "open"
+    },
+    {
+      "sourceLines": [116, 116],
+      "sourceSha256": "65d9e8f7f0ff244875cd20180f97ae682305e8769ab12c104af831ea7ea4e13b",
+      "classification": "irreducible-judgment",
+      "concept": "Avoid wide enumerated record sets; ten-field heuristic",
+      "disposition": "drop"
+    },
+    {
+      "sourceLines": [117, 118],
+      "sourceSha256": "327628efd4daacf4f6fd7c16a70e058a109586ea91a60fdfd3a4367f432e0296",
+      "classification": "mechanically-enforceable",
+      "concept": "Rust match-arm leaf tracking workaround",
+      "disposition": "open"
+    },
+    {
+      "sourceLines": [119, 120],
+      "sourceSha256": "05a80ca8c3384ece69952c0625fe6fb2d864323ccdb376ead18faba54da1ad61",
+      "classification": "mechanically-enforceable",
+      "concept": "Read own variant payload independent of object property order",
+      "disposition": "quint-variant-probe.json"
+    },
+    {
+      "sourceLines": [124, 125],
+      "sourceSha256": "cdb6aa2fef00adf333383b3adeb2356b32a6fa7a3b00fd539a895fb18de3669f",
+      "classification": "restates-code-or-types",
+      "concept": "Trace count configuration; stale max-samples guidance",
+      "disposition": "mbtTraceCount and existing run-conventions test; no tracked executable MBT_MAX_SAMPLES reference found"
+    }
+  ],
+  "retentionRule": "Both preregistered task bundle comparisons select C. Irreducible workflow suggestions are dropped; no individual clause causal effect inferred. Mechanical gaps are retained under the enforce-before-delete requirement, not claimed empirically earned.",
+  "partialClosureScope": "check-mbt-driver-closure.cjs validates configured pure leaves, known aggregation/behavioral path selectors, budget and graduated/stale allowlist entries. Computed-oracle exceptions remain; this is not universal semantic purity enforcement.",
+  "superseded": "Process polling for lock admission and periodic background progress conflict with current explicit operator standing instructions. No new polling implementation introduced.",
+  "unchangedGates": "Existing proof, run-block separation, MBT closure, public resource wrappers and required integration gates are retained. Language fixtures are manual diagnostics; two variant tests run under existing production coverage.",
+  "evidence": [
+    "quint-contract-probe.json",
+    "quint-variant-probe.json",
+    "nested-lock-probe.json"
+  ],
+  "limitations": [
+    "Apalache membership and Rust composite-action workaround remain unqualified; no new test is claimed.",
+    "Caller command choice and semantic runtime/model alignment are not enforced universally by wrapper/closure checks.",
+    "MBT_MAX_SAMPLES appeared only in two tracked prose locations; this does not prove anything about external tools."
+  ]
+}
