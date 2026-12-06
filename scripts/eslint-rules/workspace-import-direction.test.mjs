@@ -26,6 +26,10 @@ for (const code of [
   'export * from "@dnd/character-creation-runtime";',
   'import type * as Creation from "@dnd/character-creation-runtime";',
   'const module = import("@dnd/mcp");',
+  "const module = import(`@dnd/mcp`);",
+  "const module = import(`../../mcp/src/index.ts`);",
+  "const module = import(`\\u0040dnd/mcp`);",
+  "const module = require(`@dnd/mcp`);",
   'const module = require("@dnd/mcp");',
   'import module = require("@dnd/mcp");',
   'type Module = import("@dnd/mcp");',
@@ -46,6 +50,12 @@ test("allows foundational and own-package imports without applying runtime direc
     [],
   );
   assert.deepEqual(lint('export * from "./consumer-protocol.ts";'), []);
+  assert.deepEqual(
+    lint("const module = import(`./consumer-protocol.ts`);"),
+    [],
+  );
+  assert.deepEqual(lint("const module = import(`@dnd/shared/types`);"), []);
+  assert.deepEqual(lint("const module = import(`@dnd/${target}`);"), []);
   assert.deepEqual(
     lint(
       'export * from "@dnd/mcp";',
@@ -86,19 +96,32 @@ test("a new package needs an explicit dependency policy", () => {
 
 test("ordinary root lint rejects the real package boundary violation", async () => {
   const eslint = new ESLint({ cwd: root });
-  const [result] = await eslint.lintText(
-    'export * from "@dnd/character-creation-runtime";',
-    { filePath: "packages/battle-runtime/src/index.ts" },
-  );
-  assert.equal(
-    result.messages.filter((message) => message.fatal).length,
-    0,
-    JSON.stringify(result.messages),
-  );
-  assert.equal(
-    result.messages.filter(
-      (message) => message.ruleId === "dnd/workspace-import-direction",
-    ).length,
-    1,
-  );
+  for (const [code, filePath] of [
+    [
+      'export * from "@dnd/character-creation-runtime";',
+      "packages/battle-runtime/src/index.ts",
+    ],
+    [
+      'export const probe = () => import("../../battle-runtime/src/index.ts");',
+      "packages/surface/src/import-probe.ts",
+    ],
+    [
+      "export const probe = () => import(`../../battle-runtime/src/index.ts`);",
+      "packages/surface/src/import-probe.ts",
+    ],
+  ]) {
+    const [result] = await eslint.lintText(code, { filePath });
+    assert.equal(
+      result.messages.filter((message) => message.fatal).length,
+      0,
+      JSON.stringify(result.messages),
+    );
+    assert.equal(
+      result.messages.filter(
+        (message) => message.ruleId === "dnd/workspace-import-direction",
+      ).length,
+      1,
+      code,
+    );
+  }
 });

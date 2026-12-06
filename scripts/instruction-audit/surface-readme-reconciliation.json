@@ -1,0 +1,161 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "candidateBefore": "c1c1549354f1e49ab0433e00b5b6ff8495b73ead",
+  "status": "Partial source pass: one direct-import constraint and its duplicated boundary description only. Remaining README claims remain pending.",
+  "files": [
+    {
+      "path": "packages/surface/README.md",
+      "bytes": 27391,
+      "sha256": "6d51b6ee388b03e75779d33d32c8ed21901d6b565168c74a9db4f1a450825bef",
+      "lineCount": 525,
+      "claims": [
+        {
+          "sourceLines": [91, 94],
+          "sourceSha256": "2de95a9c0bdede63bccc5c67398ff92d90efe11379d67572a0308c5db571c35f",
+          "classification": "mechanically-enforceable",
+          "concept": "Surface must not depend directly on the combat engine; typed authored-record/runtime-projection summary is duplicated later in this README.",
+          "dispositionRef": "directImport"
+        }
+      ]
+    }
+  ],
+  "dispositions": {
+    "directImport": {
+      "owners": [
+        "scripts/eslint-rules/workspace-import-direction.mjs",
+        "scripts/eslint-rules/workspace-import-direction-policy.json",
+        "scripts/eslint-rules/workspace-import-direction.test.mjs",
+        "packages/surface/README.md#why-surface-is-not-runtime-code"
+      ],
+      "proseDisposition": "Remove this duplicate paragraph after repairing and probing the existing source import-direction check. The separate authored-record/runtime-projection section remains for its later source reconciliation.",
+      "qualification": "Direct recognized workspace specifiers only. Substitution-free template imports/requires now use cooked module text, matching quoted spelling. This does not establish semantic purity, full dependency closure, no runtime-IR misuse, or global state ownership. Computed module expressions, custom aliases, symlinks and integration-test roles remain outside the demonstrated rule scope.",
+      "closed": false
+    }
+  },
+  "mechanism": {
+    "change": "staticModuleSpecifier reads an ordinary string value or the sole cooked quasi of a TemplateLiteral with zero expressions. Existing imported-package resolution/policy/reporting remains unchanged.",
+    "policySha256": "c420f1bcc179aa5412d886e977a3e94cc85fb691c690c80c609512d1f6c17563",
+    "policyChanged": false,
+    "ruleBeforeSha256": "46a255cd35a86f3b3a3249c46d7c6915f40245e159d2c8309a1188080b417544",
+    "ruleAfterSha256": "ba16f13d6d7bafc6e393f1ea514d3c7415ce1bfa561206d3f33eacbdeae11f52"
+  },
+  "controls": {
+    "productionProbe": {
+      "path": "packages/surface/src/__instruction_audit_import_probe__.ts",
+      "method": "Temporary real production source, written then linted through ordinary root ESLint.lintFiles; removed in finally.",
+      "before": [
+        {
+          "name": "forbidden-quoted",
+          "code": "export const probe = () => import(\"../../battle-runtime/src/index.ts\");\n",
+          "errorCount": 1,
+          "messages": [
+            {
+              "ruleId": "dnd/workspace-import-direction",
+              "message": "@dnd/surface must not depend on @dnd/battle-runtime. Keep composition in its owning higher package and pass lower-layer facts through the owned API.",
+              "fatal": false,
+              "line": 1,
+              "column": 35
+            }
+          ]
+        },
+        {
+          "name": "forbidden-static-template",
+          "code": "export const probe = () => import(`../../battle-runtime/src/index.ts`);\n",
+          "errorCount": 0,
+          "messages": []
+        },
+        {
+          "name": "allowed-static-template",
+          "code": "export const probe = () => import(`./surface/types.ts`);\n",
+          "errorCount": 0,
+          "messages": []
+        }
+      ],
+      "after": [
+        {
+          "name": "forbidden-quoted",
+          "code": "export const probe = () => import(\"../../battle-runtime/src/index.ts\");\n",
+          "errorCount": 1,
+          "messages": [
+            {
+              "ruleId": "dnd/workspace-import-direction",
+              "message": "@dnd/surface must not depend on @dnd/battle-runtime. Keep composition in its owning higher package and pass lower-layer facts through the owned API.",
+              "fatal": false,
+              "line": 1,
+              "column": 35
+            }
+          ]
+        },
+        {
+          "name": "forbidden-static-template",
+          "code": "export const probe = () => import(`../../battle-runtime/src/index.ts`);\n",
+          "errorCount": 1,
+          "messages": [
+            {
+              "ruleId": "dnd/workspace-import-direction",
+              "message": "@dnd/surface must not depend on @dnd/battle-runtime. Keep composition in its owning higher package and pass lower-layer facts through the owned API.",
+              "fatal": false,
+              "line": 1,
+              "column": 35
+            }
+          ]
+        },
+        {
+          "name": "allowed-static-template",
+          "code": "export const probe = () => import(`./surface/types.ts`);\n",
+          "errorCount": 0,
+          "messages": []
+        }
+      ],
+      "assertions": "Same forbidden quoted path rejects before/after; forbidden static-template path accepts before/rejects after; allowed same-package template accepts before/after; no parser fatal errors."
+    },
+    "focusedRegression": {
+      "command": "node --test scripts/eslint-rules/workspace-import-direction.test.mjs",
+      "old": {
+        "tests": 15,
+        "passed": 10,
+        "failed": 5,
+        "exitCode": 1
+      },
+      "fixed": {
+        "tests": 15,
+        "passed": 15,
+        "failed": 0,
+        "exitCode": 0
+      },
+      "newCases": [
+        "bare static-template import",
+        "relative static-template import",
+        "cooked Unicode-escaped package name",
+        "static-template require"
+      ],
+      "preservedCases": [
+        "quoted imports/reexports/type imports/import-equals/require",
+        "allowed lower/own-package imports",
+        "integration-test role exemption",
+        "manifest policy validation",
+        "computed-template expression remains out of scope"
+      ],
+      "ordinaryRootCheck": "Existing production-config case now covers quoted and template Surface-to-battle paths alongside original battle-to-creation case."
+    },
+    "focusedLint": {
+      "command": "pnpm exec eslint scripts/eslint-rules/workspace-import-direction.mjs scripts/eslint-rules/workspace-import-direction.test.mjs",
+      "exitCode": 0
+    },
+    "boundedSourceCensus": {
+      "command": "rg -l -U template-import-or-require-pattern packages --glob source-extensions",
+      "observed": ["packages/opaque-oracle/src/oracle-distribution.test.ts"],
+      "qualification": "Text discovery only, not a complete semantic workspace lint. Observed file is integration-test role."
+    }
+  },
+  "ordinaryGate": "Existing root ESLint and rule self-test stages. Four cases added to the existing focused table and the existing live-config test extended; no stage, registry, dependency or package permission added.",
+  "cost": "One extra AST-shape check per visited module source; no new parse/program or process. Focused runs were unpaired shared-host samples, not speed/regression evidence. Final paired check cost remains open.",
+  "validation": {
+    "checks": [
+      "node --test scripts/instruction-audit/migration-ledger.test.mjs",
+      "pnpm check:markdown-links",
+      "git diff --check"
+    ],
+    "scope": "One README source range, not full source coverage. Earlier original publication-delta backlink edit is recorded separately. No game behavior, Unit, Surface schema or runtime data changed."
+  }
+}

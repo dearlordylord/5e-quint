@@ -3,7 +3,7 @@
   "source": {
     "path": "ARCHITECTURE.md",
     "clauses": [
-      "Dependency Direction, original lines 495\u2013517",
+      "Dependency Direction, original lines 495–517",
       "Runtime Boundaries: battle-runtime must not import character-creation-runtime"
     ],
     "disposition": "Enforcement implemented before prose consolidation. main-architecture-reconciliation.json now records the complete original source pass and unresolved semantic parents."
@@ -63,8 +63,13 @@
   "ordinaryGate": "Existing root ESLint and rule self-test gates; no additional CI stage or TypeScript program.",
   "limits": [
     "No semantic ownership, purity, Surface/Units/runtime separation, or whole architecture delivery claim.",
-    "No nonliteral dynamic import, custom alias, symlink, transitive wrapper or test-role correctness claim. Existing specialized transitive battle ownership checks remain.",
+    "No computed dynamic import, custom alias, symlink, transitive wrapper or test-role correctness claim. Existing specialized transitive battle ownership checks remain.",
     "Direct policy covers packages/ workspace manifests, not distribution wrapper packages.",
     "No new end-to-end timing or final integration qualification."
-  ]
+  ],
+  "staticTemplateContinuation": {
+    "receipt": "surface-readme-reconciliation.json",
+    "scope": "Substitution-free cooked template literals now obey the same direct dependency policy as quoted module sources.",
+    "qualification": "Original100-case combined-gate receipt predates this repair; focused15-case and real-source ordinary-root controls qualify this delta, final combined gate remains open."
+  }
 }

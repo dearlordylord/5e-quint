@@ -79,6 +79,13 @@ function importedPackage(specifier, filename) {
   )?.name;
 }
 
+function staticModuleSpecifier(source) {
+  if (typeof source?.value === "string") return source.value;
+  if (source?.type === "TemplateLiteral" && source.expressions.length === 0)
+    return source.quasis[0]?.value.cooked;
+  return undefined;
+}
+
 export default {
   meta: {
     type: "problem",
@@ -93,8 +100,9 @@ export default {
     if (!owner || /\.(?:test|spec)\.[cm]?[jt]sx?$/.test(context.filename))
       return {};
     const inspect = (source) => {
-      if (!source || typeof source.value !== "string") return;
-      const target = importedPackage(source.value, context.filename);
+      const specifier = staticModuleSpecifier(source);
+      if (typeof specifier !== "string") return;
+      const target = importedPackage(specifier, context.filename);
       if (
         target &&
         target !== owner.name &&

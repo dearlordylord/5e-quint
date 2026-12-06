@@ -17,7 +17,7 @@ These small, near-ceiling samples do not establish universal equivalence.
 
 [Current migration table](MIGRATIONS.csv) lists 346 original paths and 16
 supplementary formats/inline sources with file sizes and statuses, followed by
-4,447 recorded source dispositions and their receipt links. These are overlapping
+4,448 recorded source dispositions and their receipt links. These are overlapping
 source groups, not unique rules or proof of whole-corpus completion.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
@@ -347,3 +347,13 @@ authority/digest comparisons and finite graph checks remain in the verifier and
 its existing tests; the certificate and frozen fixtures are unchanged. The
 historical diagnostic stays optional. Hash consistency does not establish RAW
 fidelity, independent review or present runtime support.
+
+The [Surface README boundary repair](surface-readme-reconciliation.json) closes
+a demonstrated import-lint bypass. Ordinary root ESLint rejected a quoted
+Surface-to-battle import but accepted the identical static template. The fixed
+rule reads the template's cooked text; both forbidden spellings now reject and
+an allowed local import still passes. Four added syntax cases and the extended
+live-config case fail against the old rule (10pass/5fail), then all15 pass.
+The dependency policy is unchanged. One duplicate README paragraph is removed;
+the rest of that source and the broader semantic boundary remain open. No new
+CI stage or full-workspace qualification is claimed.

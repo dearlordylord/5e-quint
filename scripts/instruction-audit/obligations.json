@@ -904,9 +904,14 @@
         {
           "path": "ARCHITECTURE.md",
           "clause": "Dependency Direction and battle-runtime/creation-runtime import boundary."
+        },
+        {
+          "path": "packages/surface/README.md",
+          "sourceLines": [91, 94],
+          "clause": "Surface must not import from the combat engine package."
         }
       ],
-      "scope": "Direct static internal package references in root-ESLint production and test-support inputs, and runtime/optional/peer package declarations. Integration .test/.spec inputs are exempt.",
+      "scope": "Direct static internal package references in root-ESLint production and test-support inputs, and runtime/optional/peer package declarations. Integration .test/.spec inputs are exempt. Recognized direct module sources include ordinary string literals and cooked substitution-free template literals; computed expressions are not resolved.",
       "mechanism": [
         "eslint.config.mjs:dnd/workspace-import-direction",
         "scripts/eslint-rules/workspace-import-direction.mjs",
@@ -914,10 +919,11 @@
       ],
       "negativeControls": [
         "workspace-import-direction-enforcement.json:negativeControl",
-        "scripts/eslint-rules/workspace-import-direction.test.mjs"
+        "scripts/eslint-rules/workspace-import-direction.test.mjs",
+        "surface-readme-reconciliation.json: ordinary root production-file quoted/template/allowed controls; old15 cases10pass5fail, fixed15pass"
       ],
       "ordinaryGate": "Existing root ESLint and rule self-test gates; no additional CI stage or TypeScript program.",
-      "disposition": "Enforced before prose consolidation; main-architecture-reconciliation.json records source completion and unresolved semantic ownership parents.",
+      "disposition": "Enforced before prose consolidation; main-architecture-reconciliation.json records source completion and unresolved semantic ownership parents. The direct Surface boundary duplicate is removed after repairing the static-template bypass; the full README and broader semantic boundary remain open.",
       "limits": [
         "No semantic ownership, purity, Surface/Units/runtime separation, or whole architecture delivery claim.",
         "No nonliteral dynamic import, custom alias, symlink, transitive wrapper or test-role correctness claim. Existing specialized transitive battle ownership checks remain.",

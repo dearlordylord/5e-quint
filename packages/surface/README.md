@@ -88,11 +88,6 @@ Repository separation:
 
 ## Runtime Boundary
 
-This package does not import from the combat engine package. Runtime packages
-consume Surface through typed authored-record boundaries, then derive their own
-execution state at package boundaries. Surface records remain
-provenance-bearing authored content, not a projected executable IR.
-
 The portable publication boundary is `surface/portable-surface`. Its
 `decodePortableSrdSurface` entrypoint accepts the JSON publication aggregate,
 validates every member, rejects duplicate authored identities and missing

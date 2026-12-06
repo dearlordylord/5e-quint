@@ -948,7 +948,8 @@
     {
       "path": "packages/surface/README.md",
       "bytes": 27391,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "surface-readme-reconciliation.json"
     },
     {
       "path": "packages/surface/SURFACE_TO_BATTLE_MANUAL_DIAGRAM.md",

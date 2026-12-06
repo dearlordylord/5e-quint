@@ -684,7 +684,7 @@ No global optional-parameter prohibition or new enforcement is claimed. Both
 frozen A cohorts never directly opened this body; C wins at bundle level only.
 
 Current inventory totals supersede dated checkpoints above:362 files (346
-original plus16 supplementary),4,447 overlapping source groups,34 scoped
+original plus16 supplementary),4,448 overlapping source groups,34 scoped
 engineering obligations,119 completed authored source passes and121 pending.
 Thirty removed projections have completed source passes; five retain semantic
 subclaims. Full retained-text qualification, final paired check cost, reviewer
@@ -719,3 +719,12 @@ positive/negative tests own finite evidence checks. The package README now links
 to the verifier itself. This source pass neither refreshes the frozen certificate
 nor promotes its optional diagnostic into acceptance, and receives no credit
 for human review or faithful game-rule implementation.
+
+The [Surface direct-import continuation](surface-readme-reconciliation.json)
+uses a real production file under ordinary root ESLint to demonstrate a static
+template bypass before fixing the existing rule. Its15 focused cases now cover
+bare/relative/escaped template imports and template require, allowed imports,
+unchanged integration roles and manifest checks. Only the corresponding duplicate
+README paragraph is removed; full README source reconciliation stays pending.
+This extends the existing dependency obligation, without a new policy registry,
+mandatory stage or semantic ownership guarantee.
