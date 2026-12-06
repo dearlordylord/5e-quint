@@ -1,0 +1,386 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "path": ".claude/review-rules.md",
+  "bytes": 9581,
+  "sha256": "b785976638585c4bdec14a3fc74bf16dab9154865f0258be6c6113e31216c552",
+  "scope": "Complete 153-line original source, with compound units split by subclaim; shared obligation evidence is cited rather than rerun.",
+  "claims": [
+    {
+      "sourceLines": [3, 10],
+      "sourceSha256": "02bedca403d5f28fa483d982742888196bbe4527a101cea0d909e774fe116796",
+      "subclaims": [
+        {
+          "classification": "irreducible-judgment",
+          "disposition": "Review scope, convergence, reporting and reasonable findings require judgment; deleted under both C decisions."
+        },
+        {
+          "classification": "mechanically-enforceable",
+          "disposition": "Active specification acceptance gates remain owned by public verification scripts and task contracts; no gate removed."
+        }
+      ]
+    },
+    {
+      "sourceLines": [14, 17],
+      "sourceSha256": "5704c0cacb3bd4ea13507c5f19804230addd14ed09b3f9a30fe95c79bac9c201",
+      "subclaims": [
+        {
+          "classification": "mechanically-enforceable",
+          "disposition": "RAW traceability remains an open root parent; specific provenance combinations are rejected by Surface schemas."
+        },
+        {
+          "classification": "irreducible-judgment",
+          "disposition": "Detecting silent interpretation/homebrew and choosing support meaning requires rule interpretation."
+        }
+      ]
+    },
+    {
+      "sourceLines": [18, 23],
+      "sourceSha256": "dfdcc23420963523bff539d1138742439f1458a9b56c54109d3958d5c03d4653",
+      "subclaims": [
+        {
+          "classification": "mechanically-enforceable",
+          "disposition": "Authored identity parent stays in root; authored-identity-selector obligation covers its declared concrete selector population."
+        },
+        {
+          "classification": "irreducible-judgment",
+          "disposition": "Choosing correct mechanics rather than rebalancing requires RAW judgment."
+        }
+      ]
+    },
+    {
+      "sourceLines": [24, 28],
+      "sourceSha256": "109f4f71c57f4d7849461622a094a1436fc8b13925614935843e8366e3df4ce4",
+      "subclaims": [
+        {
+          "classification": "mechanically-enforceable",
+          "disposition": "Changed semantic-obligation mapping/review protocol remains in this file; global change-to-obligation completeness is not proved."
+        }
+      ]
+    },
+    {
+      "sourceLines": [29, 33],
+      "sourceSha256": "914a76fd8a30d809f30531fd73e678caa02c8faca0fee25130de57b3e0586fc8",
+      "subclaims": [
+        {
+          "classification": "restates-code",
+          "disposition": "qnt-owner-roles.jsonl encodes authority roles; current executable QNT roots are admitted by check:qnt-inventory."
+        },
+        {
+          "classification": "irreducible-judgment",
+          "disposition": "Choose relevant evidence and reject historical roots as authority; prune reviewer advice."
+        }
+      ]
+    },
+    {
+      "sourceLines": [34, 36],
+      "sourceSha256": "d40b63db4a7b41a4bf3af64ef1253058b685d7349645f856ac311332e2dc0dec",
+      "subclaims": [
+        {
+          "classification": "mechanically-enforceable",
+          "disposition": "Runtime/parity coupling and resource policy retain their existing focused owners; no new global parity guarantee."
+        },
+        {
+          "classification": "irreducible-judgment",
+          "disposition": "Identifying semantically duplicated algorithms requires judgment."
+        }
+      ]
+    },
+    {
+      "sourceLines": [40, 45],
+      "sourceSha256": "92689611dfca159d56f22609c13efccdf625b79d7195234ca273326c6650db1f",
+      "subclaims": [
+        {
+          "classification": "mechanically-enforceable",
+          "disposition": "explicit-any and implicit-any obligations already qualified; parse-once/unknown/narrow-output parents remain in root."
+        },
+        {
+          "classification": "irreducible-judgment",
+          "disposition": "Choosing an appropriate domain type or whether revalidation crosses a distinct boundary requires judgment."
+        }
+      ]
+    },
+    {
+      "sourceLines": [46, 48],
+      "sourceSha256": "b60b20c8af90f447733fbf93c1e468e3e15969ba68ee242becfaa88a0ac47a22",
+      "subclaims": [
+        {
+          "classification": "mechanically-enforceable",
+          "disposition": "shared-fixed-values is qualified within its stated selector; root retains its wider parent and exhaustive Match policy."
+        },
+        {
+          "classification": "irreducible-judgment",
+          "disposition": "When a value acquires domain meaning and whether a primitive is appropriate are modeling judgments."
+        }
+      ]
+    },
+    {
+      "sourceLines": [49, 52],
+      "sourceSha256": "d5a11b25b0d39e15048f7a9fbd567e5bcfea8f2c558a1dfb8e3cd7e591bb5168",
+      "subclaims": [
+        {
+          "classification": "mechanically-enforceable",
+          "disposition": "Presence of cast justification remains as an unresolved checkable requirement in this file."
+        },
+        {
+          "classification": "irreducible-judgment",
+          "disposition": "Necessity and locally correct evidence cannot be proved by comment presence; no such proof claimed."
+        },
+        {
+          "classification": "restates-code",
+          "disposition": "TypeScript erases brands; existing concrete branded API assignment checks remain compiler-owned."
+        }
+      ]
+    },
+    {
+      "sourceLines": [53, 57],
+      "sourceSha256": "013bde6bec393c0ab30188cc6dfaeff732088c68a9202bcd8283d97c11e473cb",
+      "subclaims": [
+        {
+          "classification": "mechanically-enforceable",
+          "disposition": "Typed ordinary-failure requirement remains in root; concrete result schemas are checked by existing compiler and boundary tests."
+        },
+        {
+          "classification": "irreducible-judgment",
+          "disposition": "Whether an assertion expresses an established invariant depends on the specific algorithm."
+        }
+      ]
+    },
+    {
+      "sourceLines": [58, 60],
+      "sourceSha256": "c27058eba0ad1befb6b8d7e90c7a77116cbed3b258c7a06225323677fc627c6f",
+      "subclaims": [
+        {
+          "classification": "irreducible-judgment",
+          "disposition": "Selecting meaningful typed callers and permissible bootstrap/harness assertions is contextual judgment."
+        },
+        {
+          "classification": "mechanically-enforceable",
+          "disposition": "Specific pending-procedure compiler/widening controls remain; this is not a universal widening proof."
+        }
+      ]
+    },
+    {
+      "sourceLines": [61, 65],
+      "sourceSha256": "2a0758f304a96ef17c6192f5554ae811ad0ceecba422175662e8cf0735efe4c3",
+      "subclaims": [
+        {
+          "classification": "mechanically-enforceable",
+          "disposition": "Independent collection error accumulation is retained; no global semantic dependency classifier exists."
+        },
+        {
+          "classification": "irreducible-judgment",
+          "disposition": "Determining independence versus resource/protocol ordering requires judgment."
+        }
+      ]
+    },
+    {
+      "sourceLines": [69, 75],
+      "sourceSha256": "0779c1a78f237e35a36a909bd7a4fbc62ef80be03967defdfb9ff3856acebe77",
+      "subclaims": [
+        {
+          "classification": "irreducible-judgment",
+          "disposition": "Which state combinations and absence meanings are valid is domain judgment."
+        },
+        {
+          "classification": "restates-code",
+          "disposition": "Concrete provenance/catalog and pending-procedure state constraints already have qualified schemas/types; no new universal-state claim."
+        }
+      ]
+    },
+    {
+      "sourceLines": [77, 78],
+      "sourceSha256": "8fcd2b06cc849ec8d5d711cc750fedb280c20fef746c897ffa25b89b8996e2ff",
+      "subclaims": [
+        {
+          "classification": "irreducible-judgment",
+          "disposition": "Meaningless combinations and needed correlations are semantic choices."
+        },
+        {
+          "classification": "mechanically-enforceable",
+          "disposition": "Specific pending-procedure precision controls remain compiler-owned."
+        }
+      ]
+    },
+    {
+      "sourceLines": [80, 86],
+      "sourceSha256": "ecd8a38c5e0529a6407cd1a8fd1cbddb930f39b128f9839e6240a211cf0a5d4b",
+      "subclaims": [
+        {
+          "classification": "irreducible-judgment",
+          "disposition": "Domain naming, meaningful opposite concepts, absurd-case plausibility and appropriate table facts require domain judgment."
+        }
+      ]
+    },
+    {
+      "sourceLines": [88, 93],
+      "sourceSha256": "0b8effd533cb84d769334500ddd2fa643c7daaaa49a165b3064def3acbaae183",
+      "subclaims": [
+        {
+          "classification": "irreducible-judgment",
+          "disposition": "Choosing a field lifetime and canonical fact owner requires domain modeling."
+        },
+        {
+          "classification": "mechanically-enforceable",
+          "disposition": "Concrete creation grant replacement and procedure ownership checks remain; no all-lifetimes claim."
+        }
+      ]
+    },
+    {
+      "sourceLines": [97, 103],
+      "sourceSha256": "0a97c318bac919c7c479410ffdfc06278abb8b653654548533c69569a72ac21d",
+      "subclaims": [
+        {
+          "classification": "irreducible-judgment",
+          "disposition": "Detecting strong coupling and selecting invariant/helper boundaries requires design judgment."
+        },
+        {
+          "classification": "mechanically-enforceable",
+          "disposition": "Qualified shared-fixed-values and shared-level-band-owner mechanisms remain; they cover only their stated populations."
+        }
+      ]
+    },
+    {
+      "sourceLines": [105, 112],
+      "sourceSha256": "ff4c05b38d50e9db44ac8b8fdb4974b3ed795d6dd1f586d3f3d17cf189cb6df2",
+      "subclaims": [
+        {
+          "classification": "irreducible-judgment",
+          "disposition": "Selecting relevant cardinality/order/support invariants requires semantic reasoning."
+        },
+        {
+          "classification": "mechanically-enforceable",
+          "disposition": "Qualified own-payload variants, pending-procedure branches and exact narrow result controls remain; no universal future-schema proof."
+        }
+      ]
+    },
+    {
+      "sourceLines": [116, 118],
+      "sourceSha256": "f4f47cfc74a19b6c95a06a4be127364b707824921f3aee06c8b2ffefe9499876",
+      "subclaims": [
+        {
+          "classification": "irreducible-judgment",
+          "disposition": "Selecting the relevant public payload and deciding engine exposure requires judgment."
+        }
+      ]
+    },
+    {
+      "sourceLines": [119, 121],
+      "sourceSha256": "64b49e7e8870a6ae44e26bd8209d6b821e943e69d13282e356133194f882b17f",
+      "subclaims": [
+        {
+          "classification": "mechanically-enforceable",
+          "disposition": "Before/after serialized schema and total tools/list measurement is retained as an unresolved reporting obligation."
+        },
+        {
+          "classification": "irreducible-judgment",
+          "disposition": "Relevance of the largest definitions needs task judgment."
+        }
+      ]
+    },
+    {
+      "sourceLines": [122, 126],
+      "sourceSha256": "7f350176923cc861eaece75ee5bf5ccdb33ad3349beb66e9b4c8b6b7e6e147f0",
+      "subclaims": [
+        {
+          "classification": "irreducible-judgment",
+          "disposition": "Choosing actionable contracts and when full choices are needed requires interaction design; no byte threshold can prove relevance."
+        },
+        {
+          "classification": "mechanically-enforceable",
+          "disposition": "Existing internal codecs and public schema/transport tests remain unchanged."
+        }
+      ]
+    },
+    {
+      "sourceLines": [127, 129],
+      "sourceSha256": "294c1d92dfb36cfd8974bb97747db8c0cc5105452401352ffe9a335967c2feaa",
+      "subclaims": [
+        {
+          "classification": "irreducible-judgment",
+          "disposition": "Factoring, relevance and meaningful fields need semantic assessment."
+        },
+        {
+          "classification": "mechanically-enforceable",
+          "disposition": "Existing public execution validation retained; no opaque-contract substitution made."
+        }
+      ]
+    },
+    {
+      "sourceLines": [133, 136],
+      "sourceSha256": "4bfe095e75f2e5f5a78cf5df24a85d9f9dad2cde79c83e30abb928e600012a98",
+      "subclaims": [
+        {
+          "classification": "irreducible-judgment",
+          "disposition": "Choosing a fact owner and distinguishing domain knowledge from runtime mappings requires modeling."
+        },
+        {
+          "classification": "mechanically-enforceable",
+          "disposition": "root-context-admission closes only its concrete root CONTEXT ban; other documentation ownership is not declared automated."
+        }
+      ]
+    },
+    {
+      "sourceLines": [138, 142],
+      "sourceSha256": "9257713c033553875fdaefbbca07d9c4c81f31ad387e06e3298d0bea6a3dc43b",
+      "subclaims": [
+        {
+          "classification": "irreducible-judgment",
+          "disposition": "Original invariants, adjacent composition, symptom-only fixes and stale claims require semantic review."
+        },
+        {
+          "classification": "mechanically-enforceable",
+          "disposition": "Existing focused lifecycle/replay/acceptance tests remain; no global composition proof."
+        }
+      ]
+    },
+    {
+      "sourceLines": [143, 146],
+      "sourceSha256": "c63a67e35bec8b320b3721da93961c5203cf22fc59f1e22e30b9c18baf2cb45a",
+      "subclaims": [
+        {
+          "classification": "irreducible-judgment",
+          "disposition": "Selecting meaningful invariant tests and plausible scenarios requires judgment. Compiler-negative controls requested by this audit are valid evidence for compiler-owned rules."
+        }
+      ]
+    },
+    {
+      "sourceLines": [147, 150],
+      "sourceSha256": "231e224395c49b0a6340365231b3e0d36846206c3568aeb4b598379bbdd11b7e",
+      "subclaims": [
+        {
+          "classification": "mechanically-enforceable",
+          "disposition": "Current consumer requirement remains for declarations/exports not covered by existing no-unused-vars."
+        },
+        {
+          "classification": "irreducible-judgment",
+          "disposition": "Accurate justifications, requested future use and unavoidable modeling assumptions require judgment."
+        },
+        {
+          "classification": "restates-code",
+          "disposition": "Existing normal ESLint no-unused-vars rejects unused local variables; it does not prove every export has a consumer."
+        }
+      ]
+    },
+    {
+      "sourceLines": [151, 153],
+      "sourceSha256": "2d5d12734b86d97b653e7392822703b3e0a836ebf11dd8c9ff8e2f0976114bcd",
+      "subclaims": [
+        {
+          "classification": "mechanically-enforceable",
+          "disposition": "conditional-assignment obligation is qualified only for its stated syntax patterns; broader parent remains retained."
+        },
+        {
+          "classification": "irreducible-judgment",
+          "disposition": "Whether accumulator mutation is justified/obvious is algorithm judgment."
+        }
+      ]
+    }
+  ],
+  "retentionDecision": "Both frozen bundle promotion rules select C. Judgment advice deleted; enforceable open parents are explicitly retained or deduplicated to an existing root parent. Residual text is an acknowledged unfinished difference from tested C.",
+  "qualification": "No executable behavior, required gate, rule corpus, or existing acceptance contract changed. Existing obligation receipts remain evidence only for their exact stated scope.",
+  "limits": [
+    "Source-pass-complete means source classification/reconciliation, not completion of the retained mechanical parents.",
+    "No fresh semantic review or universal correctness, RAW parity, domain naming or future-code guarantee is asserted.",
+    "TypeScript unused-local checks do not establish that public exports have consumers."
+  ]
+}

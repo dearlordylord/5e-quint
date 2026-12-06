@@ -310,3 +310,11 @@ remaining Traits README with canonical-schema CLI output and three ordinary-gate
 tests. Coverage is explicitly unreported even for an empty findings list; a
 controlled false-completeness mutation is rejected. The existing audit self-test
 passed 47 tests. No live provider or classifier quality claim is made.
+
+The [review-rule source ledger](review-rules-reconciliation.json) classifies the
+complete original review file, with separate subclaims for mixed paragraphs.
+Shared qualified obligations are reused; semantic review advice is pruned.
+Cast explanations, independent validation, export consumers, changed-obligation
+mapping, schema-size reporting and broader conditional-assignment coverage remain
+explicit mechanical gaps. This source pass does not close those parents or claim
+the retained text earned the selected C bundle. No executable gate changed.
