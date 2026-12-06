@@ -1,0 +1,909 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "qualifiedFoundationCommit": "6f46727d14a64ad72952764435393995be54c3b3",
+  "files": [
+    {
+      "path": "plans/unit-profile-coverage/L1F_SPATIAL_WITNESS_PRECHECK.md",
+      "bytes": 4625,
+      "sha256": "06223a6e1886d18a9d254fa5f610898d822eb4ab0b4defa5addbd79448b8d48c",
+      "status": "source-pass-complete; grouped subclaims, see explicit residuals",
+      "claims": [
+        {
+          "sourceLines": [3, 7],
+          "sourceSha256": "773a49335c5d0c7781a50fc7e9f9f7b975bb51c3d26410b10a6ee50d7e508113",
+          "classification": "irreducible-judgment",
+          "concept": "Historical task identity and no-change handoff",
+          "ownerOrDisposition": "Remove historical narration, not a current acceptance result",
+          "closed": true
+        },
+        {
+          "sourceLines": [11, 21],
+          "sourceSha256": "566daf08923ac528818108857a5c8ac0dd36a8e2429a28e4a480c1d4bfef9f48",
+          "classification": "irreducible-judgment",
+          "concept": "Historical discovery inputs and later evidence workflow",
+          "ownerOrDisposition": "Remove navigation/workflow; standing RAW authority retained",
+          "closed": true
+        },
+        {
+          "sourceLines": [25, 32],
+          "sourceSha256": "9dc3521c60a6939559519d0fab55ea631544b9a59250bf624b0bc49a8cbe9783",
+          "classification": "restates-code-or-types",
+          "concept": "Dated coverage metric rows",
+          "ownerOrDisposition": "scripts/unit-profile-coverage-report.cjs and plans/unit-profile-coverage/unit-matrix.json:metrics/units; level1-full-support.json:metrics/openFrontier; srd-unit-inventory.json:rows",
+          "closed": true
+        },
+        {
+          "sourceLines": [36, 38],
+          "sourceSha256": "12ce35322fd074a8a04c50e59fc5556d986165bc6e7d47387305b4cd6f9f3eb8",
+          "classification": "restates-code-or-types",
+          "concept": "Dated installed/profile/evidence frontier statement",
+          "ownerOrDisposition": "scripts/unit-profile-coverage-report.cjs and plans/unit-profile-coverage/unit-matrix.json:metrics/units; level1-full-support.json:metrics/openFrontier; srd-unit-inventory.json:rows",
+          "closed": true
+        },
+        {
+          "sourceLines": [40, 50],
+          "sourceSha256": "42f8c553755feea0e35cfed0fba2892b394594c104cc89c4d629a2815a2de45b",
+          "classification": "restates-code-or-types",
+          "concept": "Dated row-level Unit/profile/evidence snapshot",
+          "ownerOrDisposition": "scripts/unit-profile-coverage-report.cjs and plans/unit-profile-coverage/unit-matrix.json:metrics/units; level1-full-support.json:metrics/openFrontier; srd-unit-inventory.json:rows",
+          "closed": true
+        },
+        {
+          "sourceLines": [40, 50],
+          "sourceSha256": "42f8c553755feea0e35cfed0fba2892b394594c104cc89c4d629a2815a2de45b",
+          "classification": "irreducible-judgment",
+          "concept": "Loop F task allocation",
+          "ownerOrDisposition": "Remove scheduling judgment under both C decisions",
+          "closed": true
+        },
+        {
+          "sourceLines": [54, 65],
+          "sourceSha256": "854b5ef4c6e90334de52c0d562c8a604e86c1db22e03be4c5ea24a252c5806dd",
+          "classification": "restates-code-or-types",
+          "concept": "Dated moved-Unit and accounting snapshot",
+          "ownerOrDisposition": "scripts/unit-profile-coverage-report.cjs and plans/unit-profile-coverage/unit-matrix.json:metrics/units; level1-full-support.json:metrics/openFrontier; srd-unit-inventory.json:rows",
+          "closed": true
+        },
+        {
+          "sourceLines": [69, 69],
+          "sourceSha256": "ac267e8bbf2179fb06d0ded75fc72316929ab556a4c5bb83da07c74d489e3e94",
+          "classification": "irreducible-judgment",
+          "concept": "Task readiness order",
+          "ownerOrDisposition": "Remove historical scheduling",
+          "closed": true
+        },
+        {
+          "sourceLines": [70, 72],
+          "sourceSha256": "9ee41e57e75573613cf3acca9a0185b361f52293d77556e43938661ed5a67249",
+          "classification": "restates-code-or-types",
+          "concept": "Shared Unit evidence identity and duplicate-row rule",
+          "ownerOrDisposition": "scripts/unit-profile-coverage-validation.cjs:validateUnitEvidence rejects duplicate unit/tag/task/owner keys; current unit-evidence.jsonl",
+          "closed": true
+        },
+        {
+          "sourceLines": [73, 76],
+          "sourceSha256": "afcd988bc2d1a80ea29cb151a7925051f2a728266cd2fef7144d9c594d31f292",
+          "classification": "mechanically-enforceable",
+          "concept": "Specific selected-identity lifecycle witness must bind authored Unit",
+          "ownerOrDisposition": "Current level1-spatial-witness-selected-identity.mbt.test.ts:doProduceFlameHeldLightProjectionHurlCleanup and expectedProjection assertions; source inspected, unchanged published foundation CI retained",
+          "closed": true,
+          "proseDisposition": "removed-after-scoped-executable-destination"
+        },
+        {
+          "sourceLines": [77, 79],
+          "sourceSha256": "1bb233ed31b8609dfd63928a1d485ccbcf28317f8177e1677cda99ecb6cbef88",
+          "classification": "mechanically-enforceable",
+          "concept": "Specific selected-identity caller witness bindings must be exercised",
+          "ownerOrDisposition": "Current level1-spatial-witness-selected-identity.mbt.test.ts:doThunderwaveSavePushObjectsBoom and expectedProjection fields; source inspected, unchanged foundation CI retained",
+          "closed": true,
+          "proseDisposition": "removed-after-scoped-executable-destination"
+        }
+      ]
+    },
+    {
+      "path": "plans/unit-profile-coverage/L1H_SPECIAL_AND_TAIL_PRECHECK.md",
+      "bytes": 6877,
+      "sha256": "0e65aa9c9d8f6c6ebdcef5df72acb0afc407b03989654c19e26ff5eb985b5f2b",
+      "status": "source-pass-complete; grouped subclaims, see explicit residuals",
+      "claims": [
+        {
+          "sourceLines": [3, 5],
+          "sourceSha256": "9f3a743f93f086379ea8bfb6ca0bed19a6f48f41b4c2331932c85faa9c333113",
+          "classification": "irreducible-judgment",
+          "concept": "Historical precheck scope",
+          "ownerOrDisposition": "Remove historical handoff narration",
+          "closed": true
+        },
+        {
+          "sourceLines": [9, 15],
+          "sourceSha256": "4c80ed567665679a0dd280e2646f9aa66b8dc303bc97983ea1a18c53384a00e0",
+          "classification": "irreducible-judgment",
+          "concept": "Source navigation and old plan history",
+          "ownerOrDisposition": "Remove navigation/history",
+          "closed": true
+        },
+        {
+          "sourceLines": [19, 30],
+          "sourceSha256": "0643b9dabd919c878697cad27a0c495cbbf0597a6b9d28906207a77b474081cb",
+          "classification": "restates-code-or-types",
+          "concept": "Dated selected-identity denominator and support metrics",
+          "ownerOrDisposition": "scripts/unit-profile-coverage-report.cjs and plans/unit-profile-coverage/unit-matrix.json:metrics/units; level1-full-support.json:metrics/openFrontier; srd-unit-inventory.json:rows",
+          "closed": true
+        },
+        {
+          "sourceLines": [34, 45],
+          "sourceSha256": "01879be088c50f99b4278f44675f4f22af9a86d9f802f1c6fd2ddff2a0344be8",
+          "classification": "restates-code-or-types",
+          "concept": "Dated strict spell profile/evidence rows",
+          "ownerOrDisposition": "scripts/unit-profile-coverage-report.cjs and plans/unit-profile-coverage/unit-matrix.json:metrics/units; level1-full-support.json:metrics/openFrontier; srd-unit-inventory.json:rows",
+          "closed": true
+        },
+        {
+          "sourceLines": [34, 45],
+          "sourceSha256": "01879be088c50f99b4278f44675f4f22af9a86d9f802f1c6fd2ddff2a0344be8",
+          "classification": "irreducible-judgment",
+          "concept": "Strict task identity assignment",
+          "ownerOrDisposition": "Remove historical work allocation",
+          "closed": true
+        },
+        {
+          "sourceLines": [47, 47],
+          "sourceSha256": "4297611e08058766c45c33e6b74d37b85941f7837f44fe0f9b4d3d59d5e07c72",
+          "classification": "irreducible-judgment",
+          "concept": "Priority between strict and tail work",
+          "ownerOrDisposition": "Remove scheduling judgment",
+          "closed": true
+        },
+        {
+          "sourceLines": [48, 61],
+          "sourceSha256": "2e45791d4d77063908fc946f7d19698cbde38aafff4a75a8838e08a6c77d9b90",
+          "classification": "restates-code-or-types",
+          "concept": "Dated tail membership and profile rows",
+          "ownerOrDisposition": "scripts/unit-profile-coverage-report.cjs and plans/unit-profile-coverage/unit-matrix.json:metrics/units; level1-full-support.json:metrics/openFrontier; srd-unit-inventory.json:rows",
+          "closed": true
+        },
+        {
+          "sourceLines": [49, 61],
+          "sourceSha256": "26024fe6ee1d402a7029fbda5aca748d5d5ba9258ea78218c73289c7aeb617fc",
+          "classification": "irreducible-judgment",
+          "concept": "Tail task ownership and order",
+          "ownerOrDisposition": "Remove historical work allocation",
+          "closed": true
+        },
+        {
+          "sourceLines": [65, 81],
+          "sourceSha256": "781b1cd5715fb2f073bab4747b0986f15b625ad59e136990d7f32c8939c25aad",
+          "classification": "irreducible-judgment",
+          "concept": "Assignment of remaining work among loop owners",
+          "ownerOrDisposition": "Remove scheduling; canonical claims/evidence remain",
+          "closed": true
+        },
+        {
+          "sourceLines": [85, 95],
+          "sourceSha256": "cd9bcdee60ef342a25ff3cf93550bcd0225f077376f78c4c913d447b91bb2f81",
+          "classification": "restates-code-or-types",
+          "concept": "Dated synthetic non-SRD denominator row",
+          "ownerOrDisposition": "unit-matrix.json:units, unit-evidence.jsonl and fixture record; no current catalog-completeness claim",
+          "closed": true
+        },
+        {
+          "sourceLines": [96, 99],
+          "sourceSha256": "495a1d8d710177b35474cd5f58a09eaa711db070eb6e7b68659d328c15f832a4",
+          "classification": "irreducible-judgment",
+          "concept": "Order of synthetic tail work",
+          "ownerOrDisposition": "Remove scheduling",
+          "closed": true
+        },
+        {
+          "sourceLines": [96, 99],
+          "sourceSha256": "495a1d8d710177b35474cd5f58a09eaa711db070eb6e7b68659d328c15f832a4",
+          "classification": "mechanically-enforceable",
+          "concept": "Synthetic/non-SRD task must respect source identity and RAW attribution boundary",
+          "ownerOrDisposition": "Canonical docs/mushroom-playbook/AUTHORING.md and root authored-identity constraint retained; no universal publication enforcement claimed",
+          "closed": false,
+          "proseDisposition": "duplicate-parent-retained-at-canonical-owner"
+        },
+        {
+          "sourceLines": [103, 116],
+          "sourceSha256": "144c8341048f9b8d2897696dec72c6ca4c23a555861d5c261ac9cd50f49c652a",
+          "classification": "irreducible-judgment",
+          "concept": "Historical RAW/vocabulary reading trail",
+          "ownerOrDisposition": "Remove historical review log; no new rule interpretation or replacement source",
+          "closed": true
+        },
+        {
+          "sourceLines": [120, 121],
+          "sourceSha256": "4f5dc6edcad1b4dc05e51647cf4d49459d19e0226f86e988ef43f33b00e713f0",
+          "classification": "irreducible-judgment",
+          "concept": "Historical verification scope notes",
+          "ownerOrDisposition": "Remove notes; no past test success inferred",
+          "closed": true
+        }
+      ]
+    },
+    {
+      "path": "plans/unit-profile-coverage/L1I_CLASS_SPECIES_CATALOG_PRESSURE_PRECHECK.md",
+      "bytes": 7342,
+      "sha256": "6fe7cdeb23d994ee458bc601079ee5aa3fce50f6f43afa8951eeaf0bed9a5434",
+      "status": "source-pass-complete; grouped subclaims, see explicit residuals",
+      "claims": [
+        {
+          "sourceLines": [3, 5],
+          "sourceSha256": "a410386b2959243236ec9be8f320d8b6c0e9eb3c2614644ba8b2b5df61a8d1dd",
+          "classification": "irreducible-judgment",
+          "concept": "Historical task scope and no-change handoff",
+          "ownerOrDisposition": "Remove narration",
+          "closed": true
+        },
+        {
+          "sourceLines": [9, 13],
+          "sourceSha256": "bca724c16713340cdce07d23175bdde71a086a2b38b2fd64f25e858a7df60103",
+          "classification": "irreducible-judgment",
+          "concept": "Historical source navigation",
+          "ownerOrDisposition": "Remove navigation",
+          "closed": true
+        },
+        {
+          "sourceLines": [17, 24],
+          "sourceSha256": "c6eabb2a87358d6aa794da7cddbb7f6cc57970275b54cdb5f5daa52d59507230",
+          "classification": "restates-code-or-types",
+          "concept": "Dated catalog-pressure/count/readiness observations",
+          "ownerOrDisposition": "scripts/unit-profile-coverage-report.cjs and plans/unit-profile-coverage/unit-matrix.json:metrics/units; level1-full-support.json:metrics/openFrontier; srd-unit-inventory.json:rows",
+          "closed": true
+        },
+        {
+          "sourceLines": [17, 24],
+          "sourceSha256": "c6eabb2a87358d6aa794da7cddbb7f6cc57970275b54cdb5f5daa52d59507230",
+          "classification": "irreducible-judgment",
+          "concept": "Choose pressure triage instead of reopening another task",
+          "ownerOrDisposition": "Remove task-priority judgment",
+          "closed": true
+        },
+        {
+          "sourceLines": [25, 28],
+          "sourceSha256": "5c4b1ce02d27d5781a730127d16ca3d62f6dfb4c20cfcf667ac8e3165ec3ebad",
+          "classification": "irreducible-judgment",
+          "concept": "Loop assignment and companion exclusion scope",
+          "ownerOrDisposition": "Remove work allocation; no new domain behavior",
+          "closed": true
+        },
+        {
+          "sourceLines": [34, 129],
+          "sourceSha256": "b06cb0bd6cfac2474610940d8cef429a787661b6e12fdb79be17d4e6dd4a0a3e",
+          "classification": "irreducible-judgment",
+          "concept": "Task-by-task class/species work allocation",
+          "ownerOrDisposition": "Remove assignment plan under both C decisions",
+          "closed": true
+        },
+        {
+          "sourceLines": [34, 129],
+          "sourceSha256": "b06cb0bd6cfac2474610940d8cef429a787661b6e12fdb79be17d4e6dd4a0a3e",
+          "classification": "restates-code-or-types",
+          "concept": "Referenced authored Surface record identities and paths",
+          "ownerOrDisposition": "Original row source paths under packages/surface/content and current unit-matrix.json:units/sourceRecordPath remain; no old unsupported status promoted to current truth",
+          "closed": true
+        },
+        {
+          "sourceLines": [133, 160],
+          "sourceSha256": "e17abffeddb3e930799d44a6aaa3db89f77fd635e6d22f54a03e81843ebe990e",
+          "classification": "irreducible-judgment",
+          "concept": "Excluded other-loop work and proposed helper scope",
+          "ownerOrDisposition": "Remove historical work ownership, not a compiler guarantee",
+          "closed": true
+        },
+        {
+          "sourceLines": [164, 169],
+          "sourceSha256": "d3e8d6fe5a8c0af8368d87f4c254b6a4c45be5f2490220efa73a2dc2127e5e93",
+          "classification": "irreducible-judgment",
+          "concept": "Historical reading trail and model-first implementation procedure",
+          "ownerOrDisposition": "Remove workflow; standing local RAW authority retained",
+          "closed": true
+        },
+        {
+          "sourceLines": [173, 177],
+          "sourceSha256": "28ac773ab3a87962bfc263b9cf1837f79111aceaee96864f370c15ddd7969c8a",
+          "classification": "irreducible-judgment",
+          "concept": "Historical review rounds and plan amendment",
+          "ownerOrDisposition": "Remove historical log; not a current completeness result",
+          "closed": true
+        }
+      ]
+    },
+    {
+      "path": "plans/unit-profile-coverage/L1J_EQUIPMENT_DATA_PRECHECK.md",
+      "bytes": 7534,
+      "sha256": "0e831873ff83207b24576ab536416f4f96a0d6dde39f636af6e167acd04e0e06",
+      "status": "source-pass-complete; grouped subclaims, see explicit residuals",
+      "claims": [
+        {
+          "sourceLines": [3, 3],
+          "sourceSha256": "8777c35ccb90cbb53cade98f1d981597ab207d8f3fd69e5654b07bc9b7a1f8da",
+          "classification": "irreducible-judgment",
+          "concept": "Task identity",
+          "ownerOrDisposition": "Remove historical label",
+          "closed": true
+        },
+        {
+          "sourceLines": [7, 13],
+          "sourceSha256": "aeaf1c1cf9b6fdb9c2202ade2ff7a15cc6073b108f3c993cfdb9389cad02130c",
+          "classification": "irreducible-judgment",
+          "concept": "Discovery input list",
+          "ownerOrDisposition": "Remove navigation",
+          "closed": true
+        },
+        {
+          "sourceLines": [17, 20],
+          "sourceSha256": "aa29b912bee237f1c76935caeff56601affc2871f717b9ab161a8f7db20e65fb",
+          "classification": "restates-code-or-types",
+          "concept": "Equipment source/schema field summary",
+          "ownerOrDisposition": "packages/surface/src/surface/schema-spell.ts and Surface equipment JSON own admitted table data; local equipment RAW untouched, no new parity claim",
+          "closed": true
+        },
+        {
+          "sourceLines": [22, 27],
+          "sourceSha256": "2f24804a4cf9ffcbf1e6f4e6f701abcb61573e9bff5f7ba9c5b8eaf99bfeaa2c",
+          "classification": "irreducible-judgment",
+          "concept": "Task ownership and excluded behavior scope",
+          "ownerOrDisposition": "Remove work allocation; weapon properties/mastery remain distinct actual schema concepts",
+          "closed": true
+        },
+        {
+          "sourceLines": [31, 40],
+          "sourceSha256": "2aa6211e950fe478deefd1f594ea63ccc9e6fae80437820f59b00db5cd71e68c",
+          "classification": "restates-code-or-types",
+          "concept": "Dated authored/installed equipment membership and provenance snapshot",
+          "ownerOrDisposition": "scripts/unit-profile-coverage-report.cjs and plans/unit-profile-coverage/unit-matrix.json:metrics/units; level1-full-support.json:metrics/openFrontier; srd-unit-inventory.json:rows",
+          "closed": true
+        },
+        {
+          "sourceLines": [44, 54],
+          "sourceSha256": "81f88de02035815aa13861b17934809b5aad9ee31ded52c186f4b05fbcfb278b",
+          "classification": "irreducible-judgment",
+          "concept": "Task-level equipment batch assignment and exclusions",
+          "ownerOrDisposition": "Remove historical task scheduling, not an instruction to implement combat behavior",
+          "closed": true
+        },
+        {
+          "sourceLines": [44, 54],
+          "sourceSha256": "81f88de02035815aa13861b17934809b5aad9ee31ded52c186f4b05fbcfb278b",
+          "classification": "restates-code-or-types",
+          "concept": "Referenced authored equipment rows and claim dispositions",
+          "ownerOrDisposition": "unit-matrix.json:units and unit-claims.jsonl; original dated absent/installed labels are historical",
+          "closed": true
+        },
+        {
+          "sourceLines": [58, 74],
+          "sourceSha256": "3587dd6bfc14cd389bcb1cbeff95e3bbe41159dd7e28d0cf3b9ccaf45080ee54",
+          "classification": "irreducible-judgment",
+          "concept": "Work excluded from this specific lane",
+          "ownerOrDisposition": "Remove task scope; no game mechanic or canonical data deleted",
+          "closed": true
+        },
+        {
+          "sourceLines": [78, 85],
+          "sourceSha256": "7be22f95382bc9fd28fcafad7a278d9985194b55a7f0e26a8a279ae8626f716a",
+          "classification": "irreducible-judgment",
+          "concept": "Shortbow and thrown/finesse batch-routing advice",
+          "ownerOrDisposition": "Remove historical scheduling judgment",
+          "closed": true
+        }
+      ]
+    },
+    {
+      "path": "plans/unit-profile-coverage/L1K_NON_D_SPELL_CANDIDATE_PRECHECK.md",
+      "bytes": 8616,
+      "sha256": "d201cb92a4ad41d1bbc00e348340e3f89aff02bcbac2205c7b63c215bf0f21a8",
+      "status": "source-pass-complete; grouped subclaims, see explicit residuals",
+      "claims": [
+        {
+          "sourceLines": [3, 3],
+          "sourceSha256": "40c878036c4c13a06345ec129baf6f6795649f2331eb37bd3668db76c85c8cf1",
+          "classification": "irreducible-judgment",
+          "concept": "Historical observation date",
+          "ownerOrDisposition": "Retire dated narration",
+          "closed": true
+        },
+        {
+          "sourceLines": [7, 10],
+          "sourceSha256": "d3de59bb03fdb81ce229d790c9f323d2ac6fe22a14434ba0aa4844feb3d691d4",
+          "classification": "restates-code-or-types",
+          "concept": "Dated initial candidate count and disposition snapshot",
+          "ownerOrDisposition": "scripts/unit-profile-coverage-report.cjs and plans/unit-profile-coverage/unit-matrix.json:metrics/units; level1-full-support.json:metrics/openFrontier; srd-unit-inventory.json:rows",
+          "closed": true
+        },
+        {
+          "sourceLines": [12, 14],
+          "sourceSha256": "3d1fafd62aa0c9ea86e9a9da9e9ec8eef252b9e2d0b21b54c6c2731c210b816b",
+          "classification": "irreducible-judgment",
+          "concept": "Precheck-only workflow; defer implementation",
+          "ownerOrDisposition": "Remove task procedure; canonical reports remain",
+          "closed": true
+        },
+        {
+          "sourceLines": [18, 32],
+          "sourceSha256": "a2ce6a6d87ae9c6d5e3e95155f621d7c873329b3a420e99e560d91d97f3752f6",
+          "classification": "restates-code-or-types",
+          "concept": "Dated generated matrix/inventory candidate accounting",
+          "ownerOrDisposition": "scripts/unit-profile-coverage-report.cjs and plans/unit-profile-coverage/unit-matrix.json:metrics/units; level1-full-support.json:metrics/openFrontier; srd-unit-inventory.json:rows",
+          "closed": true
+        },
+        {
+          "sourceLines": [33, 46],
+          "sourceSha256": "547d2aea254c32b27c00cdbf809e5a8c11be90c4f1e21f8f02539a39f7c3bb0d",
+          "classification": "irreducible-judgment",
+          "concept": "Historical RAW/vocabulary reading trail",
+          "ownerOrDisposition": "Remove log without a new rule explanation",
+          "closed": true
+        },
+        {
+          "sourceLines": [50, 63],
+          "sourceSha256": "28302a5a70ecc498130f6d73e7cd43a4f9be48edc2474ae7c75b61e0f96b99d0",
+          "classification": "irreducible-judgment",
+          "concept": "Candidate group assignment and intake order",
+          "ownerOrDisposition": "Remove historical scheduling",
+          "closed": true
+        },
+        {
+          "sourceLines": [50, 59],
+          "sourceSha256": "a5d0e8b98b2bab3e12d4b352612f0936acd1d38fb94ce81ef2b61b3cbc5e82e4",
+          "classification": "restates-code-or-types",
+          "concept": "Candidate identities and recorded report membership",
+          "ownerOrDisposition": "unit-matrix.json:units/catalogAdmission and srd-unit-inventory.json:rows; not a fresh SRD membership assertion",
+          "closed": true
+        },
+        {
+          "sourceLines": [67, 76],
+          "sourceSha256": "1705a7d43246bd0a999f0cdb04e9a573f1a7050d92ad812562063cd6b896340f",
+          "classification": "irreducible-judgment",
+          "concept": "Other-loop exclusions",
+          "ownerOrDisposition": "Remove task allocation",
+          "closed": true
+        },
+        {
+          "sourceLines": [80, 91],
+          "sourceSha256": "9859b09c6c080b970f1ef4a1af62b70fdb3c21c1b92c6ffdc5af311c765edf82",
+          "classification": "irreducible-judgment",
+          "concept": "Companion work routing and deferred lifecycle scope",
+          "ownerOrDisposition": "Remove historical task ownership; not a global rules exclusion",
+          "closed": true
+        },
+        {
+          "sourceLines": [80, 87],
+          "sourceSha256": "3263200a311d3ffeb49e373d3237e1529e7d6e5dc119ddbb39c14140ad5ac692",
+          "classification": "restates-code-or-types",
+          "concept": "Historical content-shape rationale for lifecycle grouping",
+          "ownerOrDisposition": "Canonical Surface records, local RAW and current typed admission owners remain; old prose grouping is not used to set runtime support",
+          "closed": true
+        },
+        {
+          "sourceLines": [95, 102],
+          "sourceSha256": "47ec72ba8f004a2286968593e302063b0106f1a223079f47ea7f8e86194f30e6",
+          "classification": "irreducible-judgment",
+          "concept": "Correct the task routing of two misclassified seeds",
+          "ownerOrDisposition": "Remove task routing judgment; do not introduce mechanics from this historical explanation",
+          "closed": true
+        },
+        {
+          "sourceLines": [106, 125],
+          "sourceSha256": "0de43206027889e14c1e1f126c47eb29dbd23e465a86791ff33d432f69a92847",
+          "classification": "restates-code-or-types",
+          "concept": "Dated unclassified candidate inventory list",
+          "ownerOrDisposition": "scripts/unit-profile-coverage-report.cjs and plans/unit-profile-coverage/unit-matrix.json:metrics/units; level1-full-support.json:metrics/openFrontier; srd-unit-inventory.json:rows",
+          "closed": true
+        },
+        {
+          "sourceLines": [127, 127],
+          "sourceSha256": "44498a5dff1a0d0b958f60f5111a58e7823b65b25c7b326e0fc756f7da7abfdb",
+          "classification": "irreducible-judgment",
+          "concept": "Keep remaining candidates out of task scope",
+          "ownerOrDisposition": "Remove scheduling judgment",
+          "closed": true
+        },
+        {
+          "sourceLines": [131, 136],
+          "sourceSha256": "0fac54619ef3b63c7be96d2576338540c1065250a6a3e39f8626b79b2cc811ed",
+          "classification": "irreducible-judgment",
+          "concept": "Suggested implementation commands and precheck test scope",
+          "ownerOrDisposition": "Remove workflow, no mandatory gate added or existing one waived",
+          "closed": true
+        }
+      ]
+    },
+    {
+      "path": "plans/unit-profile-coverage/L1L_LANGUAGE_ACCESS_PRECHECK.md",
+      "bytes": 10806,
+      "sha256": "820834a4607afd3ffd52c5d323b492d4d727a995217e1be3f7c76d98809451b7",
+      "status": "source-pass-complete; grouped subclaims, see explicit residuals",
+      "claims": [
+        {
+          "sourceLines": [3, 3],
+          "sourceSha256": "9b3e2c3cb7b7f01afdc2ce435d40046f99f9d5d44e900d656ad3e93efa6ecb49",
+          "classification": "irreducible-judgment",
+          "concept": "Historical task identity",
+          "ownerOrDisposition": "Remove label",
+          "closed": true
+        },
+        {
+          "sourceLines": [7, 23],
+          "sourceSha256": "269fe618d28d31214a602b49b7352da4d9124d318a08f6ae108f324848cb7e47",
+          "classification": "mechanically-enforceable",
+          "concept": "Character language/spell ownership versus runtime-detached communication",
+          "ownerOrDisposition": "Existing root/ARCHITECTURE ownership and AUTHORING boundaries remain; concise residual below retains runtime-detached language adjudication constraint",
+          "closed": false,
+          "proseDisposition": "concise-local-residual"
+        },
+        {
+          "sourceLines": [27, 44],
+          "sourceSha256": "892e9feef3a4e99a2cf5e6a8f71427d251bebf552a22d158c4842d531bde9527",
+          "classification": "irreducible-judgment",
+          "concept": "Historical RAW and vocabulary discovery trail",
+          "ownerOrDisposition": "Remove line-number reading log; local corpus untouched",
+          "closed": true
+        },
+        {
+          "sourceLines": [48, 63],
+          "sourceSha256": "09b9121430fe6afb2762e7feed3cb40de1404b950b2c7d7fe463b2a9b2d0a6ca",
+          "classification": "restates-code-or-types",
+          "concept": "Authored Surface grant forms and accepted schema",
+          "ownerOrDisposition": "packages/surface/content/druid_druidic.json and rogue_thieves_cant.json; schema-spell.ts language effect atoms; no facts moved from Surface into narration",
+          "closed": true
+        },
+        {
+          "sourceLines": [64, 73],
+          "sourceSha256": "dce0d631a254e3c514ba778fd8d84ccad6d0e60dd0b2d08c1b0c05a1e5246c9c",
+          "classification": "restates-code-or-types",
+          "concept": "Character-owned/runtime-detached coverage classifications",
+          "ownerOrDisposition": "unit-claims.jsonl rows and generated unit-matrix.json:units",
+          "closed": true
+        },
+        {
+          "sourceLines": [77, 99],
+          "sourceSha256": "84b88ec7077cb36963074d0d9b2db805e5217c5e0d00f56aeea9bfc96447033d",
+          "classification": "restates-code-or-types",
+          "concept": "Origin language tuple and parse/finalization ownership",
+          "ownerOrDisposition": "shared/src/game-facts.ts:CharacterStartingLanguages; creation draft/fill/finalization owners. Existing focused language tests preserve the origin tuple",
+          "closed": true
+        },
+        {
+          "sourceLines": [103, 133],
+          "sourceSha256": "7fd639d81f3e0ad52ebf10755bbacf43ab28abca1e04101b32b268ac1b611f31",
+          "classification": "restates-code-or-types",
+          "concept": "Proposed required class-feature field and discriminated fact shape is already implemented",
+          "ownerOrDisposition": "creation-runtime/src/types.ts:CharacterBuildClassFeatureLanguage and CharacterBuildProjection.classFeatureLanguages; required readonly array distinct from originLanguages",
+          "closed": true
+        },
+        {
+          "sourceLines": [134, 139],
+          "sourceSha256": "3b5083fbc8abeb95e38339dfb9bc02f08d037e8c0514dbf67edcf09139ca622a",
+          "classification": "restates-code-or-types",
+          "concept": "Closed Surface language codec and typed unsupported-id result",
+          "ownerOrDisposition": "creation-runtime/src/language-codecs.ts:languageFromSurfaceLanguageId; finalization.ts:collectFixedClassFeatureLanguage; existing unsupported-language test passed",
+          "closed": true
+        },
+        {
+          "sourceLines": [140, 144],
+          "sourceSha256": "9feecea0a7330e823b1e4c5dcc56f5bf7694e6aa53b11aa87786fff65301e0d1",
+          "classification": "restates-code-or-types",
+          "concept": "Surface provenance/input remains separate from character projection",
+          "ownerOrDisposition": "Typed Surface grants and CharacterBuildProjection facts; actual save schema stores development choices and rederives projection instead of persisting a duplicate fact array",
+          "closed": true
+        },
+        {
+          "sourceLines": [148, 167],
+          "sourceSha256": "b8977822f2432562156edd20fa0e97e77f78b7d78307d472279949eb8face63e",
+          "classification": "mechanically-enforceable",
+          "concept": "Validate grant/choice source ownership, allowed language and duplicate facts across finalization and restored sheets",
+          "ownerOrDisposition": "Existing finalizedClassFeatureLanguages and strict StoredCharacterBuildSchema cover inspected branches. Focused tests cover fixed/choice projection, duplicates, unsupported ids and canonical restoration; broader full source/choice correlations remain explicitly retained below",
+          "closed": false,
+          "proseDisposition": "concise-local-residual"
+        },
+        {
+          "sourceLines": [171, 184],
+          "sourceSha256": "513225f534c5275331b035bfe6b6436d761ef11721656d19914ec6fc09bf6433",
+          "classification": "restates-code-or-types",
+          "concept": "Generic feature prepared access projection exists without a new battle profile",
+          "ownerOrDisposition": "creation-runtime/src/class-feature-prepared-spells.ts and sheet-runtime/src/class-feature-spells.ts; new existing-suite runtime test and class-feature-prepared-access-probe.json",
+          "closed": true
+        },
+        {
+          "sourceLines": [171, 184],
+          "sourceSha256": "513225f534c5275331b035bfe6b6436d761ef11721656d19914ec6fc09bf6433",
+          "classification": "mechanically-enforceable",
+          "concept": "Concrete authored feature must reach always-prepared Character Sheet projection",
+          "ownerOrDisposition": "New class-feature-spells.test.ts test passes using canonical creation-backed build; actual preparation mutation rejected; no production behavior change",
+          "closed": true,
+          "proseDisposition": "removed-after-scoped-executable-destination"
+        },
+        {
+          "sourceLines": [188, 199],
+          "sourceSha256": "3f30c04fdb593c2b944533abe89b795a4c72ed4a11c6480c3faa2e3f38dde9a4",
+          "classification": "restates-code-or-types",
+          "concept": "Requested fixed grant and unsupported-id tests already exist",
+          "ownerOrDisposition": "creation-runtime/src/index.test.ts: finalizes fixed class-feature language grants without changing origin languages; rejects unsupported authored class-feature language grants during finalization",
+          "closed": true
+        },
+        {
+          "sourceLines": [201, 209],
+          "sourceSha256": "dc41a9089257fb18328ed2dc0c189349c8d39b3a09aa039d436d22573f6f485b",
+          "classification": "restates-code-or-types",
+          "concept": "Requested language-choice discovery/fill/finalization tests exist",
+          "ownerOrDisposition": "creation-runtime/src/index.test.ts: opens Rogue extra language choice; rejects duplicate language choices; finalizes extra language choice without changing origin languages",
+          "closed": true
+        },
+        {
+          "sourceLines": [210, 216],
+          "sourceSha256": "7ecdd6b2660e86a66762ec95ce72a97472e6e6b15caee51c037cf12e3d26efa1",
+          "classification": "restates-code-or-types",
+          "concept": "Restoration derives language facts from canonical decisions rather than storing duplicate projections",
+          "ownerOrDisposition": "sheet-runtime/src/sheet-lifecycle.ts:parseCharacterSheet; creation-runtime/src/character-development-schema.ts:StoredCharacterBuildSchema; sheet-lifecycle.test.ts:restores class-feature languages from creation",
+          "closed": true
+        },
+        {
+          "sourceLines": [210, 216],
+          "sourceSha256": "7ecdd6b2660e86a66762ec95ce72a97472e6e6b15caee51c037cf12e3d26efa1",
+          "classification": "mechanically-enforceable",
+          "concept": "Restored source/language mismatches must be rejected",
+          "ownerOrDisposition": "Canonical save rejects excess projected fields and restores via canonical decisions; all malformed correlation combinations not established by the focused selection, retained below",
+          "closed": false,
+          "proseDisposition": "concise-local-residual"
+        },
+        {
+          "sourceLines": [217, 222],
+          "sourceSha256": "ceb54a9f72cb848871325fcc4c80d4104517c451ed7f5ea2f5d6951fe3f13663",
+          "classification": "restates-code-or-types",
+          "concept": "Concrete always-prepared projection evidence and no communication engine state",
+          "ownerOrDisposition": "class-feature-prepared-access-probe.json new runtime test; canonical build input, sheet output; no battle profile or dataset added",
+          "closed": true
+        },
+        {
+          "sourceLines": [223, 225],
+          "sourceSha256": "cd04be10731a2166db0a5223451be1d6dac1d71a1f3c705d9effcea94a261526",
+          "classification": "restates-code-or-types",
+          "concept": "Language ownership coverage remains detached from battle promotion",
+          "ownerOrDisposition": "Current unit-claims.jsonl retained unchanged; no profile promotion from this audit",
+          "closed": true
+        }
+      ]
+    },
+    {
+      "path": "plans/unit-profile-coverage/L1XA_SPATIAL_AREA_FRONTIER_PRECHECK.md",
+      "bytes": 5954,
+      "sha256": "90f2fc25809ec235c2ee3a7077d3a3d411339a6b0d5ee62e32e55f8d2588de09",
+      "status": "source-pass-complete; grouped subclaims, see explicit residuals",
+      "claims": [
+        {
+          "sourceLines": [3, 9],
+          "sourceSha256": "b2b339c1084da3127ec6c2b706e4f2d8bdff2d67c9c7f4b10a868ebe0c9e1bfc",
+          "classification": "irreducible-judgment",
+          "concept": "Historical task/base and no-change handoff",
+          "ownerOrDisposition": "Remove narration; old SHA not an acceptance result",
+          "closed": true
+        },
+        {
+          "sourceLines": [13, 23],
+          "sourceSha256": "1cf0c38c89320f63bafba89c4da2780404a5782fc7c07a12dea6d8d1246f5eef",
+          "classification": "irreducible-judgment",
+          "concept": "Historical discovery sources",
+          "ownerOrDisposition": "Remove navigation",
+          "closed": true
+        },
+        {
+          "sourceLines": [27, 37],
+          "sourceSha256": "12d8fb66c074769fd1620aab8a671f491de84b84fdd81585ba7e0840b3ee2567",
+          "classification": "restates-code-or-types",
+          "concept": "Dated strict frontier counts and subset claim observations",
+          "ownerOrDisposition": "scripts/unit-profile-coverage-report.cjs and plans/unit-profile-coverage/unit-matrix.json:metrics/units; level1-full-support.json:metrics/openFrontier; srd-unit-inventory.json:rows",
+          "closed": true
+        },
+        {
+          "sourceLines": [41, 47],
+          "sourceSha256": "22cf5f02de9dc79c3f2d828b980bd3a6b39db520b63b0a16928fd7104fe5909f",
+          "classification": "restates-code-or-types",
+          "concept": "Dated execution frontier rows and spatial closure reasons",
+          "ownerOrDisposition": "Current unit-claims.jsonl and unit-evidence.jsonl preserve structured support/closure owners; historical 68/93 and 84/93 are not current values",
+          "closed": true
+        },
+        {
+          "sourceLines": [48, 51],
+          "sourceSha256": "de75f26f681ecc093b478e495afd673bb4abf060b389d04799ee7538c3a23b32",
+          "classification": "irreducible-judgment",
+          "concept": "Task A assignment and reading navigation",
+          "ownerOrDisposition": "Remove work allocation",
+          "closed": true
+        },
+        {
+          "sourceLines": [55, 60],
+          "sourceSha256": "670c4faefa133cb93edd486bb4223427d0cabb51cfc0c61ccbd593bbc587993b",
+          "classification": "irreducible-judgment",
+          "concept": "Allocation to other loops",
+          "ownerOrDisposition": "Remove task routing",
+          "closed": true
+        },
+        {
+          "sourceLines": [55, 58],
+          "sourceSha256": "f04d337f4670ed73ce03d230b576a3b60e90b81d5b968ac4738ecbcaedcdd838",
+          "classification": "restates-code-or-types",
+          "concept": "Dated outside-lane support/accounting reasons",
+          "ownerOrDisposition": "Structured claims and generated level1 report remain; no old gap restated as current",
+          "closed": true
+        },
+        {
+          "sourceLines": [64, 80],
+          "sourceSha256": "ba9fc98289f3836da7a35e4e154875ccb1da248938b28931bfaecbbbc26761f9",
+          "classification": "irreducible-judgment",
+          "concept": "Historical RAW/vocabulary review notes",
+          "ownerOrDisposition": "Remove historical reading log; current local RAW remains authority",
+          "closed": true
+        },
+        {
+          "sourceLines": [84, 85],
+          "sourceSha256": "308ee6b0b45923b4ede8af62ed0afc9f81275dafe77c0c941e9299049965d356",
+          "classification": "irreducible-judgment",
+          "concept": "Precheck-only implementation scope",
+          "ownerOrDisposition": "Remove historical no-change report",
+          "closed": true
+        }
+      ]
+    },
+    {
+      "path": "plans/unit-profile-coverage/L1XB_MOVEMENT_LIGHT_FRONTIER_PRECHECK.md",
+      "bytes": 7267,
+      "sha256": "37bcf93d47c2805207952afb0982d594dbd7000f2934628f0264d12831c3ec6c",
+      "status": "source-pass-complete; grouped subclaims, see explicit residuals",
+      "claims": [
+        {
+          "sourceLines": [3, 4],
+          "sourceSha256": "a72cfd775e64756d702cb263290ab2d4c63989cc14fe4e9cae0ad1cdb9171304",
+          "classification": "irreducible-judgment",
+          "concept": "Historical branch/base/task identity",
+          "ownerOrDisposition": "Remove historical narration",
+          "closed": true
+        },
+        {
+          "sourceLines": [8, 17],
+          "sourceSha256": "4728b6507d5e01ebcf8a02e9297d5ff7377f5eae00f8ac01733eb301ae42f527",
+          "classification": "irreducible-judgment",
+          "concept": "Discovery source list",
+          "ownerOrDisposition": "Remove navigation",
+          "closed": true
+        },
+        {
+          "sourceLines": [21, 34],
+          "sourceSha256": "fe742179f69d1d09470ad7e49574275ba924dbdb5e73fcecf089dac9dbdaf33c",
+          "classification": "restates-code-or-types",
+          "concept": "Dated strict frontier metric and status rows",
+          "ownerOrDisposition": "scripts/unit-profile-coverage-report.cjs and plans/unit-profile-coverage/unit-matrix.json:metrics/units; level1-full-support.json:metrics/openFrontier; srd-unit-inventory.json:rows",
+          "closed": true
+        },
+        {
+          "sourceLines": [35, 44],
+          "sourceSha256": "683fdc2978fd9509509409ffa1eab60696d0d6f8a45a3c2eb23a9b6939ae651a",
+          "classification": "irreducible-judgment",
+          "concept": "Exact task ownership split for old frontier",
+          "ownerOrDisposition": "Remove historical allocation, not current support truth",
+          "closed": true
+        },
+        {
+          "sourceLines": [48, 52],
+          "sourceSha256": "30e58018d8a8a9773e02cb9e332944aa5d5ac5b3f84faf073b2687e5abb7a2a6",
+          "classification": "restates-code-or-types",
+          "concept": "Dated supported-subset, detached residual and evidence mapping",
+          "ownerOrDisposition": "Current unit-claims.jsonl, unit-evidence.jsonl and level1-spatial-witness-selected-identity.mbt.test.ts own support/evidence; no new rule implementation or global spatial derivation proof",
+          "closed": true
+        },
+        {
+          "sourceLines": [56, 68],
+          "sourceSha256": "7509c55309eccc6f9e52aec999f22c577aaefa229ea40dd478c7aa63b4b1e710",
+          "classification": "irreducible-judgment",
+          "concept": "Historical RAW/vocabulary checks and boundary narration",
+          "ownerOrDisposition": "Remove historical log; existing main architecture retains spatial/presentation ownership constraints",
+          "closed": true
+        },
+        {
+          "sourceLines": [56, 68],
+          "sourceSha256": "7509c55309eccc6f9e52aec999f22c577aaefa229ea40dd478c7aa63b4b1e710",
+          "classification": "mechanically-enforceable",
+          "concept": "Keep table/spatial and presentation derivations outside executable battle ownership",
+          "ownerOrDisposition": "Existing ARCHITECTURE.md spatial boundary remains; no new universal import/dataflow enforcement claimed",
+          "closed": false,
+          "proseDisposition": "duplicate-parent-retained-at-canonical-owner"
+        },
+        {
+          "sourceLines": [72, 77],
+          "sourceSha256": "a2e2e0d10a746fe4a457dbdfdd2d2ccfb1fa2b26df650ed9620b65e814cff202",
+          "classification": "irreducible-judgment",
+          "concept": "Task dependencies and lane ownership",
+          "ownerOrDisposition": "Remove historical scheduling judgment",
+          "closed": true
+        }
+      ]
+    }
+  ],
+  "sourceUnits": {
+    "filesRead": 8,
+    "locatedGroupedSubclaims": 93,
+    "byClassification": {
+      "irreducible-judgment": 49,
+      "restates-code-or-types": 36,
+      "mechanically-enforceable": 8
+    },
+    "limits": "Source groups can contain multiple coupled facts. Located source-pass completion is not an atomic claim count or proof all mechanical parents are closed.",
+    "mechanicalSubclaimsClosed": 3,
+    "mechanicalSubclaimsStillOpen": 5
+  },
+  "historicalMetrics": "The old prechecks describe 144 installed Units and 93 strict targets. Current canonical JSON instead has 498 installed Units and strict target closure 102/102. The audit retires old snapshots rather than treating either count as fixed game truth.",
+  "newEvidence": "class-feature-prepared-access-probe.json: one production-suite test, all four file tests passed in 1.99 seconds; actual output-preparation mutation fails; production module restored exactly. Existing language selections passed 8+3 tests in 2.20+1.97 runner seconds.",
+  "unchangedOwners": [
+    {
+      "path": "packages/character-creation-runtime/src/language-codecs.ts",
+      "sha256": "55e75d3ec78947068309374e58f927c5c275de3f9ac01b6c3ec5547855f0d9e0"
+    },
+    {
+      "path": "packages/character-creation-runtime/src/types.ts",
+      "sha256": "905be9ce6fc051208c0ebc50c3b0923e591fda7aa65383a44f1f3d028e8da66d"
+    },
+    {
+      "path": "packages/character-creation-runtime/src/finalization.ts",
+      "sha256": "414163b1f2120b018a8a8ba837ac38858cdd596c852f353fa2569ad21139ba3d"
+    },
+    {
+      "path": "packages/character-creation-runtime/src/class-feature-prepared-spells.ts",
+      "sha256": "70c61439094165a6b49355328b1fc3459dc416f8df79b23686052b10bfb391bf"
+    },
+    {
+      "path": "packages/character-creation-runtime/src/character-development-schema.ts",
+      "sha256": "511db024b4acd602986863182b6da7c5136f632e003c529bffe239ba73da75ed"
+    },
+    {
+      "path": "packages/character-creation-runtime/src/index.test.ts",
+      "sha256": "25a6e3ae397c845bd8f087070389c00dbe1a702ced8ff6ab467ed4b4f95ee8ae"
+    },
+    {
+      "path": "packages/character-sheet-runtime/src/class-feature-spells.ts",
+      "sha256": "aeeca0a802e6a41ebb94488ff237cc377869289e43078b3c61be420e96a13aa0"
+    },
+    {
+      "path": "packages/character-sheet-runtime/src/sheet-lifecycle.ts",
+      "sha256": "de924e08623eae5ed1b943bbbbc18753e1fec8209592a0a6bf5e1a0cd1ba3663"
+    },
+    {
+      "path": "packages/character-sheet-runtime/src/sheet-lifecycle.test.ts",
+      "sha256": "9974e9f5f3930c790b9158540f301bb21ec5ba5b80f0df542561b15393601c1a"
+    },
+    {
+      "path": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
+      "sha256": "2830835f9eb90e2d079472759a11445ab1512f11938be37a0b2f3b7485cb67ea"
+    },
+    {
+      "path": "scripts/unit-profile-coverage-validation.cjs",
+      "sha256": "edb372000ac7e1260f25495335dab63d89cd34dbe68fcdca2d45b71b3ea67e65"
+    },
+    {
+      "path": "plans/unit-profile-coverage/unit-matrix.json",
+      "sha256": "c914f9e552b031bc67db66f142781fbca1ad3cf8f693d1cbb5c7b7cbedf8772e"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-full-support.json",
+      "sha256": "261515b9f80a9a9c4b96a604f5697ff280a845ff275dc517bc6722b3d50ee5fa"
+    },
+    {
+      "path": "plans/unit-profile-coverage/srd-unit-inventory.json",
+      "sha256": "66b3562aad9b24c708d0ce16ff4cc4ff8a3966d78c8d336e84fb645d750c3ce4"
+    },
+    {
+      "path": "plans/unit-profile-coverage/unit-evidence.jsonl",
+      "sha256": "5ffcefa082ba50722ce20b7716bdba4e336c600d435cd3c86f05b45e2a2fb74a"
+    },
+    {
+      "path": "plans/unit-profile-coverage/unit-claims.jsonl",
+      "sha256": "0617fb158f2d58f1a45964cca63f654e5dabbacd064846a1102d60692d5ffb03"
+    }
+  ],
+  "retainedMechanicalGaps": [
+    "Full malformed language source/choice correlations across finalization and stored restoration remain unqualified; concise L1L residual retained.",
+    "Private identity/provenance publication parents remain in AUTHORING.md/root; duplicate planning copies removed without claiming universal enforcement.",
+    "Spatial/presentation ownership parent remains in ARCHITECTURE.md; old work allocation is not an extra runtime authority."
+  ],
+  "retention": "Both frozen bundle rules select C; remove task assignment, scheduling and historical review narration without per-file causal claims. Existing structured report algorithms/claims/evidence replace dated descriptions. No coverage marker, Unit claim/evidence row, Surface record, model or production behavior changed.",
+  "review": "All eight sources read before choosing a new check. Concrete missing prepared-access evidence converted into one existing-suite runtime test; no new CI stage or wider feature implementation. Failed first armor-only test fixture is disclosed in the probe, not treated as a production defect."
+}

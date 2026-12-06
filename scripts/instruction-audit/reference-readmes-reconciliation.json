@@ -168,5 +168,7 @@
     }
   ],
   "scope": "Two authored reference READMEs, not the authoritative/historical corpus bodies. No rule text, license/attribution artifact, private input, data source or executable owner changed. No external downloads, rule lookup or PDF rebuild performed.",
-  "retention": "Both fixed bundle rules select C; remove navigation/review judgments without claiming per-file causal benefit. Legal attribution is preserved as source material, not treated as an earned agent instruction. Publication/provenance residuals remain explicit."
+  "retention": "Remove duplicated code/input descriptions and historical review directions; preserve attribution and legal/source material unchanged. Both bundle rules select C only within their registered treatments; no per-file causal inference, especially for the common SRD README. Publication/provenance residuals remain explicit.",
+  "ablationScope": "The SRD corpus README was a common reference path in all registered A/B/C arms, so its effect was not varied or measured. Its removal is an editorial deduplication/reconciliation, not an empirical per-file prune result. Root attribution now links directly to the unchanged canonical attribution file. The top-level reference README was treatment text.",
+  "inventoryRoleCorrection": "69 preserved inventory reference-data bodies are 68 common RAW/history paths plus QA TAUTOLOGY input varied in A. The common SRD README is reconciled separately as authored guidance. No cohort manifest, artifact, score or prune threshold was changed."
 }

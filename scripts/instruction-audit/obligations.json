@@ -541,6 +541,29 @@
       "disposition": "Constructor type restatement removed; broader caller and ownership constraints retained in concise ADR-0010.",
       "parentResidual": "This does not force every future caller to choose the correct constructor, forbid every parallel presentation registry, prove whole replay atomicity or close the universal narrow-return instruction.",
       "qualification": "pending-procedure-compiler-probe.json; focused ESLint passed. Two aborted diagnostic attempts are disclosed separately, not passing verification."
+    },
+    {
+      "id": "class-feature-prepared-access",
+      "classification": "mechanically-enforceable",
+      "requirement": "The canonical creation-backed class-feature grant reaches Character Sheet access projection with authored source identity, spell id, ability and alwaysPrepared preparation.",
+      "sources": [
+        {
+          "path": "plans/unit-profile-coverage/L1L_LANGUAGE_ACCESS_PRECHECK.md",
+          "clause": "Task 5 should add focused Character Sheet evidence for the authored feature making its granted spell visible as always-prepared Spell Access."
+        }
+      ],
+      "scope": "One concrete local-SRD authored feature exercised through the existing creation-backed buildFor fixture and characterSheetSpellAccessesForBuild; not every feature or communication adjudication.",
+      "mechanism": [
+        "packages/character-sheet-runtime/src/class-feature-spells.test.ts:projects authored class-feature access as always prepared",
+        "packages/character-sheet-runtime/src/class-feature-spells.ts:characterSheetSpellAccessesForBuild"
+      ],
+      "negativeControls": [
+        "class-feature-prepared-access-probe.json: actual production output preparation mutated to learnedCantrip; new test rejects it; exact source restored"
+      ],
+      "ordinaryGate": "pnpm --filter @dnd/character-sheet-runtime test; existing production-suite discovery, no new mandatory stage",
+      "disposition": "Concrete missing-evidence instruction removed after new existing-suite test and actual controlled-defect probe.",
+      "parentResidual": "Malformed language source/choice correlations remain explicit in the concise L1L residue; this test does not qualify all language finalization or every prepared-access path.",
+      "qualification": "All four tests in the file passed; focused ESLint passed. Eleven existing language tests passed separately. New integration qualification remains open."
     }
   ],
   "stillRequired": [

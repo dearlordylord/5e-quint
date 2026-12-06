@@ -17,7 +17,7 @@ These small, near-ceiling samples do not establish universal equivalence.
 
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
-There are eighteen scoped obligations, a complete creation-diagram source pass,
+There are nineteen scoped obligations, a complete creation-diagram source pass,
 a complete rule-README source pass, an obsolete 116 KB refactor-map source pass,
 and 32 generated reports replaced with exact
 render receipts. The root index records 96 judgment clauses removed and four
@@ -26,9 +26,11 @@ The local Traits skill and three preference files are also removed after source
 reconciliation and both bundle retention decisions; live-provider effectiveness
 was not measured. A large byte reduction is not whole-corpus claim completion.
 
-[Corpus progress](corpus-progress.json) counts twenty-nine completed authored source
+[Corpus progress](corpus-progress.json) counts thirty-seven completed authored source
 passes, one partial root, 32 removed projections with semantic subclaims open,
-69 preserved reference-data bodies and **214 authored files still pending**.
+69 preserved reference-data bodies and **206 authored files still pending**.
+Those 69 include 68 common corpus/history paths and one historical QA input
+varied in A; the common SRD README is counted in its separate source pass.
 These are original-inventory counts, with non-Markdown/private supplements
 tracked separately.
 
@@ -66,12 +68,22 @@ cleanup are recorded separately rather than counted as successful qualification.
 
 The [reference README ledger](reference-readmes-reconciliation.json) removes
 duplicated review/history text while preserving unchanged RAW, attribution,
-NOTICE and license artifacts. Publication/provenance gaps remain explicit.
+NOTICE and license artifacts. The SRD README was common to all experiment arms;
+its effect was not measured. Publication/provenance gaps remain explicit.
 
 The [prototype README ledger](prototype-readmes-reconciliation.json) replaces
 three walkthroughs with actual package types, policy literals, immutable revision
 owners and the existing public CLI. A 1.176-second diagnostic smoke passed; no
 production rule, dataset or new mandatory verification stage changed.
+
+[Eight related prechecks](l1-prechecks-reconciliation.json) now have source
+dispositions separating dated report snapshots, task allocation, executable
+language contracts and open mechanical parents. One missing runtime projection
+check became an existing-suite test; all four file tests and eleven focused
+language tests passed, and a real output-preparation mutation was rejected.
+Seven prechecks are removed; the language source/choice validation gap remains
+concise. Structured claims, evidence rows, Surface data and runtime code are
+unchanged. Grouped source units are not an atomic claim-completion count.
 
 [Source coverage](source-claim-coverage.json) and
 [additional instruction formats](source-format-supplement.json) expose inventory

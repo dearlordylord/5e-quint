@@ -75,13 +75,22 @@ positive and negative checks accepted; no failed batch is called a full pass.
 unchanged attribution and legal/source artifacts, retarget the root attribution
 link and remove duplicate history/review directions. General publication and
 provenance constraints remain; no private-source or whole-corpus verification
-is claimed from this editorial pass.
+is claimed from this editorial pass. The SRD README was common to all A/B/C
+arms, so its removal is not a measured per-file prune result.
 
 [Three prototype walkthroughs](prototype-readmes-reconciliation.json) are removed
 after checking unchanged package kinds, typed policies, weight evaluator, route
 revision validation and CLI command owners. The existing public CLI smoke passed;
 it is not a full geometry or RAW parity result. Main architecture retains the
 product spatial ownership restriction.
+
+[Eight level-1 prechecks](l1-prechecks-reconciliation.json) have source-located
+dispositions. Historical 144-Unit/93-target snapshots are retired rather than
+promoted to current truth; actual structured reports remain canonical. Existing
+language codec/finalization/restoration controls and a new prepared-access
+projection test replace corresponding requirements. The new test rejects an
+actual wrong-preparation output; broader source/choice correlations remain an
+explicit gap. No profile, Unit evidence row or production rule changed.
 
 The first removal concerns internal-package privacy. Structured-input provenance
 labels have negative controls, but the broader prohibition is restored because

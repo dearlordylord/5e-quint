@@ -1,0 +1,45 @@
+{
+  "runs": [
+    {
+      "command": [
+        "pnpm",
+        "--filter",
+        "@dnd/character-creation-runtime",
+        "exec",
+        "vitest",
+        "run",
+        "src/index.test.ts",
+        "src/choice-option-codecs-boundaries.test.ts",
+        "-t",
+        "language|Language",
+        "--pool=threads",
+        "--maxWorkers=1"
+      ],
+      "pid": 1561626,
+      "exitCode": 0,
+      "wallSeconds": 2.8888997239992023,
+      "outputSha256": "b5f1e3e49f6ff48cd138938504dc2eb36bc42623d01b0253f5e5dcbb86b33ef5",
+      "output": "\n RUN  v4.1.11 /tmp/dnd-instruction-audit-pr/packages/character-creation-runtime\n\n\n Test Files  2 passed (2)\n      Tests  8 passed | 208 skipped (216)\n   Start at  20:25:53\n   Duration  2.20s (transform 1.06s, setup 0ms, import 1.98s, tests 93ms, environment 0ms)\n\n"
+    },
+    {
+      "command": [
+        "pnpm",
+        "--filter",
+        "@dnd/character-sheet-runtime",
+        "exec",
+        "vitest",
+        "run",
+        "src/sheet-lifecycle.test.ts",
+        "-t",
+        "class-feature languages|origin languages",
+        "--pool=threads",
+        "--maxWorkers=1"
+      ],
+      "pid": 1561838,
+      "exitCode": 0,
+      "wallSeconds": 2.565514552174136,
+      "outputSha256": "83a6b3da3e9cecc57bd71eadb422768cd0d0a38c499f98608b7637f3f3c69360",
+      "output": "\n RUN  v4.1.11 /tmp/dnd-instruction-audit-pr/packages/character-sheet-runtime\n\n\n Test Files  1 passed (1)\n      Tests  3 passed | 33 skipped (36)\n   Start at  20:25:56\n   Duration  1.97s (transform 1.21s, setup 0ms, import 1.84s, tests 79ms, environment 0ms)\n\n"
+    }
+  ]
+}

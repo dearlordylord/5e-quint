@@ -3,15 +3,15 @@
   "scope": "Original tracked inventory only; alias is not a second body. Additional non-Markdown sources remain in source-format-supplement.json; private local supplement is not published. New audit evidence is not recursively claimed as original treatment text.",
   "counts": {
     "common-authoritative-or-historical-reference-data": 69,
-    "pending-source-claim-reconciliation": 214,
+    "pending-source-claim-reconciliation": 206,
     "projection-removed-semantic-subclaims-open": 32,
     "root-body-alias": 1,
     "root-partial": 1,
-    "source-pass-complete": 29
+    "source-pass-complete": 37
   },
   "limits": [
     "Source-pass completion counts reviewed files, not a universal engineering guarantee. Each linked report declares actual scope and open residuals.",
-    "The 69 common reference bodies are authoritative/historical input data, preserved in all arms; the two reference-owning README source passes are recorded separately. Their game-rule claims are not treated as dead agent instructions.",
+    "The 69 preserved reference-data bodies comprise 68 common RAW/history paths plus one historical QA input varied with A. The common SRD README is counted in the separate authored source pass. Reference data are not automatically dead agent instructions; experiment commonness and inventory role are distinct.",
     "32 projection removals establish byte-exact rendering, not independent truth of every normative phrase embedded in renderer strings.",
     "Source matching alone qualifies no claims. All unreviewed authored files, non-Markdown formats and the private supplement remain open."
   ],
@@ -108,272 +108,326 @@
     {
       "path": ".references/qa2014/cache/assertions/TAUTOLOGY.md",
       "bytes": 9066,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": false
     },
     {
       "path": ".references/srd-5.2.1-conversion/00-introduction.md",
       "bytes": 1347,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-conversion/01-playing-the-game.md",
       "bytes": 3962,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-conversion/02-character-creation.md",
       "bytes": 2893,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-conversion/03-classes.md",
       "bytes": 15825,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-conversion/04-character-origins.md",
       "bytes": 1033,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-conversion/05-feats.md",
       "bytes": 612,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-conversion/06-equipment.md",
       "bytes": 2456,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-conversion/07-spells.md",
       "bytes": 1661,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-conversion/08-rules-glossary.md",
       "bytes": 2526,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-conversion/09-gameplay-toolbox.md",
       "bytes": 2269,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-conversion/10-magic-items.md",
       "bytes": 1970,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-conversion/11-monsters.md",
       "bytes": 4042,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-conversion/12-capitalization.md",
       "bytes": 2684,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-reviewed/ATTRIBUTION.md",
       "bytes": 493,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-reviewed/Animals.md",
       "bytes": 73249,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-reviewed/Character-Creation.md",
       "bytes": 37980,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-reviewed/Character-Origins.md",
       "bytes": 16524,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-reviewed/Classes/Barbarian.md",
       "bytes": 11411,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-reviewed/Classes/Bard.md",
       "bytes": 17321,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-reviewed/Classes/Cleric.md",
       "bytes": 18015,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-reviewed/Classes/Druid.md",
       "bytes": 22241,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-reviewed/Classes/Fighter.md",
       "bytes": 8088,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-reviewed/Classes/Monk.md",
       "bytes": 12554,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-reviewed/Classes/Paladin.md",
       "bytes": 16428,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-reviewed/Classes/Ranger.md",
       "bytes": 13488,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-reviewed/Classes/Rogue.md",
       "bytes": 10681,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-reviewed/Classes/Sorcerer.md",
       "bytes": 21041,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-reviewed/Classes/Warlock.md",
       "bytes": 23975,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-reviewed/Classes/Wizard.md",
       "bytes": 21696,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-reviewed/Equipment.md",
       "bytes": 62737,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-reviewed/Feats.md",
       "bytes": 7751,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-reviewed/Gameplay-Toolbox.md",
       "bytes": 46258,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-reviewed/Legal.md",
       "bytes": 1093,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-reviewed/Magic-Items/Items-A-H.md",
       "bytes": 81455,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-reviewed/Magic-Items/Items-I-P.md",
       "bytes": 45466,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-reviewed/Magic-Items/Items-Q-Z.md",
       "bytes": 74617,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-reviewed/Magic-Items/Overview.md",
       "bytes": 20463,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-reviewed/Monsters/Monsters-A-B.md",
       "bytes": 59399,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-reviewed/Monsters/Monsters-C-D.md",
       "bytes": 40534,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-reviewed/Monsters/Monsters-E-G.md",
       "bytes": 55286,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-reviewed/Monsters/Monsters-H-L.md",
       "bytes": 31215,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-reviewed/Monsters/Monsters-M-O.md",
       "bytes": 33949,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-reviewed/Monsters/Monsters-P-S.md",
       "bytes": 71919,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-reviewed/Monsters/Monsters-T-Z.md",
       "bytes": 57222,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-reviewed/Monsters/Overview.md",
       "bytes": 16635,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-reviewed/Playing-the-Game.md",
       "bytes": 59223,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-reviewed/Rules-Glossary.md",
       "bytes": 67306,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-reviewed/Spells/Descriptions-A-D.md",
       "bytes": 88650,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-reviewed/Spells/Descriptions-E-L.md",
       "bytes": 81794,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-reviewed/Spells/Descriptions-M-P.md",
       "bytes": 53623,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-reviewed/Spells/Descriptions-Q-R.md",
       "bytes": 9044,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-reviewed/Spells/Descriptions-S-Z.md",
       "bytes": 74348,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1-reviewed/Spells/Gaining-and-Casting.md",
       "bytes": 13878,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1/README.md",
@@ -384,77 +438,92 @@
     {
       "path": ".references/srd-5.2.1/animals.md",
       "bytes": 139887,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1/attribution.md",
       "bytes": 589,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1/character-creation.md",
       "bytes": 51566,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1/character-origins.md",
       "bytes": 17267,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1/classes.md",
       "bytes": 298277,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1/equipment.md",
       "bytes": 72402,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1/feats.md",
       "bytes": 7623,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1/gameplay-toolbox.md",
       "bytes": 50689,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1/legal.md",
       "bytes": 1093,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1/magic-items.md",
       "bytes": 244314,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1/monsters-A-Z.md",
       "bytes": 517110,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1/monsters.md",
       "bytes": 18735,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1/playing-the-game.md",
       "bytes": 65265,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1/rules-glossary.md",
       "bytes": 72860,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": ".references/srd-5.2.1/spells.md",
       "bytes": 325565,
-      "status": "common-authoritative-or-historical-reference-data"
+      "status": "common-authoritative-or-historical-reference-data",
+      "commonInRegisteredArms": true
     },
     {
       "path": "AGENTS.md",
@@ -1080,42 +1149,50 @@
     {
       "path": "plans/unit-profile-coverage/L1F_SPATIAL_WITNESS_PRECHECK.md",
       "bytes": 4625,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "l1-prechecks-reconciliation.json"
     },
     {
       "path": "plans/unit-profile-coverage/L1H_SPECIAL_AND_TAIL_PRECHECK.md",
       "bytes": 6877,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "l1-prechecks-reconciliation.json"
     },
     {
       "path": "plans/unit-profile-coverage/L1I_CLASS_SPECIES_CATALOG_PRESSURE_PRECHECK.md",
       "bytes": 7342,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "l1-prechecks-reconciliation.json"
     },
     {
       "path": "plans/unit-profile-coverage/L1J_EQUIPMENT_DATA_PRECHECK.md",
       "bytes": 7534,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "l1-prechecks-reconciliation.json"
     },
     {
       "path": "plans/unit-profile-coverage/L1K_NON_D_SPELL_CANDIDATE_PRECHECK.md",
       "bytes": 8616,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "l1-prechecks-reconciliation.json"
     },
     {
       "path": "plans/unit-profile-coverage/L1L_LANGUAGE_ACCESS_PRECHECK.md",
       "bytes": 10806,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "l1-prechecks-reconciliation.json"
     },
     {
       "path": "plans/unit-profile-coverage/L1XA_SPATIAL_AREA_FRONTIER_PRECHECK.md",
       "bytes": 5954,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "l1-prechecks-reconciliation.json"
     },
     {
       "path": "plans/unit-profile-coverage/L1XB_MOVEMENT_LIGHT_FRONTIER_PRECHECK.md",
       "bytes": 7267,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "l1-prechecks-reconciliation.json"
     },
     {
       "path": "plans/unit-profile-coverage/L3MMETA-06_QUICKENED_REMAINING_ACTION_SPELLS_SURVEY.md",

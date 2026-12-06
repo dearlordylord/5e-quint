@@ -1,0 +1,54 @@
+{
+  "requirement": "Character Sheet access projection preserves prepared class-feature grants as alwaysPrepared, with source identity and spellcasting ability.",
+  "raw": {
+    "path": ".references/srd-5.2.1/classes.md",
+    "line": 3517,
+    "quote": "you always have the _Speak with Animals_ spell prepared."
+  },
+  "positive": {
+    "command": [
+      "pnpm",
+      "--filter",
+      "@dnd/character-sheet-runtime",
+      "exec",
+      "vitest",
+      "run",
+      "src/class-feature-spells.test.ts",
+      "--pool=threads",
+      "--maxWorkers=1"
+    ],
+    "exitCode": 0,
+    "tests": 4,
+    "runnerSeconds": 1.99
+  },
+  "negative": {
+    "command": [
+      "pnpm",
+      "--filter",
+      "@dnd/character-sheet-runtime",
+      "exec",
+      "vitest",
+      "run",
+      "src/class-feature-spells.test.ts",
+      "-t",
+      "projects authored class-feature access",
+      "--pool=threads",
+      "--maxWorkers=1"
+    ],
+    "exitCode": 1,
+    "mutation": "First classFeatureAccesses preparation changed from alwaysPrepared to learnedCantrip in the actual production projection.",
+    "wallSeconds": 2.804486291948706,
+    "outputSha256": "2463bcb8e99943ac194b1c0a01c6fe858e76f791303eea37b781e8c5b1b64328",
+    "observed": "The new test failed on the incorrect preparation; engine source restored byte-for-byte."
+  },
+  "checkedInputs": {
+    "packages/character-sheet-runtime/src/class-feature-spells.ts": "aeeca0a802e6a41ebb94488ff237cc377869289e43078b3c61be420e96a13aa0",
+    "packages/character-sheet-runtime/src/class-feature-spells.test.ts": "6a8cc1377c120a473b8c27550c9511ab2aa11aa9175eda5067e659151b6b108f"
+  },
+  "focusedEslint": {
+    "exitCode": 0,
+    "path": "packages/character-sheet-runtime/src/class-feature-spells.test.ts"
+  },
+  "initialFixtureCorrection": "First diagnostic used armorClassBuild, an armor fixture without the canonical spellcasting source, and returned empty access. Replaced that test input with existing buildFor(druid,1), the creation-backed fixture; no engine behavior change was needed. That failed diagnostic is not evidence of an engine defect.",
+  "scope": "One new existing-suite runtime projection test, no new profile, game behavior, public tool, schema, stage or mandatory command. Does not model communication adjudication or prove all class grants."
+}
