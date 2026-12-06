@@ -907,3 +907,9 @@ canonical report is byte-identical; its actual authored grant/runtime owners and
 four existing behavior tests remain. The public self-test/producer passes with
 498 Units and302 profiles. Future recommendations and broader report semantics
 remain open; no new mandatory gate or game behavior is introduced.
+
+[Unit report advisory copies](unit-advisory-pruning.json): delete26,094 recommendation
+fields across25 JSON projections. Complete38-file comparison preserves every other
+value and array order. Batch intent, acceptance and canonical follow-up plans remain.
+This reduces generated output by4,701,943bytes; context exposure and whole-report
+semantic qualification are separate, still-open questions.

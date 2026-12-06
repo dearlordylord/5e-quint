@@ -624,7 +624,6 @@ function sourceRowSummary(rows) {
       finalDisposition: row.finalDisposition,
       id: row.id,
       levelBand: row.levelBand,
-      nextAction: row.nextAction,
       rowKind: row.rowKind,
       source: row.source,
       unitProfileDisposition: row.unitProfileDisposition,
@@ -1181,7 +1180,6 @@ function inventoryAccountingRow(row) {
     battleReadinessClosure: inventoryClosureSnapshot(
       row.battleReadinessClosure,
     ),
-    nextAction: row.nextAction ?? "not-recorded",
   });
 }
 
@@ -1769,11 +1767,8 @@ function renderNoMatrixRows(rows) {
             inventoryClosureLabel(entry.battleReadinessClosure),
           ),
         );
-        const nextActions = uniqueSortedLabels(
-          accounting.map((entry) => entry.nextAction),
-        );
         const decision = row.decision ?? "_none_";
-        return `| \`${row.unitId}\` | ${row.sourceRows.length} | ${md(row.reason)} | ${md(finalDispositions)} | ${md(readinessClosures)} | ${md(nextActions)} | ${decision} | ${md(concepts)} |`;
+        return `| \`${row.unitId}\` | ${row.sourceRows.length} | ${md(row.reason)} | ${md(finalDispositions)} | ${md(readinessClosures)} | ${decision} | ${md(concepts)} |`;
       });
 }
 
@@ -2046,8 +2041,8 @@ function renderStrictFullSupport(report, scope) {
     "",
     "### No Matrix SRD Pressure",
     "",
-    "| Unit | Source rows | Reason | Final dispositions | Readiness closures | Next actions | Catalog-only decision | Concepts |",
-    "| --- | ---: | --- | --- | --- | --- | --- | --- |",
+    "| Unit | Source rows | Reason | Final dispositions | Readiness closures | Catalog-only decision | Concepts |",
+    "| --- | ---: | --- | --- | --- | --- | --- |",
     ...renderNoMatrixRows(report.outsideDenominator.noMatrixSrdPressure),
     "",
   ].join("\n")}`;

@@ -1273,7 +1273,6 @@ function assertLevelOneSevenMiningAuditSeparatesRowPresenceFromSupport() {
         catalogAdmission: { state: "not-installed" },
         unitProfileDisposition: "unsupported-profile",
         finalDisposition: "missing-authored-record",
-        nextAction: "Fixture follow-up.",
       },
     ],
   });
@@ -1332,7 +1331,6 @@ function assertLevelOneSevenMiningAuditSeparatesRowPresenceFromSupport() {
         catalogAdmission: { state: "not-installed" },
         unitProfileDisposition: "unsupported-profile",
         finalDisposition: "missing-authored-record",
-        nextAction: "Fixture level-8 follow-up.",
       },
     ],
   });
@@ -1341,7 +1339,7 @@ function assertLevelOneSevenMiningAuditSeparatesRowPresenceFromSupport() {
   for (const expectedText of [
     "# Character Levels 1-8 Mining Audit",
     "| level-8 | character-level | present | 1 |",
-    "| Fixture Level 8 Feature | level-8 | character-level | class feature | `fixture_level_8_feature` | `.references/srd-5.2.1/classes.md:8` | present | not-installed | unsupported-profile | missing-authored-record | not-applicable | not-recorded | Fixture level-8 follow-up. |",
+    "| Fixture Level 8 Feature | level-8 | character-level | class feature | `fixture_level_8_feature` | `.references/srd-5.2.1/classes.md:8` | present | not-installed | unsupported-profile | missing-authored-record | not-applicable | not-recorded |",
   ]) {
     if (!renderedLevelOneEight.includes(expectedText)) {
       fail(
@@ -1368,7 +1366,6 @@ function assertLevelOneSevenMiningAuditSeparatesRowPresenceFromSupport() {
         catalogAdmission: { state: "not-installed" },
         unitProfileDisposition: "unsupported-profile",
         finalDisposition: "missing-authored-record",
-        nextAction: "Fixture level-10 follow-up.",
       },
     ],
   });
@@ -1376,7 +1373,7 @@ function assertLevelOneSevenMiningAuditSeparatesRowPresenceFromSupport() {
   for (const expectedText of [
     "# Character Levels 1-10 Mining Audit",
     "| level-10 | character-level | present | 1 |",
-    "| Fixture Level 10 Feature | level-10 | character-level | class feature | `fixture_level_10_feature` | `.references/srd-5.2.1/classes.md:10` | present | not-installed | unsupported-profile | missing-authored-record | not-applicable | not-recorded | Fixture level-10 follow-up. |",
+    "| Fixture Level 10 Feature | level-10 | character-level | class feature | `fixture_level_10_feature` | `.references/srd-5.2.1/classes.md:10` | present | not-installed | unsupported-profile | missing-authored-record | not-applicable | not-recorded |",
   ]) {
     if (!renderedLevelOneTen.includes(expectedText)) {
       fail(
@@ -1403,7 +1400,6 @@ function assertLevelOneSevenMiningAuditSeparatesRowPresenceFromSupport() {
         catalogAdmission: { state: "not-installed" },
         unitProfileDisposition: "unsupported-profile",
         finalDisposition: "missing-authored-record",
-        nextAction: "Fixture level-9 follow-up.",
       },
       {
         id: "fixture:spell-level-5:fixture_spell",
@@ -1430,7 +1426,6 @@ function assertLevelOneSevenMiningAuditSeparatesRowPresenceFromSupport() {
         catalogAdmission: { state: "not-installed" },
         unitProfileDisposition: "unsupported-profile",
         finalDisposition: "missing-authored-record",
-        nextAction: "Fixture spell-level-5 follow-up.",
       },
     ],
   });
@@ -1441,8 +1436,8 @@ function assertLevelOneSevenMiningAuditSeparatesRowPresenceFromSupport() {
     "| level-9 | character-level | present | 1 |",
     "| spell-level-5 | spell-level | present | 1 |",
     "| spell-level-5 | 1 |",
-    "| Fixture Level 9 Feature | level-9 | character-level | class feature | `fixture_level_9_feature` | `.references/srd-5.2.1/classes.md:9` | present | not-installed | unsupported-profile | missing-authored-record | not-applicable | not-recorded | Fixture level-9 follow-up. |",
-    "| Fixture spell list Fixture Spell | spell-level-5 | spell-level | spell Unit pressure | `fixture_spell` | `.references/srd-5.2.1/classes.md:99` | present | not-installed | unsupported-profile | missing-authored-record | not-applicable | not-recorded | Fixture spell-level-5 follow-up. |",
+    "| Fixture Level 9 Feature | level-9 | character-level | class feature | `fixture_level_9_feature` | `.references/srd-5.2.1/classes.md:9` | present | not-installed | unsupported-profile | missing-authored-record | not-applicable | not-recorded |",
+    "| Fixture spell list Fixture Spell | spell-level-5 | spell-level | spell Unit pressure | `fixture_spell` | `.references/srd-5.2.1/classes.md:99` | present | not-installed | unsupported-profile | missing-authored-record | not-applicable | not-recorded |",
   ]) {
     if (!renderedLevelOneNine.includes(expectedText)) {
       fail(
@@ -1456,7 +1451,7 @@ function assertLevelOneSevenMiningAuditSeparatesRowPresenceFromSupport() {
     "## Non-Blocking Runtime Snapshot",
     "| level-7 | character-level | not-yet-mined | 0 |",
     "| spell-level-4 | spell-level | not-yet-mined | 0 |",
-    "| Fixture Level 5 Feature | level-5 | character-level | class feature | `fixture_level_5_feature` | `.references/srd-5.2.1/classes.md:1` | present | not-installed | unsupported-profile | missing-authored-record | not-applicable | not-recorded | Fixture follow-up. |",
+    "| Fixture Level 5 Feature | level-5 | character-level | class feature | `fixture_level_5_feature` | `.references/srd-5.2.1/classes.md:1` | present | not-installed | unsupported-profile | missing-authored-record | not-applicable | not-recorded |",
   ]) {
     if (!rendered.includes(expectedText)) {
       fail(
@@ -1491,7 +1486,6 @@ function assertLevelOneSevenMiningAuditSeparatesRowPresenceFromSupport() {
       unitProfileDisposition: "unsupported-profile",
       finalDisposition: "catalog-authored-review-required",
       battleReadinessStatus: "owner-evidence-required",
-      nextAction: "Record a fixture closure.",
     })),
   });
   if (
@@ -1532,7 +1526,6 @@ function catalogOnlyPressureRowsForSelfTest() {
       },
       unitProfileDisposition: "unsupported-profile",
       finalDisposition: "catalog-only/dead-for-now",
-      nextAction: "Fixture adopted no-matrix decision row.",
     };
   });
 }
@@ -1562,7 +1555,6 @@ function strictScopeWitnessRowForSelfTest(levelBand) {
     },
     unitProfileDisposition: "unsupported-profile",
     finalDisposition: "catalog-only/dead-for-now",
-    nextAction: "Fixture non-vacuous scope witness row.",
   };
 }
 
@@ -1653,7 +1645,6 @@ function assertNoMatrixRowsPreserveInventoryAccounting() {
           finalDisposition: "catalog-only/dead-for-now",
           battleReadinessStatus: "closed-by-owner",
           battleReadinessClosure: fixtureClosure,
-          nextAction: "Fixture next action from generated inventory.",
         },
       ],
     },
@@ -1671,8 +1662,7 @@ function assertNoMatrixRowsPreserveInventoryAccounting() {
     accounting?.finalDisposition !== "catalog-only/dead-for-now" ||
     accounting.battleReadinessClosure?.kind !==
       battleReadinessClosureKind.outsideBattleRuntime ||
-    accounting.battleReadinessClosure?.owner !== fixtureClosure.owner ||
-    accounting.nextAction !== "Fixture next action from generated inventory."
+    accounting.battleReadinessClosure?.owner !== fixtureClosure.owner
   ) {
     fail(
       `Self-test failed: expected no-matrix row to preserve generated inventory accounting, got ${JSON.stringify(row)}`,
@@ -1712,7 +1702,6 @@ function assertNoMatrixRowsPreserveInventoryAccounting() {
   for (const expectedText of [
     "catalog-only/dead-for-now",
     `${fixtureClosure.kind}: ${fixtureClosure.owner}`,
-    "Fixture next action from generated inventory.",
   ]) {
     if (!rendered.includes(expectedText)) {
       fail(

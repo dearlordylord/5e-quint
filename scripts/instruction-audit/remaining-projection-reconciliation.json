@@ -1633,14 +1633,14 @@
               "classification": "irreducible-judgment",
               "concept": "Reading order, operator answer metric selection or future delivery recommendations",
               "disposition": "Remove fixed reading/answering instructions from the renderer under C.",
-              "qualification": "Natural-language backlog and per-record narrative in the two inventory owners remain unqualified; they are not made executable by moving to JSON."
+              "qualification": "Natural-language backlog and per-record narrative in the two inventory owners remain unqualified; they are not made executable by moving to JSON. Recommendation fields are now deleted rather than stored as JSON instructions; see unit-advisory-pruning.json. Batch intent, acceptance and support/closure decisions remain separately open."
             },
             {
               "classification": "irreducible-judgment",
               "concept": "Per-record authored narrative, future next actions, acceptance and manual support/deferred decisions",
               "disposition": "OPEN: inspect and reduce the canonical source narrative; no enforcement or earned-context claim.",
               "closed": false,
-              "qualification": "This source remains projection-removed-semantic-subclaims-open. Tables are not counted as proved merely because their projection is deterministic."
+              "qualification": "This source remains projection-removed-semantic-subclaims-open. Tables are not counted as proved merely because their projection is deterministic. Recommendation fields are now deleted rather than stored as JSON instructions; see unit-advisory-pruning.json. Batch intent, acceptance and support/closure decisions remain separately open."
             }
           ]
         },
@@ -1849,7 +1849,8 @@
             }
           ]
         }
-      ]
+      ],
+      "advisoryPruningReceipt": "unit-advisory-pruning.json"
     },
     {
       "path": "plans/unit-profile-coverage/ULTRA_GOLDEN_GATE.md",

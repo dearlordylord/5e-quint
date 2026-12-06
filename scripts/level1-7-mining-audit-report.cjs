@@ -104,7 +104,6 @@ function projectAuditRow(row) {
     ...(row.subclassUnitId === undefined
       ? {}
       : { subclassUnitId: row.subclassUnitId }),
-    nextAction: row.nextAction,
   };
 }
 
@@ -186,7 +185,6 @@ function buildUniqueSpellIdentities(rows) {
           }))
           .sort((left, right) => left.rowId.localeCompare(right.rowId)),
         supportSnapshot: representative.supportSnapshot,
-        nextActions: uniqueSorted(classListRows.map((row) => row.nextAction)),
       };
     })
     .sort((left, right) =>
@@ -447,8 +445,8 @@ function renderLevelOneSevenMiningAudit(report) {
     "",
     "### Unique Spell Identities",
     "",
-    "| Spell identity | Level band | Classes | Class-list rows | Authored | Catalog | Unit profile | Final disposition | Battle readiness | Runtime closure/follow-up | Next action |",
-    "| --- | --- | --- | ---: | --- | --- | --- | --- | --- | --- | --- |",
+    "| Spell identity | Level band | Classes | Class-list rows | Authored | Catalog | Unit profile | Final disposition | Battle readiness | Runtime closure/follow-up |",
+    "| --- | --- | --- | ---: | --- | --- | --- | --- | --- | --- |",
     ...report.uniqueSpellIdentities.map((spell) => {
       const cells = [
         `\`${spell.candidateUnitId}\` ${spell.spellName}`,
@@ -463,7 +461,6 @@ function renderLevelOneSevenMiningAudit(report) {
         battleReadinessClosureSnapshotLabel(
           spell.supportSnapshot.battleReadinessClosure,
         ),
-        spell.nextActions.join("; "),
       ];
       return `| ${cells.map(md).join(" | ")} |`;
     }),
@@ -484,11 +481,11 @@ function renderLevelOneSevenMiningAudit(report) {
     "## Mined Rows",
     "",
     rendersMinedFactColumns
-      ? `| Row | Level band | Axis | Category | Unit | Source |${rendersRelatedSourceColumn ? " Related sources |" : ""} Mined denominator | Progression deltas | Threshold facts | Catalog | Unit profile | Final disposition | Battle readiness | Readiness closure | Next action |`
-      : `| Row | Level band | Axis | Category | Unit | Source |${rendersRelatedSourceColumn ? " Related sources |" : ""} Mined denominator | Catalog | Unit profile | Final disposition | Battle readiness | Readiness closure | Next action |`,
+      ? `| Row | Level band | Axis | Category | Unit | Source |${rendersRelatedSourceColumn ? " Related sources |" : ""} Mined denominator | Progression deltas | Threshold facts | Catalog | Unit profile | Final disposition | Battle readiness | Readiness closure |`
+      : `| Row | Level band | Axis | Category | Unit | Source |${rendersRelatedSourceColumn ? " Related sources |" : ""} Mined denominator | Catalog | Unit profile | Final disposition | Battle readiness | Readiness closure |`,
     rendersMinedFactColumns
-      ? `| --- | --- | --- | --- | --- | --- |${rendersRelatedSourceColumn ? " --- |" : ""} --- | --- | --- | --- | --- | --- | --- | --- | --- |`
-      : `| --- | --- | --- | --- | --- | --- |${rendersRelatedSourceColumn ? " --- |" : ""} --- | --- | --- | --- | --- | --- | --- |`,
+      ? `| --- | --- | --- | --- | --- | --- |${rendersRelatedSourceColumn ? " --- |" : ""} --- | --- | --- | --- | --- | --- | --- | --- |`
+      : `| --- | --- | --- | --- | --- | --- |${rendersRelatedSourceColumn ? " --- |" : ""} --- | --- | --- | --- | --- | --- |`,
     ...report.rows.map((row) => {
       const cells = [
         row.concept,
@@ -509,7 +506,6 @@ function renderLevelOneSevenMiningAudit(report) {
         battleReadinessClosureSnapshotLabel(
           row.supportSnapshot.battleReadinessClosure,
         ),
-        row.nextAction,
       ];
       return `| ${cells.map(md).join(" | ")} |`;
     }),
