@@ -2,12 +2,12 @@
   "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
   "scope": "Original tracked inventory only; alias is not a second body. Additional non-Markdown sources remain in source-format-supplement.json; private local supplement is not published. New audit evidence is not recursively claimed as original treatment text.",
   "counts": {
-    "pending-source-claim-reconciliation": 223,
-    "source-pass-complete": 20,
     "common-authoritative-or-historical-reference-data": 69,
+    "pending-source-claim-reconciliation": 219,
+    "projection-removed-semantic-subclaims-open": 32,
     "root-body-alias": 1,
     "root-partial": 1,
-    "projection-removed-semantic-subclaims-open": 32
+    "source-pass-complete": 24
   },
   "limits": [
     "Source-pass completion counts reviewed files, not a universal engineering guarantee. Each linked report declares actual scope and open residuals.",
@@ -530,12 +530,14 @@
     {
       "path": "docs/adr/0002-character-creature-monster-ownership.md",
       "bytes": 3957,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "ownership-adrs-reconciliation.json"
     },
     {
       "path": "docs/adr/0003-monster-stat-blocks-authored-data-provenance.md",
       "bytes": 3571,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "ownership-adrs-reconciliation.json"
     },
     {
       "path": "docs/adr/0004-light-obscurement-sight-source-facts-and-witnesses.md",
@@ -545,7 +547,8 @@
     {
       "path": "docs/adr/0005-battle-companion-rule-source-module-naming.md",
       "bytes": 3743,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "ownership-adrs-reconciliation.json"
     },
     {
       "path": "docs/adr/0006-battle-runtime-holes-do-not-expose-partial-state.md",
@@ -571,7 +574,8 @@
     {
       "path": "docs/adr/0010-battle-pending-procedures-derive-from-execution-requests.md",
       "bytes": 3557,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "ownership-adrs-reconciliation.json"
     },
     {
       "path": "docs/agents/QNT-MBT.md",

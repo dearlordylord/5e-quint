@@ -512,6 +512,35 @@
       "ordinaryGate": "Existing pnpm check:workspace-quality-inventory",
       "disposition": "Original root-file ban removed after old gate accepted and new gate rejected the same actual forbidden file, followed by a passing normal checkout.",
       "parentResidual": "Semantic parallel glossaries at arbitrary paths are not rejected by this exact path selector; ownership selection remains judgment."
+    },
+    {
+      "id": "pending-procedure-constructor-precision",
+      "classification": "mechanically-enforceable",
+      "requirement": "Ordinary and turn-boundary Hole constructors retain their produced pending-procedure branches in their return types.",
+      "sources": [
+        {
+          "path": "docs/adr/0010-battle-pending-procedures-derive-from-execution-requests.md",
+          "clause": "An ordinary request outside turn-boundary execution is subject resolution; turn-boundary requests have correlated canonical context."
+        },
+        {
+          "path": "CLAUDE.md",
+          "clause": "Return the narrowest available type."
+        }
+      ],
+      "scope": "needsHolesResult returns subjectResolution; turnBoundaryNeedsHolesResult returns turnBoundary or turnStart. Existing BattleOrdinaryHoleFrontier/NeedsHolesResult generics thread the produced procedure type; general consumers retain the existing full-union default.",
+      "mechanism": [
+        "packages/battle-runtime/src/battle-state-execution.ts:BattleOrdinaryHoleFrontier and BattleOrdinaryNeedsHolesResult",
+        "packages/battle-runtime/src/battle-reducer/needs-holes-result.ts",
+        "packages/battle-runtime/src/battle-reducer/turn-boundary-hole-frontier.ts",
+        "packages/battle-runtime/type-tests/pending-procedure.ts"
+      ],
+      "negativeControls": [
+        "pending-procedure-partial-batch.json: wrong-procedure input completed with TS2322; export-widening mutation aborted and is not qualified"
+      ],
+      "ordinaryGate": "pnpm --filter @dnd/battle-runtime typecheck; existing package **/*.ts inputs, no new CI stage",
+      "disposition": "Constructor type restatement removed; broader caller and ownership constraints retained in concise ADR-0010.",
+      "parentResidual": "This does not force every future caller to choose the correct constructor, forbid every parallel presentation registry, prove whole replay atomicity or close the universal narrow-return instruction.",
+      "qualification": "pending-procedure-compiler-probe.json; focused ESLint passed. Two aborted diagnostic attempts are disclosed separately, not passing verification."
     }
   ],
   "stillRequired": [

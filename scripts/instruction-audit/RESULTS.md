@@ -17,7 +17,7 @@ These small, near-ceiling samples do not establish universal equivalence.
 
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
-There are seventeen scoped obligations, a complete creation-diagram source pass,
+There are eighteen scoped obligations, a complete creation-diagram source pass,
 a complete rule-README source pass, an obsolete 116 KB refactor-map source pass,
 and 32 generated reports replaced with exact
 render receipts. The root index records 96 judgment clauses removed and four
@@ -26,9 +26,9 @@ The local Traits skill and three preference files are also removed after source
 reconciliation and both bundle retention decisions; live-provider effectiveness
 was not measured. A large byte reduction is not whole-corpus claim completion.
 
-[Corpus progress](corpus-progress.json) counts twenty completed authored source
+[Corpus progress](corpus-progress.json) counts twenty-four completed authored source
 passes, one partial root, 32 removed projections with semantic subclaims open,
-69 preserved reference-data bodies and **223 authored files still pending**.
+69 preserved reference-data bodies and **219 authored files still pending**.
 These are original-inventory counts, with non-Markdown/private supplements
 tracked separately.
 
@@ -55,6 +55,15 @@ scalar and portable Surface descriptions move to code and 45 passing tests,
 and an explicitly superseded ADR is removed in favor of accepted ADR-0009.
 The community-input publication boundary remains open and retained.
 
+The [ownership ADR ledger](ownership-adrs-reconciliation.json) reconciles four
+more sources. Constructor return types now retain their pending-procedure
+branches under the existing package compiler, with a permanent type-only consumer
+fixture. Companion naming rationale and stale field descriptions are removed.
+Canonical ownership, complete handoff parity and caller-selection gaps remain
+explicit; these residual documents are not the tested minimal C bundle. Two
+diagnostic compiler attempts exceeded their deadlines; their partial results and
+cleanup are recorded separately rather than counted as successful qualification.
+
 [Source coverage](source-claim-coverage.json) and
 [additional instruction formats](source-format-supplement.json) expose inventory
 gaps. Source matches qualify zero additional claims. The current intermediate
@@ -67,8 +76,11 @@ from unmeasured memory and CI effects. Three full-lint pairs measured medians
 80.349→79.273 s, about 1.3% lower; this is a small sample, not a universal speedup.
 Latest rule self-test medians
 are 7.999→8.634 s (20→83 passing tests), with child CPU +71.5%.
+The updated inventory comparison measured 8.438→9.502 s (+1.064 s, 12.6%),
+28→43 child tests; all six commands passed. These separate measurements do not
+prove full-CI timing or aggregate memory.
 
 Published 90ae217af passed all three workflows, including QNT proofs. Published
-a22eb362b has now passed Quality, Raw Swarm and QNT proofs. The later source batches have focused evidence
-and passed mandatory commit hooks, but still requires combined qualification. Earlier ablations and qualification on the
+a22eb362b and 6f46727d1 have passed Quality, Raw Swarm and QNT proofs. Later local batches have focused evidence
+but still require combined qualification. Earlier ablations and qualification on the
 pre-port base are historical evidence only; they do not certify this candidate.

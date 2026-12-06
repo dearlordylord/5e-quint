@@ -43,10 +43,21 @@ critical path; full lint is measured separately above. [Raw samples](check-cost-
 counts, exits, child CPU, load and output hashes. The existing runner now accepts
 `--scope eslint-self-tests` to avoid repeating an unaffected inventory benchmark.
 
-The inventory result below remains its last measurement: +0.943 s median,
-about 11%. The inventory workload was not changed by adding this rule, so that
-benchmark was reused. Medians from different batches are not summed into a
-whole-CI overhead estimate.
+The inventory was remeasured after adding root-glossary admission. Three
+alternating pairs compared frozen base `825f142319b5972375807c3b5f3657555c2f3432`
+with clean candidate `0b3fda4ceed90a35d12cf3360266931eb3970c17`. All six public
+commands passed: **8.438 → 9.502 s median**, +1.064 s (12.6%). Sampled ranges
+were 8.284–8.689 and 9.475–9.700 s. Passing child tests increased **28 → 43**,
+plus the existing inventory/policy assertions. Child CPU medians were
+3.400 → 4.970 s (+46.2%). Same native dependencies, alternating sequential
+execution, `CI=true` and broad-lock method apply; load changed from
+[5.143, 5.049, 5.042] to [5.464, 5.140, 5.071].
+[Current inventory samples](check-cost-inventory43-samples.json) supersede the
+older 41-test inventory timing below. This is whole-PR inventory overhead,
+not an isolated cost for the new two tests. Full-lint samples above precede
+the new documentation-policy files; focused ESLint passed those files, but
+that is not a fresh full-lint benchmark. Different command medians are not
+summed into a whole-CI estimate.
 
 ## Earlier measurement with 68 rule tests
 

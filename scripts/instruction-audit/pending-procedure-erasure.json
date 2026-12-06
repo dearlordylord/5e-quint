@@ -1,0 +1,32 @@
+{
+  "typescript": "5.9.3",
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "removeComments": true,
+    "verbatimModuleSyntax": true
+  },
+  "base": "0b3fda4ceed90a35d12cf3360266931eb3970c17",
+  "result": "Identical emitted JavaScript for all three production files; type-only constructor precision change.",
+  "limits": "Isolated TypeScript emit comparison, not a production build or runtime test.",
+  "files": [
+    {
+      "path": "packages/battle-runtime/src/battle-state-execution.ts",
+      "beforeSourceSha256": "251312717b4ea0f9a0be4d93b9d81020ac7ed2358d400cf0d31c5136f599feaf",
+      "afterSourceSha256": "816f4c8adf7301cc68b5a14c20d33d596b43978ee716af595d957bb47ad684d0",
+      "emittedJavaScriptSha256": "3bda52920e680686826d368070ccd9366a098b8b019112a6ce76ac50a629733f"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/needs-holes-result.ts",
+      "beforeSourceSha256": "fd49073b4ee5ac8b1abb32752d1824ef96651ddf396a23dce26c23b0e332107f",
+      "afterSourceSha256": "70faf2512009d14e8d6d8654af9910b7b9afcc614d33c4ce8c40f1175fd9ce19",
+      "emittedJavaScriptSha256": "f7a0c47ad3b317af80a1dc43adc074155dfc4a66900add7a3af99a72a1c5e97c"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/turn-boundary-hole-frontier.ts",
+      "beforeSourceSha256": "86eb98d3310ea940ec307cd3433857fb6fc2141247aa523f2f78b7e0d42ed64e",
+      "afterSourceSha256": "98de5b5062fc73543d349d82db360beeb0dae3a27143f7dae41f402d84642ce4",
+      "emittedJavaScriptSha256": "0e445f5ea48d649a2c892352285a2a068615ad5c9bfd5aa1323738322a14af79"
+    }
+  ]
+}

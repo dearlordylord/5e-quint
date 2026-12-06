@@ -1,0 +1,26 @@
+{
+  "timeUtc": "2026-12-06T00:54:32.794977+00:00",
+  "command": ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh python3 /tmp/dnd-pending-before.py",
+  "payload": ["pnpm", "--filter", "@dnd/battle-runtime", "typecheck"],
+  "exitCode": 137,
+  "cause": "Diagnostic Python subprocess.run timeout expired at 120 seconds; Python killed pnpm and the wrapper reported the descendant SIGKILL. This was not a compiler result.",
+  "childPids": "Unavailable: this diagnostic did not record PIDs before timeout. No surviving tsgo/tsc/Vitest/Quint evaluator processes were found after the supervising wrapper completed. No orphan kill was needed.",
+  "observations": {
+    "load": [7.15771484375, 6.00927734375, 5.3642578125],
+    "memAvailableKb": 31579496,
+    "cgroupMemoryCurrent": 1247256576,
+    "cgroupMemoryMax": "max",
+    "memoryEvents": {
+      "low": 0,
+      "high": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0,
+      "sock_throttled": 0
+    }
+  },
+  "inputCleanup": "The finally block removed the temporary TypeScript probe; no production TS changes had been made.",
+  "nextAction": "Do not retry unchanged. Narrow the compiler probe to a concrete subject/hole instantiation, record PID via Popen, remove the nested subprocess kill timeout, and use the public broad wrapper finite deadline. Reuse a private incremental cache for the positive/negative pair.",
+  "acceptance": "No successful type verification is claimed from this run."
+}

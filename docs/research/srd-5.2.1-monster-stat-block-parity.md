@@ -12,8 +12,7 @@ SRD catalog membership nor a schema capable of preserving every authored Stat
 Block fact. Issue #337 now owns the source-to-catalog outcome with scoped
 structural fidelity; full authored fidelity remains a separately named claim.
 
-This report keeps three claims separate, as required by
-[ADR-0003](../adr/0003-monster-stat-blocks-authored-data-provenance.md):
+This report keeps three claims separate:
 
 1. **Authored membership parity** — every distinct standalone SRD Stat Block is
    present in the SRD collection.
@@ -96,10 +95,7 @@ inputs, not completeness against RAW
 
 Architecture defines `StatBlockRecord` as the full authored monster record, not
 only numeric battle data
-([ARCHITECTURE.md](../../ARCHITECTURE.md#authored-content)); ADR-0003 also
-requires an executable/text-only typed distinction with a
-`nonExecutableReason`
-([ADR-0003](../adr/0003-monster-stat-blocks-authored-data-provenance.md#considered-options)).
+([ARCHITECTURE.md](../../ARCHITECTURE.md#authored-content)).
 
 The current `MonsterStatBlockSchema` is merely an alias of the reusable
 `CreatureStatBlockSchema`

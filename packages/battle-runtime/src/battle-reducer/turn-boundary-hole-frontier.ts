@@ -17,6 +17,11 @@ import type {
 import type { CombatantId } from "../identity.ts";
 import { needsHolesResultWithProcedure } from "./needs-holes-result.ts";
 
+type BattlePendingTurnProcedure = Exclude<
+  BattlePendingProcedure,
+  { readonly kind: "subjectResolution" }
+>;
+
 type BattleTurnBoundaryHoleRequestContext = {
   readonly state: BattleState;
   readonly subject: BattleSubject;
@@ -60,7 +65,7 @@ export function turnBoundaryNeedsHolesResult<
     readonly subject: Subject;
     readonly holes: Holes;
   },
-): BattleOrdinaryNeedsHolesResult<Holes, Subject> {
+): BattleOrdinaryNeedsHolesResult<Holes, Subject, BattlePendingTurnProcedure> {
   const pendingProcedure = pendingProcedureForTurnBoundaryRequest(request);
   return needsHolesResultWithProcedure(
     request.state,
@@ -72,10 +77,7 @@ export function turnBoundaryNeedsHolesResult<
 
 function pendingProcedureForTurnBoundaryRequest(
   request: BattleTurnBoundaryHoleRequest,
-): Extract<
-  BattlePendingProcedure,
-  { readonly kind: "turnBoundary" | "turnStart" }
-> {
+): BattlePendingTurnProcedure {
   return Match.value(request).pipe(
     Match.when(
       { kind: "outgoingEndTurn" },
@@ -110,10 +112,7 @@ function pendingTurnStartProcedure(
   entry: BattleTurnStartEntry,
   sourceTurn: BattleStartTurnOccurrenceSequenceCheckpoint["sourceTurn"],
   request: BattlePendingTurnStartRequest,
-): Extract<
-  BattlePendingProcedure,
-  { readonly kind: "turnBoundary" | "turnStart" }
-> {
+): BattlePendingTurnProcedure {
   return Match.value(entry).pipe(
     Match.when({ kind: "endTurn" }, ({ endingActorId }) => ({
       kind: "turnBoundary" as const,

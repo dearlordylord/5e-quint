@@ -1,0 +1,33 @@
+{
+  "command": [
+    "pnpm",
+    "--filter",
+    "@dnd/battle-runtime",
+    "typecheck",
+    "--incremental",
+    "--tsBuildInfoFile",
+    "/tmp/dnd-pending-procedure-contract.tsbuildinfo"
+  ],
+  "pid": 1554073,
+  "startedUtc": "2026-12-06T01:07:11.753042+00:00",
+  "checkedInputs": {
+    "packages/battle-runtime/src/battle-state-execution.ts": "816f4c8adf7301cc68b5a14c20d33d596b43978ee716af595d957bb47ad684d0",
+    "packages/battle-runtime/src/battle-reducer/needs-holes-result.ts": "70faf2512009d14e8d6d8654af9910b7b9afcc614d33c4ce8c40f1175fd9ce19",
+    "packages/battle-runtime/src/battle-reducer/turn-boundary-hole-frontier.ts": "98de5b5062fc73543d349d82db360beeb0dae3a27143f7dae41f402d84642ce4",
+    "packages/battle-runtime/type-tests/pending-procedure.ts": "eefb5c8a671d40fe54ec32d1b9533529ab739ebb29794fda8c864f29af778094"
+  },
+  "exitCode": 0,
+  "wallSeconds": 1.6142667548265308,
+  "outputSha256": "c7904cb6b28bc88329fce3afb5dd5f7963584f9eb2f9f73556687ee9f13c9e6a",
+  "stableInputs": true,
+  "scope": "Package compiler check with a private incremental cache and permanent concrete type-only consumer fixture; not a full milestone.",
+  "focusedEslint": {
+    "exitCode": 0,
+    "files": [
+      "packages/battle-runtime/src/battle-state-execution.ts",
+      "packages/battle-runtime/src/battle-reducer/needs-holes-result.ts",
+      "packages/battle-runtime/src/battle-reducer/turn-boundary-hole-frontier.ts",
+      "packages/battle-runtime/type-tests/pending-procedure.ts"
+    ]
+  }
+}

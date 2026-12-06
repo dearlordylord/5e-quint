@@ -63,6 +63,14 @@ explicitly superseded ADR. Existing focused tests passed 45 cases. The new
 actual forbidden file accepted by the old gate, then passed the valid checkout;
 it runs in the existing inventory with two controls and no new stage.
 
+[Four ownership ADRs](ownership-adrs-reconciliation.json) now have located
+subclaim dispositions. Existing authored Surface/provenance types, sheet-to-battle
+projection and companion registry facts replace descriptions; naming rationale is
+removed. The new compiler fixture preserves the precise ordinary/turn procedure
+return branches. Unenforced semantic ownership and canonical-request caller gaps
+remain concise. Compiler diagnostic timeouts are disclosed, with only completed
+positive and negative checks accepted; no failed batch is called a full pass.
+
 The first removal concerns internal-package privacy. Structured-input provenance
 labels have negative controls, but the broader prohibition is restored because
 label validation does not establish correct attribution. Root
