@@ -876,3 +876,6 @@ backlinks remain. Historical review attestations are data, not proof of sound re
 
 SDK inventory planning advice: [scoped pruning](sdk-inventory-advisory-pruning.json).
 Structured task/lane/owner/RAW/seed facts remain. Full assertion coverage is open.
+
+Metric meanings: [duplicate-description removal](unit-metric-description-pruning.json).
+Existing metrics expressions and key-coverage check remain the executable owners.

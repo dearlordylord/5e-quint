@@ -59,148 +59,76 @@ const metricDefinitions = [
     key: "collectionInventoryCount",
     label: "Installed collection inventory count",
     kind: "count",
-    planningQuestion:
-      "How many Unit records did the checker discover in the configured installed coverage collections?",
-    value: "installed Unit records discovered from configured collections",
-    denominator: "n/a; no independent expected-inventory boundary exists",
   },
   {
     key: "authoredSurfaceUnitCatalogAdmissionCoverage",
     label: "Authored Surface Unit catalog admission",
     kind: "coverage",
-    planningQuestion:
-      "How much authored Surface Unit-shaped content is admitted to an installed Unit collection?",
-    numerator: "authored Surface records whose source path is installed",
-    denominator: "all authored Surface Unit-shaped records discovered",
   },
   {
     key: "authoredSurfaceExecutableCatalogAdmissionCoverage",
     label: "Authored Surface executable catalog admission",
     kind: "coverage",
-    planningQuestion:
-      "How much authored Surface content with executable mechanics is admitted to an installed Unit collection?",
-    numerator:
-      "authored Surface executable records whose source path is installed",
-    denominator:
-      "authored Surface Unit-shaped records with executable mechanics",
   },
   {
     key: "profileClassificationCoverage",
     label: "Installed Unit profile classification coverage",
     kind: "coverage",
-    planningQuestion:
-      "Does every installed Unit have exactly one supported, unsupported, widening, or assumption disposition?",
-    numerator: "installed Unit records with a profile disposition claim",
-    denominator:
-      "installed Unit records discovered from configured collections",
   },
   {
     key: "supportedProfileCoverage",
     label: "Supported executable Unit coverage",
     kind: "coverage",
-    planningQuestion:
-      "How much installed executable Unit pressure is mapped to supported mechanics profiles?",
-    numerator: "installed Units with supported-profile claims",
-    denominator: "installed Units with executable mechanics",
   },
   {
     key: "qntProfileModelingCoverage",
     label: "QNT profile modeling coverage",
     kind: "coverage",
-    planningQuestion:
-      "Do supported rule profiles that require executable semantics have QNT model owners?",
-    numerator: "executable profile records with at least one QNT owner",
-    denominator: "profile records whose kind requires executable evidence",
   },
   {
     key: "qntProofCoverage",
     label: "QNT proof coverage",
     kind: "coverage",
-    planningQuestion: "Do supported executable profiles have proof evidence?",
-    numerator: "executable profile records with qnt-proof verification owners",
-    denominator: "profile records whose kind requires executable evidence",
   },
   {
     key: "runtimeMappingCoverage",
     label: "Runtime mapping coverage",
     kind: "coverage",
-    planningQuestion:
-      "Do supported executable profiles have production runtime owners?",
-    numerator: "executable profile records with runtime owners",
-    denominator: "profile records whose kind requires executable evidence",
   },
   {
     key: "runtimeParityCoverage",
     label: "Runtime parity coverage",
     kind: "coverage",
-    planningQuestion:
-      "Do supported executable profiles have focused MBT or runtime-test parity evidence?",
-    numerator:
-      "executable profile records with focused-mbt or runtime-test verification owners",
-    denominator: "profile records whose kind requires executable evidence",
   },
   {
     key: "rulesKernelProfileJoinCoverage",
     label: "Rules-kernel profile join coverage",
     kind: "coverage",
-    planningQuestion:
-      "Do rules-kernel-admitted mechanics profiles point to rules-kernel semantic obligations?",
-    numerator:
-      "rules-kernel-applicable profile records with at least one profile-obligation mapping",
-    denominator:
-      "profile records with rules-kernel profile kinds and either QNT owners or explicit profile-obligation mappings",
   },
   {
     key: "rulesKernelCoveredProfileCoverage",
     label: "Rules-kernel covered profile coverage",
     kind: "coverage",
-    planningQuestion:
-      "Do rules-kernel-admitted mechanics profiles point to covered rules-kernel obligations?",
-    numerator:
-      "rules-kernel-applicable profile records whose mapped obligations are all covered",
-    denominator:
-      "profile records with rules-kernel profile kinds and either QNT owners or explicit profile-obligation mappings",
   },
   {
     key: "rulesKernelSupportedUnitCoverage",
     label: "Supported Unit rules-kernel chain coverage",
     kind: "coverage",
-    planningQuestion:
-      "Do supported Unit identities have every rules-kernel-admitted profile connected to covered rules-kernel obligations?",
-    numerator:
-      "supported Unit ids whose rules-kernel-applicable profiles all map to covered obligations",
-    denominator:
-      "installed Units with supported-profile claims and at least one rules-kernel-applicable profile",
   },
   {
     key: "deterministicAdmissionProjectionCoverage",
     label: "Deterministic admission/projection coverage",
     kind: "coverage",
-    planningQuestion:
-      "Which supported Unit identities have deterministic production catalog/support/projection evidence?",
-    numerator:
-      "supported Unit ids with deterministic-admission-projection evidence",
-    denominator: "installed Units with supported-profile claims",
   },
   {
     key: "selectedIdentityReplayCoverage",
     label: "Selected identity replay coverage",
     kind: "coverage",
-    planningQuestion:
-      "Which supported Unit identities have intentionally selected concrete identity replay evidence?",
-    numerator:
-      "supported Unit ids in the replay denominator with selected-identity-replay evidence",
-    denominator:
-      "installed Units with supported-profile claims, excluding whole-claim selected-identity not-applicable dispositions",
   },
   {
     key: "classicNonSrdExpressionGate",
     label: "Classic non-SRD expression gate",
     kind: "coverage",
-    planningQuestion:
-      "Did every installed Classic non-SRD mechanics-only Unit pass the public-expression gate?",
-    numerator: "installed Classic non-SRD records passing validation",
-    denominator: "installed Classic non-SRD records",
   },
 ];
 
@@ -817,12 +745,10 @@ function buildMatrix(
   });
   return stable({
     generatedBy: "scripts/unit-profile-coverage-check.cjs",
-    collectionBoundaryNote:
-      "SRD 5.2.1 is conceptually part of Classic, but stored separately for SRD provenance and distribution policy; the Classic 2024 library is a derived view.",
     collections: collections.collections,
     derivedViews: collections.derivedViews,
     metrics: matrixMetrics,
-    metricSemantics: metricDefinitions,
+    metricDefinitions,
     selectedIdentityReplayGaps,
     unitGroupDenominatorAudit,
     rulesKernelProfileJoin: {
@@ -841,12 +767,6 @@ function renderMetric(definition, metric) {
 
 function renderCountMetric(definition, metric) {
   return `| ${definition.label} | ${metric.value} ${metric.unit} |`;
-}
-
-function renderMetricSemantics(definition) {
-  const measure =
-    definition.kind === "count" ? definition.value : definition.numerator;
-  return `| ${definition.label} | ${definition.planningQuestion} | ${measure} | ${definition.denominator} |`;
 }
 
 function renderUnitGroupDenominatorAuditRow(row) {
@@ -1060,10 +980,10 @@ function renderReport(
         : "_none_";
     return `| ${claim.taskId} | ${claim.claimKind} | ${profiles} |`;
   });
-  const countMetricDefinitions = matrix.metricSemantics.filter(
+  const countMetricDefinitions = matrix.metricDefinitions.filter(
     (definition) => definition.kind === "count",
   );
-  const coverageMetricDefinitions = matrix.metricSemantics.filter(
+  const coverageMetricDefinitions = matrix.metricDefinitions.filter(
     (definition) => definition.kind === "coverage",
   );
   const rulesKernelJoin = matrix.rulesKernelProfileJoin ?? {
@@ -1121,12 +1041,6 @@ function renderReport(
     ...coverageMetricDefinitions.map((definition) =>
       renderMetric(definition, matrix.metrics[definition.key]),
     ),
-    "",
-    "## Metric Semantics",
-    "",
-    "| Metric | Planning question | Measure | Denominator |",
-    "| --- | --- | --- | --- |",
-    ...matrix.metricSemantics.map(renderMetricSemantics),
     "",
     "## Unit Group Denominator Audit",
     "",

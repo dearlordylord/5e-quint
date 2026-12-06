@@ -2095,8 +2095,8 @@
                 "plans/unit-profile-coverage/unit-matrix.json",
                 "scripts/unit-profile-coverage-report.cjs"
               ],
-              "disposition": "Remove the tracked duplicate projection; keep computed output and render-digest enforcement.",
-              "qualification": "Reproduction and exact data provenance only. This does not independently validate every narrative source cell, manual closure choice or whole-game execution."
+              "disposition": "Remove duplicated metric narration from producer, canonical matrix and optional renderer; retain15key/kind/label display definitions. Existing metrics and selectedIdentityReplayCoverageMetric compute actual denominators/numerators; assertMetricDefinitionCoverage keeps display-key membership exact.",
+              "qualification": "Canonical matrix deep equality after metadata-only transformation proves numeric metrics, Unit/profile claims and all other facts unchanged. Full report source pass remains open for independent authored admission/backlog claims."
             }
           ]
         },
@@ -2427,7 +2427,8 @@
             }
           ]
         }
-      ]
+      ],
+      "subsequentMetricRepair": "unit-metric-description-pruning.json"
     }
   ],
   "procedureControlsBefore": {

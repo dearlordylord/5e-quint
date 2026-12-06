@@ -510,3 +510,8 @@ review verdicts are preserved as records, without a new claim of review quality.
 1,364 next-action copies and530 scenario recipes while preserving task/lane/owner,
 RAW, seed, disposition and metric facts. The broader scenario-assertion contract
 remains open; this report is not counted as a completed semantic source pass.
+
+[Unit metric description pruning](unit-metric-description-pruning.json) removes
+15parallel metric narratives. Computation code retains the actual denominators;
+complete matrix comparison preserves all numeric results and admission decisions.
+The broader Unit report source pass remains open.
