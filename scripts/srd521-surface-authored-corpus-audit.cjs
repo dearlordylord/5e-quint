@@ -3610,9 +3610,11 @@ if (require.main === module) {
   const result = buildAudit();
   fs.mkdirSync(reportDir, { recursive: true });
   fs.writeFileSync(jsonReportPath, renderJsonReport(result));
-  fs.writeFileSync(mdReportPath, renderMarkdownReport(result));
   console.log(`Wrote ${jsonReportPath}`);
-  console.log(`Wrote ${mdReportPath}`);
+  if (process.argv.includes("--render-reports")) {
+    fs.writeFileSync(mdReportPath, renderMarkdownReport(result));
+    console.log(`Wrote ${mdReportPath}`);
+  }
   console.log(
     `Surface authored corpus audit: ${result.status}; ${result.metrics.issues} issue(s), ${result.metrics.warnings} warning(s), ${result.metrics.recordsAudited} record(s).`,
   );

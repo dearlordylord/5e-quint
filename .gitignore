@@ -92,3 +92,5 @@ scripts/raw-swarm/out/
 /plans/unit-profile-coverage/SRD_UNIT_INVENTORY.md
 /plans/unit-profile-coverage/ULTRA_GOLDEN_GATE.md
 /plans/unit-profile-coverage/UNIT_REPORT.md
+/plans/srd-corpus-audit/spell-markdown-audit.md
+/plans/srd-corpus-audit/surface-authored-corpus-audit.md

@@ -89,7 +89,7 @@ and then describes that discovered set as the complete generated corpus
 ([same script](../../scripts/srd521-surface-authored-corpus-audit.cjs#L3222-L3231)).
 Its accepted 622-record result therefore proves consistency of authored Surface
 inputs, not completeness against RAW
-([audit report](../../plans/srd-corpus-audit/surface-authored-corpus-audit.md#L1-L9)).
+([historical audit data](https://github.com/dearlordylord/5e-quint/blob/923316af21b2ef356f3331d3bbdb92a00dae6667/plans/srd-corpus-audit/surface-authored-corpus-audit.json#L7-L14)).
 
 ## Structural fidelity
 

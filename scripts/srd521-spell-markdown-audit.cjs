@@ -461,7 +461,7 @@ function buildAudit() {
     scope:
       "SRD 5.2.1 spell markdown cross-check against local Open5e SRD-2024 structured data and local 5e-tools SRD aliases; PDF text line hints are provenance-review anchors, not automated replacement text.",
     inputs: {
-      markdownDir: ".references/srd-5.2.1/Spells",
+      markdownPath: path.relative(root, markdownPath).split(path.sep).join("/"),
       open5ePath:
         ".references/structured-inputs/open5e-api/data/v2/wizards-of-the-coast/srd-2024/Spell.json",
       fiveToolsPath: ".references/5etools-src/data/spells/spells-xphb.json",
@@ -616,13 +616,18 @@ function renderMarkdownReport(audit) {
   ].join("\n");
 }
 
-const audit = buildAudit();
-fs.mkdirSync(reportDir, { recursive: true });
-fs.writeFileSync(jsonReportPath, `${JSON.stringify(audit, null, 2)}\n`);
-fs.writeFileSync(mdReportPath, renderMarkdownReport(audit));
+if (require.main === module) {
+  const audit = buildAudit();
+  fs.mkdirSync(reportDir, { recursive: true });
+  fs.writeFileSync(jsonReportPath, `${JSON.stringify(audit, null, 2)}\n`);
+  console.log(`Wrote ${jsonReportPath}`);
+  if (process.argv.includes("--render-reports")) {
+    fs.writeFileSync(mdReportPath, renderMarkdownReport(audit));
+    console.log(`Wrote ${mdReportPath}`);
+  }
+  console.log(
+    `Findings: ${audit.metrics.issueCount}; level <= 2: ${audit.metrics.lowLevelIssueCount}; level > 2: ${audit.metrics.higherLevelIssueCount}`,
+  );
+}
 
-console.log(`Wrote ${jsonReportPath}`);
-console.log(`Wrote ${mdReportPath}`);
-console.log(
-  `Findings: ${audit.metrics.issueCount}; level <= 2: ${audit.metrics.lowLevelIssueCount}; level > 2: ${audit.metrics.higherLevelIssueCount}`,
-);
+module.exports = { buildAudit, renderMarkdownReport };
