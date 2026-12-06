@@ -1691,9 +1691,10 @@
                 "scripts/srd-unit-inventory.cjs"
               ],
               "disposition": "Remove the tracked duplicate projection; keep computed output and render-digest enforcement.",
-              "qualification": "Reproduction and exact data provenance only. This does not independently validate every narrative source cell, manual closure choice or whole-game execution."
+              "qualification": "Reproduction and exact data provenance only. This does not independently validate every narrative source cell, manual closure choice or whole-game execution. Scoped wording-guard removal and retained executable owners: inventory-wording-guard-removal.json. This does not qualify every row in the section."
             }
-          ]
+          ],
+          "mechanismReconciliation": "inventory-wording-guard-removal.json: the current supported Land-choice row is backed by typed authored/runtime facts and four existing behavior tests; two pseudo-enforcement nextAction predicates removed after a real false-positive control. Whole report source status stays open."
         },
         {
           "sourceLines": [639, 668],

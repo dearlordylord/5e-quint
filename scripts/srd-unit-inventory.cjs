@@ -6213,25 +6213,6 @@ function validateSrdUnitInventory(report, unitClaims) {
         }
       }
     }
-    if (
-      row.id ===
-      "srd521:classes:level-3:subclass-spell-access:druid_circle_of_the_land_spells"
-    ) {
-      if (
-        row.unitProfileDisposition !== "supported-profile" &&
-        row.finalDisposition !== "catalog-installed-owner-evidence-present" &&
-        !row.nextAction.includes("Long Rest land-type choice")
-      ) {
-        issues.push(
-          `${row.id} must preserve the Druid Circle of the Land Long Rest land-type choice in its follow-up split.`,
-        );
-      }
-      if (row.nextAction.includes("always-prepared")) {
-        issues.push(
-          `${row.id} must not use the generic always-prepared subclass Spell Access follow-up.`,
-        );
-      }
-    }
   }
   const levelFourClassRows = report.rows.filter(
     (row) => row.levelBand === "level-4",

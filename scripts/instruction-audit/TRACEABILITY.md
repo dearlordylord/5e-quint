@@ -899,3 +899,11 @@ end-to-end platform diagnostics remain opt-in.
 Wayfinder map frontier: [scoped conversion and open write protocol](issue-tracker-reconciliation.json).
 The read-only native selector validates roles and excludes assigned/closed/blocked
 children in native order. It does not reserve tasks or enforce later agent actions.
+
+[Inventory wording checks](inventory-wording-guard-removal.json) removes two
+English-substring predicates from the Unit inventory validator. A wording-only
+negative sentence previously rejected an otherwise valid supported row. The
+canonical report is byte-identical; its actual authored grant/runtime owners and
+four existing behavior tests remain. The public self-test/producer passes with
+498 Units and302 profiles. Future recommendations and broader report semantics
+remain open; no new mandatory gate or game behavior is introduced.
