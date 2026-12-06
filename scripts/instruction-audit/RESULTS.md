@@ -26,9 +26,9 @@ The local Traits skill and three preference files are also removed after source
 reconciliation and both bundle retention decisions; live-provider effectiveness
 was not measured. A large byte reduction is not whole-corpus claim completion.
 
-[Corpus progress](corpus-progress.json) counts twenty-four completed authored source
+[Corpus progress](corpus-progress.json) counts twenty-nine completed authored source
 passes, one partial root, 32 removed projections with semantic subclaims open,
-69 preserved reference-data bodies and **219 authored files still pending**.
+69 preserved reference-data bodies and **214 authored files still pending**.
 These are original-inventory counts, with non-Markdown/private supplements
 tracked separately.
 
@@ -63,6 +63,15 @@ Canonical ownership, complete handoff parity and caller-selection gaps remain
 explicit; these residual documents are not the tested minimal C bundle. Two
 diagnostic compiler attempts exceeded their deadlines; their partial results and
 cleanup are recorded separately rather than counted as successful qualification.
+
+The [reference README ledger](reference-readmes-reconciliation.json) removes
+duplicated review/history text while preserving unchanged RAW, attribution,
+NOTICE and license artifacts. Publication/provenance gaps remain explicit.
+
+The [prototype README ledger](prototype-readmes-reconciliation.json) replaces
+three walkthroughs with actual package types, policy literals, immutable revision
+owners and the existing public CLI. A 1.176-second diagnostic smoke passed; no
+production rule, dataset or new mandatory verification stage changed.
 
 [Source coverage](source-claim-coverage.json) and
 [additional instruction formats](source-format-supplement.json) expose inventory

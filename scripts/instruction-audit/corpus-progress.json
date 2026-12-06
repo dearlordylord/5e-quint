@@ -3,15 +3,15 @@
   "scope": "Original tracked inventory only; alias is not a second body. Additional non-Markdown sources remain in source-format-supplement.json; private local supplement is not published. New audit evidence is not recursively claimed as original treatment text.",
   "counts": {
     "common-authoritative-or-historical-reference-data": 69,
-    "pending-source-claim-reconciliation": 219,
+    "pending-source-claim-reconciliation": 214,
     "projection-removed-semantic-subclaims-open": 32,
     "root-body-alias": 1,
     "root-partial": 1,
-    "source-pass-complete": 24
+    "source-pass-complete": 29
   },
   "limits": [
     "Source-pass completion counts reviewed files, not a universal engineering guarantee. Each linked report declares actual scope and open residuals.",
-    "The 69 common reference bodies are authoritative/historical input data, preserved in all arms; the two reference-owning README files remain in the authored review queue. Their game-rule claims are not treated as dead agent instructions.",
+    "The 69 common reference bodies are authoritative/historical input data, preserved in all arms; the two reference-owning README source passes are recorded separately. Their game-rule claims are not treated as dead agent instructions.",
     "32 projection removals establish byte-exact rendering, not independent truth of every normative phrase embedded in renderer strings.",
     "Source matching alone qualifies no claims. All unreviewed authored files, non-Markdown formats and the private supplement remain open."
   ],
@@ -102,7 +102,8 @@
     {
       "path": ".references/README.md",
       "bytes": 2199,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "reference-readmes-reconciliation.json"
     },
     {
       "path": ".references/qa2014/cache/assertions/TAUTOLOGY.md",
@@ -377,7 +378,8 @@
     {
       "path": ".references/srd-5.2.1/README.md",
       "bytes": 2446,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "reference-readmes-reconciliation.json"
     },
     {
       "path": ".references/srd-5.2.1/animals.md",
@@ -873,17 +875,20 @@
     {
       "path": "packages/tactical-adjudicator-prototype/README.md",
       "bytes": 1345,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "prototype-readmes-reconciliation.json"
     },
     {
       "path": "packages/tactical-space-cli-prototype/README.md",
       "bytes": 1000,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "prototype-readmes-reconciliation.json"
     },
     {
       "path": "packages/tactical-space-prototype/README.md",
       "bytes": 2229,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "prototype-readmes-reconciliation.json"
     },
     {
       "path": "packages/tactical-space/README.md",

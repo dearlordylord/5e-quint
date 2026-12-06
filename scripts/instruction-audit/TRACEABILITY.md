@@ -71,6 +71,18 @@ return branches. Unenforced semantic ownership and canonical-request caller gaps
 remain concise. Compiler diagnostic timeouts are disclosed, with only completed
 positive and negative checks accepted; no failed batch is called a full pass.
 
+[Reference README dispositions](reference-readmes-reconciliation.json) preserve
+unchanged attribution and legal/source artifacts, retarget the root attribution
+link and remove duplicate history/review directions. General publication and
+provenance constraints remain; no private-source or whole-corpus verification
+is claimed from this editorial pass.
+
+[Three prototype walkthroughs](prototype-readmes-reconciliation.json) are removed
+after checking unchanged package kinds, typed policies, weight evaluator, route
+revision validation and CLI command owners. The existing public CLI smoke passed;
+it is not a full geometry or RAW parity result. Main architecture retains the
+product spatial ownership restriction.
+
 The first removal concerns internal-package privacy. Structured-input provenance
 labels have negative controls, but the broader prohibition is restored because
 label validation does not establish correct attribution. Root
