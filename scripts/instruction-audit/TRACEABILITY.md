@@ -13,10 +13,10 @@ CSV below is not the current completion ledger. The tracked base inventory has
 346 paths; local untracked/ignored source reconciliation remains separate.
 
 [Current migration table](MIGRATIONS.csv) joins all 346 original file sizes and
-13 supplementary format/inline-source records with their statuses and recorded
+16 supplementary format/inline-source records with their statuses and recorded
 source dispositions. [Completeness controls](migration-ledger-completeness.json)
 show the former renderer omitted the initial 12 supplementary sources; the
-current renderer includes all 13 discovered sources and their recorded claims. It distinguishes inventory
+current renderer includes all 16 discovered sources and their recorded claims. It distinguishes inventory
 rows from claim rows and links each claim to its exact structured receipt.
 Overlapping source groups and subclaims remain separate; row totals are not
 unique rules, proved enforcement, or completed files. Regenerate with
@@ -31,12 +31,13 @@ The reconciliation qualifies zero additional claims. Identical text hashes can
 have different meanings in different contexts, so classifier disagreements need
 source review rather than a majority vote.
 
-[Other instruction formats](source-format-supplement.json) adds thirteen omitted
-YAML, JSONC, example-text and inline Python/TypeScript prompt sources. These source formats were not separately varied by the registered Markdown
-treatments. Minimal C had no discovered
-skills or extra Markdown treatment docs; it did retain those configuration
-files. The ablation does not establish that every natural-language string was
-absent from C. Initial injection and returned file content are separate evidence.
+[Other instruction formats](source-format-supplement.json) records sixteen
+supplementary YAML, JSONC, example-text and inline Python/TypeScript sources.
+These sources were not separately varied by the registered Markdown treatments.
+Minimal C had no discovered skills or extra Markdown treatment docs; it retained
+configuration files and common task inputs. The ablation does not establish that
+every natural-language string was absent from C. Initial injection and returned
+file content are separate evidence.
 
 [Reviewed obligations](obligations.json) records the current incremental work,
 with source clauses, exact scope, mechanisms, negative controls, normal gates,
@@ -672,3 +673,18 @@ typed/tested durable settlement, and later atomic Tome reconjuration remains
 unverified. Neither source retirement closes an independent live obligation.
 Current canonical registries, scenario inputs and their acceptance criteria
 remain. Counts measure source disposition, not whole-feature implementation.
+
+The [optional-input source pass](optional-input-reconciliation.json) retires the
+24,797-byte historical audit with all60 signature rows mapped. Current required
+inputs, discriminated resolution and admission boundaries own finite signature
+constraints; seven old refactored names are gone. Per-signature independence
+assessments are design judgments, and the retained syntactic scanner is diagnostic.
+No global optional-parameter prohibition or new enforcement is claimed. Both
+frozen A cohorts never directly opened this body; C wins at bundle level only.
+
+Current inventory totals supersede dated checkpoints above:362 files (346
+original plus16 supplementary),4,407 overlapping source groups,34 scoped
+engineering obligations,117 completed authored source passes and123 pending.
+Thirty removed projections have completed source passes; five retain semantic
+subclaims. Full retained-text qualification, final paired check cost, reviewer
+convergence and task-wide qualification remain open.

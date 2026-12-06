@@ -15,25 +15,25 @@ bound. The reports preserve those limits, actual injection/file-read audits,
 blind artifact packets, numeric context usage and fixed retention decisions.
 These small, near-ceiling samples do not establish universal equivalence.
 
-[Current migration table](MIGRATIONS.csv) lists 346 original paths and 13
+[Current migration table](MIGRATIONS.csv) lists 346 original paths and 16
 supplementary formats/inline sources with file sizes and statuses, followed by
-4,095 recorded source dispositions and their receipt links. These are overlapping
+4,407 recorded source dispositions and their receipt links. These are overlapping
 source groups, not unique rules or proof of whole-corpus completion.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
-There are thirty-three scoped obligations, a complete creation-diagram source pass,
+There are thirty-four scoped obligations, a complete creation-diagram source pass,
 a complete rule-README source pass, an obsolete 116 KB refactor-map source pass,
-and 34 generated reports replaced with exact
+and 35 generated reports replaced with exact
 render receipts. The root index records 96 judgment clauses removed and four
 verified code restatements removed; remaining mechanical units are unfinished.
 The local Traits skill and three preference files are also removed after source
 reconciliation and both bundle retention decisions; live-provider effectiveness
 was not measured. A large byte reduction is not whole-corpus claim completion.
 
-[Corpus progress](corpus-progress.json) counts 97 completed authored source
-passes, one partial root, 34 removed projections (30 source passes complete,
-4 bodies still semantically open), 69 preserved reference-data bodies
-and **144 authored files still pending**.
+[Corpus progress](corpus-progress.json) counts 117 completed authored source
+passes, one partial root, 35 removed projections (30 source passes complete,
+5 bodies still semantically open), 69 preserved reference-data bodies
+and **123 authored files still pending**.
 [Two level-3 prechecks](l3-prechecks-reconciliation.json) replace stale report and
 profile-join snapshots with structured owners. Their shared band function now has
 one owner; existing controls reject a real off-by-one mutation. Broader support
@@ -114,10 +114,11 @@ The updated inventory comparison measured 8.438→9.502 s (+1.064 s, 12.6%),
 28→43 child tests; all six commands passed. These separate measurements do not
 prove full-CI timing or aggregate memory.
 
-Published 90ae217af passed all three workflows, including QNT proofs. Published
-a22eb362b and 6f46727d1 have passed Quality, Raw Swarm and QNT proofs. Later local batches have focused evidence
-but still require combined qualification. Earlier ablations and qualification on the
-pre-port base are historical evidence only; they do not certify this candidate.
+Published `9f214a3fe5d2a9ddc04fe85683cf74d95c8da575` passed Quality,
+Raw Swarm deterministic and QNT proofs (runs47633787948,47633787981 and
+47633787965). Later local source-retirement batches have focused evidence and
+still require combined qualification. Earlier ablations certify their frozen
+conditions, not every retained instruction or the final candidate.
 
 On d82f7f744, Quality passed including packed SDK/MCP consumer qualification,
 but Raw Swarm rejected the stale public declaration review manifest. The
@@ -322,3 +323,11 @@ authorization are explicitly open; public schemas cannot identify every hidden
 private value or prove an owner's decision. The retained policy remains an
 unqualified candidate for context benefit, and no new authority, review store
 or publication was created.
+
+The [optional-input reconciliation](optional-input-reconciliation.json) removes
+the dated 60-signature audit (24,797 bytes). Fourteen historical correlated
+signatures and 46 independence assessments have individual source dispositions;
+current declaration witnesses distinguish surviving owners from removed names.
+The executable scanner remains diagnostic. Its current 2,501-file/101-declaration
+result is not an independence proof or a regression comparison against the old
+1,891-file/46-declaration snapshot. No new mandatory check or runtime change.
