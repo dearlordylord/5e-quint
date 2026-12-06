@@ -489,6 +489,29 @@
       "ordinaryGate": "Existing battle-runtime production tests/coverage",
       "disposition": "Prose removed after 11-test positive run and two actual helper mutations each rejected by the new tests.",
       "parentResidual": "Other backend-specific QNT/ITF guidance remains open."
+    },
+    {
+      "id": "root-context-document-admission",
+      "classification": "mechanically-enforceable",
+      "requirement": "Do not create root CONTEXT.md in this multi-context repository.",
+      "sources": [
+        {
+          "path": "docs/agents/domain.md",
+          "clause": "Do not create a root CONTEXT.md or a parallel glossary."
+        }
+      ],
+      "scope": "Exact root directory entry CONTEXT.md, including unstaged files or dangling symlinks; nested context-owned glossaries are permitted.",
+      "mechanism": [
+        "scripts/workspace-documentation-policy.mjs:rootDocumentationIssues",
+        "scripts/workspace-quality-harness.mjs:checkInventory"
+      ],
+      "negativeControls": [
+        "scripts/workspace-documentation-policy.test.mjs",
+        "scripts/instruction-audit/root-context-admission-probe.json"
+      ],
+      "ordinaryGate": "Existing pnpm check:workspace-quality-inventory",
+      "disposition": "Original root-file ban removed after old gate accepted and new gate rejected the same actual forbidden file, followed by a passing normal checkout.",
+      "parentResidual": "Semantic parallel glossaries at arbitrary paths are not rejected by this exact path selector; ownership selection remains judgment."
     }
   ],
   "stillRequired": [

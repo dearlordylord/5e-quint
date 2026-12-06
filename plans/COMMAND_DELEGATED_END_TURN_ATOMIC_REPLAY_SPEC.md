@@ -213,7 +213,7 @@ unchanged.
 
 - RAW authority: [SRD 5.2.1 Command](../.references/srd-5.2.1/spells.md)
 - Atomicity authority:
-  [ADR 0006](../docs/adr/0006-battle-runtime-holes-do-not-expose-partial-state.md)
+  [ADR 0009](../docs/adr/0009-battle-continuation-checkpoints-and-frontiers.md)
 - Formal-model architecture:
   [ADR 0001](../docs/adr/0001-forest-of-qnt-slices.md)
 - Existing Command research:

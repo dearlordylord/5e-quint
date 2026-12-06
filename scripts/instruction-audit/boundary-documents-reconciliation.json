@@ -1,0 +1,381 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "files": [
+    {
+      "path": "battle/README.md",
+      "bytes": 525,
+      "sha256": "ffc8467bcec777277899847a96c98b339b6902957c2bf9753db5c20e9b34fff1",
+      "status": "source-pass-complete",
+      "claims": [
+        {
+          "sourceLines": [3, 5],
+          "sourceSha256": "8a5773ad1788961656aeaaf72562ef0d70026c58318616caccc445bb00c4f9a9",
+          "classification": "irreducible-judgment",
+          "concept": "Navigation between battle language, requirements and architecture",
+          "ownerOrDisposition": "delete navigation; owners remain"
+        },
+        {
+          "sourceLines": [9, 13],
+          "sourceSha256": "de3786bead9b67a29b98c513fd271b7007d445cfa8b98d262a1aa77fb911ffeb",
+          "classification": "irreducible-judgment",
+          "concept": "Directory index and document roles",
+          "ownerOrDisposition": "delete navigation; REQUIREMENTS.md and DOMAIN.md remain"
+        }
+      ]
+    },
+    {
+      "path": "scripts/qa/QA_README.md",
+      "bytes": 731,
+      "sha256": "21ed0cbce3f31e1e1cfd4ab795edcc1c9ebf8ac4c9bb87dad40e54c48c47d848",
+      "status": "source-pass-complete; QA publication boundary remains open",
+      "claims": [
+        {
+          "sourceLines": [3, 6],
+          "sourceSha256": "643d29b39e6c6defca04a58f171f7bb7db133e7c2ff4de2f6c81dcf9523c9452",
+          "classification": "irreducible-judgment",
+          "concept": "Research tooling purpose and selection of authoritative rules",
+          "ownerOrDisposition": "delete workflow narration"
+        },
+        {
+          "sourceLines": [3, 6],
+          "sourceSha256": "643d29b39e6c6defca04a58f171f7bb7db133e7c2ff4de2f6c81dcf9523c9452",
+          "classification": "mechanically-enforceable",
+          "concept": "Community research must not become shipped provenance",
+          "ownerOrDisposition": "retain publication/provenance parent"
+        },
+        {
+          "sourceLines": [10, 10],
+          "sourceSha256": "e15237942f6626edcc67989984b31c9f952529bc9094f93ca690de3842c94b95",
+          "classification": "restates-code-or-types",
+          "concept": "Private-corpus classifier entrypoint",
+          "ownerOrDisposition": "scripts/qa/classify.py:main"
+        },
+        {
+          "sourceLines": [12, 14],
+          "sourceSha256": "eb564306c66304f76f917c9f1734b718e0c8ec3843082326345bcbb3ace884ed",
+          "classification": "restates-code-or-types",
+          "concept": "Classifier limit/source/worker arguments",
+          "ownerOrDisposition": "scripts/qa/classify.py:162-166 argparse declarations"
+        },
+        {
+          "sourceLines": [18, 21],
+          "sourceSha256": "6a2405b642e913bade1f288e79206415782391aefa9047622a3be20a21372c9b",
+          "classification": "mechanically-enforceable",
+          "concept": "Downloaded community data is research input, not shipped provenance or publishable content",
+          "ownerOrDisposition": "retain original boundary prose; no universal publication checker demonstrated"
+        }
+      ]
+    },
+    {
+      "path": "docs/agents/domain.md",
+      "bytes": 932,
+      "sha256": "264973216e37a9bcca56372b2db42d005b916448e1b7891e8cbbf03a910298b5",
+      "status": "source-pass-complete",
+      "claims": [
+        {
+          "sourceLines": [3, 5],
+          "sourceSha256": "c905bd212dd75e06f6d29e478d81f6bf6008edce822f5bb90531e9ce53557b55",
+          "classification": "irreducible-judgment",
+          "concept": "Choose relevant context authority and avoid a parallel semantic glossary",
+          "ownerOrDisposition": "delete judgment/navigation under both C decisions"
+        },
+        {
+          "sourceLines": [3, 5],
+          "sourceSha256": "c905bd212dd75e06f6d29e478d81f6bf6008edce822f5bb90531e9ce53557b55",
+          "classification": "mechanically-enforceable",
+          "concept": "No root CONTEXT.md",
+          "ownerOrDisposition": "scripts/workspace-documentation-policy.mjs; root-context-admission-probe.json"
+        },
+        {
+          "sourceLines": [7, 10],
+          "sourceSha256": "ce94f7df6fc9aadac7543b13b48a16fe6d34d1c039c58d9ff9b5c0f21ff94f74",
+          "classification": "irreducible-judgment",
+          "concept": "Single owning document and context routing",
+          "ownerOrDisposition": "delete under both C decisions"
+        },
+        {
+          "sourceLines": [12, 15],
+          "sourceSha256": "a4ae127631133b02e2124d2cb720387cd63df9de1296789a9f48e2e40ca44ffe",
+          "classification": "irreducible-judgment",
+          "concept": "Read applicable decisions, choose domain terms and surface substantive conflict",
+          "ownerOrDisposition": "delete under both C decisions"
+        },
+        {
+          "sourceLines": [17, 19],
+          "sourceSha256": "e2281309359f76e6fec3ac3d31489bc209a8215e8700df9718c15a6c51309549",
+          "classification": "irreducible-judgment",
+          "concept": "Wayfinder lifecycle authority routing",
+          "ownerOrDisposition": "delete navigation; owning context map remains"
+        }
+      ]
+    },
+    {
+      "path": "packages/shared/README.md",
+      "bytes": 1312,
+      "sha256": "8ae513b9691c2dcaf7bd9fff9bd49b95eb81d4b2492dff281b87e5717586e579",
+      "status": "source-pass-complete",
+      "claims": [
+        {
+          "sourceLines": [3, 4],
+          "sourceSha256": "b2c54919e9d7d39852a784dda4d8f1f5a3808ceb63bc33f7fc9221e656be0244",
+          "classification": "irreducible-judgment",
+          "concept": "Placement of cross-package primitives and neutral utilities",
+          "ownerOrDisposition": "delete placement judgment under both C decisions"
+        },
+        {
+          "sourceLines": [6, 9],
+          "sourceSha256": "c2d5ef6b78116dd467be9471486ebe9fab9f5f132293729f7f5b178d95cb9749",
+          "classification": "restates-code-or-types",
+          "concept": "Result traversal accumulates independent errors in stable input order",
+          "ownerOrDisposition": "packages/shared/src/validation.ts:traverseValidation"
+        },
+        {
+          "sourceLines": [6, 9],
+          "sourceSha256": "c2d5ef6b78116dd467be9471486ebe9fab9f5f132293729f7f5b178d95cb9749",
+          "classification": "irreducible-judgment",
+          "concept": "Place semantic algebras at owning package",
+          "ownerOrDisposition": "delete placement judgment under both C decisions"
+        },
+        {
+          "sourceLines": [11, 14],
+          "sourceSha256": "bb1eaf7fa912c7722f91e5af78d63dcb6b43d81ad5426a5a8748f893bfebaeee",
+          "classification": "irreducible-judgment",
+          "concept": "Choose cross-package lifetime for a shared brand",
+          "ownerOrDisposition": "delete placement judgment under both C decisions"
+        },
+        {
+          "sourceLines": [16, 16],
+          "sourceSha256": "3adebb77b779668db860eeeee059008351345c9e64f5190d6b7341e0173e7f8e",
+          "classification": "restates-code-or-types",
+          "concept": "Exported scalar vocabulary index",
+          "ownerOrDisposition": "packages/shared/package.json:exports"
+        },
+        {
+          "sourceLines": [18, 30],
+          "sourceSha256": "d654effabf628c00d7ffa15cc47a9667c068fc208e137e5ed01261694572dbf1",
+          "classification": "restates-code-or-types",
+          "concept": "MovementFeet",
+          "ownerOrDisposition": "packages/shared/src/types.ts:MovementFeet"
+        },
+        {
+          "sourceLines": [18, 30],
+          "sourceSha256": "d654effabf628c00d7ffa15cc47a9667c068fc208e137e5ed01261694572dbf1",
+          "classification": "restates-code-or-types",
+          "concept": "MovementDeltaFeet",
+          "ownerOrDisposition": "packages/shared/src/types.ts:MovementDeltaFeet"
+        },
+        {
+          "sourceLines": [18, 30],
+          "sourceSha256": "d654effabf628c00d7ffa15cc47a9667c068fc208e137e5ed01261694572dbf1",
+          "classification": "restates-code-or-types",
+          "concept": "SpellSlotLevel",
+          "ownerOrDisposition": "packages/shared/src/types.ts:SpellSlotLevel"
+        },
+        {
+          "sourceLines": [18, 30],
+          "sourceSha256": "d654effabf628c00d7ffa15cc47a9667c068fc208e137e5ed01261694572dbf1",
+          "classification": "restates-code-or-types",
+          "concept": "ResourceCount",
+          "ownerOrDisposition": "packages/shared/src/types.ts:ResourceCount"
+        },
+        {
+          "sourceLines": [18, 30],
+          "sourceSha256": "d654effabf628c00d7ffa15cc47a9667c068fc208e137e5ed01261694572dbf1",
+          "classification": "restates-code-or-types",
+          "concept": "DifficultyClass",
+          "ownerOrDisposition": "packages/shared/src/check-difficulty.ts:DifficultyClass"
+        },
+        {
+          "sourceLines": [18, 30],
+          "sourceSha256": "d654effabf628c00d7ffa15cc47a9667c068fc208e137e5ed01261694572dbf1",
+          "classification": "restates-code-or-types",
+          "concept": "AbilityModifier",
+          "ownerOrDisposition": "packages/shared/src/check-difficulty.ts:AbilityModifier"
+        },
+        {
+          "sourceLines": [18, 30],
+          "sourceSha256": "d654effabf628c00d7ffa15cc47a9667c068fc208e137e5ed01261694572dbf1",
+          "classification": "restates-code-or-types",
+          "concept": "AttackBonus",
+          "ownerOrDisposition": "packages/shared/src/types.ts:AttackBonus"
+        },
+        {
+          "sourceLines": [18, 30],
+          "sourceSha256": "d654effabf628c00d7ffa15cc47a9667c068fc208e137e5ed01261694572dbf1",
+          "classification": "restates-code-or-types",
+          "concept": "DamageAmount",
+          "ownerOrDisposition": "packages/shared/src/types.ts:DamageAmount"
+        }
+      ]
+    },
+    {
+      "path": "docs/adr/0006-battle-runtime-holes-do-not-expose-partial-state.md",
+      "bytes": 1333,
+      "sha256": "d5650abafe6bd15717fd0c10d1251cf5294fa61db1756f3458fb7036eafae209",
+      "status": "source-pass-complete",
+      "claims": [
+        {
+          "sourceLines": [1, 3],
+          "sourceSha256": "455f62a236fbc5a4f30da005f4c12badf2626d27680d71970feb0f1491027156",
+          "classification": "irreducible-judgment",
+          "concept": "Explicitly superseded design authority",
+          "ownerOrDisposition": "delete obsolete decision; accepted ADR-0009 retained"
+        },
+        {
+          "sourceLines": [7, 7],
+          "sourceSha256": "cf1fe3b772576cf873af41944550d38dd0481eae6ade8733e01bc1ddb2d84d4f",
+          "classification": "restates-code-or-types",
+          "concept": "Historical all-Acts atomic snapshot description",
+          "ownerOrDisposition": "superseded by docs/adr/0009-battle-continuation-checkpoints-and-frontiers.md; not current universal runtime truth"
+        },
+        {
+          "sourceLines": [9, 9],
+          "sourceSha256": "f5e086cfc4b2ee51d6e9a27bcf043cfe4f081c5cea9f5b07fd4d036dae786773",
+          "classification": "restates-code-or-types",
+          "concept": "Historical caller-owned interrupt-prefix replay description",
+          "ownerOrDisposition": "ADR-0009 explicitly rejects caller-owned interrupt prefix; no obsolete protocol enforced"
+        },
+        {
+          "sourceLines": [11, 12],
+          "sourceSha256": "76969e89879890795c7b8a8c84393768ae2c4e0f83c292ce266177b268b1ac60",
+          "classification": "restates-code-or-types",
+          "concept": "Historical rejected-fill and Oracle case distinction",
+          "ownerOrDisposition": "owning accepted ADR-0009 and current runtime/Oracle remain; no current acceptance claim made from this old snapshot"
+        }
+      ]
+    },
+    {
+      "path": "packages/surface/portable-cases/README.md",
+      "bytes": 1618,
+      "sha256": "4df9735952b47dfc56ad34447c25a10546accca53ea5495ceea9b23a4b87a8fd",
+      "status": "source-pass-complete",
+      "claims": [
+        {
+          "sourceLines": [3, 15],
+          "sourceSha256": "b65f79ff518d4e5d1253c1be4c2517c6658d5894247be936b130c79c0be7953f",
+          "classification": "restates-code-or-types",
+          "concept": "Self-contained aggregate inputs and raw-text duplicate-member case",
+          "ownerOrDisposition": "scripts/generate-surface-portable-cases.ts:buildDocument"
+        },
+        {
+          "sourceLines": [3, 15],
+          "sourceSha256": "b65f79ff518d4e5d1253c1be4c2517c6658d5894247be936b130c79c0be7953f",
+          "classification": "restates-code-or-types",
+          "concept": "Record-relative dependency role paths and families",
+          "ownerOrDisposition": "scripts/surface-portable-case-oracle.ts; srd-surface-dependency-contract.json"
+        },
+        {
+          "sourceLines": [3, 15],
+          "sourceSha256": "b65f79ff518d4e5d1253c1be4c2517c6658d5894247be936b130c79c0be7953f",
+          "classification": "restates-code-or-types",
+          "concept": "Independent frozen expectations distinct from production walker",
+          "ownerOrDisposition": "scripts/generate-surface-portable-cases.ts:readSrdSurfaceIndependentExpectations"
+        },
+        {
+          "sourceLines": [3, 15],
+          "sourceSha256": "b65f79ff518d4e5d1253c1be4c2517c6658d5894247be936b130c79c0be7953f",
+          "classification": "restates-code-or-types",
+          "concept": "Schema, dependency contract and case-input digest mismatch rejects generation",
+          "ownerOrDisposition": "scripts/generate-surface-portable-cases.test.ts: independent portable Surface expectations"
+        },
+        {
+          "sourceLines": [17, 26],
+          "sourceSha256": "dd2866d3ce11bd36b8fdb6e31986b032aa68d7471efbf1d45ae045eece3c20b9",
+          "classification": "restates-code-or-types",
+          "concept": "Production and independent outcomes are separate",
+          "ownerOrDisposition": "scripts/generate-surface-portable-cases.ts:PortableCase"
+        },
+        {
+          "sourceLines": [17, 26],
+          "sourceSha256": "dd2866d3ce11bd36b8fdb6e31986b032aa68d7471efbf1d45ae045eece3c20b9",
+          "classification": "restates-code-or-types",
+          "concept": "Complete issues, nonempty rejection and accepted-only catalog union",
+          "ownerOrDisposition": "scripts/surface-portable-case-oracle.ts:PortableCaseOutcome; portable-surface.ts"
+        },
+        {
+          "sourceLines": [17, 26],
+          "sourceSha256": "dd2866d3ce11bd36b8fdb6e31986b032aa68d7471efbf1d45ae045eece3c20b9",
+          "classification": "restates-code-or-types",
+          "concept": "Published SRD data plus synthetic invalid mutations",
+          "ownerOrDisposition": "generator input owns publication corpus; publication provenance guard retained"
+        },
+        {
+          "sourceLines": [17, 26],
+          "sourceSha256": "dd2866d3ce11bd36b8fdb6e31986b032aa68d7471efbf1d45ae045eece3c20b9",
+          "classification": "restates-code-or-types",
+          "concept": "In-memory content publication compares bytes without rewriting drift",
+          "ownerOrDisposition": "scripts/check-surface-content-json-sync.test.ts: detects drift in generated portable case evidence without rewriting it"
+        }
+      ]
+    }
+  ],
+  "retention": "Both preregistered bundle decisions select C. Placement/navigation judgments are deleted without per-file causal claims. Active mechanical publication gaps remain, not relabeled as judgment. Explicit supersession retires ADR-0006; age or absent implementation alone was not used.",
+  "qualification": {
+    "rootGlossary": "root-context-admission-probe.json: old normal gate accepted actual forbidden file, new normal gate rejects it, valid checkout passes; files restored after each probe.",
+    "shared": {
+      "command": "pnpm --filter @dnd/shared exec vitest run src/validation.test.ts src/domain-primitives.property.test.ts --pool=threads --maxWorkers=1",
+      "result": "9 existing tests passed across 2 files; 601 ms test-runner duration",
+      "scope": "Result traversal/order and constructors/projections with bounded property cases; not proof every domain primitive or RAW rule is correct."
+    },
+    "portableSurface": {
+      "command": "pnpm exec vitest run scripts/generate-surface-portable-cases.test.ts scripts/check-surface-content-json-sync.test.ts --pool=threads --maxWorkers=1",
+      "result": "36 existing tests passed across 2 files; 8.13 s test-runner duration",
+      "scope": "Frozen independent snapshot validation, digest mismatch, nonempty rejection, publication drift without rewrites and actual publication boundaries under controlled compiler fixtures; no full live Dhall rebuild claimed."
+    },
+    "execution": "Both Vitest selections executed sequentially under the existing broad wrapper; no new test stage or game-rule change.",
+    "supersession": "Read the complete accepted ADR-0009 and original explicit superseded frontmatter; update the one live plan link to accepted authority. Its broader source claims remain pending."
+  },
+  "newMandatoryCheck": {
+    "requirement": "User audit goal requires mechanically enforcing the root CONTEXT.md ban before deleting its prose.",
+    "demonstratedGap": "The existing public inventory returned success while an actual root CONTEXT.md probe existed.",
+    "mechanism": "One root-directory enumeration inside existing checkInventory and two filesystem tests in its existing self-test command.",
+    "resourceCost": "No new stage, network, recursive scan, proof or browser run. Final inventory timing comparison remains to be updated after integration.",
+    "maintenance": "Single exact forbidden root path; future changes to context ownership must update this policy and owning context map. Parallel semantic glossaries at arbitrary paths remain a judgment outside this selector."
+  },
+  "checkedInputs": [
+    {
+      "path": "packages/shared/src/types.ts",
+      "sha256": "ed9b425872c8813114653cfb2113b61b84063b088c9a47296027947777e350c4"
+    },
+    {
+      "path": "packages/shared/src/check-difficulty.ts",
+      "sha256": "d3d5e6bf949eedd94b60113d012ae138ec21350e14149a2687b7ee4342c6fdb7"
+    },
+    {
+      "path": "packages/shared/src/validation.ts",
+      "sha256": "f69c66976d729bcaefbfe5970e0f0abea2640c9ac5dca58506d3e5525e2abfa9"
+    },
+    {
+      "path": "packages/shared/src/validation.test.ts",
+      "sha256": "1896eb8e57bad8c7a2e3279f9ad40fb1502d045eaf810af9c300e3c3712d6dab"
+    },
+    {
+      "path": "packages/shared/src/domain-primitives.property.test.ts",
+      "sha256": "2898cc09ef0d25570e3034ae9a5153a0505da05204741d6e9ffae04343fd4332"
+    },
+    {
+      "path": "scripts/generate-surface-portable-cases.ts",
+      "sha256": "22e425cea88a93d63199647940d08e4710cd4021008403909d511d247a987bc4"
+    },
+    {
+      "path": "scripts/generate-surface-portable-cases.test.ts",
+      "sha256": "a7a42d55d2405796fe40ec0ce79b4617c02e97d9439da5ba955d1a1088cb3d53"
+    },
+    {
+      "path": "scripts/check-surface-content-json-sync.ts",
+      "sha256": "3017e5afb8a8bd613fcf47a855b9a98bb32464beb25291d2bcca8bbdce11955a"
+    },
+    {
+      "path": "scripts/check-surface-content-json-sync.test.ts",
+      "sha256": "873dfef4173dc2b7f3a4fc4b4c55f037a0742f6a4a3be4b3fd84ced15813398a"
+    },
+    {
+      "path": "scripts/surface-portable-case-oracle.ts",
+      "sha256": "2903b2d780fdbe0776ad0e8dc8e19239d75924f54ab53bd05fb71f5e6a21c4a7"
+    },
+    {
+      "path": "docs/adr/0009-battle-continuation-checkpoints-and-frontiers.md",
+      "sha256": "e6e61fd7ac9a97e9f27688cace8380e2a21a564f5b5c1bad2e7115e679257d64"
+    }
+  ]
+}

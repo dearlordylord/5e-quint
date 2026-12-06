@@ -2,8 +2,8 @@
   "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
   "scope": "Original tracked inventory only; alias is not a second body. Additional non-Markdown sources remain in source-format-supplement.json; private local supplement is not published. New audit evidence is not recursively claimed as original treatment text.",
   "counts": {
-    "pending-source-claim-reconciliation": 230,
-    "source-pass-complete": 13,
+    "pending-source-claim-reconciliation": 223,
+    "source-pass-complete": 20,
     "common-authoritative-or-historical-reference-data": 69,
     "root-body-alias": 1,
     "root-partial": 1,
@@ -19,7 +19,8 @@
     {
       "path": ".agents/skills/prepare-pr-review/SKILL.md",
       "bytes": 8554,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "prepare-pr-review-reconciliation.json"
     },
     {
       "path": ".agents/skills/state-machine-workflow/README.md",
@@ -498,7 +499,8 @@
     {
       "path": "battle/README.md",
       "bytes": 525,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "boundary-documents-reconciliation.json"
     },
     {
       "path": "battle/REQUIREMENTS.md",
@@ -548,7 +550,8 @@
     {
       "path": "docs/adr/0006-battle-runtime-holes-do-not-expose-partial-state.md",
       "bytes": 1333,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "boundary-documents-reconciliation.json"
     },
     {
       "path": "docs/adr/0007-public-play-session-tenure-and-ownership.md",
@@ -579,7 +582,8 @@
     {
       "path": "docs/agents/domain.md",
       "bytes": 932,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "boundary-documents-reconciliation.json"
     },
     {
       "path": "docs/agents/issue-tracker.md",
@@ -838,7 +842,8 @@
     {
       "path": "packages/shared/README.md",
       "bytes": 1312,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "boundary-documents-reconciliation.json"
     },
     {
       "path": "packages/surface/PUBLICATION-DELTA.md",
@@ -858,7 +863,8 @@
     {
       "path": "packages/surface/portable-cases/README.md",
       "bytes": 1618,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "boundary-documents-reconciliation.json"
     },
     {
       "path": "packages/tactical-adjudicator-prototype/README.md",
@@ -1606,7 +1612,8 @@
     {
       "path": "scripts/qa/QA_README.md",
       "bytes": 731,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "boundary-documents-reconciliation.json"
     },
     {
       "path": "scripts/raw-swarm/CHATGPT_PROMPT_TESTING.md",

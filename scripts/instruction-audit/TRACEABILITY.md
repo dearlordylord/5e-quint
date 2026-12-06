@@ -53,6 +53,16 @@ example descriptions are removed; external-dispatch reservation, stop and task
 handoff caller protocols remain explicit gaps in the residual skill. The
 controller, examples, license and manual check command are retained.
 
+[PR review coordination](prepare-pr-review-reconciliation.json) has a complete
+source pass with four mechanical report/title/navigation gaps retained. Its
+judgment guidance is removed without creating a new review worker or eval task.
+[Six boundary documents](boundary-documents-reconciliation.json) map navigation,
+placement judgments, scalar contracts, portable Surface case contracts and an
+explicitly superseded ADR. Existing focused tests passed 45 cases. The new
+[root-glossary admission control](root-context-admission-probe.json) rejected the
+actual forbidden file accepted by the old gate, then passed the valid checkout;
+it runs in the existing inventory with two controls and no new stage.
+
 The first removal concerns internal-package privacy. Structured-input provenance
 labels have negative controls, but the broader prohibition is restored because
 label validation does not establish correct attribution. Root

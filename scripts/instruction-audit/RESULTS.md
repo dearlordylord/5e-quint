@@ -17,7 +17,7 @@ These small, near-ceiling samples do not establish universal equivalence.
 
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
-There are sixteen scoped obligations, a complete creation-diagram source pass,
+There are seventeen scoped obligations, a complete creation-diagram source pass,
 a complete rule-README source pass, an obsolete 116 KB refactor-map source pass,
 and 32 generated reports replaced with exact
 render receipts. The root index records 96 judgment clauses removed and four
@@ -26,9 +26,9 @@ The local Traits skill and three preference files are also removed after source
 reconciliation and both bundle retention decisions; live-provider effectiveness
 was not measured. A large byte reduction is not whole-corpus claim completion.
 
-[Corpus progress](corpus-progress.json) counts thirteen completed authored source
+[Corpus progress](corpus-progress.json) counts twenty completed authored source
 passes, one partial root, 32 removed projections with semantic subclaims open,
-69 preserved reference-data bodies and **230 authored files still pending**.
+69 preserved reference-data bodies and **223 authored files still pending**.
 These are original-inventory counts, with non-Markdown/private supplements
 tracked separately.
 
@@ -46,6 +46,14 @@ maps all three original documents to controller code, schemas, CLI and 12 passin
 standalone tests with pinned dependencies. Two manuals are deleted; the skill
 retains only unresolved caller protocols. Its presence is an acknowledged gap
 from the selected C condition, not a claimed earned instruction.
+
+The [review skill ledger](prepare-pr-review-reconciliation.json) retains four
+mechanical report gaps after removing judgment guidance. The
+[boundary-document ledger](boundary-documents-reconciliation.json) covers six
+more sources: a root-glossary ban is now enforced by the existing inventory,
+scalar and portable Surface descriptions move to code and 45 passing tests,
+and an explicitly superseded ADR is removed in favor of accepted ADR-0009.
+The community-input publication boundary remains open and retained.
 
 [Source coverage](source-claim-coverage.json) and
 [additional instruction formats](source-format-supplement.json) expose inventory
