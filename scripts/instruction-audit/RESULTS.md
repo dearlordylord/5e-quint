@@ -17,7 +17,7 @@ These small, near-ceiling samples do not establish universal equivalence.
 
 [Current migration table](MIGRATIONS.csv) lists 346 original paths and 52
 supplementary formats/inline sources with file sizes and statuses, followed by
-4,635 recorded source dispositions and their receipt links. These are overlapping
+4,696 recorded source dispositions and their receipt links. These are overlapping
 source groups, not unique rules or proof of whole-corpus completion.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
@@ -430,3 +430,14 @@ reducer tests pass, along with affected Shared/Algebras/Surface typechecks.
 This extends the existing import obligation: 35 scoped obligations remain.
 Broader purity, coverage completeness and retained-policy benefit remain open;
 completed-source totals do not increase.
+
+The [type-level dice research retirement](type-level-dice-research-reconciliation.json)
+removes a 21,192-byte independent exploration after classifying 61 original
+source groups. The source explicitly labels its proposed compiler experiment
+unimplemented and independent of application architecture. No type-level PRNG,
+new compiler benchmark or security/statistical assertion is delivered or
+credited. Existing runtime DRDice sampling is unchanged. Both frozen A cohorts
+made zero direct reads/body injections of this file; C wins at bundle level,
+without an individual-file causal claim. No retained tracked Markdown backlink
+required repair. This completes one historical source pass: 120 complete and
+120 pending original authored sources; broader goal obligations remain open.

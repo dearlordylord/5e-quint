@@ -684,8 +684,8 @@ No global optional-parameter prohibition or new enforcement is claimed. Both
 frozen A cohorts never directly opened this body; C wins at bundle level only.
 
 Current inventory totals supersede dated checkpoints above:398 files (346
-original plus52 supplementary),4,635 overlapping source groups,35 scoped
-engineering obligations,119 completed authored source passes and121 pending.
+original plus52 supplementary),4,696 overlapping source groups,35 scoped
+engineering obligations,120 completed authored source passes and120 pending.
 Thirty removed projections have completed source passes; five retain semantic
 subclaims. Full retained-text qualification, final paired check cost, reviewer
 convergence and task-wide qualification remain open.
@@ -799,3 +799,14 @@ reducer tests pass, along with affected Shared/Algebras/Surface typechecks.
 This extends the existing import obligation: 35 scoped obligations remain.
 Broader purity, coverage completeness and retained-policy benefit remain open;
 completed-source totals do not increase.
+
+The [type-level dice research retirement](type-level-dice-research-reconciliation.json)
+removes a 21,192-byte independent exploration after classifying 61 original
+source groups. The source explicitly labels its proposed compiler experiment
+unimplemented and independent of application architecture. No type-level PRNG,
+new compiler benchmark or security/statistical assertion is delivered or
+credited. Existing runtime DRDice sampling is unchanged. Both frozen A cohorts
+made zero direct reads/body injections of this file; C wins at bundle level,
+without an individual-file causal claim. No retained tracked Markdown backlink
+required repair. This completes one historical source pass: 120 complete and
+120 pending original authored sources; broader goal obligations remain open.
