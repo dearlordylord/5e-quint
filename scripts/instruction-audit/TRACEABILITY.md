@@ -696,9 +696,9 @@ No global optional-parameter prohibition or new enforcement is claimed. Both
 frozen A cohorts never directly opened this body; C wins at bundle level only.
 
 Current inventory totals supersede dated checkpoints above:398 files (346
-original plus52 supplementary),4,716 overlapping source groups,37 scoped
-engineering obligations,121 completed authored source passes and119 pending.
-Thirty-one removed projections have completed source passes; four retain semantic
+original plus52 supplementary),4,911 overlapping source groups,39 scoped
+engineering obligations,123 completed authored source passes and117 pending.
+Thirty-two removed projections have completed source passes; three retain semantic
 subclaims. Full retained-text qualification, final paired check cost, reviewer
 convergence and task-wide qualification remain open.
 
@@ -942,3 +942,18 @@ existing code and tests. Removing those restatements saves another 3,010 bytes
 across OPERATIONS and README; the human campaign assignment stays open. Twelve
 replay/input cases and ten selected lane boundary/scanner cases pass. Native
 security and the remaining operations source pass stay open.
+
+[Manual protocol retirement](manual-exploration-protocols-reconciliation.json)
+locates every original nonblank line of both manuals, with 79 semantic groups
+and structural headings. The two README navigation records are explicitly
+located at candidate63a068424 rather than given invented825 source positions.
+Ten proposed manual coordination/evidence controls remain identified as unimplemented
+and retired with those workflows; none is presented as a code migration. Both
+files fail the explicit earned-retention default; the frozen C decision applies
+to coding bundles, without an individual-manual or installed-client effect claim.
+
+[CI repair](surface-integration-ci-repair.json) identifies both actual599 failures,
+focused repair evidence, unchanged acceptance policy, the only removed baseline
+entry, and the40-byte export-only declaration delta. The earlier Surface declaration
+reconstruction is a checkpoint superseded by this follow-up, not hosted emission
+proof. Subsequent exact-head CI and final combined task qualification remain open.

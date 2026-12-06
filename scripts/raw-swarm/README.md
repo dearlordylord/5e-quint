@@ -4,14 +4,6 @@ Raw Swarm is an evidence-producing external-consumer workflow for finding
 gaps in the public D&D adjudicator SDK. Raw Swarm does not turn catalogue
 membership into a RAW-coverage or player-correctness claim.
 
-## Testing methods
-
-Use direct SDK or MCP agents for consumer exploration, or use
-[ChatGPT prompt testing](CHATGPT_PROMPT_TESTING.md) to test the installed plugin
-through real conversations with different stories. These are two testing methods,
-separate from the execution lanes below. Local agent evidence does not certify
-installed ChatGPT behavior.
-
 ## Execution lanes
 
 Raw Swarm has three operational lanes. Choose the lane before running a
@@ -217,9 +209,6 @@ Start with the role protocol for the work you are doing:
   [packet validation](sdk-player/sdk-review-packet.ts),
   [review validation](review-output-validation.ts), and
   [finding import](report.ts).
-- [MCP feedback and fix campaign](MCP_FEEDBACK_CAMPAIGN.md) — manual
-  exploratory players, a GitHub ledger, prioritized tasks, and reviewed fixes
-  followed by fresh MCP attempts.
 
 The [Raw Swarm operations reference](OPERATIONS.md) contains the detailed
 prototype commands and existing MCP/direct-SDK evidence procedures. Read the

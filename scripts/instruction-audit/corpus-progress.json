@@ -3,12 +3,12 @@
   "scope": "Original tracked inventory only; alias is not a second body. Additional non-Markdown sources remain in source-format-supplement.json; private local supplement is not published. New audit evidence is not recursively claimed as original treatment text.",
   "counts": {
     "common-authoritative-or-historical-reference-data": 69,
-    "pending-source-claim-reconciliation": 119,
+    "pending-source-claim-reconciliation": 117,
     "projection-removed-semantic-subclaims-open": 3,
     "projection-removed-source-pass-complete": 32,
     "root-body-alias": 1,
     "root-partial": 1,
-    "source-pass-complete": 121
+    "source-pass-complete": 123
   },
   "limits": [
     "Source-pass completion counts reviewed files, not a universal engineering guarantee. Each linked report declares actual scope and open residuals.",
@@ -1796,7 +1796,8 @@
     {
       "path": "scripts/raw-swarm/CHATGPT_PROMPT_TESTING.md",
       "bytes": 11744,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "manual-exploration-protocols-reconciliation.json"
     },
     {
       "path": "scripts/raw-swarm/EVIDENCE_REVIEW.md",
@@ -1807,8 +1808,8 @@
     {
       "path": "scripts/raw-swarm/MCP_FEEDBACK_CAMPAIGN.md",
       "bytes": 17302,
-      "status": "pending-source-claim-reconciliation",
-      "receipt": "raw-swarm-operations-reconciliation.json"
+      "status": "source-pass-complete",
+      "receipt": "manual-exploration-protocols-reconciliation.json"
     },
     {
       "path": "scripts/raw-swarm/OPERATIONS.md",

@@ -17,7 +17,7 @@ These small, near-ceiling samples do not establish universal equivalence.
 
 [Current migration table](MIGRATIONS.csv) lists 346 original paths and 52
 supplementary formats/inline sources with file sizes and statuses, followed by
-4,811 recorded source dispositions and their receipt links. These are overlapping
+4,911 recorded source dispositions and their receipt links. These are overlapping
 source groups, not unique rules or proof of whole-corpus completion.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
@@ -30,10 +30,10 @@ The local Traits skill and three preference files are also removed after source
 reconciliation and both bundle retention decisions; live-provider effectiveness
 was not measured. A large byte reduction is not whole-corpus claim completion.
 
-[Corpus progress](corpus-progress.json) counts 121 completed authored source
+[Corpus progress](corpus-progress.json) counts 123 completed authored source
 passes, one partial root, 35 removed projections (32 source passes complete,
 3 bodies still semantically open), 69 preserved reference-data bodies
-and **119 authored files still pending**.
+and **117 authored files still pending**.
 [Two level-3 prechecks](l3-prechecks-reconciliation.json) replace stale report and
 profile-join snapshots with structured owners. Their shared band function now has
 one owner; existing controls reject a real off-by-one mutation. Broader support
@@ -567,11 +567,35 @@ Exact-head hosted CI and combined task integration remain open.
 [Raw Swarm operations source reconciliation](raw-swarm-operations-reconciliation.json)
 removes 793 bytes of dated pilot authorization from active instructions. It neither
 grants current authority nor declares the historical campaign complete. The
-four-document operations batch remains pending.
+README/OPERATIONS source pass remains pending; the later manual-protocol decision below retires the other two sources.
 
 The same partial operations receipt locates three replay certificate restatements
 and nine README groups (eight removed implementation restatements and one open
 operator assignment). The replay/input tests pass 12 cases; ten selected lane
 boundary/scanner tests pass with 191 skipped. No runtime source or routine gate
 changes. Native security, declaration diagnostics, vocabulary, and the remaining
-operations/campaign/live-client procedures remain pending.
+README/OPERATIONS procedures remain pending; the later manual-protocol decision below supersedes campaign/live-client retention.
+
+[Manual exploration protocols](manual-exploration-protocols-reconciliation.json)
+retires CHATGPT_PROMPT_TESTING and MCP_FEEDBACK_CAMPAIGN: 79 original source
+groups plus two later README backlinks are mapped; 28,233 current manual bytes
+are removed. Both files were A treatment and never directly opened in either
+frozen cohort. C won the coding-context bundle comparison; installed-client
+and campaign effects remain unmeasured. Ten proposed manual controls are
+explicitly retired with those workflows and are not claimed implemented. Existing
+independent product, publication, verification and operator contracts remain.
+
+The operations declaration/cache pass removes another4,398 bytes of code
+restatements, retaining three explicitly unqualified API-review/trust-boundary
+judgments. Eleven selected existing cache/distribution cases pass (33 skipped);
+no new gate or full native emission. README and OPERATIONS remain pending.
+
+[Surface CI integration repair](surface-integration-ci-repair.json) records the
+two hosted599 failures: complexity and a duplicate explicit protocol export.
+The local repair preserves resource/grant matching and canonical public exports.
+Three Contact Patron cases, package typecheck, focused ESLint, complexity-baseline
+pruning and the protocol-boundary case pass; the baseline only loses one obsolete
+exception. All three hosted599 coverage shards and full typecheck passed, while
+the failed milestone/Raw Swarm runs remain failures. The declaration reconstruction
+now predicts419 files/10,385,914 bytes with content digest0867b0d2…; a fresh full
+strict hosted emission and the final combined task qualification remain open.
