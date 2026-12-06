@@ -17,7 +17,7 @@ These small, near-ceiling samples do not establish universal equivalence.
 
 [Current migration table](MIGRATIONS.csv) lists 346 original paths and 52
 supplementary formats/inline sources with file sizes and statuses, followed by
-4,911 recorded source dispositions and their receipt links. These are overlapping
+5,164 recorded source dispositions and their receipt links. These are overlapping
 source groups, not unique rules or proof of whole-corpus completion.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
@@ -30,10 +30,10 @@ The local Traits skill and three preference files are also removed after source
 reconciliation and both bundle retention decisions; live-provider effectiveness
 was not measured. A large byte reduction is not whole-corpus claim completion.
 
-[Corpus progress](corpus-progress.json) counts 123 completed authored source
+[Corpus progress](corpus-progress.json) counts 125 completed authored source
 passes, one partial root, 35 removed projections (32 source passes complete,
 3 bodies still semantically open), 69 preserved reference-data bodies
-and **117 authored files still pending**.
+and **115 authored files still pending**.
 [Two level-3 prechecks](l3-prechecks-reconciliation.json) replace stale report and
 profile-join snapshots with structured owners. Their shared band function now has
 one owner; existing controls reject a real off-by-one mutation. Broader support
@@ -588,7 +588,7 @@ independent product, publication, verification and operator contracts remain.
 The operations declaration/cache pass removes another4,398 bytes of code
 restatements, retaining three explicitly unqualified API-review/trust-boundary
 judgments. Eleven selected existing cache/distribution cases pass (33 skipped);
-no new gate or full native emission. README and OPERATIONS remain pending.
+no new gate or full native emission. The subsequent complete README pass is recorded below; OPERATIONS remains pending.
 
 [Surface CI integration repair](surface-integration-ci-repair.json) records the
 two hosted599 failures: complexity and a duplicate explicit protocol export.
@@ -599,3 +599,39 @@ exception. All three hosted599 coverage shards and full typecheck passed, while
 the failed milestone/Raw Swarm runs remain failures. The declaration reconstruction
 now predicts419 files/10,385,914 bytes with content digest0867b0d2…; a fresh full
 strict hosted emission and the final combined task qualification remain open.
+
+[Complete Raw Swarm README reconciliation](raw-swarm-readme-reconciliation.json)
+locates all original nonblank source lines in 92 semantic groups or structural
+headings. The README now contains only owner navigation required by the operator.
+Existing code owners retain their contracts; generic judgments are retired, with
+no individual-document causal claim and no new mandatory check.
+
+Correction to declaration evidence: hosted599 passed the native boundary phase
+(300 cases in seven files), including 14 consumer-distribution and 30 declaration-cache
+cases. Its strict build admitted the preceding exact 8919… manifest before an
+unrelated guarded-phase export failure. The full Raw Swarm run still failed.
+Hosted8b now passes all 797 Raw Swarm cases and independently admits the current
+0867… manifest; final task qualification remains open. See the linked CI repair receipt for exact identities.
+
+[Complete public OPERATIONS reconciliation](raw-swarm-operations-full-reconciliation.json)
+locates all public base lines in 194 overlapping semantic groups or headings.
+The remaining 70,296-byte manual is deleted; command navigation points directly
+to existing owners. Implemented single-controller continuation, frozen-prefix
+validation and canonical replay remain distinct from unimplemented multi-controller
+routing, private brief isolation and fork execution proposals. Those proposals
+are retired as prose, with no implementation credit or cancellation of independent
+acceptance obligations. Existing comparison thresholds and runtime gates remain.
+
+The older local ledger has 546 units for this path: 517 match public base text
+and 29 withhold local text. Their original hashes and visibility states remain
+recorded separately and unqualified. Public source completion does not qualify
+those private bodies. No new production behavior, test or mandatory stage is added.
+
+Hosted8b follow-up: Raw Swarm passes 300 native-boundary and 497 guarded cases;
+strict consumer declaration admission confirms the 0867… manifest. Workspace
+typecheck and all three coverage shards pass. Quality passes complexity and
+reaches a missing existing Unit profile owner annotation. Restoring that
+machine-readable annotation at the generic grant reader passes the existing
+self-test and 498-Unit/302-profile check; a scoped declaration transform remains
+byte-identical. The last blocked milestone stages and packed-consumer gate remain
+open. QNT run 47678008218 passes. These are correctness observations, not paired costs.

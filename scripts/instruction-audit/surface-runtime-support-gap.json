@@ -472,6 +472,8 @@
     "checkpoint": "The existing resolution and declaration hashes above describe599; they are not silently rewritten.",
     "currentPredictedDeclarationDigest": "0867b0d27a18b20b56845f153593c771ac6d4d9ced525d423e566810860e9bf7",
     "currentPredictedDeclarationBytes": 10385914,
-    "limits": "599 hosted coverage/typecheck passed, but complexity and duplicate protocol export failed. Local focused repairs passed; exact-head full strict declaration emission and combined qualification remain open."
+    "limits": "599 hosted coverage/typecheck passed, but complexity and duplicate protocol export failed. Local focused repairs passed; exact-head full strict declaration emission and combined qualification remain open.",
+    "hosted599DeclarationAdmission": "Later terminal log inspection confirms all14consumer-distribution tests passed in the300-test boundary phase. Its build path accepted exact8919manifest before the guarded-phase protocol-export failure. Current0867follow-up remains separately pending.",
+    "hosted8bQualification": "Raw Swarm run47678008304/job146172195312 passes300 native boundary and497 guarded cases. Strict consumer build admits0867 manifest. Full typecheck and3 coverage shards pass; quality fails missing existing Unit profile owner marker, repaired by restoring that annotation with its existing check passing498 Units/302 profiles. QNT run47678008218 also passes. All previous-head workflows are terminal before the next push."
   }
 }

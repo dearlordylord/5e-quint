@@ -1,0 +1,2866 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "candidateBefore": "8b798d8eb469a3aa0c5c6d452fa194061e26c452",
+  "files": [
+    {
+      "path": "scripts/raw-swarm/OPERATIONS.md",
+      "bytes": 74881,
+      "sha256": "133a9466b422ae2ecb02d3459a30c27cfe98b5d456cfd063a80ad35ac92ec49b",
+      "lineCount": 1281,
+      "claims": [
+        {
+          "sourceLines": [3, 6],
+          "sourceSha256": "bbce2caf2502a1b5ead544f034d5644ea3eba84c68bec7a2d28eb18902f1a9a8",
+          "classification": "irreducible-judgment",
+          "concept": "Discovery purpose and limits of agent discovery",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [10, 14],
+          "sourceSha256": "bb1090172db48b51a88399679a04e426f75b1ffb98b42342fb3070abe2ea2e41",
+          "classification": "irreducible-judgment",
+          "concept": "SDK versus MCP intent and evidence interpretation",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [16, 21],
+          "sourceSha256": "9e78b4ddf7229eb46b7e3530e7a99160b9f82a265aa5bab790a5bca17432dd9c",
+          "classification": "restates-code",
+          "concept": "Direct SDK calls, recorded MCP calls and replay transport",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/battle-slice-server.ts",
+            "scripts/raw-swarm/mcp-recording-shim.ts",
+            "scripts/raw-swarm/replay-freeplay.ts",
+            "scripts/raw-swarm/run-freeplay.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [23, 24],
+          "sourceSha256": "b48bd5f91f4efaf1cf7ff79075e998e0648b08fece808af410f8004d38668417",
+          "classification": "irreducible-judgment",
+          "concept": "Deterministic regression and exploratory roles",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [26, 30],
+          "sourceSha256": "c7f5dee156dcffab0b3007ea4a26b39c7e51ab1678b79e058af24a5fb94d8838",
+          "classification": "irreducible-judgment",
+          "concept": "Human discovery, adversarial review and issue sequence",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [32, 33],
+          "sourceSha256": "a94c86b9ca60ebd114e8fff2ff09bd71e98e773890b07a9fe5c12bed74e8253d",
+          "classification": "irreducible-judgment",
+          "concept": "Regression should preserve discoveries without coaching later players",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [35, 37],
+          "sourceSha256": "2d9311fab467a049fdffee4196854e0fb6a4bd90669f143799d978798aeaf667",
+          "classification": "irreducible-judgment",
+          "concept": "Documentation ownership and navigation",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [39, 39],
+          "sourceSha256": "49531be5aa838631e138d1598f05676ba7b1c5cde37a8c9a2195d1c3ebf2b375",
+          "classification": "restates-code",
+          "concept": "Pinned toolchain command entry",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "package.json",
+            "scripts/raw-swarm/lane-classification.cjs",
+            "scripts/raw-swarm/run-deterministic-check.cjs",
+            "scripts/raw-swarm/run-model-backed.mjs"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [41, 43],
+          "sourceSha256": "db00c816e027b7da6d14f9b61036b7bdd06aead6e53f0fd9c184ce284d7a1d90",
+          "classification": "restates-code",
+          "concept": "Toolchain version command",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "package.json",
+            "scripts/raw-swarm/lane-classification.cjs",
+            "scripts/raw-swarm/run-deterministic-check.cjs",
+            "scripts/raw-swarm/run-model-backed.mjs"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [45, 46],
+          "sourceSha256": "8e203fd099a648bea481836029ebc1d9a6d65925c10445773572f382db948221",
+          "classification": "restates-code",
+          "concept": "Ignored output storage location",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "package.json",
+            "scripts/raw-swarm/lane-classification.cjs",
+            "scripts/raw-swarm/run-deterministic-check.cjs",
+            "scripts/raw-swarm/run-model-backed.mjs"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [50, 65],
+          "sourceSha256": "41ce80d992f1582001777376aefd2641769211e2e61f039c3df874c06c731c88",
+          "classification": "restates-code",
+          "concept": "Implemented stochastic campaign, authoring and scenario admission",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/generate-scenario.ts",
+            "scripts/raw-swarm/scenario-campaign.ts",
+            "scripts/raw-swarm/scenario-catalogue.ts",
+            "scripts/raw-swarm/scenario-stage-plan.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [69, 75],
+          "sourceSha256": "4ec7140179dd7c132dff8c86d8bfeed460dfd5c3aa22cbf4505b7ffd57ad2011",
+          "classification": "irreducible-judgment",
+          "concept": "Optional geometry and separate table witnesses",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [77, 84],
+          "sourceSha256": "1b45e7f8f32a112ca3bea12ed7cace34113fc10fac183556cc31abef506fa202",
+          "classification": "irreducible-judgment",
+          "concept": "Classifying geometry limitations and judging bug provenance",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [88, 92],
+          "sourceSha256": "2acb253ae66292f96df12a4b98da6f0abc0fa008a14d186993573d71dfa933e9",
+          "classification": "restates-code",
+          "concept": "Generation is separated from execution and immutable admission",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/generate-scenario.ts",
+            "scripts/raw-swarm/scenario-campaign.ts",
+            "scripts/raw-swarm/scenario-catalogue.ts",
+            "scripts/raw-swarm/scenario-stage-plan.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [94, 106],
+          "sourceSha256": "d1caceaf08814118e293c47645515bf3490c7b7499e41b9f88d54e79b0df8a30",
+          "classification": "restates-code",
+          "concept": "Stat block availability, capability profiles and intent discriminants",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/generate-scenario.ts",
+            "scripts/raw-swarm/scenario-campaign.ts",
+            "scripts/raw-swarm/scenario-catalogue.ts",
+            "scripts/raw-swarm/scenario-stage-plan.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [108, 116],
+          "sourceSha256": "3822df303073535471ca3666ed56d9ba45618145a797d124d0457a5dee10f118",
+          "classification": "restates-code",
+          "concept": "Candidate batches and randomized selected candidate",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/generate-scenario.ts",
+            "scripts/raw-swarm/scenario-campaign.ts",
+            "scripts/raw-swarm/scenario-catalogue.ts",
+            "scripts/raw-swarm/scenario-stage-plan.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [118, 128],
+          "sourceSha256": "2393019f482ac69ab6e4ccd1640fdd0d503abd031c7e172303fda2087e996d7c",
+          "classification": "restates-code",
+          "concept": "Iteration bounds, milestone/final reviews and typed stopping facts",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/generate-scenario.ts",
+            "scripts/raw-swarm/scenario-campaign.ts",
+            "scripts/raw-swarm/scenario-catalogue.ts",
+            "scripts/raw-swarm/scenario-stage-plan.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [130, 139],
+          "sourceSha256": "f8f5ef753c3f9f32086291899fb9236f186e251483c782cabf45bb2c0ac0177f",
+          "classification": "irreducible-judgment",
+          "concept": "Prescription continuum, synthetic content policy and no scenario DSL",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [141, 149],
+          "sourceSha256": "b4c5b3b3860b0c8af9739c6063d1f8d6d87551c74a30620ac42804556fa213ba",
+          "classification": "irreducible-judgment",
+          "concept": "Mechanical relevance and player tactical autonomy",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [151, 170],
+          "sourceSha256": "230e50da63ede3826690753785598ecdcf968542f97742b7edf1e36429c5162d",
+          "classification": "restates-code",
+          "concept": "Five composite dimensions and structured review outcomes",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/generate-scenario.ts",
+            "scripts/raw-swarm/review-contract.ts",
+            "scripts/raw-swarm/review-invocation-evidence.ts",
+            "scripts/raw-swarm/review-output-validation.ts",
+            "scripts/raw-swarm/review-read-validation.ts",
+            "scripts/raw-swarm/scenario-campaign.ts",
+            "scripts/raw-swarm/scenario-catalogue.ts",
+            "scripts/raw-swarm/scenario-stage-plan.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [172, 181],
+          "sourceSha256": "812805150ac32ad7dc1a473191adc120e2ee2f18ffd11b517558c73d4303d0d2",
+          "classification": "restates-code",
+          "concept": "Model and reasoning profile selection",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/generate-scenario.ts",
+            "scripts/raw-swarm/model-telemetry.ts",
+            "scripts/raw-swarm/performance-comparison.ts",
+            "scripts/raw-swarm/review-invocation-evidence.ts",
+            "scripts/raw-swarm/scenario-campaign.ts",
+            "scripts/raw-swarm/scenario-catalogue.ts",
+            "scripts/raw-swarm/scenario-stage-plan.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [183, 190],
+          "sourceSha256": "fc147169b3625e6df805e9e484cae782f8c3d9588252b832316a9d4314e82ee8",
+          "classification": "restates-code",
+          "concept": "First party model event and invocation hash ledgers",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/model-telemetry.ts",
+            "scripts/raw-swarm/performance-comparison.ts",
+            "scripts/raw-swarm/review-invocation-evidence.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [192, 200],
+          "sourceSha256": "a4045376e1b9662f5c574c5d63239d217e277b20f25ba6ff22328bdbcd879c7b",
+          "classification": "restates-code",
+          "concept": "Role capability context, public declarations and compiler-only cohort",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/sdk-player/authored-source-admission.ts",
+            "scripts/raw-swarm/sdk-player/consumer-distribution.ts",
+            "scripts/raw-swarm/sdk-player/declaration-cache.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [202, 209],
+          "sourceSha256": "1424d71cdcf18c533db397264f0acada907ce08eeaaae50de1197f89980bb862",
+          "classification": "restates-code",
+          "concept": "Distribution roots, exact manifest and size admission",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/sdk-player/authored-source-admission.ts",
+            "scripts/raw-swarm/sdk-player/consumer-distribution.ts",
+            "scripts/raw-swarm/sdk-player/declaration-cache.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [211, 220],
+          "sourceSha256": "b853bb671ccdebd5cd294f0a6d263fc2692395f04760ce6d6c55d3d064edb7ce",
+          "classification": "restates-code",
+          "concept": "Immutable declaration cache and independent destination copies",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/sdk-player/authored-source-admission.ts",
+            "scripts/raw-swarm/sdk-player/consumer-distribution.ts",
+            "scripts/raw-swarm/sdk-player/declaration-cache.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [222, 232],
+          "sourceSha256": "08190ddfc0f7b3f15229dade2b96408bc041030985cd8f581a1e0871fa33da31",
+          "classification": "restates-code",
+          "concept": "Compiler discovery, failed probes and request identity",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/sdk-player/authored-source-admission.ts",
+            "scripts/raw-swarm/sdk-player/consumer-distribution.ts",
+            "scripts/raw-swarm/sdk-player/declaration-cache.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [234, 245],
+          "sourceSha256": "a06532a28f7937273deb4537d58be4824412d4826c4f38cfd6603243ccd26529",
+          "classification": "restates-code",
+          "concept": "Filesystem transaction witnessing and bounded stable-read retries",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/sdk-player/authored-source-admission.ts",
+            "scripts/raw-swarm/sdk-player/consumer-distribution.ts",
+            "scripts/raw-swarm/sdk-player/declaration-cache.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [247, 270],
+          "sourceSha256": "f0fd6dc4a9024d6d22f1a8962d245da388416f83c457ca71f7cc96d8307b7149",
+          "classification": "restates-code",
+          "concept": "Native and strict compiler cohorts, module edges and ambient declaration admission",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/sdk-player/authored-source-admission.ts",
+            "scripts/raw-swarm/sdk-player/consumer-distribution.ts",
+            "scripts/raw-swarm/sdk-player/declaration-cache.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [272, 288],
+          "sourceSha256": "322910dab5b5dafc007e22bac0a8166957891e28c57e6d12a6430062c8f3d6be",
+          "classification": "restates-code",
+          "concept": "Current commandless review and explicit historical context profile",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/review-contract.ts",
+            "scripts/raw-swarm/review-invocation-evidence.ts",
+            "scripts/raw-swarm/review-output-validation.ts",
+            "scripts/raw-swarm/review-read-validation.ts",
+            "scripts/raw-swarm/sdk-player/authored-source-admission.ts",
+            "scripts/raw-swarm/sdk-player/consumer-distribution.ts",
+            "scripts/raw-swarm/sdk-player/declaration-cache.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [290, 297],
+          "sourceSha256": "ea5d61e111610c552d7baa2a31e1301c74782db8286690b9a8f5a244982ea877",
+          "classification": "irreducible-judgment",
+          "concept": "Interpreting intentional unsupported-capability experiments",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [299, 302],
+          "sourceSha256": "b503453c4ec645b17eec1cf563fa5de393a4b214b261c9051c9a4c33a7dd688a",
+          "classification": "mechanically-enforceable",
+          "concept": "Public scenario and private opposing-controller briefs proposal",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "The proposal has a mechanically testable shape, but no current implementation owner is asserted. This audit retires its unearned instructional text; separately tracked product/acceptance obligations remain open with their existing owners.",
+          "engineeringDisposition": "Unimplemented workflow proposal retired from this manual; no implementation, enforcement or cancellation of an independent delivery obligation claimed."
+        },
+        {
+          "sourceLines": [304, 314],
+          "sourceSha256": "fd98b3fd6144bf81b61410cc0e908ec8e054520cde982cc78c87e7acfb7937f3",
+          "classification": "restates-code",
+          "concept": "Typed campaign JSON fields and executable scenario admission",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/generate-scenario.ts",
+            "scripts/raw-swarm/scenario-campaign.ts",
+            "scripts/raw-swarm/scenario-catalogue.ts",
+            "scripts/raw-swarm/scenario-stage-plan.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [316, 322],
+          "sourceSha256": "4d55186a49c9f2d7811d616073f60bbc78f157df0833d04d19674f9d9c331f57",
+          "classification": "restates-code",
+          "concept": "Campaign CLI arguments",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "package.json",
+            "scripts/raw-swarm/generate-scenario.ts",
+            "scripts/raw-swarm/lane-classification.cjs",
+            "scripts/raw-swarm/run-deterministic-check.cjs",
+            "scripts/raw-swarm/run-model-backed.mjs",
+            "scripts/raw-swarm/scenario-campaign.ts",
+            "scripts/raw-swarm/scenario-catalogue.ts",
+            "scripts/raw-swarm/scenario-stage-plan.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [324, 346],
+          "sourceSha256": "a063315bd0ee4edf72cf12f1af273ea6255c5b00fb281d724dc3e1a470cc4d8b",
+          "classification": "restates-code",
+          "concept": "Immutable scenario and evidence identities, bounds and review rejection",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/generate-scenario.ts",
+            "scripts/raw-swarm/scenario-campaign.ts",
+            "scripts/raw-swarm/scenario-catalogue.ts",
+            "scripts/raw-swarm/scenario-stage-plan.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [348, 359],
+          "sourceSha256": "298e0373e58c0c8c81953f8d769c29449793af868563ed2635b63410f6190e3c",
+          "classification": "restates-code",
+          "concept": "Typed candidate stage facts and source-bound preplanning",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/generate-scenario.ts",
+            "scripts/raw-swarm/scenario-campaign.ts",
+            "scripts/raw-swarm/scenario-catalogue.ts",
+            "scripts/raw-swarm/scenario-stage-plan.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [361, 366],
+          "sourceSha256": "1caf0a41b46db7b793cdb447daa1ddfc4cb10ed770f035d45d6c32bc6c4e018f",
+          "classification": "restates-code",
+          "concept": "Controlled review replay uses exact retained prompt and schema",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/generate-scenario.ts",
+            "scripts/raw-swarm/model-telemetry.ts",
+            "scripts/raw-swarm/performance-comparison.ts",
+            "scripts/raw-swarm/review-invocation-evidence.ts",
+            "scripts/raw-swarm/scenario-campaign.ts",
+            "scripts/raw-swarm/scenario-catalogue.ts",
+            "scripts/raw-swarm/scenario-stage-plan.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [368, 374],
+          "sourceSha256": "249c2263c15442c8605dd59c95e18f1c32d9ca08146c524f8587e69e5d447d2a",
+          "classification": "restates-code",
+          "concept": "Scenario review replay CLI arguments",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "package.json",
+            "scripts/raw-swarm/generate-scenario.ts",
+            "scripts/raw-swarm/lane-classification.cjs",
+            "scripts/raw-swarm/run-deterministic-check.cjs",
+            "scripts/raw-swarm/run-model-backed.mjs",
+            "scripts/raw-swarm/scenario-campaign.ts",
+            "scripts/raw-swarm/scenario-catalogue.ts",
+            "scripts/raw-swarm/scenario-stage-plan.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [376, 380],
+          "sourceSha256": "8ee6faf270aa7afea937f56c5d194124d368307db88c618f2f5ed9467627ad6a",
+          "classification": "restates-code",
+          "concept": "Final review envelope and provenance binding",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/generate-scenario.ts",
+            "scripts/raw-swarm/scenario-campaign.ts",
+            "scripts/raw-swarm/scenario-catalogue.ts",
+            "scripts/raw-swarm/scenario-stage-plan.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [382, 394],
+          "sourceSha256": "7431ffda5c81e5e5f322559a0bb845e05e69465ed8018c5d64aeda87692ebc9f",
+          "classification": "restates-code",
+          "concept": "Implemented character, neutral setup and controller setup stages",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/player-continuation-evidence.ts",
+            "scripts/raw-swarm/run-sdk-player.ts",
+            "scripts/raw-swarm/sdk-player-execution.ts",
+            "scripts/raw-swarm/sdk-player/supervisor-cli.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [396, 397],
+          "sourceSha256": "3779ba680ea37a89b057b269b59fd9651632a0904afe5a0a1224823ecf3a8acc",
+          "classification": "restates-code",
+          "concept": "Scenario shell assignment",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "package.json",
+            "scripts/raw-swarm/lane-classification.cjs",
+            "scripts/raw-swarm/run-deterministic-check.cjs",
+            "scripts/raw-swarm/run-model-backed.mjs"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [399, 400],
+          "sourceSha256": "4ceccc713693967895660fbf4a0c9b27dc0cc59f1e3cb49829b0d5bc35ef2dc1",
+          "classification": "restates-code",
+          "concept": "Character authoring CLI",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "package.json",
+            "scripts/raw-swarm/lane-classification.cjs",
+            "scripts/raw-swarm/player-continuation-evidence.ts",
+            "scripts/raw-swarm/run-deterministic-check.cjs",
+            "scripts/raw-swarm/run-model-backed.mjs",
+            "scripts/raw-swarm/run-sdk-player.ts",
+            "scripts/raw-swarm/sdk-player-execution.ts",
+            "scripts/raw-swarm/sdk-player/supervisor-cli.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [402, 403],
+          "sourceSha256": "242a322511ecefcc16f9f8026e7d993b3fbdf3d42d88b8e071af33c12e8b6552",
+          "classification": "irreducible-judgment",
+          "concept": "Human commit ordering and obstruction inspection",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [405, 406],
+          "sourceSha256": "0c75298fbeecc675f5845eb22a3c287d4f85b7f6819b8d2a1b15af1a49eb234d",
+          "classification": "restates-code",
+          "concept": "Setup authoring CLI",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "package.json",
+            "scripts/raw-swarm/lane-classification.cjs",
+            "scripts/raw-swarm/player-continuation-evidence.ts",
+            "scripts/raw-swarm/run-deterministic-check.cjs",
+            "scripts/raw-swarm/run-model-backed.mjs",
+            "scripts/raw-swarm/run-sdk-player.ts",
+            "scripts/raw-swarm/sdk-player-execution.ts",
+            "scripts/raw-swarm/sdk-player/supervisor-cli.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [408, 410],
+          "sourceSha256": "8f5e29c16a45dc0d3c626a06a3a7ed10231ca8788740a9a9b59b1ced3318b3c2",
+          "classification": "irreducible-judgment",
+          "concept": "Human commit and recording sequence",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [412, 424],
+          "sourceSha256": "4d559b3f0b79b33686034ef37312113bbbde0897c32c3596f370b886fcacf023",
+          "classification": "restates-code",
+          "concept": "Typed authoring inputs, public capability context and scratch admission",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/player-continuation-evidence.ts",
+            "scripts/raw-swarm/run-sdk-player.ts",
+            "scripts/raw-swarm/sdk-player-execution.ts",
+            "scripts/raw-swarm/sdk-player/authored-source-admission.ts",
+            "scripts/raw-swarm/sdk-player/consumer-distribution.ts",
+            "scripts/raw-swarm/sdk-player/declaration-cache.ts",
+            "scripts/raw-swarm/sdk-player/supervisor-cli.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [428, 433],
+          "sourceSha256": "d27275ca8d5bd3f2f85971860bdbe8e8b330605090b9bcdd3b8a5193c670f7cb",
+          "classification": "restates-code",
+          "concept": "Public consumer API and narrowed execution inputs",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/player-continuation-evidence.ts",
+            "scripts/raw-swarm/run-sdk-player.ts",
+            "scripts/raw-swarm/sdk-player-execution.ts",
+            "scripts/raw-swarm/sdk-player/authored-source-admission.ts",
+            "scripts/raw-swarm/sdk-player/consumer-distribution.ts",
+            "scripts/raw-swarm/sdk-player/declaration-cache.ts",
+            "scripts/raw-swarm/sdk-player/supervisor-cli.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [435, 441],
+          "sourceSha256": "422f8d7a755e5db0f6c4c5e58e9e8b2249cd63ef8dc409ef86ef7ca0a2a369e6",
+          "classification": "mechanically-enforceable",
+          "concept": "Multiple-controller ownership map and execution topology proposal",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "The proposal has a mechanically testable shape, but no current implementation owner is asserted. This audit retires its unearned instructional text; separately tracked product/acceptance obligations remain open with their existing owners.",
+          "engineeringDisposition": "Unimplemented workflow proposal retired from this manual; no implementation, enforcement or cancellation of an independent delivery obligation claimed."
+        },
+        {
+          "sourceLines": [443, 455],
+          "sourceSha256": "ef3ed203ffa5a43690d08676fe05dda64194dd724b91958ab6feb6491eaa3cbe",
+          "classification": "restates-code",
+          "concept": "Current supervisor owns process, append-only program and observations",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/player-continuation-evidence.ts",
+            "scripts/raw-swarm/run-sdk-player.ts",
+            "scripts/raw-swarm/sdk-player-execution.ts",
+            "scripts/raw-swarm/sdk-player/supervisor-cli.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [457, 459],
+          "sourceSha256": "7198508ee04c8138a5aee876ecb2d7787c00b82937d3829b56620d3531f66ef8",
+          "classification": "mechanically-enforceable",
+          "concept": "Unimplemented decision-owner routing and controller obstruction proposal",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "The proposal has a mechanically testable shape, but no current implementation owner is asserted. This audit retires its unearned instructional text; separately tracked product/acceptance obligations remain open with their existing owners.",
+          "engineeringDisposition": "Unimplemented workflow proposal retired from this manual; no implementation, enforcement or cancellation of an independent delivery obligation claimed."
+        },
+        {
+          "sourceLines": [461, 471],
+          "sourceSha256": "2566b6301866b54a2216cb27675680609cc7c01b80490777ae097f6383985e04",
+          "classification": "restates-code",
+          "concept": "One model invocation, observation hashes and 128 continuation bound",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/player-continuation-evidence.ts",
+            "scripts/raw-swarm/run-sdk-player.ts",
+            "scripts/raw-swarm/sdk-player-execution.ts",
+            "scripts/raw-swarm/sdk-player/player-turn-projection.ts",
+            "scripts/raw-swarm/sdk-player/sdk-audit.ts",
+            "scripts/raw-swarm/sdk-player/sdk-review-packet.ts",
+            "scripts/raw-swarm/sdk-player/supervisor-cli.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [473, 476],
+          "sourceSha256": "304a1ae0cec8fefc632de1578036085c7aed46c10afb4a847043930ce9f7dd2b",
+          "classification": "restates-code",
+          "concept": "Frozen failed continuation and next-continuation recovery",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/player-continuation-evidence.ts",
+            "scripts/raw-swarm/replay-sdk-player.ts",
+            "scripts/raw-swarm/run-sdk-player.ts",
+            "scripts/raw-swarm/sdk-player-execution.ts",
+            "scripts/raw-swarm/sdk-player/sdk-replay-result.ts",
+            "scripts/raw-swarm/sdk-player/sdk-transcript.ts",
+            "scripts/raw-swarm/sdk-player/supervisor-cli.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [478, 484],
+          "sourceSha256": "6ea170eb9a97cbcc13aafdd339156c6749c9bae5c574a03b0318c8094f15acff",
+          "classification": "restates-code",
+          "concept": "Typed continuation callback and current session handoff",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/player-continuation-evidence.ts",
+            "scripts/raw-swarm/run-sdk-player.ts",
+            "scripts/raw-swarm/sdk-player-execution.ts",
+            "scripts/raw-swarm/sdk-player/supervisor-cli.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [486, 496],
+          "sourceSha256": "a480b586ccccc969dfa8233d73ecf79abb00b613ffe006be91a85763a073d944",
+          "classification": "restates-code",
+          "concept": "Append-only prefix and canonical call replay",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/player-continuation-evidence.ts",
+            "scripts/raw-swarm/replay-sdk-player.ts",
+            "scripts/raw-swarm/run-sdk-player.ts",
+            "scripts/raw-swarm/sdk-player-execution.ts",
+            "scripts/raw-swarm/sdk-player/sdk-replay-result.ts",
+            "scripts/raw-swarm/sdk-player/sdk-transcript.ts",
+            "scripts/raw-swarm/sdk-player/supervisor-cli.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [498, 507],
+          "sourceSha256": "e7d0c75b16fd24df52630f662e1f485d2809a9e48ad2b1bd71012a5c8c688162",
+          "classification": "irreducible-judgment",
+          "concept": "Choosing coherent continuation checkpoints and tactical fork intent",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [509, 510],
+          "sourceSha256": "72b5ed826384b5134b84aaaba403e9f3834c680079dc358c0d9206735e312133",
+          "classification": "irreducible-judgment",
+          "concept": "Optional MCP parity lane and primary SDK intent",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [514, 523],
+          "sourceSha256": "3f23acccdaec8b36d210a6cdf29e1a70f7f7866a394454cb9441375cc0e11305",
+          "classification": "restates-code",
+          "concept": "Tracer admission and typed character/setup obstruction",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/generate-scenario.ts",
+            "scripts/raw-swarm/player-continuation-evidence.ts",
+            "scripts/raw-swarm/run-sdk-player.ts",
+            "scripts/raw-swarm/scenario-campaign.ts",
+            "scripts/raw-swarm/scenario-catalogue.ts",
+            "scripts/raw-swarm/scenario-stage-plan.ts",
+            "scripts/raw-swarm/sdk-player-execution.ts",
+            "scripts/raw-swarm/sdk-player/supervisor-cli.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [525, 529],
+          "sourceSha256": "a3e23c2a3f37de628a7c1fce03aa296ab373f1baf05706a0f38d30f37e69e815",
+          "classification": "restates-code",
+          "concept": "External consumer scratch input inventory",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/player-continuation-evidence.ts",
+            "scripts/raw-swarm/run-sdk-player.ts",
+            "scripts/raw-swarm/sdk-player-execution.ts",
+            "scripts/raw-swarm/sdk-player/authored-source-admission.ts",
+            "scripts/raw-swarm/sdk-player/consumer-distribution.ts",
+            "scripts/raw-swarm/sdk-player/declaration-cache.ts",
+            "scripts/raw-swarm/sdk-player/supervisor-cli.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [531, 541],
+          "sourceSha256": "25b7386540d245f007030543c6fb525bb58d2976850d4d82fec5697855162c8c",
+          "classification": "restates-code",
+          "concept": "Current SDK supervisor, exact frozen distribution and compile boundary",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/player-continuation-evidence.ts",
+            "scripts/raw-swarm/run-sdk-player.ts",
+            "scripts/raw-swarm/sdk-player-execution.ts",
+            "scripts/raw-swarm/sdk-player/authored-source-admission.ts",
+            "scripts/raw-swarm/sdk-player/consumer-distribution.ts",
+            "scripts/raw-swarm/sdk-player/declaration-cache.ts",
+            "scripts/raw-swarm/sdk-player/supervisor-cli.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [543, 550],
+          "sourceSha256": "24c48c69193efefed3a8d8378429d804922b7b92a7bb953883ec9d10b80b99a9",
+          "classification": "restates-code",
+          "concept": "Character/setup source and projection hash admission",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/player-continuation-evidence.ts",
+            "scripts/raw-swarm/run-sdk-player.ts",
+            "scripts/raw-swarm/sdk-player-execution.ts",
+            "scripts/raw-swarm/sdk-player/supervisor-cli.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [552, 556],
+          "sourceSha256": "f935763a207fa4da75a19d87a996d51972f099f5880371df9d0428e88451a815",
+          "classification": "restates-code",
+          "concept": "Call-free authoring/setup obstruction artifacts",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/player-continuation-evidence.ts",
+            "scripts/raw-swarm/run-sdk-player.ts",
+            "scripts/raw-swarm/sdk-player-execution.ts",
+            "scripts/raw-swarm/sdk-player/supervisor-cli.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [558, 579],
+          "sourceSha256": "68a3c1d9641a047fe38dbe71e4c48db9ed59d1bd523cffdeddbb2e4fa435c1be",
+          "classification": "restates-code",
+          "concept": "Session cursor, JSON boundary, frozen prefix and concluded result shape",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/player-continuation-evidence.ts",
+            "scripts/raw-swarm/replay-sdk-player.ts",
+            "scripts/raw-swarm/run-sdk-player.ts",
+            "scripts/raw-swarm/sdk-player-execution.ts",
+            "scripts/raw-swarm/sdk-player/sdk-replay-result.ts",
+            "scripts/raw-swarm/sdk-player/sdk-transcript.ts",
+            "scripts/raw-swarm/sdk-player/supervisor-cli.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [581, 588],
+          "sourceSha256": "a760811d1debc754afa626bde7e077bba5e1e58cc598cce913058298e5115203",
+          "classification": "restates-code",
+          "concept": "Size-capped audit projection and exact sequence extraction",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/sdk-player/player-turn-projection.ts",
+            "scripts/raw-swarm/sdk-player/sdk-audit.ts",
+            "scripts/raw-swarm/sdk-player/sdk-review-packet.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [672, 681],
+          "sourceSha256": "4c58629c4d115692d57bdb99bd0d68f1dd76b1782438591fd6726ec79ba8d046",
+          "classification": "restates-code",
+          "concept": "Typed measurement assembly descriptor and phase event authorities",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/model-telemetry.ts",
+            "scripts/raw-swarm/performance-comparison.ts",
+            "scripts/raw-swarm/review-invocation-evidence.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [683, 688],
+          "sourceSha256": "118d65f5c072801f379d75b010d01788451a949dd945fbbb1c95cdebe34f5f76",
+          "classification": "restates-code",
+          "concept": "Bound current measurement versions and legacy-unbound discrimination",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/model-telemetry.ts",
+            "scripts/raw-swarm/performance-comparison.ts",
+            "scripts/raw-swarm/review-invocation-evidence.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [690, 693],
+          "sourceSha256": "fef40f88c83568fbab995f44612d4a50be4f26d1f2f8af6cfc70e5b2c3563614",
+          "classification": "restates-code",
+          "concept": "Assemble CLI",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/model-telemetry.ts",
+            "scripts/raw-swarm/performance-comparison.ts",
+            "scripts/raw-swarm/review-invocation-evidence.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [695, 699],
+          "sourceSha256": "0b001d00df62592955912be933de8c95caecea64de390291c987fa38e4606d67",
+          "classification": "restates-code",
+          "concept": "Complete comparison CLI",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/model-telemetry.ts",
+            "scripts/raw-swarm/performance-comparison.ts",
+            "scripts/raw-swarm/review-invocation-evidence.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [701, 707],
+          "sourceSha256": "96f3bf9ea799e82a13a9b949949111ad17b324b5b0287b4a16568f58c4ce8443",
+          "classification": "restates-code",
+          "concept": "Malformed ledger, omitted authority and identity mismatch rejection",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/model-telemetry.ts",
+            "scripts/raw-swarm/performance-comparison.ts",
+            "scripts/raw-swarm/review-invocation-evidence.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [709, 709],
+          "sourceSha256": "3201a6629e4b664798d4f7dbc0c6d933d0a0533bbe234be1e7e659354180d197",
+          "classification": "restates-code",
+          "concept": "Clean revision and immutable output admission",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/player-continuation-evidence.ts",
+            "scripts/raw-swarm/run-sdk-player.ts",
+            "scripts/raw-swarm/sdk-player-execution.ts",
+            "scripts/raw-swarm/sdk-player/supervisor-cli.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [711, 716],
+          "sourceSha256": "28e270427ff08523f1adf562f5dd5f055f91c2fd57f6225e365eb8553113930a",
+          "classification": "restates-code",
+          "concept": "Scenario, execution and evidence identity CLI values",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "package.json",
+            "scripts/raw-swarm/lane-classification.cjs",
+            "scripts/raw-swarm/run-deterministic-check.cjs",
+            "scripts/raw-swarm/run-model-backed.mjs"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [718, 719],
+          "sourceSha256": "bbbd2cff197a58c09364c02ccd278e6d9def460a1444aa3cb54e4022d9dbf025",
+          "classification": "restates-code",
+          "concept": "SDK player CLI",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "package.json",
+            "scripts/raw-swarm/lane-classification.cjs",
+            "scripts/raw-swarm/player-continuation-evidence.ts",
+            "scripts/raw-swarm/run-deterministic-check.cjs",
+            "scripts/raw-swarm/run-model-backed.mjs",
+            "scripts/raw-swarm/run-sdk-player.ts",
+            "scripts/raw-swarm/sdk-player-execution.ts",
+            "scripts/raw-swarm/sdk-player/supervisor-cli.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [721, 726],
+          "sourceSha256": "c37563ecd1653f15494abbb2a40c08748ff73d10d3a2e7ae78aa5d8cf2b8abbe",
+          "classification": "restates-code",
+          "concept": "Explicit filesystem fallback diagnostic CLI",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "package.json",
+            "scripts/raw-swarm/lane-classification.cjs",
+            "scripts/raw-swarm/player-continuation-evidence.ts",
+            "scripts/raw-swarm/run-deterministic-check.cjs",
+            "scripts/raw-swarm/run-model-backed.mjs",
+            "scripts/raw-swarm/run-sdk-player.ts",
+            "scripts/raw-swarm/sdk-player-execution.ts",
+            "scripts/raw-swarm/sdk-player/supervisor-cli.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [728, 733],
+          "sourceSha256": "40593f0dd5d4a78245a4959f3c8935288301d2c75825748068c6172b99cde194",
+          "classification": "restates-code",
+          "concept": "Independent execution/evidence identity CLI",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "package.json",
+            "scripts/raw-swarm/lane-classification.cjs",
+            "scripts/raw-swarm/player-continuation-evidence.ts",
+            "scripts/raw-swarm/run-deterministic-check.cjs",
+            "scripts/raw-swarm/run-model-backed.mjs",
+            "scripts/raw-swarm/run-sdk-player.ts",
+            "scripts/raw-swarm/sdk-player-execution.ts",
+            "scripts/raw-swarm/sdk-player/supervisor-cli.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [735, 736],
+          "sourceSha256": "347a449581f7ff1dda396a4ac426a9d916248a3eb86d8c2388a02126022b9aaf",
+          "classification": "restates-code",
+          "concept": "SDK replay CLI",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/replay-sdk-player.ts",
+            "scripts/raw-swarm/sdk-player/sdk-replay-result.ts",
+            "scripts/raw-swarm/sdk-player/sdk-transcript.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [738, 740],
+          "sourceSha256": "83eada27b8469ebceb45baabfa09f41b5145ce8debd4fed7b0e8b7e1eddbeaea",
+          "classification": "restates-code",
+          "concept": "Replay certificate, transcript hashes and exact matched call count",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/replay-sdk-player.ts",
+            "scripts/raw-swarm/sdk-player/sdk-replay-result.ts",
+            "scripts/raw-swarm/sdk-player/sdk-transcript.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [742, 745],
+          "sourceSha256": "0d21cd6c3bbc5bb16555fac603d2eefb2a92c6614643215ec3740eb77a2e478c",
+          "classification": "restates-code",
+          "concept": "Ingest CLI",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/artifact-index.ts",
+            "scripts/raw-swarm/findings-audit.ts",
+            "scripts/raw-swarm/report.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [749, 759],
+          "sourceSha256": "8c644497ebd1ac782d8e243ac6c37c37ab8e76b9081034ab76833ecad3b1ca76",
+          "classification": "restates-code",
+          "concept": "Checkpoint/final findings projections and immutable hash authorities",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/artifact-index.ts",
+            "scripts/raw-swarm/findings-audit.ts",
+            "scripts/raw-swarm/report.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [761, 767],
+          "sourceSha256": "c6f2e30660f8c9435101c7c1ee1773da2f2525a868595ca24a8b449dac47d231",
+          "classification": "restates-code",
+          "concept": "Post-play review CLI",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "package.json",
+            "scripts/raw-swarm/lane-classification.cjs",
+            "scripts/raw-swarm/review-contract.ts",
+            "scripts/raw-swarm/review-invocation-evidence.ts",
+            "scripts/raw-swarm/review-output-validation.ts",
+            "scripts/raw-swarm/review-read-validation.ts",
+            "scripts/raw-swarm/run-deterministic-check.cjs",
+            "scripts/raw-swarm/run-model-backed.mjs"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [769, 771],
+          "sourceSha256": "15663319eff78c88125e8750c73ceca913655963c6067406684c2c6481def56e",
+          "classification": "restates-code",
+          "concept": "Review import CLI",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/artifact-index.ts",
+            "scripts/raw-swarm/findings-audit.ts",
+            "scripts/raw-swarm/report.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [773, 779],
+          "sourceSha256": "9ff8081d16fdc7f92e6e731f385ce109c8c387ed0e535c0561b6a22ce7aa8c70",
+          "classification": "restates-code",
+          "concept": "Issue fingerprint listing and linking CLI",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/artifact-index.ts",
+            "scripts/raw-swarm/findings-audit.ts",
+            "scripts/raw-swarm/report.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [781, 789],
+          "sourceSha256": "1135c821d263db956826f553063348467ab43ebfd42849fbe11a91e80264bd8b",
+          "classification": "restates-code",
+          "concept": "Findings finalization CLI",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/artifact-index.ts",
+            "scripts/raw-swarm/findings-audit.ts",
+            "scripts/raw-swarm/report.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [791, 795],
+          "sourceSha256": "6dd2573e08079a8b2f7f50567aff6acc4f2aff9f9f66fc2451177552f82136df",
+          "classification": "restates-code",
+          "concept": "Findings audit CLI",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/artifact-index.ts",
+            "scripts/raw-swarm/findings-audit.ts",
+            "scripts/raw-swarm/report.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [797, 822],
+          "sourceSha256": "6bc2eaaa9abef718a7c180046c40945372a50689f7ede9ffb0e49600c978d41e",
+          "classification": "restates-code",
+          "concept": "Milestone/final envelope identity, replay binding and invocation phase admission",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/generate-scenario.ts",
+            "scripts/raw-swarm/model-telemetry.ts",
+            "scripts/raw-swarm/performance-comparison.ts",
+            "scripts/raw-swarm/review-contract.ts",
+            "scripts/raw-swarm/review-invocation-evidence.ts",
+            "scripts/raw-swarm/review-output-validation.ts",
+            "scripts/raw-swarm/review-read-validation.ts",
+            "scripts/raw-swarm/scenario-campaign.ts",
+            "scripts/raw-swarm/scenario-catalogue.ts",
+            "scripts/raw-swarm/scenario-stage-plan.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [824, 834],
+          "sourceSha256": "ce825fffee9a27b7501bf9ddb5458a57e5ec1cbe0229c03e953858e48fc643ee",
+          "classification": "restates-code",
+          "concept": "Findings categories, metadata-only index and portable authorities",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/artifact-index.ts",
+            "scripts/raw-swarm/findings-audit.ts",
+            "scripts/raw-swarm/report.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [836, 842],
+          "sourceSha256": "4d67b7f89e3aa3a56c5f797dd8f0d1c82eee849bb278566179093aef6ef9941e",
+          "classification": "restates-code",
+          "concept": "Transcript-free generation projection and campaign index",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/artifact-index.ts",
+            "scripts/raw-swarm/findings-audit.ts",
+            "scripts/raw-swarm/generate-scenario.ts",
+            "scripts/raw-swarm/report.ts",
+            "scripts/raw-swarm/scenario-campaign.ts",
+            "scripts/raw-swarm/scenario-catalogue.ts",
+            "scripts/raw-swarm/scenario-stage-plan.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [844, 847],
+          "sourceSha256": "953d695bb9a3838d36fadfebd631e6c865051a197dd172f84da1be8219929153",
+          "classification": "restates-code",
+          "concept": "Generation findings CLI",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/artifact-index.ts",
+            "scripts/raw-swarm/findings-audit.ts",
+            "scripts/raw-swarm/report.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [849, 852],
+          "sourceSha256": "fba9dcdc88819ead883a21daba0c5e75a3435d1468ac2d69413fcd98b348404c",
+          "classification": "restates-code",
+          "concept": "Generation audit CLI",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/artifact-index.ts",
+            "scripts/raw-swarm/findings-audit.ts",
+            "scripts/raw-swarm/report.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [854, 858],
+          "sourceSha256": "c3724e434c19984b8695d7491cf470d622fbe845a4279478ffe42a3b56ddc2ae",
+          "classification": "restates-code",
+          "concept": "Index schema version mismatch and explicit rebuild",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/artifact-index.ts",
+            "scripts/raw-swarm/findings-audit.ts",
+            "scripts/raw-swarm/report.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [860, 869],
+          "sourceSha256": "623c18f367e522b0053ba3f3f3717d42d7c197de0f0b41d5b5c7e5e56b9759d5",
+          "classification": "restates-code",
+          "concept": "Bounded review packet and exact source identity",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/review-contract.ts",
+            "scripts/raw-swarm/review-invocation-evidence.ts",
+            "scripts/raw-swarm/review-output-validation.ts",
+            "scripts/raw-swarm/review-read-validation.ts",
+            "scripts/raw-swarm/sdk-player/player-turn-projection.ts",
+            "scripts/raw-swarm/sdk-player/sdk-audit.ts",
+            "scripts/raw-swarm/sdk-player/sdk-review-packet.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [871, 875],
+          "sourceSha256": "b88245631efcad0642293df023ce495a244e08b1f5d8aa03a11595dbc606dd0e",
+          "classification": "irreducible-judgment",
+          "concept": "Generic entity naming policy and stale root instruction reference",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [877, 878],
+          "sourceSha256": "f98b047604e5ce88a8757a9c7afa7e04a532c9772799c180c8fe0b65c4688596",
+          "classification": "restates-code",
+          "concept": "Named-sequence extraction entrypoint",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/sdk-player/player-turn-projection.ts",
+            "scripts/raw-swarm/sdk-player/sdk-audit.ts",
+            "scripts/raw-swarm/sdk-player/sdk-review-packet.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [880, 884],
+          "sourceSha256": "8514c80d92eacaaead2afaa4456a7d32861b2635d58641290983232dec9edf44",
+          "classification": "restates-code",
+          "concept": "Sequence extraction CLI",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/sdk-player/player-turn-projection.ts",
+            "scripts/raw-swarm/sdk-player/sdk-audit.ts",
+            "scripts/raw-swarm/sdk-player/sdk-review-packet.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [886, 891],
+          "sourceSha256": "c82ce1d9d30e2f55d820cbce2cf0d54ae1792fca80c68741ca8fcd8aefee3cc4",
+          "classification": "restates-code",
+          "concept": "Relocated hash-linked export extraction CLI",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/artifact-index.ts",
+            "scripts/raw-swarm/findings-audit.ts",
+            "scripts/raw-swarm/report.ts",
+            "scripts/raw-swarm/sdk-player/player-turn-projection.ts",
+            "scripts/raw-swarm/sdk-player/sdk-audit.ts",
+            "scripts/raw-swarm/sdk-player/sdk-review-packet.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [893, 897],
+          "sourceSha256": "f2d8ed4928bbe7ee1fd0a4dbe2d1ba42fbe4a2cea7948f349f1a58803ad56b28",
+          "classification": "restates-code",
+          "concept": "Drilldown CLI",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/artifact-index.ts",
+            "scripts/raw-swarm/findings-audit.ts",
+            "scripts/raw-swarm/report.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [899, 910],
+          "sourceSha256": "ddbdf67399ce5de5661805984f0d8a1cd84826199a8d019d58efd212ed5aff50",
+          "classification": "restates-code",
+          "concept": "Filesystem probe and explicit diagnostic fallback header",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/player-continuation-evidence.ts",
+            "scripts/raw-swarm/run-sdk-player.ts",
+            "scripts/raw-swarm/sdk-player-execution.ts",
+            "scripts/raw-swarm/sdk-player/authored-source-admission.ts",
+            "scripts/raw-swarm/sdk-player/consumer-distribution.ts",
+            "scripts/raw-swarm/sdk-player/declaration-cache.ts",
+            "scripts/raw-swarm/sdk-player/supervisor-cli.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [912, 921],
+          "sourceSha256": "edb7b8e37104c154960a8d1ddcb6cb402150ed3f4692cb1cf7bd52b882bbf9db",
+          "classification": "restates-code",
+          "concept": "Retained artifact sets and disposable scratch cleanup",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/player-continuation-evidence.ts",
+            "scripts/raw-swarm/replay-sdk-player.ts",
+            "scripts/raw-swarm/run-sdk-player.ts",
+            "scripts/raw-swarm/sdk-player-execution.ts",
+            "scripts/raw-swarm/sdk-player/sdk-replay-result.ts",
+            "scripts/raw-swarm/sdk-player/sdk-transcript.ts",
+            "scripts/raw-swarm/sdk-player/supervisor-cli.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [923, 923],
+          "sourceSha256": "2fc22506380a354a11a8c9255e8a25c8ef9e917e5a4ca88325b1d3e5d7e7e3e7",
+          "classification": "restates-code",
+          "concept": "Focused executable gate entrypoint",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "package.json",
+            "scripts/raw-swarm/lane-classification.cjs",
+            "scripts/raw-swarm/run-deterministic-check.cjs",
+            "scripts/raw-swarm/run-model-backed.mjs"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [925, 927],
+          "sourceSha256": "c6684ee91d2d4340e89168b282785c28033ae25e8d8a270a22aa8fa77f4d41f6",
+          "classification": "restates-code",
+          "concept": "Deterministic check command",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "package.json",
+            "scripts/raw-swarm/lane-classification.cjs",
+            "scripts/raw-swarm/run-deterministic-check.cjs",
+            "scripts/raw-swarm/run-model-backed.mjs"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [931, 933],
+          "sourceSha256": "e4cd0ceb20e32d7cc7271781c6642fd672268c67ed5d598fe262d59ff5794362",
+          "classification": "restates-code",
+          "concept": "Committed MCP prompt lookup and default output paths",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/battle-slice-server.ts",
+            "scripts/raw-swarm/mcp-recording-shim.ts",
+            "scripts/raw-swarm/replay-freeplay.ts",
+            "scripts/raw-swarm/run-freeplay.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [935, 937],
+          "sourceSha256": "aaa555d0b633a208d19b6ea9fea05a6dd9ad4ff47f22f739d345a8fd0d9c41e2",
+          "classification": "restates-code",
+          "concept": "MCP scenario assignment CLI",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/battle-slice-server.ts",
+            "scripts/raw-swarm/mcp-recording-shim.ts",
+            "scripts/raw-swarm/replay-freeplay.ts",
+            "scripts/raw-swarm/run-freeplay.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [939, 939],
+          "sourceSha256": "117a7c968ad11f843c1cab4de4d3ddfef817ef90fdc6b1b5291f864560e5d37e",
+          "classification": "restates-code",
+          "concept": "MCP freeplay CLI",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "package.json",
+            "scripts/raw-swarm/battle-slice-server.ts",
+            "scripts/raw-swarm/lane-classification.cjs",
+            "scripts/raw-swarm/mcp-recording-shim.ts",
+            "scripts/raw-swarm/replay-freeplay.ts",
+            "scripts/raw-swarm/run-deterministic-check.cjs",
+            "scripts/raw-swarm/run-freeplay.ts",
+            "scripts/raw-swarm/run-model-backed.mjs"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [941, 942],
+          "sourceSha256": "95498378002b9e4e2fd3852290fcfe3db5adf264072ae0eb5377a279917862d3",
+          "classification": "restates-code",
+          "concept": "MCP replay CLI",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/battle-slice-server.ts",
+            "scripts/raw-swarm/mcp-recording-shim.ts",
+            "scripts/raw-swarm/replay-freeplay.ts",
+            "scripts/raw-swarm/run-freeplay.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [944, 947],
+          "sourceSha256": "670744af363cc306f164dadef1506803a322634e696bd69c463bb97eaed5243d",
+          "classification": "restates-code",
+          "concept": "MCP ingest CLI",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/artifact-index.ts",
+            "scripts/raw-swarm/battle-slice-server.ts",
+            "scripts/raw-swarm/findings-audit.ts",
+            "scripts/raw-swarm/mcp-recording-shim.ts",
+            "scripts/raw-swarm/replay-freeplay.ts",
+            "scripts/raw-swarm/report.ts",
+            "scripts/raw-swarm/run-freeplay.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [949, 955],
+          "sourceSha256": "f51a80ff97ebaedc39e088627ecef2ec04471db2260cc2a12e9049357400c017",
+          "classification": "restates-code",
+          "concept": "Model configuration, revision checks, exact-call replay and output names",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/battle-slice-server.ts",
+            "scripts/raw-swarm/mcp-recording-shim.ts",
+            "scripts/raw-swarm/replay-freeplay.ts",
+            "scripts/raw-swarm/run-freeplay.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [957, 957],
+          "sourceSha256": "13010675619eabe0a45af91e991416b589acb5e13f66af19d0acef2eb20529a3",
+          "classification": "irreducible-judgment",
+          "concept": "Human adversarial review and import sequence",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [959, 964],
+          "sourceSha256": "ce159d389d77324ce7b26467c50858e073820d7f76a7d917a3802f3c594b4016",
+          "classification": "restates-code",
+          "concept": "Raw review CLI",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "package.json",
+            "scripts/raw-swarm/lane-classification.cjs",
+            "scripts/raw-swarm/review-contract.ts",
+            "scripts/raw-swarm/review-invocation-evidence.ts",
+            "scripts/raw-swarm/review-output-validation.ts",
+            "scripts/raw-swarm/review-read-validation.ts",
+            "scripts/raw-swarm/run-deterministic-check.cjs",
+            "scripts/raw-swarm/run-model-backed.mjs"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [966, 969],
+          "sourceSha256": "a7157c3a34f116dc9697853ccd0c44f0751e0a01af888781a519e7df2adb084e",
+          "classification": "restates-code",
+          "concept": "MCP review import CLI",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/artifact-index.ts",
+            "scripts/raw-swarm/findings-audit.ts",
+            "scripts/raw-swarm/report.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [971, 981],
+          "sourceSha256": "b07684ac0ca2b29bdf5563929615229a0366bacb9c160b47f7b25f329c797ff7",
+          "classification": "restates-code",
+          "concept": "Review identity, schema, fixed telemetry and closed read validation",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/review-contract.ts",
+            "scripts/raw-swarm/review-invocation-evidence.ts",
+            "scripts/raw-swarm/review-output-validation.ts",
+            "scripts/raw-swarm/review-read-validation.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [985, 989],
+          "sourceSha256": "92b5e1d15f25a126dfc870a5bc96ab216cb8222b3e40e8a42a5424fac0b63b5a",
+          "classification": "irreducible-judgment",
+          "concept": "MCP breadth is not the primary SDK delivery target",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [991, 992],
+          "sourceSha256": "6da6291333a7a41c97286f8390bb3dee18bee30b26a1382043b2732bf0bbdbae",
+          "classification": "irreducible-judgment",
+          "concept": "No additional scenario language design policy",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [994, 1008],
+          "sourceSha256": "ed20cf9cc7105f8f372d672565326ca83f956e7027c0d32de81cd2974cf68fb2",
+          "classification": "irreducible-judgment",
+          "concept": "Human prompt extension, execution, review and issue workflow",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [1010, 1013],
+          "sourceSha256": "0a95783772bd593a0a7912527caf9dc362c6c5c5708cd1ce28d94e36e800add7",
+          "classification": "irreducible-judgment",
+          "concept": "Prefer exploratory width over Cartesian prompt enumeration",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [1015, 1021],
+          "sourceSha256": "b174ccd8f5362925a14810ee9cc278c9d3f5d9c75cc82f5fc8c1c8e17c245e07",
+          "classification": "mechanically-enforceable",
+          "concept": "Future MCP character creation, spells and task feedback extensions",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "The proposal has a mechanically testable shape, but no current implementation owner is asserted. This audit retires its unearned instructional text; separately tracked product/acceptance obligations remain open with their existing owners.",
+          "engineeringDisposition": "Unimplemented workflow proposal retired from this manual; no implementation, enforcement or cancellation of an independent delivery obligation claimed."
+        },
+        {
+          "sourceLines": [1027, 1030],
+          "sourceSha256": "c5bd4c7944b323604cc50bfaa45441063e49a4193690c2dec48da644b70eff7f",
+          "classification": "restates-code",
+          "concept": "Newline MCP transcript shim direction and parseable message recording",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/battle-slice-server.ts",
+            "scripts/raw-swarm/mcp-recording-shim.ts",
+            "scripts/raw-swarm/replay-freeplay.ts",
+            "scripts/raw-swarm/run-freeplay.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [1032, 1038],
+          "sourceSha256": "9236be599a564c65b50b62f67fbc8638f7a9aa6190d04623137a4ae54226ae2d",
+          "classification": "restates-code",
+          "concept": "Exact call/response pairing, registry handles and replay identity",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/battle-slice-server.ts",
+            "scripts/raw-swarm/mcp-recording-shim.ts",
+            "scripts/raw-swarm/replay-freeplay.ts",
+            "scripts/raw-swarm/run-freeplay.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [1040, 1044],
+          "sourceSha256": "e239eff8eae17de0060230620a4a612dca44e2524c31b61c8b7588fc457d4af0",
+          "classification": "restates-code",
+          "concept": "MCP recording shim CLI",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/battle-slice-server.ts",
+            "scripts/raw-swarm/mcp-recording-shim.ts",
+            "scripts/raw-swarm/replay-freeplay.ts",
+            "scripts/raw-swarm/run-freeplay.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [1048, 1050],
+          "sourceSha256": "1697f09523338742cf138be862037e52611399444b0f55c13ed379a17a8653cd",
+          "classification": "restates-code",
+          "concept": "Canonical SDK subject and fill schemas",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/battle-slice-server.ts",
+            "scripts/raw-swarm/mcp-recording-shim.ts",
+            "scripts/raw-swarm/replay-freeplay.ts",
+            "scripts/raw-swarm/run-freeplay.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [1052, 1057],
+          "sourceSha256": "cd1b5bc60cddd0afd22769d3187d32a43053bcd4d7b121a981017b1d8da80af1",
+          "classification": "restates-code",
+          "concept": "Production subjectJson/fillJson wire decoding boundary",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/battle-slice-server.ts",
+            "scripts/raw-swarm/mcp-recording-shim.ts",
+            "scripts/raw-swarm/replay-freeplay.ts",
+            "scripts/raw-swarm/run-freeplay.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [1059, 1064],
+          "sourceSha256": "506f8d0b61b05891118dfe295d2c8978e8fa2c4dcfbe08738d87ca9f41b32c68",
+          "classification": "restates-code",
+          "concept": "Prototype optional output schema omission and wire-size identity",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/battle-slice-server.ts",
+            "scripts/raw-swarm/mcp-recording-shim.ts",
+            "scripts/raw-swarm/replay-freeplay.ts",
+            "scripts/raw-swarm/run-freeplay.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [1066, 1071],
+          "sourceSha256": "62edf90b86aee766b35dba98e018720451ae31c96963e0f40fb48432d5ca4105",
+          "classification": "restates-code",
+          "concept": "Canonical initiative closedAt shape",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/battle-slice-server.ts",
+            "scripts/raw-swarm/mcp-recording-shim.ts",
+            "scripts/raw-swarm/replay-freeplay.ts",
+            "scripts/raw-swarm/run-freeplay.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [1075, 1082],
+          "sourceSha256": "5afb7bd1cfc9477ccd2dd89ce9d3c7a7cc48bc8e8fb354e1e754e8a5aa7a3cfd",
+          "classification": "restates-code",
+          "concept": "WAL SQLite derived index and portable immutable export",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/artifact-index.ts",
+            "scripts/raw-swarm/findings-audit.ts",
+            "scripts/raw-swarm/report.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [1084, 1094],
+          "sourceSha256": "6a14c01a4bae37ff10a2156cb92a3a74db93c4da268c77b65904855112e2cc93",
+          "classification": "restates-code",
+          "concept": "Inventory/rebuild/export CLI",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/artifact-index.ts",
+            "scripts/raw-swarm/findings-audit.ts",
+            "scripts/raw-swarm/report.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [1096, 1099],
+          "sourceSha256": "d68b340ecb29741a2ad8584e393409031ba3b4298c92a42c43883b4428047991",
+          "classification": "restates-code",
+          "concept": "Portable snapshot CLI",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/artifact-index.ts",
+            "scripts/raw-swarm/findings-audit.ts",
+            "scripts/raw-swarm/report.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [1101, 1111],
+          "sourceSha256": "64cb7c40b3e055a77042aefee22cdc296d22b09589fc6787830fd7327462a162",
+          "classification": "restates-code",
+          "concept": "Invocation and event ledger ingest CLI",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/artifact-index.ts",
+            "scripts/raw-swarm/findings-audit.ts",
+            "scripts/raw-swarm/model-telemetry.ts",
+            "scripts/raw-swarm/performance-comparison.ts",
+            "scripts/raw-swarm/report.ts",
+            "scripts/raw-swarm/review-invocation-evidence.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [1113, 1129],
+          "sourceSha256": "2987bb77d35063c4c2ab8041f6fbcfc55c7cc07f6234dc61e3c6e938c9330761",
+          "classification": "restates-code",
+          "concept": "Exact controlled review artifact ingest CLI",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/artifact-index.ts",
+            "scripts/raw-swarm/findings-audit.ts",
+            "scripts/raw-swarm/report.ts",
+            "scripts/raw-swarm/review-contract.ts",
+            "scripts/raw-swarm/review-invocation-evidence.ts",
+            "scripts/raw-swarm/review-output-validation.ts",
+            "scripts/raw-swarm/review-read-validation.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [1131, 1141],
+          "sourceSha256": "0625648ce4106fd4ced4dc1f7f7ac892814723a76baa80bd268599fe6ff6d07a",
+          "classification": "restates-code",
+          "concept": "Timed reporting CLI",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/artifact-index.ts",
+            "scripts/raw-swarm/findings-audit.ts",
+            "scripts/raw-swarm/model-telemetry.ts",
+            "scripts/raw-swarm/performance-comparison.ts",
+            "scripts/raw-swarm/report.ts",
+            "scripts/raw-swarm/review-invocation-evidence.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [1143, 1150],
+          "sourceSha256": "f51e2fb50cbb3f3b6b9e20cf85bd0a97f4c087023ecc82e6d3c3509fe5845421",
+          "classification": "restates-code",
+          "concept": "Controlled and legacy comparison CLI",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/model-telemetry.ts",
+            "scripts/raw-swarm/performance-comparison.ts",
+            "scripts/raw-swarm/review-invocation-evidence.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [1152, 1154],
+          "sourceSha256": "b2643d685108727df6786b9fd177b9ae415b49e4712e9f5fcbbb2fdda96b614e",
+          "classification": "restates-code",
+          "concept": "Summary CLI",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/artifact-index.ts",
+            "scripts/raw-swarm/findings-audit.ts",
+            "scripts/raw-swarm/report.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [1156, 1163],
+          "sourceSha256": "a0b45b59d97d8c3f7c198bae9b676e2ecf0d0bfa45dfa58d268e2132b7766c45",
+          "classification": "restates-code",
+          "concept": "Linked and unlinked issues JSONL CLI",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/artifact-index.ts",
+            "scripts/raw-swarm/findings-audit.ts",
+            "scripts/raw-swarm/report.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [1165, 1172],
+          "sourceSha256": "6914061a240595431f3882ed10c16855dc8afeadbeff89d89788c130aa397728",
+          "classification": "restates-code",
+          "concept": "Legacy evidence availability classification and exact rebuild export",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/artifact-index.ts",
+            "scripts/raw-swarm/findings-audit.ts",
+            "scripts/raw-swarm/report.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [1174, 1176],
+          "sourceSha256": "7bb29babf5743c22166f088dc0322a0e1de51faa3ac814109a7d8aabef74399e",
+          "classification": "restates-code",
+          "concept": "Closed verdict classes",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/artifact-index.ts",
+            "scripts/raw-swarm/findings-audit.ts",
+            "scripts/raw-swarm/report.ts",
+            "scripts/raw-swarm/review-contract.ts",
+            "scripts/raw-swarm/review-invocation-evidence.ts",
+            "scripts/raw-swarm/review-output-validation.ts",
+            "scripts/raw-swarm/review-read-validation.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [1180, 1185],
+          "sourceSha256": "bd74b80e79efc3821002da707949d52b88b4116d81c8fd218e9a6286781d97e2",
+          "classification": "restates-code",
+          "concept": "Immutable artifacts, derived SQLite and GitHub issue number roles",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/artifact-index.ts",
+            "scripts/raw-swarm/findings-audit.ts",
+            "scripts/raw-swarm/report.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [1187, 1197],
+          "sourceSha256": "7c3e4e9cf50cbb7cbb41d806e79645c4459027ddb789d24ff3d5c7f2576abbe0",
+          "classification": "irreducible-judgment",
+          "concept": "Geometry finding classification and separately tracked expansion obligations",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [1199, 1200],
+          "sourceSha256": "884542070991f7122901bfb8cd92d916675ab31eb13f6bb44e8af6f3a351e506",
+          "classification": "restates-code",
+          "concept": "Immutable verdict evidence",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/artifact-index.ts",
+            "scripts/raw-swarm/findings-audit.ts",
+            "scripts/raw-swarm/report.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [1202, 1207],
+          "sourceSha256": "98409313ffa705b4cae182781365c5ad863bc1d5ffeb8a9c23325b0f5e36928b",
+          "classification": "irreducible-judgment",
+          "concept": "Human RAW classification and product disposition",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [1209, 1212],
+          "sourceSha256": "5b0536b8f7db4bc6b1a977ed62583789c8ec4217be94f2935db9ca5b36db21c6",
+          "classification": "restates-code",
+          "concept": "Only bug and adapter-defect verdicts promote issue observations",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/artifact-index.ts",
+            "scripts/raw-swarm/findings-audit.ts",
+            "scripts/raw-swarm/report.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [1214, 1223],
+          "sourceSha256": "f44a96e581f13ffa41496ab69a4073af2723ae8a4d8404dbd0a074abbb3b280a",
+          "classification": "restates-code",
+          "concept": "Fingerprint identity and issue observation linking interface",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/artifact-index.ts",
+            "scripts/raw-swarm/findings-audit.ts",
+            "scripts/raw-swarm/report.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [1225, 1229],
+          "sourceSha256": "058981cb594d940be267ea84a553585fd4aa61d55af02ee8657d6169fa6b85d5",
+          "classification": "restates-code",
+          "concept": "Issue link CLI",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/artifact-index.ts",
+            "scripts/raw-swarm/findings-audit.ts",
+            "scripts/raw-swarm/report.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [1231, 1238],
+          "sourceSha256": "b73e6d54ffcf01687dfb5583cfc642708ca86259308c453da1eca16c57689b4d",
+          "classification": "irreducible-judgment",
+          "concept": "Canonical fix, regression, fresh exploration and issue closure procedure",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [1240, 1242],
+          "sourceSha256": "10631e2dd4f7ba9f67fb88460dbf7b6c56b95d42d90a21d1282949b20a23cf0d",
+          "classification": "restates-code",
+          "concept": "GitHub issue number storage and evidence/index ownership",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/artifact-index.ts",
+            "scripts/raw-swarm/findings-audit.ts",
+            "scripts/raw-swarm/report.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [1246, 1247],
+          "sourceSha256": "e7a9adb66b0eff8b36c053f10942868f7ea186edf92c217dab569c1758036e2f",
+          "classification": "restates-code",
+          "concept": "Raw Swarm label and exact fingerprint lookup",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/artifact-index.ts",
+            "scripts/raw-swarm/findings-audit.ts",
+            "scripts/raw-swarm/report.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [1249, 1253],
+          "sourceSha256": "f01ac3b32c454b0d0b6226364cbd8b19911473b386a8c2df8b684cac2a0eb6b8",
+          "classification": "restates-code",
+          "concept": "GitHub label listing CLI",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/artifact-index.ts",
+            "scripts/raw-swarm/findings-audit.ts",
+            "scripts/raw-swarm/report.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [1255, 1258],
+          "sourceSha256": "edab63c56ad81cafd4c408d5c09c72c8a0e35ba09fabf7e49fb52102ef15d230",
+          "classification": "restates-code",
+          "concept": "Fingerprint search CLI",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/artifact-index.ts",
+            "scripts/raw-swarm/findings-audit.ts",
+            "scripts/raw-swarm/report.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [1260, 1263],
+          "sourceSha256": "d46f630d843696c1e316eb38626f193f177c02a540fc7e75423b58121d325132",
+          "classification": "restates-code",
+          "concept": "Issue-number lookup CLI",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/artifact-index.ts",
+            "scripts/raw-swarm/findings-audit.ts",
+            "scripts/raw-swarm/report.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [1265, 1269],
+          "sourceSha256": "d91b1494d29b90a6e4e3af1e207dc1e24f78fbfe281a2d237da5a329d9545cbc",
+          "classification": "restates-code",
+          "concept": "Verified backlink, label, conflict rejection and per-database link lock",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/artifact-index.ts",
+            "scripts/raw-swarm/findings-audit.ts",
+            "scripts/raw-swarm/report.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [1273, 1282],
+          "sourceSha256": "45b6d6e572ebc395af24365c93ca426964eda8fe58bd8ce6adca20100b3fbf30",
+          "classification": "irreducible-judgment",
+          "concept": "Retired manual navigation inventory",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [50, 65],
+          "sourceSha256": "41ce80d992f1582001777376aefd2641769211e2e61f039c3df874c06c731c88",
+          "classification": "mechanically-enforceable",
+          "concept": "Future opposing-controller assignment, independent private briefs and branch execution are unimplemented proposals",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "The proposal has a mechanically testable shape, but no current implementation owner is asserted. This audit retires its unearned instructional text; separately tracked product/acceptance obligations remain open with their existing owners.",
+          "engineeringDisposition": "Unimplemented workflow proposal retired from this manual; no implementation, enforcement or cancellation of an independent delivery obligation claimed."
+        },
+        {
+          "sourceLines": [77, 84],
+          "sourceSha256": "1b45e7f8f32a112ca3bea12ed7cace34113fc10fac183556cc31abef506fa202",
+          "classification": "irreducible-judgment",
+          "concept": "Geometry taxonomy does not mechanically prove that table behavior is RAW",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [88, 92],
+          "sourceSha256": "2acb253ae66292f96df12a4b98da6f0abc0fa008a14d186993573d71dfa933e9",
+          "classification": "irreducible-judgment",
+          "concept": "Prefer realistic multi-part battles over a single-mechanic lesson",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [108, 116],
+          "sourceSha256": "3822df303073535471ca3666ed56d9ba45618145a797d124d0457a5dee10f118",
+          "classification": "irreducible-judgment",
+          "concept": "Random selection cannot establish unbiased semantic scenario variety",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [118, 128],
+          "sourceSha256": "2393019f482ac69ab6e4ccd1640fdd0d503abd031c7e172303fda2087e996d7c",
+          "classification": "irreducible-judgment",
+          "concept": "Human value of minimum exploration breadth and stopping judgments",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [151, 170],
+          "sourceSha256": "230e50da63ede3826690753785598ecdcf968542f97742b7edf1e36429c5162d",
+          "classification": "irreducible-judgment",
+          "concept": "Reviewer truth about RAW, tactics, capability and prose cannot be inferred from schema validity",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [172, 181],
+          "sourceSha256": "812805150ac32ad7dc1a473191adc120e2ee2f18ffd11b517558c73d4303d0d2",
+          "classification": "irreducible-judgment",
+          "concept": "Chosen model effort quality is not proved by admission of that effort",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [192, 200],
+          "sourceSha256": "a4045376e1b9662f5c574c5d63239d217e277b20f25ba6ff22328bdbcd879c7b",
+          "classification": "irreducible-judgment",
+          "concept": "Receiving capability files does not prove the model understood or used them",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [202, 209],
+          "sourceSha256": "1424d71cdcf18c533db397264f0acada907ce08eeaaae50de1197f89980bb862",
+          "classification": "irreducible-judgment",
+          "concept": "Human review of the intended public API is not enforced by an exact byte manifest",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [234, 245],
+          "sourceSha256": "a06532a28f7937273deb4537d58be4824412d4826c4f38cfd6603243ccd26529",
+          "classification": "irreducible-judgment",
+          "concept": "Native witnessing is not a hostile-host security boundary",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [247, 270],
+          "sourceSha256": "f0fd6dc4a9024d6d22f1a8962d245da388416f83c457ca71f7cc96d8307b7149",
+          "classification": "irreducible-judgment",
+          "concept": "Static module-edge admission does not provide ambient-authority sandboxing",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [272, 288],
+          "sourceSha256": "322910dab5b5dafc007e22bac0a8166957891e28c57e6d12a6430062c8f3d6be",
+          "classification": "irreducible-judgment",
+          "concept": "Historical declaration-context reproducibility is not semantic equivalence or proof of reading",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [348, 359],
+          "sourceSha256": "298e0373e58c0c8c81953f8d769c29449793af868563ed2635b63410f6190e3c",
+          "classification": "irreducible-judgment",
+          "concept": "Stage facts preserve authored decisions but do not prove their semantic adequacy",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [382, 394],
+          "sourceSha256": "7431ffda5c81e5e5f322559a0bb845e05e69465ed8018c5d64aeda87692ebc9f",
+          "classification": "irreducible-judgment",
+          "concept": "Clean setup classification and neutral/controller role quality remain human judgments",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [412, 424],
+          "sourceSha256": "4d559b3f0b79b33686034ef37312113bbbde0897c32c3596f370b886fcacf023",
+          "classification": "irreducible-judgment",
+          "concept": "Role input admission does not prove faithful execution or absence of model memory",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [428, 433],
+          "sourceSha256": "d27275ca8d5bd3f2f85971860bdbe8e8b330605090b9bcdd3b8a5193c670f7cb",
+          "classification": "irreducible-judgment",
+          "concept": "An external SDK consumer is an interface contract, not evidence of real installed users",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [443, 455],
+          "sourceSha256": "ef3ed203ffa5a43690d08676fe05dda64194dd724b91958ab6feb6491eaa3cbe",
+          "classification": "mechanically-enforceable",
+          "concept": "Unimplemented multi-controller selection, private brief isolation and concurrent-edit arbitration",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "The proposal has a mechanically testable shape, but no current implementation owner is asserted. This audit retires its unearned instructional text; separately tracked product/acceptance obligations remain open with their existing owners.",
+          "engineeringDisposition": "Unimplemented workflow proposal retired from this manual; no implementation, enforcement or cancellation of an independent delivery obligation claimed."
+        },
+        {
+          "sourceLines": [461, 471],
+          "sourceSha256": "2566b6301866b54a2216cb27675680609cc7c01b80490777ae097f6383985e04",
+          "classification": "irreducible-judgment",
+          "concept": "Observation hash/source freshness does not prove the model reread or understood the observation",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [486, 496],
+          "sourceSha256": "a480b586ccccc969dfa8233d73ecf79abb00b613ffe006be91a85763a073d944",
+          "classification": "mechanically-enforceable",
+          "concept": "Fork identity, child-process isolation and branch-prefix execution are unimplemented proposals",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "The proposal has a mechanically testable shape, but no current implementation owner is asserted. This audit retires its unearned instructional text; separately tracked product/acceptance obligations remain open with their existing owners.",
+          "engineeringDisposition": "Unimplemented workflow proposal retired from this manual; no implementation, enforcement or cancellation of an independent delivery obligation claimed."
+        },
+        {
+          "sourceLines": [531, 541],
+          "sourceSha256": "25b7386540d245f007030543c6fb525bb58d2976850d4d82fec5697855162c8c",
+          "classification": "irreducible-judgment",
+          "concept": "Cooperative filesystem restrictions do not establish hostile-process isolation",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [552, 556],
+          "sourceSha256": "f935763a207fa4da75a19d87a996d51972f099f5880371df9d0428e88451a815",
+          "classification": "irreducible-judgment",
+          "concept": "Diagnostic usefulness and real scenario completion are distinct human interpretations",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [558, 579],
+          "sourceSha256": "68a3c1d9641a047fe38dbe71e4c48db9ed59d1bd523cffdeddbb2e4fa435c1be",
+          "classification": "irreducible-judgment",
+          "concept": "Player-concluded report is not an independently proved successful outcome",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [581, 588],
+          "sourceSha256": "a760811d1debc754afa626bde7e077bba5e1e58cc598cce913058298e5115203",
+          "classification": "irreducible-judgment",
+          "concept": "Human choice of an exact sequence warranting drilldown",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [683, 688],
+          "sourceSha256": "118d65f5c072801f379d75b010d01788451a949dd945fbbb1c95cdebe34f5f76",
+          "classification": "irreducible-judgment",
+          "concept": "Historical immutable measurement envelopes are not to be rewritten to fabricate evidence",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [701, 707],
+          "sourceSha256": "96f3bf9ea799e82a13a9b949949111ad17b324b5b0287b4a16568f58c4ce8443",
+          "classification": "irreducible-judgment",
+          "concept": "Legacy unavailable evidence must not be fabricated to satisfy a current schema",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [749, 759],
+          "sourceSha256": "8c644497ebd1ac782d8e243ac6c37c37ab8e76b9081034ab76833ecad3b1ca76",
+          "classification": "irreducible-judgment",
+          "concept": "Review projection consistency is not independent semantic correctness",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [773, 779],
+          "sourceSha256": "9ff8081d16fdc7f92e6e731f385ce109c8c387ed0e535c0561b6a22ce7aa8c70",
+          "classification": "irreducible-judgment",
+          "concept": "Human resolution of promoted findings before final review",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [797, 822],
+          "sourceSha256": "6bc2eaaa9abef718a7c180046c40945372a50689f7ede9ffb0e49600c978d41e",
+          "classification": "irreducible-judgment",
+          "concept": "Current replay provenance does not retroactively qualify a historical scenario",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [860, 869],
+          "sourceSha256": "623c18f367e522b0053ba3f3f3717d42d7c197de0f0b41d5b5c7e5e56b9759d5",
+          "classification": "irreducible-judgment",
+          "concept": "One supplied packet does not prove every byte was ingested or semantically reviewed",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [886, 891],
+          "sourceSha256": "c82ce1d9d30e2f55d820cbce2cf0d54ae1792fca80c68741ca8fcd8aefee3cc4",
+          "classification": "irreducible-judgment",
+          "concept": "Relocated authorities retain hash identity, not proof of external data availability",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [899, 910],
+          "sourceSha256": "ddbdf67399ce5de5661805984f0d8a1cd84826199a8d019d58efd212ed5aff50",
+          "classification": "irreducible-judgment",
+          "concept": "Instructional filesystem fallback is diagnostic rather than hostile isolation",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [949, 955],
+          "sourceSha256": "f51a80ff97ebaedc39e088627ecef2ec04471db2260cc2a12e9049357400c017",
+          "classification": "irreducible-judgment",
+          "concept": "Deterministic call replay does not reproduce stochastic model decisions",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [971, 981],
+          "sourceSha256": "b07684ac0ca2b29bdf5563929615229a0366bacb9c160b47f7b25f329c797ff7",
+          "classification": "irreducible-judgment",
+          "concept": "Local RAW authority and readonly review are human instructions; read telemetry is not semantic comprehension",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [1066, 1071],
+          "sourceSha256": "62edf90b86aee766b35dba98e018720451ae31c96963e0f40fb48432d5ca4105",
+          "classification": "irreducible-judgment",
+          "concept": "closedAt is neither a duration nor an explanation of why battle ended",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [1180, 1185],
+          "sourceSha256": "bd74b80e79efc3821002da707949d52b88b4116d81c8fd218e9a6286781d97e2",
+          "classification": "irreducible-judgment",
+          "concept": "Human issue status and dispositions remain in GitHub rather than a parallel local lifecycle",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [1199, 1200],
+          "sourceSha256": "884542070991f7122901bfb8cd92d916675ab31eb13f6bb44e8af6f3a351e506",
+          "classification": "irreducible-judgment",
+          "concept": "Human disposition after each non-pass verdict",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [1214, 1223],
+          "sourceSha256": "f44a96e581f13ffa41496ab69a4073af2723ae8a4d8404dbd0a074abbb3b280a",
+          "classification": "irreducible-judgment",
+          "concept": "Human semantic issue deduplication and adequate GitHub evidence text",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [1240, 1242],
+          "sourceSha256": "10631e2dd4f7ba9f67fb88460dbf7b6c56b95d42d90a21d1282949b20a23cf0d",
+          "classification": "irreducible-judgment",
+          "concept": "Durable evidence is not a substitute for a passing focused regression",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [590, 670],
+          "sourceSha256": "5288c2dfb157f1fedefc46f2e3b09afc94054acc7b4fc6695755d71e0099644e",
+          "classification": "restates-code",
+          "concept": "Separate player and reviewer projections; player 32KiB and tactical note 4KiB limits",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/sdk-player/player-turn-projection.ts",
+            "scripts/raw-swarm/sdk-player/sdk-audit.ts",
+            "scripts/raw-swarm/sdk-player/sdk-review-packet.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [590, 670],
+          "sourceSha256": "5288c2dfb157f1fedefc46f2e3b09afc94054acc7b4fc6695755d71e0099644e",
+          "classification": "restates-code",
+          "concept": "Typed first-party player ledger and validated continuation observations",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/model-telemetry.ts",
+            "scripts/raw-swarm/performance-comparison.ts",
+            "scripts/raw-swarm/player-continuation-evidence.ts",
+            "scripts/raw-swarm/review-invocation-evidence.ts",
+            "scripts/raw-swarm/run-sdk-player.ts",
+            "scripts/raw-swarm/sdk-player-execution.ts",
+            "scripts/raw-swarm/sdk-player/supervisor-cli.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [590, 670],
+          "sourceSha256": "5288c2dfb157f1fedefc46f2e3b09afc94054acc7b4fc6695755d71e0099644e",
+          "classification": "restates-code",
+          "concept": "Separated compiler, prefix-replay, SDK and evidence-write timing records",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/model-telemetry.ts",
+            "scripts/raw-swarm/performance-comparison.ts",
+            "scripts/raw-swarm/player-continuation-evidence.ts",
+            "scripts/raw-swarm/review-invocation-evidence.ts",
+            "scripts/raw-swarm/run-sdk-player.ts",
+            "scripts/raw-swarm/sdk-player-execution.ts",
+            "scripts/raw-swarm/sdk-player/supervisor-cli.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [590, 670],
+          "sourceSha256": "5288c2dfb157f1fedefc46f2e3b09afc94054acc7b4fc6695755d71e0099644e",
+          "classification": "restates-code",
+          "concept": "Summary identity from source hashes, invocation counts, continuation counts and canonical calls",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/model-telemetry.ts",
+            "scripts/raw-swarm/performance-comparison.ts",
+            "scripts/raw-swarm/review-invocation-evidence.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [590, 670],
+          "sourceSha256": "5288c2dfb157f1fedefc46f2e3b09afc94054acc7b4fc6695755d71e0099644e",
+          "classification": "restates-code",
+          "concept": "Missing usage and legacy footer incomparable states rather than zero usage",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/model-telemetry.ts",
+            "scripts/raw-swarm/performance-comparison.ts",
+            "scripts/raw-swarm/review-invocation-evidence.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [590, 670],
+          "sourceSha256": "5288c2dfb157f1fedefc46f2e3b09afc94054acc7b4fc6695755d71e0099644e",
+          "classification": "restates-code",
+          "concept": "Existing controlled comparison 50 percent review and 40 percent complete-path criteria",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/model-telemetry.ts",
+            "scripts/raw-swarm/performance-comparison.ts",
+            "scripts/raw-swarm/review-invocation-evidence.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [590, 670],
+          "sourceSha256": "5288c2dfb157f1fedefc46f2e3b09afc94054acc7b4fc6695755d71e0099644e",
+          "classification": "restates-code",
+          "concept": "Hash-bound reliability, findings, issue identities and immutable outcome authorities",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/artifact-index.ts",
+            "scripts/raw-swarm/findings-audit.ts",
+            "scripts/raw-swarm/model-telemetry.ts",
+            "scripts/raw-swarm/performance-comparison.ts",
+            "scripts/raw-swarm/report.ts",
+            "scripts/raw-swarm/review-invocation-evidence.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [590, 670],
+          "sourceSha256": "5288c2dfb157f1fedefc46f2e3b09afc94054acc7b4fc6695755d71e0099644e",
+          "classification": "restates-code",
+          "concept": "Scenario identity excludes trace-local pointers; failure counts govern comparability",
+          "proseDisposition": "deleted; existing executable owner retained",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/model-telemetry.ts",
+            "scripts/raw-swarm/performance-comparison.ts",
+            "scripts/raw-swarm/review-invocation-evidence.ts"
+          ],
+          "qualification": "Existing source/API ownership; no new production implementation or test/gate is added. Prior focused owner evidence remains scoped in the predecessor receipt; unexecuted branches are not represented as newly tested."
+        },
+        {
+          "sourceLines": [590, 670],
+          "sourceSha256": "5288c2dfb157f1fedefc46f2e3b09afc94054acc7b4fc6695755d71e0099644e",
+          "classification": "irreducible-judgment",
+          "concept": "Historical issue496 deterministic profiling observations and compilation-reuse hypothesis; no new performance claim",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [590, 670],
+          "sourceSha256": "5288c2dfb157f1fedefc46f2e3b09afc94054acc7b4fc6695755d71e0099644e",
+          "classification": "irreducible-judgment",
+          "concept": "Interpreting tactical differences, successful corrections and reviewer verbosity without asserting monotonic quality",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        },
+        {
+          "sourceLines": [590, 670],
+          "sourceSha256": "5288c2dfb157f1fedefc46f2e3b09afc94054acc7b4fc6695755d71e0099644e",
+          "classification": "irreducible-judgment",
+          "concept": "Role-view byte estimates are not live model measurements or whole-path savings",
+          "proseDisposition": "deleted; unearned judgment/proposal retired, no implementation credit",
+          "closed": true,
+          "qualification": "Retired under the explicit earned-retention default. Both frozen coding-task bundles select C; neither cohort directly opened this manual. No isolated document effect, installed-client effect or cancellation of independently tracked obligations is inferred."
+        }
+      ],
+      "structuralRanges": [
+        [1, 1],
+        [8, 8],
+        [48, 48],
+        [67, 67],
+        [86, 86],
+        [426, 426],
+        [512, 512],
+        [747, 747],
+        [929, 929],
+        [983, 983],
+        [1023, 1023],
+        [1025, 1025],
+        [1046, 1046],
+        [1073, 1073],
+        [1178, 1178],
+        [1244, 1244],
+        [1271, 1271]
+      ]
+    }
+  ],
+  "currentBeforeBytes": 70296,
+  "afterBytes": 0,
+  "removedCurrentBytes": 70296,
+  "sourceLocationCoverage": "Every nonblank PUBLIC base line is located in a semantic group or structural heading. Mixed human/proposal clauses are separately disposed.",
+  "legacyLocalLedger": {
+    "units": 546,
+    "publicBaseMatchingUnits": 517,
+    "withheldLocalUnits": [
+      {
+        "unit_id": "p2-u00103",
+        "source_start_line": "202",
+        "source_end_line": "204",
+        "source_unit_sha256": "f4776c14e4847741ffe80145c7ec72359783c287bf43ee503e4d05173c1cdf40",
+        "source_visibility": "local-source-text-withheld",
+        "legacyClassification": "mechanical-candidate"
+      },
+      {
+        "unit_id": "p2-u00104",
+        "source_start_line": "204",
+        "source_end_line": "205",
+        "source_unit_sha256": "61134146271bc541cf2799289b62c0753bcbfca6cebf1d891252c8258996626f",
+        "source_visibility": "local-source-text-withheld",
+        "legacyClassification": "mechanical-candidate"
+      },
+      {
+        "unit_id": "p2-u00105",
+        "source_start_line": "205",
+        "source_end_line": "207",
+        "source_unit_sha256": "72041fc7baaa8d2261345948571f950fb2cb86f17cd247112324d54113d22031",
+        "source_visibility": "local-source-text-withheld",
+        "legacyClassification": "mechanical-candidate"
+      },
+      {
+        "unit_id": "p2-u00106",
+        "source_start_line": "207",
+        "source_end_line": "210",
+        "source_unit_sha256": "353393bee59aa50a0166a5747e3a7535a3bc9dd46cb6a6350ab52adae71c1d45",
+        "source_visibility": "local-source-text-withheld",
+        "legacyClassification": "mechanical-candidate"
+      },
+      {
+        "unit_id": "p2-u00107",
+        "source_start_line": "210",
+        "source_end_line": "213",
+        "source_unit_sha256": "25de3c567a0efdfd1a892cefa4754ccf3142a98217e0c0eaf55ae0294f340205",
+        "source_visibility": "local-source-text-withheld",
+        "legacyClassification": "mechanical-candidate"
+      },
+      {
+        "unit_id": "p2-u00108",
+        "source_start_line": "213",
+        "source_end_line": "217",
+        "source_unit_sha256": "fa79afcfcf5d468b88a6ec06350c42df2fb071e2c8918d6a37e41b855d6be550",
+        "source_visibility": "local-source-text-withheld",
+        "legacyClassification": "mechanical-candidate"
+      },
+      {
+        "unit_id": "p2-u00109",
+        "source_start_line": "219",
+        "source_end_line": "220",
+        "source_unit_sha256": "8e3cd1fa4fba4276428ea6dffbc58707eb66076ce1f3d2e85c52307ed108c648",
+        "source_visibility": "local-source-text-withheld",
+        "legacyClassification": "mechanically-enforceable"
+      },
+      {
+        "unit_id": "p2-u00110",
+        "source_start_line": "220",
+        "source_end_line": "224",
+        "source_unit_sha256": "43e9e1eadd2b5133dc3971a3a34529ef43f70d5502f8996b397424eb344028cb",
+        "source_visibility": "local-source-text-withheld",
+        "legacyClassification": "mechanically-enforceable"
+      },
+      {
+        "unit_id": "p2-u00111",
+        "source_start_line": "224",
+        "source_end_line": "231",
+        "source_unit_sha256": "8b83b1673ad243ce782cd822b4cdd05bc91bf4f2139e396218ee6cda0a267ac0",
+        "source_visibility": "local-source-text-withheld",
+        "legacyClassification": "mechanically-enforceable"
+      },
+      {
+        "unit_id": "p2-u00112",
+        "source_start_line": "231",
+        "source_end_line": "232",
+        "source_unit_sha256": "d5ea3364c75f5f50eed145f010f6a1274b3a959155996614a4dd9590734693f7",
+        "source_visibility": "local-source-text-withheld",
+        "legacyClassification": "mechanically-enforceable"
+      },
+      {
+        "unit_id": "p2-u00113",
+        "source_start_line": "232",
+        "source_end_line": "234",
+        "source_unit_sha256": "72747fa50a8044fa282749d08437d88ea047d6042a71a5686b6772fd5b8e0763",
+        "source_visibility": "local-source-text-withheld",
+        "legacyClassification": "mechanically-enforceable"
+      },
+      {
+        "unit_id": "p2-u00114",
+        "source_start_line": "234",
+        "source_end_line": "235",
+        "source_unit_sha256": "dd02f92f0ce976b63d9dfbffc38c58208a0a72e165f7b0a2e77a8736a6be40d2",
+        "source_visibility": "local-source-text-withheld",
+        "legacyClassification": "mechanically-enforceable"
+      },
+      {
+        "unit_id": "p2-u00115",
+        "source_start_line": "237",
+        "source_end_line": "238",
+        "source_unit_sha256": "2f4d74ca61a448814aa8423f2dafd4de2363283a0afe0df2a475390662af77b9",
+        "source_visibility": "local-source-text-withheld",
+        "legacyClassification": "mechanically-enforceable"
+      },
+      {
+        "unit_id": "p2-u00116",
+        "source_start_line": "238",
+        "source_end_line": "241",
+        "source_unit_sha256": "bc2723f9632c14c4769b81057777e35f1a6544684530f2d9e969e07f41fc7c43",
+        "source_visibility": "local-source-text-withheld",
+        "legacyClassification": "mechanically-enforceable"
+      },
+      {
+        "unit_id": "p2-u00117",
+        "source_start_line": "241",
+        "source_end_line": "243",
+        "source_unit_sha256": "1b7becf95ab30486804421263148f5ae5a4ed02a472cfc9d87762b5a2834873d",
+        "source_visibility": "local-source-text-withheld",
+        "legacyClassification": "mechanically-enforceable"
+      },
+      {
+        "unit_id": "p2-u00118",
+        "source_start_line": "243",
+        "source_end_line": "244",
+        "source_unit_sha256": "05fa75eb1b1e26830404d163303653631e82b12e61d315c2902b22e3d2d93156",
+        "source_visibility": "local-source-text-withheld",
+        "legacyClassification": "mechanically-enforceable"
+      },
+      {
+        "unit_id": "p2-u00119",
+        "source_start_line": "244",
+        "source_end_line": "248",
+        "source_unit_sha256": "513c83c7dc8f30e85f2a85ccf17f0876361b76c49db227cc774959452d623daf",
+        "source_visibility": "local-source-text-withheld",
+        "legacyClassification": "mechanically-enforceable"
+      },
+      {
+        "unit_id": "p2-u00120",
+        "source_start_line": "248",
+        "source_end_line": "251",
+        "source_unit_sha256": "3a6abea4aaca56edbfd9496533b92f54a7ea85ddcf0d90b534ddfc6bbc680059",
+        "source_visibility": "local-source-text-withheld",
+        "legacyClassification": "mechanically-enforceable"
+      },
+      {
+        "unit_id": "p2-u00121",
+        "source_start_line": "253",
+        "source_end_line": "254",
+        "source_unit_sha256": "a3354369bea001925aaa8560e74ba8aa840a1e412d965bdea2153a5b32080570",
+        "source_visibility": "local-source-text-withheld",
+        "legacyClassification": "mechanically-enforceable"
+      },
+      {
+        "unit_id": "p2-u00122",
+        "source_start_line": "254",
+        "source_end_line": "258",
+        "source_unit_sha256": "593552b4cbabbc26912380eb2dcd473423240d9e158099591e356b0fe763234a",
+        "source_visibility": "local-source-text-withheld",
+        "legacyClassification": "mechanically-enforceable"
+      },
+      {
+        "unit_id": "p2-u00123",
+        "source_start_line": "258",
+        "source_end_line": "262",
+        "source_unit_sha256": "f6dc5f51a198e9dc4b8ca1b5a310ff6783e0d467cd9496d90aa84d537a65b1aa",
+        "source_visibility": "local-source-text-withheld",
+        "legacyClassification": "mechanically-enforceable"
+      },
+      {
+        "unit_id": "p2-u00124",
+        "source_start_line": "262",
+        "source_end_line": "263",
+        "source_unit_sha256": "e7570f4f34bb94b7c045a63d395cf18d625721d9d10117195fdb5e6632187bce",
+        "source_visibility": "local-source-text-withheld",
+        "legacyClassification": "mechanically-enforceable"
+      },
+      {
+        "unit_id": "p2-u00125",
+        "source_start_line": "265",
+        "source_end_line": "267",
+        "source_unit_sha256": "d3d14a11ea718d6c55c1fc644fd9fd3e087e00a3ebadda40f440a0f84c26c687",
+        "source_visibility": "local-source-text-withheld",
+        "legacyClassification": "restates-code"
+      },
+      {
+        "unit_id": "p2-u00126",
+        "source_start_line": "267",
+        "source_end_line": "268",
+        "source_unit_sha256": "b67d15e807b90f09254d4ebb1cf9947b4f9edc0130c6af35cb41ca45d223c296",
+        "source_visibility": "local-source-text-withheld",
+        "legacyClassification": "mechanically-enforceable"
+      },
+      {
+        "unit_id": "p2-u00127",
+        "source_start_line": "268",
+        "source_end_line": "270",
+        "source_unit_sha256": "ceec629a7a4fdedb8875ce4e6b433d202d4a6ff934005b3e580063131a34f9f1",
+        "source_visibility": "local-source-text-withheld",
+        "legacyClassification": "mechanically-enforceable"
+      },
+      {
+        "unit_id": "p2-u00128",
+        "source_start_line": "270",
+        "source_end_line": "271",
+        "source_unit_sha256": "f262568f107314fef90ad842d96b3802f9af8cc84f9614b979b9a8c15aa92375",
+        "source_visibility": "local-source-text-withheld",
+        "legacyClassification": "mechanical-candidate"
+      },
+      {
+        "unit_id": "p2-u00150",
+        "source_start_line": "317",
+        "source_end_line": "320",
+        "source_unit_sha256": "2716efd2b4a8238957e43b837b471febb0671a7b87ed4cf47571fb0c6fd1a164",
+        "source_visibility": "local-source-text-withheld",
+        "legacyClassification": "mechanical-candidate"
+      },
+      {
+        "unit_id": "p2-u00151",
+        "source_start_line": "320",
+        "source_end_line": "323",
+        "source_unit_sha256": "d61f8fec7361df2a3e63a8b9febc053ce9c1f09c91b3850dc96636b5eaf4fec4",
+        "source_visibility": "local-source-text-withheld",
+        "legacyClassification": "mechanical-candidate"
+      },
+      {
+        "unit_id": "p2-u00493",
+        "source_start_line": "1243",
+        "source_end_line": "1244",
+        "source_unit_sha256": "df25b94f6e36c42c1bc57ca4f7c9a40a5d2bd8b600d2ef9d7441dca9d4315d89",
+        "source_visibility": "local-source-text-withheld",
+        "legacyClassification": "mechanical-candidate"
+      }
+    ],
+    "limit": "The 29 withheld source hashes remain unresolved as private text. Public-source completion does not attest to their contents or publish them. No false public line coordinates are substituted."
+  },
+  "proposalDisposition": {
+    "unimplemented": [
+      "Opposing-controller ownership and decision routing",
+      "Private opposing-controller briefing and edit isolation",
+      "Fork identifiers, separate child execution and canonical-prefix branching"
+    ],
+    "implementedSeparately": [
+      "Character, neutral setup and controller setup authoring roles",
+      "Single-controller append-only continuation and recovery",
+      "Frozen prefix verification and canonical SDK call replay"
+    ],
+    "limits": "Retirement removes this manual proposal, not an independently tracked issue, acceptance obligation or existing runtime guard."
+  },
+  "qualification": {
+    "kind": "Source reconciliation and navigation-only change; no new runtime, test or mandatory gate",
+    "reuse": "Predecessor raw-swarm-operations-reconciliation.json records scoped replay/cache/lane checks. Hosted599 native boundary phase passed300/7 before unrelated guarded-phase failure. Other unchanged owner tests are not falsely reported rerun or universally covered.",
+    "currentHead": "Three existing8b CI watches remain the authoritative qualification handles; no parallel local full restart."
+  },
+  "retentionDecision": {
+    "directlyOpenedInFrozenA": false,
+    "bundleDecision": "C selected in both frozen tasks",
+    "limits": "No individual-manual causal effect or universal workflow equivalence inferred."
+  }
+}

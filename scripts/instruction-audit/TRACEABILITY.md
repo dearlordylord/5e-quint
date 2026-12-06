@@ -696,8 +696,8 @@ No global optional-parameter prohibition or new enforcement is claimed. Both
 frozen A cohorts never directly opened this body; C wins at bundle level only.
 
 Current inventory totals supersede dated checkpoints above:398 files (346
-original plus52 supplementary),4,911 overlapping source groups,39 scoped
-engineering obligations,123 completed authored source passes and117 pending.
+original plus52 supplementary),5,164 overlapping source groups,39 scoped
+engineering obligations,125 completed authored source passes and115 pending.
 Thirty-two removed projections have completed source passes; three retain semantic
 subclaims. Full retained-text qualification, final paired check cost, reviewer
 convergence and task-wide qualification remain open.
@@ -957,3 +957,39 @@ focused repair evidence, unchanged acceptance policy, the only removed baseline
 entry, and the40-byte export-only declaration delta. The earlier Surface declaration
 reconstruction is a checkpoint superseded by this follow-up, not hosted emission
 proof. Subsequent exact-head CI and final combined task qualification remain open.
+
+[Complete Raw Swarm README reconciliation](raw-swarm-readme-reconciliation.json)
+locates all original nonblank source lines in 92 semantic groups or structural
+headings. The README now contains only owner navigation required by the operator.
+Existing code owners retain their contracts; generic judgments are retired, with
+no individual-document causal claim and no new mandatory check.
+
+Correction to declaration evidence: hosted599 passed the native boundary phase
+(300 cases in seven files), including 14 consumer-distribution and 30 declaration-cache
+cases. Its strict build admitted the preceding exact 8919… manifest before an
+unrelated guarded-phase export failure. The full Raw Swarm run still failed.
+Hosted8b now passes all 797 Raw Swarm cases and independently admits the current
+0867… manifest; final task qualification remains open. See the linked CI repair receipt for exact identities.
+
+[Complete public OPERATIONS reconciliation](raw-swarm-operations-full-reconciliation.json)
+locates all public base lines in 194 overlapping semantic groups or headings.
+The remaining 70,296-byte manual is deleted; command navigation points directly
+to existing owners. Implemented single-controller continuation, frozen-prefix
+validation and canonical replay remain distinct from unimplemented multi-controller
+routing, private brief isolation and fork execution proposals. Those proposals
+are retired as prose, with no implementation credit or cancellation of independent
+acceptance obligations. Existing comparison thresholds and runtime gates remain.
+
+The older local ledger has 546 units for this path: 517 match public base text
+and 29 withhold local text. Their original hashes and visibility states remain
+recorded separately and unqualified. Public source completion does not qualify
+those private bodies. No new production behavior, test or mandatory stage is added.
+
+Hosted8b follow-up: Raw Swarm passes 300 native-boundary and 497 guarded cases;
+strict consumer declaration admission confirms the 0867… manifest. Workspace
+typecheck and all three coverage shards pass. Quality passes complexity and
+reaches a missing existing Unit profile owner annotation. Restoring that
+machine-readable annotation at the generic grant reader passes the existing
+self-test and 498-Unit/302-profile check; a scoped declaration transform remains
+byte-identical. The last blocked milestone stages and packed-consumer gate remain
+open. QNT run 47678008218 passes. These are correctness observations, not paired costs.

@@ -1524,6 +1524,7 @@ export type ClassFeaturePreparedSpellFreeCastGrants = {
 export function classFeaturePreparedSpellFreeCastGrants(
   unit: UnitRecord,
 ): readonly ClassFeaturePreparedSpellFreeCastGrants[] {
+  // UNIT-PROFILE-COVERAGE: runtime-owner character-sheet.class-feature-spell-free-cast-resource
   if (unit.kind !== "class_feature" || unit.mechanics.family !== "passive") {
     return [];
   }

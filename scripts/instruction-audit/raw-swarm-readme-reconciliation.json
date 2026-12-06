@@ -1,0 +1,1454 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "candidateBefore": "8b798d8eb469a3aa0c5c6d452fa194061e26c452",
+  "files": [
+    {
+      "path": "scripts/raw-swarm/README.md",
+      "bytes": 18463,
+      "sha256": "5d9b5473d0a5bc48065c55a48ce305baf3d290abccacbda925e8d558b844e60b",
+      "lineCount": 281,
+      "claims": [
+        {
+          "sourceLines": [3, 5],
+          "sourceSha256": "e96d0a6d1920e6f5a12034e604e0baf5b5c51683f1e39b029fbc4d8030a725c8",
+          "classification": "irreducible-judgment",
+          "concept": "Discovery purpose and limits of catalogue-based coverage claims",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "qualification": "Deleted under explicit earned-retention default and both frozen C bundle decisions. README was never directly opened by A in either cohort. No isolated clause/document effect is inferred."
+        },
+        {
+          "sourceLines": [9, 13],
+          "sourceSha256": "2c65f262681d0da864643bafb24f54156a806fe7b5bc20494c796cdaa959c207",
+          "classification": "irreducible-judgment",
+          "concept": "Two exploratory methods and installed-client evidence limits",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "qualification": "Deleted under explicit earned-retention default and both frozen C bundle decisions. README was never directly opened by A in either cohort. No isolated clause/document effect is inferred."
+        },
+        {
+          "sourceLines": [17, 18],
+          "sourceSha256": "a096ebb20936a752a12e1b5981ac8859e5de398d10fbaf51b44dd3366b7f3c12",
+          "classification": "irreducible-judgment",
+          "concept": "Select execution lane and avoid transferring evidence between lanes",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "qualification": "Deleted under explicit earned-retention default and both frozen C bundle decisions. README was never directly opened by A in either cohort. No isolated clause/document effect is inferred."
+        },
+        {
+          "sourceLines": [20, 24],
+          "sourceSha256": "3f5ed7bdda227d1b0b99c8bc74a05f1776b709df98cbb72fac933837212d304e",
+          "classification": "restates-code",
+          "concept": "Deterministic repository lane",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "package.json",
+            "scripts/raw-swarm/lane-classification.cjs",
+            "scripts/raw-swarm/run-deterministic-check.cjs",
+            "scripts/raw-swarm/with-model-lane-lock.sh"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [20, 24],
+          "sourceSha256": "3f5ed7bdda227d1b0b99c8bc74a05f1776b709df98cbb72fac933837212d304e",
+          "classification": "restates-code",
+          "concept": "Explicit bounded model trial lane",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "package.json",
+            "scripts/raw-swarm/lane-classification.cjs",
+            "scripts/raw-swarm/run-deterministic-check.cjs",
+            "scripts/raw-swarm/with-model-lane-lock.sh"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [20, 24],
+          "sourceSha256": "3f5ed7bdda227d1b0b99c8bc74a05f1776b709df98cbb72fac933837212d304e",
+          "classification": "restates-code",
+          "concept": "Durable campaign entrypoint",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "package.json",
+            "scripts/raw-swarm/lane-classification.cjs",
+            "scripts/raw-swarm/run-deterministic-check.cjs",
+            "scripts/raw-swarm/with-model-lane-lock.sh"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [26, 37],
+          "sourceSha256": "8b367cb7fe0f3c430fce8b942bdd64ee02a1beaaeb1e8d155b6a7787a4b9713c",
+          "classification": "mechanically-enforceable",
+          "concept": "Clean tracked worktree and exact expected revision",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/run-model-backed.mjs",
+            "scripts/raw-swarm/model-lane-capability.cjs",
+            "scripts/raw-swarm/with-model-lane-lock.sh",
+            "scripts/raw-swarm/runner-boundaries.test.ts"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [26, 37],
+          "sourceSha256": "8b367cb7fe0f3c430fce8b942bdd64ee02a1beaaeb1e8d155b6a7787a4b9713c",
+          "classification": "mechanically-enforceable",
+          "concept": "Campaign operation identity and future UTC deadline",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/run-model-backed.mjs",
+            "scripts/raw-swarm/model-lane-capability.cjs",
+            "scripts/raw-swarm/with-model-lane-lock.sh",
+            "scripts/raw-swarm/runner-boundaries.test.ts"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [26, 37],
+          "sourceSha256": "8b367cb7fe0f3c430fce8b942bdd64ee02a1beaaeb1e8d155b6a7787a4b9713c",
+          "classification": "mechanically-enforceable",
+          "concept": "Authentication before model invocation",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/run-model-backed.mjs",
+            "scripts/raw-swarm/model-lane-capability.cjs",
+            "scripts/raw-swarm/with-model-lane-lock.sh",
+            "scripts/raw-swarm/runner-boundaries.test.ts"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [26, 37],
+          "sourceSha256": "8b367cb7fe0f3c430fce8b942bdd64ee02a1beaaeb1e8d155b6a7787a4b9713c",
+          "classification": "mechanically-enforceable",
+          "concept": "Canonical model lane and serialized catalogue-writing locks",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/run-model-backed.mjs",
+            "scripts/raw-swarm/model-lane-capability.cjs",
+            "scripts/raw-swarm/with-model-lane-lock.sh",
+            "scripts/raw-swarm/runner-boundaries.test.ts"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [26, 37],
+          "sourceSha256": "8b367cb7fe0f3c430fce8b942bdd64ee02a1beaaeb1e8d155b6a7787a4b9713c",
+          "classification": "mechanically-enforceable",
+          "concept": "Direct entrypoints require the held wrapper handoff",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/run-model-backed.mjs",
+            "scripts/raw-swarm/model-lane-capability.cjs",
+            "scripts/raw-swarm/with-model-lane-lock.sh",
+            "scripts/raw-swarm/runner-boundaries.test.ts"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [26, 37],
+          "sourceSha256": "8b367cb7fe0f3c430fce8b942bdd64ee02a1beaaeb1e8d155b6a7787a4b9713c",
+          "classification": "irreducible-judgment",
+          "concept": "Operator assigns separate worktrees and evidence sets",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "qualification": "Deleted under explicit earned-retention default and both frozen C bundle decisions. README was never directly opened by A in either cohort. No isolated clause/document effect is inferred."
+        },
+        {
+          "sourceLines": [39, 46],
+          "sourceSha256": "8a0643f6f0fa14f19bb0c9e4b72f9d653091caa2688a30ae19484a83d95449ff",
+          "classification": "restates-code",
+          "concept": "Per-invocation 30-minute timeout",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/model-telemetry.ts",
+            "scripts/raw-swarm/lane-classification.cjs",
+            "scripts/raw-swarm/scenario-campaign.ts:ScenarioCampaignConfigSchema",
+            "scripts/raw-swarm/player-continuation-evidence.ts",
+            "scripts/raw-swarm/run-model-backed.mjs"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [39, 46],
+          "sourceSha256": "8a0643f6f0fa14f19bb0c9e4b72f9d653091caa2688a30ae19484a83d95449ff",
+          "classification": "restates-code",
+          "concept": "Trial two-hour and campaign eight-hour budgets",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/model-telemetry.ts",
+            "scripts/raw-swarm/lane-classification.cjs",
+            "scripts/raw-swarm/scenario-campaign.ts:ScenarioCampaignConfigSchema",
+            "scripts/raw-swarm/player-continuation-evidence.ts",
+            "scripts/raw-swarm/run-model-backed.mjs"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [39, 46],
+          "sourceSha256": "8a0643f6f0fa14f19bb0c9e4b72f9d653091caa2688a30ae19484a83d95449ff",
+          "classification": "restates-code",
+          "concept": "Positive campaign iterations/candidate bounds",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/model-telemetry.ts",
+            "scripts/raw-swarm/lane-classification.cjs",
+            "scripts/raw-swarm/scenario-campaign.ts:ScenarioCampaignConfigSchema",
+            "scripts/raw-swarm/player-continuation-evidence.ts",
+            "scripts/raw-swarm/run-model-backed.mjs"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [39, 46],
+          "sourceSha256": "8a0643f6f0fa14f19bb0c9e4b72f9d653091caa2688a30ae19484a83d95449ff",
+          "classification": "restates-code",
+          "concept": "Finite player continuations and closed benchmark phase plans",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/model-telemetry.ts",
+            "scripts/raw-swarm/lane-classification.cjs",
+            "scripts/raw-swarm/scenario-campaign.ts:ScenarioCampaignConfigSchema",
+            "scripts/raw-swarm/player-continuation-evidence.ts",
+            "scripts/raw-swarm/run-model-backed.mjs"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [39, 46],
+          "sourceSha256": "8a0643f6f0fa14f19bb0c9e4b72f9d653091caa2688a30ae19484a83d95449ff",
+          "classification": "restates-code",
+          "concept": "Missing credentials/configuration fail the operation",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/model-telemetry.ts",
+            "scripts/raw-swarm/lane-classification.cjs",
+            "scripts/raw-swarm/scenario-campaign.ts:ScenarioCampaignConfigSchema",
+            "scripts/raw-swarm/player-continuation-evidence.ts",
+            "scripts/raw-swarm/run-model-backed.mjs"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [39, 46],
+          "sourceSha256": "8a0643f6f0fa14f19bb0c9e4b72f9d653091caa2688a30ae19484a83d95449ff",
+          "classification": "irreducible-judgment",
+          "concept": "Execution budgets do not define quality-gate defaults",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "qualification": "Deleted under explicit earned-retention default and both frozen C bundle decisions. README was never directly opened by A in either cohort. No isolated clause/document effect is inferred."
+        },
+        {
+          "sourceLines": [48, 52],
+          "sourceSha256": "38f67fbf0ff9b8750a7f1084f33dfc51ea6abab3893cd628ddd9b5ebbf985929",
+          "classification": "restates-code",
+          "concept": "Closed model operation inventory and direct deterministic commands",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/lane-classification.cjs:MODEL_BACKED_OPERATIONS",
+            "scripts/raw-swarm/run-model-backed.mjs"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [54, 63],
+          "sourceSha256": "913f7c873da964b8fe93e62b76a3c348a8381ba859c755aa91e8ecc8d307c073",
+          "classification": "restates-code",
+          "concept": "Lightweight milestone hygiene stage",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/quality-milestone-plan.cjs",
+            ".github/workflows/raw-swarm-deterministic.yml"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [54, 63],
+          "sourceSha256": "913f7c873da964b8fe93e62b76a3c348a8381ba859c755aa91e8ecc8d307c073",
+          "classification": "restates-code",
+          "concept": "Dedicated path-filtered deterministic workflow and manual dispatch",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/quality-milestone-plan.cjs",
+            ".github/workflows/raw-swarm-deterministic.yml"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [54, 63],
+          "sourceSha256": "913f7c873da964b8fe93e62b76a3c348a8381ba859c755aa91e8ecc8d307c073",
+          "classification": "irreducible-judgment",
+          "concept": "Choose a stable local integration point and reuse unaffected verification",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "qualification": "Deleted under explicit earned-retention default and both frozen C bundle decisions. README was never directly opened by A in either cohort. No isolated clause/document effect is inferred."
+        },
+        {
+          "sourceLines": [65, 88],
+          "sourceSha256": "b74e7dedb149d17283e9ac4933096a79868d52f0f27c8dede59976c9878c5bb1",
+          "classification": "restates-code",
+          "concept": "Closed deterministic inventory and excluded prototype tests",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/lane-classification.cjs",
+            "scripts/raw-swarm/check-lane-hygiene.cjs",
+            "scripts/raw-swarm/run-deterministic-check.cjs",
+            "scripts/raw-swarm/deterministic-capability-guard.cjs",
+            "scripts/raw-swarm/model-telemetry.test.ts"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [65, 88],
+          "sourceSha256": "b74e7dedb149d17283e9ac4933096a79868d52f0f27c8dede59976c9878c5bb1",
+          "classification": "restates-code",
+          "concept": "Canonical test/source extension and import replacement inventories",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/lane-classification.cjs",
+            "scripts/raw-swarm/check-lane-hygiene.cjs",
+            "scripts/raw-swarm/run-deterministic-check.cjs",
+            "scripts/raw-swarm/deterministic-capability-guard.cjs",
+            "scripts/raw-swarm/model-telemetry.test.ts"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [65, 88],
+          "sourceSha256": "b74e7dedb149d17283e9ac4933096a79868d52f0f27c8dede59976c9878c5bb1",
+          "classification": "restates-code",
+          "concept": "Static transitive capability scan and guarded startup",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/lane-classification.cjs",
+            "scripts/raw-swarm/check-lane-hygiene.cjs",
+            "scripts/raw-swarm/run-deterministic-check.cjs",
+            "scripts/raw-swarm/deterministic-capability-guard.cjs",
+            "scripts/raw-swarm/model-telemetry.test.ts"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [65, 88],
+          "sourceSha256": "b74e7dedb149d17283e9ac4933096a79868d52f0f27c8dede59976c9878c5bb1",
+          "classification": "restates-code",
+          "concept": "Native-owned boundary phase and derived guarded complement",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/lane-classification.cjs",
+            "scripts/raw-swarm/check-lane-hygiene.cjs",
+            "scripts/raw-swarm/run-deterministic-check.cjs",
+            "scripts/raw-swarm/deterministic-capability-guard.cjs",
+            "scripts/raw-swarm/model-telemetry.test.ts"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [65, 88],
+          "sourceSha256": "b74e7dedb149d17283e9ac4933096a79868d52f0f27c8dede59976c9878c5bb1",
+          "classification": "restates-code",
+          "concept": "Telemetry synthetic spawn seam",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/lane-classification.cjs",
+            "scripts/raw-swarm/check-lane-hygiene.cjs",
+            "scripts/raw-swarm/run-deterministic-check.cjs",
+            "scripts/raw-swarm/deterministic-capability-guard.cjs",
+            "scripts/raw-swarm/model-telemetry.test.ts"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [90, 93],
+          "sourceSha256": "aa3188c12fde422f53c8889533c0b32f91a79f93109eb2b7b6e214d18874485c",
+          "classification": "restates-code",
+          "concept": "Vite JS-family replacement resolver contract",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/check-lane-hygiene.cjs",
+            "scripts/raw-swarm/runner-boundaries.test.ts"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [95, 107],
+          "sourceSha256": "989c82b6a7e5c8d759646935da98a5c6eced3c32ed6377644e841380a89d6acf",
+          "classification": "restates-code",
+          "concept": "Clear inherited Node options before deterministic startup",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/run-deterministic-check.cjs",
+            "scripts/raw-swarm/deterministic-toolchain.cjs",
+            "scripts/raw-swarm/process-supervisor.c",
+            "scripts/raw-swarm/runner-boundaries.test.ts"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [95, 107],
+          "sourceSha256": "989c82b6a7e5c8d759646935da98a5c6eced3c32ed6377644e841380a89d6acf",
+          "classification": "restates-code",
+          "concept": "Trusted system compiler path and sanitized compilation environment",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/run-deterministic-check.cjs",
+            "scripts/raw-swarm/deterministic-toolchain.cjs",
+            "scripts/raw-swarm/process-supervisor.c",
+            "scripts/raw-swarm/runner-boundaries.test.ts"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [95, 107],
+          "sourceSha256": "989c82b6a7e5c8d759646935da98a5c6eced3c32ed6377644e841380a89d6acf",
+          "classification": "restates-code",
+          "concept": "Refuse absent compiler/Linux boundary",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/run-deterministic-check.cjs",
+            "scripts/raw-swarm/deterministic-toolchain.cjs",
+            "scripts/raw-swarm/process-supervisor.c",
+            "scripts/raw-swarm/runner-boundaries.test.ts"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [95, 107],
+          "sourceSha256": "989c82b6a7e5c8d759646935da98a5c6eced3c32ed6377644e841380a89d6acf",
+          "classification": "restates-code",
+          "concept": "Filtered guarded phase and unfiltered boundary-test supervision",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/run-deterministic-check.cjs",
+            "scripts/raw-swarm/deterministic-toolchain.cjs",
+            "scripts/raw-swarm/process-supervisor.c",
+            "scripts/raw-swarm/runner-boundaries.test.ts"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [95, 107],
+          "sourceSha256": "989c82b6a7e5c8d759646935da98a5c6eced3c32ed6377644e841380a89d6acf",
+          "classification": "irreducible-judgment",
+          "concept": "Trusted compiler/bootstrap is outside the child isolation guarantee",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "qualification": "Deleted under explicit earned-retention default and both frozen C bundle decisions. README was never directly opened by A in either cohort. No isolated clause/document effect is inferred."
+        },
+        {
+          "sourceLines": [109, 134],
+          "sourceSha256": "29baea6e72488f9722f7eb94c86d2b1722d8e10d81903ecbc4271c7f7c9c96a4",
+          "classification": "restates-code",
+          "concept": "AF_UNIX-only socket creation",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/process-supervisor.c:install_network_filter",
+            "scripts/raw-swarm/process-supervisor.c:close_inherited_descriptors",
+            "scripts/raw-swarm/process-supervisor.c:validate_standard_descriptors",
+            "scripts/raw-swarm/process-supervisor.c:validate_host_prerequisites",
+            "scripts/raw-swarm/deterministic-capability-guard.cjs",
+            "scripts/raw-swarm/runner-boundaries.test.ts"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [109, 134],
+          "sourceSha256": "29baea6e72488f9722f7eb94c86d2b1722d8e10d81903ecbc4271c7f7c9c96a4",
+          "classification": "restates-code",
+          "concept": "Close inherited descriptors above stderr",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/process-supervisor.c:install_network_filter",
+            "scripts/raw-swarm/process-supervisor.c:close_inherited_descriptors",
+            "scripts/raw-swarm/process-supervisor.c:validate_standard_descriptors",
+            "scripts/raw-swarm/process-supervisor.c:validate_host_prerequisites",
+            "scripts/raw-swarm/deterministic-capability-guard.cjs",
+            "scripts/raw-swarm/runner-boundaries.test.ts"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [109, 134],
+          "sourceSha256": "29baea6e72488f9722f7eb94c86d2b1722d8e10d81903ecbc4271c7f7c9c96a4",
+          "classification": "restates-code",
+          "concept": "Admit regular/FIFO/TTY/exact-null standard descriptor identities",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/process-supervisor.c:install_network_filter",
+            "scripts/raw-swarm/process-supervisor.c:close_inherited_descriptors",
+            "scripts/raw-swarm/process-supervisor.c:validate_standard_descriptors",
+            "scripts/raw-swarm/process-supervisor.c:validate_host_prerequisites",
+            "scripts/raw-swarm/deterministic-capability-guard.cjs",
+            "scripts/raw-swarm/runner-boundaries.test.ts"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [109, 134],
+          "sourceSha256": "29baea6e72488f9722f7eb94c86d2b1722d8e10d81903ecbc4271c7f7c9c96a4",
+          "classification": "restates-code",
+          "concept": "Deny proxy connection/send and descriptor transfer",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/process-supervisor.c:install_network_filter",
+            "scripts/raw-swarm/process-supervisor.c:close_inherited_descriptors",
+            "scripts/raw-swarm/process-supervisor.c:validate_standard_descriptors",
+            "scripts/raw-swarm/process-supervisor.c:validate_host_prerequisites",
+            "scripts/raw-swarm/deterministic-capability-guard.cjs",
+            "scripts/raw-swarm/runner-boundaries.test.ts"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [109, 134],
+          "sourceSha256": "29baea6e72488f9722f7eb94c86d2b1722d8e10d81903ecbc4271c7f7c9c96a4",
+          "classification": "restates-code",
+          "concept": "Deny io_uring setup and submission",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/process-supervisor.c:install_network_filter",
+            "scripts/raw-swarm/process-supervisor.c:close_inherited_descriptors",
+            "scripts/raw-swarm/process-supervisor.c:validate_standard_descriptors",
+            "scripts/raw-swarm/process-supervisor.c:validate_host_prerequisites",
+            "scripts/raw-swarm/deterministic-capability-guard.cjs",
+            "scripts/raw-swarm/runner-boundaries.test.ts"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [109, 134],
+          "sourceSha256": "29baea6e72488f9722f7eb94c86d2b1722d8e10d81903ecbc4271c7f7c9c96a4",
+          "classification": "restates-code",
+          "concept": "Reject unexpected syscall ABI",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/process-supervisor.c:install_network_filter",
+            "scripts/raw-swarm/process-supervisor.c:close_inherited_descriptors",
+            "scripts/raw-swarm/process-supervisor.c:validate_standard_descriptors",
+            "scripts/raw-swarm/process-supervisor.c:validate_host_prerequisites",
+            "scripts/raw-swarm/deterministic-capability-guard.cjs",
+            "scripts/raw-swarm/runner-boundaries.test.ts"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [109, 134],
+          "sourceSha256": "29baea6e72488f9722f7eb94c86d2b1722d8e10d81903ecbc4271c7f7c9c96a4",
+          "classification": "restates-code",
+          "concept": "Check effective capabilities and TUN host prerequisite",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/process-supervisor.c:install_network_filter",
+            "scripts/raw-swarm/process-supervisor.c:close_inherited_descriptors",
+            "scripts/raw-swarm/process-supervisor.c:validate_standard_descriptors",
+            "scripts/raw-swarm/process-supervisor.c:validate_host_prerequisites",
+            "scripts/raw-swarm/deterministic-capability-guard.cjs",
+            "scripts/raw-swarm/runner-boundaries.test.ts"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [109, 134],
+          "sourceSha256": "29baea6e72488f9722f7eb94c86d2b1722d8e10d81903ecbc4271c7f7c9c96a4",
+          "classification": "restates-code",
+          "concept": "Deny session/process-group/namespace escape",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/process-supervisor.c:install_network_filter",
+            "scripts/raw-swarm/process-supervisor.c:close_inherited_descriptors",
+            "scripts/raw-swarm/process-supervisor.c:validate_standard_descriptors",
+            "scripts/raw-swarm/process-supervisor.c:validate_host_prerequisites",
+            "scripts/raw-swarm/deterministic-capability-guard.cjs",
+            "scripts/raw-swarm/runner-boundaries.test.ts"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [109, 134],
+          "sourceSha256": "29baea6e72488f9722f7eb94c86d2b1722d8e10d81903ecbc4271c7f7c9c96a4",
+          "classification": "restates-code",
+          "concept": "Classic clone namespace filtering and clone3 ENOSYS fallback",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/process-supervisor.c:install_network_filter",
+            "scripts/raw-swarm/process-supervisor.c:close_inherited_descriptors",
+            "scripts/raw-swarm/process-supervisor.c:validate_standard_descriptors",
+            "scripts/raw-swarm/process-supervisor.c:validate_host_prerequisites",
+            "scripts/raw-swarm/deterministic-capability-guard.cjs",
+            "scripts/raw-swarm/runner-boundaries.test.ts"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [109, 134],
+          "sourceSha256": "29baea6e72488f9722f7eb94c86d2b1722d8e10d81903ecbc4271c7f7c9c96a4",
+          "classification": "restates-code",
+          "concept": "Deny child-subreaper mutation and TUNSETIFF",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/process-supervisor.c:install_network_filter",
+            "scripts/raw-swarm/process-supervisor.c:close_inherited_descriptors",
+            "scripts/raw-swarm/process-supervisor.c:validate_standard_descriptors",
+            "scripts/raw-swarm/process-supervisor.c:validate_host_prerequisites",
+            "scripts/raw-swarm/deterministic-capability-guard.cjs",
+            "scripts/raw-swarm/runner-boundaries.test.ts"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [109, 134],
+          "sourceSha256": "29baea6e72488f9722f7eb94c86d2b1722d8e10d81903ecbc4271c7f7c9c96a4",
+          "classification": "restates-code",
+          "concept": "JavaScript capability guard supplements native enforcement",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/process-supervisor.c:install_network_filter",
+            "scripts/raw-swarm/process-supervisor.c:close_inherited_descriptors",
+            "scripts/raw-swarm/process-supervisor.c:validate_standard_descriptors",
+            "scripts/raw-swarm/process-supervisor.c:validate_host_prerequisites",
+            "scripts/raw-swarm/deterministic-capability-guard.cjs",
+            "scripts/raw-swarm/runner-boundaries.test.ts"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [109, 134],
+          "sourceSha256": "29baea6e72488f9722f7eb94c86d2b1722d8e10d81903ecbc4271c7f7c9c96a4",
+          "classification": "irreducible-judgment",
+          "concept": "Basename/source inventory is not arbitrary-agent semantic identification",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "qualification": "Deleted under explicit earned-retention default and both frozen C bundle decisions. README was never directly opened by A in either cohort. No isolated clause/document effect is inferred."
+        },
+        {
+          "sourceLines": [109, 134],
+          "sourceSha256": "29baea6e72488f9722f7eb94c86d2b1722d8e10d81903ecbc4271c7f7c9c96a4",
+          "classification": "irreducible-judgment",
+          "concept": "No hostile-root or untrusted-toolchain security claim",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "qualification": "Deleted under explicit earned-retention default and both frozen C bundle decisions. README was never directly opened by A in either cohort. No isolated clause/document effect is inferred."
+        },
+        {
+          "sourceLines": [136, 169],
+          "sourceSha256": "6aeea6224d7d0cbdffdb6a7fb0c9f42c1b149b00aa6115c3ceffc5d87e7e96fb",
+          "classification": "restates-code",
+          "concept": "One native subreaper lifecycle owner in both lanes",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/process-supervisor.c:supervise_command",
+            "scripts/raw-swarm/process-supervisor.c:validate_ownership_authority",
+            "scripts/raw-swarm/process-supervisor.c:terminate_owned_tree",
+            "scripts/raw-swarm/deterministic-runner.cjs",
+            "scripts/process-supervision.sh",
+            "scripts/raw-swarm/runner-boundaries.test.ts"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [136, 169],
+          "sourceSha256": "6aeea6224d7d0cbdffdb6a7fb0c9f42c1b149b00aa6115c3ceffc5d87e7e96fb",
+          "classification": "restates-code",
+          "concept": "Parent-lineage descendant ownership and waitpid reaping",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/process-supervisor.c:supervise_command",
+            "scripts/raw-swarm/process-supervisor.c:validate_ownership_authority",
+            "scripts/raw-swarm/process-supervisor.c:terminate_owned_tree",
+            "scripts/raw-swarm/deterministic-runner.cjs",
+            "scripts/process-supervision.sh",
+            "scripts/raw-swarm/runner-boundaries.test.ts"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [136, 169],
+          "sourceSha256": "6aeea6224d7d0cbdffdb6a7fb0c9f42c1b149b00aa6115c3ceffc5d87e7e96fb",
+          "classification": "restates-code",
+          "concept": "Preflight monotonic clock and ownership inventory",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/process-supervisor.c:supervise_command",
+            "scripts/raw-swarm/process-supervisor.c:validate_ownership_authority",
+            "scripts/raw-swarm/process-supervisor.c:terminate_owned_tree",
+            "scripts/raw-swarm/deterministic-runner.cjs",
+            "scripts/process-supervision.sh",
+            "scripts/raw-swarm/runner-boundaries.test.ts"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [136, 169],
+          "sourceSha256": "6aeea6224d7d0cbdffdb6a7fb0c9f42c1b149b00aa6115c3ceffc5d87e7e96fb",
+          "classification": "restates-code",
+          "concept": "Vanished processes versus unprovable ownership evidence",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/process-supervisor.c:supervise_command",
+            "scripts/raw-swarm/process-supervisor.c:validate_ownership_authority",
+            "scripts/raw-swarm/process-supervisor.c:terminate_owned_tree",
+            "scripts/raw-swarm/deterministic-runner.cjs",
+            "scripts/process-supervision.sh",
+            "scripts/raw-swarm/runner-boundaries.test.ts"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [136, 169],
+          "sourceSha256": "6aeea6224d7d0cbdffdb6a7fb0c9f42c1b149b00aa6115c3ceffc5d87e7e96fb",
+          "classification": "restates-code",
+          "concept": "Retain owner/lock until settlement is proved",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/process-supervisor.c:supervise_command",
+            "scripts/raw-swarm/process-supervisor.c:validate_ownership_authority",
+            "scripts/raw-swarm/process-supervisor.c:terminate_owned_tree",
+            "scripts/raw-swarm/deterministic-runner.cjs",
+            "scripts/process-supervision.sh",
+            "scripts/raw-swarm/runner-boundaries.test.ts"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [136, 169],
+          "sourceSha256": "6aeea6224d7d0cbdffdb6a7fb0c9f42c1b149b00aa6115c3ceffc5d87e7e96fb",
+          "classification": "restates-code",
+          "concept": "Normal leader exit cleans surviving descendants and is non-clean",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/process-supervisor.c:supervise_command",
+            "scripts/raw-swarm/process-supervisor.c:validate_ownership_authority",
+            "scripts/raw-swarm/process-supervisor.c:terminate_owned_tree",
+            "scripts/raw-swarm/deterministic-runner.cjs",
+            "scripts/process-supervision.sh",
+            "scripts/raw-swarm/runner-boundaries.test.ts"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [136, 169],
+          "sourceSha256": "6aeea6224d7d0cbdffdb6a7fb0c9f42c1b149b00aa6115c3ceffc5d87e7e96fb",
+          "classification": "restates-code",
+          "concept": "Forward TERM/INT/HUP and reap after escalation",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/process-supervisor.c:supervise_command",
+            "scripts/raw-swarm/process-supervisor.c:validate_ownership_authority",
+            "scripts/raw-swarm/process-supervisor.c:terminate_owned_tree",
+            "scripts/raw-swarm/deterministic-runner.cjs",
+            "scripts/process-supervision.sh",
+            "scripts/raw-swarm/runner-boundaries.test.ts"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [136, 169],
+          "sourceSha256": "6aeea6224d7d0cbdffdb6a7fb0c9f42c1b149b00aa6115c3ceffc5d87e7e96fb",
+          "classification": "restates-code",
+          "concept": "Shell waits for supervisor rather than killing it",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/process-supervisor.c:supervise_command",
+            "scripts/raw-swarm/process-supervisor.c:validate_ownership_authority",
+            "scripts/raw-swarm/process-supervisor.c:terminate_owned_tree",
+            "scripts/raw-swarm/deterministic-runner.cjs",
+            "scripts/process-supervision.sh",
+            "scripts/raw-swarm/runner-boundaries.test.ts"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [136, 169],
+          "sourceSha256": "6aeea6224d7d0cbdffdb6a7fb0c9f42c1b149b00aa6115c3ceffc5d87e7e96fb",
+          "classification": "restates-code",
+          "concept": "Parent-death signal for immediate owner loss",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/process-supervisor.c:supervise_command",
+            "scripts/raw-swarm/process-supervisor.c:validate_ownership_authority",
+            "scripts/raw-swarm/process-supervisor.c:terminate_owned_tree",
+            "scripts/raw-swarm/deterministic-runner.cjs",
+            "scripts/process-supervision.sh",
+            "scripts/raw-swarm/runner-boundaries.test.ts"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [136, 169],
+          "sourceSha256": "6aeea6224d7d0cbdffdb6a7fb0c9f42c1b149b00aa6115c3ceffc5d87e7e96fb",
+          "classification": "irreducible-judgment",
+          "concept": "External SIGKILL of the supervisor/wrapper is outside cleanup guarantee",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "qualification": "Deleted under explicit earned-retention default and both frozen C bundle decisions. README was never directly opened by A in either cohort. No isolated clause/document effect is inferred."
+        },
+        {
+          "sourceLines": [171, 174],
+          "sourceSha256": "ed72bd0a47dd758da92186f89c9edaab7518b9c5d220d4dd5e102b0dcf789615",
+          "classification": "restates-code",
+          "concept": "Unsupported platforms fail rather than running an unguarded lane",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": ["scripts/raw-swarm/run-deterministic-check.cjs"],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [171, 174],
+          "sourceSha256": "ed72bd0a47dd758da92186f89c9edaab7518b9c5d220d4dd5e102b0dcf789615",
+          "classification": "irreducible-judgment",
+          "concept": "A process started outside the helper is outside lane evidence",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "qualification": "Deleted under explicit earned-retention default and both frozen C bundle decisions. README was never directly opened by A in either cohort. No isolated clause/document effect is inferred."
+        },
+        {
+          "sourceLines": [178, 180],
+          "sourceSha256": "1eea3a5476d391ed437302bc1f83373e32d1418d9c8255c6cdec3daec75d4264",
+          "classification": "restates-code",
+          "concept": "6GiB native compiler default with explicit GOMEMLIMIT override",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/sdk-player/declaration-cache.ts:declarationCompilerEnvironment",
+            "scripts/linux-verification/run.mjs:containerLimits",
+            "scripts/linux-verification/runner.test.mjs"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [178, 180],
+          "sourceSha256": "1eea3a5476d391ed437302bc1f83373e32d1418d9c8255c6cdec3daec75d4264",
+          "classification": "restates-code",
+          "concept": "Default Linux verification container memory cap",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/sdk-player/declaration-cache.ts:declarationCompilerEnvironment",
+            "scripts/linux-verification/run.mjs:containerLimits",
+            "scripts/linux-verification/runner.test.mjs"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [182, 183],
+          "sourceSha256": "97e12278452314643174d53248c3f5824b55eabf74b59853b7366723e3003fed",
+          "classification": "restates-code",
+          "concept": "Public declaration diagnostic and reviewed manifest owner",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/declaration-diagnostics.mjs",
+            "scripts/raw-swarm/sdk-player/public-declaration-manifest.json"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [185, 187],
+          "sourceSha256": "d630a6dc2bc2aa84ae2db1b09ae24751a0a4f238fdf4f44e7d27606853966e14",
+          "classification": "restates-code",
+          "concept": "Declaration diagnostic output invocation",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "package.json:declarations:diagnose",
+            "scripts/raw-swarm/declaration-diagnostics.mjs"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [189, 197],
+          "sourceSha256": "451ae7e56f48d5efaa4c03a7b395eb6bdc4f7780fad1f6c5c9d29b5b2b94e018",
+          "classification": "restates-code",
+          "concept": "Fresh .audit destination and public broad-lock admission",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/declaration-diagnostics.mjs",
+            "scripts/raw-swarm/sdk-player/declaration-diagnostics-cli.ts",
+            "scripts/raw-swarm/sdk-player/consumer-distribution.test.ts",
+            "scripts/linux-verification/run.mjs"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [189, 197],
+          "sourceSha256": "451ae7e56f48d5efaa4c03a7b395eb6bdc4f7780fad1f6c5c9d29b5b2b94e018",
+          "classification": "restates-code",
+          "concept": "Platform runner artifact export and retained review report",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/declaration-diagnostics.mjs",
+            "scripts/raw-swarm/sdk-player/declaration-diagnostics-cli.ts",
+            "scripts/raw-swarm/sdk-player/consumer-distribution.test.ts",
+            "scripts/linux-verification/run.mjs"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [189, 197],
+          "sourceSha256": "451ae7e56f48d5efaa4c03a7b395eb6bdc4f7780fad1f6c5c9d29b5b2b94e018",
+          "classification": "restates-code",
+          "concept": "Wall-time reporting and review mismatch/structural rejection",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/declaration-diagnostics.mjs",
+            "scripts/raw-swarm/sdk-player/declaration-diagnostics-cli.ts",
+            "scripts/raw-swarm/sdk-player/consumer-distribution.test.ts",
+            "scripts/linux-verification/run.mjs"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [199, 200],
+          "sourceSha256": "d1d42e85ba3d89abc823f89dd419b7ae25a363c2b78d794f325e64adc66fda73",
+          "classification": "restates-code",
+          "concept": "Retained-tree inspection bypasses compiler and broad lock",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": ["scripts/raw-swarm/declaration-diagnostics.mjs"],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [202, 204],
+          "sourceSha256": "2afc93345d59d5b3af7fc45fc9131bb17de9b12771096bea4f434d6799070462",
+          "classification": "restates-code",
+          "concept": "Retained-tree inspection invocation",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": ["scripts/raw-swarm/declaration-diagnostics.mjs"],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [206, 208],
+          "sourceSha256": "1336e443d37f5cb105bdb0930802beb8c705d2829c5abc2bcb8b29388deca3cb",
+          "classification": "restates-code",
+          "concept": "Inspect reports measurements and exits precisely on mismatch or invalid arguments",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/sdk-player/declaration-diagnostics-cli.ts",
+            "scripts/raw-swarm/sdk-player/consumer-distribution.test.ts"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [206, 208],
+          "sourceSha256": "1336e443d37f5cb105bdb0930802beb8c705d2829c5abc2bcb8b29388deca3cb",
+          "classification": "irreducible-judgment",
+          "concept": "Retained declarations do not prove current source freshness",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "qualification": "Deleted under explicit earned-retention default and both frozen C bundle decisions. README was never directly opened by A in either cohort. No isolated clause/document effect is inferred."
+        },
+        {
+          "sourceLines": [210, 215],
+          "sourceSha256": "a6c7d14cad0ae5e954db34dfef255b00002af4dc5c564303185799bc6ae999df",
+          "classification": "restates-code",
+          "concept": "Review metadata does not invalidate a strict compilation",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/sdk-player/declaration-cache.ts",
+            "scripts/raw-swarm/sdk-player/declaration-cache.test.ts",
+            "scripts/linux-verification/run.mjs"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [210, 215],
+          "sourceSha256": "a6c7d14cad0ae5e954db34dfef255b00002af4dc5c564303185799bc6ae999df",
+          "classification": "restates-code",
+          "concept": "Source/toolchain/admission changes invalidate reuse",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/sdk-player/declaration-cache.ts",
+            "scripts/raw-swarm/sdk-player/declaration-cache.test.ts",
+            "scripts/linux-verification/run.mjs"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [210, 215],
+          "sourceSha256": "a6c7d14cad0ae5e954db34dfef255b00002af4dc5c564303185799bc6ae999df",
+          "classification": "restates-code",
+          "concept": "Private per-job temporary cache and retained-tree inspection",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/sdk-player/declaration-cache.ts",
+            "scripts/raw-swarm/sdk-player/declaration-cache.test.ts",
+            "scripts/linux-verification/run.mjs"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [210, 215],
+          "sourceSha256": "a6c7d14cad0ae5e954db34dfef255b00002af4dc5c564303185799bc6ae999df",
+          "classification": "irreducible-judgment",
+          "concept": "Human review of emitted API before manifest edits",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "qualification": "Deleted under explicit earned-retention default and both frozen C bundle decisions. README was never directly opened by A in either cohort. No isolated clause/document effect is inferred."
+        },
+        {
+          "sourceLines": [221, 223],
+          "sourceSha256": "29ae399df49d128d2fb2fa83f4ac10ee55db6738d265464b1015edc6f56a37ac",
+          "classification": "restates-code",
+          "concept": "Scenario Campaign and planned identity reservation",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/raw-swarm-identities.ts",
+            "scripts/raw-swarm/scenario-catalogue.ts",
+            "scripts/raw-swarm/sdk-player-execution.ts",
+            "scripts/raw-swarm/scenario-campaign.ts"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [224, 226],
+          "sourceSha256": "afa1b71b4be033a212c356dd30b4ebacff8faaa5deca2e5e00d964fdb9a9ac86",
+          "classification": "restates-code",
+          "concept": "Scenario Candidate under authoring review",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/raw-swarm-identities.ts",
+            "scripts/raw-swarm/scenario-catalogue.ts",
+            "scripts/raw-swarm/sdk-player-execution.ts",
+            "scripts/raw-swarm/scenario-campaign.ts"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [227, 228],
+          "sourceSha256": "ed4edf9d971159f284ff298f18c02e94e99549b54eb1d1f8e3ea456c89872f08",
+          "classification": "restates-code",
+          "concept": "Immutable admitted Scenario",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/raw-swarm-identities.ts",
+            "scripts/raw-swarm/scenario-catalogue.ts",
+            "scripts/raw-swarm/sdk-player-execution.ts",
+            "scripts/raw-swarm/scenario-campaign.ts"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [229, 231],
+          "sourceSha256": "f956249e02d5aeed374cbc467842a8746326e268e7f5f69d19c7be84546541c9",
+          "classification": "restates-code",
+          "concept": "Contained historical Scenario authority",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/raw-swarm-identities.ts",
+            "scripts/raw-swarm/scenario-catalogue.ts",
+            "scripts/raw-swarm/sdk-player-execution.ts",
+            "scripts/raw-swarm/scenario-campaign.ts"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [232, 234],
+          "sourceSha256": "247ccbc8b2bd3d6e1c8e9c3c6589f0b48796d987a87fb671dbec7a4737d227da",
+          "classification": "restates-code",
+          "concept": "Execution of one admitted Scenario including obstruction",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/raw-swarm-identities.ts",
+            "scripts/raw-swarm/scenario-catalogue.ts",
+            "scripts/raw-swarm/sdk-player-execution.ts",
+            "scripts/raw-swarm/scenario-campaign.ts"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [235, 236],
+          "sourceSha256": "236a8eaa5c51353d8cff5671a145a8bce127f28660ee10678130e2daabd34779",
+          "classification": "restates-code",
+          "concept": "Benchmark with explicit target/profile authorities",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/raw-swarm-identities.ts",
+            "scripts/raw-swarm/scenario-catalogue.ts",
+            "scripts/raw-swarm/sdk-player-execution.ts",
+            "scripts/raw-swarm/scenario-campaign.ts"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [237, 240],
+          "sourceSha256": "2299164e5bd993cf5faa4824bcc0463e18dbfbb62ffa80e3132b8b0f1c351ad3",
+          "classification": "restates-code",
+          "concept": "Evidence Set identity distinct from its storage projection",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/raw-swarm-identities.ts",
+            "scripts/raw-swarm/scenario-catalogue.ts",
+            "scripts/raw-swarm/sdk-player-execution.ts",
+            "scripts/raw-swarm/scenario-campaign.ts"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [241, 244],
+          "sourceSha256": "cef3168ff7467837aa38264e9fe86057e4670dad132e9051a5f29c6350f5e8ec",
+          "classification": "irreducible-judgment",
+          "concept": "Unqualified Run naming prohibition",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/raw-swarm-identities.ts",
+            "scripts/raw-swarm/scenario-catalogue.ts",
+            "scripts/raw-swarm/sdk-player-execution.ts",
+            "scripts/raw-swarm/scenario-campaign.ts"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [248, 256],
+          "sourceSha256": "85b134f1f503992cb69ae41e07e699c06d8a9c0ec15b866373c71a02c789aedd",
+          "classification": "irreducible-judgment",
+          "concept": "Role-protocol navigation and method selection",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "qualification": "Deleted under explicit earned-retention default and both frozen C bundle decisions. README was never directly opened by A in either cohort. No isolated clause/document effect is inferred."
+        },
+        {
+          "sourceLines": [258, 261],
+          "sourceSha256": "8d3a24bd356e1d96631ae274163de3efcd927987e723c4dffd9998a9b3af83a9",
+          "classification": "irreducible-judgment",
+          "concept": "Role procedure ownership and vocabulary deduplication",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "qualification": "Deleted under explicit earned-retention default and both frozen C bundle decisions. README was never directly opened by A in either cohort. No isolated clause/document effect is inferred."
+        },
+        {
+          "sourceLines": [263, 263],
+          "sourceSha256": "e144f97d6ba187e2fe91a8a004fde6d929e981d04516911dea51d743084ca0ac",
+          "classification": "mechanically-enforceable",
+          "concept": "Complete live catalogue before generation rather than a sample",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/scenario-campaign.ts",
+            "scripts/raw-swarm/generate-scenario.ts",
+            "scripts/raw-swarm/scenario-catalogue.ts",
+            "scripts/raw-swarm/scenario-catalogue.test.ts"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [265, 267],
+          "sourceSha256": "8a5910cd97cacf1c4a5570ce1e20d3f900f29a0bd10a82fe44cf556351fb06ca",
+          "classification": "restates-code",
+          "concept": "Public scenario catalogue invocation",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "package.json:raw-swarm:catalogue",
+            "scripts/raw-swarm/scenario-catalogue-cli.ts"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [269, 274],
+          "sourceSha256": "12a26a7a9d362108fbdf1af883c27820859ab5a28e4c9207503c1bda64bf4129",
+          "classification": "restates-code",
+          "concept": "Project direct admitted Scenario records",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/scenario-catalogue.ts",
+            "scripts/raw-swarm/scenario-catalogue.test.ts"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [269, 274],
+          "sourceSha256": "12a26a7a9d362108fbdf1af883c27820859ab5a28e4c9207503c1bda64bf4129",
+          "classification": "restates-code",
+          "concept": "Contained historical authorities excluded from live comparison",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/scenario-catalogue.ts",
+            "scripts/raw-swarm/scenario-catalogue.test.ts"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [269, 274],
+          "sourceSha256": "12a26a7a9d362108fbdf1af883c27820859ab5a28e4c9207503c1bda64bf4129",
+          "classification": "restates-code",
+          "concept": "Unreadable/mismatched/dangling/incomplete authorities fail admission",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "owners": [
+            "scripts/raw-swarm/scenario-catalogue.ts",
+            "scripts/raw-swarm/scenario-catalogue.test.ts"
+          ],
+          "qualification": "Existing admission/type/test owners retained. Hosted599 boundary phase passed300 tests/7 files, including all201 runner-boundary,30 declaration-cache and14 consumer-distribution cases; guarded-phase catalogue/campaign/authoring suites also passed before its unrelated protocol-export failure. No new execution or gate is added."
+        },
+        {
+          "sourceLines": [269, 274],
+          "sourceSha256": "12a26a7a9d362108fbdf1af883c27820859ab5a28e4c9207503c1bda64bf4129",
+          "classification": "irreducible-judgment",
+          "concept": "An unresolved read is not evidence of an empty catalogue",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "qualification": "Deleted under explicit earned-retention default and both frozen C bundle decisions. README was never directly opened by A in either cohort. No isolated clause/document effect is inferred."
+        },
+        {
+          "sourceLines": [276, 282],
+          "sourceSha256": "d6407a685aa7b92bcf70060db5ea73098c7573380d421cf04a8fc90b859d8920",
+          "classification": "irreducible-judgment",
+          "concept": "Instructions-first generation design and no parallel DSL/retrieval product",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "qualification": "Deleted under explicit earned-retention default and both frozen C bundle decisions. README was never directly opened by A in either cohort. No isolated clause/document effect is inferred."
+        },
+        {
+          "sourceLines": [276, 282],
+          "sourceSha256": "d6407a685aa7b92bcf70060db5ea73098c7573380d421cf04a8fc90b859d8920",
+          "classification": "irreducible-judgment",
+          "concept": "Runtime decisions by procedure facts rather than Scenario labels",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "qualification": "Deleted under explicit earned-retention default and both frozen C bundle decisions. README was never directly opened by A in either cohort. No isolated clause/document effect is inferred."
+        },
+        {
+          "sourceLines": [276, 282],
+          "sourceSha256": "d6407a685aa7b92bcf70060db5ea73098c7573380d421cf04a8fc90b859d8920",
+          "classification": "irreducible-judgment",
+          "concept": "Link to independently owned PHB+ authoring contract",
+          "proseDisposition": "deleted; executable owner or unearned judgment guidance retired",
+          "closed": true,
+          "qualificationLimit": "Source disposition is not universal enforcement, product completeness, an individual-document effect or a hostile-host security claim.",
+          "qualification": "Deleted under explicit earned-retention default and both frozen C bundle decisions. README was never directly opened by A in either cohort. No isolated clause/document effect is inferred."
+        }
+      ],
+      "structuralRanges": [
+        [1, 1],
+        [7, 7],
+        [15, 15],
+        [176, 176],
+        [217, 217],
+        [219, 219],
+        [246, 246]
+      ]
+    }
+  ],
+  "currentBeforeBytes": 15407,
+  "afterBytes": 792,
+  "removedCurrentBytes": 14615,
+  "sourceLocationCoverage": "Every nonblank original line located in a semantic group or structural heading. Overlapping mixed subclaims are explicit.",
+  "retainedIndex": {
+    "kind": "Non-normative navigation; no procedural instruction, numeric policy or security promise",
+    "authority": "The operator-supplied root instructions require the Raw Swarm README owner and role links before detailed operations. Keep only existing owner links.",
+    "limits": "Navigation is not claimed to improve task scores. No normative judgment guidance is retained."
+  },
+  "evidence": {
+    "run": 47675108453,
+    "job": 146162975656,
+    "revision": "599c212410e5547af77eed4158c6c0636dd0fe54",
+    "nativeBoundaryPhase": "300 passed/7files;647.41s",
+    "runnerBoundaries": "201 passed",
+    "declarationCache": "30 passed",
+    "consumerDistribution": "14 passed; strict native declaration generation/admission is part of the successful build path",
+    "guardedCatalogueCampaignAuthoring": "16/27/9 passed",
+    "wholeRun": "failed later at the duplicate protocol export, never described as passed"
+  },
+  "limits": [
+    "No production/test/mandatory-stage change. Existing independent verification/publication/operator contracts remain.",
+    "Current-head hosted qualification is awaited through existing handles; successful unaffected599 owner scopes are reused.",
+    "Existing code is inspected and named; generic human review, semantic naming and threat-model judgments are deleted, not falsely reported machine-enforced.",
+    "Two frozen coding-task cohorts select C and never directly open this README; no individual-file causal or installed-product claim."
+  ],
+  "reusedOwnerSnapshot": {
+    "base": "599c212410e5547af77eed4158c6c0636dd0fe54",
+    "candidate": "8b798d8eb469a3aa0c5c6d452fa194061e26c452",
+    "byteIdenticalOwnerPaths": [
+      ".github/workflows/raw-swarm-deterministic.yml",
+      "package.json",
+      "scripts/linux-verification/run.mjs",
+      "scripts/linux-verification/runner.test.mjs",
+      "scripts/process-supervision.sh",
+      "scripts/quality-milestone-plan.cjs",
+      "scripts/raw-swarm/check-lane-hygiene.cjs",
+      "scripts/raw-swarm/declaration-diagnostics.mjs",
+      "scripts/raw-swarm/deterministic-capability-guard.cjs",
+      "scripts/raw-swarm/deterministic-runner.cjs",
+      "scripts/raw-swarm/deterministic-toolchain.cjs",
+      "scripts/raw-swarm/generate-scenario.ts",
+      "scripts/raw-swarm/lane-classification.cjs",
+      "scripts/raw-swarm/model-lane-capability.cjs",
+      "scripts/raw-swarm/model-telemetry.test.ts",
+      "scripts/raw-swarm/model-telemetry.ts",
+      "scripts/raw-swarm/player-continuation-evidence.ts",
+      "scripts/raw-swarm/process-supervisor.c",
+      "scripts/raw-swarm/raw-swarm-identities.ts",
+      "scripts/raw-swarm/run-deterministic-check.cjs",
+      "scripts/raw-swarm/run-model-backed.mjs",
+      "scripts/raw-swarm/runner-boundaries.test.ts",
+      "scripts/raw-swarm/scenario-campaign.ts",
+      "scripts/raw-swarm/scenario-catalogue-cli.ts",
+      "scripts/raw-swarm/scenario-catalogue.test.ts",
+      "scripts/raw-swarm/scenario-catalogue.ts",
+      "scripts/raw-swarm/sdk-player-execution.ts",
+      "scripts/raw-swarm/sdk-player/consumer-distribution.test.ts",
+      "scripts/raw-swarm/sdk-player/declaration-cache.test.ts",
+      "scripts/raw-swarm/sdk-player/declaration-cache.ts",
+      "scripts/raw-swarm/sdk-player/declaration-diagnostics-cli.ts",
+      "scripts/raw-swarm/with-model-lane-lock.sh"
+    ],
+    "limit": "Source/test owners byte-identical; changed public-runtime inputs retain separate scope qualification. No whole-run pass inferred."
+  }
+}
