@@ -602,7 +602,8 @@
     {
       "path": "docs/adr/0001-forest-of-qnt-slices.md",
       "bytes": 7961,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "forest-qnt-adr-reconciliation.json"
     },
     {
       "path": "docs/adr/0002-character-creature-monster-ownership.md",

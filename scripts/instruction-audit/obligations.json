@@ -1019,6 +1019,25 @@
       "ordinaryGate": "Existing unit-profile-coverage:check self-test and rules-kernel-coverage:check. No new stage.",
       "disposition": "Removed free-text owner metadata; v2 canonical JSON explicitly regenerated with distinct obligationId/runtimeOwners.",
       "parentResidual": "Other source anchors, static execution owner annotations and whole-runtime support remain separately scoped/unqualified."
+    },
+    {
+      "id": "local-citation-line-bounds",
+      "classification": "mechanically-enforceable",
+      "requirement": "Tracked local line citations must not name nonexistent, reversed or zero target lines after documentation retirement.",
+      "sources": [
+        {
+          "path": "docs/research/quint-usage-retrospective.md",
+          "clause": "Concrete retained citations to removed main architecture and verification instructions; reviewable evidence requirement from the audit."
+        }
+      ],
+      "scope": "Literal local #L line/range fragments admitted by existing Markdown extraction. Does not prove semantic relevance, named heading anchors or external object existence.",
+      "mechanism": ["scripts/check-markdown-links.cjs"],
+      "negativeControls": [
+        "scripts/instruction-audit/local-citation-bounds-enforcement.json:old checker accepts13actual broken citations; new checker rejectsall13before repair; existing self-test boundary cases."
+      ],
+      "ordinaryGate": "Existing pnpm check:markdown-links and existing markdown-links milestone stage; no new stage.",
+      "disposition": "Repair historical evidence with locally verified pinned Git objects; reject recurrence through the existing checker.",
+      "parentResidual": "Semantic citation accuracy and historical research source reconciliation remain open."
     }
   ],
   "stillRequired": [

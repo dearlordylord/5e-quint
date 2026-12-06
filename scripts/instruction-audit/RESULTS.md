@@ -17,11 +17,11 @@ These small, near-ceiling samples do not establish universal equivalence.
 
 [Current migration table](MIGRATIONS.csv) lists 346 original paths and 52
 supplementary formats/inline sources with file sizes and statuses, followed by
-4,562 recorded source dispositions and their receipt links. These are overlapping
+4,590 recorded source dispositions and their receipt links. These are overlapping
 source groups, not unique rules or proof of whole-corpus completion.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
-There are thirty-four scoped obligations, a complete creation-diagram source pass,
+There are thirty-five scoped obligations, a complete creation-diagram source pass,
 a complete rule-README source pass, an obsolete 116 KB refactor-map source pass,
 and 35 generated reports replaced with exact
 render receipts. The root index records 96 judgment clauses removed and four
@@ -391,3 +391,29 @@ and answered-action restrictions. Production selection/transaction guards own
 these constraints; the existing five-case MCP cancellation suite passed on the
 unchanged runtime. Discovery, refusal recovery and presentation guidance remain
 open. This focused 12.55-second run is not a paired cost comparison.
+
+The [QNT forest ADR reconciliation](forest-qnt-adr-reconciliation.json) inventories
+28 original source groups and reduces the ADR from 7,961 to 1,816 bytes. Existing
+closure/storage self-tests and the public gate pass; seven computed-oracle
+exceptions remain. Budget/leaf/protocol vocabulary restatements and unqualified
+historical timing narratives are removed. The old complete-three-gates claim is
+withdrawn; calibration joins and arbitrary witness semantics remain open. Five
+retrospective citations pin the original Git object so historical evidence does
+not silently point at rewritten lines. Retained judgments and the concise
+admission contract have no independently qualified text benefit; source status
+remains pending and completed-source counts do not increase.
+
+The [local line-citation check](local-citation-bounds-enforcement.json) extends
+the existing Markdown-links stage after the old checker accepted 13 actual
+out-of-bounds citations. The enhanced checker rejects all 13 before repair;
+historical objects and replacement span bounds were verified locally. The old
+function also fails the new regression assertions. Existing self-tests, the
+public checker and focused ESLint pass. Named headings, in-bounds relevance and
+external URLs remain outside this check. Five alternating standalone pairs on
+the same repaired tree measured 85.76→204.04 ms median wall (+118.28 ms, about
+138%) and 95.14→197.41 ms child CPU; all ten measured runs passed. These exclude
+pnpm and the separate self-test process and do not qualify whole-CI cost.
+
+The citation-check wall ranges overlap (before 71.22–251.04 ms; after
+120.79–264.62 ms). The median difference is descriptive; this small shared-host
+sample does not establish a stable 138% regression or its cause.

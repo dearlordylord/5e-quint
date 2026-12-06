@@ -66,7 +66,7 @@ and need a separately named scope decision.
 
 The installed collection is assembled from only five generated JSON imports
 ([stat-block-catalog.ts](../../packages/surface/src/surface/stat-block-catalog.ts#L4-L10),
-[collection assembly](../../packages/surface/src/surface/stat-block-catalog.ts#L112-L124)).
+[collection assembly](https://github.com/dearlordylord/5e-quint/blob/33080719f1a255bb644d8a10617e478c4d2f93a4/packages/surface/src/surface/stat-block-catalog.ts#L127-L139)).
 Their decoded membership is 21 unique records: 14 sourced from `animals.md`
 and 7 from `monsters-A-Z.md`.
 
@@ -77,7 +77,7 @@ and 7 from `monsters-A-Z.md`.
 | **Standalone total** |    **21** |      **330** | **309** | **6.36%** |
 
 Catalog construction does correctly reject duplicate ids and mixed provenance
-([stat-block-catalog.ts](../../packages/surface/src/surface/stat-block-catalog.ts#L126-L178)).
+([stat-block-catalog.ts](https://github.com/dearlordylord/5e-quint/blob/33080719f1a255bb644d8a10617e478c4d2f93a4/packages/surface/src/surface/stat-block-catalog.ts#L159-L190)).
 The aggregate test, however, checks only that both collections are non-empty
 and provenance-homogeneous; it has no source-derived membership denominator
 ([schema.test.ts](../../packages/surface/src/surface/schema.test.ts#L321-L338)).

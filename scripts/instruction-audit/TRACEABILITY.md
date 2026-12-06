@@ -684,7 +684,7 @@ No global optional-parameter prohibition or new enforcement is claimed. Both
 frozen A cohorts never directly opened this body; C wins at bundle level only.
 
 Current inventory totals supersede dated checkpoints above:398 files (346
-original plus52 supplementary),4,562 overlapping source groups,34 scoped
+original plus52 supplementary),4,590 overlapping source groups,35 scoped
 engineering obligations,119 completed authored source passes and121 pending.
 Thirty removed projections have completed source passes; five retain semantic
 subclaims. Full retained-text qualification, final paired check cost, reviewer
@@ -760,3 +760,29 @@ and answered-action restrictions. Production selection/transaction guards own
 these constraints; the existing five-case MCP cancellation suite passed on the
 unchanged runtime. Discovery, refusal recovery and presentation guidance remain
 open. This focused 12.55-second run is not a paired cost comparison.
+
+The [QNT forest ADR reconciliation](forest-qnt-adr-reconciliation.json) inventories
+28 original source groups and reduces the ADR from 7,961 to 1,816 bytes. Existing
+closure/storage self-tests and the public gate pass; seven computed-oracle
+exceptions remain. Budget/leaf/protocol vocabulary restatements and unqualified
+historical timing narratives are removed. The old complete-three-gates claim is
+withdrawn; calibration joins and arbitrary witness semantics remain open. Five
+retrospective citations pin the original Git object so historical evidence does
+not silently point at rewritten lines. Retained judgments and the concise
+admission contract have no independently qualified text benefit; source status
+remains pending and completed-source counts do not increase.
+
+The [local line-citation check](local-citation-bounds-enforcement.json) extends
+the existing Markdown-links stage after the old checker accepted 13 actual
+out-of-bounds citations. The enhanced checker rejects all 13 before repair;
+historical objects and replacement span bounds were verified locally. The old
+function also fails the new regression assertions. Existing self-tests, the
+public checker and focused ESLint pass. Named headings, in-bounds relevance and
+external URLs remain outside this check. Five alternating standalone pairs on
+the same repaired tree measured 85.76→204.04 ms median wall (+118.28 ms, about
+138%) and 95.14→197.41 ms child CPU; all ten measured runs passed. These exclude
+pnpm and the separate self-test process and do not qualify whole-CI cost.
+
+The citation-check wall ranges overlap (before 71.22–251.04 ms; after
+120.79–264.62 ms). The median difference is descriptive; this small shared-host
+sample does not establish a stable 138% regression or its cause.

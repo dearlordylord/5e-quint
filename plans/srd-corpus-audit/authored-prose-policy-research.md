@@ -110,7 +110,7 @@ and
 - Exact wording is valid for SRD content, but must not be generalized to PHB+
   or Mushroom content. The Mushroom policy explicitly requires independently
   authored public expression
-  ([`docs/mushroom-playbook/AUTHORING.md`](../../docs/mushroom-playbook/AUTHORING.md#L67-L75)).
+  ([`docs/mushroom-playbook/AUTHORING.md`](https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/docs/mushroom-playbook/AUTHORING.md#L67-L75)).
 
 ## Position B: publishable mechanics records should never duplicate RAW prose
 
@@ -179,8 +179,8 @@ the canonical RAW owner when presentation needs it.**
   it searches descriptions for “advantage” and “attack roll”
   ([`statblock-action-execution-support.ts`](../../packages/battle-runtime/src/statblock-action-execution-support.ts#L50-L68))
   and classifies attack riders from description text
-  ([`statblock-action-support.ts`](../../packages/battle-runtime/src/statblock-action-support.ts#L299-L316),
-  [348–395](../../packages/battle-runtime/src/statblock-action-support.ts#L348-L395)).
+  ([`statblock-action-support.ts`](https://github.com/dearlordylord/5e-quint/blob/d3cbd8626636bfb1162d0bcba22fc8ef055ee267/packages/battle-runtime/src/statblock-action-support.ts#L299-L316),
+  [348–395](https://github.com/dearlordylord/5e-quint/blob/d3cbd8626636bfb1162d0bcba22fc8ef055ee267/packages/battle-runtime/src/statblock-action-support.ts#L348-L395)).
   Removing that prose before replacing these checks with typed facts would
   change support behavior.
 

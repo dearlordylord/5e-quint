@@ -130,3 +130,23 @@ existing profile self-test function. Fixture setup no longer lists a Markdown
 directory. No new test command or CI stage is added. The public source checker
 passed with all 19 Markdown files removed. No paired timing measurement isolates
 this small change, and historical full-lint samples do not qualify final CI cost.
+
+## Local citation bounds continuation
+
+The existing Markdown-links checker body measured **85.76→204.04 ms** median
+wall, **+118.28 ms (~138%)**, after literal local line/range bounds validation.
+Child CPU medians were **95.14→197.41 ms**. Five preregistered alternating pairs
+and one warmup per condition used the same repaired 146-file tree; all ten
+measured runs and both warmups passed. This is a small absolute increase in a
+subsecond checker, not a final whole-CI result. The old function accepts 13
+actual broken citations that the new one rejects.
+
+[Samples, hashes, ranges and scope](local-citation-bounds-enforcement.json)
+record the standalone body only: pnpm startup and the public script’s separate
+self-test process are excluded. Shared host load and filesystem caches were not
+controlled. Do not combine this delta with older medians or infer total CI
+critical-path or memory impact. No new mandatory stage or dependency was added.
+
+The citation-check wall ranges overlap (before 71.22–251.04 ms; after
+120.79–264.62 ms). The median difference is descriptive; this small shared-host
+sample does not establish a stable 138% regression or its cause.
