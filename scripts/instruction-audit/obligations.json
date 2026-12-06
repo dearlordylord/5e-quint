@@ -154,7 +154,7 @@
           "clause": "No let for conditional assignment: use a const/ternary, returned record, extracted function, or Either.gen/Effect.gen."
         }
       ],
-      "scope": "The existing rule targets uninitialized local placeholders with mutually exclusive plain writes and later reads.",
+      "scope": "The existing rule targets uninitialized or literal-initialized local placeholders with mutually exclusive plain writes and only later reads. Observable initializers, a single overriding branch, destructuring and semantic accumulator classification remain outside this scope.",
       "mechanism": [
         "scripts/eslint-rules/conditional-assignment.mjs",
         "eslint.config.mjs:dnd/conditional-assignment"
@@ -164,8 +164,15 @@
         "scripts/eslint-rules/workspace-scope.test.mjs"
       ],
       "ordinaryGate": "pnpm check:eslint-rules:self-test, then pnpm lint",
-      "disposition": "Partial enforcement only. Original review-rule body reconciled; the conditional-assignment sentence remains in the residual .claude/review-rules.md. Initialized placeholders and semantic accumulator classification are outside the demonstrated lint scope.",
-      "parentResidual": "Initialized placeholders and semantic selection of accumulators are not fully covered."
+      "disposition": "Bounded mechanical enforcement: existing ordinary ESLint now rejects literal-initialized as well as uninitialized placeholders in the stated syntax. Remove the duplicate review reminder. Nonliteral initializers, single-branch overrides and semantic accumulator classification remain outside the demonstrated lint scope; no universal transformation guarantee is claimed.",
+      "parentResidual": "Nonliteral initializers, single-branch overrides and semantic selection of accumulators are not fully covered.",
+      "initializedPlaceholderValidation": {
+        "before": "Native39042: four literal-initialized placeholder probes fail against the old rule;24 existing/protective cases pass.",
+        "after": "Native82167: all28 cases pass after extending the existing rule.",
+        "workspace": "Native47930: existing pnpm lint:eslint passes across the full configured workspace under the broad verification lock.",
+        "ordinaryRuleSuite": "Native24008: existing pnpm check:eslint-rules:self-test passes115 tests;45.75s observed under shared load, not a paired overhead comparison.",
+        "costLimit": "Validation observations only; no incremental overhead or paired final-cost claim."
+      }
     },
     {
       "id": "creation-batch-atomicity",

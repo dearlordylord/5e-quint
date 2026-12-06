@@ -83,16 +83,21 @@ export default {
 
   create(context) {
     return {
-      "VariableDeclaration[kind='let'] > VariableDeclarator[init=null]"(
-        declaration,
-      ) {
+      "VariableDeclaration[kind='let'] > VariableDeclarator"(declaration) {
         if (declaration.id.type !== "Identifier") return;
+        if (
+          declaration.init &&
+          (declaration.init.type !== "Literal" || declaration.init.regex)
+        )
+          return;
         if (declaration.parent.parent.type === "ExportNamedDeclaration") return;
 
         const [variable] = context.sourceCode.getDeclaredVariables(declaration);
         if (!variable || variable.scope.type === "global") return;
 
-        const writes = variable.references.filter((ref) => ref.isWrite());
+        const writes = variable.references.filter(
+          (ref) => ref.isWrite() && ref.identifier !== declaration.id,
+        );
         if (writes.length < 2) return;
         if (
           writes.some(({ identifier, from }) => {

@@ -10,4 +10,3 @@ record qualified scopes and open parents.
 - Independent collection validation must accumulate issues; dependencies,
   ordered mutation and protocol ordering may stop early.
 - Every declaration/export needs a current consumer unless future use was requested.
-- No conditional-assignment `let`; the existing lint covers only its documented syntax.

@@ -17,11 +17,11 @@ These small, near-ceiling samples do not establish universal equivalence.
 
 [Current migration table](MIGRATIONS.csv) lists 346 original paths and 52
 supplementary formats/inline sources with file sizes and statuses, followed by
-5,354 recorded source dispositions and their receipt links. These are overlapping
+5,405 recorded source dispositions and their receipt links. These are overlapping
 source groups, not unique rules or proof of whole-corpus completion.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
-There are forty-two scoped obligations, a complete creation-diagram source pass,
+There are forty-three scoped obligations, a complete creation-diagram source pass,
 a complete rule-README source pass, an obsolete 116 KB refactor-map source pass,
 and 35 generated reports replaced with exact
 render receipts. The root index records 96 judgment clauses removed and four
@@ -30,10 +30,10 @@ The local Traits skill and three preference files are also removed after source
 reconciliation and both bundle retention decisions; live-provider effectiveness
 was not measured. A large byte reduction is not whole-corpus claim completion.
 
-[Corpus progress](corpus-progress.json) counts 135 completed authored source
+[Corpus progress](corpus-progress.json) counts 136 completed authored source
 passes, one partial root, 35 removed projections (32 source passes complete,
 3 bodies still semantically open), 69 preserved reference-data bodies
-and **105 authored files still pending**.
+and **104 authored files still pending**.
 [Two level-3 prechecks](l3-prechecks-reconciliation.json) replace stale report and
 profile-join snapshots with structured owners. Their shared band function now has
 one owner; existing controls reject a real off-by-one mutation. Broader support
@@ -41,7 +41,10 @@ evidence and classification obligations remain explicit.
 Those 69 include 68 common corpus/history paths and one historical QA input
 varied in A; the common SRD README is counted in its separate source pass.
 These are original-inventory counts, with non-Markdown/private supplements
-tracked separately.
+tracked separately. The [historical package identity receipt](historical-plugin-package-identity.json)
+records unchanged bytes for both exported packages, their actual package digests
+and zero direct/body reads across both frozen A cohorts. Its twelve README claim
+groups remain pending; historical identity earns no individual efficacy credit.
 
 The [QNT source ledger](qnt-language-reconciliation.json) maps the complete
 source file, with mechanical gaps explicitly retained. Compiler diagnostics and

@@ -204,3 +204,24 @@ test("reports read-only closure captures created after the alternatives", () => 
     [ruleId],
   );
 });
+
+for (const initializer of ["0", "null", "false", '""']) {
+  test(`reports an initialized placeholder overwritten by both alternatives: ${initializer}`, () => {
+    const messages = lint(`let value = ${initializer};
+      if (flag) value = 1; else value = 2;
+      return value;`);
+    assert.deepEqual(
+      messages.map((message) => message.messageId),
+      ["placeholder"],
+    );
+  });
+}
+
+test("preserves an initializer with observable evaluation", () => {
+  assert.deepEqual(
+    lint(`let value = capture();
+    if (flag) value = 1; else value = 2;
+    return value;`),
+    [],
+  );
+});

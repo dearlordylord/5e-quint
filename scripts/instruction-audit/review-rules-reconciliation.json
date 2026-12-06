@@ -367,7 +367,7 @@
       "subclaims": [
         {
           "classification": "mechanically-enforceable",
-          "disposition": "conditional-assignment obligation is qualified only for its stated syntax patterns; broader parent remains retained."
+          "disposition": "Conditional-assignment syntax is owned by the ordinary ESLint rule, now including literal-initialized placeholders. Delete the duplicate reviewer reminder. Other forms remain an explicit coverage limit in obligations.json; the general design judgment receives no independent efficacy credit under the frozen C decisions."
         },
         {
           "classification": "irreducible-judgment",
@@ -377,7 +377,7 @@
     }
   ],
   "retentionDecision": "Both frozen bundle promotion rules select C. Judgment advice deleted; enforceable open parents are explicitly retained or deduplicated to an existing root parent. Residual text is an acknowledged unfinished difference from tested C.",
-  "qualification": "No executable behavior, required gate, rule corpus, or existing acceptance contract changed. Existing obligation receipts remain evidence only for their exact stated scope.",
+  "qualification": "No game-runtime behavior, required gate or rule corpus changed. The existing conditional-assignment lint now also checks literal-initialized placeholders; its ordinary test and workspace lint evidence is recorded in obligations.json. Existing obligation receipts remain evidence only for their exact stated scope.",
   "limits": [
     "Source-pass-complete means source classification/reconciliation, not completion of the retained mechanical parents.",
     "No fresh semantic review or universal correctness, RAW parity, domain naming or future-code guarantee is asserted.",
@@ -385,8 +385,8 @@
   ],
   "currentPhysicalResidual": {
     "path": ".claude/review-rules.md",
-    "bytes": 766,
-    "requirementItems": 5,
-    "status": "Still present; five unresolved mechanical parents differ from tested C. MCP context accounting moved to ordinary tests and existing Quality invocation; see tool-context-mandatory-accounting.json."
+    "bytes": 678,
+    "requirementItems": 4,
+    "status": "Still present; four unresolved mechanical parents differ from tested C. Conditional-assignment syntax is ordinary-lint-owned; its bounded extension and28 probes are recorded in obligations.json. MCP context accounting moved to ordinary tests and existing Quality invocation; see tool-context-mandatory-accounting.json."
   }
 }
