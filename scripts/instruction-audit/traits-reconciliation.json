@@ -429,6 +429,6 @@
         "disposition": "Removed expected classifier judgment for deleted Traits rule; synthetic examples remain manual Hapsland inputs. Their expected outcomes are not deterministic proof."
       }
     ],
-    "remainingDocument": "Other README claims remain pending; this is not a full README source pass."
+    "remainingDocument": "Subsequent full remaining-source pass: semantic-review-reconciliation.json; historical partial changes above unchanged."
   }
 }

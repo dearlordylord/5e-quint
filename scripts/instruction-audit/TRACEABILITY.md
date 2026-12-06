@@ -304,3 +304,9 @@ results and OAuth challenge. Stale guest-first root prose and historical
 platform measurements are removed; no current provider-capacity or full RAW
 parity claim is made. Broad ownership and caller protocols stay at their existing
 package/root owners, with explicit open parents.
+
+The [manual-review source ledger](semantic-review-reconciliation.json) replaces the
+remaining Traits README with canonical-schema CLI output and three ordinary-gate
+tests. Coverage is explicitly unreported even for an empty findings list; a
+controlled false-completeness mutation is rejected. The existing audit self-test
+passed 47 tests. No live provider or classifier quality claim is made.

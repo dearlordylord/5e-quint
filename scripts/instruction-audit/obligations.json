@@ -588,6 +588,29 @@
       "disposition": "Remove duplicate function and report-scope prose; broader semantic classification and support-evidence requirements retained in concise metric document.",
       "parentResidual": "Does not prove every row or support marker truthful, prevent all semantic authored-identity flow or close every root state-duplication clause.",
       "qualification": "level-band-owner-probe.json; focused ESLint passed. Structured JSON reports unchanged."
+    },
+    {
+      "id": "manual-review-assessment-coverage",
+      "classification": "mechanically-enforceable",
+      "requirement": "A compact Traits findings response must not imply complete assessment coverage.",
+      "sources": [
+        {
+          "path": "scripts/semantic-review/README.md",
+          "clause": "Inspect selections and omissions: a skipped check is untested."
+        }
+      ],
+      "scope": "Local manual client summary; upstream schema has no coverage receipt.",
+      "mechanism": [
+        "scripts/semantic-review/traits-review-summary.mjs",
+        "scripts/semantic-review/traits-client.mjs"
+      ],
+      "negativeControls": [
+        "scripts/instruction-audit/traits-review-summary.test.mjs",
+        "semantic-review-reconciliation.json"
+      ],
+      "ordinaryGate": "pnpm check:instruction-audit:self-test",
+      "disposition": "README removed after canonical-schema output and positive/negative controls.",
+      "parentResidual": "No claim of classifier correctness or complete file selection."
     }
   ],
   "stillRequired": [
