@@ -869,3 +869,7 @@ and unlinked activation advice are retired; strict remains opt-in. No new stage.
 This completes the original LT4 source review, bringing removed projection
 source passes to31, with4semantic bodies open. Canonical RAW range correctness
 and whole runtime support remain unqualified at their existing owners.
+
+Historical RAW report: [complete source reconciliation](raw-coverage-narrative-reconciliation.json).
+1,725 duplicate workflow reasons become canonical closure tags; existing requirement
+backlinks remain. Historical review attestations are data, not proof of sound review.

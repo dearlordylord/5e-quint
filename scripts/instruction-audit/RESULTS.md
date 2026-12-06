@@ -17,7 +17,7 @@ These small, near-ceiling samples do not establish universal equivalence.
 
 [Current migration table](MIGRATIONS.csv) lists 346 original paths and 52
 supplementary formats/inline sources with file sizes and statuses, followed by
-4,716 recorded source dispositions and their receipt links. These are overlapping
+4,725 recorded source dispositions and their receipt links. These are overlapping
 source groups, not unique rules or proof of whole-corpus completion.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
@@ -31,8 +31,8 @@ reconciliation and both bundle retention decisions; live-provider effectiveness
 was not measured. A large byte reduction is not whole-corpus claim completion.
 
 [Corpus progress](corpus-progress.json) counts 121 completed authored source
-passes, one partial root, 35 removed projections (31 source passes complete,
-4 bodies still semantically open), 69 preserved reference-data bodies
+passes, one partial root, 35 removed projections (32 source passes complete,
+3 bodies still semantically open), 69 preserved reference-data bodies
 and **119 authored files still pending**.
 [Two level-3 prechecks](l3-prechecks-reconciliation.json) replace stale report and
 profile-join snapshots with structured owners. Their shared band function now has
@@ -500,3 +500,8 @@ and unlinked activation advice are retired; strict remains opt-in. No new stage.
 This completes the original LT4 source review, bringing removed projection
 source passes to31, with4semantic bodies open. Canonical RAW range correctness
 and whole runtime support remain unqualified at their existing owners.
+
+The [historical RAW report reconciliation](raw-coverage-narrative-reconciliation.json)
+removes 1,725 repeated workflow reasons from canonical annotations and their
+projection. Finite closure tags and reciprocal requirement joins remain; historical
+review verdicts are preserved as records, without a new claim of review quality.

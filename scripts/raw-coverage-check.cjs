@@ -437,8 +437,18 @@ function annotationIsOutOfScope(annotation) {
   );
 }
 
-function annotationOutOfScopeReason(annotation) {
-  return annotation.closure?.reason ?? annotation.reason;
+function validateOutOfScopeClosure(annotation) {
+  if (
+    annotationIsOutOfScope(annotation) &&
+    (annotation.closure?.tag !== "out-of-promoted-scope" ||
+      Object.keys(annotation.closure).length !== 1 ||
+      annotation.reason !== undefined ||
+      requirementIdsForAnnotation(annotation).length !== 0)
+  ) {
+    fail(
+      `Out-of-promoted-scope span ${annotation.spanId} must use only its closure tag and carry no requirement claim.`,
+    );
+  }
 }
 
 function annotationAssumptionId(annotation) {
@@ -642,14 +652,7 @@ function buildMatrix() {
         );
       }
     }
-    if (
-      annotationIsOutOfScope(annotation) &&
-      typeof annotationOutOfScopeReason(annotation) !== "string"
-    ) {
-      fail(
-        `Out-of-promoted-scope span ${annotation.spanId} must carry a reason.`,
-      );
-    }
+    validateOutOfScopeClosure(annotation);
     if (annotation.classification === "fluff" && requirementIds.length > 0) {
       fail(`Fluff span ${annotation.spanId} must not cite requirements.`);
     }
@@ -736,11 +739,7 @@ function buildMatrix() {
   const closedNonFluffAnnotations = nonFluffAnnotations.filter((annotation) => {
     if (requirementIdsForAnnotation(annotation).length > 0) return true;
     if (annotationAssumptionId(annotation)) return true;
-    if (
-      annotationIsOutOfScope(annotation) &&
-      annotationOutOfScopeReason(annotation)
-    )
-      return true;
+    if (annotationIsOutOfScope(annotation)) return true;
     return false;
   });
 
@@ -818,7 +817,7 @@ function buildMatrix() {
       spanId: annotation.spanId,
       source: generatedById.get(annotation.spanId).source,
       classification: annotation.classification,
-      reason: annotationOutOfScopeReason(annotation),
+      closure: "out-of-promoted-scope",
       text: generatedById.get(annotation.spanId).text,
     })),
     ambiguous: ambiguousAnnotations.map((annotation) => ({
@@ -922,7 +921,7 @@ function renderReport(matrix) {
       .slice(0, 200)
       .map(
         (span) =>
-          `- ${span.spanId} (${span.source.path} > ${span.source.headingPath.join(" > ")}): ${span.reason}`,
+          `- ${span.spanId} (${span.source.path} > ${span.source.headingPath.join(" > ")}): ${span.closure}`,
       ),
     ...(matrix.outOfScope.length > 200
       ? [
@@ -1009,6 +1008,34 @@ function writeFixtureVerificationClaims(fixtureRoot) {
 }
 
 function runSelfTests() {
+  const outOfScope = {
+    spanId: "FIXTURE-UNCLAIMED",
+    classification: "rule-procedure",
+    closure: { tag: "out-of-promoted-scope" },
+  };
+  validateOutOfScopeClosure(outOfScope);
+  for (const invalid of [
+    {
+      ...outOfScope,
+      closure: {
+        ...outOfScope.closure,
+        reason: "Future implementation advice",
+      },
+    },
+    { ...outOfScope, requirementIds: ["RAW-FIXTURE-001"] },
+    {
+      ...outOfScope,
+      classification: "unsupported-out-of-promoted-scope",
+      closure: undefined,
+      reason: "Parallel status prose",
+    },
+  ]) {
+    assertThrowsWith(
+      "canonical unclaimed closure",
+      () => validateOutOfScopeClosure(invalid),
+      "must use only its closure tag and carry no requirement claim",
+    );
+  }
   const baseRequirement = {
     id: "RAW-FIXTURE-001",
     qntOwners: ["packages/proofs/owner.qnt"],
