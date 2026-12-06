@@ -807,6 +807,43 @@
       ],
       "ordinaryGate": "Existing pnpm unit-profile-coverage:check self-test. No new mandatory stage.",
       "disposition": "Remove duplicate criteria prose and add one cheap two-wrapper fixture after the exact missing-row defect survived the old tests."
+    },
+    {
+      "id": "catalog-only-pressure-admission",
+      "classification": "mechanically-enforceable",
+      "requirement": "The five declared catalog-only pressure decisions require scoped SRD pressure rows and exclude conflicting Unit matrix rows.",
+      "sources": [
+        {
+          "path": "plans/unit-profile-coverage/frontier-decisions/create_or_destroy_water.md",
+          "clause": "Current Decision/Promotion Gate finite no-matrix restriction; broader future owner design remains separate."
+        },
+        {
+          "path": "plans/unit-profile-coverage/frontier-decisions/floating_disk.md",
+          "clause": "Current Decision/Promotion Gate finite no-matrix restriction; broader future owner design remains separate."
+        },
+        {
+          "path": "plans/unit-profile-coverage/frontier-decisions/goodberry.md",
+          "clause": "Current Decision/Promotion Gate finite no-matrix restriction; broader future owner design remains separate."
+        },
+        {
+          "path": "plans/unit-profile-coverage/frontier-decisions/purify_food_and_drink.md",
+          "clause": "Current Decision/Promotion Gate finite no-matrix restriction; broader future owner design remains separate."
+        },
+        {
+          "path": "plans/unit-profile-coverage/frontier-decisions/unseen_servant.md",
+          "clause": "Current Decision/Promotion Gate finite no-matrix restriction; broader future owner design remains separate."
+        }
+      ],
+      "scope": "The existing five declarations in the strict report builder; no blanket prohibition on every mined-candidate accounting row or all future authored content.",
+      "mechanism": [
+        "scripts/level1-full-support-report.cjs:catalogOnlyPressureCandidateIds and validateCatalogOnlyPressureDecisions",
+        "scripts/unit-profile-coverage-self-test.cjs:assertNoMatrixRowsPreserveInventoryAccounting rejection cases for all five identities"
+      ],
+      "negativeControls": [
+        "source-dispositions.json:evidenceBatches/frontier-decisions beforeControls and afterControls"
+      ],
+      "ordinaryGate": "Existing pnpm unit-profile-coverage:check self-test and report/source checks. No new stage.",
+      "disposition": "Replace Markdown-presence evidence with the canonical compiled declaration used by production, report metadata and fixture setup. Preserve both predicates; add missing rejection counterexamples after both faulty predicates passed the old self-test."
     }
   ],
   "stillRequired": [

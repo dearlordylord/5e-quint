@@ -2087,7 +2087,7 @@
     ],
     "noMatrixSrdPressure": [
       {
-        "decisionArtifact": "plans/unit-profile-coverage/frontier-decisions/create_or_destroy_water.md",
+        "decision": "catalog-only/no-runtime-profile",
         "inventoryAccounting": [
           {
             "battleReadinessClosure": {
@@ -2118,7 +2118,7 @@
             "unitProfileDisposition": "not-recorded"
           }
         ],
-        "reason": "The SRD row has spell-level-1 spell-list Unit pressure and an adopted no-matrix frontier decision artifact; no Unit matrix row exists.",
+        "reason": "The SRD row has spell-level-1 spell-list Unit pressure and a catalog-only pressure decision; no Unit matrix row exists.",
         "sourceRows": [
           {
             "battleReadinessStatus": "accepted-no-battle-effect",
@@ -2156,7 +2156,7 @@
         "unitId": "create_or_destroy_water"
       },
       {
-        "decisionArtifact": "plans/unit-profile-coverage/frontier-decisions/floating_disk.md",
+        "decision": "catalog-only/no-runtime-profile",
         "inventoryAccounting": [
           {
             "battleReadinessClosure": {
@@ -2173,7 +2173,7 @@
             "unitProfileDisposition": "not-recorded"
           }
         ],
-        "reason": "The SRD row has spell-level-1 spell-list Unit pressure and an adopted no-matrix frontier decision artifact; no Unit matrix row exists.",
+        "reason": "The SRD row has spell-level-1 spell-list Unit pressure and a catalog-only pressure decision; no Unit matrix row exists.",
         "sourceRows": [
           {
             "battleReadinessStatus": "accepted-no-battle-effect",
@@ -2195,7 +2195,7 @@
         "unitId": "floating_disk"
       },
       {
-        "decisionArtifact": "plans/unit-profile-coverage/frontier-decisions/goodberry.md",
+        "decision": "catalog-only/no-runtime-profile",
         "inventoryAccounting": [
           {
             "battleReadinessClosure": {
@@ -2226,7 +2226,7 @@
             "unitProfileDisposition": "not-recorded"
           }
         ],
-        "reason": "The SRD row has spell-level-1 spell-list Unit pressure and an adopted no-matrix frontier decision artifact; no Unit matrix row exists.",
+        "reason": "The SRD row has spell-level-1 spell-list Unit pressure and a catalog-only pressure decision; no Unit matrix row exists.",
         "sourceRows": [
           {
             "battleReadinessStatus": "accepted-no-battle-effect",
@@ -2264,7 +2264,7 @@
         "unitId": "goodberry"
       },
       {
-        "decisionArtifact": "plans/unit-profile-coverage/frontier-decisions/purify_food_and_drink.md",
+        "decision": "catalog-only/no-runtime-profile",
         "inventoryAccounting": [
           {
             "battleReadinessClosure": {
@@ -2309,7 +2309,7 @@
             "unitProfileDisposition": "not-recorded"
           }
         ],
-        "reason": "The SRD row has spell-level-1 spell-list Unit pressure and an adopted no-matrix frontier decision artifact; no Unit matrix row exists.",
+        "reason": "The SRD row has spell-level-1 spell-list Unit pressure and a catalog-only pressure decision; no Unit matrix row exists.",
         "sourceRows": [
           {
             "battleReadinessStatus": "accepted-no-battle-effect",
@@ -2363,7 +2363,7 @@
         "unitId": "purify_food_and_drink"
       },
       {
-        "decisionArtifact": "plans/unit-profile-coverage/frontier-decisions/unseen_servant.md",
+        "decision": "catalog-only/no-runtime-profile",
         "inventoryAccounting": [
           {
             "battleReadinessClosure": {
@@ -2408,7 +2408,7 @@
             "unitProfileDisposition": "not-recorded"
           }
         ],
-        "reason": "The SRD row has spell-level-1 spell-list Unit pressure and an adopted no-matrix frontier decision artifact; no Unit matrix row exists.",
+        "reason": "The SRD row has spell-level-1 spell-list Unit pressure and a catalog-only pressure decision; no Unit matrix row exists.",
         "sourceRows": [
           {
             "battleReadinessStatus": "accepted-no-battle-effect",

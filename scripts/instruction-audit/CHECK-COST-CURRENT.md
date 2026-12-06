@@ -124,3 +124,9 @@ measurement establishes incremental or whole-CI cost for this batch.
 The metadata follow-up removes report fields and renderer text without adding
 tests or stages. Existing source checks were rerun because their generated
 inputs changed; no paired timing or whole-CI claim is inferred.
+
+The frontier-decision cleanup adds ten small in-memory rejection cases to an
+existing profile self-test function. Fixture setup no longer lists a Markdown
+directory. No new test command or CI stage is added. The public source checker
+passed with all 19 Markdown files removed. No paired timing measurement isolates
+this small change, and historical full-lint samples do not qualify final CI cost.

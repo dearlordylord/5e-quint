@@ -106,7 +106,7 @@ const level110Scope = {
   levelBands: strictLevel110Bands,
   maxCharacterLevel: 10,
 };
-const adoptedNoMatrixSrdPressureDecisionUnitIds = new Set([
+const catalogOnlyPressureCandidateIds = Object.freeze([
   "create_or_destroy_water",
   "floating_disk",
   "goodberry",
@@ -1135,19 +1135,6 @@ function outsideRow(unitId, sourceRows, extra = {}) {
   });
 }
 
-function noMatrixDecisionArtifactPath(unitId, root) {
-  if (!adoptedNoMatrixSrdPressureDecisionUnitIds.has(unitId)) {
-    return undefined;
-  }
-  const artifactPath = `plans/unit-profile-coverage/frontier-decisions/${unitId}.md`;
-  if (root !== undefined && !fs.existsSync(path.join(root, artifactPath))) {
-    fail(
-      `No-matrix SRD pressure decision for ${unitId} points to missing ${artifactPath}.`,
-    );
-  }
-  return artifactPath;
-}
-
 function noMatrixPressureSourceDescription(sourceRows) {
   const rowKinds = new Set(sourceRows.map((row) => row.rowKind));
   const levelBands = Array.from(
@@ -1198,27 +1185,25 @@ function inventoryAccountingRow(row) {
   });
 }
 
-function noMatrixSrdPressureRow(unitId, sourceRows, root) {
-  const decisionArtifact = noMatrixDecisionArtifactPath(unitId, root);
+function noMatrixSrdPressureRow(unitId, sourceRows) {
+  const catalogOnly = catalogOnlyPressureCandidateIds.includes(unitId);
   const pressureSource = noMatrixPressureSourceDescription(sourceRows);
   return outsideRow(unitId, sourceRows, {
-    ...(decisionArtifact === undefined ? {} : { decisionArtifact }),
+    ...(catalogOnly ? { decision: "catalog-only/no-runtime-profile" } : {}),
     inventoryAccounting: sourceRows
       .map(inventoryAccountingRow)
       .sort((left, right) => left.rowId.localeCompare(right.rowId)),
-    reason:
-      decisionArtifact === undefined
-        ? `The SRD row has ${pressureSource}, but no Unit matrix row exists yet.`
-        : `The SRD row has ${pressureSource} and an adopted no-matrix frontier decision artifact; no Unit matrix row exists.`,
+    reason: catalogOnly
+      ? `The SRD row has ${pressureSource} and a catalog-only pressure decision; no Unit matrix row exists.`
+      : `The SRD row has ${pressureSource}, but no Unit matrix row exists yet.`,
   });
 }
 
-function validateAdoptedNoMatrixSrdPressureDecisions(
+function validateCatalogOnlyPressureDecisions(
   candidateRowsByUnitId,
   matrixUnitsById,
-  root,
 ) {
-  for (const unitId of adoptedNoMatrixSrdPressureDecisionUnitIds) {
+  for (const unitId of catalogOnlyPressureCandidateIds) {
     if (!candidateRowsByUnitId.has(unitId)) {
       fail(
         `No-matrix SRD pressure decision for ${unitId} is not backed by strict SRD pressure rows.`,
@@ -1230,7 +1215,6 @@ function validateAdoptedNoMatrixSrdPressureDecisions(
         `No-matrix SRD pressure decision for ${unitId} conflicts with ${matrixRows.length} Unit matrix row(s).`,
       );
     }
-    noMatrixDecisionArtifactPath(unitId, root);
   }
 }
 
@@ -1363,11 +1347,7 @@ function buildStrictFullSupport(matrix, srdUnitInventory, scope, options = {}) {
   const candidateUnitIds = Array.from(candidateRowsByUnitId.keys()).sort();
   const excludedUnitIds = new Set(companionWorktreeExcludedUnitIds);
   const matrixUnitsById = buildMatrixUnitsById(matrix);
-  validateAdoptedNoMatrixSrdPressureDecisions(
-    candidateRowsByUnitId,
-    matrixUnitsById,
-    options.root,
-  );
+  validateCatalogOnlyPressureDecisions(candidateRowsByUnitId, matrixUnitsById);
   const outsideDenominator = {
     companionWorktree: [],
     noMatrixSrdPressure: [],
@@ -1390,7 +1370,7 @@ function buildStrictFullSupport(matrix, srdUnitInventory, scope, options = {}) {
     const matrixUnit = strictCandidateMatrixUnit(unitId, matrixUnitsById);
     if (matrixUnit === undefined) {
       outsideDenominator.noMatrixSrdPressure.push(
-        noMatrixSrdPressureRow(unitId, sourceRows, options.root),
+        noMatrixSrdPressureRow(unitId, sourceRows),
       );
       continue;
     }
@@ -1792,11 +1772,8 @@ function renderNoMatrixRows(rows) {
         const nextActions = uniqueSortedLabels(
           accounting.map((entry) => entry.nextAction),
         );
-        const decisionArtifact =
-          row.decisionArtifact === undefined
-            ? "_none_"
-            : `\`${row.decisionArtifact}\``;
-        return `| \`${row.unitId}\` | ${row.sourceRows.length} | ${md(row.reason)} | ${md(finalDispositions)} | ${md(readinessClosures)} | ${md(nextActions)} | ${decisionArtifact} | ${md(concepts)} |`;
+        const decision = row.decision ?? "_none_";
+        return `| \`${row.unitId}\` | ${row.sourceRows.length} | ${md(row.reason)} | ${md(finalDispositions)} | ${md(readinessClosures)} | ${md(nextActions)} | ${decision} | ${md(concepts)} |`;
       });
 }
 
@@ -2069,7 +2046,7 @@ function renderStrictFullSupport(report, scope) {
     "",
     "### No Matrix SRD Pressure",
     "",
-    "| Unit | Source rows | Reason | Final dispositions | Readiness closures | Next actions | Adopted decision artifact | Concepts |",
+    "| Unit | Source rows | Reason | Final dispositions | Readiness closures | Next actions | Catalog-only decision | Concepts |",
     "| --- | ---: | --- | --- | --- | --- | --- | --- |",
     ...renderNoMatrixRows(report.outsideDenominator.noMatrixSrdPressure),
     "",
@@ -2117,6 +2094,7 @@ function renderLevel110FullSupport(report) {
 }
 
 module.exports = {
+  catalogOnlyPressureCandidateIds,
   characterLevelBands,
   buildLevel1FullSupport,
   buildLevel12FullSupport,

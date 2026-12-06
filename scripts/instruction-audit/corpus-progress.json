@@ -3,12 +3,12 @@
   "scope": "Original tracked inventory only; alias is not a second body. Additional non-Markdown sources remain in source-format-supplement.json; private local supplement is not published. New audit evidence is not recursively claimed as original treatment text.",
   "counts": {
     "common-authoritative-or-historical-reference-data": 69,
-    "pending-source-claim-reconciliation": 195,
+    "pending-source-claim-reconciliation": 176,
     "projection-removed-semantic-subclaims-open": 2,
     "projection-removed-source-pass-complete": 30,
     "root-body-alias": 1,
     "root-partial": 1,
-    "source-pass-complete": 48
+    "source-pass-complete": 67
   },
   "limits": [
     "Source-pass completion counts reviewed files, not a universal engineering guarantee. Each linked report declares actual scope and open residuals.",
@@ -1563,97 +1563,116 @@
     {
       "path": "plans/unit-profile-coverage/frontier-decisions/README.md",
       "bytes": 5846,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "source-dispositions.json"
     },
     {
       "path": "plans/unit-profile-coverage/frontier-decisions/class-container.md",
       "bytes": 5620,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "source-dispositions.json"
     },
     {
       "path": "plans/unit-profile-coverage/frontier-decisions/class-table-summary.md",
       "bytes": 8361,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "source-dispositions.json"
     },
     {
       "path": "plans/unit-profile-coverage/frontier-decisions/core-trait.md",
       "bytes": 12116,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "source-dispositions.json"
     },
     {
       "path": "plans/unit-profile-coverage/frontier-decisions/create_or_destroy_water.md",
       "bytes": 11717,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "source-dispositions.json"
     },
     {
       "path": "plans/unit-profile-coverage/frontier-decisions/disguise_self.md",
       "bytes": 5303,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "source-dispositions.json"
     },
     {
       "path": "plans/unit-profile-coverage/frontier-decisions/druidcraft.md",
       "bytes": 7650,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "source-dispositions.json"
     },
     {
       "path": "plans/unit-profile-coverage/frontier-decisions/elementalism.md",
       "bytes": 9210,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "source-dispositions.json"
     },
     {
       "path": "plans/unit-profile-coverage/frontier-decisions/equipment-pressure.md",
       "bytes": 8777,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "source-dispositions.json"
     },
     {
       "path": "plans/unit-profile-coverage/frontier-decisions/floating_disk.md",
       "bytes": 9296,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "source-dispositions.json"
     },
     {
       "path": "plans/unit-profile-coverage/frontier-decisions/goodberry.md",
       "bytes": 10331,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "source-dispositions.json"
     },
     {
       "path": "plans/unit-profile-coverage/frontier-decisions/illusory_script.md",
       "bytes": 3571,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "source-dispositions.json"
     },
     {
       "path": "plans/unit-profile-coverage/frontier-decisions/mage_hand.md",
       "bytes": 12700,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "source-dispositions.json"
     },
     {
       "path": "plans/unit-profile-coverage/frontier-decisions/message.md",
       "bytes": 8105,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "source-dispositions.json"
     },
     {
       "path": "plans/unit-profile-coverage/frontier-decisions/multiclass-entry.md",
       "bytes": 12576,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "source-dispositions.json"
     },
     {
       "path": "plans/unit-profile-coverage/frontier-decisions/purify_food_and_drink.md",
       "bytes": 9900,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "source-dispositions.json"
     },
     {
       "path": "plans/unit-profile-coverage/frontier-decisions/spell-access.md",
       "bytes": 8308,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "source-dispositions.json"
     },
     {
       "path": "plans/unit-profile-coverage/frontier-decisions/thaumaturgy.md",
       "bytes": 14144,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "source-dispositions.json"
     },
     {
       "path": "plans/unit-profile-coverage/frontier-decisions/unseen_servant.md",
       "bytes": 13559,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "source-dispositions.json"
     },
     {
       "path": "plugins/dnd-srd-oracle/README.md",

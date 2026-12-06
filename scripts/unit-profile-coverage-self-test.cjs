@@ -28,6 +28,7 @@ const {
   buildLevel110FullSupport,
   buildSelectedIdentityReadiness,
   characterLevelBands,
+  catalogOnlyPressureCandidateIds,
   buildSrdAuthoredProductReadiness,
   renderLevel16FullSupport,
   strictStatusForUnitForTest,
@@ -1509,37 +1510,31 @@ function assertLevelOneSevenMiningAuditSeparatesRowPresenceFromSupport() {
   }
 }
 
-function adoptedNoMatrixDecisionRowsForSelfTest(root) {
-  return fs
-    .readdirSync(
-      path.join(root, "plans/unit-profile-coverage/frontier-decisions"),
-    )
-    .filter((filename) => filename.endsWith(".md") && filename !== "README.md")
-    .map((filename) => {
-      const unitId = path.basename(filename, ".md");
-      return {
-        id: `fixture:spell-level-0:spell-unit-pressure:${unitId}`,
-        source: {
-          path: ".references/srd-5.2.1/spells.md",
-          lineStart: 1,
-          lineEnd: 1,
-        },
-        className: "Fixture",
-        levelBand: "spell-level-0",
-        rowKind: "spell-unit-pressure",
-        category: "spell Unit pressure",
-        concept: `Fixture adopted decision ${unitId}`,
-        detail: "Adopted no-matrix decision fixture row.",
-        candidateUnitId: unitId,
-        catalogAdmission: {
-          state: "not-installed",
-          unitId,
-        },
-        unitProfileDisposition: "unsupported-profile",
-        finalDisposition: "catalog-only/dead-for-now",
-        nextAction: "Fixture adopted no-matrix decision row.",
-      };
-    });
+function catalogOnlyPressureRowsForSelfTest() {
+  return catalogOnlyPressureCandidateIds.map((unitId) => {
+    return {
+      id: `fixture:spell-level-0:spell-unit-pressure:${unitId}`,
+      source: {
+        path: ".references/srd-5.2.1/spells.md",
+        lineStart: 1,
+        lineEnd: 1,
+      },
+      className: "Fixture",
+      levelBand: "spell-level-0",
+      rowKind: "spell-unit-pressure",
+      category: "spell Unit pressure",
+      concept: `Fixture adopted decision ${unitId}`,
+      detail: "Adopted no-matrix decision fixture row.",
+      candidateUnitId: unitId,
+      catalogAdmission: {
+        state: "not-installed",
+        unitId,
+      },
+      unitProfileDisposition: "unsupported-profile",
+      finalDisposition: "catalog-only/dead-for-now",
+      nextAction: "Fixture adopted no-matrix decision row.",
+    };
+  });
 }
 
 function strictScopeWitnessRowForSelfTest(levelBand) {
@@ -1596,8 +1591,32 @@ function expectSelfTestError(label, run, expectedMessage) {
   );
 }
 
-function assertNoMatrixRowsPreserveInventoryAccounting(root) {
-  const adoptedDecisionRows = adoptedNoMatrixDecisionRowsForSelfTest(root);
+function assertNoMatrixRowsPreserveInventoryAccounting() {
+  const adoptedDecisionRows = catalogOnlyPressureRowsForSelfTest();
+  for (const unitId of catalogOnlyPressureCandidateIds) {
+    expectSelfTestError(
+      "catalog-only decision without source pressure",
+      () =>
+        buildLevel16FullSupport(
+          { units: [], rulesKernelProfileJoin: { profiles: [] } },
+          {
+            rows: adoptedDecisionRows.filter(
+              (row) => row.candidateUnitId !== unitId,
+            ),
+          },
+        ),
+      `No-matrix SRD pressure decision for ${unitId} is not backed by strict SRD pressure rows.`,
+    );
+    expectSelfTestError(
+      "catalog-only decision conflicting with a Unit",
+      () =>
+        buildLevel16FullSupport(
+          { units: [{ unitId }], rulesKernelProfileJoin: { profiles: [] } },
+          { rows: adoptedDecisionRows },
+        ),
+      `No-matrix SRD pressure decision for ${unitId} conflicts with 1 Unit matrix row(s).`,
+    );
+  }
   const fixtureClosure = {
     source: "unit-claim",
     kind: battleReadinessClosureKind.outsideBattleRuntime,
@@ -2126,7 +2145,7 @@ function runSelfTest(root) {
   };
   const minimalFullSupportInventory = {
     rows: [
-      ...adoptedNoMatrixDecisionRowsForSelfTest(root),
+      ...catalogOnlyPressureRowsForSelfTest(),
       ...strictScopeWitnessRowsForSelfTest(),
     ],
   };
@@ -2262,7 +2281,7 @@ function runSelfTest(root) {
   assertMindSpikeDeferredSelectedIdentityGate();
   assertSelectedIdentityMetricExcludesWholeClaimNotApplicable();
   assertLevelOneSevenMiningAuditSeparatesRowPresenceFromSupport();
-  assertNoMatrixRowsPreserveInventoryAccounting(root);
+  assertNoMatrixRowsPreserveInventoryAccounting();
 
   const tempDir = fs.mkdtempSync(
     path.join(os.tmpdir(), "unit-profile-coverage-self-test-"),

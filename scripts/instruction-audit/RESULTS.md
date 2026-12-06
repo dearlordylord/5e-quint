@@ -19,7 +19,7 @@ These small, near-ceiling samples do not establish universal equivalence.
 and status, followed by recorded source dispositions and their receipt links.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
-There are twenty-five scoped obligations, a complete creation-diagram source pass,
+There are twenty-seven scoped obligations, a complete creation-diagram source pass,
 a complete rule-README source pass, an obsolete 116 KB refactor-map source pass,
 and 32 generated reports replaced with exact
 render receipts. The root index records 96 judgment clauses removed and four
@@ -28,10 +28,10 @@ The local Traits skill and three preference files are also removed after source
 reconciliation and both bundle retention decisions; live-provider effectiveness
 was not measured. A large byte reduction is not whole-corpus claim completion.
 
-[Corpus progress](corpus-progress.json) counts forty-eight completed authored source
-passes, one partial root, 32 removed projections (14 mining and 10 disposition source passes complete,
-8 still semantically open),
-69 preserved reference-data bodies and **195 authored files still pending**.
+[Corpus progress](corpus-progress.json) counts 67 completed authored source
+passes, one partial root, 32 removed projections (30 source passes complete,
+2 inventory bodies still semantically open), 69 preserved reference-data bodies
+and **176 authored files still pending**.
 [Two level-3 prechecks](l3-prechecks-reconciliation.json) replace stale report and
 profile-join snapshots with structured owners. Their shared band function now has
 one owner; existing controls reject a real off-by-one mutation. Broader support
@@ -171,9 +171,9 @@ close the two procedure gates, QNT/MBT join, two aggregate views and kernel
 report at their stated finite scope. The SRD inventory and Unit report remain
 open: per-record next actions, acceptance and support narratives need source
 review. Fixed renderer instructions are removed from both, without declaring
-those narrative cells mechanically enforced. Current status is 30 of 32 removed
-projections reconciled, 48 authored sources reconciled and 195 authored sources
-pending; root instructions remain partial.
+those narrative cells mechanically enforced. That batch reached 30 of 32 removed
+projections reconciled; the current authored counts are recorded above. Root
+instructions remain partial.
 
 One real missing-row mutation survived the old procedure self-test. The new
 two-wrapper fixture rejects it and distinguishes an unmapped profile from a
@@ -191,3 +191,23 @@ is identical. Existing mining/support and class-access assertions remain. The
 prose-warning snapshot now checks the actual separate mining and runtime
 sections. Canonical data were regenerated explicitly; no fallback reader or
 automatic migration was added. Manual narrative and backlog cells remain open.
+
+The [shared source ledger](source-dispositions.json) removes 19 frontier-decision
+biographies, 177,090 original bytes, with 852 source locator blocks and explicit
+historical-format exceptions. They are source locations, not 852 unique rules.
+Four absence snapshots were already marked archived; Message has an unmarked
+old absence snapshot despite its current catalog-only matrix record.
+Illusory Script and the explicitly superseded Thaumaturgy decision are handled
+separately. Current lookup snapshots do not endorse old narrative next actions.
+
+The five live no-matrix decisions now use one frozen candidate-id declaration
+in the compiled report API. The same source-pressure and conflicting-matrix
+predicates remain. Both faulty predicates passed the old self-test; new rejection
+cases for all five identities reject them. Fixture setup no longer discovers
+production declarations by listing Markdown files. All frontier Markdown is
+absent during the passing public profile check. Exactly ten report JSON owners
+change at five decision metadata entries each; all other values and list orders
+are identical. General future-owner design, RAW completeness and duplicate-state
+parent obligations remain unresolved at their existing owners. No gameplay,
+Surface or runtime model changes, no new CI stage and no per-document causal
+claim follow from this batch.

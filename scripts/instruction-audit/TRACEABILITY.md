@@ -381,3 +381,13 @@ is identical. Existing mining/support and class-access assertions remain. The
 prose-warning snapshot now checks the actual separate mining and runtime
 sections. Canonical data were regenerated explicitly; no fallback reader or
 automatic migration was added. Manual narrative and backlog cells remain open.
+
+The [shared source-disposition ledger](source-dispositions.json) now covers
+19 retired frontier-decision documents, with original and pre-deletion hashes,
+852 source locator blocks, shared destinations, current inventory lookups and
+explicit exceptions. It preserves the five active no-matrix decisions as code.
+Two invalid admissions survived the previous self-test and now fail for every
+declared candidate. Runtime owner selection and hypothetical future promotion
+requirements are separated from those finite predicates; the latter do not
+prove the former. The migration CSV expands shared destinations, avoiding a
+second policy text copy for every source block.

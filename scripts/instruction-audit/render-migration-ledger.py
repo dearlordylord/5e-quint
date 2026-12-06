@@ -15,10 +15,10 @@ def compact(value):
     return value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
 
 
-def recorded_rows(value, context, pointer):
+def recorded_rows(value, context, pointer, dispositions):
     if isinstance(value, list):
         for index, child in enumerate(value):
-            yield from recorded_rows(child, context, f"{pointer}/{index}")
+            yield from recorded_rows(child, context, f"{pointer}/{index}", dispositions)
         return
     if not isinstance(value, dict):
         return
@@ -37,19 +37,25 @@ def recorded_rows(value, context, pointer):
             "restates-code", "mechanically-enforceable", "irreducible-judgment"
         }:
             raise ValueError(f"Unrecognized recorded classification at {pointer}")
+        destination = {
+            key: value[key] for key in [
+                "owners", "owner", "ownerOrDisposition", "code", "tests",
+                "structuredOwners", "disposition", "proseDisposition",
+                "obligationDisposition", "obligationIds", "status",
+            ] if key in value
+        }
+        if "dispositionRef" in value:
+            reference = value["dispositionRef"]
+            if reference not in dispositions:
+                raise ValueError(f"Unknown disposition {reference} at {pointer}")
+            destination["sharedDisposition"] = dispositions[reference]
         yield {
             "record_kind": "source-disposition",
             "source_path": local["path"],
             "source_lines": compact(local.get("sourceLines", "")),
             "classification": classification,
             "concept": compact(value.get("concept", value.get("claim", value.get("sourceText", value.get("id", value.get("disposition", pointer)))))),
-            "destination_or_disposition": compact({
-                key: value[key] for key in [
-                    "owners", "owner", "ownerOrDisposition", "code", "tests",
-                    "structuredOwners", "disposition", "proseDisposition",
-                    "obligationDisposition", "obligationIds", "status",
-                ] if key in value
-            }),
+            "destination_or_disposition": compact(destination),
             "scope_or_limit": compact({
                 key: value[key] for key in [
                     "qualification", "qualificationLimit", "limits", "closed"
@@ -61,7 +67,7 @@ def recorded_rows(value, context, pointer):
     for key, child in value.items():
         # Source metadata is context, not a second claim tree.
         if key != "source":
-            yield from recorded_rows(child, local, f"{pointer}/{key}")
+            yield from recorded_rows(child, local, f"{pointer}/{key}", dispositions)
 
 
 def rows():
@@ -86,7 +92,7 @@ def rows():
             "path": sources[0]["path"] if len(sources) == 1 else "",
             "source_status": "; ".join(sorted({s["status"] for s in sources})),
         }
-        for row in recorded_rows(document, context, receipt + "#"):
+        for row in recorded_rows(document, context, receipt + "#", document.get("dispositions", {})):
             if not row["source_path"]:
                 raise ValueError(f"Missing source owner at {row['receipt']}")
             if row["source_path"] not in by_path:
