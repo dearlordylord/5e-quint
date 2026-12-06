@@ -71,5 +71,10 @@
     "receipt": "surface-readme-reconciliation.json",
     "scope": "Substitution-free cooked template literals now obey the same direct dependency policy as quoted module sources.",
     "qualification": "Original100-case combined-gate receipt predates this repair; focused15-case and real-source ordinary-root controls qualify this delta, final combined gate remains open."
+  },
+  "pureReducerContinuation": {
+    "receipt": "shared-algebras-readme-reconciliation.json",
+    "scope": "Four named pure reducer algebra production modules reject direct Surface references even though Surface adapters elsewhere in the package remain allowed.",
+    "qualification": "21-case focused suite plus ordinary-root0->1control and unchanged strict schema shape qualify this delta; not universal purity or final combined-gate acceptance."
   }
 }

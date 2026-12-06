@@ -924,7 +924,8 @@
     {
       "path": "packages/shared-algebras/README.md",
       "bytes": 10656,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "shared-algebras-readme-reconciliation.json"
     },
     {
       "path": "packages/shared-algebras/proofs/INDUCTIVE_PROOF_SPIKE.md",

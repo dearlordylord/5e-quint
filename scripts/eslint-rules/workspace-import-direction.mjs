@@ -86,6 +86,13 @@ function staticModuleSpecifier(source) {
   return undefined;
 }
 
+const surfaceFreeReducerAlgebras = new Set([
+  "src/action-economy-algebra.ts",
+  "src/conditions-algebra.ts",
+  "src/death-saves-algebra.ts",
+  "src/initiative-algebra.ts",
+]);
+
 export default {
   meta: {
     type: "problem",
@@ -93,6 +100,8 @@ export default {
     messages: {
       direction:
         "{{owner}} must not depend on {{target}}. Keep composition in its owning higher package and pass lower-layer facts through the owned API.",
+      surfaceFree:
+        "This pure reducer algebra must not import Surface. Put shared reducer facts in @dnd/shared and keep Surface translation in its adapter.",
     },
   },
   create(context) {
@@ -103,6 +112,16 @@ export default {
       const specifier = staticModuleSpecifier(source);
       if (typeof specifier !== "string") return;
       const target = importedPackage(specifier, context.filename);
+      if (
+        owner.name === "@dnd/shared-algebras" &&
+        target === "@dnd/surface" &&
+        surfaceFreeReducerAlgebras.has(
+          relative(owner.path, context.filename).split(sep).join("/"),
+        )
+      ) {
+        context.report({ node: source, messageId: "surfaceFree" });
+        return;
+      }
       if (
         target &&
         target !== owner.name &&

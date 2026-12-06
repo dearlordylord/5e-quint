@@ -909,6 +909,10 @@
           "path": "packages/surface/README.md",
           "sourceLines": [91, 94],
           "clause": "Surface must not import from the combat engine package."
+        },
+        {
+          "path": "packages/shared-algebras/README.md",
+          "clause": "Originalline17fourpurealgebrasdonotimportSurface."
         }
       ],
       "scope": "Direct static internal package references in root-ESLint production and test-support inputs, and runtime/optional/peer package declarations. Integration .test/.spec inputs are exempt. Recognized direct module sources include ordinary string literals and cooked substitution-free template literals; computed expressions are not resolved.",
@@ -928,8 +932,10 @@
         "No semantic ownership, purity, Surface/Units/runtime separation, or whole architecture delivery claim.",
         "No nonliteral dynamic import, custom alias, symlink, transitive wrapper or test-role correctness claim. Existing specialized transitive battle ownership checks remain.",
         "Direct policy covers packages/ workspace manifests, not distribution wrapper packages.",
-        "No new end-to-end timing or final integration qualification."
-      ]
+        "No new end-to-end timing or final integration qualification.",
+        "Pure-algebra refinement covers4nameddirectproductionmodulesonly. ExplicitSurfaceadaptersremainallowed;computed/transitive/futuremodulepuritynotproved."
+      ],
+      "pureReducerContinuation": "shared-algebras-readme-reconciliation.json"
     },
     {
       "id": "qa-classification-output-boundary",

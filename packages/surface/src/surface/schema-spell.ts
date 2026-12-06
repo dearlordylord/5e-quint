@@ -15,6 +15,7 @@ import {
   type CreatureTypeProtectionPolicy,
 } from "@dnd/shared/creature-type-protection";
 import {
+  ActionRestrictionSchema,
   ALIGNMENT_MORALITIES,
   ALIGNMENT_ORDERS,
   SPEED_TYPES,
@@ -24,6 +25,7 @@ import {
   type SurfaceCondition,
   type SpeedType,
   type ClassName,
+  type StandardActionKind,
   type StatBlockId as StatBlockIdType,
   type UnitId as UnitIdType,
 } from "@dnd/shared/game-facts";
@@ -217,15 +219,6 @@ const BrandedNonNegativeIntegerSchema = Schema.Number.pipe(
 const NonEmptyTrimmedStringSchema = Schema.Trimmed.pipe(
   Schema.check(Schema.isNonEmpty()),
 );
-type StandardActionKind = Schema.Schema.Type<typeof StandardActionKindSchema>;
-
-const ACTION_RESTRICTION_ACTIONS_WITHOUT_ATTACK_LIMIT = [
-  "dash",
-  "disengage",
-  "hide",
-  "utilize",
-] as const satisfies ReadonlyArray<StandardActionKind>;
-
 export const SpellSchoolSchema = Schema.Literals(SPELL_SCHOOLS);
 
 const DETECTION_PROPERTIES = [
@@ -730,32 +723,10 @@ const AlterSelfNaturalWeaponGrowthDamageTypeChoiceSchema = Schema.Struct({
   ]),
 });
 
-export const ActionRestrictionAllowedActionSchema = Schema.Union([
-  Schema.Struct({
-    action: Schema.Literal("attack"),
-    attackLimit: Schema.Struct({
-      kind: Schema.Literal("attack_count"),
-      count: Schema.Literal(1),
-    }),
-  }),
-  Schema.Struct({
-    action: Schema.Literals(ACTION_RESTRICTION_ACTIONS_WITHOUT_ATTACK_LIMIT),
-  }),
-]);
-
-export const ActionRestrictionSchema = Schema.Union([
-  Schema.Struct({
-    kind: Schema.Literal("none"),
-  }),
-  Schema.Struct({
-    kind: Schema.Literal("exclude"),
-    actions: nonEmpty(StandardActionKindSchema),
-  }),
-  Schema.Struct({
-    kind: Schema.Literal("allow_only"),
-    actions: nonEmpty(ActionRestrictionAllowedActionSchema),
-  }),
-]);
+export {
+  ActionRestrictionAllowedActionSchema,
+  ActionRestrictionSchema,
+} from "@dnd/shared/game-facts";
 
 export const CommandTargetNextTurnOptionsSchema = Schema.Struct({
   approach: Schema.Struct({

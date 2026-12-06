@@ -65,6 +65,47 @@ test("allows foundational and own-package imports without applying runtime direc
   );
 });
 
+for (const code of [
+  'import type { ActionRestriction } from "@dnd/surface/surface/types";',
+  'export * from "../../surface/src/surface/types.ts";',
+  'type Restriction = import("@dnd/surface/surface/types").ActionRestriction;',
+  "const surface = import(`../../surface/src/surface/types.ts`);",
+  'const surface = require("@dnd/surface/surface/types");',
+]) {
+  test(`keeps the four pure reducer algebras independent of Surface: ${code}`, () => {
+    for (const algebra of [
+      "action-economy",
+      "conditions",
+      "death-saves",
+      "initiative",
+    ]) {
+      const messages = lint(
+        code,
+        `packages/shared-algebras/src/${algebra}-algebra.ts`,
+      );
+      assert.equal(messages.length, 1, JSON.stringify(messages));
+      assert.equal(messages[0].messageId, "surfaceFree");
+    }
+  });
+}
+
+test("allows shared reducer facts and explicit Surface adapters", () => {
+  assert.deepEqual(
+    lint(
+      'import type { ActionRestriction } from "@dnd/shared/game-facts";',
+      "packages/shared-algebras/src/action-economy-algebra.ts",
+    ),
+    [],
+  );
+  assert.deepEqual(
+    lint(
+      'import type { Unit } from "@dnd/surface/surface/types";',
+      "packages/shared-algebras/src/multiclass-prerequisite-algebra.ts",
+    ),
+    [],
+  );
+});
+
 test("adding a forbidden manifest dependency does not bypass source enforcement", () => {
   const manifests = workspaceManifests();
   assert.deepEqual(dependencyPolicyIssues(manifests), []);
@@ -108,6 +149,10 @@ test("ordinary root lint rejects the real package boundary violation", async () 
     [
       "export const probe = () => import(`../../battle-runtime/src/index.ts`);",
       "packages/surface/src/import-probe.ts",
+    ],
+    [
+      'import type { ActionRestriction } from "@dnd/surface/surface/types"; export type Probe = ActionRestriction;',
+      "packages/shared-algebras/src/action-economy-algebra.ts",
     ],
   ]) {
     const [result] = await eslint.lintText(code, { filePath });

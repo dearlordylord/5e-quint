@@ -17,7 +17,7 @@ These small, near-ceiling samples do not establish universal equivalence.
 
 [Current migration table](MIGRATIONS.csv) lists 346 original paths and 52
 supplementary formats/inline sources with file sizes and statuses, followed by
-4,590 recorded source dispositions and their receipt links. These are overlapping
+4,635 recorded source dispositions and their receipt links. These are overlapping
 source groups, not unique rules or proof of whole-corpus completion.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
@@ -417,3 +417,16 @@ pnpm and the separate self-test process and do not qualify whole-CI cost.
 The citation-check wall ranges overlap (before 71.22–251.04 ms; after
 120.79–264.62 ms). The median difference is descriptive; this small shared-host
 sample does not establish a stable 138% regression or its cause.
+
+The [Shared Algebras source inventory and boundary repair](shared-algebras-readme-reconciliation.json)
+classifies 45 original groups and reduces its README from 10,656 to 1,007 bytes.
+Canonical action-restriction schemas move from Surface into shared game facts;
+Surface references that same definition and the pure resource reducer consumes
+it directly. Three strict JSON Schema documents and 24 decode outcomes are
+byte-identical. The existing dependency lint rejects Surface imports in four
+named pure algebras while permitting explicit adapters elsewhere. Five new
+rejection groups fail with the old rule; all 21 rule tests and 42 existing
+reducer tests pass, along with affected Shared/Algebras/Surface typechecks.
+This extends the existing import obligation: 35 scoped obligations remain.
+Broader purity, coverage completeness and retained-policy benefit remain open;
+completed-source totals do not increase.

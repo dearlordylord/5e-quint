@@ -684,7 +684,7 @@ No global optional-parameter prohibition or new enforcement is claimed. Both
 frozen A cohorts never directly opened this body; C wins at bundle level only.
 
 Current inventory totals supersede dated checkpoints above:398 files (346
-original plus52 supplementary),4,590 overlapping source groups,35 scoped
+original plus52 supplementary),4,635 overlapping source groups,35 scoped
 engineering obligations,119 completed authored source passes and121 pending.
 Thirty removed projections have completed source passes; five retain semantic
 subclaims. Full retained-text qualification, final paired check cost, reviewer
@@ -786,3 +786,16 @@ pnpm and the separate self-test process and do not qualify whole-CI cost.
 The citation-check wall ranges overlap (before 71.22–251.04 ms; after
 120.79–264.62 ms). The median difference is descriptive; this small shared-host
 sample does not establish a stable 138% regression or its cause.
+
+The [Shared Algebras source inventory and boundary repair](shared-algebras-readme-reconciliation.json)
+classifies 45 original groups and reduces its README from 10,656 to 1,007 bytes.
+Canonical action-restriction schemas move from Surface into shared game facts;
+Surface references that same definition and the pure resource reducer consumes
+it directly. Three strict JSON Schema documents and 24 decode outcomes are
+byte-identical. The existing dependency lint rejects Surface imports in four
+named pure algebras while permitting explicit adapters elsewhere. Five new
+rejection groups fail with the old rule; all 21 rule tests and 42 existing
+reducer tests pass, along with affected Shared/Algebras/Surface typechecks.
+This extends the existing import obligation: 35 scoped obligations remain.
+Broader purity, coverage completeness and retained-policy benefit remain open;
+completed-source totals do not increase.
