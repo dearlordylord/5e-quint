@@ -206,6 +206,14 @@ export function resolveAttackHitUses(
   if (result.tag !== "ok") return result;
   const { chosenDamageUses, ...uses } = result;
   const taken = attackDamageUsesTaken(input, chosenDamageUses);
+  /* v8 ignore start -- @preserve -- Two weapon damage dice roll choices taken at one hit: no admitted content binds two, and the damage roll fill carries only one, so the second use is refused where it is decided. */
+  if (taken.weaponDamageDiceRollChoices.length > 1) {
+    return {
+      tag: "invalid",
+      message: "A hit can take only one weapon damage dice roll choice.",
+    };
+  }
+  /* v8 ignore stop -- @preserve */
   const sapped = weaponMasterySapOnHit({ ...input, state: uses.state });
   return sapped.tag === "ok"
     ? { ...uses, ...taken, state: sapped.state }

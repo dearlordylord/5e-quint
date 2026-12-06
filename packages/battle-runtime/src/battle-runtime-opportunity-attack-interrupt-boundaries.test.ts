@@ -1,3 +1,5 @@
+// KERNEL-COVERAGE: parity-witness BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.weapon-damage-dice-roll-choice
 import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import {

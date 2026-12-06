@@ -6794,6 +6794,14 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/battle-runtime-horde-breaker-weapon-mastery.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-savage-attacker-and-mycelium-step.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-opportunity-attack-interrupt-boundaries.test.ts"
         }
       ],
       "profiles": [
@@ -6802,6 +6810,7 @@
         "unit-feature.open-hand-technique",
         "unit-feature.remarkable-athlete",
         "unit-feature.stunning-strike",
+        "unit-feature.weapon-damage-dice-roll-choice",
         "unit-feature.weapon-mastery-graze",
         "unit-feature.weapon-mastery-push",
         "unit-feature.weapon-mastery-sap",
@@ -10747,7 +10756,10 @@
       "profileId": "unit-feature.weapon-critical-range-19"
     },
     {
-      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "obligationIds": [
+        "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+        "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE"
+      ],
       "profileId": "unit-feature.weapon-damage-dice-roll-choice"
     },
     {

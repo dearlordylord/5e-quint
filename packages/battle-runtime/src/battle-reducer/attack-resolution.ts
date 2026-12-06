@@ -2237,13 +2237,13 @@ export function validateAttackDamageFill(
 /**
  * The damage roll fill's weapon damage dice roll choice: one is made exactly
  * when its use (Savage Attacker's) was taken at the hit. The fill carries one
- * choice, so a hit that took two is refused rather than dropping one.
+ * choice; the hit refuses a second taken one, so this only guards that.
  */
 function takenWeaponDamageDiceRollChoice(
   fill: BattleRolledDiceFill,
   takenProcedureRefs: readonly BattleProcedureExecutionRef[],
 ): Result.Result<WeaponDamageDiceRollChoiceFill | null, string> {
-  /* v8 ignore start -- @preserve -- Two weapon damage dice roll choices taken at one hit: no admitted content binds two, and the damage roll fill can carry only one. */
+  /* v8 ignore start -- @preserve -- Two weapon damage dice roll choices taken at one hit: the hit refuses the second where it is decided. */
   if (takenProcedureRefs.length > 1) {
     return Result.fail(
       "A hit can take only one weapon damage dice roll choice.",
