@@ -936,4 +936,9 @@ stays pending, so the completed-source count does not increase.
 [Raw Swarm pilot authorization](raw-swarm-operations-reconciliation.json): two
 historical permission/time-window groups are removed from active instructions.
 The original record remains in Git; no current campaign authority, workflow or
-runtime capability is changed. The remaining operations source pass stays open.
+runtime capability is changed. The same receipt maps replay certificate fields,
+exact call counts, immutability, model admission and deterministic inventory to
+existing code and tests. Removing those restatements saves another 3,010 bytes
+across OPERATIONS and README; the human campaign assignment stays open. Twelve
+replay/input cases and ten selected lane boundary/scanner cases pass. Native
+security and the remaining operations source pass stay open.

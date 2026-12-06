@@ -1813,12 +1813,14 @@
     {
       "path": "scripts/raw-swarm/OPERATIONS.md",
       "bytes": 74881,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "raw-swarm-operations-reconciliation.json"
     },
     {
       "path": "scripts/raw-swarm/README.md",
       "bytes": 18463,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "raw-swarm-operations-reconciliation.json"
     },
     {
       "path": "scripts/raw-swarm/SCENARIO_AUTHORING.md",

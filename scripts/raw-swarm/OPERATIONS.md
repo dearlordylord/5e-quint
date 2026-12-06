@@ -735,10 +735,6 @@ mise exec -- pnpm raw-swarm:model:trial -- sdk-player \
 mise exec -- pnpm exec tsx scripts/raw-swarm/replay-sdk-player.ts \
   "scripts/raw-swarm/out/$EVIDENCE"
 
-# Replay also retains evidence/replay-result.json. It hash-links the exact
-# transcript and replay supervisor, records the exact matched SDK call count,
-# and is immutable once written.
-
 mise exec -- pnpm exec tsx scripts/raw-swarm/report.ts ingest \
   "scripts/raw-swarm/out/$EVIDENCE/evidence/sdk-calls.jsonl" \
   --db scripts/raw-swarm/out/player-swarm.db

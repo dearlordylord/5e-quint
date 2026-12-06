@@ -1,7 +1,7 @@
 {
   "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
   "candidateBefore": "99adc1b06943b1cf55b60cbf4dd3ed27e994e613",
-  "status": "Partial Raw Swarm source reconciliation: two historical authorization groups removed. The remaining four-document operations batch remains open.",
+  "status": "Partial Raw Swarm reconciliation: historical authorization, replay certificate restatements, and README admission/inventory restatements removed. Four-document source reconciliation remains open.",
   "files": [
     {
       "path": "scripts/raw-swarm/MCP_FEEDBACK_CAMPAIGN.md",
@@ -30,6 +30,183 @@
           "qualificationLimit": "Does not establish whether the historical fix campaign finished or change any active authorization recorded by its operator or ledger."
         }
       ]
+    },
+    {
+      "path": "scripts/raw-swarm/OPERATIONS.md",
+      "bytes": 74881,
+      "sha256": "133a9466b422ae2ecb02d3459a30c27cfe98b5d456cfd063a80ad35ac92ec49b",
+      "lineCount": 1281,
+      "claims": [
+        {
+          "sourceLines": [738, 740],
+          "sourceSha256": "142681936e29382446302e86bebb52b2f433500001e49275b3615bb43774e13c",
+          "classification": "restates-code",
+          "concept": "Replay certificate path and transcript/supervisor hash linkage",
+          "proseDisposition": "deleted",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/replay-sdk-player.ts:main",
+            "scripts/raw-swarm/sdk-player/sdk-replay-result.ts:SdkReplayResultEvidenceSchema"
+          ],
+          "qualification": "Certificate construction computes both hashes from retained bytes and writes evidence/replay-result.json; schema owns required typed fields. Source inspection; no new end-to-end replay witness.",
+          "qualificationLimit": "Existing focused tests qualify only the named replay contract. No fresh model recording, full replay execution, campaign admission or whole-document qualification."
+        },
+        {
+          "sourceLines": [738, 740],
+          "sourceSha256": "142681936e29382446302e86bebb52b2f433500001e49275b3615bb43774e13c",
+          "classification": "restates-code",
+          "concept": "Exact matched SDK call count",
+          "proseDisposition": "deleted",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/replay-sdk-player.ts:matchedCallCountFromReplayOutput",
+            "scripts/raw-swarm/replay-sdk-player.test.ts:requires the supervisor's exact matched call count"
+          ],
+          "qualification": "Existing test accepts the exact count and rejects a different count or missing success marker.",
+          "qualificationLimit": "Existing focused tests qualify only the named replay contract. No fresh model recording, full replay execution, campaign admission or whole-document qualification."
+        },
+        {
+          "sourceLines": [738, 740],
+          "sourceSha256": "142681936e29382446302e86bebb52b2f433500001e49275b3615bb43774e13c",
+          "classification": "restates-code",
+          "concept": "Immutable replay certificate retention",
+          "proseDisposition": "deleted",
+          "closed": true,
+          "owners": [
+            "scripts/raw-swarm/replay-sdk-player.ts:retainReplayResultEvidence",
+            "scripts/raw-swarm/replay-sdk-player.test.ts:retains an immutable replay-result authority"
+          ],
+          "qualification": "Existing test proves identical rewrites preserve bytes and different evidence is rejected; repository-output path rejection also passes.",
+          "qualificationLimit": "Existing focused tests qualify only the named replay contract. No fresh model recording, full replay execution, campaign admission or whole-document qualification."
+        }
+      ]
+    },
+    {
+      "path": "scripts/raw-swarm/README.md",
+      "bytes": 18463,
+      "sha256": "5d9b5473d0a5bc48065c55a48ce305baf3d290abccacbda925e8d558b844e60b",
+      "lineCount": 281,
+      "claims": [
+        {
+          "sourceLines": [26, 38],
+          "sourceSha256": "c504ed567c544981bba00e4c834012722db321f8f5772874c289244da8cc8a54",
+          "classification": "restates-code",
+          "concept": "Clean revision and exact expected SHA admission",
+          "owners": [
+            "scripts/raw-swarm/run-model-backed.mjs:expectedGitSha/status/currentGitSha"
+          ],
+          "proseDisposition": "deleted",
+          "closed": true,
+          "qualification": "Existing code owns the recorded fact; no duplicate policy or mandatory check is added. Source inspection and the existing lane guard/scanner tests provide scoped evidence.",
+          "qualificationLimit": "The 10 selected tests do not individually exercise every clean-SHA, authentication, campaign timestamp, extension or native security branch. The previous 99adc Raw Swarm CI passed the full deterministic lane. Native lifecycle and threat-model prose outside these blocks remains pending."
+        },
+        {
+          "sourceLines": [26, 38],
+          "sourceSha256": "c504ed567c544981bba00e4c834012722db321f8f5772874c289244da8cc8a54",
+          "classification": "restates-code",
+          "concept": "Campaign operation identity and future UTC deadline",
+          "owners": [
+            "scripts/raw-swarm/run-model-backed.mjs:campaign profile validation"
+          ],
+          "proseDisposition": "deleted",
+          "closed": true,
+          "qualification": "Existing code owns the recorded fact; no duplicate policy or mandatory check is added. Source inspection and the existing lane guard/scanner tests provide scoped evidence.",
+          "qualificationLimit": "The 10 selected tests do not individually exercise every clean-SHA, authentication, campaign timestamp, extension or native security branch. The previous 99adc Raw Swarm CI passed the full deterministic lane. Native lifecycle and threat-model prose outside these blocks remains pending."
+        },
+        {
+          "sourceLines": [26, 38],
+          "sourceSha256": "c504ed567c544981bba00e4c834012722db321f8f5772874c289244da8cc8a54",
+          "classification": "restates-code",
+          "concept": "Authentication admission before model invocation",
+          "owners": ["scripts/raw-swarm/run-model-backed.mjs:authentication"],
+          "proseDisposition": "deleted",
+          "closed": true,
+          "qualification": "Existing code owns the recorded fact; no duplicate policy or mandatory check is added. Source inspection and the existing lane guard/scanner tests provide scoped evidence.",
+          "qualificationLimit": "The 10 selected tests do not individually exercise every clean-SHA, authentication, campaign timestamp, extension or native security branch. The previous 99adc Raw Swarm CI passed the full deterministic lane. Native lifecycle and threat-model prose outside these blocks remains pending."
+        },
+        {
+          "sourceLines": [26, 38],
+          "sourceSha256": "c504ed567c544981bba00e4c834012722db321f8f5772874c289244da8cc8a54",
+          "classification": "restates-code",
+          "concept": "Canonical model lane and catalogue writer lock ownership; direct-entrypoint guard",
+          "owners": [
+            "scripts/raw-swarm/with-model-lane-lock.sh",
+            "scripts/raw-swarm/model-lane-capability.cjs",
+            "scripts/raw-swarm/run-model-backed.mjs:buildModelCommandPlan"
+          ],
+          "proseDisposition": "deleted",
+          "closed": true,
+          "qualification": "Existing code owns the recorded fact; no duplicate policy or mandatory check is added. Source inspection and the existing lane guard/scanner tests provide scoped evidence.",
+          "qualificationLimit": "The 10 selected tests do not individually exercise every clean-SHA, authentication, campaign timestamp, extension or native security branch. The previous 99adc Raw Swarm CI passed the full deterministic lane. Native lifecycle and threat-model prose outside these blocks remains pending."
+        },
+        {
+          "sourceLines": [48, 53],
+          "sourceSha256": "60d74faf66adbcc8d01dc20a5c60eceac48bd457e5366afa6f39802ca11946e1",
+          "classification": "restates-code",
+          "concept": "Closed model operation dispatch and deterministic commands remain direct",
+          "owners": [
+            "scripts/raw-swarm/lane-classification.cjs:MODEL_BACKED_OPERATIONS",
+            "scripts/raw-swarm/run-model-backed.mjs:operation lookup"
+          ],
+          "proseDisposition": "deleted",
+          "closed": true,
+          "qualification": "Existing code owns the recorded fact; no duplicate policy or mandatory check is added. Source inspection and the existing lane guard/scanner tests provide scoped evidence.",
+          "qualificationLimit": "The 10 selected tests do not individually exercise every clean-SHA, authentication, campaign timestamp, extension or native security branch. The previous 99adc Raw Swarm CI passed the full deterministic lane. Native lifecycle and threat-model prose outside these blocks remains pending."
+        },
+        {
+          "sourceLines": [65, 89],
+          "sourceSha256": "8bcf9d696ca327135574bb330d28109c50fa9380f0d51f48da2112b8c9836ff8",
+          "classification": "restates-code",
+          "concept": "Classified deterministic test inventory, closed exclusions, workflow and extension inventory",
+          "owners": [
+            "scripts/raw-swarm/lane-classification.cjs",
+            "scripts/raw-swarm/check-lane-hygiene.cjs"
+          ],
+          "proseDisposition": "deleted",
+          "closed": true,
+          "qualification": "Existing code owns the recorded fact; no duplicate policy or mandatory check is added. Source inspection and the existing lane guard/scanner tests provide scoped evidence.",
+          "qualificationLimit": "The 10 selected tests do not individually exercise every clean-SHA, authentication, campaign timestamp, extension or native security branch. The previous 99adc Raw Swarm CI passed the full deterministic lane. Native lifecycle and threat-model prose outside these blocks remains pending."
+        },
+        {
+          "sourceLines": [65, 89],
+          "sourceSha256": "8bcf9d696ca327135574bb330d28109c50fa9380f0d51f48da2112b8c9836ff8",
+          "classification": "restates-code",
+          "concept": "Transitive source capability inventory and guarded Node/executable startup",
+          "owners": [
+            "scripts/raw-swarm/check-lane-hygiene.cjs",
+            "scripts/raw-swarm/run-deterministic-check.cjs",
+            "scripts/raw-swarm/deterministic-capability-guard.cjs"
+          ],
+          "proseDisposition": "deleted",
+          "closed": true,
+          "qualification": "Existing code owns the recorded fact; no duplicate policy or mandatory check is added. Source inspection and the existing lane guard/scanner tests provide scoped evidence.",
+          "qualificationLimit": "The 10 selected tests do not individually exercise every clean-SHA, authentication, campaign timestamp, extension or native security branch. The previous 99adc Raw Swarm CI passed the full deterministic lane. Native lifecycle and threat-model prose outside these blocks remains pending."
+        },
+        {
+          "sourceLines": [65, 89],
+          "sourceSha256": "8bcf9d696ca327135574bb330d28109c50fa9380f0d51f48da2112b8c9836ff8",
+          "classification": "restates-code",
+          "concept": "Closed boundary-test partition and derived guarded complement; synthetic telemetry spawn seam",
+          "owners": [
+            "scripts/raw-swarm/lane-classification.cjs:DETERMINISTIC_TRUSTED_BOUNDARY_TESTS/GUARDED_DETERMINISTIC_RAW_SWARM_TESTS",
+            "scripts/raw-swarm/run-deterministic-check.cjs:trustedBoundaryRunner/guardedRepositoryRunner",
+            "scripts/raw-swarm/model-telemetry.test.ts"
+          ],
+          "proseDisposition": "deleted",
+          "closed": true,
+          "qualification": "Existing code owns the recorded fact; no duplicate policy or mandatory check is added. Source inspection and the existing lane guard/scanner tests provide scoped evidence.",
+          "qualificationLimit": "The 10 selected tests do not individually exercise every clean-SHA, authentication, campaign timestamp, extension or native security branch. The previous 99adc Raw Swarm CI passed the full deterministic lane. Native lifecycle and threat-model prose outside these blocks remains pending."
+        },
+        {
+          "sourceLines": [32, 33],
+          "sourceSha256": "a78cfa1fc1a94ec6183856106e013d62dd4d94f0e5fea7a154cb847f9b80d140",
+          "classification": "irreducible-judgment",
+          "concept": "Operator chooses campaign worktree and evidence-set assignments",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Human assignment remains concise; no per-clause empirical benefit or globally unique assignment enforcement is established."
+        }
+      ]
     }
   ],
   "currentBytes": 16489,
@@ -39,5 +216,27 @@
     "Execution, evidence, scheduling, live-client methodology and remaining operational rules are not qualified by this two-group pass."
   ],
   "candidateBeforeBytes": 17282,
-  "removedHistoricalBytes": 793
+  "removedHistoricalBytes": 793,
+  "replayQualification": {
+    "checkedRevision": "599c212410e5547af77eed4158c6c0636dd0fe54",
+    "command": ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm exec vitest run scripts/raw-swarm/replay-sdk-player.test.ts scripts/raw-swarm/sdk-player/sdk-replay-input.test.ts --maxWorkers=1",
+    "result": "12 tests / 2 files passed",
+    "durationSeconds": 10.01,
+    "testMilliseconds": 32,
+    "limits": "No production or test source changed. Input-codec cases are supporting evidence, not proof of the complete replay CLI."
+  },
+  "replayProseRemovedBytes": 187,
+  "operationsCandidateBeforeBytes": 74881,
+  "operationsCurrentBytes": 74694,
+  "readmeCandidateBeforeBytes": 18766,
+  "readmeCurrentBytes": 15943,
+  "readmeRemovedRestatementBytes": 2823,
+  "readmeQualification": {
+    "checkedRevision": "599c212410e5547af77eed4158c6c0636dd0fe54",
+    "command": ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm exec vitest run scripts/raw-swarm/runner-boundaries.test.ts --testNamePattern \"rejects a direct model entrypoint without|rejects forged wrapper environment|rejects a same-name lane lock|public wrapper supplies|public wrapper preserves|accepts a held canonical lane lock|lists the scenario catalogue identity|inventories dynamically built consumer-distribution|follows extensionless executable dependencies|rejects network and alternate coding-agent capabilities\" --maxWorkers=1",
+    "result": "10 passed, 191 skipped / 201 tests",
+    "durationSeconds": 23.95,
+    "productionAndTestSourceChanged": false,
+    "limits": "No live model, full native security rerun or whole-document closure. Existing production/test owners are retained."
+  }
 }

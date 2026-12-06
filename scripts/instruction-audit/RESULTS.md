@@ -17,7 +17,7 @@ These small, near-ceiling samples do not establish universal equivalence.
 
 [Current migration table](MIGRATIONS.csv) lists 346 original paths and 52
 supplementary formats/inline sources with file sizes and statuses, followed by
-4,799 recorded source dispositions and their receipt links. These are overlapping
+4,811 recorded source dispositions and their receipt links. These are overlapping
 source groups, not unique rules or proof of whole-corpus completion.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
@@ -568,3 +568,10 @@ Exact-head hosted CI and combined task integration remain open.
 removes 793 bytes of dated pilot authorization from active instructions. It neither
 grants current authority nor declares the historical campaign complete. The
 four-document operations batch remains pending.
+
+The same partial operations receipt locates three replay certificate restatements
+and nine README groups (eight removed implementation restatements and one open
+operator assignment). The replay/input tests pass 12 cases; ten selected lane
+boundary/scanner tests pass with 191 skipped. No runtime source or routine gate
+changes. Native security, declaration diagnostics, vocabulary, and the remaining
+operations/campaign/live-client procedures remain pending.
