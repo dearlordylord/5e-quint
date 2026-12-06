@@ -1,17 +1,11 @@
 {
-  "schema": "level-lt4-choice-closure.v2",
-  "mode": "non-strict",
+  "schema": "level-lt4-choice-closure.v3",
   "summary": {
     "blockerCount": 0,
     "cataloged": 19,
     "selectable": 19,
     "targetCount": 19
   },
-  "notes": [
-    "This gate is RAW-backed for level <4 choice targets and non-strict by default.",
-    "It expands category grants that the older level reports could miss.",
-    "Run with --strict only after the dedicated closure issues land."
-  ],
   "selectableSources": {
     "fightingStyleSelectableIds": [
       "defense",
@@ -48,7 +42,10 @@
       "category": "fighting-style-feat-target",
       "claimTag": "supported-profile",
       "name": "Archery",
-      "rawAnchor": ".references/srd-5.2.1/feats.md:85-91",
+      "provenance": {
+        "kind": "srd-5.2.1",
+        "section": "feats.md#Archery"
+      },
       "selectable": true,
       "sourceRecordPath": "packages/surface/content/feat_archery.json",
       "unitId": "feat_archery"
@@ -60,7 +57,10 @@
       "category": "fighting-style-feat-target",
       "claimTag": "supported-profile",
       "name": "Defense",
-      "rawAnchor": ".references/srd-5.2.1/feats.md:93-97",
+      "provenance": {
+        "kind": "srd-5.2.1",
+        "section": "feats.md:91-95"
+      },
       "selectable": true,
       "sourceRecordPath": "packages/surface/content/feat_defense.json",
       "unitId": "defense"
@@ -72,7 +72,10 @@
       "category": "fighting-style-feat-target",
       "claimTag": "supported-profile",
       "name": "Great Weapon Fighting",
-      "rawAnchor": ".references/srd-5.2.1/feats.md:93-97",
+      "provenance": {
+        "kind": "srd-5.2.1",
+        "section": "feats.md:97-101"
+      },
       "selectable": true,
       "sourceRecordPath": "packages/surface/content/feat_great_weapon_fighting.json",
       "unitId": "feat_great_weapon_fighting"
@@ -84,7 +87,10 @@
       "category": "fighting-style-feat-target",
       "claimTag": "supported-profile",
       "name": "Two-Weapon Fighting",
-      "rawAnchor": ".references/srd-5.2.1/feats.md:99-103",
+      "provenance": {
+        "kind": "srd-5.2.1",
+        "section": "feats.md:103-107"
+      },
       "selectable": true,
       "sourceRecordPath": "packages/surface/content/feat_two_weapon_fighting.json",
       "unitId": "feat_two_weapon_fighting"
@@ -96,7 +102,10 @@
       "category": "human-origin-feat-target",
       "claimTag": "supported-profile",
       "name": "Alert",
-      "rawAnchor": ".references/srd-5.2.1/feats.md:21-29",
+      "provenance": {
+        "kind": "srd-5.2.1",
+        "section": "feats.md:21-29"
+      },
       "selectable": true,
       "sourceRecordPath": "packages/surface/content/alert.json",
       "unitId": "alert"
@@ -144,7 +153,10 @@
         }
       },
       "name": "Magic Initiate (Cleric)",
-      "rawAnchor": ".references/srd-5.2.1/feats.md:31-43",
+      "provenance": {
+        "kind": "srd-5.2.1",
+        "section": "feats.md:31-43"
+      },
       "selectable": true,
       "sourceRecordPath": "packages/surface/content/feat_magic_initiate_cleric.json",
       "unitId": "feat_magic_initiate_cleric"
@@ -192,7 +204,10 @@
         }
       },
       "name": "Magic Initiate (Druid)",
-      "rawAnchor": ".references/srd-5.2.1/feats.md:31-43",
+      "provenance": {
+        "kind": "srd-5.2.1",
+        "section": "feats.md:31-43"
+      },
       "selectable": true,
       "sourceRecordPath": "packages/surface/content/feat_magic_initiate_druid.json",
       "unitId": "feat_magic_initiate_druid"
@@ -240,7 +255,10 @@
         }
       },
       "name": "Magic Initiate (Wizard)",
-      "rawAnchor": ".references/srd-5.2.1/feats.md:31-43",
+      "provenance": {
+        "kind": "srd-5.2.1",
+        "section": "feats.md:31-43"
+      },
       "selectable": true,
       "sourceRecordPath": "packages/surface/content/feat_magic_initiate_wizard.json",
       "unitId": "feat_magic_initiate_wizard"
@@ -252,7 +270,10 @@
       "category": "human-origin-feat-target",
       "claimTag": "supported-profile",
       "name": "Savage Attacker",
-      "rawAnchor": ".references/srd-5.2.1/feats.md:45-49",
+      "provenance": {
+        "kind": "srd-5.2.1",
+        "section": "feats.md:45-49"
+      },
       "selectable": true,
       "sourceRecordPath": "packages/surface/content/feat_savage_attacker.json",
       "unitId": "feat_savage_attacker"
@@ -265,7 +286,10 @@
       "claimTag": "supported-profile",
       "closureKind": "character-fact-and-runtime-detached-split",
       "name": "Skilled",
-      "rawAnchor": ".references/srd-5.2.1/feats.md:51-57",
+      "provenance": {
+        "kind": "srd-5.2.1",
+        "section": "feats.md:51-57"
+      },
       "selectable": true,
       "sourceRecordPath": "packages/surface/content/feat_skilled.json",
       "unitId": "feat_skilled"
@@ -277,7 +301,10 @@
       "category": "srd-species-target",
       "claimTag": "unsupported-profile",
       "name": "Dragonborn",
-      "rawAnchor": ".references/srd-5.2.1/character-origins.md:97-160",
+      "provenance": {
+        "kind": "srd-5.2.1",
+        "section": "character-creation.md:183-187; character-origins.md:97-160"
+      },
       "selectable": true,
       "sourceRecordPath": "packages/surface/content/species_dragonborn.json",
       "unitId": "species_dragonborn"
@@ -289,7 +316,10 @@
       "category": "srd-species-target",
       "claimTag": "unsupported-profile",
       "name": "Dwarf",
-      "rawAnchor": ".references/srd-5.2.1/character-origins.md:162-178",
+      "provenance": {
+        "kind": "srd-5.2.1",
+        "section": "character-creation.md:183-187; character-origins.md:162-178"
+      },
       "selectable": true,
       "sourceRecordPath": "packages/surface/content/species_dwarf.json",
       "unitId": "species_dwarf"
@@ -301,7 +331,10 @@
       "category": "srd-species-target",
       "claimTag": "unsupported-profile",
       "name": "Elf",
-      "rawAnchor": ".references/srd-5.2.1/character-origins.md:180-233",
+      "provenance": {
+        "kind": "srd-5.2.1",
+        "section": "character-creation.md:183-187; character-origins.md:180-233"
+      },
       "selectable": true,
       "sourceRecordPath": "packages/surface/content/species_elf.json",
       "unitId": "species_elf"
@@ -314,7 +347,10 @@
       "claimTag": "profile-subset-supported",
       "closureKind": "selection-grant-container",
       "name": "Gnome",
-      "rawAnchor": ".references/srd-5.2.1/character-origins.md:235-252",
+      "provenance": {
+        "kind": "srd-5.2.1",
+        "section": "character-creation.md:183-187; character-origins.md:235-262"
+      },
       "selectable": true,
       "sourceRecordPath": "packages/surface/content/species_gnome.json",
       "unitId": "species_gnome"
@@ -326,7 +362,10 @@
       "category": "srd-species-target",
       "claimTag": "unsupported-profile",
       "name": "Goliath",
-      "rawAnchor": ".references/srd-5.2.1/character-origins.md:253-277",
+      "provenance": {
+        "kind": "srd-5.2.1",
+        "section": "character-creation.md:183-187; character-origins.md:253-277"
+      },
       "selectable": true,
       "sourceRecordPath": "packages/surface/content/species_goliath.json",
       "unitId": "species_goliath"
@@ -338,7 +377,10 @@
       "category": "srd-species-target",
       "claimTag": "unsupported-profile",
       "name": "Halfling",
-      "rawAnchor": ".references/srd-5.2.1/character-origins.md:279-293",
+      "provenance": {
+        "kind": "srd-5.2.1",
+        "section": "character-creation.md:183-187; character-origins.md:279-293"
+      },
       "selectable": true,
       "sourceRecordPath": "packages/surface/content/species_halfling.json",
       "unitId": "species_halfling"
@@ -351,7 +393,10 @@
       "claimTag": "unsupported-profile",
       "closureKind": "selection-grant-container",
       "name": "Human",
-      "rawAnchor": ".references/srd-5.2.1/character-origins.md:295-307",
+      "provenance": {
+        "kind": "srd-5.2.1",
+        "section": "character-creation.md:183-187; character-origins.md:295-307"
+      },
       "selectable": true,
       "sourceRecordPath": "packages/surface/content/species_human.json",
       "unitId": "species_human"
@@ -363,7 +408,10 @@
       "category": "srd-species-target",
       "claimTag": "unsupported-profile",
       "name": "Orc",
-      "rawAnchor": ".references/srd-5.2.1/character-origins.md:309-323",
+      "provenance": {
+        "kind": "srd-5.2.1",
+        "section": "character-creation.md:183-187; character-origins.md:309-323"
+      },
       "selectable": true,
       "sourceRecordPath": "packages/surface/content/species_orc.json",
       "unitId": "species_orc"
@@ -375,7 +423,10 @@
       "category": "srd-species-target",
       "claimTag": "unsupported-profile",
       "name": "Tiefling",
-      "rawAnchor": ".references/srd-5.2.1/character-origins.md:325-338",
+      "provenance": {
+        "kind": "srd-5.2.1",
+        "section": "character-creation.md:183-187; character-origins.md:325-366"
+      },
       "selectable": true,
       "sourceRecordPath": "packages/surface/content/species_tiefling.json",
       "unitId": "species_tiefling"

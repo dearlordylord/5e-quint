@@ -8,7 +8,6 @@ const {
 
 const root = process.env.LEVEL_LT4_CHOICE_CLOSURE_ROOT ?? process.cwd();
 const write = process.argv.includes("--write");
-const strict = process.argv.includes("--strict");
 const selfTest = process.argv.includes("--self-test");
 
 const outputJsonPath = path.join(
@@ -25,28 +24,24 @@ const fightingStyleFeats = [
     admissionScope: "Fighter 1, Paladin 2, Ranger 2 Fighting Style",
     category: "fighting_style",
     name: "Archery",
-    rawAnchor: ".references/srd-5.2.1/feats.md:85-91",
     unitId: "feat_archery",
   },
   {
     admissionScope: "Fighter 1, Paladin 2, Ranger 2 Fighting Style",
     category: "fighting_style",
     name: "Defense",
-    rawAnchor: ".references/srd-5.2.1/feats.md:93-97",
     unitId: "defense",
   },
   {
     admissionScope: "Fighter 1, Paladin 2, Ranger 2 Fighting Style",
     category: "fighting_style",
     name: "Great Weapon Fighting",
-    rawAnchor: ".references/srd-5.2.1/feats.md:93-97",
     unitId: "feat_great_weapon_fighting",
   },
   {
     admissionScope: "Fighter 1, Paladin 2, Ranger 2 Fighting Style",
     category: "fighting_style",
     name: "Two-Weapon Fighting",
-    rawAnchor: ".references/srd-5.2.1/feats.md:99-103",
     unitId: "feat_two_weapon_fighting",
   },
 ];
@@ -56,42 +51,36 @@ const originFeats = [
     admissionScope: "Human Versatile Origin feat choice",
     category: "origin",
     name: "Alert",
-    rawAnchor: ".references/srd-5.2.1/feats.md:21-29",
     unitId: "alert",
   },
   {
     admissionScope: "Human Versatile Origin feat choice",
     category: "origin",
     name: "Magic Initiate (Cleric)",
-    rawAnchor: ".references/srd-5.2.1/feats.md:31-43",
     unitId: "feat_magic_initiate_cleric",
   },
   {
     admissionScope: "Human Versatile Origin feat choice",
     category: "origin",
     name: "Magic Initiate (Druid)",
-    rawAnchor: ".references/srd-5.2.1/feats.md:31-43",
     unitId: "feat_magic_initiate_druid",
   },
   {
     admissionScope: "Human Versatile Origin feat choice",
     category: "origin",
     name: "Magic Initiate (Wizard)",
-    rawAnchor: ".references/srd-5.2.1/feats.md:31-43",
     unitId: "feat_magic_initiate_wizard",
   },
   {
     admissionScope: "Human Versatile Origin feat choice",
     category: "origin",
     name: "Savage Attacker",
-    rawAnchor: ".references/srd-5.2.1/feats.md:45-49",
     unitId: "feat_savage_attacker",
   },
   {
     admissionScope: "Human Versatile Origin feat choice",
     category: "origin",
     name: "Skilled",
-    rawAnchor: ".references/srd-5.2.1/feats.md:51-57",
     unitId: "feat_skilled",
   },
 ];
@@ -109,63 +98,54 @@ const srdSpecies = [
     admissionScope: "Character creation species choice",
     category: "species",
     name: "Dragonborn",
-    rawAnchor: ".references/srd-5.2.1/character-origins.md:97-160",
     unitId: "species_dragonborn",
   },
   {
     admissionScope: "Character creation species choice",
     category: "species",
     name: "Dwarf",
-    rawAnchor: ".references/srd-5.2.1/character-origins.md:162-178",
     unitId: "species_dwarf",
   },
   {
     admissionScope: "Character creation species choice",
     category: "species",
     name: "Elf",
-    rawAnchor: ".references/srd-5.2.1/character-origins.md:180-233",
     unitId: "species_elf",
   },
   {
     admissionScope: "Character creation species choice",
     category: "species",
     name: "Gnome",
-    rawAnchor: ".references/srd-5.2.1/character-origins.md:235-252",
     unitId: "species_gnome",
   },
   {
     admissionScope: "Character creation species choice",
     category: "species",
     name: "Goliath",
-    rawAnchor: ".references/srd-5.2.1/character-origins.md:253-277",
     unitId: "species_goliath",
   },
   {
     admissionScope: "Character creation species choice",
     category: "species",
     name: "Halfling",
-    rawAnchor: ".references/srd-5.2.1/character-origins.md:279-293",
     unitId: "species_halfling",
   },
   {
     admissionScope: "Character creation species choice",
     category: "species",
     name: "Human",
-    rawAnchor: ".references/srd-5.2.1/character-origins.md:295-307",
     unitId: "species_human",
   },
   {
     admissionScope: "Character creation species choice",
     category: "species",
     name: "Orc",
-    rawAnchor: ".references/srd-5.2.1/character-origins.md:309-323",
     unitId: "species_orc",
   },
   {
     admissionScope: "Character creation species choice",
     category: "species",
     name: "Tiefling",
-    rawAnchor: ".references/srd-5.2.1/character-origins.md:325-338",
     unitId: "species_tiefling",
   },
 ];
@@ -231,7 +211,7 @@ function stableUnique(values) {
   return Array.from(new Set(values)).sort();
 }
 
-function discoverSurfaceContentIds() {
+function discoverSurfaceRecords() {
   const contentDir = path.join(root, "packages/surface/content");
   return new Map(
     fs
@@ -241,7 +221,15 @@ function discoverSurfaceContentIds() {
         const fullPath = path.join(contentDir, file);
         const parsed = JSON.parse(fs.readFileSync(fullPath, "utf8"));
         return typeof parsed.id === "string"
-          ? [[parsed.id, path.relative(root, fullPath)]]
+          ? [
+              [
+                parsed.id,
+                {
+                  sourceRecordPath: path.relative(root, fullPath),
+                  record: parsed,
+                },
+              ],
+            ]
           : [];
       }),
   );
@@ -308,22 +296,17 @@ function magicInitiateSelectionOwnership(obligations) {
     : undefined;
 }
 
-function magicInitiateSpellAccessClosure(
-  expected,
-  sourceRecordPath,
-  selectionOwnership,
-) {
+function magicInitiateSpellAccessClosure(expected, record, selectionOwnership) {
   const expectedSpellList = magicInitiateSpellListsByUnitId.get(
     expected.unitId,
   );
-  if (expectedSpellList === undefined || sourceRecordPath === undefined) {
+  if (expectedSpellList === undefined || record === undefined) {
     return undefined;
   }
   if (selectionOwnership === undefined) {
     return { blocker: "missing-covered-magic-initiate-selection-owner" };
   }
 
-  const record = readJson(sourceRecordPath);
   if (
     record?.mechanics?.family !== "magic_initiate" ||
     record.mechanics.spellList !== expectedSpellList
@@ -367,17 +350,21 @@ function buildRow({
   category,
   expected,
   selectableIds,
-  surfaceContentIds,
+  surfaceRecordsByUnitId,
   entriesByUnitId,
   selectionOwnership,
 }) {
   const matrixEntry = matrixEntryFor(entriesByUnitId, expected.unitId);
-  const cataloged = surfaceContentIds.has(expected.unitId);
+  const authoredRecord = surfaceRecordsByUnitId.get(expected.unitId);
+  const cataloged =
+    authoredRecord !== undefined &&
+    matrixEntry?.catalogAdmission?.status === "installed" &&
+    matrixEntry.catalogAdmission.collectionId === "srd-5.2.1";
   const selectable = selectableIds.includes(expected.unitId);
-  const sourceRecordPath = surfaceContentIds.get(expected.unitId);
+  const sourceRecordPath = authoredRecord?.sourceRecordPath;
   const magicInitiateClosure = magicInitiateSpellAccessClosure(
     expected,
-    sourceRecordPath,
+    authoredRecord?.record,
     selectionOwnership,
   );
   const blockers = [
@@ -394,7 +381,7 @@ function buildRow({
     closureKind: closureKind(matrixEntry),
     magicInitiateSpellAccessClosure: magicInitiateClosure?.value,
     name: expected.name,
-    rawAnchor: expected.rawAnchor,
+    provenance: authoredRecord?.record.provenance,
     selectable,
     sourceRecordPath,
     unitId: expected.unitId,
@@ -414,7 +401,7 @@ function buildReport() {
   );
   const phase1Constants = extractStringConstants(phase1Manifest);
   const supportConstants = extractStringConstants(supportGates);
-  const surfaceContentIds = discoverSurfaceContentIds();
+  const surfaceRecordsByUnitId = discoverSurfaceRecords();
   const entriesByUnitId = indexMatrixEntries();
   const selectionOwnership = magicInitiateSelectionOwnership(
     readText("plans/rules-kernel-coverage/obligations.jsonl")
@@ -443,7 +430,7 @@ function buildReport() {
         category: "fighting-style-feat-target",
         expected,
         selectableIds: fightingStyleSelectableIds,
-        surfaceContentIds,
+        surfaceRecordsByUnitId,
         entriesByUnitId,
         selectionOwnership,
       }),
@@ -453,7 +440,7 @@ function buildReport() {
         category: "human-origin-feat-target",
         expected,
         selectableIds: humanOriginFeatSelectableIds,
-        surfaceContentIds,
+        surfaceRecordsByUnitId,
         entriesByUnitId,
         selectionOwnership,
       }),
@@ -463,7 +450,7 @@ function buildReport() {
         category: "srd-species-target",
         expected,
         selectableIds: speciesSelectableIds,
-        surfaceContentIds,
+        surfaceRecordsByUnitId,
         entriesByUnitId,
         selectionOwnership,
       }),
@@ -471,19 +458,13 @@ function buildReport() {
   ];
   const blockers = rows.filter((row) => row.blockers.length > 0);
   return {
-    schema: "level-lt4-choice-closure.v2",
-    mode: strict ? "strict" : "non-strict",
+    schema: "level-lt4-choice-closure.v3",
     summary: {
       blockerCount: blockers.length,
       cataloged: count(rows, (row) => row.cataloged),
       selectable: count(rows, (row) => row.selectable),
       targetCount: rows.length,
     },
-    notes: [
-      "This gate is RAW-backed for level <4 choice targets and non-strict by default.",
-      "It expands category grants that the older level reports could miss.",
-      "Run with --strict only after the dedicated closure issues land.",
-    ],
     selectableSources: {
       fightingStyleSelectableIds,
       humanOriginFeatSelectableIds,
@@ -498,7 +479,7 @@ function renderMarkdown(report) {
   const lines = [
     "# Level <4 Choice Closure Gate",
     "",
-    "Status: generated, non-strict until the dedicated closure issues land.",
+    "Generated target-admission and selection-ownership facts.",
     "",
     "## Summary",
     "",
@@ -514,12 +495,12 @@ function renderMarkdown(report) {
     lines.push("None.");
   } else {
     lines.push(
-      "| Unit | Domain | Missing | RAW anchor |",
+      "| Unit | Domain | Missing | Authored provenance |",
       "| --- | --- | --- | --- |",
     );
     for (const row of report.blockers) {
       lines.push(
-        `| \`${row.unitId}\` | ${row.category} | ${row.blockers.join(", ")} | ${row.rawAnchor} |`,
+        `| \`${row.unitId}\` | ${row.category} | ${row.blockers.join(", ")} | ${row.sourceRecordPath ?? ""}: ${row.provenance?.kind ?? ""} ${row.provenance?.section ?? ""} |`,
       );
     }
   }
@@ -527,12 +508,12 @@ function renderMarkdown(report) {
     "",
     "## Target Rows",
     "",
-    "| Unit | Domain | Cataloged | Selectable | Claim | Closure | RAW anchor |",
+    "| Unit | Domain | Cataloged | Selectable | Claim | Closure | Authored provenance |",
     "| --- | --- | --- | --- | --- | --- | --- |",
   );
   for (const row of report.rows) {
     lines.push(
-      `| \`${row.unitId}\` | ${row.category} | ${yesNo(row.cataloged)} | ${yesNo(row.selectable)} | ${row.claimTag} | ${row.closureKind ?? ""} | ${row.rawAnchor} |`,
+      `| \`${row.unitId}\` | ${row.category} | ${yesNo(row.cataloged)} | ${yesNo(row.selectable)} | ${row.claimTag} | ${row.closureKind ?? ""} | ${row.sourceRecordPath ?? ""}: ${row.provenance?.kind ?? ""} ${row.provenance?.section ?? ""} |`,
     );
   }
   const magicInitiateRows = report.rows.filter(
@@ -553,17 +534,7 @@ function renderMarkdown(report) {
       );
     }
   }
-  lines.push(
-    "",
-    "## Verification",
-    "",
-    "- RAW/ubiquitous-language check: compare every row to `.references/srd-5.2.1/feats.md`, `.references/srd-5.2.1/character-origins.md`, and `UBIQUITOUS_LANGUAGE.md` before implementing rules.",
-    "- Reviewer-loop convergence: after implementation, run RAW traceability, ubiquitous-language/domain, architecture/connascence, and code-review passes until no reasonable findings remain.",
-    "- Non-strict check: `pnpm level-lt4-choice-closure:check`.",
-    "- Regenerate: `pnpm level-lt4-choice-closure:check -- --write`.",
-    "- Strict activation after closure lanes: `pnpm level-lt4-choice-closure:check -- --strict`.",
-    "",
-  );
+  lines.push("");
   return `${lines.join("\n")}\n`;
 }
 
@@ -622,6 +593,76 @@ function runSelfTest() {
       `expected CHOICES alpha,delta,epsilon,gamma,wrapped; received ${choices.join(",")}`,
     );
   }
+  const fixtureRecord = {
+    id: "fixture_unit",
+    provenance: {
+      kind: "fixture-source",
+      section: "fixture-a.md:1-2; fixture-b.md:3-4",
+    },
+  };
+  const fixtureInput = {
+    category: "fixture-target",
+    expected: { unitId: "fixture_unit", name: "Synthetic fixture" },
+    selectableIds: ["fixture_unit"],
+    surfaceRecordsByUnitId: new Map([
+      [
+        "fixture_unit",
+        {
+          sourceRecordPath: "fixture/unrelated-filename.json",
+          record: fixtureRecord,
+        },
+      ],
+    ]),
+    entriesByUnitId: new Map([
+      [
+        "fixture_unit",
+        [
+          {
+            unitId: "fixture_unit",
+            catalogAdmission: {
+              collectionId: "srd-5.2.1",
+              status: "installed",
+            },
+          },
+        ],
+      ],
+    ]),
+  };
+  const projected = buildRow(fixtureInput);
+  if (
+    projected.sourceRecordPath !== "fixture/unrelated-filename.json" ||
+    projected.provenance !== fixtureRecord.provenance ||
+    projected.blockers.length !== 0
+  ) {
+    issues.push(
+      "source projection must follow Unit identity to its complete canonical record provenance",
+    );
+  }
+  const missingSource = buildRow({
+    ...fixtureInput,
+    surfaceRecordsByUnitId: new Map(),
+  });
+  if (
+    missingSource.cataloged ||
+    missingSource.provenance !== undefined ||
+    !missingSource.blockers.includes("missing-surface-catalog")
+  ) {
+    issues.push(
+      "missing authored source must remain a catalog blocker, with no fabricated provenance",
+    );
+  }
+  const missingAdmission = buildRow({
+    ...fixtureInput,
+    entriesByUnitId: new Map(),
+  });
+  if (
+    missingAdmission.cataloged ||
+    !missingAdmission.blockers.includes("missing-surface-catalog")
+  ) {
+    issues.push(
+      "an authored record alone must not establish catalog admission",
+    );
+  }
   const coveredOwner = {
     id: magicInitiateChoiceFinalizationObligationId,
     runtime: "character-creation",
@@ -644,7 +685,7 @@ function runSelfTest() {
     const selectionOwnership = magicInitiateSelectionOwnership(obligations);
     const closure = magicInitiateSpellAccessClosure(
       { unitId: "feat_magic_initiate_cleric" },
-      "fixture/source.json",
+      {},
       selectionOwnership,
     );
     if (closure?.blocker !== "missing-covered-magic-initiate-selection-owner") {
@@ -655,6 +696,7 @@ function runSelfTest() {
 }
 
 async function main() {
+  const strict = process.argv.includes("--strict");
   if (selfTest) {
     const issues = runSelfTest();
     for (const issue of issues)

@@ -684,9 +684,9 @@ No global optional-parameter prohibition or new enforcement is claimed. Both
 frozen A cohorts never directly opened this body; C wins at bundle level only.
 
 Current inventory totals supersede dated checkpoints above:398 files (346
-original plus52 supplementary),4,716 overlapping source groups,36 scoped
+original plus52 supplementary),4,716 overlapping source groups,37 scoped
 engineering obligations,121 completed authored source passes and119 pending.
-Thirty removed projections have completed source passes; five retain semantic
+Thirty-one removed projections have completed source passes; four retain semantic
 subclaims. Full retained-text qualification, final paired check cost, reviewer
 convergence and task-wide qualification remain open.
 
@@ -830,7 +830,7 @@ forgeries, and explicitly preserves all80 as unassigned backlog. Repeated
 progression recommendations become a short display of that state. Assignment
 is separate from implementation and runtime support. This reuses the existing
 inventory gate; other narrative cells and all five projection semantic passes
-remain open. Final combined cost and task-wide qualification remain open.
+remained open at that checkpoint; the later LT4 review below completes one source pass. Final combined cost and task-wide qualification remain open.
 
 The [Opaque Oracle architecture pass](opaque-oracle-architecture-reconciliation.json)
 removes6,559 bytes of duplicate implementation narrative. Existing schema,
@@ -855,3 +855,17 @@ Two full local diagnostic attempts failed: controlled cancellation after19minute
 and no cgroup OOM events. Matching CI's8GiB setting did not establish a fix or
 a performance result. Hosted declaration/distribution qualification on the next
 head and final combined check-cost measurement remain open.
+
+The [LT4 canonical-input repair](lt4-canonical-report-inputs-enforcement.json)
+adds the37th scoped obligation. Nineteen duplicate anchors now derive from
+complete provenance in the record found by Unit identity, including Defense's
+different filename and multi-passage species sources. A changed canonical
+provenance value passed the old check; it now rejects the stale report.
+The persisted invocation mode also made strict checking fail with0blockers.
+The v3 report excludes CLI policy: default and strict now check the same bytes,
+while a missing canonical owner still produces3strict blockers. Existing
+admission facts and all19 targets are unchanged. Fixed renderer instructions
+and unlinked activation advice are retired; strict remains opt-in. No new stage.
+This completes the original LT4 source review, bringing removed projection
+source passes to31, with4semantic bodies open. Canonical RAW range correctness
+and whole runtime support remain unqualified at their existing owners.

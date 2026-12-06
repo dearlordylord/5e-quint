@@ -190,7 +190,8 @@
           "concept": "Existing default/write/strict public command modes",
           "dispositionRef": "commands"
         }
-      ]
+      ],
+      "sourcePassComplete": true
     }
   ],
   "dispositions": {
@@ -199,8 +200,9 @@
         "scripts/level-lt4-choice-closure-check.cjs:buildReport",
         "plans/unit-profile-coverage/level-lt4-choice-closure.json"
       ],
-      "proseDisposition": "Delete stored generated summary. Retain same canonical JSON and exact renderer digest; explicit --render-reports recreates original bytes.",
-      "qualification": "Mode/count/zero current blockers are report facts only. Non-strict pass does not establish full rules/runtime support."
+      "proseDisposition": "Stored Markdown removed. Canonical v3 report facts and their current renderer digest remain; explicit rendering contains data without fixed verification guidance.",
+      "qualification": "Counts/zero blockers remain scoped report facts. v3 removes the invocation mode from canonical data; see subsequent canonical-report repair. No whole rules/runtime acceptance claim.",
+      "initialProseDisposition": "Delete stored generated summary. Retain same canonical JSON and exact renderer digest; explicit --render-reports recreates original bytes."
     },
     "targets": {
       "owners": [
@@ -209,8 +211,9 @@
         "scripts/level-lt4-choice-closure-check.cjs:closureKind",
         "plans/unit-profile-coverage/level-lt4-choice-closure.json"
       ],
-      "proseDisposition": "Delete all19 duplicated target rows and headers; existing source discovery, selection-array parsing and profile matrix lookup produce them.",
-      "qualification": "Finite source presence, selection and claim projection; not comprehensive behavioral acceptance of each Unit, every inherited feature or the raw-anchor annotation."
+      "proseDisposition": "Stored19 target rows removed; canonical source discovery, selected IDs and profile matrix produce current admission fields and complete provenance without parallel anchors.",
+      "qualification": "Finite source/selection/claim projection and exact authored-record provenance equality are qualified. Canonical provenance passage accuracy and comprehensive runtime behavior remain unqualified.",
+      "initialProseDisposition": "Delete all19 duplicated target rows and headers; existing source discovery, selection-array parsing and profile matrix lookup produce them."
     },
     "spell-owners": {
       "owners": [
@@ -218,12 +221,14 @@
         "packages/character-creation-runtime/src/magic-initiate-spell-access.ts:parseCharacterBuildMagicInitiateSpellAccesses",
         "packages/character-creation-runtime/src/finalization.ts:finalizedMagicInitiateSpellAccesses"
       ],
-      "proseDisposition": "Stored table deleted. Projection-only stage preserved v1 JSON; subsequent explicit migration now writes v2 structured selectionOwnership, with no legacy reader.",
-      "qualification": "The stale future-owner child was subsequently replaced by a structured canonical obligation/owner reference; see lt4-selection-ownership-enforcement.json. Other raw-anchor/static-owner and whole-support assertions remain unqualified; exact reproduction alone never proved them.",
-      "closed": false
+      "proseDisposition": "Stored owner table removed. v2 linked selectionOwnership to its canonical obligation; v3 projects authored provenance and retains narrow typed-role labels with inspected code owners. No old-version reader.",
+      "qualification": "Source dispositions now complete: canonical selection owner was repaired earlier, static Definition/dynamic Invocation labels map to inspected narrow production contracts in lt4-canonical-report-inputs-enforcement.json. Whole per-feature runtime support remains unqualified; closed:false refers to that broader engineering scope.",
+      "closed": false,
+      "sourceReviewComplete": true,
+      "initialProseDisposition": "Stored table deleted. Projection-only stage preserved v1 JSON; subsequent explicit migration now writes v2 structured selectionOwnership, with no legacy reader."
     },
     "judgment": {
-      "proseDisposition": "Remove automatically exposed procedural instructions with this stored projection under both frozen bundle decisions. Renderer remains an explicit human-requested output.",
+      "proseDisposition": "Fixed reading, reviewer and unlinked timing instructions removed from both stored Markdown and the explicit renderer under the frozen C bundle decisions.",
       "qualification": "No new model instruction, reviewer agent or source-policy effectiveness result. No game rule interpretation/implementation changed."
     },
     "commands": {
@@ -233,8 +238,9 @@
         "scripts/generated-markdown-snapshots.test.cjs",
         "plans/unit-profile-coverage/level-lt4-choice-closure.sha256"
       ],
-      "proseDisposition": "Default and --write validate/update JSON and SHA receipt without requiring/recreating Markdown. Existing shared --render-reports mechanism explicitly emits exact Markdown on demand.",
-      "qualification": "Existing check scope/strict blocker behavior retained. New digest uses already-tested shared helper; no mandatory stage added or existing obligation removed."
+      "proseDisposition": "Default and --write check/update canonical v3 JSON and digest without recreating Markdown. --strict applies existing blocker rejection to the same data; explicit --render-reports emits the current factual view.",
+      "qualification": "Default/strict share canonical v3 bytes; invocation policy remains local to main. Existing nonzero-blocker rejection and JSON/digest checks retained; explicit renderer output now contains facts instead of fixed verification instructions.",
+      "initialProseDisposition": "Default and --write validate/update JSON and SHA receipt without requiring/recreating Markdown. Existing shared --render-reports mechanism explicitly emits exact Markdown on demand."
     }
   },
   "empirical": {
@@ -270,7 +276,8 @@
       "bytes": 13342,
       "sha256": "60e6a9821c7a810460c885453e3245def7d0e8f80b6da6438e40c49e2af48307",
       "unchanged": true
-    }
+    },
+    "stage": "Initial projection-only removal; v2 ownership and v3 source-projection migrations are subsequent operations, not retroactive changes to these historical controls."
   },
   "cost": {
     "receipt": "lt4-check-cost-samples.json",
@@ -288,7 +295,7 @@
     "scope": "Standalone diagnostic body only. No new CI stage, no whole-CI or provider-cost estimate. Five shared-host pairs are not a general causal performance result."
   },
   "validation": {
-    "sourceCoverage": "Every original nonempty nonheading line mapped. Metadata semantics explicitly remain open.",
+    "sourceCoverage": "Every original nonempty nonheading line has a disposition. Subsequent owner/source projection reviews complete the source pass; semantic RAW range accuracy and whole feature/runtime correctness remain outside this report contract.",
     "focusedChecks": {
       "public": "default/write/self-test/render commands passed; default passes with Markdown absent",
       "negative": "saved old script rejects absent Markdown; current script rejects actually corrupted SHA receipt then passes after restoration",
@@ -299,11 +306,13 @@
       "ledger": "node --test scripts/instruction-audit/migration-ledger.test.mjs:1 passed,0 failed",
       "markdown": "pnpm check:markdown-links: self-test and163 tracked files passed",
       "diff": "git diff --check passed"
-    }
+    },
+    "initialSourceCoverage": "Every original nonempty nonheading line mapped. Metadata semantics explicitly remain open."
   },
   "review": {
-    "domain": "No Surface, authored Unit, creation state, spell runtime, rule or strict activation semantics changed. No compatibility reader or automatic data migration.",
-    "status": "Projection removed, semantic ownership subclaims OPEN; not source/behavior completion."
+    "domain": "No game-rule implementation or supported-use admission policy changed. The subsequent v3 repair separates strict invocation from canonical report data and projects the source record; no compatibility reader or load migration.",
+    "status": "Original body source-reviewed: summary/targets/source projection/owner labels/commands have located dispositions. Canonical RAW passage correctness and whole runtime support remain broader open engineering claims."
   },
-  "subsequentOwnershipRepair": "lt4-selection-ownership-enforcement.json"
+  "subsequentOwnershipRepair": "lt4-selection-ownership-enforcement.json",
+  "subsequentCanonicalReportRepair": "lt4-canonical-report-inputs-enforcement.json"
 }

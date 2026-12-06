@@ -21,7 +21,7 @@ supplementary formats/inline sources with file sizes and statuses, followed by
 source groups, not unique rules or proof of whole-corpus completion.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
-There are thirty-five scoped obligations, a complete creation-diagram source pass,
+There are thirty-seven scoped obligations, a complete creation-diagram source pass,
 a complete rule-README source pass, an obsolete 116 KB refactor-map source pass,
 and 35 generated reports replaced with exact
 render receipts. The root index records 96 judgment clauses removed and four
@@ -31,8 +31,8 @@ reconciliation and both bundle retention decisions; live-provider effectiveness
 was not measured. A large byte reduction is not whole-corpus claim completion.
 
 [Corpus progress](corpus-progress.json) counts 121 completed authored source
-passes, one partial root, 35 removed projections (30 source passes complete,
-5 bodies still semantically open), 69 preserved reference-data bodies
+passes, one partial root, 35 removed projections (31 source passes complete,
+4 bodies still semantically open), 69 preserved reference-data bodies
 and **119 authored files still pending**.
 [Two level-3 prechecks](l3-prechecks-reconciliation.json) replace stale report and
 profile-join snapshots with structured owners. Their shared band function now has
@@ -461,7 +461,7 @@ forgeries, and explicitly preserves all80 as unassigned backlog. Repeated
 progression recommendations become a short display of that state. Assignment
 is separate from implementation and runtime support. This reuses the existing
 inventory gate; other narrative cells and all five projection semantic passes
-remain open. Final combined cost and task-wide qualification remain open.
+remained open at that checkpoint; the later LT4 review below completes one source pass. Final combined cost and task-wide qualification remain open.
 
 The [Opaque Oracle architecture pass](opaque-oracle-architecture-reconciliation.json)
 removes6,559 bytes of duplicate implementation narrative. Existing schema,
@@ -486,3 +486,17 @@ Two full local diagnostic attempts failed: controlled cancellation after19minute
 and no cgroup OOM events. Matching CI's8GiB setting did not establish a fix or
 a performance result. Hosted declaration/distribution qualification on the next
 head and final combined check-cost measurement remain open.
+
+The [LT4 canonical-input repair](lt4-canonical-report-inputs-enforcement.json)
+adds the37th scoped obligation. Nineteen duplicate anchors now derive from
+complete provenance in the record found by Unit identity, including Defense's
+different filename and multi-passage species sources. A changed canonical
+provenance value passed the old check; it now rejects the stale report.
+The persisted invocation mode also made strict checking fail with0blockers.
+The v3 report excludes CLI policy: default and strict now check the same bytes,
+while a missing canonical owner still produces3strict blockers. Existing
+admission facts and all19 targets are unchanged. Fixed renderer instructions
+and unlinked activation advice are retired; strict remains opt-in. No new stage.
+This completes the original LT4 source review, bringing removed projection
+source passes to31, with4semantic bodies open. Canonical RAW range correctness
+and whole runtime support remain unqualified at their existing owners.

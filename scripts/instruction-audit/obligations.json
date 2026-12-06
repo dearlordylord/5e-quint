@@ -1067,6 +1067,30 @@
       "ordinaryGate": "Existing unit-profile-coverage:check and its self-test; no additional CI stage.",
       "disposition": "Explicitly regenerate canonical reports with structured followUpPlan. Replace80 repeated progression instructions with a short display of actual assignment state.",
       "parentResidual": "80 unassigned progression rows remain backlog. Other inventory nextAction/acceptance/reason text and five removed projection semantic bodies remain open."
+    },
+    {
+      "id": "lt4-canonical-report-inputs",
+      "classification": "mechanically-enforceable",
+      "requirement": "The level<4 report projects complete provenance from the canonical record selected by Unit identity and keeps strict invocation policy outside persisted report facts.",
+      "sources": [
+        {
+          "path": "plans/unit-profile-coverage/LEVEL_LT4_CHOICE_CLOSURE.md",
+          "sourceLines": [3, 54],
+          "clause": "Target RAW-anchor annotations, non-strict status and public strict command contract"
+        }
+      ],
+      "scope": "19target report inputs, metadata freshness and strict blocker behavior only; not RAW range correctness or whole-feature runtime support.",
+      "mechanism": [
+        "scripts/level-lt4-choice-closure-check.cjs:discoverSurfaceRecords/buildRow/buildReport/main",
+        "Existing JSON and SHA receipt comparison plus self-test"
+      ],
+      "negativeControls": [
+        "lt4-canonical-report-inputs-enforcement.json: old canonical provenance mutation passes; new producer rejects stale JSON/digest",
+        "Old strict command fails on persisted invocation mode with0 blockers; new strict/default both pass and absent canonical owner still produces3 strict blockers"
+      ],
+      "ordinaryGate": "Existing level-lt4-choice-closure:check and unit-profile self-test. No new stage.",
+      "disposition": "Remove parallel anchors, generated instruction notes and stored mode; explicitly regenerate canonical v3 JSON/digest.",
+      "parentResidual": "Source provenance semantic correctness and whole-game feature support remain open; projection equality is not RAW truth."
     }
   ],
   "stillRequired": [
