@@ -20,7 +20,6 @@ import { Schema } from "effect";
 
 import { ExecutionStartRecordSchema } from "./evidence-manifests.ts";
 import { repoRoot } from "./transcript.ts";
-import { PLAYER_CONTINUATION_PROTOCOL_REMINDER } from "./sdk-player/continuation-contract.ts";
 import { executionStartAuthority } from "./sdk-player/supervisor-initialization.ts";
 import { compileTrustedCSource } from "./deterministic-toolchain.cjs";
 import { installDeterministicCleanup } from "./deterministic-cleanup.cjs";
@@ -37,10 +36,6 @@ const reviewer = resolve(repoRoot, "scripts/raw-swarm/run-raw-review.sh");
 const sdkPlayerLauncher = resolve(
   repoRoot,
   "scripts/raw-swarm/run-sdk-player.ts",
-);
-const sdkPlayerExecution = resolve(
-  repoRoot,
-  "scripts/raw-swarm/sdk-player-execution.ts",
 );
 const modelLaneLock = resolve(
   repoRoot,
@@ -4111,18 +4106,6 @@ test("package imports", () => expect(value).toBe("development"));
       "do not classify a difference from the scenario-review source revision as a defect",
     );
     expect(prompt).not.toContain("without commands or tools");
-  });
-
-  test("gives the SDK player the surfaced protocol facts needed before its first call", () => {
-    const script = readFileSync(sdkPlayerExecution, "utf8");
-
-    expect(script).toContain("PLAYER_CONTINUATION_PROTOCOL_REMINDER.join");
-    expect(PLAYER_CONTINUATION_PROTOCOL_REMINDER.join(" ")).toContain(
-      'resolveScenarioMovement({ kind: "route", session, subject, route, speedKind, fills })',
-    );
-    expect(PLAYER_CONTINUATION_PROTOCOL_REMINDER.join(" ")).toContain(
-      "Every continue and playerConcluded outcome must include a tacticalNote string",
-    );
   });
 
   test.each([

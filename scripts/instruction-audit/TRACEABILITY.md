@@ -51,6 +51,12 @@ remain concise and explicitly under-enforced or empirically unqualified. Eight
 word-presence assertions are removed in favor of existing behavior owners.
 Six inline launcher/capability/reminder sources are now inventoried separately:
 shorter Markdown alone would not remove their delivered instructions.
+The [continuation protocol source pass](player-protocol-reminder-reconciliation.json)
+removes the seven-string tuple and both deliveries. API shapes and output
+admission retain their existing typed/runtime owners. Choosing the correct
+procedure and per-target occurrence remains under-enforced and needs final
+behavioral probes. Five other inline producers remain pending. The exact graph
+comparison predicts one changed declaration; full native emission remains open.
 
 [QA classifier output](qa-classification-enforcement.json) now uses an exact
 JSON boundary and a dataclass-derived delivered schema. Four invalid outputs

@@ -29,7 +29,6 @@ import {
   buildConsumerDistribution,
   type ContextDelivery,
 } from "./sdk-player/consumer-distribution.ts";
-import { PLAYER_CONTINUATION_PROTOCOL_REMINDER } from "./sdk-player/continuation-contract.ts";
 import {
   parseSdkTranscript,
   sdkInitialTurnProjectionEvidence,
@@ -912,7 +911,6 @@ export async function executeSdkPlayer({
           "Act as the player described there and continue until the SDK supervisor accepts a playerConcluded outcome or returns a terminalObstruction. Stop immediately after a terminalObstruction; it is retained evidence.",
           "For each tactical continuation, edit only attempt.ts and run `node player-client.mjs attempt.ts`. After the call, reread OBSERVATION.json before replacing the attempt body for the next continuation.",
           "At subjectSelection, discover acts and attempt a surfaced act in the same continuation. At subjectContinuation, resume the retained subject and do not discover fresh acts.",
-          PLAYER_CONTINUATION_PROTOCOL_REMINDER.join(" "),
           "Correct compilation or runtime failures that occur before the first SDK call. A returned SDK rejection is frozen evidence; use the next continuation to correct it.",
           "Inspect only the five named scratch-consumer files. Do not enumerate other files, inspect declarations, repository source, internal tests, or prior implementation knowledge.",
           "Do not edit evidence files. Preserve and report an SDK obstruction instead of fabricating support.",

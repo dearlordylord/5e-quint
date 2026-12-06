@@ -17,7 +17,7 @@ These small, near-ceiling samples do not establish universal equivalence.
 
 [Current migration table](MIGRATIONS.csv) lists 346 original paths and 12
 supplementary formats/inline sources with file sizes and statuses, followed by
-3,962 recorded source dispositions and their receipt links. These are overlapping
+3,971 recorded source dispositions and their receipt links. These are overlapping
 source groups, not unique rules or proof of whole-corpus completion.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
@@ -278,3 +278,13 @@ Dhall/JSON records). Eight groups of proposal acceptance predicates remain open,
 including deferred construction and all-profile codec consistency. Removing the
 36,598-byte duplicated program text is neither delivery nor cancellation of
 those targets. No new test, feature, command or CI stage was added.
+
+[Inline player protocol](player-protocol-reminder-reconciliation.json) removes
+the seven-string reminder from the launcher, generated starter and exported
+declaration tuple. Nine source groups identify API/type owners and two semantic
+caller duties that remain under-enforced. Three wording-presence assertions are
+removed; actual consumer compilation, rejection and replay assertions remain.
+The retained native graph reproduces all committed measures and digests across
+419 files. Scoped single-file emission removes exactly one declaration/comment
+block (1,608 bytes); full native emission remains pending isolated CI. The old
+Markdown ablation does not qualify this inline deletion.

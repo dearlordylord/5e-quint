@@ -1,0 +1,197 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "candidateBefore": "e98fd3d749ef89ce826f18e0a3554064ab083ba9",
+  "source": {
+    "path": "scripts/raw-swarm/sdk-player/continuation-contract.ts",
+    "bytes": 5835,
+    "sha256": "2cb874dfe4192efc20ac7140e90a4c7d2d728305e774a00abe1b02537b83e858",
+    "sourceLines": [23, 37]
+  },
+  "claims": [
+    {
+      "sourceLines": [29, 29],
+      "sourceSha256": "3256419b954fb1e0e0bef9b5bbf2da1b0c5d2fd9b181a97883d2fe38b15ecd31",
+      "classification": "restates-code",
+      "concept": "discoverBattleActs(context.session) returns the readonly act array directly; do not read an .acts property from it.",
+      "owners": [
+        "scripts/raw-swarm/sdk-player/continuation-contract.ts:PlayerSdk.discoverBattleActs"
+      ],
+      "proseDisposition": "Deleted tuple and both prompt/starter deliveries. Existing typed contracts and runtime gates remain.",
+      "qualificationLimit": "No new runtime rule or compiler obligation introduced; actual isolated full declaration emission and final context ablation remain open."
+    },
+    {
+      "sourceLines": [30, 30],
+      "sourceSha256": "0e738bb552c19e3e4a5caf5183df500abd587d24aa176699d66e3ef8cd7a127e",
+      "classification": "restates-code",
+      "concept": "Resolve an ordinary surfaced subject with resolveBattleRuntimeSubject({ session, subject, fills }).",
+      "owners": [
+        "scripts/raw-swarm/sdk-player/continuation-contract.ts:PlayerSdk.resolveBattleRuntimeSubject"
+      ],
+      "proseDisposition": "Deleted tuple and both prompt/starter deliveries. Existing typed contracts and runtime gates remain.",
+      "qualificationLimit": "No new runtime rule or compiler obligation introduced; actual isolated full declaration emission and final context ablation remain open."
+    },
+    {
+      "sourceLines": [31, 31],
+      "sourceSha256": "63929dc5d2cf1cc4177f970fb72cd3d5a3c664f9797cc8cfb7867fc8c2c31c56",
+      "classification": "restates-code",
+      "concept": "Resolution results expose executable inputs at result.envelope.frontier: ordinary Holes use frontier.replaySubject, frontier.pendingProcedure, and frontier.holes; interrupt decisions use frontier.decisionHole and frontier.choices. Results have no top-level hole or subject fields. Treat pendingProcedure as the canonical procedure awaiting the holes; do not infer turn-boundary ownership from hole kinds.",
+      "owners": [
+        "packages/battle-runtime/src/battle-session-execution.ts",
+        "packages/battle-runtime/src/battle-mechanical-frontier.ts"
+      ],
+      "proseDisposition": "Deleted tuple and both prompt/starter deliveries. Existing typed contracts and runtime gates remain.",
+      "qualificationLimit": "Checks own API shape and admitted output, not the agent decision to use the correct semantic occurrence."
+    },
+    {
+      "sourceLines": [32, 32],
+      "sourceSha256": "19e93de4e0e59c9fb846df03e99cdc3829f18f0f5f71e645020a5ecd006b51c4",
+      "classification": "restates-code",
+      "concept": "A D20 Test is exactly an Ability Check, Saving Throw, or attack roll. For each rolled pending test, use the surfaced rollMode (normal, advantage, or disadvantage); d20TestCircumstanceRequests identify the exact occurrence and saving-throw target after mechanical and Table circumstances are combined.",
+      "owners": [
+        "packages/battle-runtime/src/battle-session-execution.ts",
+        "packages/battle-runtime/src/battle-reducer/battle-codecs.ts"
+      ],
+      "proseDisposition": "Deleted tuple and both prompt/starter deliveries. Existing typed contracts and runtime gates remain.",
+      "qualificationLimit": "Checks own API shape and admitted output, not the agent decision to use the correct semantic occurrence."
+    },
+    {
+      "sourceLines": [33, 33],
+      "sourceSha256": "e962b7c6adeb027d22782894063d670ae5957af2f99776b5c2c6bec739900751",
+      "classification": "restates-code",
+      "concept": "Start surfaced movement with resolveScenarioMovement({ kind: \"route\", session, subject, route, speedKind, fills }); there is no movement field.",
+      "owners": [
+        "scripts/raw-swarm/sdk-player/continuation-contract.ts:PlayerSdk.resolveScenarioMovement"
+      ],
+      "proseDisposition": "Deleted tuple and both prompt/starter deliveries. Existing typed contracts and runtime gates remain.",
+      "qualificationLimit": "No new runtime rule or compiler obligation introduced; actual isolated full declaration emission and final context ablation remain open."
+    },
+    {
+      "sourceLines": [34, 34],
+      "sourceSha256": "cb01ee6b9a23eae01cbbc31eb14b66a3290dbf56145b7284581ea9496264c638",
+      "classification": "restates-code",
+      "concept": "Continue surfaced movement holes with resolveScenarioMovement({ kind: \"continue\", session, fills }).",
+      "owners": [
+        "scripts/raw-swarm/sdk-player/continuation-contract.ts:PlayerSdk.resolveScenarioMovement"
+      ],
+      "proseDisposition": "Deleted tuple and both prompt/starter deliveries. Existing typed contracts and runtime gates remain.",
+      "qualificationLimit": "No new runtime rule or compiler obligation introduced; actual isolated full declaration emission and final context ablation remain open."
+    },
+    {
+      "sourceLines": [35, 35],
+      "sourceSha256": "89c412b95f868f6ac80ccaed94256270c7c2a808db35aa5122da9bd00aaed0ab",
+      "classification": "restates-code",
+      "concept": "Every continue and playerConcluded outcome must include a tacticalNote string; playerConcluded also requires a nonempty conclusion.",
+      "owners": [
+        "scripts/raw-swarm/sdk-player/continuation-contract.ts:PlayerContinuationOutcome",
+        "scripts/raw-swarm/sdk-player/supervisor-cli.ts:validateOutcome"
+      ],
+      "proseDisposition": "Deleted tuple and both prompt/starter deliveries. Existing typed contracts and runtime gates remain.",
+      "qualificationLimit": "No new runtime rule or compiler obligation introduced; actual isolated full declaration emission and final context ablation remain open."
+    },
+    {
+      "sourceLines": [31, 31],
+      "classification": "mechanically-enforceable",
+      "concept": "Use frontier.pendingProcedure rather than guessing procedure ownership from hole kinds.",
+      "owners": [
+        "packages/battle-runtime/src/battle-session-execution.ts",
+        "packages/battle-runtime/src/battle-mechanical-frontier.ts"
+      ],
+      "proseDisposition": "Deleted repeated caller guidance as minimal final-ablation candidate. Canonical runtime facts remain available.",
+      "qualificationLimit": "UNDER-ENFORCED: a well-typed call may use the wrong occurrence or infer procedure ownership incorrectly. Final task probes must discriminate turn-boundary procedure and mixed per-target modes. Existing Markdown-only ablation gives no evidence for this inline deletion."
+    },
+    {
+      "sourceLines": [32, 32],
+      "classification": "mechanically-enforceable",
+      "concept": "Use the surfaced effective rollMode for the exact occurrence and saving-throw target.",
+      "owners": [
+        "packages/battle-runtime/src/battle-session-execution.ts",
+        "packages/battle-runtime/src/battle-reducer/battle-codecs.ts"
+      ],
+      "proseDisposition": "Deleted repeated caller guidance as minimal final-ablation candidate. Canonical runtime facts remain available.",
+      "qualificationLimit": "UNDER-ENFORCED: a well-typed call may use the wrong occurrence or infer procedure ownership incorrectly. Final task probes must discriminate turn-boundary procedure and mixed per-target modes. Existing Markdown-only ablation gives no evidence for this inline deletion."
+    }
+  ],
+  "deliveryChanges": {
+    "removed": [
+      "exported seven-string tuple",
+      "launcher concatenation",
+      "generated attempt comments",
+      "runner wording-presence test",
+      "two starter wording-presence assertions"
+    ],
+    "preserved": [
+      "PlayerSdk signatures",
+      "PlayerContinuationOutcome",
+      "supervisor validateOutcome",
+      "functional typed consumer integration and replay assertions",
+      "five named scratch-file access boundary"
+    ]
+  },
+  "declarationReview": {
+    "baselineActual": {
+      "measure": {
+        "files": 419,
+        "bytes": 10389489
+      },
+      "pathLedgerSha256": "6f711ac472e95c326305ee84c029a9bde24bb29939fdb00020c1fa5dcd40b1b1",
+      "contentLedgerSha256": "e115ba68228ae36dc29c698213715c62d2c102958f2a94537f691f095f5b8bde"
+    },
+    "baselineMatchesCommittedManifest": true,
+    "typescriptSingleFileEmitter": "5.9.3 transpileDeclaration",
+    "baselineSingleFileEmitterDifference": "Two tuple string literals use different quote escaping than native compiler; deleting the whole tuple removes that difference. No other baseline declaration delta.",
+    "candidateMatchesBaselineMinusOnlyReminderDeclarationAndAttachedComment": true,
+    "changedPaths": ["scripts/raw-swarm/sdk-player/continuation-contract.d.ts"],
+    "candidateManifest": {
+      "comparisonBaseline": {
+        "commit": "993cb0b11152316f8bd7e16693366267bf2ee16d",
+        "files": 530,
+        "bytes": 4667450,
+        "pathLedgerSha256": "fd48241ce438eb0f780a8fc8bfaf0035af6f4d0c686f2590dbe965420794083e"
+      },
+      "measure": {
+        "files": 419,
+        "bytes": 10387881
+      },
+      "pathLedgerSha256": "6f711ac472e95c326305ee84c029a9bde24bb29939fdb00020c1fa5dcd40b1b1",
+      "contentLedgerSha256": "b1b0b51f29a4967c083d9fa191c9b9f6889e26eb547d1ff4b14788247f29cb88"
+    },
+    "qualificationLimit": "Candidate is a scoped single-file emission plus exact retained graph comparison; full native graph re-emission remains required in isolated CI. No size ceiling raised and no semantic correctness or context-benefit claim."
+  },
+  "validation": {
+    "singleFileEmission": "TypeScript 5.9.3 transpileDeclaration: zero diagnostics; candidate exactly equals retained native declaration minus reminder/comment. Native baseline quote style differs in two removed string literals only.",
+    "actualRetainedGraph": "Read and hashed all 419 actual files; reproduced all four committed measure/path/content fields. Reused graph was not trusted from metadata alone.",
+    "nativeFullGraph": "PENDING isolated CI at next published candidate; this scoped comparison does not claim a fresh full compiler run.",
+    "runtimeIntegration": "Prior e98fd3d74 full consumer case failed locally with timeout and wrapper137. No unchanged broad local retry; preserved the case for isolated GitHub lane.",
+    "ablation": "PENDING final instruction variants. Old frozen A/B/C was not varied on these inline strings.",
+    "publicInspection": {
+      "command": "pnpm declarations:diagnose --inspect .audit/protocol-reminder-review/declarations",
+      "exitCode": 0,
+      "actualMatchesReviewedManifest": true,
+      "durationMilliseconds": 31.462128,
+      "qualification": "Inspects the retained graph plus isolated candidate declaration; not a fresh native whole-program emission."
+    },
+    "focusedLint": {
+      "commands": [
+        "pnpm exec eslint scripts/raw-swarm/sdk-player/continuation-contract.ts scripts/raw-swarm/sdk-player/consumer-distribution.ts scripts/raw-swarm/sdk-player-execution.ts scripts/raw-swarm/runner-boundaries.test.ts scripts/raw-swarm/sdk-player/consumer-distribution.test.ts",
+        "pnpm exec eslint scripts/raw-swarm/runner-boundaries.test.ts"
+      ],
+      "result": "Initial run found only a now-unused path constant in the removed wording test. Removed it; repaired file passes. Other four files passed the first run."
+    },
+    "migrationLedger": {
+      "command": "node --test scripts/instruction-audit/migration-ledger.test.mjs",
+      "passed": 1,
+      "failed": 0
+    }
+  },
+  "limits": [
+    "This reconciles the continuation-contract instruction tuple only; other five inventoried TypeScript prompt producers remain open.",
+    "Deleting explanatory text is not proof of improved agent behavior. Semantic caller gaps remain tests/eval work, not new prose.",
+    "No new check, stage, dependency, game rule, public method, format migration or declaration ceiling."
+  ],
+  "review": {
+    "apiAndArchitecture": "Only an instruction-valued exported constant and its import/delivery sites are removed. PlayerSdk and outcome signatures, authored Units, Surface projection and runtime facts are unchanged.",
+    "declarationDelta": "Read all retained bytes; same419 paths and exactly one declaration/comment deletion,1608bytes. No ceilings raised. Native full-graph output still must match.",
+    "codeQuality": "Removed unused test-only path after lint caught it. No replacement word-presence test, registry, adapter or runtime mechanism.",
+    "rawTraceability": "No game behavior or interpretation change. Two semantic caller duties are explicitly left open rather than claimed proved by signature types."
+  }
+}

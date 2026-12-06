@@ -20,21 +20,6 @@ export type PlayerBattleFill =
       "targetWithinFiveFeetOfHelper"
     >;
 
-/**
- * Minimal call-shape reference shared by the generated attempt and controller
- * prompt. Keep it beside the public contract so those two delivery surfaces
- * cannot drift into separate protocol descriptions.
- */
-export const PLAYER_CONTINUATION_PROTOCOL_REMINDER = [
-  "discoverBattleActs(context.session) returns the readonly act array directly; do not read an .acts property from it.",
-  "Resolve an ordinary surfaced subject with resolveBattleRuntimeSubject({ session, subject, fills }).",
-  "Resolution results expose executable inputs at result.envelope.frontier: ordinary Holes use frontier.replaySubject, frontier.pendingProcedure, and frontier.holes; interrupt decisions use frontier.decisionHole and frontier.choices. Results have no top-level hole or subject fields. Treat pendingProcedure as the canonical procedure awaiting the holes; do not infer turn-boundary ownership from hole kinds.",
-  "A D20 Test is exactly an Ability Check, Saving Throw, or attack roll. For each rolled pending test, use the surfaced rollMode (normal, advantage, or disadvantage); d20TestCircumstanceRequests identify the exact occurrence and saving-throw target after mechanical and Table circumstances are combined.",
-  'Start surfaced movement with resolveScenarioMovement({ kind: "route", session, subject, route, speedKind, fills }); there is no movement field.',
-  'Continue surfaced movement holes with resolveScenarioMovement({ kind: "continue", session, fills }).',
-  "Every continue and playerConcluded outcome must include a tacticalNote string; playerConcluded also requires a nonempty conclusion.",
-] as const;
-
 export type ScenarioBattleResolutionResult =
   | (BattleRuntimeResolutionResult extends infer Result
       ? Result extends BattleRuntimeResolutionResult
