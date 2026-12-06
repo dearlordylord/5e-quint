@@ -382,5 +382,11 @@
     "Source-pass-complete means source classification/reconciliation, not completion of the retained mechanical parents.",
     "No fresh semantic review or universal correctness, RAW parity, domain naming or future-code guarantee is asserted.",
     "TypeScript unused-local checks do not establish that public exports have consumers."
-  ]
+  ],
+  "currentPhysicalResidual": {
+    "path": ".claude/review-rules.md",
+    "bytes": 930,
+    "requirementItems": 6,
+    "status": "Still present, unqualified residual difference from tested C. Historical text saying the document was deleted was inaccurate; corrected in obligations and traceability. No runtime or acceptance contract changed by this report correction."
+  }
 }

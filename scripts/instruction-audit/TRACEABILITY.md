@@ -55,8 +55,9 @@ test gate.
 with source clauses, exact scope, mechanisms, negative controls, normal gates,
 prose disposition, and unresolved parent obligations. A verified child does not
 close its broader source sentence. In particular, conditional assignment remains
-partial. Its source review-rule document is now deleted under bundle pruning;
-the unresolved engineering obligation remains explicit.
+partial. The original review-rule body is reconciled, but a concise residual
+`.claude/review-rules.md` still exists, including that sentence. Its remaining
+mechanical constraints are unqualified differences from tested C.
 
 [Four SDK-player role guides](sdk-player-guides-reconciliation.json) now have
 66 source dispositions. API walkthroughs and worked examples are removed;
@@ -1065,3 +1066,10 @@ existing policy tests pass. The remaining8,138surface findings stay open;
 their baseline attribution is not established, and unrelated review hashes
 were not renewed. Focused compatibility tests do not establish publication
 readiness or final audit completion.
+
+A physical-file audit corrected an older disposition overclaim: the original
+review-rule body was reduced, but `.claude/review-rules.md` was not deleted. Its
+six residual review/context-cost requirements remain, including the partially
+enforced conditional-assignment rule. The source receipt already declared this
+unfinished difference from tested C; obligation rows now agree with the actual
+file. Classification completion must not be read as full prose retirement.

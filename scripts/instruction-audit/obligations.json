@@ -74,7 +74,7 @@
         "scripts/eslint-rules/type-safety.test.mjs:live workspace lint rejects explicit any and chained assertions"
       ],
       "ordinaryGate": "pnpm check:eslint-rules:self-test, then pnpm lint in the milestone",
-      "disposition": "Existing enforcement demonstrated with negative controls. The source review-rule document is deleted under bundle pruning; broader engineering limits remain open rather than retained as that prose.",
+      "disposition": "Existing enforcement demonstrated with negative controls. Original review-rule body reconciled; a concise residual file still exists at .claude/review-rules.md. Broader type-safety limits remain open.",
       "parentResidual": "Inferred any, decoder/dependency result flow, and justification of existing suppressions require separate treatment."
     },
     {
@@ -96,7 +96,7 @@
         "scripts/eslint-rules/type-safety.test.mjs:the actual package compiler options reject implicit any"
       ],
       "ordinaryGate": "pnpm check:eslint-rules:self-test; normal package typechecks remain unchanged",
-      "disposition": "Existing compiler policy demonstrated. The source review-rule document is deleted under bundle pruning; broader engineering limits remain open rather than retained as that prose.",
+      "disposition": "Existing compiler policy demonstrated. Original review-rule body reconciled; concise residual instructions still exist at .claude/review-rules.md. Broader type-safety limits remain open.",
       "parentResidual": "This fixture is not a new full package typecheck or a proof of all type-safety requirements."
     },
     {
@@ -164,7 +164,7 @@
         "scripts/eslint-rules/workspace-scope.test.mjs"
       ],
       "ordinaryGate": "pnpm check:eslint-rules:self-test, then pnpm lint",
-      "disposition": "Partial enforcement only. The original review-rule document is deleted under the frozen bundle rule; initialized placeholders and accumulator classification remain outside the demonstrated lint scope.",
+      "disposition": "Partial enforcement only. Original review-rule body reconciled; the conditional-assignment sentence remains in the residual .claude/review-rules.md. Initialized placeholders and semantic accumulator classification are outside the demonstrated lint scope.",
       "parentResidual": "Initialized placeholders and semantic selection of accumulators are not fully covered."
     },
     {
