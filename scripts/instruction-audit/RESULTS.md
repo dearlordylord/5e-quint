@@ -15,7 +15,7 @@ bound. The reports preserve those limits, actual injection/file-read audits,
 blind artifact packets, numeric context usage and fixed retention decisions.
 These small, near-ceiling samples do not establish universal equivalence.
 
-[Current migration table](MIGRATIONS.csv) lists 346 original paths and 16
+[Current migration table](MIGRATIONS.csv) lists 346 original paths and 52
 supplementary formats/inline sources with file sizes and statuses, followed by
 4,448 recorded source dispositions and their receipt links. These are overlapping
 source groups, not unique rules or proof of whole-corpus completion.
@@ -357,3 +357,12 @@ live-config case fail against the old rule (10pass/5fail), then all15 pass.
 The dependency policy is unchanged. One duplicate README paragraph is removed;
 the rest of that source and the broader semantic boundary remain open. No new
 CI stage or full-workspace qualification is claimed.
+
+The [public skill delivery audit](public-product-skill-delivery-audit.json)
+adds36 omitted metadata and MCP guidance-source files to the supplementary
+inventory. It distinguishes the canonical skill, two historical exports,
+initialize instructions, workflow-tool output, tool descriptions and schema or
+response guidance. This is discovery evidence, not36 completed source passes:
+the original denominator and119 completed/121 pending authored files are
+unchanged. These non-Markdown strings were not separately varied by the frozen
+cohorts, and no skill activation or model exposure is inferred from copy routes.

@@ -1,0 +1,541 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "candidateBefore": "ee4b6e9f7460d93bfe7f575791b087549fa1f542",
+  "status": "Delivery/source-format discovery only; all three original public skill bodies and their benefit/claims remain pending.",
+  "files": [
+    {
+      "path": "plugins/dnd-srd-oracle/skills/dnd-srd-oracle/SKILL.md",
+      "originalBytes": 7518,
+      "originalSha256": "6d1715da69335a22d3f79160195ffe14e912d58f8942c72806dcdc4ea7f5ef18",
+      "currentBytes": 7518,
+      "currentSha256": "6d1715da69335a22d3f79160195ffe14e912d58f8942c72806dcdc4ea7f5ef18",
+      "unchangedFromOriginal": true
+    },
+    {
+      "path": ".artifacts/dnd-srd-oracle-public/skills/dnd-srd-oracle/SKILL.md",
+      "originalBytes": 4250,
+      "originalSha256": "846ff2cca7bdd944afa08a1419440726cb9f8ff714d0431ac928a30b9d45b98d",
+      "currentBytes": 4250,
+      "currentSha256": "846ff2cca7bdd944afa08a1419440726cb9f8ff714d0431ac928a30b9d45b98d",
+      "unchangedFromOriginal": true
+    },
+    {
+      "path": ".artifacts/dnd-srd-oracle-public.8e6b3e0fda2701ebb45200340b277b37d4da3414/skills/dnd-srd-oracle/SKILL.md",
+      "originalBytes": 4250,
+      "originalSha256": "846ff2cca7bdd944afa08a1419440726cb9f8ff714d0431ac928a30b9d45b98d",
+      "currentBytes": 4250,
+      "currentSha256": "846ff2cca7bdd944afa08a1419440726cb9f8ff714d0431ac928a30b9d45b98d",
+      "unchangedFromOriginal": true
+    },
+    {
+      "path": "plugins/dnd-srd-oracle/publication/PACKAGE-README.md",
+      "originalBytes": 687,
+      "originalSha256": "fc72ba9317508500e8395889b43f5532637355c17ab9ee93a07c67642acfedc4",
+      "currentBytes": 687,
+      "currentSha256": "fc72ba9317508500e8395889b43f5532637355c17ab9ee93a07c67642acfedc4",
+      "unchangedFromOriginal": true
+    },
+    {
+      "path": "plugins/dnd-srd-oracle/publication/prepare-package.mjs",
+      "originalBytes": 27770,
+      "originalSha256": "74a319406742bf2c69e5a08d25cf75895939f7462ff4680f8507285d5c260a79",
+      "currentBytes": 27770,
+      "currentSha256": "74a319406742bf2c69e5a08d25cf75895939f7462ff4680f8507285d5c260a79",
+      "unchangedFromOriginal": true
+    },
+    {
+      "path": "packages/mcp/src/battle-lifecycle-tool-input.ts",
+      "originalBytes": 4580,
+      "originalSha256": "cefbeb2ccf16106f2791a154f194826a275426db7a469a0597eada2a9d9b7f01",
+      "currentBytes": 4580,
+      "currentSha256": "cefbeb2ccf16106f2791a154f194826a275426db7a469a0597eada2a9d9b7f01",
+      "unchangedFromOriginal": true
+    },
+    {
+      "path": "packages/mcp/src/battle-tool-definitions.ts",
+      "originalBytes": 8098,
+      "originalSha256": "fea2a4686c60724e746c1bd9984c19934016556d206792f9172d7f5f28c54be0",
+      "currentBytes": 8098,
+      "currentSha256": "fea2a4686c60724e746c1bd9984c19934016556d206792f9172d7f5f28c54be0",
+      "unchangedFromOriginal": true
+    },
+    {
+      "path": "packages/mcp/src/battle-tool-input.ts",
+      "originalBytes": 15150,
+      "originalSha256": "d1976f6fb8f26db4db592298bd257a33037b647e65545f8af445cec1577ca731",
+      "currentBytes": 15150,
+      "currentSha256": "d1976f6fb8f26db4db592298bd257a33037b647e65545f8af445cec1577ca731",
+      "unchangedFromOriginal": true
+    },
+    {
+      "path": "packages/mcp/src/catalog-unit-tool.ts",
+      "originalBytes": 3970,
+      "originalSha256": "25b6e2296e0c22f87d53682f3844235e3f4842ef9896b1dda012bd4bb7ebe9da",
+      "currentBytes": 3970,
+      "currentSha256": "25b6e2296e0c22f87d53682f3844235e3f4842ef9896b1dda012bd4bb7ebe9da",
+      "unchangedFromOriginal": true
+    },
+    {
+      "path": "packages/mcp/src/character-creation-fill-tool-input.ts",
+      "originalBytes": 10201,
+      "originalSha256": "4355ceb51b572e4e77ccdb926277599620fccc717a66b9fe7e54216c6e810dc4",
+      "currentBytes": 10201,
+      "currentSha256": "4355ceb51b572e4e77ccdb926277599620fccc717a66b9fe7e54216c6e810dc4",
+      "unchangedFromOriginal": true
+    },
+    {
+      "path": "packages/mcp/src/character-session-operation-tool-input.ts",
+      "originalBytes": 13732,
+      "originalSha256": "3c4fd04f7d0c2bcba314d79cc7a805147658ce172c2da9b206670e6cf563cd73",
+      "currentBytes": 13732,
+      "currentSha256": "3c4fd04f7d0c2bcba314d79cc7a805147658ce172c2da9b206670e6cf563cd73",
+      "unchangedFromOriginal": true
+    },
+    {
+      "path": "packages/mcp/src/character-session-query-tool-input.ts",
+      "originalBytes": 4752,
+      "originalSha256": "b8a71f092bd79de4f9af1ad090d404cb8e3fc6666cb36e18f50c69e62777eca7",
+      "currentBytes": 4752,
+      "currentSha256": "b8a71f092bd79de4f9af1ad090d404cb8e3fc6666cb36e18f50c69e62777eca7",
+      "unchangedFromOriginal": true
+    },
+    {
+      "path": "packages/mcp/src/character-tool-definitions.ts",
+      "originalBytes": 7096,
+      "originalSha256": "42a843e8f8af51e0f4c3e45c79a94869917f2e8230d00809758cf433fc91bd21",
+      "currentBytes": 7096,
+      "currentSha256": "42a843e8f8af51e0f4c3e45c79a94869917f2e8230d00809758cf433fc91bd21",
+      "unchangedFromOriginal": true
+    },
+    {
+      "path": "packages/mcp/src/character-tool-input.ts",
+      "originalBytes": 10026,
+      "originalSha256": "72d4d93037894056e7c27b78b18c591a55c09a38dc04eefabe5066755dceedda",
+      "currentBytes": 10026,
+      "currentSha256": "72d4d93037894056e7c27b78b18c591a55c09a38dc04eefabe5066755dceedda",
+      "unchangedFromOriginal": true
+    },
+    {
+      "path": "packages/mcp/src/chatgpt/battle-act-selection.ts",
+      "originalBytes": 1561,
+      "originalSha256": "7d2903fbb5c309d1bc45744e56219d29fa2364ce466ad0ff9932082eb1392c5b",
+      "currentBytes": 1561,
+      "currentSha256": "7d2903fbb5c309d1bc45744e56219d29fa2364ce466ad0ff9932082eb1392c5b",
+      "unchangedFromOriginal": true
+    },
+    {
+      "path": "packages/mcp/src/chatgpt/battle-execution-schema.ts",
+      "originalBytes": 10806,
+      "originalSha256": "e927f7cf97ea899513b5b8f6d408386c807794044d8a07cd117e2de70156e3f8",
+      "currentBytes": 10806,
+      "currentSha256": "e927f7cf97ea899513b5b8f6d408386c807794044d8a07cd117e2de70156e3f8",
+      "unchangedFromOriginal": true
+    },
+    {
+      "path": "packages/mcp/src/chatgpt/battle-execution-tools.ts",
+      "originalBytes": 4693,
+      "originalSha256": "419232454ec9e138fd6739237ddd3bd2a12450e9b5d204a11101823bb5bda2a5",
+      "currentBytes": 4693,
+      "currentSha256": "419232454ec9e138fd6739237ddd3bd2a12450e9b5d204a11101823bb5bda2a5",
+      "unchangedFromOriginal": true
+    },
+    {
+      "path": "packages/mcp/src/chatgpt/battle-guidance.ts",
+      "originalBytes": 8986,
+      "originalSha256": "4f704943cbc2a21dbceff09fd311ee63ad827cbe70e23cc4ac46cdc6e9589d6d",
+      "currentBytes": 8986,
+      "currentSha256": "4f704943cbc2a21dbceff09fd311ee63ad827cbe70e23cc4ac46cdc6e9589d6d",
+      "unchangedFromOriginal": true
+    },
+    {
+      "path": "packages/mcp/src/chatgpt/battle-input-guidance.ts",
+      "originalBytes": 16417,
+      "originalSha256": "15af3122c496f19ce33e9879b36a72b21d90c9e49d361136b99efcc6e75d2ed5",
+      "currentBytes": 16417,
+      "currentSha256": "15af3122c496f19ce33e9879b36a72b21d90c9e49d361136b99efcc6e75d2ed5",
+      "unchangedFromOriginal": true
+    },
+    {
+      "path": "packages/mcp/src/chatgpt/battle-tool-plans.ts",
+      "originalBytes": 11050,
+      "originalSha256": "c991a7a48b85380889c8a84a3d0cdafad35b93527e9a2ecffdf7fd4560fd21cc",
+      "currentBytes": 11050,
+      "currentSha256": "c991a7a48b85380889c8a84a3d0cdafad35b93527e9a2ecffdf7fd4560fd21cc",
+      "unchangedFromOriginal": true
+    },
+    {
+      "path": "packages/mcp/src/chatgpt/character-tool-plans.ts",
+      "originalBytes": 5526,
+      "originalSha256": "82a82c3e1b5e3000ef6daba8a0de69df155eb0a6c89cda330ed0dd9431178f1f",
+      "currentBytes": 5526,
+      "currentSha256": "82a82c3e1b5e3000ef6daba8a0de69df155eb0a6c89cda330ed0dd9431178f1f",
+      "unchangedFromOriginal": true
+    },
+    {
+      "path": "packages/mcp/src/chatgpt/context-tool-plans.ts",
+      "originalBytes": 3406,
+      "originalSha256": "c3fef0750e175e39606698516446084b2dd559850921f4a525fbecd64c1e8aba",
+      "currentBytes": 3406,
+      "currentSha256": "c3fef0750e175e39606698516446084b2dd559850921f4a525fbecd64c1e8aba",
+      "unchangedFromOriginal": true
+    },
+    {
+      "path": "packages/mcp/src/chatgpt/magic-tool-plans.ts",
+      "originalBytes": 9335,
+      "originalSha256": "d859061bc6b7c75c1985127a6aaf58d53b7c82c9440640fef968f1bc0e75bdfc",
+      "currentBytes": 9335,
+      "currentSha256": "d859061bc6b7c75c1985127a6aaf58d53b7c82c9440640fef968f1bc0e75bdfc",
+      "unchangedFromOriginal": true
+    },
+    {
+      "path": "packages/mcp/src/content-tools.ts",
+      "originalBytes": 12454,
+      "originalSha256": "260d048286112bf82ce66a2cb5f6ef772b7d5379bff125aef180525dce03b097",
+      "currentBytes": 12454,
+      "currentSha256": "260d048286112bf82ce66a2cb5f6ef772b7d5379bff125aef180525dce03b097",
+      "unchangedFromOriginal": true
+    },
+    {
+      "path": "packages/mcp/src/dice-tool-definitions.ts",
+      "originalBytes": 1551,
+      "originalSha256": "cc6c39a637efa5ad8f6be89579687ce47fb5051d61d676894b736da61f7ecf09",
+      "currentBytes": 1551,
+      "currentSha256": "cc6c39a637efa5ad8f6be89579687ce47fb5051d61d676894b736da61f7ecf09",
+      "unchangedFromOriginal": true
+    },
+    {
+      "path": "packages/mcp/src/dice-tool-input.ts",
+      "originalBytes": 3671,
+      "originalSha256": "fdacdb70d02348bbebc0f2aef6698ce2b0028e87150fae856fceb9177fdb5f82",
+      "currentBytes": 3671,
+      "currentSha256": "fdacdb70d02348bbebc0f2aef6698ce2b0028e87150fae856fceb9177fdb5f82",
+      "unchangedFromOriginal": true
+    },
+    {
+      "path": "packages/mcp/src/dice-tool-output.ts",
+      "originalBytes": 2064,
+      "originalSha256": "8b97fb388250026c190564db07e1afcc3b2559d407f8c665dc714b987e3b1e57",
+      "currentBytes": 2064,
+      "currentSha256": "8b97fb388250026c190564db07e1afcc3b2559d407f8c665dc714b987e3b1e57",
+      "unchangedFromOriginal": true
+    },
+    {
+      "path": "packages/mcp/src/play-session-model-facing-schema.ts",
+      "originalBytes": 1161,
+      "originalSha256": "580eaaab2f3b4557fdbc288f8f598ee38cf05fdeb8b9c47f853aad13ee3b42c6",
+      "currentBytes": 1161,
+      "currentSha256": "580eaaab2f3b4557fdbc288f8f598ee38cf05fdeb8b9c47f853aad13ee3b42c6",
+      "unchangedFromOriginal": true
+    },
+    {
+      "path": "packages/mcp/src/play-session-tool-contract.ts",
+      "originalBytes": 6019,
+      "originalSha256": "11c51fab9386bb33ae222b7dd5dbcf50d90a8135029c92616a0eab5dd74de452",
+      "currentBytes": 6019,
+      "currentSha256": "11c51fab9386bb33ae222b7dd5dbcf50d90a8135029c92616a0eab5dd74de452",
+      "unchangedFromOriginal": true
+    },
+    {
+      "path": "packages/mcp/src/play-session.ts",
+      "originalBytes": 13580,
+      "originalSha256": "759c7abf761e48e415528e6d19dbfa5c1c437f3273ae69f6b4460b1ae69dbc45",
+      "currentBytes": 13580,
+      "currentSha256": "759c7abf761e48e415528e6d19dbfa5c1c437f3273ae69f6b4460b1ae69dbc45",
+      "unchangedFromOriginal": true
+    },
+    {
+      "path": "packages/mcp/src/protocol-server.ts",
+      "originalBytes": 12949,
+      "originalSha256": "7d3d088d1213dcceb290b465319ff76e243c90d8b13ad53b35b55ddd539e56fd",
+      "currentBytes": 12949,
+      "currentSha256": "7d3d088d1213dcceb290b465319ff76e243c90d8b13ad53b35b55ddd539e56fd",
+      "unchangedFromOriginal": true
+    },
+    {
+      "path": "packages/mcp/src/start-battle-tool-input.ts",
+      "originalBytes": 10497,
+      "originalSha256": "caa3ae33c4505b869f58b3903068dc6a2a7285e9f9871ff89fdaba258364560a",
+      "currentBytes": 10497,
+      "currentSha256": "caa3ae33c4505b869f58b3903068dc6a2a7285e9f9871ff89fdaba258364560a",
+      "unchangedFromOriginal": true
+    },
+    {
+      "path": "packages/mcp/src/workflow-guide.ts",
+      "originalBytes": 19135,
+      "originalSha256": "e84bec02eac349c0697ac4e31012854e8ec0f67930a21613ef9820eb1f8cd31c",
+      "currentBytes": 19135,
+      "currentSha256": "e84bec02eac349c0697ac4e31012854e8ec0f67930a21613ef9820eb1f8cd31c",
+      "unchangedFromOriginal": true
+    },
+    {
+      "path": "packages/mcp/src/character-finalization-input.ts",
+      "originalBytes": 10008,
+      "originalSha256": "a08f91b00324898e6f70f684e9d47dc15a57457465bc92b2c80a0555218c8815",
+      "currentBytes": 10008,
+      "currentSha256": "a08f91b00324898e6f70f684e9d47dc15a57457465bc92b2c80a0555218c8815",
+      "unchangedFromOriginal": true
+    },
+    {
+      "path": "packages/mcp/src/equipped-weapon-battle-blockers.ts",
+      "originalBytes": 2617,
+      "originalSha256": "d466b0055e96311f082015e47317bd584d938eb0715322aedf127fd0c0888814",
+      "currentBytes": 2617,
+      "currentSha256": "d466b0055e96311f082015e47317bd584d938eb0715322aedf127fd0c0888814",
+      "unchangedFromOriginal": true
+    },
+    {
+      "path": "packages/mcp/src/chatgpt/tool-surface.ts",
+      "originalBytes": 7277,
+      "originalSha256": "054b0ac93cca0edc3612217c44d82aaded467db7574d996a3eec0985022d2730",
+      "currentBytes": 7277,
+      "currentSha256": "054b0ac93cca0edc3612217c44d82aaded467db7574d996a3eec0985022d2730",
+      "unchangedFromOriginal": true
+    },
+    {
+      "path": "plugins/dnd-srd-oracle/.codex-plugin/plugin.json",
+      "originalBytes": 1366,
+      "originalSha256": "adc67744f2b9091e2d22ebb1638417ab4736ace3c7c150e486da9410f5a2c065",
+      "currentBytes": 1366,
+      "currentSha256": "adc67744f2b9091e2d22ebb1638417ab4736ace3c7c150e486da9410f5a2c065",
+      "unchangedFromOriginal": true
+    },
+    {
+      "path": ".artifacts/dnd-srd-oracle-public/.codex-plugin/plugin.json",
+      "originalBytes": 1518,
+      "originalSha256": "46a2a297e9d4f90181d9fa80c5ccc3de605d71d8222b5e7227c5f2281671f564",
+      "currentBytes": 1518,
+      "currentSha256": "46a2a297e9d4f90181d9fa80c5ccc3de605d71d8222b5e7227c5f2281671f564",
+      "unchangedFromOriginal": true
+    },
+    {
+      "path": ".artifacts/dnd-srd-oracle-public.8e6b3e0fda2701ebb45200340b277b37d4da3414/.codex-plugin/plugin.json",
+      "originalBytes": 1505,
+      "originalSha256": "7652b2d51e7539248f0190d280f7662eef0c1f48fc0c480fc52cffe2c49a34c0",
+      "currentBytes": 1505,
+      "currentSha256": "7652b2d51e7539248f0190d280f7662eef0c1f48fc0c480fc52cffe2c49a34c0",
+      "unchangedFromOriginal": true
+    },
+    {
+      "path": ".artifacts/dnd-srd-oracle-public/skills/dnd-srd-oracle/agents/openai.yaml",
+      "originalBytes": 203,
+      "originalSha256": "4b3f01721daf65b3268a741ada420fc1309db2e3436b1ef66d59dde8c25dfe04",
+      "currentBytes": 203,
+      "currentSha256": "4b3f01721daf65b3268a741ada420fc1309db2e3436b1ef66d59dde8c25dfe04",
+      "unchangedFromOriginal": true
+    },
+    {
+      "path": ".artifacts/dnd-srd-oracle-public.8e6b3e0fda2701ebb45200340b277b37d4da3414/skills/dnd-srd-oracle/agents/openai.yaml",
+      "originalBytes": 203,
+      "originalSha256": "4b3f01721daf65b3268a741ada420fc1309db2e3436b1ef66d59dde8c25dfe04",
+      "currentBytes": 203,
+      "currentSha256": "4b3f01721daf65b3268a741ada420fc1309db2e3436b1ef66d59dde8c25dfe04",
+      "unchangedFromOriginal": true
+    }
+  ],
+  "deliveryRoutes": [
+    {
+      "producer": "plugins/dnd-srd-oracle/.codex-plugin/plugin.json",
+      "field": "skills: ./skills/",
+      "target": "plugins/dnd-srd-oracle/skills/dnd-srd-oracle/SKILL.md",
+      "qualification": "Configured discovery location, not proof this conversation or any frozen replicate activated the body."
+    },
+    {
+      "producer": "plugins/dnd-srd-oracle/publication/prepare-package.mjs",
+      "sourceLines": [80, 89],
+      "behavior": "Copies .codex-plugin, assets and skills recursively from canonical pluginDirectory into newly prepared output; PACKAGE-README.md becomes README.md.",
+      "qualification": "Inspected copy path only. No preparation, publication, authenticated endpoint call or regeneration of historical exports performed."
+    },
+    {
+      "producer": "packages/mcp/src/protocol-server.ts",
+      "sourceLines": [204, 223],
+      "behavior": "MCP Server construction supplies model-facing initialize instructions; selectionInstructions differs between regular and chatgpt surfaces.",
+      "qualification": "Independent of skill-file activation. No inference these instructions were model-visible in either frozen coding-task cohort."
+    },
+    {
+      "producer": "packages/mcp/src/content-tools.ts",
+      "sourceLines": [267, 268],
+      "behavior": "describe_mcp_workflow returns workflowGuide(toolSurface) under WorkflowGuideOutputSchema.",
+      "qualification": "Static dispatch route inspected; no tool invocation or efficacy experiment."
+    },
+    {
+      "producer": "packages/mcp/src/chatgpt/tool-surface.ts",
+      "behavior": "retainedTool positional description overrides coexist with tool-definition descriptions, schema annotations and response instruction fields.",
+      "qualification": "Describes multiple producers, not another policy authority or an exhaustive source census."
+    }
+  ],
+  "historicalExports": {
+    "canonicalSkillBytes": 7518,
+    "preparedSkillBytes": [4250, 4250],
+    "preparedSkillBodiesIdentical": true,
+    "qualification": "4250-byte prepared bodies differ from 7518-byte canonical body, including older operation names. This is historical export evidence, not proof of a currently served mismatch. Do not silently edit pinned snapshots or manufacture release approval."
+  },
+  "discovery": {
+    "addedSupplementaryFiles": 36,
+    "paths": [
+      "packages/mcp/src/battle-lifecycle-tool-input.ts",
+      "packages/mcp/src/battle-tool-definitions.ts",
+      "packages/mcp/src/battle-tool-input.ts",
+      "packages/mcp/src/catalog-unit-tool.ts",
+      "packages/mcp/src/character-creation-fill-tool-input.ts",
+      "packages/mcp/src/character-session-operation-tool-input.ts",
+      "packages/mcp/src/character-session-query-tool-input.ts",
+      "packages/mcp/src/character-tool-definitions.ts",
+      "packages/mcp/src/character-tool-input.ts",
+      "packages/mcp/src/chatgpt/battle-act-selection.ts",
+      "packages/mcp/src/chatgpt/battle-execution-schema.ts",
+      "packages/mcp/src/chatgpt/battle-execution-tools.ts",
+      "packages/mcp/src/chatgpt/battle-guidance.ts",
+      "packages/mcp/src/chatgpt/battle-input-guidance.ts",
+      "packages/mcp/src/chatgpt/battle-tool-plans.ts",
+      "packages/mcp/src/chatgpt/character-tool-plans.ts",
+      "packages/mcp/src/chatgpt/context-tool-plans.ts",
+      "packages/mcp/src/chatgpt/magic-tool-plans.ts",
+      "packages/mcp/src/content-tools.ts",
+      "packages/mcp/src/dice-tool-definitions.ts",
+      "packages/mcp/src/dice-tool-input.ts",
+      "packages/mcp/src/dice-tool-output.ts",
+      "packages/mcp/src/play-session-model-facing-schema.ts",
+      "packages/mcp/src/play-session-tool-contract.ts",
+      "packages/mcp/src/play-session.ts",
+      "packages/mcp/src/protocol-server.ts",
+      "packages/mcp/src/start-battle-tool-input.ts",
+      "packages/mcp/src/workflow-guide.ts",
+      "packages/mcp/src/character-finalization-input.ts",
+      "packages/mcp/src/equipped-weapon-battle-blockers.ts",
+      "packages/mcp/src/chatgpt/tool-surface.ts",
+      "plugins/dnd-srd-oracle/.codex-plugin/plugin.json",
+      ".artifacts/dnd-srd-oracle-public/.codex-plugin/plugin.json",
+      ".artifacts/dnd-srd-oracle-public.8e6b3e0fda2701ebb45200340b277b37d4da3414/.codex-plugin/plugin.json",
+      ".artifacts/dnd-srd-oracle-public/skills/dnd-srd-oracle/agents/openai.yaml",
+      ".artifacts/dnd-srd-oracle-public.8e6b3e0fda2701ebb45200340b277b37d4da3414/skills/dnd-srd-oracle/agents/openai.yaml"
+    ],
+    "astProbe": {
+      "sourceFilesScanned": 206,
+      "matchedFiles": 27,
+      "selector": "PropertyAssignment named description/instructions whose initializer subtree includes a string literal, no-substitution template or template expression. Handwritten MCP .ts only; excludes test/test-support/spec/mbt/gen suffixes.",
+      "qualification": "No claim classification. Misses named constants and positional strings; four manually located producer patterns are added separately. No complete semantic API-string inventory claim.",
+      "failedAttempt": "Initial unbounded git-show buffer hit ENOBUFS on generated continuation descriptor. No absence/completeness conclusion used. Successful narrowed handwritten-source pass excludes generated .gen.ts and uses explicit8MiB read bound.",
+      "sourceExpressionOwner": "source-format-supplement.json files[].sourceExpressions, keyed by the matching path",
+      "matchedFileRecords": [
+        {
+          "path": "packages/mcp/src/battle-lifecycle-tool-input.ts",
+          "expressions": 2
+        },
+        {
+          "path": "packages/mcp/src/battle-tool-definitions.ts",
+          "expressions": 10
+        },
+        {
+          "path": "packages/mcp/src/battle-tool-input.ts",
+          "expressions": 4
+        },
+        {
+          "path": "packages/mcp/src/catalog-unit-tool.ts",
+          "expressions": 2
+        },
+        {
+          "path": "packages/mcp/src/character-creation-fill-tool-input.ts",
+          "expressions": 8
+        },
+        {
+          "path": "packages/mcp/src/character-session-operation-tool-input.ts",
+          "expressions": 3
+        },
+        {
+          "path": "packages/mcp/src/character-session-query-tool-input.ts",
+          "expressions": 3
+        },
+        {
+          "path": "packages/mcp/src/character-tool-definitions.ts",
+          "expressions": 8
+        },
+        {
+          "path": "packages/mcp/src/character-tool-input.ts",
+          "expressions": 6
+        },
+        {
+          "path": "packages/mcp/src/chatgpt/battle-act-selection.ts",
+          "expressions": 1
+        },
+        {
+          "path": "packages/mcp/src/chatgpt/battle-execution-schema.ts",
+          "expressions": 2
+        },
+        {
+          "path": "packages/mcp/src/chatgpt/battle-execution-tools.ts",
+          "expressions": 1
+        },
+        {
+          "path": "packages/mcp/src/chatgpt/battle-guidance.ts",
+          "expressions": 1
+        },
+        {
+          "path": "packages/mcp/src/chatgpt/battle-input-guidance.ts",
+          "expressions": 1
+        },
+        {
+          "path": "packages/mcp/src/chatgpt/battle-tool-plans.ts",
+          "expressions": 55
+        },
+        {
+          "path": "packages/mcp/src/chatgpt/character-tool-plans.ts",
+          "expressions": 27
+        },
+        {
+          "path": "packages/mcp/src/chatgpt/context-tool-plans.ts",
+          "expressions": 18
+        },
+        {
+          "path": "packages/mcp/src/chatgpt/magic-tool-plans.ts",
+          "expressions": 40
+        },
+        {
+          "path": "packages/mcp/src/content-tools.ts",
+          "expressions": 3
+        },
+        {
+          "path": "packages/mcp/src/dice-tool-definitions.ts",
+          "expressions": 1
+        },
+        {
+          "path": "packages/mcp/src/dice-tool-input.ts",
+          "expressions": 4
+        },
+        {
+          "path": "packages/mcp/src/dice-tool-output.ts",
+          "expressions": 4
+        },
+        {
+          "path": "packages/mcp/src/play-session-model-facing-schema.ts",
+          "expressions": 1
+        },
+        {
+          "path": "packages/mcp/src/play-session-tool-contract.ts",
+          "expressions": 4
+        },
+        {
+          "path": "packages/mcp/src/play-session.ts",
+          "expressions": 1
+        },
+        {
+          "path": "packages/mcp/src/protocol-server.ts",
+          "expressions": 1
+        },
+        {
+          "path": "packages/mcp/src/start-battle-tool-input.ts",
+          "expressions": 23
+        }
+      ]
+    }
+  },
+  "ablationLimits": "Existing A/B/C Markdown treatments did not separately vary these non-Markdown producer strings. Zero direct opening of skill Markdown is not proof of no handshake/tool metadata; configured delivery is not proof of exposure. Frozen scores/conditions stay unchanged; no per-skill or inline-guidance benefit qualified.",
+  "nextRequired": "Reconcile every skill claim to actual typed APIs/probes or irreducible judgments, establish actual model exposure for the retained text, and apply the registered prune rule without treating package presence as efficacy.",
+  "validation": {
+    "checks": [
+      "node --test scripts/instruction-audit/migration-ledger.test.mjs",
+      "pnpm check:markdown-links",
+      "git diff --check"
+    ],
+    "limits": "Inventory evidence only; original346-path denominator and119 completed source passes are unchanged. No MCP/game/runtime behavior or mandatory stage changed."
+  }
+}

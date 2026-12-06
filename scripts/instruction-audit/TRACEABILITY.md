@@ -13,10 +13,10 @@ CSV below is not the current completion ledger. The tracked base inventory has
 346 paths; local untracked/ignored source reconciliation remains separate.
 
 [Current migration table](MIGRATIONS.csv) joins all 346 original file sizes and
-16 supplementary format/inline-source records with their statuses and recorded
+52 supplementary format/inline-source records with their statuses and recorded
 source dispositions. [Completeness controls](migration-ledger-completeness.json)
 show the former renderer omitted the initial 12 supplementary sources; the
-current renderer includes all 16 discovered sources and their recorded claims. It distinguishes inventory
+current renderer includes all 52 discovered sources and their recorded claims. It distinguishes inventory
 rows from claim rows and links each claim to its exact structured receipt.
 Overlapping source groups and subclaims remain separate; row totals are not
 unique rules, proved enforcement, or completed files. Regenerate with
@@ -31,7 +31,7 @@ The reconciliation qualifies zero additional claims. Identical text hashes can
 have different meanings in different contexts, so classifier disagreements need
 source review rather than a majority vote.
 
-[Other instruction formats](source-format-supplement.json) records sixteen
+[Other instruction formats](source-format-supplement.json) records fifty-two
 supplementary YAML, JSONC, example-text and inline Python/TypeScript sources.
 These sources were not separately varied by the registered Markdown treatments.
 Minimal C had no discovered skills or extra Markdown treatment docs; it retained
@@ -683,8 +683,8 @@ assessments are design judgments, and the retained syntactic scanner is diagnost
 No global optional-parameter prohibition or new enforcement is claimed. Both
 frozen A cohorts never directly opened this body; C wins at bundle level only.
 
-Current inventory totals supersede dated checkpoints above:362 files (346
-original plus16 supplementary),4,448 overlapping source groups,34 scoped
+Current inventory totals supersede dated checkpoints above:398 files (346
+original plus52 supplementary),4,448 overlapping source groups,34 scoped
 engineering obligations,119 completed authored source passes and121 pending.
 Thirty removed projections have completed source passes; five retain semantic
 subclaims. Full retained-text qualification, final paired check cost, reviewer
@@ -728,3 +728,12 @@ unchanged integration roles and manifest checks. Only the corresponding duplicat
 README paragraph is removed; full README source reconciliation stays pending.
 This extends the existing dependency obligation, without a new policy registry,
 mandatory stage or semantic ownership guarantee.
+
+The [product skill delivery/source audit](public-product-skill-delivery-audit.json)
+registers36 previously omitted non-Markdown sources: plugin discovery metadata,
+MCP handshake/workflow guidance, descriptions and response/schema instructions.
+The original346-path completion denominator does not change. The table now has
+398 file records, including52 supplementary entries. The AST discovery is bounded
+and misses named/positional producers; four such producers are separately added.
+Discovery is neither complete claim classification nor model-visible exposure.
+The public skill, its historical snapshots and remaining inline bodies stay open.
