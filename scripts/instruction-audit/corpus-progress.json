@@ -911,7 +911,8 @@
     {
       "path": "packages/mcp/src/saved-session-authorization/README.md",
       "bytes": 5110,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "saved-session-authorization-readme-reconciliation.json"
     },
     {
       "path": "packages/opaque-oracle/ARCHITECTURE.md",

@@ -39,6 +39,14 @@ configuration files and common task inputs. The ablation does not establish that
 every natural-language string was absent from C. Initial injection and returned
 file content are separate evidence.
 
+[Saved-session authorization](saved-session-authorization-readme-reconciliation.json)
+now has all 97 original lines located in 18 overlapping groups. The README shrinks
+5,110→734 bytes by removing service/schema/dependency/command restatements.
+Four existing focused tests passed; generated-HTML checks are not browser tests,
+and no external OAuth/deployment witness was rerun. Distinct database identity,
+secret lifecycle, optional recovery and deletion/patch retirement conditions remain
+open. This is a partial source pass, with no runtime change or new mandatory gate.
+
 [Reviewed obligations](obligations.json) records the current incremental work,
 with source clauses, exact scope, mechanisms, negative controls, normal gates,
 prose disposition, and unresolved parent obligations. A verified child does not
