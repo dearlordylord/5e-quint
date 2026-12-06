@@ -1,5 +1,5 @@
 {
-  "status": "open product/input correspondence defect; not repaired and not a completed source pass",
+  "status": "Concrete tracer initial-state defect repaired; source-pass family and broader correspondence remain open.",
   "candidate": "bb91347b1",
   "source": {
     "path": "scripts/raw-swarm/sdk-player/scenarios/goblin-warrior-skeleton-tracer.md",
@@ -46,9 +46,9 @@
   "meaning": "A source/canonical-input mismatch must not be reclassified as harmless duplicated prose. Existing source hash/review checks establish byte identity, not semantic correspondence.",
   "scopeLimits": [
     "No claim of an SRD rule defect; these are authored encounter initial conditions.",
-    "No scenario source, review approval, runtime, fixture or expected result is rewritten to hide this finding.",
+    "Original scenario and RAW review remain byte-identical. Runtime test expected60 encodes their accepted initial condition; old adjacent geometry remains explicitly test-owned.",
     "No new mandatory gate or completed enforcement obligation is claimed.",
-    "Repair needs one canonical owner for authored initial facts and setup mode, preserving the encounter contract; broader RAW/domain architecture review remains required."
+    "Remaining scenario source claims and general initial-fact ownership need further family reconciliation. This repair qualifies only the declared tracer initial state."
   ],
   "directRelationProbe": {
     "nativeSession": 62176,
@@ -63,5 +63,55 @@
     },
     "exitCode": 1,
     "assertion": "Actual initial relation distance must equal the original authored60feet."
+  },
+  "repair": {
+    "initialFactOwner": "scripts/raw-swarm/sdk-player/scenarios/goblin-warrior-skeleton-tracer.setup.ts:one parsed initialDistance60 and shared relation answer projected into both directed Table relations",
+    "mode": "Existing tableAuthored session API, with no arena/placements or tactical-space substitution",
+    "stageFacts": "outsideExperimentEnvelope/tableAuthored is already accepted by spatialRejection; update its manifest byte/hash binding only",
+    "sourceAndRawReviewUnchanged": true,
+    "legacyGeometry": "Move the unchanged adjacent-world setup into sdk-player/test-fixtures/adjacent-stat-blocks.setup.ts and thread its path into the eight existing tests that require adjacency. The authored encounter is no longer their generic fixture.",
+    "regression": "Existing scenario-setup-runtime.test.ts verifies both directions at exactly60feet, Table spatial source, clear sight, no cover, open traversal and no enemy-within-five-feet witness.",
+    "validation": {
+      "nativeSession": 33986,
+      "command": "pnpm exec vitest run scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts scripts/raw-swarm/scenario-catalogue.test.ts scripts/raw-swarm/scenario-stage-plan.test.ts",
+      "passed": 55,
+      "failed": 1,
+      "failure": "Only existing catalogue CLI test exceeds its15000ms budget. No source/setup, Table, geometry fixture, stage-plan or catalogue-integrity assertion failed.",
+      "logSha256": "11a074524c82e3bfbed23b20b7ff1f4df8e476d624b0fb40d2b23d55e32eb7d7",
+      "focusedRetry": {
+        "nativeSession": 82802,
+        "result": "same existing15000ms timeout; no limit changed"
+      },
+      "base825Control": {
+        "nativeSession": 63942,
+        "result": "Same isolated CLI test fails unchanged base825 at15000ms;24.01s test elapsed. One diagnostic control, not a paired regression benchmark.",
+        "logSha256": "19e6c98dcfcb03e4910f68b40bbb34bca2b48408d591c1fdd2259bd21c0dc8ac"
+      },
+      "publicCli": {
+        "nativeSession": 73647,
+        "command": "pnpm raw-swarm:catalogue -- --json",
+        "exitCode": 0,
+        "rows": 14,
+        "tracerPresentWithTableStageFacts": true,
+        "logSha256": "a1c97e41ea9de027ad46a56242273ef76e6cf031c31c8023af450becdf614246"
+      },
+      "lint": "Root ESLint and existing complexity threshold pass; no new exception.",
+      "limits": "Full combined qualification and compiler/CI at final published head remain required. No whole-game or all-scenario correspondence guarantee."
+    },
+    "review": {
+      "raw": "No game rule is changed: preserve original authored initial conditions and RAW review bytes. No new RAW approval or hash refresh.",
+      "domain": "Author/Table-owned relation facts feed the existing execution boundary; Surface, Units and engine rules are unchanged.",
+      "architecture": "One shared typed initial answer feeds both directions through existing constructors. Geometry-specific tests use an explicit fixture.",
+      "quality": "Accumulate independent relation constructor issues; no extra runtime API, dependency or mandatory stage."
+    }
+  },
+  "sourceClaim": {
+    "path": "scripts/raw-swarm/sdk-player/scenarios/goblin-warrior-skeleton-tracer.md",
+    "sourceLines": [7, 9],
+    "sourceSha256": "9e1323af5d39c1bdc99a452d7447429f35188e8e98f3ddbec2e680bf2f17a416",
+    "classification": "mechanically-enforceable",
+    "concept": "Preserve authored60-foot initial separation and theatre-of-mind spatial ownership.",
+    "ownerOrDisposition": "authored-tracer-initial-relations scoped obligation: existing Table constructor plus actual SDK relation regression; prose remains an authored encounter input, not optional coding guidance.",
+    "qualificationLimit": "Partial source reconciliation only. Sight/cover/traversal fields are checked with this child; this does not qualify later terrain/movement, tactical intent, roll policy or no-source-inspection instructions."
   }
 }

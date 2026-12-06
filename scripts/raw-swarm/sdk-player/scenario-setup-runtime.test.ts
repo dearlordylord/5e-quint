@@ -111,7 +111,10 @@ import type {
   ScenarioSpatialSetupInput,
 } from "./scenario-session.ts";
 
-const TRACER_SCENARIO_ID = "goblin-warrior-skeleton-tracer";
+const ADJACENT_STAT_BLOCK_SETUP = resolve(
+  repoRoot,
+  "scripts/raw-swarm/sdk-player/test-fixtures/adjacent-stat-blocks.setup.ts",
+);
 
 function requireBattleHoles(
   result: Extract<
@@ -760,11 +763,39 @@ describe("scenario setup public-SDK boundary", () => {
     }
   });
 
-  test("evaluates an adjacent ordinary TypeScript setup", async () => {
+  test("preserves the authored tracer's sixty-foot Table relations", async () => {
     const setupPath = resolve(
       repoRoot,
-      `scripts/raw-swarm/sdk-player/scenarios/${TRACER_SCENARIO_ID}.setup.ts`,
+      "scripts/raw-swarm/sdk-player/scenarios/goblin-warrior-skeleton-tracer.setup.ts",
     );
+    const setup = await evaluateScenarioSetup(setupPath, []);
+    expect(setup.tag).toBe("ready");
+    if (setup.tag !== "ready") return;
+    expect(setup.session.battlefield.spatial.kind).toBe("tableAuthored");
+    for (const [sourceId, targetId] of [
+      [combatantId("goblin-warrior"), combatantId("skeleton")],
+      [combatantId("skeleton"), combatantId("goblin-warrior")],
+    ]) {
+      const relation = scenarioRelation({
+        session: setup.session,
+        sourceId,
+        targetId,
+      });
+      expect(relation.tag).toBe("relation");
+      if (relation.tag !== "relation") continue;
+      expect(Number(relation.relation.distanceFeet)).toBe(60);
+      expect(relation.relation.spatialSource.kind).toBe("tableAuthored");
+      expect(relation.relation.attackerCanSeeTarget).toBe(true);
+      expect(relation.relation.cover).toBe("none");
+      expect(relation.relation.traversal).toBe("open");
+      expect(
+        scenarioEnemyWithinFiveFeetCanSeeAttacker(setup.session, sourceId),
+      ).toBe(false);
+    }
+  }, 120_000);
+
+  test("evaluates an adjacent ordinary TypeScript setup", async () => {
+    const setupPath = ADJACENT_STAT_BLOCK_SETUP;
     const result = await evaluateScenarioSetup(setupPath, []);
 
     expect(result).toMatchObject({
@@ -786,13 +817,7 @@ describe("scenario setup public-SDK boundary", () => {
   }, 120_000);
 
   test("uses the Battle Runtime five-foot projection for table reach facts", async () => {
-    const result = await evaluateScenarioSetup(
-      resolve(
-        repoRoot,
-        `scripts/raw-swarm/sdk-player/scenarios/${TRACER_SCENARIO_ID}.setup.ts`,
-      ),
-      [],
-    );
+    const result = await evaluateScenarioSetup(ADJACENT_STAT_BLOCK_SETUP, []);
     expect(result.tag).toBe("ready");
     if (result.tag !== "ready") return;
 
@@ -1398,13 +1423,7 @@ describe("scenario setup public-SDK boundary", () => {
   });
 
   test("accepts a table-authored exact relation without tactical-space", async () => {
-    const setup = await evaluateScenarioSetup(
-      resolve(
-        repoRoot,
-        `scripts/raw-swarm/sdk-player/scenarios/${TRACER_SCENARIO_ID}.setup.ts`,
-      ),
-      [],
-    );
+    const setup = await evaluateScenarioSetup(ADJACENT_STAT_BLOCK_SETUP, []);
     expect(setup.tag).toBe("ready");
     if (setup.tag !== "ready") return;
 
@@ -2204,13 +2223,7 @@ describe("scenario setup public-SDK boundary", () => {
   }, 120_000);
 
   test("crosses dead and Incapacitated creature spaces without ending there", async () => {
-    const setup = await evaluateScenarioSetup(
-      resolve(
-        repoRoot,
-        `scripts/raw-swarm/sdk-player/scenarios/${TRACER_SCENARIO_ID}.setup.ts`,
-      ),
-      [],
-    );
+    const setup = await evaluateScenarioSetup(ADJACENT_STAT_BLOCK_SETUP, []);
     expect(setup.tag).toBe("ready");
     if (setup.tag !== "ready") return;
 
@@ -2473,13 +2486,7 @@ describe("scenario setup public-SDK boundary", () => {
   }, 120_000);
 
   test("derives an ordinary Opportunity Attack threat when a visible enemy leaves reach", async () => {
-    const setup = await evaluateScenarioSetup(
-      resolve(
-        repoRoot,
-        `scripts/raw-swarm/sdk-player/scenarios/${TRACER_SCENARIO_ID}.setup.ts`,
-      ),
-      [],
-    );
+    const setup = await evaluateScenarioSetup(ADJACENT_STAT_BLOCK_SETUP, []);
     expect(setup.tag).toBe("ready");
     if (setup.tag !== "ready") return;
     const moverId = combatantId("goblin-warrior");
@@ -2638,13 +2645,7 @@ describe("scenario setup public-SDK boundary", () => {
   }, 120_000);
 
   test("reports every missing tactical placement at composition", async () => {
-    const setup = await evaluateScenarioSetup(
-      resolve(
-        repoRoot,
-        `scripts/raw-swarm/sdk-player/scenarios/${TRACER_SCENARIO_ID}.setup.ts`,
-      ),
-      [],
-    );
+    const setup = await evaluateScenarioSetup(ADJACENT_STAT_BLOCK_SETUP, []);
     expect(setup.tag).toBe("ready");
     if (setup.tag !== "ready") return;
 
@@ -2685,13 +2686,7 @@ describe("scenario setup public-SDK boundary", () => {
   }, 120_000);
 
   test("accumulates independent arena, object, and placement issues", async () => {
-    const setup = await evaluateScenarioSetup(
-      resolve(
-        repoRoot,
-        `scripts/raw-swarm/sdk-player/scenarios/${TRACER_SCENARIO_ID}.setup.ts`,
-      ),
-      [],
-    );
+    const setup = await evaluateScenarioSetup(ADJACENT_STAT_BLOCK_SETUP, []);
     expect(setup.tag).toBe("ready");
     if (setup.tag !== "ready") return;
     const collidingObjectId = battleObjectId("goblin-warrior");
@@ -2743,13 +2738,7 @@ describe("scenario setup public-SDK boundary", () => {
   }, 120_000);
 
   test("projects object obstruction and attack facts from one scenario session", async () => {
-    const setup = await evaluateScenarioSetup(
-      resolve(
-        repoRoot,
-        `scripts/raw-swarm/sdk-player/scenarios/${TRACER_SCENARIO_ID}.setup.ts`,
-      ),
-      [],
-    );
+    const setup = await evaluateScenarioSetup(ADJACENT_STAT_BLOCK_SETUP, []);
     expect(setup.tag).toBe("ready");
     if (setup.tag !== "ready") return;
     const objectId = battleObjectId("synthetic-intervening-object");

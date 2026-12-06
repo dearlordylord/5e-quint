@@ -1210,6 +1210,30 @@
       "ordinaryGate": "Existing MCP tests/coverage verify live snapshots; existing Quality step also invokes the cheap artifact report. No separate stage or dependency.",
       "disposition": "Repair demonstrated undercount and automate required capture/comparison; remove context-cost review prose after verification.",
       "parentResidual": "No universal context-effectiveness, token-budget or HTTP framing guarantee. Other five review obligations stay open."
+    },
+    {
+      "id": "authored-tracer-initial-relations",
+      "classification": "mechanically-enforceable",
+      "requirement": "The admitted Goblin Warrior/Skeleton tracer must begin at its authored60-foot separation using Table-authored spatial facts.",
+      "sources": [
+        {
+          "path": "scripts/raw-swarm/sdk-player/scenarios/goblin-warrior-skeleton-tracer.md",
+          "sourceLines": [5, 9],
+          "clause": "Initiatives15/10, exactly60feet apart, clear sight/no cover, theatre of mind rather than a grid."
+        }
+      ],
+      "scope": "Only this authored encounter initial state, both directions; no later movement or all-scenario guarantee.",
+      "mechanism": [
+        "scripts/raw-swarm/sdk-player/scenarios/goblin-warrior-skeleton-tracer.setup.ts",
+        "scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts:preserves the authored tracer's sixty-foot Table relations"
+      ],
+      "negativeControls": [
+        "scenario-source-setup-drift.json:runtimeProbe",
+        "scenario-source-setup-drift.json:directRelationProbe"
+      ],
+      "ordinaryGate": "Existing Raw Swarm deterministic tests discover the regression; no new job, stage, dependency or lowered budget.",
+      "disposition": "Repair actual5-versus60-foot and geometry-versus-Table mismatch; preserve original authored source/review, move generic adjacent geometry to a test fixture.",
+      "parentResidual": "Other22scenario inputs, later Table decisions, generic semantic source/setup correspondence and final combined qualification remain open."
     }
   ],
   "stillRequired": [

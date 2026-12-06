@@ -1883,7 +1883,8 @@
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/goblin-warrior-skeleton-tracer.md",
       "bytes": 1204,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "scenario-source-setup-drift.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/lantern-intercept-pairwise-control.md",

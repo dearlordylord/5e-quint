@@ -697,7 +697,7 @@ No global optional-parameter prohibition or new enforcement is claimed. Both
 frozen A cohorts never directly opened this body; C wins at bundle level only.
 
 Current inventory totals supersede dated checkpoints above:398 files (346
-original plus52 supplementary),5,392 overlapping source groups,42 scoped
+original plus52 supplementary),5,393 overlapping source groups,43 scoped
 engineering obligations,136 completed authored source passes and104 pending.
 Thirty-two removed projections have completed source passes; three retain semantic
 subclaims. Full retained-text qualification, final paired check cost, reviewer
@@ -1115,3 +1115,13 @@ setup API returns an enemy-within-five-feet witness; the source-derived
 assertion fails. A second direct relation probe measures5feet and geometryDerived
 from the actual setup, against authored60feet. This is unresolved input correspondence, not a prose
 restatement or a completed migration. Scenario source counts remain unchanged.
+
+The tracer initial-state child is now repaired: one parsed60-foot Table answer
+feeds both directions, and the ordinary SDK test verifies the actual relations.
+Original scenario and RAW review bytes stay fixed. Geometry-dependent tests use
+an explicit adjacent fixture. The related run passes55cases and times out only
+in an existing15-second catalogue CLI case; the identical isolated case also
+times out on base825. The public CLI completes with all14live records and the
+corrected tracer metadata. No timeout is raised or full-green claim made.
+The [receipt](scenario-source-setup-drift.json) records43rd scoped obligation
+and all failed/passed evidence; scenario source-pass counts stay136/104.
