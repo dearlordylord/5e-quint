@@ -81594,7 +81594,7 @@
       "levelBand": "level-1",
       "rowId": "srd521:classes:level-1:class-feature-grant:rogue_sneak_attack",
       "rowKey": "level-1:Rogue:rogue_sneak_attack",
-      "tracerNeedles": ["Expected Sneak Attack mechanical procedure reference."]
+      "tracerNeedles": ["const sneakAttackProcedureRef = use.useRef;"]
     },
     {
       "candidateUnitId": "sorcerer_innate_sorcery",
