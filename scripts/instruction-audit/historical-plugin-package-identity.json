@@ -442,11 +442,11 @@
       "meaning": "Publication binds an uploaded directory and package digest to external attestations and requires unchanged bytes. Historical exports are evidence inputs, not refreshed current instructions."
     }
   ],
-  "decision": "Preserve the two exact historical publication packages while reconciling their role. Their optional instructions receive no individual efficacy credit. Existing archived Skill claim classifications remain in public-product-skill-reconciliation.json; no duplicate claim groups or source-pass credit is added here.",
+  "decision": "Preserve both byte-identical historical publication packages as digest-bound evidence records. The four original README/Skill sources have complete source-role/classification dispositions, not a current instruction-benefit qualification. Current delivery is owned by the canonical plugin manifest and prepare-package source; canonical optional operating guidance is already pruned.",
   "limits": [
     "Frozen C did not deliver these archived plaintext bodies; retaining historical evidence is a repository-state difference, not a claim that the current delivery exactly equals frozen C.",
     "No external installation or private attestation was inspected. These archives must not be described as currently active or inactive in all clients.",
-    "README claim reconciliation and final archive retention disposition remain open; identity alone does not complete a source pass."
+    "README and archived Skill source-role reconciliation is complete. No current runtime compatibility, instruction efficacy, external installation state or whole-project completion follows from this historical-evidence disposition."
   ],
   "readmeClaims": [
     {
@@ -459,48 +459,48 @@
           "sourceSha256": "7c619b3ca282534146df59833fe70f8441885cad88ae4e9e5869375d8625dfba",
           "classification": "irreducible-judgment",
           "concept": "Product identity heading",
-          "disposition": "Historical immutable publication evidence. No active instruction benefit, current API compatibility, new enforcement or completed retention decision is claimed.",
-          "closed": false
+          "disposition": "Retain unchanged historical package evidence. Current guidance comes from the canonical plugin, not a rewritten historical upload. This is a source-role disposition; no current capability, new enforcement or individual efficacy claim.",
+          "closed": true
         },
         {
           "sourceLines": [3, 4],
           "sourceSha256": "18e991b48bcbd71c5f5ebf425a0d85a40498565389a546f9f8bff4082239d2e7",
           "classification": "restates-code",
           "concept": "Catalog, character and battle capability summary",
-          "disposition": "Historical immutable publication evidence. No active instruction benefit, current API compatibility, new enforcement or completed retention decision is claimed.",
-          "closed": false
+          "disposition": "Retain unchanged historical package evidence. Current guidance comes from the canonical plugin, not a rewritten historical upload. This is a source-role disposition; no current capability, new enforcement or individual efficacy claim.",
+          "closed": true
         },
         {
           "sourceLines": [4, 6],
           "sourceSha256": "96ed33b8ac0f119e1f82caab264a83c5b5c1ba2014087e935ef23fe44b526bf6",
           "classification": "mechanically-enforceable",
           "concept": "Anonymous catalog and authenticated saved-session contract",
-          "disposition": "Historical immutable publication evidence. No active instruction benefit, current API compatibility, new enforcement or completed retention decision is claimed.",
-          "closed": false
+          "disposition": "Retain unchanged historical package evidence. Current guidance comes from the canonical plugin, not a rewritten historical upload. This is a source-role disposition; no current capability, new enforcement or individual efficacy claim.",
+          "closed": true
         },
         {
           "sourceLines": [8, 10],
           "sourceSha256": "a7d909b60dc688fca88da858c64486c2a17c5acca8476ce2641e54626aa22efe",
           "classification": "irreducible-judgment",
           "concept": "User credential and permission handling across client-managed OAuth",
-          "disposition": "Historical immutable publication evidence. No active instruction benefit, current API compatibility, new enforcement or completed retention decision is claimed.",
-          "closed": false
+          "disposition": "Retain unchanged historical package evidence. Current guidance comes from the canonical plugin, not a rewritten historical upload. This is a source-role disposition; no current capability, new enforcement or individual efficacy claim.",
+          "closed": true
         },
         {
           "sourceLines": [12, 13],
           "sourceSha256": "b41b091c329b225ffdb20f543f7d57e33ce202351e39d13927a338f2d2654d9e",
           "classification": "restates-code",
           "concept": "Packaged Skill and HTTPS endpoint configuration",
-          "disposition": "Historical immutable publication evidence. No active instruction benefit, current API compatibility, new enforcement or completed retention decision is claimed.",
-          "closed": false
+          "disposition": "Retain unchanged historical package evidence. Current guidance comes from the canonical plugin, not a rewritten historical upload. This is a source-role disposition; no current capability, new enforcement or individual efficacy claim.",
+          "closed": true
         },
         {
           "sourceLines": [13, 15],
           "sourceSha256": "1b73ef0483706979a1397bd1ce4eb3d7fdc83673fafc00343e75cfe42dec03b1",
           "classification": "mechanically-enforceable",
           "concept": "Redistributable corpus and synthetic-content boundary",
-          "disposition": "Historical immutable publication evidence. No active instruction benefit, current API compatibility, new enforcement or completed retention decision is claimed.",
-          "closed": false
+          "disposition": "Retain unchanged historical package evidence. Current guidance comes from the canonical plugin, not a rewritten historical upload. This is a source-role disposition; no current capability, new enforcement or individual efficacy claim.",
+          "closed": true
         }
       ]
     },
@@ -514,50 +514,51 @@
           "sourceSha256": "7c619b3ca282534146df59833fe70f8441885cad88ae4e9e5869375d8625dfba",
           "classification": "irreducible-judgment",
           "concept": "Product identity heading",
-          "disposition": "Historical immutable publication evidence. No active instruction benefit, current API compatibility, new enforcement or completed retention decision is claimed.",
-          "closed": false
+          "disposition": "Retain unchanged historical package evidence. Current guidance comes from the canonical plugin, not a rewritten historical upload. This is a source-role disposition; no current capability, new enforcement or individual efficacy claim.",
+          "closed": true
         },
         {
           "sourceLines": [3, 4],
           "sourceSha256": "18e991b48bcbd71c5f5ebf425a0d85a40498565389a546f9f8bff4082239d2e7",
           "classification": "restates-code",
           "concept": "Catalog, character and battle capability summary",
-          "disposition": "Historical immutable publication evidence. No active instruction benefit, current API compatibility, new enforcement or completed retention decision is claimed.",
-          "closed": false
+          "disposition": "Retain unchanged historical package evidence. Current guidance comes from the canonical plugin, not a rewritten historical upload. This is a source-role disposition; no current capability, new enforcement or individual efficacy claim.",
+          "closed": true
         },
         {
           "sourceLines": [4, 6],
           "sourceSha256": "96ed33b8ac0f119e1f82caab264a83c5b5c1ba2014087e935ef23fe44b526bf6",
           "classification": "mechanically-enforceable",
           "concept": "Anonymous catalog and authenticated saved-session contract",
-          "disposition": "Historical immutable publication evidence. No active instruction benefit, current API compatibility, new enforcement or completed retention decision is claimed.",
-          "closed": false
+          "disposition": "Retain unchanged historical package evidence. Current guidance comes from the canonical plugin, not a rewritten historical upload. This is a source-role disposition; no current capability, new enforcement or individual efficacy claim.",
+          "closed": true
         },
         {
           "sourceLines": [8, 10],
           "sourceSha256": "a7d909b60dc688fca88da858c64486c2a17c5acca8476ce2641e54626aa22efe",
           "classification": "irreducible-judgment",
           "concept": "User credential and permission handling across client-managed OAuth",
-          "disposition": "Historical immutable publication evidence. No active instruction benefit, current API compatibility, new enforcement or completed retention decision is claimed.",
-          "closed": false
+          "disposition": "Retain unchanged historical package evidence. Current guidance comes from the canonical plugin, not a rewritten historical upload. This is a source-role disposition; no current capability, new enforcement or individual efficacy claim.",
+          "closed": true
         },
         {
           "sourceLines": [12, 13],
           "sourceSha256": "b41b091c329b225ffdb20f543f7d57e33ce202351e39d13927a338f2d2654d9e",
           "classification": "restates-code",
           "concept": "Packaged Skill and HTTPS endpoint configuration",
-          "disposition": "Historical immutable publication evidence. No active instruction benefit, current API compatibility, new enforcement or completed retention decision is claimed.",
-          "closed": false
+          "disposition": "Retain unchanged historical package evidence. Current guidance comes from the canonical plugin, not a rewritten historical upload. This is a source-role disposition; no current capability, new enforcement or individual efficacy claim.",
+          "closed": true
         },
         {
           "sourceLines": [13, 15],
           "sourceSha256": "1b73ef0483706979a1397bd1ce4eb3d7fdc83673fafc00343e75cfe42dec03b1",
           "classification": "mechanically-enforceable",
           "concept": "Redistributable corpus and synthetic-content boundary",
-          "disposition": "Historical immutable publication evidence. No active instruction benefit, current API compatibility, new enforcement or completed retention decision is claimed.",
-          "closed": false
+          "disposition": "Retain unchanged historical package evidence. Current guidance comes from the canonical plugin, not a rewritten historical upload. This is a source-role disposition; no current capability, new enforcement or individual efficacy claim.",
+          "closed": true
         }
       ]
     }
-  ]
+  ],
+  "qualification": "Closed means disposition of these historical source records only. It does not establish the truth of every historical capability claim in the current runtime."
 }

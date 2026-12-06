@@ -3,12 +3,12 @@
   "scope": "Original tracked inventory only; alias is not a second body. Additional non-Markdown sources remain in source-format-supplement.json; private local supplement is not published. New audit evidence is not recursively claimed as original treatment text.",
   "counts": {
     "common-authoritative-or-historical-reference-data": 69,
-    "pending-source-claim-reconciliation": 104,
+    "pending-source-claim-reconciliation": 100,
     "projection-removed-semantic-subclaims-open": 3,
     "projection-removed-source-pass-complete": 32,
     "root-body-alias": 1,
     "root-partial": 1,
-    "source-pass-complete": 136
+    "source-pass-complete": 140
   },
   "limits": [
     "Source-pass completion counts reviewed files, not a universal engineering guarantee. Each linked report declares actual scope and open residuals.",
@@ -75,25 +75,25 @@
     {
       "path": ".artifacts/dnd-srd-oracle-public.8e6b3e0fda2701ebb45200340b277b37d4da3414/README.md",
       "bytes": 687,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "historical-plugin-package-identity.json"
     },
     {
       "path": ".artifacts/dnd-srd-oracle-public.8e6b3e0fda2701ebb45200340b277b37d4da3414/skills/dnd-srd-oracle/SKILL.md",
       "bytes": 4250,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "public-product-skill-reconciliation.json"
     },
     {
       "path": ".artifacts/dnd-srd-oracle-public/README.md",
       "bytes": 687,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "historical-plugin-package-identity.json"
     },
     {
       "path": ".artifacts/dnd-srd-oracle-public/skills/dnd-srd-oracle/SKILL.md",
       "bytes": 4250,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "public-product-skill-reconciliation.json"
     },
     {

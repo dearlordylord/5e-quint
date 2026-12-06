@@ -30,10 +30,10 @@ The local Traits skill and three preference files are also removed after source
 reconciliation and both bundle retention decisions; live-provider effectiveness
 was not measured. A large byte reduction is not whole-corpus claim completion.
 
-[Corpus progress](corpus-progress.json) counts 136 completed authored source
+[Corpus progress](corpus-progress.json) counts 140 completed authored source
 passes, one partial root, 35 removed projections (32 source passes complete,
 3 bodies still semantically open), 69 preserved reference-data bodies
-and **104 authored files still pending**.
+and **100 authored files still pending**.
 [Two level-3 prechecks](l3-prechecks-reconciliation.json) replace stale report and
 profile-join snapshots with structured owners. Their shared band function now has
 one owner; existing controls reject a real off-by-one mutation. Broader support
@@ -48,7 +48,9 @@ correspondence remains open; none receives completed-source or text-efficacy cre
 The [historical package identity receipt](historical-plugin-package-identity.json)
 records unchanged bytes for both exported packages, their actual package digests
 and zero direct/body reads across both frozen A cohorts. Its twelve README claim
-groups remain pending; historical identity earns no individual efficacy credit.
+groups and both archived Skill bodies have complete historical-evidence source
+dispositions. All22 package files remain byte-identical; this closes four source
+passes without qualifying current instructions, runtime support or individual efficacy.
 
 The [QNT source ledger](qnt-language-reconciliation.json) maps the complete
 source file, with mechanical gaps explicitly retained. Compiler diagnostics and
