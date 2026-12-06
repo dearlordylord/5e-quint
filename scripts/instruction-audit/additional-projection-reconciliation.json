@@ -327,13 +327,212 @@
         {
           "sourceLines": [504, 532],
           "classification": "mechanically-enforceable",
-          "concept": "Assert every RAW-facing obligation at its actual SDK owner before claiming scenario coverage",
-          "disposition": "OPEN: full scenario assertion completeness is not established by seed title/needle matching or by a report status. No acceptance contract is marked complete or cancelled.",
-          "qualification": "The original report source pass remains semantically open; removal of planning prose does not discharge this broader obligation.",
-          "closed": false
+          "concept": "Conditional SDK coverage admission: require actual owner assertions/explicit closure before a task claims coverage",
+          "disposition": "Duplicate acceptance instructions removed from generated report; existing plan remains the independent contract owner. Full semantic coverage-admission enforcement remains OPEN. This audit does not deliver or cancel every planned SDK scenario.",
+          "qualification": "assertSeedScenarios checks row identity, title and source needles. It is source-presence validation, not a witness that a test executed or that all RAW-facing obligations are asserted. The inventory emits seed-scenario-present, not an exhaustive SDK-coverage acceptance decision; Unit battle readiness is a distinct upstream fact.",
+          "closed": false,
+          "canonicalAcceptanceOwners": [
+            {
+              "path": "plans/LEVEL1_5_SDK_RAW_INTEGRATION_TEST_PLAN.md",
+              "lines": [49, 52],
+              "scope": "Coverage unit requires a RAW-facing assertion, not touching a Unit id"
+            },
+            {
+              "path": "plans/LEVEL1_5_SDK_RAW_INTEGRATION_TEST_PLAN.md",
+              "lines": [412, 415],
+              "scope": "Multiple profiles retain their real owners"
+            },
+            {
+              "path": "plans/LEVEL1_5_SDK_RAW_INTEGRATION_TEST_PLAN.md",
+              "lines": [500, 504],
+              "scope": "Planning groups and unresolved owner buckets cannot claim coverage"
+            }
+          ]
+        },
+        {
+          "sourceSectionInventory": true,
+          "sourceLines": [1, 10],
+          "sourceSha256": "79bc18adb88c74ad1cfeb5531481e4564e7dfc6f42f081efdde33b66f3d0cf42",
+          "classification": "restates-code",
+          "concept": "Level 1-5 SDK RAW Inventory \u2014 generated fact/declared planning-state projection",
+          "owners": [
+            "scripts/sdk-raw-integration-inventory.cjs:renderInventory"
+          ],
+          "dispositionRef": "sdk-generated-facts"
+        },
+        {
+          "sourceSectionInventory": true,
+          "sourceLines": [11, 22],
+          "sourceSha256": "b3ff67159ac14b721fe0f1263ef7528ae65b04e5bd5f2b721cca5a53e9aec1a0",
+          "classification": "restates-code",
+          "concept": "Metrics \u2014 generated fact/declared planning-state projection",
+          "owners": [
+            "scripts/sdk-raw-integration-inventory.cjs:buildInventory/renderMetricBlock"
+          ],
+          "dispositionRef": "sdk-generated-facts"
+        },
+        {
+          "sourceSectionInventory": true,
+          "sourceLines": [23, 36],
+          "sourceSha256": "629d0bd0244a437218e5c974dc6231ac8b0b62781a3244331e51d436b256eb27",
+          "classification": "restates-code",
+          "concept": "All Level 1-5 Rows by Level Band \u2014 generated fact/declared planning-state projection",
+          "owners": [
+            "scripts/sdk-raw-integration-inventory.cjs:buildInventory/renderCountRows"
+          ],
+          "dispositionRef": "sdk-generated-facts"
+        },
+        {
+          "sourceSectionInventory": true,
+          "sourceLines": [37, 48],
+          "sourceSha256": "163df47d0667e0a92defcf535eac5fc66cd427aff5464c2e114e3eab1f2ebc0a",
+          "classification": "restates-code",
+          "concept": "All Level 1-5 Rows by SDK Disposition \u2014 generated fact/declared planning-state projection",
+          "owners": [
+            "scripts/sdk-raw-integration-inventory.cjs:buildInventory/renderCountRows"
+          ],
+          "dispositionRef": "sdk-generated-facts"
+        },
+        {
+          "sourceSectionInventory": true,
+          "sourceLines": [49, 64],
+          "sourceSha256": "1b32542a557fe57b5c5fe4b2a54131df0650a96c8b895f38a4d98dff01904a41",
+          "classification": "restates-code",
+          "concept": "All Level 1-5 Rows by Proposed Owner Boundary \u2014 generated fact/declared planning-state projection",
+          "owners": [
+            "scripts/sdk-raw-integration-inventory.cjs:buildInventory/renderCountRows"
+          ],
+          "dispositionRef": "sdk-generated-facts"
+        },
+        {
+          "sourceSectionInventory": true,
+          "sourceLines": [65, 71],
+          "sourceSha256": "6317049bec792e45881a20e1ad94f157db4d07988e3eaf94bc821a871889f103",
+          "classification": "restates-code",
+          "concept": "All Level 1-5 Rows by Owner Boundary Status \u2014 generated fact/declared planning-state projection",
+          "owners": [
+            "scripts/sdk-raw-integration-inventory.cjs:buildInventory/renderCountRows"
+          ],
+          "dispositionRef": "sdk-generated-facts"
+        },
+        {
+          "sourceSectionInventory": true,
+          "sourceLines": [72, 81],
+          "sourceSha256": "e85a1d750e78d0112fcd713912c5d8767d1a0f88c901ea60018970fa4711d491",
+          "classification": "restates-code",
+          "concept": "Scenario Groups by Task \u2014 generated fact/declared planning-state projection",
+          "owners": [
+            "scripts/sdk-raw-integration-inventory.cjs:buildInventory/renderCountRows"
+          ],
+          "dispositionRef": "sdk-generated-facts"
+        },
+        {
+          "sourceSectionInventory": true,
+          "sourceLines": [82, 99],
+          "sourceSha256": "1dc63e40152e39a1b5596c1397304b0c2369996a304a88f45c37a35026e6620d",
+          "classification": "restates-code",
+          "concept": "Scenario Groups by Lane \u2014 generated fact/declared planning-state projection",
+          "owners": [
+            "scripts/sdk-raw-integration-inventory.cjs:buildInventory/renderCountRows"
+          ],
+          "dispositionRef": "sdk-generated-facts"
+        },
+        {
+          "sourceSectionInventory": true,
+          "sourceLines": [100, 109],
+          "sourceSha256": "87e9a518e60b75e89bc2cd77d32e88ad2c0b33ad4c5970c74e9de024bd063826",
+          "classification": "restates-code",
+          "concept": "Level 5 Completion Rows by SDK Disposition \u2014 generated fact/declared planning-state projection",
+          "owners": [
+            "scripts/sdk-raw-integration-inventory.cjs:buildInventory/renderCountRows"
+          ],
+          "dispositionRef": "sdk-generated-facts"
+        },
+        {
+          "sourceSectionInventory": true,
+          "sourceLines": [110, 119],
+          "sourceSha256": "698e90489f740bb5b2962b544d7b7adac3c572fa5d42a040764968093e0d6378",
+          "classification": "restates-code",
+          "concept": "Level 5 Completion Rows by Proposed Owner Boundary \u2014 generated fact/declared planning-state projection",
+          "owners": [
+            "scripts/sdk-raw-integration-inventory.cjs:buildInventory/renderCountRows"
+          ],
+          "dispositionRef": "sdk-generated-facts"
+        },
+        {
+          "sourceSectionInventory": true,
+          "sourceLines": [120, 125],
+          "sourceSha256": "5c4099ee491ecede3d0b97a8b06d8a3c6b925d8a02ccde35f6fa422b91716de3",
+          "classification": "restates-code",
+          "concept": "Level 5 Completion Rows by Owner Boundary Status \u2014 generated fact/declared planning-state projection",
+          "owners": [
+            "scripts/sdk-raw-integration-inventory.cjs:buildInventory/renderCountRows"
+          ],
+          "dispositionRef": "sdk-generated-facts"
+        },
+        {
+          "sourceSectionInventory": true,
+          "sourceLines": [126, 136],
+          "sourceSha256": "e487effdf0fe2421cd7fa3724b57a946e6106e919ab4a08e85fb75e706e0c4a4",
+          "classification": "restates-code",
+          "concept": "Level 5 Scenario Groups by Lane \u2014 generated fact/declared planning-state projection",
+          "owners": [
+            "scripts/sdk-raw-integration-inventory.cjs:buildInventory/renderCountRows"
+          ],
+          "dispositionRef": "sdk-generated-facts"
+        },
+        {
+          "sourceSectionInventory": true,
+          "sourceLines": [137, 145],
+          "sourceSha256": "6f18dcf628e1da8c4fecb9a186b616bb5c7d8deb60665f11843513d7fc40339c",
+          "classification": "restates-code",
+          "concept": "Cumulative Level 1-4 Source Reports \u2014 generated fact/declared planning-state projection",
+          "owners": [
+            "scripts/sdk-raw-integration-inventory.cjs:levelReportSummary/renderLevelReportRows"
+          ],
+          "dispositionRef": "sdk-generated-facts"
+        },
+        {
+          "sourceSectionInventory": true,
+          "sourceLines": [146, 260],
+          "sourceSha256": "c8179ab201765ce49807ea00b55c7c17ce1cae31c94f072397e45e66b7d38b86",
+          "classification": "restates-code",
+          "concept": "Existing SDK Seed Scenario Rows \u2014 generated fact/declared planning-state projection",
+          "owners": [
+            "scripts/sdk-raw-integration-inventory.cjs:seededSdkScenarioRows/assertSeedScenarios/renderInventory"
+          ],
+          "dispositionRef": "sdk-generated-facts"
+        },
+        {
+          "sourceSectionInventory": true,
+          "sourceLines": [261, 360],
+          "sourceSha256": "0ee2c0cd22ed910b919a3a4085706fc59c38e95bd94d3c4e489676a0382b40d3",
+          "classification": "restates-code",
+          "concept": "Level 5 Scenario Groups \u2014 generated fact/declared planning-state projection",
+          "owners": [
+            "scripts/sdk-raw-integration-inventory.cjs:buildScenarioGroups/renderScenarioGroupRows"
+          ],
+          "dispositionRef": "sdk-generated-facts"
+        },
+        {
+          "sourceSectionInventory": true,
+          "sourceLines": [361, 503],
+          "sourceSha256": "c6ece77f5358fffcc45c920c936435f2e889c00e5b2754f78a09435fd1b0de01",
+          "classification": "restates-code",
+          "concept": "Level 5 and Spell-Level-3 Completion Rows \u2014 generated fact/declared planning-state projection",
+          "owners": [
+            "scripts/sdk-raw-integration-inventory.cjs:projectMiningRow/renderLevel5Rows"
+          ],
+          "dispositionRef": "sdk-generated-facts"
         }
       ],
-      "subsequentRepair": "sdk-inventory-advisory-pruning.json"
+      "subsequentRepair": "sdk-inventory-advisory-pruning.json",
+      "sourcePassComplete": false,
+      "sourceSectionInventory": {
+        "originalSections": 17,
+        "locatedOriginalLines": [1, 532],
+        "scope": "All source sections now have scoped fact/advice/conditional-acceptance classifications. Overlapping column groups remain, and unique atomic-claim reconciliation plus conditional acceptance enforcement remain open."
+      }
     }
   ],
   "verification": [
@@ -371,7 +570,7 @@
       "command": ["pnpm", "sdk-raw-integration-inventory:check"],
       "exitCode": 1,
       "elapsedSeconds": 1.219,
-      "output": "\n> @ sdk-raw-integration-inventory:check /tmp/dnd-instruction-audit-pr\n> node scripts/sdk-raw-integration-inventory.cjs\n\nError: plans/sdk-raw-integration/generated-reports.sha256 is missing or stale. Regenerate the report receipts with this check's --write flag.\n    at checkOrWriteGeneratedArtifacts (/tmp/dnd-instruction-audit-pr/scripts/sdk-raw-integration-inventory.cjs:6333:38)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n ELIFECYCLE  Command failed with exit code 1.\n"
+      "output": "\n> @ sdk-raw-integration-inventory:check /tmp/dnd-instruction-audit-pr\n> node scripts/sdk-raw-integration-inventory.cjs\n\nError: plans/sdk-raw-integration/generated-reports.sha256 is missing or stale. Regenerate the report receipts with this check's --write flag.\n    at checkOrWriteGeneratedArtifacts (/tmp/dnd-instruction-audit-pr/scripts/sdk-raw-integration-inventory.cjs:6333:38)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n\u2009ELIFECYCLE\u2009 Command failed with exit code 1.\n"
     },
     {
       "command": [
@@ -408,5 +607,12 @@
     "Domain: historical row classification and proposed SDK scenario grouping remain distinct from runtime support. Semantic source claims remain open.",
     "Architecture/connascence: both CLIs reuse the existing snapshot helper and receipt format; no second renderer, data store or mandatory CI stage. Canonical JSON bytes and baseline output digests are unchanged.",
     "Code quality: focused ESLint passed; shared snapshot self-test and both actual CLI positive/negative/render paths passed. Markdown checker passed for 189 tracked files; git diff --check passed."
-  ]
+  ],
+  "dispositions": {
+    "sdk-generated-facts": {
+      "owner": "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json",
+      "disposition": "Deleted Markdown projection. Keep the existing canonical structured fact owner and finite generation/digest check; no duplicate instruction body.",
+      "qualification": "This group covers generated scalar/count/reference/status cells and headings, not truth of every RAW assertion. Suggested-scenario and next-action cells in261\u2013503 are separately classified as judgment and were removed by sdk-inventory-advisory-pruning.json."
+    }
+  }
 }
