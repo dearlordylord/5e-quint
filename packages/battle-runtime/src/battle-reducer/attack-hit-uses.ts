@@ -19,6 +19,7 @@ import {
   type BrutalStrikeSelection,
 } from "./brutal-strike-effect.ts";
 import { openHandTechniqueHitUseEntry } from "./open-hand-technique.ts";
+import { ATTACK_DAMAGE_USE_LABEL } from "./attack-damage-use-label.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { punchAndGrabHitUseEntry } from "./punch-and-grab.ts";
 import { remarkableAthleteHitUseEntry } from "./remarkable-athlete-critical-movement.ts";
@@ -81,9 +82,6 @@ type AttackHitDamageUsesTaken = {
   /** The weapon damage dice roll choices their owners took. */
   readonly weaponDamageDiceRollChoices: readonly BattleProcedureExecutionRef[];
 };
-
-/** The label of the use a hit offers to join its damage roll. */
-export const ATTACK_DAMAGE_USE_LABEL = "Use with this hit's damage roll";
 
 /**
  * A use that joins the attack's damage: an optional damage rider, whose dice

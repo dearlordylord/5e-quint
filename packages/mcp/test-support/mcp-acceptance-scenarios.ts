@@ -6,6 +6,7 @@ import { movementFeet } from "@dnd/shared/types";
 import assert from "node:assert/strict";
 
 import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { declineAttackDamageUsesAsync } from "./attack-damage-uses.ts";
 import {
   CHARACTER_CREATION_SUPPORT_PROFILE,
   PHASE1_WEAPON_FLAIL_UNIT_ID,
@@ -4872,33 +4873,17 @@ function battleCombatant(payload: JsonObject, combatantId: string) {
   return combatant;
 }
 
-/**
- * Declines, one fill at a time, each use a hit offers that joins its damage
- * roll (the Soldier's Savage Attacker, say), and returns the result that then
- * asks for the damage roll. A result that offers none is returned as it is.
- */
-async function declineAttackDamageUses(
+/** Declines the hit's damage uses through `fill_battle_hole`. */
+function declineAttackDamageUses(
   client: Client,
   subject: JsonObject,
   payload: JsonObject,
 ): Promise<JsonObject> {
-  let current = payload;
-  for (;;) {
-    const use = jsonObjectArrayAt(current, "envelope.frontier.holes").find(
-      (hole) =>
-        hole.kind === "triggeredUseDecision" &&
-        hole.label === "Use with this hit's damage roll",
-    );
-    if (use === undefined) return current;
-    current = await callTool(client, "fill_battle_hole", {
-      subject,
-      fill: {
-        kind: "triggeredUseDecision",
-        holeId: String(use.holeId),
-        value: "decline",
-      },
-    });
-  }
+  return declineAttackDamageUsesAsync(
+    payload,
+    (current) => get(current, "envelope.frontier.holes"),
+    (fill) => callTool(client, "fill_battle_hole", { subject, fill }),
+  );
 }
 
 function resultHole(payload: JsonObject, kind: string) {

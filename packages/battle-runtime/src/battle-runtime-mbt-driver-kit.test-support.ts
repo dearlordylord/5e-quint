@@ -4,7 +4,7 @@ import {
   withAttackDamageUseDecisions,
 } from "./battle-runtime.test-support.ts";
 import { ordinaryMovementPath } from "./battle-reducer/movement-path.ts";
-import { ATTACK_DAMAGE_USE_LABEL } from "./battle-reducer/attack-hit-uses.ts";
+import { ATTACK_DAMAGE_USE_LABEL } from "./battle-reducer/attack-damage-use-label.ts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import {
   statBlockId as parseSharedStatBlockId,

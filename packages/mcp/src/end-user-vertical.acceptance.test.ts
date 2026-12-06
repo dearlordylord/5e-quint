@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest";
 
 import { createMcpPlaySessionRoot, handleToolCall } from "./server.ts";
 import { battleToolWireArgs } from "../test-support/battle-tool-wire-args.ts";
+import { declineAttackDamageUses as declineAttackDamageUsesThroughHoles } from "../test-support/attack-damage-uses.ts";
 import {
   characterDraftId,
   type CreationHole,
@@ -1449,33 +1450,17 @@ function abilityScoresFillFromHole(
   };
 }
 
-/**
- * Declines each use a hit offers that joins its damage roll (the Soldier's
- * Savage Attacker, say), and returns the result that then asks for the damage
- * roll. A result that offers none is returned as it is.
- */
+/** Declines the hit's damage uses through `fill_battle_hole`. */
 function declineAttackDamageUses(
   root: ReturnType<typeof createMcpPlaySessionRoot>,
   subject: unknown,
   payload: ReturnType<typeof callTool>,
 ): ReturnType<typeof callTool> {
-  let current = payload;
-  for (;;) {
-    const use = (current.envelope?.frontier?.holes ?? []).find(
-      (hole: { readonly kind: string; readonly label?: string }) =>
-        hole.kind === "triggeredUseDecision" &&
-        hole.label === "Use with this hit's damage roll",
-    );
-    if (use === undefined) return current;
-    current = callTool(root, "fill_battle_hole", {
-      subject,
-      fill: {
-        kind: "triggeredUseDecision",
-        holeId: use.holeId,
-        value: "decline",
-      },
-    });
-  }
+  return declineAttackDamageUsesThroughHoles(
+    payload,
+    (current) => current.envelope?.frontier?.holes,
+    (fill) => callTool(root, "fill_battle_hole", { subject, fill }),
+  );
 }
 
 function callTool(

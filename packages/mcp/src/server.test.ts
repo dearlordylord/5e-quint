@@ -38,6 +38,7 @@ import {
   type BattleSubject,
   type BattleRuntimeSession,
   type BattleState,
+  ATTACK_DAMAGE_USE_LABEL,
 } from "@dnd/battle-runtime";
 import {
   battleRuntimeContextForTest,
@@ -98,6 +99,7 @@ import {
 } from "./server.ts";
 import { buildAdvertisedToolDefinitions } from "./protocol-server.ts";
 import { battleToolWireArgs } from "../test-support/battle-tool-wire-args.ts";
+import { declineAttackDamageUses } from "../test-support/attack-damage-uses.ts";
 import {
   pendingFillFrontierIssue,
   type BattleToolResult,
@@ -3761,7 +3763,7 @@ describe("MCP server route", () => {
           holes: [
             {
               kind: "triggeredUseDecision",
-              label: "Use with this hit's damage roll",
+              label: ATTACK_DAMAGE_USE_LABEL,
               actorId: "fighter",
               choices: ["use", "decline"],
             },
@@ -4245,7 +4247,7 @@ describe("MCP server route", () => {
     // the hit, before the damage roll.
     const damageUse = {
       kind: "triggeredUseDecision",
-      label: "Use with this hit's damage roll",
+      label: ATTACK_DAMAGE_USE_LABEL,
       useRef: expect.any(String),
       actorId: "fighter",
       choices: ["use", "decline"],
@@ -12605,36 +12607,23 @@ function fillBattleHoleThroughTool(
   return payload;
 }
 
-/**
- * Declines, through `fill_battle_hole`, each use a hit offers that joins its
- * damage roll (Savage Attacker, say), and returns the payload that then asks
- * for the damage roll. A payload that offers none is returned as it is.
- */
+/** Declines the hit's damage uses through `fill_battle_hole`. */
 function declineAttackDamageUsesThroughTool(
   root: ReturnType<typeof createMcpPlaySessionRoot>,
   subject: BattleSubject,
   payload: ReturnType<typeof readPayload>,
 ): ReturnType<typeof readPayload> {
-  let current = payload;
-  for (;;) {
-    const use = (current.envelope?.frontier?.holes ?? []).find(
-      (hole: { readonly kind: string; readonly label?: string }) =>
-        hole.kind === "triggeredUseDecision" &&
-        hole.label === "Use with this hit's damage roll",
-    );
-    if (use === undefined) return current;
-    current = readPayload(
-      handleToolCall(root, "fill_battle_hole", {
-        subject,
-        fill: {
-          kind: "triggeredUseDecision",
-          holeId: use.holeId,
-          value: "decline",
-        },
-      }),
-    );
-    if ("error" in current) throw new Error(JSON.stringify(current));
-  }
+  return declineAttackDamageUses(
+    payload,
+    (current) => current.envelope?.frontier?.holes,
+    (fill) => {
+      const next = readPayload(
+        handleToolCall(root, "fill_battle_hole", { subject, fill }),
+      );
+      if ("error" in next) throw new Error(JSON.stringify(next));
+      return next;
+    },
+  );
 }
 
 function battleAttackSubjectForName(

@@ -1,4 +1,5 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.EQUIPMENT.LOADING_WEAPON
+// KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
 // Owns attack pipelines, standard action resolvers, off-hand/statblock/grapple
 // commands, attack fill validation, and attack action-resource spending.
 // RAW-COVERAGE: runtime-owner RAW-STAT-BLOCK-ACTION-LIFECYCLE-001 RAW-STAT-BLOCK-BONUS-ACTION-LIFECYCLE-001 RAW-STAT-BLOCK-ATTACK-PROCEDURE-001 RAW-STAT-BLOCK-MULTIATTACK-001
@@ -2235,12 +2236,20 @@ export function validateAttackDamageFill(
 
 /**
  * The damage roll fill's weapon damage dice roll choice: one is made exactly
- * when its use (Savage Attacker's) was taken at the hit.
+ * when its use (Savage Attacker's) was taken at the hit. The fill carries one
+ * choice, so a hit that took two is refused rather than dropping one.
  */
 function takenWeaponDamageDiceRollChoice(
   fill: BattleRolledDiceFill,
   takenProcedureRefs: readonly BattleProcedureExecutionRef[],
 ): Result.Result<WeaponDamageDiceRollChoiceFill | null, string> {
+  /* v8 ignore start -- @preserve -- Two weapon damage dice roll choices taken at one hit: no admitted content binds two, and the damage roll fill can carry only one. */
+  if (takenProcedureRefs.length > 1) {
+    return Result.fail(
+      "A hit can take only one weapon damage dice roll choice.",
+    );
+  }
+  /* v8 ignore stop -- @preserve */
   const choice = selectedWeaponDamageDiceRollChoice(
     takenProcedureRefs,
     fill.weaponDamageDiceRollChoice,
