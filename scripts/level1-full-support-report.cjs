@@ -1501,8 +1501,6 @@ function buildStrictFullSupport(matrix, srdUnitInventory, scope, options = {}) {
       title: scope.title,
       levelBands: scope.levelBands,
       excludedUnitIds: companionWorktreeExcludedUnitIds,
-      denominatorRule:
-        "unique candidateUnitId rows joined to executable Unit matrix rows",
     },
     metrics: {
       strictRuntimeProfileSupport: countCoverage(

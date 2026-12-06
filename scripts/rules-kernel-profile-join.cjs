@@ -159,8 +159,6 @@ function buildRulesKernelProfileJoin({
       profileObligations:
         "plans/rules-kernel-coverage/profile-obligations.jsonl",
     },
-    denominatorRule:
-      "profile records with rules-kernel profile kinds and either QNT owners or explicit profile-obligation mappings; profile-local-semantic-core mappings require every mapped obligation to have a semantic-core QNT owner also named by the profile",
     profileKinds: Array.from(rulesKernelProfileKinds).sort(),
     metrics: {
       rulesKernelProfileJoinCoverage: countCoverage(mapped.length, rows.length),
@@ -207,8 +205,6 @@ function buildRulesKernelSupportedUnitJoin(units, rulesKernelProfileJoin) {
     .sort((left, right) => left.unitId.localeCompare(right.unitId));
   const covered = rows.filter((row) => row.joinStatus === "covered");
   return stable({
-    denominatorRule:
-      "supported Unit ids with at least one rules-kernel-applicable profile",
     metrics: {
       rulesKernelSupportedUnitCoverage: countCoverage(
         covered.length,

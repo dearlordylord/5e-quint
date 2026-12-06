@@ -55220,8 +55220,6 @@
     }
   ],
   "scope": {
-    "axisRule": "Character level and spell level are separate axes. Character level 5 opens spell-level-3 pressure for full casters and Warlock Pact Magic; character level 7 opens spell-level-4 pressure for those same table-derived owners; character level 9 opens spell-level-5 pressure for full casters and Warlock Pact Magic. Paladin and Ranger class level 9 opens their spell-level-3 list sections inside this accounting without duplicating the global spell-level-3 denominator.",
-    "denominatorRule": "A row enters this audit only when a mined SRD inventory row exists for an included character-level or spell-level band.",
     "levelBands": [
       "level-1",
       "level-2",
@@ -55240,7 +55238,6 @@
       "spell-level-5"
     ],
     "maxCharacterLevel": 9,
-    "supportGate": "non-blocking mining frontier; runtime admission and support snapshots are reported but do not change any strict full-support gate",
     "title": "Character Levels 1-9 Mining Audit"
   },
   "sourceAnchors": [

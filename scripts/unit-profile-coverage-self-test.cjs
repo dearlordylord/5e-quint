@@ -1451,7 +1451,8 @@ function assertLevelOneSevenMiningAuditSeparatesRowPresenceFromSupport() {
   }
   const rendered = renderLevelOneSevenMiningAudit(report);
   for (const expectedText of [
-    "not a full-support claim",
+    "## Mining Row Presence",
+    "## Non-Blocking Runtime Snapshot",
     "| level-7 | character-level | not-yet-mined | 0 |",
     "| spell-level-4 | spell-level | not-yet-mined | 0 |",
     "| Fixture Level 5 Feature | level-5 | character-level | class feature | `fixture_level_5_feature` | `.references/srd-5.2.1/classes.md:1` | present | not-installed | unsupported-profile | missing-authored-record | not-applicable | not-recorded | Fixture follow-up. |",

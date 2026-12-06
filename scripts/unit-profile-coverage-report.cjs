@@ -692,20 +692,6 @@ function buildUnitGroupDenominatorAudit({
       profileClaimTags: selectedIdentityReplayGapClaimTags,
       selectedIdentityEvidenceTag: selectedIdentityReplayEvidenceTag,
     },
-    denominatorRules: {
-      installedUnitDenominator:
-        "installed Unit records in the group; each Unit identity counts once",
-      executableUnitDenominator:
-        "installed Unit records in the group whose authored mechanics are executable",
-      profileFactDenominator:
-        "sum of profileIds on supported-profile and profile-subset-supported Unit claims; one Unit can carry multiple profile facts",
-      selectedIdentityReplayDenominator:
-        "supported-profile and profile-subset-supported Unit identities in the group, excluding whole-claim selected-identity not-applicable dispositions; deferred-portion non-applicable rows remain visible in their own bucket",
-      selectedIdentityDeferredNonApplicableUnits:
-        "profile-subset-supported Unit identities whose deferred mechanics are outside selected-identity replay, while the supported runtime portion still has no selected-identity replay witness",
-      selectedIdentityReplayGapUnits:
-        "Unit identities in the selected-identity replay denominator with no replay witness and no whole-claim or deferred-portion selected-identity non-applicable disposition",
-    },
     rows,
   });
 }
@@ -1148,12 +1134,6 @@ function renderReport(
     "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ...matrix.unitGroupDenominatorAudit.rows.map(
       renderUnitGroupDenominatorAuditRow,
-    ),
-    "",
-    "| Denominator | Rule |",
-    "| --- | --- |",
-    ...Object.entries(matrix.unitGroupDenominatorAudit.denominatorRules).map(
-      ([denominator, rule]) => `| ${denominator} | ${rule} |`,
     ),
     "",
     "## Rules-Kernel Join",

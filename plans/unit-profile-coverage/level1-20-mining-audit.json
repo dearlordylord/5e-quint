@@ -81347,8 +81347,6 @@
     }
   ],
   "scope": {
-    "axisRule": "Character level and spell level are separate axes. Full caster spell access follows each class table through spell level 9 at class level 17. Warlock Pact Magic slots stop at spell level 5; Mystic Arcanum grants one Warlock spell each of levels 6, 7, 8, and 9 at Warlock levels 11, 13, 15, and 17. Paladin and Ranger access follows their own class tables.",
-    "denominatorRule": "A row enters this audit only when a mined SRD inventory row exists for an included character-level or spell-level band.",
     "levelBands": [
       "level-1",
       "level-2",
@@ -81382,7 +81380,6 @@
       "spell-level-9"
     ],
     "maxCharacterLevel": 20,
-    "supportGate": "non-blocking mining frontier; runtime admission and support snapshots are reported but do not change any strict full-support gate",
     "title": "Character Levels 1-20 Mining Audit"
   },
   "sourceAnchors": [

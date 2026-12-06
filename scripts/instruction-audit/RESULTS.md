@@ -182,3 +182,12 @@ unrelated profile owners, scope-OR aggregation and forced aggregate success.
 Public kernel and profile checks passed under their shared lock. Only duplicate
 metadata in three JSON owners changes; all rows, metrics, statuses and other
 owner values are identical. No gameplay or Surface behavior changes.
+
+[Metadata follow-up](report-metadata-cleanup.json) removes the repeated
+denominator, support-gate, class-access and derived-field descriptions from
+their producers and 27 canonical JSON owners: 67 metadata keys. Recursive
+comparison permits only those deletions; every remaining value and list order
+is identical. Existing mining/support and class-access assertions remain. The
+prose-warning snapshot now checks the actual separate mining and runtime
+sections. Canonical data were regenerated explicitly; no fallback reader or
+automatic migration was added. Manual narrative and backlog cells remain open.

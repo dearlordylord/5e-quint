@@ -120,3 +120,7 @@ existing profile self-test, with no additional CI stage. Kernel and profile
 source checks passed once each under the public broad lock. Five temporary
 negative controls are diagnostic runs, not recurring checks. No paired timing
 measurement establishes incremental or whole-CI cost for this batch.
+
+The metadata follow-up removes report fields and renderer text without adding
+tests or stages. Existing source checks were rerun because their generated
+inputs changed; no paired timing or whole-CI claim is inferred.

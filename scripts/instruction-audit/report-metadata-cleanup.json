@@ -1,0 +1,599 @@
+{
+  "previousCandidate": "f18dfe6bf",
+  "scope": "Follow-up to report-family source passes: remove restatements from producer metadata, not merely from tracked Markdown.",
+  "changes": [
+    {
+      "path": "plans/rules-kernel-coverage/matrix.json",
+      "removedMetadata": [
+        {
+          "jsonPointer": "/derivedFields",
+          "removedValueSha256": "aac492d38be8f1f4d96ca5faac575352169a036a834942d1878d721d41dd7ecf",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        }
+      ],
+      "currentSha256": "b9f788b130dd27a3fe6b51a4901e0936ee6566943a73e45c45caa42cde85541d"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-10-full-support.json",
+      "removedMetadata": [
+        {
+          "jsonPointer": "/rulesKernelSupportedUnitJoin/denominatorRule",
+          "removedValueSha256": "79cc7777276185095e71c17b437ebb45926d47f7019e6b713265b4791d81de5c",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        },
+        {
+          "jsonPointer": "/scope/denominatorRule",
+          "removedValueSha256": "f68f7b4332a01d094d76da45b17ce93ea4463e06849b45ea9c72d3df48472a53",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        }
+      ],
+      "currentSha256": "31a199238944903d5a1f3553a64e1c5c4b03b280b10842dd6e9d4336ecb95751"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-10-mining-audit.json",
+      "removedMetadata": [
+        {
+          "jsonPointer": "/scope/axisRule",
+          "removedValueSha256": "f7d579ae80930c384e650a9d9b2c47c2532a5d97641e496d01f613d1fb45c85d",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        },
+        {
+          "jsonPointer": "/scope/denominatorRule",
+          "removedValueSha256": "4b429c6d5ce8363da4959a40ed371bdd1f8b739971db9b6e95127d23f244587e",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        },
+        {
+          "jsonPointer": "/scope/supportGate",
+          "removedValueSha256": "37684962336a06d197f4566a03f88cb96cfc0e6757b2f07c8c2cce5ffc4cbbe1",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        }
+      ],
+      "currentSha256": "72b8faa386658365c018f6f26cec4fd312f69615cdeb32dcc2a64655095cb9ac"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-11-mining-audit.json",
+      "removedMetadata": [
+        {
+          "jsonPointer": "/scope/axisRule",
+          "removedValueSha256": "9f0d5ae2eab81e76fd87f1b521d55bf504663d3460c4243129b3e8e015b782c7",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        },
+        {
+          "jsonPointer": "/scope/denominatorRule",
+          "removedValueSha256": "4b429c6d5ce8363da4959a40ed371bdd1f8b739971db9b6e95127d23f244587e",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        },
+        {
+          "jsonPointer": "/scope/supportGate",
+          "removedValueSha256": "37684962336a06d197f4566a03f88cb96cfc0e6757b2f07c8c2cce5ffc4cbbe1",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        }
+      ],
+      "currentSha256": "7ca8842e9cfe143c3f34cc996ff3e7da345300821534311c0c4e7383dea76c1d"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-12-mining-audit.json",
+      "removedMetadata": [
+        {
+          "jsonPointer": "/scope/axisRule",
+          "removedValueSha256": "9f0d5ae2eab81e76fd87f1b521d55bf504663d3460c4243129b3e8e015b782c7",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        },
+        {
+          "jsonPointer": "/scope/denominatorRule",
+          "removedValueSha256": "4b429c6d5ce8363da4959a40ed371bdd1f8b739971db9b6e95127d23f244587e",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        },
+        {
+          "jsonPointer": "/scope/supportGate",
+          "removedValueSha256": "37684962336a06d197f4566a03f88cb96cfc0e6757b2f07c8c2cce5ffc4cbbe1",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        }
+      ],
+      "currentSha256": "532993fa2478b7bcf25ef046beee67a8f3fb94944aa74dee64a60f0ee6d1bd88"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-13-mining-audit.json",
+      "removedMetadata": [
+        {
+          "jsonPointer": "/scope/axisRule",
+          "removedValueSha256": "2f79468ea1320a880e264efc1e83371bf9f5226d6804e6dd74df43925d2a555a",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        },
+        {
+          "jsonPointer": "/scope/denominatorRule",
+          "removedValueSha256": "4b429c6d5ce8363da4959a40ed371bdd1f8b739971db9b6e95127d23f244587e",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        },
+        {
+          "jsonPointer": "/scope/supportGate",
+          "removedValueSha256": "37684962336a06d197f4566a03f88cb96cfc0e6757b2f07c8c2cce5ffc4cbbe1",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        }
+      ],
+      "currentSha256": "2b25fbf91c5d31b7f9890bf808cb86f345d4a93cc2158c83f5c3ba5797c0c90d"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-14-mining-audit.json",
+      "removedMetadata": [
+        {
+          "jsonPointer": "/scope/axisRule",
+          "removedValueSha256": "2f79468ea1320a880e264efc1e83371bf9f5226d6804e6dd74df43925d2a555a",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        },
+        {
+          "jsonPointer": "/scope/denominatorRule",
+          "removedValueSha256": "4b429c6d5ce8363da4959a40ed371bdd1f8b739971db9b6e95127d23f244587e",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        },
+        {
+          "jsonPointer": "/scope/supportGate",
+          "removedValueSha256": "37684962336a06d197f4566a03f88cb96cfc0e6757b2f07c8c2cce5ffc4cbbe1",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        }
+      ],
+      "currentSha256": "bc0df1db2fa92435fe4340aacc0fbd9e6e1ad8dbc82085c377358f030ccf1c64"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-15-mining-audit.json",
+      "removedMetadata": [
+        {
+          "jsonPointer": "/scope/axisRule",
+          "removedValueSha256": "2f79468ea1320a880e264efc1e83371bf9f5226d6804e6dd74df43925d2a555a",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        },
+        {
+          "jsonPointer": "/scope/denominatorRule",
+          "removedValueSha256": "4b429c6d5ce8363da4959a40ed371bdd1f8b739971db9b6e95127d23f244587e",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        },
+        {
+          "jsonPointer": "/scope/supportGate",
+          "removedValueSha256": "37684962336a06d197f4566a03f88cb96cfc0e6757b2f07c8c2cce5ffc4cbbe1",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        }
+      ],
+      "currentSha256": "8bfb6148446caca8e026db176f47fd9a9d44a0f21b7462e269eb172146a3f04f"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-16-mining-audit.json",
+      "removedMetadata": [
+        {
+          "jsonPointer": "/scope/axisRule",
+          "removedValueSha256": "2f79468ea1320a880e264efc1e83371bf9f5226d6804e6dd74df43925d2a555a",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        },
+        {
+          "jsonPointer": "/scope/denominatorRule",
+          "removedValueSha256": "4b429c6d5ce8363da4959a40ed371bdd1f8b739971db9b6e95127d23f244587e",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        },
+        {
+          "jsonPointer": "/scope/supportGate",
+          "removedValueSha256": "37684962336a06d197f4566a03f88cb96cfc0e6757b2f07c8c2cce5ffc4cbbe1",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        }
+      ],
+      "currentSha256": "2c8668e1f2f0364a250ccde7379573aeb63c51e72cd64c8b2c22e8e856a8d843"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-17-mining-audit.json",
+      "removedMetadata": [
+        {
+          "jsonPointer": "/scope/axisRule",
+          "removedValueSha256": "2f79468ea1320a880e264efc1e83371bf9f5226d6804e6dd74df43925d2a555a",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        },
+        {
+          "jsonPointer": "/scope/denominatorRule",
+          "removedValueSha256": "4b429c6d5ce8363da4959a40ed371bdd1f8b739971db9b6e95127d23f244587e",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        },
+        {
+          "jsonPointer": "/scope/supportGate",
+          "removedValueSha256": "37684962336a06d197f4566a03f88cb96cfc0e6757b2f07c8c2cce5ffc4cbbe1",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        }
+      ],
+      "currentSha256": "25aab5bd722af765084b8eabbc20ae388454aff9876965ac059b0360f57610a2"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-18-mining-audit.json",
+      "removedMetadata": [
+        {
+          "jsonPointer": "/scope/axisRule",
+          "removedValueSha256": "2f79468ea1320a880e264efc1e83371bf9f5226d6804e6dd74df43925d2a555a",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        },
+        {
+          "jsonPointer": "/scope/denominatorRule",
+          "removedValueSha256": "4b429c6d5ce8363da4959a40ed371bdd1f8b739971db9b6e95127d23f244587e",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        },
+        {
+          "jsonPointer": "/scope/supportGate",
+          "removedValueSha256": "37684962336a06d197f4566a03f88cb96cfc0e6757b2f07c8c2cce5ffc4cbbe1",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        }
+      ],
+      "currentSha256": "bd31e106e3bb07a9c5673dbb8731aa5b46536c3ac3d19f83c3b32bbbaba01b08"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-19-mining-audit.json",
+      "removedMetadata": [
+        {
+          "jsonPointer": "/scope/axisRule",
+          "removedValueSha256": "2f79468ea1320a880e264efc1e83371bf9f5226d6804e6dd74df43925d2a555a",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        },
+        {
+          "jsonPointer": "/scope/denominatorRule",
+          "removedValueSha256": "4b429c6d5ce8363da4959a40ed371bdd1f8b739971db9b6e95127d23f244587e",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        },
+        {
+          "jsonPointer": "/scope/supportGate",
+          "removedValueSha256": "37684962336a06d197f4566a03f88cb96cfc0e6757b2f07c8c2cce5ffc4cbbe1",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        }
+      ],
+      "currentSha256": "3cb4d444654503c940e770840258db0e8eba1ded0d5628b5100ee8eddb8f8acf"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-2-full-support.json",
+      "removedMetadata": [
+        {
+          "jsonPointer": "/rulesKernelSupportedUnitJoin/denominatorRule",
+          "removedValueSha256": "79cc7777276185095e71c17b437ebb45926d47f7019e6b713265b4791d81de5c",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        },
+        {
+          "jsonPointer": "/scope/denominatorRule",
+          "removedValueSha256": "f68f7b4332a01d094d76da45b17ce93ea4463e06849b45ea9c72d3df48472a53",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        }
+      ],
+      "currentSha256": "8b19fc2f3ef58805207400989059f2a1c4291db582acba8378280e96291663a8"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-2-qnt-mbt-join.json",
+      "removedMetadata": [
+        {
+          "jsonPointer": "/scope/denominatorRule",
+          "removedValueSha256": "c6f704833e952d1708291003f2be6a64d83d4a6ea97c97fd822b7eb3f52e685a",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        }
+      ],
+      "currentSha256": "6ec983fcf531d5787fe059d06092c6db7d128f331ca713d21a6ce75c092e130f"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-20-mining-audit.json",
+      "removedMetadata": [
+        {
+          "jsonPointer": "/scope/axisRule",
+          "removedValueSha256": "2f79468ea1320a880e264efc1e83371bf9f5226d6804e6dd74df43925d2a555a",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        },
+        {
+          "jsonPointer": "/scope/denominatorRule",
+          "removedValueSha256": "4b429c6d5ce8363da4959a40ed371bdd1f8b739971db9b6e95127d23f244587e",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        },
+        {
+          "jsonPointer": "/scope/supportGate",
+          "removedValueSha256": "37684962336a06d197f4566a03f88cb96cfc0e6757b2f07c8c2cce5ffc4cbbe1",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        }
+      ],
+      "currentSha256": "77a13eecdf033296254a302a928914e16483878f6166c12b598883eb768445d7"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-3-full-support.json",
+      "removedMetadata": [
+        {
+          "jsonPointer": "/rulesKernelSupportedUnitJoin/denominatorRule",
+          "removedValueSha256": "79cc7777276185095e71c17b437ebb45926d47f7019e6b713265b4791d81de5c",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        },
+        {
+          "jsonPointer": "/scope/denominatorRule",
+          "removedValueSha256": "f68f7b4332a01d094d76da45b17ce93ea4463e06849b45ea9c72d3df48472a53",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        }
+      ],
+      "currentSha256": "4cada6b7660be48a8bfdadf3e8fd20dc61d8189e58cb9282456ff9bcf9559287"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-4-full-support.json",
+      "removedMetadata": [
+        {
+          "jsonPointer": "/rulesKernelSupportedUnitJoin/denominatorRule",
+          "removedValueSha256": "79cc7777276185095e71c17b437ebb45926d47f7019e6b713265b4791d81de5c",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        },
+        {
+          "jsonPointer": "/scope/denominatorRule",
+          "removedValueSha256": "f68f7b4332a01d094d76da45b17ce93ea4463e06849b45ea9c72d3df48472a53",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        }
+      ],
+      "currentSha256": "3f24bc7304a05f7cbdb6d095ceec2ce07457fa1661fb607a44accac180b242a5"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-5-full-support.json",
+      "removedMetadata": [
+        {
+          "jsonPointer": "/rulesKernelSupportedUnitJoin/denominatorRule",
+          "removedValueSha256": "79cc7777276185095e71c17b437ebb45926d47f7019e6b713265b4791d81de5c",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        },
+        {
+          "jsonPointer": "/scope/denominatorRule",
+          "removedValueSha256": "f68f7b4332a01d094d76da45b17ce93ea4463e06849b45ea9c72d3df48472a53",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        }
+      ],
+      "currentSha256": "d16f87b7a594f890c8b4350ec83eaf5a04a74047d7d87197d46b7fea73d965a8"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-6-full-support.json",
+      "removedMetadata": [
+        {
+          "jsonPointer": "/rulesKernelSupportedUnitJoin/denominatorRule",
+          "removedValueSha256": "79cc7777276185095e71c17b437ebb45926d47f7019e6b713265b4791d81de5c",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        },
+        {
+          "jsonPointer": "/scope/denominatorRule",
+          "removedValueSha256": "f68f7b4332a01d094d76da45b17ce93ea4463e06849b45ea9c72d3df48472a53",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        }
+      ],
+      "currentSha256": "c929230d4b171d59d66bf8c24dbbd0ee326f5c9950ca046c0c45121f54782018"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-7-full-support.json",
+      "removedMetadata": [
+        {
+          "jsonPointer": "/rulesKernelSupportedUnitJoin/denominatorRule",
+          "removedValueSha256": "79cc7777276185095e71c17b437ebb45926d47f7019e6b713265b4791d81de5c",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        },
+        {
+          "jsonPointer": "/scope/denominatorRule",
+          "removedValueSha256": "f68f7b4332a01d094d76da45b17ce93ea4463e06849b45ea9c72d3df48472a53",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        }
+      ],
+      "currentSha256": "b102455e9fe1dccdaae1a1934d5712c66264a3717ecab0b4f7d8935ed564cf17"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-7-mining-audit.json",
+      "removedMetadata": [
+        {
+          "jsonPointer": "/scope/axisRule",
+          "removedValueSha256": "1db92b2482103a4c57bc0a9eb03e998ea7a38d7a5ff89b648a56ce02dbeeb7b8",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        },
+        {
+          "jsonPointer": "/scope/denominatorRule",
+          "removedValueSha256": "4b429c6d5ce8363da4959a40ed371bdd1f8b739971db9b6e95127d23f244587e",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        },
+        {
+          "jsonPointer": "/scope/supportGate",
+          "removedValueSha256": "37684962336a06d197f4566a03f88cb96cfc0e6757b2f07c8c2cce5ffc4cbbe1",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        }
+      ],
+      "currentSha256": "d8836076ea70e2d813aca14b6ed8780f98ba49be0b03d7bdcb18e423c3934014"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-8-full-support.json",
+      "removedMetadata": [
+        {
+          "jsonPointer": "/rulesKernelSupportedUnitJoin/denominatorRule",
+          "removedValueSha256": "79cc7777276185095e71c17b437ebb45926d47f7019e6b713265b4791d81de5c",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        },
+        {
+          "jsonPointer": "/scope/denominatorRule",
+          "removedValueSha256": "f68f7b4332a01d094d76da45b17ce93ea4463e06849b45ea9c72d3df48472a53",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        }
+      ],
+      "currentSha256": "f7ff394e500df1a06f603d1595fa113a2d5669dff6d501bfbff2780b693423b8"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-8-mining-audit.json",
+      "removedMetadata": [
+        {
+          "jsonPointer": "/scope/axisRule",
+          "removedValueSha256": "e93bd535653bb3e554b2e5239096c3c9dbbe35338c75d61772c480985eb1ba5a",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        },
+        {
+          "jsonPointer": "/scope/denominatorRule",
+          "removedValueSha256": "4b429c6d5ce8363da4959a40ed371bdd1f8b739971db9b6e95127d23f244587e",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        },
+        {
+          "jsonPointer": "/scope/supportGate",
+          "removedValueSha256": "37684962336a06d197f4566a03f88cb96cfc0e6757b2f07c8c2cce5ffc4cbbe1",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        }
+      ],
+      "currentSha256": "a79048312144b98baca5be4a07ab273c9ccd5b07011d55778cc3c6f91986f561"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-9-full-support.json",
+      "removedMetadata": [
+        {
+          "jsonPointer": "/rulesKernelSupportedUnitJoin/denominatorRule",
+          "removedValueSha256": "79cc7777276185095e71c17b437ebb45926d47f7019e6b713265b4791d81de5c",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        },
+        {
+          "jsonPointer": "/scope/denominatorRule",
+          "removedValueSha256": "f68f7b4332a01d094d76da45b17ce93ea4463e06849b45ea9c72d3df48472a53",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        }
+      ],
+      "currentSha256": "3d226a1cc1df08210ad410c6af98c179f0ed593eb8adabae295939a31d9dd97d"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-9-mining-audit.json",
+      "removedMetadata": [
+        {
+          "jsonPointer": "/scope/axisRule",
+          "removedValueSha256": "f7d579ae80930c384e650a9d9b2c47c2532a5d97641e496d01f613d1fb45c85d",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        },
+        {
+          "jsonPointer": "/scope/denominatorRule",
+          "removedValueSha256": "4b429c6d5ce8363da4959a40ed371bdd1f8b739971db9b6e95127d23f244587e",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        },
+        {
+          "jsonPointer": "/scope/supportGate",
+          "removedValueSha256": "37684962336a06d197f4566a03f88cb96cfc0e6757b2f07c8c2cce5ffc4cbbe1",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        }
+      ],
+      "currentSha256": "e916efaae783f01ac4bf2b991370a702241e82019838d78c0231379aa31bda99"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-full-support.json",
+      "removedMetadata": [
+        {
+          "jsonPointer": "/rulesKernelSupportedUnitJoin/denominatorRule",
+          "removedValueSha256": "79cc7777276185095e71c17b437ebb45926d47f7019e6b713265b4791d81de5c",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        },
+        {
+          "jsonPointer": "/scope/denominatorRule",
+          "removedValueSha256": "f68f7b4332a01d094d76da45b17ce93ea4463e06849b45ea9c72d3df48472a53",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        }
+      ],
+      "currentSha256": "4e33aa17ee2c09feb4858ece4f1aaf62556433aa591136533b141565793b1429"
+    },
+    {
+      "path": "plans/unit-profile-coverage/unit-matrix.json",
+      "removedMetadata": [
+        {
+          "jsonPointer": "/rulesKernelProfileJoin/denominatorRule",
+          "removedValueSha256": "eb9a34abbf438ae2dd0fffe3293b69ba426dbbf45b93e85ea1d2d5a564ca99e6",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        },
+        {
+          "jsonPointer": "/rulesKernelProfileJoin/supportedUnitJoin/denominatorRule",
+          "removedValueSha256": "79cc7777276185095e71c17b437ebb45926d47f7019e6b713265b4791d81de5c",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        },
+        {
+          "jsonPointer": "/unitGroupDenominatorAudit/denominatorRules",
+          "removedValueSha256": "40424312f74c0e26879465e6d45d76e732175119297eb4bd70f32b1e4697009a",
+          "classification": "restates-code",
+          "disposition": "Delete repeated description; preserve the existing calculation and its ordinary assertions."
+        }
+      ],
+      "currentSha256": "2a721c6c8674d8e531458029b5c86b084b485807e96f4e56fbaa2159b8278efc"
+    }
+  ],
+  "canonicalOwnerCount": 31,
+  "changedOwnerCount": 27,
+  "equalityProof": "Recursive comparison permits only deleted named metadata keys. Every remaining scalar, list length, list order, metric, status, source row and record narrative must be exactly equal.",
+  "ordinaryGates": [
+    {
+      "command": "pnpm rules-kernel-coverage:check --write",
+      "result": "passed: existing self-test and 219 obligations; public broad lock"
+    },
+    {
+      "command": "pnpm unit-profile-coverage:check --write",
+      "result": "passed: existing self-test and 498 Units/302 profiles; public broad lock"
+    },
+    {
+      "command": "pnpm exec eslint <seven changed modules>",
+      "result": "passed before final whitespace-only edit"
+    }
+  ],
+  "review": {
+    "RAW": "No game decision or rule-core change. Descriptions of table access are removed; computed table-derived access and existing counterexamples remain.",
+    "domain": "Surface facts, Unit identities, runtime support and report closure retain separate existing calculations.",
+    "architecture": "Read-only consumer search found only owned report renderers. Canonical repository data regenerated explicitly with public commands; no compatibility reader or automatic migration added.",
+    "codeQuality": "Deleted metadata producers and consumers together. Existing prose-warning snapshot replaced with the actual separate mining and runtime sections; all calculation assertions retained."
+  },
+  "limits": [
+    "This does not remove or validate all per-record narrative, historical backlog acceptance or manual support decisions. Two inventory source passes and 195 authored files remain open.",
+    "No new test or CI stage; no paired cost estimate for this cleanup. Historical family receipts describe their checked revision, not the current byte hashes.",
+    "These files are audit evidence, not retained treatment instructions; bundle ablations do not identify individual metadata causal effects."
+  ],
+  "diagnostic": "First self-test rejected removal of a prose-warning expectation. It now asserts the separate Mining Row Presence and Non-Blocking Runtime Snapshot sections; all row, metric and actual support assertions remain."
+}

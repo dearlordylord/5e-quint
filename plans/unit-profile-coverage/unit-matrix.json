@@ -8922,7 +8922,6 @@
     }
   ],
   "rulesKernelProfileJoin": {
-    "denominatorRule": "profile records with rules-kernel profile kinds and either QNT owners or explicit profile-obligation mappings; profile-local-semantic-core mappings require every mapped obligation to have a semantic-core QNT owner also named by the profile",
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
         "denominator": 232,
@@ -13003,7 +13002,6 @@
       "profileObligations": "plans/rules-kernel-coverage/profile-obligations.jsonl"
     },
     "supportedUnitJoin": {
-      "denominatorRule": "supported Unit ids with at least one rules-kernel-applicable profile",
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
           "denominator": 249,
@@ -25515,14 +25513,6 @@
         "supported-profile"
       ],
       "selectedIdentityEvidenceTag": "selected-identity-replay"
-    },
-    "denominatorRules": {
-      "executableUnitDenominator": "installed Unit records in the group whose authored mechanics are executable",
-      "installedUnitDenominator": "installed Unit records in the group; each Unit identity counts once",
-      "profileFactDenominator": "sum of profileIds on supported-profile and profile-subset-supported Unit claims; one Unit can carry multiple profile facts",
-      "selectedIdentityDeferredNonApplicableUnits": "profile-subset-supported Unit identities whose deferred mechanics are outside selected-identity replay, while the supported runtime portion still has no selected-identity replay witness",
-      "selectedIdentityReplayDenominator": "supported-profile and profile-subset-supported Unit identities in the group, excluding whole-claim selected-identity not-applicable dispositions; deferred-portion non-applicable rows remain visible in their own bucket",
-      "selectedIdentityReplayGapUnits": "Unit identities in the selected-identity replay denominator with no replay witness and no whole-claim or deferred-portion selected-identity non-applicable disposition"
     },
     "rows": [
       {

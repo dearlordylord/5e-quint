@@ -372,3 +372,12 @@ new or existing assertions; production files were restored exactly. Removing
 criteria sentences from JSON is recorded separately from preserving executable
 selection, layer conjunction and report data. No JSON move is counted as an
 enforcement mechanism.
+
+[Metadata follow-up](report-metadata-cleanup.json) removes the repeated
+denominator, support-gate, class-access and derived-field descriptions from
+their producers and 27 canonical JSON owners: 67 metadata keys. Recursive
+comparison permits only those deletions; every remaining value and list order
+is identical. Existing mining/support and class-access assertions remain. The
+prose-warning snapshot now checks the actual separate mining and runtime
+sections. Canonical data were regenerated explicitly; no fallback reader or
+automatic migration was added. Manual narrative and backlog cells remain open.

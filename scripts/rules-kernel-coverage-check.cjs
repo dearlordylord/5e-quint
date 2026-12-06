@@ -2515,16 +2515,6 @@ function buildMatrix(rootPath, registryExemptions = qntRegistryExemptions) {
   );
   return {
     summary: buildSummary(obligations),
-    derivedFields: {
-      "obligations[].profiles":
-        "Derived from profileObligations by obligation id, except BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS unit-feature profiles are reported under unitFeatureProfileOwnerRows so the broad obligation does not claim profile-scoped QNT ownership.",
-      "qntOwnerRoles[].obligationIds":
-        "Derived from obligations[].qntOwners; qnt-owner-roles.jsonl rows classify ownerPath only, including assessed generator-readiness semanticCore/proofOnly paths.",
-      "qntOwnerRoles[].profileScopes":
-        "Report projection derived from profile-obligations.jsonl, obligations[].qntOwners, and plans/unit-profile-coverage/profiles.jsonl qntOwners for unit-feature profiles mapped to BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS.",
-      "qntRegistry[]":
-        "Derived from packages/**/*.qnt excluding .mbt.qnt drivers and *-tests.qnt files, qnt-owner-roles.jsonl, and checker-owned qntRegistryExemptions.",
-    },
     battleHoleFrontierSummary: buildBattleFrontierSummary(battleHoleFrontier),
     obligations: obligations.map((obligation) =>
       stable({

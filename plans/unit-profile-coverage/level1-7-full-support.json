@@ -13852,7 +13852,6 @@
     ]
   },
   "rulesKernelSupportedUnitJoin": {
-    "denominatorRule": "supported Unit ids with at least one rules-kernel-applicable profile",
     "metrics": {
       "rulesKernelSupportedUnitCoverage": {
         "denominator": 195,
@@ -19586,7 +19585,6 @@
     ]
   },
   "scope": {
-    "denominatorRule": "unique candidateUnitId rows joined to executable Unit matrix rows",
     "excludedUnitIds": [
       "find_familiar"
     ],

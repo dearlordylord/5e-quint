@@ -249,8 +249,6 @@ function buildLevel12QntMbtJoin({ level12FullSupport, rulesKernelMatrix }) {
     scope: {
       id: "level-1-2",
       title: level12FullSupport.scope.title,
-      denominatorRule:
-        "supported level 1-2 Unit profiles whose profile kind is rules-kernel applicable",
     },
     metrics: {
       supportedUnits: countCoverage(
