@@ -3,18 +3,19 @@
   "scope": "Original tracked inventory only; alias is not a second body. Additional non-Markdown sources remain in source-format-supplement.json; private local supplement is not published. New audit evidence is not recursively claimed as original treatment text.",
   "counts": {
     "common-authoritative-or-historical-reference-data": 69,
-    "pending-source-claim-reconciliation": 159,
+    "pending-source-claim-reconciliation": 154,
     "projection-removed-semantic-subclaims-open": 4,
     "projection-removed-source-pass-complete": 30,
     "root-body-alias": 1,
     "root-partial": 1,
-    "source-pass-complete": 82
+    "source-pass-complete": 87
   },
   "limits": [
     "Source-pass completion counts reviewed files, not a universal engineering guarantee. Each linked report declares actual scope and open residuals.",
     "The 69 preserved reference-data bodies comprise 68 common RAW/history paths plus one historical QA input varied with A. The common SRD README is counted in the separate authored source pass. Reference data are not automatically dead agent instructions; experiment commonness and inventory role are distinct.",
     "34 generated projections remain deleted. Thirty now have scoped source-pass receipts; the SRD inventory, Unit report, historical RAW report and SDK integration inventory remain semantically open. Reproduction does not validate manual narrative cells or prove whole-game support.",
-    "Source matching alone qualifies no claims. All unreviewed authored files, non-Markdown formats and the private supplement remain open."
+    "Source matching alone qualifies no claims. All unreviewed authored files, non-Markdown formats and the private supplement remain open.",
+    "The five proposed Surface-to-battle architecture sources have complete source dispositions, including eight groups of unimplemented or unestablished proposal acceptance predicates. Their source-pass completion is neither architecture-program delivery nor cancellation; independent active contracts retain their existing owners."
   ],
   "files": [
     {
@@ -1023,7 +1024,8 @@
     {
       "path": "plans/PRD_SURFACE_BATTLE_FUNCTIONAL_ARCHITECTURE.md",
       "bytes": 13073,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "surface-architecture-reconciliation.json"
     },
     {
       "path": "plans/QNT_GENERATOR_READINESS_BACKLOG.md",
@@ -1053,22 +1055,26 @@
     {
       "path": "plans/SURFACE_BATTLE_FUNCTIONAL_ARCHITECTURE_PHASE_1_SUPPORT_PARSING.md",
       "bytes": 6003,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "surface-architecture-reconciliation.json"
     },
     {
       "path": "plans/SURFACE_BATTLE_FUNCTIONAL_ARCHITECTURE_PHASE_2_INVOCATION_CODECS.md",
       "bytes": 6185,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "surface-architecture-reconciliation.json"
     },
     {
       "path": "plans/SURFACE_BATTLE_FUNCTIONAL_ARCHITECTURE_PHASE_3_PROFILE_COMPOSITION.md",
       "bytes": 5938,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "surface-architecture-reconciliation.json"
     },
     {
       "path": "plans/SURFACE_BATTLE_FUNCTIONAL_ARCHITECTURE_PHASE_4_DHALL_INTEGRITY.md",
       "bytes": 5399,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "surface-architecture-reconciliation.json"
     },
     {
       "path": "plans/UNIT_PROFILE_COVERAGE_MATRIX_PLAN.md",

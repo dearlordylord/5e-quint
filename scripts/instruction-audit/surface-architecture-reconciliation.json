@@ -1,0 +1,2407 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "candidateBefore": "198036a2dcd32e50adc4e23131ed576c28e1bd89",
+  "scope": "Five proposed architecture documents; individual list items/paragraphs and shared observable predicates. Source reconciliation is not delivery or cancellation of the proposed architecture program.",
+  "sourceIntroduction": {
+    "commit": "e86bcc85de151ce22b4bbf56c99c51a93dee1060",
+    "subject": "docs: plan surface battle architecture deepening",
+    "sourceRole": "All five originals still say Status: proposed. Tracked references outside audit evidence were internal to this five-file family. No independent adoption of the unmet full-program predicates was found in the inspected source/history evidence; this is not a global claim about every external decision."
+  },
+  "files": [
+    {
+      "path": "plans/PRD_SURFACE_BATTLE_FUNCTIONAL_ARCHITECTURE.md",
+      "bytes": 13073,
+      "sha256": "9df78e0653606279e213d2b57a7e1946370388048da98849ca6fe9bb023a2a48",
+      "lineCount": 240,
+      "claims": [
+        {
+          "sourceLines": [3, 3],
+          "sourceSha256": "f3fc11d72f858476895ed2d3f7e808c85938556e759194d9333655d8ef1f9b2a",
+          "classification": "irreducible-judgment",
+          "concept": "Status: proposed",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [7, 10],
+          "sourceSha256": "92646a8afec1f7c38081d86dcba009d5afe697a5ab0729f21b120a8a3a51ee81",
+          "classification": "restates-code",
+          "concept": "The repository already has a strong functional foundation: authored rules are closed algebraic data, runtime packages own explicit immutable reducer state, support is admitted by structural ",
+          "dispositionRef": "snapshot"
+        },
+        {
+          "sourceLines": [12, 12],
+          "sourceSha256": "5fe2dcfc6bbd502ebe5c16128723130d2cfed0ed05dd7e8424ad7f53f2ac2d4d",
+          "classification": "restates-code",
+          "concept": "Four related seams still allow distinctions or invariants to be lost:",
+          "dispositionRef": "snapshot"
+        },
+        {
+          "sourceLines": [14, 16],
+          "sourceSha256": "02e04887a1825f41a38cdffd488bfce02fa03825fdb7541d5bb92acfa5d32f46",
+          "classification": "restates-code",
+          "concept": "1. Spell Procedure Profile admission conflates whether a Spell Definition fits a supported procedure with whether a concrete Spell Invocation is currently available to a creature.",
+          "dispositionRef": "snapshot"
+        },
+        {
+          "sourceLines": [17, 19],
+          "sourceSha256": "00476e53b611f5ad11e847560030703cd4f90556fe81dddc4a5c369a92622788",
+          "classification": "restates-code",
+          "concept": "2. Procedure ownership is incomplete. Global composition repeats profile membership, procedure types remain distant from their owners, and module initialization order participates in correct",
+          "dispositionRef": "snapshot"
+        },
+        {
+          "sourceLines": [20, 21],
+          "sourceSha256": "5b19a4eed647b166d5217a4e83603f7bcff6ce31c4ebf263643e86c005ab4d37",
+          "classification": "restates-code",
+          "concept": "3. Spell Invocation codecs can decode authored source data beside derived execution facts without proving that the values correspond.",
+          "dispositionRef": "snapshot"
+        },
+        {
+          "sourceLines": [22, 23],
+          "sourceSha256": "bd75695d784fa1105e13322513537b66e05d77519b7f1c1f7eba8b2c5fe3c038",
+          "classification": "restates-code",
+          "concept": "4. Dhall is the canonical authored source and JSON is generated runtime input, but the quality lane does not verify that relationship for the whole corpus.",
+          "dispositionRef": "snapshot"
+        },
+        {
+          "sourceLines": [25, 28],
+          "sourceSha256": "871788bf3494d89d63ddb928dcbe46ada6dda926bcf71d5efd28db3c73d11d5b",
+          "classification": "irreducible-judgment",
+          "concept": "The project accepts that adding a genuinely new mechanics family is expensive. This program does not make mechanics extension cheap. It makes existing support parsing, procedure composition,",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [32, 33],
+          "sourceSha256": "5c1093ca54b0026e1891574db84a888ebd72cf92fbbd683b82b8143ebe1c6aa2",
+          "classification": "irreducible-judgment",
+          "concept": "Deepen the existing Surface-to-battle architecture in the agreed conceptual order:",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [35, 36],
+          "sourceSha256": "defa620c75b27e6e6082f5310759d96d58354a4f0233e5b416c110cd05970ec1",
+          "classification": "mechanically-enforceable",
+          "concept": "1. Separate pure Spell Definition support parsing from contextual Spell Invocation discovery.",
+          "dispositionRef": "support-once"
+        },
+        {
+          "sourceLines": [37, 39],
+          "sourceSha256": "79b61fbd96e4926737ee13682cee6db18195120b7cbaa4d0b1af557e84667c93",
+          "classification": "mechanically-enforceable",
+          "concept": "2. Complete procedure-profile ownership and derive global runtime composition from one immutable registered set. This is item 3 from the architecture review.",
+          "dispositionRef": "composition"
+        },
+        {
+          "sourceLines": [40, 41],
+          "sourceSha256": "52c98bb0ffe6379d0496d0514f993f300993bcd0567e727da227103039a5b558",
+          "classification": "mechanically-enforceable",
+          "concept": "3. Make Spell Invocation codecs exact and reject source/projection contradictions. This is item 2 from the architecture review.",
+          "dispositionRef": "exact-codecs"
+        },
+        {
+          "sourceLines": [42, 43],
+          "sourceSha256": "0e18fbad6077ffb3185130493ca2efc052ac553f248c0e300a420b461e2ac817",
+          "classification": "restates-code",
+          "concept": "4. Enforce the full Dhall-to-JSON-to-Surface pipeline for every shipped authored record.",
+          "dispositionRef": "publication-current"
+        },
+        {
+          "sourceLines": [45, 46],
+          "sourceSha256": "ab036b4cc11b4345fe679d5df4c54861874b443d606c015261ccfdaaaabd8cca",
+          "classification": "irreducible-judgment",
+          "concept": "The runtime dependency order is therefore **1 -> 3 -> 2** using the original review numbering. Item 4 is independent and may land earlier as a safety rail.",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [48, 51],
+          "sourceSha256": "9a5dd6e462202dcc93af15c7d8593df0b383b98666789065d62c3c351161e6a8",
+          "classification": "irreducible-judgment",
+          "concept": "This is an incremental deepening of the current initial-style Surface ADT and reducer architecture. It does not introduce Free monads, tagless-final encodings, a universal rule engine, a sec",
+          "dispositionRef": "domain-choice"
+        },
+        {
+          "sourceLines": [55, 57],
+          "sourceSha256": "65c17fa657144b3627324c169f0f0dbcf6a49b7bc16e991777230c5bbe4a9078",
+          "classification": "mechanically-enforceable",
+          "concept": "1. As a runtime maintainer, I want a supported Spell Definition parsed once into narrowed procedure facts, so downstream code cannot forget what admission established.",
+          "dispositionRef": "support-once"
+        },
+        {
+          "sourceLines": [58, 60],
+          "sourceSha256": "6e044ece69ff25efb0cfba92571e29c717a2fcc92362de8e620cbf45e698e2f9",
+          "classification": "restates-code",
+          "concept": "2. As a runtime maintainer, I want structural support and current invocation availability represented separately, so an unavailable action is not mistaken for unsupported authored content.",
+          "dispositionRef": "admission-current"
+        },
+        {
+          "sourceLines": [61, 62],
+          "sourceSha256": "987704911269f7903e82b8d83fe180cc9d0b48e0508af5561d680f14967ea21b",
+          "classification": "restates-code",
+          "concept": "3. As a support-audit author, I want precise aggregate support results, so coverage reports identify actual structural gaps.",
+          "dispositionRef": "admission-current"
+        },
+        {
+          "sourceLines": [63, 65],
+          "sourceSha256": "c5007e798b545c52c042e6bb338d4e982f3e0d50628ac5b6aeb359175031d9d5",
+          "classification": "restates-code",
+          "concept": "4. As a battle-runtime caller, I want a supported definition with no eligible resource to remain recognized as supported, so callers can explain why it is not currently available.",
+          "dispositionRef": "admission-current"
+        },
+        {
+          "sourceLines": [66, 68],
+          "sourceSha256": "be3349a284ee1a94dfbcb87f94a0aeec1fc8e5919641816b9cae8e39126bec5b",
+          "classification": "mechanically-enforceable",
+          "concept": "5. As a procedure maintainer, I want one deep module to own a procedure's facts, invocation representation, codec, discovery, and resolution, so changes have locality.",
+          "dispositionRef": "composition"
+        },
+        {
+          "sourceLines": [69, 71],
+          "sourceSha256": "443a4dbb1ba38cf09e86893fd89abb0970eec372cb8500ab160cd974e03ccf75",
+          "classification": "mechanically-enforceable",
+          "concept": "6. As a runtime maintainer, I want discovery, codec composition, dispatch, and classification derived from one registered procedure set, so membership has one source of truth.",
+          "dispositionRef": "composition"
+        },
+        {
+          "sourceLines": [72, 74],
+          "sourceSha256": "7e320111219061a57b122adedea57a7101d3fd5dfed77ff5ee80c2db16e1e377",
+          "classification": "mechanically-enforceable",
+          "concept": "7. As a runtime maintainer, I want module evaluation order removed from the correctness protocol, so importing a procedure cannot observe a partially initialized registry.",
+          "dispositionRef": "acyclic-init"
+        },
+        {
+          "sourceLines": [75, 76],
+          "sourceSha256": "d68b06325c7d0bd320665e76adf5725db4f84d1a3baaa7f94484ec74dc3342b6",
+          "classification": "mechanically-enforceable",
+          "concept": "8. As a reviewer, I want missing or duplicate registered procedures to fail loudly, so global composition cannot silently omit behavior.",
+          "dispositionRef": "composition"
+        },
+        {
+          "sourceLines": [77, 79],
+          "sourceSha256": "4ed74874f61489774227662e807aadfddcb9d9b874eec162866c51edee9f10b1",
+          "classification": "mechanically-enforceable",
+          "concept": "9. As a replay caller, I want every decoded Spell Invocation internally consistent, so replay cannot combine one Spell Definition with unrelated targeting, range, damage, or Spell Effect fac",
+          "dispositionRef": "exact-codecs"
+        },
+        {
+          "sourceLines": [80, 81],
+          "sourceSha256": "b12971df87689ec4e0697ac51f7620481ade56821b58a75da255d20a25ab4ac8",
+          "classification": "mechanically-enforceable",
+          "concept": "10. As a replay caller, I want malformed or contradictory input represented as typed decode failure, so restoration remains recoverable and composable.",
+          "dispositionRef": "exact-codecs"
+        },
+        {
+          "sourceLines": [82, 83],
+          "sourceSha256": "53254190f70e6f6b3c9e38e0f04b8a8fd13e9918bc1eea4cf740d444f88948b4",
+          "classification": "mechanically-enforceable",
+          "concept": "11. As a runtime maintainer, I want exact codecs to establish their claimed TypeScript types, so casts cannot hide decoder gaps.",
+          "dispositionRef": "exact-codecs"
+        },
+        {
+          "sourceLines": [84, 86],
+          "sourceSha256": "e5abb681131962e794e1949ba4675596d69ccdc85e91899dec6b18f301d51bf5",
+          "classification": "irreducible-judgment",
+          "concept": "12. As a runtime maintainer, I want a documented restoration policy for authored source and projected facts, so snapshot behavior remains deterministic.",
+          "dispositionRef": "domain-choice"
+        },
+        {
+          "sourceLines": [87, 89],
+          "sourceSha256": "36867d1e24e6ab3770a7b612bf4c5f4de66f2dd96a018e55842fa4cdb7534571",
+          "classification": "mechanically-enforceable",
+          "concept": "13. As a test author, I want valid invocation values to survive codec roundtrips, so the supported input domain is exercised beyond a few examples.",
+          "dispositionRef": "codec-properties"
+        },
+        {
+          "sourceLines": [90, 91],
+          "sourceSha256": "e0bbea2818cdc889404ec60463c8849718655dc970d372bffdb9d6a734bb1a1f",
+          "classification": "mechanically-enforceable",
+          "concept": "14. As a test author, I want generated source/projection mismatches rejected, so codec consistency is executable.",
+          "dispositionRef": "codec-properties"
+        },
+        {
+          "sourceLines": [92, 94],
+          "sourceSha256": "8f8e66e4aad54d5b3ab5ed8e9dd01a15c0c57f4e3020109306405910550ab382",
+          "classification": "restates-code",
+          "concept": "15. As a content author, I want every shipped Dhall record compiled and compared with its committed JSON, so canonical source cannot drift from runtime input.",
+          "dispositionRef": "publication-current"
+        },
+        {
+          "sourceLines": [95, 96],
+          "sourceSha256": "5ebeec20b022bdb8325d2e551e82bc2d8ccc362b506475a98a25b32f1624cb27",
+          "classification": "restates-code",
+          "concept": "16. As a content author, I want every generated record decoded through Surface, so successful Dhall compilation alone cannot admit invalid authored data.",
+          "dispositionRef": "publication-current"
+        },
+        {
+          "sourceLines": [97, 98],
+          "sourceSha256": "3b9c056f96cc0e324dc87a3cc5e55df642bbd7dc69df427e76927aaa1b81d807",
+          "classification": "restates-code",
+          "concept": "17. As a content author, I want failures attributed to the exact record and pipeline stage, so repair remains local.",
+          "dispositionRef": "publication-current"
+        },
+        {
+          "sourceLines": [99, 101],
+          "sourceSha256": "7f9f66370e0a7dffc60cd5a4279123168e671793dfe07c7078dba3a5e1832994",
+          "classification": "irreducible-judgment",
+          "concept": "18. As a repository owner, I want the relationship between Dhall and Effect Schema stated unambiguously, so contributors do not maintain competing handwritten domain models.",
+          "dispositionRef": "domain-choice"
+        },
+        {
+          "sourceLines": [102, 103],
+          "sourceSha256": "ea74d1d9d2debd0f97ab74f1096ddf58737f49cdfc13e4034358fb496ba3305b",
+          "classification": "restates-code",
+          "concept": "19. As a repository owner, I want mixed-provenance collection states to remain unrepresentable, so corpus automation cannot cross licensing ownership.",
+          "dispositionRef": "publication-current"
+        },
+        {
+          "sourceLines": [104, 106],
+          "sourceSha256": "5383d5d9fb6ed284f46994e0cfe9e3a6b49e3f0203beccb4ea5e5219cbdbc989",
+          "classification": "mechanically-enforceable",
+          "concept": "20. As a reviewer, I want every migration wave to preserve existing runtime behavior and focused Quint parity, so architectural work cannot silently change SRD mechanics.",
+          "dispositionRef": "active-parents"
+        },
+        {
+          "sourceLines": [107, 108],
+          "sourceSha256": "9e49dfa085dc1bdcc637bb683c0f922b79e8287c66484368386776ace3393daf",
+          "classification": "irreducible-judgment",
+          "concept": "21. As an implementation agent, I want small compiling tracer bullets, so failures are attributable and review is practical.",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [109, 111],
+          "sourceSha256": "c2dc5a1a39643158f9e46b1f13ac256cdac85e578c8e0d854ea3a6b0861da556",
+          "classification": "irreducible-judgment",
+          "concept": "22. As a maintainer, I want fewer unchecked casts, manual membership lists, positional assumptions, and initialization tricks, so future changes have stronger locality.",
+          "dispositionRef": "domain-choice"
+        },
+        {
+          "sourceLines": [115, 116],
+          "sourceSha256": "acc9074b76a5245d5d3c706c3093c6a2f7ebb3ad69fd867d77264acb86d7d76a",
+          "classification": "irreducible-judgment",
+          "concept": "- Surface remains a provenance-bearing authored-content vocabulary, not executable runtime IR.",
+          "dispositionRef": "domain-choice"
+        },
+        {
+          "sourceLines": [117, 118],
+          "sourceSha256": "af11906eaea42a0c7f3697244de3051d4cbd38b8d09b020f2c52b86267492527",
+          "classification": "restates-code",
+          "concept": "- Spell Definition support parsing is pure and produces procedure-owned narrowed facts or an explicit non-match/support result.",
+          "dispositionRef": "admission-current"
+        },
+        {
+          "sourceLines": [119, 120],
+          "sourceSha256": "f2f03112e45224e37da69a8e7ad4e6bab8c047a12960da469b81202b116cdc99",
+          "classification": "restates-code",
+          "concept": "- Current Spell Invocation discovery consumes narrowed procedure facts plus creature and battle context.",
+          "dispositionRef": "admission-current"
+        },
+        {
+          "sourceLines": [121, 122],
+          "sourceSha256": "7397193c6da13f535ddb823b63521a57da12b82053dfcf985fca21a205704a3a",
+          "classification": "restates-code",
+          "concept": "- An empty invocation collection means that a supported definition has no currently available invocation. It does not mean structural support failed.",
+          "dispositionRef": "admission-current"
+        },
+        {
+          "sourceLines": [123, 125],
+          "sourceSha256": "041717e40df6df4bd8c4586e2067fc5db37f9e4b85722fe9963ccd91b3995d2b",
+          "classification": "restates-code",
+          "concept": "- Expected non-match against one procedure is ordinary data because multiple profiles may inspect the same definition. The aggregate support reader owns the final unsupported result and diag",
+          "dispositionRef": "admission-current"
+        },
+        {
+          "sourceLines": [126, 128],
+          "sourceSha256": "980ebe5233799991d5cd29e4825de3d977f4168ea3689ca86ba62de0d1dfdd51",
+          "classification": "mechanically-enforceable",
+          "concept": "- Procedure facts carry every structural assumption used by discovery and resolution, including relevant cardinality, order, duration, targeting, resource, and effect relationships.",
+          "dispositionRef": "support-once"
+        },
+        {
+          "sourceLines": [129, 130],
+          "sourceSha256": "ee98c6e47270c23ae738fdad5fb55f2d4b5e6a369f41695e184075491d3da9de",
+          "classification": "mechanically-enforceable",
+          "concept": "- Repeated positional parsing is localized in named support-shape readers that return precise tuples or records.",
+          "dispositionRef": "support-once"
+        },
+        {
+          "sourceLines": [131, 133],
+          "sourceSha256": "c5cbcd771f8e8be7d40453d138a0121cd34a2d63057207b2bc7edf78d8a54a3c",
+          "classification": "mechanically-enforceable",
+          "concept": "- Each Spell Procedure Profile becomes a deep module owning support parsing, invocation discovery, narrowed invocation representation, exact codec, act discovery, reference projection, summa",
+          "dispositionRef": "composition"
+        },
+        {
+          "sourceLines": [134, 135],
+          "sourceSha256": "39fe83e9d08fbb9c963fd22ff8ea84e587929712ebf9f4889923b8f063bff354",
+          "classification": "irreducible-judgment",
+          "concept": "- Shared battle vocabulary moves only when needed to form acyclic leaf modules. This is ownership correction, not an adapter layer.",
+          "dispositionRef": "domain-choice"
+        },
+        {
+          "sourceLines": [136, 136],
+          "sourceSha256": "e04eb46059b0f2fcd5bf2d0615b364be61cbe8da47ef32cef560923c1c846928",
+          "classification": "mechanically-enforceable",
+          "concept": "- One immutable composition module owns the registered procedure set.",
+          "dispositionRef": "composition"
+        },
+        {
+          "sourceLines": [137, 138],
+          "sourceSha256": "d86c729fa697c376f9f6aec816fc94db786fc54ad8327331bcfbc577640ece3a",
+          "classification": "mechanically-enforceable",
+          "concept": "- Discovery, codec composition, metamagic classification, Readied Spell compatibility, and dispatch derive from that registered set.",
+          "dispositionRef": "composition"
+        },
+        {
+          "sourceLines": [139, 141],
+          "sourceSha256": "29a115701bb93841a256924cc3a1721cddc041c1ffc8a21d7d05ddf5e1a81944",
+          "classification": "mechanically-enforceable",
+          "concept": "- Deferred registry construction, suspended construction used only to break profile cycles, and lazy registry-derived tables are removed once the module graph is acyclic.",
+          "dispositionRef": "acyclic-init"
+        },
+        {
+          "sourceLines": [142, 144],
+          "sourceSha256": "d82837359e132dc5f347841256d72c6fb277486ec55eb08d9aa2335a4cb13b5d",
+          "classification": "mechanically-enforceable",
+          "concept": "- Procedure types are derived from profile-owned definitions or registered composition. A central handwritten membership union is not retained as a second source.",
+          "dispositionRef": "composition"
+        },
+        {
+          "sourceLines": [145, 148],
+          "sourceSha256": "4b5d94c05b37936122805cbc0ddbe5e6bcbcf802fcf799ce973e35f094ac3e68",
+          "classification": "irreducible-judgment",
+          "concept": "- Replay adopts one consistency strategy before codec migration begins: either rederive execution facts from captured authored source during restoration, or serialize source and facts togeth",
+          "dispositionRef": "domain-choice"
+        },
+        {
+          "sourceLines": [149, 150],
+          "sourceSha256": "a666990e51c7a1b9f0e550d2db49c06f92a7d0a87f78bf8fd0487732706600bc",
+          "classification": "mechanically-enforceable",
+          "concept": "- The restoration strategy preserves snapshot determinism if installed catalog content changes.",
+          "dispositionRef": "snapshot-determinism"
+        },
+        {
+          "sourceLines": [151, 152],
+          "sourceSha256": "14f84931f7cfa46e4040b0bba65a8fad40d7110b2e1084f1fc622cf10d6815c1",
+          "classification": "mechanically-enforceable",
+          "concept": "- Broad object schemas and global schema-to-type assertions are removed from supported invocation codecs in procedure-family waves.",
+          "dispositionRef": "exact-codecs"
+        },
+        {
+          "sourceLines": [153, 153],
+          "sourceSha256": "017a510ae5fb591461937a99b51e8cbf6e43569afa21cc16d67f9715bb73518c",
+          "classification": "mechanically-enforceable",
+          "concept": "- Source/projection mismatch is a typed decode issue, not an exception.",
+          "dispositionRef": "exact-codecs"
+        },
+        {
+          "sourceLines": [154, 155],
+          "sourceSha256": "09fc123f07ecaa1918020ac2939d2d4be91ac09e261ab7228ff08c37107cbcb7",
+          "classification": "restates-code",
+          "concept": "- Dhall remains canonical authored source; committed JSON remains generated runtime input.",
+          "dispositionRef": "publication-current"
+        },
+        {
+          "sourceLines": [156, 158],
+          "sourceSha256": "6c400a1751948ef4ea33a023a26d7d092678dbfe2187d0cd4df676e13810cb8e",
+          "classification": "irreducible-judgment",
+          "concept": "- Effect Schema remains the authoritative Surface parser. A richer shared Dhall authoring layer is generated from that authority or stays deliberately incomplete; the repo does not maintain ",
+          "dispositionRef": "domain-choice"
+        },
+        {
+          "sourceLines": [159, 160],
+          "sourceSha256": "784fe1e3b07583c8e3016ae411109fbe0d0bbebeb3cb23958d18112c85cdec9a",
+          "classification": "restates-code",
+          "concept": "- Whole-corpus verification is collection-aware and preserves provenance and licensing ownership. It does not glob unrelated collections together.",
+          "dispositionRef": "publication-current"
+        },
+        {
+          "sourceLines": [161, 162],
+          "sourceSha256": "54300e686e23051b1a4b1e7dab50ba04f53b38f8b39dd4d7674f70f3c2009508",
+          "classification": "mechanically-enforceable",
+          "concept": "- Existing authored identity, supported breadth, runtime semantics, and Quint authority remain unchanged.",
+          "dispositionRef": "active-parents"
+        },
+        {
+          "sourceLines": [166, 166],
+          "sourceSha256": "dd3b3e745f42287ed747523d7491c70d449b6139c45b0da03239ed1a820840b7",
+          "classification": "irreducible-judgment",
+          "concept": "| Original item | Work group | Size | Estimated focused effort | Expected PRs |",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [168, 168],
+          "sourceSha256": "7551d363bc1d70ab5afcad4233b22eb4edc1e8dda58af7b4f58a3c95d9e02153",
+          "classification": "irreducible-judgment",
+          "concept": "| 1 | Support parsing versus invocation availability | XL | 2-3 engineer-weeks | 5-9 |",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [169, 169],
+          "sourceSha256": "9684cad3415d22f89ba59859ecb8e9ba2e8783dbf06c9047c4acd26741f2c230",
+          "classification": "irreducible-judgment",
+          "concept": "| 3 | Complete profile ownership and registered composition | XL / high risk | 1.5-3 engineer-weeks | 4-8 |",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [170, 170],
+          "sourceSha256": "59f35f8940f58f86dbb4b3803db6c3151a03abaa61d5e1147012fd2682281dbd",
+          "classification": "irreducible-judgment",
+          "concept": "| 2 | Exact replay codecs | XL / high volume | 2-4 engineer-weeks | 6-12 |",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [171, 171],
+          "sourceSha256": "9aab39a9d90143067543ca9c591a31cc22dd0b0d21012cb9689cae7ef1d93b59",
+          "classification": "irreducible-judgment",
+          "concept": "| 4 | Whole-corpus Dhall verification | S-M | 1-3 days; up to one week if drift exists | 1-2 |",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [173, 176],
+          "sourceSha256": "30491e0bafb5a09e1728d5283a5558b4fc7a57ad81f1df0bc3aa261435db2fdf",
+          "classification": "irreducible-judgment",
+          "concept": "The whole program is approximately 6-10 engineer-weeks and 16-30 reviewable PRs. Mechanical work can run in parallel within an approved migration wave, but runtime dependency order and revie",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [178, 179],
+          "sourceSha256": "440a4e9376d694bcdfe0fea4f4f740ab9ececd0d6a12d88d12d6eaaf5aa34ee5",
+          "classification": "irreducible-judgment",
+          "concept": "Do not implement the program in one PR. Use this PRD as the umbrella and the four linked phase plans as independently reviewable work groups.",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [183, 183],
+          "sourceSha256": "2158776ecace0f21c18ced156db04a239ad04ea7e6b77236e7496e4e543ce8f0",
+          "classification": "irreducible-judgment",
+          "concept": "1. [Spell Definition support parsing](./SURFACE_BATTLE_FUNCTIONAL_ARCHITECTURE_PHASE_1_SUPPORT_PARSING.md)",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [184, 184],
+          "sourceSha256": "69d92c0a988df2dcb969bb0c9252b932b085a0c52d6c3b49ba63279f49937132",
+          "classification": "irreducible-judgment",
+          "concept": "2. [Procedure ownership and registered composition](./SURFACE_BATTLE_FUNCTIONAL_ARCHITECTURE_PHASE_3_PROFILE_COMPOSITION.md)",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [185, 185],
+          "sourceSha256": "e5f38cf86b45ac49154d806058fd21980cd5675af4da1cbb8ccdb48598e59132",
+          "classification": "irreducible-judgment",
+          "concept": "3. [Exact Spell Invocation codecs](./SURFACE_BATTLE_FUNCTIONAL_ARCHITECTURE_PHASE_2_INVOCATION_CODECS.md)",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [186, 186],
+          "sourceSha256": "66946cb07e08a689f509ccafb461894afdf4dd61d505274eb5a01087eb232202",
+          "classification": "irreducible-judgment",
+          "concept": "4. [Whole-corpus Dhall integrity](./SURFACE_BATTLE_FUNCTIONAL_ARCHITECTURE_PHASE_4_DHALL_INTEGRITY.md)",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [190, 191],
+          "sourceSha256": "6ac007cffecc88e0d1a7847aa63b0063b5f33af3fa32db065f829c7f3d56329c",
+          "classification": "irreducible-judgment",
+          "concept": "- Tests exercise deep module interfaces and observable behavior, not private helper layout.",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [192, 193],
+          "sourceSha256": "a9a2dc1d0cf69ddbfcebe3b853cb5532ddd59a4a91ba75cd45c89dd8dbbe5e1e",
+          "classification": "restates-code",
+          "concept": "- Support tests separately establish structural acceptance and contextual invocation availability.",
+          "dispositionRef": "admission-current"
+        },
+        {
+          "sourceLines": [194, 195],
+          "sourceSha256": "20a211aaf0a8fed88764825f212095216d0ed53395d2f014e9572f82216da95b",
+          "classification": "mechanically-enforceable",
+          "concept": "- Every migrated profile retains a supported SRD or synthetic record plus synthetic near-miss records that vary one structural fact at a time.",
+          "dispositionRef": "support-once"
+        },
+        {
+          "sourceLines": [196, 197],
+          "sourceSha256": "f7e83ebd6de0b010971ec3034f69cb5d6d26890d3fdc49a82689e9e936b48f9c",
+          "classification": "restates-code",
+          "concept": "- Aggregate tests distinguish unsupported definitions from supported but unavailable invocations.",
+          "dispositionRef": "admission-current"
+        },
+        {
+          "sourceLines": [198, 199],
+          "sourceSha256": "01fd2c2974f966ac455fa5cf5a58c1bab6816f0d86b76f6bbf63266224e2fc13",
+          "classification": "mechanically-enforceable",
+          "concept": "- Registered-composition contract tests prove that every procedure participates in discovery, codec composition, dispatch, and required classifications.",
+          "dispositionRef": "composition"
+        },
+        {
+          "sourceLines": [200, 201],
+          "sourceSha256": "7d229df649abfa618bd483ab606b3ce267c66036572ac1ac99da36206a6f181d",
+          "classification": "mechanically-enforceable",
+          "concept": "- Codec tests cover successful decode, malformed input, and source/projection contradiction rejection.",
+          "dispositionRef": "exact-codecs"
+        },
+        {
+          "sourceLines": [202, 204],
+          "sourceSha256": "9aa53d45ffc999aa7a6df763d725d5a8e3bd56106640aa5758dba1d2b36c6447",
+          "classification": "mechanically-enforceable",
+          "concept": "- Property-based tests cover invocation codec roundtrip and mismatch rejection. Valid generators encode procedure invariants directly and do not depend on high-rejection filtering.",
+          "dispositionRef": "codec-properties"
+        },
+        {
+          "sourceLines": [205, 205],
+          "sourceSha256": "42342199354b17e2c1b9cd2012274256b38f6ca432e594df2b19c60f45e4a0ff",
+          "classification": "irreducible-judgment",
+          "concept": "- Property tests do not restate the projection algorithm as their oracle.",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [206, 207],
+          "sourceSha256": "4779b261a278df09d9974254d80bb96cfec25fd588df1c818de1f21734a0c33c",
+          "classification": "restates-code",
+          "concept": "- The authored-content quality command verifies every shipped record; focused examples test diagnostic quality and collection ownership.",
+          "dispositionRef": "publication-current"
+        },
+        {
+          "sourceLines": [208, 210],
+          "sourceSha256": "eea286952bf05d82a9500e10e2269db41c4d612b35232eb30b17dc1d491781db",
+          "classification": "irreducible-judgment",
+          "concept": "- Deterministic tests run for every migration wave. Battle MBT runs only after an affected vertical slice is complete and follows the repository's scarce MBT protocol.",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [211, 212],
+          "sourceSha256": "2b53b20e45cde70850a35345ff3f4c6036a39cdbc48f7c46ad575d6f78d3d018",
+          "classification": "irreducible-judgment",
+          "concept": "- QNT proof lanes run when formal owners change. Behavior-preserving TypeScript refactors retain the existing focused parity witnesses.",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [213, 215],
+          "sourceSha256": "7bbf2f860ad38e90fb15c26678d7ee03cdd8fed39a82d79a3c858eeee9842d09",
+          "classification": "irreducible-judgment",
+          "concept": "- Each significant work group runs RAW traceability, ubiquitous-language, architecture/connascence, and code-review passes until no reasonable findings remain, using at least two rounds for ",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [219, 219],
+          "sourceSha256": "e64c70dc99ca7b23a2f06e2f3443a93714655ea08ecf7295e452441eb1eead63",
+          "classification": "irreducible-judgment",
+          "concept": "- Making new mechanics families cheap to add.",
+          "dispositionRef": "domain-choice"
+        },
+        {
+          "sourceLines": [220, 220],
+          "sourceSha256": "37e78f7862d96a0a27c883728c6e4abf0dea577c2330427fb288e0ede7b3c32f",
+          "classification": "irreducible-judgment",
+          "concept": "- Free-monad or tagless-final rewrites.",
+          "dispositionRef": "domain-choice"
+        },
+        {
+          "sourceLines": [221, 221],
+          "sourceSha256": "81bdb98583f13229ac95e8f679ffb71942feb08faee1a3b6d68770e822228928",
+          "classification": "irreducible-judgment",
+          "concept": "- A universal executable rules IR or second runtime content language.",
+          "dispositionRef": "domain-choice"
+        },
+        {
+          "sourceLines": [222, 222],
+          "sourceSha256": "d156afdbbd7ce3f77afdeb5584edefd2cd78b8ad1a332263c58fc9b78139aa58",
+          "classification": "mechanically-enforceable",
+          "concept": "- Runtime dispatch on authored identity.",
+          "dispositionRef": "active-parents"
+        },
+        {
+          "sourceLines": [223, 223],
+          "sourceSha256": "5092c281a99faad3d935680328bbd54a6accd8380055313483a321db4db9b75f",
+          "classification": "mechanically-enforceable",
+          "concept": "- SRD rule changes, new assumptions, or provenance-policy changes.",
+          "dispositionRef": "active-parents"
+        },
+        {
+          "sourceLines": [224, 224],
+          "sourceSha256": "2ca450b924990509c416bf230f5d8316f8e9c112f53e72fd2f849fa0ce1b95da",
+          "classification": "irreducible-judgment",
+          "concept": "- Whole-battle QNT aggregation.",
+          "dispositionRef": "domain-choice"
+        },
+        {
+          "sourceLines": [225, 225],
+          "sourceSha256": "c7c9213480487dde039a14b1b344cd46a42bcb9fc3227b049bce60e9ab2b2756",
+          "classification": "irreducible-judgment",
+          "concept": "- Geometry inference or other table-owned spatial systems.",
+          "dispositionRef": "domain-choice"
+        },
+        {
+          "sourceLines": [226, 226],
+          "sourceSha256": "9b7f459e2e3293afe8c0e6e59b9c09ccbe1dc02da1ad3e670a2854ded9af4542",
+          "classification": "irreducible-judgment",
+          "concept": "- Battle reducers unrelated to Spell Procedure Profiles.",
+          "dispositionRef": "domain-choice"
+        },
+        {
+          "sourceLines": [227, 227],
+          "sourceSha256": "e54adb162cffb69767b6be2ab427149d9c2875add0d8554d808dfd45c993e63f",
+          "classification": "irreducible-judgment",
+          "concept": "- Replacing Effect Schema.",
+          "dispositionRef": "domain-choice"
+        },
+        {
+          "sourceLines": [228, 228],
+          "sourceSha256": "c2861bdaf351cad9db0a47ccff2e8b88e536281b5da313706928d55623437c77",
+          "classification": "irreducible-judgment",
+          "concept": "- A second complete handwritten Surface schema in Dhall.",
+          "dispositionRef": "domain-choice"
+        },
+        {
+          "sourceLines": [229, 229],
+          "sourceSha256": "4e5d0796c66e8ecf29628d0450f39b761d310f6bb5f696cf13e4c0ab66618036",
+          "classification": "irreducible-judgment",
+          "concept": "- One MBT per authored Spell Definition.",
+          "dispositionRef": "domain-choice"
+        },
+        {
+          "sourceLines": [233, 237],
+          "sourceSha256": "0236f42cbc08e5132574ed35ff2601bbab9f4561717699589756d85e037f16be",
+          "classification": "irreducible-judgment",
+          "concept": "Success is measured primarily by locality. After completion, understanding or changing one supported spell procedure should primarily require its profile module and focused tests. Global com",
+          "dispositionRef": "domain-choice"
+        },
+        {
+          "sourceLines": [239, 240],
+          "sourceSha256": "86b6bf0c59be18ab7067aed8ff8e63455aa4ba4ea5846a778c0111cbe67af62a",
+          "classification": "irreducible-judgment",
+          "concept": "The first slice in each phase is a tracer bullet used to recalibrate the remaining estimates before scheduling its migration waves.",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [84, 86],
+          "sourceSha256": "e5abb681131962e794e1949ba4675596d69ccdc85e91899dec6b18f301d51bf5",
+          "classification": "mechanically-enforceable",
+          "concept": "Mechanical consistency/determinism/parser subclaim within the representation-policy paragraph",
+          "dispositionRef": "snapshot-determinism"
+        },
+        {
+          "sourceLines": [145, 148],
+          "sourceSha256": "4b5d94c05b37936122805cbc0ddbe5e6bcbcf802fcf799ce973e35f094ac3e68",
+          "classification": "mechanically-enforceable",
+          "concept": "Mechanical consistency/determinism/parser subclaim within the representation-policy paragraph",
+          "dispositionRef": "exact-codecs"
+        },
+        {
+          "sourceLines": [156, 158],
+          "sourceSha256": "6c400a1751948ef4ea33a023a26d7d092678dbfe2187d0cd4df676e13810cb8e",
+          "classification": "mechanically-enforceable",
+          "concept": "Mechanical consistency/determinism/parser subclaim within the representation-policy paragraph",
+          "dispositionRef": "publication-current"
+        }
+      ]
+    },
+    {
+      "path": "plans/SURFACE_BATTLE_FUNCTIONAL_ARCHITECTURE_PHASE_1_SUPPORT_PARSING.md",
+      "bytes": 6003,
+      "sha256": "8a60074827cb62aaddfde912f67ecd65e87312ef77e0a626ac1e73ed2e97619f",
+      "lineCount": 150,
+      "claims": [
+        {
+          "sourceLines": [3, 3],
+          "sourceSha256": "9feb64026f12cae0be23833e785c6ecda9bbb8548d9b4d4c3a566554583f6e93",
+          "classification": "irreducible-judgment",
+          "concept": "> Source PRD: [Surface-to-Battle Functional Architecture Deepening](./PRD_SURFACE_BATTLE_FUNCTIONAL_ARCHITECTURE.md)",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [5, 5],
+          "sourceSha256": "f3fc11d72f858476895ed2d3f7e808c85938556e759194d9333655d8ef1f9b2a",
+          "classification": "irreducible-judgment",
+          "concept": "Status: proposed",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [9, 10],
+          "sourceSha256": "c3d4970aefc884bcc6f8aa53a2d5db1f8f447760bee665c8d91488754242ac40",
+          "classification": "restates-code",
+          "concept": "- **Domain split**: Spell Definition support is static authored-shape classification. Spell Invocation availability is runtime context.",
+          "dispositionRef": "admission-current"
+        },
+        {
+          "sourceLines": [11, 12],
+          "sourceSha256": "d44aef021b209cde73f639661adf6474b7e6eb01d8bcc6129d14cb4e07845978",
+          "classification": "mechanically-enforceable",
+          "concept": "- **Parsing**: a procedure profile parses a decoded Spell Definition once into narrowed procedure facts. Downstream discovery consumes only those facts.",
+          "dispositionRef": "support-once"
+        },
+        {
+          "sourceLines": [13, 14],
+          "sourceSha256": "a1b89432addf3e8876b77f4bd26c3ce798b20680b0fdc25a2688086ab8b1d718",
+          "classification": "restates-code",
+          "concept": "- **Non-match**: one profile declining a definition is expected data. Aggregate classification owns the unsupported result.",
+          "dispositionRef": "admission-current"
+        },
+        {
+          "sourceLines": [15, 16],
+          "sourceSha256": "6a623433ce15ad87105e9a97b78b214d98470db5990011ef411579f340dbdbd6",
+          "classification": "restates-code",
+          "concept": "- **Availability**: no currently eligible invocation is represented separately from unsupported definition shape.",
+          "dispositionRef": "admission-current"
+        },
+        {
+          "sourceLines": [17, 18],
+          "sourceSha256": "cf271aa7f31642f898ab4ee3671a98f0114d911bf27958e05554c6c1d59421dd",
+          "classification": "mechanically-enforceable",
+          "concept": "- **Precision**: procedure facts encode cardinality, order, and cross-field assumptions required by execution.",
+          "dispositionRef": "support-once"
+        },
+        {
+          "sourceLines": [19, 20],
+          "sourceSha256": "c6a71a6bf4c68eb6a454df727f314ec9f2a4add0e39e956c859160f3807baaa5",
+          "classification": "mechanically-enforceable",
+          "concept": "- **Identity**: support is determined by Surface shape and typed facts, never by authored name, id, slug, or provenance dispatch.",
+          "dispositionRef": "active-parents"
+        },
+        {
+          "sourceLines": [21, 22],
+          "sourceSha256": "6fbcd7bdcdf549a05262aa9e0c08b0a0dbe44bd92e3396926da11d5a2f05de02",
+          "classification": "mechanically-enforceable",
+          "concept": "- **Behavior**: no SRD mechanic or supported-content claim changes in this phase.",
+          "dispositionRef": "active-parents"
+        },
+        {
+          "sourceLines": [28, 28],
+          "sourceSha256": "647957e5cc20d7287443abb6e786a4e9c78756998648a3d8bc8ef7f91e4251b1",
+          "classification": "irreducible-judgment",
+          "concept": "**User stories**: 1, 2, 4, 20, 21",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [32, 36],
+          "sourceSha256": "ad9fd248280ab83c8a31f88ccd2e79a227c23e5d55c66b10056aa18d699b93da",
+          "classification": "mechanically-enforceable",
+          "concept": "Introduce the static-support/result vocabulary and carry it end to end through one representative activation procedure and one representative ongoing-effect procedure. Each definition is par",
+          "dispositionRef": "support-once"
+        },
+        {
+          "sourceLines": [40, 40],
+          "sourceSha256": "56dd242982cc4616d8a023d92b5298e54c43d2e6458951f20e6608842ef617bb",
+          "classification": "restates-code",
+          "concept": "- [ ] A structurally supported definition produces narrowed procedure facts.",
+          "dispositionRef": "admission-current"
+        },
+        {
+          "sourceLines": [41, 41],
+          "sourceSha256": "a6000dbf9f6b8272d73b8ce161042fdd76b458e45ff9ad8dfdc7aaf5c38d9f2f",
+          "classification": "restates-code",
+          "concept": "- [ ] A near-miss definition produces an explicit non-match or support issue.",
+          "dispositionRef": "admission-current"
+        },
+        {
+          "sourceLines": [42, 43],
+          "sourceSha256": "65c2ddc929c1f0985166b29bde779e64d925ee0b97d745f72a525e20a9ca740e",
+          "classification": "restates-code",
+          "concept": "- [ ] A supported definition with no eligible resource remains classified as supported and produces no current invocation.",
+          "dispositionRef": "admission-current"
+        },
+        {
+          "sourceLines": [44, 44],
+          "sourceSha256": "1362ef1f1ebe15fb4d0b9edfc833e381321e3f50b6201684d7a89775c10b20cc",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Discovery and resolution do not re-read broad Surface mechanics.",
+          "dispositionRef": "support-once"
+        },
+        {
+          "sourceLines": [45, 46],
+          "sourceSha256": "fd011b13b0aa579b112305721a4b3a431edecda1dcf0570b29201c5744cc4ea0",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Existing focused deterministic and parity witnesses remain unchanged in observable outcome.",
+          "dispositionRef": "active-parents"
+        },
+        {
+          "sourceLines": [52, 52],
+          "sourceSha256": "476eaac2a01135572216212a82caf2016b9abce9820134cba6bf12e04a1dc0dd",
+          "classification": "irreducible-judgment",
+          "concept": "**User stories**: 1, 3, 21, 22",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [56, 59],
+          "sourceSha256": "0b19ec639623c8f81acc6b9c90614e556223f766b6aa8f044550602923abd821",
+          "classification": "irreducible-judgment",
+          "concept": "Extract only the repeated support-shape operations proven useful by the first tracer bullet: exact phase/operation cardinality, named positions, and recurring attachment/effect relationships",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [63, 64],
+          "sourceSha256": "7e5a40ffc26c7dd5933c036939403234ab5d2a5ca971ed6193029a91a0c2f696",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Repeated positional assumptions used by the pilot profiles are encoded by named readers.",
+          "dispositionRef": "support-once"
+        },
+        {
+          "sourceLines": [65, 66],
+          "sourceSha256": "2e505bf3c2b54b31d044540efc442155652d7d04ceb94a01fa1cacde82b0da4c",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Readers return narrowed values that make invalid downstream indexing unnecessary.",
+          "dispositionRef": "support-once"
+        },
+        {
+          "sourceLines": [67, 67],
+          "sourceSha256": "b3eefd1ed3240cada829afd5624cb59bc113213483c9ec87ad0676de810f4b93",
+          "classification": "restates-code",
+          "concept": "- [ ] Readers report or represent non-match without exceptions.",
+          "dispositionRef": "admission-current"
+        },
+        {
+          "sourceLines": [68, 68],
+          "sourceSha256": "96ff9102fb2840e8fce14b659b58d1cbea728dbe42b094263b61684bfe3c995c",
+          "classification": "irreducible-judgment",
+          "concept": "- [ ] No generic reader hides procedure-specific ordering or meaning.",
+          "dispositionRef": "domain-choice"
+        },
+        {
+          "sourceLines": [69, 69],
+          "sourceSha256": "02c06ef1bb61314635c560c76bff0c4ad4dd19abcb88d5a7badd346798295fb2",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Focused tests cover exact cardinality and adjacent near-miss shapes.",
+          "dispositionRef": "support-once"
+        },
+        {
+          "sourceLines": [75, 75],
+          "sourceSha256": "17a235708aef37642b786c8eb6c17e255870cf67ca63186be66f20b2acd5edf9",
+          "classification": "irreducible-judgment",
+          "concept": "**User stories**: 1, 2, 3, 5, 20",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [79, 82],
+          "sourceSha256": "e9d7c331a9b10693807640d12476f046623b2186933a287f8e969455647fca2e",
+          "classification": "mechanically-enforceable",
+          "concept": "Migrate representative save-gate and attack procedures through the full static support -> current invocation -> act discovery -> resolution path. Use the result to settle aggregate support d",
+          "dispositionRef": "support-once"
+        },
+        {
+          "sourceLines": [86, 86],
+          "sourceSha256": "94dfcaf72d369ad045fc9122058197094605dec61b42a5e792b5d3b42da9761e",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Save-gate and attack definitions are parsed once into procedure facts.",
+          "dispositionRef": "support-once"
+        },
+        {
+          "sourceLines": [87, 88],
+          "sourceSha256": "91b10413c984a56b8c8e884c26ea6581a827cdf9306434b6928b1293f647de86",
+          "classification": "restates-code",
+          "concept": "- [ ] Multiple profiles may decline the same definition without manufacturing errors.",
+          "dispositionRef": "admission-current"
+        },
+        {
+          "sourceLines": [89, 90],
+          "sourceSha256": "63234f2e8a70259378e31a1355a46bbe640a66aae22460e3d6856fa85af6de65",
+          "classification": "restates-code",
+          "concept": "- [ ] Aggregate classification distinguishes no supported procedure from no current invocation.",
+          "dispositionRef": "admission-current"
+        },
+        {
+          "sourceLines": [91, 91],
+          "sourceSha256": "2fdd85cfd7b2e2cfa1302b11757a73b436cfb698a864ea240b03304fd661e9a8",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Slotless and slotted access retain their existing behavior.",
+          "dispositionRef": "active-parents"
+        },
+        {
+          "sourceLines": [92, 92],
+          "sourceSha256": "12d01eda610346cc8841ce1fda949eb08751600daf4a9ab3cd0a84923eaf5096",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Affected focused parity witnesses pass after the migration.",
+          "dispositionRef": "active-parents"
+        },
+        {
+          "sourceLines": [98, 98],
+          "sourceSha256": "e5238b0b601d32619a3e9e380e176fd12e674a0a6c1af302a0b7474188a7c7cd",
+          "classification": "irreducible-judgment",
+          "concept": "**User stories**: 1-5, 20-22",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [102, 104],
+          "sourceSha256": "91c2f7106dad41c032350e9bb8798723d65b1ada183ba0a4770cc2e274811fe9",
+          "classification": "irreducible-judgment",
+          "concept": "Migrate the remaining common activation, ongoing-effect, reaction, attack, save-gate, restoration, and persistent-effect procedure families in reviewable waves. Each wave is a complete behav",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [108, 109],
+          "sourceSha256": "d9d5934c7efffdab38ab33aaab73e65a1c378d6b405f83da3df6ee858e816fda",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Every migrated profile exposes static support independently from current invocation discovery.",
+          "dispositionRef": "support-once"
+        },
+        {
+          "sourceLines": [110, 111],
+          "sourceSha256": "2c728cae1d209a8076bb8267679c5df1f0ba046d9ad0907705212134f56ca9e9",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Procedure facts flow through discovery and resolution without broad-shape revalidation.",
+          "dispositionRef": "support-once"
+        },
+        {
+          "sourceLines": [112, 112],
+          "sourceSha256": "b6edfbd61d10ab2eb45c2370daefb09473576f4db4c29fb06e817ef47d9c6d40",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Every wave includes supported and near-miss support tests.",
+          "dispositionRef": "support-once"
+        },
+        {
+          "sourceLines": [113, 113],
+          "sourceSha256": "ce1aa1f1937cfa6c15459d38450ab527ffb36ec24794e1ff79c1cb61ee50e709",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] No new authored-identity support dispatch is introduced.",
+          "dispositionRef": "active-parents"
+        },
+        {
+          "sourceLines": [114, 114],
+          "sourceSha256": "00e5f59083aced369afc8305d7a9ccc6067f0a1a4287eac6d23b3acb76823772",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Each wave remains compiling and mergeable independently.",
+          "dispositionRef": "active-parents"
+        },
+        {
+          "sourceLines": [120, 120],
+          "sourceSha256": "e5238b0b601d32619a3e9e380e176fd12e674a0a6c1af302a0b7474188a7c7cd",
+          "classification": "irreducible-judgment",
+          "concept": "**User stories**: 1-5, 20-22",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [124, 126],
+          "sourceSha256": "e5637d78383f64783050c046f7a270eb46ffbc2b61109a53becb00f52623030e",
+          "classification": "mechanically-enforceable",
+          "concept": "Migrate special multi-stage, stored, spawned, area-hazard, and interrupt procedures. Remove the old conflated admission path once every registered procedure uses the split model.",
+          "dispositionRef": "support-once"
+        },
+        {
+          "sourceLines": [130, 130],
+          "sourceSha256": "4293614f89a880322e191bbc459d575d40b7dd54d2b4e927eec9b70f23ddb7c0",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Every registered procedure separates static support from availability.",
+          "dispositionRef": "support-once"
+        },
+        {
+          "sourceLines": [131, 131],
+          "sourceSha256": "e8a816ea20fa83bec2bcbff98db4e4d81c6c3e927f55bcaa2e21460173b442a1",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] The old conflated admission interface has no production consumers.",
+          "dispositionRef": "support-once"
+        },
+        {
+          "sourceLines": [132, 132],
+          "sourceSha256": "8c1c14bdb40cce08a86792687869c9da0e01e5f6b992ce9e184253ae186f170f",
+          "classification": "restates-code",
+          "concept": "- [ ] Unsupported authored shape has a typed aggregate result.",
+          "dispositionRef": "admission-current"
+        },
+        {
+          "sourceLines": [133, 133],
+          "sourceSha256": "c52cf29718cc42af0734d01a4b94cae507857e99ceacf30cc3731cdb36aca066",
+          "classification": "restates-code",
+          "concept": "- [ ] Supported but unavailable definitions remain observable as supported.",
+          "dispositionRef": "admission-current"
+        },
+        {
+          "sourceLines": [134, 134],
+          "sourceSha256": "ce3e5e2ba6e9c38877ff255932c51f203226558c5d5b4215517eb2a201a1b907",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Existing authored-content breadth and runtime outcomes are unchanged.",
+          "dispositionRef": "active-parents"
+        },
+        {
+          "sourceLines": [138, 139],
+          "sourceSha256": "1cfd7df6294e3d97c5c14bcdec94d3785fb49971e46f3434ff03515a90a7cccb",
+          "classification": "irreducible-judgment",
+          "concept": "- [ ] Before changing any behavior-shaped parser, read the relevant local SRD passage and the corresponding terms in `UBIQUITOUS_LANGUAGE.md`.",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [140, 141],
+          "sourceSha256": "64b539c7ec20ca4dacd5083108febd819f002152755e5b72e39fdc34fce6e22d",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Confirm every migrated procedure still traces to its existing SRD passage or existing `ASSUMPTIONS.md` entry; this plan introduces no new rule.",
+          "dispositionRef": "active-parents"
+        },
+        {
+          "sourceLines": [142, 143],
+          "sourceSha256": "630cbd2a4be8765ad2d06deac72db9ed8ef6a8d1d000ead2757fd88f29680e85",
+          "classification": "irreducible-judgment",
+          "concept": "- [ ] Run Surface/profile deterministic tests and battle-runtime typecheck for every tracer bullet and migration wave.",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [144, 145],
+          "sourceSha256": "ca81bc0132e556715609aedace8230747cb964ff34d4c23374c121e5c48f10c9",
+          "classification": "irreducible-judgment",
+          "concept": "- [ ] Run only the affected focused MBT after each completed behavior family, following the repository's process and seed-reproduction requirements.",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [146, 149],
+          "sourceSha256": "bada5e86314be271b8c3b13364566d1f32b1069957872e0e819b0a040b7fc964",
+          "classification": "irreducible-judgment",
+          "concept": "- [ ] Run RAW, ubiquitous-language/domain, architecture/connascence, and code-review passes after implementation. Fix every reasonable finding and repeat until no reasonable findings remain;",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [150, 150],
+          "sourceSha256": "6ccf1e60b04bf1725059fde462de1deb151dcf980ab38836ccdaa6c1427f6389",
+          "classification": "irreducible-judgment",
+          "concept": "- [ ] Document any rejected review note with a concrete reason.",
+          "dispositionRef": "procedure"
+        }
+      ]
+    },
+    {
+      "path": "plans/SURFACE_BATTLE_FUNCTIONAL_ARCHITECTURE_PHASE_2_INVOCATION_CODECS.md",
+      "bytes": 6185,
+      "sha256": "f3722ac27a13f84954c1969dd2275bdad0587240020d2eef9c928f1c01548286",
+      "lineCount": 161,
+      "claims": [
+        {
+          "sourceLines": [3, 3],
+          "sourceSha256": "9feb64026f12cae0be23833e785c6ecda9bbb8548d9b4d4c3a566554583f6e93",
+          "classification": "irreducible-judgment",
+          "concept": "> Source PRD: [Surface-to-Battle Functional Architecture Deepening](./PRD_SURFACE_BATTLE_FUNCTIONAL_ARCHITECTURE.md)",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [5, 5],
+          "sourceSha256": "f3fc11d72f858476895ed2d3f7e808c85938556e759194d9333655d8ef1f9b2a",
+          "classification": "irreducible-judgment",
+          "concept": "Status: proposed",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [9, 10],
+          "sourceSha256": "455f2154919fc6c1d0b8820c438c8a84e624e211aacf2a7333ef06493fcec89a",
+          "classification": "irreducible-judgment",
+          "concept": "- **Prerequisite**: profile-owned invocation types from Phase 3 are the codec owners.",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [11, 12],
+          "sourceSha256": "28e134a5fc35abc45745f15f817c2b1b9cc379733569f3dc55e26ba23bcc92fe",
+          "classification": "mechanically-enforceable",
+          "concept": "- **Canonical state**: authored source and runtime projection are distinct concepts. If both are serialized, their relationship is executable at decode.",
+          "dispositionRef": "exact-codecs"
+        },
+        {
+          "sourceLines": [13, 14],
+          "sourceSha256": "750841cf943f8effd25572235f69eb276a637c46e1f5b63da43358f845b74d4d",
+          "classification": "mechanically-enforceable",
+          "concept": "- **Determinism**: restoration does not silently acquire different semantics from later catalog content.",
+          "dispositionRef": "snapshot-determinism"
+        },
+        {
+          "sourceLines": [15, 16],
+          "sourceSha256": "c17cd047f569a71204c640676181b6666250f987b1d042bc4c2897429677479f",
+          "classification": "mechanically-enforceable",
+          "concept": "- **Totality**: malformed or contradictory serialized values produce typed decode issues.",
+          "dispositionRef": "exact-codecs"
+        },
+        {
+          "sourceLines": [17, 18],
+          "sourceSha256": "73f66db09a7fbe8cf8e5c403e67214730f88af849152b4610af9aefe2e3973c7",
+          "classification": "mechanically-enforceable",
+          "concept": "- **Schema authority**: exact schemas establish claimed invocation types; general object schemas and unchecked global casts do not.",
+          "dispositionRef": "exact-codecs"
+        },
+        {
+          "sourceLines": [19, 20],
+          "sourceSha256": "13bf6d0389d822a145e57c256ff61ac8c4f95a50a55cd3183c22d2679f40be0f",
+          "classification": "irreducible-judgment",
+          "concept": "- **Migration**: codecs move in procedure-family waves while old and new exact branches remain distinguishable and testable.",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [26, 26],
+          "sourceSha256": "d4e56197683da180a73bec6182b76a736cd5abab46a94d08d1e572c7fe22fd3b",
+          "classification": "irreducible-judgment",
+          "concept": "**User stories**: 9-12, 20-22",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [30, 33],
+          "sourceSha256": "e30d1b853cda7d6fc15417f7be0aa9d4ca4d4f0741357751da2bcf323777411b",
+          "classification": "irreducible-judgment",
+          "concept": "Use representative snapshots and replay flows to decide whether restoration rederives procedure facts from captured authored source or validates serialized source and projected facts togethe",
+          "dispositionRef": "domain-choice"
+        },
+        {
+          "sourceLines": [37, 37],
+          "sourceSha256": "624e2bc9b5c35f12d1e2212193d743668d6132fd95c029d5d2aaa4a7c0bc959e",
+          "classification": "irreducible-judgment",
+          "concept": "- [ ] The canonical serialized facts are named and justified.",
+          "dispositionRef": "domain-choice"
+        },
+        {
+          "sourceLines": [38, 38],
+          "sourceSha256": "a8a2f9412114fff7bc16dde46c33d81a72311a136301c061f8fb026833c74a5d",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Snapshot determinism under catalog change is explicitly preserved.",
+          "dispositionRef": "snapshot-determinism"
+        },
+        {
+          "sourceLines": [39, 39],
+          "sourceSha256": "b7677317c26eacef64bdfc0fc4bf11107fbf68cdaa3b9037e4478302215d6b84",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Missing authored content and source/projection mismatch have typed outcomes.",
+          "dispositionRef": "exact-codecs"
+        },
+        {
+          "sourceLines": [40, 40],
+          "sourceSha256": "6bcfc7adc65236e0adf5e5b30926c9d6acfa2b4dc4a2030e3e69881888e87c52",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] No redundant fact remains without an executable consistency check.",
+          "dispositionRef": "exact-codecs"
+        },
+        {
+          "sourceLines": [41, 42],
+          "sourceSha256": "07888b1d7b109d7cda102f3b797317ea704318de6366cb1ea10c14be70d8d19e",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] The decision applies to ordinary casts, continuations, stored releases, and replayed invocations.",
+          "dispositionRef": "exact-codecs"
+        },
+        {
+          "sourceLines": [48, 48],
+          "sourceSha256": "f384a81fdec799cc61c39589c18c7d88401d82de52e91ff59ac245fe09a0e59e",
+          "classification": "irreducible-judgment",
+          "concept": "**User stories**: 9-14, 20, 21",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [52, 54],
+          "sourceSha256": "b67f4ff84f4ce7301192653d81baf8d5b1339af0dd747be76a7d9b22f295ca30",
+          "classification": "mechanically-enforceable",
+          "concept": "Implement the chosen restoration strategy for one scalar-effect procedure and one save-gate procedure. Replace broad nested objects with exact schemas and exercise encode, decode, restoratio",
+          "dispositionRef": "exact-codecs"
+        },
+        {
+          "sourceLines": [58, 58],
+          "sourceSha256": "f448c17bccebd89ba53cd4c3f155ac18aaee7f150f210a0c1f25a97cc3a8c82a",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Exact schemas reject malformed nested source and projection facts.",
+          "dispositionRef": "exact-codecs"
+        },
+        {
+          "sourceLines": [59, 59],
+          "sourceSha256": "0ad86b694b2df43b84ce84301778e71d7a2f32d6586a51173ae6adbb94832287",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Valid invocation values roundtrip to the canonical representation.",
+          "dispositionRef": "snapshot-determinism"
+        },
+        {
+          "sourceLines": [60, 60],
+          "sourceSha256": "b91ada516fa178b6788ca3736739553a8bf4ec5f033e5f56b30d8aa3b19aa6d2",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Source/projection mismatches are rejected as typed decode issues.",
+          "dispositionRef": "exact-codecs"
+        },
+        {
+          "sourceLines": [61, 61],
+          "sourceSha256": "81f49648b3f468a9e340a44270eceb7b748af099b0c57827dc721d33d0d1c06b",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Decoded values require no unsafe cast before resolution.",
+          "dispositionRef": "exact-codecs"
+        },
+        {
+          "sourceLines": [62, 62],
+          "sourceSha256": "fb4609a7f050a94af9f3b2d6d11eb3af99d692aa5710d39785b965b9c2e08f98",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Existing replay and focused parity behavior is unchanged.",
+          "dispositionRef": "active-parents"
+        },
+        {
+          "sourceLines": [68, 68],
+          "sourceSha256": "92f39b303209caa72137a65a2c25cf39b215b1e23425ec201f3eda7681c7f9d6",
+          "classification": "irreducible-judgment",
+          "concept": "**User stories**: 9-14, 21",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [72, 74],
+          "sourceSha256": "a9ca198765e4e1991d8bffde8c0e9f6442eb01a98910ea8508ac48d5509e002b",
+          "classification": "mechanically-enforceable",
+          "concept": "Add reusable property-based test support for valid procedure-owned invocation values and deliberately inconsistent variants. Generators encode valid domain constraints directly and shrink fa",
+          "dispositionRef": "codec-properties"
+        },
+        {
+          "sourceLines": [78, 78],
+          "sourceSha256": "2418c93b2f5414cc5194c1a8ca7d9eda4d93c99203df671d8ea61a4ba5d9ecc0",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] The valid roundtrip property covers both pilot procedure families.",
+          "dispositionRef": "codec-properties"
+        },
+        {
+          "sourceLines": [79, 80],
+          "sourceSha256": "73120dad867daa8f67a19202a380cc59c5d4a0c1be41144fbe4eea3ae9dda8f7",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] An independent mismatch transformation breaks one source/projection relationship at a time and is always rejected.",
+          "dispositionRef": "codec-properties"
+        },
+        {
+          "sourceLines": [81, 81],
+          "sourceSha256": "7975bfab2d7ad140fefd241234545556f1e95c4148c937343cd1cbbc34ce43c0",
+          "classification": "irreducible-judgment",
+          "concept": "- [ ] Generators do not use broad values plus high-rejection assumptions.",
+          "dispositionRef": "domain-choice"
+        },
+        {
+          "sourceLines": [82, 82],
+          "sourceSha256": "ea0787e88d4d19eb2e53788a0e09708f1e3687d52295447e85be9bd9bcde8e6b",
+          "classification": "irreducible-judgment",
+          "concept": "- [ ] Tests do not reimplement the projection algorithm as an oracle.",
+          "dispositionRef": "domain-choice"
+        },
+        {
+          "sourceLines": [83, 83],
+          "sourceSha256": "e52173ad20797098a685d37d0f06989c9f406e7ef368a477c44713bb9b040798",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Shrunk failures identify the violated procedure invariant.",
+          "dispositionRef": "codec-properties"
+        },
+        {
+          "sourceLines": [89, 89],
+          "sourceSha256": "4fd30c349e19d80d147eda82c9c0193bb305dce60be1796b3a0da0f534d8564c",
+          "classification": "irreducible-judgment",
+          "concept": "**User stories**: 9-14, 20-22",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [93, 95],
+          "sourceSha256": "c7f27c2c1c22c141bc21c562de9cbd72f7c0e3dbf8e4c4ad74aa1d0258d13004",
+          "classification": "irreducible-judgment",
+          "concept": "Migrate activation, ongoing-effect, attack, save-gate, restoration, and reaction invocation codecs in family waves. Each wave replaces broad schemas and removes the corresponding schema-to-t",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [99, 99],
+          "sourceSha256": "da5c225cf35a349d68d99375f61c39ad2834fe9a9909c481739bd659089b8e6e",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Every migrated codec establishes the complete invocation type it returns.",
+          "dispositionRef": "exact-codecs"
+        },
+        {
+          "sourceLines": [100, 101],
+          "sourceSha256": "a0d339aa00c89a2e1a202265948c94d5ac5c4e2ab49f6927b19104d5f8a12417",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Every duplicated source/projection relationship is either eliminated or checked at decode.",
+          "dispositionRef": "exact-codecs"
+        },
+        {
+          "sourceLines": [102, 102],
+          "sourceSha256": "d4f0d540fd0a6a94f7c689a192ca3de94350699664fe112832563e9c430203a9",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Typed decode issues preserve enough locality for caller diagnostics.",
+          "dispositionRef": "exact-codecs"
+        },
+        {
+          "sourceLines": [103, 103],
+          "sourceSha256": "42275ee1b26de6df0633ce26c98caca731e9cd981a3836bea145829e9225e732",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Roundtrip and mismatch properties cover each reusable codec shape.",
+          "dispositionRef": "codec-properties"
+        },
+        {
+          "sourceLines": [104, 104],
+          "sourceSha256": "72b061818e16f4a4e72f54082a8668e34497fd93a87da2a1a549d7a791329e57",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Each wave remains independently restoring and resolving snapshots.",
+          "dispositionRef": "snapshot-determinism"
+        },
+        {
+          "sourceLines": [110, 110],
+          "sourceSha256": "4fd30c349e19d80d147eda82c9c0193bb305dce60be1796b3a0da0f534d8564c",
+          "classification": "irreducible-judgment",
+          "concept": "**User stories**: 9-14, 20-22",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [114, 116],
+          "sourceSha256": "3ade5355d73473171f4dc2f4c0eb54bf9e37cf4884e12c3a93250ad882284a6c",
+          "classification": "mechanically-enforceable",
+          "concept": "Migrate stored spell releases, interrupt continuations, multi-stage procedures, spawned or persistent effects, and other invocation shapes whose serialized lifetime extends beyond one ordina",
+          "dispositionRef": "exact-codecs"
+        },
+        {
+          "sourceLines": [120, 120],
+          "sourceSha256": "b54dacec76b56f9b4d1b72d8d84be3df1791a0ba87a0e421eaf4e03a1f1d3f56",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Long-lived invocation forms obey the chosen consistency strategy.",
+          "dispositionRef": "snapshot-determinism"
+        },
+        {
+          "sourceLines": [121, 121],
+          "sourceSha256": "00d03c5f480a2deb1c5397807174e4abaf5762a5d102cfad45e4ba9f2e5c7a18",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Nested continuation and stored-release codecs are exact.",
+          "dispositionRef": "exact-codecs"
+        },
+        {
+          "sourceLines": [122, 123],
+          "sourceSha256": "e7e3f27961b2278804052c81b262e0ca0b92f63c2e3e30b6b6f39b788bfa1940",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Restoration failures remain typed and do not partially mutate battle state.",
+          "dispositionRef": "exact-codecs"
+        },
+        {
+          "sourceLines": [124, 124],
+          "sourceSha256": "7fe565afc1f826932ca2e058b1d1b4f8a9d4d1693add4b8ffc455806603d761f",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Snapshot and continuation roundtrips preserve stable addressing.",
+          "dispositionRef": "snapshot-determinism"
+        },
+        {
+          "sourceLines": [125, 125],
+          "sourceSha256": "d4b89a83b05571cb9cfb32d48b0711522b729261cbcf9e404c90a2027d5c330b",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Affected focused replay and MBT witnesses pass.",
+          "dispositionRef": "active-parents"
+        },
+        {
+          "sourceLines": [131, 131],
+          "sourceSha256": "209baac465600c0b04e341d6491ea956688220e690c75ece72f479eb3035feb2",
+          "classification": "irreducible-judgment",
+          "concept": "**User stories**: 9-14, 22",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [135, 137],
+          "sourceSha256": "b3c6a97dac18901f835748d706a26193a02abcc409cd13798877665fd3bdf230",
+          "classification": "mechanically-enforceable",
+          "concept": "Remove the general runtime object escape hatch from supported invocation codec composition and delete obsolete global casts after every registered procedure has an exact restoration contract",
+          "dispositionRef": "exact-codecs"
+        },
+        {
+          "sourceLines": [141, 141],
+          "sourceSha256": "d1632f64c9756a924d347fd5540674d1bcb800b5870a38f5c5ddbb34b1262fc4",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] No supported invocation branch depends on an unrestricted object schema.",
+          "dispositionRef": "exact-codecs"
+        },
+        {
+          "sourceLines": [142, 142],
+          "sourceSha256": "5827722ed488234ad88763c7af811b36d8c369a7178117a92b2a124ced85a173",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] No global helper casts a structurally wider schema to an invocation type.",
+          "dispositionRef": "exact-codecs"
+        },
+        {
+          "sourceLines": [143, 144],
+          "sourceSha256": "7a9e5b2436bcd6fcf870c459dd914394a78e1913a1678447fad502f85c887aae",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Every registered procedure has an exact codec owned with its invocation type.",
+          "dispositionRef": "exact-codecs"
+        },
+        {
+          "sourceLines": [145, 145],
+          "sourceSha256": "dcdb3609d1e3ed205ebc945dfe583ee19e3f5f2031487dde733c167d1280d00a",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Malformed and contradictory corpus tests fail at decode.",
+          "dispositionRef": "exact-codecs"
+        },
+        {
+          "sourceLines": [146, 146],
+          "sourceSha256": "dacc46ad7a1f46cea2646fdc654669f87b343ae4b48b8e63d6ccaf35563a6bf2",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Existing valid snapshots and runtime outcomes remain supported.",
+          "dispositionRef": "active-parents"
+        },
+        {
+          "sourceLines": [150, 151],
+          "sourceSha256": "abf9c608c2d5d1b452f2aec234386f4016783e753351c25f0cb1c1b1ed3117ad",
+          "classification": "irreducible-judgment",
+          "concept": "- [ ] Read the relevant local SRD passages and `UBIQUITOUS_LANGUAGE.md` terms for each pilot and migration family before encoding procedure invariants.",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [152, 153],
+          "sourceSha256": "0dce106df1e374d0f1928d2e7f3f16519fb38464f10a70676b6473fd0e95e4d0",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Confirm codecs preserve the same modeled rules and existing assumptions; serialization changes do not become new semantic authority.",
+          "dispositionRef": "active-parents"
+        },
+        {
+          "sourceLines": [154, 155],
+          "sourceSha256": "7b4a9fc2fccdcb5f8ca80efd18aa0972ff74037992d0478dd695b23777ba212e",
+          "classification": "irreducible-judgment",
+          "concept": "- [ ] Run exact codec examples, property-based roundtrip and mismatch tests, restoration tests, and battle-runtime typecheck for every wave.",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [156, 156],
+          "sourceSha256": "12ab87c70964b3da8f85c4684d43c080262c8ca4b9f9b1dadfc6b3b60ff41db2",
+          "classification": "irreducible-judgment",
+          "concept": "- [ ] Run affected focused MBT only after a complete codec family is migrated.",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [157, 160],
+          "sourceSha256": "bada5e86314be271b8c3b13364566d1f32b1069957872e0e819b0a040b7fc964",
+          "classification": "irreducible-judgment",
+          "concept": "- [ ] Run RAW, ubiquitous-language/domain, architecture/connascence, and code-review passes after implementation. Fix every reasonable finding and repeat until no reasonable findings remain;",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [161, 161],
+          "sourceSha256": "6ccf1e60b04bf1725059fde462de1deb151dcf980ab38836ccdaa6c1427f6389",
+          "classification": "irreducible-judgment",
+          "concept": "- [ ] Document any rejected review note with a concrete reason.",
+          "dispositionRef": "procedure"
+        }
+      ]
+    },
+    {
+      "path": "plans/SURFACE_BATTLE_FUNCTIONAL_ARCHITECTURE_PHASE_3_PROFILE_COMPOSITION.md",
+      "bytes": 5938,
+      "sha256": "be0ebc9e2465fe2de4aa9447a65e342e830894b29c394a799cb8052591fae02e",
+      "lineCount": 150,
+      "claims": [
+        {
+          "sourceLines": [3, 3],
+          "sourceSha256": "9feb64026f12cae0be23833e785c6ecda9bbb8548d9b4d4c3a566554583f6e93",
+          "classification": "irreducible-judgment",
+          "concept": "> Source PRD: [Surface-to-Battle Functional Architecture Deepening](./PRD_SURFACE_BATTLE_FUNCTIONAL_ARCHITECTURE.md)",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [5, 5],
+          "sourceSha256": "f3fc11d72f858476895ed2d3f7e808c85938556e759194d9333655d8ef1f9b2a",
+          "classification": "irreducible-judgment",
+          "concept": "Status: proposed",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [9, 10],
+          "sourceSha256": "8b44a8c2c7d7babcb594e73c23692bec26850c762328bfd5bb38ba2e20b0e69f",
+          "classification": "irreducible-judgment",
+          "concept": "- **Prerequisite**: representative Phase 1 support readers establish the target procedure-profile shape before broad ownership migration begins.",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [11, 12],
+          "sourceSha256": "62394e06e499f9dec0f443b2e9663900ea3aed3a1e349e8b71d87b88066944aa",
+          "classification": "mechanically-enforceable",
+          "concept": "- **Ownership**: one Spell Procedure Profile is the deep module for one runtime procedure family.",
+          "dispositionRef": "composition"
+        },
+        {
+          "sourceLines": [13, 14],
+          "sourceSha256": "cbf94278e1de9b2a6a696a801101e0a9814376f7597996b8e41fcbf2afeae454",
+          "classification": "mechanically-enforceable",
+          "concept": "- **Composition**: one immutable registered set is the source of procedure membership for discovery, codecs, dispatch, and classifications.",
+          "dispositionRef": "composition"
+        },
+        {
+          "sourceLines": [15, 16],
+          "sourceSha256": "4fb0f73385c283f3ba2f55c5295f65dec303a083bd2ef5862f5ead0dd503b3b3",
+          "classification": "mechanically-enforceable",
+          "concept": "- **Dependency direction**: shared battle vocabulary is placed in acyclic leaf modules; profiles do not import a monolithic aggregator that imports them.",
+          "dispositionRef": "acyclic-init"
+        },
+        {
+          "sourceLines": [17, 18],
+          "sourceSha256": "aae0a1706e396fbc6b3c0214214d8190413f9b772a5cef0fb94bf4e5e0d35a75",
+          "classification": "mechanically-enforceable",
+          "concept": "- **Derivation**: global unions and tables derive from registered profile-owned definitions rather than parallel handwritten membership.",
+          "dispositionRef": "composition"
+        },
+        {
+          "sourceLines": [19, 20],
+          "sourceSha256": "4d8594409ae962b0e739fb38758c46e268938212f120c2af8d68cdc0b9f86a3a",
+          "classification": "mechanically-enforceable",
+          "concept": "- **Behavior**: composition changes preserve current supported procedures and observable reducer semantics.",
+          "dispositionRef": "active-parents"
+        },
+        {
+          "sourceLines": [26, 26],
+          "sourceSha256": "c18d9c8f40d45f8ad0200f44d727c9e5c2da74d92b2e9e781e60f3e6ec39d7f8",
+          "classification": "irreducible-judgment",
+          "concept": "**User stories**: 5-8, 20-22",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [30, 34],
+          "sourceSha256": "6bf2eb72a3d9790809364137d171d9715fbe2050fde0b59397f801bd2ea39ceb",
+          "classification": "mechanically-enforceable",
+          "concept": "Move one representative procedure's narrowed facts, invocation representation, codec, discovery, classifications, and resolution behind its profile module. Route global discovery, codec comp",
+          "dispositionRef": "composition"
+        },
+        {
+          "sourceLines": [38, 38],
+          "sourceSha256": "57c4ce138a111aaff9264e951d1432e4e68e319df598525cf2444aa334ab7ba2",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] The pilot profile owns its complete procedure representation and behavior.",
+          "dispositionRef": "composition"
+        },
+        {
+          "sourceLines": [39, 39],
+          "sourceSha256": "b542d799cebc7411238694fd344ffa1c34566d62e7b6a9b9403064d3e4ed5058",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Global callers do not hand-code a second membership entry for the pilot.",
+          "dispositionRef": "composition"
+        },
+        {
+          "sourceLines": [40, 41],
+          "sourceSha256": "c608ba864f42adabc23e841780c8de4a207104d8febc0b4501a7857fae032c4b",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] The pilot participates in discovery, codec decode, dispatch, and classification through registered composition.",
+          "dispositionRef": "composition"
+        },
+        {
+          "sourceLines": [42, 43],
+          "sourceSha256": "a871017c7f93468ec729c4f9681d62680a0d6de4d4dc641252d32a07f9fb6bd2",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Removing the pilot profile from the registered set fails a contract test or compile-time completeness check.",
+          "dispositionRef": "composition"
+        },
+        {
+          "sourceLines": [44, 44],
+          "sourceSha256": "cb3c159219d557786ba486d2f3a072a37c8204ad39fb69196d4323b97b8ef0fc",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Existing pilot behavior and focused parity witnesses are unchanged.",
+          "dispositionRef": "active-parents"
+        },
+        {
+          "sourceLines": [50, 50],
+          "sourceSha256": "fbf5ce199d79ee874171c78fbbaaf5f44cb30ba910366dd7d6809e8fd97902f0",
+          "classification": "irreducible-judgment",
+          "concept": "**User stories**: 5, 7, 8, 22",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [54, 57],
+          "sourceSha256": "dd0d87900a23b241b3689db42b730e8b44e84ed35c71e3cc5998ed5070f8312a",
+          "classification": "irreducible-judgment",
+          "concept": "Extract the smallest stable battle vocabulary needed by profiles into acyclic leaf modules. Move policy derived from all registered procedures upward into the composition owner. Prove that t",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [61, 62],
+          "sourceSha256": "609052c7487bdcec94a822f202e923ce74e540303de8938937855b7e52c1a493",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Pilot profiles depend only on leaf vocabulary and narrower procedure collaborators.",
+          "dispositionRef": "acyclic-init"
+        },
+        {
+          "sourceLines": [63, 63],
+          "sourceSha256": "ed3bdee4bcf0d8f09f5a1552ccc2a4329917387827c5b9ab837fb528e2529cc6",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Registry-derived policy does not sit below profiles that it enumerates.",
+          "dispositionRef": "acyclic-init"
+        },
+        {
+          "sourceLines": [64, 64],
+          "sourceSha256": "49b91e2da06ebbcc4809fdfca5a6c3172e08cc7d755947c805b02e4f2a882447",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] No new adapter or duplicate runtime state is introduced.",
+          "dispositionRef": "active-parents"
+        },
+        {
+          "sourceLines": [65, 66],
+          "sourceSha256": "9f05570f4a1f75304b2873987dd715411896e9cbf404b5eeabb143b65bbac5b3",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Importing either pilot profile does not observe partially initialized composition.",
+          "dispositionRef": "acyclic-init"
+        },
+        {
+          "sourceLines": [67, 67],
+          "sourceSha256": "874f50b7026b42d8436819b9b8e0df77727eac3c079e6734951fa5246c4e7948",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Dependency tests or static checks detect a reintroduced cycle.",
+          "dispositionRef": "acyclic-init"
+        },
+        {
+          "sourceLines": [73, 73],
+          "sourceSha256": "66448fd146d6b72d89c2874c7f7481ffe152a12f898bb79d4f73b68284f090b7",
+          "classification": "irreducible-judgment",
+          "concept": "**User stories**: 6-8, 20, 22",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [77, 80],
+          "sourceSha256": "bf7d639e22c7b0e8d5904f4559eccc32109f2734be6db39269ee01ca2b7462d7",
+          "classification": "mechanically-enforceable",
+          "concept": "Make the registered procedure set drive discovery and the supported invocation codec for a representative mixed group of prepared, cantrip, reaction, and persistent-effect procedures. Preser",
+          "dispositionRef": "composition"
+        },
+        {
+          "sourceLines": [84, 85],
+          "sourceSha256": "8a75bf88cf7d4fdcbbeea326d87e543276308f27ea30e5975561c051bed16cf2",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Registered procedures participate in discovery without individual global call-site enumeration.",
+          "dispositionRef": "composition"
+        },
+        {
+          "sourceLines": [86, 86],
+          "sourceSha256": "ec43e4183daa7820f14c1f4245cf18dd3fcae0fe4dcf8d9bcb08e00b1a175557",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Invocation codec composition derives from the same registered set.",
+          "dispositionRef": "composition"
+        },
+        {
+          "sourceLines": [87, 87],
+          "sourceSha256": "92a5cc87e7a997b55566143f81efdff9f0c2cd11a56b4eeb995b439d655aad3b",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Duplicate procedure discriminators are rejected or unrepresentable.",
+          "dispositionRef": "composition"
+        },
+        {
+          "sourceLines": [88, 88],
+          "sourceSha256": "51912677b06817c63ef1912702fb25da6fc4c67a49010a95eb58f650a198d15f",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Access-family distinctions remain encoded by procedure facts and types.",
+          "dispositionRef": "composition"
+        },
+        {
+          "sourceLines": [89, 90],
+          "sourceSha256": "77fe9fd81d077b253fc04fcd756094399c08b6112ba549ad65c3bfac8853e2b1",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Contract tests cover discovery, decode, dispatch, and classification completeness.",
+          "dispositionRef": "composition"
+        },
+        {
+          "sourceLines": [96, 96],
+          "sourceSha256": "c18d9c8f40d45f8ad0200f44d727c9e5c2da74d92b2e9e781e60f3e6ec39d7f8",
+          "classification": "irreducible-judgment",
+          "concept": "**User stories**: 5-8, 20-22",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [100, 102],
+          "sourceSha256": "b80052207f20139b12639de45d73aa59145a6d87d68ca8342259314a94ca4cfe",
+          "classification": "irreducible-judgment",
+          "concept": "Move remaining invocation types and complete profile behavior in procedure-family waves. Each wave removes the corresponding central type and manual global composition entries.",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [106, 106],
+          "sourceSha256": "31a6f70727e69fe141410d4cf222c29476839bc5391ffcaaca359bab201717f5",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Every migrated procedure has one profile-owned invocation definition.",
+          "dispositionRef": "composition"
+        },
+        {
+          "sourceLines": [107, 108],
+          "sourceSha256": "6b84081d60c7afea50b66aaa304b6175a845f13f9ca40fd110e16abfc14f050f",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] No migrated membership remains duplicated in discovery or classification code.",
+          "dispositionRef": "composition"
+        },
+        {
+          "sourceLines": [109, 110],
+          "sourceSha256": "6d712ee9033907d1537dc7416be77841e74e771b8f8ee143a23d14fa4c7b2c74",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Each wave reduces central procedure ownership rather than creating forwarding modules.",
+          "dispositionRef": "composition"
+        },
+        {
+          "sourceLines": [111, 111],
+          "sourceSha256": "881cd3aeea9a3683ea035679601adf14105deff4ecc7e3c38272489a2ffd164f",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Existing runtime and replay behavior remains stable.",
+          "dispositionRef": "active-parents"
+        },
+        {
+          "sourceLines": [112, 112],
+          "sourceSha256": "f691ef67cd8f37cd12065da359dd3ad89e91b97fd456719d68b0fcb1f4bc4a52",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Each wave is independently compiling and mergeable.",
+          "dispositionRef": "active-parents"
+        },
+        {
+          "sourceLines": [118, 118],
+          "sourceSha256": "f7360d8b5bb869beb9db14c4db7702169f9ba6abf8024b52a6d8138c485762c8",
+          "classification": "irreducible-judgment",
+          "concept": "**User stories**: 6-8, 22",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [122, 124],
+          "sourceSha256": "1b635693d0b7538349eaadbf34519ff8e2cebf3e8265933e377761053d3f3d8d",
+          "classification": "mechanically-enforceable",
+          "concept": "Complete registered composition for all procedures, then remove deferred registry proxies, cycle-only schema suspension, lazy registry policy tables, central handwritten procedure membership",
+          "dispositionRef": "composition"
+        },
+        {
+          "sourceLines": [128, 128],
+          "sourceSha256": "f6c7b039f0e7d223a28e14b99696a70734ff0b9aefe63f7641ab8988dbfec35a",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] One immutable registered set owns all procedure membership.",
+          "dispositionRef": "composition"
+        },
+        {
+          "sourceLines": [129, 130],
+          "sourceSha256": "2abc3b601f8e5150e3f84d6e4a78b99c150f2faac966cb17f0883e04d3651af4",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Discovery, codec composition, dispatch, and classifications derive from that set.",
+          "dispositionRef": "composition"
+        },
+        {
+          "sourceLines": [131, 131],
+          "sourceSha256": "bfab6e4bcfdbbf425827174d11755795ecff3e24353b3f5c3c046ddda1846024",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Cycle-breaking runtime initialization tricks are absent.",
+          "dispositionRef": "acyclic-init"
+        },
+        {
+          "sourceLines": [132, 132],
+          "sourceSha256": "8c6dd4d3cffa6812b3cb348e7baf36cdedc3e89f9a85acb5c9a43879a2a592e5",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] The module graph is acyclic across profiles and composition.",
+          "dispositionRef": "acyclic-init"
+        },
+        {
+          "sourceLines": [133, 133],
+          "sourceSha256": "2c6c3bbae1ca15c5418fe75210c4e11761ef3220a3fa837d8d0da80492520bc1",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] A completeness contract fails loudly for missing or duplicate profiles.",
+          "dispositionRef": "composition"
+        },
+        {
+          "sourceLines": [137, 138],
+          "sourceSha256": "76d654fcfc5a0051edb99a39709e9bc0610eac3b7591c7bb689be301c3f20f21",
+          "classification": "irreducible-judgment",
+          "concept": "- [ ] Read the relevant local SRD passages and `UBIQUITOUS_LANGUAGE.md` terms for every pilot procedure before moving behavior ownership.",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [139, 140],
+          "sourceSha256": "738a9118231bd3ba33e6b98fcea0d4264ba31400ced2c01d8933415010f229f0",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Confirm composition changes preserve every procedure's existing RAW trace and do not introduce new mechanics or assumptions.",
+          "dispositionRef": "active-parents"
+        },
+        {
+          "sourceLines": [141, 142],
+          "sourceSha256": "ba505055a19726fa4bcf343e8c4de4511320c0d58fcc77112a9f141ad02db107",
+          "classification": "irreducible-judgment",
+          "concept": "- [ ] Run deterministic profile, discovery, codec, dispatch, and classification tests plus battle-runtime typecheck for every wave.",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [143, 144],
+          "sourceSha256": "138fbff099eb55dd14bd1a33569f3e33670c07df9c419c64198695aa94b7d387",
+          "classification": "irreducible-judgment",
+          "concept": "- [ ] Run dependency/cycle checks after each leaf-vocabulary or composition change.",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [145, 145],
+          "sourceSha256": "8a71706258282403a28adbf423e10b2dde580af2c5f2e3eb39d926622d4abe0c",
+          "classification": "irreducible-judgment",
+          "concept": "- [ ] Run affected focused MBT only after a complete procedure-family wave.",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [146, 149],
+          "sourceSha256": "bada5e86314be271b8c3b13364566d1f32b1069957872e0e819b0a040b7fc964",
+          "classification": "irreducible-judgment",
+          "concept": "- [ ] Run RAW, ubiquitous-language/domain, architecture/connascence, and code-review passes after implementation. Fix every reasonable finding and repeat until no reasonable findings remain;",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [150, 150],
+          "sourceSha256": "6ccf1e60b04bf1725059fde462de1deb151dcf980ab38836ccdaa6c1427f6389",
+          "classification": "irreducible-judgment",
+          "concept": "- [ ] Document any rejected review note with a concrete reason.",
+          "dispositionRef": "procedure"
+        }
+      ]
+    },
+    {
+      "path": "plans/SURFACE_BATTLE_FUNCTIONAL_ARCHITECTURE_PHASE_4_DHALL_INTEGRITY.md",
+      "bytes": 5399,
+      "sha256": "c2ceaa113c87612ae81738d5fa58aea454bcab29319bcc3ba0be76afce2342ab",
+      "lineCount": 131,
+      "claims": [
+        {
+          "sourceLines": [3, 3],
+          "sourceSha256": "9feb64026f12cae0be23833e785c6ecda9bbb8548d9b4d4c3a566554583f6e93",
+          "classification": "irreducible-judgment",
+          "concept": "> Source PRD: [Surface-to-Battle Functional Architecture Deepening](./PRD_SURFACE_BATTLE_FUNCTIONAL_ARCHITECTURE.md)",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [5, 5],
+          "sourceSha256": "f3fc11d72f858476895ed2d3f7e808c85938556e759194d9333655d8ef1f9b2a",
+          "classification": "irreducible-judgment",
+          "concept": "Status: proposed",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [9, 10],
+          "sourceSha256": "27f604fe592752ea2c5531e5d65aabf8791b3e072ca98c2b3e57354d1f3b2654",
+          "classification": "restates-code",
+          "concept": "- **Source**: Dhall is canonical authored content. JSON is generated runtime input and is never independently maintained.",
+          "dispositionRef": "publication-current"
+        },
+        {
+          "sourceLines": [11, 11],
+          "sourceSha256": "cc72367623167ed5375972db227a3efd95c0877498cf25470d6a5257d04ea0ef",
+          "classification": "restates-code",
+          "concept": "- **Domain parser**: Effect Schema is the authoritative Surface parser.",
+          "dispositionRef": "publication-current"
+        },
+        {
+          "sourceLines": [12, 13],
+          "sourceSha256": "5e41a0c972aaeb9d459b47b47b5f5f235cb123f2da088b47bd6864055acb9c29",
+          "classification": "restates-code",
+          "concept": "- **Collection ownership**: verification is collection-aware and preserves provenance and licensing seams.",
+          "dispositionRef": "publication-current"
+        },
+        {
+          "sourceLines": [14, 15],
+          "sourceSha256": "10bfb93944d609d4c60181a0c29c0c56a13459b84cd53a6442897790055eb48c",
+          "classification": "restates-code",
+          "concept": "- **Completeness**: every shipped authored record participates; a filename prefix is not a substitute for collection membership.",
+          "dispositionRef": "publication-current"
+        },
+        {
+          "sourceLines": [16, 17],
+          "sourceSha256": "43fe82f0b2fb299f78d857ad1a7c03e0a8a8d3fd80396e9faa4faa6d54810426",
+          "classification": "restates-code",
+          "concept": "- **Diagnostics**: compilation, artifact comparison, Surface decode, identity, reference, and provenance failures remain distinguishable.",
+          "dispositionRef": "publication-current"
+        },
+        {
+          "sourceLines": [18, 20],
+          "sourceSha256": "1f6a4f227d723b6117960558bf736092b99680e897798cc469125d2325c40dd4",
+          "classification": "irreducible-judgment",
+          "concept": "- **Dhall modeling**: the repo does not create a second complete handwritten schema. Shared Dhall helpers are generated or deliberately limited authoring conveniences.",
+          "dispositionRef": "domain-choice"
+        },
+        {
+          "sourceLines": [21, 22],
+          "sourceSha256": "4407703c9e31cc7487c3db15cafccd7c67bd3f70a61102aa9d2064ca7bd6a555",
+          "classification": "irreducible-judgment",
+          "concept": "- **Independence**: this phase may land before the runtime phases because it does not depend on profile migration.",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [28, 28],
+          "sourceSha256": "7e16d980951d81369e896afc56dc9e2b26579dc4a4ba3e7b366088de2b3b8d9a",
+          "classification": "irreducible-judgment",
+          "concept": "**User stories**: 15-19, 21",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [32, 35],
+          "sourceSha256": "337a4c7c82de12847975411895498d405490365a99f77796530ad68d474164ba",
+          "classification": "restates-code",
+          "concept": "Extend authored-artifact verification through one Spell Definition, one class or feature Unit, one equipment Unit, and one Stat Block. For each record, compile Dhall, compare generated JSON,",
+          "dispositionRef": "publication-current"
+        },
+        {
+          "sourceLines": [39, 39],
+          "sourceSha256": "9e10b1371cf28e6514bb4a38e0f8e82dbf0332484321fe0e941e34e70993aa16",
+          "classification": "restates-code",
+          "concept": "- [ ] Each representative family crosses the complete authoring pipeline.",
+          "dispositionRef": "publication-current"
+        },
+        {
+          "sourceLines": [40, 41],
+          "sourceSha256": "e4ca1f582d8f779eb2a870b56063a11d4214461a43f45bb3805c2da18cc5c101",
+          "classification": "restates-code",
+          "concept": "- [ ] Stale JSON, invalid Dhall, invalid Surface shape, and wrong provenance produce distinct failures.",
+          "dispositionRef": "publication-current"
+        },
+        {
+          "sourceLines": [42, 43],
+          "sourceSha256": "ed39a81fb8dd6fcd351d3c42770646c6e84f8c9a6056e64dd5d27daee963dd23",
+          "classification": "restates-code",
+          "concept": "- [ ] Verification uses collection ownership rather than an unscoped corpus glob.",
+          "dispositionRef": "publication-current"
+        },
+        {
+          "sourceLines": [44, 44],
+          "sourceSha256": "ba0cdf51a3780518e0627253f8773c884a2ee27a061c1aaeabdda6c99ba2d568",
+          "classification": "restates-code",
+          "concept": "- [ ] Generated temporary artifacts do not modify the worktree.",
+          "dispositionRef": "publication-current"
+        },
+        {
+          "sourceLines": [45, 45],
+          "sourceSha256": "689a4ed1eb7a32f1cf67fcf842a4f84dcc171a12a69cf5dab5253ddc2828580a",
+          "classification": "restates-code",
+          "concept": "- [ ] Diagnostics name the authored record and failing stage.",
+          "dispositionRef": "publication-current"
+        },
+        {
+          "sourceLines": [51, 51],
+          "sourceSha256": "bbc54046f0bd2a01aae05d343e0a1151b4a721bb3e91bbc98a0629607b9336e1",
+          "classification": "irreducible-judgment",
+          "concept": "**User stories**: 15-19, 21, 22",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [55, 57],
+          "sourceSha256": "e9bf3f14ff26cecbaab098fff55f15054d2e7aecb089b2bc87a18ef7680b9bf1",
+          "classification": "mechanically-enforceable",
+          "concept": "Make authored-source and generated-artifact pairing exhaustive within each collection. Detect missing JSON, orphaned JSON, duplicate installed identity, and authored files that are not insta",
+          "dispositionRef": "source-set"
+        },
+        {
+          "sourceLines": [61, 62],
+          "sourceSha256": "97291014624870e7a6c302ac5e4b950f81b0829e9d9a68930c2acb7b50ab887a",
+          "classification": "restates-code",
+          "concept": "- [ ] Every installed authored record has exactly one Dhall source and generated JSON artifact.",
+          "dispositionRef": "publication-current"
+        },
+        {
+          "sourceLines": [63, 63],
+          "sourceSha256": "fa2ea700c609f11b2bd7cff949d088409eec6daf1ef87dddea22e0afc6cccc6b",
+          "classification": "restates-code",
+          "concept": "- [ ] Missing and orphaned artifacts fail with distinct diagnostics.",
+          "dispositionRef": "publication-current"
+        },
+        {
+          "sourceLines": [64, 64],
+          "sourceSha256": "77e49ec8d62a39f2d8dcd28302be0685db9b1b1c171e8718454ad05942e5eeb1",
+          "classification": "restates-code",
+          "concept": "- [ ] Duplicate authored identity fails at the owning collection seam.",
+          "dispositionRef": "publication-current"
+        },
+        {
+          "sourceLines": [65, 65],
+          "sourceSha256": "60e1892917033ff26004f9ca34423255aee987212472f769962a3dc411d090e2",
+          "classification": "restates-code",
+          "concept": "- [ ] Collection provenance remains homogeneous and explicit.",
+          "dispositionRef": "publication-current"
+        },
+        {
+          "sourceLines": [66, 67],
+          "sourceSha256": "d0b94454c9ba60e894009a8787d3c22225c0e141ba6c0eae5b0eb638d68e9f97",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Existing intentional non-installed research artifacts are outside the shipped collection check.",
+          "dispositionRef": "source-set"
+        },
+        {
+          "sourceLines": [73, 73],
+          "sourceSha256": "bbc54046f0bd2a01aae05d343e0a1151b4a721bb3e91bbc98a0629607b9336e1",
+          "classification": "irreducible-judgment",
+          "concept": "**User stories**: 15-19, 21, 22",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [77, 79],
+          "sourceSha256": "94fbf5c92b794f1d209456798b2de886deb99e2810c8e9043b3b8db3f4460cb6",
+          "classification": "restates-code",
+          "concept": "Run the complete compile, compare, decode, and collection-validation pipeline for every shipped Unit and Stat Block. Repair discovered drift only in canonical Dhall source, regenerate JSON, ",
+          "dispositionRef": "publication-current"
+        },
+        {
+          "sourceLines": [83, 83],
+          "sourceSha256": "9e086c9b2ca117bf60d11c822464e1e4f67bf51912cba24270284f068c7cac1b",
+          "classification": "restates-code",
+          "concept": "- [ ] Every shipped Dhall record is compiled during the integrity check.",
+          "dispositionRef": "publication-current"
+        },
+        {
+          "sourceLines": [84, 85],
+          "sourceSha256": "e1ef516c4a122911179f6b920c442f440e740d9360436378e6ff93f3aee2819d",
+          "classification": "restates-code",
+          "concept": "- [ ] Every committed JSON artifact is byte-equivalent to canonical generation or a documented deterministic canonical comparison.",
+          "dispositionRef": "publication-current"
+        },
+        {
+          "sourceLines": [86, 86],
+          "sourceSha256": "604272968865fc4c78e0ea2b1f197475d65f7b2a5b4db4b684f654252bc45ab0",
+          "classification": "restates-code",
+          "concept": "- [ ] Every generated artifact decodes through its exact Surface record schema.",
+          "dispositionRef": "publication-current"
+        },
+        {
+          "sourceLines": [87, 88],
+          "sourceSha256": "6713efd6493d1cb46e68f19989e8ba9f4be48c7f785ae24ea2219e40cdfcce1c",
+          "classification": "restates-code",
+          "concept": "- [ ] All installed collections satisfy duplicate-reference and provenance invariants.",
+          "dispositionRef": "publication-current"
+        },
+        {
+          "sourceLines": [89, 89],
+          "sourceSha256": "064168d9b10c87d937f8030ec85f99464b15e5abaf86865e34b13eb67625f625",
+          "classification": "restates-code",
+          "concept": "- [ ] The worktree remains clean after a successful verification run.",
+          "dispositionRef": "publication-current"
+        },
+        {
+          "sourceLines": [95, 95],
+          "sourceSha256": "5b0ffab3edd78366eb68e74eb4415418462d9c4384a5dd22a51c563e514a4f65",
+          "classification": "irreducible-judgment",
+          "concept": "**User stories**: 15-19, 22",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [99, 102],
+          "sourceSha256": "34ef7ec316f179a7d8db2fc4560cf36faf375fa91c01f8f40b9bf8b5b1de95d0",
+          "classification": "restates-code",
+          "concept": "Replace the subset-only quality check with the collection-complete integrity check and document the distinct authorities: local SRD text for rules, Dhall for authored record values, generate",
+          "dispositionRef": "publication-current"
+        },
+        {
+          "sourceLines": [106, 106],
+          "sourceSha256": "86b9258abe6d892bfdd5fa1acc3ae46528f714ec15186e08905eb67b542261f8",
+          "classification": "restates-code",
+          "concept": "- [ ] The default quality lane runs whole-corpus integrity verification.",
+          "dispositionRef": "publication-current"
+        },
+        {
+          "sourceLines": [107, 108],
+          "sourceSha256": "30ba2bca58158bb5572695308ae94347d9d363e078068755a2e7a3213884d4ef",
+          "classification": "restates-code",
+          "concept": "- [ ] The previous subset-only check is removed or delegates to the complete check without maintaining a second algorithm.",
+          "dispositionRef": "publication-current"
+        },
+        {
+          "sourceLines": [109, 110],
+          "sourceSha256": "f0873ab0dbe423413d155fb329ff3e256326c9dec0136fc4d4cd2ade6b5aac08",
+          "classification": "irreducible-judgment",
+          "concept": "- [ ] Documentation names one authority for each source, artifact, schema, and collection concern.",
+          "dispositionRef": "domain-choice"
+        },
+        {
+          "sourceLines": [111, 112],
+          "sourceSha256": "7efbee5267c7b9acaef87e074def33ed68d2caaed85553e9e4386eddedfc6403",
+          "classification": "irreducible-judgment",
+          "concept": "- [ ] Shared Dhall helpers are not described as a complete independent Surface schema unless generated as such.",
+          "dispositionRef": "domain-choice"
+        },
+        {
+          "sourceLines": [113, 113],
+          "sourceSha256": "279445a1307ab736d650cf3b8f6a93bd70ff14912ca094ec761a0db5aecc9666",
+          "classification": "restates-code",
+          "concept": "- [ ] A newly installed authored record cannot bypass the integrity lane.",
+          "dispositionRef": "publication-current"
+        },
+        {
+          "sourceLines": [117, 119],
+          "sourceSha256": "f5e0421f05dfc916914d6a46803a1bb5183d2a1bc7ea3e3863fe8c5008311176",
+          "classification": "irreducible-judgment",
+          "concept": "- [ ] Read the local SRD provenance passages relevant to any record repaired after the first whole-corpus run and check terminology against `UBIQUITOUS_LANGUAGE.md`.",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [120, 121],
+          "sourceSha256": "60cff09e19c18ee437f99df4e572a4c94e2ae5a663ff201bf034ff8fa62ccdae",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Confirm every repaired authored record still traces to its specific local SRD source and no mechanics or assumptions changed during regeneration.",
+          "dispositionRef": "active-parents"
+        },
+        {
+          "sourceLines": [122, 123],
+          "sourceSha256": "d17ea1c8bc2bc0a2bac062bd81fcbcc6146b6a75880102e585b679984b06a2c9",
+          "classification": "mechanically-enforceable",
+          "concept": "- [ ] Run the whole-corpus integrity check twice and confirm the second run is idempotent and leaves the worktree clean.",
+          "dispositionRef": "double-check"
+        },
+        {
+          "sourceLines": [124, 124],
+          "sourceSha256": "5bd95c6e97e4bb9312710645954dd86ce380dbf7c9f2e2d788cd167e699a3743",
+          "classification": "restates-code",
+          "concept": "- [ ] Run Surface typecheck and deterministic catalog/reader tests.",
+          "dispositionRef": "publication-current"
+        },
+        {
+          "sourceLines": [125, 126],
+          "sourceSha256": "d44a9ab989716719984353901858b64b2b904746f7f243abbb9e90fdacf91e9b",
+          "classification": "irreducible-judgment",
+          "concept": "- [ ] Do not run battle MBT for artifact discovery or regeneration; this phase changes no reducer procedure.",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [127, 130],
+          "sourceSha256": "21dfb7b16cbb8043e47bf00a575195cb1f678be07ca51ec630ccfdff2fd550da",
+          "classification": "irreducible-judgment",
+          "concept": "- [ ] Run RAW, ubiquitous-language/domain, architecture/connascence, and code-review passes after implementation. Fix every reasonable finding and repeat until no reasonable findings remain;",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [131, 131],
+          "sourceSha256": "6ccf1e60b04bf1725059fde462de1deb151dcf980ab38836ccdaa6c1427f6389",
+          "classification": "irreducible-judgment",
+          "concept": "- [ ] Document any rejected review note with a concrete reason.",
+          "dispositionRef": "procedure"
+        }
+      ]
+    }
+  ],
+  "dispositions": {
+    "procedure": {
+      "description": "Retire duplicated proposal scheduling, story routing, estimates, review ritual and migration-wave instructions under C. Existing task acceptance, user/host verification rules and independently accepted contracts remain unchanged.",
+      "adoption": "procedure in a proposed program, not a new standing gate",
+      "evidenceStatus": "editorial retirement, not implementation",
+      "owners": [
+        "packages/battle-runtime/README.md",
+        "packages/surface/README.md"
+      ]
+    },
+    "domain-choice": {
+      "description": "Remove duplicate representation/ownership rationale and optional architectural choices. Existing Surface, authored Unit, execution, presentation, RAW and canonical-format boundaries retain their existing owners; removing this proposal does not waive them.",
+      "adoption": "proposal choice or duplicated existing domain authority",
+      "evidenceStatus": "not a new mechanical guarantee or context-benefit finding",
+      "owners": [
+        "CONTEXT-MAP.md",
+        "UBIQUITOUS_LANGUAGE.md",
+        "packages/battle-runtime/README.md",
+        "packages/surface/README.md"
+      ]
+    },
+    "snapshot": {
+      "description": "Delete dated code-gap/implementation observations. Current typed APIs, registry and publication owners supersede the old snapshot; this is not endorsement of every historical absence claim.",
+      "adoption": "historical description",
+      "evidenceStatus": "current owner inspected; individual old snapshot may be superseded or only partly addressed",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/profile.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-mechanics-admission.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/admission-registry.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-profiles-admission-result.test.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/admission-registry-result.test.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/support-profile-ownership-boundaries.test.ts",
+        "packages/battle-runtime/src/gh227-admission-codec-projections.test.ts",
+        "scripts/check-surface-content-json-sync.ts",
+        "scripts/surface-content-peer-discovery.ts",
+        "scripts/check-surface-content-json-sync.test.ts",
+        "scripts/check-srd-stat-block-catalog.test.ts",
+        "scripts/srd-unit-aggregate.ts",
+        "scripts/srd-stat-block-aggregate.ts",
+        "packages/surface/src/surface/schema.ts",
+        "packages/surface/src/surface/stat-block-catalog.ts",
+        "packages/surface/src/mushroom-publication.ts",
+        "scripts/quality-milestone-plan.cjs",
+        "package.json"
+      ]
+    },
+    "admission-current": {
+      "description": "Delete the existing static/contextual admission result contract restatement. The typed result distinguishes rejected/notBattleOwned/admitted, including admitted with no contextual invocation, and current profile tests reject unrelated/near-miss mechanics.",
+      "adoption": "active existing API contract",
+      "evidenceStatus": "54 fresh passing tests in four files; compiler-owned result/facts signatures inspected",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/profile.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-mechanics-admission.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/admission-registry.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-profiles-admission-result.test.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/admission-registry-result.test.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/support-profile-ownership-boundaries.test.ts",
+        "packages/battle-runtime/src/gh227-admission-codec-projections.test.ts"
+      ],
+      "limits": "Finite current API and tested shapes. This does not prove universal parse-once, every structural assumption or all profiles."
+    },
+    "publication-current": {
+      "description": "Delete the existing Dhall/JSON/Surface pipeline, paired-artifact diagnostics and quality wiring restatement. Public check compiles canonical peers to temporary outputs, compares exact bytes and strictly decodes; existing aggregate/catalog gates own membership, identity and provenance.",
+      "adoption": "active existing CI/publication contract",
+      "evidenceStatus": "completed historical CI:70 tests/7 files;969 Dhall sources and969 JSON peers synchronized; owning inputs unchanged",
+      "owners": [
+        "scripts/check-surface-content-json-sync.ts",
+        "scripts/surface-content-peer-discovery.ts",
+        "scripts/check-surface-content-json-sync.test.ts",
+        "scripts/check-srd-stat-block-catalog.test.ts",
+        "scripts/srd-unit-aggregate.ts",
+        "scripts/srd-stat-block-aggregate.ts",
+        "packages/surface/src/surface/schema.ts",
+        "packages/surface/src/surface/stat-block-catalog.ts",
+        "packages/surface/src/mushroom-publication.ts",
+        "scripts/quality-milestone-plan.cjs",
+        "package.json"
+      ],
+      "limits": "Canonical content discovery and separately owned current collections, not arbitrary future collections or a RAW semantic proof. No second local whole-corpus run is claimed."
+    },
+    "support-once": {
+      "predicate": "Each registered procedure parses structural support once and passes complete narrowed facts to discovery/resolution without rereading broad Surface mechanics.",
+      "description": "Keep this mechanically testable proposal predicate once here; current typed admission and54 tests establish only bounded pieces. Remove duplicated proposed migration instructions, without declaring this predicate delivered or cancelled.",
+      "adoption": "proposal-only in inspected program sources; generic active parent requirements remain at existing root/package owners",
+      "evidenceStatus": "partial evidence; global parse count and complete-facts coverage unestablished",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/profile.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-mechanics-admission.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/admission-registry.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-profiles-admission-result.test.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/admission-registry-result.test.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/support-profile-ownership-boundaries.test.ts",
+        "packages/battle-runtime/src/gh227-admission-codec-projections.test.ts"
+      ],
+      "closed": false
+    },
+    "composition": {
+      "predicate": "Every registered procedure owns its representation and participates in discovery, codec, dispatch and classification through one complete nonduplicated registration.",
+      "description": "Retain one observable proposal predicate in this audit crosswalk; existing registry views are evidence of partial progress, not a completeness proof.",
+      "adoption": "proposal-only full-program target; current registry APIs remain active",
+      "evidenceStatus": "partial implementation; all-profile completeness and removal/duplicate controls unestablished in this batch",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/execution-registry.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/execution-composition.ts",
+        "packages/battle-runtime/src/character-execution.ts"
+      ],
+      "closed": false
+    },
+    "acyclic-init": {
+      "predicate": "Profiles and composition form an acyclic graph and require no deferred registry construction, cycle-only suspension or partially initialized module observations.",
+      "description": "Mechanically enforceable, demonstrably not delivered at the inspected boundary. Preserve the target once here, not as agent migration instructions or a claim of implementation.",
+      "adoption": "proposal-only in inspected sources; no independently adopted no-deferral contract found",
+      "evidenceStatus": "counterevidence: execution-composition.ts intentionally retains deferred construction; later159fb92d9#206 records that design",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/execution-composition.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts"
+      ],
+      "closed": false,
+      "historyEvidence": {
+        "commit": "159fb92d97a305fb850776c90375a4c4a82f8003",
+        "date": "2026-07-21",
+        "subject": "refactor: split spell admission and execution registries (#206)",
+        "inspection": "git show at this later commit and current source both explicitly retain intentional deferred construction. This does not establish a permanent requirement to retain it."
+      }
+    },
+    "exact-codecs": {
+      "predicate": "All registered invocation and continuation codecs reject malformed or contradictory source/projection facts, establish their exact return type and reject atomically.",
+      "description": "Keep the proposal acceptance predicate once here. Ordinary schema results and narrow BattleHole/access/resource rejection examples do not establish every-profile invocation consistency.",
+      "adoption": "proposal-only global target; existing narrower public wire/schema contracts remain active and unchanged",
+      "evidenceStatus": "global coverage unestablished, not asserted false merely because evidence is missing",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/battle-codecs.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-execution-facts-codec.ts",
+        "packages/battle-runtime/src/procedure-execution/spell-invocation-codecs.ts",
+        "packages/battle-runtime/src/battle-runtime-spell-riders-invocation-and-codecs.test.ts"
+      ],
+      "closed": false
+    },
+    "snapshot-determinism": {
+      "predicate": "Invocation, continuation and stored-release snapshots restore the same execution facts under later catalog changes and preserve stable addressing.",
+      "description": "Keep the observable proposal predicate once here; selecting a restoration strategy is separate judgment. No new serialized format, compatibility reader or migration is introduced.",
+      "adoption": "proposal-only all-shape guarantee in inspected program; canonical persisted-format authority remains active",
+      "evidenceStatus": "catalog-change determinism across all shapes unestablished",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/battle-codecs.ts",
+        "packages/battle-runtime/src/gh227-battle-codecs.property.test.ts",
+        "packages/battle-runtime/src/battle-reducer/battle-snapshot.ts"
+      ],
+      "closed": false
+    },
+    "codec-properties": {
+      "predicate": "Valid generators for each codec family round-trip; independently broken source/projection relations are rejected and shrink to the violated invariant.",
+      "description": "Keep the mechanically checkable proposal criterion once here. Existing codec properties and admission projection helper tests are not all-family contradiction coverage.",
+      "adoption": "proposal-only full-program testing target",
+      "evidenceStatus": "all-family coverage unestablished;54 fresh admission tests are not codec-property qualification",
+      "owners": [
+        "packages/battle-runtime/src/gh227-battle-codecs.property.test.ts",
+        "packages/battle-runtime/src/gh227-admission-codec-projections.test.ts"
+      ],
+      "closed": false
+    },
+    "source-set": {
+      "predicate": "Collection membership, paired sources and explicitly classified noninstalled research determine the intended integrity scope without filename-based collection inference.",
+      "description": "Current gate validates canonical direct content peers and collection aggregates. The proposed exclusion/classification of arbitrary noninstalled research in that namespace is not declared implemented.",
+      "adoption": "proposal-only broader source-set policy; current publication discovery remains active",
+      "evidenceStatus": "current pipeline qualified; broader proposed classification/exclusion coverage unestablished",
+      "owners": [
+        "scripts/surface-content-peer-discovery.ts",
+        "scripts/check-surface-content-json-sync.ts",
+        "scripts/srd-unit-aggregate.ts",
+        "scripts/srd-stat-block-aggregate.ts"
+      ],
+      "closed": false
+    },
+    "double-check": {
+      "predicate": "After an actual authored repair, two successive integrity checks are idempotent and leave the worktree clean.",
+      "description": "Retain the unexecuted proposed repair-wave criterion once here. No authored repair occurs in this batch; no second whole-corpus run or permanent double-run gate is added.",
+      "adoption": "proposal-only repair-wave procedure, not a standing CI stage",
+      "evidenceStatus": "exact two-successive-run protocol not exercised in this batch",
+      "owners": [
+        "scripts/check-surface-content-json-sync.ts",
+        "packages/surface/README.md"
+      ],
+      "closed": false
+    },
+    "active-parents": {
+      "description": "These finite proposal passages overlap broader active requirements for RAW/provenance fidelity, authored-identity boundaries, behavior preservation and required acceptance gates. Their existing owning contracts remain; this source removal does not waive them or newly prove them.",
+      "adoption": "active independent parent remains at existing owner",
+      "evidenceStatus": "broader enforcement remains open; no new implementation or all-profile parity claim",
+      "owners": [
+        "CLAUDE.md",
+        "ASSUMPTIONS.md",
+        "packages/battle-runtime/README.md",
+        "docs/mushroom-playbook/AUTHORING.md",
+        "scripts/instruction-audit/root-residual-dispositions.json"
+      ],
+      "closed": false
+    }
+  },
+  "verification": {
+    "freshRuntime": {
+      "command": "pnpm --filter @dnd/battle-runtime test src/battle-reducer/spells-profiles-admission-result.test.ts src/battle-reducer/spell-procedure-profiles/admission-registry-result.test.ts src/battle-reducer/spell-procedure-profiles/support-profile-ownership-boundaries.test.ts src/gh227-admission-codec-projections.test.ts --testTimeout 300000",
+      "revision": "198036a2dcd32e50adc4e23131ed576c28e1bd89",
+      "result": "4 files,54 tests passed",
+      "durationSeconds": 35.05,
+      "importSeconds": 34.24,
+      "testSeconds": 0.502,
+      "limit": "Admission/ownership and projection helper tests, not codec contradiction or all-profile coverage. One unpaired observation, not a performance comparison."
+    },
+    "reusedPublication": {
+      "revision": "f49565504a509e80aa77500e677ca6f055464365",
+      "qualityRun": 47613971649,
+      "url": "https://github.com/dearlordylord/5e-quint/actions/runs/47613971649",
+      "selfTestResult": "70 tests in7files passed",
+      "selfTestStageSeconds": 54.648,
+      "publicationResult": "969 canonical Dhall sources and969 JSON peers decoded and synchronized;497 SRD Unit aggregate records;330 Stat Block source occurrences/identities",
+      "publicationStageSeconds": 50.998,
+      "logSha256": "d58ffde2618779d1cf2cb9f9e26bc1a6919b5c25250191f3a116a724f5545340",
+      "qualification": "Actual completed stage logs inspected, not inferred from a green workflow icon. Surface/content/checker/schema inputs and dependencies unchanged between that revision and candidate. No local repeat or exact two-successive-run idempotence protocol claimed.",
+      "allChangedPaths": [
+        "CLAUDE.md",
+        "eslint.config.mjs",
+        "packages/shared-algebras/proofs/rule-core/unit-feature-quickened-action-spell-procedure-support-core-examples.qnt",
+        "plans/unit-profile-coverage/L3MMETA-06_QUICKENED_REMAINING_ACTION_SPELLS_SURVEY.md",
+        "plans/unit-profile-coverage/L3_FOLLOWUP_GLYPH_STORED_HOSTILE_CREATURE_SUMMON_LIFECYCLE_RESEARCH.md",
+        "plans/unit-profile-coverage/L3_FOLLOWUP_GLYPH_STORED_HOSTILE_SUMMON_PLACEMENT_RESEARCH.md",
+        "plans/unit-profile-coverage/L3_FOLLOWUP_GLYPH_STORED_REMAINING_CONCENTRATION_RESEARCH.md",
+        "scripts/eslint-rules/switch-defaults-existing.json",
+        "scripts/eslint-rules/switch-defaults.mjs",
+        "scripts/eslint-rules/switch-defaults.test.mjs",
+        "scripts/instruction-audit/MIGRATIONS.csv",
+        "scripts/instruction-audit/RESULTS.md",
+        "scripts/instruction-audit/TRACEABILITY.md",
+        "scripts/instruction-audit/corpus-progress.json",
+        "scripts/instruction-audit/glyph-quickened-research-reconciliation.json",
+        "scripts/instruction-audit/obligations.json",
+        "scripts/instruction-audit/root-residual-dispositions.json",
+        "scripts/instruction-audit/switch-defaults-enforcement.json"
+      ]
+    }
+  },
+  "openProposalPredicates": [
+    "support-once",
+    "composition",
+    "acyclic-init",
+    "exact-codecs",
+    "snapshot-determinism",
+    "codec-properties",
+    "source-set",
+    "double-check"
+  ],
+  "limits": [
+    "Classification, adoption and evidence are distinct. Mechanically enforceable clauses remain mechanical when unimplemented. Missing evidence is not counterevidence.",
+    "The observable proposal predicates are retained once in this audit ledger, with original source crosswalks. This is evidence required for this audit, not a new agent skill, duplicate implementation backlog, cancellation, or claim of enforcement.",
+    "Independent active requirements retain their root/package/domain owners. No new feature program, serialization change, adapter, second registry, geometry owner or authored-identity dispatch is introduced.",
+    "Both frozen tasks selected C; no individual-document causal effect or empirical qualification of residual root2052bytes follows.",
+    "No new test, public command or CI stage. Final task-wide qualification and current final check-cost measurement remain open."
+  ],
+  "review": [
+    "RAW/domain: no content/model behavior or authority changes; Surface, authored Units, runtime facts and presentation remain distinct.",
+    "Architecture/connascence: explicit remaining composition, source-set and codec predicates replace duplicated proposed wave instructions; intentionally deferred composition is recorded as counterevidence.",
+    "Code quality/resource use: reuse completed unaffected publication stages; one four-file54-test focused runtime run, no new full Dhall/proof/MBT repetition.",
+    "Review convergence: source classifications rechecked against shared predicates; excluded global codec claims from projection-helper qualification and kept unimplemented mechanical proposals open. Fresh Astra supplied advice only, not an implementation or verification review."
+  ],
+  "counts": {
+    "sourceFiles": 5,
+    "sourceBytes": 36598,
+    "sourceDispositionRows": 297,
+    "classifications": {
+      "irreducible-judgment": 105,
+      "restates-code": 60,
+      "mechanically-enforceable": 132
+    },
+    "openProposalPredicateGroups": 8
+  }
+}

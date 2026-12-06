@@ -436,3 +436,15 @@ already-exempted file are rejected, while object properties named `default`
 are accepted. Six checks and focused ordinary lint passed. No runtime fallback
 or compiler `never` check was removed; `effect/Match` adoption stays separate.
 The residual root is still not the empirically tested 63-byte C condition.
+
+The [Surface architecture crosswalk](surface-architecture-reconciliation.json)
+classifies each list item/paragraph from the umbrella and four phase plans.
+Existing static/contextual admission results, paired-source checks and collection
+contracts map to their current owners. Full-profile parse-once/completeness,
+acyclic initialization, exact codecs, catalog-change determinism, codec-property
+coverage, broader source classification and an exact two-check repair protocol
+remain mechanically testable proposal predicates with explicit open statuses.
+The later registry split intentionally retains deferral; missing global codec
+evidence is recorded as unestablished, rather than proof of failure. Active
+RAW, identity, canonical-format and acceptance obligations retain their existing
+root/package/domain owners. This audit adds no migration backlog or new policy.

@@ -28,10 +28,10 @@ The local Traits skill and three preference files are also removed after source
 reconciliation and both bundle retention decisions; live-provider effectiveness
 was not measured. A large byte reduction is not whole-corpus claim completion.
 
-[Corpus progress](corpus-progress.json) counts 82 completed authored source
+[Corpus progress](corpus-progress.json) counts 87 completed authored source
 passes, one partial root, 34 removed projections (30 source passes complete,
 4 bodies still semantically open), 69 preserved reference-data bodies
-and **159 authored files still pending**.
+and **154 authored files still pending**.
 [Two level-3 prechecks](l3-prechecks-reconciliation.json) replace stale report and
 profile-join snapshots with structured owners. Their shared band function now has
 one owner; existing controls reject a real off-by-one mutation. Broader support
@@ -267,3 +267,12 @@ already-exempted file are rejected, while object properties named `default`
 are accepted. Six checks and focused ordinary lint passed. No runtime fallback
 or compiler `never` check was removed; `effect/Match` adoption stays separate.
 The residual root is still not the empirically tested 63-byte C condition.
+
+[Five proposed architecture sources](surface-architecture-reconciliation.json)
+have 297 item/paragraph dispositions, with classification, adoption and evidence
+kept separate. Existing admission contracts passed 54 focused tests; unchanged
+publication checks reuse completed historical CI evidence (70 tests, 969 paired
+Dhall/JSON records). Eight groups of proposal acceptance predicates remain open,
+including deferred construction and all-profile codec consistency. Removing the
+36,598-byte duplicated program text is neither delivery nor cancellation of
+those targets. No new test, feature, command or CI stage was added.
