@@ -1,0 +1,193 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "candidateBefore": "acb384dd2",
+  "files": [
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_8_BASELINE_2026-07-07.md",
+      "bytes": 3429,
+      "sha256": "8af4e1097d42cd0745eb4a5a1e414371fe382b52e44f750630d6980785eb3a34",
+      "lineCount": 68,
+      "claims": [
+        {
+          "sourceLines": [3, 10],
+          "sourceSha256": "9db300e00093621302c1654a8144892526b4cd4f5e96fe1dcb008ae905067f7c",
+          "classification": "restates-code",
+          "concept": "Historical task/base identity and ancestry result",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [14, 24],
+          "sourceSha256": "40c94668f36c34a11e4ef4e914f368f67d58c35800c0c20488da21bce4863272",
+          "classification": "restates-code",
+          "concept": "Historical level1-6 gate, closure, readiness and kernel join counts",
+          "dispositionRef": "generated"
+        },
+        {
+          "sourceLines": [26, 41],
+          "sourceSha256": "f8e1fc905275eea225b250389591f2856f7a933a27f9d706784d3cf29881d90c",
+          "classification": "restates-code",
+          "concept": "Historical level1-7 mining axes, owner rows and spell identity counts",
+          "dispositionRef": "generated"
+        },
+        {
+          "sourceLines": [43, 54],
+          "sourceSha256": "e96e2fba91625d217c298febcfb3d13c4e8dfbf0de84cdca2264b07c4086741f",
+          "classification": "restates-code",
+          "concept": "Historical ultra-golden scope and then-absent generated files",
+          "dispositionRef": "generated"
+        },
+        {
+          "sourceLines": [58, 68],
+          "sourceSha256": "a784bcc1eac977c5ba9b55b22c4c83d42b8b4b5f74053d5515295c6f638fe2f7",
+          "classification": "restates-code",
+          "concept": "Historical focused command outcomes and baseline-only scope",
+          "dispositionRef": "history"
+        }
+      ]
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_9_BASELINE_2026-07-08.md",
+      "bytes": 3517,
+      "sha256": "742e35292c747fec2823a75ae86ff613957b086eacb7cd710c40f041fa531296",
+      "lineCount": 83,
+      "claims": [
+        {
+          "sourceLines": [5, 7],
+          "sourceSha256": "a8a6859340ee77f92f18f5e82a4374d54efc1f432b62b06afc5c51ef536736db",
+          "classification": "restates-code",
+          "concept": "Historical base identity and ancestry result",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [11, 18],
+          "sourceSha256": "6b404a2565d5bb928f8343b6de5ac87fb83737014c28ad206ff9ddb81802a7fd",
+          "classification": "restates-code",
+          "concept": "Timestamped checker/kernel/branch/MCP counts and passes",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [22, 31],
+          "sourceSha256": "3527c827fa0bdffde85306c89016c4821b6d5b53104ebd2dab7cd54b39c8ac16",
+          "classification": "restates-code",
+          "concept": "Historical inventory rows/bands, absent artifacts and gate/MCP frontier",
+          "dispositionRef": "generated"
+        },
+        {
+          "sourceLines": [35, 75],
+          "sourceSha256": "87a807b22e741d3dde0f87588ffbe9677c2a74231dd77bf549c52b6a282133bd",
+          "classification": "restates-code",
+          "concept": "Historical local class-table/feature/spell source-anchor index",
+          "dispositionRef": "anchors"
+        },
+        {
+          "sourceLines": [79, 83],
+          "sourceSha256": "14676f2e651cf5d8cdca70fdfcd85320f480618af108a27a18ba23af7657389d",
+          "classification": "mechanically-enforceable",
+          "concept": "Compute level9 denominator and reachable spell pressure rather than hand-close",
+          "dispositionRef": "denominator"
+        },
+        {
+          "sourceLines": [79, 83],
+          "sourceSha256": "14676f2e651cf5d8cdca70fdfcd85320f480618af108a27a18ba23af7657389d",
+          "classification": "irreducible-judgment",
+          "concept": "Approximate prospective scope estimate is not a runtime support guarantee",
+          "dispositionRef": "history"
+        }
+      ]
+    }
+  ],
+  "dispositions": {
+    "history": {
+      "proseDisposition": "Delete dated baseline narration. Exact original bytes/SHAs remain in the pinned Git source; do not reinterpret then-pass or then-absent as current state.",
+      "qualification": "No historical command rerun as a current proof; no implementation, acceptance requirement or issue state changed."
+    },
+    "generated": {
+      "owners": [
+        "scripts/unit-profile-coverage-check.cjs",
+        "scripts/srd-unit-inventory.cjs",
+        "scripts/level1-7-mining-audit-report.cjs",
+        "scripts/mining-audit-frontiers.cjs",
+        "scripts/unit-profile-coverage-validation.cjs",
+        "scripts/instruction-audit/mining-report-family-reconciliation.json"
+      ],
+      "proseDisposition": "Delete duplicate numerical snapshots and old missing-file lists; current structured reports and existing computation own present accounting.",
+      "qualification": "Generated current state need not equal the dated counts. Existing reported gate pass at cced991f is scoped historical evidence, not fresh qualification for this head. No missing concept is declared implemented by a count."
+    },
+    "anchors": {
+      "owners": [
+        "scripts/srd-unit-inventory.cjs",
+        "scripts/instruction-audit/mining-report-family-reconciliation.json"
+      ],
+      "proseDisposition": "Delete static old line-number index; inventory source provenance remains in structured rows and original Git body.",
+      "qualification": "No game-rule interpretation or source passage change in this batch. A source anchor locates evidence, not semantic support."
+    },
+    "denominator": {
+      "owners": [
+        "scripts/srd-unit-inventory.cjs",
+        "scripts/level1-7-mining-audit-report.cjs:buildMiningAuditForFrontier",
+        "scripts/mining-audit-frontiers.cjs",
+        "scripts/unit-profile-coverage-check.cjs"
+      ],
+      "proseDisposition": "Delete prospective denominator walkthrough after inspecting existing level9 inventory/cardinality/progression validation and canonical level-band builder.",
+      "qualification": "Existing code checks12 level9 class-table-summary rows and progression facts; mining audit is not total runtime support. No new lint/test/stage or full-support promise introduced."
+    }
+  },
+  "empirical": {
+    "exposure": [
+      {
+        "sourcePath": "plans/unit-profile-coverage/LEVEL1_8_BASELINE_2026-07-07.md",
+        "receipt": "ablation-v2/task-1-exposure.csv",
+        "condition": "A",
+        "replicates": 3,
+        "rootInjected": false,
+        "directReadRequested": false,
+        "bodyWitnessReturned": false,
+        "searchHitPathObserved": false
+      },
+      {
+        "sourcePath": "plans/unit-profile-coverage/LEVEL1_8_BASELINE_2026-07-07.md",
+        "receipt": "ablation-consumer/task-2-exposure.csv",
+        "condition": "A",
+        "replicates": 3,
+        "rootInjected": false,
+        "directReadRequested": false,
+        "bodyWitnessReturned": false,
+        "searchHitPathObserved": false
+      },
+      {
+        "sourcePath": "plans/unit-profile-coverage/LEVEL1_9_BASELINE_2026-07-08.md",
+        "receipt": "ablation-v2/task-1-exposure.csv",
+        "condition": "A",
+        "replicates": 3,
+        "rootInjected": false,
+        "directReadRequested": false,
+        "bodyWitnessReturned": false,
+        "searchHitPathObserved": false
+      },
+      {
+        "sourcePath": "plans/unit-profile-coverage/LEVEL1_9_BASELINE_2026-07-08.md",
+        "receipt": "ablation-consumer/task-2-exposure.csv",
+        "condition": "A",
+        "replicates": 3,
+        "rootInjected": false,
+        "directReadRequested": false,
+        "bodyWitnessReturned": false,
+        "searchHitPathObserved": false
+      }
+    ],
+    "decision": "Both frozen +2 bundle rules select C; neither baseline was opened/injected in six A replicas. Retire stale snapshots without per-file causal attribution."
+  },
+  "validation": {
+    "sourceCoverage": "All original nonempty nonheading source lines mapped; 11 overlapping groups.",
+    "runtime": "No code, generated structured data, rule model, Unit, runtime behavior or acceptance gate changed.",
+    "focusedChecks": {
+      "markdown": "pnpm check:markdown-links: self-test and164 tracked files passed",
+      "ledger": "node --test scripts/instruction-audit/migration-ledger.test.mjs:1 passed,0 failed",
+      "diff": "git diff --check passed"
+    }
+  },
+  "review": {
+    "domain": "Historical coverage counts, authored reachability, kernel obligations and actual runtime support remain distinct.",
+    "links": "Bounded repository search found no external source/document backlink to either baseline outside audit artifacts. Existing current accounting owners remain."
+  }
+}

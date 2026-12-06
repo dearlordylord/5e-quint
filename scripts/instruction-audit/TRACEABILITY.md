@@ -569,3 +569,13 @@ concrete task inputs are distinct from general coding guidance. All23 remain
 pending source-claim reconciliation: integrity does not prove RAW, setup
 fidelity, tactical quality or context benefit. Their bytes and existing
 acceptance/history contracts were preserved.
+
+The [level1–8/level1–9 baseline crosswalk](level18-level19-baselines-reconciliation.json)
+retires two dated accounting snapshots (6,946 original bytes,11 overlapping
+groups). Current inventory, mining-frontier and coverage owners replace their
+duplicated counts and stale absence lists; original historical command results
+remain history rather than current verification. Existing level9 denominator
+validation was inspected. Neither file had recorded A exposure in either task,
+and the bundle rule selected C. No game rule, runtime algorithm, structured
+report or acceptance stage changed. Corpus counts are102 completed authored
+source passes and139 pending. Link and ledger checks pass.

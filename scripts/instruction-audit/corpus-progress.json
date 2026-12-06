@@ -3,12 +3,12 @@
   "scope": "Original tracked inventory only; alias is not a second body. Additional non-Markdown sources remain in source-format-supplement.json; private local supplement is not published. New audit evidence is not recursively claimed as original treatment text.",
   "counts": {
     "common-authoritative-or-historical-reference-data": 69,
-    "pending-source-claim-reconciliation": 141,
+    "pending-source-claim-reconciliation": 139,
     "projection-removed-semantic-subclaims-open": 4,
     "projection-removed-source-pass-complete": 30,
     "root-body-alias": 1,
     "root-partial": 1,
-    "source-pass-complete": 100
+    "source-pass-complete": 102
   },
   "limits": [
     "Source-pass completion counts reviewed files, not a universal engineering guarantee. Each linked report declares actual scope and open residuals.",
@@ -1458,7 +1458,8 @@
     {
       "path": "plans/unit-profile-coverage/LEVEL1_8_BASELINE_2026-07-07.md",
       "bytes": 3429,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "level18-level19-baselines-reconciliation.json"
     },
     {
       "path": "plans/unit-profile-coverage/LEVEL1_8_FULL_SUPPORT.md",
@@ -1475,7 +1476,8 @@
     {
       "path": "plans/unit-profile-coverage/LEVEL1_9_BASELINE_2026-07-08.md",
       "bytes": 3517,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "level18-level19-baselines-reconciliation.json"
     },
     {
       "path": "plans/unit-profile-coverage/LEVEL1_9_FULL_SUPPORT.md",
