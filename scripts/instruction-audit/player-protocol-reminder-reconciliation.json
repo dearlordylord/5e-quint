@@ -17,7 +17,7 @@
         "scripts/raw-swarm/sdk-player/continuation-contract.ts:PlayerSdk.discoverBattleActs"
       ],
       "proseDisposition": "Deleted tuple and both prompt/starter deliveries. Existing typed contracts and runtime gates remain.",
-      "qualificationLimit": "No new runtime rule or compiler obligation introduced; actual isolated full declaration emission and final context ablation remain open."
+      "qualificationLimit": "Initial local declaration review was scoped. Subsequent exact-head hosted consumer tests assert the actual committed public declaration measure and pass; see hostedQualification. Final context benefit remains unqualified."
     },
     {
       "sourceLines": [30, 30],
@@ -28,7 +28,7 @@
         "scripts/raw-swarm/sdk-player/continuation-contract.ts:PlayerSdk.resolveBattleRuntimeSubject"
       ],
       "proseDisposition": "Deleted tuple and both prompt/starter deliveries. Existing typed contracts and runtime gates remain.",
-      "qualificationLimit": "No new runtime rule or compiler obligation introduced; actual isolated full declaration emission and final context ablation remain open."
+      "qualificationLimit": "Initial local declaration review was scoped. Subsequent exact-head hosted consumer tests assert the actual committed public declaration measure and pass; see hostedQualification. Final context benefit remains unqualified."
     },
     {
       "sourceLines": [31, 31],
@@ -63,7 +63,7 @@
         "scripts/raw-swarm/sdk-player/continuation-contract.ts:PlayerSdk.resolveScenarioMovement"
       ],
       "proseDisposition": "Deleted tuple and both prompt/starter deliveries. Existing typed contracts and runtime gates remain.",
-      "qualificationLimit": "No new runtime rule or compiler obligation introduced; actual isolated full declaration emission and final context ablation remain open."
+      "qualificationLimit": "Initial local declaration review was scoped. Subsequent exact-head hosted consumer tests assert the actual committed public declaration measure and pass; see hostedQualification. Final context benefit remains unqualified."
     },
     {
       "sourceLines": [34, 34],
@@ -74,7 +74,7 @@
         "scripts/raw-swarm/sdk-player/continuation-contract.ts:PlayerSdk.resolveScenarioMovement"
       ],
       "proseDisposition": "Deleted tuple and both prompt/starter deliveries. Existing typed contracts and runtime gates remain.",
-      "qualificationLimit": "No new runtime rule or compiler obligation introduced; actual isolated full declaration emission and final context ablation remain open."
+      "qualificationLimit": "Initial local declaration review was scoped. Subsequent exact-head hosted consumer tests assert the actual committed public declaration measure and pass; see hostedQualification. Final context benefit remains unqualified."
     },
     {
       "sourceLines": [35, 35],
@@ -86,7 +86,7 @@
         "scripts/raw-swarm/sdk-player/supervisor-cli.ts:validateOutcome"
       ],
       "proseDisposition": "Deleted tuple and both prompt/starter deliveries. Existing typed contracts and runtime gates remain.",
-      "qualificationLimit": "No new runtime rule or compiler obligation introduced; actual isolated full declaration emission and final context ablation remain open."
+      "qualificationLimit": "Initial local declaration review was scoped. Subsequent exact-head hosted consumer tests assert the actual committed public declaration measure and pass; see hostedQualification. Final context benefit remains unqualified."
     },
     {
       "sourceLines": [31, 31],
@@ -193,5 +193,28 @@
     "declarationDelta": "Read all retained bytes; same419 paths and exactly one declaration/comment deletion,1608bytes. No ceilings raised. Native full-graph output still must match.",
     "codeQuality": "Removed unused test-only path after lint caught it. No replacement word-presence test, registry, adapter or runtime mechanism.",
     "rawTraceability": "No game behavior or interpretation change. Two semantic caller duties are explicitly left open rather than claimed proved by signature types."
+  },
+  "hostedQualification": {
+    "head": "38fe9a07443c026af498dc7780c1b5b36fd79cfe",
+    "workflowRun": 47630012580,
+    "job": 146020146213,
+    "url": "https://github.com/dearlordylord/5e-quint/actions/runs/47630012580",
+    "conclusion": "success",
+    "consumerTests": 14,
+    "consumerFileElapsedMs": 660022,
+    "integrationCase": "runs typed continuations, freezes observed source, and replays SDK calls",
+    "integrationElapsedMs": 261699,
+    "partitions": [
+      {
+        "files": 7,
+        "tests": 300
+      },
+      {
+        "files": 37,
+        "tests": 497
+      }
+    ],
+    "scope": "Hosted deterministic lane on exact published head after inline protocol reminder removal and declaration-manifest change. The integration case asserts the actual public declaration bundle measure equals the committed reviewed measure and then runs typed consumers/freeze/replay.",
+    "limits": "No worker instruction ablation or per-file benefit estimate. Hosted durations are unpaired and not a regression benchmark. Subsequent local edits only change audit docs and the level<4 diagnostic; no game/player declaration source changed. Original local timeout/137 remains a failed run; this is separate hosted evidence."
   }
 }

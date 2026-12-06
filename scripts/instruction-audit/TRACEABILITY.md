@@ -618,3 +618,12 @@ three ownership facts and is outside that timing sample. Other existing RAW
 line-range drift is diagnostic, not a basis for claiming rule support or for
 expanding this ownership repair. There are34 scoped engineering obligations,
 not an exhaustive unique-rule count.
+
+Hosted [Raw Swarm run47630012580](https://github.com/dearlordylord/5e-quint/actions/runs/47630012580)
+passed on published`38fe9a074`:300 tests in seven files plus497 in37 files.
+All14 consumer-distribution cases passed, including the typed-consumer, frozen
+source and replay case, which also asserts the public declaration measure
+against the committed reviewed manifest. The reminder and guide receipts now
+include this separate exact-head qualification. Its261,699ms integration time
+is unpaired, not a cost comparison. The original local timeout/137 remains
+failed. Other workflow lanes and final task-wide qualification are separate.

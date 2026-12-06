@@ -828,5 +828,28 @@
     "evidence": "Completed job logs inspected; all14 consumer-distribution tests passed, including runs typed continuations, freezes observed source, and replays SDK calls (244968ms). Lane partitions passed301tests/7files and497tests/37files.",
     "scope": "Qualifies the previously timed-out finite consumer case at e98fd3d74 on GitHub-hosted ubuntu-latest. The earlier local run remains failed137, not rewritten as success.",
     "qualificationLimit": "Later inline-reminder and Mushroom changes are not qualified by this older run. Durations across hosts/workloads are not paired performance measurements."
+  },
+  "subsequentHostedQualification": {
+    "head": "38fe9a07443c026af498dc7780c1b5b36fd79cfe",
+    "workflowRun": 47630012580,
+    "job": 146020146213,
+    "url": "https://github.com/dearlordylord/5e-quint/actions/runs/47630012580",
+    "conclusion": "success",
+    "consumerTests": 14,
+    "consumerFileElapsedMs": 660022,
+    "integrationCase": "runs typed continuations, freezes observed source, and replays SDK calls",
+    "integrationElapsedMs": 261699,
+    "partitions": [
+      {
+        "files": 7,
+        "tests": 300
+      },
+      {
+        "files": 37,
+        "tests": 497
+      }
+    ],
+    "scope": "Hosted deterministic lane on exact published head after inline protocol reminder removal and declaration-manifest change. The integration case asserts the actual public declaration bundle measure equals the committed reviewed measure and then runs typed consumers/freeze/replay.",
+    "limits": "No worker instruction ablation or per-file benefit estimate. Hosted durations are unpaired and not a regression benchmark. Subsequent local edits only change audit docs and the level<4 diagnostic; no game/player declaration source changed. Original local timeout/137 remains a failed run; this is separate hosted evidence."
   }
 }
