@@ -3,11 +3,11 @@
   "scope": "Original tracked inventory only; alias is not a second body. Additional non-Markdown sources remain in source-format-supplement.json; private local supplement is not published. New audit evidence is not recursively claimed as original treatment text.",
   "counts": {
     "common-authoritative-or-historical-reference-data": 69,
-    "pending-source-claim-reconciliation": 206,
+    "pending-source-claim-reconciliation": 204,
     "projection-removed-semantic-subclaims-open": 32,
     "root-body-alias": 1,
     "root-partial": 1,
-    "source-pass-complete": 37
+    "source-pass-complete": 39
   },
   "limits": [
     "Source-pass completion counts reviewed files, not a universal engineering guarantee. Each linked report declares actual scope and open residuals.",
@@ -1242,7 +1242,8 @@
     {
       "path": "plans/unit-profile-coverage/L3_METRIC_SCOPE_EXPANSION_PRECHECK.md",
       "bytes": 8845,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "l3-prechecks-reconciliation.json"
     },
     {
       "path": "plans/unit-profile-coverage/L3_PROTECTION_FROM_ENERGY_RUNTIME_SURVEY.md",
@@ -1252,7 +1253,8 @@
     {
       "path": "plans/unit-profile-coverage/L3_RULES_KERNEL_JOIN_PRECHECK.md",
       "bytes": 4611,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "l3-prechecks-reconciliation.json"
     },
     {
       "path": "plans/unit-profile-coverage/L3_SLOW_RUNTIME_SURVEY.md",

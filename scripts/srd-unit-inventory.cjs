@@ -7570,6 +7570,7 @@ function renderSrdUnitInventory(report) {
 }
 
 module.exports = {
+  characterLevelBands,
   buildSrdUnitInventory,
   classSpellLevelIsReachableByCharacterLevel,
   sourceCompleteness,

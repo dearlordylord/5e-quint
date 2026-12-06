@@ -564,6 +564,30 @@
       "disposition": "Concrete missing-evidence instruction removed after new existing-suite test and actual controlled-defect probe.",
       "parentResidual": "Malformed language source/choice correlations remain explicit in the concise L1L residue; this test does not qualify all language finalization or every prepared-access path.",
       "qualification": "All four tests in the file passed; focused ESLint passed. Eleven existing language tests passed separately. New integration qualification remains open."
+    },
+    {
+      "id": "shared-level-band-owner",
+      "classification": "mechanically-enforceable",
+      "requirement": "Inventory and strict support reports use the same character-level-to-row-band calculation, preserving distinct character and spell bands and lower-level scope.",
+      "sources": [
+        {
+          "path": "plans/unit-profile-coverage/L3_METRIC_SCOPE_EXPANSION_PRECHECK.md",
+          "clause": "Do not widen levelOneTwoBattleReadiness or LEVEL1_2_FULL_SUPPORT.md to include Level 3 rows."
+        }
+      ],
+      "scope": "One existing algorithm now shared by its two existing consumers; no whole game spell-access or all support-evidence truth claim.",
+      "mechanism": [
+        "scripts/srd-unit-inventory.cjs:characterLevelBands",
+        "scripts/level1-full-support-report.cjs:existing dependency imports and reexports the same function",
+        "scripts/unit-profile-coverage-self-test.cjs:existing mining audit and exact level-band golden controls"
+      ],
+      "negativeControls": [
+        "level-band-owner-probe.json: canonical formula off-by-one mutation rejected by existing mining-audit self-test before later golden controls; exact source restored"
+      ],
+      "ordinaryGate": "Existing pnpm unit-profile-coverage:check and its self-test; no new stage or test.",
+      "disposition": "Remove duplicate function and report-scope prose; broader semantic classification and support-evidence requirements retained in concise metric document.",
+      "parentResidual": "Does not prove every row or support marker truthful, prevent all semantic authored-identity flow or close every root state-duplication clause.",
+      "qualification": "level-band-owner-probe.json; focused ESLint passed. Structured JSON reports unchanged."
     }
   ],
   "stillRequired": [

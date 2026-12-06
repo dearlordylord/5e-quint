@@ -5,7 +5,10 @@ const {
   battleReadinessClosureKind,
   selectedIdentityReplayEvidenceTag,
 } = require("./unit-profile-coverage-config.cjs");
-const { countBattleReadiness } = require("./srd-unit-inventory.cjs");
+const {
+  characterLevelBands,
+  countBattleReadiness,
+} = require("./srd-unit-inventory.cjs");
 const {
   percent,
   selectedIdentityEvidenceStatus,
@@ -16,20 +19,6 @@ const {
   buildRulesKernelSupportedUnitJoin,
   rulesKernelUnitJoin,
 } = require("./rules-kernel-profile-join.cjs");
-
-function characterLevelBands(maxCharacterLevel) {
-  const maxSpellLevel = Math.min(9, Math.floor((maxCharacterLevel + 1) / 2));
-  return [
-    ...Array.from(
-      { length: maxCharacterLevel },
-      (_, index) => `level-${index + 1}`,
-    ),
-    ...Array.from(
-      { length: maxSpellLevel + 1 },
-      (_, spellLevel) => `spell-level-${spellLevel}`,
-    ),
-  ];
-}
 
 const strictLevelBands = characterLevelBands(1);
 const strictLevel12Bands = characterLevelBands(2);

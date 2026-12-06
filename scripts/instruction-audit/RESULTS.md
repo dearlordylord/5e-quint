@@ -17,7 +17,7 @@ These small, near-ceiling samples do not establish universal equivalence.
 
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
-There are nineteen scoped obligations, a complete creation-diagram source pass,
+There are twenty scoped obligations, a complete creation-diagram source pass,
 a complete rule-README source pass, an obsolete 116 KB refactor-map source pass,
 and 32 generated reports replaced with exact
 render receipts. The root index records 96 judgment clauses removed and four
@@ -26,9 +26,13 @@ The local Traits skill and three preference files are also removed after source
 reconciliation and both bundle retention decisions; live-provider effectiveness
 was not measured. A large byte reduction is not whole-corpus claim completion.
 
-[Corpus progress](corpus-progress.json) counts thirty-seven completed authored source
+[Corpus progress](corpus-progress.json) counts thirty-nine completed authored source
 passes, one partial root, 32 removed projections with semantic subclaims open,
-69 preserved reference-data bodies and **206 authored files still pending**.
+69 preserved reference-data bodies and **204 authored files still pending**.
+[Two level-3 prechecks](l3-prechecks-reconciliation.json) replace stale report and
+profile-join snapshots with structured owners. Their shared band function now has
+one owner; existing controls reject a real off-by-one mutation. Broader support
+evidence and classification obligations remain explicit.
 Those 69 include 68 common corpus/history paths and one historical QA input
 varied in A; the common SRD README is counted in its separate source pass.
 These are original-inventory counts, with non-Markdown/private supplements
@@ -105,3 +109,12 @@ Published 90ae217af passed all three workflows, including QNT proofs. Published
 a22eb362b and 6f46727d1 have passed Quality, Raw Swarm and QNT proofs. Later local batches have focused evidence
 but still require combined qualification. Earlier ablations and qualification on the
 pre-port base are historical evidence only; they do not certify this candidate.
+
+On d82f7f744, Quality passed including packed SDK/MCP consumer qualification,
+but Raw Swarm rejected the stale public declaration review manifest. The
+[declaration review](pending-procedure-declaration-review.json) reproduces and
+explains the exact +132-byte, one-file API delta; reversing those four edits
+reconstructs the entire previously reviewed bundle. The manifest is updated
+without weakening the guard. The full public deterministic rerun passed locally:
+301 + 497 tests across 7 + 37 files. QNT proofs also passed on d82. The
+published Raw Swarm run remains failed until the corrected commit runs in CI.

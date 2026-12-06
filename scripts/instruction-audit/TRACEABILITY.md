@@ -92,6 +92,13 @@ projection test replace corresponding requirements. The new test rejects an
 actual wrong-preparation output; broader source/choice correlations remain an
 explicit gap. No profile, Unit evidence row or production rule changed.
 
+[Two level-3 prechecks](l3-prechecks-reconciliation.json) separate stale metrics
+and deferred-profile snapshots from current structured facts. Inventory and
+strict support reports now consume one existing band algorithm; the public
+checker passes and an actual off-by-one mutation is rejected. Existing golden
+controls remain unchanged. Broader semantic row/evidence truth remains explicit
+in the concise metric residual; this does not prove all runtime support.
+
 The first removal concerns internal-package privacy. Structured-input provenance
 labels have negative controls, but the broader prohibition is restored because
 label validation does not establish correct attribution. Root

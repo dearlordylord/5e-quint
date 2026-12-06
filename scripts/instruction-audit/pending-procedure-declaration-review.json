@@ -1,0 +1,96 @@
+{
+  "failingWorkflow": {
+    "head": "d82f7f744ef85a4d17b476a752e2c6619d4b81bb",
+    "runId": 47592304588,
+    "jobId": 145901245280,
+    "conclusion": "failure",
+    "error": "Public declaration bundle differs from the reviewed manifest"
+  },
+  "localEmission": {
+    "mode": "emit",
+    "declarationsDirectory": "/tmp/dnd-instruction-audit-pr/.audit/d82-procedure-declarations/declarations",
+    "actual": {
+      "measure": {
+        "files": 419,
+        "bytes": 10389489
+      },
+      "pathLedgerSha256": "6f711ac472e95c326305ee84c029a9bde24bb29939fdb00020c1fa5dcd40b1b1",
+      "contentLedgerSha256": "e115ba68228ae36dc29c698213715c62d2c102958f2a94537f691f095f5b8bde"
+    },
+    "cache": "miss",
+    "matchesReview": false,
+    "reviewed": {
+      "comparisonBaseline": {
+        "commit": "993cb0b11152316f8bd7e16693366267bf2ee16d",
+        "files": 530,
+        "bytes": 4667450,
+        "pathLedgerSha256": "fd48241ce438eb0f780a8fc8bfaf0035af6f4d0c686f2590dbe965420794083e"
+      },
+      "measure": {
+        "files": 419,
+        "bytes": 10389357
+      },
+      "pathLedgerSha256": "6f711ac472e95c326305ee84c029a9bde24bb29939fdb00020c1fa5dcd40b1b1",
+      "contentLedgerSha256": "618ec971282685a990a8b475ff7f5506033dbb3225e46ca5afb4fab303dd7520"
+    },
+    "durationMilliseconds": 195463.633787
+  },
+  "localEmissionExitCode": 1,
+  "localEmissionInterpretation": "Strict compilation and structural declaration admission completed; diagnostic exit 1 reported the expected reviewed-ledger mismatch. Not a passing review gate at this point.",
+  "wallMilliseconds": 198618,
+  "reviewedDelta": {
+    "files": 0,
+    "bytes": 132,
+    "changedDeclarationFiles": [
+      "packages/battle-runtime/src/battle-state-execution.d.ts"
+    ],
+    "diff": "pending-procedure-public-declaration.diff",
+    "sourceReason": "Third optional Procedure generic on the two public Hole frontier/result types, threaded into their fields. Constructor implementations retain precise produced branch types.",
+    "runtime": "pending-procedure-erasure.json proves identical emitted JavaScript for all three production source edits."
+  },
+  "reverseLedgerControl": {
+    "command": [
+      "pnpm",
+      "declarations:diagnose",
+      "--inspect",
+      "/tmp/dnd-procedure-reviewed-reconstruction-f_ro1g64"
+    ],
+    "exitCode": 0,
+    "wallSeconds": 2.6775536090135574,
+    "scope": "Reversing only the two added procedure generics and their two references reconstructs a whole declaration tree matching the existing reviewed manifest. This is a ledger-equivalence check, not an independent cold emission of historical source."
+  },
+  "updatedManifestSha256": "f3ba082611ba426ae10c3d447a69bc0794b7071ec429c7dcfbc7310948327774",
+  "postUpdateInspection": {
+    "command": [
+      "pnpm",
+      "declarations:diagnose",
+      "--inspect",
+      ".audit/d82-procedure-declarations/declarations"
+    ],
+    "exitCode": 0,
+    "files": 419,
+    "bytes": 10389489,
+    "pathLedgerSha256": "6f711ac472e95c326305ee84c029a9bde24bb29939fdb00020c1fa5dcd40b1b1",
+    "contentLedgerSha256": "e115ba68228ae36dc29c698213715c62d2c102958f2a94537f691f095f5b8bde",
+    "scope": "Saved tree comparison, not a second source freshness qualification."
+  },
+  "guardDisposition": "Keep existing review manifest comparison and structural admission gates unchanged. No auto-blessing, new stage, weakened acceptance threshold or remember-to-update prose rule.",
+  "currentQualification": "Public deterministic lane passed locally; published d82 Quality including packed SDK/MCP consumers and QNT proofs passed. Published Raw remains failed until corrected commit CI runs. Latest unpushed docs/test/tooling batches require combined qualification.",
+  "publicDeterministicRerun": {
+    "command": "pnpm check:raw-swarm-deterministic",
+    "exitCode": 0,
+    "suites": [
+      {
+        "files": 7,
+        "tests": 301,
+        "runnerSeconds": 517.98
+      },
+      {
+        "files": 37,
+        "tests": 497,
+        "runnerSeconds": 178.59
+      }
+    ],
+    "scope": "Full public deterministic lane completed after manifest correction; expected negative-control child errors are not suite failures."
+  }
+}
