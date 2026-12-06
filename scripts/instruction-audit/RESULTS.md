@@ -17,7 +17,7 @@ These small, near-ceiling samples do not establish universal equivalence.
 
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
-There are fifteen scoped obligations, a complete creation-diagram source pass,
+There are sixteen scoped obligations, a complete creation-diagram source pass,
 a complete rule-README source pass, an obsolete 116 KB refactor-map source pass,
 and 32 generated reports replaced with exact
 render receipts. The root index records 96 judgment clauses removed and four
@@ -26,11 +26,18 @@ The local Traits skill and three preference files are also removed after source
 reconciliation and both bundle retention decisions; live-provider effectiveness
 was not measured. A large byte reduction is not whole-corpus claim completion.
 
-[Corpus progress](corpus-progress.json) counts seven completed authored source
+[Corpus progress](corpus-progress.json) counts nine completed authored source
 passes, one partial root, 32 removed projections with semantic subclaims open,
-69 preserved reference-data bodies and **236 authored files still pending**.
+69 preserved reference-data bodies and **234 authored files still pending**.
 These are original-inventory counts, with non-Markdown/private supplements
 tracked separately.
+
+The [QNT source ledger](qnt-language-reconciliation.json) maps the complete
+source file, with mechanical gaps explicitly retained. Compiler diagnostics and
+TS/Rust division behavior have positive/negative fixtures; two production
+variant tests reject two actual helper defects. The [Ralph archive ledger](ralph-archive-reconciliation.json)
+maps its deleted navigation and code restatements; shared lock aliases and their
+existing tests remain.
 
 [Source coverage](source-claim-coverage.json) and
 [additional instruction formats](source-format-supplement.json) expose inventory
@@ -45,7 +52,8 @@ from unmeasured memory and CI effects. Three full-lint pairs measured medians
 Latest rule self-test medians
 are 7.999→8.634 s (20→83 passing tests), with child CPU +71.5%.
 
-The published e214399c5 revision passed Quality, full typecheck/coverage and
-packed-consumer qualification, Raw Swarm and QNT proofs. Later local changes
-require their own qualification. Earlier ablations and qualification on the
+Published 90ae217af passed all three workflows, including QNT proofs. Published
+a22eb362b has passed Quality and Raw Swarm; its QNT proof workflow was still
+running at this update. The later b7956dad5 source batch has focused evidence
+and passed mandatory commit hooks, but still requires combined qualification. Earlier ablations and qualification on the
 pre-port base are historical evidence only; they do not certify this candidate.

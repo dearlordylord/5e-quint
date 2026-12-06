@@ -32,6 +32,14 @@ prose disposition, and unresolved parent obligations. A verified child does not
 close its broader source sentence. In particular, conditional assignment remains
 partial and its original instruction is restored.
 
+[QNT guidance](qnt-language-reconciliation.json) now has dispositions for every
+non-heading source line. Compiler-owned constraints have live positive/negative
+fixtures; [variant payload evidence](quint-variant-probe.json) records two actual
+mutations rejected by two new production tests. Unqualified parity, caller
+protocol and backend constraints remain explicit gaps. The
+[Ralph archive](ralph-archive-reconciliation.json) is removed; compatibility
+locks and existing acquisition-order/deadline controls remain unchanged.
+
 The first removal concerns internal-package privacy. Structured-input provenance
 labels have negative controls, but the broader prohibition is restored because
 label validation does not establish correct attribution. Root
