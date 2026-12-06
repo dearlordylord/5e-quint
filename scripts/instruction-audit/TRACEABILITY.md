@@ -656,19 +656,19 @@ The receipt distinguishes inspected assertions from unexecuted model/runtime
 owners. Canonical Unit claims retain support scope, and caller facts remain
 distinct from map derivation. No runtime behavior or mandatory check changes.
 
-The [Warlock/companion classification](warlock-companion-classification-open.json)
-records every original nonheading span in four further research bodies, but
-leaves all four sources pending and unchanged. Existing invocation selection,
-conditional access, catalog and companion tests do not establish every old
-proposal predicate. Blade execution and complete Tome selection/reconjure
-coverage remain unestablished. The old no-forever-dismissed-record proposal
-conflicts with a deliberately typed, tested durable-settlement tombstone;
-it is not marked enforced. This is classification progress, not feature
-delivery, retention qualification or completed prose retirement.
-
 The [Cleave/Topple reconciliation](cleave-topple-notes-reconciliation.json)
 retires the old Sap-only/missing-runtime plan. Current profile claims, derived
 Topple save DC, optional-use procedures, signed Cleave damage tests and the
 existing per-turn reset property own finite acceptance invariants. Canonical
 selected Unit facts and caller spatial witnesses remain distinct. No runtime
 change or fresh broad qualification is claimed by this source retirement.
+
+The [Warlock/companion retirement](warlock-companion-reconciliation.json)
+completes the preceding partial source pass and removes the four historical
+notes. Character-to-Battle projection and integration assertions resolve the
+initially unlocated Pact Blade and Tome selection owners. Two exceptions
+receive no enforcement credit: the old no-tombstone proposal is superseded by
+typed/tested durable settlement, and later atomic Tome reconjuration remains
+unverified. Neither source retirement closes an independent live obligation.
+Current canonical registries, scenario inputs and their acceptance criteria
+remain. Counts measure source disposition, not whole-feature implementation.

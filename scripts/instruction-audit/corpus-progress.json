@@ -3,12 +3,12 @@
   "scope": "Original tracked inventory only; alias is not a second body. Additional non-Markdown sources remain in source-format-supplement.json; private local supplement is not published. New audit evidence is not recursively claimed as original treatment text.",
   "counts": {
     "common-authoritative-or-historical-reference-data": 69,
-    "pending-source-claim-reconciliation": 128,
+    "pending-source-claim-reconciliation": 124,
     "projection-removed-semantic-subclaims-open": 5,
     "projection-removed-source-pass-complete": 30,
     "root-body-alias": 1,
     "root-partial": 1,
-    "source-pass-complete": 112
+    "source-pass-complete": 116
   },
   "limits": [
     "Source-pass completion counts reviewed files, not a universal engineering guarantee. Each linked report declares actual scope and open residuals.",
@@ -1568,26 +1568,26 @@
     {
       "path": "plans/unit-profile-coverage/SRDINV76A_WARLOCK_LEVEL_1_INVOCATION_BOUNDARY_RESEARCH.md",
       "bytes": 11701,
-      "status": "pending-source-claim-reconciliation",
-      "receipt": "warlock-companion-classification-open.json"
+      "status": "source-pass-complete",
+      "receipt": "warlock-companion-reconciliation.json"
     },
     {
       "path": "plans/unit-profile-coverage/SRDINV76E_PACT_OF_THE_CHAIN_FAMILIAR_BOUNDARY_RESEARCH.md",
       "bytes": 9332,
-      "status": "pending-source-claim-reconciliation",
-      "receipt": "warlock-companion-classification-open.json"
+      "status": "source-pass-complete",
+      "receipt": "warlock-companion-reconciliation.json"
     },
     {
       "path": "plans/unit-profile-coverage/SRDINV76F_PACT_OF_THE_TOME_SPELL_ACCESS_BOUNDARY_RESEARCH.md",
       "bytes": 8585,
-      "status": "pending-source-claim-reconciliation",
-      "receipt": "warlock-companion-classification-open.json"
+      "status": "source-pass-complete",
+      "receipt": "warlock-companion-reconciliation.json"
     },
     {
       "path": "plans/unit-profile-coverage/SRDINV84I_FIND_FAMILIAR_COMPANION_RUNTIME_SPLIT_RESEARCH.md",
       "bytes": 12272,
-      "status": "pending-source-claim-reconciliation",
-      "receipt": "warlock-companion-classification-open.json"
+      "status": "source-pass-complete",
+      "receipt": "warlock-companion-reconciliation.json"
     },
     {
       "path": "plans/unit-profile-coverage/SRD_UNIT_INVENTORY.md",
