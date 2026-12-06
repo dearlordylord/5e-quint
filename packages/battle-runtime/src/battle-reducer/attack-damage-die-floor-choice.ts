@@ -42,13 +42,23 @@ export function attackDamageDieFloorApplied(
 }
 
 /**
+ * How a damage roll's group counts toward the attack's damage: its dice add
+ * to the damage, or take damage away (Enlarge/Reduce's "1d4 less damage").
+ */
+export type AttackDamageGroupOperation = {
+  readonly operation?: "add" | "subtract";
+};
+
+/**
  * Why a die-by-die floor choice does not fit the damage roll: it must give one
- * selection for each rolled die, and apply the floor only to a die that shows
- * a 1 or 2.
+ * selection for each rolled die, and apply the floor only to a damage die (not
+ * one that takes damage away) that shows a 1 or 2. `components` lists each
+ * group's operation, in the order of `groups`.
  */
 export function attackDamageDieFloorChoiceDiceIssue(
   choice: AttackDamageDieFloorChoiceFill,
   groups: readonly RolledDiceGroup[],
+  components: readonly AttackDamageGroupOperation[],
 ): string | null {
   if (
     choice.dice.length !== groups.length ||
@@ -57,6 +67,16 @@ export function attackDamageDieFloorChoiceDiceIssue(
     )
   ) {
     return "Attack damage die floor choice must select for each rolled damage die.";
+  }
+  const reducing = groups.some(
+    (group, groupIndex) =>
+      components[groupIndex]?.operation === "subtract" &&
+      group.results.some((_result, dieIndex) =>
+        attackDamageDieFloorApplied(choice, groupIndex, dieIndex),
+      ),
+  );
+  if (reducing) {
+    return "Attack damage die floor applies only to a die that adds to the damage.";
   }
   const misapplied = groups.some((group, groupIndex) =>
     group.results.some(

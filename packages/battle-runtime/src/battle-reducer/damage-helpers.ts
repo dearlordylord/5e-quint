@@ -333,13 +333,9 @@ export function attackDamageByType(
     if (component === undefined || component.operation !== "subtract") {
       return totals;
     }
+    // A die that takes damage away is not floored (the fill is refused if it says so).
     const diceTotal = group.results.reduce(
-      (groupTotal, dieResult, dieIndex) =>
-        groupTotal +
-        attackDamageDieResult(
-          dieResult,
-          attackDamageDieFloorApplied(damageDieFloorChoice, index, dieIndex),
-        ),
+      (groupTotal, dieResult) => groupTotal + Number(dieResult),
       0,
     );
     return subtractDamageAmountForType({

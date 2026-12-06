@@ -11,6 +11,7 @@ const groups = [
   { results: [DieRollResult(1), DieRollResult(2)] },
   { results: [DieRollResult(4)] },
 ];
+const components = [{ operation: "add" as const }, {}];
 
 function choice(
   dice: AttackDamageDieFloorChoiceFill["dice"],
@@ -27,6 +28,7 @@ describe("attack damage die floor chosen die by die", () => {
       attackDamageDieFloorChoiceDiceIssue(
         choice([["apply", "decline"], ["decline"]]),
         groups,
+        components,
       ),
     ).toBeNull();
   });
@@ -37,7 +39,9 @@ describe("attack damage die floor chosen die by die", () => {
       [["apply"], ["decline"]],
     ];
     for (const dice of mismatched) {
-      expect(attackDamageDieFloorChoiceDiceIssue(choice(dice), groups)).toBe(
+      expect(
+        attackDamageDieFloorChoiceDiceIssue(choice(dice), groups, components),
+      ).toBe(
         "Attack damage die floor choice must select for each rolled damage die.",
       );
     }
@@ -48,9 +52,25 @@ describe("attack damage die floor chosen die by die", () => {
       attackDamageDieFloorChoiceDiceIssue(
         choice([["decline", "decline"], ["apply"]]),
         groups,
+        components,
       ),
     ).toBe(
       "Attack damage die floor applies only to a damage die showing 1 or 2.",
+    );
+  });
+
+  test("refuses the floor on a die that takes damage away", () => {
+    expect(
+      attackDamageDieFloorChoiceDiceIssue(
+        choice([["apply", "decline"], ["apply"]]),
+        [
+          { results: [DieRollResult(1), DieRollResult(2)] },
+          { results: [DieRollResult(1)] },
+        ],
+        [{}, { operation: "subtract" }],
+      ),
+    ).toBe(
+      "Attack damage die floor applies only to a die that adds to the damage.",
     );
   });
 });

@@ -1,4 +1,5 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.DAMAGE.HEROIC_INSPIRATION_WEAPON_DAMAGE_DIE
+import type { AttackDamageGroupOperation } from "./attack-damage-die-floor-choice.ts";
 import {
   isHeroicInspirationDamageFill,
   retainAcceptedHeroicInspirationDamageReroll,
@@ -6029,6 +6030,14 @@ function followUpAttackDamageRoll(
   const issue = followUpAttackDamageRollIssue({
     damageRoll,
     damageDieFloorChoiceProcedureRefs,
+    components: attackDamageComponents(
+      prepared.attack,
+      rolled.critical,
+      prepared.attackRoll.attackRoll,
+      hitDamageRiders,
+      riders.spellWeapon,
+      riders.spellMarked,
+    ),
   });
   /* v8 ignore start -- @preserve -- Malformed fill: the damage roll must answer the damage hole this follow-up attack exposes. */
   if (issue !== null) {
@@ -6053,10 +6062,12 @@ function followUpAttackDamageRoll(
 function followUpAttackDamageRollIssue(input: {
   readonly damageRoll: FollowUpAttackDamageRolled["damageRoll"];
   readonly damageDieFloorChoiceProcedureRefs: readonly BattleProcedureExecutionRef[];
+  readonly components: readonly AttackDamageGroupOperation[];
 }): string | null {
   const floorIssue = validateAttackDamageDieFloorChoice(
     input.damageRoll,
     input.damageDieFloorChoiceProcedureRefs,
+    input.components,
   );
   /* v8 ignore start -- @preserve -- Malformed fill: any damage-die floor selection must reference an eligible procedure attached to this follow-up attack's damage hole and select for each rolled die. */
   if (floorIssue !== null) return floorIssue;
