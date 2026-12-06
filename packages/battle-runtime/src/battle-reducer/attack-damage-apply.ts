@@ -143,7 +143,6 @@ export function attackDamageHole(
   ongoingDamageModifier = 0,
   weaponDamageDiceRollChoiceProcedureRefs: readonly BattleProcedureExecutionRef[] = [],
   eligibleAttackDamageDieFloorChoiceProcedureRefs: readonly BattleProcedureExecutionRef[] = [],
-  cunningStrikeOptions: BattleDamageRollHole["cunningStrikeOptions"] = [],
 ): BattleDamageRollHole {
   const expression = weaponAttackDamageExpression(
     attack,
@@ -181,7 +180,6 @@ export function attackDamageHole(
       attackDamageRiders,
       spellWeaponDamageRiders,
       spellMarkedDamageRiders,
-      cunningStrikeOptions,
     }),
     ...nonEmptyArrayProperty("attackDamageRiders", attackDamageRiders),
     ...nonEmptyArrayProperty(
@@ -192,7 +190,6 @@ export function attackDamageHole(
       "spellMarkedDamageRiders",
       spellMarkedDamageRiders,
     ),
-    ...nonEmptyArrayProperty("cunningStrikeOptions", cunningStrikeOptions),
     ...nonEmptyArrayProperty(
       "weaponDamageDiceRollChoiceProcedureRefs",
       weaponDamageDiceRollChoiceProcedureRefs,

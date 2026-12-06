@@ -258,8 +258,10 @@ import {
 import { ongoingFeatureProfileIsRecklessAttackForFrenzy } from "./barbarian-frenzy.ts";
 import {
   cunningStrikeDamageContinuation,
-  cunningStrikeDamageRollOptions,
+  decideCunningStrikeOption,
   eligibleCunningStrikeContexts,
+  type CunningStrikeContext,
+  type CunningStrikeOptionDecided,
   resolveCunningStrikeAfterAttackDamage,
 } from "./cunning-strike.ts";
 import { applyStatBlockAttackHitConditionRiders } from "./statblock-attack-hit-condition-riders.ts";
@@ -1246,7 +1248,7 @@ function ordinaryObjectAttackDamage<
       damageIssue.success.abilityModifierChoice,
       critical,
       input.effectiveAttackRoll,
-      damageIssue.success.attackDamageRiders,
+      input.attackDamageRiders,
       input.spellWeaponDamageRiders,
     ),
   };
@@ -1425,6 +1427,52 @@ function fillsBeforePrimaryAttackRollIssue(
     ? ATTACK_ROLL_REQUIRED_BEFORE_DAMAGE_MESSAGE
     : null;
   /* v8 ignore stop -- @preserve */
+}
+
+/**
+ * The Cunning Strike effect a hit's taken Sneak Attack carries, decided before
+ * the damage roll, or the result that asks for it or refuses its fill.
+ */
+function attackHitCunningStrikeOption(stage: {
+  readonly input: AttackProcedureResolutionInput;
+  readonly fill: ParsedAttackFillSet["cunningStrikeOption"];
+  readonly attackRolledState: BattleState;
+  readonly attackerId: CombatantId;
+  readonly targetId: CombatantId;
+  readonly hit: boolean;
+  readonly hitDamageRiders: readonly AttackDamageRider[];
+  readonly hiddenBeforeAttack: CunningStrikeContext["hiddenBeforeAttack"];
+}):
+  | CunningStrikeOptionDecided
+  | { readonly tag: "result"; readonly result: BattleResolutionResult } {
+  const decided = decideCunningStrikeOption({
+    actorId: stage.attackerId,
+    fill: stage.fill,
+    hitDamageRiders: stage.hitDamageRiders,
+    contexts: stage.hit
+      ? eligibleCunningStrikeContexts({
+          state: stage.attackRolledState,
+          attackerId: stage.attackerId,
+          targetId: stage.targetId,
+          hitDamageRiders: stage.hitDamageRiders,
+          hiddenBeforeAttack: stage.hiddenBeforeAttack,
+        })
+      : [],
+  });
+  return Match.value(decided).pipe(
+    Match.when({ tag: "decided" }, (value) => value),
+    Match.when({ tag: "invalid" }, ({ message }) => ({
+      tag: "result" as const,
+      result: invalidResult(stage.input.state, "invalidFill", message),
+    })),
+    Match.when({ tag: "needsHole" }, ({ hole }) => ({
+      tag: "result" as const,
+      result: needsHolesResult(stage.attackRolledState, stage.input.subject, [
+        hole,
+      ]),
+    })),
+    Match.exhaustive,
+  );
 }
 
 function resolveSelectedAttackBeforeDamage<
@@ -2320,17 +2368,21 @@ function resolveSelectedAttackBeforeDamage<
   if (hitUses.tag === "needsHoles") {
     return needsHolesResult(attackRolledState, input.subject, hitUses.holes);
   }
-  const hitDamageRiders = hitUses.damageRiders;
   const hitWeaponDamageDiceRollChoices = hitUses.weaponDamageDiceRollChoices;
-  const eligibleCunningStrikeDamageOptions = hit
-    ? eligibleCunningStrikeContexts({
-        state: attackRolledState,
-        attackerId,
-        targetId: target.combatantId,
-        hitDamageRiders,
-        hiddenBeforeAttack,
-      })
-    : [];
+  const cunningStrikeOption = attackHitCunningStrikeOption({
+    input,
+    fill: fillSet.cunningStrikeOption,
+    attackRolledState,
+    attackerId,
+    targetId: target.combatantId,
+    hit,
+    hitDamageRiders: hitUses.damageRiders,
+    hiddenBeforeAttack,
+  });
+  if (cunningStrikeOption.tag === "result") return cunningStrikeOption.result;
+  const selectedCunningStrike = cunningStrikeOption.cunningStrike;
+  /** The hit's damage riders, the Sneak Attack less any Cunning Strike cost. */
+  const hitDamageRiders = cunningStrikeOption.attackDamageRiders;
   const shovePushes = hitUses.shovePushes;
   const weaponHitAppliedState = hitUses.state;
   const hitAppliedState =
@@ -2738,7 +2790,6 @@ function resolveSelectedAttackBeforeDamage<
           ),
           hitWeaponDamageDiceRollChoices,
           eligibleDamageDieFloorChoiceUnitIds,
-          cunningStrikeDamageRollOptions(eligibleCunningStrikeDamageOptions),
         ),
       ],
     );
@@ -2793,7 +2844,6 @@ function resolveSelectedAttackBeforeDamage<
       ),
       hitWeaponDamageDiceRollChoices,
       eligibleDamageDieFloorChoiceUnitIds,
-      eligibleCunningStrikeDamageOptions,
     );
     /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
     if (Result.isFailure(damageValidation)) {
@@ -2807,8 +2857,6 @@ function resolveSelectedAttackBeforeDamage<
     /* v8 ignore stop -- @preserve */
     const {
       abilityModifierChoice,
-      attackDamageRiders: selectedDamageRidersAfterCunningStrikeCost,
-      cunningStrike: selectedCunningStrike,
       weaponDamageDiceRollChoice: selectedDamageDiceChoice,
     } = damageValidation.success;
     const selectedCunningStrikeContinuation = cunningStrikeDamageContinuation(
@@ -2826,7 +2874,7 @@ function resolveSelectedAttackBeforeDamage<
         attack,
         critical,
         effectiveAttackRoll,
-        selectedDamageRidersAfterCunningStrikeCost,
+        hitDamageRiders,
         spellWeaponDamageRiders,
         spellMarkedDamageRiders,
       ],
@@ -2844,7 +2892,7 @@ function resolveSelectedAttackBeforeDamage<
       abilityModifierChoice,
       critical,
       effectiveAttackRoll,
-      selectedDamageRidersAfterCunningStrikeCost,
+      hitDamageRiders,
       spellWeaponDamageRiders,
       spellMarkedDamageRiders,
     );
@@ -3066,7 +3114,7 @@ function resolveSelectedAttackBeforeDamage<
             saveGatedConditionWithRepeatDamageRepeatSaves:
               primaryDamageRepeatSaveFills,
             damageDisposition: primaryAttackDamageDisposition(fillSet),
-            attackDamageRiders: selectedDamageRidersAfterCunningStrikeCost,
+            attackDamageRiders: hitDamageRiders,
             attack,
             fills: attackFollowUpFillsAfterPrimaryDamage(input.fills),
             ...nonEmptyArrayProperty(
@@ -3154,7 +3202,7 @@ function resolveSelectedAttackBeforeDamage<
               saveGatedConditionWithRepeatDamageRepeatSaves:
                 primaryDamageRepeatSaveFills,
               damageDisposition: primaryAttackDamageDisposition(fillSet),
-              attackDamageRiders: selectedDamageRidersAfterCunningStrikeCost,
+              attackDamageRiders: hitDamageRiders,
               attack,
               fills: attackFollowUpFillsAfterPrimaryDamage(input.fills),
               ...nonEmptyArrayProperty(
@@ -3227,7 +3275,7 @@ function resolveSelectedAttackBeforeDamage<
         damageAmount: toDamageAmount(reducedDamageAmount),
         deathFailuresAtZeroHp: critical ? 2 : 1,
         damageDisposition: fillSet.damageDisposition,
-        attackDamageRiders: selectedDamageRidersAfterCunningStrikeCost,
+        attackDamageRiders: hitDamageRiders,
         weaponDamageDiceRollChoice: selectedDamageDiceChoice ?? undefined,
         concentrationSavingThrow: primaryConcentrationSavingThrow,
         saveGatedConditionDamageRepeatSave: {

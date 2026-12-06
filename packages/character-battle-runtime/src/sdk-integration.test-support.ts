@@ -1455,12 +1455,6 @@ function testD20TestRoll(value: {
 export function damageRollFillWithGroups(
   hole: Extract<BattleHole, { readonly kind: "rolledDice" }>,
   groups: readonly (readonly number[])[],
-  input: {
-    readonly cunningStrikeOption?: Extract<
-      BattleFill,
-      { readonly kind: "rolledDice" }
-    >["cunningStrikeOption"];
-  } = {},
 ): Extract<BattleFill, { readonly kind: "rolledDice" }> {
   const [firstGroup, ...restGroups] = groups;
   if (firstGroup === undefined) {
@@ -1473,9 +1467,6 @@ export function damageRollFillWithGroups(
       rolledDiceGroup(firstGroup),
       ...restGroups.map((group) => rolledDiceGroup(group)),
     ],
-    ...(input.cunningStrikeOption === undefined
-      ? {}
-      : { cunningStrikeOption: input.cunningStrikeOption }),
   };
 }
 
@@ -1488,27 +1479,42 @@ type TriggeredUseDecisionFill = Extract<
   { readonly kind: "triggeredUseDecision" }
 >;
 type RolledDiceHole = Extract<BattleHole, { readonly kind: "rolledDice" }>;
+type CunningStrikeOptionHole = Extract<
+  BattleHole,
+  { readonly kind: "cunningStrikeOption" }
+>;
+type CunningStrikeOptionChoice = Extract<
+  BattleFill,
+  { readonly kind: "cunningStrikeOption" }
+>["value"];
 
 /**
  * Decides the uses a hit offers that join its damage roll (Sneak Attack,
  * Savage Attacker): each use `take` accepts is taken, the rest are declined.
- * Returns the decision holes, the fills through the decisions, and the damage
- * roll hole the attack then asks for.
+ * A Cunning Strike question the taken Sneak Attack raises gets
+ * `cunningStrikeOption`'s answer, or is declined. Returns the decision holes,
+ * the Cunning Strike question (`null` when none was asked), the fills through
+ * the decisions, and the damage roll hole the attack then asks for.
  */
 export function attackDamageUsesDecided(input: {
   readonly state: BattleState;
   readonly subject: BattleSubject;
   readonly prefixFills: readonly BattleFill[];
   readonly take?: (use: TriggeredUseDecisionHole) => boolean;
+  readonly cunningStrikeOption?: (
+    question: CunningStrikeOptionHole,
+  ) => CunningStrikeOptionChoice;
 }): {
   readonly uses: readonly TriggeredUseDecisionHole[];
   readonly decisions: readonly TriggeredUseDecisionFill[];
+  readonly cunningStrikeQuestion: CunningStrikeOptionHole | null;
   readonly fills: readonly BattleFill[];
   readonly damage: RolledDiceHole;
 } {
   const take = input.take ?? (() => false);
   const uses: TriggeredUseDecisionHole[] = [];
   const decisions: TriggeredUseDecisionFill[] = [];
+  let cunningStrikeQuestion: CunningStrikeOptionHole | null = null;
   let fills = input.prefixFills;
   for (;;) {
     const result = resolveBattleSubject({
@@ -1527,10 +1533,31 @@ export function attackDamageUsesDecided(input: {
         hole.kind === "triggeredUseDecision" &&
         !decisions.some((decision) => decision.holeId === hole.holeId),
     );
+    const question = holes.find(
+      (hole): hole is CunningStrikeOptionHole =>
+        hole.kind === "cunningStrikeOption",
+    );
+    if (
+      pending.length === 0 &&
+      question !== undefined &&
+      cunningStrikeQuestion === null
+    ) {
+      cunningStrikeQuestion = question;
+      fills = [
+        ...fills,
+        {
+          kind: "cunningStrikeOption",
+          holeId: question.holeId,
+          value: input.cunningStrikeOption?.(question) ?? { kind: "decline" },
+        },
+      ];
+      continue;
+    }
     if (pending.length === 0) {
       return {
         uses,
         decisions,
+        cunningStrikeQuestion,
         fills,
         damage: requireHole(result, "rolledDice"),
       };
@@ -1551,19 +1578,30 @@ export function attackDamageUsesDecided(input: {
 /**
  * Takes the optional damage rider (Sneak Attack, say) a hit offers as a use,
  * and declines the hit's other damage uses (Savage Attacker, say): the rider's
- * decision hole, the decision fills, and the damage roll hole the attack then
- * asks for.
+ * decision hole, the decision fills, the Cunning Strike question the rider
+ * raises (answered by `cunningStrikeOption`, or declined), the fills through
+ * them, and the damage roll hole the attack then asks for.
  */
 export function takenAttackDamageUse(input: {
   readonly state: BattleState;
   readonly subject: BattleSubject;
   readonly prefixFills: readonly BattleFill[];
+  readonly cunningStrikeOption?: (
+    question: CunningStrikeOptionHole,
+  ) => CunningStrikeOptionChoice;
 }): {
   readonly use: TriggeredUseDecisionHole;
   readonly decisions: readonly TriggeredUseDecisionFill[];
+  readonly cunningStrikeQuestion: CunningStrikeOptionHole | null;
+  readonly fills: readonly BattleFill[];
   readonly damage: RolledDiceHole;
 } {
-  const allTaken = attackDamageUsesDecided({ ...input, take: () => true });
+  const allTaken = attackDamageUsesDecided({
+    state: input.state,
+    subject: input.subject,
+    prefixFills: input.prefixFills,
+    take: () => true,
+  });
   const riderRefs =
     "attackDamageRiders" in allTaken.damage
       ? (allTaken.damage.attackDamageRiders ?? []).map(
@@ -1580,7 +1618,13 @@ export function takenAttackDamageUse(input: {
   if (use === undefined || otherRiders.length > 0) {
     throw new Error("Expected one optional damage rider offered at the hit.");
   }
-  return { use, decisions: riderTaken.decisions, damage: riderTaken.damage };
+  return {
+    use,
+    decisions: riderTaken.decisions,
+    cunningStrikeQuestion: riderTaken.cunningStrikeQuestion,
+    fills: riderTaken.fills,
+    damage: riderTaken.damage,
+  };
 }
 
 export function ordinaryAttackDamageFills(input: {
@@ -1589,18 +1633,10 @@ export function ordinaryAttackDamageFills(input: {
   readonly prefixFills: readonly BattleFill[];
   readonly damage: Extract<BattleHole, { readonly kind: "rolledDice" }>;
   readonly damageDice: readonly (readonly number[])[];
-  readonly cunningStrikeOption?: Extract<
-    BattleFill,
-    { readonly kind: "rolledDice" }
-  >["cunningStrikeOption"];
 }): readonly BattleFill[] {
   const throughDamage = [
     ...input.prefixFills,
-    damageRollFillWithGroups(input.damage, input.damageDice, {
-      ...(input.cunningStrikeOption === undefined
-        ? {}
-        : { cunningStrikeOption: input.cunningStrikeOption }),
-    }),
+    damageRollFillWithGroups(input.damage, input.damageDice),
   ];
   const next = resolveBattleSubject({
     state: input.state,

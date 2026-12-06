@@ -96,7 +96,7 @@ import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import {
   cunningStrikeDamageContinuation,
-  cunningStrikeDamageRollOptions,
+  decideCunningStrikeOption,
   eligibleCunningStrikeContexts,
   resolveCunningStrikeAfterAttackDamage,
   type CunningStrikeContext,
@@ -1098,8 +1098,8 @@ type ReactionAttackDamagePathInput = {
 
 /**
  * A reaction attack past its hit point, with the uses its order put after the
- * damage, the damage riders its damage gets, and the Cunning Strike options
- * those riders allow.
+ * damage, the damage riders its damage gets, and the Cunning Strike effect
+ * added to its Sneak Attack.
  */
 type ReactionAttackAfterHitInput = Omit<
   ReactionAttackDamagePathInput,
@@ -1108,12 +1108,11 @@ type ReactionAttackAfterHitInput = Omit<
   | "hiddenBeforeAttack"
 > & {
   readonly afterDamage: TriggeredUsesAfterAttackDamage;
+  /** The hit's damage riders, the Sneak Attack less any Cunning Strike cost. */
   readonly hitDamageRiders: readonly AttackDamageRider[];
   /** The weapon damage dice roll choices taken at the hit. */
   readonly hitWeaponDamageDiceRollChoices: readonly BattleProcedureExecutionRef[];
-  readonly cunningStrikeDamageOptions: ReturnType<
-    typeof eligibleCunningStrikeContexts
-  >;
+  readonly cunningStrike: CunningStrikeContext | null;
 };
 
 function resolveReactionAttackDamagePath(
@@ -1239,6 +1238,38 @@ function reactionAttackHitUses(input: ReactionAttackDamagePathInput):
     };
   }
   /* v8 ignore stop -- @preserve */
+  const cunningStrikeOption = decideCunningStrikeOption({
+    actorId: input.context.input.subject.reactorId,
+    fill: input.fillSet.cunningStrikeOption,
+    hitDamageRiders: hitUses.damageRiders,
+    contexts: eligibleCunningStrikeContexts({
+      state: input.attackRolledState,
+      attackerId: input.context.input.subject.reactorId,
+      targetId: input.context.input.subject.targetId,
+      hitDamageRiders: hitUses.damageRiders,
+      hiddenBeforeAttack: input.hiddenBeforeAttack,
+    }),
+  });
+  if (cunningStrikeOption.tag === "invalid") {
+    return {
+      tag: "result",
+      result: invalidResult(
+        input.context.input.state,
+        "invalidFill",
+        cunningStrikeOption.message,
+      ),
+    };
+  }
+  if (cunningStrikeOption.tag === "needsHole") {
+    return {
+      tag: "result",
+      result: needsHolesResult(
+        input.attackRolledState,
+        input.context.input.subject,
+        [cunningStrikeOption.hole],
+      ),
+    };
+  }
   return {
     tag: "ok",
     afterHitUses: {
@@ -1246,15 +1277,9 @@ function reactionAttackHitUses(input: ReactionAttackDamagePathInput):
       attackRolledState: hitUses.state,
       target,
       afterDamage: hitUses.afterDamage,
-      hitDamageRiders: hitUses.damageRiders,
+      hitDamageRiders: cunningStrikeOption.attackDamageRiders,
       hitWeaponDamageDiceRollChoices: hitUses.weaponDamageDiceRollChoices,
-      cunningStrikeDamageOptions: eligibleCunningStrikeContexts({
-        state: input.attackRolledState,
-        attackerId: input.context.input.subject.reactorId,
-        targetId: input.context.input.subject.targetId,
-        hitDamageRiders: hitUses.damageRiders,
-        hiddenBeforeAttack: input.hiddenBeforeAttack,
-      }),
+      cunningStrike: cunningStrikeOption.cunningStrike,
     },
     shovePushes: hitUses.shovePushes,
   };
@@ -1432,7 +1457,6 @@ function resolveReactionAttackMissingDamage(
       ),
       input.hitWeaponDamageDiceRollChoices,
       input.eligibleDamageDieFloorChoiceUnitIds,
-      cunningStrikeDamageRollOptions(input.cunningStrikeDamageOptions),
     ),
   ]);
 }
@@ -1463,7 +1487,6 @@ function resolveReactionAttackRolledDamage(
     ),
     input.hitWeaponDamageDiceRollChoices,
     input.eligibleDamageDieFloorChoiceUnitIds,
-    input.cunningStrikeDamageOptions,
   );
   if (Result.isFailure(damageValidation)) {
     return invalidResult(
@@ -1484,7 +1507,7 @@ function resolveReactionAttackRolledDamage(
     damageValidation.success.abilityModifierChoice,
     input.critical,
     input.effectiveAttackRoll,
-    damageValidation.success.attackDamageRiders,
+    input.hitDamageRiders,
     input.spellWeaponDamageRiders,
     input.spellMarkedDamageRiders,
   );
@@ -1547,10 +1570,10 @@ function resolveReactionAttackRolledDamage(
         sourcePenalty.damageByType,
       ),
       damageEventHoleId: input.damageRoll.holeId,
-      attackDamageRiders: damageValidation.success.attackDamageRiders,
+      attackDamageRiders: input.hitDamageRiders,
       weaponDamageDiceRollChoice:
         damageValidation.success.weaponDamageDiceRollChoice,
-      cunningStrike: damageValidation.success.cunningStrike,
+      cunningStrike: input.cunningStrike,
     },
   });
 }

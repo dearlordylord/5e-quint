@@ -602,9 +602,35 @@ describe("Dragonborn Breath Weapon runtime", () => {
             ]
           : [],
       );
-      const primaryDice = requireResultHole(decided.result, "rolledDice");
+      // The taken Sneak Attack's Cunning Strike question comes before the
+      // damage roll: the rogue adds Trip.
+      const throughCunningStrike: readonly BattleFill[] = cunning
+        ? [
+            ...decided.fills,
+            {
+              kind: "cunningStrikeOption",
+              holeId: requireResultHole(decided.result, "cunningStrikeOption")
+                .holeId,
+              value: {
+                kind: "use",
+                option: {
+                  procedureRef: requireCharacterUnitProcedureRefForTest(
+                    session,
+                    spellCasterId,
+                    "rogue_cunning_strike",
+                  ),
+                  optionId: "trip",
+                },
+              },
+            },
+          ]
+        : decided.fills;
+      const primaryDice = requireResultHole(
+        cunning ? apply(throughCunningStrike) : decided.result,
+        "rolledDice",
+      );
       const primary = [
-        ...decided.fills,
+        ...throughCunningStrike,
         damageRollFillWithGroups(
           primaryDice,
           cunning
@@ -619,17 +645,6 @@ describe("Dragonborn Breath Weapon runtime", () => {
                   [2, 2],
                 ]
               : [[2, 2]],
-          undefined,
-          cunning
-            ? {
-                procedureRef: requireCharacterUnitProcedureRefForTest(
-                  session,
-                  spellCasterId,
-                  "rogue_cunning_strike",
-                ),
-                optionId: "trip",
-              }
-            : undefined,
         ),
       ];
       const afterHit = apply(primary);

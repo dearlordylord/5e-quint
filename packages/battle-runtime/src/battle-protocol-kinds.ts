@@ -242,6 +242,10 @@ export function battleFillKind(fill: BattleFill): BattleFillKind {
         () => "simultaneousEffectOrder" as const,
       ),
       byBattleFillKind(
+        "cunningStrikeOption",
+        () => "cunningStrikeOption" as const,
+      ),
+      byBattleFillKind(
         "unitFeatureDecision",
         () => "unitFeatureDecision" as const,
       ),

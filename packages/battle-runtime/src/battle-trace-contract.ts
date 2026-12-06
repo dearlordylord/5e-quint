@@ -60,6 +60,7 @@ export const BATTLE_TRACE_HOLE_KINDS = [
   "turnStartHeroicInspirationChoice",
   "triggeredUseDecision",
   "simultaneousEffectOrder",
+  "cunningStrikeOption",
   "persistentAreaSourceTurnTranslation",
   "savingThrowOutcome",
   "turnConstraintSomaticSpellFailureOutcome",

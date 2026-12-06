@@ -350,6 +350,30 @@ const comparableBattleFillArbitrary: fc.Arbitrary<BattleContinuationComparableFi
         }),
       }),
     }),
+    fc.oneof(
+      fc.record({
+        kind: fc.constant("cunningStrikeOption" as const),
+        holeId: battleHoleIdArbitrary,
+        value: fc.constant({ kind: "decline" as const }),
+      }),
+      fc.record({
+        kind: fc.constant("cunningStrikeOption" as const),
+        holeId: battleHoleIdArbitrary,
+        value: fc.record({
+          kind: fc.constant("use" as const),
+          option: fc.record({
+            procedureRef: d20RollModifierDiceRollArbitrary.map(
+              ({ sourceProcedureRef }) => sourceProcedureRef,
+            ),
+            optionId: fc.constantFrom(
+              "poison" as const,
+              "trip" as const,
+              "withdraw" as const,
+            ),
+          }),
+        }),
+      }),
+    ),
     fc.record({
       kind: fc.constant("cunningStrikeEndTurnCoverFacts" as const),
       holeId: battleHoleIdArbitrary,
