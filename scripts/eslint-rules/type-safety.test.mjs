@@ -24,7 +24,7 @@ for (const filePath of [
   "packages/app/src/admin-mirror/AdminMirrorPage.test.tsx",
   "scripts/check-srd-stat-block-aggregate.test.ts",
 ]) {
-  test(`live workspace lint rejects explicit any and chained assertions in ${filePath}`, async () => {
+  test(`live workspace lint rejects explicit any and unsafe assertions in ${filePath}`, async () => {
     const directory = mkdtempSync(
       join(dirname(resolve(root, filePath)), "instruction-type-probe-"),
     );
@@ -36,6 +36,10 @@ for (const filePath of [
       {
         code: "export const value = undefined as unknown as string;",
         expectedRule: "no-restricted-syntax",
+      },
+      {
+        code: "export function supported(value: number): value is 4 { return ([4] as const).includes(value as 4); }",
+        expectedRule: "dnd/asserted-membership",
       },
       { code: "export const value: unknown = undefined;" },
     ];
@@ -58,7 +62,8 @@ for (const filePath of [
           ({ ruleId, severity }) =>
             severity === 2 &&
             (ruleId === "@typescript-eslint/no-explicit-any" ||
-              ruleId === "no-restricted-syntax"),
+              ruleId === "no-restricted-syntax" ||
+              ruleId === "dnd/asserted-membership"),
         );
         assert.deepEqual(
           policyErrors.map(({ ruleId }) => ruleId),

@@ -7,6 +7,7 @@ import workspaceImportDirection from "./scripts/eslint-rules/workspace-import-di
 import switchDefaults from "./scripts/eslint-rules/switch-defaults.mjs";
 import conditionalAssignment from "./scripts/eslint-rules/conditional-assignment.mjs";
 import explicitCallResults from "./scripts/eslint-rules/explicit-call-results.mjs";
+import assertedMembership from "./scripts/eslint-rules/asserted-membership.mjs";
 
 import appConfig from "./packages/app/eslint.config.mjs";
 import mcpConfig from "./packages/mcp/eslint.config.mjs";
@@ -18,6 +19,7 @@ const JAVASCRIPT_FILES = ["**/*.js", "**/*.mjs", "**/*.cjs"];
 const dnd = {
   rules: {
     ...explicitCallResults.rules,
+    "asserted-membership": assertedMembership,
     "conditional-assignment": conditionalAssignment,
     "shared-fixed-values": sharedFixedValues,
     "switch-defaults": switchDefaults,
@@ -88,6 +90,7 @@ export default [
     },
     plugins: { dnd },
     rules: {
+      "dnd/asserted-membership": "error",
       "dnd/conditional-assignment": "error",
       "dnd/shared-fixed-values": "error",
       "dnd/switch-defaults": "error",

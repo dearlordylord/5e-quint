@@ -1277,6 +1277,40 @@
       "ordinaryGate": "Existing MCP tests and package compiler; existing shared/algebra/Surface tests remain their owning gates. No new mandatory stage or dependency.",
       "disposition": "Fix the real MCP fail-fast default, retain existing accumulating owners and remove the duplicate review reminder. Semantic dependence and ordered mutation remain outside these parse-time checks.",
       "parentResidual": "No universal interdependence classifier, whole-runtime error completeness or changes to sequential mutation semantics."
+    },
+    {
+      "id": "asserted-membership-guards",
+      "classification": "mechanically-enforceable",
+      "requirement": "A membership guard must validate the candidate without first asserting it into the supported-value type.",
+      "sources": [
+        {
+          "path": ".claude/review-rules.md",
+          "clause": "Every as T needs a locally correct explanation of why a parser, guard, constructor or generic cannot replace it."
+        }
+      ],
+      "scope": "Direct TSAsExpression arguments of named or computed includes calls inside explicitly annotated TypeScript predicate functions; as const is excluded. This is a bounded cast-elimination control, not a general assertion-justification checker.",
+      "mechanism": [
+        "scripts/eslint-rules/asserted-membership.mjs",
+        "eslint.config.mjs:dnd/asserted-membership",
+        "packages/battle-runtime/src/battle-reducer/spells-profiles-support.ts:two existing supported-value predicates now compare without casts",
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/_save-gate-helpers.ts:isDamageType",
+        "packages/battle-runtime/src/unit-feature-support.ts:isAlternateActionCostAction"
+      ],
+      "negativeControls": [
+        "scripts/eslint-rules/asserted-membership.test.mjs:two original guard patterns, computed member access, cast-free predicates, as const and an unrelated branded-constructor assertion",
+        "scripts/eslint-rules/type-safety.test.mjs:actual root configuration at five workspace paths"
+      ],
+      "validation": {
+        "originalProduction": "Native69764:actual old spells-profiles-support.ts has exactly two asserted-membership errors under the real root config.",
+        "unit": "Native27854:7 rule cases pass.",
+        "runtime": "Native50001:7 existing admission/support tests pass across two files; predicate signatures unchanged.",
+        "ordinaryRuleSuite": "Native43447:117 tests pass; five integration probes fail because their test-side diagnostic filter omitted the new rule despite its actual emitted errors. Fix that filter and rerun only those five probes: native4127 all5 pass. No unaffected117 rerun.",
+        "workspace": "Native68412 full configured workspace lint found exactly two additional existing guard assertions. Replaced both with equality predicates; native74806 lint of all three affected production files passes. Reused the completed workspace scan for unaffected files; no full rerun.",
+        "limits": "No general cast-comment correctness, whole compiler, packed-distribution or task-wide qualification claimed. No new dependency, CI job, stage or numeric budget. Shared-load timings are not a paired overhead estimate."
+      },
+      "ordinaryGate": "Existing root pnpm lint:eslint and check:eslint-rules:self-test; existing runtime tests retain their owning gates.",
+      "disposition": "Eliminate four real avoidable guard assertions and prevent this syntactic recurrence. The broader remaining as-T explanation requirement is still open in review-rules-reconciliation.json.",
+      "parentResidual": "Assertions outside this membership/predicate pattern and locally correct justification remain unqualified; no universal narrowing or parser-necessity judgment is automated."
     }
   ],
   "stillRequired": [

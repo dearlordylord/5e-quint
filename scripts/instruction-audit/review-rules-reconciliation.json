@@ -119,7 +119,7 @@
       "subclaims": [
         {
           "classification": "mechanically-enforceable",
-          "disposition": "Presence of cast justification remains as an unresolved checkable requirement in this file."
+          "disposition": "Presence of cast justification remains unresolved. The bounded asserted-membership-guards child in obligations.json eliminates two real guard assertions and checks the recurring predicate/includes pattern; it does not establish general explanation presence or correctness."
         },
         {
           "classification": "irreducible-judgment",

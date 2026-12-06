@@ -651,8 +651,8 @@ function rollModifierSpellRangeFeet(
 function rollModifierDeltaDieSizeIsSupported(
   dieSize: number,
 ): dieSize is (typeof BATTLE_D20_ROLL_MODIFIER_DIE_SIZES)[number] {
-  return BATTLE_D20_ROLL_MODIFIER_DIE_SIZES.includes(
-    dieSize as (typeof BATTLE_D20_ROLL_MODIFIER_DIE_SIZES)[number],
+  return BATTLE_D20_ROLL_MODIFIER_DIE_SIZES.some(
+    (supported) => supported === dieSize,
   );
 }
 
@@ -660,7 +660,7 @@ export function rollModifierKindsAreSupported(
   kinds: readonly string[],
 ): kinds is readonly BattleD20RollModifierKind[] {
   return kinds.every((kind) =>
-    BATTLE_D20_ROLL_MODIFIER_KINDS.includes(kind as BattleD20RollModifierKind),
+    BATTLE_D20_ROLL_MODIFIER_KINDS.some((supported) => supported === kind),
   );
 }
 

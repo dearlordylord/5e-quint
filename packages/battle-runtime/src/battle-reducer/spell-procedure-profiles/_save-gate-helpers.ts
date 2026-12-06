@@ -5355,7 +5355,7 @@ function saveGateDamageSuccessIsSupported(
 function isDamageType(value: unknown): value is DamageType {
   return (
     typeof value === "string" &&
-    DAMAGE_TYPES.includes(value as (typeof DAMAGE_TYPES)[number])
+    DAMAGE_TYPES.some((damageType) => damageType === value)
   );
 }
 

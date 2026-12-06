@@ -3035,8 +3035,8 @@ function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
 function isAlternateActionCostAction(
   action: StandardActionKind,
 ): action is AlternateActionCostAction {
-  return ALTERNATE_ACTION_COST_ACTIONS.includes(
-    action as AlternateActionCostAction,
+  return ALTERNATE_ACTION_COST_ACTIONS.some(
+    (supported) => supported === action,
   );
 }
 
