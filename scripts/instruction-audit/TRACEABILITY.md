@@ -1090,3 +1090,13 @@ securitySchemes. Measurement uses validated original JSON; the ordinary MCP
 regression now passes.
 This does not automate capture or require a baseline report on every PR; that
 parent remains retained and open. No new budget, mandatory stage or game rule.
+
+The [mandatory context-accounting follow-up](tool-context-mandatory-accounting.json)
+closes that invocation parent for all four current catalogs. Existing protocol tests
+check raw wire metrics and payload digests, while the existing Quality step emits
+changed-tool before/after sizes against the PR base or push-before. The first base
+was independently captured at825; its four artifacts exactly match the candidate.
+Three cheap controls and four existing live-catalog cases pass without snapshot
+updates. MCP Context Cost prose is removed; five other review parents remain.
+These byte counts and single-run test durations are neither token measurements
+nor a paired estimate of added CI cost. Whole-audit qualification remains open.

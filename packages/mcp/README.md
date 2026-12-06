@@ -428,7 +428,9 @@ root branches, fields, requiredness, and outer types; exact codecs remain the
 encoding authority.
 
 The complete advertised inventory is measured as serialized model context;
-see the [MCP context review rules](../../.claude/review-rules.md#mcp-context-cost).
+the existing protocol tests verify [all four inventories](test-support/tool-context/).
+The Quality job reports before/after schema sizes and JSON-RPC response bytes
+using [the measured comparison](scripts/report-tool-context-changes.ts).
 Compare captured `tools.json` inventories without starting a model or server:
 
 ```sh

@@ -1,52 +1,9 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
-import { ListToolsResultSchema } from "@modelcontextprotocol/sdk/types.js";
-
-const bytes = (value) =>
-  value === undefined ? 0 : Buffer.byteLength(JSON.stringify(value));
-
-function definitionCount(value) {
-  if (value === null || typeof value !== "object") return 0;
-  if (Array.isArray(value)) {
-    return value.reduce((sum, entry) => sum + definitionCount(entry), 0);
-  }
-  return Object.entries(value).reduce(
-    (sum, [key, entry]) =>
-      sum +
-      (key === "$defs" && entry !== null && typeof entry === "object"
-        ? Object.keys(entry).length
-        : 0) +
-      definitionCount(entry),
-    0,
-  );
-}
+import { readToolContext } from "./tool-context-metrics.ts";
 
 async function captureReport(path) {
-  const capture = JSON.parse(await readFile(path, "utf8"));
-  const parsed = ListToolsResultSchema.safeParse(capture);
-  if (!parsed.success) return undefined;
-  const names = new Set(parsed.data.tools.map((tool) => tool.name));
-  if (names.size !== parsed.data.tools.length) return undefined;
-  const tools = capture.tools
-    .map((tool) => ({
-      name: tool.name,
-      totalBytes: bytes(tool),
-      inputBytes: bytes(tool.inputSchema),
-      outputBytes: bytes(tool.outputSchema),
-      descriptionBytes: bytes(tool.description),
-      definitionCount: definitionCount(tool),
-    }))
-    .sort(
-      (left, right) =>
-        right.totalBytes - left.totalBytes ||
-        left.name.localeCompare(right.name),
-    );
-  return {
-    toolCount: tools.length,
-    totalBytes: bytes(capture),
-    definitionCount: tools.reduce((sum, tool) => sum + tool.definitionCount, 0),
-    tools,
-  };
+  return readToolContext(JSON.parse(await readFile(path, "utf8")))?.metrics;
 }
 
 async function main() {

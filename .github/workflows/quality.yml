@@ -31,7 +31,9 @@ jobs:
 
       - name: Run workspace quality gate
         # The typecheck and coverage jobs below run those checks in parallel.
-        run: pnpm quality:milestone --defer coverage,typecheck
+        run: |
+          pnpm quality:milestone --defer coverage,typecheck
+          pnpm --filter @dnd/mcp exec node scripts/report-tool-context-changes.ts
 
       - name: Verify packed SDK and MCP consumers
         run: pnpm check:distribution

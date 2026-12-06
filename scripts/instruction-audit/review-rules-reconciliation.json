@@ -269,7 +269,7 @@
       "subclaims": [
         {
           "classification": "mechanically-enforceable",
-          "disposition": "Existing report-tool-context CLI measures captured current/baseline tool schemas. tool-context-complete-result-repair.json demonstrates and repairs dropped metadata/cursor bytes. Mandatory report invocation, actual capture and JSON-RPC-envelope measurement remain unresolved; residual instruction retained."
+          "disposition": "Shared raw metrics reader, four required live-catalog snapshots and Quality before/after report replace this requirement. tool-context-mandatory-accounting.json records genuine825 base capture, complete JSON-RPC bytes, equal-size schema changes, added/removed tools, pagination rejection and missing-baseline failure. No context-token or HTTP-framing claim."
         },
         {
           "classification": "irreducible-judgment",
@@ -385,8 +385,8 @@
   ],
   "currentPhysicalResidual": {
     "path": ".claude/review-rules.md",
-    "bytes": 930,
-    "requirementItems": 6,
-    "status": "Still present, unqualified residual difference from tested C. Historical text saying the document was deleted was inaccurate; corrected in obligations and traceability. No runtime or acceptance contract changed by this report correction."
+    "bytes": 766,
+    "requirementItems": 5,
+    "status": "Still present; five unresolved mechanical parents differ from tested C. MCP context accounting moved to ordinary tests and existing Quality invocation; see tool-context-mandatory-accounting.json."
   }
 }

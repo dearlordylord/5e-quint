@@ -11,8 +11,3 @@ record qualified scopes and open parents.
   ordered mutation and protocol ordering may stop early.
 - Every declaration/export needs a current consumer unless future use was requested.
 - No conditional-assignment `let`; the existing lint covers only its documented syntax.
-
-## MCP Context Cost
-
-For changed tool definitions, report before/after serialized input/output schema
-bytes per tool and bytes for the full `tools/list` response.

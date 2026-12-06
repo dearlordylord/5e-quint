@@ -1,3 +1,7 @@
+import {
+  expectToolContext,
+  captureToolList,
+} from "../test-support/tool-context.ts";
 import { createMcpApplicationServices } from "./composition-root.ts";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -59,7 +63,9 @@ describe("public HTTP and stdio MCP transport boundaries", () => {
           stdioClient.getInstructions(),
         );
         const httpTools = await httpClient.listTools();
-        const stdioTools = await stdioClient.listTools();
+        const stdioCapture = await captureToolList(stdioClient, stdioTransport);
+        await expectToolContext(stdioCapture, "localProcess", "regular");
+        const stdioTools = stdioCapture.result;
         expect(
           httpTools.tools.find(({ name }) => name === "list_catalog_units"),
         ).toEqual(
