@@ -45,7 +45,7 @@ now has all 97 original lines located in 18 overlapping groups. The README shrin
 Four existing focused tests passed; generated-HTML checks are not browser tests,
 and no external OAuth/deployment witness was rerun.
 [Startup database identity](distinct-sqlite-storage-enforcement.json) now has a
-correlated configuration filter and six filesystem tests, including a real
+correlated configuration filter and seven filesystem tests, including a real
 dangling-link regression and isolated filter-removal control. Secret lifecycle,
 optional recovery and deletion/patch retirement conditions remain open.
 This remains a partial source pass; the startup guard uses the existing package

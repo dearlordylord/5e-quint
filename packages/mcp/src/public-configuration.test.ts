@@ -118,6 +118,19 @@ describe("public configuration storage ownership", () => {
     expect(Result.isFailure(decode(configuration(target, alias)))).toBe(true);
   });
 
+  test("resolves parent traversal after following a directory symlink", () => {
+    const actual = join(scratch, "actual");
+    const nested = join(actual, "nested");
+    mkdirSync(nested, { recursive: true });
+    const shortcut = join(scratch, "shortcut");
+    symlinkSync(nested, shortcut);
+    const target = join(actual, "same.sqlite");
+    const alias = `${shortcut}/../same.sqlite`;
+    expect(Result.isFailure(decode(configuration(target, alias)))).toBe(true);
+    writeFileSync(target, "");
+    expect(Result.isFailure(decode(configuration(target, alias)))).toBe(true);
+  });
+
   test("rejects unresolved filesystem identities", () => {
     const loop = join(scratch, "loop");
     symlinkSync(loop, loop);

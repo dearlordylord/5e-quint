@@ -1132,9 +1132,9 @@
         "packages/mcp/src/public-index.ts:configuration"
       ],
       "negativeControls": [
-        "distinct-sqlite-storage-enforcement.json: isolated root-filter removal causes five negative cases to fail; first dangling-link implementation also fails its regression case"
+        "distinct-sqlite-storage-enforcement.json: isolated root-filter removal causes six negative cases to fail; dangling-link and symlink-parent-traversal regressions each failed before repair"
       ],
-      "ordinaryGate": "Existing package production-test/coverage discovery; six cases, no new CI stage/dependency. Final paired incremental cost unmeasured.",
+      "ordinaryGate": "Existing package production-test/coverage discovery; seven cases, no new CI stage/dependency. Final paired incremental cost unmeasured.",
       "disposition": "Remove the now-enforced storage separation sentence; secret lifecycle and optional recovery/deletion conditions remain open.",
       "parentResidual": "Full integration/type qualification, resource cost and remaining authorization policy stay open."
     }

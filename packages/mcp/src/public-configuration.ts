@@ -1,12 +1,20 @@
 import { lstatSync, readlinkSync, realpathSync, statSync } from "node:fs";
-import { basename, dirname, join, resolve } from "node:path";
+import { basename, dirname, isAbsolute, join, sep } from "node:path";
 import { Option, Schema } from "effect";
 import { MCP_TOOL_SURFACES } from "./mcp-tool-surface.ts";
 import { PublicMcpOriginSchema } from "./public-origin.ts";
-import {
-  PUBLIC_MCP_DEPLOYMENT_ENVIRONMENTS,
-  PublicMcpPublisherNameSchema,
-} from "./public-service-operations.ts";
+export const PUBLIC_MCP_DEPLOYMENT_ENVIRONMENTS = [
+  "development",
+  "staging",
+  "production",
+] as const;
+export type PublicMcpDeploymentEnvironment =
+  (typeof PUBLIC_MCP_DEPLOYMENT_ENVIRONMENTS)[number];
+
+export const PublicMcpPublisherNameSchema = Schema.Trimmed.check(
+  Schema.isNonEmpty(),
+).pipe(Schema.brand("PublicMcpPublisherName"));
+export type PublicMcpPublisherName = typeof PublicMcpPublisherNameSchema.Type;
 
 export const PublicMcpConfigurationSchema = Schema.Struct({
   toolSurface: Schema.Literals(MCP_TOOL_SURFACES),
@@ -50,7 +58,7 @@ function databasePathIdentity(
   path: string,
 ): Option.Option<DatabasePathIdentity> {
   try {
-    const canonicalPath = realpathSync(path);
+    const canonicalPath = realpathSync.native(path);
     const status = statSync(canonicalPath, { bigint: true });
     return Option.some({
       tag: "existing",
@@ -62,7 +70,10 @@ function databasePathIdentity(
     if (!isMissingPath(cause)) return Option.none();
     try {
       if (!lstatSync(path).isSymbolicLink()) return Option.none();
-      return databasePathIdentity(resolve(dirname(path), readlinkSync(path)));
+      const target = readlinkSync(path);
+      return databasePathIdentity(
+        isAbsolute(target) ? target : `${dirname(path)}${sep}${target}`,
+      );
     } catch (linkCause) {
       if (!isMissingPath(linkCause)) return Option.none();
     }
@@ -76,8 +87,8 @@ function databasePathIdentity(
 }
 
 function distinctSqliteDatabasePaths(first: string, second: string): boolean {
-  const firstIdentity = databasePathIdentity(resolve(first));
-  const secondIdentity = databasePathIdentity(resolve(second));
+  const firstIdentity = databasePathIdentity(first);
+  const secondIdentity = databasePathIdentity(second);
   if (Option.isNone(firstIdentity) || Option.isNone(secondIdentity))
     return false;
   const left = firstIdentity.value;

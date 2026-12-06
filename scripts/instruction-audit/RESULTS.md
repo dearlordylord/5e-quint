@@ -535,11 +535,11 @@ aggregate-median sign, so no reliable wall-time change is established. This
 same-tree Node-body comparison excludes pnpm and final whole-CI qualification.
 
 The [public storage separation rule](distinct-sqlite-storage-enforcement.json)
-now runs in configuration admission before either SQLite service opens. Six
+now runs in configuration admission before either SQLite service opens. Seven
 filesystem cases cover existing and missing paths, hard links, directory aliases,
-and dangling symlinks. Disabling only the new filter breaks five rejection
+and dangling symlinks. Disabling only the new filter breaks six rejection
 cases; the first helper also failed the dangling-link regression before repair.
-This adds six cases to the existing package gate, with no new stage/dependency.
+This adds seven cases to the existing package gate, with no new stage/dependency.
 Focused test duration is diagnostic only; incremental paired cost and combined
 compile/coverage qualification remain open. The authorization README now has
 18 located source groups and shrinks 5,110→662 bytes, while lifecycle/recovery
