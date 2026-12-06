@@ -17,7 +17,7 @@ These small, near-ceiling samples do not establish universal equivalence.
 
 [Current migration table](MIGRATIONS.csv) lists 346 original paths and 16
 supplementary formats/inline sources with file sizes and statuses, followed by
-4,407 recorded source dispositions and their receipt links. These are overlapping
+4,424 recorded source dispositions and their receipt links. These are overlapping
 source groups, not unique rules or proof of whole-corpus completion.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
@@ -30,10 +30,10 @@ The local Traits skill and three preference files are also removed after source
 reconciliation and both bundle retention decisions; live-provider effectiveness
 was not measured. A large byte reduction is not whole-corpus claim completion.
 
-[Corpus progress](corpus-progress.json) counts 117 completed authored source
+[Corpus progress](corpus-progress.json) counts 118 completed authored source
 passes, one partial root, 35 removed projections (30 source passes complete,
 5 bodies still semantically open), 69 preserved reference-data bodies
-and **123 authored files still pending**.
+and **122 authored files still pending**.
 [Two level-3 prechecks](l3-prechecks-reconciliation.json) replace stale report and
 profile-join snapshots with structured owners. Their shared band function now has
 one owner; existing controls reject a real off-by-one mutation. Broader support
@@ -331,3 +331,12 @@ current declaration witnesses distinguish surviving owners from removed names.
 The executable scanner remains diagnostic. Its current 2,501-file/101-declaration
 result is not an independence proof or a regression comparison against the old
 1,891-file/46-declaration snapshot. No new mandatory check or runtime change.
+
+The [Surface manual-diagram reconciliation](surface-manual-diagram-reconciliation.json)
+removes three duplicate views (7,382 bytes) while retaining canonical package
+and publication owners. Installer tests distinguish authored records, separate
+Unit/Stat Block admission, installed catalogs and presentation excerpts. Scoped
+identity/import checks retain their existing limits; the broader identity and
+publication parents remain open. This is no new semantic enforcement or rule
+implementation. The architecture's stale link to a removed root identity policy
+now points to the actual scoped checker and battle execution owner.

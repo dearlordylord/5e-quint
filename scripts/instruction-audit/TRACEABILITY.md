@@ -683,8 +683,8 @@ No global optional-parameter prohibition or new enforcement is claimed. Both
 frozen A cohorts never directly opened this body; C wins at bundle level only.
 
 Current inventory totals supersede dated checkpoints above:362 files (346
-original plus16 supplementary),4,407 overlapping source groups,34 scoped
-engineering obligations,117 completed authored source passes and123 pending.
+original plus16 supplementary),4,424 overlapping source groups,34 scoped
+engineering obligations,118 completed authored source passes and122 pending.
 Thirty removed projections have completed source passes; five retain semantic
 subclaims. Full retained-text qualification, final paired check cost, reviewer
 convergence and task-wide qualification remain open.
@@ -695,3 +695,10 @@ selectors and explicit exemptions; battle runtime owns its execution boundary.
 The main-architecture receipt no longer names the63-byte root as a RAW or identity
 policy destination. This closes a misleading crosswalk, not universal semantic
 identity flow or RAW-traceability enforcement.
+
+The [Surface manual diagram](surface-manual-diagram-reconciliation.json) source
+pass removes repeated schema/admission/reducer/table diagrams. The actual
+installer API and inspected assertions keep authored Unit/Stat Block inputs,
+mechanics admission, runtime catalogs and presentation facts distinct. Broad
+identity-flow, ownership and publication rules retain their canonical owners
+and explicit enforcement gaps; the diagram's removal does not close them.

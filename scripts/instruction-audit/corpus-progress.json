@@ -3,12 +3,12 @@
   "scope": "Original tracked inventory only; alias is not a second body. Additional non-Markdown sources remain in source-format-supplement.json; private local supplement is not published. New audit evidence is not recursively claimed as original treatment text.",
   "counts": {
     "common-authoritative-or-historical-reference-data": 69,
-    "pending-source-claim-reconciliation": 123,
+    "pending-source-claim-reconciliation": 122,
     "projection-removed-semantic-subclaims-open": 5,
     "projection-removed-source-pass-complete": 30,
     "root-body-alias": 1,
     "root-partial": 1,
-    "source-pass-complete": 117
+    "source-pass-complete": 118
   },
   "limits": [
     "Source-pass completion counts reviewed files, not a universal engineering guarantee. Each linked report declares actual scope and open residuals.",
@@ -952,7 +952,8 @@
     {
       "path": "packages/surface/SURFACE_TO_BATTLE_MANUAL_DIAGRAM.md",
       "bytes": 7382,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "surface-manual-diagram-reconciliation.json"
     },
     {
       "path": "packages/surface/portable-cases/README.md",
