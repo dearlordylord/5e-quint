@@ -917,7 +917,7 @@
         "scripts/eslint-rules/workspace-import-direction.test.mjs"
       ],
       "ordinaryGate": "Existing root ESLint and rule self-test gates; no additional CI stage or TypeScript program.",
-      "disposition": "Enforce before architecture prose reconciliation; entire source still pending.",
+      "disposition": "Enforced before prose consolidation; main-architecture-reconciliation.json records source completion and unresolved semantic ownership parents.",
       "limits": [
         "No semantic ownership, purity, Surface/Units/runtime separation, or whole architecture delivery claim.",
         "No nonliteral dynamic import, custom alias, symlink, transitive wrapper or test-role correctness claim. Existing specialized transitive battle ownership checks remain.",

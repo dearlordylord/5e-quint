@@ -41,13 +41,21 @@ prose disposition, and unresolved parent obligations. A verified child does not
 close its broader source sentence. In particular, conditional assignment remains
 partial and its original instruction is restored.
 
+[Main architecture](main-architecture-reconciliation.json) has a full original
+source pass: 35,821 original bytes become a 2,847-byte residual, with 82 located
+claim groups. Package/type inventories move to their existing owners; obsolete
+raw-Surface retention permission is deleted. Licensing, canonical ownership,
+table decisions and formal-authoring constraints remain concise and explicitly
+unqualified by the exact-C experiment. Unresolved mechanical parents stay open;
+this is not a universal architecture enforcement result.
+
 [Workspace dependency direction](workspace-import-direction-enforcement.json) now
 rejects forbidden direct imports and runtime dependency declarations across 14
 internal packages with 43 explicit allowed edges. The actual root-lint control
 passes with the rule disabled and fails with it enabled; 11 focused cases cover
 syntax, manifest changes and new-package admission. The existing public rule
 self-test gate passes 100 tests. Semantic ownership, indirect imports and the
-whole architecture source pass remain open. No new CI stage was added.
+broader architecture enforcement remain open. No new CI stage was added.
 
 [QNT guidance](qnt-language-reconciliation.json) now has dispositions for every
 non-heading source line. Compiler-owned constraints have live positive/negative

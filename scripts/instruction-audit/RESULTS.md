@@ -28,10 +28,10 @@ The local Traits skill and three preference files are also removed after source
 reconciliation and both bundle retention decisions; live-provider effectiveness
 was not measured. A large byte reduction is not whole-corpus claim completion.
 
-[Corpus progress](corpus-progress.json) counts 87 completed authored source
+[Corpus progress](corpus-progress.json) counts 88 completed authored source
 passes, one partial root, 34 removed projections (30 source passes complete,
 4 bodies still semantically open), 69 preserved reference-data bodies
-and **154 authored files still pending**.
+and **153 authored files still pending**.
 [Two level-3 prechecks](l3-prechecks-reconciliation.json) replace stale report and
 profile-join snapshots with structured owners. Their shared band function now has
 one owner; existing controls reject a real off-by-one mutation. Broader support

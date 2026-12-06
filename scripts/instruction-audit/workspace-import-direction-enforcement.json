@@ -6,7 +6,7 @@
       "Dependency Direction, original lines 495\u2013517",
       "Runtime Boundaries: battle-runtime must not import character-creation-runtime"
     ],
-    "disposition": "Enforcement implemented first. Whole-document source reconciliation remains pending; no whole-file completion claimed."
+    "disposition": "Enforcement implemented before prose consolidation. main-architecture-reconciliation.json now records the complete original source pass and unresolved semantic parents."
   },
   "classification": "mechanically-enforceable",
   "scope": "Direct static internal package references in root-ESLint production and test-support inputs, and runtime/optional/peer package declarations. Integration .test/.spec inputs are exempt.",
