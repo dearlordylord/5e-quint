@@ -637,3 +637,13 @@ prove all internal effects or independent MBT properties. Historical alternative
 selection and task-status advice are retired, without cancelling feature work.
 No runtime, Unit, Surface or acceptance gate changes. Existing tests were
 inspected, not rerun as fresh qualification for a Markdown-only deletion.
+
+The [four spell-boundary notes reconciliation](spell-boundary-notes-reconciliation.json)
+retires obsolete Sleep/Command/Starry Wisp implementation blockers and the
+duplicate Darkness point-origin decision. All original nonheading claims have
+source spans and hashes. Current Unit claims, typed effect/target/command APIs
+and named positive/negative tests own the finite acceptance requirements.
+Darkness object-origin admission remains rejected; the deferred claim stays
+canonical. This source pass changes no game behavior, infers no universal
+architecture enforcement and does not cancel independent work. The active
+Command atomic replay specification now links directly to executable tests.

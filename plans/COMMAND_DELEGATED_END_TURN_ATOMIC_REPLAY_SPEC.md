@@ -216,8 +216,8 @@ unchanged.
   [Battle continuation contract](../packages/battle-runtime/README.md#runtime-protocol)
 - Formal-model architecture:
   [ADR 0001](../docs/adr/0001-forest-of-qnt-slices.md)
-- Existing Command research:
-  [SRDINV50 Command option runtime split research](unit-profile-coverage/SRDINV50_COMMAND_OPTION_RUNTIME_SPLIT_RESEARCH.md)
+- Executable Command control and delegated-turn evidence:
+  [Command control option tests](../packages/battle-runtime/src/unit-profile-admission-command-control-options.test.ts)
 - Existing coverage ownership:
   [rules-kernel obligations](rules-kernel-coverage/obligations.jsonl)
 - This specification is based on current `master` at

@@ -3,12 +3,12 @@
   "scope": "Original tracked inventory only; alias is not a second body. Additional non-Markdown sources remain in source-format-supplement.json; private local supplement is not published. New audit evidence is not recursively claimed as original treatment text.",
   "counts": {
     "common-authoritative-or-historical-reference-data": 69,
-    "pending-source-claim-reconciliation": 136,
+    "pending-source-claim-reconciliation": 132,
     "projection-removed-semantic-subclaims-open": 5,
     "projection-removed-source-pass-complete": 30,
     "root-body-alias": 1,
     "root-partial": 1,
-    "source-pass-complete": 104
+    "source-pass-complete": 108
   },
   "limits": [
     "Source-pass completion counts reviewed files, not a universal engineering guarantee. Each linked report declares actual scope and open residuals.",
@@ -1229,7 +1229,8 @@
     {
       "path": "plans/unit-profile-coverage/L3SPELL-02_DARKNESS_OBJECT_ORIGIN_DECISION.md",
       "bytes": 4270,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "spell-boundary-notes-reconciliation.json"
     },
     {
       "path": "plans/unit-profile-coverage/L3_FLY_RUNTIME_SURVEY.md",
@@ -1525,7 +1526,8 @@
     {
       "path": "plans/unit-profile-coverage/SRDINV28E_STARRY_WISP_OBJECT_TARGET_DECISION.md",
       "bytes": 3614,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "spell-boundary-notes-reconciliation.json"
     },
     {
       "path": "plans/unit-profile-coverage/SRDINV29F_CHROMATIC_ORB_CHAINED_ATTACK_RESEARCH.md",
@@ -1535,12 +1537,14 @@
     {
       "path": "plans/unit-profile-coverage/SRDINV38_SLEEP_SAVE_LOOP_RESEARCH.md",
       "bytes": 6999,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "spell-boundary-notes-reconciliation.json"
     },
     {
       "path": "plans/unit-profile-coverage/SRDINV50_COMMAND_OPTION_RUNTIME_SPLIT_RESEARCH.md",
       "bytes": 6664,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "spell-boundary-notes-reconciliation.json"
     },
     {
       "path": "plans/unit-profile-coverage/SRDINV54_FEATHER_FALL_FALLING_RUNTIME_BOUNDARY_RESEARCH.md",
