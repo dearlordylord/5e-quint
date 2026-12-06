@@ -1,0 +1,44 @@
+{
+  "checkedRevision": "78ea1cd15f01e324ba3565d285a3f9e0a8bc6b18",
+  "sourceClaim": {
+    "path": "packages/surface/README.md",
+    "originalLines": [260, 262],
+    "dispositionRef": "projection"
+  },
+  "status": "Contradicted by current implementation; migration OPEN, not an enforced or completed source claim.",
+  "evidence": [
+    {
+      "path": "packages/surface/src/surface/types.ts",
+      "sha256": "68a6cbbc44d0f9d0c9e6f40ab1c9d964d10c1c4852cf304f4ed805b807ed8049"
+    },
+    {
+      "path": "packages/surface/src/surface/schema.test.ts",
+      "sha256": "c8a825e355ae28dadd8736284fb26df18b316b17597f1a312ab460057fadeab9"
+    },
+    {
+      "path": "packages/battle-runtime/src/character-battle-resources.ts",
+      "sha256": "9ed9e7848d07b5cf19a95154d30e9fa8b20d5533145a01d4ed3401833207176e"
+    },
+    {
+      "path": "packages/character-battle-runtime/src/battle-creature-init.ts",
+      "sha256": "95b66b305d904ef87562639ddcc9db9c143059376b483ae636f053f17dbfb6d1"
+    },
+    {
+      "path": "packages/character-sheet-runtime/src/contact-patron.ts",
+      "sha256": "df56fa51fe972621e5bb923a1e9928e030b41f66476a070c562861abf5a542d1"
+    }
+  ],
+  "observed": [
+    "Surface exports SupportedClassFeatureSpellFreeCastResourceTag, SupportedClassFeatureSpellFreeCastProfile, the support-tag predicate and supportedClassFeatureSpellFreeCastGrantsForUnit.",
+    "The private three-row profile table duplicates authored identity, name, class, level, provenance section, spell, count and reset cadence. Admission compares authored identity/name/provenance to that table before matching grants.",
+    "Battle resource admission, character battle initialization and character-sheet Contact Patron consume that Surface support gate. Surface schema tests currently assert the gate behavior.",
+    "The workspace dependency-direction lint checks package edges and four pure reducer files. It does not reject support tables or exports inside Surface."
+  ],
+  "migrationRequirements": [
+    "Separate authored structural grant reading from consumer execution admission; derive authored spell/count/reset facts from the canonical record instead of maintaining a second legality table.",
+    "Locate all consumer-specific resource-tag and projection contracts before selecting the shared execution owner; do not push runtime support into authored Units or merely rename Supported symbols.",
+    "Retain supported behavior and rejection of malformed/incompatible grants at the actual runtime entrypoints; move tests to the owner of each contract.",
+    "Add a bounded export/ownership control only after the existing violation is removed, with negative controls for direct and aliased exports. A naming check alone cannot prove semantic ownership."
+  ],
+  "limits": "Read-only code/consumer inspection. No behavior change, RAW interpretation, fresh runtime qualification, additional obligation count, or claim of universal discovery."
+}

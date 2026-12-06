@@ -517,8 +517,9 @@
         "scripts/check-battle-runtime-import-ownership.cjs"
       ],
       "proseDisposition": "Remove repeated descriptive goal/dataflow passages; retain unqualified semantic ownership requirements and explicitly remaining prose-sensitive support.",
-      "qualification": "Actual scoped dependency/ownership controls do not prove every consumer strips every authored fact, no source prose influences support, or all future state ownership is correct.",
-      "closed": false
+      "qualification": "Actual scoped dependency/ownership controls do not prove every consumer strips every authored fact, no source prose influences support, or all future state ownership is correct. Current implementation positively contradicts the structural-only reader rule: the linked receipt locates the exported three-record runtime support table and its three runtime consumers. Renaming the symbols would not close the ownership gap.",
+      "closed": false,
+      "counterexampleReceipt": "surface-runtime-support-gap.json"
     },
     "fidelity": {
       "owners": [
