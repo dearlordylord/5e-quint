@@ -130,18 +130,9 @@ function contactPatronFreeCastResource(input: {
     const feature = getRequiredUnit(input.unitLibrary, resource.sourceUnitId);
     /* v8 ignore next -- @preserve -- Resource projection resolves each retained feature before constructing this resource. */
     if (Result.isFailure(feature)) return Result.fail(feature.failure);
-    const grants = classFeaturePreparedSpellFreeCastGrants(feature.success);
-    for (const grant of grants) {
-      const savingThrow = grant.freeCastGrant.casterSavingThrow;
-      if (
-        grant.freeCastGrant.spellId === resource.spellId &&
-        grant.freeCastGrant.resetCadence === "long_rest" &&
-        typeof grant.freeCastGrant.count === "number" &&
-        savingThrow !== undefined
-      ) {
-        candidates.push({ resource, savingThrow });
-      }
-    }
+    candidates.push(
+      ...contactPatronFreeCastsForResource(resource, feature.success),
+    );
   }
   const candidate = candidates[0];
   return candidates.length === 1 && candidate !== undefined
@@ -149,6 +140,23 @@ function contactPatronFreeCastResource(input: {
     : characterSheetIssue(
         "Contact Patron requires exactly one free-cast benefit that grants automatic saving throw success when contacting a patron.",
       );
+}
+
+function contactPatronFreeCastsForResource(
+  resource: ContactPatronFreeCastResource,
+  feature: UnitRecord,
+): readonly ContactPatronFreeCast[] {
+  return classFeaturePreparedSpellFreeCastGrants(feature).flatMap(
+    ({ freeCastGrant }) => {
+      const savingThrow = freeCastGrant.casterSavingThrow;
+      return freeCastGrant.spellId === resource.spellId &&
+        freeCastGrant.resetCadence === "long_rest" &&
+        typeof freeCastGrant.count === "number" &&
+        savingThrow !== undefined
+        ? [{ resource, savingThrow }]
+        : [];
+    },
+  );
 }
 
 function contactPatronInvocationFromSpell(input: {

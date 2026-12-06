@@ -260,7 +260,6 @@ export {
   characterBattleResourceIsPointPool,
   characterBattleResourceIsUseCount,
   classFeatureSpellFreeCastGrantsForResource,
-  classFeatureSpellFreeCastGrantsForUnit,
   characterResourceIsSpellAccessFreeCastForSpell,
   effectiveCharacterBattleCantrips,
   effectiveCharacterBattlePreparedSpells,

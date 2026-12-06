@@ -466,5 +466,12 @@
         "remaining": "Reconstructed419-file candidate is a scoped local prediction, not a fresh full emission. Exact-head hosted strict emission must independently match this manifest."
       }
     }
+  },
+  "integrationFollowup": {
+    "receipt": "surface-integration-ci-repair.json",
+    "checkpoint": "The existing resolution and declaration hashes above describe599; they are not silently rewritten.",
+    "currentPredictedDeclarationDigest": "0867b0d27a18b20b56845f153593c771ac6d4d9ced525d423e566810860e9bf7",
+    "currentPredictedDeclarationBytes": 10385914,
+    "limits": "599 hosted coverage/typecheck passed, but complexity and duplicate protocol export failed. Local focused repairs passed; exact-head full strict declaration emission and combined qualification remain open."
   }
 }
