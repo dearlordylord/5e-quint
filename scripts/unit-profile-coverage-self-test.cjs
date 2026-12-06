@@ -1939,6 +1939,11 @@ function assertMiningAuditClassAccess(root) {
 
 function runSelfTest(root) {
   require("./generated-markdown-snapshots.test.cjs").runSelfTest();
+  const choiceClosureIssues =
+    require("./level-lt4-choice-closure-check.cjs").runSelfTest();
+  if (choiceClosureIssues.length > 0) {
+    fail(`Choice closure self-test failed: ${choiceClosureIssues.join("; ")}`);
+  }
   assertMiningSourceCompleteness(root);
   assertMiningAuditClassAccess(root);
   const levelTwoBands = characterLevelBands(2);

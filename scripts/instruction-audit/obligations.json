@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "base": "825f142319b5972375807c3b5f3657555c2f3432",
-  "status": "Incremental reconciliation, not completion. These are reviewed unique obligations/subclaims, not an exhaustive corpus classification. Parent source instructions remain whenever a residual is unresolved.",
+  "status": "Incremental reconciliation, not completion. Reviewed scoped obligations are not an exhaustive corpus classification. Prose pruning and executable qualification are independent; root/pruning decisions do not close unresolved parent contracts.",
   "sourceInventory": "source-inventory.json",
   "obligations": [
     {
@@ -986,6 +986,30 @@
       "ordinaryGate": "Existing Surface production test/coverage shard. No new stage.",
       "disposition": "Duplicate namespace explanation removed; conditional procedure diagram/table and walkthrough removed with source dispositions.",
       "parentResidual": "Installation-wide SRD/Mushroom collision rejection, all-owner reporting, unique labels, private fidelity and owner approval remain OPEN."
+    },
+    {
+      "id": "choice-closure-selection-ownership",
+      "classification": "mechanically-enforceable",
+      "requirement": "The three selected Magic Initiate choice facts must refer to an existing covered creation ownership obligation and its canonical runtime owner paths, rather than a literal future owner.",
+      "sources": [
+        {
+          "path": "plans/unit-profile-coverage/LEVEL_LT4_CHOICE_CLOSURE.md",
+          "sourceLines": [44, 46],
+          "clause": "Future spell-access selection ownership metadata"
+        }
+      ],
+      "scope": "The three Magic Initiate choice facts in the level<4 diagnostic projection; not whole spell execution or runtime support.",
+      "mechanism": [
+        "scripts/level-lt4-choice-closure-check.cjs:magicInitiateSelectionOwnership",
+        "plans/rules-kernel-coverage/obligations.jsonl"
+      ],
+      "negativeControls": [
+        "lt4-selection-ownership-enforcement.json: old missing-obligation CLI accepts0 blockers; current rejects3; canonical owner restored passes",
+        "Existing choice-closure self-test: absent/duplicate/noncovered/wrong-runtime/empty-owner cases"
+      ],
+      "ordinaryGate": "Existing unit-profile-coverage:check self-test and rules-kernel-coverage:check. No new stage.",
+      "disposition": "Removed free-text owner metadata; v2 canonical JSON explicitly regenerated with distinct obligationId/runtimeOwners.",
+      "parentResidual": "Other source anchors, static execution owner annotations and whole-runtime support remain separately scoped/unqualified."
     }
   ],
   "stillRequired": [
@@ -1001,6 +1025,12 @@
       "report": "creation-runtime-reconciliation.json",
       "scope": "All 652 source lines, including diagrams, tables and code examples. 28 reviewed concepts; boundary/extension judgments were already present in the owning README and remain candidates for fresh ablation.",
       "disposition": "Deleted after enforcement and Task 1 ablation selected C. All 28 concept dispositions remain in the linked report."
+    },
+    {
+      "source": "plans/unit-profile-coverage/LEVEL_LT4_CHOICE_CLOSURE.md",
+      "report": "lt4-choice-closure-reconciliation.json",
+      "scope": "All54 original source lines mapped,26 overlapping groups; selection ownership child independently repaired.",
+      "disposition": "Default Markdown removed; same shared digest gate/on-demand renderer; v2 selection ownership has its own scoped controls."
     }
   ]
 }

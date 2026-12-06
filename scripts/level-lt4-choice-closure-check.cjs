@@ -101,8 +101,8 @@ const magicInitiateSpellListsByUnitId = new Map([
   ["feat_magic_initiate_druid", "druid"],
   ["feat_magic_initiate_wizard", "wizard"],
 ]);
-const magicInitiateSpellAccessSelectionOwner =
-  "future character-sheet spell-access owner";
+const magicInitiateChoiceFinalizationObligationId =
+  "CREATION.MAGIC_INITIATE.CHOICE_FINALIZATION";
 
 const srdSpecies = [
   {
@@ -290,12 +290,37 @@ function closureKind(entry) {
   );
 }
 
-function magicInitiateSpellAccessClosure(expected, sourceRecordPath) {
+function magicInitiateSelectionOwnership(obligations) {
+  const matches = obligations.filter(
+    (obligation) =>
+      obligation?.id === magicInitiateChoiceFinalizationObligationId,
+  );
+  if (matches.length !== 1) return undefined;
+  const obligation = matches[0];
+  return obligation.runtime === "character-creation" &&
+    obligation.status === "covered" &&
+    Array.isArray(obligation.runtimeOwners) &&
+    obligation.runtimeOwners.length > 0
+    ? {
+        obligationId: obligation.id,
+        runtimeOwners: obligation.runtimeOwners,
+      }
+    : undefined;
+}
+
+function magicInitiateSpellAccessClosure(
+  expected,
+  sourceRecordPath,
+  selectionOwnership,
+) {
   const expectedSpellList = magicInitiateSpellListsByUnitId.get(
     expected.unitId,
   );
   if (expectedSpellList === undefined || sourceRecordPath === undefined) {
     return undefined;
+  }
+  if (selectionOwnership === undefined) {
+    return { blocker: "missing-covered-magic-initiate-selection-owner" };
   }
 
   const record = readJson(sourceRecordPath);
@@ -308,16 +333,15 @@ function magicInitiateSpellAccessClosure(expected, sourceRecordPath) {
 
   return {
     value: {
+      selectionOwnership,
       characterCreationRetention: {
         fact: "selected Origin feat Unit ref",
         owner: "character-creation-runtime",
       },
       selectedCantrips: {
-        owner: magicInitiateSpellAccessSelectionOwner,
         sourceFact: "Magic Initiate selected cantrip choices",
       },
       selectedLevelOneSpell: {
-        owner: magicInitiateSpellAccessSelectionOwner,
         sourceFact: "Magic Initiate selected level-1 Spell Access choice",
       },
       sourceFact: {
@@ -325,7 +349,6 @@ function magicInitiateSpellAccessClosure(expected, sourceRecordPath) {
         spellList: record.mechanics.spellList,
       },
       spellcastingAbility: {
-        owner: magicInitiateSpellAccessSelectionOwner,
         sourceFact: "Magic Initiate spellcasting ability choice",
       },
       spellDefinitionProfileOwner: {
@@ -346,6 +369,7 @@ function buildRow({
   selectableIds,
   surfaceContentIds,
   entriesByUnitId,
+  selectionOwnership,
 }) {
   const matrixEntry = matrixEntryFor(entriesByUnitId, expected.unitId);
   const cataloged = surfaceContentIds.has(expected.unitId);
@@ -354,6 +378,7 @@ function buildRow({
   const magicInitiateClosure = magicInitiateSpellAccessClosure(
     expected,
     sourceRecordPath,
+    selectionOwnership,
   );
   const blockers = [
     cataloged ? undefined : "missing-surface-catalog",
@@ -391,6 +416,12 @@ function buildReport() {
   const supportConstants = extractStringConstants(supportGates);
   const surfaceContentIds = discoverSurfaceContentIds();
   const entriesByUnitId = indexMatrixEntries();
+  const selectionOwnership = magicInitiateSelectionOwnership(
+    readText("plans/rules-kernel-coverage/obligations.jsonl")
+      .split(/\r?\n/)
+      .filter((line) => line.trim().length > 0)
+      .map((line) => JSON.parse(line)),
+  );
   const fightingStyleSelectableIds = extractCreationChoiceIdsFromArray(
     phase1Manifest,
     "SUPPORTED_FIGHTING_STYLE_OPTION_IDS",
@@ -414,6 +445,7 @@ function buildReport() {
         selectableIds: fightingStyleSelectableIds,
         surfaceContentIds,
         entriesByUnitId,
+        selectionOwnership,
       }),
     ),
     ...originFeats.map((expected) =>
@@ -423,6 +455,7 @@ function buildReport() {
         selectableIds: humanOriginFeatSelectableIds,
         surfaceContentIds,
         entriesByUnitId,
+        selectionOwnership,
       }),
     ),
     ...srdSpecies.map((expected) =>
@@ -432,12 +465,13 @@ function buildReport() {
         selectableIds: speciesSelectableIds,
         surfaceContentIds,
         entriesByUnitId,
+        selectionOwnership,
       }),
     ),
   ];
   const blockers = rows.filter((row) => row.blockers.length > 0);
   return {
-    schema: "level-lt4-choice-closure.v1",
+    schema: "level-lt4-choice-closure.v2",
     mode: strict ? "strict" : "non-strict",
     summary: {
       blockerCount: blockers.length,
@@ -509,13 +543,13 @@ function renderMarkdown(report) {
       "",
       "## Magic Initiate Spell Access Closure",
       "",
-      "| Unit | Spell list | Character-creation retained fact | Selected cantrips owner | Selected level 1 spell owner | Spellcasting ability owner | Selected Spell Definition owner | Spell Invocation runtime owner |",
-      "| --- | --- | --- | --- | --- | --- | --- | --- |",
+      "| Unit | Spell list | Character-creation retained fact | Selected cantrips | Selected level 1 spell | Spellcasting ability | Selection ownership | Selected Spell Definition owner | Spell Invocation runtime owner |",
+      "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     );
     for (const row of magicInitiateRows) {
       const closure = row.magicInitiateSpellAccessClosure;
       lines.push(
-        `| \`${row.unitId}\` | ${closure.sourceFact.spellList} | ${closure.characterCreationRetention.owner}: ${closure.characterCreationRetention.fact} | ${closure.selectedCantrips.owner}: ${closure.selectedCantrips.sourceFact} | ${closure.selectedLevelOneSpell.owner}: ${closure.selectedLevelOneSpell.sourceFact} | ${closure.spellcastingAbility.owner}: ${closure.spellcastingAbility.sourceFact} | ${closure.spellDefinitionProfileOwner.owner}: ${closure.spellDefinitionProfileOwner.fact} | ${closure.spellInvocationRuntimeOwner.owner}: ${closure.spellInvocationRuntimeOwner.fact} |`,
+        `| \`${row.unitId}\` | ${closure.sourceFact.spellList} | ${closure.characterCreationRetention.owner}: ${closure.characterCreationRetention.fact} | ${closure.selectedCantrips.sourceFact} | ${closure.selectedLevelOneSpell.sourceFact} | ${closure.spellcastingAbility.sourceFact} | ${closure.selectionOwnership.obligationId}: ${closure.selectionOwnership.runtimeOwners.join(", ")} | ${closure.spellDefinitionProfileOwner.owner}: ${closure.spellDefinitionProfileOwner.fact} | ${closure.spellInvocationRuntimeOwner.owner}: ${closure.spellInvocationRuntimeOwner.fact} |`,
       );
     }
   }
@@ -588,6 +622,35 @@ function runSelfTest() {
       `expected CHOICES alpha,delta,epsilon,gamma,wrapped; received ${choices.join(",")}`,
     );
   }
+  const coveredOwner = {
+    id: magicInitiateChoiceFinalizationObligationId,
+    runtime: "character-creation",
+    status: "covered",
+    runtimeOwners: ["fixture/choice-finalization.ts"],
+  };
+  if (
+    magicInitiateSelectionOwnership([coveredOwner])?.obligationId !==
+    magicInitiateChoiceFinalizationObligationId
+  ) {
+    issues.push("expected the canonical covered selection obligation");
+  }
+  for (const obligations of [
+    [],
+    [coveredOwner, coveredOwner],
+    [{ ...coveredOwner, status: "needs-parity-witness" }],
+    [{ ...coveredOwner, runtime: "battle" }],
+    [{ ...coveredOwner, runtimeOwners: [] }],
+  ]) {
+    const selectionOwnership = magicInitiateSelectionOwnership(obligations);
+    const closure = magicInitiateSpellAccessClosure(
+      { unitId: "feat_magic_initiate_cleric" },
+      "fixture/source.json",
+      selectionOwnership,
+    );
+    if (closure?.blocker !== "missing-covered-magic-initiate-selection-owner") {
+      issues.push("unproved selection ownership must remain a blocker");
+    }
+  }
   return issues;
 }
 
@@ -629,7 +692,11 @@ async function main() {
   process.exitCode = issues.length > 0 ? 1 : 0;
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exitCode = 1;
-});
+if (require.main === module) {
+  main().catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  });
+}
+
+module.exports = { runSelfTest };

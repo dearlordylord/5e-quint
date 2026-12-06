@@ -1,5 +1,5 @@
 {
-  "schema": "level-lt4-choice-closure.v1",
+  "schema": "level-lt4-choice-closure.v2",
   "mode": "non-strict",
   "summary": {
     "blockerCount": 0,
@@ -109,16 +109,22 @@
       "claimTag": "supported-profile",
       "closureKind": "character-fact-and-runtime-detached-split",
       "magicInitiateSpellAccessClosure": {
+        "selectionOwnership": {
+          "obligationId": "CREATION.MAGIC_INITIATE.CHOICE_FINALIZATION",
+          "runtimeOwners": [
+            "packages/character-creation-runtime/src/discovery.ts",
+            "packages/character-creation-runtime/src/finalization.ts",
+            "packages/character-creation-runtime/src/magic-initiate-spell-access.ts"
+          ]
+        },
         "characterCreationRetention": {
           "fact": "selected Origin feat Unit ref",
           "owner": "character-creation-runtime"
         },
         "selectedCantrips": {
-          "owner": "future character-sheet spell-access owner",
           "sourceFact": "Magic Initiate selected cantrip choices"
         },
         "selectedLevelOneSpell": {
-          "owner": "future character-sheet spell-access owner",
           "sourceFact": "Magic Initiate selected level-1 Spell Access choice"
         },
         "sourceFact": {
@@ -126,7 +132,6 @@
           "spellList": "cleric"
         },
         "spellcastingAbility": {
-          "owner": "future character-sheet spell-access owner",
           "sourceFact": "Magic Initiate spellcasting ability choice"
         },
         "spellDefinitionProfileOwner": {
@@ -152,16 +157,22 @@
       "claimTag": "supported-profile",
       "closureKind": "character-fact-and-runtime-detached-split",
       "magicInitiateSpellAccessClosure": {
+        "selectionOwnership": {
+          "obligationId": "CREATION.MAGIC_INITIATE.CHOICE_FINALIZATION",
+          "runtimeOwners": [
+            "packages/character-creation-runtime/src/discovery.ts",
+            "packages/character-creation-runtime/src/finalization.ts",
+            "packages/character-creation-runtime/src/magic-initiate-spell-access.ts"
+          ]
+        },
         "characterCreationRetention": {
           "fact": "selected Origin feat Unit ref",
           "owner": "character-creation-runtime"
         },
         "selectedCantrips": {
-          "owner": "future character-sheet spell-access owner",
           "sourceFact": "Magic Initiate selected cantrip choices"
         },
         "selectedLevelOneSpell": {
-          "owner": "future character-sheet spell-access owner",
           "sourceFact": "Magic Initiate selected level-1 Spell Access choice"
         },
         "sourceFact": {
@@ -169,7 +180,6 @@
           "spellList": "druid"
         },
         "spellcastingAbility": {
-          "owner": "future character-sheet spell-access owner",
           "sourceFact": "Magic Initiate spellcasting ability choice"
         },
         "spellDefinitionProfileOwner": {
@@ -195,16 +205,22 @@
       "claimTag": "supported-profile",
       "closureKind": "character-fact-and-runtime-detached-split",
       "magicInitiateSpellAccessClosure": {
+        "selectionOwnership": {
+          "obligationId": "CREATION.MAGIC_INITIATE.CHOICE_FINALIZATION",
+          "runtimeOwners": [
+            "packages/character-creation-runtime/src/discovery.ts",
+            "packages/character-creation-runtime/src/finalization.ts",
+            "packages/character-creation-runtime/src/magic-initiate-spell-access.ts"
+          ]
+        },
         "characterCreationRetention": {
           "fact": "selected Origin feat Unit ref",
           "owner": "character-creation-runtime"
         },
         "selectedCantrips": {
-          "owner": "future character-sheet spell-access owner",
           "sourceFact": "Magic Initiate selected cantrip choices"
         },
         "selectedLevelOneSpell": {
-          "owner": "future character-sheet spell-access owner",
           "sourceFact": "Magic Initiate selected level-1 Spell Access choice"
         },
         "sourceFact": {
@@ -212,7 +228,6 @@
           "spellList": "wizard"
         },
         "spellcastingAbility": {
-          "owner": "future character-sheet spell-access owner",
           "sourceFact": "Magic Initiate spellcasting ability choice"
         },
         "spellDefinitionProfileOwner": {

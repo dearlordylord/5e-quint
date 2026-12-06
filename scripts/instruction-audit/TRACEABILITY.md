@@ -597,3 +597,24 @@ finalization owners. Those strings remain in unchanged structured report data
 and require repair/qualification rather than a new instruction. Counts are
 102 completed authored source passes,138 pending,30 completed projection
 passes and five deleted projections with semantic subclaims open.
+
+The [selection-ownership repair](lt4-selection-ownership-enforcement.json)
+replaces that stale future-owner child with a structured reference to the
+existing canonical kernel obligation and its runtime files. Obligation identity
+and actual owner paths remain distinct. With the canonical obligation removed,
+the saved old checker passes strict mode with0 blockers; the new checker
+rejects with3. Restoring the record passes. One positive and five negative
+ownership cases now run through the existing unit-profile self-test; no CI
+stage or per-case process was added. The public unit-profile check passed
+498 Units/302 profiles, and focused continuation qualified the final self-test
+hook without repeating its unchanged normal-report stage.
+
+The generated report was explicitly rewritten from v1 to v2 in a separate
+write operation; its19 targets and all nonownership facts are unchanged. No
+compatibility reader or automatic load migration exists. The earlier exact
+Markdown/JSON reproduction and timing receipts describe the projection-only
+`bbc0570f0` stage; this subsequent metadata repair intentionally changes the
+three ownership facts and is outside that timing sample. Other existing RAW
+line-range drift is diagnostic, not a basis for claiming rule support or for
+expanding this ownership repair. There are34 scoped engineering obligations,
+not an exhaustive unique-rule count.

@@ -218,8 +218,8 @@
         "packages/character-creation-runtime/src/magic-initiate-spell-access.ts:parseCharacterBuildMagicInitiateSpellAccesses",
         "packages/character-creation-runtime/src/finalization.ts:finalizedMagicInitiateSpellAccesses"
       ],
-      "proseDisposition": "Delete the repeated ownership table; preserve current canonical JSON bytes in this projection-delivery batch.",
-      "qualification": "OPEN semantic metadata repair. The literal future character-sheet spell-access owner is not validated ownership evidence: actual parse/finalization owners already exist. Public default gate currently accepts this stale metadata. Do not credit digest equality as ownership validation or infer whole mechanics support. No extra prose replaces the stale narrative.",
+      "proseDisposition": "Stored table deleted. Projection-only stage preserved v1 JSON; subsequent explicit migration now writes v2 structured selectionOwnership, with no legacy reader.",
+      "qualification": "The stale future-owner child was subsequently replaced by a structured canonical obligation/owner reference; see lt4-selection-ownership-enforcement.json. Other raw-anchor/static-owner and whole-support assertions remain unqualified; exact reproduction alone never proved them.",
       "closed": false
     },
     "judgment": {
@@ -304,5 +304,6 @@
   "review": {
     "domain": "No Surface, authored Unit, creation state, spell runtime, rule or strict activation semantics changed. No compatibility reader or automatic data migration.",
     "status": "Projection removed, semantic ownership subclaims OPEN; not source/behavior completion."
-  }
+  },
+  "subsequentOwnershipRepair": "lt4-selection-ownership-enforcement.json"
 }
