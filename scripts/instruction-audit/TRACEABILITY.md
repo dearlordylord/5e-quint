@@ -513,3 +513,17 @@ The later registry split intentionally retains deferral; missing global codec
 evidence is recorded as unestablished, rather than proof of failure. Active
 RAW, identity, canonical-format and acceptance obligations retain their existing
 root/package/domain owners. This audit adds no migration backlog or new policy.
+
+The [Scenario execution crosswalk](scenario-execution-reconciliation.json)
+removes the 4,072-byte duplicate execution hub and maps all its original
+nonheading source spans into 17 overlapping claim groups. Existing catalogue,
+session, module admission and source-freezing owners retain concrete contracts;
+semantic setup fidelity, truthful obstructions and serious tactics remain open.
+All six A replicates across the two frozen tasks left this file unopened.
+The pre-registered bundle result selected C; it supplies no per-file causal
+estimate. Four backlink owners now route directly to existing commands, roles
+or implementation. Other retained role pages do not inherit qualification.
+The corpus now has 98 completed authored source passes and 143 pending; these
+are file reconciliation counts, not delivery or enforcement completion.
+Markdown links and the migration ledger pass; no runtime changes or new CI
+stage justify repeating the previously checked execution suite.

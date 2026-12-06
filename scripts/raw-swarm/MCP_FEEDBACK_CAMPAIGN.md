@@ -5,7 +5,7 @@ campaign: exploratory players produce evidence, a ledger keeper validates and
 groups observations, a chooser creates actionable GitHub tasks, and an
 implementation/review loop integrates fixes for subsequent players. It extends
 the manual MCP experiment described in [OPERATIONS.md](OPERATIONS.md), not the
-admitted Scenario execution contract in [SCENARIO_EXECUTION.md](SCENARIO_EXECUTION.md).
+admitted Scenario [SDK execution](sdk-player-execution.ts).
 The [package README](README.md) owns existing Raw Swarm vocabulary and lanes.
 
 ## Authorization and duration

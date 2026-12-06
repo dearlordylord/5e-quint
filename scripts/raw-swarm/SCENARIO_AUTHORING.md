@@ -162,6 +162,6 @@ atomically and refuses occupied paths. The catalogue command must then show one
 new admitted entry, while any rejected Candidate appears only in the separate
 diagnostic projection.
 
-After admission, follow [Scenario execution](SCENARIO_EXECUTION.md). Do not
+After admission, use the [execution commands](OPERATIONS.md). Do not
 pre-author player tactics in setup or use prior execution findings as a
 blacklist for future authoring. After play, follow [Evidence review](EVIDENCE_REVIEW.md).

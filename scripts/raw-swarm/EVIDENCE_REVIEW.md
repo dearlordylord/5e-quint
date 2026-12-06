@@ -5,8 +5,8 @@ protocol for the post-play review agent and the human
 Raw Swarm operator who imports and dispositions its result. It reviews retained
 authoring and Execution authorities; it does not author a Scenario or change
 the public SDK. The [authoring protocol](SCENARIO_AUTHORING.md) owns catalogue
-comparison and admission; the [execution protocol](SCENARIO_EXECUTION.md) owns
-the public-SDK call stream.
+comparison and admission; the [SDK supervisor](sdk-player/supervisor-cli.ts)
+owns the public-SDK call stream.
 
 ## Review roles
 

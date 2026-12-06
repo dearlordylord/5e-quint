@@ -247,8 +247,11 @@ Start with the role protocol for the work you are doing:
 
 - [Scenario authoring](SCENARIO_AUTHORING.md) — operator-owned campaign
   workflow, complete catalogue comparison, bounded revision, and admission.
-- [Scenario execution](SCENARIO_EXECUTION.md) — player/DM and setup workflow
-  through the ordinary public SDK.
+- Execution entry points: [commands and replay](OPERATIONS.md),
+  [character author](sdk-player/SCENARIO_CHARACTERS.md),
+  [neutral setup author](sdk-player/SCENARIO_SETUP.md),
+  [setup controller](sdk-player/SCENARIO_SETUP_CONTROLLER.md), and
+  [battle player](sdk-player/PLAYER.md).
 - [Evidence review](EVIDENCE_REVIEW.md) — independent review, retained
   authorities, exact reads, and finding disposition.
 - [MCP feedback and fix campaign](MCP_FEEDBACK_CAMPAIGN.md) — manual
