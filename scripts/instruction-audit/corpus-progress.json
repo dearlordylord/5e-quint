@@ -3,12 +3,12 @@
   "scope": "Original tracked inventory only; alias is not a second body. Additional non-Markdown sources remain in source-format-supplement.json; private local supplement is not published. New audit evidence is not recursively claimed as original treatment text.",
   "counts": {
     "common-authoritative-or-historical-reference-data": 69,
-    "pending-source-claim-reconciliation": 100,
+    "pending-source-claim-reconciliation": 99,
     "projection-removed-semantic-subclaims-open": 3,
     "projection-removed-source-pass-complete": 32,
     "root-body-alias": 1,
     "root-partial": 1,
-    "source-pass-complete": 140
+    "source-pass-complete": 141
   },
   "limits": [
     "Source-pass completion counts reviewed files, not a universal engineering guarantee. Each linked report declares actual scope and open residuals.",
@@ -2018,7 +2018,8 @@
     {
       "path": "scripts/raw-swarm/sdk-player/test-fixtures/ready-mixed.md",
       "bytes": 298,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "ready-mixed-fixture-reconciliation.json"
     },
     {
       "path": "scripts/semantic-review/README.md",
