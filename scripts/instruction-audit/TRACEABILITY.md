@@ -41,6 +41,14 @@ prose disposition, and unresolved parent obligations. A verified child does not
 close its broader source sentence. In particular, conditional assignment remains
 partial and its original instruction is restored.
 
+[Workspace dependency direction](workspace-import-direction-enforcement.json) now
+rejects forbidden direct imports and runtime dependency declarations across 14
+internal packages with 43 explicit allowed edges. The actual root-lint control
+passes with the rule disabled and fails with it enabled; 11 focused cases cover
+syntax, manifest changes and new-package admission. The existing public rule
+self-test gate passes 100 tests. Semantic ownership, indirect imports and the
+whole architecture source pass remain open. No new CI stage was added.
+
 [QNT guidance](qnt-language-reconciliation.json) now has dispositions for every
 non-heading source line. Compiler-owned constraints have live positive/negative
 fixtures; [variant payload evidence](quint-variant-probe.json) records two actual

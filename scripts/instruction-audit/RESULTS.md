@@ -19,7 +19,7 @@ These small, near-ceiling samples do not establish universal equivalence.
 and status, followed by recorded source dispositions and their receipt links.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
-There are twenty-nine scoped obligations, a complete creation-diagram source pass,
+There are thirty scoped obligations, a complete creation-diagram source pass,
 a complete rule-README source pass, an obsolete 116 KB refactor-map source pass,
 and 34 generated reports replaced with exact
 render receipts. The root index records 96 judgment clauses removed and four

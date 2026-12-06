@@ -895,6 +895,35 @@
         "No migration of 78 existing branches, no mandatory Match implementation, no package-local standalone config claim.",
         "Root residual retention and final check-cost qualification remain open."
       ]
+    },
+    {
+      "id": "workspace-import-direction",
+      "classification": "mechanically-enforceable",
+      "requirement": "Reject forbidden direct internal-package references and runtime dependency declarations under an explicit package policy.",
+      "sources": [
+        {
+          "path": "ARCHITECTURE.md",
+          "clause": "Dependency Direction and battle-runtime/creation-runtime import boundary."
+        }
+      ],
+      "scope": "Direct static internal package references in root-ESLint production and test-support inputs, and runtime/optional/peer package declarations. Integration .test/.spec inputs are exempt.",
+      "mechanism": [
+        "eslint.config.mjs:dnd/workspace-import-direction",
+        "scripts/eslint-rules/workspace-import-direction.mjs",
+        "scripts/eslint-rules/workspace-import-direction-policy.json"
+      ],
+      "negativeControls": [
+        "workspace-import-direction-enforcement.json:negativeControl",
+        "scripts/eslint-rules/workspace-import-direction.test.mjs"
+      ],
+      "ordinaryGate": "Existing root ESLint and rule self-test gates; no additional CI stage or TypeScript program.",
+      "disposition": "Enforce before architecture prose reconciliation; entire source still pending.",
+      "limits": [
+        "No semantic ownership, purity, Surface/Units/runtime separation, or whole architecture delivery claim.",
+        "No nonliteral dynamic import, custom alias, symlink, transitive wrapper or test-role correctness claim. Existing specialized transitive battle ownership checks remain.",
+        "Direct policy covers packages/ workspace manifests, not distribution wrapper packages.",
+        "No new end-to-end timing or final integration qualification."
+      ]
     }
   ],
   "stillRequired": [

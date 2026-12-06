@@ -3,6 +3,7 @@ import globals from "globals";
 import prettierConfig from "eslint-config-prettier";
 import tseslint from "typescript-eslint";
 import sharedFixedValues from "./scripts/eslint-rules/shared-fixed-values.mjs";
+import workspaceImportDirection from "./scripts/eslint-rules/workspace-import-direction.mjs";
 import switchDefaults from "./scripts/eslint-rules/switch-defaults.mjs";
 import conditionalAssignment from "./scripts/eslint-rules/conditional-assignment.mjs";
 import explicitCallResults from "./scripts/eslint-rules/explicit-call-results.mjs";
@@ -20,6 +21,7 @@ const dnd = {
     "conditional-assignment": conditionalAssignment,
     "shared-fixed-values": sharedFixedValues,
     "switch-defaults": switchDefaults,
+    "workspace-import-direction": workspaceImportDirection,
   },
 };
 
@@ -99,6 +101,11 @@ export default [
   ...scopedConfig(appConfig, "packages/app"),
   ...scopedConfig(mcpConfig, "packages/mcp"),
   ...scopedConfig(surfaceConfig, "packages/surface"),
+  {
+    files: ["packages/**/*.{ts,tsx,mts,cts,js,mjs,cjs}"],
+    plugins: { dnd },
+    rules: { "dnd/workspace-import-direction": "error" },
+  },
   {
     files: ["packages/{mcp,surface}/**/*.{ts,tsx,mts,cts,js,mjs,cjs}"],
     linterOptions: {
