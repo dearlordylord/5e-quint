@@ -26,9 +26,9 @@ The local Traits skill and three preference files are also removed after source
 reconciliation and both bundle retention decisions; live-provider effectiveness
 was not measured. A large byte reduction is not whole-corpus claim completion.
 
-[Corpus progress](corpus-progress.json) counts nine completed authored source
+[Corpus progress](corpus-progress.json) counts ten completed authored source
 passes, one partial root, 32 removed projections with semantic subclaims open,
-69 preserved reference-data bodies and **234 authored files still pending**.
+69 preserved reference-data bodies and **233 authored files still pending**.
 These are original-inventory counts, with non-Markdown/private supplements
 tracked separately.
 
@@ -37,7 +37,10 @@ source file, with mechanical gaps explicitly retained. Compiler diagnostics and
 TS/Rust division behavior have positive/negative fixtures; two production
 variant tests reject two actual helper defects. The [Ralph archive ledger](ralph-archive-reconciliation.json)
 maps its deleted navigation and code restatements; shared lock aliases and their
-existing tests remain.
+existing tests remain. The [verification ledger](verification-reconciliation.json)
+separates removed executable descriptions and workflow suggestions from retained
+input-admission, readiness and semantic stage-reuse gaps. Existing workflow,
+selection and deadline controls passed 29 focused tests; this adds no CI stage.
 
 [Source coverage](source-claim-coverage.json) and
 [additional instruction formats](source-format-supplement.json) expose inventory

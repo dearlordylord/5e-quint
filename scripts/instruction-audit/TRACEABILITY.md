@@ -40,6 +40,12 @@ protocol and backend constraints remain explicit gaps. The
 [Ralph archive](ralph-archive-reconciliation.json) is removed; compatibility
 locks and existing acquisition-order/deadline controls remain unchanged.
 
+[Verification guidance](verification-reconciliation.json) has a complete source
+pass, with input admission, caller readiness and semantic evidence reuse retained
+as explicit gaps. Existing implementations and 29 focused passing tests own the
+removed command, fingerprint, dialogue and deadline descriptions. This does not
+claim a local full milestone or universal scanner/continuation correctness.
+
 The first removal concerns internal-package privacy. Structured-input provenance
 labels have negative controls, but the broader prohibition is restored because
 label validation does not establish correct attribution. Root

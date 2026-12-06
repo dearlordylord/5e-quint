@@ -2,8 +2,8 @@
   "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
   "scope": "Original tracked inventory only; alias is not a second body. Additional non-Markdown sources remain in source-format-supplement.json; private local supplement is not published. New audit evidence is not recursively claimed as original treatment text.",
   "counts": {
-    "pending-source-claim-reconciliation": 234,
-    "source-pass-complete": 9,
+    "pending-source-claim-reconciliation": 233,
+    "source-pass-complete": 10,
     "common-authoritative-or-historical-reference-data": 69,
     "root-body-alias": 1,
     "root-partial": 1,
@@ -596,7 +596,8 @@
     {
       "path": "docs/agents/verification.md",
       "bytes": 15949,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "verification-reconciliation.json"
     },
     {
       "path": "docs/cleanroom/CONTEXT.md",
