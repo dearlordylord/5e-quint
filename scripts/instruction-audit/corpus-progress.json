@@ -3,12 +3,12 @@
   "scope": "Original tracked inventory only; alias is not a second body. Additional non-Markdown sources remain in source-format-supplement.json; private local supplement is not published. New audit evidence is not recursively claimed as original treatment text.",
   "counts": {
     "common-authoritative-or-historical-reference-data": 69,
-    "pending-source-claim-reconciliation": 115,
+    "pending-source-claim-reconciliation": 111,
     "projection-removed-semantic-subclaims-open": 3,
     "projection-removed-source-pass-complete": 32,
     "root-body-alias": 1,
     "root-partial": 1,
-    "source-pass-complete": 125
+    "source-pass-complete": 129
   },
   "limits": [
     "Source-pass completion counts reviewed files, not a universal engineering guarantee. Each linked report declares actual scope and open residuals.",
@@ -558,7 +558,8 @@
     {
       "path": "CONTEXT-MAP.md",
       "bytes": 2967,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "navigation-owners-reconciliation.json"
     },
     {
       "path": "README.md",
@@ -676,8 +677,8 @@
     {
       "path": "docs/agents/issue-tracker.md",
       "bytes": 3215,
-      "status": "pending-source-claim-reconciliation",
-      "receipt": "issue-tracker-reconciliation.json"
+      "status": "source-pass-complete",
+      "receipt": "navigation-owners-reconciliation.json"
     },
     {
       "path": "docs/agents/level-20-orchestrator-guide.md",
@@ -913,8 +914,8 @@
     {
       "path": "packages/mcp/src/saved-session-authorization/README.md",
       "bytes": 5110,
-      "status": "pending-source-claim-reconciliation",
-      "receipt": "saved-session-authorization-readme-reconciliation.json"
+      "status": "source-pass-complete",
+      "receipt": "navigation-owners-reconciliation.json"
     },
     {
       "path": "packages/opaque-oracle/ARCHITECTURE.md",
@@ -1055,7 +1056,8 @@
     {
       "path": "plans/README.md",
       "bytes": 2210,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "navigation-owners-reconciliation.json"
     },
     {
       "path": "plans/RESEARCH_quantized_spatial_models_for_llm_combat.md",

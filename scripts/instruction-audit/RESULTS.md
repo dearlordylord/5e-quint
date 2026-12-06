@@ -17,7 +17,7 @@ These small, near-ceiling samples do not establish universal equivalence.
 
 [Current migration table](MIGRATIONS.csv) lists 346 original paths and 52
 supplementary formats/inline sources with file sizes and statuses, followed by
-5,164 recorded source dispositions and their receipt links. These are overlapping
+5,199 recorded source dispositions and their receipt links. These are overlapping
 source groups, not unique rules or proof of whole-corpus completion.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
@@ -30,10 +30,10 @@ The local Traits skill and three preference files are also removed after source
 reconciliation and both bundle retention decisions; live-provider effectiveness
 was not measured. A large byte reduction is not whole-corpus claim completion.
 
-[Corpus progress](corpus-progress.json) counts 125 completed authored source
+[Corpus progress](corpus-progress.json) counts 129 completed authored source
 passes, one partial root, 35 removed projections (32 source passes complete,
 3 bodies still semantically open), 69 preserved reference-data bodies
-and **115 authored files still pending**.
+and **111 authored files still pending**.
 [Two level-3 prechecks](l3-prechecks-reconciliation.json) replace stale report and
 profile-join snapshots with structured owners. Their shared band function now has
 one owner; existing controls reject a real off-by-one mutation. Broader support
@@ -635,3 +635,13 @@ machine-readable annotation at the generic grant reader passes the existing
 self-test and 498-Unit/302-profile check; a scoped declaration transform remains
 byte-identical. The last blocked milestone stages and packed-consumer gate remain
 open. QNT run 47678008218 passes. These are correctness observations, not paired costs.
+
+[Navigation and owner reconciliation](navigation-owners-reconciliation.json)
+locates the complete public sources of CONTEXT-MAP, plans/README, issue-tracker
+and saved-session authorization README in 68 overlapping groups. Their remaining
+normative procedures/judgments are retired; short operator-required owner indexes
+remain. The existing frontier selector and storage configuration checks retain
+their scoped evidence. No GitHub write workflow, external secret lifecycle or
+future browser recovery guarantee is newly implemented or claimed. The older
+authorization source hashes used final line feeds; this receipt preserves those
+hashes and records its explicit normalized line-range hashes separately.

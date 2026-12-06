@@ -1,0 +1,769 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "candidateBefore": "c170a8e235705de2726d1e7060b02db036b6cf4b",
+  "files": [
+    {
+      "path": "CONTEXT-MAP.md",
+      "bytes": 2967,
+      "sha256": "d3fc0429e227bac42105ff0ed857da303447c3a84764e42aa421a41f9c67e794",
+      "lineCount": 56,
+      "claims": [
+        {
+          "sourceLines": [3, 4],
+          "sourceSha256": "f4fed6c7da5b3c7bbd4c4642d5738b68778d88985e2042a19d48094366134b23",
+          "classification": "irreducible-judgment",
+          "concept": "Single semantic documentation owner and cross-document duplication judgment",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true
+        },
+        {
+          "sourceLines": [8, 13],
+          "sourceSha256": "9b73cc2a35c748c66cb502933cc424bbfd62a19c61c86cac94951584c139ba7f",
+          "classification": "irreducible-judgment",
+          "concept": "Local RAW authority navigation",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true
+        },
+        {
+          "sourceLines": [8, 13],
+          "sourceSha256": "9b73cc2a35c748c66cb502933cc424bbfd62a19c61c86cac94951584c139ba7f",
+          "classification": "irreducible-judgment",
+          "concept": "Rules language ownership",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true
+        },
+        {
+          "sourceLines": [8, 13],
+          "sourceSha256": "9b73cc2a35c748c66cb502933cc424bbfd62a19c61c86cac94951584c139ba7f",
+          "classification": "irreducible-judgment",
+          "concept": "Cleanroom deployment/evaluation terminology ownership",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true
+        },
+        {
+          "sourceLines": [17, 32],
+          "sourceSha256": "a9bb19ecfffde882fdaed34c0b925f6ac33e5c22ce62ab4586f710b2f7dc5092",
+          "classification": "irreducible-judgment",
+          "concept": "Main architecture and ADR ownership",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true
+        },
+        {
+          "sourceLines": [17, 32],
+          "sourceSha256": "a9bb19ecfffde882fdaed34c0b925f6ac33e5c22ce62ab4586f710b2f7dc5092",
+          "classification": "irreducible-judgment",
+          "concept": "RAW ambiguity record ownership",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true
+        },
+        {
+          "sourceLines": [17, 32],
+          "sourceSha256": "a9bb19ecfffde882fdaed34c0b925f6ac33e5c22ce62ab4586f710b2f7dc5092",
+          "classification": "irreducible-judgment",
+          "concept": "Historical review evidence status",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true
+        },
+        {
+          "sourceLines": [17, 32],
+          "sourceSha256": "a9bb19ecfffde882fdaed34c0b925f6ac33e5c22ce62ab4586f710b2f7dc5092",
+          "classification": "irreducible-judgment",
+          "concept": "Mushroom private correspondence and public collection authority",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true
+        },
+        {
+          "sourceLines": [17, 32],
+          "sourceSha256": "a9bb19ecfffde882fdaed34c0b925f6ac33e5c22ce62ab4586f710b2f7dc5092",
+          "classification": "irreducible-judgment",
+          "concept": "Mushroom architecture composition ownership",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true
+        },
+        {
+          "sourceLines": [17, 32],
+          "sourceSha256": "a9bb19ecfffde882fdaed34c0b925f6ac33e5c22ce62ab4586f710b2f7dc5092",
+          "classification": "irreducible-judgment",
+          "concept": "Package-local vocabulary and boundary ownership",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true
+        },
+        {
+          "sourceLines": [17, 32],
+          "sourceSha256": "a9bb19ecfffde882fdaed34c0b925f6ac33e5c22ce62ab4586f710b2f7dc5092",
+          "classification": "irreducible-judgment",
+          "concept": "Accepted task specification and harness behavior ownership",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true
+        },
+        {
+          "sourceLines": [34, 35],
+          "sourceSha256": "f2a80be898e158f96bb6d226e0c55e1547a80adfe28d0a4854802d7e12f3afe1",
+          "classification": "irreducible-judgment",
+          "concept": "Public package/release owner navigation",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true
+        },
+        {
+          "sourceLines": [39, 50],
+          "sourceSha256": "35b8834b3eab9f5fcff7ab3865a781f9f14f957c777d25e787698ad88d012154",
+          "classification": "irreducible-judgment",
+          "concept": "Rules language versus Cleanroom relationships",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true
+        },
+        {
+          "sourceLines": [39, 50],
+          "sourceSha256": "35b8834b3eab9f5fcff7ab3865a781f9f14f957c777d25e787698ad88d012154",
+          "classification": "irreducible-judgment",
+          "concept": "Harness/Core/Adapter/Oracle/Target vocabulary boundaries",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true
+        },
+        {
+          "sourceLines": [39, 50],
+          "sourceSha256": "35b8834b3eab9f5fcff7ab3865a781f9f14f957c777d25e787698ad88d012154",
+          "classification": "irreducible-judgment",
+          "concept": "Main application versus glossary ownership",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true
+        },
+        {
+          "sourceLines": [39, 50],
+          "sourceSha256": "35b8834b3eab9f5fcff7ab3865a781f9f14f957c777d25e787698ad88d012154",
+          "classification": "irreducible-judgment",
+          "concept": "Private mechanical correspondence versus public provenance",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true
+        },
+        {
+          "sourceLines": [39, 50],
+          "sourceSha256": "35b8834b3eab9f5fcff7ab3865a781f9f14f957c777d25e787698ad88d012154",
+          "classification": "irreducible-judgment",
+          "concept": "External delivery tooling versus game/product authority",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true
+        },
+        {
+          "sourceLines": [52, 57],
+          "sourceSha256": "f9f389aa9ae978daceb6b1435c4f6233589db94d1ee69374160f17ebab616fa5",
+          "classification": "irreducible-judgment",
+          "concept": "Glossary versus architecture and delivery artifacts",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true
+        },
+        {
+          "sourceLines": [52, 57],
+          "sourceSha256": "f9f389aa9ae978daceb6b1435c4f6233589db94d1ee69374160f17ebab616fa5",
+          "classification": "irreducible-judgment",
+          "concept": "Human promotion of accepted decisions and historical document retirement",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true
+        }
+      ],
+      "structuralRanges": [
+        [1, 1],
+        [6, 6],
+        [15, 15],
+        [37, 37]
+      ],
+      "withheldLocalUnitsUnqualified": [],
+      "currentBeforeBytes": 2939,
+      "afterBytes": 563,
+      "removedCurrentBytes": 2376
+    },
+    {
+      "path": "plans/README.md",
+      "bytes": 2210,
+      "sha256": "0eec1489d72124c045e379205cee076cb298df9b99a2cbf49bd998d58b60b73e",
+      "lineCount": 47,
+      "claims": [
+        {
+          "sourceLines": [3, 4],
+          "sourceSha256": "e5aba9a719f2a9a0031dcceab036b3a93fef471376d3b25b430d003bc236f53d",
+          "classification": "irreducible-judgment",
+          "concept": "Plan authority relative to accepted owners",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true
+        },
+        {
+          "sourceLines": [8, 14],
+          "sourceSha256": "daf9efb93f50b358e7cadac44dcc0931d20daec9f21ed20a9ab9044438bb554b",
+          "classification": "irreducible-judgment",
+          "concept": "Discovering active requirements, registries and unresolved research",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true
+        },
+        {
+          "sourceLines": [16, 18],
+          "sourceSha256": "9b2ecb8d8911bbc2f0e3744f00646f34d3c16187a1e8f9f7e4e3ef16988232bb",
+          "classification": "irreducible-judgment",
+          "concept": "Filename is insufficient evidence of active status",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true
+        },
+        {
+          "sourceLines": [20, 23],
+          "sourceSha256": "401ffe7594b1deeb72fd54e7292b5febca7f1794c6aa917a1d28805d28135788",
+          "classification": "irreducible-judgment",
+          "concept": "Human promotion and retirement of historical plans",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true
+        },
+        {
+          "sourceLines": [27, 28],
+          "sourceSha256": "153f64b4ace4fc87d5c71386fd2919daf60067fb2b00277259813f45e1665949",
+          "classification": "irreducible-judgment",
+          "concept": "Admission of working-tree delivery documents",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true
+        },
+        {
+          "sourceLines": [30, 33],
+          "sourceSha256": "bd5c83649c04da7e1bf353fe27bed1ae7b589f6be4f23e0b4032632f22b45f65",
+          "classification": "irreducible-judgment",
+          "concept": "Human acceptance of an issue-linked specification, registry contract or unresolved decision",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true
+        },
+        {
+          "sourceLines": [35, 38],
+          "sourceSha256": "20307d9dac30f83d7cc00bf91cf613f9cf7f2c4d8c884ba558318b6c470e1cd2",
+          "classification": "irreducible-judgment",
+          "concept": "Promotion of plans and retention of executable task identities",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true
+        },
+        {
+          "sourceLines": [40, 44],
+          "sourceSha256": "c2aa17e81461e48a780986e48f5a7190e4ea331653ec23029bb19f7744bf0327",
+          "classification": "irreducible-judgment",
+          "concept": "Review convergence and durable outcome ownership",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true
+        },
+        {
+          "sourceLines": [46, 48],
+          "sourceSha256": "9a47615c6f8d2e78f518c5e13fb2d100b1b394a6f3bca6ae42e8a7f29b69cceb",
+          "classification": "irreducible-judgment",
+          "concept": "Retired Ralph harness and old task-list authority",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true
+        }
+      ],
+      "structuralRanges": [
+        [1, 1],
+        [6, 6],
+        [25, 25]
+      ],
+      "withheldLocalUnitsUnqualified": [],
+      "currentBeforeBytes": 2067,
+      "afterBytes": 246,
+      "removedCurrentBytes": 1821
+    },
+    {
+      "path": "docs/agents/issue-tracker.md",
+      "bytes": 3215,
+      "sha256": "7c6ab3b7599d813cf8936ff4b6a1125b468ff7b151ac6908b5dbfb4021f3d132",
+      "lineCount": 90,
+      "claims": [
+        {
+          "sourceLines": [3, 5],
+          "sourceSha256": "70b6f374a863b626daab9d8732cd957cb81ffe0901853466192db8b168c1a1a7",
+          "classification": "irreducible-judgment",
+          "concept": "GitHub tracker location and repository-relative CLI navigation",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true,
+          "engineeringDisposition": "Manual protocol retired; no new GitHub writer, fallback parser or issue lifecycle enforcement. Existing acceptance obligations remain."
+        },
+        {
+          "sourceLines": [9, 14],
+          "sourceSha256": "f0dee237c5d2849e6c355c478eb2fa3028bb8a1047028ab38c1588f3a98d76ea",
+          "classification": "irreducible-judgment",
+          "concept": "Generic issue create/read/list/comment/label/close recipes",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true,
+          "engineeringDisposition": "Manual protocol retired; no new GitHub writer, fallback parser or issue lifecycle enforcement. Existing acceptance obligations remain."
+        },
+        {
+          "sourceLines": [16, 18],
+          "sourceSha256": "38e7ba98d6c2ed8b41cb763cce5a1dcd3dbae62c67d904f630ff6c54e32dcfd8",
+          "classification": "irreducible-judgment",
+          "concept": "Issue versus pull-request identity and triage policy",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true,
+          "engineeringDisposition": "Manual protocol retired; no new GitHub writer, fallback parser or issue lifecycle enforcement. Existing acceptance obligations remain."
+        },
+        {
+          "sourceLines": [20, 22],
+          "sourceSha256": "c6a4d80d4d3971e211c589de035fc1d3a69174b56be56f9579af5f83f5e499e2",
+          "classification": "irreducible-judgment",
+          "concept": "Routing skill ticket/specification requests to GitHub issues",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true,
+          "engineeringDisposition": "Manual protocol retired; no new GitHub writer, fallback parser or issue lifecycle enforcement. Existing acceptance obligations remain."
+        },
+        {
+          "sourceLines": [26, 27],
+          "sourceSha256": "48b41dea4503275f863c73e7cb08c0c65491673c3645c3f6697d7dc69ff74fd1",
+          "classification": "restates-code",
+          "concept": "Wayfinder map label",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true,
+          "owners": ["scripts/wayfinder-frontier.mjs"],
+          "qualification": "Existing frontier parser/selector and native paginated read owner; no repository mutation operation is claimed."
+        },
+        {
+          "sourceLines": [29, 32],
+          "sourceSha256": "48814f34d9279eb7e3164b50d95c24ac2bc3e818efc994ce253ddfe9e68fa7c1",
+          "classification": "restates-code",
+          "concept": "Exactly one decision label",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true,
+          "owners": ["scripts/wayfinder-frontier.mjs"],
+          "qualification": "Existing frontier parser/selector and native paginated read owner; no repository mutation operation is claimed."
+        },
+        {
+          "sourceLines": [34, 35],
+          "sourceSha256": "e42b3dc2e408e022989bf2ddb4d258ef923ad63489829a0cf82f275a980b809e",
+          "classification": "restates-code",
+          "concept": "Native sub-issue relationship for map children",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true,
+          "owners": ["scripts/wayfinder-frontier.mjs"],
+          "qualification": "Existing frontier parser/selector and native paginated read owner; no repository mutation operation is claimed."
+        },
+        {
+          "sourceLines": [37, 41],
+          "sourceSha256": "037b87cf942847ae23dc831fbaf7036b698163b0dccb430beb6196f6f8ed863d",
+          "classification": "mechanically-enforceable",
+          "concept": "Native child attachment mutation CLI recipe",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true,
+          "engineeringDisposition": "Manual protocol retired; no new GitHub writer, fallback parser or issue lifecycle enforcement. Existing acceptance obligations remain."
+        },
+        {
+          "sourceLines": [43, 43],
+          "sourceSha256": "613e6464da568b6e8efe7442128610ef6dee2b3dcd546f8c45ac1574fd255828",
+          "classification": "restates-code",
+          "concept": "Native ordered child enumeration",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true,
+          "owners": ["scripts/wayfinder-frontier.mjs"],
+          "qualification": "Existing frontier parser/selector and native paginated read owner; no repository mutation operation is claimed."
+        },
+        {
+          "sourceLines": [45, 47],
+          "sourceSha256": "117d7576bf8e1f2939074885529e6f268f6a1986620db23151de04241c622486",
+          "classification": "restates-code",
+          "concept": "Paginated native child listing CLI recipe",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true,
+          "owners": ["scripts/wayfinder-frontier.mjs"],
+          "qualification": "Existing frontier parser/selector and native paginated read owner; no repository mutation operation is claimed."
+        },
+        {
+          "sourceLines": [49, 50],
+          "sourceSha256": "3ea1f80ea0a77426019b94b001392f5a9ec5fc15c77ae94e1a395216db756d9e",
+          "classification": "mechanically-enforceable",
+          "concept": "Fallback task-list parent relationship",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true,
+          "engineeringDisposition": "Manual protocol retired; no new GitHub writer, fallback parser or issue lifecycle enforcement. Existing acceptance obligations remain."
+        },
+        {
+          "sourceLines": [52, 52],
+          "sourceSha256": "d0c5e80379cccf9ce4c2b0fb53b603ef745e5fb7cb991ac58abe9a5c68ac4792",
+          "classification": "restates-code",
+          "concept": "Native blocker relationship",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true,
+          "owners": ["scripts/wayfinder-frontier.mjs"],
+          "qualification": "Existing frontier parser/selector and native paginated read owner; no repository mutation operation is claimed."
+        },
+        {
+          "sourceLines": [54, 58],
+          "sourceSha256": "19df2eb5228127180d0781f68382da0275e4ffd39856af6f7897496af9f62969",
+          "classification": "mechanically-enforceable",
+          "concept": "Native dependency mutation CLI recipe",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true,
+          "engineeringDisposition": "Manual protocol retired; no new GitHub writer, fallback parser or issue lifecycle enforcement. Existing acceptance obligations remain."
+        },
+        {
+          "sourceLines": [60, 60],
+          "sourceSha256": "a16b7477b4004950e8378d4db01a42f95a2906caa5aa8971d891740a735caa53",
+          "classification": "mechanically-enforceable",
+          "concept": "Database identifier versus issue/node identifier",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true,
+          "engineeringDisposition": "Manual protocol retired; no new GitHub writer, fallback parser or issue lifecycle enforcement. Existing acceptance obligations remain."
+        },
+        {
+          "sourceLines": [62, 64],
+          "sourceSha256": "31386e646b43a8a93697d6fbcadfcaf91eb5d6d5cc6c89c8b41eaa6364c188f6",
+          "classification": "mechanically-enforceable",
+          "concept": "Database identifier read CLI recipe",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true,
+          "engineeringDisposition": "Manual protocol retired; no new GitHub writer, fallback parser or issue lifecycle enforcement. Existing acceptance obligations remain."
+        },
+        {
+          "sourceLines": [66, 67],
+          "sourceSha256": "412b020fe403b9650f2bd787be973db17f763f54d88c23395b347b828b19d547",
+          "classification": "mechanically-enforceable",
+          "concept": "Fallback blocker text and closed-blocker rule",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true,
+          "engineeringDisposition": "Manual protocol retired; no new GitHub writer, fallback parser or issue lifecycle enforcement. Existing acceptance obligations remain."
+        },
+        {
+          "sourceLines": [69, 71],
+          "sourceSha256": "1616fe676bca52dc63c1647235e0aa2c8c2b79d09ab5d2275ee221c4411e1c15",
+          "classification": "restates-code",
+          "concept": "Ordered open/unassigned/unblocked frontier",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true,
+          "owners": ["scripts/wayfinder-frontier.mjs"],
+          "qualification": "Existing frontier parser/selector and native paginated read owner; no repository mutation operation is claimed."
+        },
+        {
+          "sourceLines": [73, 76],
+          "sourceSha256": "b834d9a9d2fa74be71beb92877d7ef13837a3b39e8fcd55bbf34548782fe9e35",
+          "classification": "restates-code",
+          "concept": "Assigned/open-blocked child exclusion algorithm",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true,
+          "owners": ["scripts/wayfinder-frontier.mjs"],
+          "qualification": "Existing frontier parser/selector and native paginated read owner; no repository mutation operation is claimed."
+        },
+        {
+          "sourceLines": [78, 80],
+          "sourceSha256": "68b9770935ab6afd3d015df619c3de7e92f7f7ec558a38d3db118dc676c5c996",
+          "classification": "mechanically-enforceable",
+          "concept": "Fallback text-based frontier interpretation",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true,
+          "engineeringDisposition": "Manual protocol retired; no new GitHub writer, fallback parser or issue lifecycle enforcement. Existing acceptance obligations remain."
+        },
+        {
+          "sourceLines": [82, 82],
+          "sourceSha256": "15775177c306b28f521e5eeb9e67734b47937a02b683933d8bbad842be07ad40",
+          "classification": "mechanically-enforceable",
+          "concept": "Claim-before-work mutation sequence",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true,
+          "engineeringDisposition": "Manual protocol retired; no new GitHub writer, fallback parser or issue lifecycle enforcement. Existing acceptance obligations remain."
+        },
+        {
+          "sourceLines": [84, 86],
+          "sourceSha256": "35fd1ef1a6d475acf94ff742ddd209937b29b169c3652be174802410541e4f70",
+          "classification": "mechanically-enforceable",
+          "concept": "Assign-current-user CLI recipe",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true,
+          "engineeringDisposition": "Manual protocol retired; no new GitHub writer, fallback parser or issue lifecycle enforcement. Existing acceptance obligations remain."
+        },
+        {
+          "sourceLines": [88, 91],
+          "sourceSha256": "536a3f34ffb6679cef42713b9180059ad3136417690044ff21ef1a8b5e4e1257",
+          "classification": "irreducible-judgment",
+          "concept": "Human resolution, issue closure and parent context pointer",
+          "proseDisposition": "deleted; existing owner or explicit residual recorded",
+          "closed": true,
+          "engineeringDisposition": "Manual protocol retired; no new GitHub writer, fallback parser or issue lifecycle enforcement. Existing acceptance obligations remain."
+        }
+      ],
+      "structuralRanges": [
+        [1, 1],
+        [7, 7],
+        [24, 24]
+      ],
+      "withheldLocalUnitsUnqualified": [],
+      "currentBeforeBytes": 1986,
+      "afterBytes": 219,
+      "removedCurrentBytes": 1767
+    },
+    {
+      "path": "packages/mcp/src/saved-session-authorization/README.md",
+      "bytes": 5110,
+      "sha256": "e2e1065c2417bc4b65bb7a95599c8e81bb34fc695af7ec70793d1897bdfd6284",
+      "lineCount": 97,
+      "claims": [
+        {
+          "sourceLines": [3, 6],
+          "sourceSha256": "64cf5e5300366d7f7eee9712ca4a3adfe210b3d37357496768c910a89f3d4362",
+          "classification": "restates-code",
+          "concept": "One Node process composes MCP and authorization routes",
+          "owners": [
+            "packages/mcp/src/public-index.ts",
+            "packages/mcp/src/public-http-server.ts"
+          ],
+          "proseDisposition": "deleted; prior candidate judgment no longer retained",
+          "priorSourceSha256WithFinalLf": "0b5d3de37ba69278fb76926b2c30ddb01eb1ad85c96e0077ede7767f356360ad",
+          "priorProseDisposition": "deleted as existing-code/API restatement",
+          "closed": true
+        },
+        {
+          "sourceLines": [8, 12],
+          "sourceSha256": "30254a7939211274a987332cff57299e062df5e0bff4beae76e34577bcb245e5",
+          "classification": "mechanically-enforceable",
+          "concept": "Optional credential-free guest/save boundary",
+          "owners": [
+            "packages/mcp/src/saved-session-authorization/service.ts",
+            "packages/mcp/src/saved-session-authorization/pages.test.ts"
+          ],
+          "proseDisposition": "deleted; prior candidate judgment no longer retained",
+          "priorSourceSha256WithFinalLf": "aaa342b76fd32e5d796a5bd04f4898a5e5ab9e3079efbf966b0430b1f0a31832",
+          "priorProseDisposition": "retained concise; enforcement or text-benefit qualification OPEN",
+          "closed": true,
+          "terminalQualification": "Instructional prose retired under the earned-retention default; external secret entropy/stability, browser recovery and future patch/deletion conditions are not falsely machine-enforced. Existing runtime/configuration/patch owners and independent obligations remain."
+        },
+        {
+          "sourceLines": [12, 13],
+          "sourceSha256": "2612cc41d8d9f4c303d5870654c59c50f66abb56ba3097fa7e369567fffbff7f",
+          "classification": "restates-code",
+          "concept": "Pre-login client metadata display",
+          "owners": [
+            "packages/mcp/src/saved-session-authorization/pages.ts",
+            "packages/mcp/src/saved-session-authorization/pages.test.ts"
+          ],
+          "proseDisposition": "deleted; prior candidate judgment no longer retained",
+          "priorSourceSha256WithFinalLf": "4008b8b3c0ce6cfdddc3b4d2090c67c2a2cd56e5f18fabc9b12ef94576c01002",
+          "priorProseDisposition": "deleted as existing-code/API restatement",
+          "closed": true
+        },
+        {
+          "sourceLines": [15, 18],
+          "sourceSha256": "0619ad21c8d626657350bbbfa4a169ab8eb6582f673f5b5a79175de1a4cbd826",
+          "classification": "restates-code",
+          "concept": "Vault domain, anonymous-only admission and existing startup label normalization",
+          "owners": [
+            "packages/mcp/src/saved-session-authorization/vault-identity.ts",
+            "packages/mcp/src/saved-session-authorization/service.ts",
+            "packages/mcp/src/saved-session-authorization/service.test.ts"
+          ],
+          "proseDisposition": "deleted; prior candidate judgment no longer retained",
+          "priorSourceSha256WithFinalLf": "0ee28d35f6da1e31f876ac2aeb157de061bedbaeb283602a9c941ea2bff3fe29",
+          "priorProseDisposition": "deleted as existing-code/API restatement",
+          "closed": true
+        },
+        {
+          "sourceLines": [18, 19],
+          "sourceSha256": "8c9acf57c7ea9982a49ec755d128a3ef5d4e69adbdc064cf8cc05f2b91d35fe6",
+          "classification": "irreducible-judgment",
+          "concept": "Condition for enabling anonymous identity deletion",
+          "owners": [
+            "packages/mcp/src/saved-session-authorization/service.ts:makeBetterAuth"
+          ],
+          "proseDisposition": "deleted; prior candidate judgment no longer retained",
+          "priorSourceSha256WithFinalLf": "257426e63c37935253284613e25456406e3ced61c1a66604ad6e28426f336ed6",
+          "priorProseDisposition": "retained concise; enforcement or text-benefit qualification OPEN",
+          "closed": true,
+          "terminalQualification": "Instructional prose retired under the earned-retention default; external secret entropy/stability, browser recovery and future patch/deletion conditions are not falsely machine-enforced. Existing runtime/configuration/patch owners and independent obligations remain."
+        },
+        {
+          "sourceLines": [21, 29],
+          "sourceSha256": "3fc75e0f061b7406e172e2c99470e9d1efe89e0118e5f821d221545ac2477b4c",
+          "classification": "restates-code",
+          "concept": "Serialized cleanup, admission capacities, existing-vault access and retention values",
+          "owners": [
+            "packages/mcp/src/saved-session-authorization/capacity.ts",
+            "packages/mcp/src/saved-session-authorization/service.ts",
+            "packages/mcp/src/public-play-session-policy.json",
+            "packages/mcp/src/saved-session-authorization/capacity.test.ts",
+            "packages/mcp/src/saved-session-authorization/service.test.ts"
+          ],
+          "proseDisposition": "deleted; prior candidate judgment no longer retained",
+          "priorSourceSha256WithFinalLf": "d61179370d4b9f89072c9766a889daed7bec022eab984a443c676f5497ca6dc0",
+          "priorProseDisposition": "deleted as existing-code/API restatement",
+          "closed": true
+        },
+        {
+          "sourceLines": [31, 36],
+          "sourceSha256": "b8a2f1422031dd6841001793e21af07444b69394dcd62aac3750f48087498ef9",
+          "classification": "restates-code",
+          "concept": "Effect service, Node transport and OAuth/provider composition",
+          "owners": [
+            "packages/mcp/src/saved-session-authorization/service.ts",
+            "packages/mcp/src/saved-session-authorization/http.ts",
+            "packages/mcp/src/public-http-server.ts",
+            "packages/mcp/src/public-oauth.ts"
+          ],
+          "proseDisposition": "deleted; prior candidate judgment no longer retained",
+          "priorSourceSha256WithFinalLf": "8daba019fc7768a00f04586748f22f0e5f2a222918815a62519ce4f34b1a79f1",
+          "priorProseDisposition": "deleted as existing-code/API restatement",
+          "closed": true
+        },
+        {
+          "sourceLines": [38, 41],
+          "sourceSha256": "99a6631bc8483c768fb94e9accdaedc21d7a6edd32ccccc86223129298e8be85",
+          "classification": "restates-code",
+          "concept": "Dependency versions and declarations-only better-call patch",
+          "owners": [
+            "packages/mcp/package.json",
+            "package.json:pnpm.patchedDependencies",
+            "patches/better-call@1.4.0.patch"
+          ],
+          "proseDisposition": "deleted; prior candidate judgment no longer retained",
+          "priorSourceSha256WithFinalLf": "ac0923bbd7605a9a8e54123d41919f210beb1926c0acdd5abede0471558b5e70",
+          "priorProseDisposition": "deleted as existing-code/API restatement; prose says exact jose version while manifest permits ^6.2.10; manifest remains canonical",
+          "closed": true
+        },
+        {
+          "sourceLines": [42, 42],
+          "sourceSha256": "fc5a76fcf36d6bbcc59e3d4e3c936648ca66c7bf3e55c435af8edd63a786139c",
+          "classification": "irreducible-judgment",
+          "concept": "Upstream condition for retiring dependency declaration patch",
+          "owners": ["patches/better-call@1.4.0.patch"],
+          "proseDisposition": "deleted; prior candidate judgment no longer retained",
+          "priorSourceSha256WithFinalLf": "7b6ba3353166cd354bf48a70b04654010a5e3c82dcc810778c1e5cfc33202171",
+          "priorProseDisposition": "retained concise; enforcement or text-benefit qualification OPEN",
+          "closed": true,
+          "terminalQualification": "Instructional prose retired under the earned-retention default; external secret entropy/stability, browser recovery and future patch/deletion conditions are not falsely machine-enforced. Existing runtime/configuration/patch owners and independent obligations remain."
+        },
+        {
+          "sourceLines": [44, 48],
+          "sourceSha256": "fcceb71fe24d3808cec2221c418e24bfec59543183cb987b81941275326ffb2e",
+          "classification": "restates-code",
+          "concept": "Public authorization smoke command",
+          "owners": [
+            "packages/mcp/package.json:scripts.smoke:saved-session-authorization"
+          ],
+          "proseDisposition": "deleted; prior candidate judgment no longer retained",
+          "priorSourceSha256WithFinalLf": "8203850a8099d2e58b1a22d17190f2376eaafb14e6fac616b701988903658c19",
+          "priorProseDisposition": "deleted as existing-code/API restatement",
+          "closed": true
+        },
+        {
+          "sourceLines": [50, 53],
+          "sourceSha256": "7ee495891427ddc245da68c5983c1517a8b76782839b2557290b43ba4ee285d6",
+          "classification": "restates-code",
+          "concept": "Deployed smoke target and deployment invocation",
+          "owners": [
+            "packages/mcp/src/saved-session-authorization/smoke-target.ts",
+            "operations/public-mcp/verify-dokku-publication.sh",
+            "operations/public-mcp/smoke-origin.sh"
+          ],
+          "proseDisposition": "deleted; prior candidate judgment no longer retained",
+          "priorSourceSha256WithFinalLf": "901437b2739e2c09812c80b2be6e7dba773fceca091a5687dab06866d0bffc99",
+          "priorProseDisposition": "deleted as existing-code/API restatement; no fresh deployed witness claimed",
+          "closed": true
+        },
+        {
+          "sourceLines": [55, 61],
+          "sourceSha256": "7be9077473a227f1519a015b816021354082349f8c804a88612c966a67bac053",
+          "classification": "restates-code",
+          "concept": "Smoke workflow inventory and token lifetime configuration",
+          "owners": [
+            "packages/mcp/src/saved-session-authorization/smoke.ts",
+            "packages/mcp/src/saved-session-authorization/saved-session-mcp-smoke.ts",
+            "packages/mcp/src/saved-session-authorization/service.ts"
+          ],
+          "proseDisposition": "deleted; prior candidate judgment no longer retained",
+          "priorSourceSha256WithFinalLf": "1c27239e84a9e7587acb77c2b66784410609fb1a9ad8276bfb08827a5b630aee",
+          "priorProseDisposition": "deleted as existing-code/API restatement; configured scopes/lifetimes are not proof of external client behavior",
+          "closed": true
+        },
+        {
+          "sourceLines": [63, 64],
+          "sourceSha256": "d349e02d404904fb2e42d3b9c77703948ea3cefdb0733b210b5109f15a98ad91",
+          "classification": "mechanically-enforceable",
+          "concept": "Distinct Play Session and authorization database paths",
+          "owners": [
+            "packages/mcp/src/public-configuration.ts:PublicMcpConfigurationSchema",
+            "packages/mcp/src/public-index.ts:configuration",
+            "packages/mcp/src/public-configuration.test.ts"
+          ],
+          "proseDisposition": "deleted; prior candidate judgment no longer retained",
+          "enforcementReceipt": "distinct-sqlite-storage-enforcement.json",
+          "priorSourceSha256WithFinalLf": "4e090417c14abe96e9e9674758eab247d7a536b977a63650e241a05fec926677",
+          "priorProseDisposition": "deleted after correlated startup schema rejects same canonical path, existing inode aliases and dangling/path-parent symlink aliases",
+          "closed": true
+        },
+        {
+          "sourceLines": [66, 69],
+          "sourceSha256": "001e10ef2963746b547651d8392c07ac2333d9128277aba8c23da466c93f17d0",
+          "classification": "irreducible-judgment",
+          "concept": "Secret generation, protected storage and stability across releases",
+          "owners": ["operations/public-mcp/verify-dokku-publication.sh"],
+          "proseDisposition": "deleted; prior candidate judgment no longer retained",
+          "priorSourceSha256WithFinalLf": "87f536ee350756ebd6abf39d60a6c9f6342c642283fd54ee483eeff00cae081e",
+          "priorProseDisposition": "retained concise; enforcement or text-benefit qualification OPEN; length/placeholder validation cannot establish entropy, access control or cross-release stability",
+          "closed": true,
+          "terminalQualification": "Instructional prose retired under the earned-retention default; external secret entropy/stability, browser recovery and future patch/deletion conditions are not falsely machine-enforced. Existing runtime/configuration/patch owners and independent obligations remain."
+        },
+        {
+          "sourceLines": [71, 77],
+          "sourceSha256": "a5aa5fdd4d14bc2dfe95d26b7ae75a00f188973acd6bc7fb51cb26506bd18079",
+          "classification": "restates-code",
+          "concept": "Environment and public server launch example",
+          "owners": [
+            "packages/mcp/src/public-index.ts",
+            "packages/mcp/package.json:scripts.serve:http"
+          ],
+          "proseDisposition": "deleted; prior candidate judgment no longer retained",
+          "priorSourceSha256WithFinalLf": "14ff1399defe25a2a62ea9b6a1028b22c02101d28d5f87d771443202cbd44b79",
+          "priorProseDisposition": "deleted as existing-code/API restatement",
+          "closed": true
+        },
+        {
+          "sourceLines": [79, 82],
+          "sourceSha256": "418bc9557a9a8e0ccd767b8b81175fd9274a407bc396dbced53c1f4ba42ff623",
+          "classification": "irreducible-judgment",
+          "concept": "Stable operator tunnel for local HTTPS origin",
+          "owners": ["packages/mcp/src/public-origin.ts"],
+          "proseDisposition": "deleted; prior candidate judgment no longer retained",
+          "priorSourceSha256WithFinalLf": "92957d1a091437a514d398487f28c433d26eacfa3704f334b762789041f75ac9",
+          "priorProseDisposition": "retained concise; enforcement or text-benefit qualification OPEN; origin syntax is checked but tunnel stability is external",
+          "closed": true,
+          "terminalQualification": "Instructional prose retired under the earned-retention default; external secret entropy/stability, browser recovery and future patch/deletion conditions are not falsely machine-enforced. Existing runtime/configuration/patch owners and independent obligations remain."
+        },
+        {
+          "sourceLines": [84, 90],
+          "sourceSha256": "ce32540a89ef8ba7b7c7e1e194eee829bca74c03504a6cba85783218705b4066",
+          "classification": "restates-code",
+          "concept": "Read-only aggregate registration evidence command",
+          "owners": [
+            "packages/mcp/src/saved-session-authorization/registration-evidence.ts",
+            "packages/mcp/package.json:scripts.evidence:saved-session-registrations"
+          ],
+          "proseDisposition": "deleted; prior candidate judgment no longer retained",
+          "priorSourceSha256WithFinalLf": "12aa2345730c5647788c624a5e8c854bc2a18e984bad07267a905223b16c665a",
+          "priorProseDisposition": "deleted as existing-code/API restatement",
+          "closed": true
+        },
+        {
+          "sourceLines": [92, 97],
+          "sourceSha256": "6912a387a62bd59e0cdb3d4ae5f7c56589d0117937a58f9abb0915d6bd8f5212",
+          "classification": "irreducible-judgment",
+          "concept": "Browser vault recovery limitation and optional future recovery",
+          "owners": [
+            "packages/mcp/src/saved-session-authorization/pages.ts",
+            "packages/mcp/src/saved-session-authorization/service.ts"
+          ],
+          "proseDisposition": "deleted; prior candidate judgment no longer retained",
+          "priorSourceSha256WithFinalLf": "d80f94096fc7fa489fdf38118eac1b5d11c42ad419b2cf2e3dbeecd29f042c54",
+          "priorProseDisposition": "retained concise; enforcement or text-benefit qualification OPEN; no empirical claim about stable external ChatGPT user identity",
+          "closed": true,
+          "terminalQualification": "Instructional prose retired under the earned-retention default; external secret entropy/stability, browser recovery and future patch/deletion conditions are not falsely machine-enforced. Existing runtime/configuration/patch owners and independent obligations remain."
+        }
+      ],
+      "structuralRanges": [[1, 1]],
+      "withheldLocalUnitsUnqualified": [],
+      "currentBeforeBytes": 662,
+      "afterBytes": 189,
+      "removedCurrentBytes": 473
+    }
+  ],
+  "scope": "Every nonblank public base line located. Older withheld local hashes are preserved separately and remain unqualified.",
+  "retention": "Normative judgments/procedures removed under the explicit earned-retention default. Both frozen bundle decisions select C; no per-file causal claim.",
+  "retainedNavigation": "Operator-supplied root instructions require context-map, package-boundary and issue-owner navigation. Indexes contain paths only; no normative judgment or unearned numeric policy. Navigation benefit is not measured.",
+  "engineering": "Existing frontier implementation/negative controls and distinct-SQLite startup schema remain unchanged. Optional guest/save wording is retired historical guidance, not asserted current public OAuth behavior. No new writer, runtime rule, fallback, exception, test or mandatory stage.",
+  "evidenceReuse": [
+    "issue-tracker-reconciliation.json",
+    "saved-session-authorization-readme-reconciliation.json",
+    "distinct-sqlite-storage-enforcement.json"
+  ],
+  "qualification": "Prior owner-scoped checks remain scoped. Current c170 CI is awaited separately; no broad local restart. Full task completion, private supplement and text-benefit qualification outside frozen tasks remain open."
+}

@@ -696,8 +696,8 @@ No global optional-parameter prohibition or new enforcement is claimed. Both
 frozen A cohorts never directly opened this body; C wins at bundle level only.
 
 Current inventory totals supersede dated checkpoints above:398 files (346
-original plus52 supplementary),5,164 overlapping source groups,39 scoped
-engineering obligations,125 completed authored source passes and115 pending.
+original plus52 supplementary),5,199 overlapping source groups,39 scoped
+engineering obligations,129 completed authored source passes and111 pending.
 Thirty-two removed projections have completed source passes; three retain semantic
 subclaims. Full retained-text qualification, final paired check cost, reviewer
 convergence and task-wide qualification remain open.
@@ -993,3 +993,13 @@ machine-readable annotation at the generic grant reader passes the existing
 self-test and 498-Unit/302-profile check; a scoped declaration transform remains
 byte-identical. The last blocked milestone stages and packed-consumer gate remain
 open. QNT run 47678008218 passes. These are correctness observations, not paired costs.
+
+[Navigation and owner reconciliation](navigation-owners-reconciliation.json)
+locates the complete public sources of CONTEXT-MAP, plans/README, issue-tracker
+and saved-session authorization README in 68 overlapping groups. Their remaining
+normative procedures/judgments are retired; short operator-required owner indexes
+remain. The existing frontier selector and storage configuration checks retain
+their scoped evidence. No GitHub write workflow, external secret lifecycle or
+future browser recovery guarantee is newly implemented or claimed. The older
+authorization source hashes used final line feeds; this receipt preserves those
+hashes and records its explicit normalized line-range hashes separately.
