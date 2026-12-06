@@ -2,6 +2,43 @@
 
 ## 0.2.0 — unreleased
 
+- Spells now say when they fire during an attack with an Attack Outcome
+  Trigger too. Divine Smite, Searing Smite and Shining Smite are cast after an
+  `attack_hit` with a Melee weapon or an Unarmed Strike (Shining Smite's on a
+  creature), Ensnaring Strike after an `attack_hit` on a creature with a
+  weapon, Divine Favor's damage comes on an `attack_hit` with a weapon, and
+  Hunter's Mark's and Hex's on any `attack_hit`. This replaces the
+  bonus-action trigger kind `after_hit_with` and its `attack` field, and the
+  ongoing trigger kind `on_caster_attack_hit`. Conjure Minor Elementals' extra
+  damage is an `attack_hit` on a creature. Battle admits the smites, Ensnaring
+  Strike and Divine Favor only for a trigger no broader than the attacks their
+  text names (a narrower one is admitted), and Hunter's Mark and Hex only for
+  one that fires at every hit. The after-hit invocations and Divine Favor's
+  `spellWeaponDamageRider` effect carry the parsed `trigger`, and the spell is
+  offered or its damage added only for a hit that trigger's filter matches. The attack-hit Reaction window's `attackHitTriggerKind` is replaced
+  by the hit's `attackOutcomeFacts`, and an attack's own `attackSource` may
+  also be `spellAttack`, which no filter names. Surface also exports
+  `AttackOutcomeFilter`. Records, saved battles, character executions and
+  continuations that store the old triggers or fields must be migrated by
+  hand.
+
+- Sneak Attack and Frenzy now say when they fire with an Attack Outcome
+  Trigger. Sneak Attack's is `attack_hit` on a creature with a weapon that has
+  the Finesse property or a Ranged weapon; Frenzy's is `attack_hit` with a
+  Strength-based attack on your turn, on any target. This replaces the trigger
+  kind `hit_with_attack_roll` and its `weaponFilter` and `attackFilter`
+  fields. Sneak Attack's `eligibility` and Frenzy's `prerequisite` and
+  `hitLimit` move from the trigger to the mechanics. Battle's
+  `attackDamageRider` support profiles and procedure codec carry the parsed
+  trigger in place of the trigger literals, the Frenzy profile gains
+  `prerequisite` and `hitLimit`, each rider admits only a trigger that fires
+  for the attacks its rule names, and it acts only for an attack its
+  trigger's filter matches. An attack's own `attackSource` may also be
+  `statBlockAttack`, for an attack from a stat block (such as a Wild Shape
+  form's), which no filter names, so Frenzy still applies to it. Saved
+  battles, character executions and continuations that store the old
+  profiles must be migrated by hand.
+
 - Cleave and Horde Breaker now share one Surface shape for their extra
   attack, `follow_up_attack`: another attack with the same weapon, its
   `attackRange` (`melee` or `any`), its `target` (a different creature within

@@ -378,7 +378,6 @@ export {
   FollowUpAttackSchema,
   GrazeMasteryMechanicsSchema,
   AttackDamageRiderMechanicsSchema,
-  AttackDamageRiderTriggerSchema,
   MagicItemAttunementRestrictionSchema,
   MagicItemAttunementSchema,
   MagicItemComponentMechanicsSchema,
@@ -403,11 +402,6 @@ export {
   MasteryEffectSchema,
   MasteryMechanicsSchema,
   MasteryRecordSchema,
-  AttackOutcomeFacetsSchema,
-  AttackDamageDealtTriggerSchema,
-  AttackHitTriggerSchema,
-  AttackMissedTriggerSchema,
-  AttackOutcomeTriggerSchema,
   CleaveMasteryMechanicsSchema,
   MonkClassFeatureMechanicsSchema,
   MonkClassFeatureRecordSchema,
@@ -538,6 +532,14 @@ export {
   WeaponTemplateRecordSchema,
   WeaponRecordSchema,
 } from "./schema-nonspell.ts";
+export {
+  AttackOutcomeFacetsSchema,
+  AttackDamageDealtTriggerSchema,
+  AttackHitTriggerSchema,
+  AttackMissedTriggerSchema,
+  AttackOutcomeFilter,
+  AttackOutcomeTriggerSchema,
+} from "./schema-attack-outcome.ts";
 
 import {
   ArmorRecordSchema,

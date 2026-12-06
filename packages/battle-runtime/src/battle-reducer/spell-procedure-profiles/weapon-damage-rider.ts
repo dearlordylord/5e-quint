@@ -1,3 +1,9 @@
+import {
+  attackOutcomeTriggerFiresOnlyFor,
+  type AttackOutcomeFacets,
+  type AttackOutcomeTrigger,
+} from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
+import { attackOutcomeTriggerForAuthoredTrigger } from "../../procedure-admission/attack-outcome-trigger.ts";
 import type { AdmittedSpellFacts } from "./profile.ts";
 import { leveledSpellInvocationOptions } from "./profile.ts";
 import { spellAdmissionActionCost } from "./profile.ts";
@@ -6,6 +12,7 @@ import { maybeOpenConfiguredSpellCastReactionWindow } from "../spell-active-effe
 import type { BattleSpellExecutionSource } from "../../battle-state-execution.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-weapon-damage-rider
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.WEAPON_HOSTED_ATTACK_AND_RIDERS
+// KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.OUTCOME_TRIGGER
 //
 // The weaponDamageRider Spell Procedure Profile: a self-targeted Bonus Action
 // spell that installs a timed Attack Damage Rider on the caster's weapon hits.
@@ -116,6 +123,7 @@ type WeaponDamageRiderDamageProjection = {
 type WeaponDamageRiderMechanicsFacts = SpellDefinitionRuleFacts & {
   readonly durationTicks: ElapsedTimeTicks;
   readonly damage: WeaponDamageRiderDamageProjection;
+  readonly trigger: AttackOutcomeTrigger;
 };
 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- This module-private tuple is the canonical source for WeaponDamageRiderFailedFact.
 const WEAPON_DAMAGE_RIDER_FAILED_FACTS = [
@@ -210,9 +218,14 @@ const WEAPON_DAMAGE_RIDER_OPERATION_FIELDS = [
   "effect",
   "usageLimit",
 ] as const satisfies ReadonlyArray<keyof OngoingOperation>;
-const WEAPON_DAMAGE_RIDER_TRIGGER_FIELDS = [
-  "kind",
-] as const satisfies ReadonlyArray<keyof OngoingOperation["trigger"]>;
+/** "your attacks with weapons" */
+const ATTACK_WITH_A_WEAPON = {
+  attackSource: "weapon",
+} as const satisfies AttackOutcomeFacets;
+type AttackHitTrigger = Extract<
+  OngoingOperation["trigger"],
+  { readonly kind: "attack_outcome" }
+>;
 const WEAPON_DAMAGE_RIDER_DAMAGE_EFFECT_FIELDS = [
   "kind",
   "damageType",
@@ -508,6 +521,7 @@ function weaponDamageRiderDamageProjection(
 function weaponDamageRiderOperationRole(
   operation: OngoingOperation | undefined,
 ): operation is OngoingOperation & {
+  readonly trigger: AttackHitTrigger;
   readonly effect: Extract<EffectAtom, { readonly kind: "damage" }>;
 } {
   if (operation === undefined) return false;
@@ -526,13 +540,20 @@ function weaponDamageRiderOperationRole(
   return weaponDamageRiderEffectHasCanonicalRole(operation.effect);
 }
 
+/**
+ * Divine Favor's extra damage comes when "your attacks with weapons" hit, so
+ * its trigger fires only at a hit and only for an attack made with a weapon.
+ */
 function weaponDamageRiderTriggerIsCanonical(
   trigger: OngoingOperation["trigger"],
-): boolean {
-  if (trigger.kind !== "on_caster_attack_hit") return false;
-  return spellMechanicsObjectHasOnlyKeys(
-    trigger,
-    WEAPON_DAMAGE_RIDER_TRIGGER_FIELDS,
+): trigger is AttackHitTrigger {
+  return (
+    trigger.kind === "attack_outcome" &&
+    attackOutcomeTriggerFiresOnlyFor(
+      attackOutcomeTriggerForAuthoredTrigger(trigger),
+      "attackHit",
+      ATTACK_WITH_A_WEAPON,
+    )
   );
 }
 
@@ -579,6 +600,7 @@ type WeaponDamageRiderOperationProjection =
   | {
       readonly tag: "supported";
       readonly damage: WeaponDamageRiderDamageProjection;
+      readonly trigger: AttackOutcomeTrigger;
     };
 type WeaponDamageRiderDurationValueProjection =
   | { readonly tag: "unsupported" }
@@ -623,7 +645,11 @@ function weaponDamageRiderOperationProjection(
   const damage = weaponDamageRiderDamageProjection(operation.effect.amount);
   return damage === undefined
     ? { tag: "unsupportedAmount" }
-    : { tag: "supported", damage };
+    : {
+        tag: "supported",
+        damage,
+        trigger: attackOutcomeTriggerForAuthoredTrigger(operation.trigger),
+      };
 }
 
 function weaponDamageRiderDurationProjection(
@@ -986,6 +1012,7 @@ type WeaponDamageRiderReadiness =
       readonly tag: "supported";
       readonly durationTicks: ElapsedTimeTicks;
       readonly damage: WeaponDamageRiderDamageProjection;
+      readonly trigger: AttackOutcomeTrigger;
     };
 type WeaponDamageRiderUnsupportedReadiness = Extract<
   WeaponDamageRiderReadiness,
@@ -1010,8 +1037,8 @@ function weaponDamageRiderReadiness(
         issue: weaponDamageRiderOperationIssue("damageAmount"),
       }),
     ),
-    Match.when({ tag: "supported" }, ({ damage }) =>
-      weaponDamageRiderDurationReadiness(projection.duration, damage),
+    Match.when({ tag: "supported" }, ({ damage, trigger }) =>
+      weaponDamageRiderDurationReadiness(projection.duration, damage, trigger),
     ),
     Match.exhaustive,
   );
@@ -1027,6 +1054,7 @@ function weaponDamageRiderOperationIssue(
 function weaponDamageRiderDurationReadiness(
   duration: WeaponDamageRiderDurationProjection,
   damage: WeaponDamageRiderDamageProjection,
+  trigger: AttackOutcomeTrigger,
 ): WeaponDamageRiderReadiness {
   if (!weaponDamageRiderDurationIsSupported(duration)) {
     return { tag: "unsupported", issue: weaponDamageRiderDurationIssue() };
@@ -1035,6 +1063,7 @@ function weaponDamageRiderDurationReadiness(
     tag: "supported",
     durationTicks: duration.value.durationTicks,
     damage,
+    trigger,
   };
 }
 
@@ -1057,6 +1086,7 @@ function supportedWeaponDamageRiderInspection(
     ...source.spellDefinitionRuleFacts,
     durationTicks: readiness.durationTicks,
     damage: readiness.damage,
+    trigger: readiness.trigger,
   } satisfies WeaponDamageRiderMechanicsFacts;
   return {
     tag: "supported",
@@ -1103,6 +1133,7 @@ function weaponDamageRiderActiveEffect(
   return {
     kind: "spellWeaponDamageRider",
     sourceCombatantId: actorId,
+    trigger: facts.trigger,
     damage: {
       expr: facts.damage,
       damageType: "radiant",

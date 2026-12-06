@@ -1,3 +1,5 @@
+import type { AttackOutcomeTrigger } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
+import { AttackOutcomeTriggerExecutionSchema } from "../battle-reducer/attack-outcome-codecs.ts";
 import { ElapsedTimeTicksSchema } from "@dnd/shared-algebras/elapsed-time-algebra";
 import {
   AbilitySchema,
@@ -103,6 +105,7 @@ export type SpellWeaponDamageRiderTemplate = {
   readonly effectRef?: never;
   readonly sourceCombatantId: CombatantId;
   readonly kind: "spellWeaponDamageRider";
+  readonly trigger: AttackOutcomeTrigger;
   readonly damage: {
     readonly expr: DiceExpr;
     readonly damageType: DamageType;
@@ -113,6 +116,7 @@ export type SpellWeaponDamageRiderTemplate = {
 const SpellWeaponDamageRiderMechanicalFields = {
   sourceCombatantId: CombatantId,
   kind: Schema.Literal("spellWeaponDamageRider"),
+  trigger: AttackOutcomeTriggerExecutionSchema,
   damage: Schema.Struct({
     expr: DiceExprSchema,
     damageType: DamageTypeSchema,

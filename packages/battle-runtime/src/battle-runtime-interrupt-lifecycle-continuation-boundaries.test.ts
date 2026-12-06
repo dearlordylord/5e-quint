@@ -1,7 +1,10 @@
 import { isSaveGatedConditionWithRepeatEffect } from "./battle-reducer/staged-condition-repeat-save.ts";
 import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { resolveFlySpeedGrantEndFallCleanup } from "./battle-reducer/environmental-fall-procedures.ts";
-import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
+import {
+  battleResolutionHolesForTest,
+  LONGSWORD_HIT_FACTS_FOR_TEST,
+} from "./battle-runtime.test-support.ts";
 // KERNEL-COVERAGE: parity-witness BATTLE.REACTION.OFFER_DECLINE_RESUME BATTLE.PROTOCOL.INTERRUPT_STACK_RESUME_REPLAY
 
 import { describe, expect, test } from "vitest";
@@ -814,7 +817,7 @@ describe("battle runtime: interrupt lifecycle and continuation boundaries", () =
           d20TestRoll: { tag: "single", naturalD20: DieRollResult(10) },
         },
         attackKind: "melee",
-        attackHitTriggerKind: "meleeWeapon",
+        attackOutcomeFacts: LONGSWORD_HIT_FACTS_FOR_TEST,
         damageTypes: ["slashing"],
         continuation: { kind: "resolved", subject: interruptedSubject },
       },
@@ -885,7 +888,7 @@ describe("battle runtime: interrupt lifecycle and continuation boundaries", () =
           d20TestRoll: { tag: "single", naturalD20: DieRollResult(10) },
         },
         attackKind: "melee",
-        attackHitTriggerKind: "meleeWeapon",
+        attackOutcomeFacts: LONGSWORD_HIT_FACTS_FOR_TEST,
         damageTypes: ["slashing"],
         continuation: { kind: "replay", subject, fills: replayFills },
       },

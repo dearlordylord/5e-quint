@@ -1,3 +1,4 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.OUTCOME_TRIGGER
 import { PositiveInteger, type ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import {
   spellDurationEndingPath,
@@ -8,9 +9,15 @@ import {
   spellOngoingOperationPath,
   type SpellMechanicsBranchPath,
 } from "@dnd/surface/surface/spell-mechanics-path";
-import type { SpellMechanics } from "@dnd/surface/surface/types";
+import type { CastingTime, SpellMechanics } from "@dnd/surface/surface/types";
+import {
+  attackOutcomeTriggerFiresOnlyForAnyOf,
+  type AttackOutcomeFacets,
+  type AttackOutcomeTrigger,
+} from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 
 import type { BattleSpellProcedureKey } from "../../character-execution.ts";
+import { attackOutcomeTriggerForAuthoredTrigger } from "../../procedure-admission/attack-outcome-trigger.ts";
 import {
   spellProcedureNonEmpty,
   spellUniqueMechanicsIssues,
@@ -92,14 +99,52 @@ type OngoingSpellMechanics = Extract<
   { readonly family: "ongoing_effect" }
 >;
 
-export function afterHitTriggerAttack(
-  mechanics: OngoingSpellMechanics,
-): "weapon" | "melee_weapon_or_unarmed_strike" | undefined {
-  const castingTime = mechanics.castingTime;
-  if (castingTime.kind !== "bonus_action") return undefined;
-  const trigger = castingTime.trigger;
-  if (trigger?.kind !== "after_hit_with") return undefined;
-  return trigger.attack;
+/**
+ * "a Melee weapon or an Unarmed Strike", the attacks Divine Smite, Searing
+ * Smite and Shining Smite are cast after hitting with. A weapon's usage is its
+ * own, so a thrown Melee weapon still hits as a Melee weapon.
+ */
+export const MELEE_WEAPON_OR_UNARMED_STRIKE = [
+  { attackSource: "weapon", weaponUsage: "melee" },
+  { attackSource: "unarmedStrike" },
+] as const satisfies ReadonlyNonEmptyArray<AttackOutcomeFacets>;
+
+/**
+ * "a creature with a Melee weapon or an Unarmed Strike", the attacks Shining
+ * Smite is cast after hitting with.
+ */
+export const MELEE_WEAPON_OR_UNARMED_STRIKE_ON_A_CREATURE = [
+  { attackSource: "weapon", weaponUsage: "melee", target: "creature" },
+  { attackSource: "unarmedStrike", target: "creature" },
+] as const satisfies ReadonlyNonEmptyArray<AttackOutcomeFacets>;
+
+/**
+ * "a creature with a weapon", the attacks Ensnaring Strike is cast after
+ * hitting with.
+ */
+export const WEAPON_ON_A_CREATURE = [
+  { attackSource: "weapon", target: "creature" },
+] as const satisfies ReadonlyNonEmptyArray<AttackOutcomeFacets>;
+
+/**
+ * The trigger of a Bonus Action spell its caster takes immediately after
+ * hitting, when it fires only at a hit and only for the attacks the spell
+ * names.
+ */
+export function afterHitTriggerFiringOnlyFor(
+  castingTime: CastingTime,
+  attacks: ReadonlyNonEmptyArray<AttackOutcomeFacets>,
+): AttackOutcomeTrigger | undefined {
+  if (
+    castingTime.kind !== "bonus_action" ||
+    castingTime.trigger === undefined
+  ) {
+    return undefined;
+  }
+  const trigger = attackOutcomeTriggerForAuthoredTrigger(castingTime.trigger);
+  return attackOutcomeTriggerFiresOnlyForAnyOf(trigger, "attackHit", attacks)
+    ? trigger
+    : undefined;
 }
 
 export function oneMinuteConcentrationAfterHitIssues<FailedFact extends string>(

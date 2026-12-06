@@ -16,8 +16,21 @@
     "castingTime": {
       "kind": "bonus_action",
       "trigger": {
-        "attack": "melee_weapon_or_unarmed_strike",
-        "kind": "after_hit_with"
+        "filter": {
+          "anyOf": [
+            {
+              "attackSource": "weapon",
+              "target": "creature",
+              "weaponUsage": "melee"
+            },
+            {
+              "attackSource": "unarmed_strike",
+              "target": "creature"
+            }
+          ]
+        },
+        "kind": "attack_outcome",
+        "on": "attack_hit"
       }
     },
     "components": {

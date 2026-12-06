@@ -15,6 +15,10 @@
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L19D-05-FIGHTER-TACTICAL-MASTER fighter_tactical_master mastery_push mastery_slow
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.attack-action-area-save-damage-replacement unit-feature.attack-damage-reduction-zero-damage-redirect unit-feature.attack-damage-rider unit-feature.creature-space-movement-permission unit-feature.martial-arts-attack-projection unit-feature.monk-focus-battle-options unit-feature.passive-ability-check-roll-mode unit-feature.passive-damage-resistance unit-feature.passive-saving-throw-roll-mode unit-feature.reaction-roll-or-damage-reduction unit-feature.stunning-strike
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.fighter-tactical-master unit-feature.weapon-mastery-push unit-feature.weapon-mastery-slow
+import type {
+  AttackOutcomeFacets as AuthoredAttackOutcomeFacets,
+  AttackOutcomeTrigger as AuthoredAttackOutcomeTrigger,
+} from "@dnd/surface/surface/types";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
   decodeSpeciesRecordSync,
@@ -2696,7 +2700,23 @@ describe("QMBT8 deterministic Unit feature admission expansion", () => {
         unit,
         optional: true,
         usageLimit: "oncePerTurn",
-        trigger: "finesseOrRangedAttackWithAdvantageOrAlly",
+        trigger: {
+          on: "attackHit",
+          filter: {
+            anyOf: [
+              {
+                attackSource: "weapon",
+                target: "creature",
+                weaponProperties: ["finesse"],
+              },
+              {
+                attackSource: "weapon",
+                target: "creature",
+                weaponUsage: "ranged",
+              },
+            ],
+          },
+        },
         eligibility:
           "advantageOrNonIncapacitatedAllyWithin5ftOfTargetWithoutDisadvantage",
         classLevel: classLevel(1),
@@ -2762,6 +2782,90 @@ describe("QMBT8 deterministic Unit feature admission expansion", () => {
     );
   });
 
+  test("rogue_sneak_attack admits only a trigger for a Finesse or Ranged weapon hit on a creature", () => {
+    const unit = unitLibrary.requireUnit(rogueSneakAttackUnitId);
+    if (
+      unit.kind !== "class_feature" ||
+      unit.mechanics.family !== "on_hit_trigger"
+    ) {
+      throw new Error("Expected Sneak Attack on-hit mechanics.");
+    }
+    const mechanics = unit.mechanics;
+    const withFilter = (
+      anyOf: readonly [
+        AuthoredAttackOutcomeFacets,
+        ...AuthoredAttackOutcomeFacets[],
+      ],
+    ) =>
+      battleAttackDamageRiderSupportForUnit(
+        unitMechanicsVariant(unit, {
+          id: "rogue_sneak_attack_trigger_variant",
+          mechanics: {
+            ...mechanics,
+            trigger: {
+              kind: "attack_outcome",
+              on: "attack_hit",
+              filter: { anyOf },
+            },
+          },
+        }),
+      );
+
+    expect(battleAttackDamageRiderSupportForUnit(unit)).toBe(
+      "attackDamageRider",
+    );
+    // "the attack uses a Finesse or a Ranged weapon": any weapon is too broad.
+    expect(withFilter([{ attackSource: "weapon", target: "creature" }])).toBe(
+      "unsupported",
+    );
+    // "one creature you hit": an object target is too broad.
+    expect(
+      withFilter([{ attackSource: "weapon", weaponProperties: ["finesse"] }]),
+    ).toBe("unsupported");
+    // One of the two alternatives alone is narrower, so it is admitted.
+    expect(
+      withFilter([
+        { attackSource: "weapon", target: "creature", weaponUsage: "ranged" },
+      ]),
+    ).toBe("attackDamageRider");
+  });
+
+  test("barbarian_frenzy admits only a trigger for a Strength-based hit on its turn", () => {
+    const unit = unitLibrary.requireUnit(barbarianFrenzyUnitId);
+    if (
+      unit.kind !== "class_feature" ||
+      unit.mechanics.family !== "on_hit_trigger"
+    ) {
+      throw new Error("Expected Frenzy on-hit mechanics.");
+    }
+    const mechanics = unit.mechanics;
+    const withTrigger = (trigger: AuthoredAttackOutcomeTrigger) =>
+      battleAttackDamageRiderSupportForUnit(
+        unitMechanicsVariant(unit, {
+          id: "barbarian_frenzy_trigger_variant",
+          mechanics: { ...mechanics, trigger },
+        }),
+      );
+
+    expect(battleAttackDamageRiderSupportForUnit(unit)).toBe(
+      "attackDamageRider",
+    );
+    expect(
+      withTrigger({
+        kind: "attack_outcome",
+        on: "attack_hit",
+        filter: { anyOf: [{ attackAbility: "str" }] },
+      }),
+    ).toBe("unsupported");
+    expect(
+      withTrigger({
+        kind: "attack_outcome",
+        on: "attack_made",
+        filter: { anyOf: [{ attackAbility: "str", turn: "your_turn" }] },
+      }),
+    ).toBe("unsupported");
+  });
+
   test("barbarian_frenzy is admitted as a mandatory Rage/Reckless damage rider", () => {
     const unit = unitLibrary.requireUnit(barbarianFrenzyUnitId);
     const profile = parseSupportedUnitFeatureProfile(unit, [
@@ -2782,7 +2886,12 @@ describe("QMBT8 deterministic Unit feature admission expansion", () => {
         unit,
         optional: false,
         usageLimit: "oncePerTurn",
-        trigger: "rageActiveRecklessStrengthBasedAttackFirstHit",
+        trigger: {
+          on: "attackHit",
+          filter: { anyOf: [{ attackAbility: "str", turn: "attackersTurn" }] },
+        },
+        prerequisite: "rageActiveAndRecklessAttackUsedThisTurn",
+        hitLimit: "firstTargetHitThisTurn",
         classLevel: classLevel(3),
         dice: { kind: "rageDamageBonus", dieSize: 6 },
       }),

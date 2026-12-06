@@ -23,6 +23,8 @@ import fighterTacticalShiftInput from "../../content/fighter_tactical_shift.json
 import hasteInput from "../../content/haste.json";
 import heatMetalInput from "../../content/heat_metal.json";
 import huntersMarkInput from "../../content/hunters_mark.json";
+import barbarianFrenzyInput from "../../content/barbarian_frenzy.json";
+import rogueSneakAttackInput from "../../content/rogue_sneak_attack.json";
 import locateAnimalsOrPlantsInput from "../../content/locate_animals_or_plants.json";
 import locateCreatureInput from "../../content/locate_creature.json";
 import locateObjectInput from "../../content/locate_object.json";
@@ -1332,6 +1334,20 @@ describe("Surface trace interpreter", () => {
         (node) => node.atomKind === "text_only_unsupported_procedure_family",
       )?.category,
     ).toBe("hole");
+  });
+
+  test("labels an attack damage rider's conditions beside its trigger", () => {
+    const attackRollLabel = (input: unknown) =>
+      traceUnit(decodeUnitRecordSync(input)).nodes.find(
+        (node) => node.atomKind === "attack_roll",
+      )?.label;
+
+    expect(attackRollLabel(rogueSneakAttackInput)).toContain(
+      "\n(advantage_or_non_incapacitated_ally_within_5ft_of_target_without_disadvantage)",
+    );
+    expect(attackRollLabel(barbarianFrenzyInput)).toContain(
+      "\n(rage_active_and_reckless_attack_used_this_turn, first_target_hit_this_turn)",
+    );
   });
 
   test("traces transfer mechanics retained inside a mark attachment hole", () => {

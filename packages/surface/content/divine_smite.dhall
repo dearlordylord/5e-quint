@@ -80,8 +80,18 @@ let divineSmite =
           , castingTime =
               { kind = "bonus_action"
               , trigger =
-                  { kind = "after_hit_with"
-                  , attack = "melee_weapon_or_unarmed_strike"
+                  { kind = "attack_outcome"
+                  , on = "attack_hit"
+                  , filter.anyOf =
+                    [ { attackSource = "weapon"
+                      , weaponUsage = Some "melee"
+                      , target = None Text
+                      }
+                    , { attackSource = "unarmed_strike"
+                      , weaponUsage = None Text
+                      , target = None Text
+                      }
+                    ]
                   }
               }
           , range = { kind = "self" }

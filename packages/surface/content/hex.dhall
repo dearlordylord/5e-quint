@@ -119,10 +119,10 @@ let hex =
                   }
               }
           , operations =
-              [ { trigger = { kind = "on_caster_attack_hit" }
+              [ { trigger = { kind = "attack_outcome", on = Some "attack_hit" }
                 , effect = necroticDamage
                 }
-              , { trigger = { kind = "passive" }
+              , { trigger = { kind = "passive", on = None Text }
                 , effect = cursedAbilityCheckDisadvantage
                 }
               ]

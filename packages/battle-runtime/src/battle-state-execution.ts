@@ -162,7 +162,11 @@ import type {
   CoverBenefit,
   SaveCoverBenefit,
 } from "@dnd/shared-algebras/cover-algebra";
-import type { AttackOutcomeEvent } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
+import type {
+  AttackOutcomeEvent,
+  AttackOutcomeFacts,
+  AttackOutcomeTrigger,
+} from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import type { DeathSaveRuntimeState } from "@dnd/shared-algebras/death-saves-algebra";
 import type { ElapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import type { InitiativeStack } from "@dnd/shared-algebras/initiative-algebra";
@@ -1278,11 +1282,6 @@ export type AttackDamageReductionZeroDamageRedirectAvailableOffer = {
   readonly redirect: AttackDamageReductionZeroDamageRedirectOffer;
 };
 export type BattleAttackKindForRedirect = "melee" | "ranged";
-export type BattleAttackHitTriggerKind =
-  | "meleeWeapon"
-  | "rangedWeapon"
-  | "unarmedStrike"
-  | "otherAttack";
 export type AttackDamageReductionRedirectTargetGate = NonNullable<
   Extract<
     Extract<
@@ -1498,7 +1497,8 @@ export type BattleInterruptCheckpoint =
       readonly targetId: CombatantId;
       readonly attackRoll: BattleAttackRollResult;
       readonly attackKind: BattleAttackKindForRedirect;
-      readonly attackHitTriggerKind: BattleAttackHitTriggerKind;
+      /** The facts of the attack that hit, which after-hit triggers read. */
+      readonly attackOutcomeFacts: AttackOutcomeFacts;
       readonly damageTypes: readonly DamageType[];
     })
   | (BattleInterruptCheckpointBase & {
@@ -3417,6 +3417,8 @@ export type WeaponAttackDamageEnhancementSpellInvocation =
   CanonicalAuthoredSpellInvocation<WeaponAttackDamageEnhancementSpellInvocationShape>;
 type AfterHitDamageSpellInvocationShape = PreparedLeveledSpellSource & {
   readonly procedure: "afterHitDamage";
+  /** The hit this spell is cast after: its event and the attacks it fires for. */
+  readonly trigger: AttackOutcomeTrigger;
   readonly spell: BattleSpellAdmissionSource;
   readonly actionCost: "magicAction" | "bonusAction";
   readonly damage: {
@@ -3435,6 +3437,8 @@ type AfterHitSaveGatedConditionSpellInvocationShape = {
   readonly access: LeveledSpellAccess;
   readonly resource: LeveledSpellInvocationResource;
   readonly procedure: "afterHitSaveGatedCondition";
+  /** The hit this spell is cast after: its event and the attacks it fires for. */
+  readonly trigger: AttackOutcomeTrigger;
   readonly spell: BattleSpellAdmissionSource;
   readonly actionCost: "magicAction" | "bonusAction";
   readonly ability: Ability;
@@ -3451,6 +3455,8 @@ type AfterHitTimedDamageAndSaveSpellInvocationShape = {
   readonly access: LeveledSpellAccess;
   readonly resource: LeveledSpellInvocationResource;
   readonly procedure: "afterHitTimedDamageAndSave";
+  /** The hit this spell is cast after: its event and the attacks it fires for. */
+  readonly trigger: AttackOutcomeTrigger;
   readonly spell: BattleSpellAdmissionSource;
   readonly actionCost: "magicAction" | "bonusAction";
   readonly immediateDamage: {
@@ -3470,6 +3476,8 @@ type AfterHitDamageAndIlluminationSpellInvocationShape = {
   readonly access: LeveledSpellAccess;
   readonly resource: LeveledSpellInvocationResource;
   readonly procedure: "afterHitDamageAndIllumination";
+  /** The hit this spell is cast after: its event and the attacks it fires for. */
+  readonly trigger: AttackOutcomeTrigger;
   readonly spell: BattleSpellAdmissionSource;
   readonly actionCost: "magicAction" | "bonusAction";
   readonly damage: {

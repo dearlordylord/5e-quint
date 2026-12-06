@@ -969,9 +969,6 @@ export type AttackOutcomeFacets = Schema.Schema.Type<
 export type AttackOutcomeTrigger = Schema.Schema.Type<
   typeof SurfaceSchema.AttackOutcomeTriggerSchema
 >;
-export type AttackDamageRiderTrigger = Schema.Schema.Type<
-  typeof SurfaceSchema.AttackDamageRiderTriggerSchema
->;
 export type WeaponAttackDamageDieFloorTrigger = Schema.Schema.Type<
   typeof SurfaceSchema.WeaponAttackDamageDieFloorTriggerSchema
 >;

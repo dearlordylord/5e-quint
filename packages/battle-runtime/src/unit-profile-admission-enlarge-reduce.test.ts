@@ -2276,6 +2276,10 @@ function withLowLevelInjectedDamageInteractions(
           kind: "spellWeaponDamageRider" as const,
           sourceProcedureRef: riderProcedureRef,
           sourceCombatantId: spellCasterId,
+          trigger: {
+            on: "attackHit" as const,
+            filter: { anyOf: [{ attackSource: "weapon" as const }] },
+          },
           damage: {
             expr: { dice: 1, dieSize: 4 },
             damageType: "radiant" as const,

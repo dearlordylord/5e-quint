@@ -9,13 +9,11 @@
 -- Upcast: +1d8 per slot above 4 (linear_per_level, axis=slot).
 --
 -- SURFACE WIDENING.
---   `on_caster_attack_hit` + `area` attachment is a novel scope combination.
---   Documented examples only cover `self` (Divine Favor: any attack hit)
---   and `mark` (Hunter's Mark: attack against marked target). This spell
---   needs "attack hit against creature in the 15-ft emanation" which
---   requires area-scoped attack-hit triggering. The grammar's
---   "scope derived from attachment" is intended to be generic, but no
---   prior encoding exercises the area case.
+--   An Attack Outcome Trigger (attack_hit on a creature) with an `area`
+--   attachment: the spell's own subject, a creature in the Emanation,
+--   comes from the attachment, as Hunter's Mark's marked creature does.
+--   The trigger names only what the text says of the attack: any attack
+--   you make that hits a creature.
 --
 -- OMITTED.
 --   "the ground in the Emanation is Difficult Terrain for your enemies"
@@ -57,7 +55,11 @@ let conjureMinorElementals =
               , origin = { kind = "self" }
               }
           , operations =
-              [ { trigger = { kind = "on_caster_attack_hit" }
+              [ { trigger =
+                    { kind = "attack_outcome"
+                    , on = "attack_hit"
+                    , filter.anyOf = [ { target = "creature" } ]
+                    }
                 , effect =
                     { kind = "damage"
                     , damageType =
