@@ -15,13 +15,13 @@ bound. The reports preserve those limits, actual injection/file-read audits,
 blind artifact packets, numeric context usage and fixed retention decisions.
 These small, near-ceiling samples do not establish universal equivalence.
 
-[Current migration table](MIGRATIONS.csv) lists 346 original paths and 12
+[Current migration table](MIGRATIONS.csv) lists 346 original paths and 13
 supplementary formats/inline sources with file sizes and statuses, followed by
-4,033 recorded source dispositions and their receipt links. These are overlapping
+4,044 recorded source dispositions and their receipt links. These are overlapping
 source groups, not unique rules or proof of whole-corpus completion.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
-There are thirty-two scoped obligations, a complete creation-diagram source pass,
+There are thirty-three scoped obligations, a complete creation-diagram source pass,
 a complete rule-README source pass, an obsolete 116 KB refactor-map source pass,
 and 34 generated reports replaced with exact
 render receipts. The root index records 96 judgment clauses removed and four
@@ -298,3 +298,16 @@ interrupt owners remain; independent backlog is neither delivered nor cancelled.
 The app README shrinks from 2,244 to 430 bytes by linking routes and projections
 instead of restating their implementation. Generic shadow-state prevention and
 the retained README's context benefit remain open. No runtime inputs changed.
+
+[Mushroom collection identity](mushroom-collection-contract-reconciliation.json)
+now rejects a shared Unit/Stat Block ID at decoding, encoding and source
+projection. The new synthetic regression failed against the old decoder; nine
+focused controls passed after the fix. A later encoder assertion passed without
+repeating the eight unchanged cases. Surface typecheck and focused lint passed.
+The repeated namespace explanation and hypothetical procedure diagram/table are
+removed. Whole-installation SRD/Mushroom collisions, all-owner reporting, client
+labels and human/private approval duties remain open. This is a partial source
+pass, so authored-file completion counts do not increase. The actual inline
+AUTHORING reference in generate-scenario.ts adds a thirteenth supplementary
+source; its full prompt claims remain pending. Timings are unpaired workloads,
+not a measured speed improvement or regression.

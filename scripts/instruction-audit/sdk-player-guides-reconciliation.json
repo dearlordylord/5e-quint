@@ -818,5 +818,15 @@
     "Architecture: fixed-fact fidelity and call-count/choice obligations remain under-enforced; immutable scenario files are not credited as semantic enforcement. Qualified prefix reminder to resolveBattleRuntimeSubject rather than the separate movement continuation protocol.",
     "Quality: eight word-presence assertions removed without replacing them with word/existence assertions. Existing runtime validators and selected tests carry behavioral evidence, with the failed integration case explicitly open.",
     "Second delta review distinguished PLAYER vertical-fact observation from the genuinely stale SCENARIO_SETUP no-operation sentence; corrected the receipt mapping."
-  ]
+  ],
+  "isolatedHostedContinuation": {
+    "head": "e98fd3d749ef89ce826f18e0a3554064ab083ba9",
+    "workflowRun": 47626231180,
+    "job": 146008188439,
+    "url": "https://github.com/dearlordylord/5e-quint/actions/runs/47626231180/job/146008188439",
+    "conclusion": "success",
+    "evidence": "Completed job logs inspected; all14 consumer-distribution tests passed, including runs typed continuations, freezes observed source, and replays SDK calls (244968ms). Lane partitions passed301tests/7files and497tests/37files.",
+    "scope": "Qualifies the previously timed-out finite consumer case at e98fd3d74 on GitHub-hosted ubuntu-latest. The earlier local run remains failed137, not rewritten as success.",
+    "qualificationLimit": "Later inline-reminder and Mushroom changes are not qualified by this older run. Durations across hosts/workloads are not paired performance measurements."
+  }
 }

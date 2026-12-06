@@ -43,6 +43,16 @@ function uniqueMembers(records: readonly { readonly id: string }[]) {
     : `Duplicate collection members: ${[...duplicates].sort().join(", ")}`;
 }
 
+function mushroomIdentityIssue(input: {
+  readonly units: readonly { readonly id: string }[];
+  readonly statBlocks: readonly { readonly id: string }[];
+}) {
+  const issue = uniqueMembers([...input.units, ...input.statBlocks]);
+  return issue === undefined
+    ? undefined
+    : `Mushroom Unit and Stat Block collections: ${issue}`;
+}
+
 const UniqueUnits = Schema.Array(Unit)
   .check(Schema.makeFilter(uniqueMembers))
   .pipe(Schema.brand("UniqueMushroomUnits"));
@@ -59,7 +69,14 @@ const MushroomCollectionsSchema = Schema.Struct({
     provenance: Schema.Literal(MUSHROOM_PROVENANCE),
     statBlocks: UniqueStatBlocks,
   }),
-});
+}).check(
+  Schema.makeFilter(({ unitCollection, statBlockCollection }) =>
+    mushroomIdentityIssue({
+      units: unitCollection.units,
+      statBlocks: statBlockCollection.statBlocks,
+    }),
+  ),
+);
 
 export type MushroomCollections = typeof MushroomCollectionsSchema.Type;
 
@@ -115,6 +132,12 @@ export function projectMushroomCollections(input: {
         : []),
     ]);
   }
+  const identityIssue = mushroomIdentityIssue({
+    units: units.success,
+    statBlocks: statBlocks.success,
+  });
+  if (identityIssue !== undefined) return Result.fail([identityIssue]);
+
   // decodeMembers visits each source key once and uses that key as its ID.
   return Result.succeed({
     unitCollection: {

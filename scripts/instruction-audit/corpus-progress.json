@@ -699,7 +699,8 @@
     {
       "path": "docs/mushroom-playbook/ARCHITECTURE.md",
       "bytes": 7375,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "mushroom-collection-contract-reconciliation.json"
     },
     {
       "path": "docs/mushroom-playbook/AUTHORING.md",

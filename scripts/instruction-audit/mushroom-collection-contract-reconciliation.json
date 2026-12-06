@@ -1,0 +1,193 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "candidateBefore": "06e8b382c",
+  "source": {
+    "path": "docs/mushroom-playbook/ARCHITECTURE.md",
+    "bytes": 7375,
+    "sha256": "cb78f1571a1b67c3780d4980c3e1e4345e27e23fced45974df00e03b1d278c64",
+    "lineCount": 117
+  },
+  "status": "PARTIAL source pass: only identity paragraph and removed procedure illustration are classified here; remainder remains pending",
+  "claims": [
+    {
+      "sourceLines": [30, 35],
+      "sourceSha256": "d06f9b59e18afbd6a4299c388bdfdaf17345b19e76f18f0f5ae808f88d8090a7",
+      "classification": "mechanically-enforceable",
+      "concept": "A Mushroom Unit and Stat Block cannot share one authored ID",
+      "owners": [
+        "packages/surface/src/surface/mushroom-collections.ts:mushroomIdentityIssue",
+        "packages/surface/src/mushroom-publication.test.ts"
+      ],
+      "proseDisposition": "Remove the duplicate family-namespace explanation after actual schema/projection enforcement.",
+      "qualificationLimit": "CLOSED child only: two Mushroom families at decode, encode and source projection; not complete SRD/Mushroom installation."
+    },
+    {
+      "sourceLines": [30, 35],
+      "sourceSha256": "d06f9b59e18afbd6a4299c388bdfdaf17345b19e76f18f0f5ae808f88d8090a7",
+      "classification": "mechanically-enforceable",
+      "concept": "Entire composed installation rejects collisions and identifies all owning collections",
+      "owners": ["docs/mushroom-playbook/ARCHITECTURE.md"],
+      "proseDisposition": "Retain the broader parent paragraph.",
+      "qualificationLimit": "OPEN: current child guard does not prove cross-corpus installation, precedence, all owners or globally unique client labels."
+    },
+    {
+      "sourceLines": [32, 33],
+      "sourceSha256": "e5558c4d0d6431bd657fac135fed96fd44fa6eabd0ee95529c003f4fb71012ea",
+      "classification": "restates-code",
+      "concept": "Family-specific types do not create separate identity namespaces",
+      "owners": [
+        "packages/surface/src/surface/portable-surface.ts:duplicateIdentityIssues",
+        "packages/surface/src/surface/mushroom-collections.ts:mushroomIdentityIssue"
+      ],
+      "proseDisposition": "Delete the repeated sentence; existing SRD guard and new Mushroom guard compare the common ID values across families.",
+      "qualificationLimit": "Per-corpus checks only; each family still retains its own typed operations."
+    },
+    {
+      "sourceLines": [51, 53],
+      "sourceSha256": "172f76c6fb78db5aadffc41368430ce64f0bad4f4cc997aaae33b843cfe753bb",
+      "classification": "irreducible-judgment",
+      "concept": "Conditional composition illustration explicitly does not claim shipped Mushroom support",
+      "owners": [],
+      "proseDisposition": "Delete the hypothetical walkthrough under the frozen minimal-C selection.",
+      "qualificationLimit": "No hypothetical Mushroom record is implemented, published or treated as accepted fixture."
+    },
+    {
+      "sourceLines": [54, 55],
+      "sourceSha256": "dc55d1f38b7093c9de6bcaba773d143950b5808de0a51b8bac8f90c290d4a9cb",
+      "classification": "mechanically-enforceable",
+      "concept": "Public examples require the actual publication approval boundary",
+      "owners": ["docs/mushroom-playbook/AUTHORING.md"],
+      "proseDisposition": "Remove the local duplicate; preserve canonical owner policy.",
+      "qualificationLimit": "OPEN human/private gate; strict public decoding is not creative clearance, source fidelity or owner authorization."
+    },
+    {
+      "sourceLines": [57, 63],
+      "sourceSha256": "07bd93fba4e961961c6ddd26bba8ec6b38b34637c337b13981774c5d7173c603",
+      "classification": "restates-code",
+      "concept": "Structural admission/procedure/state pipeline diagram",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/attack-burst-save-damage.ts",
+        "packages/surface/src/surface/mechanics-admission.ts"
+      ],
+      "proseDisposition": "Delete duplicate conditional diagram.",
+      "qualificationLimit": "Current SRD execution owners exist; the diagram is not proof of a shipped Mushroom installation."
+    },
+    {
+      "sourceLines": [65, 67],
+      "sourceSha256": "87a7a53bb1617ac896a6c3e7c6c153e90d3040cfb8910a32af51d8e1eca5fe5c",
+      "classification": "mechanically-enforceable",
+      "concept": "Authored identity/provenance ownership and no dependency created merely by shape sharing",
+      "owners": [
+        "ARCHITECTURE.md",
+        "CLAUDE.md",
+        "docs/mushroom-playbook/AUTHORING.md"
+      ],
+      "proseDisposition": "Remove local repetition; canonical architecture/identity/authoring owners remain.",
+      "qualificationLimit": "General authored-identity dispatch and composed-catalog ownership remain OPEN; this change proves no universal semantic purity."
+    },
+    {
+      "sourceLines": [68, 70],
+      "sourceSha256": "5af997ae50d7d92fbb5f740e9fe6cc50ffd571958c83978998a227cfd9c3f7ad",
+      "classification": "mechanically-enforceable",
+      "concept": "New procedure implementation and formal verification belong to owning layers",
+      "owners": ["ARCHITECTURE.md#rules-and-proof-authority"],
+      "proseDisposition": "Remove duplicate instruction; owning formal-before-implementation constraint remains.",
+      "qualificationLimit": "OPEN semantic traceability; an import graph or passing compiler does not prove formal expectations are independent."
+    },
+    {
+      "sourceLines": [74, 78],
+      "sourceSha256": "3ba3bd9cd767106579154b9672ff6081bc4315f8e0c62b93f3552124a44d74a0",
+      "classification": "restates-code",
+      "concept": "SRD authored attack/save phases and existing resolver tests",
+      "owners": [
+        "packages/surface/content/ice_knife.dhall",
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/attack-burst-save-damage.ts",
+        "packages/battle-runtime/src/battle-runtime-ice-knife.test.ts"
+      ],
+      "proseDisposition": "Delete authored-record walkthrough; keep actual content/profile/tests.",
+      "qualificationLimit": "Inspected authored phases and existing critical/missed-attack cases; no fresh game-rule validation or runtime change for this deletion."
+    },
+    {
+      "sourceLines": [80, 89],
+      "sourceSha256": "41fa7233f7a5d2fbc2761b9dcdddb2938b03ea59c2d58d38757f99e93d9c7eb4",
+      "classification": "irreducible-judgment",
+      "concept": "Hypothetical SRD/Mushroom comparison of identity, provenance, input, procedure and references",
+      "owners": [],
+      "proseDisposition": "Delete illustrative table and introduction; do not manufacture a corresponding Mushroom record.",
+      "qualificationLimit": "Not a shipped record, approved candidate, dependency, private correspondence or implementation obligation."
+    },
+    {
+      "sourceLines": [91, 95],
+      "sourceSha256": "dce92e5a226d0d2bb840de68f30aa03cbeecb37112247c1d0ff4b8f2f0a661b1",
+      "classification": "irreducible-judgment",
+      "concept": "Shape-sharing illustration does not imply identical mechanics, balance or correspondence",
+      "owners": ["docs/mushroom-playbook/AUTHORING.md"],
+      "proseDisposition": "Delete repeated illustration caveats; exact private fidelity remains at its approval owner.",
+      "qualificationLimit": "No private counterpart used or copied; unsupported sequencing is not substituted into the existing profile."
+    }
+  ],
+  "enforcement": {
+    "entryPoints": [
+      "decodeMushroomCollections",
+      "encodeMushroomCollections",
+      "projectMushroomCollections"
+    ],
+    "mechanism": "Reuse uniqueMembers in one Mushroom identity function. Schema filter covers decoding/encoding; source projection checks the same predicate after member parsing, before producing either collection.",
+    "failureChannel": "Existing Result/parse-issue channels; no new exception, registry, format adapter, corpus merge or runtime state.",
+    "oldControl": {
+      "revision": "06e8b382c plus new regression only",
+      "command": ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm exec vitest run packages/surface/src/mushroom-publication.test.ts --pool=threads --maxWorkers=1 --testTimeout 300000 --testNamePattern 'rejects an authored identity shared by Mushroom record families'",
+      "exitCode": 1,
+      "failed": 1,
+      "skipped": 52,
+      "result": "The old decoder accepted the same synthetic ID once in each record family; expected rejection failed. Projection/encode assertions were not reached in this negative run.",
+      "durationSeconds": 14.23
+    },
+    "focusedAfter": {
+      "command": "Same focused Vitest file with pattern: compiles both Dhall families|rejects an authored identity shared|rejects mixed or contradictory|reports malformed input|rejects excess field",
+      "exitCode": 0,
+      "passed": 9,
+      "skipped": 44,
+      "durationSeconds": 22.42
+    },
+    "encodeContinuation": {
+      "command": "Same file, original collision-only pattern after adding encoder composition assertion",
+      "exitCode": 0,
+      "passed": 1,
+      "skipped": 52,
+      "durationSeconds": 11.75,
+      "purpose": "A separately admitted Stat Block-only collection is valid; recombining it with the Unit collection sharing its ID is rejected by the encoder. Both unknown-input decode and source projection also reject."
+    },
+    "typecheck": {
+      "command": ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh env GOMEMLIMIT=3GiB GOMAXPROCS=2 pnpm --filter @dnd/surface typecheck",
+      "exitCode": 0
+    },
+    "lint": {
+      "command": "pnpm exec eslint packages/surface/src/surface/mushroom-collections.ts packages/surface/src/mushroom-publication.test.ts",
+      "exitCode": 0
+    },
+    "ordinaryGate": "Existing Surface production tests and CI coverage shard; one regression case, no new stage.",
+    "costLimit": "One linear identity pass and temporary ID sets over the two Mushroom families. Failed1-test and passing9-test timings are different workloads, not a speed or regression comparison. Final paired check-cost qualification remains open.",
+    "data": "Production Mushroom collections are empty and unchanged. Synthetic fixtures unchanged. No stored data was migrated.",
+    "documentationChecks": {
+      "markdown": "pnpm check:markdown-links: self-test and170 tracked files passed",
+      "ledger": "node --test scripts/instruction-audit/migration-ledger.test.mjs:1 passed,0 failed",
+      "diff": "git diff --check passed"
+    }
+  },
+  "deliverySources": [
+    {
+      "path": "scripts/raw-swarm/generate-scenario.ts",
+      "role": "scenario review prompt artifact-policy assessment",
+      "locator": "runCodexJson prompt near line586 directs the actor to docs/mushroom-playbook/AUTHORING.md",
+      "status": "pending-inline-instruction-claim-pass",
+      "qualification": "Actual inline reference discovered by read-only advice and confirmed in code. No evidence this invocation ran in either frozen task. The full producer still needs a source pass."
+    }
+  ],
+  "review": {
+    "scope": "The fix is local to one corpus validation boundary. Portable SRD already has cross-family identity checks; it is not reused through a provenance-specific adapter.",
+    "domain": "Surface authored records and collection identity remain distinct from runtime procedures, derived facts and client labels.",
+    "preserved": "Broader installation, human approval, private correspondence, exact fidelity and independent-expression obligations remain open at current owners. No new approval authority or corpus-composition subsystem.",
+    "declarationGraph": "Mushroom collection module is absent from the retained419-path player graph; no player declaration manifest change in this batch."
+  }
+}

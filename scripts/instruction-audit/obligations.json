@@ -436,7 +436,7 @@
       "sources": [
         {
           "path": "CLAUDE.md",
-          "clause": "Production execution must dispatch on parsed Surface shape, typed procedure facts, and runtime state\u2014not names, ids, slugs, or provenance sections."
+          "clause": "Production execution must dispatch on parsed Surface shape, typed procedure facts, and runtime state—not names, ids, slugs, or provenance sections."
         }
       ],
       "scope": "Existing package-source scanner, discovered authored literal lexicon, defined AST/pattern roles, explicit test/artifact exclusions, nine whole-file allowlisted files and exact reviewed collision certificate. It includes SRD identities. Not universal semantic data-flow enforcement.",
@@ -852,7 +852,7 @@
       "sources": [
         {
           "path": "plans/unit-profile-coverage/L3MMETA-06_QUICKENED_REMAINING_ACTION_SPELLS_SURVEY.md",
-          "clause": "Small evidence note, original lines 45\u201349."
+          "clause": "Small evidence note, original lines 45–49."
         }
       ],
       "scope": "Two missing assertions in the existing three-run rule-core example module; no claim of whole-model completeness.",
@@ -863,7 +863,7 @@
         "glyph-quickened-research-reconciliation.json:verification/quint/controls"
       ],
       "ordinaryGate": "Existing qnt-proof-harness.ts runProofModule discovery and TypeScript backend, shared-algebras proof tests/CI proof lane. No new stage or run.",
-      "disposition": "Add direct support and selected-option assertions before removing the research note. Same single predicate true\u2192false defect passes old examples (3 passing) and fails augmented examples (QNT508); intact examples pass all 3.",
+      "disposition": "Add direct support and selected-option assertions before removing the research note. Same single predicate true→false defect passes old examples (3 passing) and fails augmented examples (QNT508); intact examples pass all 3.",
       "limits": [
         "Initial no-match attempt excluded; explicit run-name match required.",
         "Runtime/model predicates unchanged. Existing proof lane covers this module; no fresh full proof suite or MBT result claimed."
@@ -964,6 +964,28 @@
       "negativeControls": ["migration-ledger-completeness.json:controls"],
       "ordinaryGate": "One regression test in the existing audit self-test stage; no new CI stage.",
       "disposition": "Old renderer omitted all12 supplemental sources and10 recorded claim groups; current renderer includes them and normalizes the three claim categories."
+    },
+    {
+      "id": "mushroom-cross-family-authored-identity",
+      "classification": "mechanically-enforceable",
+      "requirement": "A Mushroom Unit and Stat Block cannot share an authored ID at decoding, encoding or source projection.",
+      "sources": [
+        {
+          "path": "docs/mushroom-playbook/ARCHITECTURE.md",
+          "sourceLines": [30, 35],
+          "clause": "Unique authored identities across Unit and Stat Block families."
+        }
+      ],
+      "scope": "Two Mushroom families only; not cross-corpus installation or client labels.",
+      "mechanism": [
+        "packages/surface/src/surface/mushroom-collections.ts:mushroomIdentityIssue"
+      ],
+      "negativeControls": [
+        "packages/surface/src/mushroom-publication.test.ts:rejects an authored identity shared by Mushroom record families; failed against old decoder, passes with decode/encode/project guards"
+      ],
+      "ordinaryGate": "Existing Surface production test/coverage shard. No new stage.",
+      "disposition": "Duplicate namespace explanation removed; conditional procedure diagram/table and walkthrough removed with source dispositions.",
+      "parentResidual": "Installation-wide SRD/Mushroom collision rejection, all-owner reporting, unique labels, private fidelity and owner approval remain OPEN."
     }
   ],
   "stillRequired": [

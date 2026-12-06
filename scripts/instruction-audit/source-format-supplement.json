@@ -157,6 +157,20 @@
       "disposition": "pending: inline functional instruction expressions need their own source pass",
       "receipt": "sdk-player-guides-reconciliation.json",
       "receiptPointer": "#/deliverySources"
+    },
+    {
+      "path": "scripts/raw-swarm/generate-scenario.ts",
+      "bytes": 60958,
+      "sha256": "eedeea8a97d029ee0225f39db9a3eea48857148655f520a02f3dbca0bede84b6",
+      "currentSha256": "eedeea8a97d029ee0225f39db9a3eea48857148655f520a02f3dbca0bede84b6",
+      "role": "scenario review prompt and artifact-policy instructions",
+      "locator": "runCodexJson prompt artifact-policy section",
+      "status": "pending-inline-instruction-claim-pass",
+      "qualification": "Whole original source file size; not delivered prompt bytes. This inventory discovery is not a classified source pass.",
+      "availabilityInRegisteredArms": "Not separately varied in the frozen Markdown instruction treatments. The review invocation was not shown to occur in either task; no exposure inferred from file existence.",
+      "disposition": "pending: inline generation/review instructions require their own source pass; actual reference to AUTHORING.md confirmed",
+      "receipt": "mushroom-collection-contract-reconciliation.json",
+      "receiptPointer": "#/deliverySources"
     }
   ],
   "ablationLimit": "The registered comparison varied Markdown instruction/skill bundles, not every natural-language configuration value. C means minimal root with zero discovered skills and no extra Markdown treatment docs; it does not mean no other natural-language strings exist. Actual injection and direct/tool-return exposure are audited separately. No retrospective change to conditions, score or prune rule."

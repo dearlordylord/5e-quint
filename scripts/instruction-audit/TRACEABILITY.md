@@ -13,10 +13,10 @@ CSV below is not the current completion ledger. The tracked base inventory has
 346 paths; local untracked/ignored source reconciliation remains separate.
 
 [Current migration table](MIGRATIONS.csv) joins all 346 original file sizes and
-12 supplementary format/inline-source records with their statuses and recorded
+13 supplementary format/inline-source records with their statuses and recorded
 source dispositions. [Completeness controls](migration-ledger-completeness.json)
-show the former renderer omitted all 12 supplementary sources; the current
-renderer includes them and their recorded claims. It distinguishes inventory
+show the former renderer omitted the initial 12 supplementary sources; the
+current renderer includes all 13 discovered sources and their recorded claims. It distinguishes inventory
 rows from claim rows and links each claim to its exact structured receipt.
 Overlapping source groups and subclaims remain separate; row totals are not
 unique rules, proved enforcement, or completed files. Regenerate with
@@ -31,7 +31,7 @@ The reconciliation qualifies zero additional claims. Identical text hashes can
 have different meanings in different contexts, so classifier disagreements need
 source review rather than a majority vote.
 
-[Other instruction formats](source-format-supplement.json) adds twelve omitted
+[Other instruction formats](source-format-supplement.json) adds thirteen omitted
 YAML, JSONC, example-text and inline Python/TypeScript prompt sources. These source formats were not separately varied by the registered Markdown
 treatments. Minimal C had no discovered
 skills or extra Markdown treatment docs; it did retain those configuration
@@ -64,6 +64,15 @@ cached by the old classifier are refused before writes by the candidate. Eleven
 Python cases run through one bridge in the existing audit self-test gate. The
 semantic classifier prompt remains unqualified; old cache readers are outside
 this migration. Generated schema bytes still count as delivered context.
+
+[Mushroom cross-family identity](mushroom-collection-contract-reconciliation.json)
+closes one measured collection-validation gap using the existing duplicate-ID
+predicate. The old decoder accepted the collision; decode, encode and source
+projection now reject it in an ordinary Surface test. The broader composed
+installation, label and owner-approval claims remain open in their owning
+documents. Eleven source groups remove a repeated namespace explanation and a
+hypothetical procedure illustration; this is not a complete Mushroom source
+pass. Scenario review's actual inline reference to AUTHORING.md is now inventoried.
 
 [Historical admission/Oracle research and app guidance](history-and-app-reconciliation.json)
 now map 62 groups to actual typed install/rejection, runtime interrupt, app route,
