@@ -550,3 +550,22 @@ matching, modeled-rule traceability, authorization and caller-routing limits
 remain open engineering obligations; root deletion is not their enforcement.
 Other role/policy/prompt sources still require their own retention disposition.
 The original root index remains partially qualified for those mechanisms.
+
+The [evidence review crosswalk](evidence-review-reconciliation.json) removes
+the 5,597-byte duplicate review hub, mapping 22 overlapping source groups to
+packet/citation/identity validation, immutable import, issue routing and open
+semantic judgments. Its six A exposure rows are all negative; both frozen
+bundle rules selected C. Current commandless review policy already rejects
+commands/tools, so the removed on-demand extraction guidance was too broad
+for that invocation. No review implementation or test was changed. The two
+actual review `.prompt.txt` templates are now inventoried separately and remain
+unqualified; template prose is not code enforcement. There are 100 completed
+authored source passes, 141 pending, and 16 supplementary source files.
+
+The [Scenario authority role audit](scenario-authority-role-audit.json) verifies
+23 unchanged source bodies against their 69 source/review/stage byte and hash
+references: 14 are live and nine contained historical authorities. These
+concrete task inputs are distinct from general coding guidance. All23 remain
+pending source-claim reconciliation: integrity does not prove RAW, setup
+fidelity, tactical quality or context benefit. Their bytes and existing
+acceptance/history contracts were preserved.

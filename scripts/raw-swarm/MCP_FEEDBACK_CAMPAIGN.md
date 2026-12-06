@@ -134,7 +134,7 @@ finding. Record the storage location and any durability limitations explicitly.
 Manual attempts must be identified as manual attempts. Do not manufacture
 admitted Scenario identities, canonical Execution evidence, SQLite row ids,
 replay certificates, or finding fingerprints that the formal pipeline has not
-actually produced. Existing formal evidence follows [EVIDENCE_REVIEW.md](EVIDENCE_REVIEW.md)
+actually produced. Existing formal evidence follows [review validation](review-output-validation.ts)
 and the issue-observation lifecycle in [OPERATIONS.md](OPERATIONS.md).
 
 The keeper validates claims against exact evidence and, where necessary,

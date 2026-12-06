@@ -254,8 +254,10 @@ Start with the role protocol for the work you are doing:
   [neutral setup author](sdk-player/SCENARIO_SETUP.md),
   [setup controller](sdk-player/SCENARIO_SETUP_CONTROLLER.md), and
   [battle player](sdk-player/PLAYER.md).
-- [Evidence review](EVIDENCE_REVIEW.md) — independent review, retained
-  authorities, exact reads, and finding disposition.
+- Review entry points: [commands](OPERATIONS.md),
+  [packet validation](sdk-player/sdk-review-packet.ts),
+  [review validation](review-output-validation.ts), and
+  [finding import](report.ts).
 - [MCP feedback and fix campaign](MCP_FEEDBACK_CAMPAIGN.md) — manual
   exploratory players, a GitHub ledger, prioritized tasks, and reviewed fixes
   followed by fresh MCP attempts.

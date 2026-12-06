@@ -185,6 +185,34 @@
       "disposition": "pending: classify and qualify inline comparison instructions separately from mechanical byte/shape checks",
       "receipt": "scenario-authoring-reconciliation.json",
       "receiptPointer": "#/deliverySources"
+    },
+    {
+      "path": "scripts/raw-swarm/reviews/sdk-player.prompt.txt",
+      "role": "Current direct-SDK one-turn review template",
+      "status": "pending-template-instruction-claim-pass",
+      "bytes": 4991,
+      "sha256": "eef49e1d1502c556e231d5671a4de754f7243dd870648f6773d03b1f5bf78059",
+      "currentSha256": "eef49e1d1502c556e231d5671a4de754f7243dd870648f6773d03b1f5bf78059",
+      "locator": "whole natural-language template",
+      "qualification": "Source template bytes, not actual substituted request size or proof of invocation. Inventory discovery, not claim reconciliation.",
+      "availabilityInRegisteredArms": "Not separately varied by the frozen Markdown treatment manifests; no model activation/exposure inferred.",
+      "disposition": "pending: classify/qualify delivered template claims without treating prompt strings as enforcement",
+      "receipt": "evidence-review-reconciliation.json",
+      "receiptPointer": "#/deliverySources"
+    },
+    {
+      "path": "scripts/raw-swarm/reviews/freeplay-001-goblin-warrior-vs-skeleton.prompt.txt",
+      "role": "Named historical freeplay review task template",
+      "status": "pending-template-instruction-claim-pass",
+      "bytes": 1507,
+      "sha256": "1fd866f8450fa839b37edba3507bc45c4ace6b5cb606677a969445f3e9562975",
+      "currentSha256": "1fd866f8450fa839b37edba3507bc45c4ace6b5cb606677a969445f3e9562975",
+      "locator": "whole natural-language template",
+      "qualification": "Source template bytes, not actual substituted request size or proof of invocation. Inventory discovery, not claim reconciliation.",
+      "availabilityInRegisteredArms": "Not separately varied by the frozen Markdown treatment manifests; no model activation/exposure inferred.",
+      "disposition": "pending: classify/qualify delivered template claims without treating prompt strings as enforcement",
+      "receipt": "evidence-review-reconciliation.json",
+      "receiptPointer": "#/deliverySources"
     }
   ],
   "ablationLimit": "The registered comparison varied Markdown instruction/skill bundles, not every natural-language configuration value. C means minimal root with zero discovered skills and no extra Markdown treatment docs; it does not mean no other natural-language strings exist. Actual injection and direct/tool-return exposure are audited separately. No retrospective change to conditions, score or prune rule."
