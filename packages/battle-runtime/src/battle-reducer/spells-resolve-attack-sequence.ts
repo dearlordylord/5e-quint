@@ -96,6 +96,7 @@ import {
   selectedAttackRollMissToHitReplacement,
 } from "./statblock-attacks.ts";
 import { spellAttackKindForRedirect } from "../procedure-execution/spell-attack-kind.ts";
+import { spellAttackOutcomeFacts } from "./statblock-attacks.ts";
 import { spellAttackSequencePartName } from "./spells-execution-facts.ts";
 import {
   applySpellDamage,
@@ -500,7 +501,11 @@ function openSpellAttackSequencePartHitWindow(input: {
       targetId: target.combatantId,
       attackRoll: effectiveAttackRoll,
       attackKind: spellAttackKindForRedirect(part.invocation.attackKind),
-      attackHitTriggerKind: "otherAttack",
+      attackOutcomeFacts: spellAttackOutcomeFacts(
+        attackRolledState,
+        part.actorId,
+        spellAttackKindForRedirect(part.invocation.attackKind),
+      ),
       damageTypes: [
         ...new Set([
           ...spellDamageTypes(part.invocation),

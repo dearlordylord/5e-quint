@@ -107,6 +107,21 @@ export default [
     rules: { "dnd/explicit-call-results": "error" },
   },
   {
+    files: [
+      "packages/battle-runtime/src/battle-reducer/attack-outcome-codecs.ts",
+    ],
+    rules: {
+      // These exact derived interfaces preserve references in emitted declarations.
+      "@typescript-eslint/no-empty-object-type": [
+        "error",
+        {
+          allowWithName:
+            "^(Weapon|UnarmedStrike|Weaponless)?AttackOutcome(Facet|Fact|TriggerExecution)FieldSchemas$",
+        },
+      ],
+    },
+  },
+  {
     files: ["packages/surface/src/surface/schema-spell.ts"],
     rules: {
       // This exact derived interface preserves references in emitted declarations.

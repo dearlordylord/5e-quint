@@ -47,8 +47,8 @@ module attackOutcomeTriggerCore {
     | AttackDamageDealt
 
   // The sources a filter can name: feature text names a weapon or an Unarmed
-  // Strike. A stat block's own attack (a Wild Shape form's Bite) is neither,
-  // so no source facet matches it.
+  // Strike. A stat block's own attack (a Wild Shape form's Bite) and a spell's
+  // attack (Fire Bolt's) are neither, so no source facet matches them.
   type AttackSource =
     | WeaponAttack
     | UnarmedStrikeAttack
@@ -141,6 +141,7 @@ module attackOutcomeTriggerCore {
     | MadeWithWeapon(AttackWithWeapon)
     | MadeWithUnarmedStrike
     | MadeWithStatBlockAttack
+    | MadeWithSpellAttack
 
   // A facet a filter alternative leaves out doesn't constrain the attack.
   type AttackSourceFacet =
@@ -218,6 +219,7 @@ module attackOutcomeTriggerCore {
     | MadeWithWeapon(attack) => attack.mastery
     | MadeWithUnarmedStrike => NoWeaponMastery
     | MadeWithStatBlockAttack => NoWeaponMastery
+    | MadeWithSpellAttack => NoWeaponMastery
   }
 
   pure val unconstrainedFacets: AttackOutcomeFacets = {
@@ -242,6 +244,7 @@ module attackOutcomeTriggerCore {
       | MadeWithWeapon(_) => required == WeaponAttack
       | MadeWithUnarmedStrike => required == UnarmedStrikeAttack
       | MadeWithStatBlockAttack => false
+      | MadeWithSpellAttack => false
     }
   }
 
@@ -301,6 +304,7 @@ module attackOutcomeTriggerCore {
     | OnlyWeaponCategory(required) => match madeWith {
       | MadeWithUnarmedStrike => false
       | MadeWithStatBlockAttack => false
+      | MadeWithSpellAttack => false
       | MadeWithWeapon(attack) => attack.weapon.category == required
     }
   }
@@ -313,6 +317,7 @@ module attackOutcomeTriggerCore {
     | OnlyWeaponUsage(required) => match madeWith {
       | MadeWithUnarmedStrike => false
       | MadeWithStatBlockAttack => false
+      | MadeWithSpellAttack => false
       | MadeWithWeapon(attack) => attack.weapon.usage == required
     }
   }
@@ -325,6 +330,7 @@ module attackOutcomeTriggerCore {
     | AllWeaponProperties(required) => match madeWith {
       | MadeWithUnarmedStrike => false
       | MadeWithStatBlockAttack => false
+      | MadeWithSpellAttack => false
       | MadeWithWeapon(attack) => required.subseteq(attack.weapon.properties)
     }
   }

@@ -68,7 +68,8 @@
           "kind": "damage"
         },
         "trigger": {
-          "kind": "on_caster_attack_hit"
+          "kind": "attack_outcome",
+          "on": "attack_hit"
         }
       },
       {

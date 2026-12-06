@@ -1,26 +1,14 @@
 import { AttackRollDefenseSelectionSchema } from "@dnd/shared/game-facts";
 import { Schema } from "effect";
 import { ATTACK_ROLL_MODES } from "@dnd/shared-algebras/runtime-hole-algebra";
-import {
-  ATTACK_OUTCOME_EVENTS,
-  ATTACK_RANGES,
-  type AttackOutcomeTrigger,
-  ATTACK_TARGET_KINDS,
-  ATTACK_TURNS,
-  ATTACK_WEAPON_CATEGORIES,
-  ATTACK_WEAPON_MASTERIES,
-  ATTACK_WEAPON_PROPERTIES,
-  ATTACK_GRANTS,
-  ATTACK_WEAPON_USAGES,
-} from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-die-minimum
 import {
-  ABILITIES,
   CLASS_NAMES,
   CONDITIONS,
   CREATURE_TYPES,
 } from "@dnd/shared/game-facts";
 import { ClassLevel } from "@dnd/shared/types";
+import { AttackOutcomeTriggerExecutionSchema } from "./attack-outcome-codecs.ts";
 import { ElapsedTimeTicksSchema } from "@dnd/shared/elapsed-time";
 import {
   AbilitySchema,
@@ -76,44 +64,6 @@ export const LiteralUnitSupportProcedureExecutionSchema = Schema.Literals([
   "druidWildCompanionSpellCast",
   "zeroHitPointReplacement",
 ]);
-
-const commonAttackOutcomeFacetFields = {
-  attackRange: Schema.optionalKey(Schema.Literals(ATTACK_RANGES)),
-  target: Schema.optionalKey(Schema.Literals(ATTACK_TARGET_KINDS)),
-  attackAbility: Schema.optionalKey(Schema.Literals(ABILITIES)),
-  turn: Schema.optionalKey(Schema.Literals(ATTACK_TURNS)),
-  grantedBy: Schema.optionalKey(Schema.Literals(ATTACK_GRANTS)),
-};
-
-const AttackOutcomeFacetsExecutionSchema = Schema.Union([
-  Schema.Struct({
-    ...commonAttackOutcomeFacetFields,
-    attackSource: Schema.optionalKey(Schema.Literal("weapon")),
-    weaponMastery: Schema.optionalKey(Schema.Literals(ATTACK_WEAPON_MASTERIES)),
-    weaponCategory: Schema.optionalKey(
-      Schema.Literals(ATTACK_WEAPON_CATEGORIES),
-    ),
-    weaponUsage: Schema.optionalKey(Schema.Literals(ATTACK_WEAPON_USAGES)),
-    weaponProperties: Schema.optionalKey(
-      Schema.NonEmptyArray(Schema.Literals(ATTACK_WEAPON_PROPERTIES)),
-    ),
-  }),
-  Schema.Struct({
-    ...commonAttackOutcomeFacetFields,
-    attackSource: Schema.Literal("unarmedStrike"),
-    weaponMastery: Schema.optionalKey(Schema.Literal("none")),
-    weaponCategory: Schema.optionalKey(Schema.Never),
-    weaponUsage: Schema.optionalKey(Schema.Never),
-    weaponProperties: Schema.optionalKey(Schema.Never),
-  }),
-]);
-
-export const AttackOutcomeTriggerExecutionSchema = Schema.Struct({
-  on: Schema.Literals(ATTACK_OUTCOME_EVENTS),
-  filter: Schema.Struct({
-    anyOf: Schema.NonEmptyArray(AttackOutcomeFacetsExecutionSchema),
-  }),
-}) satisfies Schema.Schema<AttackOutcomeTrigger>;
 
 export const FollowUpAttackExecutionSchema = Schema.Struct({
   weapon: Schema.Literal("sameWeapon"),

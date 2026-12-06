@@ -1,6 +1,4 @@
 import type {
-  AttackOutcomeFacets,
-  AttackOutcomeTrigger,
   GrazeMasteryMechanics,
   MasteryRecord,
   NickMasteryMechanics,
@@ -16,7 +14,10 @@ import type {
   TraceNode,
   TraceNodeId,
 } from "./tracer-model.ts";
-import { describeDc } from "./tracer-rule-labels.ts";
+import {
+  describeAttackOutcomeTrigger,
+  describeDc,
+} from "./tracer-rule-labels.ts";
 import type { IdGen } from "./tracer-rule-labels.ts";
 import { traceRoot } from "./tracer-root.ts";
 
@@ -207,56 +208,6 @@ function describeOnHitConditions(m: OnHitTriggerMechanics): string {
     "hitLimit" in m ? m.hitLimit : undefined,
   ].filter((condition) => condition !== undefined);
   return conditions.length === 0 ? "" : `\n(${conditions.join(", ")})`;
-}
-
-/**
- * Labels a trigger as its event and the alternatives of its filter, or "any
- * attack" when it has none.
- */
-export function describeAttackOutcomeTrigger(t: AttackOutcomeTrigger): string {
-  const attacks =
-    t.filter === undefined
-      ? "any attack"
-      : t.filter.anyOf.map(describeAttackOutcomeFacets).join(" or ");
-  return `(${t.on}: ${attacks})`;
-}
-
-function describeAttackOutcomeFacets(facets: AttackOutcomeFacets): string {
-  const parts = [
-    facets.attackSource,
-    facets.attackRange === undefined
-      ? undefined
-      : `${facets.attackRange} attack`,
-    facets.target === undefined ? undefined : `against ${facets.target}`,
-    facets.attackAbility === undefined
-      ? undefined
-      : `${facets.attackAbility}-based`,
-    facets.turn === undefined ? undefined : `on ${facets.turn}`,
-    facets.weaponMastery === undefined
-      ? undefined
-      : `weapon mastery ${facets.weaponMastery}`,
-    ...describeAttackWeaponFacets(facets),
-    facets.grantedBy === undefined
-      ? undefined
-      : `granted by ${facets.grantedBy}`,
-  ].filter((part) => part !== undefined);
-  return parts.join(", ");
-}
-
-function describeAttackWeaponFacets(
-  facets: AttackOutcomeFacets,
-): readonly (string | undefined)[] {
-  return [
-    facets.weaponCategory === undefined
-      ? undefined
-      : `${facets.weaponCategory} weapon`,
-    facets.weaponUsage === undefined
-      ? undefined
-      : `${facets.weaponUsage} weapon`,
-    facets.weaponProperties === undefined
-      ? undefined
-      : `with ${facets.weaponProperties.join(" and ")}`,
-  ];
 }
 
 export function traceOnHitRiderEffect(

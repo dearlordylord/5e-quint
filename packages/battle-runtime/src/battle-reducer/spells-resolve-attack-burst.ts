@@ -103,6 +103,7 @@ import {
   validateSpellDamageFill,
 } from "./spells-holes-fills.ts";
 import { spellAttackKindForRedirect } from "../procedure-execution/spell-attack-kind.ts";
+import { spellAttackOutcomeFacts } from "./statblock-attacks.ts";
 import {
   recordAttackRollMissToHitReplacementUsed,
   selectedAttackRollMissToHitReplacement,
@@ -644,7 +645,11 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
         targetId: target.combatantId,
         attackRoll: effectiveAttackRoll,
         attackKind: spellAttackKindForRedirect(input.invocation.attackKind),
-        attackHitTriggerKind: "otherAttack",
+        attackOutcomeFacts: spellAttackOutcomeFacts(
+          attackResolvedState,
+          input.actorId,
+          spellAttackKindForRedirect(input.invocation.attackKind),
+        ),
         damageTypes: [
           ...new Set([
             input.invocation.damage.damageType,

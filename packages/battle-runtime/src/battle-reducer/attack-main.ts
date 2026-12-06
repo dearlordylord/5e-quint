@@ -212,7 +212,6 @@ import {
 import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spells.ts";
 
 import {
-  attackHitTriggerKind,
   attackKindForDeflectRedirect,
   attackTargetIsLegal,
 } from "./movement-speed.ts";
@@ -1089,8 +1088,11 @@ function resolveOrdinaryObjectAttackHit<
     frenzyDamageType,
   });
   const spellWeaponDamageRiders = activeSpellWeaponDamageRiders(
-    input.attackRolledState.combatants.get(input.attackerId),
+    input.attackRolledState,
+    input.attackerId,
     input.attack,
+    "object",
+    attackGrantForHostSubject(input.input.subject),
   );
   const damage = ordinaryObjectAttackDamage({
     input: input.input,
@@ -2192,8 +2194,11 @@ function resolveSelectedAttackBeforeDamage<
   const spellWeaponDamageRiders = hit
     ? [
         ...activeSpellWeaponDamageRiders(
-          attackRolledState.combatants.get(attackerId),
+          attackRolledState,
+          attackerId,
           attack,
+          CREATURE_ATTACK_TARGET,
+          grantedBy,
         ),
         ...pendingAttackDamageAdditions,
       ]
@@ -2271,7 +2276,13 @@ function resolveSelectedAttackBeforeDamage<
         targetId: target.combatantId,
         attackRoll: effectiveAttackRoll,
         attackKind: attackKindForDeflectRedirect(attack),
-        attackHitTriggerKind: attackHitTriggerKind(attack),
+        attackOutcomeFacts: attackOutcomeFactsForAttack(
+          attackRolledState,
+          attackerId,
+          attack,
+          CREATURE_ATTACK_TARGET,
+          grantedBy,
+        ),
         damageTypes: prospectiveAttackDamageTypes(
           attackRolledState,
           attackRolledState.combatants.get(attackerId),
@@ -5668,7 +5679,13 @@ function followUpAttackDamageRiders(
         )
       : [],
     spellWeapon: rolled.hit
-      ? activeSpellWeaponDamageRiders(attacker, prepared.attack)
+      ? activeSpellWeaponDamageRiders(
+          rolled.state,
+          input.subject.actorId,
+          prepared.attack,
+          CREATURE_ATTACK_TARGET,
+          ADDITIONAL_WEAPON_ATTACK_GRANT,
+        )
       : [],
     spellMarked: rolled.hit
       ? activeMarkedDamageRiders(attacker, prepared.secondTargetId)
@@ -5706,7 +5723,13 @@ function followUpAttackHitReactionWindow(
       targetId: prepared.secondTargetId,
       attackRoll: prepared.attackRoll.attackRoll,
       attackKind: attackKindForDeflectRedirect(prepared.attack),
-      attackHitTriggerKind: attackHitTriggerKind(prepared.attack),
+      attackOutcomeFacts: attackOutcomeFactsForAttack(
+        rolled.state,
+        input.subject.actorId,
+        prepared.attack,
+        CREATURE_ATTACK_TARGET,
+        ADDITIONAL_WEAPON_ATTACK_GRANT,
+      ),
       damageTypes: prospectiveAttackDamageTypes(
         rolled.state,
         rolled.state.combatants.get(input.subject.actorId),

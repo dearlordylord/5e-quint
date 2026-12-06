@@ -1,3 +1,8 @@
+import {
+  attackOutcomeTriggerFires,
+  type AttackGrant,
+  type AttackTargetKind,
+} from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.MARKED_CREATURE_DISCLOSURE
 // UNIT-PROFILE-COVERAGE: runtime-owner table-caller.marked-creature-defenses
 // RAW-COVERAGE: runtime-owner RAW-STAT-BLOCK-DAMAGE-PROCEDURE-001
@@ -69,6 +74,7 @@ import { combatantHasLinkedDefenseResistanceDamageShareResistance } from "./link
 import {
   attackDamageComponents,
   attackDamageModifier,
+  attackOutcomeFactsForAttack,
   attackPotentialDamageTypes,
   eligibleAttackDamageDieFloorProcedureRefsForAttacker,
   selectedAttackDamageDieFloorChoice,
@@ -928,20 +934,34 @@ export function ongoingFeatureDamageModifier(
   }, 0);
 }
 
+/**
+ * The extra damage the attacker's active effects add to this hit: each spell
+ * damage rider whose trigger fires for the hit (Divine Favor's "your attacks
+ * with weapons"), and a size change's extra weapon damage.
+ */
 export function activeSpellWeaponDamageRiders(
-  attacker: BattleCreatureState | undefined,
+  state: BattleState,
+  attackerId: CombatantId,
   attack: SupportedAttackActionOption,
+  target: AttackTargetKind,
+  grantedBy: AttackGrant,
 ): readonly SpellAttackDamageComponent[] {
+  const attacker = state.combatants.get(attackerId);
   if (attacker === undefined) {
     return [];
   }
-  const spellWeaponDamageRiders =
-    attack.kind === "weapon"
-      ? attacker.activeEffects.filter(
-          (effect): effect is SpellWeaponDamageRider =>
-            effect.kind === "spellWeaponDamageRider",
-        )
-      : [];
+  const facts = attackOutcomeFactsForAttack(
+    state,
+    attackerId,
+    attack,
+    target,
+    grantedBy,
+  );
+  const spellWeaponDamageRiders = attacker.activeEffects.filter(
+    (effect): effect is SpellWeaponDamageRider =>
+      effect.kind === "spellWeaponDamageRider" &&
+      attackOutcomeTriggerFires(effect.trigger, "attackHit", facts),
+  );
   const sizeChangeEffect =
     attack.kind === "weapon" || attack.kind === "unarmedStrike"
       ? activeCreatureSizeChangeEffect(attacker)

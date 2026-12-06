@@ -179,6 +179,22 @@ module attackOutcomeTriggerCoreExamples {
     madeWith: MadeWithStatBlockAttack,
   }
 
+  // Fire Bolt's ranged spell attack on a creature.
+  pure val fireBoltOnACreature: AttackOutcomeFacts = {
+    ...meleeWeaponAttackOnACreature,
+    madeWith: MadeWithSpellAttack,
+    attackRange: RangedAttack,
+    attackAbility: SpellcastingAbilityAttack,
+    grantedBy: SpellGrant,
+  }
+
+  // Divine Favor: "your attacks with weapons deal an extra 1d4 Radiant damage
+  // on a hit".
+  pure val divineFavorTrigger: AttackOutcomeTrigger = {
+    on: AttackHit,
+    anyOf: [{ ...unconstrainedFacets, attackSource: OnlyAttackSource(WeaponAttack) }],
+  }
+
   run criticalHitTriggerFiresOnlyAtTheCriticalHit = all {
     assert(attackOutcomeTriggerFires(remarkableAthleteTrigger, CriticalHit, meleeWeaponAttackOnACreature)),
     assert(not(attackOutcomeTriggerFires(remarkableAthleteTrigger, AttackHit, meleeWeaponAttackOnACreature))),
@@ -507,5 +523,17 @@ module attackOutcomeTriggerCoreExamples {
       { ...unconstrainedFacets, weaponMastery: OnlyWeaponMastery(NoWeaponMastery) },
       statBlockBiteOnACreature,
     )),
+  }
+
+  run aSpellAttackMatchesOnlyAFilterNamingNoSource = all {
+    assert(attackOutcomeTriggerFires(
+      { on: AttackHit, anyOf: [unconstrainedFacets] },
+      AttackHit,
+      fireBoltOnACreature,
+    )),
+    assert(attackOutcomeTriggerFires(divineFavorTrigger, AttackHit, meleeWeaponAttackOnACreature)),
+    assert(not(attackOutcomeTriggerFires(divineFavorTrigger, AttackHit, fireBoltOnACreature))),
+    assert(not(attackOutcomeTriggerFires(stunningStrikeTrigger, AttackHit, fireBoltOnACreature))),
+    assert(not(attackOutcomeTriggerFires(sneakAttackTrigger, AttackHit, fireBoltOnACreature))),
   }
 }

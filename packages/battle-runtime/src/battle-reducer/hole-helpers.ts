@@ -441,7 +441,13 @@ export function ordinaryObjectAttackOptionIsSupported(
       return (
         actor?.origin.kind === "character" &&
         weaponAttackHasOrdinaryObjectAttackShape(option) &&
-        activeSpellWeaponDamageRiders(actor, option).length === 0 &&
+        activeSpellWeaponDamageRiders(
+          state,
+          actorId,
+          option,
+          "object",
+          ATTACK_ACTION_GRANT,
+        ).length === 0 &&
         eligibleWeaponDamageDiceRollChoiceProcedureRefs(
           state,
           actorId,

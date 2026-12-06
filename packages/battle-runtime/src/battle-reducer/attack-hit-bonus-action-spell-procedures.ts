@@ -1,5 +1,5 @@
+import { attackOutcomeTriggerFires } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import type {
-  BattleAttackHitTriggerKind,
   BattleResolutionInputForSubject,
   BattleResolutionResult,
 } from "../battle-state-execution.ts";
@@ -98,20 +98,6 @@ function attackHitBonusActionSpellFillValidation(
       };
 }
 
-function afterHitSpellMatchesAttackTrigger(
-  invocation: Pick<AttackHitBonusActionSpellInvocation, "procedure">,
-  triggerKind: BattleAttackHitTriggerKind,
-): boolean {
-  if (
-    invocation.procedure === "afterHitDamage" ||
-    invocation.procedure === "afterHitTimedDamageAndSave" ||
-    invocation.procedure === "afterHitDamageAndIllumination"
-  ) {
-    return triggerKind === "meleeWeapon" || triggerKind === "unarmedStrike";
-  }
-  return triggerKind === "meleeWeapon" || triggerKind === "rangedWeapon";
-}
-
 export function resolveCastAttackHitBonusActionSpellCommand(
   input: AttackHitBonusActionSpellCommandInput,
   executionRegistry: SpellProcedureExecutionRegistry,
@@ -173,7 +159,11 @@ export function resolveCastAttackHitBonusActionSpellCommand(
     frame.attackerId !== input.subject.casterId ||
     currentActorId(input.state) !== input.subject.casterId ||
     frame.continuation.subject.tag === "bonusAction" ||
-    !afterHitSpellMatchesAttackTrigger(invocation, frame.attackHitTriggerKind)
+    !attackOutcomeTriggerFires(
+      invocation.trigger,
+      "attackHit",
+      frame.attackOutcomeFacts,
+    )
   ) {
     return invalidResult(
       input.state,

@@ -1,3 +1,5 @@
+import { attackOutcomeTriggerFiresForEveryAttack } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
+import { attackOutcomeTriggerForAuthoredTrigger } from "../../procedure-admission/attack-outcome-trigger.ts";
 import type { AdmittedSpellFacts } from "./profile.ts";
 import { leveledSpellInvocationOptions } from "./profile.ts";
 import { spellEffectProcedureExecutionSchema } from "./execution-profile.ts";
@@ -537,7 +539,7 @@ function markedDamageRiderSemanticCandidate(
   return (
     mechanics.family === "ongoing_effect" &&
     mechanics.operations.some(
-      (operation) => operation.trigger.kind === "on_caster_attack_hit",
+      (operation) => operation.trigger.kind === "attack_outcome",
     ) &&
     mechanics.operations.some(
       (operation) => operation.effect.kind === "modify_roll_advantage",
@@ -825,11 +827,27 @@ function markedDamageRiderOperationShellIsSupported(
     operation.predicate === undefined,
     operation.targetLimit === undefined,
     operation.usageLimit === undefined,
-    spellMechanicsObjectHasOnlyKeys(
-      operation.trigger,
-      MARKED_DAMAGE_RIDER_TRIGGER_FIELDS,
-    ),
+    markedDamageRiderTriggerIsSupported(operation.trigger),
   ].every(Boolean);
+}
+
+/**
+ * The extra damage comes "whenever you hit it with an attack roll", so its
+ * trigger fires at every hit, a spell attack's too; the marked creature it
+ * acts on comes from the spell's attachment.
+ */
+function markedDamageRiderTriggerIsSupported(
+  trigger: OngoingEffectOperation["trigger"],
+): boolean {
+  return trigger.kind === "attack_outcome"
+    ? attackOutcomeTriggerFiresForEveryAttack(
+        attackOutcomeTriggerForAuthoredTrigger(trigger),
+        "attackHit",
+      )
+    : spellMechanicsObjectHasOnlyKeys(
+        trigger,
+        MARKED_DAMAGE_RIDER_TRIGGER_FIELDS,
+      );
 }
 
 function markedDamageRiderDamageEffect(
@@ -841,7 +859,7 @@ function markedDamageRiderDamageEffect(
   };
 } {
   if (operation === undefined) return false;
-  if (operation.trigger.kind !== "on_caster_attack_hit") return false;
+  if (operation.trigger.kind !== "attack_outcome") return false;
   if (operation.effect.kind !== "damage") return false;
   return [
     markedDamageRiderOperationShellIsSupported(operation),

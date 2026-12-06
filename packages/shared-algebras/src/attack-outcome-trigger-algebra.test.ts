@@ -725,4 +725,50 @@ describe("attack outcome trigger algebra", () => {
       ),
     ).toBe(true);
   });
+
+  // Fire Bolt's ranged spell attack on a creature.
+  const fireBoltOnACreature: AttackOutcomeFacts = {
+    attackSource: "spellAttack",
+    attackRange: "ranged",
+    target: "creature",
+    attackAbility: "spellcasting",
+    turn: "attackersTurn",
+    grantedBy: "spell",
+  };
+  // Divine Favor: "your attacks with weapons deal an extra 1d4 Radiant damage
+  // on a hit".
+  const divineFavorTrigger: AttackOutcomeTrigger = {
+    on: "attackHit",
+    filter: { anyOf: [{ attackSource: "weapon" }] },
+  };
+
+  test("a spell attack matches only a filter that names no source", () => {
+    expect(
+      attackOutcomeFilterMatches(
+        { anyOf: [{ target: "creature" }] },
+        fireBoltOnACreature,
+      ),
+    ).toBe(true);
+    expect(
+      attackOutcomeTriggerFires(
+        divineFavorTrigger,
+        "attackHit",
+        meleeWeaponAttackOnACreature,
+      ),
+    ).toBe(true);
+    expect(
+      attackOutcomeTriggerFires(
+        divineFavorTrigger,
+        "attackHit",
+        fireBoltOnACreature,
+      ),
+    ).toBe(false);
+    expect(
+      attackOutcomeTriggerFires(
+        sneakAttackTrigger,
+        "attackHit",
+        fireBoltOnACreature,
+      ),
+    ).toBe(false);
+  });
 });

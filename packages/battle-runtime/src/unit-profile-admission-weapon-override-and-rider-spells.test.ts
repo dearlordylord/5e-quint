@@ -57,7 +57,10 @@ import {
   spellAct,
   spellTargetFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
-import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
+import {
+  decodeSpellRecordForTest,
+  spellRecord,
+} from "./unit-profile-admission-spell-record.test-support.ts";
 import {
   abilityModifier,
   attackBonus,
@@ -65,6 +68,7 @@ import {
   battleWeaponItemWeaponAttackDamageEnhancementBonus,
   discoverBattleActs,
   elapsedTimeTicks,
+  inspectRegisteredSpellMechanicsForTest,
   endTurn,
   movementFeet,
   proficiencyBonus,
@@ -739,6 +743,10 @@ describe("SRDINV31A deterministic weapon damage rider Spell Unit admission", () 
       expect.objectContaining({
         kind: "spellWeaponDamageRider",
         sourceProcedureRef: expect.any(String),
+        trigger: {
+          on: "attackHit",
+          filter: { anyOf: [{ attackSource: "weapon" }] },
+        },
         damage: {
           expr: { dice: 1, dieSize: 4 },
           damageType: "radiant",
@@ -749,6 +757,50 @@ describe("SRDINV31A deterministic weapon damage rider Spell Unit admission", () 
         },
       }),
     );
+  });
+
+  test("divine_favor is admitted only for a trigger no broader than attacks with weapons", () => {
+    const divineFavor = spellRecord(divineFavorUnitId);
+    const [rider] =
+      divineFavor.mechanics.family === "ongoing_effect"
+        ? divineFavor.mechanics.operations
+        : [];
+    if (rider === undefined) {
+      throw new Error("Expected Divine Favor's weapon damage rider operation.");
+    }
+    const withTrigger = (suffix: string, trigger: unknown) =>
+      decodeSpellRecordForTest({
+        ...divineFavor,
+        id: `synthetic_weapon_damage_rider_${suffix}`,
+        name: `Synthetic Weapon Damage Rider ${suffix}`,
+        provenance: {
+          kind: "synthetic-test",
+          section: `synthetic-weapon-damage-rider-${suffix}`,
+        },
+        mechanics: {
+          ...divineFavor.mechanics,
+          operations: [{ ...rider, trigger }],
+        },
+      });
+    const anyHit = { kind: "attack_outcome", on: "attack_hit" } as const;
+
+    expect(
+      [
+        withTrigger("any-hit", anyHit),
+        withTrigger("unarmed-strike", {
+          ...anyHit,
+          filter: { anyOf: [{ attackSource: "unarmed_strike" }] },
+        }),
+      ].map((spell) => inspectRegisteredSpellMechanicsForTest(spell).tag),
+    ).toEqual(["rejected", "rejected"]);
+    expect(
+      inspectRegisteredSpellMechanicsForTest(
+        withTrigger("melee-weapon", {
+          ...anyHit,
+          filter: { anyOf: [{ attackSource: "weapon", weaponUsage: "melee" }] },
+        }),
+      ).tag,
+    ).toBe("admitted");
   });
 
   test("divine_favor recast replaces and refreshes the same weapon damage rider", () => {

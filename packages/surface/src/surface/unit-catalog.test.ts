@@ -1674,8 +1674,18 @@ describe("SRD Unit catalog boundary", () => {
         castingTime: {
           kind: "bonus_action",
           trigger: {
-            kind: "after_hit_with",
-            attack: "melee_weapon_or_unarmed_strike",
+            kind: "attack_outcome",
+            on: "attack_hit",
+            filter: {
+              anyOf: [
+                {
+                  attackSource: "weapon",
+                  weaponUsage: "melee",
+                  target: "creature",
+                },
+                { attackSource: "unarmed_strike", target: "creature" },
+              ],
+            },
           },
         },
         range: { kind: "self" },
@@ -4210,7 +4220,7 @@ describe("SRD Unit catalog boundary", () => {
       });
       expect(hex.mechanics.operations).toEqual([
         {
-          trigger: { kind: "on_caster_attack_hit" },
+          trigger: { kind: "attack_outcome", on: "attack_hit" },
           effect: {
             kind: "damage",
             damageType: "necrotic",

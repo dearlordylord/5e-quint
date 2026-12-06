@@ -204,6 +204,7 @@ import {
   spellInvocationIsSpellcasting,
 } from "./spell-turn-resources.ts";
 import { spellAttackKindForRedirect } from "../procedure-execution/spell-attack-kind.ts";
+import { spellAttackOutcomeFacts } from "./statblock-attacks.ts";
 import {
   recordAttackRollMissToHitReplacementUsed,
   selectedAttackRollMissToHitReplacement,
@@ -3125,7 +3126,11 @@ function resolveSpellActInternal(
           attackKind: spellAttackKindForRedirect(
             invocationForResolution.attackKind,
           ),
-          attackHitTriggerKind: "otherAttack",
+          attackOutcomeFacts: spellAttackOutcomeFacts(
+            attackRolledStateBeforeHitContinuations,
+            subject.actorId,
+            spellAttackKindForRedirect(invocationForResolution.attackKind),
+          ),
           damageTypes: [
             ...new Set([
               ...attackHitDamageTypes,

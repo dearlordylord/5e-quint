@@ -1,3 +1,4 @@
+import type { AttackOutcomeFacts } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import type { AttackOutcomeTrigger } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import type {
@@ -7302,3 +7303,15 @@ export function isFeatureSpeedModifierForTest(
     effect.overlap.feature === feature
   );
 }
+
+/** The facts of a Longsword hit on a creature with the Attack action. */
+export const LONGSWORD_HIT_FACTS_FOR_TEST = {
+  attackSource: "weapon",
+  weapon: { category: "martial", usage: "melee", properties: ["versatile"] },
+  weaponMastery: "none",
+  attackRange: "melee",
+  target: "creature",
+  attackAbility: "str",
+  turn: "attackersTurn",
+  grantedBy: "attackAction",
+} as const satisfies AttackOutcomeFacts;

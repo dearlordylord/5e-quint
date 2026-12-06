@@ -2670,7 +2670,6 @@ describe("battle boundary admission owners", () => {
       attackerId: goblinId,
       targetId: wizardId,
       attackKind: "meleeWeapon" as const,
-      attackHitTriggerKind: "meleeWeapon" as const,
       damageTypes: ["slashing" as const],
       continuation: {
         kind: "resolved",

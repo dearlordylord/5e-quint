@@ -46,6 +46,19 @@ describe("marked-damage rider spell admission", () => {
         ...huntersMark.mechanics,
         operations: [{ ...huntersMarkDamage, trigger: { kind: "passive" } }],
       }),
+      syntheticSpell(huntersMark, "weapon-hits-only", {
+        ...huntersMark.mechanics,
+        operations: [
+          {
+            ...huntersMarkDamage,
+            trigger: {
+              kind: "attack_outcome",
+              on: "attack_hit",
+              filter: { anyOf: [{ attackSource: "weapon" }] },
+            },
+          },
+        ],
+      }),
       syntheticSpell(huntersMark, "fire-damage", {
         ...huntersMark.mechanics,
         operations: [

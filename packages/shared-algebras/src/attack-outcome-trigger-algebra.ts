@@ -36,15 +36,17 @@ export const ATTACK_OUTCOME_EVENTS = [
 export type AttackOutcomeEvent = (typeof ATTACK_OUTCOME_EVENTS)[number];
 
 /**
- * What the attack is made with: a weapon, an Unarmed Strike, or an attack a
- * stat block lists (a Wild Shape form's Bite), which is neither. Feature text
- * names a weapon or an Unarmed Strike, so a filter never names a stat block
- * attack, and a filter that names a source never matches one.
+ * What the attack is made with: a weapon, an Unarmed Strike, an attack a stat
+ * block lists (a Wild Shape form's Bite) or a spell's attack (Fire Bolt's),
+ * which are neither. Feature text names a weapon or an Unarmed Strike, so a
+ * filter never names a stat block or spell attack, and a filter that names a
+ * source never matches one.
  */
 export const ATTACK_SOURCES = [
   "weapon",
   "unarmedStrike",
   "statBlockAttack",
+  "spellAttack",
 ] as const;
 export type AttackSource = (typeof ATTACK_SOURCES)[number];
 
@@ -218,7 +220,8 @@ export type AttackMadeWith =
       readonly weaponMastery: AttackWeaponMastery;
     }
   | { readonly attackSource: "unarmedStrike" }
-  | { readonly attackSource: "statBlockAttack" };
+  | { readonly attackSource: "statBlockAttack" }
+  | { readonly attackSource: "spellAttack" };
 
 /**
  * Compiles only while every attack source has its own branch above, so a

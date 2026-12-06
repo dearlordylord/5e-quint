@@ -52,24 +52,18 @@ import {
   WeaponCategorySchema,
   WeaponDamageSchema,
   WeaponPropertyDetailSchema,
-  WeaponPropertySchema,
   WeaponUsageSchema,
 } from "./schema-base.ts";
 import { ForbiddenValueSchema, exactOptional } from "./schema-helpers.ts";
 import { SELF_RESTORATION_CONDITIONS } from "@dnd/shared/game-facts";
 import { MAGIC_INITIATE_SPELL_LISTS } from "./nonspell-vocabulary.ts";
 import {
-  SURFACE_ATTACK_DAMAGE_DEALT,
-  SURFACE_ATTACK_HIT,
-  SURFACE_ATTACK_MADE,
-  SURFACE_ATTACK_MISSED,
-  SURFACE_ATTACK_RANGES,
-  SURFACE_ATTACK_TARGET_KINDS,
-  SURFACE_ATTACK_TURNS,
-  SURFACE_ATTACK_GRANTS,
-  SURFACE_ATTACK_WEAPON_MASTERIES,
-  SURFACE_CRITICAL_HIT,
-} from "./surface-vocabulary.ts";
+  AttackDamageDealtTriggerSchema,
+  AttackHitTriggerSchema,
+  AttackMadeTriggerSchema,
+  AttackMissedTriggerSchema,
+  CriticalHitTriggerSchema,
+} from "./schema-attack-outcome.ts";
 
 import {
   ActivationPhaseSchema,
@@ -88,80 +82,6 @@ import {
   SpellRecordSchema,
   SpawnedCreatureStatBlockSchema,
 } from "./schema-spell.ts";
-
-const commonAttackOutcomeFacets = {
-  attackRange: exactOptional(Schema.Literals(SURFACE_ATTACK_RANGES)),
-  target: exactOptional(Schema.Literals(SURFACE_ATTACK_TARGET_KINDS)),
-  attackAbility: exactOptional(AbilitySchema),
-  turn: exactOptional(Schema.Literals(SURFACE_ATTACK_TURNS)),
-  grantedBy: exactOptional(Schema.Literals(SURFACE_ATTACK_GRANTS)),
-};
-
-/** Every named facet must hold. An omitted source can match any compatible attack. */
-export const AttackOutcomeFacetsSchema = Schema.Union([
-  Schema.Struct({
-    ...commonAttackOutcomeFacets,
-    attackSource: exactOptional(Schema.Literal("weapon")),
-    weaponMastery: exactOptional(
-      Schema.Literals(SURFACE_ATTACK_WEAPON_MASTERIES),
-    ),
-    weaponCategory: exactOptional(WeaponCategorySchema),
-    weaponUsage: exactOptional(WeaponUsageSchema),
-    weaponProperties: exactOptional(Schema.NonEmptyArray(WeaponPropertySchema)),
-  }).check(Schema.isMinProperties(1)),
-  Schema.Struct({
-    ...commonAttackOutcomeFacets,
-    attackSource: Schema.Literal("unarmed_strike"),
-    weaponMastery: exactOptional(Schema.Literal("none")),
-    weaponCategory: exactOptional(ForbiddenValueSchema),
-    weaponUsage: exactOptional(ForbiddenValueSchema),
-    weaponProperties: exactOptional(ForbiddenValueSchema),
-  }),
-]);
-
-/** Matches an attack when any one of its alternatives does. */
-const AttackOutcomeFilterSchema = Schema.Struct({
-  anyOf: Schema.NonEmptyArray(AttackOutcomeFacetsSchema),
-});
-
-/**
- * When a feature fires during an attack: the event, and the attacks it fires
- * for. Each record pins the event its own text names. A trigger with no filter
- * fires for every attack at its event.
- */
-export const AttackMadeTriggerSchema = Schema.Struct({
-  kind: Schema.Literal("attack_outcome"),
-  on: Schema.Literal(SURFACE_ATTACK_MADE),
-  filter: exactOptional(AttackOutcomeFilterSchema),
-});
-export const AttackHitTriggerSchema = Schema.Struct({
-  kind: Schema.Literal("attack_outcome"),
-  on: Schema.Literal(SURFACE_ATTACK_HIT),
-  filter: exactOptional(AttackOutcomeFilterSchema),
-});
-export const CriticalHitTriggerSchema = Schema.Struct({
-  kind: Schema.Literal("attack_outcome"),
-  on: Schema.Literal(SURFACE_CRITICAL_HIT),
-  filter: exactOptional(AttackOutcomeFilterSchema),
-});
-export const AttackMissedTriggerSchema = Schema.Struct({
-  kind: Schema.Literal("attack_outcome"),
-  on: Schema.Literal(SURFACE_ATTACK_MISSED),
-  filter: exactOptional(AttackOutcomeFilterSchema),
-});
-export const AttackDamageDealtTriggerSchema = Schema.Struct({
-  kind: Schema.Literal("attack_outcome"),
-  on: Schema.Literal(SURFACE_ATTACK_DAMAGE_DEALT),
-  filter: exactOptional(AttackOutcomeFilterSchema),
-});
-/** An Attack Outcome Trigger at any event. */
-export const AttackOutcomeTriggerSchema = Schema.Union([
-  AttackMadeTriggerSchema,
-  AttackHitTriggerSchema,
-  CriticalHitTriggerSchema,
-  AttackMissedTriggerSchema,
-  AttackDamageDealtTriggerSchema,
-]);
 
 const codecMembers = <const Members extends ReadonlyArray<Schema.Top>>(
   ...members: Members

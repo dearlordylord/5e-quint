@@ -42,6 +42,19 @@ function mechanicsSource(spell: SpellRecord) {
   };
 }
 
+function withBonusActionTrigger(
+  spell: SpellRecord,
+  trigger: unknown,
+): SpellRecord {
+  return decodeSpellRecordForTest({
+    ...spell,
+    mechanics: {
+      ...spell.mechanics,
+      castingTime: { kind: "bonus_action", trigger },
+    },
+  });
+}
+
 function coordinate(path: { readonly nodes: readonly unknown[] }): string {
   return path.nodes
     .map((node) => {
@@ -225,6 +238,122 @@ describe("SR-04G-A1 static spell procedure admission", () => {
         mechanicsSource(spellRecord("fire_bolt")),
       ),
     ).toEqual({ tag: "notRepresented" });
+  });
+
+  test("admits an after-hit spell only for a trigger no broader than the attacks it names", () => {
+    const anyHit = { kind: "attack_outcome", on: "attack_hit" } as const;
+    const anyWeaponHit = {
+      ...anyHit,
+      filter: { anyOf: [{ attackSource: "weapon" }] },
+    } as const;
+    const meleeWeaponHit = {
+      ...anyHit,
+      filter: { anyOf: [{ attackSource: "weapon", weaponUsage: "melee" }] },
+    } as const;
+    const unarmedStrikeHit = {
+      ...anyHit,
+      filter: { anyOf: [{ attackSource: "unarmed_strike" }] },
+    } as const;
+    const cases = [
+      {
+        profile: afterHitDamageProfile,
+        spell: "divine_smite",
+        broader: [anyHit, anyWeaponHit],
+        narrower: [meleeWeaponHit, unarmedStrikeHit],
+      },
+      {
+        profile: afterHitTimedDamageAndSaveProfile,
+        spell: "searing_smite",
+        broader: [anyHit, anyWeaponHit],
+        narrower: [meleeWeaponHit, unarmedStrikeHit],
+      },
+      {
+        profile: afterHitDamageAndIlluminationProfile,
+        spell: "shining_smite",
+        broader: [anyHit, anyWeaponHit],
+        narrower: [meleeWeaponHit],
+      },
+      {
+        profile: afterHitSaveGatedConditionProfile,
+        spell: "ensnaring_strike",
+        broader: [anyHit, unarmedStrikeHit],
+        narrower: [anyWeaponHit, meleeWeaponHit],
+      },
+    ] as const;
+    for (const { profile, spell, broader, narrower } of cases) {
+      for (const trigger of broader) {
+        expect(
+          profile.admitMechanics(
+            mechanicsSource(
+              withBonusActionTrigger(spellRecord(spell), trigger),
+            ),
+          ),
+        ).toEqual({ tag: "notRepresented" });
+      }
+      for (const trigger of narrower) {
+        expect(
+          profile.admitMechanics(
+            mechanicsSource(
+              withBonusActionTrigger(spellRecord(spell), trigger),
+            ),
+          ).tag,
+        ).toBe("supported");
+      }
+    }
+  });
+
+  test("carries each after-hit spell's trigger into its invocation", () => {
+    const meleeWeaponOrUnarmedStrike = {
+      on: "attackHit",
+      filter: {
+        anyOf: [
+          { attackSource: "weapon", weaponUsage: "melee" },
+          { attackSource: "unarmedStrike" },
+        ],
+      },
+    };
+    const cases = [
+      {
+        profile: afterHitDamageProfile,
+        spell: spellRecord("divine_smite"),
+        trigger: meleeWeaponOrUnarmedStrike,
+      },
+      {
+        profile: afterHitTimedDamageAndSaveProfile,
+        spell: spellRecord("searing_smite"),
+        trigger: meleeWeaponOrUnarmedStrike,
+      },
+      {
+        profile: afterHitSaveGatedConditionProfile,
+        spell: spellRecord("ensnaring_strike"),
+        trigger: {
+          on: "attackHit",
+          filter: { anyOf: [{ attackSource: "weapon", target: "creature" }] },
+        },
+      },
+    ] as const;
+    for (const { profile, spell, trigger } of cases) {
+      const source = spellAdmissionSource(spell);
+      const result = profile.admitMechanics(mechanicsSource(spell));
+      expect(result.tag).toBe("supported");
+      if (result.tag !== "supported") continue;
+      const invocations = result.admitted.admit(
+        battleSpellExecutionSourceFromAdmission(source),
+        {
+          actor: spellAdmissionActor(),
+          castingSource: source.castingSource,
+          kind: "character",
+          battle: undefined,
+          spellCastOptions: [
+            { spellLevel: spellSlotLevel(1), payment: { tag: "slot" } },
+          ],
+        },
+      );
+      expect(invocations).not.toHaveLength(0);
+      for (const invocation of invocations) {
+        expect(invocation).toMatchObject({ trigger });
+      }
+    }
   });
 
   test("projects Ensnaring Strike's authored escape action into mechanics-free execution", () => {

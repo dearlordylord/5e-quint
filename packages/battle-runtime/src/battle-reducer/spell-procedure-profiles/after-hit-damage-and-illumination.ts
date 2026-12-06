@@ -1,3 +1,5 @@
+import type { AttackOutcomeTrigger } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
+import { AttackOutcomeTriggerExecutionSchema } from "../attack-outcome-codecs.ts";
 import { leveledSpellInvocationOptions } from "./profile.ts";
 import { supportedDamageAmountExpr } from "../spells-execution-facts.ts";
 import { spellAdmissionActionCost } from "./profile.ts";
@@ -100,7 +102,8 @@ import {
   afterHitRequiredFactIssues,
   afterHitSemanticOperationIssues,
   afterHitSingleTargetAttachmentIssue,
-  afterHitTriggerAttack,
+  afterHitTriggerFiringOnlyFor,
+  MELEE_WEAPON_OR_UNARMED_STRIKE,
   oneMinuteConcentrationAfterHitIssues,
   type AfterHitMechanicsIssue,
 } from "./after-hit-mechanics-admission.ts";
@@ -110,6 +113,7 @@ type AfterHitDamageAndIlluminationInvocation = Extract<
   { readonly procedure: "afterHitDamageAndIllumination" }
 >;
 type AfterHitDamageAndIlluminationMechanicsFacts = SpellDefinitionRuleFacts & {
+  readonly trigger: AttackOutcomeTrigger;
   readonly damageAmount: SurfaceDiceAmount;
   readonly damageType: Extract<DamageType, "radiant">;
   readonly illumination: AfterHitDamageAndIlluminationInvocation["illumination"];
@@ -150,6 +154,7 @@ function admitAfterHitDamageAndIllumination(
       {
         ...slot.facts,
         procedure: "afterHitDamageAndIllumination",
+        trigger: facts.trigger,
         actionCost: spellAdmissionActionCost(ctx, "bonusAction"),
         damage: {
           expr: damageExpr,
@@ -242,6 +247,7 @@ type AfterHitIlluminationCandidate = {
     SpellMechanics,
     { readonly family: "ongoing_effect" }
   >["operations"][number]["effect"][];
+  readonly trigger: AttackOutcomeTrigger;
 };
 
 function isAfterHitIlluminationEffect(
@@ -276,11 +282,11 @@ function afterHitIlluminationCandidate(
   source: SpellMechanicsAdmissionSource,
 ): AfterHitIlluminationCandidate | undefined {
   if (source.mechanics.family !== "ongoing_effect") return undefined;
-  if (
-    afterHitTriggerAttack(source.mechanics) !== "melee_weapon_or_unarmed_strike"
-  ) {
-    return undefined;
-  }
+  const trigger = afterHitTriggerFiringOnlyFor(
+    source.mechanics.castingTime,
+    MELEE_WEAPON_OR_UNARMED_STRIKE,
+  );
+  if (trigger === undefined) return undefined;
   const initialPhase = source.mechanics.initialPhase;
   if (initialPhase?.kind !== "direct") return undefined;
   const operationEffects = source.mechanics.operations.map(
@@ -289,7 +295,12 @@ function afterHitIlluminationCandidate(
   if (!operationEffects.some(isAfterHitIlluminationSemanticEffect)) {
     return undefined;
   }
-  return { mechanics: source.mechanics, initialPhase, operationEffects };
+  return {
+    mechanics: source.mechanics,
+    initialPhase,
+    operationEffects,
+    trigger,
+  };
 }
 
 function afterHitIlluminationDamageProjection(
@@ -524,6 +535,7 @@ function admitAfterHitDamageAndIlluminationMechanics(
   const facts = {
     ...source.spellDefinitionRuleFacts,
     damageAmount: damageProjection.amount,
+    trigger: candidate.trigger,
     damageType: "radiant",
     illumination: illumination.projection,
   } satisfies AfterHitDamageAndIlluminationMechanicsFacts;
@@ -602,6 +614,7 @@ const AfterHitDamageAndIlluminationInvocationSchema =
       access: LeveledSpellAccessSchema,
       resource: LeveledSpellInvocationResourceSchema,
       procedure: Schema.Literal("afterHitDamageAndIllumination"),
+      trigger: AttackOutcomeTriggerExecutionSchema,
       spellRuleFacts: SpellRuleExecutionFactsSchema,
       actionCost: Schema.Literal("bonusAction"),
       damage: Schema.Struct({
