@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest";
 
 import { createMcpPlaySessionRoot, handleToolCall } from "./server.ts";
 import { battleToolWireArgs } from "../test-support/battle-tool-wire-args.ts";
+import { declineAttackDamageUses as declineAttackDamageUsesThroughHoles } from "../test-support/attack-damage-uses.ts";
 import {
   characterDraftId,
   type CreationHole,
@@ -234,11 +235,15 @@ describe("end-user MCP vertical", () => {
         (hole: { readonly kind: string }) => hole.kind === "attackRoll",
       ),
     ).toMatchObject({ attackBonus: 5 });
-    fillBattleSubject(root, fighterLongswordAttack, {
-      kind: "attackRoll",
-      holeId: "battle:attack:roll",
-      value: { total: 16, d20TestRoll: mcpD20TestRoll(11) },
-    });
+    declineAttackDamageUses(
+      root,
+      fighterLongswordAttack,
+      fillBattleSubject(root, fighterLongswordAttack, {
+        kind: "attackRoll",
+        holeId: "battle:attack:roll",
+        value: { total: 16, d20TestRoll: mcpD20TestRoll(11) },
+      }),
+    );
     const fighterDamage = fillBattleSubject(root, fighterLongswordAttack, {
       kind: "rolledDice",
       holeId: "battle:attack:damage-result:1d8+3-slashing",
@@ -627,11 +632,15 @@ describe("end-user MCP vertical", () => {
       holeId: "battle:attack:target",
       value: "skeleton-a",
     });
-    fillBattleSubject(root, fighterFlailAttack, {
-      kind: "attackRoll",
-      holeId: "battle:attack:roll",
-      value: { total: 18, d20TestRoll: mcpD20TestRoll(15) },
-    });
+    declineAttackDamageUses(
+      root,
+      fighterFlailAttack,
+      fillBattleSubject(root, fighterFlailAttack, {
+        kind: "attackRoll",
+        holeId: "battle:attack:roll",
+        value: { total: 18, d20TestRoll: mcpD20TestRoll(15) },
+      }),
+    );
     const afterBludgeoning = fillBattleSubject(root, fighterFlailAttack, {
       kind: "rolledDice",
       holeId: "battle:attack:damage-result:1d8+3-bludgeoning",
@@ -1439,6 +1448,19 @@ function abilityScoresFillFromHole(
     method: "standardArray",
     value,
   };
+}
+
+/** Declines the hit's damage uses through `fill_battle_hole`. */
+function declineAttackDamageUses(
+  root: ReturnType<typeof createMcpPlaySessionRoot>,
+  subject: unknown,
+  payload: ReturnType<typeof callTool>,
+): ReturnType<typeof callTool> {
+  return declineAttackDamageUsesThroughHoles(
+    payload,
+    (current) => current.envelope?.frontier?.holes,
+    (fill) => callTool(root, "fill_battle_hole", { subject, fill }),
+  );
 }
 
 function callTool(
@@ -2465,17 +2487,17 @@ function resolveWeaponAttack(
     value: input.targetId,
   });
   const attackRoll = requireHole(target.envelope.frontier.holes, "attackRoll");
-  const afterAttackRoll = fillBattleSubject(
+  const afterAttackRoll = declineAttackDamageUses(
     root,
     target.envelope.frontier.replaySubject,
-    {
+    fillBattleSubject(root, target.envelope.frontier.replaySubject, {
       kind: "attackRoll",
       holeId: attackRoll.holeId,
       value: {
         total: input.total,
         d20TestRoll: mcpD20TestRoll(input.naturalD20, attackRoll.rollMode),
       },
-    },
+    }),
   );
   const damage = requireHole(
     afterAttackRoll.envelope.frontier.holes,

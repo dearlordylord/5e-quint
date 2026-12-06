@@ -6,6 +6,7 @@ import { movementFeet } from "@dnd/shared/types";
 import assert from "node:assert/strict";
 
 import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { declineAttackDamageUsesAsync } from "./attack-damage-uses.ts";
 import {
   CHARACTER_CREATION_SUPPORT_PROFILE,
   PHASE1_WEAPON_FLAIL_UNIT_ID,
@@ -386,7 +387,7 @@ const agentConversationScenarios = [
     agentReads:
       "discover_battle_acts returns the current actor, turn order, acts, subjects, and initial holes. fill_battle_hole requires the exact subject returned by discovery and one fill at a time.",
     agentDecision:
-      "It chooses an available act, copies its subject exactly, fills targetChoice, then attackRoll, then rolledDice using the holeIds requested by the runtime. If the result says needsHoles, it continues the same subject; if resolved, it rediscovers or ends turn.",
+      "It chooses an available act, copies its subject exactly, fills targetChoice, then attackRoll, then each use the hit offers with its damage roll (triggeredUseDecision, such as Savage Attacker), then rolledDice using the holeIds requested by the runtime. If the result says needsHoles, it continues the same subject; if resolved, it rediscovers or ends turn.",
     executableCoverage: "verifyBaselineVertical and verifyWidthVertical",
     insufficiency:
       "Battle fill shapes are schema-discoverable. The optional roll_dice tool returns bounded independent raw faces with caller-owned idempotency and explicit random-source profiles; it does not derive modifiers, outcomes, holes, auto-fill, or battle history.",
@@ -834,10 +835,14 @@ export async function verifyBaselineVertical(
   await expectToolError(client, "end_turn", { actorId: "fighter" });
   await expectToolError(client, "end_battle", {});
 
-  await callTool(client, "fill_battle_hole", {
-    subject: longswordSubject,
-    fill: attackRollFill(16, 14),
-  });
+  await declineAttackDamageUses(
+    client,
+    longswordSubject,
+    await callTool(client, "fill_battle_hole", {
+      subject: longswordSubject,
+      fill: attackRollFill(16, 14),
+    }),
+  );
   const fighterDamage = await callTool(client, "fill_battle_hole", {
     subject: longswordSubject,
     fill: rolledDiceFill("battle:attack:damage-result:1d8+3-slashing", [[5]]),
@@ -1307,14 +1312,18 @@ export async function verifyWidthVertical(client: Client) {
     subject: flailSubject,
     fill: attackTargetFill(flailSubject, "skeleton-a"),
   });
-  const afterFirstAttackRoll = await callTool(client, "fill_battle_hole", {
-    subject: flailSubject,
-    fill: battleAttackRollFill(
-      resultHole(afterFirstTarget, "attackRoll").holeId,
-      18,
-      15,
-    ),
-  });
+  const afterFirstAttackRoll = await declineAttackDamageUses(
+    client,
+    flailSubject,
+    await callTool(client, "fill_battle_hole", {
+      subject: flailSubject,
+      fill: battleAttackRollFill(
+        resultHole(afterFirstTarget, "attackRoll").holeId,
+        18,
+        15,
+      ),
+    }),
+  );
   const afterBludgeoning = await callTool(client, "fill_battle_hole", {
     subject: flailSubject,
     fill: rolledDiceFill(
@@ -4862,6 +4871,19 @@ function battleCombatant(payload: JsonObject, combatantId: string) {
   );
   assert.ok(combatant, `Missing battle combatant ${combatantId}`);
   return combatant;
+}
+
+/** Declines the hit's damage uses through `fill_battle_hole`. */
+function declineAttackDamageUses(
+  client: Client,
+  subject: JsonObject,
+  payload: JsonObject,
+): Promise<JsonObject> {
+  return declineAttackDamageUsesAsync(
+    payload,
+    (current) => get(current, "envelope.frontier.holes"),
+    (fill) => callTool(client, "fill_battle_hole", { subject, fill }),
+  );
 }
 
 function resultHole(payload: JsonObject, kind: string) {

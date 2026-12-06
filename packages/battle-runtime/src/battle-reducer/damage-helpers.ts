@@ -83,6 +83,10 @@ import {
 } from "./statblock-attacks.ts";
 import type { ResolvedAttackDamageAbilityModifierChoice } from "./attack-damage-ability-modifier-choice.ts";
 import {
+  type AttackDamageDieFloorChoiceFill,
+  attackDamageDieFloorApplied,
+} from "./attack-damage-die-floor-choice.ts";
+import {
   activeCreatureSizeChangeEffect,
   creatureSizeChangeAttackDamageComponent,
 } from "./creature-size-change-effects.ts";
@@ -283,7 +287,7 @@ export function attackDamageByType(
           attackRoll,
         )
       : [];
-  const damageDieFloorMinimum = attackDamageDieFloorMinimum(
+  const damageDieFloorChoice = selectedDamageDieFloorChoice(
     attacker,
     attack,
     attackProcedureRef,
@@ -298,8 +302,12 @@ export function attackDamageByType(
       }
       /* v8 ignore stop -- @preserve */
       const diceTotal = group.results.reduce(
-        (groupTotal, dieResult) =>
-          groupTotal + attackDamageDieResult(dieResult, damageDieFloorMinimum),
+        (groupTotal, dieResult, dieIndex) =>
+          groupTotal +
+          attackDamageDieResult(
+            dieResult,
+            attackDamageDieFloorApplied(damageDieFloorChoice, index, dieIndex),
+          ),
         0,
       );
       const modifier =
@@ -325,6 +333,7 @@ export function attackDamageByType(
     if (component === undefined || component.operation !== "subtract") {
       return totals;
     }
+    // A die that takes damage away is not floored (the fill is refused if it says so).
     const diceTotal = group.results.reduce(
       (groupTotal, dieResult) => groupTotal + Number(dieResult),
       0,
@@ -359,13 +368,13 @@ function selectedAttackDamageAbilityModifier(
   );
 }
 
-function attackDamageDieFloorMinimum(
+function selectedDamageDieFloorChoice(
   attacker: BattleCreatureState | undefined,
   attack: SupportedAttackActionOption,
   attackProcedureRef: BattleProcedureExecutionRef,
   choice: BattleRolledDiceFill["attackDamageDieFloorChoice"],
-): typeof ATTACK_DAMAGE_DIE_FLOOR_MINIMUM_RESULT | null {
-  const selectedChoice = selectedAttackDamageDieFloorChoice(
+): AttackDamageDieFloorChoiceFill | null {
+  return selectedAttackDamageDieFloorChoice(
     eligibleAttackDamageDieFloorProcedureRefsForAttacker(
       attacker,
       attack,
@@ -373,18 +382,16 @@ function attackDamageDieFloorMinimum(
     ),
     choice,
   );
-  if (selectedChoice?.selection !== "apply") {
-    return null;
-  }
-  return ATTACK_DAMAGE_DIE_FLOOR_MINIMUM_RESULT;
 }
 
 function attackDamageDieResult(
   dieResult: DieRollResult,
-  floorMinimum: typeof ATTACK_DAMAGE_DIE_FLOOR_MINIMUM_RESULT | null,
+  floorApplied: boolean,
 ): number {
   const result = Number(dieResult);
-  return floorMinimum === null ? result : Math.max(result, floorMinimum);
+  return floorApplied
+    ? Math.max(result, ATTACK_DAMAGE_DIE_FLOOR_MINIMUM_RESULT)
+    : result;
 }
 
 export function damageAmountByTypeEntriesToMap(

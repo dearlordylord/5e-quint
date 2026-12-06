@@ -196,7 +196,7 @@ const seededSdkScenarioRows = [
       "level1-sdk-raw-integration: Rogue Sneak Attack projects as a level-1 synthetic finesse-weapon damage rider and records once-per-turn use",
     path: paths.seedScenarioFiles.level1BattleFeatures,
     rowId: "srd521:classes:level-1:class-feature-grant:rogue_sneak_attack",
-    tracerNeedles: ["Expected Sneak Attack mechanical procedure reference."],
+    tracerNeedles: ["const sneakAttackProcedureRef = use.useRef;"],
   },
   {
     candidateUnitId: "sorcerer_innate_sorcery",

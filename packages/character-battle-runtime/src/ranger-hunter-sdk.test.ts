@@ -53,6 +53,7 @@ import {
   CHARACTER_SHEET_LONG_REST_BASE_TICKS,
 } from "@dnd/character-sheet-runtime";
 import {
+  attackDamageUsesDecided,
   unitLibrary,
   characterSheet,
   battleSessionFromSheets,
@@ -596,11 +597,16 @@ describe("Hunter Ranger public SDK route", () => {
       total: 25,
       naturalD20: 15,
     });
-    const primary = ordinaryAttackDamageFills({
+    const hitDamage = attackDamageUsesDecided({
       state: marked.state,
       subject,
       prefixFills: [target, hit],
-      damage: requireHole(resolve([target, hit]), "rolledDice"),
+    });
+    const primary = ordinaryAttackDamageFills({
+      state: marked.state,
+      subject,
+      prefixFills: hitDamage.fills,
+      damage: hitDamage.damage,
       damageDice: [[1], [1]],
     });
     const decision = unitFeatureDecisionFill(
@@ -894,19 +900,16 @@ describe("Hunter Ranger public SDK route", () => {
     );
     expect(rollHole.rollMode).not.toBe("disadvantage");
     const roll = attackRollFill(rollHole, { total: 25, naturalD20: 15 });
-    const damageHole = requireHole(
-      resolveBattleSubject({
-        state: session.state,
-        subject,
-        fills: [target, roll],
-      }),
-      "rolledDice",
-    );
-    const fills = ordinaryAttackDamageFills({
+    const hitDamage = attackDamageUsesDecided({
       state: session.state,
       subject,
       prefixFills: [target, roll],
-      damage: damageHole,
+    });
+    const fills = ordinaryAttackDamageFills({
+      state: session.state,
+      subject,
+      prefixFills: hitDamage.fills,
+      damage: hitDamage.damage,
       damageDice: [[1]],
     });
     const first = resolveBattleRuntimeSubject({ session, subject, fills });

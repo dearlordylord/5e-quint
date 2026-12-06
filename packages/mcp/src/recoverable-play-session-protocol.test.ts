@@ -2306,6 +2306,41 @@ describe("recoverable Play Session protocol", () => {
         error: "Battle fill does not match the current Hole frontier.",
         details: { code: "BATTLE_FILL_HOLE_MISMATCH" },
       });
+      // The Soldier's Savage Attacker is offered as a use at the hit; the
+      // Fighter declines it before the damage roll.
+      const hitFrontier = competingAttackRolls
+        .flatMap((result) =>
+          isJsonObject(result.structuredContent)
+            ? [operationResult(result.structuredContent).envelope]
+            : [],
+        )
+        .flatMap((envelope) =>
+          isJsonObject(envelope) && isJsonObject(envelope.frontier)
+            ? [envelope.frontier]
+            : [],
+        )[0];
+      const savageAttackerUse =
+        hitFrontier === undefined
+          ? undefined
+          : arrayField(hitFrontier, "holes").find(
+              (hole) =>
+                isJsonObject(hole) && hole.kind === "triggeredUseDecision",
+            );
+      if (!isJsonObject(savageAttackerUse)) {
+        throw new Error("Expected Savage Attacker offered at the hit.");
+      }
+      await callStructuredTool(firstResolutionClient, {
+        name: "fill_battle_hole",
+        arguments: {
+          playSessionId,
+          subject,
+          fill: {
+            kind: "triggeredUseDecision",
+            holeId: savageAttackerUse.holeId,
+            value: "decline",
+          },
+        },
+      });
 
       const rolled = await callStructuredTool(firstResolutionClient, {
         name: "roll_dice",

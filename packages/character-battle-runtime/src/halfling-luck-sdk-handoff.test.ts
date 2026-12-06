@@ -10,6 +10,7 @@ import { DieRollResult } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 
 import {
+  attackDamageUsesDecided,
   attackRollFill,
   attackSubject,
   attackTargetFill,
@@ -135,14 +136,11 @@ describe("Halfling Luck real-catalog SDK handoff", () => {
       },
     };
     expect(
-      requireHole(
-        resolveBattleSubject({
-          state: session.state,
-          subject,
-          fills: [selectedTarget, rerolled],
-        }),
-        "rolledDice",
-      ),
+      attackDamageUsesDecided({
+        state: session.state,
+        subject,
+        prefixFills: [selectedTarget, rerolled],
+      }).damage,
     ).toMatchObject({ critical: false });
   });
 

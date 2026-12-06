@@ -1456,7 +1456,6 @@ export function damageRollFillWithGroups(
   hole: Extract<BattleHole, { readonly kind: "rolledDice" }>,
   groups: readonly (readonly number[])[],
   input: {
-    readonly selectedAttackDamageRiderProcedureRefs?: readonly BattleProcedureExecutionRef[];
     readonly cunningStrikeOption?: Extract<
       BattleFill,
       { readonly kind: "rolledDice" }
@@ -1474,16 +1473,114 @@ export function damageRollFillWithGroups(
       rolledDiceGroup(firstGroup),
       ...restGroups.map((group) => rolledDiceGroup(group)),
     ],
-    ...(input.selectedAttackDamageRiderProcedureRefs === undefined
-      ? {}
-      : {
-          selectedAttackDamageRiderProcedureRefs:
-            input.selectedAttackDamageRiderProcedureRefs,
-        }),
     ...(input.cunningStrikeOption === undefined
       ? {}
       : { cunningStrikeOption: input.cunningStrikeOption }),
   };
+}
+
+type TriggeredUseDecisionHole = Extract<
+  BattleHole,
+  { readonly kind: "triggeredUseDecision" }
+>;
+type TriggeredUseDecisionFill = Extract<
+  BattleFill,
+  { readonly kind: "triggeredUseDecision" }
+>;
+type RolledDiceHole = Extract<BattleHole, { readonly kind: "rolledDice" }>;
+
+/**
+ * Decides the uses a hit offers that join its damage roll (Sneak Attack,
+ * Savage Attacker): each use `take` accepts is taken, the rest are declined.
+ * Returns the decision holes, the fills through the decisions, and the damage
+ * roll hole the attack then asks for.
+ */
+export function attackDamageUsesDecided(input: {
+  readonly state: BattleState;
+  readonly subject: BattleSubject;
+  readonly prefixFills: readonly BattleFill[];
+  readonly take?: (use: TriggeredUseDecisionHole) => boolean;
+}): {
+  readonly uses: readonly TriggeredUseDecisionHole[];
+  readonly decisions: readonly TriggeredUseDecisionFill[];
+  readonly fills: readonly BattleFill[];
+  readonly damage: RolledDiceHole;
+} {
+  const take = input.take ?? (() => false);
+  const uses: TriggeredUseDecisionHole[] = [];
+  const decisions: TriggeredUseDecisionFill[] = [];
+  let fills = input.prefixFills;
+  for (;;) {
+    const result = resolveBattleSubject({
+      state: input.state,
+      subject: input.subject,
+      fills,
+    });
+    const holes =
+      result.tag !== "needsHoles"
+        ? []
+        : result.frontier.kind === "holes"
+          ? result.frontier.holes
+          : [result.frontier.decisionHole];
+    const pending = holes.filter(
+      (hole): hole is TriggeredUseDecisionHole =>
+        hole.kind === "triggeredUseDecision" &&
+        !decisions.some((decision) => decision.holeId === hole.holeId),
+    );
+    if (pending.length === 0) {
+      return {
+        uses,
+        decisions,
+        fills,
+        damage: requireHole(result, "rolledDice"),
+      };
+    }
+    const next = pending.map(
+      (hole): TriggeredUseDecisionFill => ({
+        kind: "triggeredUseDecision",
+        holeId: hole.holeId,
+        value: take(hole) ? "use" : "decline",
+      }),
+    );
+    uses.push(...pending);
+    decisions.push(...next);
+    fills = [...fills, ...next];
+  }
+}
+
+/**
+ * Takes the optional damage rider (Sneak Attack, say) a hit offers as a use,
+ * and declines the hit's other damage uses (Savage Attacker, say): the rider's
+ * decision hole, the decision fills, and the damage roll hole the attack then
+ * asks for.
+ */
+export function takenAttackDamageUse(input: {
+  readonly state: BattleState;
+  readonly subject: BattleSubject;
+  readonly prefixFills: readonly BattleFill[];
+}): {
+  readonly use: TriggeredUseDecisionHole;
+  readonly decisions: readonly TriggeredUseDecisionFill[];
+  readonly damage: RolledDiceHole;
+} {
+  const allTaken = attackDamageUsesDecided({ ...input, take: () => true });
+  const riderRefs =
+    "attackDamageRiders" in allTaken.damage
+      ? (allTaken.damage.attackDamageRiders ?? []).map(
+          (rider) => rider.procedureRef,
+        )
+      : [];
+  const riderTaken = attackDamageUsesDecided({
+    ...input,
+    take: (use) => riderRefs.includes(use.useRef),
+  });
+  const [use, ...otherRiders] = riderTaken.uses.filter((candidate) =>
+    riderRefs.includes(candidate.useRef),
+  );
+  if (use === undefined || otherRiders.length > 0) {
+    throw new Error("Expected one optional damage rider offered at the hit.");
+  }
+  return { use, decisions: riderTaken.decisions, damage: riderTaken.damage };
 }
 
 export function ordinaryAttackDamageFills(input: {
@@ -1492,7 +1589,6 @@ export function ordinaryAttackDamageFills(input: {
   readonly prefixFills: readonly BattleFill[];
   readonly damage: Extract<BattleHole, { readonly kind: "rolledDice" }>;
   readonly damageDice: readonly (readonly number[])[];
-  readonly selectedAttackDamageRiderProcedureRefs?: readonly BattleProcedureExecutionRef[];
   readonly cunningStrikeOption?: Extract<
     BattleFill,
     { readonly kind: "rolledDice" }
@@ -1501,12 +1597,6 @@ export function ordinaryAttackDamageFills(input: {
   const throughDamage = [
     ...input.prefixFills,
     damageRollFillWithGroups(input.damage, input.damageDice, {
-      ...(input.selectedAttackDamageRiderProcedureRefs === undefined
-        ? {}
-        : {
-            selectedAttackDamageRiderProcedureRefs:
-              input.selectedAttackDamageRiderProcedureRefs,
-          }),
       ...(input.cunningStrikeOption === undefined
         ? {}
         : { cunningStrikeOption: input.cunningStrikeOption }),
