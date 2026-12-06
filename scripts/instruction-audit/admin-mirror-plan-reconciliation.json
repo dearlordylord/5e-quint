@@ -1,0 +1,621 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "candidateBefore": "261acea193ec103c1352882ce5b1f3671f487769",
+  "files": [
+    {
+      "path": "plans/ADMIN_SESSION_MIRROR.md",
+      "bytes": 4895,
+      "sha256": "358aed28118006803b3c1e3b442812ce759a8003c0db4d9be4858769d8366cdf",
+      "lineCount": 144,
+      "claims": [
+        {
+          "sourceLines": [5, 7],
+          "sourceSha256": "ff0abf88bae7414cddee9ba192e4fcb628bbb731b68fa079ff96e21ff35dacea",
+          "classification": "restates-code",
+          "concept": "Manually started optional admin presentation companion",
+          "proseDisposition": "deleted",
+          "closed": true,
+          "owners": [
+            "packages/app/src/admin-mirror/AdminMirrorPage.tsx",
+            "packages/app/src/admin-mirror/admin-mirror-session-collection.ts",
+            "packages/mcp/src/admin-mirror.test.ts",
+            "packages/mcp/src/admin-mirror.ts",
+            "packages/mcp/src/composition-root.ts"
+          ],
+          "qualification": "Existing named source/types/tests retained; see the scoped hosted evidence and limits below."
+        },
+        {
+          "sourceLines": [9, 9],
+          "sourceSha256": "56fb8e3deb6502af27b11301f6e0cd4dbd9af0920e5ab4f4cdcd83471ffbf272",
+          "classification": "restates-code",
+          "concept": "Explicit disabled publication state",
+          "proseDisposition": "deleted",
+          "closed": true,
+          "owners": [
+            "packages/mcp/src/admin-mirror.test.ts",
+            "packages/mcp/src/admin-mirror.ts",
+            "packages/mcp/src/composition-root.ts"
+          ],
+          "qualification": "Existing named source/types/tests retained; see the scoped hosted evidence and limits below."
+        },
+        {
+          "sourceLines": [11, 14],
+          "sourceSha256": "c8a7c7490a95107a78682fa6a5bc09f24bab7f1a52643268c8370aa51e7a310f",
+          "classification": "restates-code",
+          "concept": "MCP state remains owned by the composition root",
+          "proseDisposition": "deleted",
+          "closed": true,
+          "owners": [
+            "packages/mcp/src/admin-mirror-tool-publishing.test.ts",
+            "packages/mcp/src/admin-mirror.test.ts",
+            "packages/mcp/src/admin-mirror.ts",
+            "packages/mcp/src/composition-root.ts",
+            "packages/mcp/src/server.ts"
+          ],
+          "qualification": "Existing named source/types/tests retained; see the scoped hosted evidence and limits below."
+        },
+        {
+          "sourceLines": [11, 14],
+          "sourceSha256": "c8a7c7490a95107a78682fa6a5bc09f24bab7f1a52643268c8370aa51e7a310f",
+          "classification": "restates-code",
+          "concept": "Publishing failures do not roll back accepted tool results",
+          "proseDisposition": "deleted",
+          "closed": true,
+          "owners": [
+            "packages/mcp/src/admin-mirror-tool-publishing.test.ts",
+            "packages/mcp/src/admin-mirror.test.ts",
+            "packages/mcp/src/admin-mirror.ts",
+            "packages/mcp/src/composition-root.ts",
+            "packages/mcp/src/server.ts"
+          ],
+          "qualification": "Existing named source/types/tests retained; see the scoped hosted evidence and limits below."
+        },
+        {
+          "sourceLines": [11, 14],
+          "sourceSha256": "c8a7c7490a95107a78682fa6a5bc09f24bab7f1a52643268c8370aa51e7a310f",
+          "classification": "restates-code",
+          "concept": "Absent mirror is handled by disabled/best-effort publication",
+          "proseDisposition": "deleted",
+          "closed": true,
+          "owners": [
+            "packages/mcp/src/admin-mirror-tool-publishing.test.ts",
+            "packages/mcp/src/admin-mirror.test.ts",
+            "packages/mcp/src/admin-mirror.ts",
+            "packages/mcp/src/composition-root.ts",
+            "packages/mcp/src/server.ts"
+          ],
+          "qualification": "Existing named source/types/tests retained; see the scoped hosted evidence and limits below."
+        },
+        {
+          "sourceLines": [16, 17],
+          "sourceSha256": "2c4ea4d232f9fd2700f5ded284afb2af4b9bf1ba8eb51061d48ef55cdd5ddd69",
+          "classification": "restates-code",
+          "concept": "Accepted mutations publish derived snapshots for the observing UI",
+          "proseDisposition": "deleted",
+          "closed": true,
+          "owners": [
+            "packages/app/src/admin-mirror/AdminMirrorPage.tsx",
+            "packages/app/src/admin-mirror/admin-mirror-session-collection.ts",
+            "packages/mcp/src/admin-mirror-tool-publishing.test.ts",
+            "packages/mcp/src/server.ts"
+          ],
+          "qualification": "Existing named source/types/tests retained; see the scoped hosted evidence and limits below."
+        },
+        {
+          "sourceLines": [21, 39],
+          "sourceSha256": "698f663b140f6b733be1a6e9ca0d1dec636d038441c1b0f29b20b447ec99b5db",
+          "classification": "restates-code",
+          "concept": "Architecture diagram duplicates producer, envelope, stream and presentation owners",
+          "proseDisposition": "deleted",
+          "closed": true,
+          "owners": [
+            "packages/app/src/admin-mirror/AdminMirrorPage.tsx",
+            "packages/app/src/admin-mirror/admin-mirror-session-collection.ts",
+            "packages/mcp/src/admin-mirror-contract.ts",
+            "packages/mcp/src/admin-mirror-store.test.ts",
+            "packages/mcp/src/admin-mirror-store.ts",
+            "packages/mcp/src/admin-mirror.test.ts",
+            "packages/mcp/src/admin-mirror.ts",
+            "packages/mcp/src/composition-root.ts"
+          ],
+          "qualification": "Existing named source/types/tests retained; see the scoped hosted evidence and limits below."
+        },
+        {
+          "sourceLines": [41, 42],
+          "sourceSha256": "9ff960b3917c1e42263c6ee6fac6e57f5ea2e25cba529c39c35b2691c94c42ab",
+          "classification": "restates-code",
+          "concept": "Mirror retains a derived projection cache and PubSub stream",
+          "proseDisposition": "deleted",
+          "closed": true,
+          "owners": [
+            "packages/mcp/src/admin-mirror-store.test.ts",
+            "packages/mcp/src/admin-mirror-store.ts"
+          ],
+          "qualification": "Existing named source/types/tests retained; see the scoped hosted evidence and limits below."
+        },
+        {
+          "sourceLines": [46, 46],
+          "sourceSha256": "42dd44280078c5c927c486b0da6fa4719fd931bec30e4b4c7a706f4f9fb5e196",
+          "classification": "restates-code",
+          "concept": "Projection envelope type",
+          "proseDisposition": "deleted",
+          "closed": true,
+          "owners": [
+            "packages/mcp/src/admin-mirror-contract.ts",
+            "packages/mcp/src/admin-mirror.ts"
+          ],
+          "qualification": "Existing named source/types/tests retained; see the scoped hosted evidence and limits below."
+        },
+        {
+          "sourceLines": [48, 56],
+          "sourceSha256": "86ee7021a4a0bfccd9a5909fe405fddbb293963f005af604c4fb4ef2bcdeaa15",
+          "classification": "restates-code",
+          "concept": "Branded session/publisher/sequence fields and projection shape",
+          "proseDisposition": "deleted",
+          "closed": true,
+          "owners": [
+            "packages/mcp/src/admin-mirror-contract.ts",
+            "packages/mcp/src/admin-mirror.ts"
+          ],
+          "qualification": "Existing named source/types/tests retained; see the scoped hosted evidence and limits below."
+        },
+        {
+          "sourceLines": [58, 61],
+          "sourceSha256": "cdebf0624c757a07b5937c1dfb7fd9f1db0acbf20918e03c1de226c304a77d5b",
+          "classification": "restates-code",
+          "concept": "Presentation lane identity is distinct from publisher process identity",
+          "proseDisposition": "deleted",
+          "closed": true,
+          "owners": [
+            "packages/mcp/src/admin-mirror-store.test.ts",
+            "packages/mcp/src/admin-mirror-store.ts",
+            "packages/mcp/src/admin-mirror.test.ts",
+            "packages/mcp/src/admin-mirror.ts",
+            "packages/mcp/src/composition-root.ts"
+          ],
+          "qualification": "Existing named source/types/tests retained; see the scoped hosted evidence and limits below."
+        },
+        {
+          "sourceLines": [58, 61],
+          "sourceSha256": "cdebf0624c757a07b5937c1dfb7fd9f1db0acbf20918e03c1de226c304a77d5b",
+          "classification": "restates-code",
+          "concept": "Enabled publication owns an independent monotonically increasing sequence",
+          "proseDisposition": "deleted",
+          "closed": true,
+          "owners": [
+            "packages/mcp/src/admin-mirror-store.test.ts",
+            "packages/mcp/src/admin-mirror-store.ts",
+            "packages/mcp/src/admin-mirror.test.ts",
+            "packages/mcp/src/admin-mirror.ts",
+            "packages/mcp/src/composition-root.ts"
+          ],
+          "qualification": "Existing named source/types/tests retained; see the scoped hosted evidence and limits below."
+        },
+        {
+          "sourceLines": [63, 64],
+          "sourceSha256": "29e6cf69f1f7e6ceadbb2c1f3bf3575baaf407914ee89c6dffc57616eb86c0de",
+          "classification": "irreducible-judgment",
+          "concept": "Publisher restart does not establish semantic session continuity",
+          "proseDisposition": "deleted",
+          "closed": true,
+          "qualification": "Unearned guidance/rationale retired under both frozen C bundle decisions; independent future obligations are neither delivered nor cancelled."
+        },
+        {
+          "sourceLines": [68, 68],
+          "sourceSha256": "488e260e530599321bc86cb746b549e5f0989012ce96274ca6f39f399b0046c7",
+          "classification": "restates-code",
+          "concept": "Projection boundary schema entrypoint",
+          "proseDisposition": "deleted",
+          "closed": true,
+          "owners": [
+            "packages/mcp/src/admin-mirror-contract.ts",
+            "packages/mcp/src/admin-mirror.ts"
+          ],
+          "qualification": "Existing named source/types/tests retained; see the scoped hosted evidence and limits below."
+        },
+        {
+          "sourceLines": [70, 76],
+          "sourceSha256": "5c2cd5177256a89df574ae26cb805406d6918256acba2f7c4c923f94f8ecf400",
+          "classification": "restates-code",
+          "concept": "Historical BattleSnapshot shape superseded by the correlated BattlePresentationEnvelope union",
+          "proseDisposition": "deleted",
+          "closed": true,
+          "owners": [
+            "packages/mcp/src/admin-mirror-contract.ts",
+            "packages/mcp/src/admin-mirror.ts"
+          ],
+          "qualification": "Existing named source/types/tests retained; see the scoped hosted evidence and limits below."
+        },
+        {
+          "sourceLines": [78, 81],
+          "sourceSha256": "02874073c8100d4daa5c66c0e14fc51ac1e2344c276003537cb22c04950503f9",
+          "classification": "restates-code",
+          "concept": "MCP derives the projection from authoritative state",
+          "proseDisposition": "deleted",
+          "closed": true,
+          "owners": [
+            "packages/mcp/src/admin-mirror-contract.ts",
+            "packages/mcp/src/admin-mirror.ts"
+          ],
+          "qualification": "Existing named source/types/tests retained; see the scoped hosted evidence and limits below."
+        },
+        {
+          "sourceLines": [78, 81],
+          "sourceSha256": "02874073c8100d4daa5c66c0e14fc51ac1e2344c276003537cb22c04950503f9",
+          "classification": "restates-code",
+          "concept": "Session summary has no parallel character-id list",
+          "proseDisposition": "deleted",
+          "closed": true,
+          "owners": [
+            "packages/mcp/src/admin-mirror-contract.ts",
+            "packages/mcp/src/admin-mirror.ts"
+          ],
+          "qualification": "Existing named source/types/tests retained; see the scoped hosted evidence and limits below."
+        },
+        {
+          "sourceLines": [83, 85],
+          "sourceSha256": "d470fdacf1cf0755471a8b02b1194ee85c553dab42dee88cbda966544dbbe858",
+          "classification": "irreducible-judgment",
+          "concept": "Future screen-driven fields and prohibition on treating raw BattleState as presentation design",
+          "proseDisposition": "deleted",
+          "closed": true,
+          "qualification": "Unearned guidance/rationale retired under both frozen C bundle decisions; independent future obligations are neither delivered nor cancelled."
+        },
+        {
+          "sourceLines": [89, 89],
+          "sourceSha256": "378c34467e81236c36188109d203ecd593a29cad8e06bbca07e736fb8ec22c6d",
+          "classification": "restates-code",
+          "concept": "Effect stream fanout belongs to the mirror, optional sink belongs to MCP",
+          "proseDisposition": "deleted",
+          "closed": true,
+          "owners": [
+            "packages/mcp/src/admin-mirror-store.test.ts",
+            "packages/mcp/src/admin-mirror-store.ts",
+            "packages/mcp/src/admin-mirror.test.ts",
+            "packages/mcp/src/admin-mirror.ts",
+            "packages/mcp/src/composition-root.ts"
+          ],
+          "qualification": "Existing named source/types/tests retained; see the scoped hosted evidence and limits below."
+        },
+        {
+          "sourceLines": [91, 93],
+          "sourceSha256": "d569b140819d414788359179e72c5ffc7d247b182dfaeef3eac4d3df7ba54b64",
+          "classification": "restates-code",
+          "concept": "No-op disabled publisher and live snapshot stream",
+          "proseDisposition": "deleted",
+          "closed": true,
+          "owners": [
+            "packages/mcp/src/admin-mirror-store.test.ts",
+            "packages/mcp/src/admin-mirror-store.ts",
+            "packages/mcp/src/admin-mirror.test.ts",
+            "packages/mcp/src/admin-mirror.ts",
+            "packages/mcp/src/composition-root.ts"
+          ],
+          "qualification": "Existing named source/types/tests retained; see the scoped hosted evidence and limits below."
+        },
+        {
+          "sourceLines": [95, 96],
+          "sourceSha256": "021a7a138e349c5d94123de9c33fa4f463932639c960e1c51f15c7ca73d63de2",
+          "classification": "irreducible-judgment",
+          "concept": "Architectural rationale for the selected Effect stream boundary",
+          "proseDisposition": "deleted",
+          "closed": true,
+          "qualification": "Unearned guidance/rationale retired under both frozen C bundle decisions; independent future obligations are neither delivered nor cancelled."
+        },
+        {
+          "sourceLines": [100, 100],
+          "sourceSha256": "3067125a51b4c7ba6a46e8d7bec283233e19d3f917313d99f90dc193e9cecbd8",
+          "classification": "restates-code",
+          "concept": "Best-effort publication implementation",
+          "proseDisposition": "deleted",
+          "closed": true,
+          "owners": [
+            "packages/mcp/src/admin-mirror.test.ts",
+            "packages/mcp/src/admin-mirror.ts",
+            "packages/mcp/src/composition-root.ts"
+          ],
+          "qualification": "Existing named source/types/tests retained; see the scoped hosted evidence and limits below."
+        },
+        {
+          "sourceLines": [102, 107],
+          "sourceSha256": "38d609202de09ecaa29551beb88180ed21edfd16aab529a96a6696f4b22585a8",
+          "classification": "restates-code",
+          "concept": "Accepted calls retain their results on publish failure",
+          "proseDisposition": "deleted",
+          "closed": true,
+          "owners": [
+            "packages/mcp/src/admin-mirror-store.test.ts",
+            "packages/mcp/src/admin-mirror-store.ts",
+            "packages/mcp/src/admin-mirror-tool-publishing.test.ts",
+            "packages/mcp/src/admin-mirror.test.ts",
+            "packages/mcp/src/admin-mirror.ts",
+            "packages/mcp/src/composition-root.ts",
+            "packages/mcp/src/server.ts"
+          ],
+          "qualification": "Existing named source/types/tests retained; see the scoped hosted evidence and limits below."
+        },
+        {
+          "sourceLines": [102, 107],
+          "sourceSha256": "38d609202de09ecaa29551beb88180ed21edfd16aab529a96a6696f4b22585a8",
+          "classification": "restates-code",
+          "concept": "Rejected/no-op mutations do not publish in the tested tool families",
+          "proseDisposition": "deleted",
+          "closed": true,
+          "owners": [
+            "packages/mcp/src/admin-mirror-store.test.ts",
+            "packages/mcp/src/admin-mirror-store.ts",
+            "packages/mcp/src/admin-mirror-tool-publishing.test.ts",
+            "packages/mcp/src/admin-mirror.test.ts",
+            "packages/mcp/src/admin-mirror.ts",
+            "packages/mcp/src/composition-root.ts",
+            "packages/mcp/src/server.ts"
+          ],
+          "qualification": "Existing named source/types/tests retained; see the scoped hosted evidence and limits below."
+        },
+        {
+          "sourceLines": [102, 107],
+          "sourceSha256": "38d609202de09ecaa29551beb88180ed21edfd16aab529a96a6696f4b22585a8",
+          "classification": "restates-code",
+          "concept": "Later snapshots supersede earlier presentation snapshots",
+          "proseDisposition": "deleted",
+          "closed": true,
+          "owners": [
+            "packages/mcp/src/admin-mirror-store.test.ts",
+            "packages/mcp/src/admin-mirror-store.ts",
+            "packages/mcp/src/admin-mirror-tool-publishing.test.ts",
+            "packages/mcp/src/admin-mirror.test.ts",
+            "packages/mcp/src/admin-mirror.ts",
+            "packages/mcp/src/composition-root.ts",
+            "packages/mcp/src/server.ts"
+          ],
+          "qualification": "Existing named source/types/tests retained; see the scoped hosted evidence and limits below."
+        },
+        {
+          "sourceLines": [102, 107],
+          "sourceSha256": "38d609202de09ecaa29551beb88180ed21edfd16aab529a96a6696f4b22585a8",
+          "classification": "restates-code",
+          "concept": "No durable journal or restart history recovery is implemented",
+          "proseDisposition": "deleted",
+          "closed": true,
+          "owners": [
+            "packages/mcp/src/admin-mirror-store.test.ts",
+            "packages/mcp/src/admin-mirror-store.ts",
+            "packages/mcp/src/admin-mirror-tool-publishing.test.ts",
+            "packages/mcp/src/admin-mirror.test.ts",
+            "packages/mcp/src/admin-mirror.ts",
+            "packages/mcp/src/composition-root.ts",
+            "packages/mcp/src/server.ts"
+          ],
+          "qualification": "Existing named source/types/tests retained; see the scoped hosted evidence and limits below."
+        },
+        {
+          "sourceLines": [111, 111],
+          "sourceSha256": "3766a81a8923a873fea589b222ff03d1a80e6603952fa2bcaa66671f381380e1",
+          "classification": "restates-code",
+          "concept": "Last accepted incoming snapshot wins for each presentation lane",
+          "proseDisposition": "deleted",
+          "closed": true,
+          "owners": [
+            "packages/mcp/src/admin-mirror-store.test.ts",
+            "packages/mcp/src/admin-mirror-store.ts"
+          ],
+          "qualification": "Existing named source/types/tests retained; see the scoped hosted evidence and limits below."
+        },
+        {
+          "sourceLines": [113, 116],
+          "sourceSha256": "ea31a3c9bf3515b423179142c992128a3964fd80689f15e6c4f4d8b49ff9f42e",
+          "classification": "restates-code",
+          "concept": "Fresh publisher identities yield a multi-source warning",
+          "proseDisposition": "deleted",
+          "closed": true,
+          "owners": [
+            "packages/mcp/src/admin-mirror-store.test.ts",
+            "packages/mcp/src/admin-mirror-store.ts"
+          ],
+          "qualification": "Existing named source/types/tests retained; see the scoped hosted evidence and limits below."
+        },
+        {
+          "sourceLines": [113, 116],
+          "sourceSha256": "ea31a3c9bf3515b423179142c992128a3964fd80689f15e6c4f4d8b49ff9f42e",
+          "classification": "restates-code",
+          "concept": "Per-publisher sequence admission rejects stale snapshots without a distributed lock",
+          "proseDisposition": "deleted",
+          "closed": true,
+          "owners": [
+            "packages/mcp/src/admin-mirror-store.test.ts",
+            "packages/mcp/src/admin-mirror-store.ts"
+          ],
+          "qualification": "Existing named source/types/tests retained; see the scoped hosted evidence and limits below."
+        },
+        {
+          "sourceLines": [120, 120],
+          "sourceSha256": "212156e80a58d1370961c5edc89fbbdf7f94a5cbb1622ca667e2768b6fb8fe7d",
+          "classification": "irreducible-judgment",
+          "concept": "Demo mirror is not a durable Postgres contract",
+          "proseDisposition": "deleted",
+          "closed": true,
+          "qualification": "Unearned guidance/rationale retired under both frozen C bundle decisions; independent future obligations are neither delivered nor cancelled."
+        },
+        {
+          "sourceLines": [122, 126],
+          "sourceSha256": "d2ed99e72947dd94e29e11d04fdeaa097335733b4dbc1756330dbec9983defb1",
+          "classification": "irreducible-judgment",
+          "concept": "Optional current snapshots do not define a future persistence substrate",
+          "proseDisposition": "deleted",
+          "closed": true,
+          "qualification": "Unearned guidance/rationale retired under both frozen C bundle decisions; independent future obligations are neither delivered nor cancelled."
+        },
+        {
+          "sourceLines": [122, 126],
+          "sourceSha256": "d2ed99e72947dd94e29e11d04fdeaa097335733b4dbc1756330dbec9983defb1",
+          "classification": "irreducible-judgment",
+          "concept": "Future durable observability must be designed independently; no implementation credit",
+          "proseDisposition": "deleted",
+          "closed": true,
+          "qualification": "Unearned guidance/rationale retired under both frozen C bundle decisions; independent future obligations are neither delivered nor cancelled."
+        },
+        {
+          "sourceLines": [128, 129],
+          "sourceSha256": "12cb642d244d778cee4a7f5cea15c573c8e5f2dc1c71b062412cef067ccc0d51",
+          "classification": "irreducible-judgment",
+          "concept": "Presentation does not own canonical persistence or deterministic replay",
+          "proseDisposition": "deleted",
+          "closed": true,
+          "qualification": "Unearned guidance/rationale retired under both frozen C bundle decisions; independent future obligations are neither delivered nor cancelled."
+        },
+        {
+          "sourceLines": [133, 133],
+          "sourceSha256": "2cfd40fafabe48044a13612d2fb21cfd6a1350ecfa4f8254c6e29ec3e7086788",
+          "classification": "irreducible-judgment",
+          "concept": "Production infrastructure readiness is not established by this demo",
+          "proseDisposition": "deleted",
+          "closed": true,
+          "qualification": "Unearned guidance/rationale retired under both frozen C bundle decisions; independent future obligations are neither delivered nor cancelled."
+        },
+        {
+          "sourceLines": [135, 145],
+          "sourceSha256": "6e40aab436614298ee590d344e42e5dc25876ade274af6e08b620e5fad3bee0b",
+          "classification": "restates-code",
+          "concept": "Single-process in-memory retention and loss on restart",
+          "proseDisposition": "deleted",
+          "closed": true,
+          "owners": [
+            "packages/app/src/admin-mirror/AdminMirrorPage.tsx",
+            "packages/app/src/admin-mirror/admin-mirror-session-collection.ts",
+            "packages/mcp/src/admin-mirror-server.test.ts",
+            "packages/mcp/src/admin-mirror-server.ts",
+            "packages/mcp/src/admin-mirror-store.test.ts",
+            "packages/mcp/src/admin-mirror-store.ts",
+            "packages/mcp/src/admin-mirror.test.ts",
+            "packages/mcp/src/admin-mirror.ts",
+            "packages/mcp/src/composition-root.ts"
+          ],
+          "qualification": "Existing named source/types/tests retained; see the scoped hosted evidence and limits below."
+        },
+        {
+          "sourceLines": [135, 145],
+          "sourceSha256": "6e40aab436614298ee590d344e42e5dc25876ade274af6e08b620e5fad3bee0b",
+          "classification": "restates-code",
+          "concept": "Slow publisher coalesces to latest pending snapshot",
+          "proseDisposition": "deleted",
+          "closed": true,
+          "owners": [
+            "packages/app/src/admin-mirror/AdminMirrorPage.tsx",
+            "packages/app/src/admin-mirror/admin-mirror-session-collection.ts",
+            "packages/mcp/src/admin-mirror-server.test.ts",
+            "packages/mcp/src/admin-mirror-server.ts",
+            "packages/mcp/src/admin-mirror-store.test.ts",
+            "packages/mcp/src/admin-mirror-store.ts",
+            "packages/mcp/src/admin-mirror.test.ts",
+            "packages/mcp/src/admin-mirror.ts",
+            "packages/mcp/src/composition-root.ts"
+          ],
+          "qualification": "Existing named source/types/tests retained; see the scoped hosted evidence and limits below."
+        },
+        {
+          "sourceLines": [135, 145],
+          "sourceSha256": "6e40aab436614298ee590d344e42e5dc25876ade274af6e08b620e5fad3bee0b",
+          "classification": "restates-code",
+          "concept": "No implemented authentication, durable replay or coordinator election",
+          "proseDisposition": "deleted",
+          "closed": true,
+          "owners": [
+            "packages/app/src/admin-mirror/AdminMirrorPage.tsx",
+            "packages/app/src/admin-mirror/admin-mirror-session-collection.ts",
+            "packages/mcp/src/admin-mirror-server.test.ts",
+            "packages/mcp/src/admin-mirror-server.ts",
+            "packages/mcp/src/admin-mirror-store.test.ts",
+            "packages/mcp/src/admin-mirror-store.ts",
+            "packages/mcp/src/admin-mirror.test.ts",
+            "packages/mcp/src/admin-mirror.ts",
+            "packages/mcp/src/composition-root.ts"
+          ],
+          "qualification": "Existing named source/types/tests retained; see the scoped hosted evidence and limits below."
+        },
+        {
+          "sourceLines": [135, 145],
+          "sourceSha256": "6e40aab436614298ee590d344e42e5dc25876ade274af6e08b620e5fad3bee0b",
+          "classification": "restates-code",
+          "concept": "Loopback is the default host with explicit environment override",
+          "proseDisposition": "deleted",
+          "closed": true,
+          "owners": [
+            "packages/app/src/admin-mirror/AdminMirrorPage.tsx",
+            "packages/app/src/admin-mirror/admin-mirror-session-collection.ts",
+            "packages/mcp/src/admin-mirror-server.test.ts",
+            "packages/mcp/src/admin-mirror-server.ts",
+            "packages/mcp/src/admin-mirror-store.test.ts",
+            "packages/mcp/src/admin-mirror-store.ts",
+            "packages/mcp/src/admin-mirror.test.ts",
+            "packages/mcp/src/admin-mirror.ts",
+            "packages/mcp/src/composition-root.ts"
+          ],
+          "qualification": "Existing named source/types/tests retained; see the scoped hosted evidence and limits below."
+        },
+        {
+          "sourceLines": [135, 145],
+          "sourceSha256": "6e40aab436614298ee590d344e42e5dc25876ade274af6e08b620e5fad3bee0b",
+          "classification": "restates-code",
+          "concept": "UI observes projections and does not edit MCP state",
+          "proseDisposition": "deleted",
+          "closed": true,
+          "owners": [
+            "packages/app/src/admin-mirror/AdminMirrorPage.tsx",
+            "packages/app/src/admin-mirror/admin-mirror-session-collection.ts",
+            "packages/mcp/src/admin-mirror-server.test.ts",
+            "packages/mcp/src/admin-mirror-server.ts",
+            "packages/mcp/src/admin-mirror-store.test.ts",
+            "packages/mcp/src/admin-mirror-store.ts",
+            "packages/mcp/src/admin-mirror.test.ts",
+            "packages/mcp/src/admin-mirror.ts",
+            "packages/mcp/src/composition-root.ts"
+          ],
+          "qualification": "Existing named source/types/tests retained; see the scoped hosted evidence and limits below."
+        }
+      ],
+      "structuralRanges": [
+        [1, 1],
+        [3, 3],
+        [19, 19],
+        [44, 44],
+        [66, 66],
+        [87, 87],
+        [98, 98],
+        [109, 109],
+        [118, 118],
+        [131, 131]
+      ],
+      "withheldLocalUnitsUnqualified": []
+    }
+  ],
+  "currentBeforeBytes": 4895,
+  "afterBytes": 0,
+  "sourceLocationCoverage": "Every public base nonblank line located; any older withheld local hashes remain separately unqualified.",
+  "hostedEvidence": {
+    "head": "8b798d8eb469a3aa0c5c6d452fa194061e26c452",
+    "run": 47678008192,
+    "job": 146172328564,
+    "conclusion": "success",
+    "mirrorSuites": {
+      "admin-mirror.test.ts": 7,
+      "admin-mirror-server.test.ts": 7,
+      "admin-mirror-tool-publishing.test.ts": 3,
+      "admin-mirror-store.test.ts": 7
+    },
+    "package": "841 passed,112 files",
+    "sourceReuse": "Every named owner path is byte-identical from the hosted head to this candidate. No fresh local runtime test or network call.",
+    "limit": "24 relevant existing tests qualify their exercised behavior. Three observed tool families do not prove every future mutator; source shape is not universal security, distributed continuity or production readiness. The app source is inspected, not newly browser-tested."
+  },
+  "retention": {
+    "directOpenInFrozenA": false,
+    "decision": "Both frozen bundles select C; no individual-plan causal effect claimed.",
+    "future": "Postgres/journal/snapshot-recovery proposals receive no implementation credit or cancellation of independent accepted obligations."
+  },
+  "ordinaryGate": "No production/test/dependency/mandatory-stage change. Existing Markdown and migration-ledger checks qualify document removal; c170 CI remains separately awaited.",
+  "review": {
+    "raw": "No game-rule behavior or interpretation change.",
+    "domain": "Canonical MCP session state, derived mirror projection and presentation remain separate.",
+    "architecture": "Source schema differs from historical prose; actual correlated union is canonical. Best-effort producer, cache/stream owner and read-only UI remain distinct.",
+    "quality": "No duplicate type, fixture, gate or runtime adapter added."
+  }
+}
