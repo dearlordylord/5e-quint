@@ -13,6 +13,7 @@ import type {
 } from "../../battle-state-execution.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-marked-damage-rider
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.MARKED_DAMAGE_RIDER_TRANSFER
+// KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.OUTCOME_TRIGGER
 //
 // The markedDamageRider Spell Procedure Profile: Bonus Action Concentration
 // spells that mark one creature, add damage when the caster hits the marked

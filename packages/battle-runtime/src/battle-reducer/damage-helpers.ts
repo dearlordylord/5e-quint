@@ -4,6 +4,7 @@ import {
   type AttackTargetKind,
 } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.MARKED_CREATURE_DISCLOSURE
+// KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.OUTCOME_TRIGGER
 // UNIT-PROFILE-COVERAGE: runtime-owner table-caller.marked-creature-defenses
 // RAW-COVERAGE: runtime-owner RAW-STAT-BLOCK-DAMAGE-PROCEDURE-001
 // UNIT-PROFILE-COVERAGE: runtime-owner stat-block.attack-procedure

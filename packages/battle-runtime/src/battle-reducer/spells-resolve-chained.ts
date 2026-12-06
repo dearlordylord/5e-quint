@@ -737,7 +737,7 @@ export function resolveChainedSpellAttackDamageAct(input: {
         attackOutcomeFacts: spellAttackOutcomeFacts(
           replayState,
           input.actorId,
-          spellAttackKindForRedirect(input.invocation.attackKind),
+          input.invocation.attackKind,
         ),
         damageTypes: [selectedDamageType],
         continuation: spellReplayContinuation(input.input),

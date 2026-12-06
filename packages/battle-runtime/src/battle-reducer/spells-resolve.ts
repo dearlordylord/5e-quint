@@ -3129,7 +3129,7 @@ function resolveSpellActInternal(
           attackOutcomeFacts: spellAttackOutcomeFacts(
             attackRolledStateBeforeHitContinuations,
             subject.actorId,
-            spellAttackKindForRedirect(invocationForResolution.attackKind),
+            invocationForResolution.attackKind,
           ),
           damageTypes: [
             ...new Set([

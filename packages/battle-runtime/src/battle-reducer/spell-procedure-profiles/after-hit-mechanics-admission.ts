@@ -1,3 +1,4 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.OUTCOME_TRIGGER
 import { PositiveInteger, type ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import {
   spellDurationEndingPath,
@@ -108,9 +109,21 @@ export const MELEE_WEAPON_OR_UNARMED_STRIKE = [
   { attackSource: "unarmedStrike" },
 ] as const satisfies ReadonlyNonEmptyArray<AttackOutcomeFacets>;
 
-/** "a weapon", the attacks Ensnaring Strike is cast after hitting with. */
-export const WEAPON = [
-  { attackSource: "weapon" },
+/**
+ * "a creature with a Melee weapon or an Unarmed Strike", the attacks Shining
+ * Smite is cast after hitting with.
+ */
+export const MELEE_WEAPON_OR_UNARMED_STRIKE_ON_A_CREATURE = [
+  { attackSource: "weapon", weaponUsage: "melee", target: "creature" },
+  { attackSource: "unarmedStrike", target: "creature" },
+] as const satisfies ReadonlyNonEmptyArray<AttackOutcomeFacets>;
+
+/**
+ * "a creature with a weapon", the attacks Ensnaring Strike is cast after
+ * hitting with.
+ */
+export const WEAPON_ON_A_CREATURE = [
+  { attackSource: "weapon", target: "creature" },
 ] as const satisfies ReadonlyNonEmptyArray<AttackOutcomeFacets>;
 
 /**

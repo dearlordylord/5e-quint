@@ -18,7 +18,7 @@ import {
   stateForSubjectContinuation,
 } from "./subject-continuation-phase.ts";
 import type { BoundSupportedAttackActionOption } from "../battle-action-options.ts";
-// KERNEL-COVERAGE: runtime-owner BATTLE.REACTION.OFFER_DECLINE_RESUME
+// KERNEL-COVERAGE: runtime-owner BATTLE.REACTION.OFFER_DECLINE_RESUME BATTLE.ATTACK.OUTCOME_TRIGGER
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
 
 import {

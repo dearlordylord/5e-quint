@@ -17,7 +17,13 @@ import {
   SPELL_CAST_REACTION_FACTS_HOLE_ID,
 } from "./battle-reducer/battle-runtime-protocol.ts";
 import { attackActionOptionsForActor } from "./battle-reducer/attack-damage-apply.ts";
+import { activeSpellWeaponDamageRiders } from "./battle-reducer/damage-helpers.ts";
+import {
+  ATTACK_ACTION_GRANT,
+  CREATURE_ATTACK_TARGET,
+} from "./battle-reducer/statblock-attacks.ts";
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.WEAPON_HOSTED_ATTACK_AND_RIDERS
+// KERNEL-COVERAGE: parity-witness BATTLE.ATTACK.OUTCOME_TRIGGER
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SRDINV84H shillelagh
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SRDINV31A divine_favor
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L12G-FOLLOWUP-MAGIC-WEAPON-ITEM-RUNTIME magic_weapon
@@ -801,6 +807,68 @@ describe("SRDINV31A deterministic weapon damage rider Spell Unit admission", () 
         }),
       ).tag,
     ).toBe("admitted");
+  });
+
+  test("a weapon damage rider adds its damage only to a hit its trigger fires for", () => {
+    const divineFavor = spellRecord(divineFavorUnitId);
+    const [rider] =
+      divineFavor.mechanics.family === "ongoing_effect"
+        ? divineFavor.mechanics.operations
+        : [];
+    if (rider === undefined) {
+      throw new Error("Expected Divine Favor's weapon damage rider operation.");
+    }
+    const rangedWeaponsOnly = decodeSpellRecordForTest({
+      ...divineFavor,
+      mechanics: {
+        ...divineFavor.mechanics,
+        operations: [
+          {
+            ...rider,
+            trigger: {
+              kind: "attack_outcome",
+              on: "attack_hit",
+              filter: {
+                anyOf: [{ attackSource: "weapon", attackRange: "ranged" }],
+              },
+            },
+          },
+        ],
+      },
+    });
+    const ridersOnALongswordHit = (spell: typeof divineFavor) => {
+      const session = spellBattle({
+        preparedSpells: [spell],
+        attack: zeroAbilityWeaponAttack("weapon_longsword"),
+      });
+      const cast = resolveBattleSubject({
+        state: session.state,
+        subject: bonusSpellAct({ session, spellId: divineFavorUnitId }).subject,
+        fills: [],
+      });
+      if (cast.tag !== "resolved") {
+        throw new Error("Expected the weapon damage rider cast to resolve.");
+      }
+      const longsword = attackActionOptionsForActor(
+        cast.state,
+        spellCasterId,
+      ).find((attack) => attack.kind === "weapon");
+      if (longsword === undefined) {
+        throw new Error("Expected the caster's Longsword attack.");
+      }
+      return activeSpellWeaponDamageRiders(
+        cast.state,
+        spellCasterId,
+        longsword,
+        CREATURE_ATTACK_TARGET,
+        ATTACK_ACTION_GRANT,
+      );
+    };
+
+    expect(ridersOnALongswordHit(divineFavor)).toMatchObject([
+      { kind: "spellWeaponDamageRider" },
+    ]);
+    expect(ridersOnALongswordHit(rangedWeaponsOnly)).toEqual([]);
   });
 
   test("divine_favor recast replaces and refreshes the same weapon damage rider", () => {

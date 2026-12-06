@@ -4,20 +4,17 @@ import {
   ATTACK_GRANTS,
   ATTACK_OUTCOME_EVENTS,
   ATTACK_RANGES,
-  ATTACK_ROLL_ABILITIES,
   ATTACK_TARGET_KINDS,
   ATTACK_TURNS,
   ATTACK_WEAPON_CATEGORIES,
   ATTACK_WEAPON_MASTERIES,
   ATTACK_WEAPON_PROPERTIES,
   ATTACK_WEAPON_USAGES,
-  type AttackOutcomeFacts,
   type AttackOutcomeTrigger,
 } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 
-// Codecs for Attack Outcome Triggers and the facts of one attack they read,
-// shared by unit-feature and spell procedure executions and by the battle's
-// attack-hit Reaction window.
+// The codec of an Attack Outcome Trigger, shared by unit-feature and spell
+// procedure executions.
 
 const commonAttackOutcomeFacetFields = {
   attackRange: Schema.optionalKey(Schema.Literals(ATTACK_RANGES)),
@@ -28,9 +25,9 @@ const commonAttackOutcomeFacetFields = {
 };
 
 // Named exact interfaces keep the declarations of every codec that carries a
-// trigger or an attack's facts as references, instead of copies of their
-// fields. (Opaque codecs would do the same, but the continuation codec would
-// then need each one exported from the package.)
+// trigger as references, instead of copies of their fields. (Opaque codecs
+// would do the same, but the continuation codec would then need each one
+// exported from the package.)
 
 const WeaponAttackOutcomeFacetFields = {
   ...commonAttackOutcomeFacetFields,
@@ -88,52 +85,3 @@ export const AttackOutcomeTriggerExecutionSchema: Schema.Struct<AttackOutcomeTri
   Schema.Struct(
     AttackOutcomeTriggerExecutionFields,
   ) satisfies Schema.Schema<AttackOutcomeTrigger>;
-
-const commonAttackOutcomeFactFields = {
-  attackRange: Schema.Literals(ATTACK_RANGES),
-  target: Schema.Literals(ATTACK_TARGET_KINDS),
-  attackAbility: Schema.Literals(ATTACK_ROLL_ABILITIES),
-  turn: Schema.Literals(ATTACK_TURNS),
-  grantedBy: Schema.Literals(ATTACK_GRANTS),
-};
-
-const WeaponAttackOutcomeFactFields = {
-  ...commonAttackOutcomeFactFields,
-  attackSource: Schema.Literal("weapon"),
-  weapon: Schema.Struct({
-    category: Schema.Literals(ATTACK_WEAPON_CATEGORIES),
-    usage: Schema.Literals(ATTACK_WEAPON_USAGES),
-    properties: Schema.Array(Schema.Literals(ATTACK_WEAPON_PROPERTIES)),
-  }),
-  weaponMastery: Schema.Literals(ATTACK_WEAPON_MASTERIES),
-} as const;
-
-/** The fields of the facts of an attack made with a weapon. */
-export interface WeaponAttackOutcomeFactFieldSchemas extends Readonly<
-  typeof WeaponAttackOutcomeFactFields
-> {}
-
-const WeaponlessAttackOutcomeFactFields = {
-  ...commonAttackOutcomeFactFields,
-  attackSource: Schema.Literals([
-    "unarmedStrike",
-    "statBlockAttack",
-    "spellAttack",
-  ]),
-} as const;
-
-/** The fields of the facts of an attack made with no weapon. */
-export interface WeaponlessAttackOutcomeFactFieldSchemas extends Readonly<
-  typeof WeaponlessAttackOutcomeFactFields
-> {}
-
-const WeaponAttackOutcomeFactsSchema: Schema.Struct<WeaponAttackOutcomeFactFieldSchemas> =
-  Schema.Struct(WeaponAttackOutcomeFactFields);
-const WeaponlessAttackOutcomeFactsSchema: Schema.Struct<WeaponlessAttackOutcomeFactFieldSchemas> =
-  Schema.Struct(WeaponlessAttackOutcomeFactFields);
-
-/** The facts of one attack that a trigger's filter reads. */
-export const AttackOutcomeFactsSchema = Schema.Union([
-  WeaponAttackOutcomeFactsSchema,
-  WeaponlessAttackOutcomeFactsSchema,
-]) satisfies Schema.Schema<AttackOutcomeFacts>;

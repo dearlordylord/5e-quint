@@ -1,3 +1,4 @@
+// KERNEL-COVERAGE: parity-witness BATTLE.ATTACK.OUTCOME_TRIGGER
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-marked-damage-rider
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
 import type { SpellRecord } from "@dnd/surface/surface/types";

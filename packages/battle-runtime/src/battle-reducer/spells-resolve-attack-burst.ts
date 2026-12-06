@@ -648,7 +648,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
         attackOutcomeFacts: spellAttackOutcomeFacts(
           attackResolvedState,
           input.actorId,
-          spellAttackKindForRedirect(input.invocation.attackKind),
+          input.invocation.attackKind,
         ),
         damageTypes: [
           ...new Set([

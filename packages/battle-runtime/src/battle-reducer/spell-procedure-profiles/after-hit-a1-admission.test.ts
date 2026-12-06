@@ -1,3 +1,4 @@
+// KERNEL-COVERAGE: parity-witness BATTLE.ATTACK.OUTCOME_TRIGGER
 import { describe, expect, test } from "vitest";
 import { PositiveInteger, spellSlotLevel } from "@dnd/shared/types";
 import type { SpellRecord } from "@dnd/surface/surface/types";
@@ -254,6 +255,18 @@ describe("SR-04G-A1 static spell procedure admission", () => {
       ...anyHit,
       filter: { anyOf: [{ attackSource: "unarmed_strike" }] },
     } as const;
+    const weaponHitOnACreature = {
+      ...anyHit,
+      filter: { anyOf: [{ attackSource: "weapon", target: "creature" }] },
+    } as const;
+    const meleeWeaponHitOnACreature = {
+      ...anyHit,
+      filter: {
+        anyOf: [
+          { attackSource: "weapon", weaponUsage: "melee", target: "creature" },
+        ],
+      },
+    } as const;
     const cases = [
       {
         profile: afterHitDamageProfile,
@@ -270,14 +283,14 @@ describe("SR-04G-A1 static spell procedure admission", () => {
       {
         profile: afterHitDamageAndIlluminationProfile,
         spell: "shining_smite",
-        broader: [anyHit, anyWeaponHit],
-        narrower: [meleeWeaponHit],
+        broader: [anyHit, anyWeaponHit, meleeWeaponHit],
+        narrower: [meleeWeaponHitOnACreature],
       },
       {
         profile: afterHitSaveGatedConditionProfile,
         spell: "ensnaring_strike",
-        broader: [anyHit, unarmedStrikeHit],
-        narrower: [anyWeaponHit, meleeWeaponHit],
+        broader: [anyHit, unarmedStrikeHit, anyWeaponHit],
+        narrower: [weaponHitOnACreature, meleeWeaponHitOnACreature],
       },
     ] as const;
     for (const { profile, spell, broader, narrower } of cases) {

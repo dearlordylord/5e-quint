@@ -504,7 +504,7 @@ function openSpellAttackSequencePartHitWindow(input: {
       attackOutcomeFacts: spellAttackOutcomeFacts(
         attackRolledState,
         part.actorId,
-        spellAttackKindForRedirect(part.invocation.attackKind),
+        part.invocation.attackKind,
       ),
       damageTypes: [
         ...new Set([

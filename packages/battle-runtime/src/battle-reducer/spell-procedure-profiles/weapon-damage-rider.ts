@@ -12,6 +12,7 @@ import { maybeOpenConfiguredSpellCastReactionWindow } from "../spell-active-effe
 import type { BattleSpellExecutionSource } from "../../battle-state-execution.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-weapon-damage-rider
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.WEAPON_HOSTED_ATTACK_AND_RIDERS
+// KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.OUTCOME_TRIGGER
 //
 // The weaponDamageRider Spell Procedure Profile: a self-targeted Bonus Action
 // spell that installs a timed Attack Damage Rider on the caster's weapon hits.

@@ -37,7 +37,6 @@ import {
   type AttackMadeWith,
   type AttackOutcomeFacts,
   type AttackOutcomeTrigger,
-  type AttackRange,
   type AttackTargetKind,
 } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import {
@@ -75,6 +74,8 @@ import {
 } from "../battle-state-execution.ts";
 import { type AttackDamageDieFloorChoiceFill } from "./attack-damage-die-floor-choice.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
+import { spellAttackRange } from "../procedure-execution/spell-attack-kind.ts";
+import type { SpellAttackKind } from "../active-effect/execution-vocabulary.ts";
 import {
   isCharacterBattleCreatureState,
   ongoingFeatureProfileForSourceKey,
@@ -238,12 +239,12 @@ export function attackOutcomeFactsForAttack(
 export function spellAttackOutcomeFacts(
   state: BattleState,
   attackerId: CombatantId,
-  attackRange: AttackRange,
-): AttackOutcomeFacts {
+  attackKind: SpellAttackKind,
+): Extract<AttackOutcomeFacts, { readonly attackSource: "spellAttack" }> {
   return {
     attackSource: "spellAttack",
     grantedBy: "spell",
-    attackRange,
+    attackRange: spellAttackRange(attackKind),
     target: CREATURE_ATTACK_TARGET,
     attackAbility: "spellcasting",
     turn: attackTurn(state, attackerId),

@@ -116,7 +116,7 @@ import {
   afterHitSingleOperationCountIssues,
   afterHitSingleTargetAttachmentIssue,
   afterHitTriggerFiringOnlyFor,
-  WEAPON,
+  WEAPON_ON_A_CREATURE,
   oneMinuteConcentrationAfterHitIssues,
   type AfterHitMechanicsIssue,
 } from "./after-hit-mechanics-admission.ts";
@@ -280,7 +280,7 @@ function afterHitSaveGatedConditionCandidate(
   if (source.mechanics.family !== "ongoing_effect") return undefined;
   const trigger = afterHitTriggerFiringOnlyFor(
     source.mechanics.castingTime,
-    WEAPON,
+    WEAPON_ON_A_CREATURE,
   );
   if (trigger === undefined) return undefined;
   const initialPhase = source.mechanics.initialPhase;

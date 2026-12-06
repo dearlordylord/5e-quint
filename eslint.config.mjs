@@ -116,7 +116,7 @@ export default [
         "error",
         {
           allowWithName:
-            "^(Weapon|UnarmedStrike|Weaponless)?AttackOutcome(Facet|Fact|TriggerExecution)FieldSchemas$",
+            "^(Weapon|UnarmedStrike)?AttackOutcome(Facet|TriggerExecution)FieldSchemas$",
         },
       ],
     },

@@ -103,7 +103,7 @@ import {
   afterHitSemanticOperationIssues,
   afterHitSingleTargetAttachmentIssue,
   afterHitTriggerFiringOnlyFor,
-  MELEE_WEAPON_OR_UNARMED_STRIKE,
+  MELEE_WEAPON_OR_UNARMED_STRIKE_ON_A_CREATURE,
   oneMinuteConcentrationAfterHitIssues,
   type AfterHitMechanicsIssue,
 } from "./after-hit-mechanics-admission.ts";
@@ -284,7 +284,7 @@ function afterHitIlluminationCandidate(
   if (source.mechanics.family !== "ongoing_effect") return undefined;
   const trigger = afterHitTriggerFiringOnlyFor(
     source.mechanics.castingTime,
-    MELEE_WEAPON_OR_UNARMED_STRIKE,
+    MELEE_WEAPON_OR_UNARMED_STRIKE_ON_A_CREATURE,
   );
   if (trigger === undefined) return undefined;
   const initialPhase = source.mechanics.initialPhase;
