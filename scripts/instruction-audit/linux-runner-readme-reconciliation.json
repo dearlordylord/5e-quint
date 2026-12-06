@@ -168,7 +168,8 @@
           "sourceLines": [69, 70],
           "classification": "mechanically-enforceable",
           "concept": "Require demonstrated remediation before retrying unchanged after resource failure",
-          "dispositionRef": "unqualified-retry-policy"
+          "dispositionRef": "unqualified-retry-policy",
+          "sourceSha256": "ce4fe53b7c7da6a74c9db600f1a83203e9a588c10fb53d2d7b51ff9a591dc522"
         }
       ]
     }

@@ -196,9 +196,10 @@
   "cost": {
     "newStage": false,
     "newDependency": false,
-    "ordinaryGate": "Existing check:instruction-audit:self-test glob gains five cases. Focused run174.03ms total, unpaired; no final combined regression/speedup claim.",
+    "ordinaryGate": "Existing check:instruction-audit:self-test gains five cases; no new mandatory stage or dependency.",
     "api": "One map plus child listing; blocker reads only for open unassigned children. Sequential reads,30-second subprocess timeouts and16MiB per-response bound. No write calls.",
-    "admission": "Original goal explicitly requires executable conversion; manual frontier recipe had no repository command/check. Mutation controls prove assigned/open-blocked/order/pagination regressions are detected."
+    "admission": "Original goal explicitly requires executable conversion; manual frontier recipe had no repository command/check. Mutation controls prove assigned/open-blocked/order/pagination regressions are detected.",
+    "measurement": "Five preregistered alternating pairs plus one warmup/condition on same Node test body:55→60tests, all pass. Median paired wall+155.32ms with overlapping ranges/sign disagreement; CPU+127.04ms(all5positive). See wayfinder-check-cost-samples.json; no whole-CI/final-combined claim."
   },
   "review": {
     "raw": "No D&D rule, RAW interpretation or authored content change.",

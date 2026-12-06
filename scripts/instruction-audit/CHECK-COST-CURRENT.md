@@ -150,3 +150,20 @@ critical-path or memory impact. No new mandatory stage or dependency was added.
 The citation-check wall ranges overlap (before 71.22–251.04 ms; after
 120.79–264.62 ms). The median difference is descriptive; this small shared-host
 sample does not establish a stable 138% regression or its cause.
+
+The Wayfinder frontier adds five cases to the existing Node audit/passage suite
+(55→60 tests), with no new stage or dependency. A [committed preregistration](wayfinder-check-cost-contract.json)
+fixes one warmup per condition and five alternating pairs on the same tree.
+All ten samples and both warmups pass their expected work counts. The batch
+finished in 29.97 s under the existing broad lock; no remote API calls occurred.
+
+Wall medians were 2.046→1.795 s, but the median paired delta was **+155.32ms**
+(pairs ranged −250.76 to +334.46 ms). These disagree in sign and ranges overlap;
+there is no reliable speedup or slowdown conclusion. Child CPU had a median
+paired increase of **127.04ms**, positive in all five pairs (59.19–482.38ms).
+CPU aggregate medians were 4.655→4.715 s. This isolates added work for the five
+cases, including a synthetic paginated CLI probe; it does not measure pnpm
+startup, the whole PR, CI critical-path time or peak memory. Shared host load
+and filesystem caches remain uncontrolled. Do not sum these values with older
+medians. [Raw samples/method](wayfinder-check-cost-samples.json) and the
+[exact measurement runner](measure-wayfinder-cost.py) retain the evidence.

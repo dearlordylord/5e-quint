@@ -518,12 +518,18 @@ The broader Unit report source pass remains open.
 
 The [Linux runner README reconciliation](linux-runner-readme-reconciliation.json)
 removes duplicate command/isolation/lifecycle narrative. Existing portable
-controls passed21tests, including comparison against actual Linux lock filenames.
+controls passed 21 tests, including comparison against actual Linux lock filenames.
 The unique no-unchanged-retry caller policy remains retained and unqualified;
 this source pass stays pending. Full macOS/Docker integration was not rerun.
 
 The [GitHub frontier conversion](issue-tracker-reconciliation.json) replaces
 the native relationship/label/frontier recipe with `pnpm wayfinder:frontier`.
 Five tests and four rejected mutants cover assignment, all blockers, native order
-and pagination. A live read returned475 for map467; no task was claimed or changed.
+and pagination. A live read returned 475 for map 467; no task was claimed or changed.
 The broader tracker mutation/claim/resolution protocol remains open and retained.
+
+[Wayfinder incremental check cost](wayfinder-check-cost-samples.json) has five
+registered alternating pairs and two warmups, all 55/60 test work counts passing.
+Median paired CPU adds 127 ms; wall adds 155 ms with overlapping ranges and opposite
+aggregate-median sign, so no reliable wall-time change is established. This
+same-tree Node-body comparison excludes pnpm and final whole-CI qualification.
