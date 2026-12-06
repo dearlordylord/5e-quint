@@ -154,6 +154,7 @@ import {
 import {
   attackHitAfterDamage,
   attackHitUsesAfterDamageWork,
+  HIT_ORDER_WITHOUT_REACTION_WINDOWS,
   resolveAttackHitUses,
 } from "./attack-hit-uses.ts";
 import { resolveWeaponMasteryGraze } from "./weapon-mastery-graze.ts";
@@ -1203,6 +1204,9 @@ function reactionAttackHitUses(input: ReactionAttackDamagePathInput):
     followUpAttacks: [],
     damageRiders: input.eligibleDamageRiders,
     weaponDamageDiceRollChoices: input.eligibleDamageDiceChoiceUnitIds,
+    // A Reaction attack's procedure opens no Reaction window at a step of its
+    // hit's order yet.
+    order: HIT_ORDER_WITHOUT_REACTION_WINDOWS,
   });
   if (hitUses.tag === "invalid") {
     return {

@@ -27,18 +27,23 @@ import { invalidResult } from "./result-helpers.ts";
 import { stunningStrikeHitUseEntry } from "./stunning-strike.ts";
 import {
   followUpAttackEntry,
+  NO_REACTION_WINDOWS,
   offeredTriggeredUse,
   resolveTriggeredUsesAtPoint,
   resolveTriggeredUsesAtPointWithDamageUses,
   resolveTriggeredUsesBeforeAttackDamage,
+  resolveTriggeredUsesBeforeAttackDamageAfterUse,
   triggeredUsesAfterAttackDamageFromOrder,
   type EarlierTriggeredUses,
   type OfferedFollowUpAttack,
   type OfferedTriggeredUse,
   type TriggeredUseBodyEntry,
-  type TriggeredUseBodyResult,
   type TriggeredUseEntry,
+  type TriggeredUseQuestion,
+  type TriggeredUseReactionWindow,
+  type TriggeredUseReactionWindows,
   type TriggeredUsesAfterAttackDamage,
+  type TriggeredUsesRunResult,
 } from "./triggered-use-stage.ts";
 import {
   weaponMasteryDamageDealtUseOffered,
@@ -58,6 +63,30 @@ export type AttackHitUsesInput = WeaponMasteryUseInput & {
   readonly attackAction: boolean;
   /** The follow-up attacks the hit offers (Cleave's, Horde Breaker's). */
   readonly followUpAttacks: readonly OfferedFollowUpAttack[];
+};
+
+/**
+ * Where a hit's order runs from, and what a step of it that sets off a
+ * Reaction trigger does: from the start, or from right after the use whose
+ * step opened a Reaction window, once that window has closed (with what the
+ * uses up to it did).
+ */
+export type AttackHitOrder<Window extends TriggeredUseReactionWindow> = {
+  readonly resumedAfter: {
+    readonly useRef: BattleProcedureExecutionRef;
+    readonly earlier: EarlierTriggeredUses;
+  } | null;
+  readonly reactionWindows: TriggeredUseReactionWindows<Window>;
+};
+
+/**
+ * The hit's order of an attack whose procedure opens no Reaction window at a
+ * step of it (a Reaction attack's, a follow-up attack's): it runs from the
+ * start, and a step's Reaction trigger opens no window.
+ */
+export const HIT_ORDER_WITHOUT_REACTION_WINDOWS: AttackHitOrder<never> = {
+  resumedAfter: null,
+  reactionWindows: NO_REACTION_WINDOWS,
 };
 
 /**
@@ -162,14 +191,18 @@ function attackDamageUsesTaken(
  * damage is dealt. On a miss nothing is offered, so an order, decision or
  * follow-up for this point is invalid.
  */
-export function resolveAttackHitUses(
-  input: AttackHitUsesInput & AttackHitDamageUseOffers,
+export function resolveAttackHitUses<
+  Window extends TriggeredUseReactionWindow = never,
+>(
+  input: AttackHitUsesInput &
+    AttackHitDamageUseOffers & { readonly order: AttackHitOrder<Window> },
 ):
-  | (Extract<TriggeredUseBodyResult, { readonly tag: "ok" }> &
+  | (Extract<TriggeredUsesRunResult, { readonly tag: "ok" }> &
       AttackHitDamageUsesTaken & {
         readonly afterDamage: TriggeredUsesAfterAttackDamage;
       })
-  | Exclude<TriggeredUseBodyResult, { readonly tag: "ok" }> {
+  | TriggeredUseQuestion
+  | Window {
   const point = attackHitPoint(input.attackRollHoleId);
   if (!input.hit) {
     const missed = resolveTriggeredUsesAtPoint({
@@ -192,7 +225,7 @@ export function resolveAttackHitUses(
         }
       : missed;
   }
-  const result = resolveTriggeredUsesBeforeAttackDamage({
+  const stage = {
     state: input.state,
     fills: input.fills,
     point,
@@ -202,7 +235,17 @@ export function resolveAttackHitUses(
       input.attacker.combatantId,
       input.target.combatantId,
     ),
-  });
+    reactionWindows: input.order.reactionWindows,
+  };
+  const resumedAfter = input.order.resumedAfter;
+  const result =
+    resumedAfter === null
+      ? resolveTriggeredUsesBeforeAttackDamage(stage)
+      : resolveTriggeredUsesBeforeAttackDamageAfterUse(
+          stage,
+          resumedAfter.earlier,
+          resumedAfter.useRef,
+        );
   if (result.tag !== "ok") return result;
   const { chosenDamageUses, ...uses } = result;
   const taken = attackDamageUsesTaken(input, chosenDamageUses);
@@ -384,7 +427,7 @@ export function resolveAnyAttackHitUses(
     readonly attackRollHoleId: BattleHoleId;
     readonly hit: boolean;
   },
-): TriggeredUseBodyResult {
+): TriggeredUsesRunResult {
   const point = {
     attackRollHoleId: input.attackRollHoleId,
     outcome: "attackHit",
@@ -458,7 +501,7 @@ type SubjectAttackHitUseQuestion = {
 /** A hit point's question or invalid fill, as the subject's result. */
 function subjectAttackHitUseQuestion(
   input: SubjectAttackHitUseInput,
-  uses: Exclude<TriggeredUseBodyResult, { readonly tag: "ok" }>,
+  uses: TriggeredUseQuestion,
 ): SubjectAttackHitUseQuestion {
   return uses.tag === "invalid"
     ? {

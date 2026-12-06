@@ -1055,15 +1055,59 @@ export type BattleAttackHitUsesAfterDamage = BattleAttackHitAfterDamage & {
 };
 
 /**
- * Where a weapon attack's hit's order resumes: right after the damage, or
- * after a follow-up attack ordered after it, once that attack has been made.
+ * Where a weapon attack's hit's order resumes: right after the damage, right
+ * after a use whose step opened a Reaction window (ASSUMPTIONS.md A90), or
+ * after a follow-up attack ordered after the damage, once that attack has
+ * been made.
  */
 export type BattleHitOrderResumePoint =
   | { readonly kind: "attackDamage" }
   | {
+      readonly kind: "triggeredUse";
+      readonly useRef: BattleProcedureExecutionRef;
+    }
+  | {
       readonly kind: "followUpAttack";
       readonly useRef: BattleProcedureExecutionRef;
     };
+
+/**
+ * A weapon attack's hit as its attack roll settled it, read once from the
+ * battle when the roll is resolved. Each step of the hit's order acts on the
+ * battle (a Stunned target, a spent use, an effect on the next attack roll),
+ * so once the order has begun the hit is read from here, not from the battle
+ * again.
+ */
+export type BattleAttackHitRecord = {
+  readonly attackRoll: BattleAttackRollResult;
+  readonly criticalHit: boolean;
+  /** Where the attacker was hidden before the attack revealed it. */
+  readonly hiddenBeforeAttack: BattleHiddenState | null;
+  /** The damage riders the hit offers, each that just happens and each its owner can deal. */
+  readonly damageRiders: readonly AttackDamageRider[];
+  readonly weaponDamageDiceRollChoices: readonly BattleProcedureExecutionRef[];
+  readonly damageDieFloorChoices: readonly BattleProcedureExecutionRef[];
+  readonly spellWeaponDamageRiders: readonly SpellAttackDamageComponent[];
+  readonly spellMarkedDamageRiders: readonly SpellMarkedDamageRider[];
+};
+
+/**
+ * How far a weapon attack's hit's order had gone before the damage when a
+ * step of it opened a Reaction window: the replay once the window closes
+ * takes the hit from `hit`, keeps what the steps before did, and goes on with
+ * the step after `resumeAfter`.
+ */
+export type BattleAttackHitOrderProgress = {
+  readonly hit: BattleAttackHitRecord;
+  readonly resumeAfter: Extract<
+    BattleHitOrderResumePoint,
+    { readonly kind: "triggeredUse" }
+  >;
+  /** The pushes of the steps already taken. */
+  readonly shovePushes: readonly BattleShovePushOutcome[];
+  /** The creatures the steps already taken moved or pushed. */
+  readonly relocatedCreatureIds: readonly CombatantId[];
+};
 
 /** Progress already applied to the retained BattleState before a spell attack hit window. */
 export type BattleSpellAttackSequenceProgress = {
@@ -1089,6 +1133,7 @@ export type BattleInterruptedProcedure = BattleAcceptedSubjectReplayEvidence &
         readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: BattleSpatialMeleeSpellAttackProxyCommitCheckpoint;
         readonly siphoningSpellCastCommitCheckpoint?: BattleSiphoningSpellCastCommitCheckpoint;
         readonly spellAttackSequenceProgress?: BattleSpellAttackSequenceProgress;
+        readonly attackHitOrderProgress?: BattleAttackHitOrderProgress;
       }
     | {
         readonly kind: "replay";
@@ -1102,6 +1147,7 @@ export type BattleInterruptedProcedure = BattleAcceptedSubjectReplayEvidence &
         readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: never;
         readonly siphoningSpellCastCommitCheckpoint?: never;
         readonly spellAttackSequenceProgress?: never;
+        readonly attackHitOrderProgress?: never;
       }
     | {
         readonly kind: "replay";
@@ -1118,6 +1164,7 @@ export type BattleInterruptedProcedure = BattleAcceptedSubjectReplayEvidence &
         readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: never;
         readonly siphoningSpellCastCommitCheckpoint?: never;
         readonly spellAttackSequenceProgress?: never;
+        readonly attackHitOrderProgress?: never;
       }
     | {
         readonly kind: "resolved";
@@ -9200,6 +9247,7 @@ export type BattleInterruptRouteOptions =
       readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: never;
       readonly siphoningSpellCastCommitCheckpoint?: never;
       readonly spellAttackSequenceProgress?: never;
+      readonly attackHitOrderProgress?: never;
     }
   | (BattleHandledInterruptRouteProjection & {
       readonly replayingInterruptedProcedure: true;
@@ -9210,6 +9258,7 @@ export type BattleInterruptRouteOptions =
       readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: BattleSpatialMeleeSpellAttackProxyCommitCheckpoint;
       readonly siphoningSpellCastCommitCheckpoint?: BattleSiphoningSpellCastCommitCheckpoint;
       readonly spellAttackSequenceProgress?: BattleSpellAttackSequenceProgress;
+      readonly attackHitOrderProgress?: BattleAttackHitOrderProgress;
     });
 export type BattleInterruptConsumerOptions =
   | {
@@ -9221,6 +9270,7 @@ export type BattleInterruptConsumerOptions =
       readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: never;
       readonly siphoningSpellCastCommitCheckpoint?: never;
       readonly spellAttackSequenceProgress?: never;
+      readonly attackHitOrderProgress?: never;
     }
   | {
       readonly replayingInterruptedProcedure: true;
@@ -9231,6 +9281,7 @@ export type BattleInterruptConsumerOptions =
       readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: BattleSpatialMeleeSpellAttackProxyCommitCheckpoint;
       readonly siphoningSpellCastCommitCheckpoint?: BattleSiphoningSpellCastCommitCheckpoint;
       readonly spellAttackSequenceProgress?: BattleSpellAttackSequenceProgress;
+      readonly attackHitOrderProgress?: BattleAttackHitOrderProgress;
     };
 export type AttackBattleResolutionInput = BattleResolutionInputForSubject<
   Extract<BattleSubject, { readonly tag: "action"; readonly action: "attack" }>

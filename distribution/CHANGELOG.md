@@ -2,6 +2,20 @@
 
 ## 0.2.0 — unreleased
 
+- A creature failing the saving throw of a use at a weapon attack's hit
+  (Stunning Strike, Topple, Open Hand Technique, Punch and Grab's grapple) now
+  opens a `saveFailed` Reaction window right after that use, so a spell
+  Readied for a failed save can be released there (ASSUMPTIONS.md A90).
+  Previously only spells opened that window. The hit's order then goes on from
+  the next thing in it, also when that use was ordered before the damage. The
+  replay after such a window keeps the hit as its attack roll settled it (the
+  roll, hit and Critical Hit, and what the hit offers its damage) in a new
+  `attackHitOrderProgress` on the `replay` continuation, with what the uses so
+  far did, and a hit's order can resume after a `triggeredUse`
+  (`BattleHitOrderResumePoint`). The uses at a Reaction attack's hit (an
+  Opportunity Attack) or a follow-up attack's (Cleave, Horde Breaker) open no
+  such window yet.
+
 - Cunning Strike ("you can add one of the following Cunning Strike effects
   ... You remove the die before rolling") is now its own question: once a
   hit's Sneak Attack is taken, a new `cunningStrikeOption` hole asks the rogue

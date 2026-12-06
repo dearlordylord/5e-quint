@@ -13,7 +13,9 @@ import type { SupportedAttackActionOption } from "../battle-action-options.ts";
 import type {
   BattleAttackOutcomePoint,
   BattleCreatureState,
+  BattleFill,
   BattleHoleId,
+  BattleShovePushOutcome,
   BattleState,
   BattleTargetSpatialFact,
   TriggeredUseFills,
@@ -28,7 +30,9 @@ import {
   weaponMasteryPushCanMoveTarget,
 } from "./attack-roll.ts";
 import { CREATURE_ATTACK_TARGET } from "./statblock-attacks.ts";
+import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
 import {
+  afterFailedSave,
   offeredTriggeredUse,
   resolveTriggeredUsesAtPoint,
   withCombatantAtPoint,
@@ -40,6 +44,7 @@ import {
   type ChosenTriggeredUse,
   type OfferedTriggeredUse,
   type TriggeredUseBodyResult,
+  type TriggeredUseQuestion,
   type TriggeredUseBodyEntry,
   type TriggeredUseFollowUp,
 } from "./triggered-use-stage.ts";
@@ -76,7 +81,7 @@ export type WeaponMasteryUseInput = {
 
 export type WeaponMasteryUsesResult<Applied> =
   | ({ readonly tag: "ok"; readonly state: BattleState } & Applied)
-  | Exclude<TriggeredUseBodyResult, { readonly tag: "ok" }>;
+  | TriggeredUseQuestion;
 
 /** The decision label for a mastery property's use: "Use" and its name. */
 function weaponMasteryUseLabel(
@@ -226,9 +231,12 @@ function pushUseEntry(
 /** Sap, which just happens when the attack hits a creature. */
 export function weaponMasterySapOnHit(
   input: WeaponMasteryUseInput,
-): TriggeredUseBodyResult {
+): WeaponMasteryUsesResult<{
+  readonly shovePushes: readonly BattleShovePushOutcome[];
+  readonly movedCreatureIds: readonly CombatantId[];
+}> {
   return withParticipantsAtPoint(input.state, input, (attacker, target) => ({
-    tag: "ok",
+    tag: "ok" as const,
     state: applyWeaponMasterySapOnHit({
       state: input.state,
       attacker,
@@ -242,18 +250,26 @@ export function weaponMasterySapOnHit(
 }
 
 /** A step on the attacker and target as the uses before it left them. */
-function withParticipantsAtPoint(
+function withParticipantsAtPoint<
+  Result extends TriggeredUseBodyResult = TriggeredUseBodyResult,
+>(
   state: BattleState,
   input: Pick<WeaponMasteryUseInput, "attacker" | "target">,
-  step: (
-    attacker: BattleCreatureState,
-    target: BattleCreatureState,
-  ) => TriggeredUseBodyResult,
-): TriggeredUseBodyResult {
+  step: (attacker: BattleCreatureState, target: BattleCreatureState) => Result,
+): Result | TriggeredUseQuestion {
   return withCombatantAtPoint(state, input.attacker.combatantId, (attacker) =>
     withCombatantAtPoint(state, input.target.combatantId, (target) =>
       step(attacker, target),
     ),
+  );
+}
+
+/** Whether the creature Topple's save is for failed it. */
+function toppledTargetFailedSave(
+  save: Extract<BattleFill, { readonly kind: "savingThrowOutcome" }>,
+): boolean {
+  return savingThrowOutcomesThatStand(save.value).outcomes.some(
+    (outcome) => !outcome.succeeded,
   );
 }
 
@@ -274,18 +290,22 @@ function toppleUseEntry(
     run: (state) => {
       const save = triggeredUseFollowUpFill(input.fills, saveHole);
       if (save === undefined) {
-        return withParticipantsAtPoint(state, input, (attacker, target) => ({
-          tag: "needsHoles",
-          holes: [
-            weaponMasteryToppleSavingThrowHole({
-              hole: saveHole,
-              state,
-              attacker,
-              target,
-              attack: topple.selection.attack,
-            }),
-          ],
-        }));
+        return withParticipantsAtPoint(
+          state,
+          input,
+          (attacker, target): TriggeredUseQuestion => ({
+            tag: "needsHoles",
+            holes: [
+              weaponMasteryToppleSavingThrowHole({
+                hole: saveHole,
+                state,
+                attacker,
+                target,
+                attack: topple.selection.attack,
+              }),
+            ],
+          }),
+        );
       }
       const toppled = applyWeaponMasteryToppleSavingThrow(
         state,
@@ -293,14 +313,16 @@ function toppleUseEntry(
         input.target.combatantId,
         save,
       );
-      return toppled.tag === "ok"
-        ? {
-            tag: "ok",
-            state: toppled.state,
-            shovePushes: [],
-            movedCreatureIds: [],
-          }
-        : toppled;
+      if (toppled.tag !== "ok") return toppled;
+      const done: TriggeredUseBodyResult = {
+        tag: "ok",
+        state: toppled.state,
+        shovePushes: [],
+        movedCreatureIds: [],
+      };
+      return toppledTargetFailedSave(save)
+        ? afterFailedSave(done, input.target.combatantId)
+        : done;
     },
   }));
 }

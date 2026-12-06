@@ -28,6 +28,7 @@ import {
   simultaneousEffectOrderHoleId,
   type EarlierTriggeredUses,
   type TriggeredUseBodyEntry,
+  NO_REACTION_WINDOWS,
 } from "./battle-reducer/triggered-use-stage.ts";
 import {
   battleCharacterExecutionScopeRef,
@@ -418,6 +419,7 @@ describe("battle runtime: the attack's damage among the things at its hit", () =
     const state = fighterVsGoblinBattle();
     expect(
       resolveTriggeredUsesBeforeAttackDamage({
+        reactionWindows: NO_REACTION_WINDOWS,
         state,
         fills: noFills,
         point,
@@ -439,6 +441,7 @@ describe("battle runtime: the attack's damage among the things at its hit", () =
     });
     expect(
       resolveTriggeredUsesBeforeAttackDamage({
+        reactionWindows: NO_REACTION_WINDOWS,
         state,
         fills: noFills,
         point,
@@ -457,6 +460,7 @@ describe("battle runtime: the attack's damage among the things at its hit", () =
     ] as const) {
       expect(
         resolveTriggeredUsesBeforeAttackDamage({
+          reactionWindows: NO_REACTION_WINDOWS,
           state,
           fills: { ...noFills, orders: [orderFill(effects)] },
           point,
@@ -503,6 +507,7 @@ describe("battle runtime: the attack's damage among the things at its hit", () =
       decisions: [decisionFill(firstRef, "use")],
     };
     const before = resolveTriggeredUsesBeforeAttackDamage({
+      reactionWindows: NO_REACTION_WINDOWS,
       state,
       fills,
       point,
@@ -516,6 +521,7 @@ describe("battle runtime: the attack's damage among the things at its hit", () =
       throw new Error("Expected the uses before the damage.");
     expect(
       resolveTriggeredUsesAfterAttackDamage({
+        reactionWindows: NO_REACTION_WINDOWS,
         state: before.state,
         fills,
         afterDamage: before.afterDamage,
@@ -526,6 +532,7 @@ describe("battle runtime: the attack's damage among the things at its hit", () =
     });
     expect(
       resolveTriggeredUsesAfterAttackDamage({
+        reactionWindows: NO_REACTION_WINDOWS,
         state: before.state,
         fills: {
           ...fills,
@@ -556,6 +563,7 @@ describe("battle runtime: the attack's damage among the things at its hit", () =
     // The order lists the use and the damage, not the use joining the damage.
     expect(
       resolveTriggeredUsesBeforeAttackDamage({
+        reactionWindows: NO_REACTION_WINDOWS,
         state,
         fills: noFills,
         point,
@@ -577,6 +585,7 @@ describe("battle runtime: the attack's damage among the things at its hit", () =
     // An order naming the use joining the damage is refused.
     expect(
       resolveTriggeredUsesBeforeAttackDamage({
+        reactionWindows: NO_REACTION_WINDOWS,
         state,
         fills: { ...noFills, orders: [orderFill([sneakAttackRef, damage])] },
         point,
@@ -593,6 +602,7 @@ describe("battle runtime: the attack's damage among the things at its hit", () =
     };
     expect(
       resolveTriggeredUsesBeforeAttackDamage({
+        reactionWindows: NO_REACTION_WINDOWS,
         state,
         fills,
         point,
@@ -616,6 +626,7 @@ describe("battle runtime: the attack's damage among the things at its hit", () =
     ] as const) {
       expect(
         resolveTriggeredUsesBeforeAttackDamage({
+          reactionWindows: NO_REACTION_WINDOWS,
           state,
           fills: {
             ...fills,
@@ -644,6 +655,7 @@ describe("battle runtime: the attack's damage among the things at its hit", () =
       orders: [orderFill([damage, firstRef])],
     };
     const before = resolveTriggeredUsesBeforeAttackDamage({
+      reactionWindows: NO_REACTION_WINDOWS,
       state,
       fills,
       point,
@@ -662,6 +674,7 @@ describe("battle runtime: the attack's damage among the things at its hit", () =
     });
     expect(
       resolveTriggeredUsesAfterAttackDamage({
+        reactionWindows: NO_REACTION_WINDOWS,
         state: { ...state, combatants },
         fills,
         afterDamage: before.afterDamage,
@@ -690,6 +703,7 @@ describe("battle runtime: follow-up attacks among the things at a hit", () => {
   test("one follow-up attack and the damage ask for no order: the attack comes after the damage", () => {
     const state = fighterVsGoblinBattle();
     const before = resolveTriggeredUsesBeforeAttackDamage({
+      reactionWindows: NO_REACTION_WINDOWS,
       state,
       fills: noFills,
       point,
@@ -704,6 +718,7 @@ describe("battle runtime: follow-up attacks among the things at a hit", () => {
     });
     expect(
       resolveTriggeredUsesBeforeAttackDamage({
+        reactionWindows: NO_REACTION_WINDOWS,
         state,
         fills: { ...noFills, orders: [orderFill([damage, cleaveRef])] },
         point,
@@ -725,6 +740,7 @@ describe("battle runtime: follow-up attacks among the things at a hit", () => {
     ];
     expect(
       resolveTriggeredUsesBeforeAttackDamage({
+        reactionWindows: NO_REACTION_WINDOWS,
         state,
         fills: noFills,
         point,
@@ -746,6 +762,7 @@ describe("battle runtime: follow-up attacks among the things at a hit", () => {
     });
     expect(
       resolveTriggeredUsesBeforeAttackDamage({
+        reactionWindows: NO_REACTION_WINDOWS,
         state,
         fills: {
           ...noFills,
@@ -770,6 +787,7 @@ describe("battle runtime: follow-up attacks among the things at a hit", () => {
     const state = fighterVsGoblinBattle();
     expect(
       resolveTriggeredUsesBeforeAttackDamage({
+        reactionWindows: NO_REACTION_WINDOWS,
         state,
         fills: {
           ...noFills,
@@ -803,6 +821,7 @@ describe("battle runtime: follow-up attacks among the things at a hit", () => {
       decisions: [decisionFill(firstRef, "use")],
     };
     const before = resolveTriggeredUsesBeforeAttackDamage({
+      reactionWindows: NO_REACTION_WINDOWS,
       state,
       fills,
       point,
@@ -813,6 +832,7 @@ describe("battle runtime: follow-up attacks among the things at a hit", () => {
       throw new Error("Expected the uses before the damage.");
     expect(ran).toEqual([]);
     const turn = resolveTriggeredUsesAfterAttackDamage({
+      reactionWindows: NO_REACTION_WINDOWS,
       state: before.state,
       fills,
       afterDamage: before.afterDamage,
@@ -916,6 +936,7 @@ describe("battle runtime: follow-up attacks among the things at a hit", () => {
   test("a follow-up attack ordered after the damage is not made when its attacker is dead", () => {
     const state = fighterVsGoblinBattle();
     const before = resolveTriggeredUsesBeforeAttackDamage({
+      reactionWindows: NO_REACTION_WINDOWS,
       state,
       fills: noFills,
       point,
@@ -928,6 +949,7 @@ describe("battle runtime: follow-up attacks among the things at a hit", () => {
     gone.delete(fighterId);
     expect(
       resolveTriggeredUsesAfterAttackDamage({
+        reactionWindows: NO_REACTION_WINDOWS,
         state: { ...state, combatants: gone },
         fills: noFills,
         afterDamage: before.afterDamage,
@@ -940,6 +962,7 @@ describe("battle runtime: follow-up attacks among the things at a hit", () => {
       throw new Error("Expected the conscious Goblin.");
     expect(
       resolveTriggeredUsesAfterAttackDamage({
+        reactionWindows: NO_REACTION_WINDOWS,
         state: {
           ...state,
           combatants: new Map(state.combatants).set(goblinId, {

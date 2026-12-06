@@ -434,6 +434,10 @@ function replayInterruptRouteOptions(
       "spellAttackSequenceProgress",
       continuation.spellAttackSequenceProgress,
     ),
+    ...optionalProperty(
+      "attackHitOrderProgress",
+      continuation.attackHitOrderProgress,
+    ),
     ...optionalProperty("objectOutcomes", continuation.objectOutcomes),
     ...optionalProperty(
       "pendingAttackDamageReductions",

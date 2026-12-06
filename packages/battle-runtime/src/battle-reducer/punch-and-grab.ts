@@ -22,6 +22,7 @@ import {
 import { admitStrengthOrDexteritySaveOutcome } from "./saving-throw-outcome-check.ts";
 import { attackTargetConstraint } from "./statblock-attacks.ts";
 import {
+  afterFailedSave,
   offeredTriggeredUse,
   triggeredUseEntry,
   triggeredUseFollowUp,
@@ -227,7 +228,7 @@ function resolvePunchAndGrab(
     return { tag: "invalid", message: admission.failure };
   }
   const usedState = punchAndGrabSpent(state, hit.attackerId);
-  return {
+  const grappled: TriggeredUseBodyResult = {
     tag: "ok",
     state: applyGrappleSavingThrowOutcome({
       state: usedState,
@@ -238,6 +239,9 @@ function resolvePunchAndGrab(
     shovePushes: [],
     movedCreatureIds: [],
   };
+  return outcome.value.succeeded
+    ? grappled
+    : afterFailedSave(grappled, hit.link.targetId);
 }
 
 /** Punch and Grab's once-per-turn benefit, spent by the attacker. */

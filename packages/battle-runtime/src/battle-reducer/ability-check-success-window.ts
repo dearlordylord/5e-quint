@@ -112,7 +112,8 @@ function resumedRouteOccurrence(
   if (options.replayingInterruptedProcedure === true) {
     return options.pendingAttackDamageReductions === undefined &&
       options.pendingAttackDamageAdditions === undefined &&
-      options.spatialMeleeSpellAttackProxyCommitCheckpoint === undefined
+      options.spatialMeleeSpellAttackProxyCommitCheckpoint === undefined &&
+      options.attackHitOrderProgress === undefined
       ? {
           tag: "resumable",
           ...optionalProperty("occurrence", options.handledInterruptOccurrence),

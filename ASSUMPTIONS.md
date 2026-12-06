@@ -973,23 +973,33 @@ option whose target is already out of reach is used up, or grapples and ends
 at once. The model spends the benefit when its owner chooses it, so a choice
 that turns out to have no target within reach is still the turn's one use.
 
-## A90: A Reaction to an attack's damage comes right after the damage
+## A90: A Reaction to a step of a hit's order comes right after that step
 
-**Assumption:** When the damage of a weapon attack's hit triggers a Reaction
-(for example Hellish Rebuke), the Reaction is offered as soon as the damage is
-dealt, before the uses the hit's order put after the damage (A88) and before
-Slow. Those uses are then decided, each when its turn comes, on the battle as
-the Reaction left it: a use whose owner or target is dead by then is skipped
-(A88). Cleave and Horde Breaker take their chosen places among the effects
-ordered after the damage. The same Reaction timing applies to a Reaction
+**Assumption:** When something that happens at a weapon attack's hit triggers
+a Reaction, the Reaction is offered as soon as that thing has happened, before
+the next thing in the hit's order (A88). The damage is one such step: a
+Reaction to it (for example Hellish Rebuke) comes before the uses the order put
+after the damage and before Slow. A use is another: a creature failing the
+saving throw of Stunning Strike, Topple, Open Hand Technique or Punch and
+Grab's grapple is the trigger of a Reaction readied for a failed save, which
+comes before the next thing in the order, the damage too when the use was
+ordered before it. The rest of the order is then decided, each use when its
+turn comes, on the battle as the Reaction left it: a use whose owner or target
+is dead by then is skipped (A88). The attack roll, its hit and Critical Hit,
+and what the hit offers its damage stay as they were when the roll was made.
+Cleave and Horde Breaker take their chosen places among the effects ordered
+after the damage. The same Reaction timing to the damage applies to a Reaction
 attack's hit, such as an Opportunity Attack.
 
 **Rules basis / gap:** `.references/srd-5.2.1/playing-the-game.md`,
-"Reactions": "A Reaction is an instant response to a trigger of some kind".
-Hellish Rebuke is cast "in response to taking damage"
-(`.references/srd-5.2.1/spells.md`, "Hellish Rebuke"), and Slow needs the
-damage dealt ("If you hit a creature with this weapon and deal damage to it",
-`.references/srd-5.2.1/equipment.md`, "Slow"). The rules don't say whether a
-Reaction to the damage waits for the other things that happen when the attack
-hits. The model reads "instant" as right after the damage, so the Reaction
-comes before anything ordered after the damage.
+"Reactions": "A Reaction is an instant response to a trigger of some kind,
+which can occur on your turn or on someone else's." Hellish Rebuke is cast "in
+response to taking damage" (`.references/srd-5.2.1/spells.md`, "Hellish
+Rebuke"), and Slow needs the damage dealt ("If you hit a creature with this
+weapon and deal damage to it", `.references/srd-5.2.1/equipment.md`, "Slow").
+The rules don't say whether a Reaction to one of the things that happen when
+the attack hits waits for the others. The model reads "instant" as right after
+the thing that triggered it, so the Reaction comes before anything ordered
+after that thing. The attack roll was made before any of them, so a Reaction
+or an earlier use (a Stunned or Prone target) doesn't change what the roll
+was or whether it hit.

@@ -720,6 +720,10 @@ function interruptConsumerRouteOptions(
         options.spellAttackSequenceProgress,
       ),
       ...optionalProperty(
+        "attackHitOrderProgress",
+        options.attackHitOrderProgress,
+      ),
+      ...optionalProperty(
         "pendingAttackDamageReductions",
         options.pendingAttackDamageReductions,
       ),
