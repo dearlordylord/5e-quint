@@ -684,8 +684,8 @@ No global optional-parameter prohibition or new enforcement is claimed. Both
 frozen A cohorts never directly opened this body; C wins at bundle level only.
 
 Current inventory totals supersede dated checkpoints above:362 files (346
-original plus16 supplementary),4,424 overlapping source groups,34 scoped
-engineering obligations,118 completed authored source passes and122 pending.
+original plus16 supplementary),4,447 overlapping source groups,34 scoped
+engineering obligations,119 completed authored source passes and121 pending.
 Thirty removed projections have completed source passes; five retain semantic
 subclaims. Full retained-text qualification, final paired check cost, reviewer
 convergence and task-wide qualification remain open.
@@ -711,3 +711,11 @@ regression test rejects the old renderer on the real20-entry root receipt; the
 fixed renderer prioritizes terminal decisions, preserves initial history and
 keeps the legacy fallback. Eight obligation descriptions no longer claim their
 removed source prose remains retained. No engineering parent is newly closed.
+
+The [Surface publication-delta reconciliation](surface-publication-delta-reconciliation.json)
+removes the historical rationale and stale runtime-support snapshot. Existing
+certificate discriminants, pinned production authority, exact comparisons and
+positive/negative tests own finite evidence checks. The package README now links
+to the verifier itself. This source pass neither refreshes the frozen certificate
+nor promotes its optional diagnostic into acceptance, and receives no credit
+for human review or faithful game-rule implementation.
