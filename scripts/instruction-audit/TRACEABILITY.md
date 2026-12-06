@@ -665,3 +665,10 @@ coverage remain unestablished. The old no-forever-dismissed-record proposal
 conflicts with a deliberately typed, tested durable-settlement tombstone;
 it is not marked enforced. This is classification progress, not feature
 delivery, retention qualification or completed prose retirement.
+
+The [Cleave/Topple reconciliation](cleave-topple-notes-reconciliation.json)
+retires the old Sap-only/missing-runtime plan. Current profile claims, derived
+Topple save DC, optional-use procedures, signed Cleave damage tests and the
+existing per-turn reset property own finite acceptance invariants. Canonical
+selected Unit facts and caller spatial witnesses remain distinct. No runtime
+change or fresh broad qualification is claimed by this source retirement.

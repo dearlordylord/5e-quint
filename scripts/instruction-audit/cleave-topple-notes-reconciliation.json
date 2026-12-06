@@ -1,0 +1,206 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "candidateBefore": "79770da8b64ed3ae987f3d984b61ad9821d2efcd",
+  "files": [
+    {
+      "path": "plans/unit-profile-coverage/SRDINV74B_CLEAVE_TOPPLE_SPLIT_RESEARCH.md",
+      "bytes": 7040,
+      "sha256": "05a1721bdfdd930374d473018c61a3e0132677b862ea7a3d3d7d319f58b4823c",
+      "lineCount": 150,
+      "claims": [
+        {
+          "sourceLines": [3, 4],
+          "sourceSha256": "0a69e38ffd3eba29fac56414cc30ffae9c130fd7fc56880fc018cd09f9ddbc07",
+          "classification": "restates-code",
+          "concept": "Historical research-only task outcome",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [8, 34],
+          "sourceSha256": "043e3b0bf9e0ba9319636c01f5b86f510e71a6beb1eccc549a92212e747a4a43",
+          "classification": "restates-code",
+          "concept": "Historical local RAW/vocabulary index and duplicate rule summary",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [38, 61],
+          "sourceSha256": "484a58b42a1351f877bacb737a19ab0b4cce6dc135c6947a08cf715adf0e9796",
+          "classification": "restates-code",
+          "concept": "Authored trigger facts and obsolete Sap-only runtime/catalog limit",
+          "dispositionRef": "owners"
+        },
+        {
+          "sourceLines": [65, 69],
+          "sourceSha256": "f856448cf0829e14aadfad6714733765c208748d1bc5e1da180e027f0adf5ad6",
+          "classification": "irreducible-judgment",
+          "concept": "Separate Topple and Cleave delivery scope",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [70, 84],
+          "sourceSha256": "8810a625bfbaba9cd3decc1bcc2a1d008a95e34ee11ea6d160c5b8341723ee5e",
+          "classification": "mechanically-enforceable",
+          "concept": "Derived Topple DC, caller Cleave spatial facts and runtime extra-attack/use ownership",
+          "dispositionRef": "owners"
+        },
+        {
+          "sourceLines": [88, 88],
+          "sourceSha256": "ebfb1092e5b82b549852020152d2c75bc2417e677057109432da156a9ef226af",
+          "classification": "irreducible-judgment",
+          "concept": "Historical follow-up introduction",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [92, 105],
+          "sourceSha256": "3a3fbdec99d614648e4931b88c2a57fd82f7b1b3ef39302b6dae9969d933d3d7",
+          "classification": "mechanically-enforceable",
+          "concept": "Topple selected weapon/profile/hit gate, optional save rider, derived DC and result",
+          "dispositionRef": "owners"
+        },
+        {
+          "sourceLines": [107, 114],
+          "sourceSha256": "29b2a28e095f5e3ba978a10cbe42820d2e328987f73e459f29dce8404bccde6c",
+          "classification": "irreducible-judgment",
+          "concept": "Historical Topple exclusions and second follow-up introduction",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [118, 134],
+          "sourceSha256": "99d0a5ab4d4e1009f8e933718d6ea04378683fde100a315148c27e25e91fd9cd",
+          "classification": "mechanically-enforceable",
+          "concept": "Cleave selected weapon/profile/hit gate, caller second-target facts, signed modifier and per-turn use",
+          "dispositionRef": "owners"
+        },
+        {
+          "sourceLines": [136, 142],
+          "sourceSha256": "06334b45ea2d2f8805db83f2137ade21ee91d602000aa2eef8c6532bedde9b69",
+          "classification": "irreducible-judgment",
+          "concept": "No automatic geometry or conflation with other attack resources in chosen slice",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [146, 150],
+          "sourceSha256": "cbd41b237cc837eaab10c2f47bb384557b40c5401ed0ed53f754532102418e4d",
+          "classification": "irreducible-judgment",
+          "concept": "Historical task completion and dependency changes",
+          "dispositionRef": "history"
+        }
+      ]
+    }
+  ],
+  "dispositions": {
+    "history": {
+      "proseDisposition": "Delete dated source summary, task scheduling and implementation-slice rationale under frozen smaller-text prune rule. Canonical local RAW and independent active contracts remain.",
+      "qualification": "Does not cancel later work or infer universal absence of geometry/duplicate state. No game-rule interpretation change."
+    },
+    "owners": {
+      "owners": [
+        "plans/unit-profile-coverage/unit-claims.jsonl:mastery_topple/mastery_cleave",
+        "packages/battle-runtime/src/battle-reducer/weapon-mastery-topple-hole.ts",
+        "packages/battle-runtime/src/battle-reducer/weapon-mastery-uses.ts",
+        "packages/battle-runtime/src/procedure-admission/weapon-mastery.ts",
+        "packages/battle-runtime/src/battle-runtime-weapon-mastery.test.ts",
+        "packages/battle-runtime/src/turn-resource-reset-cleave.property.test.ts",
+        "packages/battle-runtime/src/weapon-mastery-selected-identity.mbt.test.ts",
+        "packages/character-battle-runtime/src/index.test.ts",
+        "packages/character-battle-runtime/src/synthetic-cleave-sdk-integration.test.ts"
+      ],
+      "proseDisposition": "Delete obsolete missing-runtime/Sap-only claims and duplicate implementation checklist. Existing typed profile, optional-use/save/extra-attack procedure and acceptance owners carry finite invariants.",
+      "qualification": "Inspected derived DC formula from resolved attack ability plus current proficiency and base 8, optional Topple use/save assertion, Cleave miss consuming its per-turn use, damage hole without positive modifier, and property definition configured for 32 generated reset/idempotence cases at one fixed seed. Named tests locate failed/success/declined Topple, profile/weapon/ownership/hit rejection, signed Cleave modifiers and second-target eligibility rejection; character-battle tests locate both profile projections. Not every test body inspected and no new full runtime/MBT run claimed. Caller supplied spatial facts do not prove map truth; local APIs do not universally enforce architecture quality."
+    }
+  },
+  "empirical": {
+    "exposure": [
+      {
+        "task": "ablation-v2/task-1-exposure.csv",
+        "path": "plans/unit-profile-coverage/SRDINV74B_CLEAVE_TOPPLE_SPLIT_RESEARCH.md",
+        "rows": [
+          {
+            "condition": "A",
+            "replicate": "2",
+            "path": "plans/unit-profile-coverage/SRDINV74B_CLEAVE_TOPPLE_SPLIT_RESEARCH.md",
+            "bytes": "7040",
+            "rootInjected": "False",
+            "directReadRequested": "False",
+            "bodyWitnessReturned": "False",
+            "bodyWitnessSha256": "",
+            "searchHitPathObserved": "False"
+          },
+          {
+            "condition": "A",
+            "replicate": "1",
+            "path": "plans/unit-profile-coverage/SRDINV74B_CLEAVE_TOPPLE_SPLIT_RESEARCH.md",
+            "bytes": "7040",
+            "rootInjected": "False",
+            "directReadRequested": "False",
+            "bodyWitnessReturned": "False",
+            "bodyWitnessSha256": "",
+            "searchHitPathObserved": "False"
+          },
+          {
+            "condition": "A",
+            "replicate": "3",
+            "path": "plans/unit-profile-coverage/SRDINV74B_CLEAVE_TOPPLE_SPLIT_RESEARCH.md",
+            "bytes": "7040",
+            "rootInjected": "False",
+            "directReadRequested": "False",
+            "bodyWitnessReturned": "False",
+            "bodyWitnessSha256": "",
+            "searchHitPathObserved": "False"
+          }
+        ]
+      },
+      {
+        "task": "ablation-consumer/task-2-exposure.csv",
+        "path": "plans/unit-profile-coverage/SRDINV74B_CLEAVE_TOPPLE_SPLIT_RESEARCH.md",
+        "rows": [
+          {
+            "condition": "A",
+            "replicate": "1",
+            "path": "plans/unit-profile-coverage/SRDINV74B_CLEAVE_TOPPLE_SPLIT_RESEARCH.md",
+            "bytes": "7040",
+            "rootInjected": "False",
+            "directReadRequested": "False",
+            "bodyWitnessReturned": "False",
+            "bodyWitnessSha256": "",
+            "searchHitPathObserved": "False"
+          },
+          {
+            "condition": "A",
+            "replicate": "2",
+            "path": "plans/unit-profile-coverage/SRDINV74B_CLEAVE_TOPPLE_SPLIT_RESEARCH.md",
+            "bytes": "7040",
+            "rootInjected": "False",
+            "directReadRequested": "False",
+            "bodyWitnessReturned": "False",
+            "bodyWitnessSha256": "",
+            "searchHitPathObserved": "False"
+          },
+          {
+            "condition": "A",
+            "replicate": "3",
+            "path": "plans/unit-profile-coverage/SRDINV74B_CLEAVE_TOPPLE_SPLIT_RESEARCH.md",
+            "bytes": "7040",
+            "rootInjected": "False",
+            "directReadRequested": "False",
+            "bodyWitnessReturned": "False",
+            "bodyWitnessSha256": "",
+            "searchHitPathObserved": "False"
+          }
+        ]
+      }
+    ],
+    "decision": "Frozen representative A/B/C cohorts select C; per-file absence of observed access does not prove causal universal uselessness."
+  },
+  "validation": {
+    "implementationChange": false,
+    "newMandatoryChecks": false,
+    "scope": "Retire duplicate Markdown, validate ledger and links; retain existing runtime/MBT/coverage gates without unchanged expensive rerun.",
+    "results": {
+      "ledger": "node --test scripts/instruction-audit/migration-ledger.test.mjs: pass",
+      "links": "pnpm check:markdown-links: self-test and 153 tracked Markdown files pass",
+      "whitespace": "git diff --check: pass",
+      "backlinks": "git grep outside audit receipts: no tracked backlink to deleted filename"
+    }
+  }
+}
