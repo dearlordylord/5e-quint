@@ -49,7 +49,7 @@ mode. Follow the current [OpenAI plugin connection guide](https://developers.ope
    key. A public endpoint uses standard MCP OAuth for all stateful Play Session
    tools while keeping stateless catalog discovery anonymous. The provider-
    neutral contract is owned by
-   [ADR 0007](../../docs/adr/0007-public-play-session-tenure-and-ownership.md):
+   [Play Session contract](../../packages/mcp/README.md#recovery-and-persistence):
    hosted stateful play, saving, and recovery use standard MCP OAuth.
 4. Review the discovered tool names, descriptions, schemas, and annotations.
    Resolve transport, initialization, schema, or authentication errors before

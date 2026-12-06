@@ -3,11 +3,11 @@
   "scope": "Original tracked inventory only; alias is not a second body. Additional non-Markdown sources remain in source-format-supplement.json; private local supplement is not published. New audit evidence is not recursively claimed as original treatment text.",
   "counts": {
     "common-authoritative-or-historical-reference-data": 69,
-    "pending-source-claim-reconciliation": 204,
+    "pending-source-claim-reconciliation": 198,
     "projection-removed-semantic-subclaims-open": 32,
     "root-body-alias": 1,
     "root-partial": 1,
-    "source-pass-complete": 39
+    "source-pass-complete": 45
   },
   "limits": [
     "Source-pass completion counts reviewed files, not a universal engineering guarantee. Each linked report declares actual scope and open residuals.",
@@ -613,7 +613,8 @@
     {
       "path": "docs/adr/0004-light-obscurement-sight-source-facts-and-witnesses.md",
       "bytes": 3820,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "remaining-adrs-reconciliation.json"
     },
     {
       "path": "docs/adr/0005-battle-companion-rule-source-module-naming.md",
@@ -630,17 +631,20 @@
     {
       "path": "docs/adr/0007-public-play-session-tenure-and-ownership.md",
       "bytes": 4328,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "remaining-adrs-reconciliation.json"
     },
     {
       "path": "docs/adr/0008-public-mcp-runs-in-a-provider-neutral-node-container.md",
       "bytes": 2844,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "remaining-adrs-reconciliation.json"
     },
     {
       "path": "docs/adr/0009-battle-continuation-checkpoints-and-frontiers.md",
       "bytes": 1976,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "remaining-adrs-reconciliation.json"
     },
     {
       "path": "docs/adr/0010-battle-pending-procedures-derive-from-execution-requests.md",
@@ -830,7 +834,8 @@
     {
       "path": "packages/battle-runtime/ARCHITECTURE_GRAPH.md",
       "bytes": 43288,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "battle-architecture-graph-reconciliation.json"
     },
     {
       "path": "packages/battle-runtime/README.md",
@@ -856,7 +861,8 @@
     {
       "path": "packages/character-creation-runtime/ARCHITECTURE_GRAPH.md",
       "bytes": 31358,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "creation-architecture-graph-reconciliation.json"
     },
     {
       "path": "packages/character-creation-runtime/EXPLANATORY_TIME_DIAGRAM.md",

@@ -36,10 +36,10 @@ The relevant architecture is already narrow and provider-neutral:
   anonymous. OAuth starts only for save/list/resume/delete operations. Saving
   atomically changes the same Guest Play Session into a principal-owned Saved
   Play Session; it does not copy state
-  ([ADR 0007](../adr/0007-public-play-session-tenure-and-ownership.md)).
+  ([Play Session contract](../../packages/mcp/README.md#recovery-and-persistence)).
 - Production is one Node 22 OCI application on a conventional Linux host;
   Dokku/Hetzner is a deployment adapter, not an application dependency
-  ([ADR 0008](../adr/0008-public-mcp-runs-in-a-provider-neutral-node-container.md)).
+  ([container definition](../../operations/public-mcp/Dockerfile)).
 - `@dnd/mcp` already publishes RFC 9728 protected-resource metadata and verifies
   JWT signature, issuer, audience, expiry, subject, and the `play-sessions`
   scope. It derives its opaque principal identity from `(issuer, subject)` and

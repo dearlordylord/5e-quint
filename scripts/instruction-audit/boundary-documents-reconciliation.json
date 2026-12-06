@@ -377,5 +377,11 @@
       "path": "docs/adr/0009-battle-continuation-checkpoints-and-frontiers.md",
       "sha256": "e6e61fd7ac9a97e9f27688cace8380e2a21a564f5b5c1bad2e7115e679257d64"
     }
-  ]
+  ],
+  "subsequentOwnerMigration": {
+    "report": "remaining-adrs-reconciliation.json",
+    "historicalOwner": "docs/adr/0009-battle-continuation-checkpoints-and-frontiers.md",
+    "currentOwner": "packages/battle-runtime/README.md:Runtime protocol; packages/battle-runtime/src/battle-session-execution.ts; packages/battle-runtime/src/battle-state-execution.ts",
+    "scope": "ADR 0009 text is subsequently removed as duplicate description/rationale. Its prior SHA remains historical inspection evidence, not a claim the Markdown file remains present. Runtime and focused tests qualified in this earlier report are unchanged."
+  }
 }

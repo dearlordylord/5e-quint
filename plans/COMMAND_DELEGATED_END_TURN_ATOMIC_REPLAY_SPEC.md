@@ -213,7 +213,7 @@ unchanged.
 
 - RAW authority: [SRD 5.2.1 Command](../.references/srd-5.2.1/spells.md)
 - Atomicity authority:
-  [ADR 0009](../docs/adr/0009-battle-continuation-checkpoints-and-frontiers.md)
+  [Battle continuation contract](../packages/battle-runtime/README.md#runtime-protocol)
 - Formal-model architecture:
   [ADR 0001](../docs/adr/0001-forest-of-qnt-slices.md)
 - Existing Command research:

@@ -26,9 +26,9 @@ The local Traits skill and three preference files are also removed after source
 reconciliation and both bundle retention decisions; live-provider effectiveness
 was not measured. A large byte reduction is not whole-corpus claim completion.
 
-[Corpus progress](corpus-progress.json) counts thirty-nine completed authored source
+[Corpus progress](corpus-progress.json) counts forty-five completed authored source
 passes, one partial root, 32 removed projections with semantic subclaims open,
-69 preserved reference-data bodies and **204 authored files still pending**.
+69 preserved reference-data bodies and **198 authored files still pending**.
 [Two level-3 prechecks](l3-prechecks-reconciliation.json) replace stale report and
 profile-join snapshots with structured owners. Their shared band function now has
 one owner; existing controls reject a real off-by-one mutation. Broader support
@@ -118,3 +118,25 @@ reconstructs the entire previously reviewed bundle. The manifest is updated
 without weakening the guard. The full public deterministic rerun passed locally:
 301 + 497 tests across 7 + 37 files. QNT proofs also passed on d82. The
 published Raw Swarm run remains failed until the corrected commit runs in CI.
+
+The [creation architecture graph](creation-architecture-graph-reconciliation.json)
+is removed after locating its labels, table fields, edges and boundary notes.
+Typed/implementation descriptions and stale throw/signature claims defer to
+existing owners; existing atomicity/replacement controls are reused. Broader
+identity, downstream projection and duplicate-state policies remain in the
+package README/root and are not claimed universally enforced.
+
+The [battle graph ledger](battle-architecture-graph-reconciliation.json) maps its
+procedure/route ownership, graph labels, scoped implementation snapshots and
+retired Correction history. Existing opaque interrupt admission, typed route
+candidates and import/closure gates own local contracts. Caller checkpoint
+persistence and broad semantic ownership remain explicit at existing owners.
+The two graph removals change no runtime, Surface record, model or test.
+
+[Four further ADR dispositions](remaining-adrs-reconciliation.json) remove
+duplicate visibility, session ownership, hosting and Battle-continuation prose.
+Actual OAuth/principal creation, retention JSON, repository contracts, Dockerfile
+and typed frontiers own the descriptions. All 12 existing public-session boundary
+tests passed in 9.47 seconds. The stale guest-first root architecture paragraph
+is removed; no authorization or storage behavior changes. Existing owning
+documents retain broader semantic constraints.

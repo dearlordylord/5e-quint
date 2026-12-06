@@ -277,3 +277,30 @@ compiler controls reject separated overloads (TS2391) and non-exported imports
 (TS2459), with valid controls passing. Existing frontier presentation and typed
 procedure-fact contracts retain their code and production tests. No historical
 module-size/cycle arrangement or per-pass test stage becomes a new gate.
+
+[Creation architecture graph dispositions](creation-architecture-graph-reconciliation.json)
+locate 536 fields, flow edges and boundary-note lines. This is a finer source
+index, not a count of 536 independently proved laws. Current Result-based
+application/finalization APIs replace stale throw descriptions; SRD collection
+types, source-to-hole mapping and existing reducer tests own the other current
+facts. Broader semantic policies remain in their existing package/root owners.
+No runtime behavior, test or model changes, and no extra verification stage.
+
+[Battle architecture graph dispositions](battle-architecture-graph-reconciliation.json)
+map all non-heading source content. Exact procedure owner paths replace module
+narration; route candidate composition and private-symbol interrupt admission
+replace local protocol explanations. Broad identity, future QNT placement and
+caller-persistence requirements remain open in their owning README/root/ADRs.
+Proof-closure ceilings and execution-import admission already run in the unchanged
+ordinary milestone. No all-spell RAW parity or global future-code guarantee is
+inferred from this source pass.
+
+[Four further ADRs](remaining-adrs-reconciliation.json) now map to actual typed
+frontiers, private interrupt admission, directional witness/roll-mode owners,
+authenticated-only saved-session creation, principal authorization, canonical
+retention JSON and the container definition. Twelve existing boundary tests
+exercise local SQLite ownership, expiry, deletion, quotas, no guest secret in
+results and OAuth challenge. Stale guest-first root prose and historical
+platform measurements are removed; no current provider-capacity or full RAW
+parity claim is made. Broad ownership and caller protocols stay at their existing
+package/root owners, with explicit open parents.

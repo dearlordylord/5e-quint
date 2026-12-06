@@ -152,8 +152,7 @@ Slot should happen once, when the whole Spell Invocation resolves.
    Parse `packages/surface/content/chromatic_orb.json` through the new support
    profile, add deterministic admission/projection evidence, update
    `unit-claims.jsonl`, `unit-evidence.jsonl`, generated matrix/report
-   artifacts, `packages/battle-runtime/README.md`, and
-   `packages/battle-runtime/ARCHITECTURE_GRAPH.md`, then run the appropriate
+   artifacts, `packages/battle-runtime/README.md`, then run the appropriate
    focused tests and Tier 1 battle-runtime MBT.
 
 This keeps invalid partial support unrepresentable: until the ordered replay

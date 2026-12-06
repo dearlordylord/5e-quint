@@ -247,8 +247,6 @@ and fills, snapshots, and focused battle QNT specs. It consumes
 battle-owned creature initialization inputs; it does not import character
 creation runtime state.
 Battle runtime details live in `packages/battle-runtime/README.md`.
-Its reducer data-flow map lives in
-`packages/battle-runtime/ARCHITECTURE_GRAPH.md`.
 
 Battle reducer extensibility follows the SRD procedure-family boundary. A new
 authored Unit, Spell Record, feature, monster action, or Stat Block slug is
@@ -446,27 +444,6 @@ handle, and shares one immutable application-services value across sessions.
 Only registry-owned Play Session roots contain mutable stores and Admin Mirror
 publications; the protocol host retains no anonymous session root. Plugin Skills
 orchestrate these operations but own no application or rules state.
-
-The accepted public tenure and ownership boundary is defined by
-[ADR 0007](docs/adr/0007-public-play-session-tenure-and-ownership.md). Public
-Play Sessions begin as Guest Play Sessions with an access grant distinct from
-their correlation identity, so the complete experience remains available
-without sign-in. Saving atomically changes the same canonical session into a
-single-principal Saved Play Session through standard MCP OAuth. Hosting
-transports and persistence integrations implement that boundary without
-becoming alternate session owners. Until the public persistence increments
-land, the process-lifetime behavior above remains the truth of the executable
-developer-mode server.
-
-The first public host follows
-[ADR 0008](docs/adr/0008-public-mcp-runs-in-a-provider-neutral-node-container.md):
-the canonical MCP application runs as a Node 22 OCI container on a conventional
-Linux host behind HTTPS. The image is provider-neutral; the existing Hetzner
-machine is an initial deployment candidate, not an application dependency.
-Native Workers and Pages Functions remain possible future targets only if the
-complete application fits their startup and isolate-memory limits without
-splitting the catalog or session owner. Stdio and Secure MCP Tunnel remain the
-local development projections of the same application.
 
 The MCP runtime path composes:
 

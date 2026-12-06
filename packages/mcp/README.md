@@ -75,7 +75,7 @@ ephemeral session owned by that server process and advertises no OAuth or saved-
 session management tools. Calls serialize per handle; independent sessions
 share only immutable services.
 
-[ADR 0007](../../docs/adr/0007-public-play-session-tenure-and-ownership.md) owns tenure:
+[Play Session access](src/play-session-access.ts) owns tenure:
 
 - Saved sessions expire after 90 inactive days and support listing, resuming, and
   permanent deletion.
