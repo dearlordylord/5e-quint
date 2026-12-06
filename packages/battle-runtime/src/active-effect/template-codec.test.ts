@@ -27,6 +27,10 @@ const templateSchemas = [
     encoded: {
       kind: "spellWeaponDamageRider",
       sourceCombatantId: "template-source",
+      trigger: {
+        on: "attackHit",
+        filter: { anyOf: [{ attackSource: "weapon" }] },
+      },
       damage: { expr: { dice: 1, dieSize: 6 }, damageType: "fire" },
       expiresAt: { kind: "untilDispelled" },
     },

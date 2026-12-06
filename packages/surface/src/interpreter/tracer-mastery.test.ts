@@ -5,7 +5,7 @@ import grazeInput from "../../content/mastery_graze.json";
 import nickInput from "../../content/mastery_nick.json";
 import vexInput from "../../content/mastery_vex.json";
 import { decodeUnitRecordSync } from "../surface/schema.ts";
-import { describeAttackOutcomeTrigger } from "./tracer-mastery.ts";
+import { describeAttackOutcomeTrigger } from "./tracer-rule-labels.ts";
 import { traceUnit as traceUnitResult } from "./tracer-public.ts";
 import {
   traceAtomKinds,

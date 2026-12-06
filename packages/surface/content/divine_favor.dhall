@@ -33,7 +33,11 @@ let divineFavor =
               }
           , attachment = { kind = "self" }
           , operations =
-              [ { trigger = { kind = "on_caster_attack_hit" }
+              [ { trigger =
+                    { kind = "attack_outcome"
+                    , on = "attack_hit"
+                    , filter.anyOf = [ { attackSource = "weapon" } ]
+                    }
                 , effect =
                     { kind = "damage"
                     , damageType = "radiant"

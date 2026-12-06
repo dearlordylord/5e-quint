@@ -5,9 +5,11 @@
 --   with an attack roll if you have Advantage on the roll and the attack uses
 --   a Finesse or a Ranged weapon."
 --
--- The ally-within-5-feet alternative is part of the same hit-with-attack-roll
--- rider trigger. The runtime projects the same-as-weapon damage type at attack
--- resolution time.
+-- The trigger is the hit with a Finesse or a Ranged weapon against a creature.
+-- The roll requirement (Advantage, or an ally within 5 feet of the target and
+-- no Disadvantage) sits beside it, since it reads the roll and the battlefield
+-- rather than the attack. The runtime projects the same-as-weapon damage type
+-- at attack resolution time.
 let sneakAttack =
       { id = "rogue_sneak_attack"
       , kind = "class_feature"
@@ -20,11 +22,23 @@ let sneakAttack =
       , mechanics =
         { family = "on_hit_trigger"
         , trigger =
-          { kind = "hit_with_attack_roll"
-          , weaponFilter = "finesse_or_ranged"
-          , eligibility =
-              "advantage_or_non_incapacitated_ally_within_5ft_of_target_without_disadvantage"
+          { kind = "attack_outcome"
+          , on = "attack_hit"
+          , filter.anyOf =
+            [ { attackSource = "weapon"
+              , weaponUsage = None Text
+              , weaponProperties = Some [ "finesse" ]
+              , target = "creature"
+              }
+            , { attackSource = "weapon"
+              , weaponUsage = Some "ranged"
+              , weaponProperties = None (List Text)
+              , target = "creature"
+              }
+            ]
           }
+        , eligibility =
+            "advantage_or_non_incapacitated_ally_within_5ft_of_target_without_disadvantage"
         , optional = True
         , usageLimit = { kind = "once_per_turn" }
         , effect =

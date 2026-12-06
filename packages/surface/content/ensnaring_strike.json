@@ -16,8 +16,16 @@
     "castingTime": {
       "kind": "bonus_action",
       "trigger": {
-        "attack": "weapon",
-        "kind": "after_hit_with"
+        "filter": {
+          "anyOf": [
+            {
+              "attackSource": "weapon",
+              "target": "creature"
+            }
+          ]
+        },
+        "kind": "attack_outcome",
+        "on": "attack_hit"
       }
     },
     "components": {

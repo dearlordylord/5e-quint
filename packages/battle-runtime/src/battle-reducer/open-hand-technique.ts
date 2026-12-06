@@ -31,7 +31,7 @@ import {
   isCharacterBattleCreatureState,
 } from "./creature-state-execution.ts";
 import {
-  attackOutcomeFactsForCharacterAttack,
+  attackOutcomeFactsForAttack,
   CREATURE_ATTACK_TARGET,
 } from "./statblock-attacks.ts";
 import {
@@ -398,7 +398,7 @@ function openHandTechniqueHit(input: {
   }
   const technique = openHandTechniqueFiringFor(
     actor,
-    attackOutcomeFactsForCharacterAttack(
+    attackOutcomeFactsForAttack(
       input.state,
       actorId,
       input.attack,

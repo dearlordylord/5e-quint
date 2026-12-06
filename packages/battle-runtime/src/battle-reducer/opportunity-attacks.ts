@@ -101,7 +101,6 @@ import {
   type CunningStrikeContext,
 } from "./cunning-strike.ts";
 import {
-  attackHitTriggerKind,
   attackKindForDeflectRedirect,
   attackTargetDistanceFeet,
   meleeWeaponOrUnarmedStrikeOptionForReactor,
@@ -116,7 +115,9 @@ import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spe
 import { invalidResult } from "./result-helpers.ts";
 import { parseAttackRollRelationshipFacts } from "./roll-trigger-relationship-facts.ts";
 import {
+  attackOutcomeFactsForAttack,
   attackGrantForHostSubject,
+  CREATURE_ATTACK_TARGET,
   eligibleAttackDamageRiders,
   frenzyDamageTypeDecision,
   eligibleAttackDamageDieFloorProcedureRefs,
@@ -871,6 +872,8 @@ function resolveReactionAttackAfterRoll(afterRollInput: {
     state: attackRolledState,
     attackerId: subject.reactorId,
     attack,
+    target: CREATURE_ATTACK_TARGET,
+    grantedBy: attackGrantForHostSubject(input.subject),
     hitWithAttackRoll: hit,
     selectedDamageType: fillSet.frenzyDamageTypeChoice?.value,
   });
@@ -914,7 +917,13 @@ function resolveReactionAttackAfterRoll(afterRollInput: {
         targetId: subject.targetId,
         attackRoll: effectiveAttackRoll,
         attackKind: attackKindForDeflectRedirect(attack),
-        attackHitTriggerKind: attackHitTriggerKind(attack),
+        attackOutcomeFacts: attackOutcomeFactsForAttack(
+          attackRolledState,
+          subject.reactorId,
+          attack,
+          CREATURE_ATTACK_TARGET,
+          attackGrantForHostSubject(input.subject),
+        ),
         damageTypes: prospectiveAttackDamageTypes(
           attackRolledState,
           attackRolledState.combatants.get(subject.reactorId),
@@ -1004,8 +1013,11 @@ function reactionAttackHitRiderFacts(input: {
       : [],
     spellWeaponDamageRiders: input.hit
       ? activeSpellWeaponDamageRiders(
-          input.state.combatants.get(input.subject.reactorId),
+          input.state,
+          input.subject.reactorId,
           input.attack,
+          CREATURE_ATTACK_TARGET,
+          attackGrantForHostSubject(input.subject),
         )
       : [],
     spellMarkedDamageRiders: input.hit

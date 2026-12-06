@@ -8,6 +8,8 @@ import { Match } from "effect";
 import * as Result from "effect/Result";
 
 import type {
+  AttackOutcomeFacets,
+  AttackOutcomeTrigger,
   AreaOccupantDispositionFilter,
   AreaOccupantPerceptionFilter,
   AreaExclusion,
@@ -98,20 +100,60 @@ export function procedurePrefix(k: "activate" | "respond" | "store"): string {
   }
 }
 
+/**
+ * Labels a trigger as its event and the alternatives of its filter, or "any
+ * attack" when it has none.
+ */
+export function describeAttackOutcomeTrigger(t: AttackOutcomeTrigger): string {
+  const attacks =
+    t.filter === undefined
+      ? "any attack"
+      : t.filter.anyOf.map(describeAttackOutcomeFacets).join(" or ");
+  return `(${t.on}: ${attacks})`;
+}
+
+function describeAttackOutcomeFacets(facets: AttackOutcomeFacets): string {
+  const parts = [
+    facets.attackSource,
+    facets.attackRange === undefined
+      ? undefined
+      : `${facets.attackRange} attack`,
+    facets.target === undefined ? undefined : `against ${facets.target}`,
+    facets.attackAbility === undefined
+      ? undefined
+      : `${facets.attackAbility}-based`,
+    facets.turn === undefined ? undefined : `on ${facets.turn}`,
+    facets.weaponMastery === undefined
+      ? undefined
+      : `weapon mastery ${facets.weaponMastery}`,
+    ...describeAttackWeaponFacets(facets),
+    facets.grantedBy === undefined
+      ? undefined
+      : `granted by ${facets.grantedBy}`,
+  ].filter((part) => part !== undefined);
+  return parts.join(", ");
+}
+
+function describeAttackWeaponFacets(
+  facets: AttackOutcomeFacets,
+): readonly (string | undefined)[] {
+  return [
+    facets.weaponCategory === undefined
+      ? undefined
+      : `${facets.weaponCategory} weapon`,
+    facets.weaponUsage === undefined
+      ? undefined
+      : `${facets.weaponUsage} weapon`,
+    facets.weaponProperties === undefined
+      ? undefined
+      : `with ${facets.weaponProperties.join(" and ")}`,
+  ];
+}
+
 export function describeBonusActionTrigger(
   t: Extract<CastingTime, { kind: "bonus_action" }>["trigger"],
 ): string {
-  if (t === undefined) return "";
-  switch (t.kind) {
-    case "after_hit_with":
-      if (t.attack === "melee_weapon_or_unarmed_strike") {
-        return "after hit with Melee weapon or Unarmed Strike";
-      }
-      /* v8 ignore next -- @preserve -- the valid weapon arm is directly asserted in tracer-rule-labels.test.ts; V8 attributes this one-line return to the following exhaustive fallback in aggregate runs */
-      if (t.attack === "weapon") return "after hit with weapon";
-      /* v8 ignore next -- @preserve -- decoded bonus-action triggers permit only the two attack tags handled above */
-      return t.attack;
-  }
+  return t === undefined ? "" : describeAttackOutcomeTrigger(t);
 }
 
 export function describeReactionTrigger(t: ReactionTrigger): string {

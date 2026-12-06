@@ -28,10 +28,8 @@ import {
   traceResetCadence,
 } from "./tracer-activated-abilities.ts";
 
-import {
-  describeAttackOutcomeTrigger,
-  traceOnHitTriggerMechanics,
-} from "./tracer-mastery.ts";
+import { describeAttackOutcomeTrigger } from "./tracer-rule-labels.ts";
+import { traceOnHitTriggerMechanics } from "./tracer-mastery.ts";
 
 export function traceClassFeatureMechanics(
   m: ClassFeatureMechanics,

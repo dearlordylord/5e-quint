@@ -11,7 +11,7 @@ import {
   type AttackGrant,
 } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import {
-  attackOutcomeFactsForCharacterAttack,
+  attackOutcomeFactsForAttack,
   CREATURE_ATTACK_TARGET,
 } from "./statblock-attacks.ts";
 import { difficultyClass } from "@dnd/shared/types";
@@ -380,7 +380,7 @@ function stunningStrikeRiderOffered(
     attackOutcomeTriggerFires(
       selected.execution.stunningStrike.trigger,
       "attackHit",
-      attackOutcomeFactsForCharacterAttack(
+      attackOutcomeFactsForAttack(
         input.state,
         input.actorId,
         input.attack,

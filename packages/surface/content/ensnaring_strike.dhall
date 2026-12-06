@@ -117,8 +117,10 @@ let ensnaringStrike =
           , castingTime =
               { kind = "bonus_action"
               , trigger =
-                  { kind = "after_hit_with"
-                  , attack = "weapon"
+                  { kind = "attack_outcome"
+                  , on = "attack_hit"
+                  , filter.anyOf =
+                    [ { attackSource = "weapon", target = "creature" } ]
                   }
               }
           , range = { kind = "self" }

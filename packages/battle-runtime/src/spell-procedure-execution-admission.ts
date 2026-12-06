@@ -36,6 +36,7 @@ export function spellProcedureExecution(
         conditionalBonusDamage: value.conditionalBonusDamage,
         damage: value.damage,
         procedure: value.procedure,
+        trigger: value.trigger,
         ...projectCastingFacts(value),
       }),
       afterHitDamageAndIllumination: (value) => ({
@@ -43,6 +44,7 @@ export function spellProcedureExecution(
         damage: value.damage,
         illumination: value.illumination,
         procedure: value.procedure,
+        trigger: value.trigger,
         ...projectCastingFacts(value),
       }),
       afterHitSaveGatedCondition: (value) => ({
@@ -50,6 +52,7 @@ export function spellProcedureExecution(
         dc: value.dc,
         effect: value.effect,
         procedure: value.procedure,
+        trigger: value.trigger,
         targeting: value.targeting,
         ...projectCastingFacts(value),
       }),
@@ -57,6 +60,7 @@ export function spellProcedureExecution(
         activeEffect: value.activeEffect,
         immediateDamage: value.immediateDamage,
         procedure: value.procedure,
+        trigger: value.trigger,
         ...projectCastingFacts(value),
       }),
       magicSuppressionEmanation: (value) => ({

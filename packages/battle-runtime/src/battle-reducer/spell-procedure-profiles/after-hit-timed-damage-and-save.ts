@@ -1,3 +1,5 @@
+import type { AttackOutcomeTrigger } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
+import { AttackOutcomeTriggerExecutionSchema } from "../attack-outcome-codecs.ts";
 import { leveledSpellInvocationOptions } from "./profile.ts";
 import { spellAdmissionActionCost } from "./profile.ts";
 
@@ -103,7 +105,8 @@ import {
   afterHitRequiredFactIssues,
   afterHitSingleOperationCountIssues,
   afterHitSingleTargetAttachmentIssue,
-  afterHitTriggerAttack,
+  afterHitTriggerFiringOnlyFor,
+  MELEE_WEAPON_OR_UNARMED_STRIKE,
   oneMinuteTimedAfterHitIssues,
   type AfterHitMechanicsIssue,
 } from "./after-hit-mechanics-admission.ts";
@@ -113,6 +116,7 @@ type AfterHitTimedDamageAndSaveInvocation = Extract<
   { readonly procedure: "afterHitTimedDamageAndSave" }
 >;
 type AfterHitTimedDamageAndSaveMechanicsFacts = SpellDefinitionRuleFacts & {
+  readonly trigger: AttackOutcomeTrigger;
   readonly immediateDamageAmount: SurfaceDiceAmount;
   readonly turnStartDamageAmount: SurfaceDiceAmount;
   readonly damageType: Extract<DamageType, "fire">;
@@ -174,6 +178,7 @@ function admitAfterHitTimedDamageAndSave(
         {
           ...slot.facts,
           procedure: "afterHitTimedDamageAndSave",
+          trigger: facts.trigger,
 
           actionCost: spellAdmissionActionCost(ctx, "bonusAction"),
           immediateDamage: {
@@ -274,6 +279,7 @@ type AfterHitTimedDamageAndSaveCandidate = {
     >;
   };
   readonly operationIndex: number;
+  readonly trigger: AttackOutcomeTrigger;
 };
 type AfterHitTimedDamageAndSaveInitialEffect = NonNullable<
   AfterHitTimedDamageAndSaveCandidate["initialPhase"]["effects"]
@@ -289,11 +295,11 @@ function afterHitTimedDamageAndSaveCandidate(
   source: SpellMechanicsAdmissionSource,
 ): AfterHitTimedDamageAndSaveCandidate | undefined {
   if (source.mechanics.family !== "ongoing_effect") return undefined;
-  if (
-    afterHitTriggerAttack(source.mechanics) !== "melee_weapon_or_unarmed_strike"
-  ) {
-    return undefined;
-  }
+  const trigger = afterHitTriggerFiringOnlyFor(
+    source.mechanics.castingTime,
+    MELEE_WEAPON_OR_UNARMED_STRIKE,
+  );
+  if (trigger === undefined) return undefined;
   const initialPhase = source.mechanics.initialPhase;
   if (initialPhase?.kind !== "direct") return undefined;
   const operationIndex = source.mechanics.operations.findIndex(
@@ -306,6 +312,7 @@ function afterHitTimedDamageAndSaveCandidate(
     initialPhase,
     operation,
     operationIndex,
+    trigger,
   };
 }
 
@@ -514,6 +521,7 @@ function admitAfterHitTimedDamageAndSaveMechanics(
   const facts = {
     ...source.spellDefinitionRuleFacts,
     immediateDamageAmount: immediateDamageProjection.amount,
+    trigger: candidate.trigger,
     turnStartDamageAmount: turnStartDamageProjection.amount,
     damageType: "fire",
     saveAbility: saveGateProjection.ability,
@@ -594,6 +602,7 @@ const AfterHitTimedDamageAndSaveInvocationSchema =
       access: LeveledSpellAccessSchema,
       resource: LeveledSpellInvocationResourceSchema,
       procedure: Schema.Literal("afterHitTimedDamageAndSave"),
+      trigger: AttackOutcomeTriggerExecutionSchema,
       spellRuleFacts: SpellRuleExecutionFactsSchema,
       actionCost: Schema.Literal("bonusAction"),
       immediateDamage: Schema.Struct({

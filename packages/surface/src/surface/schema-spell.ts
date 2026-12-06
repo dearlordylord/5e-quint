@@ -1,3 +1,4 @@
+import { AttackHitTriggerSchema } from "./schema-attack-outcome.ts";
 import { Effect, Schema, Tuple } from "effect";
 import {
   AbilityScore,
@@ -2394,10 +2395,13 @@ export const ReactionTriggerSchema: Schema.Codec<
     ]),
 ).pipe(Schema.annotate({ identifier: "ReactionTrigger" }));
 
-export const BonusActionTriggerSchema = Schema.Struct({
-  kind: Schema.Literal("after_hit_with"),
-  attack: Schema.Literals(["melee_weapon_or_unarmed_strike", "weapon"]),
-});
+/**
+ * A Bonus Action spell its caster takes immediately after hitting with one of
+ * their attacks, such as Divine Smite's "immediately after hitting a target
+ * with a Melee weapon or an Unarmed Strike": the hit, and the attacks it
+ * fires for.
+ */
+export const BonusActionTriggerSchema = AttackHitTriggerSchema;
 
 export const CastingTimeSchema = Schema.Union([
   Schema.Struct({
@@ -3208,7 +3212,9 @@ export const OngoingTurnWindowSchema = Schema.Union([
 export const OngoingTriggerSchema = Schema.Union([
   Schema.Struct({ kind: Schema.Literal("passive") }),
   Schema.Struct({ kind: Schema.Literal("on_effect_starts") }),
-  Schema.Struct({ kind: Schema.Literal("on_caster_attack_hit") }),
+  // Each time one of the caster's attacks hits, such as Hunter's Mark's
+  // "whenever you hit it with an attack roll".
+  AttackHitTriggerSchema,
   Schema.Struct({
     kind: Schema.Literal("on_caster_deals_damage_to_attachment"),
     damageSource: nonEmpty(Schema.Literals(["attack_roll", "spell"])),

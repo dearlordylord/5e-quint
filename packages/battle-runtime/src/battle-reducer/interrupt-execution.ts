@@ -1,3 +1,4 @@
+import { attackOutcomeTriggerFires } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import {
   settleDeferredMarkedSecondaryDamage,
   type BattleDeferredMarkedSecondaryDamage,
@@ -17,7 +18,7 @@ import {
   stateForSubjectContinuation,
 } from "./subject-continuation-phase.ts";
 import type { BoundSupportedAttackActionOption } from "../battle-action-options.ts";
-// KERNEL-COVERAGE: runtime-owner BATTLE.REACTION.OFFER_DECLINE_RESUME
+// KERNEL-COVERAGE: runtime-owner BATTLE.REACTION.OFFER_DECLINE_RESUME BATTLE.ATTACK.OUTCOME_TRIGGER
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
 
 import {
@@ -99,7 +100,6 @@ import type {
   BattleAttackDamageContinuationConcentrationFrame,
   BattleAttackDamageContinuationRepeatSaveFrame,
   BattleAttackDamageContinuationWithoutConcentration,
-  BattleAttackHitTriggerKind,
   BattleDroppedObjectOutcome,
   CharacterBattleCreatureState,
   BattleInterruptedProcedure,
@@ -189,31 +189,6 @@ function stateForOpeningInterruptCheckpoint(
   return Result.isFailure(claimed)
     ? null
     : { ...castingState, currentTurnResources: claimed.success };
-}
-
-type AttackHitBonusActionSpellInvocation = Extract<
-  BattleSpellProcedureExecution,
-  {
-    readonly procedure:
-      | "afterHitDamage"
-      | "afterHitSaveGatedCondition"
-      | "afterHitTimedDamageAndSave"
-      | "afterHitDamageAndIllumination";
-  }
->;
-
-function afterHitSpellMatchesAttackTrigger(
-  invocation: Pick<AttackHitBonusActionSpellInvocation, "procedure">,
-  triggerKind: BattleAttackHitTriggerKind,
-): boolean {
-  if (
-    invocation.procedure === "afterHitDamage" ||
-    invocation.procedure === "afterHitTimedDamageAndSave" ||
-    invocation.procedure === "afterHitDamageAndIllumination"
-  ) {
-    return triggerKind === "meleeWeapon" || triggerKind === "unarmedStrike";
-  }
-  return triggerKind === "meleeWeapon" || triggerKind === "rangedWeapon";
 }
 
 type AfterDamageSequenceContinuation =
@@ -1090,9 +1065,10 @@ export function attackHitBonusActionSpellReactionChoices(
           !interruptedProcedureSupportsAttackDamageChanges(
             frame.continuation,
           )) ||
-        !afterHitSpellMatchesAttackTrigger(
-          invocation,
-          frame.attackHitTriggerKind,
+        !attackOutcomeTriggerFires(
+          invocation.trigger,
+          "attackHit",
+          frame.attackOutcomeFacts,
         ) ||
         !spellHasAvailableSpend(actor, invocation) ||
         !spellActTurnResourceAvailable(

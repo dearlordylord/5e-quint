@@ -18,7 +18,9 @@ import {
 } from "./battle-reducer/attack-damage-apply.ts";
 import { discoverBattleActs } from "./battle-act-composition.ts";
 import { ATTACK_TARGET_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
-import { attackHitTriggerKind } from "./battle-reducer/movement-speed.ts";
+import { attackOutcomeFilterMatches } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
+import { MELEE_WEAPON_OR_UNARMED_STRIKE } from "./battle-reducer/spell-procedure-profiles/after-hit-mechanics-admission.ts";
+import { attackOutcomeFactsForAttack } from "./battle-reducer/statblock-attacks.ts";
 import {
   type BattleAttackProcedureExecutionRef,
   battleObjectId,
@@ -1290,7 +1292,25 @@ describe("battle runtime: thrown weapon attacks", () => {
       throw new Error("Expected the thrown Dagger option.");
     }
 
-    expect(attackHitTriggerKind(thrown)).toBe("meleeWeapon");
+    const facts = attackOutcomeFactsForAttack(
+      state,
+      fighterId,
+      thrown,
+      "creature",
+      "attackAction",
+    );
+
+    expect(facts).toMatchObject({
+      attackSource: "weapon",
+      attackRange: "ranged",
+      weapon: { usage: "melee" },
+    });
+    expect(
+      attackOutcomeFilterMatches(
+        { anyOf: MELEE_WEAPON_OR_UNARMED_STRIKE },
+        facts,
+      ),
+    ).toBe(true);
   });
 
   test("a thrown Dagger that waits on its target's Concentration save lands once and is reported once", () => {

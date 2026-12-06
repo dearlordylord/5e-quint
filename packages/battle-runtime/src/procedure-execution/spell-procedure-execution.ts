@@ -1,3 +1,4 @@
+import type { AttackOutcomeTrigger } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import type { SpellInvocationCastingFacts } from "./spell-invocation-casting-facts.ts";
 import type { SpellCombiningKey } from "./spell-combining-key.ts";
 import type { ElapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
@@ -163,6 +164,8 @@ export type AfterHitDamageSpellProcedureExecution =
       readonly damageType: DamageType;
     };
     readonly procedure: "afterHitDamage";
+    /** The hit this spell is cast after: its event and the attacks it fires for. */
+    readonly trigger: AttackOutcomeTrigger;
     readonly resource: LeveledSpellInvocationResource;
   };
 
@@ -177,6 +180,8 @@ export type AfterHitDamageAndIlluminationSpellProcedureExecution =
     };
     readonly illumination: BrightRadiusIlluminationEmissionFacts;
     readonly procedure: "afterHitDamageAndIllumination";
+    /** The hit this spell is cast after: its event and the attacks it fires for. */
+    readonly trigger: AttackOutcomeTrigger;
     readonly resource: LeveledSpellInvocationResource;
   };
 
@@ -188,6 +193,8 @@ export type AfterHitSaveGatedConditionSpellProcedureExecution =
     readonly dc: DcSource;
     readonly effect: SpellFailedSaveConditionEffect;
     readonly procedure: "afterHitSaveGatedCondition";
+    /** The hit this spell is cast after: its event and the attacks it fires for. */
+    readonly trigger: AttackOutcomeTrigger;
     readonly resource: LeveledSpellInvocationResource;
     readonly targeting: { readonly kind: "singleCombatant" };
   };
@@ -202,6 +209,8 @@ export type AfterHitTimedDamageAndSaveSpellProcedureExecution =
       readonly damageType: DamageType;
     };
     readonly procedure: "afterHitTimedDamageAndSave";
+    /** The hit this spell is cast after: its event and the attacks it fires for. */
+    readonly trigger: AttackOutcomeTrigger;
     readonly resource: LeveledSpellInvocationResource;
   };
 

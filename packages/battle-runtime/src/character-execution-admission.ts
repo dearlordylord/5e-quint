@@ -1484,6 +1484,8 @@ export function unitFeatureProcedureExecution(
             optional: variant.optional,
             usageLimit: variant.usageLimit,
             trigger: variant.trigger,
+            prerequisite: variant.prerequisite,
+            hitLimit: variant.hitLimit,
             classLevel: variant.classLevel,
             dice: variant.dice,
           })),
