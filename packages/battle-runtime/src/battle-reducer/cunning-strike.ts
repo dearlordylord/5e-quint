@@ -301,15 +301,32 @@ function decideCunningStrikeOption(input: {
       ]),
     };
   }
-  const choice = input.fill.value;
-  if (choice.kind === "decline") {
-    return {
-      tag: "decided",
-      cunningStrike: null,
-      attackDamageRiders: input.hitDamageRiders,
-    };
-  }
-  const context = selectedCunningStrikeContext(input.contexts, choice.option);
+  return Match.value(input.fill.value).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      decline: (): CunningStrikeOptionDecided => ({
+        tag: "decided",
+        cunningStrike: null,
+        attackDamageRiders: input.hitDamageRiders,
+      }),
+      use: ({ option }) =>
+        cunningStrikeOptionUsed({
+          option,
+          contexts: input.contexts,
+          hitDamageRiders: input.hitDamageRiders,
+        }),
+    }),
+  );
+}
+
+/** The chosen Cunning Strike effect, with its die cost taken off the Sneak Attack. */
+function cunningStrikeOptionUsed(input: {
+  readonly option: BattleCunningStrikeOptionSelection;
+  readonly contexts: readonly CunningStrikeContext[];
+  readonly hitDamageRiders: readonly AttackDamageRider[];
+}):
+  | CunningStrikeOptionDecided
+  | { readonly tag: "invalid"; readonly message: string } {
+  const context = selectedCunningStrikeContext(input.contexts, input.option);
   if (context === null) {
     return {
       tag: "invalid",
@@ -344,9 +361,10 @@ function decideCunningStrikeOption(input: {
 }
 
 /**
- * The Cunning Strike question at a hit, for every attack path that can take
- * Sneak Attack: the effect decided, or the result that asks it or refuses the
- * fill. A miss offers no effect.
+ * The Cunning Strike question at a hit, for the attack and Opportunity Attack
+ * paths: the effect decided, or the result that asks it or refuses the fill.
+ * A miss offers no effect. Cleave and Horde Breaker follow-up attacks do not
+ * ask it yet: they take the Sneak Attack, if offered, without an effect.
  */
 export function cunningStrikeOptionAtHit(input: {
   readonly fill: BattleCunningStrikeOptionFill | undefined;

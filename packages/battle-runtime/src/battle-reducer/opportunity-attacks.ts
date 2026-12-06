@@ -1241,7 +1241,7 @@ function reactionAttackHitUses(input: ReactionAttackDamagePathInput):
     fill: input.fillSet.cunningStrikeOption,
     attackerId: input.context.input.subject.reactorId,
     targetId: input.context.input.subject.targetId,
-    hit: true,
+    hit: input.hit,
     hitDamageRiders: hitUses.damageRiders,
     hiddenBeforeAttack: input.hiddenBeforeAttack,
     attackRolledState: input.attackRolledState,
