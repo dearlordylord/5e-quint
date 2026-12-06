@@ -43,7 +43,8 @@ file content are separate evidence.
 with source clauses, exact scope, mechanisms, negative controls, normal gates,
 prose disposition, and unresolved parent obligations. A verified child does not
 close its broader source sentence. In particular, conditional assignment remains
-partial and its original instruction is restored.
+partial. Its source review-rule document is now deleted under bundle pruning;
+the unresolved engineering obligation remains explicit.
 
 [Four SDK-player role guides](sdk-player-guides-reconciliation.json) now have
 66 source dispositions. API walkthroughs and worked examples are removed;
@@ -702,3 +703,11 @@ installer API and inspected assertions keep authored Unit/Stat Block inputs,
 mechanics admission, runtime catalogs and presentation facts distinct. Broad
 identity-flow, ownership and publication rules retain their canonical owners
 and explicit enforcement gaps; the diagram's removal does not close them.
+
+The [terminal-disposition repair](migration-ledger-terminal-disposition.json)
+fixes a report defect: current rows previously displayed initial retention
+checkpoints instead of the recorded final pruning decisions. The existing
+regression test rejects the old renderer on the real20-entry root receipt; the
+fixed renderer prioritizes terminal decisions, preserves initial history and
+keeps the legacy fallback. Eight obligation descriptions no longer claim their
+removed source prose remains retained. No engineering parent is newly closed.

@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 
-test("migration table includes supplementary formats and their recorded claims", () => {
+test("migration table includes complete inventories and current dispositions", () => {
   execFileSync(
     "python3",
     [
@@ -25,6 +25,18 @@ assert all(r['classification'] in {'restates-code', 'mechanically-enforceable', 
 for source in supplement:
     if 'classification' in source:
         assert any(r['source_path'] == source['path'] and r['receipt'].startswith('source-format-supplement.json#') for r in claims), source['path']
+# A current disposition must supersede the retained-text checkpoint, while
+# preserving the checkpoint as history rather than presenting it as current.
+root_pruning = json.loads((root / 'root-residual-dispositions.json').read_text())
+for index, entry in enumerate(root_pruning['entries']):
+    current = next(r for r in claims if r['receipt'] == f'root-residual-dispositions.json#/entries/{index}')
+    destination = json.loads(current['destination_or_disposition'])
+    assert destination['proseDisposition'] == entry['terminalProseDisposition'], entry['sourceId']
+    assert destination['initialProseDisposition'] == entry['proseDisposition'], entry['sourceId']
+# Records with no later decision retain their ordinary disposition unchanged.
+legacy = {'classification': 'irreducible-judgment', 'proseDisposition': 'keep concise'}
+legacy_row = next(ledger.recorded_rows(legacy, {'path': 'example.md', 'source_status': 'open'}, 'fixture#', {}))
+assert json.loads(legacy_row['destination_or_disposition']) == {'proseDisposition': 'keep concise'}
 qa = json.loads((root / 'qa-classification-enforcement.json').read_text())
 assert len([r for r in claims if r['source_path'] == qa['source']['path']]) == len(qa['claims'])
 `,

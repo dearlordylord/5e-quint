@@ -52,7 +52,7 @@
       ],
       "negativeControls": ["scripts/package-manager-policy.test.mjs"],
       "ordinaryGate": "pnpm check:workspace-quality-inventory",
-      "disposition": "Installation subclaim enforced; original broader instruction retained.",
+      "disposition": "Installation subclaim enforced. Exact C retains only the Use-pnpm direction; the former blanket root wording is removed. Arbitrary package-manager commands remain outside the hook.",
       "parentResidual": "The instruction about all package-manager commands is not fully encoded by an install hook."
     },
     {
@@ -74,7 +74,7 @@
         "scripts/eslint-rules/type-safety.test.mjs:live workspace lint rejects explicit any and chained assertions"
       ],
       "ordinaryGate": "pnpm check:eslint-rules:self-test, then pnpm lint in the milestone",
-      "disposition": "Existing enforcement demonstrated with negative controls; broader parent prose retained.",
+      "disposition": "Existing enforcement demonstrated with negative controls. The source review-rule document is deleted under bundle pruning; broader engineering limits remain open rather than retained as that prose.",
       "parentResidual": "Inferred any, decoder/dependency result flow, and justification of existing suppressions require separate treatment."
     },
     {
@@ -96,7 +96,7 @@
         "scripts/eslint-rules/type-safety.test.mjs:the actual package compiler options reject implicit any"
       ],
       "ordinaryGate": "pnpm check:eslint-rules:self-test; normal package typechecks remain unchanged",
-      "disposition": "Existing compiler policy demonstrated; broader parent prose retained.",
+      "disposition": "Existing compiler policy demonstrated. The source review-rule document is deleted under bundle pruning; broader engineering limits remain open rather than retained as that prose.",
       "parentResidual": "This fixture is not a new full package typecheck or a proof of all type-safety requirements."
     },
     {
@@ -118,7 +118,7 @@
         "packages/surface/src/surface/stat-block-catalog-ingest.test.ts:rejects the structured-input source as authored provenance"
       ],
       "ordinaryGate": "Surface production tests and its CI coverage shard",
-      "disposition": "Schema-label subclaim verified; full source prohibition restored and retained because attribution is broader than a kind tag.",
+      "disposition": "Schema-label subclaim verified. The original root prohibition is removed under terminal C pruning; source honesty and attribution remain unresolved engineering/authority obligations, not enforced by the kind tag.",
       "parentResidual": "A schema-valid kind paired with an invalid or false source attribution is not ruled out by the tag controls. The original never-provenance obligation remains open."
     },
     {
@@ -141,7 +141,7 @@
         "packages/surface/src/surface/stat-block-catalog-ingest.test.ts:separates non-SRD records while retaining all valid SRD records"
       ],
       "ordinaryGate": "Surface production tests and its CI coverage shard",
-      "disposition": "Existing typed and runtime subclaim verified; broader parent prose retained.",
+      "disposition": "Existing typed and runtime subclaim verified. The original root sentence is removed under terminal C pruning; broader provenance/licensing obligations remain open.",
       "parentResidual": "Unit catalogs, licensing truth and other provenance/ownership combinations still require their own reconciliation."
     },
     {
@@ -164,7 +164,7 @@
         "scripts/eslint-rules/workspace-scope.test.mjs"
       ],
       "ordinaryGate": "pnpm check:eslint-rules:self-test, then pnpm lint",
-      "disposition": "Partial enforcement only; original source instruction restored and retained.",
+      "disposition": "Partial enforcement only. The original review-rule document is deleted under the frozen bundle rule; initialized placeholders and accumulator classification remain outside the demonstrated lint scope.",
       "parentResidual": "Initialized placeholders and semantic selection of accumulators are not fully covered."
     },
     {
@@ -406,7 +406,7 @@
         "scripts/instruction-audit/shared-fixed-values-probe.json"
       ],
       "ordinaryGate": "Existing check:eslint-rules:self-test glob then normal pnpm lint in milestone; no new stage.",
-      "disposition": "Two actual duplicate definitions repaired; broader source clause retained pending remaining scope.",
+      "disposition": "Two actual duplicate definitions repaired. The broader root sentence is removed under terminal C pruning; cross-file and semantic ownership remain open engineering obligations.",
       "parentResidual": "Not a universal proof that every domain value has one owner, or a mandate to add unused runtime arrays for type-only unions. The broader root clause remains unclosed. Identifier affinity is a syntactic selector, not proof of domain equivalence. Cross-file aliases, nullable/mixed unions and unrelated names are outside it."
     },
     {
@@ -446,7 +446,7 @@
         "scripts/instruction-audit/authored-identity-probe.json:temporary real package-source file rejected by ordinary public command"
       ],
       "ordinaryGate": "Existing pnpm check:authored-id-dispatch, unchanged stage.",
-      "disposition": "Existing scope demonstrated on current source and a real controlled defect; full root policy retained.",
+      "disposition": "Existing selector scope demonstrated with a real controlled defect. The original root policy is removed under terminal C pruning; scoped checks and package execution owners remain, without universal semantic enforcement.",
       "parentResidual": "Semantic disguises, unknown/new identifiers outside the discovered lexicon and unmodeled source/AST roles remain outside the demonstrated selector. Choosing legal semantic versus presentation/support roles still requires judgment."
     },
     {
@@ -949,21 +949,24 @@
     {
       "id": "migration-ledger-supplement-completeness",
       "classification": "mechanically-enforceable",
-      "requirement": "Inventory output includes every declared original and supplementary file exactly once, its actual recorded file byte size, and already recorded supplementary claim dispositions.",
+      "requirement": "Inventory output includes every declared original and supplementary file exactly once, its actual recorded file byte size, and already recorded supplementary claim dispositions. When a receipt records a later terminal prose decision, current output must select it and retain the prior checkpoint separately.",
       "sources": [
         {
           "path": "scripts/instruction-audit/source-format-supplement.json",
           "clause": "User inventory requirement: supplementary source formats must be visible alongside the original file inventory."
         }
       ],
-      "scope": "The two declared public inventories and recorded claim receipts; discovery/semantic completeness remain open.",
+      "scope": "The two declared public inventories and recorded claim receipts; discovery/semantic completeness remain open. Terminal-versus-initial decision precedence for recorded receipts; no inference of semantic completion.",
       "mechanism": [
         "scripts/instruction-audit/render-migration-ledger.py",
         "scripts/instruction-audit/migration-ledger.test.mjs"
       ],
-      "negativeControls": ["migration-ledger-completeness.json:controls"],
+      "negativeControls": [
+        "migration-ledger-completeness.json:controls",
+        "migration-ledger-terminal-disposition.json: current root receipt fails old renderer, fixed renderer passes; legacy record fallback preserved"
+      ],
       "ordinaryGate": "One regression test in the existing audit self-test stage; no new CI stage.",
-      "disposition": "Old renderer omitted all12 supplemental sources and10 recorded claim groups; current renderer includes them and normalizes the three claim categories."
+      "disposition": "Old renderer omitted all12 supplemental sources and10 recorded claim groups; current renderer includes them and normalizes the three claim categories. Current rendering also prioritizes terminal prose decisions over intermediate retention checkpoints."
     },
     {
       "id": "mushroom-cross-family-authored-identity",

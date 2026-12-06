@@ -53,6 +53,10 @@ def recorded_rows(value, context, pointer, dispositions):
                 "obligationDisposition", "obligationIds", "status",
             ] if key in value
         }
+        if "terminalProseDisposition" in value:
+            if "proseDisposition" in value:
+                destination["initialProseDisposition"] = value["proseDisposition"]
+            destination["proseDisposition"] = value["terminalProseDisposition"]
         if "dispositionRef" in value:
             reference = value["dispositionRef"]
             if reference not in dispositions:
