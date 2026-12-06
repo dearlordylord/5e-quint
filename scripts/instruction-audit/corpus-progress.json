@@ -4,8 +4,8 @@
   "counts": {
     "common-authoritative-or-historical-reference-data": 69,
     "pending-source-claim-reconciliation": 195,
-    "projection-removed-semantic-subclaims-open": 8,
-    "projection-removed-source-pass-complete": 24,
+    "projection-removed-semantic-subclaims-open": 2,
+    "projection-removed-source-pass-complete": 30,
     "root-body-alias": 1,
     "root-partial": 1,
     "source-pass-complete": 48
@@ -13,7 +13,7 @@
   "limits": [
     "Source-pass completion counts reviewed files, not a universal engineering guarantee. Each linked report declares actual scope and open residuals.",
     "The 69 preserved reference-data bodies comprise 68 common RAW/history paths plus one historical QA input varied with A. The common SRD README is counted in the separate authored source pass. Reference data are not automatically dead agent instructions; experiment commonness and inventory role are distinct.",
-    "32 generated projections remain deleted. Fourteen mining and ten disposition-report source passes now have shared-owner semantic dispositions; the other eight projections remain semantically open. Report reproduction does not prove whole-game support.",
+    "32 generated projections remain deleted. Thirty now have scoped source-pass receipts; the SRD inventory and Unit report remain semantically open. Reproduction does not validate manual narrative cells or prove whole-game support.",
     "Source matching alone qualifies no claims. All unreviewed authored files, non-Markdown formats and the private supplement remain open."
   ],
   "files": [
@@ -1115,8 +1115,8 @@
     {
       "path": "plans/rules-kernel-coverage/REPORT.md",
       "bytes": 1065056,
-      "status": "projection-removed-semantic-subclaims-open",
-      "receipt": "generated-report-migration.json"
+      "status": "projection-removed-source-pass-complete",
+      "receipt": "remaining-projection-reconciliation.json"
     },
     {
       "path": "plans/sdk-raw-integration/LEVEL1_5_SDK_RAW_INVENTORY.md",
@@ -1151,8 +1151,8 @@
     {
       "path": "plans/unit-profile-coverage/FEATURE_PROCEDURE_MBT_EVIDENCE_GATE.md",
       "bytes": 53195,
-      "status": "projection-removed-semantic-subclaims-open",
-      "receipt": "generated-report-migration.json"
+      "status": "projection-removed-source-pass-complete",
+      "receipt": "remaining-projection-reconciliation.json"
     },
     {
       "path": "plans/unit-profile-coverage/L1F_SPATIAL_WITNESS_PRECHECK.md",
@@ -1380,14 +1380,14 @@
     {
       "path": "plans/unit-profile-coverage/LEVEL1_2_QNT_MBT_JOIN.md",
       "bytes": 210138,
-      "status": "projection-removed-semantic-subclaims-open",
-      "receipt": "generated-report-migration.json"
+      "status": "projection-removed-source-pass-complete",
+      "receipt": "remaining-projection-reconciliation.json"
     },
     {
       "path": "plans/unit-profile-coverage/LEVEL1_2_ULTRA_GOLDEN_SUMMARY.md",
       "bytes": 4653,
-      "status": "projection-removed-semantic-subclaims-open",
-      "receipt": "generated-report-migration.json"
+      "status": "projection-removed-source-pass-complete",
+      "receipt": "remaining-projection-reconciliation.json"
     },
     {
       "path": "plans/unit-profile-coverage/LEVEL1_3_FULL_SUPPORT.md",
@@ -1484,8 +1484,8 @@
     {
       "path": "plans/unit-profile-coverage/SPELL_PROCEDURE_MBT_EVIDENCE_GATE.md",
       "bytes": 273158,
-      "status": "projection-removed-semantic-subclaims-open",
-      "receipt": "generated-report-migration.json"
+      "status": "projection-removed-source-pass-complete",
+      "receipt": "remaining-projection-reconciliation.json"
     },
     {
       "path": "plans/unit-profile-coverage/SRDINV28E_STARRY_WISP_OBJECT_TARGET_DECISION.md",
@@ -1546,19 +1546,19 @@
       "path": "plans/unit-profile-coverage/SRD_UNIT_INVENTORY.md",
       "bytes": 435353,
       "status": "projection-removed-semantic-subclaims-open",
-      "receipt": "generated-report-migration.json"
+      "receipt": "remaining-projection-reconciliation.json"
     },
     {
       "path": "plans/unit-profile-coverage/ULTRA_GOLDEN_GATE.md",
       "bytes": 16034,
-      "status": "projection-removed-semantic-subclaims-open",
-      "receipt": "generated-report-migration.json"
+      "status": "projection-removed-source-pass-complete",
+      "receipt": "remaining-projection-reconciliation.json"
     },
     {
       "path": "plans/unit-profile-coverage/UNIT_REPORT.md",
       "bytes": 668180,
       "status": "projection-removed-semantic-subclaims-open",
-      "receipt": "generated-report-migration.json"
+      "receipt": "remaining-projection-reconciliation.json"
     },
     {
       "path": "plans/unit-profile-coverage/frontier-decisions/README.md",

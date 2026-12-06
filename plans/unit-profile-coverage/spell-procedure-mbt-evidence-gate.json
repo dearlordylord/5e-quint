@@ -1,18 +1,15 @@
 {
   "blockedScopeIds": [],
   "criteria": {
-    "noRuntimeBehavior": "This gate is checker/report evidence only and does not change spell reducers, Surface admission, or QNT semantics.",
     "profileKind": "spell-invocation",
     "qntMbtWitnessKinds": [
       "deterministic-qnt-replay",
       "focused-mbt"
-    ],
-    "rowPolicy": "Every supported spell procedure profile fact must emit an obligation evidence row with QNT owners and focused MBT or deterministic QNT replay witnesses, or an explicit gap row."
+    ]
   },
   "generatedBy": "scripts/unit-profile-coverage-check.cjs",
   "scopes": [
     {
-      "denominatorRule": "supported Unit spell-invocation profile facts in the scoped level-support report",
       "metrics": {
         "evidenceRows": {
           "denominator": 128,
@@ -9519,7 +9516,6 @@
       "title": "Character Level 1"
     },
     {
-      "denominatorRule": "supported Unit spell-invocation profile facts in the scoped level-support report",
       "metrics": {
         "evidenceRows": {
           "denominator": 129,

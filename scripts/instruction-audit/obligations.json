@@ -436,7 +436,7 @@
       "sources": [
         {
           "path": "CLAUDE.md",
-          "clause": "Production execution must dispatch on parsed Surface shape, typed procedure facts, and runtime state\u2014not names, ids, slugs, or provenance sections."
+          "clause": "Production execution must dispatch on parsed Surface shape, typed procedure facts, and runtime state—not names, ids, slugs, or provenance sections."
         }
       ],
       "scope": "Existing package-source scanner, discovered authored literal lexicon, defined AST/pattern roles, explicit test/artifact exclusions, nine whole-file allowlisted files and exact reviewed collision certificate. It includes SRD identities. Not universal semantic data-flow enforcement.",
@@ -782,6 +782,31 @@
       ],
       "ordinaryGate": "Existing pnpm unit-profile-coverage:check self-test and report checks; no new mandatory stage.",
       "disposition": "Remove redundant/stale renderer prose and keep computed scope data. Add one fixture subcase after proving the exact percentage substitution survived the old self-test."
+    },
+    {
+      "id": "procedure-evidence-row-completeness",
+      "classification": "mechanically-enforceable",
+      "requirement": "Eligible procedure profiles without obligation mappings emit a visible gap, while a scope without eligible profiles has zero rows; profile owners and accepted QNT/MBT witness kinds remain scoped.",
+      "sources": [
+        {
+          "path": "plans/unit-profile-coverage/FEATURE_PROCEDURE_MBT_EVIDENCE_GATE.md",
+          "clause": "Checker-owned evidence row or explicit gap; exact sections in remaining-projection-reconciliation.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/SPELL_PROCEDURE_MBT_EVIDENCE_GATE.md",
+          "clause": "Checker-owned evidence row or explicit gap; exact sections in remaining-projection-reconciliation.json."
+        }
+      ],
+      "scope": "Spell and unit-feature procedure report wrappers and their shared evidence-row builder.",
+      "mechanism": [
+        "scripts/procedure-mbt-evidence-gate.cjs:evidenceRowsForProfile and buildScope",
+        "scripts/unit-profile-coverage-self-test.cjs:assertProcedureProfilesWithoutMappingsRemainVisible and existing owner/witness assertions"
+      ],
+      "negativeControls": [
+        "remaining-projection-reconciliation.json:procedureControlsBefore and procedureControlsAfter"
+      ],
+      "ordinaryGate": "Existing pnpm unit-profile-coverage:check self-test. No new mandatory stage.",
+      "disposition": "Remove duplicate criteria prose and add one cheap two-wrapper fixture after the exact missing-row defect survived the old tests."
     }
   ],
   "stillRequired": [

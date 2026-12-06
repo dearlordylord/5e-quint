@@ -4,18 +4,15 @@
     "level-1-2"
   ],
   "criteria": {
-    "noRuntimeBehavior": "This gate is checker/report evidence only and does not change feature reducers, Surface admission, or QNT semantics.",
     "profileIdPrefix": "unit-feature.",
     "qntMbtWitnessKinds": [
       "deterministic-qnt-replay",
       "focused-mbt"
-    ],
-    "rowPolicy": "Every supported unit-feature profile fact must emit an obligation evidence row with profile-scoped QNT owners and obligation-scoped focused MBT or deterministic QNT replay witnesses, or an explicit gap row."
+    ]
   },
   "generatedBy": "scripts/unit-profile-coverage-check.cjs",
   "scopes": [
     {
-      "denominatorRule": "supported Unit unit-feature profile facts in the scoped level-support report",
       "metrics": {
         "evidenceRows": {
           "denominator": 8,
@@ -1583,7 +1580,6 @@
       "title": "Character Level 1"
     },
     {
-      "denominatorRule": "supported Unit unit-feature profile facts in the scoped level-support report",
       "metrics": {
         "evidenceRows": {
           "denominator": 15,

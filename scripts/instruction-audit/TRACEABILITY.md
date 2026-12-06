@@ -362,3 +362,13 @@ A diagnostic-percentage substitution passed the old self-test. The new fixture
 subcase proves that even 100% diagnostic readiness cannot override blockers,
 and rejects the same mutation. Existing passing-disposition/zero-runtime-support
 coverage remains. Only the ten rendered report digests change.
+
+The [remaining projection ledger](remaining-projection-reconciliation.json)
+locates 126 original sections across eight reports. Six have scoped source-pass
+completion; the two inventory bodies remain open for canonical narrative and
+acceptance cells. The procedure row-completeness obligation includes the exact
+old-test escape and new counterexample. Five temporary defects are rejected by
+new or existing assertions; production files were restored exactly. Removing
+criteria sentences from JSON is recorded separately from preserving executable
+selection, layer conjunction and report data. No JSON move is counted as an
+enforcement mechanism.

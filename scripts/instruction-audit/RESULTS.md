@@ -165,3 +165,20 @@ A diagnostic-percentage substitution passed the old self-test. The new fixture
 subcase proves that even 100% diagnostic readiness cannot override blockers,
 and rejects the same mutation. Existing passing-disposition/zero-runtime-support
 coverage remains. Only the ten rendered report digests change.
+
+[Six further report source passes](remaining-projection-reconciliation.json)
+close the two procedure gates, QNT/MBT join, two aggregate views and kernel
+report at their stated finite scope. The SRD inventory and Unit report remain
+open: per-record next actions, acceptance and support narratives need source
+review. Fixed renderer instructions are removed from both, without declaring
+those narrative cells mechanically enforced. Current status is 30 of 32 removed
+projections reconciled, 48 authored sources reconciled and 195 authored sources
+pending; root instructions remain partial.
+
+One real missing-row mutation survived the old procedure self-test. The new
+two-wrapper fixture rejects it and distinguishes an unmapped profile from a
+truly empty scope. Existing assertions reject wrong witness-kind admission,
+unrelated profile owners, scope-OR aggregation and forced aggregate success.
+Public kernel and profile checks passed under their shared lock. Only duplicate
+metadata in three JSON owners changes; all rows, metrics, statuses and other
+owner values are identical. No gameplay or Surface behavior changes.

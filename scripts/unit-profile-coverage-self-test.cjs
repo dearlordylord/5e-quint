@@ -557,6 +557,54 @@ function assertTableSpatialUnsupportedClosureStrictClosed() {
   }
 }
 
+function assertProcedureProfilesWithoutMappingsRemainVisible() {
+  for (const [build, profileId, profileKind] of [
+    [buildSpellProcedureMbtEvidenceGate, "fixture.spell", "spell-invocation"],
+    [buildFeatureProcedureMbtEvidenceGate, "unit-feature.fixture", "resource"],
+  ]) {
+    const gate = build({
+      level1FullSupport: {
+        scope: { title: "Fixture level 1" },
+        rulesKernelSupportedUnitJoin: {
+          units: [
+            {
+              unitId: "synthetic_unmapped_unit",
+              profiles: [
+                {
+                  profileId,
+                  profileKind,
+                  joinStatus: "unmapped",
+                  obligations: [],
+                },
+              ],
+            },
+          ],
+        },
+      },
+      level12FullSupport: {
+        scope: { title: "Fixture empty scope" },
+        rulesKernelSupportedUnitJoin: { units: [] },
+      },
+      rulesKernelMatrix: { obligations: [], qntOwnerRoles: [] },
+    });
+    const [unmappedScope, emptyScope] = gate.scopes;
+    if (
+      gate.status !== "blocked" ||
+      unmappedScope.status !== "blocked" ||
+      unmappedScope.rows.length !== 1 ||
+      unmappedScope.openGapRows[0]?.tag !== "profile-gap" ||
+      unmappedScope.openGapRows[0]?.gaps[0]?.kind !==
+        "missing-profile-obligation-mapping" ||
+      emptyScope.status !== "pass" ||
+      emptyScope.rows.length !== 0
+    ) {
+      fail(
+        "Self-test failed: an unmapped procedure profile must emit a gap; an empty scope has no candidate profile.",
+      );
+    }
+  }
+}
+
 function assertLevelNineFinalSupportBlocksUnsupportedAndMissingRows() {
   const adoptedNoMatrixFixtureRows = [
     "create_or_destroy_water",
@@ -2206,6 +2254,7 @@ function runSelfTest(root) {
   assertLaterLevelOnlyScopeAccounting();
   assertTableSpatialUnsupportedClosureStrictClosed();
   assertLevelNineFinalSupportBlocksUnsupportedAndMissingRows();
+  assertProcedureProfilesWithoutMappingsRemainVisible();
   assertLevelEightSpellLevelFourCarryForwardValidation();
   assertLevelTenSpellLevelFiveCarryForwardValidation();
   assertSelectionGrantContainerScopeAccounting();

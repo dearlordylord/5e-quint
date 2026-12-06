@@ -114,3 +114,9 @@ survived the old test. No new CI stage is added. Ten report outputs shrink
 savings. Final label-only edits reuse the successful source/metadata check and
 a direct drive of all ten public renderer exports instead of repeating the
 unaffected inventory scan. No paired whole-check timing claim is made.
+
+The remaining projection pass adds two in-memory wrapper cases within the
+existing profile self-test, with no additional CI stage. Kernel and profile
+source checks passed once each under the public broad lock. Five temporary
+negative controls are diagnostic runs, not recurring checks. No paired timing
+measurement establishes incremental or whole-CI cost for this batch.
