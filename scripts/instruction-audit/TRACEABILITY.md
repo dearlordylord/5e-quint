@@ -398,3 +398,10 @@ SDK integration inventory. Both JSON owners remain byte-identical. Seven actual
 CLI invocations include two corrupted-receipt rejections and exact optional
 render recovery; ordinary checks leave Markdown absent. Their semantic source
 passes remain open, including historical metadata and manual SDK planning cells.
+
+The [L3 survey ledger](l3-runtime-surveys-reconciliation.json) maps 29 source
+groups from Haste, Slow and Tongues to current authored records, profile and
+runtime owners, existing tests, unchanged closure decisions, or retired task
+procedure. Forty-one focused runtime tests passed; no new test/stage or fresh
+QNT/MBT result is claimed. Broader identity-dispatch and review policies remain
+open rather than being declared enforced from these two profiles.

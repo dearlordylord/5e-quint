@@ -28,10 +28,10 @@ The local Traits skill and three preference files are also removed after source
 reconciliation and both bundle retention decisions; live-provider effectiveness
 was not measured. A large byte reduction is not whole-corpus claim completion.
 
-[Corpus progress](corpus-progress.json) counts 70 completed authored source
+[Corpus progress](corpus-progress.json) counts 73 completed authored source
 passes, one partial root, 34 removed projections (30 source passes complete,
 4 bodies still semantically open), 69 preserved reference-data bodies
-and **171 authored files still pending**.
+and **168 authored files still pending**.
 [Two level-3 prechecks](l3-prechecks-reconciliation.json) replace stale report and
 profile-join snapshots with structured owners. Their shared band function now has
 one owner; existing controls reject a real off-by-one mutation. Broader support
@@ -227,3 +227,12 @@ receipt rejection, and optional byte-identical rendering passed through both
 actual CLIs. Historical RAW metadata and SDK planning/acceptance cells remain
 semantically open; reproducibility does not close those claims. No new CI stage
 or permanent test was added.
+
+The [L3 runtime survey ledger](l3-runtime-surveys-reconciliation.json) retires
+three more surveys. Haste/Slow historical absence or unsupported snapshots are
+replaced by current profile owners and 41 passing existing runtime tests. Their
+completed follow-up requirements map to the actual code and test owners. Tongues
+keeps its existing unsupported table-social closure; no communication runtime
+or new acceptance exemption is introduced. The focused run took 67.12 seconds,
+including 65.12 seconds of imports and 0.752 seconds of tests; this single run
+is not a performance comparison. No new test or CI stage was added.

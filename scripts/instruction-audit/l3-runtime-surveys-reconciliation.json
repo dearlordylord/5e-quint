@@ -1,0 +1,462 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "candidateBefore": "e595bb812c0f87a67926a6b8a8da0907fd5631d5",
+  "scope": "Three L3 runtime/closure surveys. Existing enforcement is reused before duplicate and obsolete prose is removed.",
+  "files": [
+    {
+      "path": "plans/unit-profile-coverage/L3_HASTE_RUNTIME_SURVEY.md",
+      "bytes": 5488,
+      "sha256": "d1a46c5282343410d55935f24543b2c0b78c981c30df022a1630a3cf12ff664e",
+      "lineCount": 111,
+      "currentFacts": {
+        "unitClaimSha256": "c5661fe83c43a6216efb5d53dd98e6765f5c44a79c677e04301844328bb9d5b4",
+        "claimTag": "supported-profile",
+        "profileIds": ["spell.invocation-haste-positive"],
+        "closureKind": null,
+        "authoredSources": [
+          {
+            "path": "packages/surface/content/haste.json",
+            "sha256": "92a850b768092af29ce4aaa7e89000c267f719ed8ee5be63a4e34895fb6c7352"
+          },
+          {
+            "path": "packages/surface/content/haste.dhall",
+            "sha256": "589415a63a159ff502d8993981d027fb2a35c7f2744aa3c124aae0ed1b0ebe34"
+          }
+        ]
+      },
+      "claims": [
+        {
+          "sourceLines": [3, 3],
+          "sourceSha256": "4ec56dffe887aa5d277c32478f7b42882111839751a1eedca994551f51ea178e",
+          "classification": "restates-code",
+          "concept": "Historical task identity",
+          "disposition": "Delete historical routing label; delivery status is not inferred from this survey.",
+          "owners": [
+            "plans/unit-profile-coverage/unit-claims.jsonl",
+            "packages/surface/content/haste.json"
+          ]
+        },
+        {
+          "sourceLines": [7, 28],
+          "sourceSha256": "fa9d40e6e9b48983f39997a81b24f77ecf55eed1ce171a865c2b4855ca643c8f",
+          "classification": "irreducible-judgment",
+          "concept": "Selected RAW and glossary paraphrases",
+          "disposition": "Delete duplicate selection under C; retain authoritative local SRD and glossary. No new rule interpretation.",
+          "owners": [
+            ".references/srd-5.2.1/",
+            "UBIQUITOUS_LANGUAGE.md",
+            "plans/unit-profile-coverage/unit-claims.jsonl"
+          ]
+        },
+        {
+          "sourceLines": [15, 21],
+          "sourceSha256": "2995ff26b82db0a82532fe9092fa4c83ddf03a9b16d12fa048697f5139498196",
+          "classification": "mechanically-enforceable",
+          "concept": "Positive effect, restricted resource and aftermath requirements",
+          "disposition": "Existing typed compositeTargetBuffWithAftermath admission/execution and 41-test focused family run cover finite runtime predicates; no new test or stage.",
+          "owners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/composite-target-buff.ts",
+            "packages/battle-runtime/src/unit-profile-admission-haste-positive.test.ts",
+            "packages/battle-runtime/src/haste-lethargy-lifecycle.mbt.test.ts"
+          ]
+        },
+        {
+          "sourceLines": [32, 56],
+          "sourceSha256": "9679ad2fdff34f82abaf5bbf71f9b46de5ef557e3f32ab6d024cff1b5691e14a",
+          "classification": "restates-code",
+          "concept": "Historical absence, limits and reusable-piece inventory",
+          "disposition": "Delete superseded observations. Current authored record, supported-profile claim and runtime tests contradict the absence snapshot.",
+          "owners": [
+            "plans/unit-profile-coverage/unit-claims.jsonl",
+            "packages/surface/content/haste.json"
+          ]
+        },
+        {
+          "sourceLines": [60, 63],
+          "sourceSha256": "3938d92127d81bcea4a3424e5ca6964e21626d2f961e8050f6d02ef6d14c24dc",
+          "classification": "irreducible-judgment",
+          "concept": "Earlier follow-up split and no-support conclusion",
+          "disposition": "Retire completed routing; do not carry this historical conclusion forward as current support status.",
+          "owners": [
+            ".references/srd-5.2.1/",
+            "UBIQUITOUS_LANGUAGE.md",
+            "plans/unit-profile-coverage/unit-claims.jsonl"
+          ]
+        },
+        {
+          "sourceLines": [65, 67],
+          "sourceSha256": "43601be9333d6cef96355f613318b6a2c89f5df58902758136318bbf03b0b4b8",
+          "classification": "mechanically-enforceable",
+          "concept": "Typed procedure facts rather than authored-identity admission",
+          "disposition": "Existing profile admission and renamed synthetic-mechanics fixture own this finite invariant. Broader repository identity-dispatch policy remains open.",
+          "owners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/composite-target-buff.ts",
+            "packages/battle-runtime/src/unit-profile-admission-haste-positive.test.ts",
+            "packages/battle-runtime/src/haste-lethargy-lifecycle.mbt.test.ts"
+          ]
+        },
+        {
+          "sourceLines": [71, 82],
+          "sourceSha256": "230c80d074da4b2c9d4eccebbd688723fd1c61fa00bab2931781047359c47194",
+          "classification": "mechanically-enforceable",
+          "concept": "Surface representability and authored record",
+          "disposition": "Existing canonical haste Surface record and typed profile admission own the current shape. Delete completed authoring plan; no new format or compatibility reader.",
+          "owners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/composite-target-buff.ts",
+            "packages/battle-runtime/src/unit-profile-admission-haste-positive.test.ts",
+            "packages/battle-runtime/src/haste-lethargy-lifecycle.mbt.test.ts"
+          ]
+        },
+        {
+          "sourceLines": [84, 94],
+          "sourceSha256": "7c9d6f4041f147648aac3b9690b46f504365db31c1144e85ab1aa55a44ddf864",
+          "classification": "mechanically-enforceable",
+          "concept": "Active positive-effect runtime follow-up",
+          "disposition": "Existing composite target buff profile, collectors, action-resource owner and focused tests replace completed implementation instructions. QNT/MBT links remain evidence owners, not a fresh parity pass.",
+          "owners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/composite-target-buff.ts",
+            "packages/battle-runtime/src/unit-profile-admission-haste-positive.test.ts",
+            "packages/battle-runtime/src/haste-lethargy-lifecycle.mbt.test.ts"
+          ]
+        },
+        {
+          "sourceLines": [96, 105],
+          "sourceSha256": "ca1a0bc91e015863accf73c9462620f76bfd984e902cb5357b8b4c9c80bc58f9",
+          "classification": "mechanically-enforceable",
+          "concept": "Aftermath lifecycle and independent condition-source preservation",
+          "disposition": "Existing active-effect teardown and focused Haste lifecycle tests replace completed implementation instructions; do not infer whole-state-space proof from this run.",
+          "owners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/composite-target-buff.ts",
+            "packages/battle-runtime/src/unit-profile-admission-haste-positive.test.ts",
+            "packages/battle-runtime/src/haste-lethargy-lifecycle.mbt.test.ts"
+          ]
+        },
+        {
+          "sourceLines": [109, 111],
+          "sourceSha256": "7dc8befdeedc7f7b1e37af4f44c4b350755d30b819a0543cef2e2e990b736127",
+          "classification": "irreducible-judgment",
+          "concept": "Historical verification recommendation",
+          "disposition": "Delete completed-task command advice; standing task-wide integration requirements still apply.",
+          "owners": [
+            ".references/srd-5.2.1/",
+            "UBIQUITOUS_LANGUAGE.md",
+            "plans/unit-profile-coverage/unit-claims.jsonl"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "plans/unit-profile-coverage/L3_SLOW_RUNTIME_SURVEY.md",
+      "bytes": 6060,
+      "sha256": "1ccc96a690fb00234584f592b1151bc80b5c917c85e05e64343a1a1cf9e005bd",
+      "lineCount": 118,
+      "currentFacts": {
+        "unitClaimSha256": "bc72b8e3fc0e7b0946859d5fa740e16872d1ce6e85a300cb16fd946ccd900462",
+        "claimTag": "supported-profile",
+        "profileIds": ["spell.invocation-slow-active-penalties"],
+        "closureKind": "table-spatial-derivation",
+        "authoredSources": [
+          {
+            "path": "packages/surface/content/slow.json",
+            "sha256": "b70baf8f5231e4fa7dcd736be000e75f227d9f589e4190ac802efc1c94f75f32"
+          },
+          {
+            "path": "packages/surface/content/slow.dhall",
+            "sha256": "de268fab660da428b66d7d7978a2df7d40b7719656ce21f85e0c0445b8828dde"
+          }
+        ]
+      },
+      "claims": [
+        {
+          "sourceLines": [3, 3],
+          "sourceSha256": "79a824d58e8751bf91aacd5d0932993d0397e67e8abe966a7689276abe717a7e",
+          "classification": "restates-code",
+          "concept": "Historical task identity",
+          "disposition": "Delete completed survey routing label.",
+          "owners": [
+            "plans/unit-profile-coverage/unit-claims.jsonl",
+            "packages/surface/content/slow.json"
+          ]
+        },
+        {
+          "sourceLines": [7, 31],
+          "sourceSha256": "e8fe8d85161b285def8322f6bd70af79a1ea54699fc5c6f98346c3f16b2e307f",
+          "classification": "irreducible-judgment",
+          "concept": "Selected RAW/glossary paraphrase and distinction from mastery",
+          "disposition": "Delete duplicated interpretation under C; authoritative source and separate canonical spell/mastery profiles remain unchanged.",
+          "owners": [
+            ".references/srd-5.2.1/",
+            "UBIQUITOUS_LANGUAGE.md",
+            "plans/unit-profile-coverage/unit-claims.jsonl"
+          ]
+        },
+        {
+          "sourceLines": [17, 25],
+          "sourceSha256": "414d8b3f57f8b5ede9e49c13b45de561d9a750e0aeff195cf9f03af0ee18a2fd",
+          "classification": "mechanically-enforceable",
+          "concept": "Active penalties, action constraints and failure-chance predicates",
+          "disposition": "Existing saveGatedTurnConstraintBundle profile, runtime projections and focused tests own these finite predicates.",
+          "owners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-turn-constraint-bundle.ts",
+            "packages/battle-runtime/src/battle-reducer/save-gated-turn-constraint-turn-resources.ts",
+            "packages/battle-runtime/src/unit-profile-admission-slow-active-penalties.test.ts",
+            "packages/battle-runtime/src/slow-active-penalties.mbt.test.ts"
+          ]
+        },
+        {
+          "sourceLines": [35, 57],
+          "sourceSha256": "60f95d58a21825f0fa18f3984b01ec5f0c481a794557f0073fa32b076420310c",
+          "classification": "restates-code",
+          "concept": "Authored record and historical unsupported runtime snapshot",
+          "disposition": "Delete outdated unsupported/no-owner descriptions; current supported claim and real runtime tests replace this snapshot.",
+          "owners": [
+            "plans/unit-profile-coverage/unit-claims.jsonl",
+            "packages/surface/content/slow.json"
+          ]
+        },
+        {
+          "sourceLines": [61, 67],
+          "sourceSha256": "db6b07e5bb8290d7fff1bfcf15e8484063cc9178d22f701c1547500f4e9c03c1",
+          "classification": "irreducible-judgment",
+          "concept": "Earlier authored-only acceptance decision",
+          "disposition": "Retire completed staging rationale; current profile and evidence are canonical, not the old Task 6 conclusion.",
+          "owners": [
+            ".references/srd-5.2.1/",
+            "UBIQUITOUS_LANGUAGE.md",
+            "plans/unit-profile-coverage/unit-claims.jsonl"
+          ]
+        },
+        {
+          "sourceLines": [69, 73],
+          "sourceSha256": "93727940feedc1e121acae21157649e7a0e1cf1960b66a247697c01407de4912",
+          "classification": "mechanically-enforceable",
+          "concept": "Procedure-based admission with distinct mastery and no autonomous selection",
+          "disposition": "Existing typed spell profile and explicit caller operations own current behavior. This is not a universal future prohibition enforced throughout the repository.",
+          "owners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-turn-constraint-bundle.ts",
+            "packages/battle-runtime/src/battle-reducer/save-gated-turn-constraint-turn-resources.ts",
+            "packages/battle-runtime/src/unit-profile-admission-slow-active-penalties.test.ts",
+            "packages/battle-runtime/src/slow-active-penalties.mbt.test.ts"
+          ]
+        },
+        {
+          "sourceLines": [77, 86],
+          "sourceSha256": "a50d810743efc6abe11f982ff76822e0af18723db0dc8fe3b673d94c7303396a",
+          "classification": "restates-code",
+          "concept": "Completed Surface authoring description",
+          "disposition": "Delete duplicate authored-data description; retain slow.json/slow.dhall and schema owners.",
+          "owners": [
+            "plans/unit-profile-coverage/unit-claims.jsonl",
+            "packages/surface/content/slow.json"
+          ]
+        },
+        {
+          "sourceLines": [88, 99],
+          "sourceSha256": "60f7af31150d62454aca387ecd653443facc68984db62e25720f3b6e2b211a6c",
+          "classification": "mechanically-enforceable",
+          "concept": "Active penalties and target-scoped cleanup follow-up",
+          "disposition": "Existing save-gated profile, collectors, source-owned effect and focused runtime tests replace completed implementation prose. Geometry remains a typed caller witness, not automatically derived runtime state.",
+          "owners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-turn-constraint-bundle.ts",
+            "packages/battle-runtime/src/battle-reducer/save-gated-turn-constraint-turn-resources.ts",
+            "packages/battle-runtime/src/unit-profile-admission-slow-active-penalties.test.ts",
+            "packages/battle-runtime/src/slow-active-penalties.mbt.test.ts"
+          ]
+        },
+        {
+          "sourceLines": [101, 110],
+          "sourceSha256": "249ace8c6b2c61d0fb646062f260f700d99ddfc64691d58d442633a0632e7d1f",
+          "classification": "mechanically-enforceable",
+          "concept": "Turn restriction, attack cap and component-dependent chance follow-up",
+          "disposition": "Existing turn-resource and spell-resolution owners plus focused tests enforce the current finite predicates. No new spell identity branch.",
+          "owners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-turn-constraint-bundle.ts",
+            "packages/battle-runtime/src/battle-reducer/save-gated-turn-constraint-turn-resources.ts",
+            "packages/battle-runtime/src/unit-profile-admission-slow-active-penalties.test.ts",
+            "packages/battle-runtime/src/slow-active-penalties.mbt.test.ts"
+          ]
+        },
+        {
+          "sourceLines": [114, 118],
+          "sourceSha256": "b9f898a3b2f3cb31872e9789acbe80c252b1ee5281e0c1b8055bd4b0c9b453e9",
+          "classification": "irreducible-judgment",
+          "concept": "Historical verification scope",
+          "disposition": "Delete completed-task command prescription; this audit does not inherit a new full milestone per old survey.",
+          "owners": [
+            ".references/srd-5.2.1/",
+            "UBIQUITOUS_LANGUAGE.md",
+            "plans/unit-profile-coverage/unit-claims.jsonl"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "plans/unit-profile-coverage/L3_SPELL_TONGUES_CLOSURE_SURVEY.md",
+      "bytes": 3740,
+      "sha256": "b7e022eafbca6233dfe56b2a807dfecf91c560767263c12fb4866e2c07614640",
+      "lineCount": 88,
+      "currentFacts": {
+        "unitClaimSha256": "c919b1c5082c16f68454a3dc0a386ded803f27741d1b3c1fd3329e710eec44eb",
+        "claimTag": "unsupported-profile",
+        "profileIds": [],
+        "closureKind": "social-knowledge-effect",
+        "authoredSources": [
+          {
+            "path": "packages/surface/content/tongues.json",
+            "sha256": "b1004eb346f91f1e034f622a83b75212af09d4f9350801b7884c6a52e1e51318"
+          },
+          {
+            "path": "packages/surface/content/tongues.dhall",
+            "sha256": "a3ae1b4af08df6bdcc6174b6870da0fe70503b0819f5c715ebecaebebdd808ef"
+          }
+        ]
+      },
+      "claims": [
+        {
+          "sourceLines": [3, 3],
+          "sourceSha256": "7dbecfc34920a9f46be39ea5c471e467e7dcc99bf731039c4bcbe5416559ec38",
+          "classification": "restates-code",
+          "concept": "Historical date",
+          "disposition": "Delete dated observation metadata.",
+          "owners": [
+            "plans/unit-profile-coverage/unit-claims.jsonl",
+            "packages/surface/content/tongues.json"
+          ]
+        },
+        {
+          "sourceLines": [7, 11],
+          "sourceSha256": "6880ff570050c74f5a37969556a50913236a42befcca2d35f64eeced00ac5977",
+          "classification": "restates-code",
+          "concept": "Existing unsupported disposition and unchanged delivery scope",
+          "disposition": "Current tongues unsupported-profile/social-knowledge-effect claim is unchanged; delete duplicate historical delivery narrative.",
+          "owners": [
+            "plans/unit-profile-coverage/unit-claims.jsonl",
+            "packages/surface/content/tongues.json"
+          ]
+        },
+        {
+          "sourceLines": [13, 15],
+          "sourceSha256": "e516f19498e6874d935444b657203fa87df90281e547a00c225557eb581776bc",
+          "classification": "irreducible-judgment",
+          "concept": "Table-social ownership boundary",
+          "disposition": "Canonical existing Unit claim retains this domain decision; no claim that moving/retaining its text as JSON enforces future architecture.",
+          "owners": [
+            ".references/srd-5.2.1/",
+            "UBIQUITOUS_LANGUAGE.md",
+            "plans/unit-profile-coverage/unit-claims.jsonl"
+          ]
+        },
+        {
+          "sourceLines": [19, 31],
+          "sourceSha256": "6e4181083a44626184e667d2e9cf957e4ae73f180687c2f66a4e5d148b95fc45",
+          "classification": "irreducible-judgment",
+          "concept": "Prior RAW and domain-term selection",
+          "disposition": "Delete duplicated source checklist under C; local SRD/glossary remain authority, with no new reading approved.",
+          "owners": [
+            ".references/srd-5.2.1/",
+            "UBIQUITOUS_LANGUAGE.md",
+            "plans/unit-profile-coverage/unit-claims.jsonl"
+          ]
+        },
+        {
+          "sourceLines": [33, 51],
+          "sourceSha256": "2cef007a523be14c1fc6ef9a5b07423d9aeac96c7530f47fa9a9aa28f5fb9a4c",
+          "classification": "restates-code",
+          "concept": "Authored record/schema and coverage owner snapshot",
+          "disposition": "Delete derived inventory description; preserve existing authored record, schema, claims and generated structured owners.",
+          "owners": [
+            "plans/unit-profile-coverage/unit-claims.jsonl",
+            "packages/surface/content/tongues.json"
+          ]
+        },
+        {
+          "sourceLines": [55, 61],
+          "sourceSha256": "1e73d2f8ebcdcd60da800f5e611f4367654ded40c2beb8520cb8b01e317926a7",
+          "classification": "irreducible-judgment",
+          "concept": "Selected rule paraphrase",
+          "disposition": "Delete duplicate RAW selection; local SRD remains unchanged.",
+          "owners": [
+            ".references/srd-5.2.1/",
+            "UBIQUITOUS_LANGUAGE.md",
+            "plans/unit-profile-coverage/unit-claims.jsonl"
+          ]
+        },
+        {
+          "sourceLines": [63, 68],
+          "sourceSha256": "f714121b4656fcb38b7c5a8c68e5986ca46864c7069fff4a7e20856cad2b141a",
+          "classification": "irreducible-judgment",
+          "concept": "Runtime-detached communication owner decision",
+          "disposition": "Preserve existing canonical closure decision once in unit-claims.jsonl. Broader future social/communication architecture remains judgment, not code enforcement.",
+          "owners": [
+            ".references/srd-5.2.1/",
+            "UBIQUITOUS_LANGUAGE.md",
+            "plans/unit-profile-coverage/unit-claims.jsonl"
+          ]
+        },
+        {
+          "sourceLines": [70, 75],
+          "sourceSha256": "5a19c9d7a1ace9339cec420b891b916fed970eccdeeab6f9f642ab575eedb44d",
+          "classification": "restates-code",
+          "concept": "Checker-visible disposition fields",
+          "disposition": "Existing typed closure kind and unchanged claim row supply these facts; delete repeated field list.",
+          "owners": [
+            "plans/unit-profile-coverage/unit-claims.jsonl",
+            "packages/surface/content/tongues.json"
+          ]
+        },
+        {
+          "sourceLines": [79, 88],
+          "sourceSha256": "f0885b90593f1b07b6777b2a758ae29ea29386cdcb3c0e765d5bca223cf65395",
+          "classification": "irreducible-judgment",
+          "concept": "Historical closure commands and MBT exclusion",
+          "disposition": "Delete completed-task verification prescription. Existing accepted qualification requirements remain; no new exemption or gate.",
+          "owners": [
+            ".references/srd-5.2.1/",
+            "UBIQUITOUS_LANGUAGE.md",
+            "plans/unit-profile-coverage/unit-claims.jsonl"
+          ]
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "Source reconciliation is not whole-SDK qualification or a universal enforcement theorem.",
+    "Haste/Slow current claim tags alone prove recorded disposition; real execution evidence comes from the completed focused runtime tests.",
+    "Tongues remains unsupported with social-knowledge-effect closure. Its ownership rationale remains in the existing canonical domain record; this is not claimed to earn coding context or become enforced merely by being JSON.",
+    "No new runtime, authored-data, controller, proof, test or CI-stage implementation. Existing broader RAW discovery and authored-identity policies remain open.",
+    "Both preregistered cohorts selected C; no per-document causal attribution, new cohort or changed frozen score follows.",
+    "No fresh MBT or QNT proof run is claimed. Final combined audit qualification and end-to-end check-cost measurement remain open."
+  ],
+  "verification": {
+    "checkedRevision": "e595bb812c0f87a67926a6b8a8da0907fd5631d5",
+    "command": "pnpm --filter @dnd/battle-runtime test src/unit-profile-admission-haste-positive.test.ts src/unit-profile-admission-slow-active-penalties.test.ts",
+    "result": "pass: 2 files, 41 tests",
+    "vitestDurationSeconds": 67.12,
+    "testExecutionMilliseconds": 752,
+    "importSeconds": 65.12,
+    "timingLimit": "Single unpaired run; durations are not a baseline comparison or regression estimate."
+  },
+  "owners": {
+    "haste": [
+      "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/composite-target-buff.ts",
+      "packages/battle-runtime/src/unit-profile-admission-haste-positive.test.ts",
+      "packages/battle-runtime/src/haste-lethargy-lifecycle.mbt.test.ts"
+    ],
+    "slow": [
+      "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-turn-constraint-bundle.ts",
+      "packages/battle-runtime/src/battle-reducer/save-gated-turn-constraint-turn-resources.ts",
+      "packages/battle-runtime/src/unit-profile-admission-slow-active-penalties.test.ts",
+      "packages/battle-runtime/src/slow-active-penalties.mbt.test.ts"
+    ],
+    "tongues": [
+      "plans/unit-profile-coverage/unit-claims.jsonl",
+      "scripts/sdk-raw-integration-inventory.cjs:tableOnlySpellClosureKinds and spell closure classification"
+    ]
+  },
+  "review": [
+    "RAW: authoritative corpus unchanged; no rule implementation or operator decision introduced.",
+    "Domain: authored spell records, support profiles, real execution, caller spatial witnesses and table-social ownership remain distinct.",
+    "Architecture/connascence: current owning profile/code/test and claim data replace completed task narration; no dispatch by authored identity or duplicate state added.",
+    "Code quality/resource use: one focused two-file existing test run; no repeated full pipeline or new mandatory stage. Broader policy residuals remain explicit."
+  ]
+}
