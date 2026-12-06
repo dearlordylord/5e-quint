@@ -376,7 +376,7 @@ type WeaponDamageDiceRollChoiceFillEncoded = {
 };
 type AttackDamageDieFloorChoiceFillEncoded = {
   readonly procedureRef: string;
-  readonly selection: (typeof ATTACK_DAMAGE_DIE_FLOOR_CHOICE_SELECTIONS)[number];
+  readonly dice: readonly (readonly (typeof ATTACK_DAMAGE_DIE_FLOOR_CHOICE_SELECTIONS)[number][])[];
 };
 type AttackDamageAbilityModifierChoiceFillEncoded = {
   readonly procedureRef: string;
@@ -6966,7 +6966,9 @@ export const BattleFillSchema: Schema.Codec<
         Schema.Struct({
           procedureRef: BattleProcedureExecutionRef,
           unitId: Schema.optionalKey(Schema.Never),
-          selection: AttackDamageDieFloorChoiceSelectionSchema,
+          dice: Schema.Array(
+            Schema.Array(AttackDamageDieFloorChoiceSelectionSchema),
+          ),
         }),
       ),
       attackDamageAbilityModifierChoice: Schema.optionalKey(

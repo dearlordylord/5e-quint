@@ -166,7 +166,7 @@ it("publishes allocation-ordered damage groups and resolves preserved faces thro
       {
         attackDamageDieFloorChoice: {
           procedureRef: allocation.sourceProcedureRef,
-          selection: "apply",
+          dice: [["apply", "decline"], ["decline"]],
         },
       },
       {

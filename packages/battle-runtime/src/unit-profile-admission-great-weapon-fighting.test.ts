@@ -111,7 +111,7 @@ describe("L3-FOLLOWUP-GREAT-WEAPON-FIGHTING-RUNTIME deterministic profile slice"
       state,
       attackName: "Greataxe",
       damageGroups: [[1]],
-      attackDamageDieFloorChoice: { selection: "apply" },
+      attackDamageDieFloorChoice: { dice: [["apply"]] },
     });
 
     expect(resolved).toMatchObject({
@@ -144,7 +144,7 @@ describe("L3-FOLLOWUP-GREAT-WEAPON-FIGHTING-RUNTIME deterministic profile slice"
           procedureRef: battleProcedureExecutionRefForTest(
             "foreign-great-weapon-fighting-procedure",
           ),
-          selection: "apply",
+          dice: [["apply"]],
         },
       }),
     ).toMatchObject({
@@ -171,7 +171,7 @@ describe("L3-FOLLOWUP-GREAT-WEAPON-FIGHTING-RUNTIME deterministic profile slice"
         state,
         attackName: "Greatsword",
         damageGroups: [[1, 2]],
-        attackDamageDieFloorChoice: { selection: "apply" },
+        attackDamageDieFloorChoice: { dice: [["apply", "apply"]] },
       }),
     ).toMatchObject({
       tag: "resolved",
@@ -200,7 +200,7 @@ describe("L3-FOLLOWUP-GREAT-WEAPON-FIGHTING-RUNTIME deterministic profile slice"
         state,
         attackName: "Greatsword",
         damageGroups: [[1, 2]],
-        attackDamageDieFloorChoice: { selection: "decline" },
+        attackDamageDieFloorChoice: { dice: [["decline", "decline"]] },
       }),
     ).toMatchObject({
       tag: "resolved",
@@ -210,6 +210,75 @@ describe("L3-FOLLOWUP-GREAT-WEAPON-FIGHTING-RUNTIME deterministic profile slice"
           { combatantId: spellTargetId, hp: 9 },
         ],
       },
+    });
+  });
+
+  test("Great Weapon Fighting is chosen die by die: one die treated as a 3, the other kept", () => {
+    const attack =
+      zeroAbilityWeaponAttackWithSyntheticMastery("weapon_greatsword");
+    const state = greatWeaponFightingBattle({
+      attack,
+      selectedLoadout: mainWeaponLoadout(
+        parseSharedUnitId("weapon_greatsword"),
+        "two_handed",
+      ),
+    });
+
+    // "You can treat any 1 or 2 on a damage die as a 3": [1, 2] becomes [3, 2].
+    expect(
+      resolveWeaponHit({
+        state,
+        attackName: "Greatsword",
+        damageGroups: [[1, 2]],
+        attackDamageDieFloorChoice: { dice: [["apply", "decline"]] },
+      }),
+    ).toMatchObject({
+      tag: "resolved",
+      snapshot: {
+        combatants: [
+          { combatantId: spellCasterId },
+          { combatantId: spellTargetId, hp: 7 },
+        ],
+      },
+    });
+  });
+
+  test("Great Weapon Fighting refuses the floor on a die showing 3 or more, and a choice that skips a die", () => {
+    const attack =
+      zeroAbilityWeaponAttackWithSyntheticMastery("weapon_greatsword");
+    const state = greatWeaponFightingBattle({
+      attack,
+      selectedLoadout: mainWeaponLoadout(
+        parseSharedUnitId("weapon_greatsword"),
+        "two_handed",
+      ),
+    });
+
+    expect(
+      resolveWeaponHit({
+        state,
+        attackName: "Greatsword",
+        damageGroups: [[1, 3]],
+        attackDamageDieFloorChoice: { dice: [["apply", "apply"]] },
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      reason: "invalidFill",
+      message:
+        "Attack damage die floor applies only to a damage die showing 1 or 2.",
+    });
+    expect(
+      resolveWeaponHit({
+        state,
+        attackName: "Greatsword",
+        damageGroups: [[1, 2]],
+        attackDamageDieFloorChoice: { dice: [["apply"]] },
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      reason: "invalidFill",
+      message:
+        "Attack damage die floor choice must select for each rolled damage die.",
     });
   });
 
@@ -228,7 +297,7 @@ describe("L3-FOLLOWUP-GREAT-WEAPON-FIGHTING-RUNTIME deterministic profile slice"
         state,
         attackName: "Longsword",
         damageGroups: [[1]],
-        attackDamageDieFloorChoice: { selection: "apply" },
+        attackDamageDieFloorChoice: { dice: [["apply"]] },
       }),
     ).toMatchObject({
       tag: "resolved",
@@ -327,7 +396,7 @@ describe("L3-FOLLOWUP-GREAT-WEAPON-FIGHTING-RUNTIME deterministic profile slice"
         state,
         attackName: "Spear",
         damageGroups: [[1]],
-        attackDamageDieFloorChoice: { selection: "apply" },
+        attackDamageDieFloorChoice: { dice: [["apply"]] },
       }),
     ).toMatchObject({ tag: "resolved" });
     expect(
@@ -400,12 +469,12 @@ function resolveWeaponHit(input: {
     readonly procedureRef?: ReturnType<
       typeof battleProcedureExecutionRefForTest
     >;
-    readonly selection: NonNullable<
+    readonly dice: NonNullable<
       Extract<
         BattleFill,
         { readonly kind: "rolledDice" }
       >["attackDamageDieFloorChoice"]
-    >["selection"];
+    >["dice"];
   };
 }) {
   const subject = {
@@ -483,7 +552,7 @@ function resolveWeaponHit(input: {
                   spellCasterId,
                   greatWeaponFightingUnitId,
                 ),
-              selection: input.attackDamageDieFloorChoice.selection,
+              dice: input.attackDamageDieFloorChoice.dice,
             },
       ),
     ],
@@ -554,7 +623,7 @@ defineSelectedIdentityReplayWitness({
               state,
               attackName: "Greatsword",
               damageGroups: [[1, 2]],
-              attackDamageDieFloorChoice: { selection: "apply" },
+              attackDamageDieFloorChoice: { dice: [["apply", "apply"]] },
             });
             if (resolved.tag !== "resolved") {
               throw new Error(

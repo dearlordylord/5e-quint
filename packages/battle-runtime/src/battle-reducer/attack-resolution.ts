@@ -94,6 +94,7 @@ import {
   resolveAttackDamageAbilityModifierChoice,
   type ResolvedAttackDamageAbilityModifierChoice,
 } from "./attack-damage-ability-modifier-choice.ts";
+import { attackDamageDieFloorChoiceDiceIssue } from "./attack-damage-die-floor-choice.ts";
 
 import { extendSavingThrowOngoingFeatures } from "./attack-roll.ts";
 
@@ -2335,7 +2336,9 @@ export function validateAttackDamageDieFloorChoice(
   ) {
     return "Attack damage die floor choice is required for this attack.";
   }
-  return null;
+  return selectedChoice === null
+    ? null
+    : attackDamageDieFloorChoiceDiceIssue(selectedChoice, fill.value);
 }
 
 export function validateRolledDiceForWeaponAttack(

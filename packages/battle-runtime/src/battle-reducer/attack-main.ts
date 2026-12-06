@@ -6058,7 +6058,7 @@ function followUpAttackDamageRollIssue(input: {
     input.damageRoll,
     input.damageDieFloorChoiceProcedureRefs,
   );
-  /* v8 ignore start -- @preserve -- Malformed fill: any damage-die floor selection must reference an eligible procedure attached to this follow-up attack's damage hole. */
+  /* v8 ignore start -- @preserve -- Malformed fill: any damage-die floor selection must reference an eligible procedure attached to this follow-up attack's damage hole and select for each rolled die. */
   if (floorIssue !== null) return floorIssue;
   /* v8 ignore stop -- @preserve */
   return spellDamageRerollUnsupportedIssue(input.damageRoll);

@@ -2,6 +2,13 @@
 
 ## 0.2.0 — unreleased
 
+- Great Weapon Fighting ("you can treat any 1 or 2 on a damage die as a 3")
+  is now chosen die by die. `attackDamageDieFloorChoice` replaces its one
+  `selection` with `dice`: one "apply" or "decline" for each rolled die, group
+  by group as the fill's `value` lists them. "apply" is accepted only on a die
+  showing 1 or 2, so a roll of [1, 2] can become [3, 2]. Saved battles and
+  continuations with the old shape must be migrated by hand.
+
 - Savage Attacker's "you can roll the weapon's damage dice twice" is now a
   use the hit offers too, decided with a `triggeredUseDecision` fill when the
   damage's turn comes. Taken, the damage hole lists it in
