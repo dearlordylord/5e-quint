@@ -13,7 +13,10 @@ CSV below is not the current completion ledger. The tracked base inventory has
 346 paths; local untracked/ignored source reconciliation remains separate.
 
 [Current migration table](MIGRATIONS.csv) joins all 346 original file sizes and
-statuses with the source dispositions recorded so far. It distinguishes inventory
+12 supplementary format/inline-source records with their statuses and recorded
+source dispositions. [Completeness controls](migration-ledger-completeness.json)
+show the former renderer omitted all 12 supplementary sources; the current
+renderer includes them and their recorded claims. It distinguishes inventory
 rows from claim rows and links each claim to its exact structured receipt.
 Overlapping source groups and subclaims remain separate; row totals are not
 unique rules, proved enforcement, or completed files. Regenerate with
@@ -28,9 +31,9 @@ The reconciliation qualifies zero additional claims. Identical text hashes can
 have different meanings in different contexts, so classifier disagreements need
 source review rather than a majority vote.
 
-[Other instruction formats](source-format-supplement.json) adds six omitted
-YAML, JSONC, example-text and inline Python prompt sources. They were common configuration in all
-registered arms, not varied Markdown treatments. Minimal C had no discovered
+[Other instruction formats](source-format-supplement.json) adds twelve omitted
+YAML, JSONC, example-text and inline Python/TypeScript prompt sources. These source formats were not separately varied by the registered Markdown
+treatments. Minimal C had no discovered
 skills or extra Markdown treatment docs; it did retain those configuration
 files. The ablation does not establish that every natural-language string was
 absent from C. Initial injection and returned file content are separate evidence.
@@ -40,6 +43,14 @@ with source clauses, exact scope, mechanisms, negative controls, normal gates,
 prose disposition, and unresolved parent obligations. A verified child does not
 close its broader source sentence. In particular, conditional assignment remains
 partial and its original instruction is restored.
+
+[Four SDK-player role guides](sdk-player-guides-reconciliation.json) now have
+66 source dispositions. API walkthroughs and worked examples are removed;
+fixed-fact preservation, delegated choices, prefix recovery and tactical judgment
+remain concise and explicitly under-enforced or empirically unqualified. Eight
+word-presence assertions are removed in favor of existing behavior owners.
+Six inline launcher/capability/reminder sources are now inventoried separately:
+shorter Markdown alone would not remove their delivered instructions.
 
 [QA classifier output](qa-classification-enforcement.json) now uses an exact
 JSON boundary and a dataclass-derived delivered schema. Four invalid outputs

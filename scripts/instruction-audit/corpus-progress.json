@@ -3,12 +3,12 @@
   "scope": "Original tracked inventory only; alias is not a second body. Additional non-Markdown sources remain in source-format-supplement.json; private local supplement is not published. New audit evidence is not recursively claimed as original treatment text.",
   "counts": {
     "common-authoritative-or-historical-reference-data": 69,
-    "pending-source-claim-reconciliation": 153,
+    "pending-source-claim-reconciliation": 149,
     "projection-removed-semantic-subclaims-open": 4,
     "projection-removed-source-pass-complete": 30,
     "root-body-alias": 1,
     "root-partial": 1,
-    "source-pass-complete": 88
+    "source-pass-complete": 92
   },
   "limits": [
     "Source-pass completion counts reviewed files, not a universal engineering guarantee. Each linked report declares actual scope and open residuals.",
@@ -1798,22 +1798,26 @@
     {
       "path": "scripts/raw-swarm/sdk-player/PLAYER.md",
       "bytes": 12618,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "sdk-player-guides-reconciliation.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/SCENARIO_CHARACTERS.md",
       "bytes": 1529,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "sdk-player-guides-reconciliation.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/SCENARIO_SETUP.md",
       "bytes": 6486,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "sdk-player-guides-reconciliation.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/SCENARIO_SETUP_CONTROLLER.md",
       "bytes": 2439,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "sdk-player-guides-reconciliation.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/four-way-crank-control-cycle.md",

@@ -945,6 +945,25 @@
       "negativeControls": ["qa-classification-enforcement.json:controls"],
       "ordinaryGate": "Existing pnpm check:instruction-audit:self-test adds one Node bridge invoking the 11 standard-library Python tests; no new stage or provider dependency.",
       "disposition": "Remove hand-maintained output-format prose; derive delivered JSON schema from the output dataclass and validate before writing. Remaining semantic prompt is concise and unqualified."
+    },
+    {
+      "id": "migration-ledger-supplement-completeness",
+      "classification": "mechanically-enforceable",
+      "requirement": "Inventory output includes every declared original and supplementary file exactly once, its actual recorded file byte size, and already recorded supplementary claim dispositions.",
+      "sources": [
+        {
+          "path": "scripts/instruction-audit/source-format-supplement.json",
+          "clause": "User inventory requirement: supplementary source formats must be visible alongside the original file inventory."
+        }
+      ],
+      "scope": "The two declared public inventories and recorded claim receipts; discovery/semantic completeness remain open.",
+      "mechanism": [
+        "scripts/instruction-audit/render-migration-ledger.py",
+        "scripts/instruction-audit/migration-ledger.test.mjs"
+      ],
+      "negativeControls": ["migration-ledger-completeness.json:controls"],
+      "ordinaryGate": "One regression test in the existing audit self-test stage; no new CI stage.",
+      "disposition": "Old renderer omitted all12 supplemental sources and10 recorded claim groups; current renderer includes them and normalizes the three claim categories."
     }
   ],
   "stillRequired": [

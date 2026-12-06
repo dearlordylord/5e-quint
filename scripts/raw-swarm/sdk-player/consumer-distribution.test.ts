@@ -719,30 +719,6 @@ export const composeScenarioCharacters: ScenarioCharacters = () => ({
       expect(capabilityContext).not.toContain("README.md");
       expect(existsSync(join(destination, "FILL_TYPES.json"))).toBe(false);
       expect(existsSync(join(destination, "PUBLIC_SDK.md"))).toBe(false);
-      expect(readFileSync(join(destination, "PLAYER.md"), "utf8")).toContain(
-        'kind: "objectTargetChoice" as const',
-      );
-      expect(readFileSync(join(destination, "PLAYER.md"), "utf8")).toContain(
-        "For a repeated-damage allocation",
-      );
-      expect(readFileSync(join(destination, "PLAYER.md"), "utf8")).toContain(
-        "`allocations[i].count` die results",
-      );
-      expect(readFileSync(join(destination, "PLAYER.md"), "utf8")).toContain(
-        "those results belong only to allocation",
-      );
-      expect(readFileSync(join(destination, "PLAYER.md"), "utf8")).toContain(
-        "does not persist the answer prefix",
-      );
-      expect(readFileSync(join(destination, "PLAYER.md"), "utf8")).toContain(
-        "session: first.session",
-      );
-      expect(readFileSync(join(destination, "PLAYER.md"), "utf8")).toContain(
-        "fills: [...acceptedFills, nextFill]",
-      );
-      expect(readFileSync(join(destination, "PLAYER.md"), "utf8")).toContain(
-        "route entries use the tactical cell coordinates",
-      );
       expect(
         filesBelow(destination).some((path) => path.endsWith("supervisor.mjs")),
       ).toBe(false);

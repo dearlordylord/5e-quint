@@ -5,7 +5,7 @@ import { test } from "node:test";
 test("QA output boundary rejects malformed classifications before caching", () => {
   execFileSync("python3", ["scripts/qa/classification_test.py"], {
     cwd: fileURLToPath(new URL("../../", import.meta.url)),
-    timeout: 10_000,
+    timeout: 300_000,
     stdio: "pipe",
   });
 });

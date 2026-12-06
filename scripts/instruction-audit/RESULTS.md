@@ -15,11 +15,13 @@ bound. The reports preserve those limits, actual injection/file-read audits,
 blind artifact packets, numeric context usage and fixed retention decisions.
 These small, near-ceiling samples do not establish universal equivalence.
 
-[Current migration table](MIGRATIONS.csv) lists every original file with its size
-and status, followed by recorded source dispositions and their receipt links.
+[Current migration table](MIGRATIONS.csv) lists 346 original paths and 12
+supplementary formats/inline sources with file sizes and statuses, followed by
+3,962 recorded source dispositions and their receipt links. These are overlapping
+source groups, not unique rules or proof of whole-corpus completion.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
-There are thirty-one scoped obligations, a complete creation-diagram source pass,
+There are thirty-two scoped obligations, a complete creation-diagram source pass,
 a complete rule-README source pass, an obsolete 116 KB refactor-map source pass,
 and 34 generated reports replaced with exact
 render receipts. The root index records 96 judgment clauses removed and four
@@ -28,10 +30,10 @@ The local Traits skill and three preference files are also removed after source
 reconciliation and both bundle retention decisions; live-provider effectiveness
 was not measured. A large byte reduction is not whole-corpus claim completion.
 
-[Corpus progress](corpus-progress.json) counts 88 completed authored source
+[Corpus progress](corpus-progress.json) counts 92 completed authored source
 passes, one partial root, 34 removed projections (30 source passes complete,
 4 bodies still semantically open), 69 preserved reference-data bodies
-and **153 authored files still pending**.
+and **149 authored files still pending**.
 [Two level-3 prechecks](l3-prechecks-reconciliation.json) replace stale report and
 profile-join snapshots with structured owners. Their shared band function now has
 one owner; existing controls reject a real off-by-one mutation. Broader support
