@@ -1,0 +1,169 @@
+# Current repeated check costs
+
+Full public `pnpm lint` took a median **80.349 → 79.273 s** in three
+alternating pairs, about 1.3% less elapsed time. All six commands completed both
+ESLint and formatting successfully. Before ranges were 80.162–81.559 s; after
+78.501–79.719 s. Child CPU medians were 134.791 → 133.301 s. This small sample
+shows no lint regression in this environment, not a general speedup guarantee
+or proof that pruning prose caused it.
+
+The baseline is `825f142319b5972375807c3b5f3657555c2f3432`; the candidate is
+`82bf2b1d0` (full revision in the samples). Normal lint is uncached. Native
+package bytes, frozen lockfile, Node, pnpm, platform and `CI=true` are shared;
+commands run sequentially under the broad lock. External host load and warm
+filesystem caches remain uncontrolled. This is full lint/formatting, not full
+milestone, coverage, QNT, aggregate RAM or CI critical-path timing.
+[Three-pair samples](check-cost-full-lint-samples.json) include CPU, load,
+exits and output hashes. An earlier [one-pair pilot](check-cost-full-lint-pilot.json)
+(82.178 → 80.170 s) determined feasible measurement cost; it is excluded from
+the confirmation medians. The registered confirmation size was three pairs
+before that batch ran. Use `--scope full-lint --repetitions 3` with the existing
+runner; default `--scope all` still measures only its original two cheap gates.
+
+The latest expanded ESLint self-test gate (83 tests) took a median **0.635 s
+longer** than the original gate (20 tests), about 7.9%, in five alternating
+pairs. This measures the public self-test commands, not full lint or CI.
+
+| Latest self-test measurement | Original                                   | Current                                    |
+| ---------------------------- | ------------------------------------------ | ------------------------------------------ |
+| Revision                     | `825f142319b5972375807c3b5f3657555c2f3432` | `cea24c2cd9d51d6ec398518b17ec6986680b9d02` |
+| Passing tests per sample     | 20                                         | 83                                         |
+| Wall median                  | 7.999 s                                    | 8.634 s                                    |
+| Wall range                   | 7.666–8.047 s                              | 8.187–8.766 s                              |
+| Child CPU median             | 12.415 s                                   | 21.291 s                                   |
+
+All ten samples passed. Sampled wall ranges are separated; child CPU rose
+71.5%. The extra CPU covers the entire expanded fixture set, not just the newest
+fixed-values rule. Node v24.20.0, pnpm 10.29.3, Linux arm64, native dependency
+bytes and the frozen lockfile stayed the same. Commands ran sequentially under
+the existing broad lock with `CI=true`; warm filesystem caches and external
+host load were not controlled. Lock admission is excluded from command timing.
+This self-test batch measures no aggregate memory, per-rule profile or whole-CI
+critical path; full lint is measured separately above. [Raw samples](check-cost-eslint83-samples.json) include work
+counts, exits, child CPU, load and output hashes. The existing runner now accepts
+`--scope eslint-self-tests` to avoid repeating an unaffected inventory benchmark.
+
+The inventory was remeasured after adding root-glossary admission. Three
+alternating pairs compared frozen base `825f142319b5972375807c3b5f3657555c2f3432`
+with clean candidate `0b3fda4ceed90a35d12cf3360266931eb3970c17`. All six public
+commands passed: **8.438 → 9.502 s median**, +1.064 s (12.6%). Sampled ranges
+were 8.284–8.689 and 9.475–9.700 s. Passing child tests increased **28 → 43**,
+plus the existing inventory/policy assertions. Child CPU medians were
+3.400 → 4.970 s (+46.2%). Same native dependencies, alternating sequential
+execution, `CI=true` and broad-lock method apply; load changed from
+[5.143, 5.049, 5.042] to [5.464, 5.140, 5.071].
+[Current inventory samples](check-cost-inventory43-samples.json) supersede the
+older 41-test inventory timing below. This is whole-PR inventory overhead,
+not an isolated cost for the new two tests. Full-lint samples above precede
+the new documentation-policy files; focused ESLint passed those files, but
+that is not a fresh full-lint benchmark. Different command medians are not
+summed into a whole-CI estimate.
+
+## Earlier measurement with 68 rule tests
+
+The inventory command took longer in these samples. ESLint self-test wall time has no clear difference; its CPU cost increased. This measures two changed public commands, not the full CI path.
+
+Before is `825f142319b5972375807c3b5f3657555c2f3432`; after is `cef8d53c44237f897203c745804014d666257769`. Both use Node v24.20.0, Linux arm64, pnpm 10.29.3 and the same Effect 4.1.4 native package bytes and frozen lockfile. Five alternating samples per side ran sequentially under the broad verification lock with `CI=true`. No failed command is counted as a fast sample.
+
+| Command scope       | Before median and range | After median and range | Work performed                                                                 |
+| ------------------- | ----------------------- | ---------------------- | ------------------------------------------------------------------------------ |
+| eslint-self-tests   | 7.754 s (7.640–9.097)   | 8.256 s (7.834–9.118)  | 20 → 68 passing tests                                                          |
+| workspace-inventory | 8.577 s (8.457–8.801)   | 9.519 s (9.347–11.058) | 28 → 41 passing child tests plus the inventory, deadline and policy assertions |
+
+The baseline ESLint command is `pnpm check:explicit-call-results:self-test`; the expanded current stage is `pnpm check:eslint-rules:self-test`. Inventory uses `pnpm check:workspace-quality-inventory` on both revisions.
+
+eslint-self-tests: child CPU median 11.922 → 20.278 s (+70.1%). CPU seconds include waited-for child processes. They are distinct from elapsed time; parallel test-file work can increase CPU while wall time barely changes.
+workspace-inventory: child CPU median 3.378 → 5.164 s (+52.9%). CPU seconds include waited-for child processes. They are distinct from elapsed time; parallel test-file work can increase CPU while wall time barely changes.
+
+The host has 12 logical CPUs. Load averages changed from [6.20947265625, 7.35546875, 15.69287109375] to [5.6962890625, 6.44140625, 13.89013671875]. Other host users were not controlled. Native package contents were hardlinked into independent workspace link graphs. Filesystem caches were warm and were not flushed. Aggregate memory was not measured.
+
+The inventory median increase is 0.943 seconds, about 11.0%; its sampled ranges do not overlap. ESLint elapsed medians differ by 0.502 seconds, with overlapping ranges. These observations do not establish a reliable ESLint wall-time regression or any whole-CI speedup. The additional CPU work is measurable and expected from the expanded control set. No CPU profile attributes that increase to a particular rule.
+
+Together, the two elapsed median differences are about 1.45 seconds. That is a small portion of the historical 1,097-second Quality job, but it is not an upper bound on PR overhead. Production coverage and the new creation tests were not isolated by this measurement; full lint is measured separately above. A serious end-to-end regression is not demonstrated; its absence is not proved either.
+
+This run adds no mandatory CI stage. Existing production coverage runs the five new creation tests, and the existing QNT owner runs the new deterministic assertion. The MBT keeps its existing trace budget and now prints an explicit replayable seed.
+
+Raw work counts, command exit codes, child CPU and elapsed samples are in [check-cost-current-samples.json](check-cost-current-samples.json). The rerunnable measurement script is [benchmark-check-cost.py](benchmark-check-cost.py). Early harness preflights are recorded separately and were not performance samples.
+
+The generated-report migration separately measured only exact output comparison
+for 32 cached reports (13.47 MB), using five alternating pairs. Median wall time
+was 52.13 ms for reading/comparing Markdown and 39.81 ms for computing/checking
+receipts; ranges overlap (28.41–59.40 and 30.52–48.43 ms). Median process CPU was
+36.83 and 34.13 ms. This excludes rendering, source scans, self-tests and lock
+waits; it establishes no whole-check speedup. [Samples](generated-report-comparison-cost.json)
+and the [comparison script](benchmark-generated-reports.cjs) retain the method.
+
+The report CLI adds six cases to the existing instruction-audit self-test stage,
+with no new CI stage. Its final 53-case Node run took 0.958 s; this is an unpaired
+diagnostic excluding pnpm and lock overhead, not a measured incremental cost.
+All CI link tests use a local HTTP fixture. Live GitHub link checking runs only
+when the manual report command is invoked. The standalone controller's existing
+12-test check took 12.780 s of Node test time after the output-handoff change; it
+is not a newly added root CI stage or a whole-workspace performance result.
+
+The mining-report family pass reuses existing profile-checker assertions and
+adds no test or CI stage. Three temporary negative controls each failed an
+existing assertion; the production file and test module were restored exactly.
+Their child durations are diagnostic receipts, not a paired performance result.
+The migration-table renderer change runs only when regenerating audit evidence.
+
+The disposition family adds one in-memory fixture subcase to the existing
+profile-checker self-test, after the exact faulty percentage substitution
+survived the old test. No new CI stage is added. Ten report outputs shrink
+892,772 → 865,555 UTF-8 bytes; these are artifact sizes, not runtime or context
+savings. Final label-only edits reuse the successful source/metadata check and
+a direct drive of all ten public renderer exports instead of repeating the
+unaffected inventory scan. No paired whole-check timing claim is made.
+
+The remaining projection pass adds two in-memory wrapper cases within the
+existing profile self-test, with no additional CI stage. Kernel and profile
+source checks passed once each under the public broad lock. Five temporary
+negative controls are diagnostic runs, not recurring checks. No paired timing
+measurement establishes incremental or whole-CI cost for this batch.
+
+The metadata follow-up removes report fields and renderer text without adding
+tests or stages. Existing source checks were rerun because their generated
+inputs changed; no paired timing or whole-CI claim is inferred.
+
+The frontier-decision cleanup adds ten small in-memory rejection cases to an
+existing profile self-test function. Fixture setup no longer lists a Markdown
+directory. No new test command or CI stage is added. The public source checker
+passed with all 19 Markdown files removed. No paired timing measurement isolates
+this small change, and historical full-lint samples do not qualify final CI cost.
+
+## Local citation bounds continuation
+
+The existing Markdown-links checker body measured **85.76→204.04 ms** median
+wall, **+118.28 ms (~138%)**, after literal local line/range bounds validation.
+Child CPU medians were **95.14→197.41 ms**. Five preregistered alternating pairs
+and one warmup per condition used the same repaired 146-file tree; all ten
+measured runs and both warmups passed. This is a small absolute increase in a
+subsecond checker, not a final whole-CI result. The old function accepts 13
+actual broken citations that the new one rejects.
+
+[Samples, hashes, ranges and scope](local-citation-bounds-enforcement.json)
+record the standalone body only: pnpm startup and the public script’s separate
+self-test process are excluded. Shared host load and filesystem caches were not
+controlled. Do not combine this delta with older medians or infer total CI
+critical-path or memory impact. No new mandatory stage or dependency was added.
+
+The citation-check wall ranges overlap (before 71.22–251.04 ms; after
+120.79–264.62 ms). The median difference is descriptive; this small shared-host
+sample does not establish a stable 138% regression or its cause.
+
+The Wayfinder frontier adds five cases to the existing Node audit/passage suite
+(55→60 tests), with no new stage or dependency. A [committed preregistration](wayfinder-check-cost-contract.json)
+fixes one warmup per condition and five alternating pairs on the same tree.
+All ten samples and both warmups pass their expected work counts. The batch
+finished in 29.97 s under the existing broad lock; no remote API calls occurred.
+
+Wall medians were 2.046→1.795 s, but the median paired delta was **+155.32ms**
+(pairs ranged −250.76 to +334.46 ms). These disagree in sign and ranges overlap;
+there is no reliable speedup or slowdown conclusion. Child CPU had a median
+paired increase of **127.04ms**, positive in all five pairs (59.19–482.38ms).
+CPU aggregate medians were 4.655→4.715 s. This isolates added work for the five
+cases, including a synthetic paginated CLI probe; it does not measure pnpm
+startup, the whole PR, CI critical-path time or peak memory. Shared host load
+and filesystem caches remain uncontrolled. Do not sum these values with older
+medians. [Raw samples/method](wayfinder-check-cost-samples.json) and the
+[exact measurement runner](measure-wayfinder-cost.py) retain the evidence.

@@ -1,0 +1,297 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "candidateBefore": "94fb5b2ed6cd189f894e7021efb360c33bb90dca",
+  "status": "Original source-group inventory and scoped pruning; retained judgment/admission-contract benefit and broader engineering requirements OPEN. Not a completed source pass.",
+  "files": [
+    {
+      "path": "docs/adr/0001-forest-of-qnt-slices.md",
+      "bytes": 7961,
+      "sha256": "73cbf7c6625866d77fe3397b8724b8154cf827b2a0d4880213907bf185690640",
+      "lineCount": 78,
+      "claims": [
+        {
+          "sourceLines": [3, 3],
+          "sourceSha256": "cf137f9f9e07305a0d0c2e00c416daddeb6a3f9765033d633d78a4cd1b825c7a",
+          "classification": "irreducible-judgment",
+          "concept": "Reusable QNT rule cores and bounded slice strategy",
+          "dispositionRef": "decision",
+          "proseDisposition": "condensed-open"
+        },
+        {
+          "sourceLines": [3, 3],
+          "sourceSha256": "cf137f9f9e07305a0d0c2e00c416daddeb6a3f9765033d633d78a4cd1b825c7a",
+          "classification": "mechanically-enforceable",
+          "concept": "Composition at production reducer and bounded integration witness",
+          "dispositionRef": "calibration",
+          "proseDisposition": "condensed-open"
+        },
+        {
+          "sourceLines": [3, 3],
+          "sourceSha256": "cf137f9f9e07305a0d0c2e00c416daddeb6a3f9765033d633d78a4cd1b825c7a",
+          "classification": "mechanically-enforceable",
+          "concept": "Target-owned independent harnesses; no harness coupling",
+          "dispositionRef": "target",
+          "proseDisposition": "condensed-open"
+        },
+        {
+          "sourceLines": [7, 11],
+          "sourceSha256": "7ee4d74937a4a95cae52c4ea26da54e1c3db5a730b377da3e1f65b4aa650fe0f",
+          "classification": "mechanically-enforceable",
+          "concept": "TypeScript calibration precedes portable input admission",
+          "dispositionRef": "calibration",
+          "proseDisposition": "condensed-open"
+        },
+        {
+          "sourceLines": [13, 14],
+          "sourceSha256": "294dc5570a23345ae3da65653741cdd2f6d577f4a6dd795d31a402061f2ec821",
+          "classification": "mechanically-enforceable",
+          "concept": "Semantic obligation joins QNT, production TS and parity witness",
+          "dispositionRef": "calibration",
+          "proseDisposition": "condensed-open"
+        },
+        {
+          "sourceLines": [15, 16],
+          "sourceSha256": "6d51a261415f2b935e130cf481451c5c388c252b5d636e603f793d2f83ac8787",
+          "classification": "mechanically-enforceable",
+          "concept": "Cleanroom-facing MBT branches replay through production TS",
+          "dispositionRef": "calibration",
+          "proseDisposition": "condensed-open"
+        },
+        {
+          "sourceLines": [17, 18],
+          "sourceSha256": "630e210671c9393769ac4dc6dc9c8b0b134c5581748f187623cfb7f0b97a61ad",
+          "classification": "mechanically-enforceable",
+          "concept": "Surface profile and authored Unit join without runtime identity conflation",
+          "dispositionRef": "calibration",
+          "proseDisposition": "condensed-open"
+        },
+        {
+          "sourceLines": [19, 20],
+          "sourceSha256": "b6759dcc4511a24c1fa8a44ee5f88388e5de56be3d7dc4b6dc413ff34cab9a54",
+          "classification": "mechanically-enforceable",
+          "concept": "Production command dispatch is exhaustive",
+          "dispositionRef": "calibration",
+          "proseDisposition": "condensed-open"
+        },
+        {
+          "sourceLines": [22, 29],
+          "sourceSha256": "a2a92842533f6188ce4cf1e78cc92cfbccc86a8f89f5b610491441ae7ddf695c",
+          "classification": "irreducible-judgment",
+          "concept": "Calibration distinguishes source, adapter and target defects",
+          "dispositionRef": "decision",
+          "proseDisposition": "condensed-open"
+        },
+        {
+          "sourceLines": [31, 37],
+          "sourceSha256": "6fa36005a9bfb1c0342ba4c7eed786ba5ab6cc1c42d8eb7de5ce944a79c53e23",
+          "classification": "irreducible-judgment",
+          "concept": "Semantic tiers versus proof/vocabulary roles and bounded integration coverage",
+          "dispositionRef": "decision",
+          "proseDisposition": "condensed-open"
+        },
+        {
+          "sourceLines": [41, 43],
+          "sourceSha256": "145f44af4517463ad1f9897e066ce39358247b4a088719c24b5f03af58ddef31",
+          "classification": "irreducible-judgment",
+          "concept": "Reject whole-battle state-space model",
+          "dispositionRef": "decision",
+          "proseDisposition": "condensed-open"
+        },
+        {
+          "sourceLines": [44, 44],
+          "sourceSha256": "392ead8816026bc10cfae86d25d525ffaf3acc16ad697ad8cc34a2dc460bb2d8",
+          "classification": "irreducible-judgment",
+          "concept": "Reject cross-language harness coupling",
+          "dispositionRef": "target",
+          "proseDisposition": "condensed-open"
+        },
+        {
+          "sourceLines": [48, 48],
+          "sourceSha256": "2af842cbc51a9e4c328e5c34a7ec2d79bc60eb15fb83aca06a68cc3272770eeb",
+          "classification": "irreducible-judgment",
+          "concept": "Coverage interpretation is tiered and bounded",
+          "dispositionRef": "decision",
+          "proseDisposition": "condensed-open"
+        },
+        {
+          "sourceLines": [49, 51],
+          "sourceSha256": "1ab0d953ce112aae6fd680d964f38a019f857cde3c802129d16e0c0ab7842b98",
+          "classification": "mechanically-enforceable",
+          "concept": "QNT-only portable semantic owner blocks source readiness",
+          "dispositionRef": "calibration",
+          "proseDisposition": "condensed-open"
+        },
+        {
+          "sourceLines": [52, 52],
+          "sourceSha256": "3dfa0f1cc6f82154429cd8e1328d2197272bb7f95693f552c8aedcc0e4073c1e",
+          "classification": "mechanically-enforceable",
+          "concept": "Claim of three complete orthogonal CI gates",
+          "dispositionRef": "calibration",
+          "proseDisposition": "condensed-open"
+        },
+        {
+          "sourceLines": [53, 53],
+          "sourceSha256": "b2ce6ba5ed979815a06517cc84888fb7a6e30ef2e9e9b0240330a837db8ee078",
+          "classification": "mechanically-enforceable",
+          "concept": "New target owns harness without changing other targets",
+          "dispositionRef": "target",
+          "proseDisposition": "condensed-open"
+        },
+        {
+          "sourceLines": [57, 57],
+          "sourceSha256": "1021810273adb113eca9e0a6e40df2681e9b91609776da25a44ad7dcbda8d292",
+          "classification": "irreducible-judgment",
+          "concept": "Historical performance rationale and proposed dominant cause",
+          "dispositionRef": "historical",
+          "proseDisposition": "deleted-historical-unqualified"
+        },
+        {
+          "sourceLines": [59, 59],
+          "sourceSha256": "91ea859ed8251ee1d02e572683a921b57906b12b1cab1399db3abd642856de10",
+          "classification": "irreducible-judgment",
+          "concept": "Historical import-closure timing samples",
+          "dispositionRef": "historical",
+          "proseDisposition": "deleted-historical-unqualified"
+        },
+        {
+          "sourceLines": [61, 61],
+          "sourceSha256": "7658289f053cb72ee4f5113cc7b766f79d73ef1e1e5f9a299da54202a83fa418",
+          "classification": "mechanically-enforceable",
+          "concept": "Claim that all three following policies are enforced",
+          "dispositionRef": "closure",
+          "proseDisposition": "deleted-overstatement-or-code-restatement"
+        },
+        {
+          "sourceLines": [63, 63],
+          "sourceSha256": "9450d89178d1372d3dcbe58d0d268ecb7072b34f9a9c4eaec55aa552dac5bab2",
+          "classification": "mechanically-enforceable",
+          "concept": "Driver leaf/import closure policy and budget description",
+          "dispositionRef": "closure",
+          "proseDisposition": "deleted-overstatement-or-code-restatement"
+        },
+        {
+          "sourceLines": [64, 64],
+          "sourceSha256": "ae12cb610fc5ef095ca24b75c6f488bc562fef85dea806e9fd2bf5975de32a22",
+          "classification": "mechanically-enforceable",
+          "concept": "Type-vocabulary dependency purity",
+          "dispositionRef": "closure",
+          "proseDisposition": "deleted-overstatement-or-code-restatement"
+        },
+        {
+          "sourceLines": [65, 65],
+          "sourceSha256": "651d20a9cb649a8f57e216ba763a8e1ce3da56f491f3669f6b852604861b6b5d",
+          "classification": "irreducible-judgment",
+          "concept": "Literal witnesses versus computed-oracle boundary",
+          "dispositionRef": "witness",
+          "proseDisposition": "condensed-open"
+        },
+        {
+          "sourceLines": [69, 69],
+          "sourceSha256": "4242047537ee6ad464671c61d05a1de05fc6b0c21f02f617d4cbb3e9b6fe149c",
+          "classification": "restates-code",
+          "concept": "Typed witness vocabulary and constructors",
+          "dispositionRef": "protocol",
+          "proseDisposition": "partly-deleted"
+        },
+        {
+          "sourceLines": [69, 69],
+          "sourceSha256": "4242047537ee6ad464671c61d05a1de05fc6b0c21f02f617d4cbb3e9b6fe149c",
+          "classification": "mechanically-enforceable",
+          "concept": "Procedure facts versus protocol-state ownership",
+          "dispositionRef": "protocol",
+          "proseDisposition": "partly-deleted"
+        },
+        {
+          "sourceLines": [71, 74],
+          "sourceSha256": "6e44e745cfef6a1cf1ef6905070620bb6909356ad9e994e0aeb2f3663dd08420",
+          "classification": "irreducible-judgment",
+          "concept": "Input sampling picks versus procedure-path actions",
+          "dispositionRef": "witness",
+          "proseDisposition": "condensed-open"
+        },
+        {
+          "sourceLines": [76, 76],
+          "sourceSha256": "8669b6339f7bfb2f7d97dd90bd20fa622f761c6a30d4da9cc284e884a8a1557c",
+          "classification": "irreducible-judgment",
+          "concept": "Conditional literals and avoiding duplicated rule algorithms",
+          "dispositionRef": "witness",
+          "proseDisposition": "condensed-open"
+        },
+        {
+          "sourceLines": [78, 78],
+          "sourceSha256": "e9405f4efd5c893beecc7dd366693a65aa2a1125ebb73f0e1d644e230e9da6ec",
+          "classification": "mechanically-enforceable",
+          "concept": "Import closure and forbidden replay-storage gate description",
+          "dispositionRef": "closure",
+          "proseDisposition": "deleted-overstatement-or-code-restatement"
+        },
+        {
+          "sourceLines": [78, 78],
+          "sourceSha256": "e9405f4efd5c893beecc7dd366693a65aa2a1125ebb73f0e1d644e230e9da6ec",
+          "classification": "mechanically-enforceable",
+          "concept": "Typed scenario outcome ownership",
+          "dispositionRef": "protocol",
+          "proseDisposition": "partly-deleted"
+        }
+      ]
+    }
+  ],
+  "dispositions": {
+    "decision": {
+      "closed": false,
+      "qualification": "Architecture judgment condensed. No per-file or retained-body empirical benefit established; broad completeness claims removed."
+    },
+    "calibration": {
+      "closed": false,
+      "candidateOwners": [
+        "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
+        "scripts/instruction-audit/obligations.json"
+      ],
+      "qualification": "Admission contract retained concisely; candidate owners are not a proof that every semantic/branch/profile/dispatch join is enforced. Original complete-three-gates claim withdrawn."
+    },
+    "target": {
+      "closed": false,
+      "qualification": "Future-target ownership decision; no hypothetical target infrastructure or new mandatory check introduced."
+    },
+    "historical": {
+      "closed": false,
+      "qualification": "Historical timing narrative retired without treating its numbers or causal explanation as current paired cost evidence. Original git object retains the source."
+    },
+    "closure": {
+      "owners": [
+        "scripts/check-mbt-driver-closure.cjs",
+        "scripts/qnt-import-closure.cjs",
+        "scripts/quality-milestone-plan.cjs"
+      ],
+      "closed": false,
+      "qualification": "Existing code enforces counted budget8, separately validates discounted pure vocabulary leaves, configured runtime-leaf purity, known forbidden import paths and selected storage patterns, with7 grandfathered computed-oracle drivers. Does not prove leaf-only imports for every possible module, arbitrary renamed storage, rule truth or portable readiness."
+    },
+    "protocol": {
+      "owners": [
+        "packages/battle-runtime/battle-runtime-witness-protocol.qnt",
+        "scripts/check-mbt-driver-closure.cjs"
+      ],
+      "closed": false,
+      "qualification": "Vocabulary facts live in QNT. Known storage patterns are rejected, not a complete proof that every witness uses typed protocol state."
+    },
+    "witness": {
+      "closed": false,
+      "qualification": "Literal/computed and pick/action distinctions remain judgment-sensitive; no semantic duplicate-algorithm detector or empirical retention qualification claimed."
+    }
+  },
+  "existingChecks": [
+    {
+      "command": "node scripts/check-mbt-driver-closure.cjs --self-test",
+      "result": "exit0; existing forbidden import, storage, purity and counted-budget controls passed",
+      "qualification": "Inspected existing fixture checks; no newly added test or stage."
+    },
+    {
+      "command": "pnpm check:mbt-driver-closure",
+      "result": "exit0; closure/protocol/scenario gates pass;7grandfathered drivers remain"
+    }
+  ],
+  "afterBytes": 1816,
+  "afterSha256": "44c35b87f959f2e84d65da954ea69d44c4b3153018a60b38abdc7dd8b354795b",
+  "ablationLimit": "Frozen cohort scores unchanged. This condensed active ADR is not the exact C treatment and has no independently qualified benefit. Historical source absence from reads is not individual causal evidence.",
+  "citationRepair": "Research retrospective line-fragment citations pin the original825f git object rather than silently citing changed lines or rewriting the frozen historical measurement."
+}

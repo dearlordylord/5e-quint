@@ -16,6 +16,7 @@ function builtCheck(id, args, prerequisites = []) {
 const PRE_BUILD_CHECKS = Object.freeze([
   check("workspace-quality-inventory", ["check:workspace-quality-inventory"]),
   check("markdown-links", ["check:markdown-links"]),
+  check("instruction-audit-self-test", ["check:instruction-audit:self-test"]),
   check("mbt-driver-closure", ["check:mbt-driver-closure"]),
   check("qnt-proof-closure", ["check:qnt-proof-closure"]),
   check("qnt-proof-timing-report", ["check:qnt-proof-timing-report"]),
@@ -39,9 +40,7 @@ const PRE_BUILD_CHECKS = Object.freeze([
   check("battle-runtime-test-support-boundary", [
     "check:battle-runtime-test-support-boundary",
   ]),
-  check("explicit-call-results-self-test", [
-    "check:explicit-call-results:self-test",
-  ]),
+  check("eslint-rules-self-test", ["check:eslint-rules:self-test"]),
   check("authored-id-dispatch", ["check:authored-id-dispatch"]),
   check("resource-lock", ["check:resource-lock"]),
 ]);
@@ -101,7 +100,7 @@ const BUILD_DEPENDENT_CHECKS = Object.freeze([
   ]),
   builtCheck("unit-profile-coverage", ["unit-profile-coverage:check"]),
   builtCheck("circular", ["circular"]),
-  builtCheck("lint", ["lint"], ["explicit-call-results-self-test"]),
+  builtCheck("lint", ["lint"], ["eslint-rules-self-test"]),
   builtCheck("deployment-lifecycle", [
     "run",
     "smoke:deployment-lifecycle:body",

@@ -1,0 +1,80 @@
+import assert from "node:assert/strict";
+import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { spawnSync } from "node:child_process";
+
+const directory = mkdtempSync(join(tmpdir(), "dnd-audit-compiler-contract-"));
+const results = [];
+function check(name, files, expectedCode) {
+  for (const [path, text] of Object.entries(files))
+    writeFileSync(join(directory, path), text);
+  writeFileSync(
+    join(directory, "tsconfig.json"),
+    JSON.stringify({
+      compilerOptions: {
+        strict: true,
+        noEmit: true,
+        types: [],
+        target: "ES2022",
+        module: "NodeNext",
+        moduleResolution: "NodeNext",
+      },
+      files: Object.keys(files),
+    }),
+  );
+  const result = spawnSync(
+    "pnpm",
+    ["exec", "tsc", "--project", join(directory, "tsconfig.json")],
+    { cwd: process.cwd(), encoding: "utf8" },
+  );
+  assert.ifError(result.error);
+  const text = result.stdout + result.stderr;
+  if (expectedCode === undefined) assert.equal(result.status, 0, text);
+  else {
+    assert.notEqual(result.status, 0, text);
+    assert(text.includes(`error TS${expectedCode}:`), text);
+  }
+  results.push({
+    name,
+    exitCode: result.status,
+    expectedCode: expectedCode ?? null,
+    output: text,
+  });
+}
+try {
+  const signature = "export function choose(value: string): string;\n";
+  const implementation =
+    "export function choose(value: string) { return value; }\n";
+  check("contiguous overload", { "fixture.ts": signature + implementation });
+  check(
+    "separated overload",
+    {
+      "fixture.ts":
+        signature + "export const interruption = 1;\n" + implementation,
+    },
+    2391,
+  );
+  const consumer =
+    "import type { RequiredType } from './owner'; export type Selected = RequiredType;";
+  check("exported type", {
+    "owner.ts": "export type RequiredType = string;",
+    "consumer.ts": consumer,
+  });
+  check(
+    "hidden type",
+    {
+      "owner.ts": "type RequiredType = string; export {};",
+      "consumer.ts": consumer,
+    },
+    2459,
+  );
+  console.log(
+    JSON.stringify({
+      command: "pnpm exec tsc --project <isolated fixture>",
+      results,
+    }),
+  );
+} finally {
+  rmSync(directory, { recursive: true, force: true });
+}

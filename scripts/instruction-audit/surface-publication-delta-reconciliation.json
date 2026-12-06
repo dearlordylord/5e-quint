@@ -1,0 +1,321 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "candidateBefore": "9ec9b10211b5ccebe9f1aebce6e3e178e8b9732b",
+  "files": [
+    {
+      "path": "packages/surface/PUBLICATION-DELTA.md",
+      "bytes": 15155,
+      "sha256": "739b1f6cca09220582d8a8cf87f15730e3afd36cf149804b98333c09b9eb3d86",
+      "lineCount": 233,
+      "claims": [
+        {
+          "sourceLines": [3, 12],
+          "sourceSha256": "ab58a683be2e3bce83e04f7600d59d448587fa675788c2c668c59bedfd37101c",
+          "classification": "restates-code",
+          "concept": "Historical baseline, certificate paths, repository git-history dependency and checkout configuration",
+          "dispositionRef": "certificate"
+        },
+        {
+          "sourceLines": [14, 33],
+          "sourceSha256": "4e17cd9b503dd3ccc28a0a5af889717c49e0d593211da7fa66dfda98b07236bb",
+          "classification": "mechanically-enforceable",
+          "concept": "Exact changed/added/removed certificate shapes, hashes, membership closure and excerpt-only delta scope",
+          "dispositionRef": "certificate"
+        },
+        {
+          "sourceLines": [32, 33],
+          "sourceSha256": "7340dbd9fab9cce971e859ed96893d57d98cdb3931b327875894db8e9435b176",
+          "classification": "irreducible-judgment",
+          "concept": "Human review of local RAW before certification",
+          "dispositionRef": "review"
+        },
+        {
+          "sourceLines": [34, 52],
+          "sourceSha256": "8479c209073e563e47e15f2ab6189a4a069a4b1893862ca2c64aa48c87dc7776",
+          "classification": "restates-code",
+          "concept": "Historical spell-mechanics publication increments and separate runtime support",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [54, 66],
+          "sourceSha256": "fb2a4464b9e314bfc9316af4d40d98b44fc5879271e1b19c1ff6300d6602b79f",
+          "classification": "restates-code",
+          "concept": "Historical Stat Block and Mastery additions, candidate hashes and observed-delta closure",
+          "dispositionRef": "certificate"
+        },
+        {
+          "sourceLines": [68, 74],
+          "sourceSha256": "81e99dce670c5f3c6a0d9d5bfe7f59fe8f3ca4fc2438ad68b74bb88d0a07d7e4",
+          "classification": "restates-code",
+          "concept": "Historical Mastery closure and obsolete unsupported-runtime snapshot",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [76, 87],
+          "sourceSha256": "87fd2bfc537709ea85c930bb1bb8e95502236448b05a07f94193c58ad6d6c967",
+          "classification": "mechanically-enforceable",
+          "concept": "Fly-hover/GM Speed/specific-item domain schema corrections",
+          "dispositionRef": "certificate"
+        },
+        {
+          "sourceLines": [89, 95],
+          "sourceSha256": "761b2d9d012d448ce7f7d253cd1e38c619c6bbe31cb3f42d3bb1d13d01acb679",
+          "classification": "mechanically-enforceable",
+          "concept": "Linked-spell UnitId pointer classification",
+          "dispositionRef": "certificate"
+        },
+        {
+          "sourceLines": [97, 105],
+          "sourceSha256": "d2df0620c16840516c23ff7dbdfd8dc4a8f60e6aa7152fdfbafc813392147cbe",
+          "classification": "mechanically-enforceable",
+          "concept": "Target selection, conditional mechanics and creature-type finite graph classes",
+          "dispositionRef": "certificate"
+        },
+        {
+          "sourceLines": [107, 116],
+          "sourceSha256": "933565648972b8b2d35f62cee04ad68d16d2e4c635bb10da7cce1e05048cab7a",
+          "classification": "mechanically-enforceable",
+          "concept": "Tactical Shift authored addition, resource dependency and exact schema branch",
+          "dispositionRef": "certificate"
+        },
+        {
+          "sourceLines": [118, 123],
+          "sourceSha256": "962aac2417e71cb06243dbe26b5f5b06cbb090d1923c89bd5ba08734184f6fda",
+          "classification": "mechanically-enforceable",
+          "concept": "Escape-action exact branch/pointer/hash classification",
+          "dispositionRef": "certificate"
+        },
+        {
+          "sourceLines": [125, 132],
+          "sourceSha256": "9ecd81bf2d6072d6775da8645e2c8067d8be2ef33f820bc5ced7928bdbad57a8",
+          "classification": "mechanically-enforceable",
+          "concept": "Positive integer range and nonfinite rejection in historical schema",
+          "dispositionRef": "certificate"
+        },
+        {
+          "sourceLines": [134, 143],
+          "sourceSha256": "86f20b711bc63880206c361304d1992c70f43b086b0e60ca31d40846551a0d06",
+          "classification": "mechanically-enforceable",
+          "concept": "Object-key-order-only classification separate from canonical value hashes",
+          "dispositionRef": "certificate"
+        },
+        {
+          "sourceLines": [145, 150],
+          "sourceSha256": "01b7fcafc84d00c97a31037a53e252950bb2da9d952421e8faaf31c183f12b68",
+          "classification": "mechanically-enforceable",
+          "concept": "Digest-pinned immutable schema comparison authority chain",
+          "dispositionRef": "certificate"
+        },
+        {
+          "sourceLines": [152, 170],
+          "sourceSha256": "99df00db1126f039fb2add98230c02ba6092c61f2157ff9fe2f7260c89a2f8aa",
+          "classification": "mechanically-enforceable",
+          "concept": "Finite reviewed graph reversals, reachable pointer authorization and typed failure",
+          "dispositionRef": "certificate"
+        },
+        {
+          "sourceLines": [172, 179],
+          "sourceSha256": "7ab4dd0b12dc4a0658679d895ca143846011fa7e5103d7a908a63f70ba457c1d",
+          "classification": "restates-code",
+          "concept": "Certificate/verifier ownership and production versus test-only authority seam",
+          "dispositionRef": "certificate"
+        },
+        {
+          "sourceLines": [181, 185],
+          "sourceSha256": "f2f95019eee1a5f3920944abf07053905d43ef7c45815aca66949deb93c448e0",
+          "classification": "restates-code",
+          "concept": "Public diagnostic command",
+          "dispositionRef": "command"
+        },
+        {
+          "sourceLines": [187, 190],
+          "sourceSha256": "a83b63575dc7affbdde85c78517ef4e4284511cc69c8c7885e62a8e38abeb32f",
+          "classification": "restates-code",
+          "concept": "Independent publication generation and portable input contracts",
+          "dispositionRef": "publication"
+        },
+        {
+          "sourceLines": [192, 198],
+          "sourceSha256": "76686dbec2f5c566c7d6102757f26cdd9ff918c00bb0948c8e5905299e112da8",
+          "classification": "irreducible-judgment",
+          "concept": "Historical diagnostic is optional; hash consistency does not certify RAW or independent review",
+          "dispositionRef": "review"
+        },
+        {
+          "sourceLines": [202, 209],
+          "sourceSha256": "f203a6396cdfa3fed86e9463d5b515a654115c5f4681349127c6431c9107bd90",
+          "classification": "restates-code",
+          "concept": "Historical class-feature/recovery publication increments and runtime separation",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [211, 217],
+          "sourceSha256": "ac562faa9a08c8290de49daad91cf5331a221e5f68cd50e549e98f18ad538f2e",
+          "classification": "mechanically-enforceable",
+          "concept": "Class-feature/repeatability finite graph reversals and near-match rejection",
+          "dispositionRef": "certificate"
+        },
+        {
+          "sourceLines": [219, 222],
+          "sourceSha256": "e5b5f606a06ee817b4700e5652a318a181a937a169d46265b62e215f30968587",
+          "classification": "mechanically-enforceable",
+          "concept": "Portable dependency closure and dangling resource rejection",
+          "dispositionRef": "publication"
+        },
+        {
+          "sourceLines": [224, 233],
+          "sourceSha256": "261e1f869a66518a15de5b17523e4e8efbe89fac7d98e55553c2349eb883cfa5",
+          "classification": "restates-code",
+          "concept": "Historical Barbarian publication additions and separate execution support",
+          "dispositionRef": "history"
+        }
+      ]
+    }
+  ],
+  "dispositions": {
+    "certificate": {
+      "owners": [
+        "packages/surface/src/surface/publication-delta-verifier.ts",
+        "packages/surface/src/surface/publication-delta-verifier-core.ts",
+        "packages/surface/src/surface/publication-delta-verifier.test.ts",
+        "packages/surface/src/surface/publication-delta-verifier-comparator.test.ts",
+        "packages/surface/src/surface/publication-delta-verifier.test-support.ts",
+        "packages/surface/publication/srd-surface-delta-certificate.json",
+        "packages/surface/publication/srd-surface-comparison-certificate.json"
+      ],
+      "proseDisposition": "Delete duplicate finite certificate/schema/graph algorithm description. Existing discriminated evidence schema, authority wrapper, exact artifact/node comparisons and positive/negative tests own these bounded checks.",
+      "qualification": "Inspected changed/added/removed class schemas, production pinned-certificate wrapper, top-level hash/authority/snapshot/schema pipeline, excerpt-only classification predicate, and actual tests accepting a reviewed correction, rejecting mechanics hidden in that class, rejecting wrong membership classes and returning invalid rather than throwing for a cyclic future schema. Other named tests locate exact pointer, lookalike/unreachable, authority/hash/key-order/member-substitution cases; their full bodies were not all inspected. No unchanged expensive verifier suite rerun; no universal JSON Schema equivalence, gameplay support or RAW fidelity claim."
+    },
+    "history": {
+      "owners": [
+        "packages/surface/publication/srd-surface-delta-certificate.json",
+        "packages/surface/src/surface/publication-delta-verifier.test.ts",
+        "plans/unit-profile-coverage/unit-claims.jsonl"
+      ],
+      "proseDisposition": "Delete dated publication increment narrative and obsolete runtime-unsupported statement. Git and frozen certificate fixtures retain history; canonical claims and runtime profiles own present support.",
+      "qualification": "The test fixture is explicitly frozen at c9cef52573e5b08407e0d6dd1b9106f1ad5b589c. A historical certificate is not a live catalog delivery or runtime completion ledger. No independent work is cancelled."
+    },
+    "review": {
+      "owners": [
+        "ARCHITECTURE.md#rules-and-proof-authority",
+        "packages/battle-runtime/README.md#quint-mbt-and-raw-parity"
+      ],
+      "proseDisposition": "Delete retrospective review workflow advice under the frozen smaller-text rule; retain the existing RAW/proof authorities and optional diagnostic stage status.",
+      "closed": false,
+      "qualification": "Human independent review and fidelity to RAW are not established by hashes or self-certified evidence. This deletion does not grant approval or turn the optional diagnostic into a mandatory acceptance gate."
+    },
+    "command": {
+      "owners": [
+        "package.json:scripts.check:surface-publication-delta",
+        "scripts/verify-surface-publication-delta.ts"
+      ],
+      "proseDisposition": "Delete duplicate command instructions; public script remains unchanged.",
+      "qualification": "Diagnostic may reject current catalog drift from its historical certificate; not launched or promoted to mandatory qualification for Markdown retirement."
+    },
+    "publication": {
+      "owners": [
+        "package.json:scripts.check:surface-content-publication",
+        "packages/surface/portable-cases/srd-surface-cases.json",
+        "packages/surface/src/surface/portable-surface.ts"
+      ],
+      "proseDisposition": "Remove duplicate descriptions of independent current publication/dependency checks. Existing generation/portable acceptance contracts remain unchanged.",
+      "qualification": "No fresh native Dhall, complete portable-case or runtime qualification is claimed by this source pass."
+    }
+  },
+  "backlinkRepair": {
+    "path": "packages/surface/README.md",
+    "before": "The [publication delta diagnostic](PUBLICATION-DELTA.md) retains historical\ncertificate evidence separately from publication acceptance.",
+    "after": "The [publication delta verifier](src/surface/publication-delta-verifier.ts) owns\nits historical certificate diagnostic, separately from publication acceptance.",
+    "qualification": "Only direct link repair; the rest of this original source remains pending its own complete claim audit."
+  },
+  "empirical": {
+    "exposure": [
+      {
+        "task": "ablation-v2/task-1-exposure.csv",
+        "rows": [
+          {
+            "condition": "A",
+            "replicate": "2",
+            "path": "packages/surface/PUBLICATION-DELTA.md",
+            "bytes": "15155",
+            "rootInjected": "False",
+            "directReadRequested": "False",
+            "bodyWitnessReturned": "False",
+            "bodyWitnessSha256": "",
+            "searchHitPathObserved": "False"
+          },
+          {
+            "condition": "A",
+            "replicate": "1",
+            "path": "packages/surface/PUBLICATION-DELTA.md",
+            "bytes": "15155",
+            "rootInjected": "False",
+            "directReadRequested": "False",
+            "bodyWitnessReturned": "False",
+            "bodyWitnessSha256": "",
+            "searchHitPathObserved": "False"
+          },
+          {
+            "condition": "A",
+            "replicate": "3",
+            "path": "packages/surface/PUBLICATION-DELTA.md",
+            "bytes": "15155",
+            "rootInjected": "False",
+            "directReadRequested": "False",
+            "bodyWitnessReturned": "False",
+            "bodyWitnessSha256": "",
+            "searchHitPathObserved": "False"
+          }
+        ]
+      },
+      {
+        "task": "ablation-consumer/task-2-exposure.csv",
+        "rows": [
+          {
+            "condition": "A",
+            "replicate": "1",
+            "path": "packages/surface/PUBLICATION-DELTA.md",
+            "bytes": "15155",
+            "rootInjected": "False",
+            "directReadRequested": "False",
+            "bodyWitnessReturned": "False",
+            "bodyWitnessSha256": "",
+            "searchHitPathObserved": "False"
+          },
+          {
+            "condition": "A",
+            "replicate": "2",
+            "path": "packages/surface/PUBLICATION-DELTA.md",
+            "bytes": "15155",
+            "rootInjected": "False",
+            "directReadRequested": "False",
+            "bodyWitnessReturned": "False",
+            "bodyWitnessSha256": "",
+            "searchHitPathObserved": "False"
+          },
+          {
+            "condition": "A",
+            "replicate": "3",
+            "path": "packages/surface/PUBLICATION-DELTA.md",
+            "bytes": "15155",
+            "rootInjected": "False",
+            "directReadRequested": "False",
+            "bodyWitnessReturned": "False",
+            "bodyWitnessSha256": "",
+            "searchHitPathObserved": "False"
+          }
+        ]
+      }
+    ],
+    "decision": "Minimal C selected by both frozen bundle rules; no direct opening of this body in six A attempts. No per-document causal benefit estimate."
+  },
+  "validation": {
+    "source": "Byte-identical original inventory document before deletion; all nonempty/nonheading source lines covered by hashes.",
+    "checks": [
+      "node --test scripts/instruction-audit/migration-ledger.test.mjs",
+      "pnpm check:markdown-links",
+      "git diff --check"
+    ],
+    "limits": "No schema, certificate byte, typed API, runtime behavior, mandatory stage or acceptance contract changed."
+  }
+}

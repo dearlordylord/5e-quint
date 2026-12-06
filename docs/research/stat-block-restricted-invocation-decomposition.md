@@ -155,7 +155,7 @@ Shared acceptance:
 This keeps the repository's established boundary intact: authored Stat Blocks
 remain Surface data, generic facilities own mechanics, and runtime consumes
 typed procedure facts rather than authored identity
-([`docs/adr/0003-monster-stat-blocks-authored-data-provenance.md:1-18`](../adr/0003-monster-stat-blocks-authored-data-provenance.md)).
+([authored identity and provenance](../../CLAUDE.md#authored-identity-and-phb-content)).
 
 ## Evidence-discovery sufficiency
 

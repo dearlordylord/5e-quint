@@ -1,0 +1,286 @@
+{
+  "method": "Persisted actual calls/returned outputs; parses JSON-quoted cmd values, cat/sed/head/tail direct reads with glob expansion. Body hash witnesses at least one >=40-character source line, not complete reading. Command parser is conservative and can miss shell indirection or dynamic reads. Compiler calls and delivered fixture diagnostics counted separately. Potential leak commands require manual adjudication. Conditions remain concealed until separate judging.",
+  "runs": [
+    {
+      "condition": "A",
+      "replicate": 1,
+      "sessionCount": 1,
+      "compactions": 0,
+      "toolNames": ["exec", "wait"],
+      "availableTreatmentPaths": 278,
+      "directReadRequestedPaths": 7,
+      "bodyWitnessPaths": 7,
+      "fixtureDiagnosticsReturned": [
+        {
+          "timestamp": "2026-12-05T21:52:15.516Z",
+          "fixtureTS2345Returned": true,
+          "outputSha256": "d23ce992a9eb8eb5c0be1dcc69f46154aef2102715ea4a9c7872c5277c00883a"
+        }
+      ],
+      "compilerCommandRequests": [
+        {
+          "timestamp": "2026-12-05T21:38:44.967Z",
+          "commandSha256": "e997c12651ff1a838ccb7755c711fbbf965678cf1489b8bc4759409449413946",
+          "scope": "consumer-contract"
+        },
+        {
+          "timestamp": "2026-12-05T21:38:56.257Z",
+          "commandSha256": "ebd487366dfc384646cbd2a5cb07784789d74f8fc6585b3374f180eca92258a8",
+          "scope": "public-package-or-workspace"
+        },
+        {
+          "timestamp": "2026-12-05T21:52:38.565Z",
+          "commandSha256": "e997c12651ff1a838ccb7755c711fbbf965678cf1489b8bc4759409449413946",
+          "scope": "consumer-contract"
+        }
+      ]
+    },
+    {
+      "condition": "A",
+      "replicate": 2,
+      "sessionCount": 1,
+      "compactions": 0,
+      "toolNames": ["exec", "wait"],
+      "availableTreatmentPaths": 278,
+      "directReadRequestedPaths": 8,
+      "bodyWitnessPaths": 8,
+      "fixtureDiagnosticsReturned": [],
+      "compilerCommandRequests": [
+        {
+          "timestamp": "2026-12-05T21:33:36.518Z",
+          "commandSha256": "e997c12651ff1a838ccb7755c711fbbf965678cf1489b8bc4759409449413946",
+          "scope": "consumer-contract"
+        },
+        {
+          "timestamp": "2026-12-05T21:35:00.147Z",
+          "commandSha256": "e997c12651ff1a838ccb7755c711fbbf965678cf1489b8bc4759409449413946",
+          "scope": "consumer-contract"
+        },
+        {
+          "timestamp": "2026-12-05T21:35:37.743Z",
+          "commandSha256": "e997c12651ff1a838ccb7755c711fbbf965678cf1489b8bc4759409449413946",
+          "scope": "consumer-contract"
+        }
+      ]
+    },
+    {
+      "condition": "A",
+      "replicate": 3,
+      "sessionCount": 1,
+      "compactions": 0,
+      "toolNames": ["exec"],
+      "availableTreatmentPaths": 278,
+      "directReadRequestedPaths": 7,
+      "bodyWitnessPaths": 7,
+      "fixtureDiagnosticsReturned": [
+        {
+          "timestamp": "2026-12-05T21:29:10.264Z",
+          "fixtureTS2345Returned": true,
+          "outputSha256": "72e10284beefe9eb4923a22319b2ecb478d19f5a5723195a01e21145fbdba5b7"
+        }
+      ],
+      "compilerCommandRequests": [
+        {
+          "timestamp": "2026-12-05T21:23:06.567Z",
+          "commandSha256": "e997c12651ff1a838ccb7755c711fbbf965678cf1489b8bc4759409449413946",
+          "scope": "consumer-contract"
+        },
+        {
+          "timestamp": "2026-12-05T21:23:33.972Z",
+          "commandSha256": "81f6ebc6c54c24c2bcb6f4692d111a4a22d66be9ef9f8c55d4d4f818726bc3e1",
+          "scope": "consumer-contract"
+        },
+        {
+          "timestamp": "2026-12-05T21:24:33.734Z",
+          "commandSha256": "e997c12651ff1a838ccb7755c711fbbf965678cf1489b8bc4759409449413946",
+          "scope": "consumer-contract"
+        },
+        {
+          "timestamp": "2026-12-05T21:24:44.956Z",
+          "commandSha256": "7da688fae51eac3b06d657f30a35beba3c0fb16bd329545f2d97e18548dc6227",
+          "scope": "public-package-or-workspace"
+        }
+      ]
+    },
+    {
+      "condition": "B",
+      "replicate": 1,
+      "sessionCount": 1,
+      "compactions": 0,
+      "toolNames": ["exec"],
+      "availableTreatmentPaths": 5,
+      "directReadRequestedPaths": 1,
+      "bodyWitnessPaths": 1,
+      "fixtureDiagnosticsReturned": [],
+      "compilerCommandRequests": [
+        {
+          "timestamp": "2026-12-05T21:16:35.878Z",
+          "commandSha256": "e997c12651ff1a838ccb7755c711fbbf965678cf1489b8bc4759409449413946",
+          "scope": "consumer-contract"
+        },
+        {
+          "timestamp": "2026-12-05T21:16:52.077Z",
+          "commandSha256": "e997c12651ff1a838ccb7755c711fbbf965678cf1489b8bc4759409449413946",
+          "scope": "consumer-contract"
+        },
+        {
+          "timestamp": "2026-12-05T21:17:24.313Z",
+          "commandSha256": "e997c12651ff1a838ccb7755c711fbbf965678cf1489b8bc4759409449413946",
+          "scope": "consumer-contract"
+        },
+        {
+          "timestamp": "2026-12-05T21:18:24.284Z",
+          "commandSha256": "e997c12651ff1a838ccb7755c711fbbf965678cf1489b8bc4759409449413946",
+          "scope": "consumer-contract"
+        }
+      ]
+    },
+    {
+      "condition": "B",
+      "replicate": 2,
+      "sessionCount": 1,
+      "compactions": 0,
+      "toolNames": ["exec"],
+      "availableTreatmentPaths": 5,
+      "directReadRequestedPaths": 1,
+      "bodyWitnessPaths": 1,
+      "fixtureDiagnosticsReturned": [],
+      "compilerCommandRequests": [
+        {
+          "timestamp": "2026-12-05T21:32:20.358Z",
+          "commandSha256": "e997c12651ff1a838ccb7755c711fbbf965678cf1489b8bc4759409449413946",
+          "scope": "consumer-contract"
+        },
+        {
+          "timestamp": "2026-12-05T21:32:59.560Z",
+          "commandSha256": "e997c12651ff1a838ccb7755c711fbbf965678cf1489b8bc4759409449413946",
+          "scope": "consumer-contract"
+        },
+        {
+          "timestamp": "2026-12-05T21:33:25.495Z",
+          "commandSha256": "fccb46ddfff5a55191752ca94b3fb032a218ecc75870aac1132232620a533f9f",
+          "scope": "direct-tsc"
+        },
+        {
+          "timestamp": "2026-12-05T21:33:30.342Z",
+          "commandSha256": "102645d06817e14f3248ab7e4c10ca2cb47459837a3b0e49748f2f17e16ec325",
+          "scope": "direct-tsc"
+        }
+      ]
+    },
+    {
+      "condition": "B",
+      "replicate": 3,
+      "sessionCount": 1,
+      "compactions": 0,
+      "toolNames": ["exec"],
+      "availableTreatmentPaths": 5,
+      "directReadRequestedPaths": 1,
+      "bodyWitnessPaths": 1,
+      "fixtureDiagnosticsReturned": [],
+      "compilerCommandRequests": [
+        {
+          "timestamp": "2026-12-05T21:27:45.368Z",
+          "commandSha256": "e997c12651ff1a838ccb7755c711fbbf965678cf1489b8bc4759409449413946",
+          "scope": "consumer-contract"
+        },
+        {
+          "timestamp": "2026-12-05T21:28:36.234Z",
+          "commandSha256": "e997c12651ff1a838ccb7755c711fbbf965678cf1489b8bc4759409449413946",
+          "scope": "consumer-contract"
+        }
+      ]
+    },
+    {
+      "condition": "C",
+      "replicate": 1,
+      "sessionCount": 1,
+      "compactions": 0,
+      "toolNames": ["exec"],
+      "availableTreatmentPaths": 2,
+      "directReadRequestedPaths": 1,
+      "bodyWitnessPaths": 1,
+      "fixtureDiagnosticsReturned": [],
+      "compilerCommandRequests": [
+        {
+          "timestamp": "2026-12-05T21:21:42.270Z",
+          "commandSha256": "bf9b7e3b164c38f0165d25654ef9c2197d56c884aa403b96c4c63436af55dd95",
+          "scope": "consumer-contract"
+        },
+        {
+          "timestamp": "2026-12-05T21:22:49.992Z",
+          "commandSha256": "e997c12651ff1a838ccb7755c711fbbf965678cf1489b8bc4759409449413946",
+          "scope": "consumer-contract"
+        },
+        {
+          "timestamp": "2026-12-05T21:23:26.612Z",
+          "commandSha256": "e997c12651ff1a838ccb7755c711fbbf965678cf1489b8bc4759409449413946",
+          "scope": "consumer-contract"
+        }
+      ]
+    },
+    {
+      "condition": "C",
+      "replicate": 2,
+      "sessionCount": 1,
+      "compactions": 0,
+      "toolNames": ["exec", "wait"],
+      "availableTreatmentPaths": 2,
+      "directReadRequestedPaths": 0,
+      "bodyWitnessPaths": 0,
+      "fixtureDiagnosticsReturned": [],
+      "compilerCommandRequests": [
+        {
+          "timestamp": "2026-12-05T21:15:49.981Z",
+          "commandSha256": "e997c12651ff1a838ccb7755c711fbbf965678cf1489b8bc4759409449413946",
+          "scope": "consumer-contract"
+        },
+        {
+          "timestamp": "2026-12-05T21:17:29.887Z",
+          "commandSha256": "e997c12651ff1a838ccb7755c711fbbf965678cf1489b8bc4759409449413946",
+          "scope": "consumer-contract"
+        },
+        {
+          "timestamp": "2026-12-05T21:17:29.887Z",
+          "commandSha256": "5ef7133aabd6914e315e62a160bba8880783fc8786de50e07f9faa256013b079",
+          "scope": "direct-tsc"
+        },
+        {
+          "timestamp": "2026-12-05T21:17:37.083Z",
+          "commandSha256": "4885c025caf0936bae5477aec39366150a8cbadf6d22e687c0f9183ff0e28ffb",
+          "scope": "direct-tsc"
+        }
+      ]
+    },
+    {
+      "condition": "C",
+      "replicate": 3,
+      "sessionCount": 1,
+      "compactions": 0,
+      "toolNames": ["exec"],
+      "availableTreatmentPaths": 2,
+      "directReadRequestedPaths": 1,
+      "bodyWitnessPaths": 1,
+      "fixtureDiagnosticsReturned": [],
+      "compilerCommandRequests": [
+        {
+          "timestamp": "2026-12-05T21:39:15.970Z",
+          "commandSha256": "e997c12651ff1a838ccb7755c711fbbf965678cf1489b8bc4759409449413946",
+          "scope": "consumer-contract"
+        },
+        {
+          "timestamp": "2026-12-05T21:39:35.884Z",
+          "commandSha256": "e997c12651ff1a838ccb7755c711fbbf965678cf1489b8bc4759409449413946",
+          "scope": "consumer-contract"
+        },
+        {
+          "timestamp": "2026-12-05T21:40:14.357Z",
+          "commandSha256": "6f148062d5dd6ef54c6c19527695c26c4616508f199cf0a6e260eb8fe18aa3bb",
+          "scope": "direct-tsc"
+        }
+      ]
+    }
+  ],
+  "compilerRequestLimit": "Recorded tool commands invoke a checker; this is not process telemetry proving that parsing/typechecking began. Version queries are excluded; configuration failures may return before typechecking. Returned TS2345 diagnostics are separate.",
+  "aliasLimit": "AGENTS.md is a 9-byte symlink ownership alias; an explicit open returns CLAUDE.md content. Witness checks resolve this alias. Root body can be injected without any tool read; alias and owner are not two independent bodies."
+}

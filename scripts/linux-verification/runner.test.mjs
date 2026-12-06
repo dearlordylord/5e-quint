@@ -148,6 +148,43 @@ test("container plan shares only coordination files and own outputs writable", (
   assert.equal(args.at(-2), "sha256:immutable");
 });
 
+test("container resource caps have bounded defaults and preserve explicit overrides", () => {
+  for (const { overrides, cpus, memory } of [
+    { overrides: {}, cpus: "2", memory: "8g" },
+    { overrides: { cpus: "1.5" }, cpus: "1.5", memory: "8g" },
+    { overrides: { memory: "512m" }, cpus: "2", memory: "512m" },
+    {
+      overrides: { cpus: "3", memory: "4g" },
+      cpus: "3",
+      memory: "4g",
+    },
+  ]) {
+    const args = containerArguments({
+      name: "dnd-verify-fixture",
+      job: "fixture",
+      image: "sha256:immutable",
+      source: "/job/source",
+      common: "/repo/.git",
+      output: "/job/outputs",
+      store: "dnd-verification-store-fixture",
+      ...overrides,
+    });
+    for (const [flag, expected] of [
+      ["--cpus", cpus],
+      ["--memory", memory],
+      ["--memory-swap", memory],
+      ["--pids-limit", "512"],
+    ]) {
+      assert.equal(
+        args.filter((argument) => argument === flag).length,
+        1,
+        `${flag} must occur exactly once`,
+      );
+      assert.equal(args[args.indexOf(flag) + 1], expected, flag);
+    }
+  }
+});
+
 test("invalid resource bounds fail without a Docker operation", () => {
   assert.throws(
     () => containerArguments({ memory: "unlimited", cpus: "0" }),

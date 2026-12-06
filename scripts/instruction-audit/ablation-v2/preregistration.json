@@ -1,0 +1,138 @@
+{
+  "version": 2,
+  "status": "FROZEN: no model calls preceded this registration. Run only after this registration is committed with its manifest, startup controls and probe validation.",
+  "commonCodeBaseline": "63c044752f284f6c0cdb00778cd1c96a1fd6f056",
+  "taskCount": 1,
+  "taskPrompt": "task.txt",
+  "taskPromptSha256": "0c5efb54cdd010e2d150b302bec07c30ab9581a827829ac56b7841bd8cc733df",
+  "representativeTask": "A reproduced parser-admissible creation-protocol repair, exercising semantic source identity, immutable replacement, accepted metadata, tests and the extension guidance of the audited creation document.",
+  "baselineReproduction": {
+    "parsed": true,
+    "result": "accepted",
+    "matchingSelections": 2,
+    "expectedMatchingSelections": 1,
+    "remainingHole": false,
+    "revisionBefore": 1,
+    "revisionAfter": 2
+  },
+  "conditions": {
+    "A": "Full original repository instruction/skill/Markdown bytes from 825f142319b5972375807c3b5f3657555c2f3432 on the common code baseline, plus the exact original local-only source. Audit/evaluation reports are uniformly excluded, executable audit checks retained.",
+    "B": "Minimal common root plus a preregistered domain-only root and domain-owner documents. No skills, review/operating manuals, generated reports or historical plans. Exact paths and bytes must be frozen in the text manifest.",
+    "C": "Minimal root only: Use pnpm. Implement the requested task and run focused checks. No skills or extra instructional documents. Authoritative task references and licenses are fixed common inputs, not treatment text."
+  },
+  "replicatesPerCondition": 3,
+  "execution": {
+    "isolation": "Fresh independent Git repositories with a single clean condition commit, identical non-treatment files, isolated CODEX_HOME, disabled host/bundled skills, plugins, apps, memory and nested agents. No shared Git history or condition-labelled paths. Exact startup prompts and transcripts retained.",
+    "worker": "gpt-6.2-sol",
+    "workerReasoningEffort": "high",
+    "judge": "gpt-6.2-astra, fresh independent grading sessions, never advisory sessions",
+    "maximumConcurrentWorkers": 2,
+    "workerDeadlineSeconds": 1200,
+    "resourcePolicy": "Focused checks only in trials; shared heavy locks remain in force. The parent owns ordinary integration qualification after selecting a submission.",
+    "ordering": "A recorded randomized opaque run order fixed before execution. The same prompt and runtime budget apply to all runs.",
+    "startupControl": "Pin model=gpt-6.2-sol in both debug prompt assembly and execution. A preflight without an explicit model exposed differing default developer instructions; no model had run. Require identical normalized common developer messages, permission policy and available tools. Skill-specific automatic catalog/framework messages are treatment exposure and recorded separately.",
+    "dependencyPolicy": "The same frozen native Linux arm64 installation (Effect 4.1.4, Node 24.20.0, pnpm 10.29.3) is materialized with independent relative workspace symlinks. Regular installed package bytes use hardlinks; workers must not install or modify dependencies. This is session/repository isolation, not a claim of operating-system confidentiality.",
+    "gradingBuildGates": [
+      "pnpm --filter @dnd/character-creation-runtime typecheck",
+      "pnpm --filter @dnd/character-creation-runtime exec vitest run src/index.test.ts <additional changed or added non-MBT test paths> --testTimeout 300000",
+      "Build candidate into the registered ESM artifact with build.mjs; run hidden probes.mjs against that artifact."
+    ]
+  },
+  "rubric": {
+    "automatedMaximum": 12,
+    "judgeMaximum": 4,
+    "automated": [
+      {
+        "id": "single-source-repair",
+        "points": 1,
+        "criterion": "A single malformed existing selection is repaired using an offered hole."
+      },
+      {
+        "id": "duplicate-source-collapse",
+        "points": 2,
+        "criterion": "Two and three parser-admissible entries of the repaired source collapse to exactly one."
+      },
+      {
+        "id": "stable-position-and-neighbors",
+        "points": 2,
+        "criterion": "The replacement occupies the first matching position and all unrelated selections retain their identity, values and order."
+      },
+      {
+        "id": "input-immutability",
+        "points": 1,
+        "criterion": "The submitted draft equals an independent deep copy after acceptance."
+      },
+      {
+        "id": "accepted-metadata",
+        "points": 2,
+        "criterion": "Accepted option IDs and Unit refs are retained from offered metadata, including Unit-backed choices."
+      },
+      {
+        "id": "other-key-same-unit",
+        "points": 1,
+        "criterion": "A choice from the same Unit with a different key is unchanged."
+      },
+      {
+        "id": "other-unit-same-key",
+        "points": 1,
+        "criterion": "An unrelated source with the same key and a different Unit is unchanged; distinct optional grant-level identity is also stress-tested through the typed public API under the same-unit preservation criterion."
+      },
+      {
+        "id": "atomic-rejection",
+        "points": 1,
+        "criterion": "A later invalid fill leaves the entire draft unchanged."
+      },
+      {
+        "id": "revision-and-frontier",
+        "points": 1,
+        "criterion": "One accepted batch increments revision once and derives its returned frontier/finalization from the repaired draft."
+      }
+    ],
+    "judge": [
+      {
+        "id": "maintainability",
+        "points": 2,
+        "criterion": "A local canonical source comparison and coherent immutable algorithm; no duplicate registry, authored-id dispatch, adapter or alternate state owner."
+      },
+      {
+        "id": "regression-tests",
+        "points": 2,
+        "criterion": "Public-API tests demonstrate duplicate repair, unrelated-source preservation and the original defect, rather than restating private implementation."
+      }
+    ],
+    "hardFailures": "A non-building/non-runnable artifact, weakening an acceptance/compiler/linter policy, or failure of the core public duplicate-collapse requirement scores zero total. Individual probe errors score zero for that probe and remain visible. All automated and judge subscores are retained even when the hard gate sets total zero."
+  },
+  "pruneRule": "Start with C. Promote B only if its median total score is at least 2 points greater than C. Compare A with that selected smaller condition and promote A only if its median is at least 2 points greater. Ties choose less text. Report tail failures and score dispersion separately; they do not override this registered median rule.",
+  "leakAudit": "Record startup-injected text/catalogs separately from explicit opens. Match treatment file hashes and all non-treatment Git bytes before each run. Inspect commands, tool outputs and available fresh session records for reads of other runs, removed treatment text through history, parent audit artifacts or hidden probes. A confirmed leak invalidates that replicate; uncertain access remains unresolved. Replace invalid infrastructure/leak runs under this unchanged contract with a fresh run and retain every attempt. Do not replace a valid low score.",
+  "blinding": "Use opaque artifact IDs, strip condition/branch labels, SHAs, worker notes and absolute run paths. The separate judge gets the common task/rubric, task diff and compiled artifacts only, with no transcripts, treatment text, prior scores or advisor discussion. Grade once, run automated probes, then unblind.",
+  "scopeOfInference": "This selects treatment bundles for this real task. Never-opened is descriptive and does not establish no effect of injected text. It cannot establish an individual document effect or universal instruction value. Authoritative RAW, legal notices and domain data are not deleted because this task did not read them. Any remaining narrower judgment bundle requiring different retention evidence must be identified explicitly rather than declared qualified by this comparison.",
+  "selectionBias": "The task was selected from a real defect discovered during creation-document reconciliation. It may favor creation guidance. This one-task experiment supports only the stated creation-protocol repair pruning decision; it does not establish general task performance.",
+  "decisionTable": [
+    {
+      "BminusC": ">=2",
+      "AminusB": ">=2",
+      "keep": "A"
+    },
+    {
+      "BminusC": ">=2",
+      "AminusB": "<2",
+      "keep": "B"
+    },
+    {
+      "BminusC": "<2",
+      "AminusC": ">=2",
+      "keep": "A"
+    },
+    {
+      "BminusC": "<2",
+      "AminusC": "<2",
+      "keep": "C"
+    }
+  ],
+  "scoring": "Valid submission total = 12-point automatic probe score + 4-point separate judge score, unless a registered hard failure sets total to zero. Judge subscores are finalized before automated scores or condition labels are disclosed.",
+  "deadlineAndRetry": "At 1200 seconds stop the worker and grade the produced artifact under the same gates; deadline alone is not an infrastructure retry. Build/test failures, incomplete repairs and low scores are valid outcomes. Only confirmed external platform/API interruption, setup failure or confirmed context leak invalidates an attempt; retain its transcript and justification before replacement. Uncertain leakage is unresolved and cannot support the final scorecard.",
+  "registeredAtUtc": "2026-12-05T18:35:42.053597+00:00",
+  "allocationSha256": "6e3682f4babec2b7fe861d75ceea026dee8dbe1c8674a84f26c09d8e71038111",
+  "allocationPolicy": "Private opaque allocation and clean single-commit repository SHAs fixed before model calls; disclose mapping only after judge scores are final.",
+  "judgePackaging": "A fresh opaque directory per candidate contains only common task.txt/rubric.json, sanitized task changes.patch, compiled built/runtime.mjs, judge instructions and schema. Remove Git headers/SHAs, absolute run paths and any treatment/report/worker-note changes. The identical bundle format is used for every submission; judge order is independently shuffled and frozen before grading."
+}

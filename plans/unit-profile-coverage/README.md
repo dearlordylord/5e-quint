@@ -4,9 +4,6 @@ This directory is the content/profile coverage layer for authored Surface Units.
 It is intentionally separate from `plans/raw-coverage/`, which tracks coverage
 of SRD rules text spans.
 
-The proposed level-20 orchestration loop is in the
-[factory preparation guideline](../../docs/agents/level-20-workflow-preparation.md).
-
 The Unit profile matrix answers which authored Units instantiate supported
 mechanics profiles, which installed Units are explicitly unsupported or need
 widening, which authored Surface Units are not yet admitted to the Unit catalog,
@@ -15,10 +12,10 @@ and which QNT/runtime/verification owners cover each supported profile.
 Character level and spell level are separate axes: character levels 1-2 include cantrips and spell-level-1
 spells; character level 3 is the first frontier that includes spell-level-2
 spells; spell-level-3 spells belong to the later character-level-5 frontier.
-The generated reports currently include `LEVEL1_FULL_SUPPORT.md`,
-`LEVEL1_2_FULL_SUPPORT.md`, `LEVEL1_2_QNT_MBT_JOIN.md`,
-`LEVEL1_2_ULTRA_GOLDEN_SUMMARY.md`, `LEVEL1_3_FULL_SUPPORT.md`, and
-`ULTRA_GOLDEN_GATE.md`. The level-1–10 source and disposition audit is in
+The generated reports currently include `level1-full-support.json`,
+`level1-2-full-support.json`, `level1-2-qnt-mbt-join.json`,
+`level1-2-full-support.json`, `level1-3-full-support.json`, and
+`ultra-golden-gate.json`. The level-1–10 source and disposition audit is in
 `level1-10-mining-audit.json`; `level1-10-full-support.json` joins those rows to
 Unit claims. A closed inventory row is a planning disposition, not a claim that
 its behavior executes through the SDK. The [level-1–10 audit issue](https://github.com/dearlordylord/5e-quint/issues/554)
@@ -366,7 +363,7 @@ evidence denominator when they have production runtime semantics, even though
 they do not create a player-selectable action.
 
 For level-1 planning, the default progress metric is not the broad Unit profile
-coverage percentage in `UNIT_REPORT.md`. Use `SRD_UNIT_INVENTORY.md`'s
+coverage percentage in `unit-matrix.json`. Use `srd-unit-inventory.json`'s
 `Default Progress Metric: Level-1 Battle Readiness`: a row counts only when the
 Unit/source fact is loaded, character-creation availability is covered where
 applicable, and battle-relevant behavior is fully usable in battle. Rows with no
@@ -413,7 +410,21 @@ or after-hit windows.
 
 ## SRD Unit Inventory
 
-`srd-unit-inventory.json` and `SRD_UNIT_INVENTORY.md` are generated backlog
+The cumulative level-20 target includes every relevant SRD option through direct
+creation, one-level advancement, legal multiclass paths, sheet projection, and
+legal battle casting. Table-adjudicated effects need an explicit disposition;
+casting costs and subsequent battle-state consequences belong to their runtimes.
+Existing partial-frontier labels do not establish this target.
+
+A frontier closes only after its class, spell-access, and linked cross-chapter
+scope has been checked against local RAW. Semantic omissions, choices,
+replacements, interactions, and owner decisions require source spans, an owner,
+a reason, and any unresolved question in the accepted work item. A bounded
+source-backed slice may proceed with the whole-frontier dependency open; that
+dependency still blocks a frontier-completion claim. Class-derived inventory
+rows reference cross-chapter rules rather than duplicating them.
+
+`srd-unit-inventory.json` and `srd-unit-inventory.json` are generated backlog
 artifacts for SRD text-derived Unit/catalog rows. They are intentionally a
 separate denominator from RAW span coverage and from model-based tests: the
 rows answer what class/class-feature/spell-access/equipment/mastery pressure
@@ -492,3 +503,11 @@ separate from planning pressure:
 - `non-runtime-authored-data` for records without a mechanics payload.
 - `duplicate-content-issue` for repeated authored Surface Unit ids that should
   be cleaned up before admission planning.
+
+Generated Markdown is an on-demand view of the structured records.
+`generated-reports.sha256` retains the exact rendering check, including report
+membership. To render the ignored reports at their original paths:
+
+```sh
+node scripts/unit-profile-coverage-check.cjs --render-reports
+```

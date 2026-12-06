@@ -1,0 +1,511 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "candidateBefore": "f90e9b30b",
+  "files": [
+    {
+      "path": "docs/mushroom-playbook/AUTHORING.md",
+      "bytes": 6193,
+      "sha256": "704219911a9f77591bf5f035c36f08eec15b67b759f14080e9b6cfa37a15fa9c",
+      "lineCount": 122,
+      "claims": [
+        {
+          "sourceLines": [3, 5],
+          "sourceSha256": "fb53143989e4a192c2796ceebdb4f75b052f7e3c678b3b0b5c29a327b96e7ada",
+          "classification": "irreducible-judgment",
+          "concept": "One policy owner; accepted specifications retain scope/acceptance",
+          "dispositionRef": "navigation"
+        },
+        {
+          "sourceLines": [7, 8],
+          "sourceSha256": "efd7027be4ddc61d76c4906881f7acd89480ca0d39bd68f5b1096b947cabc26e",
+          "classification": "irreducible-judgment",
+          "concept": "Renaming alone grants no authorization; repository policy is not a legal clearance",
+          "dispositionRef": "authority"
+        },
+        {
+          "sourceLines": [12, 13],
+          "sourceSha256": "25581ce4e6a8982ad781812f04f8262699a7362476736777f30f67e452a34fc3",
+          "classification": "restates-code",
+          "concept": "Mushroom records use ordinary Unit/Stat Block families",
+          "dispositionRef": "public-types"
+        },
+        {
+          "sourceLines": [12, 13],
+          "sourceSha256": "25581ce4e6a8982ad781812f04f8262699a7362476736777f30f67e452a34fc3",
+          "classification": "mechanically-enforceable",
+          "concept": "Runtime behavior does not dispatch on Mushroom identity",
+          "dispositionRef": "identity"
+        },
+        {
+          "sourceLines": [14, 15],
+          "sourceSha256": "92f9b9a7c0d31e9bfaf49cd291c2c1064bce6bf84008ea2c8aa255dc878d498b",
+          "classification": "restates-code",
+          "concept": "Provenance-homogeneous Mushroom-owned collections",
+          "dispositionRef": "public-types"
+        },
+        {
+          "sourceLines": [16, 18],
+          "sourceSha256": "507aa99106865e9cf79cf40e558c1b6ec37638552a0ed880c192d6f4be4bcfe3",
+          "classification": "mechanically-enforceable",
+          "concept": "Private correspondence is not public provenance, state or hidden mapping",
+          "dispositionRef": "private-hygiene"
+        },
+        {
+          "sourceLines": [19, 22],
+          "sourceSha256": "dc3dd7f50762232afed02866ac372c896d77067a708d1862e3e936e0ffeec4fa",
+          "classification": "mechanically-enforceable",
+          "concept": "No real PHB+ identity/expression/crosswalk in any public repository or delivery surface",
+          "dispositionRef": "private-hygiene"
+        },
+        {
+          "sourceLines": [23, 26],
+          "sourceSha256": "4b61d0c7bbfa4a7c7b62e07e09bb5d43018247bb4c6f6fda00004df987987266",
+          "classification": "irreducible-judgment",
+          "concept": "Private repository owns input, correspondence and review evidence",
+          "dispositionRef": "private-authority"
+        },
+        {
+          "sourceLines": [23, 26],
+          "sourceSha256": "4b61d0c7bbfa4a7c7b62e07e09bb5d43018247bb4c6f6fda00004df987987266",
+          "classification": "mechanically-enforceable",
+          "concept": "Public build must not depend on private checkout/revision",
+          "dispositionRef": "private-dependency"
+        },
+        {
+          "sourceLines": [30, 32],
+          "sourceSha256": "407bc8e6ad211b9d36aa8ccbeb27630806e9b86603dd3c0175baa7e864765e7a",
+          "classification": "irreducible-judgment",
+          "concept": "Construct a new public candidate; do not redact a private source into public form",
+          "dispositionRef": "private-authority"
+        },
+        {
+          "sourceLines": [33, 36],
+          "sourceSha256": "f5129f8d8c3b12eebe9486990309bf444920d1da18acbe6fedb860dc3657a636",
+          "classification": "mechanically-enforceable",
+          "concept": "Strict public decoding rejects excess fields",
+          "dispositionRef": "public-decoding"
+        },
+        {
+          "sourceLines": [33, 36],
+          "sourceSha256": "f5129f8d8c3b12eebe9486990309bf444920d1da18acbe6fedb860dc3657a636",
+          "classification": "mechanically-enforceable",
+          "concept": "Private source comparison and unresolved mechanics/creative findings block admission",
+          "dispositionRef": "fidelity"
+        },
+        {
+          "sourceLines": [37, 39],
+          "sourceSha256": "1158a9afa2d9c2ee7cc71221b26c10657f239aa5b62b0092ed2bbc42392edb09",
+          "classification": "mechanically-enforceable",
+          "concept": "Public derived artifacts come from approved public sources",
+          "dispositionRef": "derivation"
+        },
+        {
+          "sourceLines": [37, 39],
+          "sourceSha256": "1158a9afa2d9c2ee7cc71221b26c10657f239aa5b62b0092ed2bbc42392edb09",
+          "classification": "irreducible-judgment",
+          "concept": "Owner approval is required before a public record crosses the boundary",
+          "dispositionRef": "authority"
+        },
+        {
+          "sourceLines": [40, 43],
+          "sourceSha256": "e140a6b868ca1a288e8fc15fb7728f143ac831a052ff534dd33ed90ba297f07c",
+          "classification": "mechanically-enforceable",
+          "concept": "Exact reviewed public base, clean worktree, expected paths, checks and pre-push stop",
+          "dispositionRef": "promotion"
+        },
+        {
+          "sourceLines": [47, 49],
+          "sourceSha256": "e64fbaca269946c1166c539d1f7a3d0d07bb3ce7bf72f9d1ad05644daef176f8",
+          "classification": "mechanically-enforceable",
+          "concept": "Exact private mechanics fidelity across all rules-relevant facts",
+          "dispositionRef": "fidelity"
+        },
+        {
+          "sourceLines": [51, 53],
+          "sourceSha256": "ccadf4010e1600c92e87bb44379591d1bc43031d068935a643f42afc151d875c",
+          "classification": "mechanically-enforceable",
+          "concept": "Represent/execute exact mechanics or leave unsupported; no homebrew substitution",
+          "dispositionRef": "support"
+        },
+        {
+          "sourceLines": [57, 59],
+          "sourceSha256": "c17038900d15fc8ccaf7d69d09c7c74f21ab4be3e15bbb0c7105eb3efdf2d8b6",
+          "classification": "irreducible-judgment",
+          "concept": "Close names replace a distinctive lexical element; punctuation/inflection alone is insufficient",
+          "dispositionRef": "creative"
+        },
+        {
+          "sourceLines": [60, 62],
+          "sourceSha256": "2b0784c8a6d6f51017535777bffbcc1dccf155c1a9cfe27e7e12433b7a8429cc",
+          "classification": "irreducible-judgment",
+          "concept": "Owner clears recognizable transformations for the particular publication context",
+          "dispositionRef": "authority"
+        },
+        {
+          "sourceLines": [63, 63],
+          "sourceSha256": "676c79016917147ab5adfafba41a2c769aeca70c22c2c898d0d26b618431db9b",
+          "classification": "irreducible-judgment",
+          "concept": "Rename Distance is editorial, without a numeric safe harbor",
+          "dispositionRef": "creative"
+        },
+        {
+          "sourceLines": [64, 65],
+          "sourceSha256": "4aa4ba1e282e2cbc08c4618d698a23a3d3850f5030e1a20173277f526abc5521",
+          "classification": "mechanically-enforceable",
+          "concept": "Private source name and mapping never accompany the public identity",
+          "dispositionRef": "private-hygiene"
+        },
+        {
+          "sourceLines": [69, 71],
+          "sourceSha256": "2befb8a453eaed49f25b27d00407e78aad57d37e8bf4edfb207fd6636335db03",
+          "classification": "irreducible-judgment",
+          "concept": "Independent public expression; close-name allowance applies only to names",
+          "dispositionRef": "creative"
+        },
+        {
+          "sourceLines": [73, 75],
+          "sourceSha256": "f099294fd60e7d2efcf0eeec3932d12dbdbe0d1ab78f746049aacd789fe853be",
+          "classification": "irreducible-judgment",
+          "concept": "Forced terminology may coincide; synonym rewrites and copied expressive sequencing fail review",
+          "dispositionRef": "creative"
+        },
+        {
+          "sourceLines": [79, 79],
+          "sourceSha256": "a022538259604d06772bf2391cbc51db467911d6e4c05635b2b002844b01f9b2",
+          "classification": "mechanically-enforceable",
+          "concept": "SRD dependencies retain canonical SRD identity",
+          "dispositionRef": "dependencies"
+        },
+        {
+          "sourceLines": [80, 81],
+          "sourceSha256": "d5a4c356282242127bcc56ecf4fb701e3af6fd0518981d3a365b441a8b824922",
+          "classification": "mechanically-enforceable",
+          "concept": "Non-SRD dependencies use corresponding public Mushroom identity",
+          "dispositionRef": "dependencies"
+        },
+        {
+          "sourceLines": [82, 83],
+          "sourceSha256": "b105a24a757a3c7ca4a263a800f04f0223feae94936bba4cfc09fd537f3baf99",
+          "classification": "mechanically-enforceable",
+          "concept": "Dependency data exposes no private identity/correspondence",
+          "dispositionRef": "private-hygiene"
+        },
+        {
+          "sourceLines": [87, 92],
+          "sourceSha256": "50442c90418ff4275b6a3e0c503f0000cc92c5df8221e6ac688c7cc02a673c3f",
+          "classification": "irreducible-judgment",
+          "concept": "Mechanics, creative review and sole-owner approval remain separate pre-publication judgments",
+          "dispositionRef": "authority"
+        },
+        {
+          "sourceLines": [87, 92],
+          "sourceSha256": "50442c90418ff4275b6a3e0c503f0000cc92c5df8221e6ac688c7cc02a673c3f",
+          "classification": "mechanically-enforceable",
+          "concept": "Review is not runtime state, record metadata or an application subsystem",
+          "dispositionRef": "public-decoding"
+        },
+        {
+          "sourceLines": [94, 95],
+          "sourceSha256": "6076ab34b4cb25988f64c3eb9dc70e4f9c5576c882a511fccfe2d3f0cd22ba9f",
+          "classification": "mechanically-enforceable",
+          "concept": "Mechanics review compares exact private counterpart",
+          "dispositionRef": "fidelity"
+        },
+        {
+          "sourceLines": [96, 97],
+          "sourceSha256": "4597aa6ab00a83d282967d9536e248c17c5fdce22175d64ccd83191beef55698",
+          "classification": "irreducible-judgment",
+          "concept": "Creative review judges independent identity/expression and private hygiene",
+          "dispositionRef": "creative"
+        },
+        {
+          "sourceLines": [98, 100],
+          "sourceSha256": "6e4f4eab7ffb43c8fb9275dce4736322dd1e03275f2307639d858f7e13b4d4be",
+          "classification": "irreducible-judgment",
+          "concept": "Owner authorizes an entire immutable candidate for repository publication",
+          "dispositionRef": "authority"
+        },
+        {
+          "sourceLines": [102, 105],
+          "sourceSha256": "a477a92b0be422cbeddb46910e71394684e51f6f4327325e1f900f09ab870b95",
+          "classification": "mechanically-enforceable",
+          "concept": "Mechanics/creative review precede exact-bundle approval; any source change invalidates it",
+          "dispositionRef": "promotion"
+        },
+        {
+          "sourceLines": [109, 112],
+          "sourceSha256": "8891999f3ef959d0599ba108c9ecb211f48168c8734f5ca20456eb59e51b8037",
+          "classification": "irreducible-judgment",
+          "concept": "One Mushroom foundation release; multi-theme machinery is outside current requirements",
+          "dispositionRef": "scope"
+        },
+        {
+          "sourceLines": [114, 119],
+          "sourceSha256": "136d84ba9a167e9777d29f8da3ecedad40dec9d238388302294143b1ec325593",
+          "classification": "irreducible-judgment",
+          "concept": "Future corpus identity/intersection design and review-based sameness decision",
+          "dispositionRef": "future"
+        },
+        {
+          "sourceLines": [121, 122],
+          "sourceSha256": "f1cbf0fb400ffa80bf51fc4e45ced933144fe420dea85d7761ca0b946c24ef27",
+          "classification": "irreducible-judgment",
+          "concept": "Future non-disjointness creates no current implementation requirement",
+          "dispositionRef": "future"
+        }
+      ],
+      "sourceCoverage": "Every original nonempty nonheading line has a disposition; overlapping subclaims remain separate."
+    },
+    {
+      "path": "docs/mushroom-playbook/CONTEXT.md",
+      "bytes": 3037,
+      "sha256": "f8eca150e6c8e4f60b4d7e401b2acdaf1e85a49b0d9d1c0613bd70e3288ddccb",
+      "lineCount": 68,
+      "claims": [
+        {
+          "sourceLines": [3, 4],
+          "sourceSha256": "b9aab6bb061b822a5e1d7048c9e0693dd2683181129e2735acfd59d55a9978a2",
+          "classification": "irreducible-judgment",
+          "concept": "Glossary scope and navigation",
+          "dispositionRef": "navigation"
+        },
+        {
+          "sourceLines": [8, 12],
+          "sourceSha256": "51da1284bc8821fcab90dc8a8d96b3236e4236e57adfeac91343358a2219a64c",
+          "classification": "irreducible-judgment",
+          "concept": "Themed Corpus definition and rejected metaphors",
+          "dispositionRef": "future"
+        },
+        {
+          "sourceLines": [14, 17],
+          "sourceSha256": "d3060ea2ee6256480890367cd2c8656a986f2a06b916d772df8745c26c65c589",
+          "classification": "restates-code",
+          "concept": "Mushroom Corpus canonical provenance and ordinary authored identity",
+          "dispositionRef": "public-types"
+        },
+        {
+          "sourceLines": [17, 17],
+          "sourceSha256": "e35cbeee50796254b6f69af1d8dcf047294608276019c45738439459a1bca981",
+          "classification": "irreducible-judgment",
+          "concept": "Avoid altered-record and mushroomized-SRD labels",
+          "dispositionRef": "terminology"
+        },
+        {
+          "sourceLines": [19, 21],
+          "sourceSha256": "04601f7d94f6a12eab2a02ec556b7c981f6c2ea3fcb6ac49f39d4a98a1775c69",
+          "classification": "restates-code",
+          "concept": "Mushroom Playbook is the canonical public collection source",
+          "dispositionRef": "public-types"
+        },
+        {
+          "sourceLines": [21, 21],
+          "sourceSha256": "963fb0d76aa035d68751edf8409b451dc5ca6e56ba502fa15cc1aaad4818fe8e",
+          "classification": "irreducible-judgment",
+          "concept": "Avoid PHB/disguised-source provenance language",
+          "dispositionRef": "terminology"
+        },
+        {
+          "sourceLines": [23, 27],
+          "sourceSha256": "5f5c3d2e9b97af0b73b3497b68d3e32c3b834d8d5a2bb64ad78dfdba1bc08963",
+          "classification": "restates-code",
+          "concept": "Mushroom-authored records use existing Unit and Stat Block families",
+          "dispositionRef": "public-types"
+        },
+        {
+          "sourceLines": [27, 27],
+          "sourceSha256": "8cb8d1c081377e1aab9ed0dda4de56261cd4273188ae806972336135aea727bb",
+          "classification": "irreducible-judgment",
+          "concept": "Authorship does not warrant a separate record-family name",
+          "dispositionRef": "terminology"
+        },
+        {
+          "sourceLines": [29, 33],
+          "sourceSha256": "19b323a0d408dc977259d6b5b65e89e27349aca8b8f515b427904c413dd922f3",
+          "classification": "irreducible-judgment",
+          "concept": "Mechanical Correspondence is a private authoring relationship, not runtime/provenance",
+          "dispositionRef": "private-authority"
+        },
+        {
+          "sourceLines": [35, 39],
+          "sourceSha256": "6dba3ce95da62a0121e71865461b37966d7c9467faef0af156fd00e3427d10e4",
+          "classification": "irreducible-judgment",
+          "concept": "Independent private authoring repository owns private evidence",
+          "dispositionRef": "private-authority"
+        },
+        {
+          "sourceLines": [35, 39],
+          "sourceSha256": "6dba3ce95da62a0121e71865461b37966d7c9467faef0af156fd00e3427d10e4",
+          "classification": "mechanically-enforceable",
+          "concept": "Private repository is not a public dependency or runtime input",
+          "dispositionRef": "private-dependency"
+        },
+        {
+          "sourceLines": [41, 44],
+          "sourceSha256": "f767bb273f057ad15027ccdf9e0c76de4ba09ff3b5fa1b82d58ea28d6db88010",
+          "classification": "irreducible-judgment",
+          "concept": "Future Corpus Intersection means shared public record identity, not shared mechanics",
+          "dispositionRef": "future"
+        },
+        {
+          "sourceLines": [46, 49],
+          "sourceSha256": "dce83b797c76a07ec05bca68d3467d14fa431f256183b5c01ec7189b97bc6763",
+          "classification": "irreducible-judgment",
+          "concept": "Rename Distance is editorial, not a numeric legal threshold",
+          "dispositionRef": "creative"
+        },
+        {
+          "sourceLines": [51, 55],
+          "sourceSha256": "daa32ef1945ddccae56fa9c68485f1949c56d1e2e285acb7736b633cdc48d826",
+          "classification": "irreducible-judgment",
+          "concept": "Project owner is sole publication authority; agents/scripts only supply evidence",
+          "dispositionRef": "authority"
+        },
+        {
+          "sourceLines": [57, 61],
+          "sourceSha256": "1e5845372f1a7cf49535d1907179653ba46a8b1c0af65a92209741d55e26c97f",
+          "classification": "irreducible-judgment",
+          "concept": "Repository Publication concerns source/artifact admission, separate from release or deployment",
+          "dispositionRef": "authority"
+        },
+        {
+          "sourceLines": [63, 68],
+          "sourceSha256": "6397394c20a8d4d9f24323ff02d057fb04fc9a108a36534254af19890a3a9ec2",
+          "classification": "irreducible-judgment",
+          "concept": "Candidate is one exact immutable reviewed source/revision/manifest bundle",
+          "dispositionRef": "promotion"
+        }
+      ],
+      "sourceCoverage": "Every original nonempty nonheading line has a disposition; overlapping subclaims remain separate."
+    }
+  ],
+  "dispositions": {
+    "navigation": {
+      "proseDisposition": "Delete glossary/owner routing repetition; preserve one AUTHORING policy owner and update incoming links.",
+      "qualification": "Context-map source pass remains separate; changing its link does not claim its entire body reconciled."
+    },
+    "public-types": {
+      "owners": [
+        "packages/surface/src/surface/mushroom-collections.ts",
+        "packages/surface/src/surface/schema.ts",
+        "packages/surface/src/mushroom-publication.test.ts"
+      ],
+      "proseDisposition": "Delete the type/family/provenance walkthrough. Use ordinary canonical record schemas and literal collection provenance.",
+      "qualification": "Public shape/provenance only, not honest private source attribution or legal clearance. Production corpus remains empty; synthetic fixture demonstrates shapes."
+    },
+    "public-decoding": {
+      "owners": [
+        "packages/surface/src/surface/mushroom-collections.ts:decodeMushroomCollections",
+        "packages/surface/src/mushroom-publication.test.ts"
+      ],
+      "proseDisposition": "Delete the strict-decoder and record-metadata prose; existing excess-field, contradictory-provenance and nested-prose controls own public admission.",
+      "qualification": "Existing public fields are closed; this does not prove no future application creates a separate review store. No approval subsystem is added."
+    },
+    "derivation": {
+      "owners": [
+        "packages/surface/src/mushroom-publication.ts",
+        "packages/surface/src/mushroom-publication.test.ts"
+      ],
+      "proseDisposition": "Delete repeated generated-manifest/catalog/output description; exact source regeneration and checks remain.",
+      "qualification": "Deterministic public derivation is implemented. Approval of source and the origin of private facts are not inferred from byte equality."
+    },
+    "identity": {
+      "owners": [
+        "CLAUDE.md",
+        "ARCHITECTURE.md",
+        "mushroom-collection-contract-reconciliation.json"
+      ],
+      "proseDisposition": "Delete duplicate identity-dispatch instruction; canonical parent owners remain.",
+      "qualification": "OPEN general semantic identity dispatch. The measured collection-ID child rule is not a runtime dispatch proof."
+    },
+    "private-hygiene": {
+      "owners": [
+        "docs/mushroom-playbook/AUTHORING.md",
+        "packages/surface/src/surface/mushroom-collections.ts"
+      ],
+      "proseDisposition": "Keep one concise public/private boundary and private comparison obligation. Remove repetitions and field inventories.",
+      "qualification": "OPEN private source/value scan. Strict schemas reject forbidden fields/prose but cannot identify an unknown private name hidden in an otherwise valid public field. No real private strings used in public fixtures."
+    },
+    "private-authority": {
+      "owner": "docs/mushroom-playbook/AUTHORING.md",
+      "proseDisposition": "Keep concise construction, private evidence location and Mechanical Correspondence meaning at the existing policy owner.",
+      "qualification": "Private input/counterpart was not accessed; no public file or fake attestation is presented as proof of private review."
+    },
+    "private-dependency": {
+      "owner": "docs/mushroom-playbook/AUTHORING.md",
+      "proseDisposition": "Keep concise independent-private-repository boundary.",
+      "qualification": "OPEN whole public-build dependency/source-honesty guarantee; neither literal provenance nor workspace-import direction proves it."
+    },
+    "fidelity": {
+      "owner": "docs/mushroom-playbook/AUTHORING.md",
+      "proseDisposition": "Keep exact mechanical correspondence and unresolved-findings block as one private-review responsibility.",
+      "qualification": "OPEN external/private comparison: no counterpart available in this public checkout, no equivalence proof claimed. Do not weaken exact fidelity or introduce public PHB+ examples."
+    },
+    "support": {
+      "owners": ["docs/mushroom-playbook/AUTHORING.md", "ARCHITECTURE.md"],
+      "proseDisposition": "Keep one exact-mechanics-or-unsupported constraint, delete explanatory repetition.",
+      "qualification": "OPEN Mushroom installation/execution support. A valid public record shape is not evidence that its mechanics are executable."
+    },
+    "creative": {
+      "owner": "docs/mushroom-playbook/AUTHORING.md",
+      "proseDisposition": "Condense distinctive-lexeme naming and independent expression criteria; preserve owner judgment and absence of numeric safe harbor.",
+      "qualification": "Human judgment, empirically UNQUALIFIED for agent-context benefit. No edit-distance, synonym or keyword linter is substituted for creative review."
+    },
+    "authority": {
+      "owner": "docs/mushroom-playbook/AUTHORING.md",
+      "proseDisposition": "Keep the project owner as sole approver of the exact candidate for repository publication; agents/tests supply evidence only. Separate mechanics review, creative review and approval.",
+      "qualification": "Human authority unchanged. No signed-approval registry, runtime metadata, new permission flow, release/deployment authority or actual publication introduced. Retained direction remains empirically UNQUALIFIED."
+    },
+    "promotion": {
+      "owner": "docs/mushroom-playbook/AUTHORING.md",
+      "proseDisposition": "Keep reviewed source/base binding, whole-candidate approval, clean expected-path promotion/checks/pre-push stop and reapproval on change in concise form.",
+      "qualification": "OPEN promotion enforcement outside current public checker. Hashing a generated file alone does not prove owner authorization or an unchanged reviewed public base."
+    },
+    "dependencies": {
+      "owner": "docs/mushroom-playbook/AUTHORING.md",
+      "proseDisposition": "Keep one canonical public dependency sentence: SRD identities stay SRD; other references use public Mushroom identities.",
+      "qualification": "OPEN private correspondence resolution and complete composed reference closure; current ID collision check is not graph closure."
+    },
+    "scope": {
+      "owner": "docs/mushroom-playbook/AUTHORING.md",
+      "proseDisposition": "Keep one sentence limiting current scope; no multi-theme engine or intersection feature added.",
+      "qualification": "This audit does not deliver or cancel the independent Mushroom foundation program."
+    },
+    "future": {
+      "proseDisposition": "Delete future illustrative glossary/intersection rationale and repeated nonrequirement. Exact original decision remains in Git history.",
+      "qualification": "Source explicitly excludes general multi-theme/intersection machinery from current requirements. No new feature, approval shortcut or disjointness assumption is introduced."
+    },
+    "terminology": {
+      "proseDisposition": "Remove avoid-lists; ordinary canonical record types and the one private/public owner carry actual meaning.",
+      "qualification": "No universal naming/semantic purity guarantee claimed from the current union discriminants."
+    }
+  },
+  "validation": {
+    "sourceCoverage": "Every original nonempty nonheading line has a source disposition. Claims/classifications are not enforcement proofs.",
+    "runtime": "Only Markdown/routing/audit evidence changes in this batch. Existing public decoding/publication implementations and their actual tests were inspected. Their unchanged checks are not rerun as new behavior.",
+    "empirical": "Retained AUTHORING is a concise candidate, NOT qualified by the old frozenC arm. Actual generate-scenario inline reference is inventoried separately. No final retention approval is claimed.",
+    "private": "No private repository, source string, counterpart or approval accessed, written or manufactured.",
+    "focusedChecks": {
+      "markdown": "pnpm check:markdown-links: self-test and169 tracked files passed; subsequent plain policy clarifications added no links",
+      "ledger": "node --test scripts/instruction-audit/migration-ledger.test.mjs:1 passed,0 failed",
+      "diff": "git diff --check passed"
+    }
+  },
+  "review": {
+    "preserved": "Private location, source hygiene, exact mechanical fidelity, independent expression, distinctive-name rule, owner authority, exact candidate/base and invalidation, expected-path pre-push boundary, canonical dependencies and current scope remain.",
+    "removed": "Type/provenance/generated-output walkthroughs, repeated authority definitions/avoid-lists and explicitly future intersection discussion.",
+    "domain": "No new record family, runtime review state, private provenance, public correspondence map or merged Surface/runtime model.",
+    "temporalBoundary": "Explicitly preserved strict decode/private comparison before worktree entry, unresolved errors/uncertainty blocking admission, sole-owner whole-candidate approval before promotion, clean reviewed base and stop before push. These are obligations retained, not code-proved guarantees."
+  },
+  "retainedFiles": [
+    {
+      "path": "docs/mushroom-playbook/AUTHORING.md",
+      "bytes": 2540,
+      "status": "concise candidate; empirical qualification OPEN"
+    },
+    {
+      "path": "docs/mushroom-playbook/CONTEXT.md",
+      "bytes": 0,
+      "status": "deleted; public types remain in code and private/human authority has one policy owner"
+    }
+  ]
+}

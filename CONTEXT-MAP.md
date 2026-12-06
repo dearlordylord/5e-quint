@@ -9,8 +9,6 @@ single authority instead of copying it between documents.
 - [D&D/SRD language](UBIQUITOUS_LANGUAGE.md) — rules and game-domain terms.
 - [Cleanroom SDK](docs/cleanroom/CONTEXT.md) — terms for deploying and evaluating
   independent Target SDK work.
-- [Mushroom Playbook](docs/mushroom-playbook/CONTEXT.md) — terms for the public
-  Mushroom corpus and its private authoring relationships.
 
 ## Related authorities
 
@@ -22,7 +20,8 @@ single authority instead of copying it between documents.
   classification and owner claims for the earlier SRD layout. Current rule work
   uses the local Markdown directly.
 - [Mushroom Playbook authoring policy](docs/mushroom-playbook/AUTHORING.md) owns
-  the standing public/private identity, fidelity, and expression boundary.
+  private correspondence, fidelity, expression and publication authority. Public
+  collection shapes belong to the [Surface schemas](packages/surface/src/surface/mushroom-collections.ts).
 - [Mushroom Playbook architecture](docs/mushroom-playbook/ARCHITECTURE.md) owns
   Mushroom-specific composition of the rules foundation, authored corpora,
   catalogs, and client-facing projections.

@@ -1,0 +1,74 @@
+{
+  "status": "partial-batch-timeout",
+  "runs": [
+    {
+      "name": "positive",
+      "pid": 1535763,
+      "command": [
+        "pnpm",
+        "--filter",
+        "@dnd/battle-runtime",
+        "typecheck",
+        "--incremental",
+        "--tsBuildInfoFile",
+        "/tmp/dnd-pending-procedure-contract.tsbuildinfo"
+      ],
+      "startedUtc": "2026-12-06T00:57:14.003574+00:00",
+      "exitCode": 0,
+      "wallSeconds": 141.14559919503517,
+      "diagnostics": [],
+      "outputSha256": "c7904cb6b28bc88329fce3afb5dd5f7963584f9eb2f9f73556687ee9f13c9e6a"
+    },
+    {
+      "name": "wrong-procedure",
+      "pid": 1544232,
+      "command": [
+        "pnpm",
+        "--filter",
+        "@dnd/battle-runtime",
+        "typecheck",
+        "--incremental",
+        "--tsBuildInfoFile",
+        "/tmp/dnd-pending-procedure-contract.tsbuildinfo"
+      ],
+      "startedUtc": "2026-12-06T00:59:35.155508+00:00",
+      "exitCode": 1,
+      "wallSeconds": 1.9069519399199635,
+      "diagnostics": [
+        "src/pending-procedure-typecheck-probe.ts(2,57): error TS2322: Type '\"subjectResolution\"' is not assignable to type '\"turnBoundary\" | \"turnStart\"'."
+      ],
+      "outputSha256": "6cde364b3a34a2a509055de8344cc829732d7b47505b5ae3d882dae5527330f5"
+    },
+    {
+      "name": "widened-owner",
+      "pid": 1544383,
+      "command": [
+        "pnpm",
+        "--filter",
+        "@dnd/battle-runtime",
+        "typecheck",
+        "--incremental",
+        "--tsBuildInfoFile",
+        "/tmp/dnd-pending-procedure-contract.tsbuildinfo"
+      ],
+      "startedUtc": "2026-12-06T00:59:37.063663+00:00"
+    }
+  ],
+  "exitCode": 137,
+  "deadlineSeconds": 300,
+  "acceptance": "Only the completed positive compiler run and TS2322 negative input probe are evidence. The widened-owner control did not complete; this batch is not a passing verification run.",
+  "recovery": {
+    "knownPnpmPids": [1535763, 1544232, 1544383],
+    "compilerPid": "Not retained",
+    "inspectionUtc": "2026-12-06T01:03:00Z",
+    "survivingVerificationChildren": false,
+    "orphanKills": 0,
+    "memAvailableKb": 33684000,
+    "cgroupMemoryCurrent": 1296000000,
+    "cgroupMemoryMax": "max",
+    "oomEvents": 0,
+    "load": [6.804, 7.646, 6.565],
+    "restoration": "Restored the single mutated return annotation to BattleOrdinaryNeedsHolesResult<Holes, Subject, BattlePendingTurnProcedure>; removed temporary input probe.",
+    "changedStrategy": "Abandoned export-widening mutation. One stabilization check reused the private incremental cache with the restored API and type-only fixture imports."
+  }
+}

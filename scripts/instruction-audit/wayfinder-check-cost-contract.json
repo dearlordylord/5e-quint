@@ -1,0 +1,61 @@
+{
+  "status": "registered before measurement",
+  "registeredAt": "2026-12-06T13:31:18.706Z",
+  "scope": "Incremental existing audit/passages Node test-body cost of five Wayfinder cases only; same working tree, dependencies and other tests. Not whole CI or pnpm startup cost.",
+  "conditions": {
+    "baseline": [
+      "node",
+      "--test",
+      "scripts/instruction-audit/creation-planner-probes.test.mjs",
+      "scripts/instruction-audit/inventory.test.mjs",
+      "scripts/instruction-audit/migration-ledger.test.mjs",
+      "scripts/instruction-audit/probes.test.mjs",
+      "scripts/instruction-audit/qa-classification.test.mjs",
+      "scripts/instruction-audit/review-report.test.mjs",
+      "scripts/instruction-audit/traits-review-summary.test.mjs",
+      "scripts/srd521/passage.test.mjs"
+    ],
+    "candidate": [
+      "node",
+      "--test",
+      "scripts/instruction-audit/creation-planner-probes.test.mjs",
+      "scripts/instruction-audit/inventory.test.mjs",
+      "scripts/instruction-audit/migration-ledger.test.mjs",
+      "scripts/instruction-audit/probes.test.mjs",
+      "scripts/instruction-audit/qa-classification.test.mjs",
+      "scripts/instruction-audit/review-report.test.mjs",
+      "scripts/instruction-audit/traits-review-summary.test.mjs",
+      "scripts/instruction-audit/wayfinder-frontier.test.mjs",
+      "scripts/srd521/passage.test.mjs"
+    ]
+  },
+  "sourceSha256": {
+    "scripts/instruction-audit/creation-planner-probes.test.mjs": "e33d70eccf1e50b1a7e7f77cd41b9577d7c97d58527ebd6de0bbc00ee6840103",
+    "scripts/instruction-audit/inventory.test.mjs": "16b22e7275e5d1611bc9a47a1dee28ee76f30b68b3545160752d9bd1e0768217",
+    "scripts/instruction-audit/migration-ledger.test.mjs": "8383691c700da997a3cad5a50c47dd3f50633968d09bde88a734419b29e8aba9",
+    "scripts/instruction-audit/probes.test.mjs": "2406ce33f76f4de3a7851106fb1e377c4c24b242c0b03e61d48a967cd42700c3",
+    "scripts/instruction-audit/qa-classification.test.mjs": "5f1baf31bc4855f1e42443342028223cd51840d2140cc43fc14eb3c2e9cb5ebe",
+    "scripts/instruction-audit/review-report.test.mjs": "f5dba65cf4e802e7e1b28b7e3d50c7afd15ee0b4c9cfed175c8c5c94e63d2fc5",
+    "scripts/instruction-audit/traits-review-summary.test.mjs": "737649aa0d653640146fdc583f83f916e2f90fe06e8c1a980dfa155caebac7f7",
+    "scripts/instruction-audit/wayfinder-frontier.test.mjs": "51835c7723a9f1703a340135e1dfe5fed59fe020f804d9f12a4bd48003b76b3a",
+    "scripts/srd521/passage.test.mjs": "8f7d5aad771b48df4d68a3820cd6e176eff8b78a4b91a3091e18f7fa393442f2",
+    "scripts/wayfinder-frontier.mjs": "f4a22977f27e0b6d989359f6c56f1ffd27d1a29d65e64a1d38e4cb1185f2ed39"
+  },
+  "warmups": ["baseline", "candidate"],
+  "pairs": [
+    ["baseline", "candidate"],
+    ["candidate", "baseline"],
+    ["baseline", "candidate"],
+    ["candidate", "baseline"],
+    ["baseline", "candidate"]
+  ],
+  "metrics": ["wall seconds", "child user+system CPU seconds"],
+  "limits": {
+    "runTimeoutSeconds": 30,
+    "totalTimeoutSeconds": 90,
+    "abortOnAnyFailure": true,
+    "externalNetwork": false,
+    "newCIMandatoryStage": false,
+    "decision": "Diagnostic cost only; no automatic performance acceptance threshold. Report medians, ranges, paired deltas and shared-host limitation. No final combined cost claim."
+  }
+}

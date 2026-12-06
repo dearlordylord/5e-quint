@@ -199,75 +199,14 @@ author prompt names only the operations and declaration imports needed for its
 role. The complete transcript, replay evidence, findings, and retained review
 results remain the authorities.
 
-The [consumer distribution module](sdk-player/consumer-distribution.ts) owns
-its reviewed declaration manifest, required roots, forbidden paths, and caps.
-The emitter retains the complete compiler dependency closure from its explicit
-public and compiler-entry roots, removing other implementation declarations.
-Deterministic verification checks exact-manifest acceptance and cap boundaries.
-Changing a bound, admitted path, or declaration content requires a measured
-graph and review; reproduce the manifest with the clean-consumer distribution
-test.
+Review emitted API changes before updating the declaration manifest.
 
-The [declaration cache](sdk-player/declaration-cache.ts) stores only successful
-strict emissions admitted by the owning consumer distribution module. Its
-checkout-local temporary storage is keyed by the canonical repository root;
-execution destinations, identities, role context and evidence remain fresh.
-Entries are immutable complete directory publications, and consumers receive
-independent copies rather than links to cache bytes. A concurrent publisher that
-loses the atomic rename returns its own admitted output without consuming or
-replacing the winner. Corrupt entries cause strict recompilation and are left
-untouched, preserving concurrent replacements; persistent corruption therefore
-continues to cost a compilation until the temporary cache is removed.
+Declaration-cache reuse assumes filesystem witnesses advance on ordinary writes;
+it does not protect against restored metadata or mutation of loaded code.
 
-Each request runs actual native source and resolution discovery, including failed
-lookup candidates, and instruments the pinned configuration reader's filesystem
-walk for configuration ancestry and glob namespaces. The key covers source and
-copied declaration bytes, logical and physical path identity, symlink topology,
-resolution-affecting package metadata and absence, effective configuration,
-compiler and parser cohorts, the platform executable resolved by its launcher,
-Node, and the emission/cache/admission owners. Unsupported trace or configuration
-adapter forms fail closed; successful discovery alone does not establish semantic
-validity. Child compiler processes clear Node loader preloads and search-path
-overrides. Loaded owner/parser fingerprints reject on-disk implementation drift
-and require a process restart.
-
-Content identity is separate from transaction stability. Discovery surrounds a
-capture of inode, device, type, size and high-resolution modification/change
-witnesses, including nearest existing parents of absent candidates and consulted
-directory namespaces. Re-discovery and witness comparison precede publication
-and exposure of each copied artifact. Ordinary rewrites, atomic saves and
-transient shadow or symlink changes exhaust a finite retry budget rather than
-publish under an unstable key. This supports local filesystems whose change
-witnesses advance for ordinary writes; it does not attest against adversarial
-restoration of inode/change metadata, replacement during implementation loading,
-or mutation of already loaded code. All existing graph, manifest, cap and strict
-consumer checks remain owned by their original boundaries and run on copied
-artifacts before exposure.
-
-The pinned native compiler recorded by the root package manifest supplies
-declaration emission. The pinned TypeScript implementation remains the hermetic
-Raw Swarm implementation for submitted-source checking, declaration graph
-parsing, and authored-source AST parsing. It is copied into each distribution
-for those internal operations; these compiler roles are not a supported external
-compiler compatibility matrix. Declaration emission and relocated checks
-require exit zero with no diagnostics and keep `skipLibCheck` disabled.
-Generated consumer configurations are byte-identical after relocation, use
-`baseUrl: "."`, and contain only POSIX relative declaration paths.
-Compiler resolution is supplied separately from the certified D&D
-declaration graph by an authentic declaration-only cohort:
-Effect 4.1.4, whose published package has no external runtime dependencies.
-That cohort contains Effect's original manifest, license, third-party notices,
-and complete declaration files; exact version, dependency, path, content,
-file-count, and byte ledgers reject drift. It contains no JavaScript, maps, or
-source runtime and is not an authored SDK capability. The authored-source
-admission boundary permits the role's generated static type import from its
-exact public SDK module and rejects the enumerated static and dynamic
-module-edge syntax before typechecking or evaluation. This is a syntax
-admission boundary, not a capability boundary: authored TypeScript is trusted,
-cooperative code and evaluation retains the ambient authority of the Node.js
-process. Using only the context-supplied public SDK is an authoring and evidence
-convention, not an isolation or security guarantee, and the retained evidence
-cannot prove the absence of indirect ambient access.
+Authored TypeScript is trusted cooperative code with ambient Node.js authority.
+Static module-edge admission does not isolate capabilities or prove the absence
+of indirect access.
 
 The current tracer post-play review keeps this bounded context inline and is
 commandless; its review-invocation manifest intentionally does not admit a
@@ -734,10 +673,6 @@ mise exec -- pnpm raw-swarm:model:trial -- sdk-player \
 
 mise exec -- pnpm exec tsx scripts/raw-swarm/replay-sdk-player.ts \
   "scripts/raw-swarm/out/$EVIDENCE"
-
-# Replay also retains evidence/replay-result.json. It hash-links the exact
-# transcript and replay supervisor, records the exact matched SDK call count,
-# and is immutable once written.
 
 mise exec -- pnpm exec tsx scripts/raw-swarm/report.ts ingest \
   "scripts/raw-swarm/out/$EVIDENCE/evidence/sdk-calls.jsonl" \

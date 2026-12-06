@@ -103,8 +103,6 @@ const MIXED_SURFACE_EXECUTION_SAFE_SYMBOLS = new Map([
     SURFACE_TYPES_MODULE,
     new Set([
       "Ability",
-      "ActionRestriction",
-      "ActionRestrictionAllowedAction",
       "ActivationPhase",
       "ActivationResource",
       "ArmorAcFormula",

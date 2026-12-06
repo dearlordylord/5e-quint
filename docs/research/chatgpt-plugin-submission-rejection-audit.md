@@ -259,7 +259,7 @@ contract.
 `roll_dice` requires a caller-generated UUID v4 `requestId`
 ([input](../../packages/mcp/src/dice-tool-input.ts#L47-L68)) and returns the same
 identifier plus random-source implementation profiles
-([output](../../packages/mcp/src/dice-tool-output.ts#L59-L77)). Unit and MCP tests
+([output](https://github.com/dearlordylord/5e-quint/blob/f7ad339013bf2d074b7a7c040f417de0e67cee52/packages/mcp/src/dice-tool-output.ts#L59-L77)). Unit and MCP tests
 positively require the echo
 ([unit test](../../packages/mcp/src/dice-tools.test.ts#L125-L140),
 [protocol test](../../packages/mcp/src/mcp-protocol.test.ts#L920-L941)). This is

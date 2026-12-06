@@ -6,7 +6,7 @@ An executable, formally specified implementation of D&D 5e SRD 5.2.1 rules
 for character creation, progression, character sheets, and combat.
 
 Supports every SRD class and its abilities through
-[level 10](plans/unit-profile-coverage/LEVEL1_10_FULL_SUPPORT.md), within the
+[level 10](plans/unit-profile-coverage/level1-10-full-support.json), within the
 documented runtime and table-adjudication boundaries.
 
 The [shipped SRD catalog](plans/unit-profile-coverage/README.md#collection-boundaries)
@@ -207,5 +207,5 @@ shows how to compile, validate, and generate a full review trace;
 Code is licensed under [Apache 2.0](LICENSE). SRD 5.2.1 content is available
 under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); see
 [NOTICE](NOTICE) for repository attribution and the
-[working Markdown corpus README](.references/srd-5.2.1/README.md) for its SRD
+[working Markdown corpus attribution](.references/srd-5.2.1/attribution.md) for its SRD
 attribution, Downfallx conversion credit, and source provenance.

@@ -31,10 +31,9 @@ reachable; unique spell identities are task-shaping groups, not the denominator.
   occurrence terminology.
 - Mining snapshot:
   `plans/unit-profile-coverage/level1-7-mining-audit.json` and
-  `plans/unit-profile-coverage/LEVEL1_7_MINING_AUDIT.md`.
+  `plans/unit-profile-coverage/level1-7-mining-audit.json`.
 - SDK inventory:
-  `plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json` and
-  `plans/sdk-raw-integration/LEVEL1_5_SDK_RAW_INVENTORY.md`.
+  `plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json`.
 - Superseded L5 Ralph lane files were removed from the active tree after this
   audit; use git history for those completed implementation records.
 

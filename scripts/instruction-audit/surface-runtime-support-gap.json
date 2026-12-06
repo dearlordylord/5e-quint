@@ -1,0 +1,477 @@
+{
+  "checkedRevision": "78ea1cd15f01e324ba3565d285a3f9e0a8bc6b18",
+  "sourceClaim": {
+    "path": "packages/surface/README.md",
+    "originalLines": [260, 262],
+    "dispositionRef": "projection"
+  },
+  "status": "Historical three-consumer support-table counterexample repaired. Focused runtime/MBT, stable14-package typecheck, scoped declaration controls, lint, ordinary identity gate and canonical publication checks passed. Exact-head hosted declaration emission and combined task integration remain open.",
+  "evidence": [
+    {
+      "path": "packages/surface/src/surface/types.ts",
+      "sha256": "68a6cbbc44d0f9d0c9e6f40ab1c9d964d10c1c4852cf304f4ed805b807ed8049"
+    },
+    {
+      "path": "packages/surface/src/surface/schema.test.ts",
+      "sha256": "c8a825e355ae28dadd8736284fb26df18b316b17597f1a312ab460057fadeab9"
+    },
+    {
+      "path": "packages/battle-runtime/src/character-battle-resources.ts",
+      "sha256": "9ed9e7848d07b5cf19a95154d30e9fa8b20d5533145a01d4ed3401833207176e"
+    },
+    {
+      "path": "packages/character-battle-runtime/src/battle-creature-init.ts",
+      "sha256": "95b66b305d904ef87562639ddcc9db9c143059376b483ae636f053f17dbfb6d1"
+    },
+    {
+      "path": "packages/character-sheet-runtime/src/contact-patron.ts",
+      "sha256": "df56fa51fe972621e5bb923a1e9928e030b41f66476a070c562861abf5a542d1"
+    }
+  ],
+  "observed": [
+    "Surface exports SupportedClassFeatureSpellFreeCastResourceTag, SupportedClassFeatureSpellFreeCastProfile, the support-tag predicate and supportedClassFeatureSpellFreeCastGrantsForUnit.",
+    "The private three-row profile table duplicates authored identity, name, class, level, provenance section, spell, count and reset cadence. Admission compares authored identity/name/provenance to that table before matching grants.",
+    "Battle resource admission, character battle initialization and character-sheet Contact Patron consume that Surface support gate. Surface schema tests currently assert the gate behavior.",
+    "The workspace dependency-direction lint checks package edges and four pure reducer files. It does not reject support tables or exports inside Surface."
+  ],
+  "migrationRequirements": [
+    "Separate authored structural grant reading from consumer execution admission; derive authored spell/count/reset facts from the canonical record instead of maintaining a second legality table.",
+    "Locate all consumer-specific resource-tag and projection contracts before selecting the shared execution owner; do not push runtime support into authored Units or merely rename Supported symbols.",
+    "Retain supported behavior and rejection of malformed/incompatible grants at the actual runtime entrypoints; move tests to the owner of each contract.",
+    "Add a bounded export/ownership control only after the existing violation is removed, with negative controls for direct and aliased exports. A naming check alone cannot prove semantic ownership."
+  ],
+  "limits": "Read-only code/consumer inspection. No behavior change, RAW interpretation, fresh runtime qualification, additional obligation count, or claim of universal discovery.",
+  "resolution": {
+    "candidateBefore": "99adc1b06943b1cf55b60cbf4dd3ed27e994e613",
+    "removed": [
+      "Three-record Surface runtime-support table, metadata/identity admission, support-tag types and predicates",
+      "Consumer-specific resource-tag constants and profile forwarding"
+    ],
+    "owners": {
+      "authored": "warlock_contact_patron.dhall -> pinned compiled JSON; explicit casterSavingThrow scope patron_contact/outcome automatic_success. EffectAtom type/schema own the optional casting benefit.",
+      "reader": "Surface classFeaturePreparedSpellFreeCastGrants reads related authored grants without identity/provenance policy.",
+      "battle": "character-battle-resources.ts admits exactly one numeric long-rest prepared free-cast resource and consumes the authored count/scaling.",
+      "sheet": "contact-patron.ts selects exactly one declared caster-saving-throw benefit; derives spell identity and automatic outcome from authored grants, then validates the planar-contact invocation profile.",
+      "composition": "character-battle-runtime calls battle-owned admission and uses returned freeCastGrant facts."
+    },
+    "boundary": "Removed types.ts whole-file exception from existing authored-id dispatch gate; permanent self-test rejects the former predicate under direct/aliased exports and rejects restoring the old exception. No new mandatory stage.",
+    "ownershipControl": {
+      "allowlistReason": null,
+      "variants": {
+        "oldDirect": {
+          "issues": 2,
+          "examples": [
+            {
+              "relativePath": "packages/surface/src/surface/types.ts",
+              "line": 1667,
+              "literal": "unit.name",
+              "context": {
+                "kind": "authored-identity-field-comparison",
+                "detail": "unit.name === profile.unitName"
+              }
+            },
+            {
+              "relativePath": "packages/surface/src/surface/types.ts",
+              "line": 1670,
+              "literal": "unit.provenance.section",
+              "context": {
+                "kind": "authored-identity-field-comparison",
+                "detail": "unit.provenance.section === profile.provenanceSection"
+              }
+            }
+          ]
+        },
+        "oldAliased": {
+          "issues": 2,
+          "examples": [
+            {
+              "relativePath": "packages/surface/src/surface/types.ts",
+              "line": 1667,
+              "literal": "unit.name",
+              "context": {
+                "kind": "authored-identity-field-comparison",
+                "detail": "unit.name === profile.unitName"
+              }
+            },
+            {
+              "relativePath": "packages/surface/src/surface/types.ts",
+              "line": 1670,
+              "literal": "unit.provenance.section",
+              "context": {
+                "kind": "authored-identity-field-comparison",
+                "detail": "unit.provenance.section === profile.provenanceSection"
+              }
+            }
+          ]
+        },
+        "current": {
+          "issues": 0,
+          "examples": []
+        }
+      },
+      "permanentSelfTest": {
+        "currentSelfTest": "PASS",
+        "restoredTypesException": "FAIL",
+        "failure": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'catalog-boundary'\n- null\n",
+        "limit": "Runs existing fixture self-tests only; the ordinary repository scan is separately queued."
+      }
+    },
+    "implicitPermissionControl": {
+      "mutation": "Restore implicit automatic patron-contact success when invocation metadata is absent.",
+      "exitCode": 1,
+      "failedTests": 1,
+      "failure": "does not infer patron-contact automatic success from ordinary free casts",
+      "failureMeaning": "Ordinary free cast incorrectly succeeds as patron contact; assertion expected Result.isFailure true, received false.",
+      "sourceSha256": {
+        "/tmp/dnd-instruction-audit-pr/packages/character-sheet-runtime/src/contact-patron.ts": "1004c9811328d82dda734bc23926d4140e6a9d759ce512e1fac7254f9b327985",
+        "/tmp/dnd-instruction-audit-pr/packages/character-sheet-runtime/src/contact-patron.test.ts": "2b1ccb24884d7ee3a3e95d1e439e74257164d0e5601f123259d145017d58ca8a"
+      }
+    },
+    "canonicalGrants": [
+      {
+        "id": "ranger_favored_enemy",
+        "grants": [
+          {
+            "preparedSpellGrant": {
+              "kind": "grant_spell_access",
+              "spellId": "hunters_mark",
+              "mode": "prepared"
+            },
+            "freeCastGrant": {
+              "kind": "grant_spell_free_casts",
+              "spellId": "hunters_mark",
+              "count": 2,
+              "resetCadence": "long_rest",
+              "scaling": {
+                "axis": "class",
+                "tiers": [
+                  {
+                    "atLevel": 5,
+                    "count": 3
+                  },
+                  {
+                    "atLevel": 9,
+                    "count": 4
+                  },
+                  {
+                    "atLevel": 13,
+                    "count": 5
+                  },
+                  {
+                    "atLevel": 17,
+                    "count": 6
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "warlock_contact_patron",
+        "grants": [
+          {
+            "preparedSpellGrant": {
+              "kind": "grant_spell_access",
+              "spellId": "contact_other_plane",
+              "mode": "prepared"
+            },
+            "freeCastGrant": {
+              "kind": "grant_spell_free_casts",
+              "spellId": "contact_other_plane",
+              "count": 1,
+              "resetCadence": "long_rest",
+              "casterSavingThrow": {
+                "scope": "patron_contact",
+                "outcome": "automatic_success"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "paladin_paladins_smite",
+        "grants": [
+          {
+            "preparedSpellGrant": {
+              "kind": "grant_spell_access",
+              "spellId": "divine_smite",
+              "mode": "prepared"
+            },
+            "freeCastGrant": {
+              "kind": "grant_spell_free_casts",
+              "spellId": "divine_smite",
+              "count": 1,
+              "resetCadence": "long_rest"
+            }
+          }
+        ]
+      }
+    ],
+    "focusedVerification": {
+      "surface": "1 reader test passed,16 skipped.",
+      "battle": "19 tests passed, including authored count/renamed identity, mismatched spell, ambiguous pair and unsupported reset cadence.",
+      "sheet": "3 tests passed after final casterSavingThrow spelling; ordinary free cast remains available but cannot invoke patron-contact automatic success.",
+      "composition": "7 affected existing tests passed,211 skipped; expenditure persistence, capacity/tier mismatch rejection and prepared-spell projection.",
+      "dhall": "Pinned dhall-to-json1.7.12 compiled canonical source; full JSON data matched intended record.",
+      "authoredCount": "Final generic admission test passed including actual characterBattleResourceForUnit cap base7;18 other battle tests skipped in this final delta run, with the full19-case file previously passed.",
+      "mbt": "Public test:mbt:favored-enemy-free-cast passed both existing traces (5 steps each); 2 tests passed in23.07s. No formal model change.",
+      "typecheck": {
+        "command": "pnpm typecheck:affected --base 99adc1b06943b1cf55b60cbf4dd3ed27e994e613",
+        "status": "PASS",
+        "packages": 14,
+        "inputsStable": true,
+        "inputSha256": "99ad8fb8ddca9e6d1c0c4ddd2f1e11cd56e3ee807e6a118d2ac3c804c2e5b783",
+        "durationMilliseconds": 2288070,
+        "limit": "Stable14-package snapshot before subsequent audit metadata and a test-only MCP SDK timeout fix. Current production TypeScript is unchanged from that passing snapshot; the test delta still needs exact-head compiler qualification."
+      },
+      "lint": "Final12-file focused ESLint passed, including the permanent identity-predicate self-tests. Later MCP test delta lint remains queued.",
+      "authoredIdentityGate": {
+        "status": "PASS",
+        "identityLiterals": 7687,
+        "spells": 288,
+        "checkedFiles": 1102,
+        "excludedFiles": 1152,
+        "allowlistedFiles": 8,
+        "executionCollisionSites": 1786,
+        "executionCollisionOccurrences": 1925
+      },
+      "canonicalPublication": {
+        "status": "PASS",
+        "dhallSources": 969,
+        "jsonPeers": 969,
+        "limit": "Aggregate synchronization, canonical peer decoding and Mushroom publication check. The330/330Stat Block parity diagnostic has0report issues; broader parity acceptance remains separate."
+      },
+      "mcpTestCompiler": {
+        "status": "PASS",
+        "scope": "Changed plugin-local-connection.test.ts under canonical MCP compiler settings,120-second diagnostic deadline. Production14-package snapshot remains valid; no full workspace compiler restart."
+      },
+      "mcpQualification": "Full package-only coverage diagnostic passed all841tests/112files and all four existing thresholds after the separate review-binding and connection-budget repairs. This does not qualify the whole combined milestone.",
+      "mcpTestDeltaLint": "PASS"
+    },
+    "rawTrace": {
+      "path": ".references/srd-5.2.1/classes.md",
+      "lines": [9010, 9014],
+      "quote": "With this feature, you can cast the spell without expending a spell slot to contact your patron, and you automatically succeed on the spell's saving throw.",
+      "scope": "Existing RAW behavior gets its missing authored invocation fact; no alternative rule interpretation. Prepared/free-cast count/reset/scaling remain authored facts."
+    },
+    "limits": [
+      "The same three canonical class features currently provide these matched grant pairs. Generic battle admission deliberately accepts structurally equivalent renamed numeric long-rest grants; it is no longer a three-identity whitelist.",
+      "This resolves the exhibited table and consumer coupling, not a universal proof that every Surface reader or runtime is identity/prose-independent.",
+      "Broader Surface source pass, full combined acceptance and final cost measurement remain open.",
+      "Historical evidence above describes the pre-repair tree; it is not current ownership."
+    ],
+    "schemaControl": {
+      "changes": [
+        {
+          "path": [
+            "$defs",
+            "EffectAtom_1",
+            "anyOf",
+            124,
+            "properties",
+            "casterSavingThrow"
+          ],
+          "kind": "added",
+          "value": {
+            "type": "object",
+            "properties": {
+              "scope": {
+                "type": "string",
+                "enum": ["patron_contact"]
+              },
+              "outcome": {
+                "type": "string",
+                "enum": ["automatic_success"]
+              }
+            },
+            "required": ["scope", "outcome"],
+            "additionalProperties": false
+          }
+        },
+        {
+          "path": [
+            "$defs",
+            "SrdRecordUnion385Encoded",
+            "properties",
+            "casterSavingThrow"
+          ],
+          "kind": "added",
+          "value": {
+            "type": "object",
+            "properties": {
+              "scope": {
+                "type": "string",
+                "enum": ["patron_contact"]
+              },
+              "outcome": {
+                "type": "string",
+                "enum": ["automatic_success"]
+              }
+            },
+            "required": ["scope", "outcome"],
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    "portableFixtureMigration": {
+      "caseCount": 41,
+      "fieldsAdded": 2,
+      "changedInputs": [
+        {
+          "name": "valid published aggregate",
+          "beforeSha256": "85d08c0d11fa6a2915e8c9288ccdcd98cbef62d7920113b809d9f5ffe16e8a75",
+          "afterSha256": "d2c068a8adeff2cd382558f28d1f2e57de9bb4ec618a461a902eff024d3377ad"
+        },
+        {
+          "name": "all canonical dependency fields are checked",
+          "beforeSha256": "3c1247d4692521093a2d7164d18ae8059a4fc56d29faa674c72c561a6a11776c",
+          "afterSha256": "ad8078b93106ee6a6a42a8e24afa39c168d589088b490399996d70fd44032743"
+        }
+      ],
+      "beforeSchemaSha256": "ccd14b59dd7ea3c482b54fdd6455b81f3386e709b69010e62db981bef224e680",
+      "afterSchemaSha256": "6c1ac05badb1559ee3ed8bed613ad980defe7d9300754de7a57599e5aaf38f4f",
+      "allIndependentExpectedOutcomesUnchanged": true,
+      "onlySchemaAndInputFingerprintBindingsUpdated": true,
+      "completeGeneratedCasesEqualPredictedCases": true
+    },
+    "codecControl": {
+      "oldDescriptors": 10972,
+      "newDescriptors": 10975,
+      "comparedNodePairs": 10972,
+      "unchangedRefinementsRootAndImports": true,
+      "onlyAddedOptionalCasterSavingThrowFields": [
+        [
+          "battle",
+          "union",
+          "battle",
+          "sessions",
+          "array",
+          "characters",
+          "map-value",
+          "resourceOwnership",
+          "array",
+          "unit",
+          "union",
+          "mechanics",
+          "union",
+          "operations",
+          "tuple",
+          "effect",
+          "union",
+          "options",
+          "tuple",
+          "operations",
+          "tuple",
+          "effect",
+          "union",
+          "onMatch",
+          "union",
+          "casterSavingThrow"
+        ]
+      ],
+      "allOtherReachableDescriptorSemanticsEqual": true
+    },
+    "dataFormat": "Explicit canonical Dhall/JSON/publication regeneration. Missing casterSavingThrow represents an ordinary free cast and is rejected by patron-contact invocation; there is no identity-based fallback, compatibility reader, or load migration. Any independently stored catalog copy needs an explicit data update; no external saved store was modified.",
+    "review": {
+      "raw": "Same existing RAW benefit at classes.md9012; no new outcome, save DC, count or recovery rule.",
+      "domain": "Caster saving-throw benefit is an authored static fact; concrete invocation and expenditure belong to Sheet; Battle owns its resource admission.",
+      "connascence": "Removed the second three-row metadata/count/spell table and resource-tag protocol. One related grant pair derives both resource identity and capacity; exact cardinality is checked at each consuming admission.",
+      "quality": "No new package, registry, adapter, durable state, compatibility path or mandatory stage. Existing source gate loses an exception and catches the actual past table including aliased exports.",
+      "limits": "Whole Surface source pass and universal identity/prose independence remain open. Current schema/type/data qualification and integration results must be recorded before accepting this batch."
+    },
+    "generatedArtifacts": "Public Surface publication and portable-case generators passed. All41 complete cases equal the independently predicted old cases plus only2caster-saving-throw facts; independent expected outcomes unchanged. MCP codec regenerated10972->10975descriptors; all10972old reachable descriptors bisimilar after excluding the added optional field; same63refinements,root and imports.",
+    "scopeHashes": {
+      "packages/surface/src/surface/types.ts": "45f757a4c4561939d637e5f02b8c1c6e5f65d18dbb9c2a6ab463bcaef0471dfc",
+      "packages/surface/src/surface/schema-spell.ts": "9876127ccc3ba10fd52de1713c4d49e9a89abcdfd18bf07dda5300f30670f892",
+      "packages/surface/content/warlock_contact_patron.dhall": "9476669020f96735fc7470635410acbd0e5f31bd443794c6c1b167959f60658b",
+      "packages/surface/content/warlock_contact_patron.json": "69956100c726a1cf3548dcb42803ac1336fc882c36ed8634747436477e2e2115",
+      "packages/battle-runtime/src/character-battle-resources.ts": "16ce9545749e32bd29dc09d5dd8eed13e7b604442ad391c7120c6e557074ba70",
+      "packages/character-sheet-runtime/src/contact-patron.ts": "1004c9811328d82dda734bc23926d4140e6a9d759ce512e1fac7254f9b327985",
+      "packages/character-sheet-runtime/src/contact-patron.test.ts": "2b1ccb24884d7ee3a3e95d1e439e74257164d0e5601f123259d145017d58ca8a",
+      "packages/character-battle-runtime/src/battle-creature-init.ts": "674adda167bebff8826e9aa6245b86eeadf148bf928a7af03bbc218f60d07f6a",
+      "packages/character-battle-runtime/src/index.ts": "5fa75fb8c3ebd7bb7320ff5ae191d01e592769e2c2a170a12ecf810af31b3c9a",
+      "scripts/check-authored-id-dispatch-boundary.cjs": "542da6d11e6942bdacefb2bcdba3f6112b4a743e27996779e421e707fc8fb503"
+    },
+    "cost": {
+      "newMandatoryStage": false,
+      "newDependencyOrPackage": false,
+      "productionTestCaseDelta": {
+        "surface": 0,
+        "battle": 1,
+        "characterSheet": 1
+      },
+      "measurement": "Shared-host focused runs are diagnostic only. No net speedup, token savings or final combined CI-cost claim."
+    },
+    "publicDeclarations": {
+      "before": {
+        "measure": {
+          "files": 419,
+          "bytes": 10388106
+        },
+        "pathLedgerSha256": "6f711ac472e95c326305ee84c029a9bde24bb29939fdb00020c1fa5dcd40b1b1",
+        "contentLedgerSha256": "61c407cf2de40486da48462e6240f791307da52355d9f6ca7972cd2a928ef8be"
+      },
+      "after": {
+        "measure": {
+          "files": 419,
+          "bytes": 10385954
+        },
+        "pathLedgerSha256": "6f711ac472e95c326305ee84c029a9bde24bb29939fdb00020c1fa5dcd40b1b1",
+        "contentLedgerSha256": "8919fb0ae8ea7fda101cb19bebe6d3b49325505a31abb86263e4e4cd6c54d1ef"
+      },
+      "changedFiles": [
+        {
+          "path": "packages/battle-runtime/src/character-battle-resources.d.ts",
+          "beforeBytes": 20883,
+          "afterBytes": 21233,
+          "beforeSha256": "a38c9592baf44fbbd7ea2a1df0fc0bd7145869b56722a2b2de336a861f1ee1c6",
+          "afterSha256": "0bbfb491217cce12ec581d97042f8489e3c3bfa4ddb53988f108e8bdc38aba2b"
+        },
+        {
+          "path": "packages/battle-runtime/src/consumer-protocol.d.ts",
+          "beforeBytes": 6604,
+          "afterBytes": 6644,
+          "beforeSha256": "c0e9855c3941c648d32452579813d3d6d9094aed01249ae3d51fc7627dd5cbc9",
+          "afterSha256": "c9808ed7e739fa76fb6802b9bd4827edd6986b87e462aa38819085594ddb92d3"
+        },
+        {
+          "path": "packages/battle-runtime/src/index.d.ts",
+          "beforeBytes": 35327,
+          "afterBytes": 35366,
+          "beforeSha256": "b908690e00faf46f80e54054837a46340f360b647d6de28668320e8a7e913d9c",
+          "afterSha256": "4d5127db74e987db17a57c894797c4021d7880b9092e52a37416e22170b60676"
+        },
+        {
+          "path": "packages/surface/src/surface/schema-spell.d.ts",
+          "beforeBytes": 3072449,
+          "afterBytes": 3072580,
+          "beforeSha256": "0bf04c4ba5544adc76ddbc0f0ab34220e2e05a6982ab05344de47c1c1968fd94",
+          "afterSha256": "9b317c1134cf5ca5c7cd511b613ef2ffecf10a23717fe3ade8f13f1273ca2711"
+        },
+        {
+          "path": "packages/surface/src/surface/types.d.ts",
+          "beforeBytes": 53331,
+          "afterBytes": 50619,
+          "beforeSha256": "7c1fc8e4184edbe65af40bcc5b96c1c9bac16aee80b96f420cf8822be794f19a",
+          "afterSha256": "e33ce72ea399e6fbc2d4c1d6b02499d49e0ca059de3fdc8388f54b733137eff2"
+        }
+      ],
+      "qualification": {
+        "surface": "Strict native scoped emission, canonical options, types/schema-spell/schema-nonspell roots;17 files emitted, only2 retained declaration paths changed.",
+        "resource": "Strict native old-source emission against verified419-file declaration interfaces plus2 actual unchanged private source helpers was byte-identical to the existing full strict baseline. Current source emitted successfully against updated Surface interfaces. Initial control reported2missing private modules; actual unchanged sources added, no stubs or weakened compiler flags.",
+        "barrels": "Both old export-only source files transpiled to byte-identical existing strict native declarations without diagnostics; same emitter applied to renamed exports.",
+        "otherChangedImplementations": "battle-creature-init old/current declaration transpilation both byte-identical to retained baseline. character-battle index and contact-patron have no retained declaration file in this bundle.",
+        "remaining": "Reconstructed419-file candidate is a scoped local prediction, not a fresh full emission. Exact-head hosted strict emission must independently match this manifest."
+      }
+    }
+  },
+  "integrationFollowup": {
+    "receipt": "surface-integration-ci-repair.json",
+    "checkpoint": "The existing resolution and declaration hashes above describe599; they are not silently rewritten.",
+    "currentPredictedDeclarationDigest": "0867b0d27a18b20b56845f153593c771ac6d4d9ced525d423e566810860e9bf7",
+    "currentPredictedDeclarationBytes": 10385914,
+    "limits": "599 hosted coverage/typecheck passed, but complexity and duplicate protocol export failed. Local focused repairs passed; exact-head full strict declaration emission and combined qualification remain open."
+  }
+}

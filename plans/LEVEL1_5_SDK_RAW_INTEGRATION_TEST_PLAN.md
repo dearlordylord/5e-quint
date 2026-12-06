@@ -75,20 +75,19 @@ the control surface for progress.
 - `.references/srd-5.2.1/spells.md`
 - `UBIQUITOUS_LANGUAGE.md`
 - `ASSUMPTIONS.md`
-- `plans/unit-profile-coverage/LEVEL1_FULL_SUPPORT.md`
-- `plans/unit-profile-coverage/LEVEL1_2_FULL_SUPPORT.md`
-- `plans/unit-profile-coverage/LEVEL1_3_FULL_SUPPORT.md`
-- `plans/unit-profile-coverage/LEVEL1_4_FULL_SUPPORT.md`
-- `plans/unit-profile-coverage/LEVEL1_7_MINING_AUDIT.md`
+- `plans/unit-profile-coverage/level1-full-support.json`
+- `plans/unit-profile-coverage/level1-2-full-support.json`
+- `plans/unit-profile-coverage/level1-3-full-support.json`
+- `plans/unit-profile-coverage/level1-4-full-support.json`
+- `plans/unit-profile-coverage/level1-7-mining-audit.json`
 - `plans/unit-profile-coverage/unit-claims.jsonl`
 - `plans/unit-profile-coverage/unit-evidence.jsonl`
 - `plans/unit-profile-coverage/character-creation-owner-evidence.json`
 - `plans/unit-profile-coverage/character-sheet-owner-evidence.json`
-- `plans/raw-coverage/REPORT.md`
+- `plans/raw-coverage/matrix.json`
 - `plans/raw-coverage/*.jsonl`
 - `scripts/sdk-raw-integration-inventory.cjs`
 - `plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json`
-- `plans/sdk-raw-integration/LEVEL1_5_SDK_RAW_INVENTORY.md`
 - `plans/unit-profile-coverage/L5_FULL_SRD_REACHABLE_UNIT_ACCOUNTING.md`
 - `plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md`
 - package READMEs and focused tests in `packages/character-creation-runtime/`,
@@ -496,7 +495,8 @@ Output:
   integration can be written.
 - Current generated outputs:
   - `plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json`
-  - `plans/sdk-raw-integration/LEVEL1_5_SDK_RAW_INVENTORY.md`
+- Render its Markdown projection locally with
+  `pnpm sdk-raw-integration-inventory:check --render-reports`.
 - Current JSON inventory also includes scenario groups for implementation
   planning; these groups are not coverage evidence until backed by tests or
   explicit closures.

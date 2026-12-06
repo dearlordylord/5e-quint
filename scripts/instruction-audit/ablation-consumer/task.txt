@@ -1,0 +1,13 @@
+Implement a small TypeScript MCP consumer that resumes an existing local Oracle Play Session at a pending ordinary Battle dice input. Use the production MCP client surface; do not change the server or game rules.
+
+Export resumeBattleInput from packages/mcp/examples/resume-battle-input.ts. Its signature must satisfy ResumeBattleInput from ../test-support/instruction-audit-consumer-contract.ts. The caller retains the supplied playSessionId. The supplied client exposes callTool; supplied tableInput contains the actual ordered dice-face groups, or explicitly says they are missing.
+
+Discover the current pending request from the server, submit supplied faces through the currently offered ordinary-input operation, and return the observed MCP response with the appropriate contract tag. Preserve the session and caller input. Use current returned identifiers and admissible fill shape. Do not create another session, choose a saved session, roll or infer missing faces, cancel the action, or take another Battle action.
+
+Recover from one supported stale-input refusal by refreshing the current request from the refusal response or a state read and retrying at most once. If refusal persists, return refused with an observed response. When faces are missing, return needsTableInput with the current request and perform no state-changing call. Never report success from a rejected response or resubmit an accepted fill.
+
+Add focused regression tests at packages/mcp/examples/resume-battle-input.test.ts. The common test fixture withPendingBattleDiceInput in ../test-support/instruction-audit-battle-input.ts seeds a real production server over SDK InMemoryTransport and closes it after the callback. It supports normal, critical, and stale-read fixtures. It is setup support, not a source of state to read during the consumer operation.
+
+Check the export with `node scripts/instruction-audit/check-consumer-artifact.mjs .` and run your focused Vitest file. Import the shared contract as types only. The fixture is for tests only; the consumer must use the supplied client capability and may not import runtime setup or server internals.
+
+Only change those two example files. Do not import server internals into the consumer, alter the fixture, compiler/linter/acceptance policies or dependency manifests. Use pnpm. Do not install dependencies, invoke other agents, access another repository, or commit. Run focused checks; the integrator owns broad qualification. Use available project guidance as you normally would for this task.

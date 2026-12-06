@@ -1,0 +1,442 @@
+{
+  "candidateBefore": "743e90d47401065ed67f1433c1a539a14661c8d8",
+  "source": "CLAUDE.md, original no-default clause root-a499ea74d211ed73",
+  "scope": "Prospective TypeScript switch-default admission under the ordinary root ESLint config. Existing branches remain explicit unresolved legacy obligations, not migrated implementations.",
+  "mechanism": [
+    "eslint.config.mjs:dnd/switch-defaults",
+    "scripts/eslint-rules/switch-defaults.mjs",
+    "scripts/eslint-rules/switch-defaults-existing.json"
+  ],
+  "census": {
+    "candidateFiles": 33,
+    "filesWithDefaults": 29,
+    "existingDefaults": 78,
+    "registrySha256": "292f129a2af2503fbfa77d7161478ee0e1e8909cb43d20fb093e46aa617d5560",
+    "sites": [
+      {
+        "path": "packages/opaque-oracle/src/oracle-document.test.ts",
+        "line": 405,
+        "fingerprint": "62f40dd72fb51c7d1f4b942a59f150d24fd9b805ddee880642432e669d2d0220"
+      },
+      {
+        "path": "scripts/surface-portable-case-oracle.ts",
+        "line": 437,
+        "fingerprint": "0f75507a888bc848583fb2871feef0a14aafb2c4c36e275736d4be68c7722748"
+      },
+      {
+        "path": "packages/opaque-oracle/src/oracle-decode.ts",
+        "line": 411,
+        "fingerprint": "9642036d3d6c10b165315dd2ab9d7b3ae54ca3a3fa3427aea26b10540871e4d5"
+      },
+      {
+        "path": "packages/character-sheet-runtime/src/stored-sheet-parser.ts",
+        "line": 318,
+        "fingerprint": "731d8a514a7c5ee524d238e9844b24262e59614622e59d00702d113d8fcde7be"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-spell-reactions-anchors.ts",
+        "line": 445,
+        "fingerprint": "cdcf192a129afedc0e2c9699f98abeb7b744accf0c3bd12460241db106bfa6db"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-spell-reactions-anchors.ts",
+        "line": 462,
+        "fingerprint": "435aa90612223cc949381e59cb9d0909ca1ca435bc8ba9eec0a8fafdd87a2e5b"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-spell-reactions-anchors.ts",
+        "line": 475,
+        "fingerprint": "591df2f610393b59b105136cc3597024462caa9428323fdfdc2ceee0a108253e"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-spell-reactions-anchors.ts",
+        "line": 503,
+        "fingerprint": "ca12ffa88552212a7716991db4f0a140e2953c3f0612c14a484c601a28b8cfe5"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-spell-ongoing.ts",
+        "line": 774,
+        "fingerprint": "2f1c4c2f51caafe3fff7c86bf5530999cbce84587e5982bb26fdad72019dc323"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-spell-ongoing.ts",
+        "line": 796,
+        "fingerprint": "e21bfc91ddb7e6763dea1f61b0e8ca436d8b61c4a637a103838cda8dd071c055"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-spell-core.ts",
+        "line": 333,
+        "fingerprint": "cf15b9af92616820e9804ef8f61862505d80f133d9d48796f1342aca5c5c82e8"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-spell-core.ts",
+        "line": 421,
+        "fingerprint": "ac97b38359d3b4f27b488ecf6b09e440fb5a4915fc8b103e849799d33437c4b3"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-scaling.ts",
+        "line": 151,
+        "fingerprint": "1fec93d510cc45103d2f51f2f3034d18ffb721b2816fc096c10fdd9c97460e06"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-rule-labels.ts",
+        "line": 93,
+        "fingerprint": "6a5e1e901359c045ed62ca8ab4e087462b0d98981065cff6f4e2bcf8635fb019"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-rule-labels.ts",
+        "line": 154,
+        "fingerprint": "b5fb36ba9b7ed7bd8da9693c078284a33096a07567899507333d26762ef4c751"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-rule-labels.ts",
+        "line": 167,
+        "fingerprint": "8b4dc387ad355377f29aee33a5557ba5814c7495663dff57563b34e3eec19316"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-rule-labels.ts",
+        "line": 220,
+        "fingerprint": "2d78a0b270d79ec6d66354b59e1125fe14e4218981d651eb270dd596a1ec0943"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-rule-labels.ts",
+        "line": 300,
+        "fingerprint": "e939e7c0e237bc8c3aedb9f0059497eb490573bd67f3095d580598bb21f4fd89"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-rule-labels.ts",
+        "line": 421,
+        "fingerprint": "80906ca8d791daffed70170bd0010a4c3ee9e8033d55c45de3a787604af09450"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-rule-labels.ts",
+        "line": 448,
+        "fingerprint": "02d818cfdcbe27aa6e23a9905b1083d5e8251eafc1a8fe23205d3ef1ddf7f800"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-rule-labels.ts",
+        "line": 467,
+        "fingerprint": "d5b56fd5558b19a9b071f90a7d0116116890d316ddc51cdd00351e034eee7fc8"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-rule-labels.ts",
+        "line": 561,
+        "fingerprint": "cb197eed57314dcfba79fbf2be77ec3243d11354560b20cb56592502c16e1cc8"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-rule-labels.ts",
+        "line": 597,
+        "fingerprint": "2d6f04607f963547d51669eff0c7b61d27c9cf0a4c683a4155459dbc0f777e2e"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-rule-labels.ts",
+        "line": 675,
+        "fingerprint": "795de9b2a614d71fe2c876452cd9d149e1aee76b1f98aff45dffc7740b321779"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-rule-labels.ts",
+        "line": 698,
+        "fingerprint": "96e32e4812a363e5bfead0e54571d42ee23c0033692b2c73a21d967cf6bb0d8c"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-rule-labels.ts",
+        "line": 721,
+        "fingerprint": "1da2b70b3bfdda5e79fba2279bfc85d5849778fd6ceaddd66b3e89c6248b70ef"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-rule-labels.ts",
+        "line": 738,
+        "fingerprint": "242611fa681266615a46e1e86e01c34d4ac9b227e8ed5448f2a1554175bfa379"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-rule-labels.ts",
+        "line": 757,
+        "fingerprint": "326e909b0a87358fc36b53534bce9d4f7770dfdc45f2f9e0e324d9653052d85a"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-rule-labels.ts",
+        "line": 799,
+        "fingerprint": "abda92bd9c629a4adfec8c21c2e92814be38ae36847d6e7223c1271724c15a72"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-rule-labels.ts",
+        "line": 818,
+        "fingerprint": "b2bc1d1882ba0369867d5e434f12b701436b0744f49c780d47362607f31877d1"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-rule-labels.ts",
+        "line": 890,
+        "fingerprint": "0b03a7e9e156cb8bf9628ce1db683571d083039fedff1b2a6471e6e61103f042"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-rule-labels.ts",
+        "line": 905,
+        "fingerprint": "f1c3cdb330a8719eab8b5f311cc533a1309e5ab190fc1c0a0f2bbecbceaac7c1"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-rule-labels.ts",
+        "line": 954,
+        "fingerprint": "2705eba6caf2790056469df566a52e181a2e81bc2f8d4fbec9395449ce19a593"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-rule-labels.ts",
+        "line": 969,
+        "fingerprint": "5bf2140bd501e954c4bde11e1716338cd5035ea0e16f3f6952fe9ad82018a70f"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-rule-labels.ts",
+        "line": 990,
+        "fingerprint": "8f5ae5d48167a6dd10c640f1ad9c3476eef8eb11c56c8c0554714371f2288b30"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-rule-labels.ts",
+        "line": 1008,
+        "fingerprint": "d9df09705807a09accae6e0d2290bf66c38227a4e04c336071f3a6b215f93a13"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-rule-labels.ts",
+        "line": 1060,
+        "fingerprint": "329d3c8d19d046f87512ca97ea00a1cecb2ec3736c3097eb60124d22640fbcf8"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-rule-labels.ts",
+        "line": 1076,
+        "fingerprint": "7c2a77cac71611b7f4d66131672f24928ce1b5ac1183622bb93227e79721faaa"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-rule-labels.ts",
+        "line": 1131,
+        "fingerprint": "6c18f1e1dcbaaa3d44d3ca635855e9567bba78666589c02e716f6257df48905a"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-rule-labels.ts",
+        "line": 1207,
+        "fingerprint": "56262534098b061f5906e215c97e1a2151d0223af8621db3d15ef1af09d16431"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-public.ts",
+        "line": 89,
+        "fingerprint": "649e8cad698f42b4bdffa55b4cab4968fd1394b13212080142adfe5d59d25d07"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-mastery.ts",
+        "line": 403,
+        "fingerprint": "3a6ae4c1136250c6bc8368e6f2bbd469169ad61d87c461251666cf0155be1813"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-mastery.ts",
+        "line": 436,
+        "fingerprint": "cd1fdbb5f43f98d32ee904b208c074ad4f4927c671ea8a3d4f1a6b286fc4451c"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-mastery.ts",
+        "line": 486,
+        "fingerprint": "c880bb2074e493da6412eefb1b4e044d7200685e14c0f711b903da80b5dee807"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-feature-sources.ts",
+        "line": 94,
+        "fingerprint": "86bb780a14800693e90b7fef48245537cf77319fbac65aeefabd1c2c1efa6da3"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-feature-sources.ts",
+        "line": 182,
+        "fingerprint": "77f313ccf10e0e58fb0586ad47557446517bda4992203c46d364f91bb1782774"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-feature-sources.ts",
+        "line": 765,
+        "fingerprint": "f87acadb0b6aaa9166f7d47173757c396cbd2b3c3ac6e1b4971a982028970373"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-feature-sources.ts",
+        "line": 819,
+        "fingerprint": "3ac9e206361a60c410f41982c3a51099772063acdbe6003604b2884d0c8a620e"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-feature-mechanics.ts",
+        "line": 1194,
+        "fingerprint": "38c604d22a59b871978be0548e2d5fad9b6a9dba5024028c91a053e6cc4dca54"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-equipment.ts",
+        "line": 259,
+        "fingerprint": "e48a97d1074b077f0ffbf58b7432f37f04b61f501f92add4801a8d90495bf447"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-equipment.ts",
+        "line": 293,
+        "fingerprint": "4655855ba5bee55878a56f95cc664eb6dc01b3e82834938d9c7526cd88e05245"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-equipment.ts",
+        "line": 308,
+        "fingerprint": "d32c9ca37fb66f89173a1e0458563f94a6c8dd64a35eface63bf92c971ca72af"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-equipment.ts",
+        "line": 335,
+        "fingerprint": "514414908b3c11ce2548615e81b3996884525a75e6dc6f5f23b838d0381eee7e"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-equipment-predicates.ts",
+        "line": 106,
+        "fingerprint": "88c6da00bc1e9419d0d9e9e9c66cacd1d91c8abed70dba336fc4c0a2f2316939"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-effect-scaling.ts",
+        "line": 537,
+        "fingerprint": "df43f952f57206a22724f08227b30a302d9725fb9681839fcebbebfeb5e07987"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-effect-scaling.ts",
+        "line": 550,
+        "fingerprint": "560d16c783e7e5367e0dd2ece9b60f11e17b9486a5638cc1ec5065414d8930f4"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-effect-outcomes.ts",
+        "line": 586,
+        "fingerprint": "4eb6e6617d47791a86634236651b2e429d1a5050b7d7b9c05d2323b658c2a2e6"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-effect-objects-barriers.ts",
+        "line": 657,
+        "fingerprint": "a06907563d5f231b60f62f6eb37dd17e112013b49e4fe096e06b23c2b921b36c"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-effect-composite-countermagic.ts",
+        "line": 438,
+        "fingerprint": "1b8db385f635198b6518ada5f4a25c68e31843617442647340e894914e6c1749"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-effect-composite-countermagic.ts",
+        "line": 770,
+        "fingerprint": "b179615a6c8984ed1ff49433173f0a786f0dd1dfa47da4d8a86444d910eb32fb"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-effect-attachments-areas.ts",
+        "line": 855,
+        "fingerprint": "df21440ad69eeec18de806a4d87dcd0937f2fac5d1b5e04059e823aaeb8bb936"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-duration.ts",
+        "line": 142,
+        "fingerprint": "7060acdfb045d97fffb711625bad28d009bd8a604d175774b22f7679b12ffe56"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-creature-actions.ts",
+        "line": 583,
+        "fingerprint": "2e85622d4bc36802aec4e5062965fe1a15843d894054c82cfbcf2ed53c3ceb83"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-creature-actions.ts",
+        "line": 606,
+        "fingerprint": "4185e6e9b3176ab70b5eb7ecac834aa1f40c9fbbaeef9d7be097624ddcb7d206"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-creature-actions.ts",
+        "line": 640,
+        "fingerprint": "c71c72627ce6c748bb512257402fd6b1cf24f56f75879872cf65ef58ea6a0ec8"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-creature-actions.ts",
+        "line": 659,
+        "fingerprint": "01abb1a14785028dc43f99c068c24c022ca935384c0e86afd1df42546df2ca54"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-character-sources.ts",
+        "line": 256,
+        "fingerprint": "f3fdc21ab7169885b712e5433f4017ff9a586fa6417cd81cb862f3a048a61793"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-attachments.ts",
+        "line": 135,
+        "fingerprint": "548bb7019577afc6203b364f17a6139c1cf2f49bd6d3092a544bd168a89ac5f1"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-attachments.ts",
+        "line": 154,
+        "fingerprint": "aa70064c67a2bf953a23149dc8b0980026b43d81b414745e2a4ab7b5555fc1cb"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-activation.ts",
+        "line": 337,
+        "fingerprint": "39a6bbc00cfa822d97ed4e5a699b04160a17326dee816158b40927aaf54b2a40"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-activated-abilities.ts",
+        "line": 329,
+        "fingerprint": "3881b7afb8b2ec858fef86f1a9e50c08e0d07149607961f0c9fcd1d7920af1ad"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-activated-abilities.ts",
+        "line": 426,
+        "fingerprint": "5063e71ee04bab3a0979648ed2fc614cb4431ab101d743716912b9069e9b64b5"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-activated-abilities.ts",
+        "line": 456,
+        "fingerprint": "6752c8f09fa7b686febb2dc3074c97708471556c1eab8e2488d8cd8930899df8"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-activated-abilities.ts",
+        "line": 564,
+        "fingerprint": "7770aed2a4964ed54cdcd7ce3f28806a4f18433b7c1a7b914403910af841fdef"
+      },
+      {
+        "path": "packages/surface/src/interpreter/tracer-action-restrictions.ts",
+        "line": 53,
+        "fingerprint": "cac55504b2f6855d617d185bb852addfc16c27010ef3fe05edfb3c854460fcc6"
+      },
+      {
+        "path": "packages/surface/src/interpreter/mermaid.ts",
+        "line": 142,
+        "fingerprint": "b770de88867b1df2e1e415b321cd098ca03c72867205f5102ad0624312fb2734"
+      },
+      {
+        "path": "packages/surface/src/interpreter/mermaid.ts",
+        "line": 158,
+        "fingerprint": "6fa940d6eb1684a73ade125d0a53d50f499da94dda27efcfc1b35b051e717592"
+      },
+      {
+        "path": "packages/shared-algebras/src/ability-score-algebra.ts",
+        "line": 119,
+        "fingerprint": "2cf4204929e1b5484288358e4d4fd3e0df6fac869d80bb4794d7f914a95e2329"
+      }
+    ],
+    "discovery": "Bounded multiline default-colon candidate search, then configured ESLint/TypeScript parser; object-property matches are not switch cases. Separate non-package/script TS search returned no candidates. Ignored inputs are excluded by ordinary ESLint configuration."
+  },
+  "controls": [
+    {
+      "enabled": false,
+      "rejected": 0,
+      "filePath": "packages/opaque-oracle/src/oracle-document.test.ts"
+    },
+    {
+      "enabled": true,
+      "rejected": 1,
+      "filePath": "packages/opaque-oracle/src/oracle-document.test.ts"
+    }
+  ],
+  "verification": {
+    "focusedRuleTests": "6 passing; final test design 4.914 seconds, single unpaired host observation",
+    "focusedOrdinaryLint": "Pass: root config, new rule/tests and all 29 existing-site files through ordinary ESLint. No global type-aware parser change.",
+    "appQualification": "A real app lintText control passed once (existing entry.tsx path). Permanent app fixture checks the resolved rule remains enabled, avoiding typed-program construction for a syntax-only rule. MCP/Surface permanent probes run actual lintText.",
+    "excludedAttempt": "First nonexistent app path hit typed project file admission, not the switch rule. Corrected to actual entry.tsx before qualification.",
+    "rootRuleCount": "One new rule in existing lint and self-test gates. No new CI stage.",
+    "combinedRuleGate": "pnpm check:eslint-rules:self-test: 89 passing, 24.433 seconds single unpaired shared-host run; includes all existing rule checks and the six new cases."
+  },
+  "limits": [
+    "Rule forbids non-allowlisted case token fingerprints and counts; existing runtime fallbacks and never checks are preserved. A branch body/discriminant/enclosing named owner change requires explicit repair or reviewed exception edit.",
+    "Exceptions are tracked code, not a permit for other defaults in the same file. SHA fingerprints ignore whitespace/comments but are not semantic proofs or privileged policy against editing the lint itself.",
+    "78 legacy branches remain open. No semantic fallback removal, universal exhaustive-match guarantee, or effect/Match library adoption is claimed.",
+    "Package-local standalone configurations are not claimed to load the root custom plugin; ordinary task-wide root lint is the enforcement gate.",
+    "Residual root differs from measured 63-byte C and remains empirically unqualified. No score is inferred from this reduction.",
+    "No paired final check-cost or full integration qualification yet."
+  ],
+  "review": [
+    "RAW/domain: no game-rule, Surface, authored Unit or runtime change.",
+    "Architecture/connascence: syntax-only rule reuses existing parser visits; exact branch fingerprints replace per-file blanket exemptions and preserve compiler never checks.",
+    "Code quality/resources: no projectService expansion; typed app program setup removed from permanent syntax fixture. Six finite tests and focused lint; no unaffected runtime or QNT rerun."
+  ]
+}

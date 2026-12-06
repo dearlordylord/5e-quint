@@ -1,0 +1,308 @@
+{
+  "path": "docs/agents/verification.md",
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "bytes": 15949,
+  "sha256": "138b56364f8f52df5c734bc88011571cbeeba283e710160c1fd2392643ec67c8",
+  "status": "Source pass complete with explicitly retained mechanical gaps. Compound paragraphs have separately classified subclaims; counts are source units, not independent causal effects.",
+  "claims": [
+    {
+      "sourceLines": [3, 7],
+      "sourceSha256": "f8b0509948c52ba152fb2a632334eb6fa5bca898fe839017e75bc38d64fb87e3",
+      "classification": "irreducible-judgment",
+      "concept": "Choose indexed search versus filesystem search for the question",
+      "disposition": "drop under both C bundle decisions"
+    },
+    {
+      "sourceLines": [3, 7],
+      "sourceSha256": "f8b0509948c52ba152fb2a632334eb6fa5bca898fe839017e75bc38d64fb87e3",
+      "classification": "mechanically-enforceable",
+      "concept": "Read actual working-tree contents including unstaged edits",
+      "disposition": "retain input-admission gap"
+    },
+    {
+      "sourceLines": [9, 14],
+      "sourceSha256": "609cc7006f018cd932ed413bc4658f359bc07b48c2adfc8126d1349517c94798",
+      "classification": "irreducible-judgment",
+      "concept": "Inspect an owner before replacing its discovery strategy",
+      "disposition": "drop under both C bundle decisions"
+    },
+    {
+      "sourceLines": [9, 14],
+      "sourceSha256": "609cc7006f018cd932ed413bc4658f359bc07b48c2adfc8126d1349517c94798",
+      "classification": "mechanically-enforceable",
+      "concept": "Do not omit untracked/ignored/generated/external admitted inputs or clean-tree admission",
+      "disposition": "retain input-admission gap"
+    },
+    {
+      "sourceLines": [9, 14],
+      "sourceSha256": "609cc7006f018cd932ed413bc4658f359bc07b48c2adfc8126d1349517c94798",
+      "classification": "irreducible-judgment",
+      "concept": "Route RAW discovery to owning guidance",
+      "disposition": "drop navigation; operator standing instructions still govern this task"
+    },
+    {
+      "sourceLines": [18, 25],
+      "sourceSha256": "6e0944d71b4bb9a1bd2981f41a87187b92c9568ff6519656cb660d49411a1892",
+      "classification": "mechanically-enforceable",
+      "concept": "Run affected typecheck before declaring integration-ready, against a preceding base",
+      "disposition": "retain caller/ready-state protocol gap"
+    },
+    {
+      "sourceLines": [18, 25],
+      "sourceSha256": "6e0944d71b4bb9a1bd2981f41a87187b92c9568ff6519656cb660d49411a1892",
+      "classification": "restates-code-or-types",
+      "concept": "Public command locks, serial package checks, pnpm ownership, consumer closure and unknown-root fallback",
+      "disposition": "scripts/affected-typecheck.mjs; affected-typecheck.test.mjs"
+    },
+    {
+      "sourceLines": [27, 30],
+      "sourceSha256": "d185f1e3bb3a6f173b9b6dc0b7cc1c6d75a478ab200e88f62630d55acfc022dd",
+      "classification": "restates-code-or-types",
+      "concept": "Affected-typecheck evidence fields and unchanged-input rejection",
+      "disposition": "scripts/affected-typecheck.mjs; affected-typecheck.test.mjs"
+    },
+    {
+      "sourceLines": [27, 30],
+      "sourceSha256": "d185f1e3bb3a6f173b9b6dc0b7cc1c6d75a478ab200e88f62630d55acfc022dd",
+      "classification": "mechanically-enforceable",
+      "concept": "Scoped typecheck cannot replace final combined qualification",
+      "disposition": "existing CI and required acceptance obligations unchanged; caller readiness gap retained"
+    },
+    {
+      "sourceLines": [34, 39],
+      "sourceSha256": "79e253f00743fed4deb95bff6db502be9196c27f69ecf582b19dc0747339137b",
+      "classification": "irreducible-judgment",
+      "concept": "Select cross-layer witnesses and reproduce failures at narrow boundaries with retained setup",
+      "disposition": "drop under both C bundle decisions"
+    },
+    {
+      "sourceLines": [41, 46],
+      "sourceSha256": "76945471a38307df1b2bbb7072f348a59960e5f37a701611d24f1e73c288fe2b",
+      "classification": "irreducible-judgment",
+      "concept": "Choose broader rerun from affected boundaries and existing gates; record reason",
+      "disposition": "drop under both C bundle decisions"
+    },
+    {
+      "sourceLines": [41, 46],
+      "sourceSha256": "76945471a38307df1b2bbb7072f348a59960e5f37a701611d24f1e73c288fe2b",
+      "classification": "mechanically-enforceable",
+      "concept": "Preserve required milestone/coverage obligations",
+      "disposition": "existing quality plan and CI unchanged"
+    },
+    {
+      "sourceLines": [50, 55],
+      "sourceSha256": "dea34653dda6fb22680e503f7d675e319899909c7a7345c984ec9ed5d6e9b640",
+      "classification": "irreducible-judgment",
+      "concept": "Select rare end-to-end runs by workstream/day with semantic and explicit-request exceptions",
+      "disposition": "drop under both C bundle decisions; no new calendar quota"
+    },
+    {
+      "sourceLines": [57, 61],
+      "sourceSha256": "372945821025ea17fbbf95b7009c8f1ae724eb14414adc4cd44c27ef18599c85",
+      "classification": "irreducible-judgment",
+      "concept": "Choose local reproduction and captured continuation after end-to-end failure",
+      "disposition": "drop under both C bundle decisions"
+    },
+    {
+      "sourceLines": [65, 70],
+      "sourceSha256": "9343b3751a0e25e588102e2af05eb4e4d1b9e0ccff84a930e635eeab8a8e3540",
+      "classification": "irreducible-judgment",
+      "concept": "Choose supported narrow continuation and record evidence",
+      "disposition": "drop under both C bundle decisions"
+    },
+    {
+      "sourceLines": [65, 70],
+      "sourceSha256": "9343b3751a0e25e588102e2af05eb4e4d1b9e0ccff84a930e635eeab8a8e3540",
+      "classification": "mechanically-enforceable",
+      "concept": "Reuse only unchanged relevant inputs and execution preconditions",
+      "disposition": "retain semantic stage-reuse gap"
+    },
+    {
+      "sourceLines": [72, 73],
+      "sourceSha256": "2410d5e46f385eb65eabfff909749e6a068f6787563ac3c5818b730cd2e4e270",
+      "classification": "mechanically-enforceable",
+      "concept": "Invalidate reused stage evidence by relevant inputs rather than commit alone",
+      "disposition": "retain semantic stage-reuse gap; automated source receipts conservatively include HEAD"
+    },
+    {
+      "sourceLines": [75, 76],
+      "sourceSha256": "6afc79cdf1260e20de5907efde4e3f93192ef7fdcf263c9f0c9fc2559647679e",
+      "classification": "irreducible-judgment",
+      "concept": "Manual granular continuation after cheap failure instead of whole rerun",
+      "disposition": "drop redundant workflow narration; retained scope obligation below"
+    },
+    {
+      "sourceLines": [78, 97],
+      "sourceSha256": "9395c1f2dc805a13f293e4bbdf105b207363dbc1e247b3360ae192ea91efee63",
+      "classification": "irreducible-judgment",
+      "concept": "Preserve receipts, repair locally, select reruns and explain expansions",
+      "disposition": "drop under both C bundle decisions"
+    },
+    {
+      "sourceLines": [78, 97],
+      "sourceSha256": "9395c1f2dc805a13f293e4bbdf105b207363dbc1e247b3360ae192ea91efee63",
+      "classification": "restates-code-or-types",
+      "concept": "quality:repair and coverage:diagnose public selectors",
+      "disposition": "package.json; scripts/workspace-quality-harness.mjs"
+    },
+    {
+      "sourceLines": [78, 97],
+      "sourceSha256": "9395c1f2dc805a13f293e4bbdf105b207363dbc1e247b3360ae192ea91efee63",
+      "classification": "mechanically-enforceable",
+      "concept": "Combine complete evidence for every required stage; unchanged preconditions for reuse; no failed/unexecuted obligation",
+      "disposition": "retain semantic stage-reuse gap"
+    },
+    {
+      "sourceLines": [99, 102],
+      "sourceSha256": "d94a58b7e8eb04e829a7a9a0c5c85673dab7e2d92ccada3114e1b4bec470a512",
+      "classification": "mechanically-enforceable",
+      "concept": "Focused evidence cannot certify broader scopes; failed original run must not be called passing",
+      "disposition": "retain scope/reporting gap"
+    },
+    {
+      "sourceLines": [106, 109],
+      "sourceSha256": "14751f4e9dfdcf50071979fae33197f7c5e80385c103d5d99a5bb404e730f7ad",
+      "classification": "restates-code-or-types",
+      "concept": "macOS launcher delegates Linux work and per-job outputs; Docker prerequisite",
+      "disposition": "scripts/linux-verification; runner.test.mjs"
+    },
+    {
+      "sourceLines": [106, 109],
+      "sourceSha256": "14751f4e9dfdcf50071979fae33197f7c5e80385c103d5d99a5bb404e730f7ad",
+      "classification": "mechanically-enforceable",
+      "concept": "Existing acceptance gates remain required",
+      "disposition": "quality plan and CI unchanged"
+    },
+    {
+      "sourceLines": [111, 116],
+      "sourceSha256": "bfff60863f080a09a63d69166e64fe3507a640e575691ba79215c61d55c95f20",
+      "classification": "restates-code-or-types",
+      "concept": "Milestone fail-fast/diagnostic modes, build dependencies and emergency stop",
+      "disposition": "executeQualityMilestone; verification-workflow.test.mjs"
+    },
+    {
+      "sourceLines": [118, 127],
+      "sourceSha256": "447c30af321529bec9895338d61a942218e5062ca61555efbb39949ec6673b5f",
+      "classification": "restates-code-or-types",
+      "concept": "CI deferred quality, separate typecheck/build and coverage shards; aggregate all; defer validation",
+      "disposition": " .github/workflows/quality.yml; quality-milestone-plan.cjs; verification-workflow.test.mjs"
+    },
+    {
+      "sourceLines": [118, 127],
+      "sourceSha256": "447c30af321529bec9895338d61a942218e5062ca61555efbb39949ec6673b5f",
+      "classification": "irreducible-judgment",
+      "concept": "Choose local whole milestone rather than scoped commands",
+      "disposition": "drop under both C bundle decisions; no gate removed"
+    },
+    {
+      "sourceLines": [129, 143],
+      "sourceSha256": "63f76024a2281233379f417879269e5cf695090d72a9195ef24ebedb304e500c",
+      "classification": "restates-code-or-types",
+      "concept": "Repair prerequisite closure, receipt paths, fingerprints, source-only receipt query and foreign runtime inspection",
+      "disposition": "scripts/verification-receipts.mjs; workspace-quality-harness.mjs; verification-workflow.test.mjs"
+    },
+    {
+      "sourceLines": [129, 143],
+      "sourceSha256": "63f76024a2281233379f417879269e5cf695090d72a9195ef24ebedb304e500c",
+      "classification": "mechanically-enforceable",
+      "concept": "Generated/dependency/external/session inputs must be separately qualified for reuse",
+      "disposition": "retain semantic stage-reuse gap"
+    },
+    {
+      "sourceLines": [147, 149],
+      "sourceSha256": "09a4363ccc6e399e49086d4364a669917623d5a1540ef703f56d42aa5d0bd125",
+      "classification": "restates-code-or-types",
+      "concept": "Canonical dialogue driver/evaluator selection and checkout option",
+      "disposition": "scripts/dialogue-workflow.mjs"
+    },
+    {
+      "sourceLines": [151, 158],
+      "sourceSha256": "5edd54cb5aaa3df2b91c1b90cce38c279e326b69a8e906140154fc50a8bbb786",
+      "classification": "restates-code-or-types",
+      "concept": "Repair limits/resume vs fresh qualifier/milestone ordering; selected-driver-only scope",
+      "disposition": "scripts/dialogue-workflow.mjs; verification-workflow.test.mjs"
+    },
+    {
+      "sourceLines": [160, 173],
+      "sourceSha256": "716444b714ec2b7d993b2c7fa7d8258367942f7f5a938493322fed4aa18ab8b7",
+      "classification": "restates-code-or-types",
+      "concept": "Prompt/expect/client options, Codex restrictions, output handling, failure evidence, checkpoint timing, probe/scenario distinction",
+      "disposition": "scripts/dialogue-workflow.mjs; verification-workflow.test.mjs"
+    },
+    {
+      "sourceLines": [160, 173],
+      "sourceSha256": "716444b714ec2b7d993b2c7fa7d8258367942f7f5a938493322fed4aa18ab8b7",
+      "classification": "mechanically-enforceable",
+      "concept": "Probe output must stay outside admitted source inputs",
+      "disposition": "retain input-admission gap"
+    },
+    {
+      "sourceLines": [175, 177],
+      "sourceSha256": "6a09e1dd53354ec0d23054b55164bc74888055ecd5418362e00f6d421eaf8397",
+      "classification": "restates-code-or-types",
+      "concept": "Existing workflow tests and approximate historical duration",
+      "disposition": "package.json; scripts/verification-workflow.test.mjs; historical runtime not a new performance budget"
+    },
+    {
+      "sourceLines": [181, 185],
+      "sourceSha256": "e2e8220355092674497b93ae6b2dc0b3c4176de711faf51e682633fa759a5eeb",
+      "classification": "restates-code-or-types",
+      "concept": "Finite deadlines, override validation and supervised descendant cleanup",
+      "disposition": "scripts/verification-deadline-policy.mjs; verification-deadline-policy.test.mjs; resource-lock-self-test.cjs"
+    },
+    {
+      "sourceLines": [189, 190],
+      "sourceSha256": "4a09015d92c8fe4c15403049ceb8af437ee22a740d3c5136033f654e73fdb812",
+      "classification": "restates-code-or-types",
+      "concept": "Snapshot of existing scanner discovery roots",
+      "disposition": "listed owning scanner implementations; not a future universal semantic guarantee"
+    },
+    {
+      "sourceLines": [192, 199],
+      "sourceSha256": "44c5d383d0c29e2b121773c14d6aa375d215c5bd00108b48782f1366a8ee0bbc",
+      "classification": "restates-code-or-types",
+      "concept": "Six scanner input-boundary groups and their concrete owners",
+      "disposition": "each source table row names its executable owner; descriptive snapshot removed without changing any scanner input contract"
+    },
+    {
+      "sourceLines": [201, 204],
+      "sourceSha256": "4849e658b2f0caad23cfc788eabd782fe1465a07007edaff6a9187945b53f890",
+      "classification": "restates-code-or-types",
+      "concept": "Tracked Markdown index and process supervisor proc traversal",
+      "disposition": "scripts/check-markdown-links.cjs; scripts/raw-swarm/process-supervisor.c"
+    },
+    {
+      "sourceLines": [206, 215],
+      "sourceSha256": "7b9e282e75380d0ce30dacd854d4318f0d8f78bed8f6ba3343620ddc075944b2",
+      "classification": "irreducible-judgment",
+      "concept": "Suggested tracked audit queries and bounded-search strategy",
+      "disposition": "drop under both C bundle decisions"
+    },
+    {
+      "sourceLines": [206, 215],
+      "sourceSha256": "7b9e282e75380d0ce30dacd854d4318f0d8f78bed8f6ba3343620ddc075944b2",
+      "classification": "restates-code-or-types",
+      "concept": "Historical observation of no recursive parent-workspace scan",
+      "disposition": "historical observation removed, not promoted into universal current absence proof"
+    }
+  ],
+  "qualification": {
+    "workflow": {
+      "command": "pnpm check:verification-workflow",
+      "result": "21 tests passed, 0 failed; 478.9 ms Node test duration",
+      "scope": "Actual workflow/receipt/launcher implementations with isolated fixtures and injected execution. No live Docker, external MCP or model calls."
+    },
+    "selectionAndDeadline": {
+      "command": "node --test scripts/affected-typecheck.test.mjs scripts/verification-deadline-policy.test.mjs",
+      "result": "8 tests passed, 0 failed; 63.8 ms Node test duration",
+      "scope": "Owner selection, transitive consumers, test ownership, unknown-root fallback, invalidation/emergency outcome, finite limits and rejected shell overrides."
+    },
+    "markdown": "pnpm check:markdown-links: self-test passed and 242 tracked files valid before this edit; rerun after changed links as needed."
+  },
+  "retention": "Both preregistered bundle decisions select C; no paragraph-specific causal claim. Mechanical gaps retained until enforceable; no new mandatory CI stage. Existing public scripts, locks, verification acceptance scopes and production coverage unchanged.",
+  "limits": [
+    "Automated receipts include HEAD and runtime, so manual semantic stage reuse is distinct from claiming a stale receipt query passes.",
+    "Listed scanner snapshots are code descriptions, not proof every scanner accepts every possible input. No filesystem discovery was narrowed.",
+    "CI source and existing plan show current aggregate gate structure; local workflow tests do not execute the whole CI or certify this combined candidate."
+  ]
+}

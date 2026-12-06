@@ -1,0 +1,1085 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "status": "Three complete original-source passes; residual SKILL.md and discovery metadata subsequently removed. Existing controller mechanics and new canonical database/instance output are qualified at the CLI boundary.",
+  "files": [
+    {
+      "path": ".agents/skills/state-machine-workflow/SKILL.md",
+      "bytes": 7257,
+      "sha256": "ac4e76d0b406c25cccd7aaace223ab018f2c363f81dcef6a99de92804528ad26",
+      "status": "source-pass-complete with mechanical caller gaps retained in SKILL.md",
+      "claims": [
+        {
+          "sourceLines": [1, 4],
+          "sourceSha256": "8b2d05749288d713145c4995c3a7575801527af3c2909ee1170345b6ab5ba928",
+          "classification": "irreducible-judgment",
+          "concept": "Skill activation and selected mode",
+          "disposition": "drop under both preregistered C bundle decisions",
+          "owner": null
+        },
+        {
+          "sourceLines": [1, 4],
+          "sourceSha256": "8b2d05749288d713145c4995c3a7575801527af3c2909ee1170345b6ab5ba928",
+          "classification": "irreducible-judgment",
+          "concept": "Metadata retained only to locate unresolved mechanical caller obligations; not empirically earned",
+          "disposition": "drop under both preregistered C bundle decisions",
+          "owner": null
+        },
+        {
+          "sourceLines": [8, 12],
+          "sourceSha256": "562e9e913a6e7230ea1f7ff443552fe2c39d8319364f64b3ebbfcd9433df2190",
+          "classification": "restates-code-or-types",
+          "concept": "Passive controller stores guarded state; does not execute tasks",
+          "disposition": "delete code restatement; controller/CLI/schema/examples/tests retained",
+          "owners": [
+            ".agents/skills/state-machine-workflow/scripts/store.ts",
+            ".agents/skills/state-machine-workflow/scripts/machine.ts",
+            ".agents/skills/state-machine-workflow/scripts/schema.ts"
+          ]
+        },
+        {
+          "sourceLines": [8, 12],
+          "sourceSha256": "562e9e913a6e7230ea1f7ff443552fe2c39d8319364f64b3ebbfcd9433df2190",
+          "classification": "irreducible-judgment",
+          "concept": "Preserve incompatible/missing-store recovery context",
+          "disposition": "drop under both preregistered C bundle decisions",
+          "owner": null
+        },
+        {
+          "sourceLines": [16, 18],
+          "sourceSha256": "81c2d190bf63e47490411af4f83db33e93420af6b8400149172da0360d19fca1",
+          "classification": "irreducible-judgment",
+          "concept": "Determine authorized task from conversation",
+          "disposition": "drop under both preregistered C bundle decisions",
+          "owner": null
+        },
+        {
+          "sourceLines": [20, 24],
+          "sourceSha256": "5fd1beb65888ba56df1c5a44b19ba6630f0ef2666e3743e1a87d5222c48389b1",
+          "classification": "mechanically-enforceable",
+          "concept": "Handoff database/instance identity and inspect resumed evidence",
+          "disposition": "delete directive after scoped controller qualification and C selection; external caller observability is explicitly limited",
+          "owners": [
+            ".agents/skills/state-machine-workflow/scripts/cli.ts",
+            ".agents/skills/state-machine-workflow/scripts/store.ts",
+            ".agents/skills/state-machine-workflow/test/task-machine.test.ts"
+          ],
+          "qualification": "CLI outputs canonical database path plus instance ID, reads stored state before mutation, checks explicit revision, blocks unresolved operations and stopped instances, and validates receipt bytes. It does not observe external provider calls or human stop messages.",
+          "subclaims": [
+            {
+              "classification": "mechanically-enforceable",
+              "concept": "Owned instance/revision, operation, stop and receipt entry-point invariants",
+              "disposition": "qualified by actual CLI tests; semantic caller intent is not inferred"
+            },
+            {
+              "classification": "irreducible-judgment",
+              "concept": "Select this workflow and interpret external user/provider events not observable to this passive controller",
+              "disposition": "drop under both bundle decisions; no replacement instruction or universal dispatch interposer"
+            }
+          ]
+        },
+        {
+          "sourceLines": [20, 24],
+          "sourceSha256": "5fd1beb65888ba56df1c5a44b19ba6630f0ef2666e3743e1a87d5222c48389b1",
+          "classification": "irreducible-judgment",
+          "concept": "Choose trustworthy evidence and fact ownership",
+          "disposition": "drop under both preregistered C bundle decisions",
+          "owner": null
+        },
+        {
+          "sourceLines": [26, 32],
+          "sourceSha256": "dcad78c47630c86c30c9d02eff2fc496c8722428843ec00b2545470dd329d6df",
+          "classification": "restates-code-or-types",
+          "concept": "Pinned dependencies, Node version, wrapper working-directory behavior",
+          "disposition": "delete code restatement; controller/CLI/schema/examples/tests retained",
+          "owners": [
+            ".agents/skills/state-machine-workflow/package.json",
+            ".agents/skills/state-machine-workflow/pnpm-lock.yaml"
+          ]
+        },
+        {
+          "sourceLines": [26, 32],
+          "sourceSha256": "dcad78c47630c86c30c9d02eff2fc496c8722428843ec00b2545470dd329d6df",
+          "classification": "irreducible-judgment",
+          "concept": "Choose local data owner and install once",
+          "disposition": "drop under both preregistered C bundle decisions",
+          "owner": null
+        },
+        {
+          "sourceLines": [34, 38],
+          "sourceSha256": "5e636f77297f78366800beb0b29fbc7c290807acedb7f022fdebd5db9ef5e109",
+          "classification": "restates-code-or-types",
+          "concept": "CLI inspect and graph syntax",
+          "disposition": "delete code restatement; controller/CLI/schema/examples/tests retained",
+          "owners": [
+            ".agents/skills/state-machine-workflow/scripts/cli.ts",
+            ".agents/skills/state-machine-workflow/run.mjs"
+          ]
+        },
+        {
+          "sourceLines": [40, 40],
+          "sourceSha256": "b25e8298917065a88bfc096e52f972a5df4ec2ef302edd352fd9a12d8274880a",
+          "classification": "restates-code-or-types",
+          "concept": "CLI/schema ownership",
+          "disposition": "delete code restatement; controller/CLI/schema/examples/tests retained",
+          "owners": [
+            ".agents/skills/state-machine-workflow/scripts/schema.ts",
+            ".agents/skills/state-machine-workflow/scripts/machine.ts"
+          ]
+        },
+        {
+          "sourceLines": [42, 44],
+          "sourceSha256": "84309bb50d7a54d5d4cb630b115dc36d9fde225f2bbb8a4cad0ae61b07f7a104",
+          "classification": "restates-code-or-types",
+          "concept": "Persisted Mermaid graph rather than editable labels",
+          "disposition": "delete code restatement; controller/CLI/schema/examples/tests retained",
+          "owners": [
+            ".agents/skills/state-machine-workflow/scripts/machine.ts",
+            ".agents/skills/state-machine-workflow/scripts/cli.ts"
+          ]
+        },
+        {
+          "sourceLines": [42, 44],
+          "sourceSha256": "84309bb50d7a54d5d4cb630b115dc36d9fde225f2bbb8a4cad0ae61b07f7a104",
+          "classification": "irreducible-judgment",
+          "concept": "Present current state with graph",
+          "disposition": "drop under both preregistered C bundle decisions",
+          "owner": null
+        },
+        {
+          "sourceLines": [46, 51],
+          "sourceSha256": "e13a6dfa554d880611ad231f12eb456c63467603533cf16ed00200f4a0141470",
+          "classification": "restates-code-or-types",
+          "concept": "Read-only watch/view commands and forwarding navigation",
+          "disposition": "delete code restatement; controller/CLI/schema/examples/tests retained",
+          "owners": [
+            ".agents/skills/state-machine-workflow/scripts/viewer.ts",
+            ".agents/skills/state-machine-workflow/scripts/watch.ts"
+          ]
+        },
+        {
+          "sourceLines": [46, 51],
+          "sourceSha256": "e13a6dfa554d880611ad231f12eb456c63467603533cf16ed00200f4a0141470",
+          "classification": "irreducible-judgment",
+          "concept": "Verify browser reachability when requested",
+          "disposition": "drop under both preregistered C bundle decisions",
+          "owner": null
+        },
+        {
+          "sourceLines": [55, 62],
+          "sourceSha256": "7de6d797e0bec2b610395b5d139cea65de43e8eaf07cb20013d778a1c5ecb770",
+          "classification": "irreducible-judgment",
+          "concept": "Design control states, required evidence and iteration boundaries",
+          "disposition": "drop under both preregistered C bundle decisions",
+          "owner": null
+        },
+        {
+          "sourceLines": [64, 66],
+          "sourceSha256": "462664563dfcf415cf2e3d358d3b0b14c537d9759f390e3f5b9c0b77d55d936f",
+          "classification": "restates-code-or-types",
+          "concept": "Initialization command",
+          "disposition": "delete code restatement; controller/CLI/schema/examples/tests retained",
+          "owners": [
+            ".agents/skills/state-machine-workflow/scripts/cli.ts",
+            ".agents/skills/state-machine-workflow/run.mjs"
+          ]
+        },
+        {
+          "sourceLines": [68, 73],
+          "sourceSha256": "63e816b1f81085351f35a0b2fba383031cc0d808a87d7c54749ba4366eaf578f",
+          "classification": "irreducible-judgment",
+          "concept": "Assess whether evidence actually satisfies acceptance; submitted strings are not measurements",
+          "disposition": "drop under both preregistered C bundle decisions",
+          "owner": null
+        },
+        {
+          "sourceLines": [77, 79],
+          "sourceSha256": "c39550aaae219fbab9bccea115799829a47e2e7fce37f421508f3356105c5863",
+          "classification": "irreducible-judgment",
+          "concept": "Choose permitted work using current task and limits",
+          "disposition": "drop under both preregistered C bundle decisions",
+          "owner": null
+        },
+        {
+          "sourceLines": [81, 83],
+          "sourceSha256": "30158f96a5f28a49288f9371b7bee936ddb785ddc42cc6eb0b6fb1b2d218de8e",
+          "classification": "restates-code-or-types",
+          "concept": "Versioned event submission command",
+          "disposition": "delete code restatement; controller/CLI/schema/examples/tests retained",
+          "owners": [
+            ".agents/skills/state-machine-workflow/scripts/cli.ts",
+            ".agents/skills/state-machine-workflow/run.mjs"
+          ]
+        },
+        {
+          "sourceLines": [85, 89],
+          "sourceSha256": "4e3ef0c684a22d203849a6206a22cd1ad502ecb5370304336d5466546e0afc34",
+          "classification": "irreducible-judgment",
+          "concept": "Inspect conflicts and choose recovery without bypassing guards",
+          "disposition": "drop under both preregistered C bundle decisions",
+          "owner": null
+        },
+        {
+          "sourceLines": [85, 89],
+          "sourceSha256": "4e3ef0c684a22d203849a6206a22cd1ad502ecb5370304336d5466546e0afc34",
+          "classification": "restates-code-or-types",
+          "concept": "Controller revision conflict and guarded mutations",
+          "disposition": "delete code restatement; controller/CLI/schema/examples/tests retained",
+          "owners": [
+            ".agents/skills/state-machine-workflow/scripts/store.ts",
+            ".agents/skills/state-machine-workflow/scripts/machine.ts",
+            ".agents/skills/state-machine-workflow/scripts/schema.ts"
+          ]
+        },
+        {
+          "sourceLines": [93, 99],
+          "sourceSha256": "cbdc908d5df84a5266ee0d51ea679a8d1bb05e32201dc2e0d331639dc48c7f52",
+          "classification": "mechanically-enforceable",
+          "concept": "Reserve before external dispatch and reconcile unknown outcomes",
+          "disposition": "delete directive after scoped controller qualification and C selection; external caller observability is explicitly limited",
+          "owners": [
+            ".agents/skills/state-machine-workflow/scripts/cli.ts",
+            ".agents/skills/state-machine-workflow/scripts/store.ts",
+            ".agents/skills/state-machine-workflow/test/task-machine.test.ts"
+          ],
+          "qualification": "CLI outputs canonical database path plus instance ID, reads stored state before mutation, checks explicit revision, blocks unresolved operations and stopped instances, and validates receipt bytes. It does not observe external provider calls or human stop messages.",
+          "subclaims": [
+            {
+              "classification": "mechanically-enforceable",
+              "concept": "Owned instance/revision, operation, stop and receipt entry-point invariants",
+              "disposition": "qualified by actual CLI tests; semantic caller intent is not inferred"
+            },
+            {
+              "classification": "irreducible-judgment",
+              "concept": "Select this workflow and interpret external user/provider events not observable to this passive controller",
+              "disposition": "drop under both bundle decisions; no replacement instruction or universal dispatch interposer"
+            }
+          ]
+        },
+        {
+          "sourceLines": [93, 99],
+          "sourceSha256": "cbdc908d5df84a5266ee0d51ea679a8d1bb05e32201dc2e0d331639dc48c7f52",
+          "classification": "irreducible-judgment",
+          "concept": "Provider receipt truth and authorization require external judgment",
+          "disposition": "drop under both preregistered C bundle decisions",
+          "owner": null
+        },
+        {
+          "sourceLines": [101, 104],
+          "sourceSha256": "2245540c93d91a3214aa963b2fc1b62de017c19b6f33955573cb3f9f7d6dc3d5",
+          "classification": "restates-code-or-types",
+          "concept": "Reservation and resolution commands",
+          "disposition": "delete code restatement; controller/CLI/schema/examples/tests retained",
+          "owners": [
+            ".agents/skills/state-machine-workflow/scripts/cli.ts",
+            ".agents/skills/state-machine-workflow/run.mjs"
+          ]
+        },
+        {
+          "sourceLines": [106, 111],
+          "sourceSha256": "c37267cdacc3849c4ec5ee37d07912cb96bb70222412cc7a54d0878bc3781d74",
+          "classification": "restates-code-or-types",
+          "concept": "Receipt schema, byte validation, resolution while stopped and limits of authenticity",
+          "disposition": "delete code restatement; controller/CLI/schema/examples/tests retained",
+          "owners": [
+            ".agents/skills/state-machine-workflow/scripts/schema.ts",
+            ".agents/skills/state-machine-workflow/scripts/machine.ts"
+          ]
+        },
+        {
+          "sourceLines": [106, 111],
+          "sourceSha256": "c37267cdacc3849c4ec5ee37d07912cb96bb70222412cc7a54d0878bc3781d74",
+          "classification": "irreducible-judgment",
+          "concept": "Assess what an artifact establishes rather than treating bytes as truth",
+          "disposition": "drop under both preregistered C bundle decisions",
+          "owner": null
+        },
+        {
+          "sourceLines": [113, 116],
+          "sourceSha256": "89b003e66bb6999e917012b131e01f068cfc410746098c534222581e493f379e",
+          "classification": "mechanically-enforceable",
+          "concept": "Persist stop on user stop or exhausted applicable limit",
+          "disposition": "delete directive after scoped controller qualification and C selection; external caller observability is explicitly limited",
+          "owners": [
+            ".agents/skills/state-machine-workflow/scripts/cli.ts",
+            ".agents/skills/state-machine-workflow/scripts/store.ts",
+            ".agents/skills/state-machine-workflow/test/task-machine.test.ts"
+          ],
+          "qualification": "CLI outputs canonical database path plus instance ID, reads stored state before mutation, checks explicit revision, blocks unresolved operations and stopped instances, and validates receipt bytes. It does not observe external provider calls or human stop messages.",
+          "subclaims": [
+            {
+              "classification": "mechanically-enforceable",
+              "concept": "Owned instance/revision, operation, stop and receipt entry-point invariants",
+              "disposition": "qualified by actual CLI tests; semantic caller intent is not inferred"
+            },
+            {
+              "classification": "irreducible-judgment",
+              "concept": "Select this workflow and interpret external user/provider events not observable to this passive controller",
+              "disposition": "drop under both bundle decisions; no replacement instruction or universal dispatch interposer"
+            }
+          ]
+        },
+        {
+          "sourceLines": [113, 116],
+          "sourceSha256": "89b003e66bb6999e917012b131e01f068cfc410746098c534222581e493f379e",
+          "classification": "irreducible-judgment",
+          "concept": "Determine applicable authorization and limits from selected task",
+          "disposition": "drop under both preregistered C bundle decisions",
+          "owner": null
+        },
+        {
+          "sourceLines": [118, 121],
+          "sourceSha256": "e8776ec54a0658c5786fef5c2dc970e3a8f28c781d40bf9f7abec12784f5cc56",
+          "classification": "restates-code-or-types",
+          "concept": "Stop and resume commands",
+          "disposition": "delete code restatement; controller/CLI/schema/examples/tests retained",
+          "owners": [
+            ".agents/skills/state-machine-workflow/scripts/cli.ts",
+            ".agents/skills/state-machine-workflow/run.mjs"
+          ]
+        },
+        {
+          "sourceLines": [123, 129],
+          "sourceSha256": "d3ac78ed24c2b81da55cabe230c1169f1e885c72d528333c04156ad4dbb76b68",
+          "classification": "restates-code-or-types",
+          "concept": "Independent stopped flag, unknown operations and runtime compatibility",
+          "disposition": "delete code restatement; controller/CLI/schema/examples/tests retained",
+          "owners": [
+            ".agents/skills/state-machine-workflow/scripts/store.ts",
+            ".agents/skills/state-machine-workflow/scripts/machine.ts",
+            ".agents/skills/state-machine-workflow/scripts/schema.ts"
+          ]
+        },
+        {
+          "sourceLines": [123, 129],
+          "sourceSha256": "d3ac78ed24c2b81da55cabe230c1169f1e885c72d528333c04156ad4dbb76b68",
+          "classification": "irreducible-judgment",
+          "concept": "Choose authorized runtime migration after semantic inspection",
+          "disposition": "drop under both preregistered C bundle decisions",
+          "owner": null
+        },
+        {
+          "sourceLines": [131, 135],
+          "sourceSha256": "586ff9d290feb5f16822c6635cc3486a3e42d4170f8fdf10f9edee51d0c456a9",
+          "classification": "irreducible-judgment",
+          "concept": "Objective acceptance and truthful final handoff",
+          "disposition": "drop under both preregistered C bundle decisions",
+          "owner": null
+        }
+      ],
+      "currentState": "Skill entry point deleted after scoped CLI qualification; historical source claims/byte fingerprints retained."
+    },
+    {
+      "path": ".agents/skills/state-machine-workflow/README.md",
+      "bytes": 6765,
+      "sha256": "50acf909a334c8df12e592e734e4d2730b4b2789993bbed0bb22c67bc70d913e",
+      "status": "source-pass-complete with mechanical caller gaps retained in SKILL.md",
+      "claims": [
+        {
+          "sourceLines": [3, 6],
+          "sourceSha256": "de63fd6b2f16f48f5498efd6ea137d8188b82400d4a71c6a091c6b699f4e8537",
+          "classification": "restates-code-or-types",
+          "concept": "Passive XState/SQLite persisted definition and state",
+          "disposition": "delete code restatement; controller/CLI/schema/examples/tests retained",
+          "owners": [
+            ".agents/skills/state-machine-workflow/scripts/store.ts",
+            ".agents/skills/state-machine-workflow/scripts/machine.ts",
+            ".agents/skills/state-machine-workflow/scripts/schema.ts"
+          ]
+        },
+        {
+          "sourceLines": [8, 9],
+          "sourceSha256": "ee27b00de19cc35eeabc5c92f6916d734dcb025711ba74722ff6f46996174865",
+          "classification": "restates-code-or-types",
+          "concept": "Runtime/dependency requirements; no external executor",
+          "disposition": "delete code restatement; controller/CLI/schema/examples/tests retained",
+          "owners": [
+            ".agents/skills/state-machine-workflow/package.json",
+            ".agents/skills/state-machine-workflow/pnpm-lock.yaml"
+          ]
+        },
+        {
+          "sourceLines": [13, 21],
+          "sourceSha256": "866dfbae596b3e8aaea166f5fd919c01f6efe25382f9221c65124f06c77b9c87",
+          "classification": "irreducible-judgment",
+          "concept": "Installation and demonstration walkthrough",
+          "disposition": "drop under both preregistered C bundle decisions",
+          "owner": null
+        },
+        {
+          "sourceLines": [23, 24],
+          "sourceSha256": "d4a6b1bd5f0a7591fa5ba3e556fb1e69e0ae70a9f70e7912e059cd6747b3bc92",
+          "classification": "irreducible-judgment",
+          "concept": "How to open and advance demonstration",
+          "disposition": "drop under both preregistered C bundle decisions",
+          "owner": null
+        },
+        {
+          "sourceLines": [26, 29],
+          "sourceSha256": "01643c1b1deb26215e12bcb25d9c43d694aa4d0c05be4e322f4691d2208ad7d9",
+          "classification": "restates-code-or-types",
+          "concept": "Synthetic example transitions CLI calls",
+          "disposition": "delete code restatement; controller/CLI/schema/examples/tests retained",
+          "owners": [
+            ".agents/skills/state-machine-workflow/examples/review.json",
+            ".agents/skills/state-machine-workflow/scripts/machine.ts"
+          ]
+        },
+        {
+          "sourceLines": [31, 33],
+          "sourceSha256": "2d605bf172b705750f5ce8198328d35084dd6360ecb05d67954a159dbd349363",
+          "classification": "restates-code-or-types",
+          "concept": "Example graph, revisions and fixture scope",
+          "disposition": "delete code restatement; controller/CLI/schema/examples/tests retained",
+          "owners": [
+            ".agents/skills/state-machine-workflow/examples/review.json",
+            ".agents/skills/state-machine-workflow/scripts/machine.ts"
+          ]
+        },
+        {
+          "sourceLines": [35, 37],
+          "sourceSha256": "6f1ff29370acb74f8754627791c9c02075fd444858dbb98df5822c2aa725beca",
+          "classification": "restates-code-or-types",
+          "concept": "Failure route and refused acceptance",
+          "disposition": "delete code restatement; controller/CLI/schema/examples/tests retained",
+          "owners": [
+            ".agents/skills/state-machine-workflow/scripts/store.ts",
+            ".agents/skills/state-machine-workflow/scripts/machine.ts",
+            ".agents/skills/state-machine-workflow/scripts/schema.ts"
+          ]
+        },
+        {
+          "sourceLines": [39, 42],
+          "sourceSha256": "b73d3824ab437cf10c2d2b8ec04d18d998aed9a8d9c9da00162387f824ffc1e5",
+          "classification": "restates-code-or-types",
+          "concept": "Package script names and wrapper preserves caller directory",
+          "disposition": "delete code restatement; controller/CLI/schema/examples/tests retained",
+          "owners": [
+            ".agents/skills/state-machine-workflow/run.mjs",
+            ".agents/skills/state-machine-workflow/scripts/cli.ts"
+          ]
+        },
+        {
+          "sourceLines": [46, 46],
+          "sourceSha256": "2765f8acea04bac725f92073fab24107860471d5921182fe1a67012f69b58639",
+          "classification": "irreducible-judgment",
+          "concept": "Choose installation location",
+          "disposition": "drop under both preregistered C bundle decisions",
+          "owner": null
+        },
+        {
+          "sourceLines": [48, 52],
+          "sourceSha256": "c598a904d302a3037f938d083ce2f1a2d6fe5b303a1f854421f1466b111292a6",
+          "classification": "irreducible-judgment",
+          "concept": "Suggested user installation shell commands",
+          "disposition": "drop under both preregistered C bundle decisions",
+          "owner": null
+        },
+        {
+          "sourceLines": [54, 59],
+          "sourceSha256": "ccfeffaab1034a46d7abbfd3604e859c8a049b18beacbced367e1f63914db224",
+          "classification": "irreducible-judgment",
+          "concept": "Installation/update preservation and activation choice",
+          "disposition": "drop under both preregistered C bundle decisions",
+          "owner": null
+        },
+        {
+          "sourceLines": [61, 62],
+          "sourceSha256": "ea9b94f0c5dd9a0504d838813f078adcd2bf33ed50368878884644807c59b517",
+          "classification": "irreducible-judgment",
+          "concept": "Choose caller directory and installation path",
+          "disposition": "drop under both preregistered C bundle decisions",
+          "owner": null
+        },
+        {
+          "sourceLines": [64, 66],
+          "sourceSha256": "08bbfb7aa2931b3f27a03fbe9ff6bcd9a0597bb86a3fe84ba3e20013dc13e864",
+          "classification": "restates-code-or-types",
+          "concept": "Inspect command syntax",
+          "disposition": "delete code restatement; controller/CLI/schema/examples/tests retained",
+          "owners": [
+            ".agents/skills/state-machine-workflow/scripts/cli.ts",
+            ".agents/skills/state-machine-workflow/run.mjs"
+          ]
+        },
+        {
+          "sourceLines": [68, 72],
+          "sourceSha256": "c200ac3d630505012f87c852dd38085e6e7b7ab2c39a8e41511c5f82866cd906",
+          "classification": "restates-code-or-types",
+          "concept": "Relative path semantics and owner navigation",
+          "disposition": "delete code restatement; controller/CLI/schema/examples/tests retained",
+          "owners": [
+            ".agents/skills/state-machine-workflow/run.mjs",
+            ".agents/skills/state-machine-workflow/scripts/cli.ts"
+          ]
+        },
+        {
+          "sourceLines": [76, 76],
+          "sourceSha256": "1e532e7ccf8bb5d5ef483697c5aae484de43a7fe8626d8e9fca949c63debdbe6",
+          "classification": "irreducible-judgment",
+          "concept": "Illustration of viewer",
+          "disposition": "drop under both preregistered C bundle decisions",
+          "owner": null
+        },
+        {
+          "sourceLines": [78, 82],
+          "sourceSha256": "3af49bdfdf0e353471a7a01f7f9241d878d75e8332c864d7474575001825eac4",
+          "classification": "restates-code-or-types",
+          "concept": "Graph/watch/view CLI syntax",
+          "disposition": "delete code restatement; controller/CLI/schema/examples/tests retained",
+          "owners": [
+            ".agents/skills/state-machine-workflow/scripts/viewer.ts",
+            ".agents/skills/state-machine-workflow/scripts/watch.ts"
+          ]
+        },
+        {
+          "sourceLines": [84, 88],
+          "sourceSha256": "c6c159006aa2041cefbd978c14fc967ac1f3e34b5b6d1f2b5a0f9e4187ae9fce",
+          "classification": "restates-code-or-types",
+          "concept": "Read-only projections and checksum-pinned renderer cache",
+          "disposition": "delete code restatement; controller/CLI/schema/examples/tests retained",
+          "owners": [
+            ".agents/skills/state-machine-workflow/package.json",
+            ".agents/skills/state-machine-workflow/pnpm-lock.yaml"
+          ]
+        },
+        {
+          "sourceLines": [90, 91],
+          "sourceSha256": "16ac7c8bbf3440f7ac565b7f5a7e436a2ebc4adcbf5bc0ed5475e163bd286027",
+          "classification": "restates-code-or-types",
+          "concept": "Default loopback binding",
+          "disposition": "delete code restatement; controller/CLI/schema/examples/tests retained",
+          "owners": [
+            ".agents/skills/state-machine-workflow/scripts/viewer.ts",
+            ".agents/skills/state-machine-workflow/scripts/watch.ts"
+          ]
+        },
+        {
+          "sourceLines": [93, 95],
+          "sourceSha256": "eee40d999fed9cf44e73e903bb76882162edc28f83954ad81ab9bc9f22c98f47",
+          "classification": "irreducible-judgment",
+          "concept": "Suggested SSH forwarding command",
+          "disposition": "drop under both preregistered C bundle decisions",
+          "owner": null
+        },
+        {
+          "sourceLines": [97, 97],
+          "sourceSha256": "dd125871a9fe88e5435f66e95d5cfb6b810673750129accbe741748173658f8f",
+          "classification": "irreducible-judgment",
+          "concept": "Container publishing and forwarding instructions",
+          "disposition": "drop under both preregistered C bundle decisions",
+          "owner": null
+        },
+        {
+          "sourceLines": [99, 101],
+          "sourceSha256": "f617aa92806678677207d72eab5ad5dd7b6dc33d41344ed1e66e23f36e6db8eb",
+          "classification": "restates-code-or-types",
+          "concept": "Explicit viewer host CLI argument",
+          "disposition": "delete code restatement; controller/CLI/schema/examples/tests retained",
+          "owners": [
+            ".agents/skills/state-machine-workflow/scripts/viewer.ts",
+            ".agents/skills/state-machine-workflow/scripts/watch.ts"
+          ]
+        },
+        {
+          "sourceLines": [103, 106],
+          "sourceSha256": "717182705aad9d301fe017518e46da9184740f62fe73b21aff514f9b74288d55",
+          "classification": "irreducible-judgment",
+          "concept": "Choose a reachable forwarded address",
+          "disposition": "drop under both preregistered C bundle decisions",
+          "owner": null
+        },
+        {
+          "sourceLines": [110, 110],
+          "sourceSha256": "043b2f24cfad1112fe8b8cde79107519181e6c864d2d0f686d7df8f2bd03a6e0",
+          "classification": "restates-code-or-types",
+          "concept": "Mutation instance/revision arguments",
+          "disposition": "delete code restatement; controller/CLI/schema/examples/tests retained",
+          "owners": [
+            ".agents/skills/state-machine-workflow/scripts/cli.ts",
+            ".agents/skills/state-machine-workflow/run.mjs"
+          ]
+        },
+        {
+          "sourceLines": [112, 121],
+          "sourceSha256": "50ac21a10ea80349619e70973c76ee1d596ccf651a62ec011f806503fe3317b1",
+          "classification": "restates-code-or-types",
+          "concept": "Complete CLI command inventory",
+          "disposition": "delete code restatement; controller/CLI/schema/examples/tests retained",
+          "owners": [
+            ".agents/skills/state-machine-workflow/scripts/cli.ts",
+            ".agents/skills/state-machine-workflow/run.mjs"
+          ]
+        },
+        {
+          "sourceLines": [123, 126],
+          "sourceSha256": "f55e14a4c84855e2024f2c5dc044bf7b211ff09ec45f8b5d4b9c3da9e4b7f518",
+          "classification": "restates-code-or-types",
+          "concept": "Version conflict refusal and final-node vs acceptance distinction",
+          "disposition": "delete code restatement; controller/CLI/schema/examples/tests retained",
+          "owners": [
+            ".agents/skills/state-machine-workflow/scripts/store.ts",
+            ".agents/skills/state-machine-workflow/scripts/machine.ts",
+            ".agents/skills/state-machine-workflow/scripts/schema.ts"
+          ]
+        },
+        {
+          "sourceLines": [128, 135],
+          "sourceSha256": "e7d8722313ecd29c34e6531e139ffec7ee743528e08bf471b6acf16f2da50fb4",
+          "classification": "restates-code-or-types",
+          "concept": "Unknown operations, receipt byte checks, stop and resume behavior",
+          "disposition": "delete code restatement; controller/CLI/schema/examples/tests retained",
+          "owners": [
+            ".agents/skills/state-machine-workflow/scripts/store.ts",
+            ".agents/skills/state-machine-workflow/scripts/machine.ts",
+            ".agents/skills/state-machine-workflow/scripts/schema.ts"
+          ]
+        },
+        {
+          "sourceLines": [128, 135],
+          "sourceSha256": "e7d8722313ecd29c34e6531e139ffec7ee743528e08bf471b6acf16f2da50fb4",
+          "classification": "mechanically-enforceable",
+          "concept": "Reserve before caller dispatch; do not infer safe retry from missing acknowledgement",
+          "disposition": "delete directive after scoped controller qualification and C selection; external caller observability is explicitly limited",
+          "owners": [
+            ".agents/skills/state-machine-workflow/scripts/cli.ts",
+            ".agents/skills/state-machine-workflow/scripts/store.ts",
+            ".agents/skills/state-machine-workflow/test/task-machine.test.ts"
+          ],
+          "qualification": "CLI outputs canonical database path plus instance ID, reads stored state before mutation, checks explicit revision, blocks unresolved operations and stopped instances, and validates receipt bytes. It does not observe external provider calls or human stop messages.",
+          "subclaims": [
+            {
+              "classification": "mechanically-enforceable",
+              "concept": "Owned instance/revision, operation, stop and receipt entry-point invariants",
+              "disposition": "qualified by actual CLI tests; semantic caller intent is not inferred"
+            },
+            {
+              "classification": "irreducible-judgment",
+              "concept": "Select this workflow and interpret external user/provider events not observable to this passive controller",
+              "disposition": "drop under both bundle decisions; no replacement instruction or universal dispatch interposer"
+            }
+          ]
+        },
+        {
+          "sourceLines": [137, 147],
+          "sourceSha256": "3f4b79c4a912e1280caf7237972635d90ce6d0eab9043ef3cf7c14621724c77a",
+          "classification": "restates-code-or-types",
+          "concept": "Runtime binding and migration preservation; limits are descriptive",
+          "disposition": "delete code restatement; controller/CLI/schema/examples/tests retained",
+          "owners": [
+            ".agents/skills/state-machine-workflow/scripts/migration.ts",
+            ".agents/skills/state-machine-workflow/scripts/migrate.ts"
+          ]
+        },
+        {
+          "sourceLines": [137, 147],
+          "sourceSha256": "3f4b79c4a912e1280caf7237972635d90ce6d0eab9043ef3cf7c14621724c77a",
+          "classification": "irreducible-judgment",
+          "concept": "Choose semantic runtime compatibility and authorization",
+          "disposition": "drop under both preregistered C bundle decisions",
+          "owner": null
+        },
+        {
+          "sourceLines": [151, 153],
+          "sourceSha256": "3d5bdefae240d48de53ccfbc246ed26f1a3be2de3ff1bf35260d92ecf553c501",
+          "classification": "restates-code-or-types",
+          "concept": "Existing package check command",
+          "disposition": "delete code restatement; controller/CLI/schema/examples/tests retained",
+          "owners": [
+            ".agents/skills/state-machine-workflow/scripts/cli.ts",
+            ".agents/skills/state-machine-workflow/run.mjs"
+          ]
+        },
+        {
+          "sourceLines": [155, 157],
+          "sourceSha256": "2ba8174e4812e8c389ae824d65248e43c9c7dae91fa2cf86a9137863b64df793",
+          "classification": "restates-code-or-types",
+          "concept": "Pinned XState, builtin SQLite and Zod; license navigation",
+          "disposition": "delete code restatement; controller/CLI/schema/examples/tests retained",
+          "owners": [
+            ".agents/skills/state-machine-workflow/package.json",
+            ".agents/skills/state-machine-workflow/LICENSE"
+          ]
+        }
+      ]
+    },
+    {
+      "path": ".agents/skills/state-machine-workflow/references/definition.md",
+      "bytes": 5892,
+      "sha256": "db2fb58564e0b8835387b8f766e64bc22284c84d129dec0fdef7a35a1309ceaf",
+      "status": "source-pass-complete with mechanical caller gaps retained in SKILL.md",
+      "claims": [
+        {
+          "sourceLines": [3, 5],
+          "sourceSha256": "f0536511bb21a6682759e5afb4ebe445d6b4ecf1bf8260e7bf2a24eb6111f3f6",
+          "classification": "restates-code-or-types",
+          "concept": "Schema owner and fixed-target example scope",
+          "disposition": "delete code restatement; controller/CLI/schema/examples/tests retained",
+          "owners": [
+            ".agents/skills/state-machine-workflow/examples/review.json",
+            ".agents/skills/state-machine-workflow/scripts/machine.ts"
+          ]
+        },
+        {
+          "sourceLines": [7, 11],
+          "sourceSha256": "409cb92a95074397203187f6d6369ff0674912fc57414460b0f75c3037160483",
+          "classification": "restates-code-or-types",
+          "concept": "Runnable example routes and refused acceptance after failure",
+          "disposition": "delete code restatement; controller/CLI/schema/examples/tests retained",
+          "owners": [
+            ".agents/skills/state-machine-workflow/examples/review.json",
+            ".agents/skills/state-machine-workflow/scripts/machine.ts"
+          ]
+        },
+        {
+          "sourceLines": [13, 18],
+          "sourceSha256": "38627b58b8b167677857bdeea088b779ade39d88911d8accd4020729491b54e3",
+          "classification": "restates-code-or-types",
+          "concept": "Event and stored-fact guards, missing fields, patching and self transitions",
+          "disposition": "delete code restatement; controller/CLI/schema/examples/tests retained",
+          "owners": [
+            ".agents/skills/state-machine-workflow/scripts/schema.ts",
+            ".agents/skills/state-machine-workflow/scripts/machine.ts"
+          ]
+        },
+        {
+          "sourceLines": [20, 24],
+          "sourceSha256": "f8ad1e1bea46f0607b27bc31c8ace65459b65647586e0013ae16f1c3a8ca8fa5",
+          "classification": "irreducible-judgment",
+          "concept": "Inspect actual evidence before submitting pass; bind acceptance to same target",
+          "disposition": "drop under both preregistered C bundle decisions",
+          "owner": null
+        },
+        {
+          "sourceLines": [20, 24],
+          "sourceSha256": "f8ad1e1bea46f0607b27bc31c8ace65459b65647586e0013ae16f1c3a8ca8fa5",
+          "classification": "restates-code-or-types",
+          "concept": "Existing template ties acceptance to stored target and evidence hash",
+          "disposition": "delete code restatement; controller/CLI/schema/examples/tests retained",
+          "owners": [
+            ".agents/skills/state-machine-workflow/examples/review.json",
+            ".agents/skills/state-machine-workflow/scripts/machine.ts"
+          ]
+        },
+        {
+          "sourceLines": [26, 32],
+          "sourceSha256": "a7a22ad694dd74b5c5b5ccb38faf17c68fbe8b2e530d512e6024f8afd0a71828",
+          "classification": "restates-code-or-types",
+          "concept": "Example workload/build guards; no global immutable-key feature",
+          "disposition": "delete code restatement; controller/CLI/schema/examples/tests retained",
+          "owners": [
+            ".agents/skills/state-machine-workflow/examples/review.json",
+            ".agents/skills/state-machine-workflow/scripts/machine.ts"
+          ]
+        },
+        {
+          "sourceLines": [26, 32],
+          "sourceSha256": "a7a22ad694dd74b5c5b5ccb38faf17c68fbe8b2e530d512e6024f8afd0a71828",
+          "classification": "irreducible-judgment",
+          "concept": "Choose explicit modeling when target identity changes",
+          "disposition": "drop under both preregistered C bundle decisions",
+          "owner": null
+        },
+        {
+          "sourceLines": [34, 37],
+          "sourceSha256": "36b5bad5561b046923a06370de32e7200ced87d080ee43bec5ad95ea6873c78e",
+          "classification": "restates-code-or-types",
+          "concept": "Immutable stored definitions and runtime mismatch refusal",
+          "disposition": "delete code restatement; controller/CLI/schema/examples/tests retained",
+          "owners": [
+            ".agents/skills/state-machine-workflow/scripts/store.ts",
+            ".agents/skills/state-machine-workflow/scripts/machine.ts",
+            ".agents/skills/state-machine-workflow/scripts/schema.ts"
+          ]
+        },
+        {
+          "sourceLines": [39, 45],
+          "sourceSha256": "5cc40219a8f26cfe85395443dcb1901a31abbbed09b047592c2b313e96891e12",
+          "classification": "irreducible-judgment",
+          "concept": "Adapt synthetic fixtures to actual task/evidence ownership",
+          "disposition": "drop under both preregistered C bundle decisions",
+          "owner": null
+        },
+        {
+          "sourceLines": [49, 55],
+          "sourceSha256": "a940fb21b10aad7820b6a746ee8862f6a02e7a04cef515bf8828032872d035a8",
+          "classification": "irreducible-judgment",
+          "concept": "Choose authorized same-definition migration after semantic inspection",
+          "disposition": "drop under both preregistered C bundle decisions",
+          "owner": null
+        },
+        {
+          "sourceLines": [49, 55],
+          "sourceSha256": "a940fb21b10aad7820b6a746ee8862f6a02e7a04cef515bf8828032872d035a8",
+          "classification": "restates-code-or-types",
+          "concept": "Migration validates structure and identities, not semantic compatibility",
+          "disposition": "delete code restatement; controller/CLI/schema/examples/tests retained",
+          "owners": [
+            ".agents/skills/state-machine-workflow/scripts/migration.ts",
+            ".agents/skills/state-machine-workflow/scripts/migrate.ts"
+          ]
+        },
+        {
+          "sourceLines": [57, 61],
+          "sourceSha256": "dfebd5fb529694f81e3b799cb824807f504c78c113891be900acbd90fb38164e",
+          "classification": "restates-code-or-types",
+          "concept": "Stopped source required, no force bypass, unresolved operations retained",
+          "disposition": "delete code restatement; controller/CLI/schema/examples/tests retained",
+          "owners": [
+            ".agents/skills/state-machine-workflow/scripts/store.ts",
+            ".agents/skills/state-machine-workflow/scripts/machine.ts",
+            ".agents/skills/state-machine-workflow/scripts/schema.ts"
+          ]
+        },
+        {
+          "sourceLines": [63, 63],
+          "sourceSha256": "4d14dc430bbb4b87b2cd9ff80826af203177dd9f0501fcd87f843c73b107f5ee",
+          "classification": "irreducible-judgment",
+          "concept": "Select read-only identity inspection",
+          "disposition": "drop under both preregistered C bundle decisions",
+          "owner": null
+        },
+        {
+          "sourceLines": [65, 67],
+          "sourceSha256": "63aa19b5a94f104caeb0053bee6dd5bd1eb5d9676a00b7162dc2286333132af1",
+          "classification": "restates-code-or-types",
+          "concept": "Migration describe CLI syntax",
+          "disposition": "delete code restatement; controller/CLI/schema/examples/tests retained",
+          "owners": [
+            ".agents/skills/state-machine-workflow/scripts/migration.ts",
+            ".agents/skills/state-machine-workflow/scripts/migrate.ts"
+          ]
+        },
+        {
+          "sourceLines": [69, 72],
+          "sourceSha256": "95a9a37e8ef908982ab3bbda28215f4a41c622a8b789a17dfa5cabcf7ab64d1b",
+          "classification": "restates-code-or-types",
+          "concept": "Describe output identities, state and unknown operations",
+          "disposition": "delete code restatement; controller/CLI/schema/examples/tests retained",
+          "owners": [
+            ".agents/skills/state-machine-workflow/scripts/store.ts",
+            ".agents/skills/state-machine-workflow/scripts/machine.ts",
+            ".agents/skills/state-machine-workflow/scripts/schema.ts"
+          ]
+        },
+        {
+          "sourceLines": [74, 74],
+          "sourceSha256": "b7d9c68b6a2d09e6830e43ee90d02843a750e5e5511e5d073b6a7ff33cdd054a",
+          "classification": "restates-code-or-types",
+          "concept": "Migration plan schema ownership",
+          "disposition": "delete code restatement; controller/CLI/schema/examples/tests retained",
+          "owners": [
+            ".agents/skills/state-machine-workflow/scripts/migration.ts",
+            ".agents/skills/state-machine-workflow/scripts/migrate.ts"
+          ]
+        },
+        {
+          "sourceLines": [76, 83],
+          "sourceSha256": "c5b4e75b7303342ce93a92c4b790a3045053810feba9f445a088910e27d494b6",
+          "classification": "restates-code-or-types",
+          "concept": "Migration plan fields",
+          "disposition": "delete code restatement; controller/CLI/schema/examples/tests retained",
+          "owners": [
+            ".agents/skills/state-machine-workflow/scripts/migration.ts",
+            ".agents/skills/state-machine-workflow/scripts/migrate.ts"
+          ]
+        },
+        {
+          "sourceLines": [85, 87],
+          "sourceSha256": "524d6f0924807051b760e23a2f9279837564865c50e82d97804fdfb85f68e0bf",
+          "classification": "restates-code-or-types",
+          "concept": "Exact source hashes/revision and nonnegative revision schema",
+          "disposition": "delete code restatement; controller/CLI/schema/examples/tests retained",
+          "owners": [
+            ".agents/skills/state-machine-workflow/scripts/schema.ts",
+            ".agents/skills/state-machine-workflow/scripts/machine.ts"
+          ]
+        },
+        {
+          "sourceLines": [85, 87],
+          "sourceSha256": "524d6f0924807051b760e23a2f9279837564865c50e82d97804fdfb85f68e0bf",
+          "classification": "irreducible-judgment",
+          "concept": "Choose recovery artifact ownership",
+          "disposition": "drop under both preregistered C bundle decisions",
+          "owner": null
+        },
+        {
+          "sourceLines": [89, 90],
+          "sourceSha256": "daf534de3f33089c5252cd5d54e4ae4ea38ca551ae3cdecb00be66b701ea9a40",
+          "classification": "irreducible-judgment",
+          "concept": "Inspect compatibility and authorization before migration",
+          "disposition": "drop under both preregistered C bundle decisions",
+          "owner": null
+        },
+        {
+          "sourceLines": [92, 95],
+          "sourceSha256": "a48ffbc6abd8f2e76097c918fcb9c5176f7b6bdec1ca4d89eac5f4dd973453ec",
+          "classification": "restates-code-or-types",
+          "concept": "Migration and inspection commands",
+          "disposition": "delete code restatement; controller/CLI/schema/examples/tests retained",
+          "owners": [
+            ".agents/skills/state-machine-workflow/scripts/migration.ts",
+            ".agents/skills/state-machine-workflow/scripts/migrate.ts"
+          ]
+        },
+        {
+          "sourceLines": [97, 103],
+          "sourceSha256": "3c4a3ecf3bb54733836c2a360f3208165cbaca8ffc9aa64b811de9c21efd996e",
+          "classification": "restates-code-or-types",
+          "concept": "New destination, unchanged source, preserved instance, revision increment and lineage; pinned engine",
+          "disposition": "delete code restatement; controller/CLI/schema/examples/tests retained",
+          "owners": [
+            ".agents/skills/state-machine-workflow/package.json",
+            ".agents/skills/state-machine-workflow/pnpm-lock.yaml"
+          ]
+        },
+        {
+          "sourceLines": [105, 111],
+          "sourceSha256": "5c98d76947153998461279424c479eb07aded3705d905b1d8e97a4f0f321f1f3",
+          "classification": "irreducible-judgment",
+          "concept": "Compare resulting control meaning and select continuation; stores do not synchronize",
+          "disposition": "drop under both preregistered C bundle decisions",
+          "owner": null
+        },
+        {
+          "sourceLines": [105, 111],
+          "sourceSha256": "5c98d76947153998461279424c479eb07aded3705d905b1d8e97a4f0f321f1f3",
+          "classification": "restates-code-or-types",
+          "concept": "Migration preserves outstanding operations and stop flag",
+          "disposition": "delete code restatement; controller/CLI/schema/examples/tests retained",
+          "owners": [
+            ".agents/skills/state-machine-workflow/scripts/migration.ts",
+            ".agents/skills/state-machine-workflow/scripts/migrate.ts"
+          ]
+        }
+      ]
+    }
+  ],
+  "qualification": {
+    "isolatedCopy": "/tmp/dnd-state-machine-audit-pinned",
+    "source": "Tracked standalone-controller files copied byte-for-byte from the authoritative audit checkout; independent platform-local dependency install, no shared node_modules or private store.",
+    "commands": [
+      "pnpm --dir /tmp/dnd-state-machine-audit-pinned install --frozen-lockfile --ignore-workspace",
+      "pnpm --dir /tmp/dnd-state-machine-audit-pinned check"
+    ],
+    "result": "Pinned TypeScript 5.9.3 typecheck passed; 12 existing controller/CLI/watch/migration tests passed, zero failed, 15.906 s test duration.",
+    "dependencies": {
+      "xstate": "5.33.3",
+      "zod": "4.6.7",
+      "node": "24.20.0",
+      "pnpm": "10.29.3"
+    },
+    "gate": "Existing standalone package check retained; no new workspace CI stage.",
+    "controls": "Actual spawned CLI processes reject stale writers, failed-check acceptance, unknown-operation advancement, bad receipt hashes, corrupt state, runtime mismatch, stale migration plans, active source and existing destination. Tests assert unchanged source and preserved state/operations.",
+    "limits": "No external provider, real operation, private persisted task, browser rendering, SSH/container reachability or controller-wide automatic quota enforcement tested."
+  },
+  "retention": "Both fixed bundle rules select C. Local SKILL.md and UI activation metadata are deleted; code, schemas, examples, tests, license and graph tooling remain. No global agent-call ordering or automatic detection of conversation stop/limits is claimed.",
+  "config": "agents/openai.yaml removed with the inactive skill; original common-configuration role remains disclosed in source-format-supplement.json.",
+  "checkedInputs": [
+    {
+      "path": ".agents/skills/state-machine-workflow/examples/accept.json",
+      "sha256": "d294ef711b1c313ab3a924ff6335aa2586d9b33e3a6417f854cfd7299965b741"
+    },
+    {
+      "path": ".agents/skills/state-machine-workflow/examples/check-fail.json",
+      "sha256": "978d96702dcb5bfd8c6f35c4ce60e6d84016258b83439d06dd7de208fe02ef55"
+    },
+    {
+      "path": ".agents/skills/state-machine-workflow/examples/check-pass.json",
+      "sha256": "850022aed9d5ff11d57a6968174f5a7f36a6bec057e288a462f1046c879cb71b"
+    },
+    {
+      "path": ".agents/skills/state-machine-workflow/examples/recheck.json",
+      "sha256": "3caca0a9b90f24b5c749603d1dd3d53018a8eca3f410ee21082280ebfe7e2a7f"
+    },
+    {
+      "path": ".agents/skills/state-machine-workflow/examples/review.json",
+      "sha256": "a0f4856b173dac2711e615925cc48b24838f34c3bf9c4021278b5acc3acb7028"
+    },
+    {
+      "path": ".agents/skills/state-machine-workflow/package.json",
+      "sha256": "7b021e405d47b9339852c53d17d2b273bdccb7f4eeda157173ce34db24f1d0e4"
+    },
+    {
+      "path": ".agents/skills/state-machine-workflow/pnpm-lock.yaml",
+      "sha256": "0f4ca7dc1aa253d775db6a9eaffd4e4aa3f741606348fddebd2332989d040b82"
+    },
+    {
+      "path": ".agents/skills/state-machine-workflow/run.mjs",
+      "sha256": "bb2a0df4ad624523ae2d919e22c09f29702d54c0a7e2d3901061f3d179c87753"
+    },
+    {
+      "path": ".agents/skills/state-machine-workflow/scripts/cli.ts",
+      "sha256": "a4283c426b374ea074fe2dec37d7af0507f9701c13d1534e33e13f25dc13b6af"
+    },
+    {
+      "path": ".agents/skills/state-machine-workflow/scripts/machine.ts",
+      "sha256": "cfa725d2c00db36105c090ce7176dd0ab60fba65449749d34d5751c2bc111792"
+    },
+    {
+      "path": ".agents/skills/state-machine-workflow/scripts/migrate.ts",
+      "sha256": "33b24213bc9924289affe8bc95a80956bfbdf7fae032324a69d3e70e5de7774b"
+    },
+    {
+      "path": ".agents/skills/state-machine-workflow/scripts/migration.ts",
+      "sha256": "f1f23d36aecd65d83ff440260bc3506b689db9618770d0122fd99542b3e33f22"
+    },
+    {
+      "path": ".agents/skills/state-machine-workflow/scripts/schema.ts",
+      "sha256": "9c1da62dd1ec0b837857b2f4b564fe2686249328ed1bea06d537ef35edefaa00"
+    },
+    {
+      "path": ".agents/skills/state-machine-workflow/scripts/store.ts",
+      "sha256": "24da0d7bf7b2da1e0f8bbf094aad13e47b12013c73c81e2c227c40fa2c8459f4"
+    },
+    {
+      "path": ".agents/skills/state-machine-workflow/scripts/viewer.ts",
+      "sha256": "5bc23872f7c446f2b77546506f67d51a060bd6d2e58d76f82c64f6633bcb5b1b"
+    },
+    {
+      "path": ".agents/skills/state-machine-workflow/scripts/watch.ts",
+      "sha256": "40fc7b3ac92bab3457b9a3189ed3823c02f64520af8c36a4fb4f3db7913b2d98"
+    },
+    {
+      "path": ".agents/skills/state-machine-workflow/test/migration.test.ts",
+      "sha256": "eeda649dbfff3f5b521952b81f7021f0302d918d3058ca3fac7a48a4c89bd2af"
+    },
+    {
+      "path": ".agents/skills/state-machine-workflow/test/task-machine-watch.test.ts",
+      "sha256": "1f3a903884745b928fccc9bd6d4b50c6e1009c55de1cd9b4785d7c88ccf77ff8"
+    },
+    {
+      "path": ".agents/skills/state-machine-workflow/test/task-machine.test.ts",
+      "sha256": "0a96e193cfa8ec8c0d99b5a138d0683180ee5524d1603fe23011abd5ca37edf3"
+    },
+    {
+      "path": ".agents/skills/state-machine-workflow/tsconfig.json",
+      "sha256": "38ef4851e46724e0508ac9a0eb13faca6a7210ef50c48e262658c8b698febd8a"
+    }
+  ],
+  "scopedControllerQualification": {
+    "command": "pnpm --dir /tmp/dnd-state-machine-audit-pinned check",
+    "wrapper": "public broad-workspace lock with resource owner",
+    "result": "Pinned TypeScript 5.9.3 passed; all 12 tests passed; 12779.919998 ms Node test duration.",
+    "inputCopy": "Updated CLI, test and package metadata copied into the existing isolated install; pinned platform-local dependencies reused.",
+    "negativeControl": "Removing canonical database from the real spawned CLI response fails the existing forward CLI test; exact bytes restored.",
+    "limits": [
+      "The runtime fingerprint includes CLI bytes. Existing stores require the existing explicit migration operation; no private store was opened or migrated.",
+      "A successful local receipt-byte check cannot establish provider authority, actual dispatch, or user consent.",
+      "No new root CI stage or remote-control subsystem was added."
+    ],
+    "currentOwnerSha256": [
+      {
+        "path": ".agents/skills/state-machine-workflow/scripts/cli.ts",
+        "sha256": "5d8c8c4846fc1fd59eae1729ed9b97cd34f02e78ed9676be09e72bbdc5b96640"
+      },
+      {
+        "path": ".agents/skills/state-machine-workflow/scripts/store.ts",
+        "sha256": "24da0d7bf7b2da1e0f8bbf094aad13e47b12013c73c81e2c227c40fa2c8459f4"
+      },
+      {
+        "path": ".agents/skills/state-machine-workflow/test/task-machine.test.ts",
+        "sha256": "6f2eb57b76ee838fd8f79bf927cad7e5518e359fdddef2617663c5aa7ea80b06"
+      }
+    ]
+  }
+}

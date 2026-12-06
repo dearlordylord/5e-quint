@@ -1,0 +1,41 @@
+{
+  "runs": [
+    {
+      "name": "positive",
+      "command": ["pnpm", "unit-profile-coverage:check"],
+      "pid": 1663335,
+      "exitCode": 0,
+      "wallSeconds": 47.662108605960384,
+      "outputSha256": "34f0cb5b61fca4d807ddc4fa2fa612ea8b88dc62a3ae497266bed6c50740caac",
+      "tail": "\n> @ unit-profile-coverage:check /tmp/dnd-instruction-audit-pr\n> node scripts/unit-profile-coverage-check.cjs --self-test && node scripts/unit-profile-coverage-check.cjs\n\nUnit profile coverage self-test OK.\nUnit profile coverage OK: 498 Units, 302 profiles.\n"
+    },
+    {
+      "name": "off-by-one",
+      "command": ["pnpm", "unit-profile-coverage:check:self-test"],
+      "pid": 1666416,
+      "exitCode": 1,
+      "wallSeconds": 1.008344979956746,
+      "outputSha256": "d2ffa02757252c30d0a9d417401887f9ee48dbaab0b835ef3221545adb693db7",
+      "tail": "\n> @ unit-profile-coverage:check:self-test /tmp/dnd-instruction-audit-pr\n> node scripts/unit-profile-coverage-check.cjs --self-test\n\n/tmp/dnd-instruction-audit-pr/scripts/unit-profile-coverage-io.cjs:5\n  throw new Error(message);\n  ^\n\nError: Self-test failed: expected missing class spell access to fail with \"lacks a source-backed class access level\".\n    at fail (/tmp/dnd-instruction-audit-pr/scripts/unit-profile-coverage-io.cjs:5:9)\n    at expectSelfTestError (/tmp/dnd-instruction-audit-pr/scripts/unit-profile-coverage-self-test.cjs:1531:3)\n    at assertMiningAuditClassAccess (/tmp/dnd-instruction-audit-pr/scripts/unit-profile-coverage-self-test.cjs:1829:3)\n    at runSelfTest (/tmp/dnd-instruction-audit-pr/scripts/unit-profile-coverage-self-test.cjs:1863:3)\n    at Object.<anonymous> (/tmp/dnd-instruction-audit-pr/scripts/unit-profile-coverage-check.cjs:624:15)\n    at Module._compile (node:internal/modules/cjs/loader:1929:14)\n    at Object..js (node:internal/modules/cjs/loader:2060:10)\n    at Module.load (node:internal/modules/cjs/loader:1651:32)\n    at Module._load (node:internal/modules/cjs/loader:1443:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n\nNode.js v24.20.0\n\u2009ELIFECYCLE\u2009 Command failed with exit code 1.\n"
+    }
+  ],
+  "canonicalOwner": "scripts/srd-unit-inventory.cjs",
+  "consumers": [
+    "scripts/level1-full-support-report.cjs",
+    "scripts/srd-unit-inventory.cjs"
+  ],
+  "moduleIdentity": "Existing report export is the exact same function object as canonical inventory export.",
+  "checkedInputs": {
+    "scripts/srd-unit-inventory.cjs": "7e185f8e90a1a25e0bb1caa22a3e82417c3b67cab8235dcbf0f3f3d119abed69",
+    "scripts/level1-full-support-report.cjs": "b7f25c65369d7db7621da131000db1776e936e6c9182e59603fd90be45ba1a18"
+  },
+  "unchangedStructuredReports": {
+    "plans/unit-profile-coverage/unit-matrix.json": "c914f9e552b031bc67db66f142781fbca1ad3cf8f693d1cbb5c7b7cbedf8772e",
+    "plans/unit-profile-coverage/srd-unit-inventory.json": "66b3562aad9b24c708d0ce16ff4cc4ff8a3966d78c8d336e84fb645d750c3ce4",
+    "plans/unit-profile-coverage/level1-full-support.json": "261515b9f80a9a9c4b96a604f5697ff280a845ff275dc517bc6722b3d50ee5fa",
+    "plans/unit-profile-coverage/level1-2-full-support.json": "1270e46be4be856c5c248686b4a3fa277e72dd1734ab8e4cd9c98414d3c9f007",
+    "plans/unit-profile-coverage/level1-3-full-support.json": "74af5caa402c56851a608a8d3aeb52dc873c6556e820d8e745a2f96b3d684db5"
+  },
+  "previousAttempt": "Positive checker passed and mutation was rejected, but recording assertion expected a later golden-band error; actual earlier mining-audit assertion aborted receipt writing. Owner restored exactly. Repeat corrects only harness expectation, not production code or acceptance gate.",
+  "scope": "Existing public checker and its existing golden level-band controls; no new mandatory test/stage. Off-by-one mutation of canonical algorithm rejected and exact source restored. No claim the old duplicated implementation escaped all existing gates."
+}

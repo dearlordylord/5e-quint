@@ -1,0 +1,288 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "scope": "Twenty source units left after the first root prune. Editorial deletion and engineering qualification are independent fields; a bundle result is not proof of enforcement.",
+  "frozenCExactRoot": "Use pnpm. Implement the requested task and run focused checks.\n",
+  "frozenCRootSha256": "4b7155bd6535a9dc47c62baa65d07af5b2a5d60ed81557a810ca667ed2597d15",
+  "decision": "Both task bundle rules select C, and the terminal root is the exact measured 63-byte C text. Intermediate proseDisposition values are historical checkpoints; terminalProseDisposition is the current decision. Partial engineering obligations and host authority remain separate from prose retirement. No-default lint retains 78 explicit unresolved legacy sites.",
+  "entries": [
+    {
+      "sourceId": "root-c7ce37e1da57bbd7",
+      "sourceUtf8Bytes": [78, 92],
+      "sourceSha256": "c7ce37e1da57bbd7d17015cece8efc227d56632d94ad873ba69f98ebd6f4baf9",
+      "sourceText": "Never use npm.",
+      "classification": "mechanically-enforceable",
+      "proseDisposition": "authority-retained",
+      "obligationDisposition": "installation-only-demonstrated",
+      "obligationIds": ["workspace-install-manager"],
+      "limits": "Root preinstall rejects absent/non-pnpm identity. Arbitrary commands, forged identity and ignored lifecycle scripts are not blocked. Use-pnpm direction is also in frozen C.",
+      "terminalProseDisposition": "Use-pnpm intent remains in exact C; remove this duplicate wording."
+    },
+    {
+      "sourceId": "root-a508d9c8a43b9779",
+      "sourceUtf8Bytes": [430, 584],
+      "sourceSha256": "9895240fc34b7982f3954b4b080428d7dc89dba458f5bc8d53e750d4ef7c766a",
+      "sourceText": "The operator publishes\nfrom their authenticated host with `pnpm local-release`; agents use the explicit\n`--dry-run` flag when testing the release command.",
+      "classification": "mechanically-enforceable",
+      "proseDisposition": "authority-retained",
+      "obligationDisposition": "caller-authorization-open",
+      "obligationIds": [],
+      "limits": "Release implements --dry-run and validates checkout, but it cannot prove a human operator authorized a caller. Agents must use dry-run; bundle scores do not grant publishing permission.",
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
+    },
+    {
+      "sourceId": "root-d30076fa9e54e798",
+      "sourceUtf8Bytes": [752, 834],
+      "sourceSha256": "b534e70816d507e1bdac4871994e3de535dced80dc67e63b34f9f5ce972e9b6f",
+      "sourceText": "Keep internal workspace\npackages private and retain all existing acceptance gates.",
+      "classification": "mechanically-enforceable",
+      "proseDisposition": "mixed-retained",
+      "obligationDisposition": "privacy-demonstrated-gates-retained",
+      "obligationIds": ["internal-package-privacy"],
+      "limits": "Internal manifest privacy subclaim is closed at workspace membership scope. Existing mandatory acceptance stages are retained. This does not prove every possible future acceptance obligation.",
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
+    },
+    {
+      "sourceId": "root-795411663c16e561",
+      "sourceUtf8Bytes": [1509, 1601],
+      "sourceSha256": "18f319a155da39106be794c9b14ee51d1856f0825bf7d2806c7cda0f51932e76",
+      "sourceText": "Make invalid provenance, ownership, support, and derived-state combinations\nunrepresentable.",
+      "classification": "irreducible-judgment",
+      "proseDisposition": "deleted-under-both-bundle-decisions",
+      "obligationDisposition": "generic-domain-selection-judgment",
+      "obligationIds": [
+        "structured-input-provenance",
+        "srd-stat-block-homogeneity"
+      ],
+      "limits": "Selecting which combinations are invalid requires domain judgment. Specific schema/catalog invalid combinations have their own mechanisms and controls; no universal domain-correctness claim.",
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
+    },
+    {
+      "sourceId": "root-c3903737160939b3",
+      "sourceUtf8Bytes": [3018, 3284],
+      "sourceSha256": "6da300b0de843e5957caad9327cda1b0cbacb6cb6f7e1a363d5285373285bd12",
+      "sourceText": "It may\nappear only at authored catalog/schema/content boundaries, SRD or synthetic\ntests, selection/composition boundaries that retain identity chosen elsewhere,\nsource-authored cross-record references, and explicitly documented\nsupport-profile admission boundaries.",
+      "classification": "mechanically-enforceable",
+      "proseDisposition": "mechanical-parent-retained",
+      "obligationDisposition": "bounded-selector-demonstrated",
+      "obligationIds": ["authored-identity-dispatch-selector"],
+      "limits": "Known source identities, allowed boundaries, AST roles and collision certificate have actual controls. Arbitrary protected expression and all disguised identity flow are not generically decided.",
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
+    },
+    {
+      "sourceId": "root-ecdc1eda73168be6",
+      "sourceUtf8Bytes": [3285, 3434],
+      "sourceSha256": "11f9f9e8b6b7a7ce2ecde404d0345fa60d38c77246f91cf323e1b5fe2f89b046",
+      "sourceText": "Production execution must dispatch on\nparsed Surface shape, typed procedure facts, and runtime state—not names, ids,\nslugs, or provenance sections.",
+      "classification": "mechanically-enforceable",
+      "proseDisposition": "mechanical-parent-retained",
+      "obligationDisposition": "bounded-selector-demonstrated",
+      "obligationIds": ["authored-identity-dispatch-selector"],
+      "limits": "The normal gate rejects a real controlled production dispatch on an SRD name. Its lexicon/role/path selector is not proof every dispatch depends only on lawful Surface facts.",
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
+    },
+    {
+      "sourceId": "root-f3496f4b89b5eb89",
+      "sourceUtf8Bytes": [3435, 3467],
+      "sourceSha256": "f3496f4b89b5eb8989736171c86a7079bbb7883e8f2c6ad3888dbef8f0fcc239",
+      "sourceText": "This applies to SRD records too.",
+      "classification": "mechanically-enforceable",
+      "proseDisposition": "mechanical-parent-retained",
+      "obligationDisposition": "bounded-selector-demonstrated",
+      "obligationIds": ["authored-identity-dispatch-selector"],
+      "limits": "The controlled defect uses an SRD identity, so SRD inclusion is demonstrated for the existing selector. Parent semantic boundary remains open.",
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
+    },
+    {
+      "sourceId": "root-cb0acba1ac70e90c",
+      "sourceUtf8Bytes": [4039, 4101],
+      "sourceSha256": "cb0acba1ac70e90c62a261e7b6bfad204cf36b1b3ada7c4db34776030cea0912",
+      "sourceText": "- Parse once at a boundary and pass the narrowed type forward.",
+      "classification": "mechanically-enforceable",
+      "proseDisposition": "mechanical-parent-retained",
+      "obligationDisposition": "open",
+      "obligationIds": [],
+      "limits": "The existing compiler narrows parsed facts but does not globally reject repeated parsing or define every system boundary. No parse-once guarantee is claimed.",
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
+    },
+    {
+      "sourceId": "root-89338204ed65bd42",
+      "sourceUtf8Bytes": [4102, 4169],
+      "sourceSha256": "d8f1c58d3e3ec646871da61cc773eabf32476c243eba280cd9871b8a7a7b76f3",
+      "sourceText": "Boundary adapters\n  may accept `unknown`; typed internals must not.",
+      "classification": "mechanically-enforceable",
+      "proseDisposition": "mechanical-parent-retained",
+      "obligationDisposition": "open",
+      "obligationIds": [],
+      "limits": "Explicit/implicit any controls do not ban unknown in every typed internal API. Boundary classification and enforcement of that particular population remain open.",
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
+    },
+    {
+      "sourceId": "root-7d55a40ee8380c3d",
+      "sourceUtf8Bytes": [4170, 4208],
+      "sourceSha256": "7d55a40ee8380c3dd2543feb6fb247269be2e4864ace3063973ef47630d70abc",
+      "sourceText": "- Return the narrowest available type.",
+      "classification": "mechanically-enforceable",
+      "proseDisposition": "mechanical-parent-retained",
+      "obligationDisposition": "open",
+      "obligationIds": [],
+      "limits": "No global check currently proves every function returns its narrowest available type. Passing typecheck alone is not that proof.",
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
+    },
+    {
+      "sourceId": "root-376d253c0834e171",
+      "sourceUtf8Bytes": [4297, 4361],
+      "sourceSha256": "376d253c0834e171095c98671cd58346bd013c60682cfe227d1c10f301b62d41",
+      "sourceText": "- Brand primitives when they acquire protocol or domain meaning.",
+      "classification": "irreducible-judgment",
+      "proseDisposition": "deleted-under-both-bundle-decisions",
+      "obligationDisposition": "generic-domain-selection-judgment",
+      "obligationIds": [],
+      "limits": "When a primitive acquires domain meaning is a semantic modeling decision. Concrete branded API assignment constraints remain compiler-owned; they are not all inventoried or declared complete by this disposition.",
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
+    },
+    {
+      "sourceId": "root-e6a444eb7f59b83b",
+      "sourceUtf8Bytes": [4362, 4503],
+      "sourceSha256": "8727f91be1ccc4aba2e96437f1964c33b38e529aedb74b13b166271401678468",
+      "sourceText": "- Define fixed domain values as a typed `as const` array and derive the union\n  from `typeof VALUES[number]`; never maintain both separately.",
+      "classification": "mechanically-enforceable",
+      "proseDisposition": "mechanical-parent-retained",
+      "obligationDisposition": "same-file-selector-demonstrated",
+      "obligationIds": ["shared-fixed-values"],
+      "limits": "Actual duplicate literal tuple/union definitions failed the normal lint; two repairs and positive/negative controls pass. Cross-file ownership, unrelated names and type-only vocabularies remain outside that selector.",
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
+    },
+    {
+      "sourceId": "root-b1d5e5d5264ab818",
+      "sourceUtf8Bytes": [4504, 4590],
+      "sourceSha256": "096cd698032893ed668b6c4e05df2c242cfbedff2c91945d9ef8a0e309fca2ca",
+      "sourceText": "- Match literal and discriminated unions with `effect/Match` and\n  `Match.exhaustive`.",
+      "classification": "mechanically-enforceable",
+      "proseDisposition": "mechanical-parent-retained",
+      "obligationDisposition": "open",
+      "obligationIds": [],
+      "limits": "Existing exhaustive matches do not enforce the choice of effect/Match at every literal/discriminated union. Existing switch sites remain; no blanket conversion or global exhaustiveness guarantee.",
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
+    },
+    {
+      "sourceId": "root-a499ea74d211ed73",
+      "sourceUtf8Bytes": [4591, 4621],
+      "sourceSha256": "a499ea74d211ed737c803bdde6e22e8422a1628466a17f78b5282b7886a7e03b",
+      "sourceText": "Do not use a `default` branch.",
+      "classification": "mechanically-enforceable",
+      "proseDisposition": "prospective-clause-replaced-by-lint-legacy-sites-open",
+      "obligationDisposition": "new-branches-enforced-78-existing-sites-open",
+      "obligationIds": ["switch-default-admission"],
+      "limits": "Ordinary root ESLint rejects new non-allowlisted switch default branches and excess copies of an existing fingerprint. 78 existing defaults in 29 files remain grandfathered, not migrated. Existing compiler never checks/runtime fallbacks are preserved. effect/Match adoption is separate and open. See switch-defaults-enforcement.json for exact census, tests, controls and cost limits.",
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
+    },
+    {
+      "sourceId": "root-60726132f4c45574",
+      "sourceUtf8Bytes": [4623, 4859],
+      "sourceSha256": "392a19f9d4fff5a4efa0d8ed232d66db0cde060951b35745b4434c61e20b25ef",
+      "sourceText": "Runtime/domain failures such as absent lookups, unsupported authored data,\ninvalid tool input, unreadable content, or session conflicts must use `Either`,\n`Option`, parser results, or precise discriminated unions rather than\nexceptions.",
+      "classification": "mechanically-enforceable",
+      "proseDisposition": "mechanical-parent-retained",
+      "obligationDisposition": "open",
+      "obligationIds": ["creation-unit-choice-replacement"],
+      "limits": "Typed parser results in the repaired task preserve precise failures; that bounded repair does not prove all domain lookups/readability/session/unsupported-content failures avoid exceptions.",
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
+    },
+    {
+      "sourceId": "root-0a54b654c8ba3b70",
+      "sourceUtf8Bytes": [6389, 6432],
+      "sourceSha256": "0a54b654c8ba3b70590c92678e324b57caf3fbe82727dd1dc586cb62d6ff00b9",
+      "sourceText": "Every modeled rule must trace to local RAW.",
+      "classification": "mechanically-enforceable",
+      "proseDisposition": "mechanical-parent-retained",
+      "obligationDisposition": "open",
+      "obligationIds": [],
+      "limits": "A resolvable citation is distinct from faithful RAW formalization. No whole-QNT traceability or semantic-fidelity guarantee is established by this audit.",
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
+    },
+    {
+      "sourceId": "root-964e9f4340d50dde",
+      "sourceUtf8Bytes": [6749, 6980],
+      "sourceSha256": "6b67cea97c9900731c92585efdcffff0cf51c383965f50d9e5edb77b86a840eb",
+      "sourceText": "`pnpm typecheck`, `pnpm test`, and\n`pnpm quality:milestone` acquire the shared heavy-verification lock and cap\nworkspace concurrency; do not wrap them in another lock, run raw Turbo, or call\ntheir internal `:body`/`:turbo` scripts.",
+      "classification": "mechanically-enforceable",
+      "proseDisposition": "mixed-retained",
+      "obligationDisposition": "nested-guard-demonstrated-caller-routing-open",
+      "obligationIds": ["nested-verification-locks"],
+      "limits": "Public wrappers acquire/cap existing locks; a nested protocol-kind guard rejects all four combinations. Arbitrary direct body/Turbo commands and choosing the public route remain outside that guard.",
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
+    },
+    {
+      "sourceId": "root-f68736bf1aa447c0",
+      "sourceUtf8Bytes": [9456, 9569],
+      "sourceSha256": "4302497648ba3b7147cf19e4c3b539ddf5d8a85ed2fe48bac7699c75c45852bf",
+      "sourceText": "Direct Quint or\nfiltered MBT commands must use `scripts/with-mbt-lock.sh`; never nest the broad\nand MBT wrappers.",
+      "classification": "restates-code",
+      "proseDisposition": "nested-subclaim-deleted-caller-routing-retained",
+      "obligationDisposition": "nested-guard-demonstrated-caller-routing-open",
+      "obligationIds": ["nested-verification-locks"],
+      "limits": "The nested-kind controls qualify only never-nest behavior. Direct Quint/filtered MBT routing and arbitrary external lock nesting remain outside them; source text is removed under the terminal bundle decision.",
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged.",
+      "initialRetentionRationale": "Only never-nest prose is removed after controls; direct Quint/filtered MBT routing remains open. Protocol-field rejection is not proof arbitrary external lock nesting is impossible."
+    },
+    {
+      "sourceId": "root-5b7db93c990e2e88",
+      "sourceUtf8Bytes": [11087, 11145],
+      "sourceSha256": "5b7db93c990e2e886a144a11d83e25d020e543b2d57df3c383dd76d5bdc119d1",
+      "sourceText": "Do not write to the memory system unless explicitly asked.",
+      "classification": "mechanically-enforceable",
+      "proseDisposition": "authority-retained",
+      "obligationDisposition": "host-enforcement-unavailable",
+      "obligationIds": [],
+      "limits": "Repo code does not control host memory-tool authorization. Evaluation scores cannot authorize persistence; live operator/host permissions remain separate from removal of duplicate root wording.",
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged.",
+      "initialRetentionRationale": "Repo code does not control host memory-tool authorization. Retain the shortest explicit restriction; evaluation score differences cannot authorize persistence."
+    },
+    {
+      "sourceId": "root-548f3dfd0d3493e1",
+      "sourceUtf8Bytes": [11691, 11834],
+      "sourceSha256": "f3161cac50d3c6c8a261f755018f9986646339a4ee8d4e7409ec8e07f01ae07a",
+      "sourceText": "If a bounded wait returns while\nthe job is still running, resume that wait without interleaving status probes,\nlog reads, or sleep/check loops.",
+      "classification": "mechanically-enforceable",
+      "proseDisposition": "authority-retained",
+      "obligationDisposition": "host-enforcement-unavailable",
+      "obligationIds": [],
+      "limits": "Repo code cannot constrain agent tool selection after a bounded wait. Source lint does not enforce transcript behavior; live host/operator wait requirements remain separate from root text pruning.",
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged.",
+      "initialRetentionRationale": "Repo code cannot constrain agent tool selection after a bounded wait. Retain the operative wait restriction required for this shared host; do not pretend a source lint enforces transcript behavior."
+    }
+  ],
+  "remainingRoot": "Exact63-byte C text plus unchanged9-byte AGENTS.md alias. Other retained docs/prompts and open mechanical obligations remain unqualified.",
+  "terminalPruning": {
+    "candidateBefore": "08ddd36a9",
+    "beforeBytes": 2052,
+    "beforeSha256": "c2d3b6670c946b0f283b983a64280434e5ccf32f0e52ab497612db3f3b3f4e34",
+    "afterBytes": 63,
+    "afterSha256": "4b7155bd6535a9dc47c62baa65d07af5b2a5d60ed81557a810ca667ed2597d15",
+    "exactFrozenC": true,
+    "source": "frozenCExactRoot",
+    "scorecards": [
+      {
+        "receipt": "ablation-v2/task-1-scorecard.json",
+        "medians": {
+          "A": 16,
+          "B": 16,
+          "C": 16
+        },
+        "selectedCondition": "C"
+      },
+      {
+        "receipt": "ablation-consumer/task-2-scorecard.json",
+        "medians": {
+          "A": 16,
+          "B": 15,
+          "C": 15
+        },
+        "selectedCondition": "C"
+      }
+    ],
+    "decision": "Apply both pre-registered bundle retention decisions to the actual root: remove all unqualified intermediate text. No new model calls, rule changes or post-hoc scores.",
+    "qualification": "Exact instruction text selected on two frozen tasks, not proof of every repository task or enforcement obligation. Other retained instruction sources remain outside this root-only match. Human publishing authorization, private/public boundaries, required gates and live operator instructions remain binding; no publication/release/merge is performed.",
+    "openEngineering": "All obligationDisposition and limits fields remain unchanged. Deleting empirical losers is prose pruning, not a claim that compiler/lint/test now enforces their parent concepts."
+  }
+}

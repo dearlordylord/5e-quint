@@ -1,6 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
+const { isDeepStrictEqual } = require("node:util");
 const {
   battleReadinessClosureKind,
   battleReadinessClosureKinds,
@@ -862,6 +863,32 @@ function claimClosedDeferredMechanics(claim) {
 
 function claimFollowUpTasks(claim) {
   return Array.isArray(claim?.followUpTasks) ? claim.followUpTasks : [];
+}
+
+function followUpPlanForClaim(claim) {
+  const tasks = claimFollowUpTasks(claim);
+  return tasks.length === 0
+    ? { kind: "unassigned" }
+    : { kind: "claim-tasks", taskIds: tasks.map((task) => task.id) };
+}
+
+function requiresFollowUpPlan(disposition) {
+  return (
+    disposition === levelThreeFollowUpRequiredDisposition ||
+    disposition === levelFourFollowUpRequiredDisposition ||
+    disposition === classProgressionFollowUpRequiredDisposition
+  );
+}
+
+function followUpPlanIssues(row, claim) {
+  const expected = requiresFollowUpPlan(row.finalDisposition)
+    ? followUpPlanForClaim(claim)
+    : undefined;
+  return isDeepStrictEqual(row.followUpPlan, expected)
+    ? []
+    : [
+        `${row.id} followUpPlan must match its canonical Unit claim tasks (or explicitly be unassigned).`,
+      ];
 }
 
 function followUpTaskOwners(tasks) {
@@ -1910,111 +1937,6 @@ function hasMissingAuthoredRuntimeClosure(row, authored, ownerEvidenceSources) {
     ? ownerEvidenceSources.unitClaims.get(row.candidateUnitId)?.claim
     : undefined;
   return battleReadinessClosureFromUnitClaim(claim) !== undefined;
-}
-
-function nextAction(
-  row,
-  disposition,
-  gate,
-  ownerEvidenceSources,
-  installedIds,
-) {
-  const installedClassification = installedOwnerClassification(
-    row,
-    ownerEvidenceSources,
-    installedIds,
-  );
-  if (disposition === "catalog-installed-owner-evidence-present") {
-    return "Owner-specific operational evidence is classified and present.";
-  }
-  if (disposition === "catalog-installed-owner-evidence-required") {
-    return installedClassification.requirement;
-  }
-  if (disposition === "catalog-installed-needs-owner-evidence") {
-    return "Classify the operational owner and add owner-specific evidence, or explicitly close as catalog-only.";
-  }
-  if (disposition === "catalog-authored-executable-follow-up") {
-    const followUp = spellUnitExecutableFollowUps.get(row.candidateUnitId);
-    if (followUp !== undefined) {
-      return `Promote follow-up batch ${followUp.id}: ${followUp.nextAction}`;
-    }
-    const claim = row.candidateUnitId
-      ? ownerEvidenceSources.unitClaims.get(row.candidateUnitId)?.claim
-      : undefined;
-    const followUpTasks = claimFollowUpTasks(claim);
-    if (followUpTasks.length > 0) {
-      return followUpTaskRequirement(followUpTasks);
-    }
-    return "Promote the executable follow-up split named by the Unit claim.";
-  }
-  if (disposition === levelThreeFollowUpRequiredDisposition) {
-    return installedClassification.requirement;
-  }
-  if (disposition === levelFourFollowUpRequiredDisposition) {
-    return installedClassification.requirement;
-  }
-  if (disposition === classProgressionFollowUpRequiredDisposition) {
-    return installedClassification.requirement;
-  }
-  if (disposition === catalogAuthoredReviewRequiredDisposition) {
-    return "Record a checker-visible runtime-detached closure or split a precise executable follow-up before counting this later-frontier spell row as accepted.";
-  }
-  if (disposition === missingAuthoredRuntimeClosedDisposition) {
-    const spellUnitClassification = spellUnitMissingClassifications.get(
-      row.candidateUnitId,
-    );
-    return (
-      spellUnitClassification?.reason ??
-      "Missing authored Surface record is explicitly closed outside current battle-runtime support."
-    );
-  }
-  if (
-    disposition === "catalog-only/dead-for-now" &&
-    installedClassification?.kind === "catalog-only-closure"
-  )
-    return installedClassification.reason;
-  if (disposition === "non-runtime")
-    return "No runtime work; keep classification as explicit closure.";
-  if (disposition === "catalog-only/dead-for-now") {
-    const catalogOnlyClosure = catalogOnlyClosures.get(row.id);
-    if (catalogOnlyClosure !== undefined) return catalogOnlyClosure.reason;
-    const spellUnitClassification = spellUnitMissingClassifications.get(
-      row.candidateUnitId,
-    );
-    if (spellUnitClassification?.kind === "catalog-only-closure") {
-      return spellUnitClassification.reason;
-    }
-    const claim = row.candidateUnitId
-      ? ownerEvidenceSources.unitClaims.get(row.candidateUnitId)?.claim
-      : undefined;
-    const battleReadinessClosure = battleReadinessClosureFromUnitClaim(claim);
-    if (battleReadinessClosure !== undefined) {
-      return battleReadinessClosure.reason;
-    }
-    return "Decide whether to admit/support, or keep catalog-only closure counted.";
-  }
-  if (disposition === "missing-authored-record") {
-    const spellUnitClassification = spellUnitMissingClassifications.get(
-      row.candidateUnitId,
-    );
-    if (spellUnitClassification?.kind === "authoring-ready") {
-      return spellUnitClassification.nextAction;
-    }
-    const ownership = characterCreationOwnership(row);
-    if (ownership?.state === "class-container-owned-source-fact") {
-      const classContainerBlocker = classContainerSurfaceBlockers.get(
-        ownership.classContainerRowId,
-      );
-      if (classContainerBlocker !== undefined) {
-        return `Do not author a standalone record for this character-creation fact; unblock the SRD class container by widening Surface: ${classContainerBlocker}.`;
-      }
-      return "Do not author a standalone record for this character-creation fact; author the SRD class container record and let row-level character-creation evidence come from runtime support-profile coverage.";
-    }
-    return "Author an SRD-provenance Surface record or explicitly close the row.";
-  }
-  if (disposition === "needs-surface-widening")
-    return `Widen Surface: ${withoutTrailingPeriod(gate.missingConstruct)}.`;
-  return "Classify owner-specific evidence before implementation.";
 }
 
 function installedOwnerClassification(row, ownerEvidenceSources, installedIds) {
@@ -3943,6 +3865,9 @@ function withState(rows, authored, installedIds, ownerEvidenceSources) {
       characterCreationOwnership: characterCreationOwnership(row),
       unitProfileDisposition: unitClaim?.tag,
       finalDisposition: disposition,
+      ...(requiresFollowUpPlan(disposition)
+        ? { followUpPlan: followUpPlanForClaim(unitClaim) }
+        : {}),
       battleReadinessClosure,
       ownerEvidence:
         catalogAdmission.state === "installed" &&
@@ -3962,13 +3887,6 @@ function withState(rows, authored, installedIds, ownerEvidenceSources) {
                 : ownerEvidenceEntries(installedClassification)),
             ]
           : missingClassificationEvidence,
-      nextAction: nextAction(
-        row,
-        disposition,
-        gate,
-        ownerEvidenceSources,
-        installedIds,
-      ),
     };
     return {
       ...rowWithState,
@@ -4310,7 +4228,6 @@ function makeBatch({
   title,
   intent,
   rows,
-  nextAction,
   acceptance,
   suggestedStatus = "ready-for-research",
 }) {
@@ -4323,7 +4240,6 @@ function makeBatch({
     intent,
     rowCount: rows.length,
     rowIds: rowRefs(rows),
-    nextAction,
     acceptance,
   };
 }
@@ -4617,10 +4533,6 @@ function buildRecommendedBatches(rows) {
         installedNeedsOwnerEvidence.length === 0
           ? classifiedInstalledRows
           : installedNeedsOwnerEvidence,
-      nextAction:
-        installedNeedsOwnerEvidence.length === 0
-          ? "Installed level-1 rows have owner-specific classifications; keep evidence-required and catalog-only closures visible in later planning."
-          : "For each installed level-1 row, classify the operational owner and evidence requirement, then update generated state names if needed.",
       acceptance:
         "Installed level-1 rows no longer imply support from catalog admission alone; report distinguishes catalog evidence from operational owner evidence.",
     }),
@@ -4631,8 +4543,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Create or explicitly close missing SRD level-1 class container records.",
       rows: missingClassContainers,
-      nextAction:
-        "Add SRD-provenance class container records where Surface already expresses the facts, or record explicit closure for any deferred container.",
       acceptance:
         "Missing class container count reaches zero or each remaining row has explicit closure; no PHB/private content enters this pass.",
     }),
@@ -4643,8 +4553,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Decide which missing level-1 class feature rows need authored content, Surface widening, non-runtime closure, or later runtime work.",
       rows: missingClassFeatureRows,
-      nextAction:
-        "Review feature rows by mechanics family and produce the next small authoring or Surface-widening batch.",
       acceptance:
         "Every missing level-1 class feature row has a sharper next action than generic author-or-close wording.",
     }),
@@ -4658,10 +4566,6 @@ function buildRecommendedBatches(rows) {
         missingCharacterCreationRows.length === 0
           ? classifiedCharacterCreationRows
           : missingCharacterCreationRows,
-      nextAction:
-        missingCharacterCreationRows.length === 0
-          ? "Level-1 hit dice, proficiencies, equipment, multiclass, and table-summary rows have class-container ownership or non-runtime closure classifications."
-          : "For each missing class-container-owned creation row, unblock or author the SRD class container instead of creating standalone records.",
       acceptance:
         "Character-creation rows distinguish class-container ownership from missing standalone records.",
     }),
@@ -4675,10 +4579,6 @@ function buildRecommendedBatches(rows) {
         missingSpellAccessRows.length === 0
           ? classifiedSpellAccessRows
           : missingSpellAccessRows,
-      nextAction:
-        missingSpellAccessRows.length === 0
-          ? "Level-1 class Spellcasting/access rows have owner-specific classifications; keep Surface-widening blockers separate from individual Spell Unit pressure."
-          : "Classify missing class Spellcasting/access rows by class-container ownership, Surface widening, authored content, or closure.",
       acceptance:
         "Level-1 spell access rows have owner-specific next actions and are not mixed with individual Spell Unit pressure.",
     }),
@@ -4689,8 +4589,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Classify missing SRD cantrip and level-1 Spell Unit records without loading the whole spell-pressure backlog into one task.",
       rows: missingSpellUnitPressureRows,
-      nextAction:
-        "Group missing Spell Unit rows by authoring readiness, Surface blockers, and runtime-support pressure.",
       acceptance:
         "Missing cantrip and level-1 Spell Unit pressure rows have sharper next actions than generic author-or-close wording.",
     }),
@@ -4704,10 +4602,6 @@ function buildRecommendedBatches(rows) {
         unclassifiedInstalledSpellUnitPressureRows.length === 0
           ? classifiedInstalledSpellUnitPressureRows
           : unclassifiedInstalledSpellUnitPressureRows,
-      nextAction:
-        unclassifiedInstalledSpellUnitPressureRows.length === 0
-          ? "Installed Spell Unit pressure rows are classified by catalog admission, spell access, invocation/projection evidence, runtime-support requirements, Surface blockers, or catalog-only closure."
-          : "For each installed Spell Unit pressure row, classify whether catalog/access/invocation/projection evidence is required or whether the row closes as catalog-only.",
       acceptance:
         "Installed cantrip and level-1 Spell Unit rows distinguish catalog evidence from operational owner evidence.",
     }),
@@ -4721,10 +4615,6 @@ function buildRecommendedBatches(rows) {
         ...catalogOnlySpellUnitPressureRows,
         ...executableFollowUpSpellUnitPressureRows,
       ],
-      nextAction:
-        executableFollowUpSpellUnitPressureRows.length === 0
-          ? "Confirm catalog-only/dead-for-now closure or promote named follow-up batches for any spell rows that should become executable."
-          : "Catalog-only/dead-for-now closures are explicit; authored executable spell rows are promoted into named follow-up batches.",
       acceptance:
         "Catalog-only cantrip and level-1 Spell Unit rows remain counted deliberately, or become explicit follow-up work.",
     }),
@@ -4735,8 +4625,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Preserve catalog-only/dead-for-now rows and name missing Surface constructs for nonspell and spell Surface-widening blockers.",
       rows: [...catalogOnlyRows, ...surfaceWideningRows],
-      nextAction:
-        "Either keep catalog-only rows explicitly catalog-only/dead-for-now or promote a named Surface-widening task for each blocker, including spell Surface pressure.",
       acceptance:
         "Catalog-only rows are counted deliberately, and every nonspell or spell Surface-widening row names the missing construct.",
     }),
@@ -4747,8 +4635,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Reviewed SRDINV1-SRDINV6 findings and appended the next concrete Surface-widening batch.",
       rows: levelOne,
-      nextAction:
-        "Level-1 remains open; run SRDINV8-SRDINV10 before the next recursive SRDINV11 review.",
       acceptance:
         "SRDINV7 closed with inventory metrics and a concrete multi-task next batch, not a recursive-only continuation.",
     }),
@@ -4759,8 +4645,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Widen class-container proficiency and multiclass-entry Surface facts.",
       rows: srdinv8Rows,
-      nextAction:
-        "Completed Bard and Druid tool proficiency blockers, Monk and Rogue tool plus property-filtered Martial weapon proficiency blockers, and Ranger fixed-plus-choice multiclass-entry blockers.",
       acceptance:
         "Class-container proficiency and multiclass-entry blockers are expressible in Surface without parallel runtime data.",
     }),
@@ -4771,8 +4655,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Widen non-Wizard spell-access facts and own the shared Warlock Pact Magic source shape.",
       rows: srdinv9Rows,
-      nextAction:
-        "Cover non-Wizard list-prepared and prepared-half-caster Spell Access, Spell Slot projection, focus and replacement timing facts, plus Warlock Pact Magic and Pact Slot recovery source facts.",
       acceptance:
         "Non-Wizard Spell Access blockers are expressible in Surface, and Pact Magic has one shared source shape for downstream class-feature projections.",
     }),
@@ -4783,8 +4665,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Widen level-1 class-feature Surface mechanics after SRDINV9 lands the Pact Magic source shape.",
       rows: srdinv10Rows,
-      nextAction:
-        "Completed Bardic Inspiration, Divine Order, Druidic, Primal Order, Martial Arts, Favored Enemy, Expertise, Thieves' Cant, Innate Sorcery, and Eldritch Invocation blockers while consuming SRDINV9 Pact Magic facts.",
       acceptance:
         "Level-1 class-feature blockers are expressible in Surface without duplicating Pact Slot or recovery state.",
     }),
@@ -4795,8 +4675,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Reviewed the SRDINV8-SRDINV10 widening results and appended the next concrete authoring batch.",
       rows: levelOne,
-      nextAction:
-        "Level-1 remains open; run SRDINV12-SRDINV15 before the next recursive SRDINV16 review.",
       acceptance:
         "The next review either explicitly closes level-1 with final metrics or appends another concrete multi-task batch.",
     }),
@@ -4807,8 +4685,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Author missing SRD-provenance class container records now that class-container source facts are expressible.",
       rows: missingClassContainers,
-      nextAction:
-        "Completed Bard, Cleric, Druid, Monk, Paladin, Ranger, Rogue, and Sorcerer class container records from SRD source facts without creating standalone records for class-owned creation rows.",
       acceptance:
         "Missing level-1 class container count reaches zero, and class-owned creation rows continue to derive from the class container boundary.",
     }),
@@ -4819,8 +4695,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Author missing SRD-provenance class Spell Access records made expressible by SRDINV9.",
       rows: missingSpellAccessRows,
-      nextAction:
-        "Completed Bard, Cleric, Druid, Paladin, Ranger, and Sorcerer level-1 Spellcasting access records with their class-list preparation, slot, focus, and replacement source facts.",
       acceptance:
         "Level-1 class Spellcasting/access rows are authored where Surface can express the source facts, without admitting individual Spell Definitions as runtime-supported.",
     }),
@@ -4831,8 +4705,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Author missing SRD-provenance class feature records made expressible by SRDINV10.",
       rows: missingClassFeatureRows,
-      nextAction:
-        "Completed Bardic Inspiration, Divine Order, Druidic, Primal Order, Martial Arts, Favored Enemy, Expertise, Thieves' Cant, Innate Sorcery, and Eldritch Invocations records using the widened class-feature mechanics.",
       acceptance:
         "Level-1 class-feature rows that are not explicit catalog-only closures are authored or receive a narrower typed follow-up if authoring exposes a real remaining Surface gap.",
     }),
@@ -4843,8 +4715,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Author missing SRD-provenance Weapon Mastery records for level-1 classes that grant mastery choices.",
       rows: missingMasteryRows,
-      nextAction:
-        "Completed Barbarian, Paladin, Ranger, and Rogue Weapon Mastery records as character-sheet choice facts; mastery property runtime behavior remains separate.",
       acceptance:
         "Level-1 mastery-pressure rows have authored records or explicit typed closure, while mastery property execution remains separate runtime work.",
     }),
@@ -4855,8 +4725,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Reviewed SRDINV12-SRDINV15 authoring results and appended the next concrete character-creation owner-evidence batch.",
       rows: levelOne,
-      nextAction:
-        "Level-1 remains open; run SRDINV17-SRDINV20 before the next recursive SRDINV21 review.",
       acceptance:
         "SRDINV16 closed with inventory metrics and a concrete multi-task next batch, not a recursive-only continuation.",
     }),
@@ -4866,8 +4734,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Close character-creation owner evidence for authored class containers and class-owned level-1 creation facts.",
       rows: srdinv17CharacterCreationClassRows,
-      nextAction:
-        "Widen character-creation support profiles and the checker-readable owner-evidence manifest for class containers, core traits, starting equipment, and multiclass-entry facts without creating standalone duplicate records.",
       acceptance:
         "Class container, core trait, equipment, and multiclass-entry rows derive owner evidence from durable discovery, fill, finalization, and build-projection artifacts.",
     }),
@@ -4878,8 +4744,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Close character-creation owner evidence for authored level-1 class feature records that are retained on CharacterBuilds or discovered as choices.",
       rows: srdinv18CharacterCreationFeatureRows,
-      nextAction:
-        "Add durable character-creation evidence for Bardic Inspiration, Divine Order, Druidic, Primal Order, Martial Arts, Favored Enemy, Expertise, Thieves' Cant, Innate Sorcery, Eldritch Invocations, and Pact Magic where the current character-creation boundary owns the fact.",
       acceptance:
         "Each task-owned feature row either has manifest-backed character-creation owner evidence or a narrower typed closure if the row belongs to a future runtime owner.",
     }),
@@ -4890,8 +4754,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Close character-creation owner evidence for non-Wizard level-1 Spell Access records without admitting individual Spell Definitions as runtime-supported.",
       rows: srdinv19CharacterCreationSpellAccessRows,
-      nextAction:
-        "Widen character-creation discovery, fill, finalization, build projection, and manifest evidence for Bard, Cleric, Druid, Paladin, Ranger, and Sorcerer Spellcasting source facts.",
       acceptance:
         "Non-Wizard level-1 Spell Access rows have durable character-creation owner evidence while individual Spell Unit pressure remains separate.",
     }),
@@ -4902,8 +4764,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Close character-creation owner evidence for non-Fighter level-1 Weapon Mastery choice records.",
       rows: srdinv20CharacterCreationMasteryRows,
-      nextAction:
-        "Widen character-creation discovery, fill, finalization, build projection, and manifest evidence for Barbarian, Paladin, Ranger, and Rogue Weapon Mastery choices.",
       acceptance:
         "Non-Fighter level-1 Weapon Mastery rows have durable character-creation owner evidence, and mastery property execution remains separate runtime work.",
     }),
@@ -4914,8 +4774,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Reviewed SRDINV17-SRDINV20 plus SRDINV18A owner-evidence closure and appended the next concrete promoted-runtime batch.",
       rows: levelOne,
-      nextAction:
-        "Level-1 remains open; run SRDINV22-SRDINV26 before the next recursive SRDINV27 review.",
       acceptance:
         "SRDINV21 closed with inventory metrics and a concrete multi-task next batch, not a recursive-only continuation.",
     }),
@@ -4926,8 +4784,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Close owner evidence for all level-1 Primary Ability rows through the shared multiclass prerequisite algebra.",
       rows: srdinv22SharedMulticlassPrimaryAbilityRows,
-      nextAction:
-        "Connect SRD class Primary Ability source facts to shared-algebra prerequisite checks, QNT coverage, runtime tests, and inventory evidence without duplicating character-creation source state.",
       acceptance:
         "All level-1 Primary Ability rows derive owner evidence from shared-algebras/multiclass-prerequisite-algebra rather than character-creation build projection.",
     }),
@@ -4937,8 +4793,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Promote the character-sheet Armor Class derivation owner for base AC and class-derived Unarmored Defense formulas.",
       rows: srdinv23CharacterSheetArmorClassRows,
-      nextAction:
-        "Model the character-sheet AC formula selection boundary before runtime support, then close Barbarian and Monk Unarmored Defense as executable character-sheet evidence.",
       acceptance:
         "Barbarian and Monk Unarmored Defense rows no longer close as catalog-only/dead-for-now; they have promoted character-sheet runtime evidence for mutually exclusive AC formula derivation.",
     }),
@@ -4948,8 +4802,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Promote the character-sheet rest recovery owner for Short Rest, Long Rest, Spell Slot recovery, and Wizard Arcane Recovery.",
       rows: srdinv24CharacterSheetRestRecoveryRows,
-      nextAction:
-        "Model rest completion and spell-slot recovery semantics before runtime support, preserving Spell Slot, Pact Slot, Hit Die, and feature recharge ownership as distinct facts.",
       acceptance:
         "Wizard Arcane Recovery no longer closes as catalog-only/dead-for-now; it has promoted character-sheet runtime evidence tied to Short Rest completion and Long Rest recharge.",
     }),
@@ -4959,8 +4811,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Promote the character-sheet resource-action owner for Lay On Hands healing and Poisoned-condition removal.",
       rows: srdinv25CharacterSheetHealingResourceRows,
-      nextAction:
-        "Model the Lay On Hands pool and Bonus Action spend boundary before runtime support, keeping healing amount and Poisoned removal costs coupled to one pool.",
       acceptance:
         "Paladin Lay On Hands no longer closes as catalog-only/dead-for-now; it has promoted runtime evidence for pool spend, HP restoration, and Poisoned-condition removal without duplicating resource state.",
     }),
@@ -4970,8 +4820,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Close Wizard Ritual Adept owner evidence through the promoted spell-access/invocation runtime boundary.",
       rows: srdinv26SpellInvocationRows,
-      nextAction:
-        "Model ritual casting as spell invocation over spellbook Spell Access and ritual-tagged Spell Definitions before runtime evidence, without treating the retained feature Unit ref as execution support.",
       acceptance:
         "Wizard Ritual Adept has owner evidence from the promoted spell-access/invocation runtime, while character creation remains limited to retaining the feature and spellbook facts.",
     }),
@@ -4982,8 +4830,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Reviewed SRDINV22-SRDINV26 promoted-runtime closure, recorded level-1 inventory completion, and appended the next concrete spell-runtime batch.",
       rows: levelOne,
-      nextAction:
-        "Level-1 is complete; run SRDINV28A-SRDINV28E, the split SRDINV29A-SRDINV32B spell-runtime slices, and then SRDINV33 review.",
       acceptance:
         "SRDINV27 closed with final level-1 metrics and a concrete multi-task spell-runtime batch, not a recursive-only continuation.",
     }),
@@ -4993,8 +4839,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Generalize the spell attack/save-damage invocation model before admitting more concrete Spell Definitions.",
       rows: srdinv28SpellAttackAndSaveDamageRows,
-      nextAction:
-        "Make attack-roll and save-gated spell damage representable for cantrips and prepared spell-slot invocations without Ray-of-Frost-only speed-rider assumptions or Acid-Splash-only area assumptions.",
       acceptance:
         "The shared spell-damage procedure shape is explicit enough for later selected Spell Unit rows to add deterministic admission/projection and promoted runtime evidence.",
     }),
@@ -5005,8 +4849,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Promote the simplest pure damage Spell Definitions after the shared invocation shape exists.",
       rows: srdinv28PureDamageRows,
-      nextAction:
-        "Admit Poison Spray, Sacred Flame, Inflict Wounds, and Burning Hands if the slice also adds executable cone target-list support; otherwise leave Burning Hands for area targeting.",
       acceptance:
         "Pure damage Spell Unit rows have deterministic admission/projection without smuggling rider, object, or area semantics into metadata.",
     }),
@@ -5017,8 +4859,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Promote spell attack damage without mandatory Ray-of-Frost speed-rider coupling.",
       rows: srdinv28SpellAttackDamageRows,
-      nextAction:
-        "Admit melee/ranged spell attack damage and scaling for damage-only or rider-deferred spell attacks such as Chill Touch, Shocking Grasp, Guiding Bolt, Ray of Sickness, and Starry Wisp only within the supported damage subset.",
       acceptance:
         "Spell attack damage has promoted runtime evidence while rider-deferred rows remain explicitly limited.",
     }),
@@ -5028,8 +4868,6 @@ function buildRecommendedBatches(rows) {
       suggestedStatus: "blocked-on-SRDINV28B-SRDINV28C",
       intent: "Promote simple spell rider timing with source-owned expiration.",
       rows: srdinv28RiderTimingRows,
-      nextAction:
-        "Add executable support for Poisoned, Opportunity Attack denial, next-attack advantage/disadvantage, healing suppression where modeled, and condition/source ownership without removing unrelated pre-existing conditions.",
       acceptance:
         "Rider-bearing Spell Unit rows have promoted runtime evidence only when each SRD expiration anchor is tested.",
     }),
@@ -5040,8 +4878,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Decide Starry Wisp object targeting before claiming full runtime support.",
       rows: srdinv28StarryWispRows,
-      nextAction:
-        "Either add executable object target fill/fact support for Starry Wisp or keep it unsupported with explicit matrix evidence; do not claim object targeting as metadata only.",
       acceptance:
         "Starry Wisp has either real object-target support or a checker-visible unsupported blocker.",
     }),
@@ -5052,8 +4888,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Promote Burning Hands as self-origin cone save-for-half Fire damage with slot scaling.",
       rows: srdinv29ABurningHandsRows,
-      nextAction:
-        "Add the smallest self-origin cone target-list/fact boundary needed for Burning Hands while keeping spatial derivation caller supplied.",
       acceptance:
         "Burning Hands has deterministic admission/projection and promoted runtime evidence for cone save damage, half damage on success, slot scaling, and spell-slot/action spend.",
     }),
@@ -5064,8 +4898,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Promote Color Spray as self-origin cone Blinded condition application with end-of-caster-next-turn expiration.",
       rows: srdinv29BColorSprayRows,
-      nextAction:
-        "Reuse the cone target-list/fact boundary from SRDINV29A if available, but keep condition source ownership and expiration tests explicit.",
       acceptance:
         "Color Spray has promoted runtime evidence for save-gated Blinded application and precise source-owned expiration without affecting unrelated Blinded sources.",
     }),
@@ -5076,8 +4908,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Promote Entangle as point-origin area Restrained application with Concentration duration and escape action.",
       rows: srdinv29CEntangleRows,
-      nextAction:
-        "Model caller-supplied square area facts, save-gated Restrained ownership, caster exclusion from the affected save set, Concentration ending, and the Strength (Athletics) escape action. Difficult Terrain remains table/spatial agenda because persistent spell-area movement-cost derivation is not executable in this slice.",
       acceptance:
         "Entangle has promoted runtime evidence for initial area save, caster exclusion, Restrained lifecycle, concentration cleanup, and escape action without grid/pathfinding derivation; Difficult Terrain is explicitly matrix-limited.",
     }),
@@ -5088,8 +4918,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Promote Grease as a timed ground area with on-cast Prone and recurring enter/end-turn saves.",
       rows: srdinv29DGreaseRows,
-      nextAction:
-        "Use SRD one-minute duration semantics and table-supplied area membership; a stored ground-area fact is not enough unless the runtime exposes executable enter-area/end-turn save procedures.",
       acceptance:
         "Grease has promoted runtime evidence for on-cast Prone and recurring hazard saves, or remains explicitly unsupported rather than shortened to next-turn semantics or claimed from inert metadata.",
     }),
@@ -5100,8 +4928,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Promote Ice Knife as a primary ranged spell attack followed by a mandatory burst save centered on the primary target.",
       rows: srdinv29EIceKnifeRows,
-      nextAction:
-        "Model the target hole, attack roll, hit-only Piercing damage, spell-attack critical hits for the Piercing dice only, hit-or-miss burst, primary-target anchored area facts, and Cold slot scaling.",
       acceptance:
         "Ice Knife has promoted runtime evidence proving the burst always happens, includes the primary target in the save set, stays anchored to that target, and doubles only the primary attack's Piercing dice on critical hits.",
     }),
@@ -5112,8 +4938,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Research and, only if tractable, promote Chromatic Orb chosen damage type and chained attack loop.",
       rows: srdinv29FChromaticOrbRows,
-      nextAction:
-        "Treat Chromatic Orb as a state-machine research task: chosen damage type, duplicate-face damage-roll gate, one hole after each qualifying hit, target uniqueness, and slot-level maximum leaps. Use git-history restore sources from the deleted Core/prototype lanes for inspiration, especially commits 3066c771 and 1f192c9c. Do not add chosen damage-type fields to all prepared spell invocation refs unless the exported helper API and every caller can produce them.",
       acceptance:
         "Chromatic Orb is either split again into an implementable vertical slice with no support claim, or has promoted runtime evidence for the full chained-target loop; metadata-only continuation records are not support.",
     }),
@@ -5124,8 +4948,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Promote False Life, Longstrider, and Shield of Faith as simple scalar HP, Speed, and AC effects.",
       rows: srdinv30ASimpleBuffRows,
-      nextAction:
-        "Cover temp HP, timed Speed bonus, concentration AC bonus, action/bonus-action cost, slot scaling, and source-owned cleanup.",
       acceptance:
         "The scalar buff rows have promoted runtime evidence without mixing in roll modifiers, creature-type protection, or recurring turn-start effects.",
     }),
@@ -5135,8 +4957,6 @@ function buildRecommendedBatches(rows) {
       suggestedStatus: "blocked-on-SRDINV28A-SRDINV28E",
       intent: "Promote Bane, Bless, and Guidance as D20 roll modifier spells.",
       rows: srdinv30BRollModifierRows,
-      nextAction:
-        "Model save-gated negative modifiers, unconditional positive modifiers, ability-check skill filtering where authored, concentration, and slot-scaled target counts.",
       acceptance:
         "Roll modifier spell rows have promoted runtime evidence for the exact roll kinds they modify and do not duplicate roll facts beside the active effect.",
     }),
@@ -5147,8 +4967,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Promote Animal Friendship and Protection from Evil and Good as creature-type-scoped protection/charm effects.",
       rows: srdinv30CProtectionRows,
-      nextAction:
-        "Keep Beast and creature-type filters executable, and make early-ending or scoped condition/attack effects explicit rather than metadata-only.",
       acceptance:
         "Protection/charm rows have promoted runtime evidence for the selected executable subset and checker-visible blockers for any omitted SRD clauses.",
     }),
@@ -5159,8 +4977,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Promote Heroism as Frightened immunity plus turn-start Temporary Hit Points.",
       rows: srdinv30DHeroismRows,
-      nextAction:
-        "Model concentration cleanup, target scaling, condition immunity, and attached target turn-start temp HP refresh.",
       acceptance:
         "Heroism has promoted runtime evidence for both passive immunity and recurring turn-start temp HP without conflating those effects.",
     }),
@@ -5171,8 +4987,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Promote Faerie Fire as area save-gated attack Advantage and visibility/invisibility-denial support where executable.",
       rows: srdinv30EFaerieFireRows,
-      nextAction:
-        "Use caller-supplied cube facts; prove save-gated affected targets, concentration cleanup, and any supported Invisible/Dim Light subset.",
       acceptance:
         "Faerie Fire has promoted runtime evidence for its attack-advantage effect and explicit blockers for object outline or light/invisibility clauses not yet executable.",
     }),
@@ -5183,8 +4997,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Promote Resistance as chosen-damage-type reduction with once-per-turn semantics.",
       rows: srdinv30FResistanceRows,
-      nextAction:
-        "Model the damage type choice, concentration duration, damage reduction fill, and per-turn usage cap.",
       acceptance:
         "Resistance has promoted runtime evidence for one reduction per turn against the chosen damage type, or remains unsupported if the usage cap cannot be represented.",
     }),
@@ -5195,8 +5007,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Promote Divine Favor as self-hosted extra Radiant damage on weapon hits.",
       rows: srdinv31ADivineFavorRows,
-      nextAction:
-        "Attach the spell effect to the caster's weapon-hit damage path with timed duration and no target mark state.",
       acceptance:
         "Divine Favor has promoted runtime evidence for extra weapon-hit damage without leaking into spell attacks or unarmed-only paths.",
     }),
@@ -5207,8 +5017,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Promote Hunter's Mark as marked-target damage plus zero-HP retargeting.",
       rows: srdinv31BHuntersMarkRows,
-      nextAction:
-        "Model mark identity, attack-roll hit damage against the mark, concentration, and Bonus Action retarget after the mark drops to 0 HP.",
       acceptance:
         "Hunter's Mark has promoted runtime evidence for mark-scoped damage and retargeting without treating all caster attacks as eligible.",
     }),
@@ -5219,8 +5027,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Promote Divine Smite as an immediate after-hit Bonus Action damage spell.",
       rows: srdinv31CDivineSmiteRows,
-      nextAction:
-        "Model the already-hit melee weapon/unarmed trigger, Bonus Action and slot spend, Radiant damage scaling, and Fiend/Undead bonus.",
       acceptance:
         "Divine Smite has promoted runtime evidence for trigger eligibility and damage without replaying or duplicating the base attack.",
     }),
@@ -5231,8 +5037,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Promote Ensnaring Strike as after-hit save-gated Restrained plus start-turn damage and escape.",
       rows: srdinv31DEnsnaringStrikeRows,
-      nextAction:
-        "Model the weapon-hit trigger, save gate, concentration, Restrained ownership, start-turn Piercing damage, slot scaling, and escape action.",
       acceptance:
         "Ensnaring Strike has promoted runtime evidence for both initial hit/save behavior and ongoing restrained damage lifecycle.",
     }),
@@ -5243,8 +5047,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Promote Searing Smite as after-hit Fire damage plus recurring start-turn damage/save-to-end.",
       rows: srdinv31ESearingSmiteRows,
-      nextAction:
-        "Model the immediate after-hit damage, timed duration, start-turn damage, Constitution save, success ending, and slot scaling.",
       acceptance:
         "Searing Smite has promoted runtime evidence for immediate and recurring damage without collapsing the end-save into fixed expiration.",
     }),
@@ -5255,8 +5057,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Promote True Strike as a spell-hosted weapon attack using spellcasting ability and damage type choice.",
       rows: srdinv31FTrueStrikeRows,
-      nextAction:
-        "Model material-component weapon eligibility, spellcasting ability override, Radiant-or-normal damage choice, and cantrip scaling.",
       acceptance:
         "True Strike has promoted runtime evidence for the spell-hosted weapon attack without depending on generic weapon mastery behavior.",
     }),
@@ -5266,8 +5066,6 @@ function buildRecommendedBatches(rows) {
       suggestedStatus: "blocked-on-SRDINV28A-SRDINV28E",
       intent: "Promote Produce Flame as held illumination with recast expiry.",
       rows: srdinv32AProduceFlameLightRows,
-      nextAction:
-        "Model Bonus Action casting, one active held flame, Bright Light and Dim Light facts, timed duration, and ending when the caster recasts the spell.",
       acceptance:
         "Produce Flame held-light state has promoted runtime evidence without coupling it to the later hurled attack.",
     }),
@@ -5278,8 +5076,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Promote Produce Flame's later Magic action hurl as a ranged spell attack over the held-flame state.",
       rows: srdinv32BProduceFlameHurlRows,
-      nextAction:
-        "Model the later Magic action, held-state consumption or continuation per RAW, ranged spell attack, Fire damage, cantrip scaling, and explicit object-target blocker if object support is still absent.",
       acceptance:
         "Produce Flame hurl has promoted runtime evidence for the executable target subset, and object targeting is either real or checker-visible unsupported.",
     }),
@@ -5290,8 +5086,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Review SRDINV28A-SRDINV28E and SRDINV29A-SRDINV32B spell-runtime closure and append the next concrete spell frontier.",
       rows: spellPressure,
-      nextAction:
-        "Refresh spell Unit inventory metrics after the runtime-ready spell batch, then choose the next concrete frontier among installed unsupported spell evidence, missing Detect spell authoring, and remaining Spell Surface blockers; split any future task with multiple execution invariants before marking it runnable.",
       acceptance:
         "The next review records spell-runtime metrics and appends small coherent follow-up work rather than a passive backlog list or omnibus runtime task.",
     }),
@@ -5302,8 +5096,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Promote the Starry Wisp creature-or-object target boundary before claiming object-target spell support.",
       rows: srdinv34StarryWispObjectTargetRows,
-      nextAction:
-        "Add typed object target identity, caller-supplied range/spatial targetability facts, ranged spell attack hit/miss against object targets, object damage disposition, and an executable decision for Dim Light emission and Invisible-benefit denial.",
       acceptance:
         "Starry Wisp has promoted runtime evidence for the executable creature-or-object target subset, or any omitted object/rider clause remains checker-visible unsupported.",
     }),
@@ -5314,8 +5106,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Author missing SRD Detect Evil and Good and Detect Poison and Disease Spell Definition records using existing detection Surface atoms.",
       rows: srdinv35DetectAuthoringRows,
-      nextAction:
-        "Add SRD-provenance spell records for the two Detect spells without promoting detection, occlusion, or exploration runtime behavior.",
       acceptance:
         "Detect Evil and Good and Detect Poison and Disease no longer appear as missing-authored-record Spell Unit pressure, while detection execution remains outside promoted runtime support.",
     }),
@@ -5326,8 +5116,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Promote Hellish Rebuke as a damage-triggered Reaction spell with Dexterity save and half damage on success.",
       rows: srdinv36HellishRebukeReactionRows,
-      nextAction:
-        "Model the taking-damage reaction window, visible-damager eligibility, Reaction and Spell Slot spend, Dexterity save, Fire damage, half damage on success, and slot scaling.",
       acceptance:
         "Hellish Rebuke has focused runtime-test evidence for its reaction trigger and save-damage resolution; Unit profile support remains unpromoted until the authoritative QNT model owns the behavior.",
     }),
@@ -5338,8 +5126,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Promote Charm Person as Humanoid-target Charmed application with hostile-target save Advantage and damage-break cleanup.",
       rows: srdinv37CharmPersonRows,
-      nextAction:
-        "Model Humanoid target filtering, Wisdom save with hostile-target Advantage, Charmed condition ownership, one-hour duration, early ending when the caster or allies damage the target, and slot-scaled target count.",
       acceptance:
         "Charm Person has promoted runtime evidence for its SRD charm lifecycle without reusing Animal Friendship's Beast-specific target rule.",
     }),
@@ -5350,8 +5136,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Research and split Sleep's save loop and Incapacitated/Unconscious lifecycle before claiming installed support.",
       rows: srdinv38SleepRows,
-      nextAction:
-        "Design the point-origin target set, initial Wisdom save, next-turn repeat save, Incapacitated and Unconscious application, wake-up damage/help lifecycle, sleep-immunity and Exhaustion-immunity auto-success, and Concentration cleanup; split implementation if the save loop and condition lifecycle do not fit one delivery issue.",
       acceptance:
         "Sleep is either split into implementable vertical slices with no support claim, or has promoted runtime evidence for its save loop and condition lifecycle together.",
     }),
@@ -5362,8 +5146,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Promote Eldritch Blast as one or more independent ranged spell attack beams with cantrip scaling.",
       rows: srdinv39EldritchBlastRows,
-      nextAction:
-        "Model per-beam target choice, attack roll, Force damage, cantrip beam-count scaling, independent hit/miss resolution, and one Magic action spell invocation spend.",
       acceptance:
         "Eldritch Blast has promoted runtime evidence for beam-by-beam attack resolution without conflating it with Chromatic Orb's chained continuation protocol.",
     }),
@@ -5374,8 +5156,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Research and retry Grease's timed ground area with on-cast Prone and recurring enter/end-turn saves as its own hazard lifecycle.",
       rows: srdinv40GreaseRows,
-      nextAction:
-        "Design the table-supplied ground-area membership boundary for on-cast creatures, later entering creatures, and end-turn occupants; split implementation before support if recurring hazard event hooks remain too broad.",
       acceptance:
         "Grease has either promoted runtime evidence for on-cast and recurring Prone saves, or a sharper split that keeps the authored spell unsupported without inert area metadata.",
     }),
@@ -5386,8 +5166,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Review the object-target, Detect authoring, reaction, charm, Sleep, beam, and Grease retry batch before selecting the next remaining spell Surface frontier.",
       rows: spellPressure,
-      nextAction:
-        "Refresh spell Unit inventory metrics, inspect any rejected partial-support findings, and append the next concrete Surface-blocker batch by execution invariant.",
       acceptance:
         "The review records refreshed spell metrics and appends concrete follow-up work rather than a passive backlog list.",
     }),
@@ -5398,8 +5176,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Widen Surface for Command's named option grammar before runtime support.",
       rows: srdinv42CommandRows,
-      nextAction:
-        "Represent Approach, Drop, Flee, Grovel, Halt, next-turn execution, turn-ending clauses, and slot-scaled additional targets without smuggling pathfinding into authored data.",
       acceptance:
         "Command's SRD options are expressible as typed Surface facts, and runtime execution remains a separate follow-up.",
     }),
@@ -5410,8 +5186,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Widen Surface for Dissonant Whispers' save-gated damage plus forced Reaction movement.",
       rows: srdinv43DissonantWhispersRows,
-      nextAction:
-        "Represent failed-save Psychic damage, target Reaction movement away by safest route, no-Reaction fallback, half-damage success, and slot-scaled damage while keeping route derivation caller/table-owned.",
       acceptance:
         "Dissonant Whispers is expressible without claiming runtime movement/pathfinding support.",
     }),
@@ -5422,8 +5196,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Widen Surface for Thunderwave's self-origin Cube damage plus push effects.",
       rows: srdinv44ThunderwaveRows,
-      nextAction:
-        "Represent Constitution save damage, failed-save creature push, unsecured-object push, audible boom, and slot-scaled Thunder damage without resolving push geometry.",
       acceptance:
         "Thunderwave is expressible as save damage plus typed push/noise facts, with runtime push resolution left separate.",
     }),
@@ -5434,8 +5206,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Widen Surface for Expeditious Retreat's immediate and ongoing Dash grants.",
       rows: srdinv45ExpeditiousRetreatRows,
-      nextAction:
-        "Represent the Bonus Action casting-time Dash and Concentration-granted later Bonus Action Dash without duplicating Movement budget state.",
       acceptance:
         "Expeditious Retreat's Dash grants are authored as typed Surface facts while Dash execution stays with Movement/action runtime owners.",
     }),
@@ -5446,8 +5216,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Widen Surface for Jump's once-per-turn movement-spend jump replacement.",
       rows: srdinv46JumpRows,
-      nextAction:
-        "Represent touched willing targets, one jump up to 30 feet by spending 10 feet of movement once on each target turn, timed duration, and slot-scaled additional targets.",
       acceptance:
         "Jump's movement replacement is expressible without deriving jump arcs, landing geometry, or movement execution.",
     }),
@@ -5458,8 +5226,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Widen Surface for Feather Fall's falling-trigger Reaction and per-target fall mitigation.",
       rows: srdinv47FeatherFallRows,
-      nextAction:
-        "Represent the falling trigger, up-to-five falling creature targets, fall-rate cap, fall-damage prevention, and per-target landing cleanup.",
       acceptance:
         "Feather Fall is expressible as a typed falling Reaction spell without adding runtime fall-distance or landing geometry simulation.",
     }),
@@ -5470,8 +5236,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Review the movement/action Surface widening batch before selecting the next spell Surface or runtime frontier.",
       rows: spellPressure,
-      nextAction:
-        "Refresh spell Unit inventory metrics after SRDINV42-SRDINV47, inspect remaining Surface blockers and deferred partial-support findings, and append the next concrete batch by execution invariant.",
       acceptance:
         "The next review records refreshed metrics and appends small coherent follow-up work rather than an omnibus spell backlog.",
     }),
@@ -5482,8 +5246,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Promote Expeditious Retreat's immediate Dash and Concentration-granted Bonus Action Dash as the smallest movement/action runtime slice.",
       rows: srdinv49ExpeditiousRetreatRuntimeRows,
-      nextAction:
-        "Model the Bonus Action spell invocation, immediate Dash movement-budget increase, Concentration-owned later Bonus Action Dash permission, and cleanup without duplicating Speed or Movement state.",
       acceptance:
         "Expeditious Retreat has deterministic admission/projection and promoted runtime evidence for Dash grants, with Movement budget facts derived from the existing action/movement owner.",
     }),
@@ -5494,8 +5256,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Split Command's named next-turn option execution into implementable runtime slices before claiming support.",
       rows: srdinv50CommandRuntimeRows,
-      nextAction:
-        "Design the failed-save next-turn command effect, per-option execution boundaries, turn-ending clauses, held-item drop fact, and caller-supplied route facts for Approach and Flee.",
       acceptance:
         "Command is either split into small executable option tasks or has a precise runtime support contract that keeps route/pathfinding ownership table-supplied.",
     }),
@@ -5506,8 +5266,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Promote Thunderwave's failed-save creature push and object/noise outcomes without runtime-owned geometry derivation.",
       rows: srdinv51ThunderwaveRuntimeRows,
-      nextAction:
-        "Model Constitution save damage, caller-supplied legal pushed positions or blocked-push outcomes, unsecured-object push disposition, audible-boom event evidence, and slot scaling.",
       acceptance:
         "Thunderwave has promoted runtime evidence for damage plus push/noise outcomes, and any push geometry remains caller/table-authored rather than stored as duplicate runtime spatial state.",
     }),
@@ -5518,8 +5276,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Promote Dissonant Whispers' failed-save forced Reaction movement using the movement budget boundary from SRDINV49.",
       rows: srdinv52DissonantWhispersRuntimeRows,
-      nextAction:
-        "Model Wisdom save damage, failed-save Reaction availability and spend, caller-supplied safest-route movement result, no-Reaction fallback, and Opportunity Attack eligibility from Reaction-based movement.",
       acceptance:
         "Dissonant Whispers has promoted runtime evidence for forced Reaction movement without deriving safest routes or pathfinding inside battle runtime.",
     }),
@@ -5530,8 +5286,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Promote Jump's once-per-turn movement replacement over the movement budget boundary from SRDINV49.",
       rows: srdinv53JumpRuntimeRows,
-      nextAction:
-        "Model touched willing targets, spell-owned duration, once-per-target-turn use marker, 10-foot Movement spend for up to 30 feet of jump movement, caller-supplied landing facts, and slot-scaled target count.",
       acceptance:
         "Jump has promoted runtime evidence for its movement-spend replacement while jump arc geometry, landing legality, and Difficult Terrain checks remain caller-supplied facts.",
     }),
@@ -5542,8 +5296,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Research the smallest executable falling boundary before promoting Feather Fall's Reaction mitigation.",
       rows: srdinv54FeatherFallRuntimeRows,
-      nextAction:
-        "Completed: use table-supplied fall-start and landing facts for a focused Feather Fall runtime slice covering falling-trigger discovery, up-to-five falling target admission, descent-rate cap projection, fall-damage prevention, per-target landing cleanup, and Falling-Prone suppression.",
       acceptance:
         "Feather Fall does not need a generic falling hazard simulator before promotion; fall distance, map elevation, and landing geometry remain caller/table-owned.",
     }),
@@ -5554,8 +5306,6 @@ function buildRecommendedBatches(rows) {
       intent:
         "Review the movement/action runtime batch before selecting the next spell Surface or runtime frontier.",
       rows: spellPressure,
-      nextAction:
-        "Refresh spell Unit metrics after SRDINV49-SRDINV54, inspect remaining owner-evidence-required and Surface-widening rows, and append the next concrete batch by execution invariant.",
       acceptance:
         "The review records refreshed metrics and appends small coherent follow-up work rather than collapsing remaining spell pressure into one backlog.",
     }),
@@ -5918,10 +5668,18 @@ function validateSubclassOwnership({ expectedOwners, rows, scopeLabel }) {
   return issues;
 }
 
-function validateSrdUnitInventory(report) {
+function validateSrdUnitInventory(report, unitClaims) {
+  const claimsByUnitId = new Map(
+    unitClaims
+      .filter((row) => row.collectionId === "srd-5.2.1")
+      .map((row) => [row.unitId, row.claim]),
+  );
   const issues = [];
   const seen = new Set();
   for (const row of report.rows) {
+    issues.push(
+      ...followUpPlanIssues(row, claimsByUnitId.get(row.candidateUnitId)),
+    );
     if (seen.has(row.id))
       issues.push(`Duplicate SRD inventory row id ${row.id}.`);
     seen.add(row.id);
@@ -6129,14 +5887,6 @@ function validateSrdUnitInventory(report) {
         `${row.id} is a level-3 class/subclass row with generic disposition ${row.finalDisposition}.`,
       );
     }
-    if (
-      row.finalDisposition === levelThreeFollowUpRequiredDisposition &&
-      !row.nextAction.startsWith("Promote ")
-    ) {
-      issues.push(
-        `${row.id} is a level-3 follow-up row without a precise promoted split.`,
-      );
-    }
     if (row.rowKind === "subclass-selection") {
       if (row.subclassSelection === undefined) {
         issues.push(
@@ -6175,25 +5925,6 @@ function validateSrdUnitInventory(report) {
             `${row.id} exposes subclass option Unit ids even though no level-3 choice options are known.`,
           );
         }
-      }
-    }
-    if (
-      row.id ===
-      "srd521:classes:level-3:subclass-spell-access:druid_circle_of_the_land_spells"
-    ) {
-      if (
-        row.unitProfileDisposition !== "supported-profile" &&
-        row.finalDisposition !== "catalog-installed-owner-evidence-present" &&
-        !row.nextAction.includes("Long Rest land-type choice")
-      ) {
-        issues.push(
-          `${row.id} must preserve the Druid Circle of the Land Long Rest land-type choice in its follow-up split.`,
-        );
-      }
-      if (row.nextAction.includes("always-prepared")) {
-        issues.push(
-          `${row.id} must not use the generic always-prepared subclass Spell Access follow-up.`,
-        );
       }
     }
   }
@@ -6238,14 +5969,6 @@ function validateSrdUnitInventory(report) {
     ) {
       issues.push(
         `${row.id} is a level-4 class-feature row with generic disposition ${row.finalDisposition}.`,
-      );
-    }
-    if (
-      row.finalDisposition === levelFourFollowUpRequiredDisposition &&
-      !row.nextAction.startsWith("Promote ")
-    ) {
-      issues.push(
-        `${row.id} is a level-4 follow-up row without a precise promoted split.`,
       );
     }
   }
@@ -6611,14 +6334,6 @@ function validateSrdUnitInventory(report) {
         `${row.id} is a class progression row with generic disposition ${row.finalDisposition}.`,
       );
     }
-    if (
-      row.finalDisposition === classProgressionFollowUpRequiredDisposition &&
-      !row.nextAction.startsWith("Promote ")
-    ) {
-      issues.push(
-        `${row.id} is a class progression follow-up row without a precise promoted split.`,
-      );
-    }
   }
   for (const batch of spellUnitExecutableFollowUpBatches) {
     const seenUnitIds = new Set();
@@ -6802,7 +6517,6 @@ function validateSrdUnitInventory(report) {
   for (const batch of report.recommendedBatches) {
     if (!batch.id) issues.push("Recommended SRD inventory batch lacks id.");
     if (!batch.title) issues.push(`${batch.id} lacks title.`);
-    if (!batch.nextAction) issues.push(`${batch.id} lacks nextAction.`);
     if (!batch.acceptance) issues.push(`${batch.id} lacks acceptance.`);
   }
   return issues;
@@ -6864,11 +6578,7 @@ function renderSrdUnitInventory(report) {
     "",
     "Generated by `scripts/unit-profile-coverage-check.cjs`. Source corpus: `.references/srd-5.2.1/classes.md`.",
     "",
-    "Generated detail; do not edit or read wholesale. Start with `plans/unit-profile-coverage/README.md` and Metrics, then inspect only the relevant rows.",
-    "",
     "This is a Unit/catalog backlog denominator, not RAW span coverage and not an MBT queue.",
-    "",
-    "Character level and spell level are separate axes. Class-specific access follows each SRD class table. Warlock Pact Magic slots stop at spell level 5; Mystic Arcanum opens spell levels 6-9 at Warlock levels 11, 13, 15, and 17. Paladin and Ranger access follows their own class tables.",
     "",
     "## Metrics",
     "",
@@ -6898,8 +6608,6 @@ function renderSrdUnitInventory(report) {
     "",
     "### Default Progress Metric: Level-1 Battle Readiness",
     "",
-    "This is the default `%` for level-1 readiness questions. A row counts only when the Unit/source fact is loaded, character-creation availability is covered where applicable, and battle-relevant behavior is fully usable in battle. Rows with no battle effect count as accepted only through explicit non-runtime or catalog-only closure.",
-    "",
     `- Accepted: ${report.metrics.levelOneBattleReadiness.numerator}/${report.metrics.levelOneBattleReadiness.denominator} (${report.metrics.levelOneBattleReadiness.percent})`,
     "",
     "#### Level-1 Battle Readiness by Status",
@@ -6909,8 +6617,6 @@ function renderSrdUnitInventory(report) {
       .map(([key, count]) => `- ${key}: ${count}`),
     "",
     "### Expanded Progress Metric: Character Levels 1-2 Battle Readiness",
-    "",
-    "This is the default `%` for character-level-1 plus character-level-2 readiness questions. It uses the same acceptance rules as the level-1 metric, but includes character-level-2 class-feature rows. It deliberately excludes spell-level-2 pressure.",
     "",
     `- Accepted: ${report.metrics.levelOneTwoBattleReadiness.numerator}/${report.metrics.levelOneTwoBattleReadiness.denominator} (${report.metrics.levelOneTwoBattleReadiness.percent})`,
     "",
@@ -6922,8 +6628,6 @@ function renderSrdUnitInventory(report) {
     "",
     "### Expanded Progress Metric: Character Levels 1-3 Battle Readiness",
     "",
-    "This is the default `%` for character-level-1 through character-level-3 readiness questions. It includes character-level-3 class/subclass rows and spell-level-2 pressure. It deliberately excludes spell-level-3 pressure.",
-    "",
     `- Accepted: ${report.metrics.levelOneThreeBattleReadiness.numerator}/${report.metrics.levelOneThreeBattleReadiness.denominator} (${report.metrics.levelOneThreeBattleReadiness.percent})`,
     "",
     "#### Character Levels 1-3 Battle Readiness by Status",
@@ -6934,8 +6638,6 @@ function renderSrdUnitInventory(report) {
     "",
     "### Expanded Progress Metric: Character Levels 1-4 Battle Readiness",
     "",
-    "This is the default `%` for character-level-1 through character-level-4 readiness questions. It includes character-level-4 class-feature rows and spell-level-2 pressure. It deliberately excludes spell-level-3 pressure, which first enters the character-level-5 frontier for full casters.",
-    "",
     `- Accepted: ${report.metrics.levelOneFourBattleReadiness.numerator}/${report.metrics.levelOneFourBattleReadiness.denominator} (${report.metrics.levelOneFourBattleReadiness.percent})`,
     "",
     "#### Character Levels 1-4 Battle Readiness by Status",
@@ -6945,8 +6647,6 @@ function renderSrdUnitInventory(report) {
       .map(([key, count]) => `- ${key}: ${count}`),
     "",
     "### Level-3 Class/Subclass Battle Readiness",
-    "",
-    "This metric is a separate seed for level-3 class feature, subclass selection, subclass feature, and subclass Spell Access rows. It covers both always-prepared subclass grants and choice-derived prepared grants without affecting the Level 1-2 readiness denominator or level-3 spell-list pressure.",
     "",
     `- Accepted: ${report.metrics.levelThreeClassBattleReadiness.numerator}/${report.metrics.levelThreeClassBattleReadiness.denominator} (${report.metrics.levelThreeClassBattleReadiness.percent})`,
     "",
@@ -6960,8 +6660,6 @@ function renderSrdUnitInventory(report) {
     "",
     "### Level-4 Class Feature Battle Readiness",
     "",
-    "This metric is a separate seed for level-4 class feature rows, including Ability Score Improvement feat-selection containers and any additional level-4 class features. It does not affect spell-level-3 readiness.",
-    "",
     `- Accepted: ${report.metrics.levelFourClassBattleReadiness.numerator}/${report.metrics.levelFourClassBattleReadiness.denominator} (${report.metrics.levelFourClassBattleReadiness.percent})`,
     "",
     "#### Level-4 Class Feature Battle Readiness by Status",
@@ -6971,8 +6669,6 @@ function renderSrdUnitInventory(report) {
       .map(([key, count]) => `- ${key}: ${count}`),
     "",
     "### Spell-Level-3 Battle Readiness",
-    "",
-    "This metric is a separate seed for spell-level-3 pressure only. It belongs to the later character-level-5 frontier for full casters and Warlock Pact Magic, with half-caster rows excluded until their own class tables grant matching slots. It does not affect Character Levels 1-2 or Character Levels 1-3 readiness denominators.",
     "",
     `- Accepted: ${report.metrics.levelThreeSpellBattleReadiness.numerator}/${report.metrics.levelThreeSpellBattleReadiness.denominator} (${report.metrics.levelThreeSpellBattleReadiness.percent})`,
     "",
@@ -6986,8 +6682,6 @@ function renderSrdUnitInventory(report) {
     "",
     "### Spell-Level-4 Battle Readiness",
     "",
-    "This metric is a separate seed for spell-level-4 pressure only. It belongs to the later character-level-7 frontier for full casters and Warlock Pact Magic, with half-caster rows excluded until their own class tables grant matching slots.",
-    "",
     `- Accepted: ${report.metrics.levelFourSpellBattleReadiness.numerator}/${report.metrics.levelFourSpellBattleReadiness.denominator} (${report.metrics.levelFourSpellBattleReadiness.percent})`,
     "",
     "#### Spell-Level-4 Battle Readiness by Status",
@@ -6998,8 +6692,6 @@ function renderSrdUnitInventory(report) {
     "",
     "### Spell-Level-5 Battle Readiness",
     "",
-    "This metric is a separate seed for spell-level-5 pressure only. It belongs to the later character-level-9 frontier for full casters and Warlock Pact Magic. Paladin and Ranger spell-level-5 lists remain outside this character-level-9 frontier because their SRD class tables do not grant matching slots by class level 9.",
-    "",
     `- Accepted: ${report.metrics.levelFiveSpellBattleReadiness.numerator}/${report.metrics.levelFiveSpellBattleReadiness.denominator} (${report.metrics.levelFiveSpellBattleReadiness.percent})`,
     "",
     "#### Spell-Level-5 Battle Readiness by Status",
@@ -7009,8 +6701,6 @@ function renderSrdUnitInventory(report) {
       .map(([key, count]) => `- ${key}: ${count}`),
     "",
     "### Spell-Level-6 Battle Readiness",
-    "",
-    "This metric is a separate seed for spell-level-6 pressure only. It belongs to the character-level-11 frontier for full casters and Warlock Mystic Arcanum. Class-specific access remains derived from each SRD class table.",
     "",
     `- Accepted: ${report.metrics.levelSixSpellBattleReadiness.numerator}/${report.metrics.levelSixSpellBattleReadiness.denominator} (${report.metrics.levelSixSpellBattleReadiness.percent})`,
     "",
@@ -7196,17 +6886,14 @@ function renderSrdUnitInventory(report) {
     "",
     "## Recommended Delivery Batches",
     "",
-    "These batches are generated planning recommendations for future tracker-authoritative delivery issues. They are not QMBT tasks unless a later issue explicitly promotes battle-runtime behavior.",
-    "",
-    "| Batch | Status | Rows | Intent | Next action | Acceptance |",
-    "|---|---|---:|---|---|---|",
+    "| Batch | Status | Rows | Intent | Acceptance |",
+    "|---|---|---:|---|---|",
     ...report.recommendedBatches.map((batch) =>
       [
         batch.id,
         batch.suggestedStatus,
         batch.rowCount,
         batch.intent,
-        batch.nextAction,
         batch.acceptance,
       ]
         .map((cell) => String(cell).replace(/\|/g, "\\|"))
@@ -7217,8 +6904,8 @@ function renderSrdUnitInventory(report) {
     "",
     "## Level-1 Backlog Rows",
     "",
-    "| Row | Category | Creation ownership | Surface | Authored | Catalog | Unit profile | Disposition | Battle readiness | Readiness closure | Owner evidence | Next action | Source |",
-    "|---|---|---|---|---|---|---|---|---|---|---|---|---|",
+    "| Row | Category | Creation ownership | Surface | Authored | Catalog | Unit profile | Disposition | Battle readiness | Readiness closure | Owner evidence | Source |",
+    "|---|---|---|---|---|---|---|---|---|---|---|---|",
     ...levelOne.map((row) =>
       [
         row.concept,
@@ -7236,7 +6923,6 @@ function renderSrdUnitInventory(report) {
         row.ownerEvidence
           .map((evidence) => `${evidence.owner}: ${evidence.status}`)
           .join("; "),
-        row.nextAction,
         `${row.source.path}:${row.source.lineStart}`,
       ]
         .map((cell) => String(cell).replace(/\|/g, "\\|"))
@@ -7247,8 +6933,8 @@ function renderSrdUnitInventory(report) {
     "",
     "## Level-2 Backlog Rows",
     "",
-    "| Row | Category | Creation ownership | Surface | Authored | Catalog | Unit profile | Disposition | Battle readiness | Readiness closure | Owner evidence | Next action | Source |",
-    "|---|---|---|---|---|---|---|---|---|---|---|---|---|",
+    "| Row | Category | Creation ownership | Surface | Authored | Catalog | Unit profile | Disposition | Battle readiness | Readiness closure | Owner evidence | Source |",
+    "|---|---|---|---|---|---|---|---|---|---|---|---|",
     ...levelTwo.map((row) =>
       [
         row.concept,
@@ -7266,7 +6952,6 @@ function renderSrdUnitInventory(report) {
         row.ownerEvidence
           .map((evidence) => `${evidence.owner}: ${evidence.status}`)
           .join("; "),
-        row.nextAction,
         `${row.source.path}:${row.source.lineStart}`,
       ]
         .map((cell) => String(cell).replace(/\|/g, "\\|"))
@@ -7277,8 +6962,8 @@ function renderSrdUnitInventory(report) {
     "",
     "## Level-3 Class/Subclass Backlog Rows",
     "",
-    "| Row | Category | Surface | Authored | Catalog | Unit profile | Disposition | Battle readiness | Readiness closure | Owner evidence | Next action | Source |",
-    "|---|---|---|---|---|---|---|---|---|---|---|---|",
+    "| Row | Category | Surface | Authored | Catalog | Unit profile | Disposition | Battle readiness | Readiness closure | Owner evidence | Source |",
+    "|---|---|---|---|---|---|---|---|---|---|---|",
     ...levelThreeClass.map((row) =>
       [
         row.concept,
@@ -7295,7 +6980,6 @@ function renderSrdUnitInventory(report) {
         row.ownerEvidence
           .map((evidence) => `${evidence.owner}: ${evidence.status}`)
           .join("; "),
-        row.nextAction,
         `${row.source.path}:${row.source.lineStart}`,
       ]
         .map((cell) => String(cell).replace(/\|/g, "\\|"))
@@ -7306,8 +6990,8 @@ function renderSrdUnitInventory(report) {
     "",
     "## Level-4 Class Feature Rows",
     "",
-    "| Row | Category | Surface | Authored | Catalog | Unit profile | Disposition | Battle readiness | Readiness closure | Owner evidence | Next action | Source |",
-    "|---|---|---|---|---|---|---|---|---|---|---|---|",
+    "| Row | Category | Surface | Authored | Catalog | Unit profile | Disposition | Battle readiness | Readiness closure | Owner evidence | Source |",
+    "|---|---|---|---|---|---|---|---|---|---|---|",
     ...levelFourClass.map((row) =>
       [
         row.concept,
@@ -7324,7 +7008,6 @@ function renderSrdUnitInventory(report) {
         row.ownerEvidence
           .map((evidence) => `${evidence.owner}: ${evidence.status}`)
           .join("; "),
-        row.nextAction,
         `${row.source.path}:${row.source.lineStart}`,
       ]
         .map((cell) => String(cell).replace(/\|/g, "\\|"))
@@ -7335,8 +7018,8 @@ function renderSrdUnitInventory(report) {
     "",
     "## Level-5 Class/Subclass Mining Rows",
     "",
-    "| Row | Category | Surface | Authored | Catalog | Unit profile | Disposition | Battle readiness | Readiness closure | Owner evidence | Next action | Source |",
-    "|---|---|---|---|---|---|---|---|---|---|---|---|",
+    "| Row | Category | Surface | Authored | Catalog | Unit profile | Disposition | Battle readiness | Readiness closure | Owner evidence | Source |",
+    "|---|---|---|---|---|---|---|---|---|---|---|",
     ...levelFiveClass.map((row) =>
       [
         row.concept,
@@ -7353,7 +7036,6 @@ function renderSrdUnitInventory(report) {
         row.ownerEvidence
           .map((evidence) => `${evidence.owner}: ${evidence.status}`)
           .join("; "),
-        row.nextAction,
         `${row.source.path}:${row.source.lineStart}`,
       ]
         .map((cell) => String(cell).replace(/\|/g, "\\|"))
@@ -7364,8 +7046,8 @@ function renderSrdUnitInventory(report) {
     "",
     "## Level-6 Class/Subclass Mining Rows",
     "",
-    "| Row | Category | Surface | Authored | Catalog | Unit profile | Disposition | Battle readiness | Readiness closure | Owner evidence | Next action | Source |",
-    "|---|---|---|---|---|---|---|---|---|---|---|---|",
+    "| Row | Category | Surface | Authored | Catalog | Unit profile | Disposition | Battle readiness | Readiness closure | Owner evidence | Source |",
+    "|---|---|---|---|---|---|---|---|---|---|---|",
     ...levelSixClass.map((row) =>
       [
         row.concept,
@@ -7382,7 +7064,6 @@ function renderSrdUnitInventory(report) {
         row.ownerEvidence
           .map((evidence) => `${evidence.owner}: ${evidence.status}`)
           .join("; "),
-        row.nextAction,
         `${row.source.path}:${row.source.lineStart}`,
       ]
         .map((cell) => String(cell).replace(/\|/g, "\\|"))
@@ -7393,8 +7074,8 @@ function renderSrdUnitInventory(report) {
     "",
     "## Level-7 Class/Subclass Mining Rows",
     "",
-    "| Row | Category | Surface | Authored | Catalog | Unit profile | Disposition | Battle readiness | Readiness closure | Owner evidence | Next action | Source |",
-    "|---|---|---|---|---|---|---|---|---|---|---|---|",
+    "| Row | Category | Surface | Authored | Catalog | Unit profile | Disposition | Battle readiness | Readiness closure | Owner evidence | Source |",
+    "|---|---|---|---|---|---|---|---|---|---|---|",
     ...levelSevenClass.map((row) =>
       [
         row.concept,
@@ -7411,7 +7092,6 @@ function renderSrdUnitInventory(report) {
         row.ownerEvidence
           .map((evidence) => `${evidence.owner}: ${evidence.status}`)
           .join("; "),
-        row.nextAction,
         `${row.source.path}:${row.source.lineStart}`,
       ]
         .map((cell) => String(cell).replace(/\|/g, "\\|"))
@@ -7422,8 +7102,8 @@ function renderSrdUnitInventory(report) {
     "",
     "## Level-8 Class/Subclass Mining Rows",
     "",
-    "| Row | Category | Surface | Authored | Catalog | Unit profile | Disposition | Battle readiness | Readiness closure | Owner evidence | Next action | Source |",
-    "|---|---|---|---|---|---|---|---|---|---|---|---|",
+    "| Row | Category | Surface | Authored | Catalog | Unit profile | Disposition | Battle readiness | Readiness closure | Owner evidence | Source |",
+    "|---|---|---|---|---|---|---|---|---|---|---|",
     ...levelEightClass.map((row) =>
       [
         row.concept,
@@ -7440,7 +7120,6 @@ function renderSrdUnitInventory(report) {
         row.ownerEvidence
           .map((evidence) => `${evidence.owner}: ${evidence.status}`)
           .join("; "),
-        row.nextAction,
         `${row.source.path}:${row.source.lineStart}`,
       ]
         .map((cell) => String(cell).replace(/\|/g, "\\|"))
@@ -7451,8 +7130,8 @@ function renderSrdUnitInventory(report) {
     "",
     "## Level-9 Class/Subclass Mining Rows",
     "",
-    "| Row | Category | Surface | Authored | Catalog | Unit profile | Disposition | Battle readiness | Readiness closure | Owner evidence | Next action | Source |",
-    "|---|---|---|---|---|---|---|---|---|---|---|---|",
+    "| Row | Category | Surface | Authored | Catalog | Unit profile | Disposition | Battle readiness | Readiness closure | Owner evidence | Source |",
+    "|---|---|---|---|---|---|---|---|---|---|---|",
     ...levelNineClass.map((row) =>
       [
         row.concept,
@@ -7469,7 +7148,6 @@ function renderSrdUnitInventory(report) {
         row.ownerEvidence
           .map((evidence) => `${evidence.owner}: ${evidence.status}`)
           .join("; "),
-        row.nextAction,
         `${row.source.path}:${row.source.lineStart}`,
       ]
         .map((cell) => String(cell).replace(/\|/g, "\\|"))
@@ -7480,8 +7158,8 @@ function renderSrdUnitInventory(report) {
     "",
     "## Spell-Level-3 Pressure Rows",
     "",
-    "| Row | Category | Surface | Authored | Catalog | Unit profile | Disposition | Battle readiness | Readiness closure | Owner evidence | Next action | Source |",
-    "|---|---|---|---|---|---|---|---|---|---|---|---|",
+    "| Row | Category | Surface | Authored | Catalog | Unit profile | Disposition | Battle readiness | Readiness closure | Owner evidence | Source |",
+    "|---|---|---|---|---|---|---|---|---|---|---|",
     ...levelThreeSpellPressure.map((row) =>
       [
         row.concept,
@@ -7498,7 +7176,6 @@ function renderSrdUnitInventory(report) {
         row.ownerEvidence
           .map((evidence) => `${evidence.owner}: ${evidence.status}`)
           .join("; "),
-        row.nextAction,
         `${row.source.path}:${row.source.lineStart}`,
       ]
         .map((cell) => String(cell).replace(/\|/g, "\\|"))
@@ -7509,8 +7186,8 @@ function renderSrdUnitInventory(report) {
     "",
     "## Spell-Level-4 Pressure Rows",
     "",
-    "| Row | Category | Surface | Authored | Catalog | Unit profile | Disposition | Battle readiness | Readiness closure | Owner evidence | Next action | Source |",
-    "|---|---|---|---|---|---|---|---|---|---|---|---|",
+    "| Row | Category | Surface | Authored | Catalog | Unit profile | Disposition | Battle readiness | Readiness closure | Owner evidence | Source |",
+    "|---|---|---|---|---|---|---|---|---|---|---|",
     ...levelFourSpellPressure.map((row) =>
       [
         row.concept,
@@ -7527,7 +7204,6 @@ function renderSrdUnitInventory(report) {
         row.ownerEvidence
           .map((evidence) => `${evidence.owner}: ${evidence.status}`)
           .join("; "),
-        row.nextAction,
         `${row.source.path}:${row.source.lineStart}`,
       ]
         .map((cell) => String(cell).replace(/\|/g, "\\|"))
@@ -7538,8 +7214,8 @@ function renderSrdUnitInventory(report) {
     "",
     "## Spell-Level-5 Pressure Rows",
     "",
-    "| Row | Category | Surface | Authored | Catalog | Unit profile | Disposition | Battle readiness | Readiness closure | Owner evidence | Next action | Source |",
-    "|---|---|---|---|---|---|---|---|---|---|---|---|",
+    "| Row | Category | Surface | Authored | Catalog | Unit profile | Disposition | Battle readiness | Readiness closure | Owner evidence | Source |",
+    "|---|---|---|---|---|---|---|---|---|---|---|",
     ...levelFiveSpellPressure.map((row) =>
       [
         row.concept,
@@ -7556,7 +7232,6 @@ function renderSrdUnitInventory(report) {
         row.ownerEvidence
           .map((evidence) => `${evidence.owner}: ${evidence.status}`)
           .join("; "),
-        row.nextAction,
         `${row.source.path}:${row.source.lineStart}`,
       ]
         .map((cell) => String(cell).replace(/\|/g, "\\|"))
@@ -7570,6 +7245,7 @@ function renderSrdUnitInventory(report) {
 }
 
 module.exports = {
+  characterLevelBands,
   buildSrdUnitInventory,
   classSpellLevelIsReachableByCharacterLevel,
   sourceCompleteness,
@@ -7577,4 +7253,6 @@ module.exports = {
   countBattleReadiness,
   renderSrdUnitInventory,
   validateSrdUnitInventory,
+  followUpPlanForClaim,
+  followUpPlanIssues,
 };

@@ -79,6 +79,10 @@ const {
 } = require("./unit-profile-coverage-validation.cjs");
 const { buildKernelCoverage } = require("./rules-kernel-coverage-check.cjs");
 
+const path = require("node:path");
+const {
+  createGeneratedMarkdownSnapshots,
+} = require("./generated-markdown-snapshots.cjs");
 const root = process.env.UNIT_PROFILE_COVERAGE_ROOT ?? process.cwd();
 const write = process.argv.includes("--write");
 const selfTest = process.argv.includes("--self-test");
@@ -238,6 +242,16 @@ function validateLevelSevenRogueEvasionEvidence({
 }
 
 function main() {
+  const markdown = createGeneratedMarkdownSnapshots({
+    root,
+    receiptPath: path.join(
+      path.dirname(paths.report),
+      "generated-reports.sha256",
+    ),
+    write,
+    render: process.argv.includes("--render-reports"),
+  });
+  const output = { root, write, markdown };
   const collections = readJson(paths.collections);
   const profiles = readJsonl(root, paths.profiles);
   const unitClaims = readJsonl(root, paths.unitClaims);
@@ -287,7 +301,7 @@ function main() {
   issues.push(
     ...rulesKernelCoverage.issues.map((issue) => `rules-kernel: ${issue}`),
   );
-  issues.push(...validateSrdUnitInventory(srdUnitInventory));
+  issues.push(...validateSrdUnitInventory(srdUnitInventory, unitClaims));
   issues.push(...validateMcpScenarioEvidence(mcpScenarioEvidence, { root }));
   if (issues.length > 0) {
     for (const issue of issues)
@@ -411,13 +425,9 @@ function main() {
     process.exitCode = 1;
     return;
   }
+  writeOrCompare(output, paths.matrix, `${JSON.stringify(matrix, null, 2)}\n`);
   writeOrCompare(
-    { root, write },
-    paths.matrix,
-    `${JSON.stringify(matrix, null, 2)}\n`,
-  );
-  writeOrCompare(
-    { root, write },
+    output,
     paths.report,
     renderReport(matrix, {
       executableProfileKinds,
@@ -426,47 +436,47 @@ function main() {
     }),
   );
   writeOrCompare(
-    { root, write },
+    output,
     paths.srdUnitInventory,
     `${JSON.stringify(srdUnitInventory, null, 2)}\n`,
   );
   writeOrCompare(
-    { root, write },
+    output,
     paths.srdUnitInventoryReport,
     renderSrdUnitInventory(srdUnitInventory),
   );
   writeOrCompare(
-    { root, write },
+    output,
     paths.level1FullSupport,
     `${JSON.stringify(level1FullSupport, null, 2)}\n`,
   );
   writeOrCompare(
-    { root, write },
+    output,
     paths.level1FullSupportReport,
     renderLevel1FullSupport(level1FullSupport),
   );
   writeOrCompare(
-    { root, write },
+    output,
     paths.level12FullSupport,
     `${JSON.stringify(level12FullSupport, null, 2)}\n`,
   );
   writeOrCompare(
-    { root, write },
+    output,
     paths.level12FullSupportReport,
     renderLevel12FullSupport(level12FullSupport),
   );
   writeOrCompare(
-    { root, write },
+    output,
     paths.level12QntMbtJoin,
     `${JSON.stringify(level12QntMbtJoin, null, 2)}\n`,
   );
   writeOrCompare(
-    { root, write },
+    output,
     paths.level12QntMbtJoinReport,
     renderLevel12QntMbtJoin(level12QntMbtJoin),
   );
   writeOrCompare(
-    { root, write },
+    output,
     paths.level12UltraGoldenSummaryReport,
     renderLevel12UltraGoldenSummary({
       level12FullSupport,
@@ -475,102 +485,102 @@ function main() {
     }),
   );
   writeOrCompare(
-    { root, write },
+    output,
     paths.spellProcedureMbtEvidenceGate,
     `${JSON.stringify(spellProcedureMbtEvidenceGate, null, 2)}\n`,
   );
   writeOrCompare(
-    { root, write },
+    output,
     paths.spellProcedureMbtEvidenceGateReport,
     renderSpellProcedureMbtEvidenceGate(spellProcedureMbtEvidenceGate),
   );
   writeOrCompare(
-    { root, write },
+    output,
     paths.featureProcedureMbtEvidenceGate,
     `${JSON.stringify(featureProcedureMbtEvidenceGate, null, 2)}\n`,
   );
   writeOrCompare(
-    { root, write },
+    output,
     paths.featureProcedureMbtEvidenceGateReport,
     renderFeatureProcedureMbtEvidenceGate(featureProcedureMbtEvidenceGate),
   );
   writeOrCompare(
-    { root, write },
+    output,
     paths.level13FullSupport,
     `${JSON.stringify(level13FullSupport, null, 2)}\n`,
   );
   writeOrCompare(
-    { root, write },
+    output,
     paths.level13FullSupportReport,
     renderLevel13FullSupport(level13FullSupport),
   );
   writeOrCompare(
-    { root, write },
+    output,
     paths.level14FullSupport,
     `${JSON.stringify(level14FullSupport, null, 2)}\n`,
   );
   writeOrCompare(
-    { root, write },
+    output,
     paths.level14FullSupportReport,
     renderLevel14FullSupport(level14FullSupport),
   );
   writeOrCompare(
-    { root, write },
+    output,
     paths.level15FullSupport,
     `${JSON.stringify(level15FullSupport, null, 2)}\n`,
   );
   writeOrCompare(
-    { root, write },
+    output,
     paths.level15FullSupportReport,
     renderLevel15FullSupport(level15FullSupport),
   );
   writeOrCompare(
-    { root, write },
+    output,
     paths.level16FullSupport,
     `${JSON.stringify(level16FullSupport, null, 2)}\n`,
   );
   writeOrCompare(
-    { root, write },
+    output,
     paths.level16FullSupportReport,
     renderLevel16FullSupport(level16FullSupport),
   );
   writeOrCompare(
-    { root, write },
+    output,
     paths.level17FullSupport,
     `${JSON.stringify(level17FullSupport, null, 2)}\n`,
   );
   writeOrCompare(
-    { root, write },
+    output,
     paths.level17FullSupportReport,
     renderLevel17FullSupport(level17FullSupport),
   );
   writeOrCompare(
-    { root, write },
+    output,
     paths.level18FullSupport,
     `${JSON.stringify(level18FullSupport, null, 2)}\n`,
   );
   writeOrCompare(
-    { root, write },
+    output,
     paths.level18FullSupportReport,
     renderLevel18FullSupport(level18FullSupport),
   );
   writeOrCompare(
-    { root, write },
+    output,
     paths.level19FullSupport,
     `${JSON.stringify(level19FullSupport, null, 2)}\n`,
   );
   writeOrCompare(
-    { root, write },
+    output,
     paths.level19FullSupportReport,
     renderLevel19FullSupport(level19FullSupport),
   );
   writeOrCompare(
-    { root, write },
+    output,
     paths.level110FullSupport,
     `${JSON.stringify(level110FullSupport, null, 2)}\n`,
   );
   writeOrCompare(
-    { root, write },
+    output,
     paths.level110FullSupportReport,
     renderLevel110FullSupport(level110FullSupport),
   );
@@ -584,26 +594,28 @@ function main() {
       );
     }
     writeOrCompare(
-      { root, write },
+      output,
       artifactPaths.jsonPath,
       `${JSON.stringify(report, null, 2)}\n`,
     );
     writeOrCompare(
-      { root, write },
+      output,
       artifactPaths.reportPath,
       renderLevelOneSevenMiningAudit(report),
     );
   }
   writeOrCompare(
-    { root, write },
+    output,
     paths.ultraGoldenGate,
     `${JSON.stringify(ultraGoldenGate, null, 2)}\n`,
   );
   writeOrCompare(
-    { root, write },
+    output,
     paths.ultraGoldenGateReport,
     renderUltraGoldenGate(ultraGoldenGate),
   );
+  const reportIssues = markdown.finish();
+  if (reportIssues.length > 0) throw new Error(reportIssues.join("\n"));
   console.log(
     `Unit profile coverage OK: ${inventory.length} Units, ${profiles.length} profiles.`,
   );

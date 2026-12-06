@@ -892,15 +892,6 @@ the secondary damage can be applied.
 
 ## A88: The turn's creature orders the uses at an attack's Outcome Point, and each is decided when its turn comes
 
-**Assumption:** When two or more Triggered Uses are offered at one Outcome
-Point of an attack (for example Remarkable Athlete, Stunning Strike and
-Punch and Grab at a Critical Hit), the player or GM whose creature's turn it is orders them, also when
-the attack is made on that turn by another creature, such as an Opportunity
-Attack. Each use's owner then decides whether to take it only when its turn
-in that order comes, after the uses before it have been resolved in full,
-and knowing their results. The uses offered are the ones whose triggers fired
-at the point; a use's body acts on the battle as the uses before it left it.
-
 At a weapon attack's hit, the attack's damage is one of the things that happen
 at the same time, so it is ordered with the uses: a hit with one offered use
 asks for an order too, and a hit with none asks for none. The uses ordered
@@ -945,12 +936,6 @@ A dead creature "has no Hit Points" (`.references/srd-5.2.1/rules-glossary.md`,
 offering a choice that acts on a corpse.
 
 ## A89: Punch and Grab out of reach after an earlier use's move is spent without a grapple
-
-**Assumption:** When a use ordered before Punch and Grab at a hit (A88) moves
-or pushes the attacker or the target, and the table's fresh facts no longer
-put the target within the grappler's reach, the Grapple option can't grapple:
-no saving throw is made and the target isn't Grappled, but the once-per-turn
-benefit is spent, since the attacker chose to use it.
 
 **Rules basis / gap:** `.references/srd-5.2.1/feats.md`, Punch and Grab: "you
 can use both the Damage and the Grapple option. You can use this benefit only

@@ -1,0 +1,74 @@
+{
+  "status": "Focused integration verification; task-wide integration remains incomplete",
+  "checks": [
+    {
+      "command": "pnpm --filter @dnd/character-creation-runtime typecheck",
+      "exit": 0
+    },
+    {
+      "command": "pnpm exec eslint <four changed creation-runtime TypeScript files>",
+      "exit": 0
+    },
+    {
+      "command": "pnpm --filter @dnd/character-creation-runtime exec vitest run src/unit-choice-replacement.test.ts src/unit-choice-occurrence-repair.test.ts src/draft-parser.test.ts --testTimeout 300000",
+      "passed": 72,
+      "exit": 0
+    },
+    {
+      "command": "pnpm --filter @dnd/character-creation-runtime exec vitest run src/index.test.ts src/unit-choice-replacement.test.ts src/unit-choice-occurrence-repair.test.ts --testTimeout 300000",
+      "passed": 216,
+      "exit": 0,
+      "seconds": 15.38
+    },
+    {
+      "command": "build.mjs <repo> <output>, then probes.mjs <output>/runtime.mjs",
+      "criteriaPassed": 9,
+      "score": 12,
+      "maximum": 12,
+      "exit": 0
+    },
+    {
+      "command": "QUINT_SEED=0x15914a83515070 pnpm --filter @dnd/character-creation-runtime exec vitest run src/character-creation-runtime.mbt.test.ts --testTimeout 300000",
+      "wrapper": "scripts/with-mbt-lock.sh",
+      "passed": 3,
+      "exit": 0,
+      "seconds": 42.39
+    }
+  ],
+  "negativeControl": {
+    "productionSource": "63c044752f284f6c0cdb00778cd1c96a1fd6f056",
+    "method": "Run the two new public-API regression files with the original reducer and parser, then restore exact saved source bytes in finally.",
+    "failedTests": 4,
+    "passedTests": 1,
+    "exit": 1,
+    "failures": [
+      "all same-source duplicates must be replaced",
+      "parsed occurrence must preserve grant level",
+      "rejection input snapshot must retain parsed grant level",
+      "noncanonical grant level must be rejected"
+    ]
+  },
+  "qualification": "The parser adds no fallback or migration; it preserves and validates the existing canonical optional grantLevel field. Tests use existing SRD fixtures and Surface Unit catalog.",
+  "modelRepair": {
+    "failure": "A real MBT trace observed HLoadoutWeapon after the Fighter item bundle, absent from QNT.",
+    "negativeControl": {
+      "test": "test_fighter_item_bundle_opens_owned_weapon_loadout",
+      "beforeExit": 1,
+      "beforeSeed": "0x15914a83515070",
+      "failure": "classEquipmentHasBundleWeapon assertion"
+    },
+    "source": ".references/srd-5.2.1/classes.md:4611",
+    "quotation": "Chain Mail, Greatsword, Flail, 8 Javelins",
+    "changes": [
+      "Recognize the existing Fighter item-bundle weapon in the model.",
+      "Permit the mixed-purchase action at the actual three-hole frontier.",
+      "Allow the model armor ownership invariant to use class-bundle armor."
+    ],
+    "proofs": {
+      "module": "character-creation-runtime-slice-tests.qnt",
+      "testsPassed": 27,
+      "exit": 0
+    },
+    "qualification": "The initial MBT failure had no preserved seed; its concrete transition was reproduced by a deterministic QNT assertion before changing the model. The next MBT uses an explicit printed seed. No full model equivalence claim."
+  }
+}

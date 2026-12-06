@@ -1,0 +1,80 @@
+{
+  "candidateBefore": "fafa421cc",
+  "source": {
+    "path": "ARCHITECTURE.md",
+    "clauses": [
+      "Dependency Direction, original lines 495–517",
+      "Runtime Boundaries: battle-runtime must not import character-creation-runtime"
+    ],
+    "disposition": "Enforcement implemented before prose consolidation. main-architecture-reconciliation.json now records the complete original source pass and unresolved semantic parents."
+  },
+  "classification": "mechanically-enforceable",
+  "scope": "Direct static internal package references in root-ESLint production and test-support inputs, and runtime/optional/peer package declarations. Integration .test/.spec inputs are exempt.",
+  "mechanism": [
+    "eslint.config.mjs:dnd/workspace-import-direction",
+    "scripts/eslint-rules/workspace-import-direction.mjs",
+    "scripts/eslint-rules/workspace-import-direction-policy.json"
+  ],
+  "policy": {
+    "packages": 14,
+    "allowedEdges": 43,
+    "basis": "Explicit current declared dependency edges; no inferred total package rank or automatic permission for new declarations.",
+    "sha256": "c420f1bcc179aa5412d886e977a3e94cc85fb691c690c80c609512d1f6c17563"
+  },
+  "negativeControl": {
+    "source": "export * from \"@dnd/character-creation-runtime\";",
+    "file": "packages/battle-runtime/src/index.ts",
+    "before": [],
+    "after": [
+      {
+        "ruleId": "dnd/workspace-import-direction",
+        "severity": 2,
+        "message": "@dnd/battle-runtime must not depend on @dnd/character-creation-runtime. Keep composition in its owning higher package and pass lower-layer facts through the owned API.",
+        "line": 1,
+        "column": 15,
+        "nodeType": "Literal",
+        "messageId": "direction",
+        "endLine": 1,
+        "endColumn": 48
+      }
+    ]
+  },
+  "verification": {
+    "newRuleTests": 11,
+    "combinedExistingPublicGate": {
+      "command": "pnpm check:eslint-rules:self-test",
+      "tests": 100,
+      "passed": 100,
+      "failed": 0,
+      "durationMs": 20389.770918,
+      "timingQualification": "Single unpaired sample; not a regression comparison."
+    },
+    "focusedLint": {
+      "command": "pnpm exec eslint scripts/eslint-rules/workspace-import-direction.mjs scripts/eslint-rules/workspace-import-direction.test.mjs eslint.config.mjs",
+      "exit": 0
+    },
+    "scannerDiagnostic": {
+      "files": 1224,
+      "edges": 2194,
+      "violations": [],
+      "qualification": "TypeScript import preprocessor census, not a full ESLint run."
+    }
+  },
+  "ordinaryGate": "Existing root ESLint and rule self-test gates; no additional CI stage or TypeScript program.",
+  "limits": [
+    "No semantic ownership, purity, Surface/Units/runtime separation, or whole architecture delivery claim.",
+    "No computed dynamic import, custom alias, symlink, transitive wrapper or test-role correctness claim. Existing specialized transitive battle ownership checks remain.",
+    "Direct policy covers packages/ workspace manifests, not distribution wrapper packages.",
+    "No new end-to-end timing or final integration qualification."
+  ],
+  "staticTemplateContinuation": {
+    "receipt": "surface-readme-reconciliation.json",
+    "scope": "Substitution-free cooked template literals now obey the same direct dependency policy as quoted module sources.",
+    "qualification": "Original100-case combined-gate receipt predates this repair; focused15-case and real-source ordinary-root controls qualify this delta, final combined gate remains open."
+  },
+  "pureReducerContinuation": {
+    "receipt": "shared-algebras-readme-reconciliation.json",
+    "scope": "Four named pure reducer algebra production modules reject direct Surface references even though Surface adapters elsewhere in the package remain allowed.",
+    "qualification": "21-case focused suite plus ordinary-root0->1control and unchanged strict schema shape qualify this delta; not universal purity or final combined-gate acceptance."
+  }
+}

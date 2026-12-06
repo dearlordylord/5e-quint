@@ -17,7 +17,7 @@ handle on later tool calls. That is the application-state pattern recommended
 by MCP 2026-07-28, which removed protocol-level sessions and says stateful
 applications should mint an explicit handle and receive it as a tool argument
 ([MCP 2026-07-28 release](https://blog.modelcontextprotocol.io/posts/2026-07-28/),
-[local Play Session contract](../adr/0007-public-play-session-tenure-and-ownership.md)).
+[local Play Session contract](../../packages/mcp/README.md#recovery-and-persistence)).
 
 Glama provides the ordinary container facilities this needs: a dedicated
 machine per deployment, an optional volume at `/data`, restart-on-failure, and a
@@ -38,7 +38,7 @@ The blockers are at the gateway boundary:
    must receive verbatim. This is a direct conflict unless Glama can disable or
    field-redact payload capture for the connection
    ([Glama FAQ](https://glama.ai/mcp/faq),
-   [Play Session ADR](../adr/0007-public-play-session-tenure-and-ownership.md)).
+   [Play Session contract](../../packages/mcp/README.md#recovery-and-persistence)).
 2. Saved sessions use OAuth routes, pages, discovery, and JWKS on the same
    application origin under `/api/auth` and `/.well-known/*`. Glama's public
    documentation promises a Gateway URL ending in `/mcp`, but does not establish
@@ -156,7 +156,7 @@ transport session must not be treated as a stable user, conversation, or Play
 Session identifier
 ([Glama FAQ](https://glama.ai/mcp/faq),
 [MCP 2026-07-28 release](https://blog.modelcontextprotocol.io/posts/2026-07-28/),
-[Play Session ADR](../adr/0007-public-play-session-tenure-and-ownership.md)).
+[Play Session contract](../../packages/mcp/README.md#recovery-and-persistence)).
 
 For an authenticated caller, the intended sequence through any conforming proxy is:
 

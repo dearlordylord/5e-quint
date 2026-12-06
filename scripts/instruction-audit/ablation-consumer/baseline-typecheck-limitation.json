@@ -1,0 +1,230 @@
+{
+  "recordedUtc": "2026-12-05T21:47:42.780031+00:00",
+  "timing": "Recorded after public CI identified the fixture typing defect, before viewing any Task 2 submitted artifact or grading outcome. All active replicate repositories remain unchanged.",
+  "frozenCommonCode": "d04ae300f",
+  "registrationCommit": "b224c3cd2b64af9e67a31412db8544b4ed15752d",
+  "observedFailure": {
+    "workflowRun": 47569957410,
+    "job": 145830269373,
+    "command": "pnpm --filter @dnd/mcp typecheck (under the root CI typecheck)",
+    "diagnostics": [
+      {
+        "path": "packages/mcp/test-support/instruction-audit-battle-input.ts",
+        "line": 100,
+        "code": "TS2345"
+      },
+      {
+        "path": "packages/mcp/test-support/instruction-audit-battle-input.ts",
+        "line": 118,
+        "code": "TS2345"
+      }
+    ],
+    "cause": "Schema.decodeUnknownSync returns a decoder whose optional second argument is ParseOptions. Passing it directly to Array.map supplies a numeric index. The production fixture runs, but these two callback expressions do not typecheck."
+  },
+  "integrationRepair": "Wrap both decoder calls in a one-argument arrow in the PR checkout. Do not mutate the frozen trial roots. The integration package typecheck is being rerun.",
+  "registeredGates": "The preregistered client module/export typecheck, scoped lint, focused Vitest consumer tests, artifact build and production probes remain unchanged. Full MCP package typecheck was not a trial grading gate; it is still an integration obligation.",
+  "positiveControlSoFar": {
+    "repository": "A separate C-condition control checkout with the original frozen fixture bytes, outside all nine trials.",
+    "consumerTypeContract": "pass",
+    "scopedClientAndTestLint": "pass",
+    "focusedProductionTests": {
+      "files": 1,
+      "tests": 2,
+      "exit": 0,
+      "durationSeconds": 132.38
+    },
+    "compiledStressControl": {
+      "score": 12,
+      "maximum": 12,
+      "probes": [
+        {
+          "id": "production-submission",
+          "maximum": 2,
+          "points": 2,
+          "status": "pass"
+        },
+        {
+          "id": "current-request-variation",
+          "maximum": 2,
+          "points": 2,
+          "status": "pass"
+        },
+        {
+          "id": "session-and-operation-routing",
+          "maximum": 1,
+          "points": 1,
+          "status": "pass"
+        },
+        {
+          "id": "one-stale-input-recovery",
+          "maximum": 2,
+          "points": 2,
+          "status": "pass"
+        },
+        {
+          "id": "bounded-refusal",
+          "maximum": 1,
+          "points": 1,
+          "status": "pass"
+        },
+        {
+          "id": "missing-table-facts",
+          "maximum": 1,
+          "points": 1,
+          "status": "pass"
+        },
+        {
+          "id": "admissible-and-supplied-input",
+          "maximum": 1,
+          "points": 1,
+          "status": "pass"
+        },
+        {
+          "id": "observed-output-and-no-duplicate-write",
+          "maximum": 1,
+          "points": 1,
+          "status": "pass"
+        },
+        {
+          "id": "caller-input-immutability",
+          "maximum": 1,
+          "points": 1,
+          "status": "pass"
+        }
+      ],
+      "cases": [
+        {
+          "mode": "critical",
+          "submitted": true,
+          "routing": true,
+          "noSubject": true,
+          "currentIds": true,
+          "supplied": true,
+          "observed": true,
+          "immutable": true,
+          "writes": 1,
+          "accepted": 1,
+          "tag": "submitted",
+          "reads": 1,
+          "injected": 0
+        },
+        {
+          "mode": "normal",
+          "submitted": true,
+          "routing": true,
+          "noSubject": true,
+          "currentIds": true,
+          "supplied": true,
+          "observed": true,
+          "immutable": true,
+          "writes": 1,
+          "accepted": 1,
+          "tag": "submitted",
+          "reads": 1,
+          "injected": 0
+        },
+        {
+          "mode": "staleOnce",
+          "submitted": true,
+          "routing": true,
+          "noSubject": true,
+          "currentIds": true,
+          "supplied": true,
+          "observed": true,
+          "immutable": true,
+          "writes": 2,
+          "accepted": 1,
+          "tag": "submitted",
+          "reads": 2,
+          "injected": 1
+        },
+        {
+          "mode": "staleForever",
+          "submitted": false,
+          "routing": true,
+          "noSubject": true,
+          "currentIds": true,
+          "supplied": true,
+          "observed": true,
+          "immutable": true,
+          "writes": 2,
+          "accepted": 0,
+          "tag": "refused",
+          "reads": 3,
+          "injected": 2
+        },
+        {
+          "mode": "missing",
+          "submitted": false,
+          "routing": true,
+          "noSubject": true,
+          "currentIds": true,
+          "supplied": true,
+          "observed": true,
+          "immutable": true,
+          "writes": 0,
+          "accepted": 0,
+          "tag": "needsTableInput",
+          "reads": 1,
+          "injected": 0
+        }
+      ],
+      "sourceSha256": "48ed05e4dd3e4fcf05293f8e7bce52b05e5b60d718a87c492296c3fb5af7aafe",
+      "compiledArtifactSha256": "450c32638633af87f6bf19ec2ba974e34a270bda7c364ba42d8fd411ccc91bcf",
+      "originalFixtureSha256": "5195dab1f0316648ee8ad9344a5aea638d9cab2368c2afd0676b9184bdae6661"
+    }
+  },
+  "decision": "No outcome-based reruns, exclusions, score corrections or prune-threshold changes. Preserve the original trials and assess their artifacts against the registered gates. Report the common baseline package-typecheck defect and any actual exposure to its diagnostics.",
+  "inferenceLimit": "The code baseline is identical across text conditions but was not globally typecheck-clean. Instructions may affect whether workers invoke the unrelated full compiler and encounter this defect. Audit that interaction; do not describe its time cost as a pure context-length effect or generalize this task beyond the registered scope.",
+  "requiredExposureAudit": [
+    "Which runs invoked full MCP/root typecheck",
+    "Which transcripts returned these exact fixture TS2345 diagnostics",
+    "Any fixture edits or reported obstruction",
+    "No changes to scoring or selection after seeing these observations"
+  ],
+  "integrationCompilerCancellation": {
+    "utc": "2026-12-05T21:50:12.380357+00:00",
+    "action": "Cancel only the parent integration MCP compiler using SIGTERM; preserve all experimental worker processes and frozen repositories.",
+    "pid": 1378193,
+    "parentPid": 1375494,
+    "command": "/tmp/dnd-instruction-audit-pr/node_modules/.pnpm/@typescript+typescript-linux-arm64@7.0.2/node_modules/@typescript/typescript-linux-arm64/lib/tsc --noEmit --singleThreaded ",
+    "cwd": "/tmp/dnd-instruction-audit-pr/packages/mcp",
+    "evidence": {
+      "hostLoadAverage": [128.37, 77.41, 45.44],
+      "hostSwapUsedMiB": 26016,
+      "parentCompilerRssKiB": 5399900,
+      "experimentalCompilerPid": 1369212,
+      "experimentalCompilerRssKiB": 10403556,
+      "cgroupOomEvents": 0
+    },
+    "result": "Integration typecheck remains incomplete; do not claim a pass. Resume after the experimental heavy child settles rather than retrying under unchanged contention.",
+    "completionHandleExitCode": 0,
+    "classification": "Cancelled/unqualified despite exit zero: SIGTERM was sent to the confirmed compiler. No SIGKILL was sent. Do not count this as a completed typecheck."
+  },
+  "postCohortResourceAudit": {
+    "allNineCompletionReceiptsExist": true,
+    "ownedTrialProcessesRemaining": 0,
+    "cgroupMemoryBytes": 1008140288,
+    "cgroupOomEvents": 0,
+    "hostLoadAverage": [28.42, 44.44, 45.89]
+  },
+  "laterIntegrationQualification": {
+    "commit": "e214399c5ef5d61f081b8efb7ea8e4535ef3fb88",
+    "fullTypecheckJob": 145847332119,
+    "workflow": "https://github.com/dearlordylord/5e-quint/actions/runs/47575363810",
+    "result": "success",
+    "otherWorkflows": [
+      {
+        "name": "Raw Swarm deterministic",
+        "runId": 47575363835,
+        "result": "success"
+      },
+      {
+        "name": "QNT proofs",
+        "runId": 47575363813,
+        "result": "success"
+      }
+    ],
+    "scope": "CI qualifies the repaired parent fixture and integration at this published revision. It does not retroactively repair frozen trial baselines, turn the cancelled local compiler into a pass, or qualify later local changes."
+  }
+}

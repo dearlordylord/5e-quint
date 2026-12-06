@@ -1,10 +1,5 @@
 # Public MCP operations
 
-This directory owns the provider-neutral production boundary selected by
-[ADR 0008](../../docs/adr/0008-public-mcp-runs-in-a-provider-neutral-node-container.md).
-It runs the canonical Node 22 OCI image behind Caddy on any conventional Linux
-container host. It has no Hetzner, Cloudflare, or other provider API dependency.
-
 Staging and production must use different Compose project names, host names,
 absolute state directories, TLS state volumes, environment files, and image
 release records. `verify-config.sh` enforces the named environment suffixes and

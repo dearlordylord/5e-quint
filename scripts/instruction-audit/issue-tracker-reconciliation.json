@@ -1,0 +1,211 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "candidateBefore": "6426e72f4e7e1bd55356c7c49bf4c8845b1f8389",
+  "status": "Frontier conversion complete; broader tracker write/claim/resolution protocol remains open and retained.",
+  "files": [
+    {
+      "path": "docs/agents/issue-tracker.md",
+      "bytes": 3215,
+      "sha256": "7c6ab3b7599d813cf8936ff4b6a1125b468ff7b151ac6908b5dbfb4021f3d132",
+      "sourcePassComplete": false,
+      "claims": [
+        {
+          "sourceLines": [3, 5],
+          "sourceSha256": "bb1fbd29dfd7b5506c002d58bd7d07b55d55a8f31d07b88139ce3ea643412578",
+          "classification": "restates-code",
+          "concept": "Repository issue destination and origin resolution",
+          "dispositionRef": "origin"
+        },
+        {
+          "sourceLines": [9, 14],
+          "sourceSha256": "93ab4fbb3316fca4592bd89c50341ffa85ebe9a4d7ec0de71af828ee24df541f",
+          "classification": "restates-code",
+          "concept": "GitHub CLI mutation/read command examples",
+          "dispositionRef": "pending"
+        },
+        {
+          "sourceLines": [16, 22],
+          "sourceSha256": "a09ae0feeeeeb96d789131e4dfcbe7482366ec7bdc461c63fe5617df15d60b6b",
+          "classification": "irreducible-judgment",
+          "concept": "Choose Issues as request/triage surface and map skill publishing to tickets",
+          "dispositionRef": "pending"
+        },
+        {
+          "sourceLines": [26, 32],
+          "sourceSha256": "67b1fd1435c92e3936e0b0bfeecc2af31944346f8a123a661c249f3e6331d068",
+          "classification": "mechanically-enforceable",
+          "concept": "Map label and exactly one decision role",
+          "dispositionRef": "frontier"
+        },
+        {
+          "sourceLines": [34, 41],
+          "sourceSha256": "4d93669d1c52060f4f67d77b09ca72a2a2a955514da580aa6ca14b491648c149",
+          "classification": "mechanically-enforceable",
+          "concept": "Attach created child with native database identity",
+          "dispositionRef": "pending"
+        },
+        {
+          "sourceLines": [43, 47],
+          "sourceSha256": "bb158cc20b7cb5891e3039cf5f807a6a87b94862dda243f2dec050f1a6349013",
+          "classification": "mechanically-enforceable",
+          "concept": "Preserve native child order across pages",
+          "dispositionRef": "frontier"
+        },
+        {
+          "sourceLines": [49, 50],
+          "sourceSha256": "e7b77ffbb39960b4a937b996f1abb6e06479d3a5e9c8ccc248439c19234e1412",
+          "classification": "irreducible-judgment",
+          "concept": "Alternative Markdown parent relationship protocol",
+          "dispositionRef": "drop"
+        },
+        {
+          "sourceLines": [52, 64],
+          "sourceSha256": "f66570ccf314daef84f8fd887b6a885f168438e8076b20804b0836065654473f",
+          "classification": "mechanically-enforceable",
+          "concept": "Create native blocker edge using database identity",
+          "dispositionRef": "pending"
+        },
+        {
+          "sourceLines": [66, 67],
+          "sourceSha256": "6902afee93620b99758bd1c74303db0cbc045d198f3b87f4da0392775fef11da",
+          "classification": "irreducible-judgment",
+          "concept": "Alternative Markdown blocked-by protocol",
+          "dispositionRef": "drop"
+        },
+        {
+          "sourceLines": [66, 67],
+          "sourceSha256": "6902afee93620b99758bd1c74303db0cbc045d198f3b87f4da0392775fef11da",
+          "classification": "mechanically-enforceable",
+          "concept": "Every blocker must be closed",
+          "dispositionRef": "frontier"
+        },
+        {
+          "sourceLines": [69, 76],
+          "sourceSha256": "d5271a147fc7064781b482dd2d40651c95111befdb447dfadac578edf4980e9e",
+          "classification": "mechanically-enforceable",
+          "concept": "Exclude assigned, closed or open-blocked tasks in native order",
+          "dispositionRef": "frontier"
+        },
+        {
+          "sourceLines": [78, 80],
+          "sourceSha256": "ec74df9b5fe430a1c11581ea455e64d18fd378521d041ba195740f5f9cc2e315",
+          "classification": "irreducible-judgment",
+          "concept": "Reconstruct frontier from alternative Markdown relationships",
+          "dispositionRef": "drop"
+        },
+        {
+          "sourceLines": [82, 86],
+          "sourceSha256": "b6b08f67bb960ef0cd5e5093e7cc9a1a0880f8d98e1c6cdea2d29496821cbca7",
+          "classification": "mechanically-enforceable",
+          "concept": "Claim first eligible child before starting work",
+          "dispositionRef": "pending"
+        },
+        {
+          "sourceLines": [88, 90],
+          "sourceSha256": "536a3f34ffb6679cef42713b9180059ad3136417690044ff21ef1a8b5e4e1257",
+          "classification": "mechanically-enforceable",
+          "concept": "Publish answer, close child and index decision in map",
+          "dispositionRef": "pending"
+        },
+        {
+          "sourceLines": [88, 90],
+          "sourceSha256": "536a3f34ffb6679cef42713b9180059ad3136417690044ff21ef1a8b5e4e1257",
+          "classification": "irreducible-judgment",
+          "concept": "Keep decision details in child and concise pointer in map",
+          "dispositionRef": "pending"
+        }
+      ]
+    }
+  ],
+  "dispositions": {
+    "origin": {
+      "disposition": "Public command resolves explicit Git origin then its repository; no reliance on ambient gh default.",
+      "owners": ["scripts/wayfinder-frontier.mjs:main"],
+      "qualification": "Read-only resolution; not issue publication policy."
+    },
+    "frontier": {
+      "disposition": "Remove recipe after implementing pnpm wayfinder:frontier and permanent selection/transport controls.",
+      "owners": [
+        "scripts/wayfinder-frontier.mjs:selectWayfinderFrontier/readWayfinderFrontier/main",
+        "scripts/instruction-audit/wayfinder-frontier.test.mjs",
+        "package.json:wayfinder:frontier"
+      ],
+      "qualification": "Native read-only relationship snapshot only. No reservation, atomic claim, write protocol or guarantee against changes between requests."
+    },
+    "drop": {
+      "disposition": "Drop alternative Markdown relationship instructions under C. One native relationship reader; no adapter/fallback.",
+      "qualification": "Existing remote issues are not migrated or modified. Missing/failed native reads are errors rather than an empty frontier."
+    },
+    "pending": {
+      "disposition": "OPEN: original residual text retained without earned-context or full mechanical-enforcement claim.",
+      "qualification": "Tracker mutation, caller sequencing, claim-before-work and decision publication are outside the read-only command."
+    }
+  },
+  "controls": {
+    "focused": "Five focused tests pass, including actual CLI transport with paginated synthetic native responses.",
+    "mutants": [
+      {
+        "mutation": "ignore-assignee",
+        "exitCode": 1,
+        "failedTests": [
+          "✖ frontier retains native child order, excludes assigned/closed/open-blocked issues (3.504278ms)",
+          "✖ reader skips blocker I/O for closed or assigned children (0.241752ms)",
+          "✖ failing tests:"
+        ]
+      },
+      {
+        "mutation": "check-first-blocker-only",
+        "exitCode": 1,
+        "failedTests": [
+          "✖ frontier retains native child order, excludes assigned/closed/open-blocked issues (2.357936ms)",
+          "✖ reader uses native relationships for every blocker and never requests mutation (0.335752ms)",
+          "✖ CLI consumes all native pages, including an open blocker on a later page (145.041473ms)"
+        ]
+      },
+      {
+        "mutation": "sort-away-native-order",
+        "exitCode": 1,
+        "failedTests": [
+          "✖ frontier retains native child order, excludes assigned/closed/open-blocked issues (3.401444ms)",
+          "✖ failing tests:",
+          "✖ frontier retains native child order, excludes assigned/closed/open-blocked issues (3.401444ms)"
+        ]
+      },
+      {
+        "mutation": "drop-later-transport-rows",
+        "exitCode": 1,
+        "failedTests": [
+          "✖ CLI consumes all native pages, including an open blocker on a later page (110.327774ms)",
+          "✖ failing tests:",
+          "✖ CLI consumes all native pages, including an open blocker on a later page (110.327774ms)"
+        ]
+      }
+    ],
+    "mutationScope": "Isolated copies only. All four changes rejected before final explicit-origin binding; final five-case suite passed after binding. Production source was never mutated for these controls.",
+    "live": {
+      "command": "pnpm wayfinder:frontier467",
+      "result": {
+        "tag": "valid",
+        "frontier": [475]
+      },
+      "scope": "Read-only native repository snapshot observed during this audit; not reservation, dispatch or assertion that issue475 remains eligible.",
+      "writes": false
+    },
+    "repair": "Initial live run rejected unsupported local gh --slurp. Replaced that transport with one canonical --paginate --jq .[]|@json stream, updated CLI fixture to require those flags, then focused tests and live read passed. No CLI installation/upgrade or fallback reader."
+  },
+  "cost": {
+    "newStage": false,
+    "newDependency": false,
+    "ordinaryGate": "Existing check:instruction-audit:self-test gains five cases; no new mandatory stage or dependency.",
+    "api": "One map plus child listing; blocker reads only for open unassigned children. Sequential reads,30-second subprocess timeouts and16MiB per-response bound. No write calls.",
+    "admission": "Original goal explicitly requires executable conversion; manual frontier recipe had no repository command/check. Mutation controls prove assigned/open-blocked/order/pagination regressions are detected.",
+    "measurement": "Five preregistered alternating pairs plus one warmup/condition on same Node test body:55→60tests, all pass. Median paired wall+155.32ms with overlapping ranges/sign disagreement; CPU+127.04ms(all5positive). See wayfinder-check-cost-samples.json; no whole-CI/final-combined claim."
+  },
+  "review": {
+    "raw": "No D&D rule, RAW interpretation or authored content change.",
+    "domain": "Delivery tooling lives in scripts; no new game/runtime state.",
+    "architecture": "Parse/validate snapshots before selection; invalid relationships produce precise invalid results. Ineligible children do not fabricate empty blocker sets.",
+    "quality": "Real multi-page CLI probe and four falsified implementation variants; invalid/unknown facts fail instead of becoming eligible.",
+    "taskWide": "Broader tracker workflow,119pending authored files, remaining report semantics and final qualification remain open."
+  }
+}

@@ -1,0 +1,601 @@
+# Instruction audit results — incomplete
+
+The current ablations both select **C, minimal root**, under the promotion rule
+frozen before each cohort. Three fresh isolated attempts per condition used
+Sol workers and separate fresh blinded Astra judges. Task scores were not pooled.
+
+| Task                                                | Full A / 16 | Domain B / 16 | Minimal C / 16 | Selected |
+| --------------------------------------------------- | ----------- | ------------- | -------------- | -------- |
+| [Creation repair](ablation-v2/TASK-1-RESULTS.md)    | 16, 16, 16  | 16, 16, 16    | 16, 16, 16     | C        |
+| [MCP consumer](ablation-consumer/TASK-2-RESULTS.md) | 16, 16, 15  | 15, 15, 15    | 16, 15, 15     | C        |
+
+The second scorecard records a corrected dependency-layout error in the grader
+and a frozen exact-two-write criterion stricter than the task's retry upper
+bound. The reports preserve those limits, actual injection/file-read audits,
+blind artifact packets, numeric context usage and fixed retention decisions.
+These small, near-ceiling samples do not establish universal equivalence.
+
+[Current migration table](MIGRATIONS.csv) lists 346 original paths and 52
+supplementary formats/inline sources with file sizes and statuses, followed by
+4,911 recorded source dispositions and their receipt links. These are overlapping
+source groups, not unique rules or proof of whole-corpus completion.
+[Migration traceability](TRACEABILITY.md) is the entry point for concepts,
+executable destinations, real negative controls and unresolved parent claims.
+There are thirty-nine scoped obligations, a complete creation-diagram source pass,
+a complete rule-README source pass, an obsolete 116 KB refactor-map source pass,
+and 35 generated reports replaced with exact
+render receipts. The root index records 96 judgment clauses removed and four
+verified code restatements removed; remaining mechanical units are unfinished.
+The local Traits skill and three preference files are also removed after source
+reconciliation and both bundle retention decisions; live-provider effectiveness
+was not measured. A large byte reduction is not whole-corpus claim completion.
+
+[Corpus progress](corpus-progress.json) counts 123 completed authored source
+passes, one partial root, 35 removed projections (32 source passes complete,
+3 bodies still semantically open), 69 preserved reference-data bodies
+and **117 authored files still pending**.
+[Two level-3 prechecks](l3-prechecks-reconciliation.json) replace stale report and
+profile-join snapshots with structured owners. Their shared band function now has
+one owner; existing controls reject a real off-by-one mutation. Broader support
+evidence and classification obligations remain explicit.
+Those 69 include 68 common corpus/history paths and one historical QA input
+varied in A; the common SRD README is counted in its separate source pass.
+These are original-inventory counts, with non-Markdown/private supplements
+tracked separately.
+
+The [QNT source ledger](qnt-language-reconciliation.json) maps the complete
+source file, with mechanical gaps explicitly retained. Compiler diagnostics and
+TS/Rust division behavior have positive/negative fixtures; two production
+variant tests reject two actual helper defects. The [Ralph archive ledger](ralph-archive-reconciliation.json)
+maps its deleted navigation and code restatements; shared lock aliases and their
+existing tests remain. The [verification ledger](verification-reconciliation.json)
+separates removed executable descriptions and workflow suggestions from retained
+input-admission, readiness and semantic stage-reuse gaps. Existing workflow,
+selection and deadline controls passed 29 focused tests; this adds no CI stage.
+The [state-machine source ledger](state-machine-workflow-reconciliation.json)
+maps all three original documents to controller code, schemas, CLI and 12 passing
+standalone tests with pinned dependencies. The residual local skill and its
+activation metadata are now deleted. Every CLI response supplies the absolute
+database path used by the store and its instance ID. External dispatch and human
+stop messages are outside this passive controller's view, not globally enforced.
+
+The [review skill ledger](prepare-pr-review-reconciliation.json) maps four report
+mechanics to `pnpm review:report` and six ordinary-gate tests. The command reads
+the actual PR title, constructs section order and refuses unresolved HTTP links
+before writing. A real PR driver passed. This local skill and its activation
+metadata are deleted; arbitrary reports outside the command are not policed. The
+[boundary-document ledger](boundary-documents-reconciliation.json) covers six
+more sources: a root-glossary ban is now enforced by the existing inventory,
+scalar and portable Surface descriptions move to code and 45 passing tests,
+and an explicitly superseded ADR is removed in favor of accepted ADR-0009.
+The community-input publication boundary remains open and retained.
+
+The [ownership ADR ledger](ownership-adrs-reconciliation.json) reconciles four
+more sources. Constructor return types now retain their pending-procedure
+branches under the existing package compiler, with a permanent type-only consumer
+fixture. Companion naming rationale and stale field descriptions are removed.
+Canonical ownership, complete handoff parity and caller-selection gaps remain
+explicit; these residual documents are not the tested minimal C bundle. Two
+diagnostic compiler attempts exceeded their deadlines; their partial results and
+cleanup are recorded separately rather than counted as successful qualification.
+
+The [reference README ledger](reference-readmes-reconciliation.json) removes
+duplicated review/history text while preserving unchanged RAW, attribution,
+NOTICE and license artifacts. The SRD README was common to all experiment arms;
+its effect was not measured. Publication/provenance gaps remain explicit.
+
+The [prototype README ledger](prototype-readmes-reconciliation.json) replaces
+three walkthroughs with actual package types, policy literals, immutable revision
+owners and the existing public CLI. A 1.176-second diagnostic smoke passed; no
+production rule, dataset or new mandatory verification stage changed.
+
+[Eight related prechecks](l1-prechecks-reconciliation.json) now have source
+dispositions separating dated report snapshots, task allocation, executable
+language contracts and open mechanical parents. One missing runtime projection
+check became an existing-suite test; all four file tests and eleven focused
+language tests passed, and a real output-preparation mutation was rejected.
+Seven prechecks are removed; the language source/choice validation gap remains
+concise. Structured claims, evidence rows, Surface data and runtime code are
+unchanged. Grouped source units are not an atomic claim-completion count.
+
+[Source coverage](source-claim-coverage.json) and
+[additional instruction formats](source-format-supplement.json) expose inventory
+gaps. Source matches qualify zero additional claims. The current intermediate
+root differs from tested C; it is not a final empirically qualified instruction
+set. Enforcement-before-pruning, remaining authored documents/skills, final
+review convergence and task-wide qualification remain open.
+
+[Check costs](CHECK-COST-CURRENT.md) distinguish measured public-command overhead
+from unmeasured memory and CI effects. Three full-lint pairs measured medians
+80.349→79.273 s, about 1.3% lower; this is a small sample, not a universal speedup.
+Latest rule self-test medians
+are 7.999→8.634 s (20→83 passing tests), with child CPU +71.5%.
+The updated inventory comparison measured 8.438→9.502 s (+1.064 s, 12.6%),
+28→43 child tests; all six commands passed. These separate measurements do not
+prove full-CI timing or aggregate memory.
+
+Published `9f214a3fe5d2a9ddc04fe85683cf74d95c8da575` passed Quality,
+Raw Swarm deterministic and QNT proofs (runs47633787948,47633787981 and
+47633787965). Later local source-retirement batches have focused evidence and
+still require combined qualification. Earlier ablations certify their frozen
+conditions, not every retained instruction or the final candidate.
+
+On d82f7f744, Quality passed including packed SDK/MCP consumer qualification,
+but Raw Swarm rejected the stale public declaration review manifest. The
+[declaration review](pending-procedure-declaration-review.json) reproduces and
+explains the exact +132-byte, one-file API delta; reversing those four edits
+reconstructs the entire previously reviewed bundle. The manifest is updated
+without weakening the guard. The full public deterministic rerun passed locally:
+301 + 497 tests across 7 + 37 files. QNT proofs also passed on d82. The
+published Raw Swarm run remains failed until the corrected commit runs in CI.
+
+The [creation architecture graph](creation-architecture-graph-reconciliation.json)
+is removed after locating its labels, table fields, edges and boundary notes.
+Typed/implementation descriptions and stale throw/signature claims defer to
+existing owners; existing atomicity/replacement controls are reused. Broader
+identity, downstream projection and duplicate-state policies remain in the
+package README/root and are not claimed universally enforced.
+
+The [battle graph ledger](battle-architecture-graph-reconciliation.json) maps its
+procedure/route ownership, graph labels, scoped implementation snapshots and
+retired Correction history. Existing opaque interrupt admission, typed route
+candidates and import/closure gates own local contracts. Caller checkpoint
+persistence and broad semantic ownership remain explicit at existing owners.
+The two graph removals change no runtime, Surface record, model or test.
+
+[Four further ADR dispositions](remaining-adrs-reconciliation.json) remove
+duplicate visibility, session ownership, hosting and Battle-continuation prose.
+Actual OAuth/principal creation, retention JSON, repository contracts, Dockerfile
+and typed frontiers own the descriptions. All 12 existing public-session boundary
+tests passed in 9.47 seconds. The stale guest-first root architecture paragraph
+is removed; no authorization or storage behavior changes. Existing owning
+documents retain broader semantic constraints.
+
+[Fourteen mining-report source passes](mining-report-family-reconciliation.json)
+share one checked builder and renderer. The existing checker recomputed all
+structured reports successfully. Controlled defects in class-access filtering,
+identity deduplication and mined-presence/support separation each fail an
+existing assertion; the source was restored exactly. The duplicate proposed
+test was removed. No runtime algorithm, new test or mandatory stage was added.
+Recorded metadata and manual backlog notes remain data, not proof of complete
+gameplay support or earned additional agent guidance.
+
+[Ten disposition-report source passes](strict-report-family-reconciliation.json)
+reuse the shared strict builder. Redundant renderer guidance and a stale
+level-specific explanation are removed; actual bands and the report contract
+are rendered as data. All canonical structured-owner bytes remain unchanged.
+A diagnostic-percentage substitution passed the old self-test. The new fixture
+subcase proves that even 100% diagnostic readiness cannot override blockers,
+and rejects the same mutation. Existing passing-disposition/zero-runtime-support
+coverage remains. Only the ten rendered report digests change.
+
+[Six further report source passes](remaining-projection-reconciliation.json)
+close the two procedure gates, QNT/MBT join, two aggregate views and kernel
+report at their stated finite scope. The SRD inventory and Unit report remain
+open: per-record next actions, acceptance and support narratives need source
+review. Fixed renderer instructions are removed from both, without declaring
+those narrative cells mechanically enforced. That batch reached 30 of 32 removed
+projections reconciled; the current authored counts are recorded above. Root
+instructions remain partial.
+
+One real missing-row mutation survived the old procedure self-test. The new
+two-wrapper fixture rejects it and distinguishes an unmapped profile from a
+truly empty scope. Existing assertions reject wrong witness-kind admission,
+unrelated profile owners, scope-OR aggregation and forced aggregate success.
+Public kernel and profile checks passed under their shared lock. Only duplicate
+metadata in three JSON owners changes; all rows, metrics, statuses and other
+owner values are identical. No gameplay or Surface behavior changes.
+
+[Metadata follow-up](report-metadata-cleanup.json) removes the repeated
+denominator, support-gate, class-access and derived-field descriptions from
+their producers and 27 canonical JSON owners: 67 metadata keys. Recursive
+comparison permits only those deletions; every remaining value and list order
+is identical. Existing mining/support and class-access assertions remain. The
+prose-warning snapshot now checks the actual separate mining and runtime
+sections. Canonical data were regenerated explicitly; no fallback reader or
+automatic migration was added. Manual narrative and backlog cells remain open.
+
+The [shared source ledger](source-dispositions.json) removes 19 frontier-decision
+biographies, 177,090 original bytes, with 852 source locator blocks and explicit
+historical-format exceptions. They are source locations, not 852 unique rules.
+Four absence snapshots were already marked archived; Message has an unmarked
+old absence snapshot despite its current catalog-only matrix record.
+Illusory Script and the explicitly superseded Thaumaturgy decision are handled
+separately. Current lookup snapshots do not endorse old narrative next actions.
+
+The five live no-matrix decisions now use one frozen candidate-id declaration
+in the compiled report API. The same source-pressure and conflicting-matrix
+predicates remain. Both faulty predicates passed the old self-test; new rejection
+cases for all five identities reject them. Fixture setup no longer discovers
+production declarations by listing Markdown files. All frontier Markdown is
+absent during the passing public profile check. Exactly ten report JSON owners
+change at five decision metadata entries each; all other values and list orders
+are identical. General future-owner design, RAW completeness and duplicate-state
+parent obligations remain unresolved at their existing owners. No gameplay,
+Surface or runtime model changes, no new CI stage and no per-document causal
+claim follow from this batch.
+
+The [level-20 workflow ledger](level20-workflow-reconciliation.json) reconciles
+three more sources. Completed mining plans and optional factory procedures are
+removed; existing source-preflight checks and fixtures remain. Pilot scheduling
+and routing rules are retired, not claimed implemented by the generic controller.
+Concise product scope and semantic frontier acceptance remain at the inventory
+owner and are not independently qualified as context assistance. Superseded
+full-restart instructions are removed in favor of existing granular stage reuse.
+
+[Two additional generated reports](additional-projection-reconciliation.json)
+remove 786,177 tracked Markdown bytes while preserving both JSON owners exactly.
+Existing snapshot code checks both render digests; ordinary checks, corrupted
+receipt rejection, and optional byte-identical rendering passed through both
+actual CLIs. Historical RAW metadata and SDK planning/acceptance cells remain
+semantically open; reproducibility does not close those claims. No new CI stage
+or permanent test was added.
+
+The [L3 runtime survey ledger](l3-runtime-surveys-reconciliation.json) retires
+three more surveys. Haste/Slow historical absence or unsupported snapshots are
+replaced by current profile owners and 41 passing existing runtime tests. Their
+completed follow-up requirements map to the actual code and test owners. Tongues
+keeps its existing unsupported table-social closure; no communication runtime
+or new acceptance exemption is introduced. The focused run took 67.12 seconds,
+including 65.12 seconds of imports and 0.752 seconds of tests; this single run
+is not a performance comparison. No new test or CI stage was added.
+
+[Five additional L3 surveys](l3-additional-surveys-reconciliation.json) map
+completed requirements and superseded snapshots to current profile, authored-data
+and existing test owners. The four-file focused run passed 175 tests in 13.47
+seconds; it is not a controlled performance comparison. Clairvoyance retains
+its unsupported table/perception closure. Spatial inputs remain typed caller
+witnesses. No new test, CI stage, rule interpretation or runtime was added.
+
+[Four Glyph/Quickened research sources](glyph-quickened-research-reconciliation.json)
+now map to current typed owners and unchanged canonical deferred contracts.
+The actual missing Quickened save-gated-damage example becomes two assertions
+inside an existing proof run: the old examples accept a one-predicate defect;
+the augmented examples reject it on the CI TypeScript backend, while all three
+intact runs pass. No new CI stage or runtime behavior was added.
+
+The focused runtime run passed 183 tests and timed out on one existing test.
+That test passed separately with the shared-host timeout, taking 1.63 seconds of
+test execution after 186 seconds of imports. This granular continuation qualifies
+the finite test set without repeating its successful prefix; neither run is a
+performance comparison. Hostile-creature summon and additional harmful-object
+requirements remain unsupported and unimplemented in canonical deferred tasks.
+Deleting their duplicate research does not turn backlog prose into enforcement.
+
+[Switch-default admission](switch-defaults-enforcement.json) replaces the
+prospective root prohibition with one syntax-only rule in the existing root
+lint gate. Configured parser discovery found 78 existing defaults in 29 files;
+these exact fingerprints remain open legacy exceptions. New defaults in an
+already-exempted file are rejected, while object properties named `default`
+are accepted. Six checks and focused ordinary lint passed. No runtime fallback
+or compiler `never` check was removed; `effect/Match` adoption stays separate.
+The residual root is still not the empirically tested 63-byte C condition.
+
+[Five proposed architecture sources](surface-architecture-reconciliation.json)
+have 297 item/paragraph dispositions, with classification, adoption and evidence
+kept separate. Existing admission contracts passed 54 focused tests; unchanged
+publication checks reuse completed historical CI evidence (70 tests, 969 paired
+Dhall/JSON records). Eight groups of proposal acceptance predicates remain open,
+including deferred construction and all-profile codec consistency. Removing the
+36,598-byte duplicated program text is neither delivery nor cancellation of
+those targets. No new test, feature, command or CI stage was added.
+
+[Inline player protocol](player-protocol-reminder-reconciliation.json) removes
+the seven-string reminder from the launcher, generated starter and exported
+declaration tuple. Nine source groups identify API/type owners and two semantic
+caller duties that remain under-enforced. Three wording-presence assertions are
+removed; actual consumer compilation, rejection and replay assertions remain.
+The retained native graph reproduces all committed measures and digests across
+419 files. Scoped single-file emission removes exactly one declaration/comment
+block (1,608 bytes); full native emission remains pending isolated CI. The old
+Markdown ablation does not qualify this inline deletion.
+
+[Two historical research sources and the app README](history-and-app-reconciliation.json)
+have 62 located source dispositions. The dated admission/Oracle issue biographies
+are removed; neither was injected, requested, returned or observed in search in
+any of the six registered A attempts across both tasks. That establishes lack of
+observed exposure, not per-file causal effects. Existing typed admission and
+interrupt owners remain; independent backlog is neither delivered nor cancelled.
+The app README shrinks from 2,244 to 430 bytes by linking routes and projections
+instead of restating their implementation. Generic shadow-state prevention and
+the retained README's context benefit remain open. No runtime inputs changed.
+
+[Mushroom collection identity](mushroom-collection-contract-reconciliation.json)
+now rejects a shared Unit/Stat Block ID at decoding, encoding and source
+projection. The new synthetic regression failed against the old decoder; nine
+focused controls passed after the fix. A later encoder assertion passed without
+repeating the eight unchanged cases. Surface typecheck and focused lint passed.
+The repeated namespace explanation and hypothetical procedure diagram/table are
+removed. Whole-installation SRD/Mushroom collisions, all-owner reporting, client
+labels and human/private approval duties remain open. This is a partial source
+pass, so authored-file completion counts do not increase. The actual inline
+AUTHORING reference in generate-scenario.ts adds a thirteenth supplementary
+source; its full prompt claims remain pending. Timings are unpaired workloads,
+not a measured speed improvement or regression.
+
+[Mushroom authoring policy and glossary](mushroom-authoring-policy-reconciliation.json)
+have 51 located source groups. The separate glossary is removed; code owns
+public record/collection shapes, while one concise AUTHORING policy retains
+private correspondence, independent expression, exact fidelity, sole-owner
+approval and reviewed candidate/base invalidation. Strict decoding and exact
+public artifact derivation remain executable. Private comparison and promotion
+authorization are explicitly open; public schemas cannot identify every hidden
+private value or prove an owner's decision. The retained policy remains an
+unqualified candidate for context benefit, and no new authority, review store
+or publication was created.
+
+The [optional-input reconciliation](optional-input-reconciliation.json) removes
+the dated 60-signature audit (24,799 bytes). Fourteen historical correlated
+signatures and 46 independence assessments have individual source dispositions;
+current declaration witnesses distinguish surviving owners from removed names.
+The executable scanner remains diagnostic. Its current 2,501-file/101-declaration
+result is not an independence proof or a regression comparison against the old
+1,891-file/46-declaration snapshot. No new mandatory check or runtime change.
+
+The [Surface manual-diagram reconciliation](surface-manual-diagram-reconciliation.json)
+removes three duplicate views (7,382 bytes) while retaining canonical package
+and publication owners. Installer tests distinguish authored records, separate
+Unit/Stat Block admission, installed catalogs and presentation excerpts. Scoped
+identity/import checks retain their existing limits; the broader identity and
+publication parents remain open. This is no new semantic enforcement or rule
+implementation. The architecture's stale link to a removed root identity policy
+now points to the actual scoped checker and battle execution owner.
+
+The [publication-delta source pass](surface-publication-delta-reconciliation.json)
+retires 15,155 bytes of historical certificate commentary. Exact evidence shapes,
+authority/digest comparisons and finite graph checks remain in the verifier and
+its existing tests; the certificate and frozen fixtures are unchanged. The
+historical diagnostic stays optional. Hash consistency does not establish RAW
+fidelity, independent review or present runtime support.
+
+The [Surface README boundary repair](surface-readme-reconciliation.json) closes
+a demonstrated import-lint bypass. Ordinary root ESLint rejected a quoted
+Surface-to-battle import but accepted the identical static template. The fixed
+rule reads the template's cooked text; both forbidden spellings now reject and
+an allowed local import still passes. Four added syntax cases and the extended
+live-config case fail against the old rule (10pass/5fail), then all15 pass.
+The dependency policy is unchanged. One duplicate README paragraph is removed;
+the rest of that source and the broader semantic boundary remain open. No new
+CI stage or full-workspace qualification is claimed.
+
+The [public skill delivery audit](public-product-skill-delivery-audit.json)
+adds36 omitted metadata and MCP guidance-source files to the supplementary
+inventory. It distinguishes the canonical skill, two historical exports,
+initialize instructions, workflow-tool output, tool descriptions and schema or
+response guidance. This is discovery evidence, not36 completed source passes:
+the original denominator and119 completed/121 pending authored files are
+unchanged. These non-Markdown strings were not separately varied by the frozen
+cohorts, and no skill activation or model exposure is inferred from copy routes.
+
+The [full Surface README inventory](surface-readme-reconciliation.json) now
+covers every original nonempty/nonheading line in54 overlapping source groups
+from a525-line source and shrinks the
+body from27,391 to11,585 bytes. API/type/command walkthroughs move to existing
+owners. Public/private authority, semantic identity/projection rules, naming,
+class decode details and historical measurement interpretation remain open;
+the source is still counted pending, not as a120th completed pass. Existing
+receipt owners now point to code/manifests where README descriptions were removed.
+The remaining body is not qualified by six attempts that never opened the old one.
+
+The [public skill source-group inventory](public-product-skill-reconciliation.json)
+classifies 61 overlapping groups across the canonical 7,518-byte skill and two
+4,250-byte historical copies. All three original bodies are currently restored/unchanged. All three
+source passes remain pending: candidate code/test owners are discovery pointers,
+not qualified enforcement. Conversation judgments, current-operation identity,
+actual model exposure and player-workflow benefit still require evidence.
+Duplicated workflow/tool-description strings do not count as executable checks;
+the frozen coding-task scorecards remain unchanged.
+
+Production selection/transaction guards own the cancellation constraints, and
+the existing five-case MCP suite passed. The223-byte Skill deletion candidate
+was restored when the existing publication validator rejected its changed source
+digest. Historical static predictions remain unchanged; they are not new
+activation evidence. Final Skill pruning/retention remains open, and static
+requalification is deferred until that candidate is stable. The focused
+12.55-second cancellation run is not a paired cost comparison.
+
+The [QNT forest ADR reconciliation](forest-qnt-adr-reconciliation.json) inventories
+28 original source groups and reduces the ADR from 7,961 to 1,816 bytes. Existing
+closure/storage self-tests and the public gate pass; seven computed-oracle
+exceptions remain. Budget/leaf/protocol vocabulary restatements and unqualified
+historical timing narratives are removed. The old complete-three-gates claim is
+withdrawn; calibration joins and arbitrary witness semantics remain open. Five
+retrospective citations pin the original Git object so historical evidence does
+not silently point at rewritten lines. Retained judgments and the concise
+admission contract have no independently qualified text benefit; source status
+remains pending and completed-source counts do not increase.
+
+The [local line-citation check](local-citation-bounds-enforcement.json) extends
+the existing Markdown-links stage after the old checker accepted 13 actual
+out-of-bounds citations. The enhanced checker rejects all 13 before repair;
+historical objects and replacement span bounds were verified locally. The old
+function also fails the new regression assertions. Existing self-tests, the
+public checker and focused ESLint pass. Named headings, in-bounds relevance and
+external URLs remain outside this check. Five alternating standalone pairs on
+the same repaired tree measured 85.76→204.04 ms median wall (+118.28 ms, about
+138%) and 95.14→197.41 ms child CPU; all ten measured runs passed. These exclude
+pnpm and the separate self-test process and do not qualify whole-CI cost.
+
+The citation-check wall ranges overlap (before 71.22–251.04 ms; after
+120.79–264.62 ms). The median difference is descriptive; this small shared-host
+sample does not establish a stable 138% regression or its cause.
+
+The [Shared Algebras source inventory and boundary repair](shared-algebras-readme-reconciliation.json)
+classifies 45 original groups and reduces its README from 10,656 to 1,007 bytes.
+Canonical action-restriction schemas move from Surface into shared game facts;
+Surface references that same definition and the pure resource reducer consumes
+it directly. Three strict JSON Schema documents and 24 decode outcomes are
+byte-identical. The existing dependency lint rejects Surface imports in four
+named pure algebras while permitting explicit adapters elsewhere. Five new
+rejection groups fail with the old rule; all 21 rule tests and 42 existing
+reducer tests pass, along with affected Shared/Algebras/Surface typechecks.
+This extends the existing import obligation: 35 scoped obligations remain.
+Broader purity, coverage completeness and retained-policy benefit remain open;
+completed-source totals do not increase.
+
+The [type-level dice research retirement](type-level-dice-research-reconciliation.json)
+removes a 21,192-byte independent exploration after classifying 61 original
+source groups. The source explicitly labels its proposed compiler experiment
+unimplemented and independent of application architecture. No type-level PRNG,
+new compiler benchmark or security/statistical assertion is delivered or
+credited. Existing runtime DRDice sampling is unchanged. Both frozen A cohorts
+made zero direct reads/body injections of this file; C wins at bundle level,
+without an individual-file causal claim. No retained tracked Markdown backlink
+required repair. This completes one historical source pass: 120 complete and
+120 pending original authored sources; broader goal obligations remain open.
+
+The existing complete ESLint rule self-test command passed **110/110** cases
+on the current import-rule implementation (22.117 seconds, unpaired). This
+qualifies the combined rule delta, not final task-wide milestone or paired
+combined cost. Scope review preserved RAW behavior (same schemas/unchanged
+reducers), authored Surface facts and Unit identity, one canonical shared
+contract, and explicit adapter boundaries. Initial missing/unused imports were
+repaired before affected typechecks and focused lint passed. General purity
+and the remaining corpus obligations are still open.
+
+The [follow-up plan repair](unit-follow-up-plan-enforcement.json) adds the 36th
+scoped obligation. The old validator accepted invented task IDs in all80
+progression follow-ups when the recommendation began with “Promote”. The new
+check derives assignment from the canonical Unit claim, rejects those80
+forgeries, and explicitly preserves all80 as unassigned backlog. Repeated
+progression recommendations become a short display of that state. Assignment
+is separate from implementation and runtime support. This reuses the existing
+inventory gate; other narrative cells and all five projection semantic passes
+remained open at that checkpoint; the later LT4 review below completes one source pass. Final combined cost and task-wide qualification remain open.
+
+The [Opaque Oracle architecture pass](opaque-oracle-architecture-reconciliation.json)
+removes6,559 bytes of duplicate implementation narrative. Existing schema,
+admission, production-composition, distribution, transport and atomic-corpus
+controls remain unchanged. The canonical Cleanroom role and authored-identity
+policy retain their existing owners; README navigation links directly to them
+and the Trace schema. Neither frozen A cohort opened this body; deletion follows
+the C bundle rule, without a per-file causal claim. No runtime change, new check
+or repeated execution of unchanged Oracle tests is claimed. Original authored
+source totals are now121 complete and119 pending; the overall goal remains open.
+
+The [shared-contract integration repair](shared-contract-integration-repair.json)
+records three dependent artifacts missed after moving the schema owner. The
+unused Surface import exceptions are removed, the continuation descriptor is
+regenerated, and the declaration manifest changes only after actual diff review.
+Four fresh strict declaration emissions substituted into the independently
+verified prior tree reproduce CI's entire419-file content ledger exactly, with
+a225-byte net change. Public inspection then passes. This is scoped
+reconstruction backed by CI byte identity, not a fresh full local typecheck.
+Two full local diagnostic attempts failed: controlled cancellation after19minutes
+(exit137) and a600-second retry timeout (exit124). Both left no observed children
+and no cgroup OOM events. Matching CI's8GiB setting did not establish a fix or
+a performance result. Hosted declaration/distribution qualification on the next
+head and final combined check-cost measurement remain open.
+
+The [LT4 canonical-input repair](lt4-canonical-report-inputs-enforcement.json)
+adds the37th scoped obligation. Nineteen duplicate anchors now derive from
+complete provenance in the record found by Unit identity, including Defense's
+different filename and multi-passage species sources. A changed canonical
+provenance value passed the old check; it now rejects the stale report.
+The persisted invocation mode also made strict checking fail with0blockers.
+The v3 report excludes CLI policy: default and strict now check the same bytes,
+while a missing canonical owner still produces3strict blockers. Existing
+admission facts and all19 targets are unchanged. Fixed renderer instructions
+and unlinked activation advice are retired; strict remains opt-in. No new stage.
+This completes the original LT4 source review, bringing removed projection
+source passes to31, with4semantic bodies open. Canonical RAW range correctness
+and whole runtime support remain unqualified at their existing owners.
+
+The [historical RAW report reconciliation](raw-coverage-narrative-reconciliation.json)
+removes 1,725 repeated workflow reasons from canonical annotations and their
+projection. Finite closure tags and reciprocal requirement joins remain; historical
+review verdicts are preserved as records, without a new claim of review quality.
+
+[SDK inventory advisory pruning](sdk-inventory-advisory-pruning.json) removes
+1,364 next-action copies and530 scenario recipes while preserving task/lane/owner,
+RAW, seed, disposition and metric facts. The broader scenario-assertion contract
+remains open; this report is not counted as a completed semantic source pass.
+
+[Unit metric description pruning](unit-metric-description-pruning.json) removes
+15parallel metric narratives. Computation code retains the actual denominators;
+complete matrix comparison preserves all numeric results and admission decisions.
+The broader Unit report source pass remains open.
+
+The [Linux runner README reconciliation](linux-runner-readme-reconciliation.json)
+removes duplicate command/isolation/lifecycle narrative. Existing portable
+controls passed 21 tests, including comparison against actual Linux lock filenames.
+The unique no-unchanged-retry caller policy remains retained and unqualified;
+this source pass stays pending. Full macOS/Docker integration was not rerun.
+
+The [GitHub frontier conversion](issue-tracker-reconciliation.json) replaces
+the native relationship/label/frontier recipe with `pnpm wayfinder:frontier`.
+Five tests and four rejected mutants cover assignment, all blockers, native order
+and pagination. A live read returned 475 for map 467; no task was claimed or changed.
+The broader tracker mutation/claim/resolution protocol remains open and retained.
+
+[Wayfinder incremental check cost](wayfinder-check-cost-samples.json) has five
+registered alternating pairs and two warmups, all 55/60 test work counts passing.
+Median paired CPU adds 127 ms; wall adds 155 ms with overlapping ranges and opposite
+aggregate-median sign, so no reliable wall-time change is established. This
+same-tree Node-body comparison excludes pnpm and final whole-CI qualification.
+
+The [public storage separation rule](distinct-sqlite-storage-enforcement.json)
+now runs in configuration admission before either SQLite service opens. Seven
+filesystem cases cover existing and missing paths, hard links, directory aliases,
+and dangling symlinks. Disabling only the new filter breaks six rejection
+cases; the first helper also failed the dangling-link regression before repair.
+This adds seven cases to the existing package gate, with no new stage/dependency.
+Focused test duration is diagnostic only; incremental paired cost and combined
+compile/coverage qualification remain open. The authorization README now has
+18 located source groups and shrinks 5,110→662 bytes, while lifecycle/recovery
+judgments remain unqualified.
+
+The current [Surface/runtime repair](surface-runtime-support-gap.json) passes
+existing focused runtime/MBT cases and a stable 14-package affected typecheck
+(2,288,070 ms). This is one candidate run, not a paired speed comparison. Scoped
+strict declaration controls predict five changed files in the same 419-file
+public bundle; exact-head hosted emission must independently confirm the digest.
+The [request-metrics binding repair](request-metrics-review-binding-repair.json)
+fixes the published head's one failing MCP test after an unrelated declaration
+relocation; all four coverage thresholds on that run were already satisfied.
+
+The [partial assumptions pass](assumptions-runtime-reconciliation.json) classifies
+five A88/A89 source groups and removes two procedural paragraphs (995 bytes).
+Four existing focused cases pass; the broader 49-section source remains pending.
+The first MCP diagnostic passed 840 tests and every coverage threshold but failed
+on a 60-second SDK connection request inside an existing 120-second workflow.
+Initialization now uses that workflow budget too; its instrumented focused
+test passes. The repeated package-only diagnostic passes all 841 tests in 112 files
+and all four thresholds. Its 1,031,520 ms are an unpaired observation, not a measured speedup.
+Exact-head hosted CI and combined task integration remain open.
+
+[Raw Swarm operations source reconciliation](raw-swarm-operations-reconciliation.json)
+removes 793 bytes of dated pilot authorization from active instructions. It neither
+grants current authority nor declares the historical campaign complete. The
+README/OPERATIONS source pass remains pending; the later manual-protocol decision below retires the other two sources.
+
+The same partial operations receipt locates three replay certificate restatements
+and nine README groups (eight removed implementation restatements and one open
+operator assignment). The replay/input tests pass 12 cases; ten selected lane
+boundary/scanner tests pass with 191 skipped. No runtime source or routine gate
+changes. Native security, declaration diagnostics, vocabulary, and the remaining
+README/OPERATIONS procedures remain pending; the later manual-protocol decision below supersedes campaign/live-client retention.
+
+[Manual exploration protocols](manual-exploration-protocols-reconciliation.json)
+retires CHATGPT_PROMPT_TESTING and MCP_FEEDBACK_CAMPAIGN: 79 original source
+groups plus two later README backlinks are mapped; 28,233 current manual bytes
+are removed. Both files were A treatment and never directly opened in either
+frozen cohort. C won the coding-context bundle comparison; installed-client
+and campaign effects remain unmeasured. Ten proposed manual controls are
+explicitly retired with those workflows and are not claimed implemented. Existing
+independent product, publication, verification and operator contracts remain.
+
+The operations declaration/cache pass removes another4,398 bytes of code
+restatements, retaining three explicitly unqualified API-review/trust-boundary
+judgments. Eleven selected existing cache/distribution cases pass (33 skipped);
+no new gate or full native emission. README and OPERATIONS remain pending.
+
+[Surface CI integration repair](surface-integration-ci-repair.json) records the
+two hosted599 failures: complexity and a duplicate explicit protocol export.
+The local repair preserves resource/grant matching and canonical public exports.
+Three Contact Patron cases, package typecheck, focused ESLint, complexity-baseline
+pruning and the protocol-boundary case pass; the baseline only loses one obsolete
+exception. All three hosted599 coverage shards and full typecheck passed, while
+the failed milestone/Raw Swarm runs remain failures. The declaration reconstruction
+now predicts419 files/10,385,914 bytes with content digest0867b0d2…; a fresh full
+strict hosted emission and the final combined task qualification remain open.

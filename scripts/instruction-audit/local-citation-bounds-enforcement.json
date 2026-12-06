@@ -1,0 +1,271 @@
+{
+  "status": "Scoped existing-stage enforcement for out-of-bounds local line citations; not semantic link or heading validation.",
+  "candidateBefore": "94fb5b2ed6cd189f894e7021efb360c33bb90dca",
+  "acceptedRequirement": "Original audit requires reviewable concept destinations and deleting source prose without breaking evidence. Actual retained retrospective citations referenced lines removed by this audit.",
+  "existingCheckGap": "Existing Markdown checker stripped fragments and passed13 out-of-bounds local citations. Old checker also passes unchanged malformed tree after ADR pruning; enhanced public checker rejects13 concrete citations.",
+  "mechanism": "scripts/check-markdown-links.cjs destinationIssue validates literal local #L<n> and #L<n>-L<m> bounds after resolving existing targets.",
+  "negativeControls": [
+    "Old production checker passes13bad local citations. New public command exits1 and reports13bad citations before repair.",
+    "Existing self-test now accepts first/last/single-line/short-range valid forms and rejects past-end/reversed/zero/wrapped invalid forms."
+  ],
+  "repairs": [
+    {
+      "sourcePath": "docs/research/chatgpt-plugin-submission-rejection-audit.md",
+      "originalDestination": "../../packages/mcp/src/dice-tool-output.ts#L59-L77",
+      "currentTargetLineCount": 67,
+      "replacement": "https://github.com/dearlordylord/5e-quint/blob/f7ad339013bf2d074b7a7c040f417de0e67cee52/packages/mcp/src/dice-tool-output.ts#L59-L77",
+      "pinnedSpanSha256": "91f831b3c6d70280b791172dac8e864a95573b2fe92fdb398460d07e6c54837f",
+      "qualification": "Verified historical object and span bounds. This repair does not qualify all surrounding historical conclusions or establish current behavior."
+    },
+    {
+      "sourcePath": "docs/research/quint-usage-retrospective.md",
+      "originalDestination": "../../ARCHITECTURE.md#L477-L495",
+      "currentTargetLineCount": 58,
+      "replacement": "https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/ARCHITECTURE.md#L477-L495",
+      "pinnedSpanSha256": "45ef38d29111c8eaf3b4a88bd5dab983dc6361e477387adfd14feda993942dc5",
+      "qualification": "Verified historical object and span bounds. This repair does not qualify all surrounding historical conclusions or establish current behavior."
+    },
+    {
+      "sourcePath": "docs/research/quint-usage-retrospective.md",
+      "originalDestination": "../../ARCHITECTURE.md#L100-L143",
+      "currentTargetLineCount": 58,
+      "replacement": "https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/ARCHITECTURE.md#L100-L143",
+      "pinnedSpanSha256": "00140f695e66117f1b30e41173fe8173d3c3007ef6c41338b4898c6b0597e40f",
+      "qualification": "Verified historical object and span bounds. This repair does not qualify all surrounding historical conclusions or establish current behavior."
+    },
+    {
+      "sourcePath": "docs/research/quint-usage-retrospective.md",
+      "originalDestination": "../../ARCHITECTURE.md#L129-L143",
+      "currentTargetLineCount": 58,
+      "replacement": "https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/ARCHITECTURE.md#L129-L143",
+      "pinnedSpanSha256": "63923aa483fd7647c0f543fb45a15af7a8c036c0bf372f8c058105ab357972d7",
+      "qualification": "Verified historical object and span bounds. This repair does not qualify all surrounding historical conclusions or establish current behavior."
+    },
+    {
+      "sourcePath": "docs/research/quint-usage-retrospective.md",
+      "originalDestination": "../../docs/agents/QNT-MBT.md#L122-L125",
+      "currentTargetLineCount": 18,
+      "replacement": "https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/docs/agents/QNT-MBT.md#L122-L125",
+      "pinnedSpanSha256": "2a3e3fd0941a810aec6e66f9e221e9c403bb713eb212b675a1d59127f6a6a658",
+      "qualification": "Verified historical object and span bounds. This repair does not qualify all surrounding historical conclusions or establish current behavior."
+    },
+    {
+      "sourcePath": "docs/research/quint-usage-retrospective.md",
+      "originalDestination": "../../docs/agents/QNT-MBT.md#L18-L49",
+      "currentTargetLineCount": 18,
+      "replacement": "https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/docs/agents/QNT-MBT.md#L18-L49",
+      "pinnedSpanSha256": "ee2fc1fba2113c1f6af1f8dfa49465a3ea5b557b094e00fe6f9cbf626fc88b0d",
+      "qualification": "Verified historical object and span bounds. This repair does not qualify all surrounding historical conclusions or establish current behavior."
+    },
+    {
+      "sourcePath": "docs/research/quint-usage-retrospective.md",
+      "originalDestination": "../../docs/agents/QNT-MBT.md#L82-L100",
+      "currentTargetLineCount": 18,
+      "replacement": "https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/docs/agents/QNT-MBT.md#L82-L100",
+      "pinnedSpanSha256": "7bf25b79eddfc128adfe61c5487470128dfa60b9029e2b0f7ab003b60d3da85b",
+      "qualification": "Verified historical object and span bounds. This repair does not qualify all surrounding historical conclusions or establish current behavior."
+    },
+    {
+      "sourcePath": "docs/research/srd-5.2.1-monster-stat-block-parity.md",
+      "originalDestination": "../../packages/surface/src/surface/stat-block-catalog.ts#L112-L124",
+      "currentTargetLineCount": 24,
+      "replacement": "https://github.com/dearlordylord/5e-quint/blob/33080719f1a255bb644d8a10617e478c4d2f93a4/packages/surface/src/surface/stat-block-catalog.ts#L127-L139",
+      "pinnedSpanSha256": "565a315419a3eaf49affb60d65632e497e3a2c95c22de8e87e4f1c18f8b2dac0",
+      "qualification": "Verified historical object and span bounds. This repair does not qualify all surrounding historical conclusions or establish current behavior."
+    },
+    {
+      "sourcePath": "docs/research/srd-5.2.1-monster-stat-block-parity.md",
+      "originalDestination": "../../packages/surface/src/surface/stat-block-catalog.ts#L126-L178",
+      "currentTargetLineCount": 24,
+      "replacement": "https://github.com/dearlordylord/5e-quint/blob/33080719f1a255bb644d8a10617e478c4d2f93a4/packages/surface/src/surface/stat-block-catalog.ts#L159-L190",
+      "pinnedSpanSha256": "5c05937c010444a5644066aba9801ca222c7a29cbf7ca1981b865ec824f35ee8",
+      "qualification": "Verified historical object and span bounds. This repair does not qualify all surrounding historical conclusions or establish current behavior."
+    },
+    {
+      "sourcePath": "docs/research/workflow-churn-audit.md",
+      "originalDestination": "../../CLAUDE.md#L148",
+      "currentTargetLineCount": 1,
+      "replacement": "https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/CLAUDE.md#L148",
+      "pinnedSpanSha256": "3d55141c5601521cfe4ad5d1e0256a76ef99975777cab8706b87c3e828910975",
+      "qualification": "Verified historical object and span bounds. This repair does not qualify all surrounding historical conclusions or establish current behavior."
+    },
+    {
+      "sourcePath": "plans/srd-corpus-audit/authored-prose-policy-research.md",
+      "originalDestination": "../../docs/mushroom-playbook/AUTHORING.md#L67-L75",
+      "currentTargetLineCount": 40,
+      "replacement": "https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/docs/mushroom-playbook/AUTHORING.md#L67-L75",
+      "pinnedSpanSha256": "56060ffc7de5558babe0fab29ed83a657c62976a6cb141f1367344bd7761450c",
+      "qualification": "Verified historical object and span bounds. This repair does not qualify all surrounding historical conclusions or establish current behavior."
+    },
+    {
+      "sourcePath": "plans/srd-corpus-audit/authored-prose-policy-research.md",
+      "originalDestination": "../../packages/battle-runtime/src/statblock-action-support.ts#L299-L316",
+      "currentTargetLineCount": 305,
+      "replacement": "https://github.com/dearlordylord/5e-quint/blob/d3cbd8626636bfb1162d0bcba22fc8ef055ee267/packages/battle-runtime/src/statblock-action-support.ts#L299-L316",
+      "pinnedSpanSha256": "f85d6bd99e220a3b5501d533ef115402bd2fc0ecb79cfa9ef675133a3a7fa1ae",
+      "qualification": "Verified historical object and span bounds. This repair does not qualify all surrounding historical conclusions or establish current behavior."
+    },
+    {
+      "sourcePath": "plans/srd-corpus-audit/authored-prose-policy-research.md",
+      "originalDestination": "../../packages/battle-runtime/src/statblock-action-support.ts#L348-L395",
+      "currentTargetLineCount": 305,
+      "replacement": "https://github.com/dearlordylord/5e-quint/blob/d3cbd8626636bfb1162d0bcba22fc8ef055ee267/packages/battle-runtime/src/statblock-action-support.ts#L348-L395",
+      "pinnedSpanSha256": "9d12d491a26ac529eb368da0a4357d2736d6b630fab12ef108c12e5121f64839",
+      "qualification": "Verified historical object and span bounds. This repair does not qualify all surrounding historical conclusions or establish current behavior."
+    }
+  ],
+  "scopeLimits": [
+    "In-bounds citation may still point to the wrong concept; named heading anchors are not validated.",
+    "External links and pinned GitHub objects are not fetched by this check. Pinned replacements were inspected locally; no network assertion.",
+    "Existing lightweight Markdown extraction limits, fenced-block handling and file discovery are unchanged.",
+    "Historical catalogs/tool schemas differ from current APIs. No research source pass closed or current research conclusions endorsed."
+  ],
+  "runtimeResourceMaintenance": "Reuse existing public Markdown-links milestone stage, no new stage, dependency, worker or network. Only local literal line fragments read target text. Keep direct standalone paired cost separate from pnpm, integration and final whole-CI costs.",
+  "costPreregistration": {
+    "pairs": 5,
+    "warmupsPerCondition": 1,
+    "order": "alternate old/new then new/old per pair",
+    "before": "/tmp/dnd-markdown-before-line-bounds.cjs",
+    "after": "scripts/check-markdown-links.cjs",
+    "input": "same repaired current tracked tree, expected146Markdown files",
+    "measure": "standalone Node wall and child user+system CPU; require both conditions exit0; no whole-CI inference"
+  },
+  "pairedCost": {
+    "samples": [
+      {
+        "condition": "before",
+        "warmup": true,
+        "pair": 0,
+        "wallSeconds": 0.19793024007230997,
+        "cpuSeconds": 0.21525499999999997,
+        "exitCode": 0
+      },
+      {
+        "condition": "after",
+        "warmup": true,
+        "pair": 0,
+        "wallSeconds": 0.1422686839941889,
+        "cpuSeconds": 0.169935,
+        "exitCode": 0
+      },
+      {
+        "condition": "before",
+        "warmup": false,
+        "pair": 1,
+        "wallSeconds": 0.07121888408437371,
+        "cpuSeconds": 0.07720499999999994,
+        "exitCode": 0
+      },
+      {
+        "condition": "after",
+        "warmup": false,
+        "pair": 1,
+        "wallSeconds": 0.120790601009503,
+        "cpuSeconds": 0.14367100000000005,
+        "exitCode": 0
+      },
+      {
+        "condition": "after",
+        "warmup": false,
+        "pair": 2,
+        "wallSeconds": 0.20404383004643023,
+        "cpuSeconds": 0.19740700000000005,
+        "exitCode": 0
+      },
+      {
+        "condition": "before",
+        "warmup": false,
+        "pair": 2,
+        "wallSeconds": 0.08014636998996139,
+        "cpuSeconds": 0.09369899999999987,
+        "exitCode": 0
+      },
+      {
+        "condition": "before",
+        "warmup": false,
+        "pair": 3,
+        "wallSeconds": 0.08576199691742659,
+        "cpuSeconds": 0.095138,
+        "exitCode": 0
+      },
+      {
+        "condition": "after",
+        "warmup": false,
+        "pair": 3,
+        "wallSeconds": 0.26230782200582325,
+        "cpuSeconds": 0.19868300000000005,
+        "exitCode": 0
+      },
+      {
+        "condition": "after",
+        "warmup": false,
+        "pair": 4,
+        "wallSeconds": 0.26461500697769225,
+        "cpuSeconds": 0.2199440000000002,
+        "exitCode": 0
+      },
+      {
+        "condition": "before",
+        "warmup": false,
+        "pair": 4,
+        "wallSeconds": 0.16709133493714035,
+        "cpuSeconds": 0.1607119999999998,
+        "exitCode": 0
+      },
+      {
+        "condition": "before",
+        "warmup": false,
+        "pair": 5,
+        "wallSeconds": 0.2510398179292679,
+        "cpuSeconds": 0.16822699999999985,
+        "exitCode": 0
+      },
+      {
+        "condition": "after",
+        "warmup": false,
+        "pair": 5,
+        "wallSeconds": 0.17815692094154656,
+        "cpuSeconds": 0.1777850000000002,
+        "exitCode": 0
+      }
+    ],
+    "medians": {
+      "before": {
+        "wallSeconds": 0.08576199691742659,
+        "cpuSeconds": 0.095138
+      },
+      "after": {
+        "wallSeconds": 0.20404383004643023,
+        "cpuSeconds": 0.19740700000000005
+      }
+    },
+    "wallDeltaSeconds": 0.11828183312900364,
+    "wallDeltaPercent": 137.91870219963255,
+    "scope": "Standalone checker body only; excludes both public-script self-test process and pnpm startup. Same repaired146filetree,10measuredpasses and2warmups. Shared host; no wholeCI/finalcombinedcost inference.",
+    "sourceHashes": {
+      "before": "aa03a207fb54bb75878c538e6d4356bc26a74d0e54b814c6c8a7083fcb740d5f",
+      "after": "7829ffba1916cb5a4cf038a935bb046dc147f5ef1d47555bf584848214916612"
+    },
+    "environment": {
+      "node": "v24.20.0",
+      "platform": "Linux-7.0.14-orbstack-00380-ga7e0a2dc9535-aarch64-with-glibc2.36",
+      "machine": "aarch64",
+      "hostLoad": "Shared external host load and filesystem cache state uncontrolled; not sampled for causal attribution."
+    },
+    "ranges": {
+      "before": {
+        "minWallSeconds": 0.07121888408437371,
+        "maxWallSeconds": 0.2510398179292679
+      },
+      "after": {
+        "minWallSeconds": 0.120790601009503,
+        "maxWallSeconds": 0.26461500697769225
+      }
+    }
+  },
+  "oldFunctionRegressionControl": {
+    "command": "node /tmp/dnd-markdown-old-function-new-regressions.cjs --self-test",
+    "result": "exit1: old destinationIssue returns undefined for out-of-bounds citation; new regression assertions fail. Current function and self-test pass.",
+    "qualification": "Old function transplanted into current harness, only isolated temporary file; no production rule disabled or source tree fixture added."
+  }
+}

@@ -1,0 +1,1284 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "path": "CLAUDE.md",
+  "bytes": 12891,
+  "sha256": "d753798b35f9e6da41a799cc6ff3cb31e81d2a486de052432651bb32ec5d103b",
+  "status": "Complete original source-span index with partial mechanical engineering qualification. Terminal root now exactly matches selected63-byte C; this does not close open engineering obligations or qualify other retained instruction text.",
+  "method": "UTF-8 byte offsets are half-open and refer to the pinned original blob; hashes bind exact source slices. Historical source-line labels were discarded and recomputed by unique normalized substring matching. Nonmatching later instruction additions are counted separately rather than attributed to this blob.",
+  "classifications": [
+    "restates-code",
+    "mechanically-enforceable",
+    "irreducible-judgment"
+  ],
+  "counts": {
+    "deleted-restatement": 4,
+    "pending-enforcement-and-scope-review": 17,
+    "deleted-judgment-failed-prune-rule": 96,
+    "pending-code-owner-validation": 1
+  },
+  "nonmatchingHistoricalRecords": 9,
+  "uncoveredNonstructuralLines": [],
+  "claims": [
+    {
+      "id": "root-e9880e4f324f3da0",
+      "sourceLines": [5, 5],
+      "sourceUtf8Bytes": [52, 77],
+      "sourceSha256": "e9880e4f324f3da0e7241826f16cbd598385b365ebbea170bc0bbcdc3a4e6042",
+      "classification": "restates-code",
+      "status": "deleted-restatement",
+      "ownerCandidates": ["package.json:6", "pnpm-workspace.yaml"],
+      "qualification": "Package-manager declaration only. The broader no-npm instruction is retained.",
+      "owners": ["package.json", "pnpm-workspace.yaml"]
+    },
+    {
+      "id": "root-c7ce37e1da57bbd7",
+      "sourceLines": [5, 5],
+      "sourceUtf8Bytes": [78, 92],
+      "sourceSha256": "c7ce37e1da57bbd7d17015cece8efc227d56632d94ad873ba69f98ebd6f4baf9",
+      "classification": "mechanically-enforceable",
+      "status": "pending-enforcement-and-scope-review",
+      "ownerCandidates": [
+        "package.json:6 (declaration only; does not enforce this instruction)"
+      ],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-cd490838b0196684",
+      "sourceLines": [9, 10],
+      "sourceUtf8Bytes": [115, 221],
+      "sourceSha256": "11fe6724c4d620e01d85237f3e28b9f631023f45c6004b42bafb6e8ad35bfd43",
+      "classification": "restates-code",
+      "status": "deleted-restatement",
+      "ownerCandidates": [
+        "distribution/sdk/package.json:2",
+        "distribution/mcp/package.json:2"
+      ],
+      "qualification": "Package identities/build ownership only; release authorization and qualification obligations remain.",
+      "owners": [
+        "distribution/sdk/package.json",
+        "distribution/mcp/package.json",
+        "scripts/distribution/build.mjs"
+      ]
+    },
+    {
+      "id": "root-c39a204ce19aff9b",
+      "sourceLines": [10, 11],
+      "sourceUtf8Bytes": [222, 373],
+      "sourceSha256": "1189b72e7b0bf749745aef5a5861806f4e5c2d32aa99af5f0641ba502fb21b0b",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-99481e50ebc579f8",
+      "sourceLines": [12, 12],
+      "sourceUtf8Bytes": [374, 429],
+      "sourceSha256": "99481e50ebc579f816230959c122d30d1e3287c431f90f9990089dea9be0cccf",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-a508d9c8a43b9779",
+      "sourceLines": [12, 14],
+      "sourceUtf8Bytes": [430, 584],
+      "sourceSha256": "9895240fc34b7982f3954b4b080428d7dc89dba458f5bc8d53e750d4ef7c766a",
+      "classification": "mechanically-enforceable",
+      "status": "pending-enforcement-and-scope-review",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-3919a678edbe9cbf",
+      "sourceLines": [14, 15],
+      "sourceUtf8Bytes": [585, 644],
+      "sourceSha256": "5be9ea0aa2f272fa0fe2024bcad0f830ea62a898f3dd2763e417436ebc401002",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-0c93ee6c9f5ad8b1",
+      "sourceLines": [15, 16],
+      "sourceUtf8Bytes": [645, 751],
+      "sourceSha256": "6717c02156488343537f60d6df2c31d23a270e5395b01eed6139ba9a5783cbba",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-d30076fa9e54e798",
+      "sourceLines": [16, 17],
+      "sourceUtf8Bytes": [752, 834],
+      "sourceSha256": "b534e70816d507e1bdac4871994e3de535dced80dc67e63b34f9f5ce972e9b6f",
+      "classification": "mechanically-enforceable",
+      "status": "pending-enforcement-and-scope-review",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-45f375bd7877ba8e",
+      "sourceLines": [21, 21],
+      "sourceUtf8Bytes": [859, 901],
+      "sourceSha256": "45f375bd7877ba8e25f54aa33d088c80a22af8e3263b52682106b8924b34fd58",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-42672286f6374c7b",
+      "sourceLines": [21, 23],
+      "sourceUtf8Bytes": [902, 1073],
+      "sourceSha256": "c8ab9712932340b4c4541fcf7326abdaae2bc72eacfd80591058b1c76e335b54",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-e3d71dbd08ea3c98",
+      "sourceLines": [25, 25],
+      "sourceUtf8Bytes": [1075, 1132],
+      "sourceSha256": "e3d71dbd08ea3c98a5b0a42eb3cf9924e74903407a922a88e2db2507859da9a7",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-78875f456c10bac0",
+      "sourceLines": [25, 26],
+      "sourceUtf8Bytes": [1133, 1218],
+      "sourceSha256": "ce4dfec4012b3029ca55eed2b4f3e7ec810dbfd7577a47e16890e25187c29c19",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-628c30eb2e4d825c",
+      "sourceLines": [26, 28],
+      "sourceUtf8Bytes": [1219, 1364],
+      "sourceSha256": "4b3dde265e581fa0be27440702ceeb625ec943c955f9a2d2c37cc36f81f3922f",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-8f96d42b1f67eb79",
+      "sourceLines": [30, 30],
+      "sourceUtf8Bytes": [1366, 1412],
+      "sourceSha256": "8f96d42b1f67eb7962d4cda0013014fa14832f0d5646885290ce99d119790a57",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-44f71e8e23b30143",
+      "sourceLines": [30, 31],
+      "sourceUtf8Bytes": [1413, 1507],
+      "sourceSha256": "78e51e613a3f824af21f5ee2760395bfa5419ded5a6236c483589d07ca3e31dc",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-795411663c16e561",
+      "sourceLines": [33, 34],
+      "sourceUtf8Bytes": [1509, 1601],
+      "sourceSha256": "18f319a155da39106be794c9b14ee51d1856f0825bf7d2806c7cda0f51932e76",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Choosing which provenance/ownership/support/state combinations are invalid requires a domain contract. This generic design-selection sentence supplies no enumerated combinations. Concrete SRD provenance/collection subclaims are separately demonstrated in obligations.json; no proof of all invalid domain states is claimed.",
+      "historicalClassification": "mechanically-enforceable",
+      "obligationDisposition": "Generic selection judgment removed under both bundle C decisions. Specific enumerated contracts remain independently owned; broader correctness is not declared mechanically complete."
+    },
+    {
+      "id": "root-71472b31cc577d4f",
+      "sourceLines": [34, 35],
+      "sourceUtf8Bytes": [1602, 1704],
+      "sourceSha256": "4bee8c70b9e99cf4c204af11b93765c26b689a6209a5b9a7aa2f83cab1510260",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-c0b529488e0f606a",
+      "sourceLines": [35, 36],
+      "sourceUtf8Bytes": [1705, 1749],
+      "sourceSha256": "d8c5b58fb01dc7ca2bfdb8f019c0954bf7bbc00c0751419a5ff35b1cdfd4b3db",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-6d68db79f0a8304b",
+      "sourceLines": [36, 37],
+      "sourceUtf8Bytes": [1750, 1879],
+      "sourceSha256": "b2cd9626dd3a5ed7b8f59b4a4060eba0acfc2b34108915fae73bd277646c9de7",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-f9126acf43e91b22",
+      "sourceLines": [37, 38],
+      "sourceUtf8Bytes": [1880, 1963],
+      "sourceSha256": "5609a03c1963950af15112b1aa93aac50c23ecab43931f31aa8facd47ddacaea",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-919e06f6f15434dc",
+      "sourceLines": [42, 42],
+      "sourceUtf8Bytes": [2004, 2033],
+      "sourceSha256": "919e06f6f15434dcf19808d333812ec602593767266c2268864203ae08265080",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-e36f443b245b1f5d",
+      "sourceLines": [44, 44],
+      "sourceUtf8Bytes": [2035, 2103],
+      "sourceSha256": "e36f443b245b1f5d58be8749c1401aa1ca0d68099659b015209e40354147f0ed",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-80c2e95470c2037f",
+      "sourceLines": [45, 45],
+      "sourceUtf8Bytes": [2104, 2179],
+      "sourceSha256": "80c2e95470c2037fdbb3669dcc88c51bba8a15984553c2c16f1320cf86e2b609",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-304c4e4723a2c9a7",
+      "sourceLines": [46, 46],
+      "sourceUtf8Bytes": [2180, 2256],
+      "sourceSha256": "304c4e4723a2c9a796c7ad3b2c0bce89be0178ca254ba4ebb9ca7144b23810e1",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-1aa718e3f194e2e2",
+      "sourceLines": [48, 49],
+      "sourceUtf8Bytes": [2258, 2389],
+      "sourceSha256": "61a584e1186fb118b5d9c9d5f8dc87bc23a58a897882a1b249073e04164610bd",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-528151f2ed2f0419",
+      "sourceLines": [49, 50],
+      "sourceUtf8Bytes": [2390, 2488],
+      "sourceSha256": "d6f183b45a1b9206f5f345cce52ceea7c562b86846c318214e72dcafbacf0eb9",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-aa2dae2adcbc6954",
+      "sourceLines": [52, 53],
+      "sourceUtf8Bytes": [2490, 2576],
+      "sourceSha256": "d7b6828325cf6dcde9cd35d694df92cae7832250333753b971d1a8fad8ee55ab",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-013aff9b314f19ae",
+      "sourceLines": [53, 55],
+      "sourceUtf8Bytes": [2577, 2766],
+      "sourceSha256": "7c3775017884af1f28ce534e1df91478644a51f66b8e078af0dc225a30c9e6a1",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-948ab516b905f254",
+      "sourceLines": [55, 56],
+      "sourceUtf8Bytes": [2767, 2836],
+      "sourceSha256": "6ac1681a3dd7870e00c12da4869ad391ee79c35a3da1e9513b28f38e5f7134a6",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-9aee197199186058",
+      "sourceLines": [56, 57],
+      "sourceUtf8Bytes": [2837, 2943],
+      "sourceSha256": "60bc5860b78fed566723bc10166d63914de652fc275291fb7942a7813746c8cd",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-463df134eea8501d",
+      "sourceLines": [59, 59],
+      "sourceUtf8Bytes": [2945, 3017],
+      "sourceSha256": "463df134eea8501da450d9ceeab4ac4b0f396580cdd45728b90b299b2c43f2c2",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-c3903737160939b3",
+      "sourceLines": [59, 63],
+      "sourceUtf8Bytes": [3018, 3284],
+      "sourceSha256": "6da300b0de843e5957caad9327cda1b0cbacb6cb6f7e1a363d5285373285bd12",
+      "classification": "mechanically-enforceable",
+      "status": "pending-enforcement-and-scope-review",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-ecdc1eda73168be6",
+      "sourceLines": [63, 65],
+      "sourceUtf8Bytes": [3285, 3434],
+      "sourceSha256": "11f9f9e8b6b7a7ce2ecde404d0345fa60d38c77246f91cf323e1b5fe2f89b046",
+      "classification": "mechanically-enforceable",
+      "status": "pending-enforcement-and-scope-review",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-f3496f4b89b5eb89",
+      "sourceLines": [65, 65],
+      "sourceUtf8Bytes": [3435, 3467],
+      "sourceSha256": "f3496f4b89b5eb8989736171c86a7079bbb7883e8f2c6ad3888dbef8f0fcc239",
+      "classification": "mechanically-enforceable",
+      "status": "pending-enforcement-and-scope-review",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-2955c85b1eabb6b7",
+      "sourceLines": [69, 70],
+      "sourceUtf8Bytes": [3508, 3648],
+      "sourceSha256": "a4ebd1c76c2f03d476e6aef4d1d00332ce58459b87a80e53d1032b35d1e9bcb3",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-c377502041298c2a",
+      "sourceLines": [70, 71],
+      "sourceUtf8Bytes": [3649, 3712],
+      "sourceSha256": "0dc45c5a57cb76bd241808faa6ad973ecc08e2f2adc55ff498711fad0f4835f0",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-64ad79a86665a5aa",
+      "sourceLines": [71, 72],
+      "sourceUtf8Bytes": [3713, 3799],
+      "sourceSha256": "b9bbcbc238fca1d9722efc294504b75befa14e089c745a6d6de3fea14c19bd9e",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-19403e545a69bf15",
+      "sourceLines": [74, 76],
+      "sourceUtf8Bytes": [3801, 4010],
+      "sourceSha256": "9d5a3f923951f224b1509449933a013f1413fd1216b0e066377b0fcb51800d1a",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-cb0acba1ac70e90c",
+      "sourceLines": [80, 80],
+      "sourceUtf8Bytes": [4039, 4101],
+      "sourceSha256": "cb0acba1ac70e90c62a261e7b6bfad204cf36b1b3ada7c4db34776030cea0912",
+      "classification": "mechanically-enforceable",
+      "status": "pending-enforcement-and-scope-review",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-89338204ed65bd42",
+      "sourceLines": [80, 81],
+      "sourceUtf8Bytes": [4102, 4169],
+      "sourceSha256": "d8f1c58d3e3ec646871da61cc773eabf32476c243eba280cd9871b8a7a7b76f3",
+      "classification": "mechanically-enforceable",
+      "status": "pending-enforcement-and-scope-review",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-7d55a40ee8380c3d",
+      "sourceLines": [82, 82],
+      "sourceUtf8Bytes": [4170, 4208],
+      "sourceSha256": "7d55a40ee8380c3dd2543feb6fb247269be2e4864ace3063973ef47630d70abc",
+      "classification": "mechanically-enforceable",
+      "status": "pending-enforcement-and-scope-review",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-bcceefbecb319afd",
+      "sourceLines": [82, 83],
+      "sourceUtf8Bytes": [4209, 4296],
+      "sourceSha256": "d25c7d4abcc239d0843932a5921a690a2cbab9289f1015d8b621fef8b9c4dbbf",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-376d253c0834e171",
+      "sourceLines": [84, 84],
+      "sourceUtf8Bytes": [4297, 4361],
+      "sourceSha256": "376d253c0834e171095c98671cd58346bd013c60682cfe227d1c10f301b62d41",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Deciding when a primitive acquires protocol/domain meaning is a semantic design choice. Once a particular API requires a brand, the compiler enforces that concrete contract; this sentence neither identifies every such API nor enumerates forbidden assignments. No universal branding guarantee is claimed.",
+      "historicalClassification": "mechanically-enforceable",
+      "obligationDisposition": "Generic selection judgment removed under both bundle C decisions. Specific enumerated contracts remain independently owned; broader correctness is not declared mechanically complete."
+    },
+    {
+      "id": "root-e6a444eb7f59b83b",
+      "sourceLines": [85, 86],
+      "sourceUtf8Bytes": [4362, 4503],
+      "sourceSha256": "8727f91be1ccc4aba2e96437f1964c33b38e529aedb74b13b166271401678468",
+      "classification": "mechanically-enforceable",
+      "status": "pending-enforcement-and-scope-review",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-b1d5e5d5264ab818",
+      "sourceLines": [87, 88],
+      "sourceUtf8Bytes": [4504, 4590],
+      "sourceSha256": "096cd698032893ed668b6c4e05df2c242cfbedff2c91945d9ef8a0e309fca2ca",
+      "classification": "mechanically-enforceable",
+      "status": "pending-enforcement-and-scope-review",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-a499ea74d211ed73",
+      "sourceLines": [88, 88],
+      "sourceUtf8Bytes": [4591, 4621],
+      "sourceSha256": "a499ea74d211ed737c803bdde6e22e8422a1628466a17f78b5282b7886a7e03b",
+      "classification": "mechanically-enforceable",
+      "status": "pending-enforcement-and-scope-review",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-60726132f4c45574",
+      "sourceLines": [90, 93],
+      "sourceUtf8Bytes": [4623, 4859],
+      "sourceSha256": "392a19f9d4fff5a4efa0d8ed232d66db0cde060951b35745b4434c61e20b25ef",
+      "classification": "mechanically-enforceable",
+      "status": "pending-enforcement-and-scope-review",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-70689bb5015f5764",
+      "sourceLines": [93, 94],
+      "sourceUtf8Bytes": [4860, 5007],
+      "sourceSha256": "6c64b1680994d7a841f48ff13c2b3b6ffef1b5803c9480219c68f38ee0fe6126",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-8680f32f1e257b0c",
+      "sourceLines": [98, 99],
+      "sourceUtf8Bytes": [5025, 5133],
+      "sourceSha256": "da83a9eb0e4b24eb2b5cdae062a9a9aa754b44b564216b7256fb8f108e47a8f8",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-6ada395cf4f32a87",
+      "sourceLines": [99, 100],
+      "sourceUtf8Bytes": [5134, 5189],
+      "sourceSha256": "c71a7957070f5e7d13b6ad38b7d8d7cd8627ece84a2488eda68e695fdd4aec17",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-ad2b1a3f6ae9b82a",
+      "sourceLines": [100, 101],
+      "sourceUtf8Bytes": [5190, 5309],
+      "sourceSha256": "ddacc019265722338bd880fa9f8095de25ff99b234ffe00cbd60508aef2a626f",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-cd7b4231218a4bb7",
+      "sourceLines": [101, 102],
+      "sourceUtf8Bytes": [5310, 5345],
+      "sourceSha256": "156a564dd43a06f02fc31f56d833a13a67fe8a52325d19d26bfcf19a5c18f193",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-b4d8a924046a82ef",
+      "sourceLines": [102, 103],
+      "sourceUtf8Bytes": [5346, 5453],
+      "sourceSha256": "4678ab98386be2c7a62e575ae962a97d50eb599f8a0ae645b17e44968cf01e2c",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-9f86a3ce2a44efc4",
+      "sourceLines": [107, 108],
+      "sourceUtf8Bytes": [5483, 5624],
+      "sourceSha256": "1a8e2c046ff81c38da9b1b3a9d74e278bc7dffea8c3d91e13957c65b34e8b6fa",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-ba594a429a43ad5e",
+      "sourceLines": [108, 109],
+      "sourceUtf8Bytes": [5625, 5740],
+      "sourceSha256": "2d3b7954fb411c79ff80793d1dce603b303a06f2bcce4e468e9eedcfb71f5da1",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-e85cca0c186ce95f",
+      "sourceLines": [110, 112],
+      "sourceUtf8Bytes": [5741, 5937],
+      "sourceSha256": "98c10986540436623a67af6e848c565c6fd49c61f8bdef52380a46fe8f55b7fa",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-3afd67919c4063ad",
+      "sourceLines": [112, 114],
+      "sourceUtf8Bytes": [5938, 6077],
+      "sourceSha256": "50d544995d96f56ef8de6665160a3d601245c6bc03c46dcf501ef3467199158f",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-9ed5c8fb7e9a4b1d",
+      "sourceLines": [114, 116],
+      "sourceUtf8Bytes": [6078, 6213],
+      "sourceSha256": "0679a02c9a879e4abdc56d5f3023c259c6f7bc4e5aa739a579897db443718b07",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-f5b5458ad961cf7e",
+      "sourceLines": [116, 117],
+      "sourceUtf8Bytes": [6214, 6305],
+      "sourceSha256": "ab02b249ad959fd44e237213fbb88c1c0cd64fea150467cc5a0d29c87afb71d0",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-63ff5792a63b554c",
+      "sourceLines": [119, 120],
+      "sourceUtf8Bytes": [6307, 6388],
+      "sourceSha256": "68a47e69aa657bb32c7b002d3e11740e0ff79582abd6792c57e4d80df13a7cdb",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-0a54b654c8ba3b70",
+      "sourceLines": [120, 120],
+      "sourceUtf8Bytes": [6389, 6432],
+      "sourceSha256": "0a54b654c8ba3b70590c92678e324b57caf3fbe82727dd1dc586cb62d6ff00b9",
+      "classification": "mechanically-enforceable",
+      "status": "pending-enforcement-and-scope-review",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-5c223e674b5af687",
+      "sourceLines": [120, 121],
+      "sourceUtf8Bytes": [6433, 6516],
+      "sourceSha256": "62ee9aea3474443eeb4224df5e186a6f60d94f2aab76b7b997569f90d136a9e3",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-b4ed984a39b9b385",
+      "sourceLines": [121, 123],
+      "sourceUtf8Bytes": [6517, 6690],
+      "sourceSha256": "37ed2d56a3370e250ee6234ff4c8fd39c4d66c02a17ede6df5b96bead1c74a6e",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-ad75f0a8b329c349",
+      "sourceLines": [127, 127],
+      "sourceUtf8Bytes": [6720, 6748],
+      "sourceSha256": "ad75f0a8b329c349369d35dfbf96daaea623822ae0fcb37266218cbb192c8d5e",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-964e9f4340d50dde",
+      "sourceLines": [127, 130],
+      "sourceUtf8Bytes": [6749, 6980],
+      "sourceSha256": "6b67cea97c9900731c92585efdcffff0cf51c383965f50d9e5edb77b86a840eb",
+      "classification": "mechanically-enforceable",
+      "status": "pending-enforcement-and-scope-review",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-50c2ed5ba45d77fa",
+      "sourceLines": [132, 132],
+      "sourceUtf8Bytes": [6982, 7023],
+      "sourceSha256": "50c2ed5ba45d77fa7f2b9ff1c6da6b418fa2259a7aa75d2d716d4c2f4bff6978",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-10dbc321dabd11e9",
+      "sourceLines": [132, 134],
+      "sourceUtf8Bytes": [7024, 7165],
+      "sourceSha256": "b2a91668085a8111ecf125fd3bed23be5b7286816f892130d9fd72a8c5f0e340",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-1111ba4bcd0232e4",
+      "sourceLines": [134, 136],
+      "sourceUtf8Bytes": [7166, 7312],
+      "sourceSha256": "da32d6e563fe8b4de53417b1489710071e1a837fb85113483df8b2775cf55489",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-6a58936c6e88ffaa",
+      "sourceLines": [136, 138],
+      "sourceUtf8Bytes": [7313, 7454],
+      "sourceSha256": "8a8e5c3d9fb95a4922a99bc0248425a808924d5a5ca4740ff45eaf2bca735b97",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-95579ce874fcfa9f",
+      "sourceLines": [138, 139],
+      "sourceUtf8Bytes": [7455, 7564],
+      "sourceSha256": "7348ccf11fa7fa175e086f172fed7f0de8c3dc8c37b4443573a6995933dc27a1",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-b3c4f6b00b8095e6",
+      "sourceLines": [141, 142],
+      "sourceUtf8Bytes": [7566, 7684],
+      "sourceSha256": "b5b6dd9d4fd3e16f8c5ff20d7ade2a81d32919de7d48d31962aa7b64f6d55087",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-66f99694dc407476",
+      "sourceLines": [142, 144],
+      "sourceUtf8Bytes": [7685, 7831],
+      "sourceSha256": "3645167f1100a68730feb5fe6240c4255f7f6a78095b940ee58250b6d46cc187",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-b0afab600f8f56cd",
+      "sourceLines": [144, 146],
+      "sourceUtf8Bytes": [7832, 7969],
+      "sourceSha256": "54ff043da88821b019590444d44b051a98ab88f9448fa9560177ac55185d55dd",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-8db2b00513837d5a",
+      "sourceLines": [148, 148],
+      "sourceUtf8Bytes": [7971, 8001],
+      "sourceSha256": "8db2b00513837d5a5b8009f4f061c21611da9c063bc93d97470c5dcdfba1f29c",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-33f02043d24df31a",
+      "sourceLines": [150, 153],
+      "sourceUtf8Bytes": [8003, 8124],
+      "sourceSha256": "0fe715623b21d3cf2e69cef63a2fbd0af8d535a40bfd178433e37d797fa3efbc",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-b6b4345451df6ad8",
+      "sourceLines": [155, 157],
+      "sourceUtf8Bytes": [8126, 8303],
+      "sourceSha256": "58e618610e7f7bdf4bc39fc0ef6e34262a92b1f9079dd5ae2f69182cade11f43",
+      "classification": "restates-code",
+      "status": "deleted-restatement",
+      "ownerCandidates": [
+        "scripts/quality-milestone-plan.cjs:118",
+        "scripts/shared-host-test-policy.mjs:1",
+        "scripts/workspace-quality-harness.mjs:786"
+      ],
+      "qualification": "Existing milestone plan has one final coverage stage; coverageArguments forwards thresholds and shared 300000ms timeout. Caller qualification and repair decisions remain.",
+      "owners": [
+        "scripts/quality-milestone-plan.cjs",
+        "scripts/workspace-quality-harness.mjs",
+        "scripts/shared-host-test-policy.mjs",
+        "package.json"
+      ]
+    },
+    {
+      "id": "root-f9e7391cafb642f4",
+      "sourceLines": [157, 159],
+      "sourceUtf8Bytes": [8304, 8516],
+      "sourceSha256": "81cd1a55716b6eab5cdb5eadef22b1691b23e15732bc9a5646091faceac72654",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-8406ed1307cb7a41",
+      "sourceLines": [161, 163],
+      "sourceUtf8Bytes": [8518, 8733],
+      "sourceSha256": "d3bd3ea9e69dc33df36b655544411b0952c946b9a757448b4b83d4d0037ed508",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-99e61d6878b62944",
+      "sourceLines": [163, 164],
+      "sourceUtf8Bytes": [8734, 8875],
+      "sourceSha256": "ff08f134336d0081a6b6b9af41845c63509c09c0823303e5e5fc46c7dec3cf0b",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-a748ca36a4e5f136",
+      "sourceLines": [165, 166],
+      "sourceUtf8Bytes": [8876, 8958],
+      "sourceSha256": "1e40b37d3127686bce9fcce8b8a05c91c47b3483f651948b53c8c05bc19859a8",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-fa1732ed34548d36",
+      "sourceLines": [166, 168],
+      "sourceUtf8Bytes": [8959, 9124],
+      "sourceSha256": "d55df2e276f19ac4884f7a36f495deb6b1cf563fb9f2093a166de68d069a1eed",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-91e45ec74d4c8948",
+      "sourceLines": [168, 169],
+      "sourceUtf8Bytes": [9125, 9242],
+      "sourceSha256": "d839d9f98a6afa95819451921657a2e24cfc3f3e3cce6f162b47da9abec4ebf2",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-b067814e79f12009",
+      "sourceLines": [169, 171],
+      "sourceUtf8Bytes": [9243, 9395],
+      "sourceSha256": "6f9495778cb6f4c52c4adbfa13033ddb3004d9aef685caa31599b7785670d914",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-5e78c4b8d8e174f4",
+      "sourceLines": [173, 173],
+      "sourceUtf8Bytes": [9397, 9455],
+      "sourceSha256": "5e78c4b8d8e174f492830fed717f6e8c869e4996d1f1fc09bcda6cc864f63815",
+      "classification": "restates-code",
+      "status": "deleted-restatement",
+      "ownerCandidates": [
+        "package.json:68",
+        "packages/battle-runtime/package.json:22",
+        "scripts/with-mbt-lock.sh:4"
+      ],
+      "qualification": "Describes existing public command routes; direct Quint/filtered command discipline remains.",
+      "owners": [
+        "package.json",
+        "scripts/with-mbt-lock.sh",
+        "scripts/with-resource-lock.sh"
+      ]
+    },
+    {
+      "id": "root-f68736bf1aa447c0",
+      "sourceLines": [173, 175],
+      "sourceUtf8Bytes": [9456, 9569],
+      "sourceSha256": "4302497648ba3b7147cf19e4c3b539ddf5d8a85ed2fe48bac7699c75c45852bf",
+      "classification": "restates-code",
+      "status": "pending-code-owner-validation",
+      "ownerCandidates": ["scripts/with-resource-lock.sh:32"],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-6d5be06beb4657aa",
+      "sourceLines": [175, 176],
+      "sourceUtf8Bytes": [9570, 9653],
+      "sourceSha256": "9ddaa4c67fddfb852cb47a09a7eafc697a8eb1bd6bc31e674e999834a3ba7fca",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-99b853b91d13cae5",
+      "sourceLines": [178, 180],
+      "sourceUtf8Bytes": [9655, 9880],
+      "sourceSha256": "64f025bd73f8ecc391071cb4ec59660035fc4302be06654e13eb1abd1837f958",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-b31608ebf8b9b4f0",
+      "sourceLines": [180, 181],
+      "sourceUtf8Bytes": [9881, 9950],
+      "sourceSha256": "5c82e7db531c32f23db096d4b168b61f6511c3be5aa818cebe9f46c58c1f645c",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-1c92f083c6024158",
+      "sourceLines": [181, 182],
+      "sourceUtf8Bytes": [9951, 10021],
+      "sourceSha256": "a190114687f0c79a324121ed48ae5fea6f238e53de53f1f26742001a3585e6bf",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-c60ed9cbf8b0dcf7",
+      "sourceLines": [184, 185],
+      "sourceUtf8Bytes": [10023, 10173],
+      "sourceSha256": "ca07818ebf08995e17c9183a1498c3fa2ffb3df4ae8f0f2e21e0192bdaeec694",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-cdc8065e7e5a4942",
+      "sourceLines": [186, 187],
+      "sourceUtf8Bytes": [10174, 10308],
+      "sourceSha256": "757ec0baf21cfc0b1c7de95f22756cd4b59fa740c5fd7c89209bc5f2201883eb",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-69810310203f9b9a",
+      "sourceLines": [187, 188],
+      "sourceUtf8Bytes": [10309, 10341],
+      "sourceSha256": "fbd512d6cbfe3e8cf89ecf4ae60009100992da3e311cc9bdb17e7af0aeb55ff6",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-0861e65199307cc2",
+      "sourceLines": [188, 189],
+      "sourceUtf8Bytes": [10342, 10433],
+      "sourceSha256": "51a32039b8eb02948c0d291cad94176a6d81062eecbc6d195ebbddf4050b791c",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-ac16dbef29e5c5f5",
+      "sourceLines": [189, 189],
+      "sourceUtf8Bytes": [10434, 10490],
+      "sourceSha256": "ac16dbef29e5c5f5de6431d0dae2aec68c1d199c427ae92e9717bb193a409f9a",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-0c564387300c7298",
+      "sourceLines": [190, 190],
+      "sourceUtf8Bytes": [10491, 10568],
+      "sourceSha256": "0c564387300c72986f46cd89b0cc1a5af7b310cc898ae18d41b76759a4543832",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-a00446c7a4aa4deb",
+      "sourceLines": [192, 192],
+      "sourceUtf8Bytes": [10570, 10647],
+      "sourceSha256": "a00446c7a4aa4deb9b0c8df5b6e2150c4b1f1d09eaa85dba789fcc69c290af85",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-6f9bf8df9bb22c0a",
+      "sourceLines": [193, 194],
+      "sourceUtf8Bytes": [10648, 10735],
+      "sourceSha256": "c51cf897c58456c6edfa2847b0e85fb62223a45153c353f4e4f31a02cc9628ac",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-83210091668ada02",
+      "sourceLines": [198, 199],
+      "sourceUtf8Bytes": [10780, 10933],
+      "sourceSha256": "e5bf0280eb00c2f026a4de8fe494bb82e0a8dad67f47cd1ffc91e75b5c33d84f",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-73acea0992df79ed",
+      "sourceLines": [199, 201],
+      "sourceUtf8Bytes": [10934, 11085],
+      "sourceSha256": "2d6e2509c5c3a20e0b9f3c9a12336b1cefbe464c04f59731955edd9c167486af",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-5b7db93c990e2e88",
+      "sourceLines": [203, 203],
+      "sourceUtf8Bytes": [11087, 11145],
+      "sourceSha256": "5b7db93c990e2e886a144a11d83e25d020e543b2d57df3c383dd76d5bdc119d1",
+      "classification": "mechanically-enforceable",
+      "status": "pending-enforcement-and-scope-review",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-2137c8fd86dd8c17",
+      "sourceLines": [207, 208],
+      "sourceUtf8Bytes": [11168, 11269],
+      "sourceSha256": "66928d15d07e3c320685b3a12c6689b4a46224ca1ab75f209cf094efbea5b0ad",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-65d100b905640a58",
+      "sourceLines": [208, 209],
+      "sourceUtf8Bytes": [11270, 11391],
+      "sourceSha256": "7453a0b9f65224786a4f14db78119b1484d398f02f0f4a413b34dbe71f5cfdd1",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-8a1c42d304145c46",
+      "sourceLines": [209, 210],
+      "sourceUtf8Bytes": [11392, 11490],
+      "sourceSha256": "12c02632211db2fafef24e5fd83b412515201825eb737e67bc1c5576e1e3149e",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-67b55ea084fd5e1f",
+      "sourceLines": [212, 213],
+      "sourceUtf8Bytes": [11492, 11578],
+      "sourceSha256": "fc4e72d587dc21be50fa9e03b1f936d2de2b56164cc32d6edfcb9c92d30ab5a5",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-5ea7a830729453e5",
+      "sourceLines": [213, 213],
+      "sourceUtf8Bytes": [11579, 11645],
+      "sourceSha256": "5ea7a830729453e5955c65895ecc5738aebcbd742e13761aa2ced882ba6172cc",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-0f0b8f9d85ffca83",
+      "sourceLines": [214, 214],
+      "sourceUtf8Bytes": [11646, 11690],
+      "sourceSha256": "0f0b8f9d85ffca8373c3db18cbb0b857f153135955e5e6564c692d08383c19f9",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-548f3dfd0d3493e1",
+      "sourceLines": [214, 216],
+      "sourceUtf8Bytes": [11691, 11834],
+      "sourceSha256": "f3161cac50d3c6c8a261f755018f9986646339a4ee8d4e7409ec8e07f01ae07a",
+      "classification": "mechanically-enforceable",
+      "status": "pending-enforcement-and-scope-review",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-e850b13fc94e3d0e",
+      "sourceLines": [216, 217],
+      "sourceUtf8Bytes": [11835, 11959],
+      "sourceSha256": "d4921c99f2ec6d311c02b4c0cd9a31d52db9e22985a9a806525e03c865b23a44",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-0c10e56aa5064394",
+      "sourceLines": [218, 218],
+      "sourceUtf8Bytes": [11960, 12045],
+      "sourceSha256": "0c10e56aa50643940459a3ffc87347ca931a26d6778266d1a937177becea4530",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-570b9876f837b5f5",
+      "sourceLines": [220, 221],
+      "sourceUtf8Bytes": [12047, 12173],
+      "sourceSha256": "1f2c308e231179ebf508b7bb4803590ea7f8838657d4dfcc27693e3965d3825a",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-f66b2411c7c32fcd",
+      "sourceLines": [221, 222],
+      "sourceUtf8Bytes": [12174, 12276],
+      "sourceSha256": "747e35d8f809d49ee257b31ab904a9ba545fc707db59723bb2f8c9cde66d05d3",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-51595178353a258c",
+      "sourceLines": [222, 224],
+      "sourceUtf8Bytes": [12277, 12405],
+      "sourceSha256": "14c23c1cb8142243b153e6f2a5a8d8703129a1d5612314dc2a851614e354a63d",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-b554cba2dbc5e1db",
+      "sourceLines": [226, 227],
+      "sourceUtf8Bytes": [12407, 12521],
+      "sourceSha256": "fcef43cb9d772fa1bf674c01edb60d8a8ed58deb2ba730f1ff6516ae39210fd0",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-702395697fbac5f1",
+      "sourceLines": [228, 229],
+      "sourceUtf8Bytes": [12522, 12618],
+      "sourceSha256": "2d81d6fbf94e310c61e623d9283e3420ad54dfafd5d55fcc4ee169a988a2c264",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-c60f432ddb6fdd5a",
+      "sourceLines": [230, 230],
+      "sourceUtf8Bytes": [12619, 12714],
+      "sourceSha256": "c60f432ddb6fdd5a64535a728681cb7a6eaef2b1c3ce24ab7ca76680f9cd475c",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-fb3d49b112af709a",
+      "sourceLines": [231, 232],
+      "sourceUtf8Bytes": [12715, 12815],
+      "sourceSha256": "5f3971e09f444ac1267812d7bf72617a88f8684840b39f897b313558629b6928",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    },
+    {
+      "id": "root-d9eda053622f8516",
+      "sourceLines": [233, 233],
+      "sourceUtf8Bytes": [12816, 12890],
+      "sourceSha256": "d9eda053622f8516736af9342ce0bfa328bafc90da294eace2e95db5889c00f0",
+      "classification": "irreducible-judgment",
+      "status": "deleted-judgment-failed-prune-rule",
+      "ownerCandidates": [],
+      "qualification": "Classification/locator only; not a verified executable destination."
+    }
+  ],
+  "rootPruning": {
+    "decision": "Both preregistered tasks select C; no individual-file causal attribution. Remove all classified judgment clauses without adding replacement instructions.",
+    "judgmentClausesRemoved": 96,
+    "remaining": "Seventeen mechanical parent units plus one previously misclassified caller-protocol unit remain pending scoped enforcement. The nested-lock subclaim is removed after existing guard and four controls; arbitrary command choice remains open.",
+    "beforeBytes": 12891,
+    "afterBytes": 2083,
+    "wordingRepair": "Removed dangling antecedents after clause deletion: retained mechanical references name authored identity/protected expression and public lock-taking commands explicitly. No new policy added.",
+    "additionalSourceReview": "Two generic semantic-selection judgments corrected from historical mechanical candidates with explicit reasons. No general class of syntax constraints was relabeled to bypass enforcement.",
+    "nestedLockSubclaim": {
+      "sourceParentId": "root-f68736bf1aa447c0",
+      "classification": "restates-code",
+      "disposition": "Deleted only never-nest clause after guard qualification; direct Quint/MBT caller routing requirement remains.",
+      "evidence": "nested-lock-probe.json"
+    },
+    "terminalPruning": {
+      "candidateBefore": "08ddd36a9",
+      "beforeBytes": 2052,
+      "beforeSha256": "c2d3b6670c946b0f283b983a64280434e5ccf32f0e52ab497612db3f3b3f4e34",
+      "afterBytes": 63,
+      "afterSha256": "4b7155bd6535a9dc47c62baa65d07af5b2a5d60ed81557a810ca667ed2597d15",
+      "exactFrozenC": true,
+      "source": "frozenCExactRoot",
+      "scorecards": [
+        {
+          "receipt": "ablation-v2/task-1-scorecard.json",
+          "medians": {
+            "A": 16,
+            "B": 16,
+            "C": 16
+          },
+          "selectedCondition": "C"
+        },
+        {
+          "receipt": "ablation-consumer/task-2-scorecard.json",
+          "medians": {
+            "A": 16,
+            "B": 15,
+            "C": 15
+          },
+          "selectedCondition": "C"
+        }
+      ],
+      "decision": "Apply both pre-registered bundle retention decisions to the actual root: remove all unqualified intermediate text. No new model calls, rule changes or post-hoc scores.",
+      "qualification": "Exact instruction text selected on two frozen tasks, not proof of every repository task or enforcement obligation. Other retained instruction sources remain outside this root-only match. Human publishing authorization, private/public boundaries, required gates and live operator instructions remain binding; no publication/release/merge is performed.",
+      "openEngineering": "All obligationDisposition and limits fields remain unchanged. Deleting empirical losers is prose pruning, not a claim that compiler/lint/test now enforces their parent concepts."
+    }
+  }
+}

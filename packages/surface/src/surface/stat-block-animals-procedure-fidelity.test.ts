@@ -28,7 +28,8 @@ const animalsSourceText = readFileSync(
   "utf8",
 );
 
-type ProcedureSection = "actions" | "bonusActions" | "reactions";
+const PROCEDURE_SECTIONS = ["actions", "bonusActions", "reactions"] as const;
+type ProcedureSection = (typeof PROCEDURE_SECTIONS)[number];
 
 const requireAnimal = (id: string) => {
   const record = animalRecordsById.get(statBlockId(id));
@@ -110,10 +111,8 @@ describe("Animals Stat Block procedure fidelity", () => {
   });
 
   test("admits only fully typed attacks and executable Multiattack children", () => {
-    const sections = ["actions", "bonusActions", "reactions"] as const;
-
     for (const record of animalRecords) {
-      for (const section of sections) {
+      for (const section of PROCEDURE_SECTIONS) {
         const entries = record.statBlock[section] ?? [];
         const entriesByOrdinal = new Map(
           entries.map((entry) => [entry.procedureOrdinal, entry]),

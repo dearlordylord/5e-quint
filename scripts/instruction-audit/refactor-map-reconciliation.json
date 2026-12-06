@@ -1,0 +1,1616 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "path": "packages/battle-runtime/src/battle-reducer/REFACTOR_MAP.md",
+  "bytes": 116021,
+  "sha256": "dbd32296cc9550566708e6c44e3d93d9f22abcf1343fe9f58ecf3fe41004fd1e",
+  "status": "Source pass complete across all 576 lines. Compound units separately identify historical code descriptions, compiler constraints and layout/workflow judgments; counts are source units, not independent semantic or causal effects.",
+  "sourceEvidence": {
+    "oldSource": "packages/battle-runtime/src/battle-reducer.ts",
+    "absentAtFrozenBase": true,
+    "absentInCurrentCheckout": true,
+    "currentOwners": [
+      "packages/battle-runtime/src/battle-reducer/",
+      "packages/battle-runtime/src/index.ts"
+    ],
+    "proofOfEveryHistoricalMeasurement": "Not claimed. An obsolete snapshot is deleted, not promoted into current truth or a mandatory historical-size/cycle gate."
+  },
+  "compilerQualification": {
+    "command": "node --input-type=module < scripts/instruction-audit/fixtures/compiler-contracts.mjs.txt",
+    "compilerVersion": "7.0.2",
+    "actualWorkspaceCommand": "pnpm exec tsc --project <isolated fixture>",
+    "contiguousOverloadExit": 0,
+    "separatedOverloadExit": 1,
+    "separatedOverloadDiagnostic": 2391,
+    "exportedTypeExit": 0,
+    "hiddenTypeExit": 1,
+    "hiddenTypeDiagnostic": 2459,
+    "normalGate": "Existing package typecheck/CI; fixture is manual diagnostic, no new CI stage.",
+    "fixtureSha256": "3c3085fe21e2b1b3e5f51aee8a4d95f81b0f00e74ead9d9f3f570efa11bd771c"
+  },
+  "existingRuntimeContractEvidence": [
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/statblock-attacks.ts",
+      "sha256": "12dfe05135148024ea4c3e755f50860b949e570aa922244f0f6977c1190cfd26",
+      "sameAsPassingRevision": "e214399c5ef5d61f081b8efb7ea8e4535ef3fb88"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-runtime-attack-rolls-and-damage.test.ts",
+      "sha256": "205852948d1ab72d47f1b9cb4354d8062331ba352c89379b63ee341772516fa9",
+      "sameAsPassingRevision": "e214399c5ef5d61f081b8efb7ea8e4535ef3fb88"
+    }
+  ],
+  "exposure": {
+    "creation": {
+      "receipt": "scripts/instruction-audit/ablation-v2/task-1-never-directly-opened.txt",
+      "listedAsNeverDirectlyOpened": true
+    },
+    "consumer": {
+      "receipt": "scripts/instruction-audit/ablation-consumer/task-2-never-directly-opened.txt",
+      "listedAsNeverDirectlyOpened": true
+    }
+  },
+  "retention": "Both preregistered task bundle decisions select C. No per-file causal benefit/harm is claimed. Current compiler and runtime acceptance gates are retained.",
+  "claims": [
+    {
+      "sourceLines": [1, 1],
+      "sourceUtf8Bytes": [0, 48],
+      "sourceSha256": "3b32b20c055580dfd8d6db990727c4146e5e35efc7756b57cba24790f6765646",
+      "classification": "irreducible-judgment",
+      "concept": "One-off agent progress narration",
+      "owners": [],
+      "disposition": "Deleted extraction/layout/risk judgment under both registered bundle retention decisions; no individual-file causal effect."
+    },
+    {
+      "sourceLines": [7, 9],
+      "sourceUtf8Bytes": [92, 493],
+      "sourceSha256": "e2a6e096f758d0060661456d38bd7c0735007fe59c8c1a8da152178201e0cf77",
+      "classification": "restates-code",
+      "concept": "Historical source path, dimensions and extraction progress",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [13, 13],
+      "sourceUtf8Bytes": [499, 536],
+      "sourceSha256": "11125ad03a904a410ff01ec0e4f4b6dfe8b4cab03e8f1a071c93a359e81c1dda",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [15, 15],
+      "sourceUtf8Bytes": [537, 722],
+      "sourceSha256": "08d7ef82d3e3b1908d3b34f9e46ad6f83c8f4ad9b8603a8f92b71d56e0ffe522",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [17, 17],
+      "sourceUtf8Bytes": [723, 799],
+      "sourceSha256": "1fd1a4728a8da8686a76852262f18d6c7dcebb1eec94408b4d4cf4aa641c08c2",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [19, 19],
+      "sourceUtf8Bytes": [800, 875],
+      "sourceSha256": "ca783ff271cd3e2e97f0152ecdd0417cab0d730cc84fa15c6357a0ee85ed60ce",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [21, 27],
+      "sourceUtf8Bytes": [876, 1199],
+      "sourceSha256": "6539303dbcf144a442b3e82b805799c46eb668f7ca964eb3a6d9310e64cb4976",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [29, 29],
+      "sourceUtf8Bytes": [1200, 1387],
+      "sourceSha256": "7059793ed2408bea37aca25d57a7bbd0dd81f893b3aa99b72c3a099b83c65138",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [31, 31],
+      "sourceUtf8Bytes": [1388, 1491],
+      "sourceSha256": "1a302948c36ab1e836bbb615ea715530407ec60b4da1e81b89c71ed056c5be01",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [33, 35],
+      "sourceUtf8Bytes": [1492, 1606],
+      "sourceSha256": "aa52cb72bbf2655dbc7ce05d57f2bb8f6b239f206161d63bbaaa6d157d57d543",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [37, 37],
+      "sourceUtf8Bytes": [1607, 1678],
+      "sourceSha256": "6d51c723a97cd4527fa41f315a8e0e2ebd3657409dd0ffbf7a39436302919d51",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [39, 39],
+      "sourceUtf8Bytes": [1679, 1727],
+      "sourceSha256": "ed4f8fb4fe84981056717969610748b79499dcf61624e1e1a6a18e184377bf49",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [41, 42],
+      "sourceUtf8Bytes": [1728, 2573],
+      "sourceSha256": "5585e09a6c23135a4e96932c6c26ad08b7527726757144a6a5cc4a71e05b59d0",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [44, 44],
+      "sourceUtf8Bytes": [2574, 2644],
+      "sourceSha256": "89c6e5bb75bab50c38d68cd2daf31ad9b4a075e7afb2612a3b8c1f90cf4a9d56",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [46, 48],
+      "sourceUtf8Bytes": [2645, 2993],
+      "sourceSha256": "4020e7e5de5418e5868024dd60bd1a237e7532b085d0745acf0ef2922e32f3fe",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [50, 50],
+      "sourceUtf8Bytes": [2994, 3058],
+      "sourceSha256": "a11dfda18950fbad8d2420f01efb21ff46f9c3d5ccefacaf3049ce444bde77df",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [52, 58],
+      "sourceUtf8Bytes": [3059, 4110],
+      "sourceSha256": "0801afc880b4b35c323ecd5e406b291b97ae3ba9d635e633d73773cba5be2dbd",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [60, 60],
+      "sourceUtf8Bytes": [4111, 4168],
+      "sourceSha256": "da8f5d7008f9cca5a7418d02dfec90e1c625c2f39c3751a589989f3a75e34189",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [62, 65],
+      "sourceUtf8Bytes": [4169, 5374],
+      "sourceSha256": "e5f2c8ff2d87a4104c36ed1b9137227f82a24624fc75bf7139d4c09fd267937c",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [67, 67],
+      "sourceUtf8Bytes": [5375, 5442],
+      "sourceSha256": "1703c2f561ecd9f16c243ae29d1fb6799f52d5ae03602ad87bd7c7c4e3369e13",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [69, 75],
+      "sourceUtf8Bytes": [5443, 7071],
+      "sourceSha256": "1983c40e496dd20e2f764a0734276f0afb3b14196bbf79038ebdd70c2d3334f1",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [77, 77],
+      "sourceUtf8Bytes": [7072, 7145],
+      "sourceSha256": "0b7a0c260929e155ca4e7663eaf16296cf162535173061b18f06ee79455a31b0",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [79, 89],
+      "sourceUtf8Bytes": [7146, 8993],
+      "sourceSha256": "51c7ec4e5f3205f643205fd2b7d05c68f4f9a2f72cdffa12c51574376620a519",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [91, 91],
+      "sourceUtf8Bytes": [8994, 9068],
+      "sourceSha256": "7453f25a059b3c9f696a59d24014f127b86c5c84fd629fa6b5bbf8bdfc609bbc",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [93, 101],
+      "sourceUtf8Bytes": [9069, 10118],
+      "sourceSha256": "8164281a86af0663a288f16e462ce9563869719094b10fb575c82ae9f0500edf",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [103, 103],
+      "sourceUtf8Bytes": [10119, 10187],
+      "sourceSha256": "42d2ac5a9d1ffee2032a83d2b4fd95d7bf1515d053c72ac00aaf692e2701c970",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [105, 109],
+      "sourceUtf8Bytes": [10188, 11135],
+      "sourceSha256": "e9495d0a3eae92a63062a20323317ad61d9c8dee8f54bf74aa453d8c0f212814",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [111, 111],
+      "sourceUtf8Bytes": [11136, 11207],
+      "sourceSha256": "8120c32c5e991b7960e0d3ceb13322c8474b9a9eebc66d2e6bc3d7c231093998",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [113, 115],
+      "sourceUtf8Bytes": [11208, 11565],
+      "sourceSha256": "cff8625d7af252d0654550e61fd0ec21778b6b2adc23968a215ffa0fd224391e",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [117, 117],
+      "sourceUtf8Bytes": [11566, 11637],
+      "sourceSha256": "ab933530ea52564965d99f7bb6c27cb44c617203b7b608c3b45553e28dce2d44",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [119, 138],
+      "sourceUtf8Bytes": [11638, 13291],
+      "sourceSha256": "16c59fa08ef495dc4fe3046cb88fbb882e84ecc1dd383a37147700292cc4708e",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [140, 140],
+      "sourceUtf8Bytes": [13292, 13359],
+      "sourceSha256": "aa08259f62be27f9cb654c45cc37724aa12113414d5d05227a25827143a6fc17",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [142, 145],
+      "sourceUtf8Bytes": [13360, 14268],
+      "sourceSha256": "ca67b997f8a2febff8921bccc9654507ce698f6020dca482a77ac4df437582eb",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [147, 147],
+      "sourceUtf8Bytes": [14269, 14338],
+      "sourceSha256": "c1e547e7dec1cc85047fba2f2a344b3dd9a3c893ea74d0764ae7a9ed87d6f22f",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [149, 149],
+      "sourceUtf8Bytes": [14339, 14988],
+      "sourceSha256": "d8d70c8fbef1fc64de749cd297d29d64a1789a85c7d4cb6febe260a7cca48226",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [151, 151],
+      "sourceUtf8Bytes": [14989, 15061],
+      "sourceSha256": "51b7239e978a6b7a6c0084bbf5f1bde181edfe757945625d45f3777782f80b6c",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [153, 158],
+      "sourceUtf8Bytes": [15062, 17329],
+      "sourceSha256": "0b25908a4e7b114e6dc2e7371a4d2e216bb578d4fe6239af9e5f073a7d60d256",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [160, 160],
+      "sourceUtf8Bytes": [17330, 17405],
+      "sourceSha256": "b27e7cab244d6c91a07ef2ca63def6dd5429a3535c78e9b93205c47573067379",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [162, 166],
+      "sourceUtf8Bytes": [17406, 19761],
+      "sourceSha256": "01e77fadc0c30ec1286c5fff0c96e79886d72da7b2e27422949470935bfe069d",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [168, 168],
+      "sourceUtf8Bytes": [19762, 19829],
+      "sourceSha256": "4ebaa163de07d6d941d17a3ef5380c2ca019fdd46e030349fdffff8b29384fb4",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [170, 170],
+      "sourceUtf8Bytes": [19830, 20056],
+      "sourceSha256": "7aa9c0ee346403d6e9ed7f676662cba11defc6aa69133125ccec38e37293df3a",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [172, 172],
+      "sourceUtf8Bytes": [20057, 20124],
+      "sourceSha256": "f8a9fcd6c06b2aeccc018c5b70c16d1ad60d18a4879df650608510fa394267fb",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [174, 174],
+      "sourceUtf8Bytes": [20125, 20652],
+      "sourceSha256": "e0dd335a88d602329180f917ea662734c09581f98093ed827318d4eec06e2442",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [176, 176],
+      "sourceUtf8Bytes": [20653, 20722],
+      "sourceSha256": "e7992f7f8f88cfb4753e0b75d9588d56a92d5274efe239f9ae3aca0d2357504d",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [178, 178],
+      "sourceUtf8Bytes": [20723, 21587],
+      "sourceSha256": "330ef7d17f6b9601b723107e0e74024335f6a35e0425c3d7362b20b659f667c3",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [180, 180],
+      "sourceUtf8Bytes": [21588, 21654],
+      "sourceSha256": "ab9e70f17c3a6c779edf764898a3f5c16dc584128c0b62c0b361cf947689479c",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [182, 182],
+      "sourceUtf8Bytes": [21655, 22382],
+      "sourceSha256": "7b859064120cb71de2b089e4492573377adb6afbd19d9b34fea1107d2bcbc003",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [184, 184],
+      "sourceUtf8Bytes": [22383, 22457],
+      "sourceSha256": "fb053e900ae367e4068495ef66c1e65522399a22895f77ad7aa978508fb8f7a9",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [186, 186],
+      "sourceUtf8Bytes": [22458, 23101],
+      "sourceSha256": "80841ca84a26b0248dfe67cec2e426aea581370367d22ad12931f8d927f322f1",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [188, 188],
+      "sourceUtf8Bytes": [23102, 23166],
+      "sourceSha256": "1b985153b5b484b39567a9714dd019e7cf488948c6052eca8702ea747ad11dc9",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [190, 190],
+      "sourceUtf8Bytes": [23167, 23945],
+      "sourceSha256": "671ad7b13aad90ee8cede41bda2f6a6033d89d9cd000711b47cd7784b2a61436",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [192, 192],
+      "sourceUtf8Bytes": [23946, 24018],
+      "sourceSha256": "2db51b25161d71101d1c58f9e33187e35fb5b837482d29fed815817068dc420c",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [194, 195],
+      "sourceUtf8Bytes": [24019, 25466],
+      "sourceSha256": "2d3301ea5d32fc77397c77d23780735cbb505a73b2a2ec0c5b4d8fec4c6fe770",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [199, 199],
+      "sourceUtf8Bytes": [25472, 25493],
+      "sourceSha256": "32090593dc48e68a82c9c52d55857c00d7e18d6382765670a966d24870133bd7",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [201, 201],
+      "sourceUtf8Bytes": [25494, 25541],
+      "sourceSha256": "a83214cba326bb5ecb2d65bef4708e1bf79148b063b4d9db71cb521abd71f1c9",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [203, 203],
+      "sourceUtf8Bytes": [25542, 25743],
+      "sourceSha256": "af6dd9f79e0ac77ae777dac6c789c3f8a00f12b1f46f323e018796125e0d6786",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [205, 267],
+      "sourceUtf8Bytes": [25744, 47353],
+      "sourceSha256": "7784468762d2817cfddc2a07de1b70fb23cd5c8b033bd4dc3e449cb1fe28f996",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [269, 269],
+      "sourceUtf8Bytes": [47354, 47563],
+      "sourceSha256": "470d7704b7a819b49eccdd2608b8557125b60db1f23b38a375457a497252fbb5",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [271, 271],
+      "sourceUtf8Bytes": [47564, 47628],
+      "sourceSha256": "4f962e17199c5001ec0ed78cbdfb6e7db3df925d5ff6bf46dd365692958b1bc3",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [273, 273],
+      "sourceUtf8Bytes": [47629, 47767],
+      "sourceSha256": "19f3cb523363d31ae9efeba3a829ef21682e14c65fe2745d427609dc9447676e",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [275, 298],
+      "sourceUtf8Bytes": [47768, 65720],
+      "sourceSha256": "29da240b2bfdd39ae5c04f2ff42bd0222bb71ebc0fae74ad5e1e3aaab8e8e8a2",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [300, 300],
+      "sourceUtf8Bytes": [65721, 66039],
+      "sourceSha256": "bfb2d4f70cb22f38d89c7ffa869fd701e67c110f31e71359d21010e01e792215",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [343, 343],
+      "sourceUtf8Bytes": [68733, 68772],
+      "sourceSha256": "ed395664712fa33d957e1021f2ababc9e1b2d3529dc916af675959e6dcafc356",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [345, 345],
+      "sourceUtf8Bytes": [68773, 69011],
+      "sourceSha256": "a379c0d3d23c9d76bfe43b8fb14c8e2217cb5c2f0e31d4a2b9b7e2151cb43059",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [347, 411],
+      "sourceUtf8Bytes": [69012, 72958],
+      "sourceSha256": "a6b7472f547ebed854db57f3aa57de8d8eed19410c71eebeb6a03990b8c11d2d",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [413, 413],
+      "sourceUtf8Bytes": [72959, 73232],
+      "sourceSha256": "7bab9646605bc9ddd25142120761809b4f5a7156e9ac8c8f8b5de6e23c64619f",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [521, 521],
+      "sourceUtf8Bytes": [106318, 106461],
+      "sourceSha256": "e1ccedafbacd48396bc49c683ab5af4a0e2b4e07fb5cc89681c6e658ffae5824",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [523, 533],
+      "sourceUtf8Bytes": [106462, 112094],
+      "sourceSha256": "35e190c59695890b6c79b3a43dffe0a929a26c2ac6ba6b4ea463aca344506d78",
+      "classification": "restates-code",
+      "concept": "Historical declarations, quantities, roles, locations or dependency edges",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [273, 273],
+      "sourceUtf8Bytes": [47629, 47767],
+      "sourceSha256": "19f3cb523363d31ae9efeba3a829ef21682e14c65fe2745d427609dc9447676e",
+      "classification": "restates-code",
+      "concept": "Moving dependent declarations must retain resolvable bindings; placement/promotion choice is not dictated",
+      "owners": [
+        "packages/battle-runtime/tsconfig.json",
+        "packages/battle-runtime/package.json:scripts.typecheck",
+        "scripts/instruction-audit/fixtures/compiler-contracts.mjs.txt"
+      ],
+      "disposition": "Existing compiler rejects unresolved/non-exported bindings. Actual pnpm tsc positive/negative fixtures pass; no new gate."
+    },
+    {
+      "sourceLines": [304, 341],
+      "sourceUtf8Bytes": [66045, 68732],
+      "sourceSha256": "4b82c522b57404129ef2e44fbb65897651e1d4c0cc0f3e80b41971c5172620ae",
+      "classification": "irreducible-judgment",
+      "concept": "Recommended cluster partition and proposed extraction size",
+      "owners": [],
+      "disposition": "Deleted extraction/layout/risk judgment under both registered bundle retention decisions; no individual-file causal effect."
+    },
+    {
+      "sourceLines": [413, 413],
+      "sourceUtf8Bytes": [72959, 73232],
+      "sourceSha256": "7bab9646605bc9ddd25142120761809b4f5a7156e9ac8c8f8b5de6e23c64619f",
+      "classification": "irreducible-judgment",
+      "concept": "Prefer broadly available shared type cluster",
+      "owners": [],
+      "disposition": "Deleted extraction/layout/risk judgment under both registered bundle retention decisions; no individual-file causal effect."
+    },
+    {
+      "sourceLines": [417, 422],
+      "sourceUtf8Bytes": [73238, 74956],
+      "sourceSha256": "c5d3ce7f0dac9dfb78ed9a4adfad7a1d79462dc1cbde153cda72b08a1eff325b",
+      "classification": "restates-code",
+      "concept": "Historical cycle count and table context",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [423, 423],
+      "sourceUtf8Bytes": [74956, 75765],
+      "sourceSha256": "7c6e92418ccb09c078f4e77bc71b05ef443431ecbb7c238a77e75083fefbef47",
+      "classification": "restates-code",
+      "concept": "Historical cycle driver relationships and measured locations",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [423, 423],
+      "sourceUtf8Bytes": [74956, 75765],
+      "sourceSha256": "7c6e92418ccb09c078f4e77bc71b05ef443431ecbb7c238a77e75083fefbef47",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed cycle resolution, helper placement or accepted dependency direction",
+      "owners": [],
+      "disposition": "Deleted extraction/layout/risk judgment under both registered bundle retention decisions; no individual-file causal effect."
+    },
+    {
+      "sourceLines": [424, 424],
+      "sourceUtf8Bytes": [75765, 76568],
+      "sourceSha256": "c3997d28b115a697776c04da9421a38d1a061630fe730249fa2116ecab1c0793",
+      "classification": "restates-code",
+      "concept": "Historical cycle driver relationships and measured locations",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [424, 424],
+      "sourceUtf8Bytes": [75765, 76568],
+      "sourceSha256": "c3997d28b115a697776c04da9421a38d1a061630fe730249fa2116ecab1c0793",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed cycle resolution, helper placement or accepted dependency direction",
+      "owners": [],
+      "disposition": "Deleted extraction/layout/risk judgment under both registered bundle retention decisions; no individual-file causal effect."
+    },
+    {
+      "sourceLines": [425, 425],
+      "sourceUtf8Bytes": [76568, 77375],
+      "sourceSha256": "11ea815b4596df68117daa2fca004ff8240a81b66285069cd1206148605fff79",
+      "classification": "restates-code",
+      "concept": "Historical cycle driver relationships and measured locations",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [425, 425],
+      "sourceUtf8Bytes": [76568, 77375],
+      "sourceSha256": "11ea815b4596df68117daa2fca004ff8240a81b66285069cd1206148605fff79",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed cycle resolution, helper placement or accepted dependency direction",
+      "owners": [],
+      "disposition": "Deleted extraction/layout/risk judgment under both registered bundle retention decisions; no individual-file causal effect."
+    },
+    {
+      "sourceLines": [426, 426],
+      "sourceUtf8Bytes": [77375, 78182],
+      "sourceSha256": "c3f6f309b242a890156f9ecfc798ff4449b4be388edea9cb9f40fc38aba06734",
+      "classification": "restates-code",
+      "concept": "Historical cycle driver relationships and measured locations",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [426, 426],
+      "sourceUtf8Bytes": [77375, 78182],
+      "sourceSha256": "c3f6f309b242a890156f9ecfc798ff4449b4be388edea9cb9f40fc38aba06734",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed cycle resolution, helper placement or accepted dependency direction",
+      "owners": [],
+      "disposition": "Deleted extraction/layout/risk judgment under both registered bundle retention decisions; no individual-file causal effect."
+    },
+    {
+      "sourceLines": [427, 427],
+      "sourceUtf8Bytes": [78182, 78987],
+      "sourceSha256": "1ccf027e4fd45f0ad62ab3fd1eeff432897e9228fa05b8ebfddf4309ca6e22e7",
+      "classification": "restates-code",
+      "concept": "Historical cycle driver relationships and measured locations",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [427, 427],
+      "sourceUtf8Bytes": [78182, 78987],
+      "sourceSha256": "1ccf027e4fd45f0ad62ab3fd1eeff432897e9228fa05b8ebfddf4309ca6e22e7",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed cycle resolution, helper placement or accepted dependency direction",
+      "owners": [],
+      "disposition": "Deleted extraction/layout/risk judgment under both registered bundle retention decisions; no individual-file causal effect."
+    },
+    {
+      "sourceLines": [428, 428],
+      "sourceUtf8Bytes": [78987, 79798],
+      "sourceSha256": "ba8dc9c29c56f5b919a3a3b1e9154ed2858bbf07e4020815c650fb18a9bbbe2b",
+      "classification": "restates-code",
+      "concept": "Historical cycle driver relationships and measured locations",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [428, 428],
+      "sourceUtf8Bytes": [78987, 79798],
+      "sourceSha256": "ba8dc9c29c56f5b919a3a3b1e9154ed2858bbf07e4020815c650fb18a9bbbe2b",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed cycle resolution, helper placement or accepted dependency direction",
+      "owners": [],
+      "disposition": "Deleted extraction/layout/risk judgment under both registered bundle retention decisions; no individual-file causal effect."
+    },
+    {
+      "sourceLines": [429, 429],
+      "sourceUtf8Bytes": [79798, 80605],
+      "sourceSha256": "787754ad7d3501c5d664cc8907ee9c326c25e2f94039c2244b0ff21a1085d942",
+      "classification": "restates-code",
+      "concept": "Historical cycle driver relationships and measured locations",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [429, 429],
+      "sourceUtf8Bytes": [79798, 80605],
+      "sourceSha256": "787754ad7d3501c5d664cc8907ee9c326c25e2f94039c2244b0ff21a1085d942",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed cycle resolution, helper placement or accepted dependency direction",
+      "owners": [],
+      "disposition": "Deleted extraction/layout/risk judgment under both registered bundle retention decisions; no individual-file causal effect."
+    },
+    {
+      "sourceLines": [430, 430],
+      "sourceUtf8Bytes": [80605, 81410],
+      "sourceSha256": "b779d35dc77711b845c9dbe47894369aa5cf5e79dbec7a868894ed78fbfc8522",
+      "classification": "restates-code",
+      "concept": "Historical cycle driver relationships and measured locations",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [430, 430],
+      "sourceUtf8Bytes": [80605, 81410],
+      "sourceSha256": "b779d35dc77711b845c9dbe47894369aa5cf5e79dbec7a868894ed78fbfc8522",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed cycle resolution, helper placement or accepted dependency direction",
+      "owners": [],
+      "disposition": "Deleted extraction/layout/risk judgment under both registered bundle retention decisions; no individual-file causal effect."
+    },
+    {
+      "sourceLines": [431, 431],
+      "sourceUtf8Bytes": [81410, 81935],
+      "sourceSha256": "61a8e9915fde0a9d9c77bb5fac59e9ab5383c2e32f40c82765aaad89805cd941",
+      "classification": "restates-code",
+      "concept": "Historical cycle driver relationships and measured locations",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [431, 431],
+      "sourceUtf8Bytes": [81410, 81935],
+      "sourceSha256": "61a8e9915fde0a9d9c77bb5fac59e9ab5383c2e32f40c82765aaad89805cd941",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed cycle resolution, helper placement or accepted dependency direction",
+      "owners": [],
+      "disposition": "Deleted extraction/layout/risk judgment under both registered bundle retention decisions; no individual-file causal effect."
+    },
+    {
+      "sourceLines": [432, 432],
+      "sourceUtf8Bytes": [81935, 82736],
+      "sourceSha256": "f5d228325b0869d14faefa7f1f64cd31e6f622a8b656470dd227c065b6dc8efc",
+      "classification": "restates-code",
+      "concept": "Historical cycle driver relationships and measured locations",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [432, 432],
+      "sourceUtf8Bytes": [81935, 82736],
+      "sourceSha256": "f5d228325b0869d14faefa7f1f64cd31e6f622a8b656470dd227c065b6dc8efc",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed cycle resolution, helper placement or accepted dependency direction",
+      "owners": [],
+      "disposition": "Deleted extraction/layout/risk judgment under both registered bundle retention decisions; no individual-file causal effect."
+    },
+    {
+      "sourceLines": [433, 433],
+      "sourceUtf8Bytes": [82736, 83541],
+      "sourceSha256": "87fa643f9c78aa3810714a050e26481352074e29da8506abc4e6773c0f2d3018",
+      "classification": "restates-code",
+      "concept": "Historical cycle driver relationships and measured locations",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [433, 433],
+      "sourceUtf8Bytes": [82736, 83541],
+      "sourceSha256": "87fa643f9c78aa3810714a050e26481352074e29da8506abc4e6773c0f2d3018",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed cycle resolution, helper placement or accepted dependency direction",
+      "owners": [],
+      "disposition": "Deleted extraction/layout/risk judgment under both registered bundle retention decisions; no individual-file causal effect."
+    },
+    {
+      "sourceLines": [434, 434],
+      "sourceUtf8Bytes": [83541, 84066],
+      "sourceSha256": "aa3b1b6f4838a683f22a3d8d42c5d45ae9d29780f49d9d04ed569c7ec4881add",
+      "classification": "restates-code",
+      "concept": "Historical cycle driver relationships and measured locations",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [434, 434],
+      "sourceUtf8Bytes": [83541, 84066],
+      "sourceSha256": "aa3b1b6f4838a683f22a3d8d42c5d45ae9d29780f49d9d04ed569c7ec4881add",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed cycle resolution, helper placement or accepted dependency direction",
+      "owners": [],
+      "disposition": "Deleted extraction/layout/risk judgment under both registered bundle retention decisions; no individual-file causal effect."
+    },
+    {
+      "sourceLines": [435, 435],
+      "sourceUtf8Bytes": [84066, 84875],
+      "sourceSha256": "39913bfe59be030931acc5fb88e3dce42d267cc602d3f71f9f8400378bafa8e6",
+      "classification": "restates-code",
+      "concept": "Historical cycle driver relationships and measured locations",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [435, 435],
+      "sourceUtf8Bytes": [84066, 84875],
+      "sourceSha256": "39913bfe59be030931acc5fb88e3dce42d267cc602d3f71f9f8400378bafa8e6",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed cycle resolution, helper placement or accepted dependency direction",
+      "owners": [],
+      "disposition": "Deleted extraction/layout/risk judgment under both registered bundle retention decisions; no individual-file causal effect."
+    },
+    {
+      "sourceLines": [436, 436],
+      "sourceUtf8Bytes": [84875, 85396],
+      "sourceSha256": "a46d7cbe4be7d34ab158937b78f19302a016ac3a48d8dae68baf6e2e2daa9360",
+      "classification": "restates-code",
+      "concept": "Historical cycle driver relationships and measured locations",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [436, 436],
+      "sourceUtf8Bytes": [84875, 85396],
+      "sourceSha256": "a46d7cbe4be7d34ab158937b78f19302a016ac3a48d8dae68baf6e2e2daa9360",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed cycle resolution, helper placement or accepted dependency direction",
+      "owners": [],
+      "disposition": "Deleted extraction/layout/risk judgment under both registered bundle retention decisions; no individual-file causal effect."
+    },
+    {
+      "sourceLines": [437, 437],
+      "sourceUtf8Bytes": [85396, 85927],
+      "sourceSha256": "f3b9e6c4939b03f677aedb84e728f4d99b518732196cc3cbbf2e12820c7dc9f7",
+      "classification": "restates-code",
+      "concept": "Historical cycle driver relationships and measured locations",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [437, 437],
+      "sourceUtf8Bytes": [85396, 85927],
+      "sourceSha256": "f3b9e6c4939b03f677aedb84e728f4d99b518732196cc3cbbf2e12820c7dc9f7",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed cycle resolution, helper placement or accepted dependency direction",
+      "owners": [],
+      "disposition": "Deleted extraction/layout/risk judgment under both registered bundle retention decisions; no individual-file causal effect."
+    },
+    {
+      "sourceLines": [438, 438],
+      "sourceUtf8Bytes": [85927, 86736],
+      "sourceSha256": "ec81507ad4529ad972384cb90d989dd5f86f18d4a2d4fe447c6da0d4bfaee947",
+      "classification": "restates-code",
+      "concept": "Historical cycle driver relationships and measured locations",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [438, 438],
+      "sourceUtf8Bytes": [85927, 86736],
+      "sourceSha256": "ec81507ad4529ad972384cb90d989dd5f86f18d4a2d4fe447c6da0d4bfaee947",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed cycle resolution, helper placement or accepted dependency direction",
+      "owners": [],
+      "disposition": "Deleted extraction/layout/risk judgment under both registered bundle retention decisions; no individual-file causal effect."
+    },
+    {
+      "sourceLines": [439, 439],
+      "sourceUtf8Bytes": [86736, 87551],
+      "sourceSha256": "07e57f7264064746c5d6312bdcd1495b01ccdc99cdf21be3bfb86a5ca18fb246",
+      "classification": "restates-code",
+      "concept": "Historical cycle driver relationships and measured locations",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [439, 439],
+      "sourceUtf8Bytes": [86736, 87551],
+      "sourceSha256": "07e57f7264064746c5d6312bdcd1495b01ccdc99cdf21be3bfb86a5ca18fb246",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed cycle resolution, helper placement or accepted dependency direction",
+      "owners": [],
+      "disposition": "Deleted extraction/layout/risk judgment under both registered bundle retention decisions; no individual-file causal effect."
+    },
+    {
+      "sourceLines": [440, 440],
+      "sourceUtf8Bytes": [87551, 88352],
+      "sourceSha256": "23dc33c55127adaadbe7c7e64fb9ecc38259a73b478ce07986daeb1b477d19ea",
+      "classification": "restates-code",
+      "concept": "Historical cycle driver relationships and measured locations",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [440, 440],
+      "sourceUtf8Bytes": [87551, 88352],
+      "sourceSha256": "23dc33c55127adaadbe7c7e64fb9ecc38259a73b478ce07986daeb1b477d19ea",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed cycle resolution, helper placement or accepted dependency direction",
+      "owners": [],
+      "disposition": "Deleted extraction/layout/risk judgment under both registered bundle retention decisions; no individual-file causal effect."
+    },
+    {
+      "sourceLines": [441, 441],
+      "sourceUtf8Bytes": [88352, 89159],
+      "sourceSha256": "7d90ad8475f4b606131df84a8ac599690b7e93b5bf4eb89bc85ceb1329113d64",
+      "classification": "restates-code",
+      "concept": "Historical cycle driver relationships and measured locations",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [441, 441],
+      "sourceUtf8Bytes": [88352, 89159],
+      "sourceSha256": "7d90ad8475f4b606131df84a8ac599690b7e93b5bf4eb89bc85ceb1329113d64",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed cycle resolution, helper placement or accepted dependency direction",
+      "owners": [],
+      "disposition": "Deleted extraction/layout/risk judgment under both registered bundle retention decisions; no individual-file causal effect."
+    },
+    {
+      "sourceLines": [442, 442],
+      "sourceUtf8Bytes": [89159, 89968],
+      "sourceSha256": "46d2e36e1f00329e9ac382a1f27ae5a7262ad27c59bc4c7ff4b9fc408653070f",
+      "classification": "restates-code",
+      "concept": "Historical cycle driver relationships and measured locations",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [442, 442],
+      "sourceUtf8Bytes": [89159, 89968],
+      "sourceSha256": "46d2e36e1f00329e9ac382a1f27ae5a7262ad27c59bc4c7ff4b9fc408653070f",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed cycle resolution, helper placement or accepted dependency direction",
+      "owners": [],
+      "disposition": "Deleted extraction/layout/risk judgment under both registered bundle retention decisions; no individual-file causal effect."
+    },
+    {
+      "sourceLines": [443, 443],
+      "sourceUtf8Bytes": [89968, 90773],
+      "sourceSha256": "17d1a35b8d31aa082450b6edb562ffb60ae80d7157fc8d6bb02998751085ba03",
+      "classification": "restates-code",
+      "concept": "Historical cycle driver relationships and measured locations",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [443, 443],
+      "sourceUtf8Bytes": [89968, 90773],
+      "sourceSha256": "17d1a35b8d31aa082450b6edb562ffb60ae80d7157fc8d6bb02998751085ba03",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed cycle resolution, helper placement or accepted dependency direction",
+      "owners": [],
+      "disposition": "Deleted extraction/layout/risk judgment under both registered bundle retention decisions; no individual-file causal effect."
+    },
+    {
+      "sourceLines": [444, 444],
+      "sourceUtf8Bytes": [90773, 91580],
+      "sourceSha256": "2f69ba02e4d6945f2fa09b9d94f7d811840898322f361417d48a230a52f4092e",
+      "classification": "restates-code",
+      "concept": "Historical cycle driver relationships and measured locations",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [444, 444],
+      "sourceUtf8Bytes": [90773, 91580],
+      "sourceSha256": "2f69ba02e4d6945f2fa09b9d94f7d811840898322f361417d48a230a52f4092e",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed cycle resolution, helper placement or accepted dependency direction",
+      "owners": [],
+      "disposition": "Deleted extraction/layout/risk judgment under both registered bundle retention decisions; no individual-file causal effect."
+    },
+    {
+      "sourceLines": [445, 445],
+      "sourceUtf8Bytes": [91580, 92385],
+      "sourceSha256": "0a028d3422306359fea6e803237d766bcb937a9811000cebe4d6fb7f0a97d2f7",
+      "classification": "restates-code",
+      "concept": "Historical cycle driver relationships and measured locations",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [445, 445],
+      "sourceUtf8Bytes": [91580, 92385],
+      "sourceSha256": "0a028d3422306359fea6e803237d766bcb937a9811000cebe4d6fb7f0a97d2f7",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed cycle resolution, helper placement or accepted dependency direction",
+      "owners": [],
+      "disposition": "Deleted extraction/layout/risk judgment under both registered bundle retention decisions; no individual-file causal effect."
+    },
+    {
+      "sourceLines": [446, 446],
+      "sourceUtf8Bytes": [92385, 93190],
+      "sourceSha256": "2047b7d63d4c122d45923924c5bb1da8db1f816511dad098f3e046408db4d3b8",
+      "classification": "restates-code",
+      "concept": "Historical cycle driver relationships and measured locations",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [446, 446],
+      "sourceUtf8Bytes": [92385, 93190],
+      "sourceSha256": "2047b7d63d4c122d45923924c5bb1da8db1f816511dad098f3e046408db4d3b8",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed cycle resolution, helper placement or accepted dependency direction",
+      "owners": [],
+      "disposition": "Deleted extraction/layout/risk judgment under both registered bundle retention decisions; no individual-file causal effect."
+    },
+    {
+      "sourceLines": [447, 447],
+      "sourceUtf8Bytes": [93190, 93995],
+      "sourceSha256": "5d42a98f95452c86fa82faaa1d6e36f14ed8cf2371f2bd16ecff476d4b6fa6c6",
+      "classification": "restates-code",
+      "concept": "Historical cycle driver relationships and measured locations",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [447, 447],
+      "sourceUtf8Bytes": [93190, 93995],
+      "sourceSha256": "5d42a98f95452c86fa82faaa1d6e36f14ed8cf2371f2bd16ecff476d4b6fa6c6",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed cycle resolution, helper placement or accepted dependency direction",
+      "owners": [],
+      "disposition": "Deleted extraction/layout/risk judgment under both registered bundle retention decisions; no individual-file causal effect."
+    },
+    {
+      "sourceLines": [448, 448],
+      "sourceUtf8Bytes": [93995, 94802],
+      "sourceSha256": "e137c0bb58d811505c270f08799e14523a0078ad0d62a0bacddfcfbe02c61a1a",
+      "classification": "restates-code",
+      "concept": "Historical cycle driver relationships and measured locations",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [448, 448],
+      "sourceUtf8Bytes": [93995, 94802],
+      "sourceSha256": "e137c0bb58d811505c270f08799e14523a0078ad0d62a0bacddfcfbe02c61a1a",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed cycle resolution, helper placement or accepted dependency direction",
+      "owners": [],
+      "disposition": "Deleted extraction/layout/risk judgment under both registered bundle retention decisions; no individual-file causal effect."
+    },
+    {
+      "sourceLines": [450, 478],
+      "sourceUtf8Bytes": [94803, 95803],
+      "sourceSha256": "e2f1dd78844501180991f8d88bcb322be2f8c7ff38762f6c20398b7b247ef004",
+      "classification": "irreducible-judgment",
+      "concept": "Hypothetical final DAG and dispatcher merge",
+      "owners": [],
+      "disposition": "Deleted extraction/layout/risk judgment under both registered bundle retention decisions; no individual-file causal effect."
+    },
+    {
+      "sourceLines": [479, 518],
+      "sourceUtf8Bytes": [95803, 106297],
+      "sourceSha256": "44214bc599119899e13c72450593e7f70a3de3fdb42bb9345b477b75d5232fc6",
+      "classification": "irreducible-judgment",
+      "concept": "Pass order, temporary shims, risk estimates, module sizes and extract-together recommendations",
+      "owners": [],
+      "disposition": "Deleted extraction/layout/risk judgment under both registered bundle retention decisions; no individual-file causal effect."
+    },
+    {
+      "sourceLines": [535, 537],
+      "sourceUtf8Bytes": [112095, 112478],
+      "sourceSha256": "7436e530cefea900615f46ce6782f2c0645c2123a33ff8d7a9c2ad7f7bc6bea5",
+      "classification": "restates-code",
+      "concept": "Overload signature/implementation adjacency",
+      "owners": [
+        "packages/battle-runtime/tsconfig.json",
+        "packages/battle-runtime/package.json:scripts.typecheck",
+        "scripts/instruction-audit/fixtures/compiler-contracts.mjs.txt"
+      ],
+      "disposition": "Existing compiler rejects separated overload declarations with TS2391; a valid contiguous control passes. No new mandatory test stage."
+    },
+    {
+      "sourceLines": [539, 541],
+      "sourceUtf8Bytes": [112479, 112858],
+      "sourceSha256": "8721fde1750cabb2252457323ec60fc05873d77ae7d02befbb3f537809193f0d",
+      "classification": "restates-code",
+      "concept": "Historical schema sizes and dependency chains",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [541, 541],
+      "sourceUtf8Bytes": [112498, 112858],
+      "sourceSha256": "ab07294c01ee50a85c33631ef34c5d42585b380c76aaf57bda1c05901287ddab",
+      "classification": "irreducible-judgment",
+      "concept": "Move the entire schema chain rather than choosing another valid import/export arrangement",
+      "owners": [],
+      "disposition": "Deleted extraction/layout/risk judgment under both registered bundle retention decisions; no individual-file causal effect."
+    },
+    {
+      "sourceLines": [543, 545],
+      "sourceUtf8Bytes": [112859, 113243],
+      "sourceSha256": "a4cfee770f93f62f70dc30107ea096b127c81bb46c382b7179da81bfd12478b7",
+      "classification": "irreducible-judgment",
+      "concept": "Claim that dispatcher cycle is inseparable and recommend keeping it in one file",
+      "owners": [],
+      "disposition": "Deleted extraction/layout/risk judgment under both registered bundle retention decisions; no individual-file causal effect."
+    },
+    {
+      "sourceLines": [547, 558],
+      "sourceUtf8Bytes": [113244, 114358],
+      "sourceSha256": "87ecef0faa08cdabaa2c15d4f9a9b71e0f7a46e164c06419eff29101568126af",
+      "classification": "restates-code",
+      "concept": "Historical consumers, exported/internal type relationships and counts",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts",
+        "packages/battle-runtime/tsconfig.json",
+        "packages/battle-runtime/package.json:scripts.typecheck",
+        "scripts/instruction-audit/fixtures/compiler-contracts.mjs.txt"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code. Current imported bindings remain compiler checked."
+    },
+    {
+      "sourceLines": [549, 549],
+      "sourceUtf8Bytes": [113295, 113868],
+      "sourceSha256": "fdcebc6e64ad398bc41cef22a0e26d4fe2266b7f4417f4fb5847bef5b9d04b54",
+      "classification": "irreducible-judgment",
+      "concept": "Edit the public index after every extraction under the abandoned plan",
+      "owners": [],
+      "disposition": "Deleted extraction/layout/risk judgment under both registered bundle retention decisions; no individual-file causal effect."
+    },
+    {
+      "sourceLines": [560, 564],
+      "sourceUtf8Bytes": [114359, 114982],
+      "sourceSha256": "e0d897923be09fc39d8422232aaf230bfabe6c69e5f12d7ce9f9f28784a8b3dd",
+      "classification": "irreducible-judgment",
+      "concept": "Choose type/helper ownership, export promotion and relocation pass",
+      "owners": [],
+      "disposition": "Deleted extraction/layout/risk judgment under both registered bundle retention decisions; no individual-file causal effect."
+    },
+    {
+      "sourceLines": [566, 568],
+      "sourceUtf8Bytes": [114983, 115322],
+      "sourceSha256": "5244d4a776c093fae1ed53a84019dbdfa384425a493701d1804bdeecbde033ca",
+      "classification": "irreducible-judgment",
+      "concept": "Prefer co-location or callbacks for recursion",
+      "owners": [],
+      "disposition": "Deleted extraction/layout/risk judgment under both registered bundle retention decisions; no individual-file causal effect."
+    },
+    {
+      "sourceLines": [570, 572],
+      "sourceUtf8Bytes": [115323, 115765],
+      "sourceSha256": "687f9525abaf0814e24f3fb49d779f75c23934be03293f4b136a2292bfdd1599",
+      "classification": "restates-code",
+      "concept": "Historical dirty-worktree state and barrels",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/",
+        "packages/battle-runtime/src/index.ts"
+      ],
+      "disposition": "Deleted obsolete historical code description. Its old monolith is absent already at the frozen base; no assertion that the snapshot measurements describe current code."
+    },
+    {
+      "sourceLines": [572, 572],
+      "sourceUtf8Bytes": [115363, 115765],
+      "sourceSha256": "798bfaa0b31f3dd7669f37d08cb0f5108fd3a17518b7124e01e59e3afec9f4a1",
+      "classification": "irreducible-judgment",
+      "concept": "Prescribe a temporary shim/import/re-export procedure",
+      "owners": [],
+      "disposition": "Deleted extraction/layout/risk judgment under both registered bundle retention decisions; no individual-file causal effect."
+    },
+    {
+      "sourceLines": [574, 576],
+      "sourceUtf8Bytes": [115766, 116021],
+      "sourceSha256": "cf296e3aac1b7809ba6c86fc1ec74e0fc6485b186c3417dbe97868e6386eeb2d",
+      "classification": "irreducible-judgment",
+      "concept": "Old per-pass testing and MBT scheduling recommendation",
+      "owners": [],
+      "disposition": "Deleted extraction/layout/risk judgment under both registered bundle retention decisions; no individual-file causal effect. Current public verification obligations remain intact."
+    },
+    {
+      "sourceLines": [427, 427],
+      "sourceUtf8Bytes": [78182, 78987],
+      "sourceSha256": "1ccf027e4fd45f0ad62ab3fd1eeff432897e9228fa05b8ebfddf4309ca6e22e7",
+      "classification": "restates-code",
+      "concept": "Act discovery belongs to the frontier, with no reducer-owned act presentation in checkpoint mechanics",
+      "owners": [
+        "scripts/check-authored-id-dispatch-boundary.cjs:assertActPresentationGateSelfTests",
+        "scripts/check-authored-id-dispatch-boundary.cjs:assertNoReducerOwnedActPresentation"
+      ],
+      "disposition": "Existing normal gate executes positive/negative presentation controls; current authored-identity-probe.json records passing gate. Scope is its declared selector, not all possible presentation flow."
+    },
+    {
+      "sourceLines": [445, 445],
+      "sourceUtf8Bytes": [91580, 92385],
+      "sourceSha256": "0a028d3422306359fea6e803237d766bcb937a9811000cebe4d6fb7f0a97d2f7",
+      "classification": "restates-code",
+      "concept": "Procedure-local typed relationship fact, not a new global partition",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/statblock-attacks.ts:targetHasAdjacentNonIncapacitatedAlly",
+        "packages/battle-runtime/src/battle-runtime-attack-rolls-and-damage.test.ts"
+      ],
+      "disposition": "Current code and existing positive/negative production tests own this contract. Files are unchanged from the passing e214 CI revision; no new game rule or algorithm is introduced."
+    }
+  ],
+  "structuralLines": [3, 5, 11, 197, 302, 415, 519],
+  "uncoveredNonblankLines": []
+}

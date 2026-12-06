@@ -2,6 +2,9 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
+const {
+  createGeneratedMarkdownSnapshots,
+} = require("./generated-markdown-snapshots.cjs");
 
 const { readJson, toRepoPath } = require("./unit-profile-coverage-io.cjs");
 const {
@@ -5272,7 +5275,18 @@ function levelReportFrontier(report) {
     kind: row.kind,
     status: row.status,
     claimTag: row.claimTag,
-    sourceRows: row.sourceRows ?? [],
+    sourceRows: (row.sourceRows ?? []).map((sourceRow) => ({
+      battleReadinessStatus: sourceRow.battleReadinessStatus,
+      catalogAdmissionState: sourceRow.catalogAdmissionState,
+      category: sourceRow.category,
+      concept: sourceRow.concept,
+      finalDisposition: sourceRow.finalDisposition,
+      id: sourceRow.id,
+      levelBand: sourceRow.levelBand,
+      rowKind: sourceRow.rowKind,
+      source: sourceRow.source,
+      unitProfileDisposition: sourceRow.unitProfileDisposition,
+    })),
     reason: row.reason,
   }));
 }
@@ -5480,65 +5494,6 @@ function scenarioGroupDisplayId(row) {
   return scenarioGroupParts(row).map(slug).join(":");
 }
 
-function scenarioSuggestion(group) {
-  if (group.lane === "seed-present") {
-    return "Keep the existing tracer as the SDK regression and add row-specific assertions only if RAW review finds a gap.";
-  }
-  if (group.lane === "build-sheet-sdk") {
-    return "Finalize the character build/sheet for this class slice and assert RAW-facing class, proficiency, selection, or derived sheet facts at the build/sheet owner.";
-  }
-  if (group.lane === "build-battle-sdk") {
-    return "Finalize build and equipment/mastery choices, project to battle, and assert AC, attack, damage, or mastery facts that a user reaches through the SDK path.";
-  }
-  if (group.lane === "sheet-spell-access-sdk") {
-    return "Create the sheet through class or subclass spell access and assert known/prepared/list/slot facts; leave spell effects to the spell-unit scenario groups.";
-  }
-  if (group.lane === "feature-owner-review") {
-    return "Resolve the feature's real owner boundary from focused evidence before implementation: build/sheet for persistent facts and resources, or character-battle plus battle resolution only when the feature is battle-executable.";
-  }
-  if (group.lane === "character-creation-sdk") {
-    return "Finalize the build through character creation and assert the SRD-facing selected feature, option, proficiency, or retained Unit refs without claiming sheet or battle execution.";
-  }
-  if (group.lane === "character-sheet-sdk") {
-    return "Create the sheet through the build path and assert the SRD-facing resource, rest, recovery, derived stat, or persistent sheet projection at the sheet owner.";
-  }
-  if (group.lane === "multi-owner-feature-sdk") {
-    return "Split the SDK coverage by profile owner: assert build/sheet facts at their owner, then add battle projection/resolution only for the executable profile facts.";
-  }
-  if (group.lane === "battle-feature-sdk") {
-    return "Build or sheet the class at the required level, project to battle, discover/resolve the feature act or trigger, and assert RAW-facing effects and resources.";
-  }
-  if (group.lane === "battle-spell-sdk") {
-    return "Create a level-appropriate caster for each listed access row or pair one spell execution with explicit class-access assertions, cast through battle discovery/resolution, and assert RAW-facing effects and resources.";
-  }
-  if (group.lane === "spell-effect-owner-review") {
-    return "Resolve the missing or unfamiliar spell closure evidence before implementation; do not infer table-only or future-owner status from prose alone.";
-  }
-  if (group.lane === "table-only-closure") {
-    return "Add or retain an explicit SDK-scope closure assertion tied to the local RAW anchor and recorded table-only closure evidence.";
-  }
-  if (group.lane === "sheet-build-closure") {
-    return "Review lower-owner evidence and either add a build/sheet SDK assertion for user-reachable state or retain an explicit closure with the local RAW anchor.";
-  }
-  if (group.lane === "explicit-closure") {
-    if (
-      group.sdkInventoryDispositions.includes(
-        explicitClosureRecordedDisposition,
-      )
-    ) {
-      return "Keep the recorded SDK-scope table-only closure tied to L5_PROGRESSION_DELTA_AUDIT.md and the local class table row.";
-    }
-    return "Keep this generated non-runtime class-table closure tied to the local class table row.";
-  }
-  if (group.lane === "future-owner-before-sdk") {
-    return "Do not write a skipped SDK test; complete or split the owning runtime/spec work first, then add the SDK scenario.";
-  }
-  if (group.lane === "owner-review") {
-    return "Existing owner evidence is present but SDK coverage is not settled; either write the SDK scenario or document why lower-owner evidence is the durable closure.";
-  }
-  return "Review this group before implementation; the generator could not assign a narrower scenario lane.";
-}
-
 function buildScenarioGroups(rows) {
   const groupedRows = rows.reduce((groups, row) => {
     const key = scenarioGroupRawKey(row);
@@ -5601,10 +5556,7 @@ function buildScenarioGroups(rows) {
           ownerBoundaryStatus: row.ownerBoundaryStatus,
         })),
       };
-      return {
-        ...group,
-        suggestedScenario: scenarioSuggestion(group),
-      };
+      return group;
     })
     .sort((left, right) => left.groupId.localeCompare(right.groupId));
 }
@@ -5938,10 +5890,6 @@ function projectMiningRow(row, ownerEvidence) {
       : {
           existingSdkScenario: seedScenario,
         }),
-    nextAction:
-      recordedClosure === undefined
-        ? row.nextAction
-        : "SDK-scope table-only closure is recorded by L5_PROGRESSION_DELTA_AUDIT.md; no runtime work or duplicate class progression state.",
   };
 }
 
@@ -5994,7 +5942,7 @@ function buildInventory() {
   );
 
   return stable({
-    schemaVersion: 4,
+    schemaVersion: 5,
     generatedBy: "scripts/sdk-raw-integration-inventory.cjs",
     sourceArtifacts: {
       plan: toRepoPath(root, paths.plan),
@@ -6025,10 +5973,6 @@ function buildInventory() {
     scope: {
       title: "Level 1-5 SDK RAW Integration Inventory",
       levelBands: Array.from(levelOneFiveBands),
-      purpose:
-        "Seed and track deterministic SDK integration tests against local SRD RAW for character levels 1 through 5.",
-      grain:
-        "Level 1-4 source artifacts are cumulative unique-unit full-support reports. Level 5 and spell-level-3 use mined source rows so completion can target exact RAW anchors.",
     },
     metrics: {
       cumulativeReports: Object.fromEntries(
@@ -6146,7 +6090,6 @@ function renderLevel5Rows(rows) {
       row.ownerBoundaryStatus,
       row.sdkInventoryDisposition,
       row.existingSdkScenario?.label ?? "",
-      row.nextAction,
     ];
     return `| ${cells.map(md).join(" | ")} |`;
   });
@@ -6162,7 +6105,6 @@ function renderScenarioGroupRows(groups) {
       group.classNames.join(", "),
       group.candidateUnitIds.map((unitId) => `\`${unitId}\``).join(", "),
       group.sampleConcepts.join("<br>"),
-      group.suggestedScenario,
     ];
     return `| ${cells.map(md).join(" | ")} |`;
   });
@@ -6175,12 +6117,6 @@ function renderInventory(inventory) {
     "# Level 1-5 SDK RAW Inventory",
     "",
     "Generated by `scripts/sdk-raw-integration-inventory.cjs`.",
-    "",
-    "This inventory is the first executable artifact for",
-    "`plans/LEVEL1_5_SDK_RAW_INTEGRATION_TEST_PLAN.md`. It intentionally",
-    "keeps generated report facts separate from SDK integration dispositions:",
-    "the generated reports say what already has owner evidence; this inventory",
-    "says what still needs SDK-level scenarios or explicit SDK-scope closure.",
     "",
     "## Metrics",
     "",
@@ -6267,45 +6203,15 @@ function renderInventory(inventory) {
     "",
     "## Level 5 Scenario Groups",
     "",
-    "| Task | Lane | Rows | Bands | Classes | Units | Sample concepts | Suggested scenario |",
-    "| --- | --- | ---: | --- | --- | --- | --- | --- |",
+    "| Task | Lane | Rows | Bands | Classes | Units | Sample concepts |",
+    "| --- | --- | ---: | --- | --- | --- | --- |",
     ...renderScenarioGroupRows(level5ScenarioGroups),
     "",
     "## Level 5 and Spell-Level-3 Completion Rows",
     "",
-    "| Band | Concept | Unit | RAW source | Generated disposition | Battle readiness | Proposed owner boundary | Owner boundary status | SDK disposition | Existing SDK scenario | Next action |",
-    "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+    "| Band | Concept | Unit | RAW source | Generated disposition | Battle readiness | Proposed owner boundary | Owner boundary status | SDK disposition | Existing SDK scenario |",
+    "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ...renderLevel5Rows(level5Rows),
-    "",
-    "## Notes",
-    "",
-    "- The JSON inventory contains every projected level 1-5 row. The Markdown",
-    "  report summarizes all rows and expands level-5 rows/groups for the next",
-    "  implementation slice.",
-    "- Scenario groups are implementation planning groups, not coverage evidence.",
-    "  A row is not covered until a deterministic SDK test or explicit closure",
-    "  asserts its RAW-facing obligation.",
-    "- `explicit-closure-recorded` means the level-5 class-table summary row has",
-    "  recorded SDK-scope table-only closure evidence from",
-    "  `plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md`; no SDK",
-    "  scenario or runtime state is expected for the summary row itself.",
-    "  `explicit-closure-needed` remains the unresolved generated disposition",
-    "  for non-runtime rows without a task-recorded SDK closure.",
-    "- Supported class-feature owner boundaries are classified from",
-    "  `unit-claims.jsonl` profile ids and unit-level owner-evidence rows.",
-    "  `multi-owner-sdk-split` means the SDK scenario must assert each profile at",
-    "  its real owner instead of pretending the feature has one owner. Unsupported",
-    "  class-feature rows use exact row owner evidence when present; otherwise",
-    "  closure rows are classified only by typed closure kind.",
-    "- `table-only-closure` means a spell row has recorded social/knowledge,",
-    "  table/perception, or exploration closure evidence that is table-owned",
-    "  rather than SDK-executable.",
-    "  `spell-effect-owner-review` means the row lacks recorded closure evidence",
-    "  or has a recorded closure kind that is not typed enough to split",
-    "  future-owner from table-only closure.",
-    "- `seed-scenario-present` means one of the tracked SDK seed scenario files",
-    "  exercises the SDK path for that Unit, not that every row for that Unit is",
-    "  exhaustively complete.",
     "",
   ].join("\n")}`;
 }
@@ -6319,7 +6225,15 @@ async function checkOrWriteGeneratedArtifacts() {
   ]);
 
   writeSdkRawArtifact(paths.json, json);
-  writeSdkRawArtifact(paths.report, report);
+  const markdown = createGeneratedMarkdownSnapshots({
+    root,
+    receiptPath: path.join(outputDir, "generated-reports.sha256"),
+    write,
+    render: process.argv.includes("--render-reports"),
+  });
+  markdown.record(paths.report, report);
+  const reportIssues = markdown.finish();
+  if (reportIssues.length > 0) throw new Error(reportIssues.join("\n"));
 }
 
 checkOrWriteGeneratedArtifacts().catch((error) => {

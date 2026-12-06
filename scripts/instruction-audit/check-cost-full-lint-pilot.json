@@ -1,0 +1,59 @@
+{
+  "claim": "Measure selected current public commands against base on identical native dependencies; do not infer an end-to-end CI speedup.",
+  "selectedScopes": ["full-lint"],
+  "before": "825f142319b5972375807c3b5f3657555c2f3432",
+  "after": "d9f11167f10d3842f9d51cafea7fa312d1dcc093",
+  "startLoadAverage": [5.095703125, 4.90283203125, 5.03369140625],
+  "logicalCpus": 12,
+  "runtime": "v24.20.0",
+  "platform": "Linux aarch64",
+  "cache": "Same native dependency bytes hardlinked with independent relative workspace symlinks; filesystem caches not flushed. CI=true; sequential alternating condition order.",
+  "limits": "External host load is uncontrolled. This measures command wall and child CPU time, not aggregate memory, unselected commands, full workspace tests or CI critical-path time. Full lint uses its ordinary uncached command and must finish formatting successfully.",
+  "samples": [
+    {
+      "scope": "full-lint",
+      "condition": "before",
+      "replicate": 1,
+      "command": ["pnpm", "lint"],
+      "elapsedSeconds": 82.17780372290872,
+      "exit": 0,
+      "testCounts": [],
+      "passCounts": [],
+      "failureCounts": [],
+      "outputSha256": "b0678a5367c9f49938ea4755ca814df2eaa19fd114b8930f70aa7e03d9dd10e1",
+      "childCpuUserSeconds": 130.025926,
+      "childCpuSystemSeconds": 3.966496
+    },
+    {
+      "scope": "full-lint",
+      "condition": "after",
+      "replicate": 1,
+      "command": ["pnpm", "lint"],
+      "elapsedSeconds": 80.17021823115647,
+      "exit": 0,
+      "testCounts": [],
+      "passCounts": [],
+      "failureCounts": [],
+      "outputSha256": "cb4ef77a53da6eedc857f58ac23d088b6a0b194bb7dee36e13da7a8595c1c21b",
+      "childCpuUserSeconds": 132.07050800000002,
+      "childCpuSystemSeconds": 3.0112250000000005
+    }
+  ],
+  "endLoadAverage": [6.36572265625, 5.94140625, 5.4453125],
+  "summary": {
+    "full-lint": {
+      "before": {
+        "n": 1,
+        "medianSeconds": 82.17780372290872,
+        "minimumSeconds": 82.17780372290872,
+        "maximumSeconds": 82.17780372290872
+      },
+      "after": {
+        "n": 1,
+        "medianSeconds": 80.17021823115647,
+        "minimumSeconds": 80.17021823115647,
+        "maximumSeconds": 80.17021823115647
+      }
+    }
+  }
+}

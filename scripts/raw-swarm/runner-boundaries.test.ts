@@ -16,12 +16,11 @@ import { constants as osConstants, tmpdir } from "node:os";
 import { relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterAll, describe, expect, test, type TestContext } from "vitest";
-import { Result, Schema } from "effect";
+import { Schema } from "effect";
 
 import { ExecutionStartRecordSchema } from "./evidence-manifests.ts";
 import { repoRoot } from "./transcript.ts";
-import { PLAYER_CONTINUATION_PROTOCOL_REMINDER } from "./sdk-player/continuation-contract.ts";
-import { SdkPlayerTranscriptHeaderSchema } from "./sdk-player/sdk-transcript.ts";
+import { executionStartAuthority } from "./sdk-player/supervisor-initialization.ts";
 import { compileTrustedCSource } from "./deterministic-toolchain.cjs";
 import { installDeterministicCleanup } from "./deterministic-cleanup.cjs";
 import {
@@ -37,10 +36,6 @@ const reviewer = resolve(repoRoot, "scripts/raw-swarm/run-raw-review.sh");
 const sdkPlayerLauncher = resolve(
   repoRoot,
   "scripts/raw-swarm/run-sdk-player.ts",
-);
-const sdkPlayerExecution = resolve(
-  repoRoot,
-  "scripts/raw-swarm/sdk-player-execution.ts",
 );
 const modelLaneLock = resolve(
   repoRoot,
@@ -116,7 +111,7 @@ const currentGitSha = execFileSync("git", ["rev-parse", "HEAD"], {
 // host. The trusted phase's native supervisor owns launched process-tree
 // cleanup; the fixtures' assertions are unchanged.
 const DIRECT_SDK_INVALID_ARGUMENTS_OUTER_TIMEOUT_MS = 3 * 60_000;
-const STARTED_AT_HANDOFF_OUTER_TIMEOUT_MS = 10 * 60_000;
+const SUPERVISED_TEST_CLEANUP_TIMEOUT_MS = 10 * 60_000;
 const CONTEXT_AUTHORITY_DELIVERY_OUTER_TIMEOUT_MS = 3 * 60_000;
 const modelLaneLockDirectory = mkdtempSync(
   resolve(tmpdir(), "dnd-runner-model-lane-"),
@@ -252,10 +247,11 @@ function assertSupervisedTestCommandSettled(
   result: SupervisedTestCommandExit,
   terminationRequested: boolean,
   stderr: string,
+  expectedExitCode: 0 | 1 = 0,
 ): void {
   if (
     result.signal === null &&
-    (result.status === 0 ||
+    (result.status === expectedExitCode ||
       (terminationRequested &&
         result.status === 128 + osConstants.signals.SIGTERM))
   ) {
@@ -271,7 +267,8 @@ async function runSupervisedTestCommand(
   command: string,
   args: readonly string[],
   env: NodeJS.ProcessEnv,
-): Promise<void> {
+  expectedExitCode: 0 | 1 = 0,
+): Promise<string> {
   context.signal.throwIfAborted();
   const child = spawn(
     processSupervisor,
@@ -301,7 +298,9 @@ async function runSupervisedTestCommand(
       result,
       terminationRequested,
       Buffer.concat(stderr).toString("utf8"),
+      expectedExitCode,
     );
+    return Buffer.concat(stderr).toString("utf8");
   };
   context.signal.addEventListener("abort", terminate, { once: true });
   context.onTestFinished(async () => {
@@ -309,27 +308,14 @@ async function runSupervisedTestCommand(
     // Only the native owner may settle escaped descendants. Await its close,
     // rather than releasing test resources as soon as cancellation is requested.
     await awaitSettlement();
-  }, STARTED_AT_HANDOFF_OUTER_TIMEOUT_MS);
+  }, SUPERVISED_TEST_CLEANUP_TIMEOUT_MS);
   try {
-    await awaitSettlement();
+    const output = await awaitSettlement();
     context.signal.throwIfAborted();
+    return output;
   } finally {
     context.signal.removeEventListener("abort", terminate);
   }
-}
-
-function runAsync(
-  context: TestContext,
-  script: string,
-  args: readonly string[],
-  env: NodeJS.ProcessEnv = process.env,
-): Promise<void> {
-  return runSupervisedTestCommand(
-    context,
-    "pnpm",
-    ["exec", "tsx", script, ...args],
-    guardedModelEnvironment(env),
-  );
 }
 
 function processStartTime(pid: number): string {
@@ -4122,18 +4108,6 @@ test("package imports", () => expect(value).toBe("development"));
     expect(prompt).not.toContain("without commands or tools");
   });
 
-  test("gives the SDK player the surfaced protocol facts needed before its first call", () => {
-    const script = readFileSync(sdkPlayerExecution, "utf8");
-
-    expect(script).toContain("PLAYER_CONTINUATION_PROTOCOL_REMINDER.join");
-    expect(PLAYER_CONTINUATION_PROTOCOL_REMINDER.join(" ")).toContain(
-      'resolveScenarioMovement({ kind: "route", session, subject, route, speedKind, fills })',
-    );
-    expect(PLAYER_CONTINUATION_PROTOCOL_REMINDER.join(" ")).toContain(
-      "Every continue and playerConcluded outcome must include a tacticalNote string",
-    );
-  });
-
   test.each([
     ["invalid scenario", ["../repository"]],
     [
@@ -4975,138 +4949,75 @@ setInterval(() => {}, 1000);`,
     }
   }, 60_000);
 
-  test(
-    "retains one runner-owned startedAt across execution and supervisor handoff",
-    async (context) => {
-      const outputRoot = mkdtempSync(
-        resolve(repoRoot, "scripts/raw-swarm/out/runner-started-at-"),
+  test.each(["2026-08-12T12:00:00.123Z", "2026-08-13T01:02:03.987Z"])(
+    "retains execution-start authority in supervisor initialization (%s)",
+    (startedAt) => {
+      const input = Schema.decodeUnknownSync(ExecutionStartRecordSchema)({
+        type: "raw-swarm-execution-start",
+        schemaVersion: 1,
+        executionId: "runner-started-at-execution",
+        evidenceSetId: "runner-started-at-evidence",
+        scenarioId: "synthetic-started-at-scenario",
+        gitSha: "a".repeat(40),
+        startedAt,
+      });
+      const authority = executionStartAuthority(input);
+      const retained = Schema.decodeUnknownSync(ExecutionStartRecordSchema)(
+        JSON.parse(authority.recordJson),
       );
-      const output = resolve(outputRoot, "execution");
-      const commandRoot = mkdtempSync(resolve(tmpdir(), "dnd-runner-git-"));
-      const fakeGit = resolve(commandRoot, "git");
-      const fakeCodex = resolve(commandRoot, "codex");
-      writeFileSync(
-        fakeGit,
-        String.raw`#!/bin/sh
-set -eu
-case "$*" in
-  *--git-common-dir*) printf '%s\n' '${modelLaneLockDirectory}' ;;
-  *show-toplevel*) printf '%s\n' '${repoRoot}' ;;
-  *rev-parse\ HEAD*) printf '%s\n' '${currentGitSha}' ;;
-  *status*) exit 0 ;;
-  *) exit 0 ;;
-esac
-`,
-      );
-      chmodSync(fakeGit, 0o755);
-      writeFileSync(
-        fakeCodex,
-        String.raw`#!/bin/sh
-set -eu
-printf '%s\n' "$$" > "$FAKE_CODEX_PID_PATH"
-if [ "$#" -gt 0 ] && [ "$1" = "sandbox" ]; then
-  shift
-  while [ "$#" -gt 0 ] && [ "$1" != "--" ]; do shift; done
-  if [ "$#" -gt 0 ]; then shift; fi
-  exec "$@"
-fi
-cat > attempt.ts <<'EOF'
-import type { PlayerContinuation } from "@dnd/player-sdk";
+      Object.assign(input, { startedAt: "2026-08-14T00:00:00.000Z" });
+      expect(Object.isFrozen(authority)).toBe(true);
+      expect(Object.isFrozen(authority.record)).toBe(true);
+      expect(retained.startedAt).toBe(startedAt);
+      expect(
+        authority.supervisorInitialization({
+          consumerIsolation: "instructionalFallback",
+          replaySupervisorSha256: "b".repeat(64),
+          scenarioSha256: "c".repeat(64),
+          scenarioReviewSha256: "d".repeat(64),
+        }),
+      ).toEqual([
+        "supervisor.mjs",
+        "init",
+        retained.scenarioId,
+        retained.gitSha,
+        "instructionalFallback",
+        retained.startedAt,
+        "b".repeat(64),
+        "c".repeat(64),
+        "d".repeat(64),
+      ]);
+    },
+  );
 
-export const continueBattle: PlayerContinuation = async (context) => {
-  context.sdk.discoverBattleActs(context.session);
-  return {
-    kind: "playerConcluded",
-    session: context.session,
-    tacticalNote: "Synthetic deterministic boundary continuation.",
-    conclusion: "Synthetic deterministic boundary conclusion.",
-  };
-};
-EOF
-node player-client.mjs attempt.ts >/dev/null
-printf '%s\n' '{"type":"thread.started","thread_id":"synthetic-deterministic-thread"}'
-printf '%s\n' '{"type":"turn.completed"}'
-printf '%s\n' 'Synthetic deterministic player evidence.' > evidence/agent-final.txt
-`,
-      );
-      chmodSync(fakeCodex, 0o755);
-      const canonicalStagePlanPath = resolve(
-        rawSwarmOutputDirectory,
-        "mounted-dispatch-through-flooded-orchard-stage-plan.json",
-      );
-      const canonicalStagePlanFindingsPath = resolve(
-        rawSwarmOutputDirectory,
-        "mounted-dispatch-through-flooded-orchard-stage-plan-findings.json",
-      );
-      try {
-        await runAsync(
+  test("rejects invalid timestamp authority before supervisor setup", async (context) => {
+    const { buildConsumerDistributionBundle } =
+      await import("./sdk-player/consumer-distribution.ts");
+    const directory = mkdtempSync(
+      resolve(tmpdir(), "dnd-supervisor-timestamp-"),
+    );
+    const supervisor = resolve(directory, "supervisor.mjs");
+    try {
+      buildConsumerDistributionBundle({
+        entryPoints: [
+          resolve(repoRoot, CONSUMER_DISTRIBUTION_BUILD_ENTRYPOINTS.supervisor),
+        ],
+        outfile: supervisor,
+        bundle: true,
+        platform: "node",
+        format: "esm",
+        target: "node24",
+        sourcemap: false,
+        logLevel: "silent",
+      });
+      await expect(
+        runSupervisedTestCommand(
           context,
-          sdkPlayerLauncher,
-          [
-            "mounted-dispatch-through-flooded-orchard",
-            "--execution-id",
-            "runner-started-at-execution",
-            "--evidence-set-id",
-            "runner-started-at-evidence",
-            "--output-path",
-            relative(repoRoot, output),
-            "--instructional-isolation",
-          ],
-          {
-            ...modelEntryPointTestEnvironment,
-            PATH: `${commandRoot}:${process.env.PATH ?? ""}`,
-            FAKE_CODEX_PID_PATH: resolve(outputRoot, "fake-codex.pid"),
-          },
-        );
-        const fakeCodexPid = Number(
-          readFileSync(resolve(outputRoot, "fake-codex.pid"), "utf8").trim(),
-        );
-        expect(Number.isInteger(fakeCodexPid)).toBe(true);
-        expect(processIsLive(fakeCodexPid)).toBe(false);
-        const executionStartInput: unknown = JSON.parse(
-          readFileSync(
-            resolve(output, "evidence/execution-start.json"),
-            "utf8",
-          ),
-        );
-        const executionStart = Schema.decodeUnknownResult(
-          ExecutionStartRecordSchema,
-          { onExcessProperty: "error" },
-        )(executionStartInput);
-        expect(Result.isSuccess(executionStart)).toBe(true);
-        if (Result.isFailure(executionStart)) {
-          throw new Error(
-            `Invalid execution-start evidence: ${executionStart.failure.message}`,
-          );
-        }
-        const transcriptHeaderInput: unknown = JSON.parse(
-          readFileSync(resolve(output, "evidence/sdk-calls.jsonl"), "utf8")
-            .trim()
-            .split("\n")[0]!,
-        );
-        const transcriptHeader = Schema.decodeUnknownResult(
-          SdkPlayerTranscriptHeaderSchema,
-          { onExcessProperty: "error" },
-        )(transcriptHeaderInput);
-        expect(Result.isSuccess(transcriptHeader)).toBe(true);
-        if (Result.isFailure(transcriptHeader)) {
-          throw new Error(
-            `Invalid SDK transcript header: ${transcriptHeader.failure.message}`,
-          );
-        }
-        expect(transcriptHeader.success.startedAt).toBe(
-          executionStart.success.startedAt,
-        );
-        expect(existsSync(resolve(output, "replay-supervisor.mjs"))).toBe(true);
-        expect(
-          existsSync(resolve(output, "evidence/findings-checkpoint.json")),
-        ).toBe(true);
-        const invalidStartedAt = spawnSync(
           process.execPath,
           [
-            resolve(output, "replay-supervisor.mjs"),
+            supervisor,
             "init",
-            "mounted-dispatch-through-flooded-orchard",
+            "synthetic-started-at-scenario",
             "a".repeat(40),
             "instructionalFallback",
             "not-a-canonical-timestamp",
@@ -5114,21 +5025,14 @@ printf '%s\n' 'Synthetic deterministic player evidence.' > evidence/agent-final.
             "c".repeat(64),
             "d".repeat(64),
           ],
-          { cwd: output, encoding: "utf8" },
-        );
-        expect(invalidStartedAt.status).toBe(1);
-        expect(
-          `${invalidStartedAt.stdout}${invalidStartedAt.stderr}`,
-        ).toContain("Invalid started-at authority");
-      } finally {
-        rmSync(outputRoot, { recursive: true, force: true });
-        rmSync(commandRoot, { recursive: true, force: true });
-        rmSync(canonicalStagePlanPath, { force: true });
-        rmSync(canonicalStagePlanFindingsPath, { force: true });
-      }
-    },
-    STARTED_AT_HANDOFF_OUTER_TIMEOUT_MS,
-  );
+          { ...process.env, NODE_OPTIONS: "" },
+          1,
+        ),
+      ).resolves.toContain("Invalid started-at authority");
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
+  }, 60_000);
 
   test("rejects an implementation revision that is not the current clean revision", () => {
     const mismatchedGitSha = `${currentGitSha[0] === "a" ? "b" : "a"}${currentGitSha.slice(1)}`;

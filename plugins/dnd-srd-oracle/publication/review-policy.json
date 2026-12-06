@@ -558,7 +558,7 @@
       "implementationEvidence": {
         "tag": "scopedHumanReview",
         "scope": "packages/mcp/src/public-service-operations.ts",
-        "sourceDigest": "94aa4ed09bf6ca89a31d56703f29eabbb2e4af01e5a5120cd18937017459d30e"
+        "sourceDigest": "132c456b4219de8bc0ced252d74685ab8a9919a5e25a982a9b7f181c8ac6acfd"
       },
       "privacyAnchor": "request-observations",
       "privacyEvidence": {

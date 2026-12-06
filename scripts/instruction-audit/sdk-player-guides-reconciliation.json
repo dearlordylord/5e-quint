@@ -1,0 +1,855 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "candidateBefore": "bc792ce28b681e7dac7bc7b9686d5d48a6eb8301",
+  "files": [
+    {
+      "path": "scripts/raw-swarm/sdk-player/PLAYER.md",
+      "bytes": 12618,
+      "sha256": "7349233bdccf9943ac38342f3d9dccad09c2509d7e599a211170c93e193142cd",
+      "lineCount": 260,
+      "claims": [
+        {
+          "sourceLines": [3, 5],
+          "sourceSha256": "19470fa68b0ebe43414f56239cc5f3c53a7311e900925b88a968ff7818d9b284",
+          "classification": "irreducible-judgment",
+          "concept": "entry: Read `SCENARIO.md` and `OBSERVATION.json`. You are an external SDK consumer. The only code you author is the body of the typed continuation in `a",
+          "dispositionRef": "entry"
+        },
+        {
+          "sourceLines": [7, 10],
+          "sourceSha256": "33117651f5ac63c7da6ca3421dad4517de3cee44da3475e55aa345dc5ff747e9",
+          "classification": "mechanically-enforceable",
+          "concept": "module-admission: Use the `context.sdk` operations exactly as typed. They are the canonical `@dnd/battle-runtime` operations with call/result recording around them",
+          "dispositionRef": "module-admission"
+        },
+        {
+          "sourceLines": [12, 19],
+          "sourceSha256": "e2c5ff5db8e0190b7b38cca55d74f71c081af6ca5cf5e451370d1a699dd9709e",
+          "classification": "mechanically-enforceable",
+          "concept": "player-caller: When `context.session.battle.state.subjectResolutionPhase.kind` is `subjectSelection`, call `context.sdk.discoverBattleActs` inside the continuat",
+          "dispositionRef": "player-caller"
+        },
+        {
+          "sourceLines": [12, 19],
+          "sourceSha256": "e2c5ff5db8e0190b7b38cca55d74f71c081af6ca5cf5e451370d1a699dd9709e",
+          "classification": "mechanically-enforceable",
+          "concept": "prefix: When `context.session.battle.state.subjectResolutionPhase.kind` is `subjectSelection`, call `context.sdk.discoverBattleActs` inside the continuat",
+          "dispositionRef": "prefix"
+        },
+        {
+          "sourceLines": [21, 28],
+          "sourceSha256": "85041cacbb9729020327a595179b377150abcb2223ceb934002532fd4d0b8f8c",
+          "classification": "restates-code",
+          "concept": "roll-contract: A **D20 Test** is exactly an Ability Check, Saving Throw, or attack roll. Each rolled pending test is surfaced with an effective `rollMode`: `nor",
+          "dispositionRef": "roll-contract"
+        },
+        {
+          "sourceLines": [30, 36],
+          "sourceSha256": "ad341934760fa291137e07e6cc26414ac39878b7c98ed8b2b3afc649d50b8bac",
+          "classification": "restates-code",
+          "concept": "damage-groups: For a repeated-damage allocation, the later `rolledDice` fill has one group for each entry in the earlier `spellTargetAllocation.value.allocation",
+          "dispositionRef": "damage-groups"
+        },
+        {
+          "sourceLines": [38, 49],
+          "sourceSha256": "e6937c11e4a7a69eb23b25dcf71d761c467275685095b7c6bee334b56cf6e127",
+          "classification": "restates-code",
+          "concept": "damage-groups: ```ts allocations: [ { targetId: targetA, count: 1 }, { targetId: targetB, count: 1 }, { targetId: targetC, count: 1 }, ]; rolledDice.value: [ { ",
+          "dispositionRef": "damage-groups"
+        },
+        {
+          "sourceLines": [51, 52],
+          "sourceSha256": "25b5c9289ec7ec9482615a1a74266144d802d3532caf88fd210bfca2669a048c",
+          "classification": "restates-code",
+          "concept": "damage-groups: A single allocation with `count: 3` instead uses one group containing three die results.",
+          "dispositionRef": "damage-groups"
+        },
+        {
+          "sourceLines": [54, 73],
+          "sourceSha256": "6acbec3e236c8c0b5f3a0ef422c7e642e72c54e79984dfa4f191d9c940ed951b",
+          "classification": "restates-code",
+          "concept": "session: The supervisor owns one linear SDK-session lineage. Start with `context.session`, pass that exact current value to each operation, and replace yo",
+          "dispositionRef": "session"
+        },
+        {
+          "sourceLines": [54, 73],
+          "sourceSha256": "6acbec3e236c8c0b5f3a0ef422c7e642e72c54e79984dfa4f191d9c940ed951b",
+          "classification": "restates-code",
+          "concept": "spatial: The supervisor owns one linear SDK-session lineage. Start with `context.session`, pass that exact current value to each operation, and replace yo",
+          "dispositionRef": "spatial"
+        },
+        {
+          "sourceLines": [54, 73],
+          "sourceSha256": "6acbec3e236c8c0b5f3a0ef422c7e642e72c54e79984dfa4f191d9c940ed951b",
+          "classification": "restates-code",
+          "concept": "vertical-contract: The supervisor owns one linear SDK-session lineage. Start with `context.session`, pass that exact current value to each operation, and replace yo",
+          "dispositionRef": "vertical-contract"
+        },
+        {
+          "sourceLines": [75, 81],
+          "sourceSha256": "c44937c2463801304e137e2a99d8318d8b827c6ded90a75363e125d4e3b4ecb6",
+          "classification": "restates-code",
+          "concept": "spatial: ```ts const relation = context.sdk.scenarioRelation({ session: context.session, sourceId: targetHole.attack.actorId, targetId, }); ```",
+          "dispositionRef": "spatial"
+        },
+        {
+          "sourceLines": [83, 85],
+          "sourceSha256": "5bd81176b737fe0d8908d65ea1a41fb7a0d6d780722948eda989160ad07ba09f",
+          "classification": "restates-code",
+          "concept": "spatial: If you call `scenarioRelation` for tactical explanation, the result is not a replacement for the automatic target projection. Target eligibility ",
+          "dispositionRef": "spatial"
+        },
+        {
+          "sourceLines": [87, 94],
+          "sourceSha256": "e7586a42f9e0e9cb25857aec75904e3e8b3c1231d2000ec94332b58968985473",
+          "classification": "restates-code",
+          "concept": "spatial: ```ts const targetFill = { kind: \"targetChoice\" as const, holeId: targetHole.holeId, value: targetId, spatialFacts: [], }; ```",
+          "dispositionRef": "spatial"
+        },
+        {
+          "sourceLines": [96, 98],
+          "sourceSha256": "9d064961a33b57cf69e40599b04e0ef6cb8492bbdf055fa1a5df1a3d0d18b709",
+          "classification": "restates-code",
+          "concept": "spatial: The Help attack enemy fill follows the same ownership boundary. Choose the surfaced enemy and submit only that choice; the ScenarioSession suppli",
+          "dispositionRef": "spatial"
+        },
+        {
+          "sourceLines": [100, 106],
+          "sourceSha256": "81124ca1dd48ef097d01b5de7bfff050f1dc7cd12dc820c818e1187fc566eaba",
+          "classification": "restates-code",
+          "concept": "spatial: ```ts const helpEnemyFill = { kind: \"helpAttackEnemyDecision\" as const, holeId: helpEnemyHole.holeId, targetEnemyId, }; ```",
+          "dispositionRef": "spatial"
+        },
+        {
+          "sourceLines": [108, 125],
+          "sourceSha256": "877ce798d05c5d30ada7f3ba4ca1710d1a31246e46d74cf3eef1a7b2e1ecf34e",
+          "classification": "restates-code",
+          "concept": "spatial: The reducer validates the supervisor-projected witness against the selected procedure and supported target constraint. Its Cover vocabulary is th",
+          "dispositionRef": "spatial"
+        },
+        {
+          "sourceLines": [127, 154],
+          "sourceSha256": "7dd4bc856a8e3a5c5334ae5226e63c502dbcb294d888d197ed40f750e8647e88",
+          "classification": "restates-code",
+          "concept": "spatial: ```ts const spatial = context.session.battlefield.spatial; if (spatial.kind !== \"geometryDerived\") { return { kind: \"continue\", session: context.",
+          "dispositionRef": "spatial"
+        },
+        {
+          "sourceLines": [156, 175],
+          "sourceSha256": "476f4028c09c725a9c07e7f7af772599939f0fc1e690691a37023d2da52c222c",
+          "classification": "restates-code",
+          "concept": "spatial: Choose a different adjacent cell when `enteredCellExists` is false or when the route required by the tactical decision goes another direction. Th",
+          "dispositionRef": "spatial"
+        },
+        {
+          "sourceLines": [156, 175],
+          "sourceSha256": "476f4028c09c725a9c07e7f7af772599939f0fc1e690691a37023d2da52c222c",
+          "classification": "restates-code",
+          "concept": "object: Choose a different adjacent cell when `enteredCellExists` is false or when the route required by the tactical decision goes another direction. Th",
+          "dispositionRef": "object"
+        },
+        {
+          "sourceLines": [177, 184],
+          "sourceSha256": "190e7bc30f40399f24c3562221340d787c37a8f106a5da2f53f7b8ccc7409bba",
+          "classification": "restates-code",
+          "concept": "object: ```ts const objectTarget = { kind: \"objectTargetChoice\" as const, holeId: targetHole.holeId, value: objectId, spatialFacts: [], }; ```",
+          "dispositionRef": "object"
+        },
+        {
+          "sourceLines": [186, 213],
+          "sourceSha256": "b2b4d0f272e6700f4dc310c0945a8eee1cedc1c8c81c2a2dfe36dfe6dc253615",
+          "classification": "restates-code",
+          "concept": "spatial: The scenario SDK projects range and sight for ordinary creature attacks, and range, sight, Cover, AC, the object's current damage disposition, an",
+          "dispositionRef": "spatial"
+        },
+        {
+          "sourceLines": [186, 213],
+          "sourceSha256": "b2b4d0f272e6700f4dc310c0945a8eee1cedc1c8c81c2a2dfe36dfe6dc253615",
+          "classification": "irreducible-judgment",
+          "concept": "player-judgment: The scenario SDK projects range and sight for ordinary creature attacks, and range, sight, Cover, AC, the object's current damage disposition, an",
+          "dispositionRef": "player-judgment"
+        },
+        {
+          "sourceLines": [186, 213],
+          "sourceSha256": "b2b4d0f272e6700f4dc310c0945a8eee1cedc1c8c81c2a2dfe36dfe6dc253615",
+          "classification": "mechanically-enforceable",
+          "concept": "no-winner: The scenario SDK projects range and sight for ordinary creature attacks, and range, sight, Cover, AC, the object's current damage disposition, an",
+          "dispositionRef": "no-winner"
+        },
+        {
+          "sourceLines": [186, 213],
+          "sourceSha256": "b2b4d0f272e6700f4dc310c0945a8eee1cedc1c8c81c2a2dfe36dfe6dc253615",
+          "classification": "restates-code",
+          "concept": "session: The scenario SDK projects range and sight for ordinary creature attacks, and range, sight, Cover, AC, the object's current damage disposition, an",
+          "dispositionRef": "session"
+        },
+        {
+          "sourceLines": [215, 232],
+          "sourceSha256": "6cda218f832c8bb77f6df5628f126d083cfda33e3cad1a1660fba58861824885",
+          "classification": "restates-code",
+          "concept": "session: A `needsHoles` result means the selected subject is still in progress. Its executable frontier is always at `result.envelope.frontier`: ordinary ",
+          "dispositionRef": "session"
+        },
+        {
+          "sourceLines": [215, 232],
+          "sourceSha256": "6cda218f832c8bb77f6df5628f126d083cfda33e3cad1a1660fba58861824885",
+          "classification": "mechanically-enforceable",
+          "concept": "prefix: A `needsHoles` result means the selected subject is still in progress. Its executable frontier is always at `result.envelope.frontier`: ordinary ",
+          "dispositionRef": "prefix"
+        },
+        {
+          "sourceLines": [234, 252],
+          "sourceSha256": "f503f7c602de64b3e35d2974ee1e463eba2a3f1a287f597f413d7c9df3c38b7c",
+          "classification": "restates-code",
+          "concept": "session: ```ts const acceptedFills = [targetFill]; const first = context.sdk.resolveBattleRuntimeSubject({ session: context.session, subject, fills: accep",
+          "dispositionRef": "session"
+        },
+        {
+          "sourceLines": [234, 252],
+          "sourceSha256": "f503f7c602de64b3e35d2974ee1e463eba2a3f1a287f597f413d7c9df3c38b7c",
+          "classification": "mechanically-enforceable",
+          "concept": "prefix: ```ts const acceptedFills = [targetFill]; const first = context.sdk.resolveBattleRuntimeSubject({ session: context.session, subject, fills: accep",
+          "dispositionRef": "prefix"
+        },
+        {
+          "sourceLines": [254, 254],
+          "sourceSha256": "52a31546166db7594ab49842a384693e0a0fee00d8214b38ecf488ff9d36c570",
+          "classification": "irreducible-judgment",
+          "concept": "workflow: Continue until it resolves or returns another hole.",
+          "dispositionRef": "workflow"
+        },
+        {
+          "sourceLines": [256, 260],
+          "sourceSha256": "fbf02b31dfdd0dcf438eec7702381e4dea87d6e458d0f84d70375588e8c9ab4b",
+          "classification": "restates-code",
+          "concept": "freeze: Run `node player-client.mjs attempt.ts` after editing. A compilation or runtime failure before the first SDK call remains editable. Once any SDK ",
+          "dispositionRef": "freeze"
+        },
+        {
+          "sourceLines": [256, 260],
+          "sourceSha256": "fbf02b31dfdd0dcf438eec7702381e4dea87d6e458d0f84d70375588e8c9ab4b",
+          "classification": "irreducible-judgment",
+          "concept": "entry: Run `node player-client.mjs attempt.ts` after editing. A compilation or runtime failure before the first SDK call remains editable. Once any SDK ",
+          "dispositionRef": "entry"
+        }
+      ],
+      "retainedBytes": 1031
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/SCENARIO_SETUP.md",
+      "bytes": 6486,
+      "sha256": "34ea1ee42b68fdf9d719b0057f54a88fd31308bd00cb10e73476481e5081ec43",
+      "lineCount": 102,
+      "claims": [
+        {
+          "sourceLines": [3, 6],
+          "sourceSha256": "24374d6903ef82742c801e4a191bc0c63e493dba583b37139d1274f0a9cbd9a7",
+          "classification": "irreducible-judgment",
+          "concept": "entry: Read `CAPABILITY_CONTEXT.md`, `SCENARIO.md`, `SCENARIO_REVIEW.json`, `CHARACTERS.json`, `STAT_BLOCKS.json`, and only the declarations needed for ",
+          "dispositionRef": "entry"
+        },
+        {
+          "sourceLines": [8, 20],
+          "sourceSha256": "5b2d37268f5ba581adab8fc4b7c41e8ad8647969dbad8baed1fc141a5abfbd66",
+          "classification": "restates-code",
+          "concept": "entry: You are the neutral setup author. Edit only `setup.ts`. Export one `ScenarioSetup` named `setupScenario`. Use the canonical functions and catalog",
+          "dispositionRef": "entry"
+        },
+        {
+          "sourceLines": [8, 20],
+          "sourceSha256": "5b2d37268f5ba581adab8fc4b7c41e8ad8647969dbad8baed1fc141a5abfbd66",
+          "classification": "mechanically-enforceable",
+          "concept": "fixed-facts: You are the neutral setup author. Edit only `setup.ts`. Export one `ScenarioSetup` named `setupScenario`. Use the canonical functions and catalog",
+          "dispositionRef": "fixed-facts"
+        },
+        {
+          "sourceLines": [8, 20],
+          "sourceSha256": "5b2d37268f5ba581adab8fc4b7c41e8ad8647969dbad8baed1fc141a5abfbd66",
+          "classification": "restates-code",
+          "concept": "spatial: You are the neutral setup author. Edit only `setup.ts`. Export one `ScenarioSetup` named `setupScenario`. Use the canonical functions and catalog",
+          "dispositionRef": "spatial"
+        },
+        {
+          "sourceLines": [22, 74],
+          "sourceSha256": "851edf9eefa4022b33090cf61677c63e3de2bbc42a8fabda3be1c2139398e6ff",
+          "classification": "restates-code",
+          "concept": "spatial: Tactical-space is optional, but its source is one coherent choice: either supply both the five-foot arena and initial placements for a `geometryD",
+          "dispositionRef": "spatial"
+        },
+        {
+          "sourceLines": [22, 74],
+          "sourceSha256": "851edf9eefa4022b33090cf61677c63e3de2bbc42a8fabda3be1c2139398e6ff",
+          "classification": "restates-code",
+          "concept": "stale-circumstance: Tactical-space is optional, but its source is one coherent choice: either supply both the five-foot arena and initial placements for a `geometryD",
+          "dispositionRef": "stale-circumstance"
+        },
+        {
+          "sourceLines": [22, 74],
+          "sourceSha256": "851edf9eefa4022b33090cf61677c63e3de2bbc42a8fabda3be1c2139398e6ff",
+          "classification": "mechanically-enforceable",
+          "concept": "fixed-facts: Tactical-space is optional, but its source is one coherent choice: either supply both the five-foot arena and initial placements for a `geometryD",
+          "dispositionRef": "fixed-facts"
+        },
+        {
+          "sourceLines": [76, 81],
+          "sourceSha256": "f03d9554f41331e790d7c7eafa17b26fd204943849b39e155a154dc97afada5f",
+          "classification": "restates-code",
+          "concept": "object: A scenario object is a table-owned target fact: use canonical `BattleObjectId`, `ArmorClass`, `BattleObjectDamageDisposition`, and tactical-space",
+          "dispositionRef": "object"
+        },
+        {
+          "sourceLines": [76, 81],
+          "sourceSha256": "f03d9554f41331e790d7c7eafa17b26fd204943849b39e155a154dc97afada5f",
+          "classification": "mechanically-enforceable",
+          "concept": "fixed-facts: A scenario object is a table-owned target fact: use canonical `BattleObjectId`, `ArmorClass`, `BattleObjectDamageDisposition`, and tactical-space",
+          "dispositionRef": "fixed-facts"
+        },
+        {
+          "sourceLines": [83, 92],
+          "sourceSha256": "782adabc59a53a7853d2c440e64f9383f434e84d900286f5e37dc94f7f528388",
+          "classification": "mechanically-enforceable",
+          "concept": "delegation: Project only facts that the scenario fixes before play. Do not choose facts the scenario delegates to a player, controller, or GM. Completed play",
+          "dispositionRef": "delegation"
+        },
+        {
+          "sourceLines": [83, 92],
+          "sourceSha256": "782adabc59a53a7853d2c440e64f9383f434e84d900286f5e37dc94f7f528388",
+          "classification": "mechanically-enforceable",
+          "concept": "fixed-facts: Project only facts that the scenario fixes before play. Do not choose facts the scenario delegates to a player, controller, or GM. Completed play",
+          "dispositionRef": "fixed-facts"
+        },
+        {
+          "sourceLines": [94, 96],
+          "sourceSha256": "567841396a6b91761046e6d3055afdc89aabda13000ec6e418306b471c19d5e2",
+          "classification": "mechanically-enforceable",
+          "concept": "delegation: When the public setup surface cannot represent the prose scenario, return `kind: \"obstructed\"` with a precise explanation and JSON observation. T",
+          "dispositionRef": "delegation"
+        },
+        {
+          "sourceLines": [98, 98],
+          "sourceSha256": "1d59a411c06837e84fd77c1f958053e20b36b9537dd0c912615dd797675d31d8",
+          "classification": "irreducible-judgment",
+          "concept": "entry: Check the file with:",
+          "dispositionRef": "entry"
+        },
+        {
+          "sourceLines": [100, 102],
+          "sourceSha256": "1bf53cd7c3985509ccda1401fbed7e514d498044774fb33b1df80b02f587da49",
+          "classification": "restates-code",
+          "concept": "entry: ```sh node tooling/typescript/bin/tsc --noEmit ```",
+          "dispositionRef": "entry"
+        }
+      ],
+      "retainedBytes": 914
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/SCENARIO_SETUP_CONTROLLER.md",
+      "bytes": 2439,
+      "sha256": "59d49f01045fc2ba47615a5066e5644303b6b1048bb4943a0c65ea1032f9e9ff",
+      "lineCount": 42,
+      "claims": [
+        {
+          "sourceLines": [3, 8],
+          "sourceSha256": "a7a8e2151434c922002e03a400972060b85016d38f3f823d327f37b8b8f2346a",
+          "classification": "irreducible-judgment",
+          "concept": "entry: Read `CAPABILITY_CONTEXT.md`, `SCENARIO.md`, `SCENARIO_REVIEW.json`, `CHARACTERS.json`, `SCENARIO_SETUP.md`, the neutral author's immutable `NEUT",
+          "dispositionRef": "entry"
+        },
+        {
+          "sourceLines": [3, 8],
+          "sourceSha256": "a7a8e2151434c922002e03a400972060b85016d38f3f823d327f37b8b8f2346a",
+          "classification": "restates-code",
+          "concept": "protected: Read `CAPABILITY_CONTEXT.md`, `SCENARIO.md`, `SCENARIO_REVIEW.json`, `CHARACTERS.json`, `SCENARIO_SETUP.md`, the neutral author's immutable `NEUT",
+          "dispositionRef": "protected"
+        },
+        {
+          "sourceLines": [10, 26],
+          "sourceSha256": "5aada5122c12a561f3afea164b87335da03a8a7792a13936940c996a057aae91",
+          "classification": "mechanically-enforceable",
+          "concept": "delegation: Edit only `setup.ts`. You own the player- and GM-delegated choices that must be settled before battle, including Initiative rolls and which compl",
+          "dispositionRef": "delegation"
+        },
+        {
+          "sourceLines": [10, 26],
+          "sourceSha256": "5aada5122c12a561f3afea164b87335da03a8a7792a13936940c996a057aae91",
+          "classification": "mechanically-enforceable",
+          "concept": "fixed-facts: Edit only `setup.ts`. You own the player- and GM-delegated choices that must be settled before battle, including Initiative rolls and which compl",
+          "dispositionRef": "fixed-facts"
+        },
+        {
+          "sourceLines": [10, 26],
+          "sourceSha256": "5aada5122c12a561f3afea164b87335da03a8a7792a13936940c996a057aae91",
+          "classification": "restates-code",
+          "concept": "spatial: Edit only `setup.ts`. You own the player- and GM-delegated choices that must be settled before battle, including Initiative rolls and which compl",
+          "dispositionRef": "spatial"
+        },
+        {
+          "sourceLines": [28, 35],
+          "sourceSha256": "c3df3be70aa6b8188764de13e241161c445407b4fb7256b7b873bd5f853671d8",
+          "classification": "mechanically-enforceable",
+          "concept": "fixed-facts: Preserve every scenario-fixed combatant and setup fact from the prose. Do not change a completed Character Sheet, replace a canonical Stat Block,",
+          "dispositionRef": "fixed-facts"
+        },
+        {
+          "sourceLines": [28, 35],
+          "sourceSha256": "c3df3be70aa6b8188764de13e241161c445407b4fb7256b7b873bd5f853671d8",
+          "classification": "mechanically-enforceable",
+          "concept": "delegation: Preserve every scenario-fixed combatant and setup fact from the prose. Do not change a completed Character Sheet, replace a canonical Stat Block,",
+          "dispositionRef": "delegation"
+        },
+        {
+          "sourceLines": [37, 38],
+          "sourceSha256": "e1b5e11ec52b22293c27824b8f9c05836393ad4d159001cb28ea49510730e113",
+          "classification": "restates-code",
+          "concept": "protected: The final `setup.ts` replaces the neutral draft as the only retained setup artifact. Check it with:",
+          "dispositionRef": "protected"
+        },
+        {
+          "sourceLines": [37, 38],
+          "sourceSha256": "e1b5e11ec52b22293c27824b8f9c05836393ad4d159001cb28ea49510730e113",
+          "classification": "irreducible-judgment",
+          "concept": "entry: The final `setup.ts` replaces the neutral draft as the only retained setup artifact. Check it with:",
+          "dispositionRef": "entry"
+        },
+        {
+          "sourceLines": [40, 42],
+          "sourceSha256": "1bf53cd7c3985509ccda1401fbed7e514d498044774fb33b1df80b02f587da49",
+          "classification": "restates-code",
+          "concept": "entry: ```sh node tooling/typescript/bin/tsc --noEmit ```",
+          "dispositionRef": "entry"
+        }
+      ],
+      "retainedBytes": 897
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/SCENARIO_CHARACTERS.md",
+      "bytes": 1529,
+      "sha256": "af2f2b8f4cfe5bfdfe87ed61bcf0d9bab9b43b80f62613fc821071c43c53a944",
+      "lineCount": 31,
+      "claims": [
+        {
+          "sourceLines": [3, 5],
+          "sourceSha256": "8bf054e81517b824b975ce012c34c1af79b1d52933d1095a9379efd3737a43d2",
+          "classification": "irreducible-judgment",
+          "concept": "entry: Read `CAPABILITY_CONTEXT.md`, `SCENARIO.md`, `SCENARIO_REVIEW.json`, and only the declarations needed for the listed public operations available ",
+          "dispositionRef": "entry"
+        },
+        {
+          "sourceLines": [7, 12],
+          "sourceSha256": "8b4c5c1c5ab671c4a2b15c12268d98362c720cb0852f72e34a3dcebd5f0409c1",
+          "classification": "restates-code",
+          "concept": "entry: Edit only `characters.ts`. Export one `ScenarioCharacters` named `composeScenarioCharacters`. This module represents the player/controller that o",
+          "dispositionRef": "entry"
+        },
+        {
+          "sourceLines": [7, 12],
+          "sourceSha256": "8b4c5c1c5ab671c4a2b15c12268d98362c720cb0852f72e34a3dcebd5f0409c1",
+          "classification": "restates-code",
+          "concept": "fresh-sheets: Edit only `characters.ts`. Export one `ScenarioCharacters` named `composeScenarioCharacters`. This module represents the player/controller that o",
+          "dispositionRef": "fresh-sheets"
+        },
+        {
+          "sourceLines": [7, 12],
+          "sourceSha256": "8b4c5c1c5ab671c4a2b15c12268d98362c720cb0852f72e34a3dcebd5f0409c1",
+          "classification": "irreducible-judgment",
+          "concept": "character-choice: Edit only `characters.ts`. Export one `ScenarioCharacters` named `composeScenarioCharacters`. This module represents the player/controller that o",
+          "dispositionRef": "character-choice"
+        },
+        {
+          "sourceLines": [14, 18],
+          "sourceSha256": "94ccfb8751170819ca0d7246be1fba2db3bde2c32959667874fb6918618e05e0",
+          "classification": "mechanically-enforceable",
+          "concept": "module-admission: Do not create a parallel build object or copy a preset from repository source. Select only options surfaced by the canonical creation holes. The ",
+          "dispositionRef": "module-admission"
+        },
+        {
+          "sourceLines": [14, 18],
+          "sourceSha256": "94ccfb8751170819ca0d7246be1fba2db3bde2c32959667874fb6918618e05e0",
+          "classification": "mechanically-enforceable",
+          "concept": "character-choice: Do not create a parallel build object or copy a preset from repository source. Select only options surfaced by the canonical creation holes. The ",
+          "dispositionRef": "character-choice"
+        },
+        {
+          "sourceLines": [20, 24],
+          "sourceSha256": "44780527e5e22c1102312b67b93567a300c8193f4ad56d332e5f8ca23ad6d7e8",
+          "classification": "restates-code",
+          "concept": "fresh-sheets: Return `kind: \"ready\"` with the completed canonical fresh Character Sheets and a JSON observation explaining the selected builds. Do not submit d",
+          "dispositionRef": "fresh-sheets"
+        },
+        {
+          "sourceLines": [20, 24],
+          "sourceSha256": "44780527e5e22c1102312b67b93567a300c8193f4ad56d332e5f8ca23ad6d7e8",
+          "classification": "mechanically-enforceable",
+          "concept": "character-choice: Return `kind: \"ready\"` with the completed canonical fresh Character Sheets and a JSON observation explaining the selected builds. Do not submit d",
+          "dispositionRef": "character-choice"
+        },
+        {
+          "sourceLines": [26, 26],
+          "sourceSha256": "d4b77667145d1f196dde2e348a908202c6c49884f98c2246ba7d777bcbcee225",
+          "classification": "irreducible-judgment",
+          "concept": "entry: Check and run the file with:",
+          "dispositionRef": "entry"
+        },
+        {
+          "sourceLines": [28, 31],
+          "sourceSha256": "d7f55595f91a2db86d79a4ce28c876a836d68a1b712791213945b58b06ab3b1a",
+          "classification": "restates-code",
+          "concept": "entry: ```sh node tooling/typescript/bin/tsc --noEmit node character-client.mjs characters.ts ```",
+          "dispositionRef": "entry"
+        }
+      ],
+      "retainedBytes": 702
+    }
+  ],
+  "dispositions": {
+    "entry": {
+      "disposition": "Keep concise file/role/command entry points where launchers require them; remove repeated export/return-shape tutorials already present in typed starters and compiler/runtime admission.",
+      "owners": [
+        "scripts/raw-swarm/sdk-player/consumer-distribution.ts",
+        "scripts/raw-swarm/sdk-player/scenario-character-contract.ts",
+        "scripts/raw-swarm/sdk-player/scenario-setup-contract.ts",
+        "scripts/raw-swarm/sdk-player/continuation-contract.ts"
+      ],
+      "qualification": "Entry-point delivery is functional plumbing, not measured semantic context benefit."
+    },
+    "module-admission": {
+      "disposition": "Remove repeated import/operation vocabulary directions in favor of typed public contracts and pre-evaluation authored-source admission.",
+      "owners": [
+        "scripts/raw-swarm/sdk-player/authored-source-admission.ts",
+        "scripts/raw-swarm/sdk-player/scenario-character-runtime.test.ts",
+        "scripts/raw-swarm/sdk-player/scenario-setup-authoring.test.ts"
+      ],
+      "qualification": "Named module edges rejected before evaluation; not universal prevention of every JavaScript side effect, source inspection or semantic fabrication.",
+      "closed": false
+    },
+    "player-caller": {
+      "disposition": "Remove duplicate same-continuation act-selection/subject-continuation reminders from PLAYER; launcher and capability projection remain their active instruction owners.",
+      "owners": [
+        "scripts/raw-swarm/sdk-player-execution.ts",
+        "scripts/raw-swarm/capability-projection.ts"
+      ],
+      "qualification": "Discovery-only continuation is accepted by the integration test. This is an under-enforced caller obligation, not a compiler migration.",
+      "closed": false
+    },
+    "prefix": {
+      "disposition": "Retain concise recovery of accepted fills from prior attempt source. Capability projection owns the complete-prefix instruction; remove worked replay examples and return-shape restatements.",
+      "owners": [
+        "scripts/raw-swarm/sdk-player/PLAYER.md",
+        "scripts/raw-swarm/capability-projection.ts",
+        "packages/battle-runtime/src/battle-fill-protocol.property.test.ts"
+      ],
+      "qualification": "Reducer tests cover canonical/duplicate/incompatible replay fills. Caller recovery is not owned by a higher-level atomic API.",
+      "closed": false
+    },
+    "roll-contract": {
+      "disposition": "Delete typed D20 request, roll-mode and occurrence/target descriptions; current contracts and projected requests are canonical.",
+      "owners": [
+        "scripts/raw-swarm/sdk-player/continuation-contract.ts",
+        "scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts"
+      ],
+      "qualification": "Explicit Table circumstance can bind to an exact next matching actor/target roll; vertical environment data alone is not that decision."
+    },
+    "damage-groups": {
+      "disposition": "Delete allocation/die-group prose and example. Existing production validator rejects wrong group counts and wrong per-allocation die counts; existing property test covers valid [2,1], too few groups and swapped [1,2] counts.",
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/spells-damage-fills.ts:validatePreparedSlotSpellDamageGroups",
+        "packages/battle-runtime/src/battle-fill-protocol.property.test.ts"
+      ],
+      "qualification": "Finite shape/count contract. Prose substring checks are not credited as behavior tests."
+    },
+    "session": {
+      "disposition": "Remove session projection/lineage/output-shape walkthroughs; existing supervisor checks own canonical session hash on SDK calls and exact current session object on continuation returns.",
+      "owners": [
+        "scripts/raw-swarm/sdk-player/supervisor-cli.ts:validateOutcome",
+        "scripts/raw-swarm/sdk-player/supervisor-cli.ts:call",
+        "scripts/raw-swarm/sdk-player/scenario-session.ts",
+        "scripts/raw-swarm/sdk-player/consumer-distribution.test.ts"
+      ],
+      "qualification": "Canonical hash equality on calls differs from reference equality on outcomes. This does not prove all caller tactics or fact provenance."
+    },
+    "spatial": {
+      "disposition": "Delete repeated geometry/Table union, target/Help/object projections, branded distances, movement route/continuation and pairwise relationship inventory. Types, scenario composition and validation own these concrete forms.",
+      "owners": [
+        "scripts/raw-swarm/sdk-player/scenario-setup-contract.ts",
+        "scripts/raw-swarm/sdk-player/scenario-session.ts",
+        "scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts"
+      ],
+      "qualification": "Existing tests witness Help adjacency, exact Table targets, typed conditions, contradictions/lineage and selected movement/object flows; not every possible geometry or scenario-faithfulness claim."
+    },
+    "stale-circumstance": {
+      "disposition": "Delete stale statement that the setup SDK has no per-test Table circumstance operation. Current public ScenarioSetupSdk and setupContext expose scenarioSessionWithTableD20TestCircumstance; existing test binds a specific next attack-roll occurrence.",
+      "owners": [
+        "scripts/raw-swarm/sdk-player/scenario-setup-contract.ts",
+        "scripts/raw-swarm/sdk-player/scenario-setup-runtime.ts",
+        "scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts"
+      ],
+      "qualification": "No new rule or inference from height; API availability counterevidence only."
+    },
+    "object": {
+      "disposition": "Delete object vocabulary and damage-state walkthroughs. Current typed scenario object/geometry and battle damage owners remain canonical.",
+      "owners": [
+        "scripts/raw-swarm/sdk-player/scenario-session.ts",
+        "scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts"
+      ],
+      "qualification": "No new object/ground-object reducer or blanket RAW-coverage claim."
+    },
+    "freeze": {
+      "disposition": "Remove duplicate freezing/retry narration; launcher still instructs next-continuation recovery and supervisor records immutable observed-source evidence.",
+      "owners": [
+        "scripts/raw-swarm/sdk-player/supervisor-cli.ts",
+        "scripts/raw-swarm/sdk-player-execution.ts",
+        "scripts/raw-swarm/sdk-player/consumer-distribution.test.ts"
+      ],
+      "qualification": "Actual integration test freezes observed continuations and permits pre-call compile repair; not an instruction-effectiveness result."
+    },
+    "player-judgment": {
+      "disposition": "Retain concise serious objective pursuit, resource-dominance judgment and fact-backed conclusion. No automated claim that a player chose optimal tactics or an appropriate ending.",
+      "owners": ["scripts/raw-swarm/sdk-player/PLAYER.md"],
+      "qualification": "Functional role candidate remains empirically unqualified.",
+      "closed": false
+    },
+    "no-winner": {
+      "disposition": "Retain concise Table-owned objective/ending boundary and no invented encounter partition.",
+      "owners": [
+        "scripts/raw-swarm/sdk-player/PLAYER.md",
+        "ARCHITECTURE.md#spatial-modeling-frontier"
+      ],
+      "qualification": "Arbitrary tacticalNote/conclusion text is not semantically proven by output schemas.",
+      "closed": false
+    },
+    "fixed-facts": {
+      "disposition": "Retain concise fixed-fact preservation, one setup-construction call, no substitute actors/tactics and no fabricated obstruction. Stage facts and immutable scenario bytes do not enforce these semantic obligations.",
+      "owners": [
+        "scripts/raw-swarm/sdk-player/SCENARIO_SETUP.md",
+        "scripts/raw-swarm/sdk-player/SCENARIO_SETUP_CONTROLLER.md"
+      ],
+      "qualification": "Full fixed terrain/combatant/condition/resource fidelity and exact construction-call count remain unimplemented/unestablished by this pass. No fake stage-facts schema or new scenario DSL.",
+      "closed": false
+    },
+    "delegation": {
+      "disposition": "Retain neutral/controller choice ownership and precise obstructions. Controller owns Initiative/delegated placement; neutral author does not invent those choices.",
+      "owners": [
+        "scripts/raw-swarm/sdk-player/SCENARIO_SETUP.md",
+        "scripts/raw-swarm/sdk-player/SCENARIO_SETUP_CONTROLLER.md"
+      ],
+      "qualification": "Typed outcomes can express an obstruction but cannot prove the asserted capability gap or which decision belongs to the Table.",
+      "closed": false
+    },
+    "protected": {
+      "disposition": "Delete immutable baseline/protected-file tutorial. Existing two-owner operation snapshots seven inputs plus neutral source, rejects mutation/import and validates only retained source bytes after baseline removal.",
+      "owners": [
+        "scripts/raw-swarm/sdk-player/scenario-setup-authoring.ts",
+        "scripts/raw-swarm/sdk-player/scenario-setup-authoring.test.ts"
+      ],
+      "qualification": "File integrity and source identity, not semantic preservation of fixed setup facts. Editing terrain in setup.ts can leave every protected file intact."
+    },
+    "character-choice": {
+      "disposition": "Retain coherent delegated build choices and leave Initiative/placement/tactics with other owners. Remove creation operation sequence and result tutorial.",
+      "owners": ["scripts/raw-swarm/sdk-player/SCENARIO_CHARACTERS.md"],
+      "qualification": "Typed legal sheet admission is not proof that the chosen build fulfills the scenario or was constructed through every intended interaction.",
+      "closed": false
+    },
+    "fresh-sheets": {
+      "disposition": "Delete ready/obstructed/JSON and fresh-sheet format prose; evaluator parses each sheet against canonical catalog, rejects duplicate ids and delegates freshness to parseFreshCharacterSheet.",
+      "owners": [
+        "scripts/raw-swarm/sdk-player/scenario-character-runtime.ts",
+        "scripts/raw-swarm/sdk-player/scenario-character-runtime.test.ts",
+        "packages/character-sheet-runtime/src/fresh-character-sheet-construction.test.ts"
+      ],
+      "qualification": "Existing freshness test rejects depleted current HP; legal sheet admission does not prove actor choice faithfulness."
+    },
+    "workflow": {
+      "disposition": "Remove repeated workflow narration and worked-example presentation under bundle prune decisions; preserve required scratch input names and documented compiler/client commands.",
+      "owners": ["scripts/raw-swarm/sdk-player/consumer-distribution.ts"],
+      "qualification": "Not a per-file causal context finding."
+    },
+    "vertical-contract": {
+      "disposition": "Remove vertical-fact walkthrough without changing its observation that relative height alone does not author a Table circumstance or set roll mode. An explicit Table binding is a separate public operation.",
+      "owners": [
+        "scripts/raw-swarm/sdk-player/scenario-session.ts",
+        "scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts"
+      ],
+      "qualification": "PLAYER vertical-fact text is not itself evidence of unavailable SDK capability; the demonstrably stale no-operation sentence is in SCENARIO_SETUP."
+    }
+  },
+  "limits": [
+    "Source-pass completion classifies original claims; remaining mechanical role obligations and semantic judgments are not declared enforced.",
+    "These four files are functional prompts copied into scratch consumers, not ordinary optional coding guidance. Residual context benefit remains empirically unqualified.",
+    "Original frozen ABC bundle outcomes do not isolate these prompts. Future treatment/exposure accounting must include launcher messages, capability-projection boundaries, continuation reminders and benchmark instructions, not only Markdown.",
+    "23 scenario Markdown sources and ready-mixed fixture remain unchanged task data with their own pending source pass. No hash refresh, fabricated review, scenario change or live actor invocation."
+  ],
+  "deliverySources": [
+    {
+      "path": "scripts/raw-swarm/sdk-player-execution.ts",
+      "bytes": 36059,
+      "sha256": "0751508924ecc10e2158c16a6b0b64ff14f19acc9a5eae59fcbb2fc5d719c68f",
+      "currentSha256": "21d664c9a8d2857ead1a4d251caf2f678f25409e9619f1c44961a301538ccc2b",
+      "role": "player invocation",
+      "locator": "runCodexInvocation: player args and PLAYER_CONTINUATION_PROTOCOL_REMINDER",
+      "status": "pending-inline-instruction-claim-pass",
+      "qualification": "Whole file byte size; only delivered natural-language expressions are additional agent text. No claim that the entire source file is instructions or has been reconciled."
+    },
+    {
+      "path": "scripts/raw-swarm/author-scenario-setup.ts",
+      "bytes": 10312,
+      "sha256": "efc7c9537b855acdefd15bae189d92edfa014b28fd120d3e45a4a02871211e8c",
+      "currentSha256": "efc7c9537b855acdefd15bae189d92edfa014b28fd120d3e45a4a02871211e8c",
+      "role": "neutral/controller setup invocations",
+      "locator": "runSetupAuthor instruction by role",
+      "status": "pending-inline-instruction-claim-pass",
+      "qualification": "Whole file byte size; only delivered natural-language expressions are additional agent text. No claim that the entire source file is instructions or has been reconciled."
+    },
+    {
+      "path": "scripts/raw-swarm/author-scenario-characters.ts",
+      "bytes": 8923,
+      "sha256": "d0a8398ab4b0f3a7aa2eca97c0ad8165ccd17a7d1e589c201be8dcdd7a5623e9",
+      "currentSha256": "d0a8398ab4b0f3a7aa2eca97c0ad8165ccd17a7d1e589c201be8dcdd7a5623e9",
+      "role": "character invocation",
+      "locator": "runCodexInvocation character authoring args",
+      "status": "pending-inline-instruction-claim-pass",
+      "qualification": "Whole file byte size; only delivered natural-language expressions are additional agent text. No claim that the entire source file is instructions or has been reconciled."
+    },
+    {
+      "path": "scripts/raw-swarm/capability-projection.ts",
+      "bytes": 17340,
+      "sha256": "4d25da83501ccbe572b3f2d91de4f6996ef62d701501d63c9bd3f04a59ef1d20",
+      "currentSha256": "4d25da83501ccbe572b3f2d91de4f6996ef62d701501d63c9bd3f04a59ef1d20",
+      "role": "delivered capability descriptions and caller boundaries",
+      "locator": "capability records summary/boundary and capabilityContextForRole",
+      "status": "pending-inline-instruction-claim-pass",
+      "qualification": "Whole file byte size; only delivered natural-language expressions are additional agent text. No claim that the entire source file is instructions or has been reconciled."
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/continuation-contract.ts",
+      "bytes": 5835,
+      "sha256": "2cb874dfe4192efc20ac7140e90a4c7d2d728305e774a00abe1b02537b83e858",
+      "currentSha256": "2cb874dfe4192efc20ac7140e90a4c7d2d728305e774a00abe1b02537b83e858",
+      "role": "delivered continuation protocol reminder",
+      "locator": "PLAYER_CONTINUATION_PROTOCOL_REMINDER",
+      "status": "pending-inline-instruction-claim-pass",
+      "qualification": "Whole file byte size; only delivered natural-language expressions are additional agent text. No claim that the entire source file is instructions or has been reconciled."
+    },
+    {
+      "path": "scripts/raw-swarm/fixed-scenario-benchmark.ts",
+      "bytes": 97785,
+      "sha256": "b3da3d714db82155e87e215769ce0a2a4a8ffa39604b3c236786083450518c9f",
+      "currentSha256": "b3da3d714db82155e87e215769ce0a2a4a8ffa39604b3c236786083450518c9f",
+      "role": "benchmark-only role invocations",
+      "locator": "character/controller benchmark instruction builders",
+      "status": "pending-inline-instruction-claim-pass",
+      "qualification": "Whole file byte size; only delivered natural-language expressions are additional agent text. No claim that the entire source file is instructions or has been reconciled."
+    }
+  ],
+  "removedProseAssertions": {
+    "path": "scripts/raw-swarm/sdk-player/consumer-distribution.test.ts",
+    "count": 8,
+    "disposition": "Delete word-presence checks; existing allocation, Help, target/session and real supervisor tests are the behavior evidence. No new existence or prose-copy assertion is substituted."
+  },
+  "verification": {
+    "focusedRun": {
+      "command": ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm exec vitest run scripts/raw-swarm/sdk-player/scenario-setup-authoring.test.ts scripts/raw-swarm/sdk-player/scenario-character-runtime.test.ts scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts scripts/raw-swarm/sdk-player/consumer-distribution.test.ts packages/battle-runtime/src/battle-fill-protocol.property.test.ts --pool=threads --maxWorkers=1 --testTimeout 300000 --testNamePattern 'scenario setup two-owner authoring|scenario character composition boundary|projects the Help adjacency witness|binds the issue 279 Table decision|projects Table-authored attack, spell, and object decisions|runs typed continuations, freezes observed source, and replays SDK calls|canonical attack prefixes expose|save-gated spell prefixes cover'",
+      "checkedBaseRevision": "bc792ce28b681e7dac7bc7b9686d5d48a6eb8301",
+      "candidateDelta": "Four role guides, deletion of eight prose assertions; no production runtime/API change. Prefix wording and owner terminology clarified while the run was active; no executable test/runtime input changed after launch.",
+      "exit": 137,
+      "lockWaitMilliseconds": 113,
+      "observedResult": {
+        "testFilesPassed": 4,
+        "testFilesFailed": 1,
+        "testsPassed": 16,
+        "testsFailed": 1,
+        "testsSkipped": 53,
+        "elapsedSeconds": 952.14,
+        "importSeconds": 231.37,
+        "testSeconds": 670.25
+      },
+      "failedCase": {
+        "file": "scripts/raw-swarm/sdk-player/consumer-distribution.test.ts",
+        "name": "runs typed continuations, freezes observed source, and replays SDK calls",
+        "message": "Test timed out in 600000ms.",
+        "testMilliseconds": 602656
+      },
+      "emergencyInspection": {
+        "time": "2026-12-06T07:53:25Z",
+        "loadBeforeExit": [159.96, 134.44, 86.75],
+        "hostFreeMemoryBytesBeforeExit": 17605316608,
+        "hostTotalMemoryBytes": 63157764096,
+        "cgroupMemoryCurrentBytesAtInspection": [2319212544, 2516500480],
+        "cgroupMemoryMax": "max",
+        "cgroupMemoryEvents": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0,
+          "sock_throttled": 0
+        },
+        "survivingVerificationChildren": [],
+        "manualKills": [],
+        "pidEvidenceLimit": "Inspection after completion found no surviving Vitest/Quint/tsc/player-supervisor/esbuild processes, excluding the diagnostic shell and its search. Original descendant PID history was not retained; do not invent that history.",
+        "statusInterpretation": "No cgroup OOM evidence. Native supervise-only cleanup can return137 after escalated descendant cleanup (process-supervisor.c:1168); exact killed child identity is unavailable. The completed Vitest report already records a 600s timeout.",
+        "resourceCauseLimit": "Extreme host load and long import/fixture phases are observed contention evidence, not a proof of the timeout causal mechanism."
+      },
+      "disposition": "Verification stopped; no unchanged local retry and no additional broad local checks. Reuse completed unaffected evidence; qualify the failed integration case on the existing dedicated GitHub-hosted ubuntu-latest lane with explicit result inspection. No timeout increase, assertion weakening or process-supervisor modification.",
+      "logSha256": "5208d205d834928730fb3258eb86e2768336bdcb956079765fa609692a71ae42"
+    },
+    "existingAuditGate": {
+      "command": "pnpm check:instruction-audit:self-test",
+      "tests": 55,
+      "passed": 55,
+      "failed": 0,
+      "elapsedSeconds": 188.671265262,
+      "newLedgerCaseMilliseconds": 2784.026443,
+      "qualification": "Unpaired shared-host observation; not a regression estimate. A pre-existing corpus filesystem test took170.712s under the same high load."
+    },
+    "focusedLint": {
+      "command": "pnpm exec eslint scripts/raw-swarm/sdk-player/consumer-distribution.test.ts",
+      "exit": 0
+    },
+    "markdownLinks": {
+      "command": "pnpm check:markdown-links",
+      "result": "Self-test passed; links valid across172 tracked files."
+    },
+    "qualification": "Whole focused command FAILED. Sixteen selected tests completed; do not call the five-file integration run successful. No fresh actor/context-quality result."
+  },
+  "parentReview": [
+    "RAW: no rule implementation or interpretation changed; no new authored data or protected expression.",
+    "Domain: fixed Table facts, delegated choices, typed runtime facts and authored content remain distinct. Corrected Character/GM wording to player/controller/GM.",
+    "Architecture: fixed-fact fidelity and call-count/choice obligations remain under-enforced; immutable scenario files are not credited as semantic enforcement. Qualified prefix reminder to resolveBattleRuntimeSubject rather than the separate movement continuation protocol.",
+    "Quality: eight word-presence assertions removed without replacing them with word/existence assertions. Existing runtime validators and selected tests carry behavioral evidence, with the failed integration case explicitly open.",
+    "Second delta review distinguished PLAYER vertical-fact observation from the genuinely stale SCENARIO_SETUP no-operation sentence; corrected the receipt mapping."
+  ],
+  "isolatedHostedContinuation": {
+    "head": "e98fd3d749ef89ce826f18e0a3554064ab083ba9",
+    "workflowRun": 47626231180,
+    "job": 146008188439,
+    "url": "https://github.com/dearlordylord/5e-quint/actions/runs/47626231180/job/146008188439",
+    "conclusion": "success",
+    "evidence": "Completed job logs inspected; all14 consumer-distribution tests passed, including runs typed continuations, freezes observed source, and replays SDK calls (244968ms). Lane partitions passed301tests/7files and497tests/37files.",
+    "scope": "Qualifies the previously timed-out finite consumer case at e98fd3d74 on GitHub-hosted ubuntu-latest. The earlier local run remains failed137, not rewritten as success.",
+    "qualificationLimit": "Later inline-reminder and Mushroom changes are not qualified by this older run. Durations across hosts/workloads are not paired performance measurements."
+  },
+  "subsequentHostedQualification": {
+    "head": "38fe9a07443c026af498dc7780c1b5b36fd79cfe",
+    "workflowRun": 47630012580,
+    "job": 146020146213,
+    "url": "https://github.com/dearlordylord/5e-quint/actions/runs/47630012580",
+    "conclusion": "success",
+    "consumerTests": 14,
+    "consumerFileElapsedMs": 660022,
+    "integrationCase": "runs typed continuations, freezes observed source, and replays SDK calls",
+    "integrationElapsedMs": 261699,
+    "partitions": [
+      {
+        "files": 7,
+        "tests": 300
+      },
+      {
+        "files": 37,
+        "tests": 497
+      }
+    ],
+    "scope": "Hosted deterministic lane on exact published head after inline protocol reminder removal and declaration-manifest change. The integration case asserts the actual public declaration bundle measure equals the committed reviewed measure and then runs typed consumers/freeze/replay.",
+    "limits": "No worker instruction ablation or per-file benefit estimate. Hosted durations are unpaired and not a regression benchmark. Subsequent local edits only change audit docs and the level<4 diagnostic; no game/player declaration source changed. Original local timeout/137 remains a failed run; this is separate hosted evidence."
+  }
+}

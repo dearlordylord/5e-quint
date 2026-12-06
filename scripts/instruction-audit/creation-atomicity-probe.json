@@ -1,0 +1,48 @@
+{
+  "obligation": "creation-batch-atomicity",
+  "controlledDefect": {
+    "path": "packages/character-creation-runtime/src/fill-reducer.ts",
+    "change": "Apply the accepted prefix and copy it into the submitted draft before returning a rejected batch."
+  },
+  "command": [
+    "pnpm",
+    "exec",
+    "vitest",
+    "run",
+    "src/index.test.ts",
+    "-t",
+    "preserves the entire draft when a later fill fails"
+  ],
+  "workingDirectory": "packages/character-creation-runtime",
+  "rejectedExit": 1,
+  "rejectedTests": 7,
+  "originalBytesRestored": true,
+  "runtime": {
+    "node": "v24.20.0",
+    "platform": "linux",
+    "arch": "arm64",
+    "effect": "4.1.4"
+  },
+  "control": {
+    "command": [
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "src/index.test.ts",
+      "--testTimeout",
+      "300000"
+    ],
+    "exit": 0,
+    "passedTests": 211,
+    "seconds": 14.13,
+    "order": "Before defect injection on the same production/test bytes and frozen installation."
+  },
+  "inputSha256": {
+    "packages/character-creation-runtime/src/fill-reducer.ts": "95431c98125a3df3295bf6f5b7bc162d9d95093b46e23a2e94ccbdffda7bc7a4",
+    "packages/character-creation-runtime/src/index.test.ts": "25a6e3ae397c845bd8f087070389c00dbe1a702ced8ff6ab467ed4b4f95ee8ae",
+    "pnpm-lock.yaml": "6a4166237df3529be3df09fe73071d5e5bbae7fb8c7603a6714405e05c742a70",
+    "node_modules/.pnpm/lock.yaml": "6a4166237df3529be3df09fe73071d5e5bbae7fb8c7603a6714405e05c742a70"
+  },
+  "scope": "Focused production-reducer defect probe. The earlier rc.112 dependency attempt is superseded; this evidence uses Effect 4.1.4 and matching installed/source lockfiles. No full CI failure is claimed."
+}

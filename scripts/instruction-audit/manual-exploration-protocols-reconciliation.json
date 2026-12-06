@@ -1,0 +1,901 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "candidateBefore": "63a068424e6bb7a4075787008cecb1dc84372069",
+  "decision": "Retire both unqualified manual instruction protocols; remove their two README backlinks. Do not relocate their instructions.",
+  "files": [
+    {
+      "path": "scripts/raw-swarm/CHATGPT_PROMPT_TESTING.md",
+      "bytes": 11744,
+      "sha256": "754808ddad800dba424c7b6f9171fe431cb24e2751f4450683096fb959365142",
+      "lineCount": 195,
+      "currentBeforeBytes": 11744,
+      "claims": [
+        {
+          "sourceLines": [3, 7],
+          "sourceSha256": "554d64320b1323adee6a09af16faa7c6779670e2e33705bfa078030dc7bee913",
+          "classification": "irreducible-judgment",
+          "concept": "Installed-client exploration and limits of local evidence",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [9, 12],
+          "sourceSha256": "75a66723b6baa224e9a08606f3f2dfc4f51d49d5e31e24fa224cfbfdccaf6622",
+          "classification": "restates-code",
+          "concept": "Manual browser attempts versus admitted Scenario and Execution identities",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect.",
+          "owners": [
+            "scripts/raw-swarm/raw-swarm-identities.ts",
+            "scripts/raw-swarm/sdk-player-execution.ts"
+          ],
+          "qualification": "Existing named typed identities, formal artifact admission and public gates remain. No new behavior or gate is introduced."
+        },
+        {
+          "sourceLines": [16, 18],
+          "sourceSha256": "4fccaa6a4fb75af25f4c22198d7a2f05f900d99ba7e0ef65af517b5e36627be0",
+          "classification": "mechanically-enforceable",
+          "concept": "Attempt identity, actual prompt, installation/model/mode/version/time and assistance",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": false,
+          "qualificationLimit": "No retained/manual execution consumer is established. This proposed mechanical control is not claimed implemented. Existing independent product or operator obligations still apply.",
+          "obligationDisposition": "retired proposal specific to the deleted manual workflow; not migrated or asserted enforced"
+        },
+        {
+          "sourceLines": [19, 27],
+          "sourceSha256": "542339c97802937a6c61926cf17ff5ebc78492056255cb4e0f2b030d8d90cd3b",
+          "classification": "mechanically-enforceable",
+          "concept": "Identify actual Skill/tool snapshots and limits of version labels",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": false,
+          "qualificationLimit": "No retained/manual execution consumer is established. This proposed mechanical control is not claimed implemented. Existing independent product or operator obligations still apply.",
+          "obligationDisposition": "retired proposal specific to the deleted manual workflow; not migrated or asserted enforced"
+        },
+        {
+          "sourceLines": [28, 32],
+          "sourceSha256": "e8b779e0c0a6231a28be61a74f17200077c99057a1e46c83d134cb2104888679",
+          "classification": "irreducible-judgment",
+          "concept": "Choose attempt/follow-up budgets and one shared UI writer",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [33, 39],
+          "sourceSha256": "0493eb6975ff27eb8ad210890e2bc58175bda97bcf40eb66ad06bdc3afd1adef",
+          "classification": "irreducible-judgment",
+          "concept": "Select and observe the actual plugin/composer without overwriting drafts",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [40, 42],
+          "sourceSha256": "1e217fadb054cf1662694e30ee93f52eb9180f429ae5d89b25aa7ab140817c68",
+          "classification": "irreducible-judgment",
+          "concept": "Uncoached prompt and preceding conversation evidence",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [44, 47],
+          "sourceSha256": "2b52aee4b5139f8ae98c76bdea49a835bd613fa0d7745f9871a18773705cf863",
+          "classification": "irreducible-judgment",
+          "concept": "Verify actual composer content and preserve another person’s draft",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [49, 51],
+          "sourceSha256": "05d851589f3b02c9aefd30348d19cf8472caa2fdc36fd6d46a4a521c519c017e",
+          "classification": "irreducible-judgment",
+          "concept": "Shared-browser window ownership and one UI writer",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [53, 57],
+          "sourceSha256": "992629789062f137f94adaa5faddda262e0f0e11b6c450eead503b48c9816efb",
+          "classification": "irreducible-judgment",
+          "concept": "Available computer tools and limits of accessibility/screenshot evidence",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [61, 64],
+          "sourceSha256": "fbf146dc2850210812a54759e5085ed982a9918b4ce33ffee20bb0057c9bbeaf",
+          "classification": "irreducible-judgment",
+          "concept": "Choose varied objectives and synthetic or SRD identity",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [66, 66],
+          "sourceSha256": "a70a445b09be6d22cdb265ff5d407e8f157ddce38a09b541bae1e9842aa518a8",
+          "classification": "irreducible-judgment",
+          "concept": "Prompt seed introduction",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [68, 71],
+          "sourceSha256": "3406ecff37db49ed3d8437bcf59d2b4148e9995a8a9c784143c01c9dc776c736",
+          "classification": "irreducible-judgment",
+          "concept": "Wizard battle prompt seed",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [72, 73],
+          "sourceSha256": "d72e4924101badbd70dc46d488a7e3151e04fd632f2d76790b55a9d86dee67c4",
+          "classification": "irreducible-judgment",
+          "concept": "Delegated character creation prompt seed",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [74, 75],
+          "sourceSha256": "6f0f2f2112b4abb7ed425966761999ce9e922c0a8ceb5e3b76daac2404ec0c79",
+          "classification": "irreducible-judgment",
+          "concept": "Saved-game continuation prompt seed",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [76, 77],
+          "sourceSha256": "6df88aed8fa8a6f46bf056bab2aa02c49b71f11f1e25885896a975bbb5a2a794",
+          "classification": "irreducible-judgment",
+          "concept": "Bridge skirmish prompt seed",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [78, 78],
+          "sourceSha256": "b80638d10dc7fb1d23133c22e466f2bbe1ec7c753d1b5522141994bc2bac6243",
+          "classification": "irreducible-judgment",
+          "concept": "Custom-content support prompt seed",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [80, 82],
+          "sourceSha256": "36a87880b1f03bdb81af7e12a33274d14aa6b6176695afb126f16d864ce61392",
+          "classification": "irreducible-judgment",
+          "concept": "Prompt examples do not grant executable rules support",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [86, 88],
+          "sourceSha256": "f6f4bb62818fc60482551aa08f9324bb48c7f47cbfb2e50146da5424889d9272",
+          "classification": "irreducible-judgment",
+          "concept": "Observe actual exchanges without inferring effects from labels",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [90, 93],
+          "sourceSha256": "afa9d6e4be33e584d0af4561d33e71fc11ea1390dd320ef021caa2d245887671",
+          "classification": "irreducible-judgment",
+          "concept": "Preserve retries and assistance; separate targeted confirmation",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [95, 99],
+          "sourceSha256": "e5b633cd23153b048127ad6e21fcad68d413e364ee5c87df7c9e36f267a3bf5a",
+          "classification": "irreducible-judgment",
+          "concept": "Contemporaneous widget and battlefield-state observation",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [101, 103],
+          "sourceSha256": "a1c773cfca2ae859aed9563d541526e3542e8fc6d3a6a18558d68772ab259e41",
+          "classification": "irreducible-judgment",
+          "concept": "Budget/obstruction stopping and preservation of unfavorable attempts",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [107, 109],
+          "sourceSha256": "3a8b093f883cf9b1ff6296496f817c696455c31031d5da274bb8d058679b32b1",
+          "classification": "irreducible-judgment",
+          "concept": "Read-only local reconstruction cannot certify installed behavior",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [111, 113],
+          "sourceSha256": "fa523c484d6acee33a5a6ff1ac374de9424fc70902f915e0caecc71b6b008449",
+          "classification": "irreducible-judgment",
+          "concept": "UTC/session correlation and overlapping-traffic attribution limits",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [114, 116],
+          "sourceSha256": "bfe036e0b5067512c9dbd60f29580642168c3f12640d5b6471ccff3c36425e03",
+          "classification": "mechanically-enforceable",
+          "concept": "Successful consistent capture before parsing or replacing artifacts",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": false,
+          "qualificationLimit": "No retained/manual execution consumer is established. This proposed mechanical control is not claimed implemented. Existing independent product or operator obligations still apply.",
+          "obligationDisposition": "retired proposal specific to the deleted manual workflow; not migrated or asserted enforced"
+        },
+        {
+          "sourceLines": [117, 121],
+          "sourceSha256": "64f9f4062184d5214f7b88a80734499ad8428743e8a851ddfa30c82ccfacf22f",
+          "classification": "irreducible-judgment",
+          "concept": "Accepted/rejected calls from actual outcomes rather than history length",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [122, 126],
+          "sourceSha256": "b9df2ff588182f29ae7bca4d40922cde40d85098578afd7df155e559bfb7f9a7",
+          "classification": "irreducible-judgment",
+          "concept": "Canonical final and pre-ending state with exact battle identity",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [127, 131],
+          "sourceSha256": "dd7ac6fe5d098819d7c7c7178793ab7442b2954c98ce7e9dd4eafc4f5221ab53",
+          "classification": "irreducible-judgment",
+          "concept": "Seeded sampler replay, ordered faces, recovery prefixes and surplus draws",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [133, 136],
+          "sourceSha256": "9712296fdae25f81de93df89d0536932496d2b67c861397ab9b5a99d42536e18",
+          "classification": "irreducible-judgment",
+          "concept": "Private seeds/principals and limits of narrated dice claims",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [140, 146],
+          "sourceSha256": "7c46eac4c9d38e4ad0dd0e52c3e1e80b003fbdeb253e5b0495dd8cedeec156b7",
+          "classification": "mechanically-enforceable",
+          "concept": "Local evidence collection, missing artifacts and secret exclusion",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": false,
+          "qualificationLimit": "No retained/manual execution consumer is established. This proposed mechanical control is not claimed implemented. Existing independent product or operator obligations still apply.",
+          "obligationDisposition": "retired proposal specific to the deleted manual workflow; not migrated or asserted enforced"
+        },
+        {
+          "sourceLines": [148, 149],
+          "sourceSha256": "c48fb2a63165af1ba991475237748e394e50b1fe14388993088495cf427bfe07",
+          "classification": "irreducible-judgment",
+          "concept": "Independent review of retained evidence",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [151, 151],
+          "sourceSha256": "4ba5d5de4544f092b4e1b5c46e09e45b31e4cc322e535b945536e56323c38750",
+          "classification": "irreducible-judgment",
+          "concept": "Tool choice and recovery quality",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [152, 154],
+          "sourceSha256": "a396f30de3225949a59b552778831b3ed4d197b2e75530fe6127ca4f6ca17068",
+          "classification": "irreducible-judgment",
+          "concept": "Completion without coaching and supported obstructions",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [155, 155],
+          "sourceSha256": "e93e4c2d292b206e8e1fe8c8be883011a19bd1f76181e77dde77446081f2c9c3",
+          "classification": "irreducible-judgment",
+          "concept": "Narrated effects versus canonical game state",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [156, 156],
+          "sourceSha256": "1980388c492ffed6bb19f70d6de8c19b62d45be718b117608b32de1fbdd38bb2",
+          "classification": "irreducible-judgment",
+          "concept": "Observed geometry execution and widget delivery",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [157, 157],
+          "sourceSha256": "a1b3ad4a8f43cd4c76139735efd3487bee18bb14b1bbb72501fbaf360eb14f43",
+          "classification": "irreducible-judgment",
+          "concept": "Evidence of a supported encounter conclusion",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [159, 162],
+          "sourceSha256": "c7eee4fd79b9b5858b80afaa907786e934d6a0aa1b4c2a0e163fc3385779d0e1",
+          "classification": "irreducible-judgment",
+          "concept": "Random defeat and evidence of a supported combat ending",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [164, 167],
+          "sourceSha256": "198b1057af372c7d44159d151db7e4af93fca3c02f9f5d1049fc05e99c1c0423",
+          "classification": "irreducible-judgment",
+          "concept": "Per-behavior outcomes and explicit missing evidence",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [169, 173],
+          "sourceSha256": "3fbbb5858b32a57cfc5ac5fac0bf95f92b076002f30f8068733e0fa9ca56cf70",
+          "classification": "irreducible-judgment",
+          "concept": "Group failures by owning contract and confirm changed behavior",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [175, 180],
+          "sourceSha256": "fee5f35d7500624dd89346b4776a739f47dd443507efa153c93b998b3749ea21",
+          "classification": "irreducible-judgment",
+          "concept": "Alternative class journeys and readiness versus observed support",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [182, 187],
+          "sourceSha256": "7a4ecac7b01132f5cf079dd3ceb41d08f7a35b9fa78fafd0b07e7a454494e3f7",
+          "classification": "irreducible-judgment",
+          "concept": "Cheap canonical reproduction and fresh installed-client confirmation",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [191, 196],
+          "sourceSha256": "5ac4f9311659efe60dd9c4638d28a8968dc3ed11d6bf4cb7eff45f7dc5df4eb4",
+          "classification": "irreducible-judgment",
+          "concept": "Publication requires separate current authorization and installation-specific evidence",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        }
+      ],
+      "structuralRanges": [
+        [1, 1],
+        [14, 14],
+        [59, 59],
+        [84, 84],
+        [105, 105],
+        [138, 138],
+        [189, 189]
+      ],
+      "sourceLocationCoverage": "Every nonblank original line is located in a claim group or a structural heading. This is coverage of source locations, not proof of enforcement."
+    },
+    {
+      "path": "scripts/raw-swarm/MCP_FEEDBACK_CAMPAIGN.md",
+      "bytes": 17302,
+      "sha256": "9420593eb92088712c1f12325000655a17332edc45ef625ef5df315d0d29e617",
+      "lineCount": 266,
+      "currentBeforeBytes": 16489,
+      "claims": [
+        {
+          "sourceLines": [3, 9],
+          "sourceSha256": "a2be408797a3ee40dec706f5d97dd81e8ff532656add5610d26cb43a08602614",
+          "classification": "irreducible-judgment",
+          "concept": "Manual campaign roles, method and distinction from admitted execution",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [13, 19],
+          "sourceSha256": "bd8600f5d1904eae33a5d05714014e11216de8d59c4aac3c332a97ec25836de9",
+          "classification": "irreducible-judgment",
+          "concept": "Historical September pilot authorization and six-hour window",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [21, 26],
+          "sourceSha256": "b1e7bb8e4b8712c04b998b2b24afa8b5cb7a9b5c6626f7452d370b99fb28be02",
+          "classification": "irreducible-judgment",
+          "concept": "Pilot fix scope, product decisions and unresolved handoff",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [28, 31],
+          "sourceSha256": "13d6a98b4f8c0cbeb919d81093a294521c6987534dac437316a3b2c24d333b21",
+          "classification": "irreducible-judgment",
+          "concept": "Historical permission for GitHub, delegation and master integration",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [35, 42],
+          "sourceSha256": "dde51d178e28e9b60a64844daf6398a7ef81d31e692beb61c5572407bdd19d61",
+          "classification": "irreducible-judgment",
+          "concept": "Pilot role/model/reasoning ownership matrix",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [44, 48],
+          "sourceSha256": "2dddb4ce779c6116ed170ed2e50db9f8287ea3a9e63fa19202a942bf9eea37be",
+          "classification": "irreducible-judgment",
+          "concept": "Six-agent schedule, shared checkout and disjoint worker assignments",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [50, 56],
+          "sourceSha256": "62c4ac173feacdd97096064063162829ce84a22afc486b02decf328c1c31b01d",
+          "classification": "irreducible-judgment",
+          "concept": "FIX_TAIL schedule, serialization and unchanged acceptance gates",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [58, 62],
+          "sourceSha256": "c44d0d0aea4417b6592fc9d994483fbc57a60120b0ca93d6003a980ca7cc7fab",
+          "classification": "irreducible-judgment",
+          "concept": "Separate uncoached exploration and targeted confirmation",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [66, 71],
+          "sourceSha256": "1d116b6db65a82a80cf980b028e5040229bb59f3f2ae78e1c339d663607395a1",
+          "classification": "irreducible-judgment",
+          "concept": "Production MCP exploration and transport-fidelity judgment",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [73, 77],
+          "sourceSha256": "a89a64c3280ed922b2d9a84960c77cbd7d44cdd0392c3e800de0fceb689572bf",
+          "classification": "mechanically-enforceable",
+          "concept": "Pilot attempt budgets and historical six-hour cutoff",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": false,
+          "qualificationLimit": "No retained/manual execution consumer is established. This proposed mechanical control is not claimed implemented. Existing independent product or operator obligations still apply.",
+          "obligationDisposition": "retired proposal specific to the deleted manual workflow; not migrated or asserted enforced"
+        },
+        {
+          "sourceLines": [79, 79],
+          "sourceSha256": "96853d0b54c3ff87f6f37928f7fe70aee456a56e8359bf3c3f61f748b85f2f4f",
+          "classification": "irreducible-judgment",
+          "concept": "Player contract introduction",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [81, 83],
+          "sourceSha256": "517d0898fca2b307328baf50134596ca3bd36b9e70b54831c6f9bb0251ffd3ae",
+          "classification": "irreducible-judgment",
+          "concept": "Public character workflow, intended abilities and readiness",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [84, 87],
+          "sourceSha256": "465161fc86bbfcdf0916440b9939cf55bb294689096ee733d6d3eb4abb8f8781",
+          "classification": "irreducible-judgment",
+          "concept": "Persist random story alternatives before sampling and follow selected outcome",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [88, 93],
+          "sourceSha256": "043604de14fd1e5d0a961f5695cf26e8f4c72eb33f698148a65332f7bf1cd193",
+          "classification": "irreducible-judgment",
+          "concept": "Assigned executable journey and minimum battle exercise",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [94, 98],
+          "sourceSha256": "fa8612a7c105a19169bb4e2a508a49c6d31f1c008b1942b03b0b6741418d4828",
+          "classification": "irreducible-judgment",
+          "concept": "Independent expectations, discoverability and invalid-input experiment",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [99, 102],
+          "sourceSha256": "2e9a355a313c561aedb58d55291c79bd138509fb9d7e27cfc95ac2ab5dd8168e",
+          "classification": "irreducible-judgment",
+          "concept": "Separate narration, sampling and engine execution",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [103, 105],
+          "sourceSha256": "59f7f2ae5ce3c613f870f55e7965ee81abe22f83c935cf8063a8a716764bda29",
+          "classification": "irreducible-judgment",
+          "concept": "Local RAW discovery, unknown expectations and PHB+ boundary",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [106, 108],
+          "sourceSha256": "2078d36005827d9b017846ffe554e4048f0a8fbdb3d04edd8e55f2261b9ddf41",
+          "classification": "irreducible-judgment",
+          "concept": "Evidence-linked feedback without independent issue creation or fixes",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [110, 112],
+          "sourceSha256": "bcc67094e8dd7721743ab306b237c88611d22113e42154aef9f3cb4181510719",
+          "classification": "mechanically-enforceable",
+          "concept": "Immutable player checkout and fresh integrated-server attempts",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": false,
+          "qualificationLimit": "No retained/manual execution consumer is established. This proposed mechanical control is not claimed implemented. Existing independent product or operator obligations still apply.",
+          "obligationDisposition": "retired proposal specific to the deleted manual workflow; not migrated or asserted enforced"
+        },
+        {
+          "sourceLines": [116, 120],
+          "sourceSha256": "cdc12b18a953aede1180d72a823d034758cf7f1bb1f46f2225b8ad623112b8a0",
+          "classification": "mechanically-enforceable",
+          "concept": "Canonical human GitHub ledger and sole-writer coordination",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": false,
+          "qualificationLimit": "No retained/manual execution consumer is established. This proposed mechanical control is not claimed implemented. Existing independent product or operator obligations still apply.",
+          "obligationDisposition": "retired proposal specific to the deleted manual workflow; not migrated or asserted enforced"
+        },
+        {
+          "sourceLines": [122, 132],
+          "sourceSha256": "bfb29b795211696b92c43437bbaa0e4d4030b0e987dead1e40813e694d992ac7",
+          "classification": "mechanically-enforceable",
+          "concept": "Evidence collection, interruption sealing and restricted secrets",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": false,
+          "qualificationLimit": "No retained/manual execution consumer is established. This proposed mechanical control is not claimed implemented. Existing independent product or operator obligations still apply.",
+          "obligationDisposition": "retired proposal specific to the deleted manual workflow; not migrated or asserted enforced"
+        },
+        {
+          "sourceLines": [134, 138],
+          "sourceSha256": "1c8914462ec4009c6ddf59082a821f6640f3ecdaf2051ceb2779798f40465d62",
+          "classification": "restates-code",
+          "concept": "Manual evidence cannot manufacture formal identities or certificates",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect.",
+          "owners": [
+            "scripts/raw-swarm/raw-swarm-identities.ts",
+            "scripts/raw-swarm/replay-sdk-player.ts",
+            "scripts/raw-swarm/artifact-index.ts"
+          ],
+          "qualification": "Existing named typed identities, formal artifact admission and public gates remain. No new behavior or gate is introduced."
+        },
+        {
+          "sourceLines": [140, 145],
+          "sourceSha256": "99e769b47369eefa111f22adda05e9c9bc6bc26ce8111272cfcbb81d3be8b586",
+          "classification": "irreducible-judgment",
+          "concept": "Evidence-backed classification versus proposed severity",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [147, 154],
+          "sourceSha256": "66cce24141879fc8fa859f7cf6853c5ac6b5023403c685323d6cd5f09f269713",
+          "classification": "irreducible-judgment",
+          "concept": "Independent tasks, intentional behavior and explicit deferral",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [158, 163],
+          "sourceSha256": "378dfaba27fb989531dd489ddc1f5f6338af0c268e550d34a2aa15c9aa342811",
+          "classification": "irreducible-judgment",
+          "concept": "Human prioritization, dependencies and semantic deduplication",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [165, 176],
+          "sourceSha256": "a029ae468dc54ed275f2bc6609325befaf670ea82254a9a7a4af485f89d43efd",
+          "classification": "irreducible-judgment",
+          "concept": "Historical sidecar polling/adoption and concurrent-fix reconciliation",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [178, 184],
+          "sourceSha256": "311e7da97003fd829392f713240305ff7581592c41895cd902331c04c6b53b3a",
+          "classification": "mechanically-enforceable",
+          "concept": "Issue fields, RAW citations and task-number reconciliation",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": false,
+          "qualificationLimit": "No retained/manual execution consumer is established. This proposed mechanical control is not claimed implemented. Existing independent product or operator obligations still apply.",
+          "obligationDisposition": "retired proposal specific to the deleted manual workflow; not migrated or asserted enforced"
+        },
+        {
+          "sourceLines": [186, 193],
+          "sourceSha256": "84933545947702cb7a7839a29f939b9e3db7c2d96ebd631e4d92b6d6f23e8f90",
+          "classification": "irreducible-judgment",
+          "concept": "Original agent discovery path and exact exchange attribution",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [195, 201],
+          "sourceSha256": "9e8905950e9d21820e12e03b54a7bbb44e877687af0391eee3150f61eeaa85c8",
+          "classification": "irreducible-judgment",
+          "concept": "Minimized reproduction complements retained discovery paths",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [205, 211],
+          "sourceSha256": "5a8c22e39b87c57eba31c1773da70988bbfbe7a7ff8739ba656464d5bf085fd3",
+          "classification": "mechanically-enforceable",
+          "concept": "Human task claims, acknowledgments and restart reconciliation",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": false,
+          "qualificationLimit": "No retained/manual execution consumer is established. This proposed mechanical control is not claimed implemented. Existing independent product or operator obligations still apply.",
+          "obligationDisposition": "retired proposal specific to the deleted manual workflow; not migrated or asserted enforced"
+        },
+        {
+          "sourceLines": [213, 216],
+          "sourceSha256": "29355c8d3022bb2e6f8d8ee3e8b9cacc39195a4213b6bcb28aaf51e1f9f3b51b",
+          "classification": "irreducible-judgment",
+          "concept": "One-task checkout, local dependencies and canonical ownership",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [218, 227],
+          "sourceSha256": "8dbdda999f943b6237579d0a8c73622a6c54b396c832378965a00499a9cbe85e",
+          "classification": "irreducible-judgment",
+          "concept": "Four-axis review and pilot four-round scheduling rule",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [229, 233],
+          "sourceSha256": "5d0aafcde99bb0ca0504412512ba5f1216b4f20b39f60d8dea4eca26f666dffe",
+          "classification": "restates-code",
+          "concept": "Existing repository acceptance gates and resource/error obligations",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect.",
+          "owners": [
+            "package.json:quality:milestone",
+            "scripts/quality-milestone-plan.cjs",
+            "scripts/with-broad-workspace-lock.sh",
+            "scripts/with-mbt-lock.sh"
+          ],
+          "qualification": "Existing named typed identities, formal artifact admission and public gates remain. No new behavior or gate is introduced."
+        },
+        {
+          "sourceLines": [235, 238],
+          "sourceSha256": "8336f2c58c1c33b37e1fd8c5ab5353a1a9286604cfd98fb619ed2e8ed73f2d39",
+          "classification": "irreducible-judgment",
+          "concept": "Pilot sole integrator, serial master updates and affected checks",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [240, 249],
+          "sourceSha256": "fb6acd77513f651286b46da76e996a92d05656dd9bd12dd53be60e329b92e4c8",
+          "classification": "irreducible-judgment",
+          "concept": "Deterministic regression versus fresh MCP confirmation and issue lifecycle",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [253, 258],
+          "sourceSha256": "b4b157a506aad8dbb325e5d95397e6c1d064e5621da72e6f6bf92e811f6f4d6f",
+          "classification": "irreducible-judgment",
+          "concept": "Historical cutoff, recovery checkpoint and continued orchestration",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        },
+        {
+          "sourceLines": [260, 267],
+          "sourceSha256": "bdc3899bab0a29c98776dcab2f5d240b2054dd990cbb80d0fcb6ea6c33b36357",
+          "classification": "irreducible-judgment",
+          "concept": "Assess encountered behavior and dated September exploratory result",
+          "proseDisposition": "deleted; retired manual protocol without an empirically earned retention exception",
+          "closed": true,
+          "qualificationLimit": "Editorial retirement of this workflow does not establish machine enforcement or an individual-file causal effect."
+        }
+      ],
+      "structuralRanges": [
+        [1, 1],
+        [11, 11],
+        [33, 33],
+        [64, 64],
+        [114, 114],
+        [156, 156],
+        [203, 203],
+        [251, 251]
+      ],
+      "sourceLocationCoverage": "Every nonblank original line is located in a claim group or a structural heading. This is coverage of source locations, not proof of enforcement."
+    },
+    {
+      "path": "scripts/raw-swarm/README.md",
+      "bytes": 18463,
+      "sha256": "5d9b5473d0a5bc48065c55a48ce305baf3d290abccacbda925e8d558b844e60b",
+      "lineCount": 281,
+      "claims": [
+        {
+          "sourceRevision": "63a068424e6bb7a4075787008cecb1dc84372069",
+          "sourceLines": [7, 7],
+          "sourceSha256": "bce1de2d55c8caca67d016fb03ef24c18cbb16bb5211c756988a702c14ca08a0",
+          "classification": "irreducible-judgment",
+          "concept": "Navigation to the unqualified installed-client exploration manual",
+          "proseDisposition": "deleted backlink together with its retired target",
+          "closed": true,
+          "qualificationLimit": "These locations are candidate-revision navigation, not invented lines in the original825 inventory body. The rest of README remains pending."
+        },
+        {
+          "sourceRevision": "63a068424e6bb7a4075787008cecb1dc84372069",
+          "sourceLines": [220, 222],
+          "sourceSha256": "42ba06dcc6073515e7998999a8000730f7c39a5740cb8b1ba98820eca0d887d2",
+          "classification": "irreducible-judgment",
+          "concept": "Navigation to the retired pilot workflow",
+          "proseDisposition": "deleted backlink together with its retired target",
+          "closed": true,
+          "qualificationLimit": "These locations are candidate-revision navigation, not invented lines in the original825 inventory body. The rest of README remains pending."
+        }
+      ],
+      "sourceLocationCoverage": "Partial: two later candidate-revision navigation groups only. README remains pending."
+    }
+  ],
+  "basis": {
+    "operatorRequirement": "Empirical evidence is required before retaining instructions. The user authorized pruning instructions that fail the registered rule.",
+    "registeredCodingBundleDecision": "Both frozen task cohorts selected C by the registered median +2 rule. Both files were available in A and never directly opened in either cohort.",
+    "exposureRecords": [
+      "ablation-v2/task-1-never-directly-opened.txt",
+      "ablation-consumer/task-2-never-directly-opened.txt"
+    ],
+    "causalityLimit": "Never directly opened is an access observation. The experiment compares coding-task bundles; it does not estimate either manual’s individual effect, installed-client behavior or campaign effectiveness.",
+    "repositoryConsumerSearch": "Only two non-audit README backlinks reference these paths. No runtime/package byte consumer or independent current campaign obligation is established. Historical permission is not current authority."
+  },
+  "retiredMechanicalRequirements": [
+    {
+      "path": "scripts/raw-swarm/CHATGPT_PROMPT_TESTING.md",
+      "sourceLines": [16, 18],
+      "concept": "Manual attempt metadata completeness",
+      "implementation": "not established; retired with this manual workflow"
+    },
+    {
+      "path": "scripts/raw-swarm/CHATGPT_PROMPT_TESTING.md",
+      "sourceLines": [19, 27],
+      "concept": "Compare actual installed tool/Skill snapshots with the tested candidate",
+      "implementation": "not established; retired with this manual workflow"
+    },
+    {
+      "path": "scripts/raw-swarm/CHATGPT_PROMPT_TESTING.md",
+      "sourceLines": [114, 116],
+      "concept": "Successful artifact capture before consumption",
+      "implementation": "not established; retired with this manual workflow"
+    },
+    {
+      "path": "scripts/raw-swarm/CHATGPT_PROMPT_TESTING.md",
+      "sourceLines": [140, 146],
+      "concept": "Hash retained files only after their writers settle",
+      "implementation": "not established; retired with this manual workflow"
+    },
+    {
+      "path": "scripts/raw-swarm/MCP_FEEDBACK_CAMPAIGN.md",
+      "sourceLines": [73, 77],
+      "concept": "25-minute,120-call,four-branch,four-round pilot budgets",
+      "implementation": "not established; retired with this manual workflow"
+    },
+    {
+      "path": "scripts/raw-swarm/MCP_FEEDBACK_CAMPAIGN.md",
+      "sourceLines": [110, 112],
+      "concept": "Immutable source/dependency graph for a live manual player process",
+      "implementation": "not established; retired with this manual workflow"
+    },
+    {
+      "path": "scripts/raw-swarm/MCP_FEEDBACK_CAMPAIGN.md",
+      "sourceLines": [116, 120],
+      "concept": "Exclusive human ledger writer",
+      "implementation": "not established; retired with this manual workflow"
+    },
+    {
+      "path": "scripts/raw-swarm/MCP_FEEDBACK_CAMPAIGN.md",
+      "sourceLines": [122, 132],
+      "concept": "Evidence sealing and required manifest at every attempt termination",
+      "implementation": "not established; retired with this manual workflow"
+    },
+    {
+      "path": "scripts/raw-swarm/MCP_FEEDBACK_CAMPAIGN.md",
+      "sourceLines": [178, 184],
+      "concept": "Required issue metadata and creation-response recovery",
+      "implementation": "not established; retired with this manual workflow"
+    },
+    {
+      "path": "scripts/raw-swarm/MCP_FEEDBACK_CAMPAIGN.md",
+      "sourceLines": [205, 211],
+      "concept": "Exclusive acknowledged task/worktree claim before dispatch",
+      "implementation": "not established; retired with this manual workflow"
+    }
+  ],
+  "qualificationLimits": [
+    "No new live browser attempt, campaign, publication, model evaluation or GitHub message.",
+    "Existing product/runtime gates retain their owners; retiring a manual is not implementing its unestablished proposed controls.",
+    "No native picker/composer/widget visibility, live tool snapshot, span attribution, human GitHub claim exclusivity or manual evidence sealing certification.",
+    "No universal privacy, RAW-correctness, engine support or source-derived effect claim."
+  ],
+  "relatedExistingOwners": {
+    "boundedLocalConclusion": "packages/mcp/scripts/dialogue-evaluation/conclusion-review.mjs:validateConclusion",
+    "boundedLocalGeometry": "packages/mcp/scripts/dialogue-evaluation/geometry-host.mjs:decodeGeometry",
+    "publicationDigest": "plugins/dnd-srd-oracle/publication/package-digest.mjs",
+    "formalReview": "scripts/raw-swarm/review-output-validation.ts:validateReviewOutput",
+    "formalIndex": "scripts/raw-swarm/artifact-index.ts"
+  },
+  "relatedOwnerLimit": "These preserve local trace/schema/package contracts and do not enforce manual browser observations or manual campaign coordination.",
+  "deletedCurrentBytes": 28233
+}

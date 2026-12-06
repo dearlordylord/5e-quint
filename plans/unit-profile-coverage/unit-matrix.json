@@ -1,5 +1,4 @@
 {
-  "collectionBoundaryNote": "SRD 5.2.1 is conceptually part of Classic, but stored separately for SRD provenance and distribution policy; the Classic 2024 library is a derived view.",
   "collections": [
     {
       "discovery": {
@@ -41,6 +40,83 @@
     }
   ],
   "generatedBy": "scripts/unit-profile-coverage-check.cjs",
+  "metricDefinitions": [
+    {
+      "key": "collectionInventoryCount",
+      "kind": "count",
+      "label": "Installed collection inventory count"
+    },
+    {
+      "key": "authoredSurfaceUnitCatalogAdmissionCoverage",
+      "kind": "coverage",
+      "label": "Authored Surface Unit catalog admission"
+    },
+    {
+      "key": "authoredSurfaceExecutableCatalogAdmissionCoverage",
+      "kind": "coverage",
+      "label": "Authored Surface executable catalog admission"
+    },
+    {
+      "key": "profileClassificationCoverage",
+      "kind": "coverage",
+      "label": "Installed Unit profile classification coverage"
+    },
+    {
+      "key": "supportedProfileCoverage",
+      "kind": "coverage",
+      "label": "Supported executable Unit coverage"
+    },
+    {
+      "key": "qntProfileModelingCoverage",
+      "kind": "coverage",
+      "label": "QNT profile modeling coverage"
+    },
+    {
+      "key": "qntProofCoverage",
+      "kind": "coverage",
+      "label": "QNT proof coverage"
+    },
+    {
+      "key": "runtimeMappingCoverage",
+      "kind": "coverage",
+      "label": "Runtime mapping coverage"
+    },
+    {
+      "key": "runtimeParityCoverage",
+      "kind": "coverage",
+      "label": "Runtime parity coverage"
+    },
+    {
+      "key": "rulesKernelProfileJoinCoverage",
+      "kind": "coverage",
+      "label": "Rules-kernel profile join coverage"
+    },
+    {
+      "key": "rulesKernelCoveredProfileCoverage",
+      "kind": "coverage",
+      "label": "Rules-kernel covered profile coverage"
+    },
+    {
+      "key": "rulesKernelSupportedUnitCoverage",
+      "kind": "coverage",
+      "label": "Supported Unit rules-kernel chain coverage"
+    },
+    {
+      "key": "deterministicAdmissionProjectionCoverage",
+      "kind": "coverage",
+      "label": "Deterministic admission/projection coverage"
+    },
+    {
+      "key": "selectedIdentityReplayCoverage",
+      "kind": "coverage",
+      "label": "Selected identity replay coverage"
+    },
+    {
+      "key": "classicNonSrdExpressionGate",
+      "kind": "coverage",
+      "label": "Classic non-SRD expression gate"
+    }
+  ],
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
       "denominator": 567,
@@ -117,128 +193,6 @@
       "percent": "62.4%"
     }
   },
-  "metricSemantics": [
-    {
-      "denominator": "n/a; no independent expected-inventory boundary exists",
-      "key": "collectionInventoryCount",
-      "kind": "count",
-      "label": "Installed collection inventory count",
-      "planningQuestion": "How many Unit records did the checker discover in the configured installed coverage collections?",
-      "value": "installed Unit records discovered from configured collections"
-    },
-    {
-      "denominator": "all authored Surface Unit-shaped records discovered",
-      "key": "authoredSurfaceUnitCatalogAdmissionCoverage",
-      "kind": "coverage",
-      "label": "Authored Surface Unit catalog admission",
-      "numerator": "authored Surface records whose source path is installed",
-      "planningQuestion": "How much authored Surface Unit-shaped content is admitted to an installed Unit collection?"
-    },
-    {
-      "denominator": "authored Surface Unit-shaped records with executable mechanics",
-      "key": "authoredSurfaceExecutableCatalogAdmissionCoverage",
-      "kind": "coverage",
-      "label": "Authored Surface executable catalog admission",
-      "numerator": "authored Surface executable records whose source path is installed",
-      "planningQuestion": "How much authored Surface content with executable mechanics is admitted to an installed Unit collection?"
-    },
-    {
-      "denominator": "installed Unit records discovered from configured collections",
-      "key": "profileClassificationCoverage",
-      "kind": "coverage",
-      "label": "Installed Unit profile classification coverage",
-      "numerator": "installed Unit records with a profile disposition claim",
-      "planningQuestion": "Does every installed Unit have exactly one supported, unsupported, widening, or assumption disposition?"
-    },
-    {
-      "denominator": "installed Units with executable mechanics",
-      "key": "supportedProfileCoverage",
-      "kind": "coverage",
-      "label": "Supported executable Unit coverage",
-      "numerator": "installed Units with supported-profile claims",
-      "planningQuestion": "How much installed executable Unit pressure is mapped to supported mechanics profiles?"
-    },
-    {
-      "denominator": "profile records whose kind requires executable evidence",
-      "key": "qntProfileModelingCoverage",
-      "kind": "coverage",
-      "label": "QNT profile modeling coverage",
-      "numerator": "executable profile records with at least one QNT owner",
-      "planningQuestion": "Do supported rule profiles that require executable semantics have QNT model owners?"
-    },
-    {
-      "denominator": "profile records whose kind requires executable evidence",
-      "key": "qntProofCoverage",
-      "kind": "coverage",
-      "label": "QNT proof coverage",
-      "numerator": "executable profile records with qnt-proof verification owners",
-      "planningQuestion": "Do supported executable profiles have proof evidence?"
-    },
-    {
-      "denominator": "profile records whose kind requires executable evidence",
-      "key": "runtimeMappingCoverage",
-      "kind": "coverage",
-      "label": "Runtime mapping coverage",
-      "numerator": "executable profile records with runtime owners",
-      "planningQuestion": "Do supported executable profiles have production runtime owners?"
-    },
-    {
-      "denominator": "profile records whose kind requires executable evidence",
-      "key": "runtimeParityCoverage",
-      "kind": "coverage",
-      "label": "Runtime parity coverage",
-      "numerator": "executable profile records with focused-mbt or runtime-test verification owners",
-      "planningQuestion": "Do supported executable profiles have focused MBT or runtime-test parity evidence?"
-    },
-    {
-      "denominator": "profile records with rules-kernel profile kinds and either QNT owners or explicit profile-obligation mappings",
-      "key": "rulesKernelProfileJoinCoverage",
-      "kind": "coverage",
-      "label": "Rules-kernel profile join coverage",
-      "numerator": "rules-kernel-applicable profile records with at least one profile-obligation mapping",
-      "planningQuestion": "Do rules-kernel-admitted mechanics profiles point to rules-kernel semantic obligations?"
-    },
-    {
-      "denominator": "profile records with rules-kernel profile kinds and either QNT owners or explicit profile-obligation mappings",
-      "key": "rulesKernelCoveredProfileCoverage",
-      "kind": "coverage",
-      "label": "Rules-kernel covered profile coverage",
-      "numerator": "rules-kernel-applicable profile records whose mapped obligations are all covered",
-      "planningQuestion": "Do rules-kernel-admitted mechanics profiles point to covered rules-kernel obligations?"
-    },
-    {
-      "denominator": "installed Units with supported-profile claims and at least one rules-kernel-applicable profile",
-      "key": "rulesKernelSupportedUnitCoverage",
-      "kind": "coverage",
-      "label": "Supported Unit rules-kernel chain coverage",
-      "numerator": "supported Unit ids whose rules-kernel-applicable profiles all map to covered obligations",
-      "planningQuestion": "Do supported Unit identities have every rules-kernel-admitted profile connected to covered rules-kernel obligations?"
-    },
-    {
-      "denominator": "installed Units with supported-profile claims",
-      "key": "deterministicAdmissionProjectionCoverage",
-      "kind": "coverage",
-      "label": "Deterministic admission/projection coverage",
-      "numerator": "supported Unit ids with deterministic-admission-projection evidence",
-      "planningQuestion": "Which supported Unit identities have deterministic production catalog/support/projection evidence?"
-    },
-    {
-      "denominator": "installed Units with supported-profile claims, excluding whole-claim selected-identity not-applicable dispositions",
-      "key": "selectedIdentityReplayCoverage",
-      "kind": "coverage",
-      "label": "Selected identity replay coverage",
-      "numerator": "supported Unit ids in the replay denominator with selected-identity-replay evidence",
-      "planningQuestion": "Which supported Unit identities have intentionally selected concrete identity replay evidence?"
-    },
-    {
-      "denominator": "installed Classic non-SRD records",
-      "key": "classicNonSrdExpressionGate",
-      "kind": "coverage",
-      "label": "Classic non-SRD expression gate",
-      "numerator": "installed Classic non-SRD records passing validation",
-      "planningQuestion": "Did every installed Classic non-SRD mechanics-only Unit pass the public-expression gate?"
-    }
-  ],
   "profiles": [
     {
       "id": "unit-feature.alternate-action-cost",
@@ -8922,7 +8876,6 @@
     }
   ],
   "rulesKernelProfileJoin": {
-    "denominatorRule": "profile records with rules-kernel profile kinds and either QNT owners or explicit profile-obligation mappings; profile-local-semantic-core mappings require every mapped obligation to have a semantic-core QNT owner also named by the profile",
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
         "denominator": 232,
@@ -13003,7 +12956,6 @@
       "profileObligations": "plans/rules-kernel-coverage/profile-obligations.jsonl"
     },
     "supportedUnitJoin": {
-      "denominatorRule": "supported Unit ids with at least one rules-kernel-applicable profile",
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
           "denominator": 249,
@@ -25515,14 +25467,6 @@
         "supported-profile"
       ],
       "selectedIdentityEvidenceTag": "selected-identity-replay"
-    },
-    "denominatorRules": {
-      "executableUnitDenominator": "installed Unit records in the group whose authored mechanics are executable",
-      "installedUnitDenominator": "installed Unit records in the group; each Unit identity counts once",
-      "profileFactDenominator": "sum of profileIds on supported-profile and profile-subset-supported Unit claims; one Unit can carry multiple profile facts",
-      "selectedIdentityDeferredNonApplicableUnits": "profile-subset-supported Unit identities whose deferred mechanics are outside selected-identity replay, while the supported runtime portion still has no selected-identity replay witness",
-      "selectedIdentityReplayDenominator": "supported-profile and profile-subset-supported Unit identities in the group, excluding whole-claim selected-identity not-applicable dispositions; deferred-portion non-applicable rows remain visible in their own bucket",
-      "selectedIdentityReplayGapUnits": "Unit identities in the selected-identity replay denominator with no replay witness and no whole-claim or deferred-portion selected-identity non-applicable disposition"
     },
     "rows": [
       {

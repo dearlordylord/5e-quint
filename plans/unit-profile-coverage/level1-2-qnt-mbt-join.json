@@ -10849,7 +10849,6 @@
     }
   ],
   "scope": {
-    "denominatorRule": "supported level 1-2 Unit profiles whose profile kind is rules-kernel applicable",
     "id": "level-1-2",
     "title": "Character Levels 1-2"
   },

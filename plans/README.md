@@ -42,6 +42,3 @@ Keep the required verification procedure in the active specification while
 work is open. After convergence, retain only findings that changed an owning
 document, executable registry, test, or implementation; commit and issue
 history preserve the review transcript.
-
-The retired repository-local Ralph harness has no active plan format or task
-index. See the [archival note](../docs/tooling/ralph/README.md).

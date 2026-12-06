@@ -1,0 +1,18 @@
+{
+  "obligation": "installed-frozen-lockfile",
+  "controlledDefect": "Replace owned installed-lock metadata with the real stale rc.112 installation lockfile encountered during this audit.",
+  "command": ["node", "scripts/workspace-quality-harness.mjs", "inventory"],
+  "rejectedExit": 1,
+  "expectedFailure": "Installed pnpm lockfile differs from pnpm-lock.yaml.",
+  "restoredControlExit": 0,
+  "originalBytesRestored": true,
+  "staleInstalledLockSha256": "7103eff4a2b1bfbccca67164b5172a54fabb89daf3354edb2a16302e73742861",
+  "inputSha256": {
+    "scripts/installed-lockfile.mjs": "6d8aaeecb1c6599c2ced51e531370fd380c5eaf229824529549a3b23312ac98e",
+    "scripts/installed-lockfile.test.mjs": "6feace2cfef99a9147e8bd9fea5bc3ead0aea5e9dd7349797aaf689b76b987d4",
+    "scripts/workspace-quality-harness.mjs": "8b7e49b9acf8e0d814a65e61cc402efa779ee1de60e9359102b201d8768a6942",
+    "pnpm-lock.yaml": "6a4166237df3529be3df09fe73071d5e5bbae7fb8c7603a6714405e05c742a70",
+    "node_modules/.pnpm/lock.yaml": "6a4166237df3529be3df09fe73071d5e5bbae7fb8c7603a6714405e05c742a70"
+  },
+  "scope": "Detects absent, unreadable or different installed pnpm lock metadata at the existing inventory gate. Does not attest arbitrary package-byte integrity or platform ABI."
+}

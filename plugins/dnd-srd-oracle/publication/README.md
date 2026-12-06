@@ -251,7 +251,7 @@ specified `chatgpt-app-submission.json` import format.
 
 The hosted ownership model and the reason `save_play_session` is not a public
 tool are owned by
-[ADR 0007](../../../docs/adr/0007-public-play-session-tenure-and-ownership.md).
+[Play Session contract](../../../packages/mcp/README.md#recovery-and-persistence).
 
 Before resubmitting, execute the authorization smoke described in the
 [operations runbook](../../../operations/public-mcp/README.md#review-connection-check).

@@ -155,7 +155,7 @@ Keep a fresh-process end-to-end verification.
 
 ### 4. Bound repeat review to the change that invalidated it
 
-**Evidence:** the [standing instructions](../../CLAUDE.md#L148) require repeated
+**Evidence:** the [standing instructions](https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/CLAUDE.md#L148) require repeated
 RAW/domain/architecture/code review until no reasonable findings remain.
 The [immutable #386 receipt](https://github.com/dearlordylord/5e-quint/issues/386#issuecomment-5515847382)
 records two complete independent review rounds; one found only stale chronology

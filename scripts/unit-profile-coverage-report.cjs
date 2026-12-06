@@ -59,148 +59,76 @@ const metricDefinitions = [
     key: "collectionInventoryCount",
     label: "Installed collection inventory count",
     kind: "count",
-    planningQuestion:
-      "How many Unit records did the checker discover in the configured installed coverage collections?",
-    value: "installed Unit records discovered from configured collections",
-    denominator: "n/a; no independent expected-inventory boundary exists",
   },
   {
     key: "authoredSurfaceUnitCatalogAdmissionCoverage",
     label: "Authored Surface Unit catalog admission",
     kind: "coverage",
-    planningQuestion:
-      "How much authored Surface Unit-shaped content is admitted to an installed Unit collection?",
-    numerator: "authored Surface records whose source path is installed",
-    denominator: "all authored Surface Unit-shaped records discovered",
   },
   {
     key: "authoredSurfaceExecutableCatalogAdmissionCoverage",
     label: "Authored Surface executable catalog admission",
     kind: "coverage",
-    planningQuestion:
-      "How much authored Surface content with executable mechanics is admitted to an installed Unit collection?",
-    numerator:
-      "authored Surface executable records whose source path is installed",
-    denominator:
-      "authored Surface Unit-shaped records with executable mechanics",
   },
   {
     key: "profileClassificationCoverage",
     label: "Installed Unit profile classification coverage",
     kind: "coverage",
-    planningQuestion:
-      "Does every installed Unit have exactly one supported, unsupported, widening, or assumption disposition?",
-    numerator: "installed Unit records with a profile disposition claim",
-    denominator:
-      "installed Unit records discovered from configured collections",
   },
   {
     key: "supportedProfileCoverage",
     label: "Supported executable Unit coverage",
     kind: "coverage",
-    planningQuestion:
-      "How much installed executable Unit pressure is mapped to supported mechanics profiles?",
-    numerator: "installed Units with supported-profile claims",
-    denominator: "installed Units with executable mechanics",
   },
   {
     key: "qntProfileModelingCoverage",
     label: "QNT profile modeling coverage",
     kind: "coverage",
-    planningQuestion:
-      "Do supported rule profiles that require executable semantics have QNT model owners?",
-    numerator: "executable profile records with at least one QNT owner",
-    denominator: "profile records whose kind requires executable evidence",
   },
   {
     key: "qntProofCoverage",
     label: "QNT proof coverage",
     kind: "coverage",
-    planningQuestion: "Do supported executable profiles have proof evidence?",
-    numerator: "executable profile records with qnt-proof verification owners",
-    denominator: "profile records whose kind requires executable evidence",
   },
   {
     key: "runtimeMappingCoverage",
     label: "Runtime mapping coverage",
     kind: "coverage",
-    planningQuestion:
-      "Do supported executable profiles have production runtime owners?",
-    numerator: "executable profile records with runtime owners",
-    denominator: "profile records whose kind requires executable evidence",
   },
   {
     key: "runtimeParityCoverage",
     label: "Runtime parity coverage",
     kind: "coverage",
-    planningQuestion:
-      "Do supported executable profiles have focused MBT or runtime-test parity evidence?",
-    numerator:
-      "executable profile records with focused-mbt or runtime-test verification owners",
-    denominator: "profile records whose kind requires executable evidence",
   },
   {
     key: "rulesKernelProfileJoinCoverage",
     label: "Rules-kernel profile join coverage",
     kind: "coverage",
-    planningQuestion:
-      "Do rules-kernel-admitted mechanics profiles point to rules-kernel semantic obligations?",
-    numerator:
-      "rules-kernel-applicable profile records with at least one profile-obligation mapping",
-    denominator:
-      "profile records with rules-kernel profile kinds and either QNT owners or explicit profile-obligation mappings",
   },
   {
     key: "rulesKernelCoveredProfileCoverage",
     label: "Rules-kernel covered profile coverage",
     kind: "coverage",
-    planningQuestion:
-      "Do rules-kernel-admitted mechanics profiles point to covered rules-kernel obligations?",
-    numerator:
-      "rules-kernel-applicable profile records whose mapped obligations are all covered",
-    denominator:
-      "profile records with rules-kernel profile kinds and either QNT owners or explicit profile-obligation mappings",
   },
   {
     key: "rulesKernelSupportedUnitCoverage",
     label: "Supported Unit rules-kernel chain coverage",
     kind: "coverage",
-    planningQuestion:
-      "Do supported Unit identities have every rules-kernel-admitted profile connected to covered rules-kernel obligations?",
-    numerator:
-      "supported Unit ids whose rules-kernel-applicable profiles all map to covered obligations",
-    denominator:
-      "installed Units with supported-profile claims and at least one rules-kernel-applicable profile",
   },
   {
     key: "deterministicAdmissionProjectionCoverage",
     label: "Deterministic admission/projection coverage",
     kind: "coverage",
-    planningQuestion:
-      "Which supported Unit identities have deterministic production catalog/support/projection evidence?",
-    numerator:
-      "supported Unit ids with deterministic-admission-projection evidence",
-    denominator: "installed Units with supported-profile claims",
   },
   {
     key: "selectedIdentityReplayCoverage",
     label: "Selected identity replay coverage",
     kind: "coverage",
-    planningQuestion:
-      "Which supported Unit identities have intentionally selected concrete identity replay evidence?",
-    numerator:
-      "supported Unit ids in the replay denominator with selected-identity-replay evidence",
-    denominator:
-      "installed Units with supported-profile claims, excluding whole-claim selected-identity not-applicable dispositions",
   },
   {
     key: "classicNonSrdExpressionGate",
     label: "Classic non-SRD expression gate",
     kind: "coverage",
-    planningQuestion:
-      "Did every installed Classic non-SRD mechanics-only Unit pass the public-expression gate?",
-    numerator: "installed Classic non-SRD records passing validation",
-    denominator: "installed Classic non-SRD records",
   },
 ];
 
@@ -692,20 +620,6 @@ function buildUnitGroupDenominatorAudit({
       profileClaimTags: selectedIdentityReplayGapClaimTags,
       selectedIdentityEvidenceTag: selectedIdentityReplayEvidenceTag,
     },
-    denominatorRules: {
-      installedUnitDenominator:
-        "installed Unit records in the group; each Unit identity counts once",
-      executableUnitDenominator:
-        "installed Unit records in the group whose authored mechanics are executable",
-      profileFactDenominator:
-        "sum of profileIds on supported-profile and profile-subset-supported Unit claims; one Unit can carry multiple profile facts",
-      selectedIdentityReplayDenominator:
-        "supported-profile and profile-subset-supported Unit identities in the group, excluding whole-claim selected-identity not-applicable dispositions; deferred-portion non-applicable rows remain visible in their own bucket",
-      selectedIdentityDeferredNonApplicableUnits:
-        "profile-subset-supported Unit identities whose deferred mechanics are outside selected-identity replay, while the supported runtime portion still has no selected-identity replay witness",
-      selectedIdentityReplayGapUnits:
-        "Unit identities in the selected-identity replay denominator with no replay witness and no whole-claim or deferred-portion selected-identity non-applicable disposition",
-    },
     rows,
   });
 }
@@ -831,12 +745,10 @@ function buildMatrix(
   });
   return stable({
     generatedBy: "scripts/unit-profile-coverage-check.cjs",
-    collectionBoundaryNote:
-      "SRD 5.2.1 is conceptually part of Classic, but stored separately for SRD provenance and distribution policy; the Classic 2024 library is a derived view.",
     collections: collections.collections,
     derivedViews: collections.derivedViews,
     metrics: matrixMetrics,
-    metricSemantics: metricDefinitions,
+    metricDefinitions,
     selectedIdentityReplayGaps,
     unitGroupDenominatorAudit,
     rulesKernelProfileJoin: {
@@ -855,12 +767,6 @@ function renderMetric(definition, metric) {
 
 function renderCountMetric(definition, metric) {
   return `| ${definition.label} | ${metric.value} ${metric.unit} |`;
-}
-
-function renderMetricSemantics(definition) {
-  const measure =
-    definition.kind === "count" ? definition.value : definition.numerator;
-  return `| ${definition.label} | ${definition.planningQuestion} | ${measure} | ${definition.denominator} |`;
 }
 
 function renderUnitGroupDenominatorAuditRow(row) {
@@ -1074,10 +980,10 @@ function renderReport(
         : "_none_";
     return `| ${claim.taskId} | ${claim.claimKind} | ${profiles} |`;
   });
-  const countMetricDefinitions = matrix.metricSemantics.filter(
+  const countMetricDefinitions = matrix.metricDefinitions.filter(
     (definition) => definition.kind === "count",
   );
-  const coverageMetricDefinitions = matrix.metricSemantics.filter(
+  const coverageMetricDefinitions = matrix.metricDefinitions.filter(
     (definition) => definition.kind === "coverage",
   );
   const rulesKernelJoin = matrix.rulesKernelProfileJoin ?? {
@@ -1120,10 +1026,6 @@ function renderReport(
     "",
     "Generated by `scripts/unit-profile-coverage-check.cjs`.",
     "",
-    "Generated detail; do not edit or read wholesale. Start with `plans/unit-profile-coverage/README.md` and Report Health, then inspect only the relevant rows.",
-    "",
-    "SRD 5.2.1 is conceptually part of Classic, but it is stored separately because the SRD collection has Creative Commons SRD provenance and distribution policy. The Classic 2024 library is a derived view from the SRD collection plus the Classic non-SRD mechanics-only collection; mixed authored provenance is not a valid collection state.",
-    "",
     "## Report Health",
     "",
     "| Metric | Value |",
@@ -1140,17 +1042,7 @@ function renderReport(
       renderMetric(definition, matrix.metrics[definition.key]),
     ),
     "",
-    "## Metric Semantics",
-    "",
-    "Coverage rows are denominator-specific gates, not weighted completion scores. Unit-scoped denominators count distinct Unit identities; profile-scoped denominators count profile records or per-Unit profile facts as stated. Prose length, deferred-mechanics text, and source-row narrative weight do not add hidden denominator weight.",
-    "",
-    "| Metric | Planning question | Measure | Denominator |",
-    "| --- | --- | --- | --- |",
-    ...matrix.metricSemantics.map(renderMetricSemantics),
-    "",
     "## Unit Group Denominator Audit",
-    "",
-    "Background, feat, spell, and class-feature groups are counted from installed Unit identities and supported profile facts. The selected-identity replay denominator is scoped to Unit identities that need replay evidence; whole-claim non-applicable dispositions are excluded, while deferred-portion non-applicable dispositions remain visible in a separate bucket.",
     "",
     "| Group | Installed Unit denominator | Executable Unit denominator | Supported-profile Units | Profile-subset Units | Unsupported/other Units | Profile fact denominator | Selected-identity replay witnesses/denominator | Selected-identity replay gaps | Deferred selected-identity non-applicable |",
     "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
@@ -1158,15 +1050,7 @@ function renderReport(
       renderUnitGroupDenominatorAuditRow,
     ),
     "",
-    "| Denominator | Rule |",
-    "| --- | --- |",
-    ...Object.entries(matrix.unitGroupDenominatorAudit.denominatorRules).map(
-      ([denominator, rule]) => `| ${denominator} | ${rule} |`,
-    ),
-    "",
     "## Rules-Kernel Join",
-    "",
-    "The Unit matrix owns authored-content breadth. `plans/rules-kernel-coverage/profile-obligations.jsonl` owns the reducer-semantic join from rules-kernel-admitted mechanics profiles to QNT-connected rules-kernel obligations. Projection-only Character Creation and Character Sheet profiles with no QNT owner and no explicit profile-obligation mapping remain covered by their profile runtime evidence rather than this rules-kernel chain.",
     "",
     "| Join status | Profile count | Profiles |",
     "| --- | ---: | --- |",
@@ -1251,8 +1135,6 @@ function renderReport(
         })),
     "",
     "## Authored Surface Units Not In Unit Catalog",
-    "",
-    "This raw inventory lists authored Surface records that are absent from the installed Unit catalog. The triage section below is the planning-pressure view; non-runtime data and duplicate content issues are not counted as runtime implementation pressure.",
     "",
     "| Kind | Count | Units |",
     "| --- | ---: | --- |",
@@ -1343,8 +1225,6 @@ function renderReport(
       .join(
         " and ",
       )} Units that have no \`${selectedIdentityReplayEvidenceTag}\` evidence row and no selected-identity non-applicable disposition at the whole-claim or deferred-mechanics boundary.`,
-    "Deferred-portion non-applicable rows are not replay gaps; they are listed in the next section so they remain visible without being counted as missing replay witnesses.",
-    "",
     "| Unit | Claim | Selected identity | Catalog | Collection | Kind | Profiles | Source |",
     "| --- | --- | --- | --- | --- | --- | --- | --- |",
     ...(matrix.selectedIdentityReplayGaps.rows.length === 0
@@ -1359,8 +1239,6 @@ function renderReport(
         })),
     "",
     "## Selected Identity Deferred Non-Applicable",
-    "",
-    "These profile-subset rows have no selected-identity replay witness, but the declared selected-identity non-applicable reason applies only to deferred mechanics outside promoted replay ownership.",
     "",
     "| Unit | Claim | Selected identity | Owner | Reason | Catalog | Collection | Kind | Profiles | Source |",
     "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",

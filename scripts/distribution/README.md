@@ -10,8 +10,7 @@ agents. Run all commands from the repository root using pnpm.
 | `@dearlordylord/dnd-sdk` | ESM runtime APIs and TypeScript declarations for character creation, sheets, character/battle composition, battles, and the SRD catalog | [SDK manifest](../../distribution/sdk/package.json) |
 | `@dearlordylord/dnd-mcp` | Bundled stdio executable, `dnd-mcp`                                                                                                     | [MCP manifest](../../distribution/mcp/package.json) |
 
-Both packages are built from this repository. Internal `@dnd/*` workspace
-packages remain private. The SDK exports point at compiled versions of the
+Both packages are built from this repository. The SDK exports point at compiled versions of the
 canonical runtime sources; the build rewrites internal module references to
 package-relative paths. External SDK dependency versions derive from those
 sources' owning manifests. The MCP bundles its existing stdio entrypoint and dependencies, except Redis,

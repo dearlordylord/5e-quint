@@ -29,7 +29,11 @@ function readJsonl(root, filePath) {
     });
 }
 
-function writeOrCompare({ root, write }, filePath, text) {
+function writeOrCompare({ root, write, markdown }, filePath, text) {
+  if (filePath.endsWith(".md")) {
+    markdown.record(filePath, text);
+    return;
+  }
   if (write) {
     fs.mkdirSync(path.dirname(filePath), { recursive: true });
     fs.writeFileSync(filePath, text);

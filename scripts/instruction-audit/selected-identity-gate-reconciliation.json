@@ -1,0 +1,74 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "path": "plans/unit-profile-coverage/SELECTED_IDENTITY_REDUCER_REPLAY_GATE.md",
+  "bytes": 1859,
+  "sha256": "2c4c47c710a2fda82b88e83c264f824ce6fe73f162c5741920d99337848d5c3a",
+  "claims": [
+    {
+      "sourceLines": [3, 5],
+      "sourceSha256": "b155183c0766bf8442a68025b817ca96afb26b8bb425944b819f79acae022074",
+      "classification": "mechanically-enforceable",
+      "concept": "Replay must bind the authored Unit at an executed production boundary, beyond a driver-local action table.",
+      "ownerOrDisposition": "The existing owning plans/unit-profile-coverage/README.md:106-114 retains this requirement. Scanner import-closure reachability alone does not prove execution; no global execution guarantee is claimed.",
+      "closed": false
+    },
+    {
+      "sourceLines": [7, 14],
+      "sourceSha256": "0849cc1f26a3901e9e144788ab4cdf6dd40ed48b42818a3c828b26fefe417654",
+      "classification": "restates-code",
+      "concept": "Recognized replay tables and witness helper shapes; stale count says two before three bullets.",
+      "ownerOrDisposition": "scripts/unit-profile-coverage-claim-scan.cjs:extractSelectedUnitIdentityReplays; packages/battle-runtime/src/selected-identity-witness.test-support.ts",
+      "closed": true
+    },
+    {
+      "sourceLines": [16, 22],
+      "sourceSha256": "05c3a298c9f8f1474e33479788938120cb421dfaa1865971a28f8ed6847ed156",
+      "classification": "restates-code",
+      "concept": "Evidence markers, replay-data actions and static import-closure reachability checks.",
+      "ownerOrDisposition": "scripts/unit-profile-coverage-claim-scan.cjs; existing owner validation and scanner self-tests. Reachability here is the implemented static predicate, not execution coverage.",
+      "closed": true
+    },
+    {
+      "sourceLines": [24, 26],
+      "sourceSha256": "6f7cabd1155950f20db1b8039efcb56d34bce0d849aec016486218b8a04ca01f",
+      "classification": "restates-code",
+      "concept": "Separate QNT replay markers join task, Unit, action and focused step.",
+      "ownerOrDisposition": "scripts/unit-profile-coverage-claim-scan.cjs:extractReplayQntActionSet; scripts/unit-profile-coverage-self-test.cjs:2917-2937",
+      "closed": true
+    },
+    {
+      "sourceLines": [28, 32],
+      "sourceSha256": "df90b762e970948b6c9fb1867497b8fc8f0bf413e21f123aae042ed834bc9f7a",
+      "classification": "restates-code",
+      "concept": "Runtime-entrypoint recognition examples and package export path.",
+      "ownerOrDisposition": "scripts/unit-profile-coverage-claim-scan.cjs:selectedIdentityReducerReachability. resolveBattleInterrupt is stale; current recognized names are authoritative in code.",
+      "closed": true
+    },
+    {
+      "sourceLines": [28, 32],
+      "sourceSha256": "df90b762e970948b6c9fb1867497b8fc8f0bf413e21f123aae042ed834bc9f7a",
+      "classification": "mechanically-enforceable",
+      "concept": "Projection witnesses must execute production code.",
+      "ownerOrDisposition": "Same existing README owner as the first requirement. Static imports and callback execution are different facts.",
+      "closed": false
+    },
+    {
+      "sourceLines": [34, 36],
+      "sourceSha256": "60c70ab35355aabbc809cd28c4c0b2a9721020db6711f30e6e46673a677ee58c",
+      "classification": "restates-code",
+      "concept": "Existing milestone invokes the profile checker and its drift validations.",
+      "ownerOrDisposition": "scripts/quality-milestone-plan.cjs:unit-profile-coverage; package.json:unit-profile-coverage:check",
+      "closed": true
+    }
+  ],
+  "disposition": "Delete duplicate implementation description; retain broader execution requirement only at its existing README owner.",
+  "normalCheck": {
+    "command": "pnpm unit-profile-coverage:check:self-test",
+    "result": "passed; existing negative fixtures reject marker-only data, action mismatch, wrong Unit, missing runtime imports and unreachable QNT actions"
+  },
+  "limits": [
+    "No new code or mandatory check. No universal semantic, runtime-execution or RAW parity claim.",
+    "The existing reachability-positive fixture deliberately uses void references to imports; this is concrete evidence that import reachability is weaker than executing a runtime entrypoint.",
+    "No individual-document causal effect inferred from either bundle ablation."
+  ]
+}

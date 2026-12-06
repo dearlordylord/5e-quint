@@ -1,0 +1,1164 @@
+{
+  "formatVersion": 1,
+  "base": "825f142319b5972375807c3b5f3657555c2f3432",
+  "status": "Incremental reconciliation, not completion. Reviewed scoped obligations are not an exhaustive corpus classification. Prose pruning and executable qualification are independent; root/pruning decisions do not close unresolved parent contracts.",
+  "sourceInventory": "source-inventory.json",
+  "obligations": [
+    {
+      "id": "internal-package-privacy",
+      "classification": "mechanically-enforceable",
+      "requirement": "Root and internal workspace package manifests must declare the boolean private: true.",
+      "sources": [
+        {
+          "path": "CLAUDE.md",
+          "clause": "Keep internal workspace packages private."
+        },
+        {
+          "path": "scripts/distribution/README.md",
+          "clause": "Internal @dnd/* workspace packages remain private."
+        }
+      ],
+      "scope": "Root package.json and every project returned by pnpm list --recursive --depth -1 --json, using pnpm workspace membership including nested directories, other roots and exclusions. Distribution publication inputs and nested dependencies outside that membership are excluded.",
+      "mechanism": [
+        "scripts/workspace-projects.mjs:workspaceProjectPaths",
+        "scripts/workspace-private-manifests.mjs",
+        "scripts/workspace-quality-harness.mjs:checkInventory"
+      ],
+      "negativeControls": [
+        "scripts/workspace-private-manifests.test.mjs:root and every internal package require literal private true",
+        "scripts/workspace-private-manifests.test.mjs:distribution inputs and nested dependencies are outside internal manifest scope",
+        "scripts/workspace-private-manifests.test.mjs:uses pnpm membership for nested packages, other roots and exclusions",
+        "scripts/workspace-private-manifests.test.mjs:failed workspace discovery is not treated as an empty private workspace",
+        "scripts/instruction-audit/private-manifest-probe.json"
+      ],
+      "ordinaryGate": "pnpm check:workspace-quality-inventory",
+      "disposition": "Both duplicated prose clauses removed after passing gate and actual controlled-defect probe.",
+      "parentResidual": "Public distribution-input privacy and publishing authorization are separate obligations; neither is declared closed here."
+    },
+    {
+      "id": "workspace-install-manager",
+      "classification": "mechanically-enforceable",
+      "requirement": "The normal root preinstall lifecycle must reject an absent or non-pnpm package-manager identity.",
+      "sources": [
+        {
+          "path": "CLAUDE.md",
+          "clause": "This is a pnpm workspace. Never use npm."
+        }
+      ],
+      "scope": "The root preinstall lifecycle and its declared pnpm manager; not arbitrary terminal commands, forged user agents, or --ignore-scripts.",
+      "mechanism": [
+        "scripts/package-manager-policy.mjs",
+        "package.json:scripts.preinstall"
+      ],
+      "negativeControls": ["scripts/package-manager-policy.test.mjs"],
+      "ordinaryGate": "pnpm check:workspace-quality-inventory",
+      "disposition": "Installation subclaim enforced. Exact C retains only the Use-pnpm direction; the former blanket root wording is removed. Arbitrary package-manager commands remain outside the hook.",
+      "parentResidual": "The instruction about all package-manager commands is not fully encoded by an install hook."
+    },
+    {
+      "id": "explicit-any",
+      "classification": "mechanically-enforceable",
+      "requirement": "Workspace TypeScript must reject explicit any annotations under its normal lint configuration.",
+      "sources": [
+        {
+          "path": ".claude/review-rules.md",
+          "clause": "Reject any."
+        }
+      ],
+      "scope": "The actual root TypeScript lint configuration, exercised in battle-runtime, MCP, Surface, app and scripts. Existing suppression behavior is not changed.",
+      "mechanism": [
+        "eslint.config.mjs:typescript-eslint recommended rules",
+        "packages/app/eslint.config.mjs:@typescript-eslint/no-explicit-any"
+      ],
+      "negativeControls": [
+        "scripts/eslint-rules/type-safety.test.mjs:live workspace lint rejects explicit any and chained assertions"
+      ],
+      "ordinaryGate": "pnpm check:eslint-rules:self-test, then pnpm lint in the milestone",
+      "disposition": "Existing enforcement demonstrated with negative controls. The source review-rule document is deleted under bundle pruning; broader engineering limits remain open rather than retained as that prose.",
+      "parentResidual": "Inferred any, decoder/dependency result flow, and justification of existing suppressions require separate treatment."
+    },
+    {
+      "id": "implicit-any",
+      "classification": "mechanically-enforceable",
+      "requirement": "An unannotated parameter with no inferred type must fail the effective compiler options of every current TypeScript workspace package.",
+      "sources": [
+        {
+          "path": ".claude/review-rules.md",
+          "clause": "Reject any."
+        }
+      ],
+      "scope": "All 14 current package tsconfig.json files and the options selected by their typecheck script. The diagnostic fixture preserves strict/noImplicitAny settings, strips the native scheduling flag, and omits libraries to avoid recompiling the workspace.",
+      "mechanism": [
+        "packages/*/tsconfig.json:strict",
+        "packages/*/package.json:scripts.typecheck"
+      ],
+      "negativeControls": [
+        "scripts/eslint-rules/type-safety.test.mjs:the actual package compiler options reject implicit any"
+      ],
+      "ordinaryGate": "pnpm check:eslint-rules:self-test; normal package typechecks remain unchanged",
+      "disposition": "Existing compiler policy demonstrated. The source review-rule document is deleted under bundle pruning; broader engineering limits remain open rather than retained as that prose.",
+      "parentResidual": "This fixture is not a new full package typecheck or a proof of all type-safety requirements."
+    },
+    {
+      "id": "structured-input-provenance",
+      "classification": "restates-code",
+      "requirement": "A structured-input source label such as 5e-tools is not a legal authored Surface provenance kind.",
+      "sources": [
+        {
+          "path": "CLAUDE.md",
+          "clause": "5e-tools may be structured input or normalization inspiration, but is never provenance."
+        }
+      ],
+      "scope": "Declared provenance accepted by the canonical Surface record schema. Source honesty, legal rights, and the permission to use structured input remain distinct.",
+      "mechanism": [
+        "packages/surface/src/surface/schema-base.ts:ProvenanceSchema",
+        "packages/surface/src/surface/schema.ts:SrdProvenanceSchema"
+      ],
+      "negativeControls": [
+        "packages/surface/src/surface/stat-block-catalog-ingest.test.ts:rejects the structured-input source as authored provenance"
+      ],
+      "ordinaryGate": "Surface production tests and its CI coverage shard",
+      "disposition": "Schema-label subclaim verified. The original root prohibition is removed under terminal C pruning; source honesty and attribution remain unresolved engineering/authority obligations, not enforced by the kind tag.",
+      "parentResidual": "A schema-valid kind paired with an invalid or false source attribution is not ruled out by the tag controls. The original never-provenance obligation remains open."
+    },
+    {
+      "id": "srd-stat-block-homogeneity",
+      "classification": "mechanically-enforceable",
+      "requirement": "An SRD Stat Block collection cannot admit a record carrying non-SRD declared provenance.",
+      "sources": [
+        {
+          "path": "CLAUDE.md",
+          "clause": "A collection presented as the SRD catalog must make mixed provenance or licensing unrepresentable."
+        }
+      ],
+      "scope": "SrdStatBlockCollection and the actual Stat Block catalog construction boundary, not every collection in the repository.",
+      "mechanism": [
+        "packages/surface/src/surface/stat-block-catalog-core.ts:SrdStatBlockCollection",
+        "packages/surface/src/surface/stat-block-catalog-core.ts:collectStatBlockCatalogIssues"
+      ],
+      "negativeControls": [
+        "packages/surface/src/surface/stat-block-catalog.test.ts:rejects malformed SRD collections with mixed provenance",
+        "packages/surface/src/surface/stat-block-catalog-ingest.test.ts:separates non-SRD records while retaining all valid SRD records"
+      ],
+      "ordinaryGate": "Surface production tests and its CI coverage shard",
+      "disposition": "Existing typed and runtime subclaim verified. The original root sentence is removed under terminal C pruning; broader provenance/licensing obligations remain open.",
+      "parentResidual": "Unit catalogs, licensing truth and other provenance/ownership combinations still require their own reconciliation."
+    },
+    {
+      "id": "conditional-assignment",
+      "classification": "mechanically-enforceable",
+      "requirement": "Use an expression, returned record or extracted function for conditional assignment rather than a mutable placeholder.",
+      "sources": [
+        {
+          "path": ".claude/review-rules.md",
+          "clause": "No let for conditional assignment: use a const/ternary, returned record, extracted function, or Either.gen/Effect.gen."
+        }
+      ],
+      "scope": "The existing rule targets uninitialized local placeholders with mutually exclusive plain writes and later reads.",
+      "mechanism": [
+        "scripts/eslint-rules/conditional-assignment.mjs",
+        "eslint.config.mjs:dnd/conditional-assignment"
+      ],
+      "negativeControls": [
+        "scripts/eslint-rules/conditional-assignment.test.mjs",
+        "scripts/eslint-rules/workspace-scope.test.mjs"
+      ],
+      "ordinaryGate": "pnpm check:eslint-rules:self-test, then pnpm lint",
+      "disposition": "Partial enforcement only. The original review-rule document is deleted under the frozen bundle rule; initialized placeholders and accumulator classification remain outside the demonstrated lint scope.",
+      "parentResidual": "Initialized placeholders and semantic selection of accumulators are not fully covered."
+    },
+    {
+      "id": "creation-batch-atomicity",
+      "classification": "mechanically-enforceable",
+      "requirement": "A rejected batch must preserve the entire submitted draft and revision, even after a valid first fill; returned holes and finalization describe the unchanged draft.",
+      "sources": [
+        {
+          "path": "packages/character-creation-runtime/EXPLANATORY_TIME_DIAGRAM.md",
+          "clause": "It rediscovers the current frontier from the submitted draft, validates the entire batch, and only then applies."
+        }
+      ],
+      "scope": "Production fillCreationHoles; seven later-fill refusal families plus stale revision and a legal batch control.",
+      "mechanism": [
+        "packages/character-creation-runtime/src/fill-reducer.ts:fillCreationHoles",
+        "packages/character-creation-runtime/src/index.test.ts:preserves the entire draft when a later fill fails with $code"
+      ],
+      "negativeControls": [
+        "scripts/instruction-audit/creation-atomicity-probe.json"
+      ],
+      "ordinaryGate": "Character-creation-runtime production tests and its existing CI coverage shard.",
+      "disposition": "Removed duplicate source prose after independent deep-copy assertions and a real accepted-prefix mutation were checked.",
+      "parentResidual": "The wider corpus, support extension judgments and unmodeled parity domains remain separate obligations."
+    },
+    {
+      "id": "installed-frozen-lockfile",
+      "classification": "mechanically-enforceable",
+      "requirement": "The existing workspace inventory gate must reject missing, unreadable or different installed pnpm lock metadata before qualifying workspace checks.",
+      "sources": [
+        {
+          "path": "scripts/distribution/README.md",
+          "clause": "Build and smoke prerequisites are the root manifest's Node/pnpm versions, an installed frozen lockfile, and tar."
+        }
+      ],
+      "scope": "Byte equality of pnpm-lock.yaml and node_modules/.pnpm/lock.yaml in the checked-out workspace; not package-byte integrity, binary ABI or all terminal invocations.",
+      "mechanism": [
+        "scripts/installed-lockfile.mjs:installedLockfileIssue",
+        "scripts/workspace-quality-harness.mjs:checkInventory"
+      ],
+      "negativeControls": [
+        "scripts/installed-lockfile.test.mjs",
+        "scripts/instruction-audit/installed-lockfile-probe.json"
+      ],
+      "ordinaryGate": "pnpm check:workspace-quality-inventory, already required before broader milestone checks.",
+      "disposition": "Metadata prerequisite is enforced; the larger install/platform/source policy remains a candidate. No claim that metadata equality proves the complete installed dependency graph.",
+      "parentResidual": "Platform-local installation, individual dependency integrity, release qualification and retained instruction usefulness remain separate."
+    },
+    {
+      "id": "creation-unit-choice-replacement",
+      "classification": "mechanically-enforceable",
+      "requirement": "A successful Unit choice repair keeps exactly one accepted selection at its first original position, preserves unrelated sources and input state, and retains canonical grant-level identity through parsing.",
+      "sources": [
+        {
+          "path": "packages/character-creation-runtime/EXPLANATORY_TIME_DIAGRAM.md",
+          "clause": "Same-source choice replacement and accepted option metadata; full source reconciliation indexes all occurrences."
+        }
+      ],
+      "scope": "Production public parse/discover/fill creation APIs; compare complete canonical source identity, not authored names or a second registry.",
+      "mechanism": [
+        "packages/character-creation-runtime/src/fill-reducer.ts:applyUnitFill",
+        "packages/character-creation-runtime/src/draft.ts:parseUnitChoiceSelectionSource"
+      ],
+      "negativeControls": [
+        "packages/character-creation-runtime/src/unit-choice-replacement.test.ts",
+        "packages/character-creation-runtime/src/unit-choice-occurrence-repair.test.ts",
+        "scripts/instruction-audit/ablation-v2/integration-repair-checks.json"
+      ],
+      "ordinaryGate": "Existing character-creation-runtime production tests in the CI coverage shard; no new mandatory stage.",
+      "disposition": "Enforced before deleting the redundant explanatory diagram.",
+      "parentResidual": "Does not enforce every future domain-state ownership decision or all persisted schemas."
+    },
+    {
+      "id": "generated-report-fidelity",
+      "classification": "mechanically-enforceable",
+      "requirement": "The complete generated report set and every rendered UTF-8 byte must remain in sync with the committed expected outputs.",
+      "sources": [
+        {
+          "path": "plans/unit-profile-coverage/UNIT_REPORT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/SRD_UNIT_INVENTORY.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_FULL_SUPPORT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_2_FULL_SUPPORT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_2_QNT_MBT_JOIN.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_2_ULTRA_GOLDEN_SUMMARY.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/SPELL_PROCEDURE_MBT_EVIDENCE_GATE.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/FEATURE_PROCEDURE_MBT_EVIDENCE_GATE.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_3_FULL_SUPPORT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_4_FULL_SUPPORT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_5_FULL_SUPPORT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_6_FULL_SUPPORT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_7_FULL_SUPPORT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_8_FULL_SUPPORT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_9_FULL_SUPPORT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_10_FULL_SUPPORT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_7_MINING_AUDIT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_8_MINING_AUDIT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_9_MINING_AUDIT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_10_MINING_AUDIT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_11_MINING_AUDIT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_12_MINING_AUDIT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_13_MINING_AUDIT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_14_MINING_AUDIT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_15_MINING_AUDIT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_16_MINING_AUDIT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_17_MINING_AUDIT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_18_MINING_AUDIT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_19_MINING_AUDIT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_20_MINING_AUDIT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/ULTRA_GOLDEN_GATE.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        },
+        {
+          "path": "plans/rules-kernel-coverage/REPORT.md",
+          "clause": "Generated report projection; see the per-file source blob, byte count, renderer-owned output and structured owners in generated-report-migration.json."
+        }
+      ],
+      "scope": "31 Unit profile reports and one Rules Kernel report. Exact rendering and membership only; constant prose in a renderer is not independent runtime-semantic evidence.",
+      "mechanism": [
+        "scripts/generated-markdown-snapshots.cjs",
+        "scripts/unit-profile-coverage-io.cjs:writeOrCompare",
+        "scripts/unit-profile-coverage-check.cjs:main",
+        "scripts/rules-kernel-coverage-check.cjs:main",
+        "plans/unit-profile-coverage/generated-reports.sha256",
+        "plans/rules-kernel-coverage/generated-reports.sha256"
+      ],
+      "negativeControls": [
+        "scripts/generated-markdown-snapshots.test.cjs:missing or corrupted receipt, changed bytes/final newline, missing/renamed/added reports, duplicate paths, and unchanged expected receipt during checks"
+      ],
+      "ordinaryGate": "Existing pnpm unit-profile-coverage:check and pnpm rules-kernel-coverage:check; both existing self-test paths invoke the shared negative controls. No new mandatory stage.",
+      "disposition": "32 generated Markdown projections removed after committed-blob-derived receipts matched independent rendering. On-demand --render-reports reproduces ignored original paths; links use tracked structured owners.",
+      "parentResidual": "Factual/runtime meaning of normative renderer text is not established by output equality; all other corpus claim reconciliation remains open."
+    },
+    {
+      "id": "shared-fixed-values",
+      "classification": "mechanically-enforceable",
+      "requirement": "Reject a scalar literal-union type alias that repeats a literal as-const value tuple in the same TypeScript file.",
+      "sources": [
+        {
+          "path": "CLAUDE.md",
+          "clause": "Define fixed domain values as a typed as const array and derive the union from typeof VALUES[number]; never maintain both separately."
+        }
+      ],
+      "scope": "Same-file string/number/boolean literal-union aliases and literal as-const tuples with a related vocabulary name (singularized identifier-word subsequence), including nested scopes and satisfies. Equal sets with unrelated domain names are excluded. No typechecker or dependency traversal.",
+      "mechanism": [
+        "scripts/eslint-rules/shared-fixed-values.mjs",
+        "eslint.config.mjs:dnd/shared-fixed-values"
+      ],
+      "negativeControls": [
+        "scripts/eslint-rules/shared-fixed-values.test.mjs",
+        "scripts/instruction-audit/shared-fixed-values-probe.json"
+      ],
+      "ordinaryGate": "Existing check:eslint-rules:self-test glob then normal pnpm lint in milestone; no new stage.",
+      "disposition": "Two actual duplicate definitions repaired. The broader root sentence is removed under terminal C pruning; cross-file and semantic ownership remain open engineering obligations.",
+      "parentResidual": "Not a universal proof that every domain value has one owner, or a mandate to add unused runtime arrays for type-only unions. The broader root clause remains unclosed. Identifier affinity is a syntactic selector, not proof of domain equivalence. Cross-file aliases, nullable/mixed unions and unrelated names are outside it."
+    },
+    {
+      "id": "nested-verification-locks",
+      "classification": "restates-code",
+      "requirement": "The broad and MBT public wrappers reject all four nested lock-kind combinations before launching the payload.",
+      "sources": [
+        {
+          "path": "CLAUDE.md",
+          "clause": "never nest the broad and MBT wrappers."
+        }
+      ],
+      "scope": "Admission guard under DND_RESOURCE_LOCK_KIND=broad or mbt. The new controls exercise this protocol field; existing resource-lock tests separately exercise real exclusion. This is not proof that agents cannot bypass public entry points.",
+      "mechanism": ["scripts/with-resource-lock.sh:existing nested-kind guard"],
+      "negativeControls": [
+        "scripts/resource-lock-self-test.cjs:assertNestedLocksAreRejected",
+        "scripts/instruction-audit/nested-lock-probe.json"
+      ],
+      "ordinaryGate": "Existing pnpm check:resource-lock; no new stage.",
+      "disposition": "Existing repository guard receives four regression controls; broader caller-protocol instruction remains pending.",
+      "parentResidual": "Choosing public wrappers, avoiding raw Turbo and using the required command are caller behavior, not enforced by this guard."
+    },
+    {
+      "id": "authored-identity-dispatch-selector",
+      "classification": "mechanically-enforceable",
+      "requirement": "Reject recognized authored identity literal/alias/AST execution roles outside the existing approved package-source boundaries.",
+      "sources": [
+        {
+          "path": "CLAUDE.md",
+          "clause": "Production execution must dispatch on parsed Surface shape, typed procedure facts, and runtime state\u2014not names, ids, slugs, or provenance sections."
+        }
+      ],
+      "scope": "Existing package-source scanner, discovered authored literal lexicon, defined AST/pattern roles, explicit test/artifact exclusions, eight whole-file allowlisted files and exact reviewed collision certificate. It includes SRD identities. Not universal semantic data-flow enforcement.",
+      "mechanism": ["scripts/check-authored-id-dispatch-boundary.cjs"],
+      "negativeControls": [
+        "Built-in ordinary-gate identity/presentation/alias and cohort controls",
+        "scripts/instruction-audit/authored-identity-probe.json:temporary real package-source file rejected by ordinary public command",
+        "scripts/instruction-audit/surface-runtime-support-gap.json:actual pre-repair Surface support table and aliased-export variant each rejected after removing the types.ts exception; current structural reader has zero findings."
+      ],
+      "ordinaryGate": "Existing pnpm check:authored-id-dispatch, unchanged stage.",
+      "disposition": "Existing selector scope demonstrated with a real controlled defect. The original root policy is removed under terminal C pruning; scoped checks and package execution owners remain, without universal semantic enforcement.",
+      "parentResidual": "Semantic disguises, unknown/new identifiers outside the discovered lexicon and unmodeled source/AST roles remain outside the demonstrated selector. Choosing legal semantic versus presentation/support roles still requires judgment."
+    },
+    {
+      "id": "declaration-linkage",
+      "classification": "restates-code",
+      "requirement": "Keep overload signatures with their implementation and imported type declarations exported from their owner module.",
+      "sources": [
+        {
+          "path": "packages/battle-runtime/src/battle-reducer/REFACTOR_MAP.md",
+          "clause": "Overload adjacency and dependent type/import visibility subclaims, separated from abandoned layout prescriptions in refactor-map-reconciliation.json."
+        }
+      ],
+      "scope": "Language-level overload adjacency and named type export visibility. Does not prescribe the old module partition, shim workflow, recursive co-location or every historical type location.",
+      "mechanism": ["Existing package tsc typecheck commands"],
+      "negativeControls": [
+        "scripts/instruction-audit/fixtures/compiler-contracts.mjs.txt:actual workspace pnpm exec tsc rejects separated overload TS2391 and hidden export TS2459; valid controls pass"
+      ],
+      "ordinaryGate": "Existing package typecheck and CI; diagnostic fixture adds no mandatory stage.",
+      "disposition": "Compiler restatements removed with the obsolete map; layout/risk/workflow judgments fail both bundle retention decisions.",
+      "parentResidual": "No assertion that the old snapshot metrics or all listed dependencies still describe current code. Current executable import ownership/presentation contracts and verification gates remain intact."
+    },
+    {
+      "id": "quint-variant-own-payload",
+      "classification": "mechanically-enforceable",
+      "requirement": "Normalized parameterized Quint variants read the own value property, preserve falsy or empty values and require the expected tag.",
+      "sources": [
+        {
+          "path": "docs/agents/QNT-MBT.md",
+          "clause": "Parameterized ITF variants have { tag, value } shape; read value rather than the first object value."
+        }
+      ],
+      "scope": "Existing normalized Quint variant test-support API; not a claim to validate arbitrary ITF transports.",
+      "mechanism": [
+        "packages/battle-runtime/src/battle-runtime-mbt-driver-kit.test-support.ts:quintVariantValue",
+        "packages/battle-runtime/src/battle-runtime-mbt-driver-kit.test.ts"
+      ],
+      "negativeControls": [
+        "scripts/instruction-audit/quint-variant-probe.json"
+      ],
+      "ordinaryGate": "Existing battle-runtime production tests/coverage",
+      "disposition": "Prose removed after 11-test positive run and two actual helper mutations each rejected by the new tests.",
+      "parentResidual": "Other backend-specific QNT/ITF guidance remains open."
+    },
+    {
+      "id": "root-context-document-admission",
+      "classification": "mechanically-enforceable",
+      "requirement": "Do not create root CONTEXT.md in this multi-context repository.",
+      "sources": [
+        {
+          "path": "docs/agents/domain.md",
+          "clause": "Do not create a root CONTEXT.md or a parallel glossary."
+        }
+      ],
+      "scope": "Exact root directory entry CONTEXT.md, including unstaged files or dangling symlinks; nested context-owned glossaries are permitted.",
+      "mechanism": [
+        "scripts/workspace-documentation-policy.mjs:rootDocumentationIssues",
+        "scripts/workspace-quality-harness.mjs:checkInventory"
+      ],
+      "negativeControls": [
+        "scripts/workspace-documentation-policy.test.mjs",
+        "scripts/instruction-audit/root-context-admission-probe.json"
+      ],
+      "ordinaryGate": "Existing pnpm check:workspace-quality-inventory",
+      "disposition": "Original root-file ban removed after old gate accepted and new gate rejected the same actual forbidden file, followed by a passing normal checkout.",
+      "parentResidual": "Semantic parallel glossaries at arbitrary paths are not rejected by this exact path selector; ownership selection remains judgment."
+    },
+    {
+      "id": "pending-procedure-constructor-precision",
+      "classification": "mechanically-enforceable",
+      "requirement": "Ordinary and turn-boundary Hole constructors retain their produced pending-procedure branches in their return types.",
+      "sources": [
+        {
+          "path": "docs/adr/0010-battle-pending-procedures-derive-from-execution-requests.md",
+          "clause": "An ordinary request outside turn-boundary execution is subject resolution; turn-boundary requests have correlated canonical context."
+        },
+        {
+          "path": "CLAUDE.md",
+          "clause": "Return the narrowest available type."
+        }
+      ],
+      "scope": "needsHolesResult returns subjectResolution; turnBoundaryNeedsHolesResult returns turnBoundary or turnStart. Existing BattleOrdinaryHoleFrontier/NeedsHolesResult generics thread the produced procedure type; general consumers retain the existing full-union default.",
+      "mechanism": [
+        "packages/battle-runtime/src/battle-state-execution.ts:BattleOrdinaryHoleFrontier and BattleOrdinaryNeedsHolesResult",
+        "packages/battle-runtime/src/battle-reducer/needs-holes-result.ts",
+        "packages/battle-runtime/src/battle-reducer/turn-boundary-hole-frontier.ts",
+        "packages/battle-runtime/type-tests/pending-procedure.ts"
+      ],
+      "negativeControls": [
+        "pending-procedure-partial-batch.json: wrong-procedure input completed with TS2322; export-widening mutation aborted and is not qualified"
+      ],
+      "ordinaryGate": "pnpm --filter @dnd/battle-runtime typecheck; existing package **/*.ts inputs, no new CI stage",
+      "disposition": "Constructor type restatement removed; broader caller and ownership constraints retained in concise ADR-0010.",
+      "parentResidual": "This does not force every future caller to choose the correct constructor, forbid every parallel presentation registry, prove whole replay atomicity or close the universal narrow-return instruction.",
+      "qualification": "pending-procedure-compiler-probe.json; focused ESLint passed. Two aborted diagnostic attempts are disclosed separately, not passing verification."
+    },
+    {
+      "id": "class-feature-prepared-access",
+      "classification": "mechanically-enforceable",
+      "requirement": "The canonical creation-backed class-feature grant reaches Character Sheet access projection with authored source identity, spell id, ability and alwaysPrepared preparation.",
+      "sources": [
+        {
+          "path": "plans/unit-profile-coverage/L1L_LANGUAGE_ACCESS_PRECHECK.md",
+          "clause": "Task 5 should add focused Character Sheet evidence for the authored feature making its granted spell visible as always-prepared Spell Access."
+        }
+      ],
+      "scope": "One concrete local-SRD authored feature exercised through the existing creation-backed buildFor fixture and characterSheetSpellAccessesForBuild; not every feature or communication adjudication.",
+      "mechanism": [
+        "packages/character-sheet-runtime/src/class-feature-spells.test.ts:projects authored class-feature access as always prepared",
+        "packages/character-sheet-runtime/src/class-feature-spells.ts:characterSheetSpellAccessesForBuild"
+      ],
+      "negativeControls": [
+        "class-feature-prepared-access-probe.json: actual production output preparation mutated to learnedCantrip; new test rejects it; exact source restored"
+      ],
+      "ordinaryGate": "pnpm --filter @dnd/character-sheet-runtime test; existing production-suite discovery, no new mandatory stage",
+      "disposition": "Concrete missing-evidence instruction removed after new existing-suite test and actual controlled-defect probe.",
+      "parentResidual": "Malformed language source/choice correlations remain explicit in the concise L1L residue; this test does not qualify all language finalization or every prepared-access path.",
+      "qualification": "All four tests in the file passed; focused ESLint passed. Eleven existing language tests passed separately. New integration qualification remains open."
+    },
+    {
+      "id": "shared-level-band-owner",
+      "classification": "mechanically-enforceable",
+      "requirement": "Inventory and strict support reports use the same character-level-to-row-band calculation, preserving distinct character and spell bands and lower-level scope.",
+      "sources": [
+        {
+          "path": "plans/unit-profile-coverage/L3_METRIC_SCOPE_EXPANSION_PRECHECK.md",
+          "clause": "Do not widen levelOneTwoBattleReadiness or LEVEL1_2_FULL_SUPPORT.md to include Level 3 rows."
+        }
+      ],
+      "scope": "One existing algorithm now shared by its two existing consumers; no whole game spell-access or all support-evidence truth claim.",
+      "mechanism": [
+        "scripts/srd-unit-inventory.cjs:characterLevelBands",
+        "scripts/level1-full-support-report.cjs:existing dependency imports and reexports the same function",
+        "scripts/unit-profile-coverage-self-test.cjs:existing mining audit and exact level-band golden controls"
+      ],
+      "negativeControls": [
+        "level-band-owner-probe.json: canonical formula off-by-one mutation rejected by existing mining-audit self-test before later golden controls; exact source restored"
+      ],
+      "ordinaryGate": "Existing pnpm unit-profile-coverage:check and its self-test; no new stage or test.",
+      "disposition": "Remove duplicate function and report-scope prose; broader semantic classification and support-evidence requirements retained in concise metric document.",
+      "parentResidual": "Does not prove every row or support marker truthful, prevent all semantic authored-identity flow or close every root state-duplication clause.",
+      "qualification": "level-band-owner-probe.json; focused ESLint passed. Structured JSON reports unchanged."
+    },
+    {
+      "id": "manual-review-assessment-coverage",
+      "classification": "mechanically-enforceable",
+      "requirement": "A compact Traits findings response must not imply complete assessment coverage.",
+      "sources": [
+        {
+          "path": "scripts/semantic-review/README.md",
+          "clause": "Inspect selections and omissions: a skipped check is untested."
+        }
+      ],
+      "scope": "Local manual client summary; upstream schema has no coverage receipt.",
+      "mechanism": [
+        "scripts/semantic-review/traits-review-summary.mjs",
+        "scripts/semantic-review/traits-client.mjs"
+      ],
+      "negativeControls": [
+        "scripts/instruction-audit/traits-review-summary.test.mjs",
+        "semantic-review-reconciliation.json"
+      ],
+      "ordinaryGate": "pnpm check:instruction-audit:self-test",
+      "disposition": "README removed after canonical-schema output and positive/negative controls.",
+      "parentResidual": "No claim of classifier correctness or complete file selection."
+    },
+    {
+      "id": "review-report-artifact",
+      "classification": "mechanically-enforceable",
+      "requirement": "The owned report command preserves fetched PR title/navigation, constructs Explanation before Problems and refuses unchecked HTTP evidence.",
+      "sources": [
+        {
+          "path": ".agents/skills/prepare-pr-review/SKILL.md",
+          "clause": "Report layout, original titles, PR navigation, resolving evidence."
+        }
+      ],
+      "scope": "pnpm review:report Markdown output; title/consent and external report surfaces outside the command are not globally enforced.",
+      "mechanism": ["scripts/review-report.mjs", "package.json:review:report"],
+      "negativeControls": [
+        "scripts/instruction-audit/review-report.test.mjs",
+        "prepare-pr-review-reconciliation.json:newExecutableQualification"
+      ],
+      "ordinaryGate": "pnpm check:instruction-audit:self-test",
+      "disposition": "Residual skill deleted after six report tests, negative control and real PR driver."
+    },
+    {
+      "id": "task-controller-handoff",
+      "classification": "mechanically-enforceable",
+      "requirement": "Every owned task-controller JSON response includes its actual absolute database path and instance identity alongside checked state.",
+      "sources": [
+        {
+          "path": ".agents/skills/state-machine-workflow/SKILL.md",
+          "clause": "Record database and instance identity; inspect current instance."
+        }
+      ],
+      "scope": "Task CLI responses and existing optimistic-concurrency state/operation entry points; external conversation handoffs and dispatch decisions are not observable.",
+      "mechanism": [
+        ".agents/skills/state-machine-workflow/scripts/cli.ts",
+        ".agents/skills/state-machine-workflow/scripts/store.ts"
+      ],
+      "negativeControls": [
+        ".agents/skills/state-machine-workflow/test/task-machine.test.ts",
+        "state-machine-workflow-reconciliation.json:scopedControllerQualification"
+      ],
+      "ordinaryGate": "Existing standalone controller pnpm check; no new root stage.",
+      "disposition": "Canonical path is passed to the actual store and emitted with its snapshot; missing-path mutation rejected. Skill removed under fixed C rule."
+    },
+    {
+      "id": "mining-frontier-report-contracts",
+      "classification": "mechanically-enforceable",
+      "requirement": "Mining report rows reflect reachable class-access scope; mined presence remains distinct from runtime/catalog support; repeated class-list entries count once as a Spell Definition identity within a spell level.",
+      "sources": [
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_7_MINING_AUDIT.md",
+          "clause": "Mining/audit scope and status separation, plus unique-identity summary; exact original spans in family receipt."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_8_MINING_AUDIT.md",
+          "clause": "Mining/audit scope and status separation, plus unique-identity summary; exact original spans in family receipt."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_9_MINING_AUDIT.md",
+          "clause": "Mining/audit scope and status separation, plus unique-identity summary; exact original spans in family receipt."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_10_MINING_AUDIT.md",
+          "clause": "Mining/audit scope and status separation, plus unique-identity summary; exact original spans in family receipt."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_11_MINING_AUDIT.md",
+          "clause": "Mining/audit scope and status separation, plus unique-identity summary; exact original spans in family receipt."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_12_MINING_AUDIT.md",
+          "clause": "Mining/audit scope and status separation, plus unique-identity summary; exact original spans in family receipt."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_13_MINING_AUDIT.md",
+          "clause": "Mining/audit scope and status separation, plus unique-identity summary; exact original spans in family receipt."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_14_MINING_AUDIT.md",
+          "clause": "Mining/audit scope and status separation, plus unique-identity summary; exact original spans in family receipt."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_15_MINING_AUDIT.md",
+          "clause": "Mining/audit scope and status separation, plus unique-identity summary; exact original spans in family receipt."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_16_MINING_AUDIT.md",
+          "clause": "Mining/audit scope and status separation, plus unique-identity summary; exact original spans in family receipt."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_17_MINING_AUDIT.md",
+          "clause": "Mining/audit scope and status separation, plus unique-identity summary; exact original spans in family receipt."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_18_MINING_AUDIT.md",
+          "clause": "Mining/audit scope and status separation, plus unique-identity summary; exact original spans in family receipt."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_19_MINING_AUDIT.md",
+          "clause": "Mining/audit scope and status separation, plus unique-identity summary; exact original spans in family receipt."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_20_MINING_AUDIT.md",
+          "clause": "Mining/audit scope and status separation, plus unique-identity summary; exact original spans in family receipt."
+        }
+      ],
+      "scope": "The one shared mining-report builder across configured frontiers 7 through 20. No all-game or future-backlog support claim.",
+      "mechanism": [
+        "scripts/level1-7-mining-audit-report.cjs:buildMiningAudit and projectAuditRow",
+        "scripts/unit-profile-coverage-check.cjs:independent miningAudits and strict support inputs"
+      ],
+      "negativeControls": [
+        "mining-report-family-reconciliation.json:negativeControls"
+      ],
+      "ordinaryGate": "Existing pnpm unit-profile-coverage:check self-tests and report comparisons under the existing milestone stage.",
+      "disposition": "Reuse existing enforcement and tests; remove repeated Markdown descriptions. No new test, runtime code or mandatory stage."
+    },
+    {
+      "id": "disposition-gate-not-diagnostic-percentage",
+      "classification": "mechanically-enforceable",
+      "requirement": "A complete diagnostic readiness percentage cannot replace or override failed Unit-profile disposition blockers; disposition and directly supported runtime/profile counts remain distinct.",
+      "sources": [
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_FULL_SUPPORT.md",
+          "clause": "Disposition/diagnostic separation and independent gate rows; exact source spans in the family receipt."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_2_FULL_SUPPORT.md",
+          "clause": "Disposition/diagnostic separation and independent gate rows; exact source spans in the family receipt."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_3_FULL_SUPPORT.md",
+          "clause": "Disposition/diagnostic separation and independent gate rows; exact source spans in the family receipt."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_4_FULL_SUPPORT.md",
+          "clause": "Disposition/diagnostic separation and independent gate rows; exact source spans in the family receipt."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_5_FULL_SUPPORT.md",
+          "clause": "Disposition/diagnostic separation and independent gate rows; exact source spans in the family receipt."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_6_FULL_SUPPORT.md",
+          "clause": "Disposition/diagnostic separation and independent gate rows; exact source spans in the family receipt."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_7_FULL_SUPPORT.md",
+          "clause": "Disposition/diagnostic separation and independent gate rows; exact source spans in the family receipt."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_8_FULL_SUPPORT.md",
+          "clause": "Disposition/diagnostic separation and independent gate rows; exact source spans in the family receipt."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_9_FULL_SUPPORT.md",
+          "clause": "Disposition/diagnostic separation and independent gate rows; exact source spans in the family receipt."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_10_FULL_SUPPORT.md",
+          "clause": "Disposition/diagnostic separation and independent gate rows; exact source spans in the family receipt."
+        }
+      ],
+      "scope": "The existing shared disposition-report builder and renderer for ten configured scopes; no whole-SDK support claim.",
+      "mechanism": [
+        "scripts/level1-full-support-report.cjs:buildStrictFullSupport named blocker conjunction",
+        "scripts/unit-profile-coverage-self-test.cjs:diagnostic-complete report remains blocked; existing 0/1 runtime support fixture"
+      ],
+      "negativeControls": [
+        "strict-report-family-reconciliation.json:negativeControl"
+      ],
+      "ordinaryGate": "Existing pnpm unit-profile-coverage:check self-test and report checks; no new mandatory stage.",
+      "disposition": "Remove redundant/stale renderer prose and keep computed scope data. Add one fixture subcase after proving the exact percentage substitution survived the old self-test."
+    },
+    {
+      "id": "procedure-evidence-row-completeness",
+      "classification": "mechanically-enforceable",
+      "requirement": "Eligible procedure profiles without obligation mappings emit a visible gap, while a scope without eligible profiles has zero rows; profile owners and accepted QNT/MBT witness kinds remain scoped.",
+      "sources": [
+        {
+          "path": "plans/unit-profile-coverage/FEATURE_PROCEDURE_MBT_EVIDENCE_GATE.md",
+          "clause": "Checker-owned evidence row or explicit gap; exact sections in remaining-projection-reconciliation.json."
+        },
+        {
+          "path": "plans/unit-profile-coverage/SPELL_PROCEDURE_MBT_EVIDENCE_GATE.md",
+          "clause": "Checker-owned evidence row or explicit gap; exact sections in remaining-projection-reconciliation.json."
+        }
+      ],
+      "scope": "Spell and unit-feature procedure report wrappers and their shared evidence-row builder.",
+      "mechanism": [
+        "scripts/procedure-mbt-evidence-gate.cjs:evidenceRowsForProfile and buildScope",
+        "scripts/unit-profile-coverage-self-test.cjs:assertProcedureProfilesWithoutMappingsRemainVisible and existing owner/witness assertions"
+      ],
+      "negativeControls": [
+        "remaining-projection-reconciliation.json:procedureControlsBefore and procedureControlsAfter"
+      ],
+      "ordinaryGate": "Existing pnpm unit-profile-coverage:check self-test. No new mandatory stage.",
+      "disposition": "Remove duplicate criteria prose and add one cheap two-wrapper fixture after the exact missing-row defect survived the old tests."
+    },
+    {
+      "id": "catalog-only-pressure-admission",
+      "classification": "mechanically-enforceable",
+      "requirement": "The five declared catalog-only pressure decisions require scoped SRD pressure rows and exclude conflicting Unit matrix rows.",
+      "sources": [
+        {
+          "path": "plans/unit-profile-coverage/frontier-decisions/create_or_destroy_water.md",
+          "clause": "Current Decision/Promotion Gate finite no-matrix restriction; broader future owner design remains separate."
+        },
+        {
+          "path": "plans/unit-profile-coverage/frontier-decisions/floating_disk.md",
+          "clause": "Current Decision/Promotion Gate finite no-matrix restriction; broader future owner design remains separate."
+        },
+        {
+          "path": "plans/unit-profile-coverage/frontier-decisions/goodberry.md",
+          "clause": "Current Decision/Promotion Gate finite no-matrix restriction; broader future owner design remains separate."
+        },
+        {
+          "path": "plans/unit-profile-coverage/frontier-decisions/purify_food_and_drink.md",
+          "clause": "Current Decision/Promotion Gate finite no-matrix restriction; broader future owner design remains separate."
+        },
+        {
+          "path": "plans/unit-profile-coverage/frontier-decisions/unseen_servant.md",
+          "clause": "Current Decision/Promotion Gate finite no-matrix restriction; broader future owner design remains separate."
+        }
+      ],
+      "scope": "The existing five declarations in the strict report builder; no blanket prohibition on every mined-candidate accounting row or all future authored content.",
+      "mechanism": [
+        "scripts/level1-full-support-report.cjs:catalogOnlyPressureCandidateIds and validateCatalogOnlyPressureDecisions",
+        "scripts/unit-profile-coverage-self-test.cjs:assertNoMatrixRowsPreserveInventoryAccounting rejection cases for all five identities"
+      ],
+      "negativeControls": [
+        "source-dispositions.json:evidenceBatches/frontier-decisions beforeControls and afterControls"
+      ],
+      "ordinaryGate": "Existing pnpm unit-profile-coverage:check self-test and report/source checks. No new stage.",
+      "disposition": "Replace Markdown-presence evidence with the canonical compiled declaration used by production, report metadata and fixture setup. Preserve both predicates; add missing rejection counterexamples after both faulty predicates passed the old self-test."
+    },
+    {
+      "id": "quickened-save-gated-damage-positive-example",
+      "classification": "mechanically-enforceable",
+      "requirement": "The admitted QuickenedSaveGatedDamageProcedure must have positive support and selected-Quickened-option examples.",
+      "sources": [
+        {
+          "path": "plans/unit-profile-coverage/L3MMETA-06_QUICKENED_REMAINING_ACTION_SPELLS_SURVEY.md",
+          "clause": "Small evidence note, original lines 45\u201349."
+        }
+      ],
+      "scope": "Two missing assertions in the existing three-run rule-core example module; no claim of whole-model completeness.",
+      "mechanism": [
+        "packages/shared-algebras/proofs/rule-core/unit-feature-quickened-action-spell-procedure-support-core-examples.qnt"
+      ],
+      "negativeControls": [
+        "glyph-quickened-research-reconciliation.json:verification/quint/controls"
+      ],
+      "ordinaryGate": "Existing qnt-proof-harness.ts runProofModule discovery and TypeScript backend, shared-algebras proof tests/CI proof lane. No new stage or run.",
+      "disposition": "Add direct support and selected-option assertions before removing the research note. Same single predicate true\u2192false defect passes old examples (3 passing) and fails augmented examples (QNT508); intact examples pass all 3.",
+      "limits": [
+        "Initial no-match attempt excluded; explicit run-name match required.",
+        "Runtime/model predicates unchanged. Existing proof lane covers this module; no fresh full proof suite or MBT result claimed."
+      ]
+    },
+    {
+      "id": "switch-default-admission",
+      "classification": "mechanically-enforceable",
+      "requirement": "Reject new TypeScript switch default branches; preserve and expose exact existing-site exceptions.",
+      "sources": [
+        {
+          "path": "CLAUDE.md",
+          "clause": "Do not use a `default` branch., original root-a499ea74d211ed73"
+        }
+      ],
+      "scope": "Ordinary root ESLint TypeScript inputs. Prospective admission is enforced; all 78 existing branches remain an explicit migration backlog.",
+      "mechanism": [
+        "scripts/eslint-rules/switch-defaults.mjs",
+        "scripts/eslint-rules/switch-defaults-existing.json",
+        "eslint.config.mjs:dnd/switch-defaults"
+      ],
+      "negativeControls": [
+        "switch-defaults-enforcement.json:controls",
+        "scripts/eslint-rules/switch-defaults.test.mjs"
+      ],
+      "ordinaryGate": "Existing pnpm lint:eslint and check:eslint-rules:self-test paths; no new CI stage.",
+      "disposition": "Replace prospective no-default prose with syntax enforcement. Exact token/owner/discriminant fingerprints and counts avoid a blanket file exemption.",
+      "limits": [
+        "No migration of 78 existing branches, no mandatory Match implementation, no package-local standalone config claim.",
+        "Root residual retention and final check-cost qualification remain open."
+      ]
+    },
+    {
+      "id": "workspace-import-direction",
+      "classification": "mechanically-enforceable",
+      "requirement": "Reject forbidden direct internal-package references and runtime dependency declarations under an explicit package policy.",
+      "sources": [
+        {
+          "path": "ARCHITECTURE.md",
+          "clause": "Dependency Direction and battle-runtime/creation-runtime import boundary."
+        },
+        {
+          "path": "packages/surface/README.md",
+          "sourceLines": [91, 94],
+          "clause": "Surface must not import from the combat engine package."
+        },
+        {
+          "path": "packages/shared-algebras/README.md",
+          "clause": "Originalline17fourpurealgebrasdonotimportSurface."
+        }
+      ],
+      "scope": "Direct static internal package references in root-ESLint production and test-support inputs, and runtime/optional/peer package declarations. Integration .test/.spec inputs are exempt. Recognized direct module sources include ordinary string literals and cooked substitution-free template literals; computed expressions are not resolved.",
+      "mechanism": [
+        "eslint.config.mjs:dnd/workspace-import-direction",
+        "scripts/eslint-rules/workspace-import-direction.mjs",
+        "scripts/eslint-rules/workspace-import-direction-policy.json"
+      ],
+      "negativeControls": [
+        "workspace-import-direction-enforcement.json:negativeControl",
+        "scripts/eslint-rules/workspace-import-direction.test.mjs",
+        "surface-readme-reconciliation.json: ordinary root production-file quoted/template/allowed controls; old15 cases10pass5fail, fixed15pass"
+      ],
+      "ordinaryGate": "Existing root ESLint and rule self-test gates; no additional CI stage or TypeScript program.",
+      "disposition": "Enforced before prose consolidation; main-architecture-reconciliation.json records source completion and unresolved semantic ownership parents. The direct Surface boundary duplicate is removed after repairing the static-template bypass; the full README and broader semantic boundary remain open.",
+      "limits": [
+        "No semantic ownership, purity, Surface/Units/runtime separation, or whole architecture delivery claim.",
+        "No nonliteral dynamic import, custom alias, symlink, transitive wrapper or test-role correctness claim. Existing specialized transitive battle ownership checks remain.",
+        "Direct policy covers packages/ workspace manifests, not distribution wrapper packages.",
+        "No new end-to-end timing or final integration qualification.",
+        "Pure-algebra refinement covers4nameddirectproductionmodulesonly. ExplicitSurfaceadaptersremainallowed;computed/transitive/futuremodulepuritynotproved."
+      ],
+      "pureReducerContinuation": "shared-algebras-readme-reconciliation.json"
+    },
+    {
+      "id": "qa-classification-output-boundary",
+      "classification": "mechanically-enforceable",
+      "requirement": "Reject malformed QA model classifications before new cache writes.",
+      "sources": [
+        {
+          "path": "scripts/qa/classify.py",
+          "clause": "SYSTEM_PROMPT output object, field types, enum and empty not_mechanics summary."
+        }
+      ],
+      "scope": "Uncached classify_one model output only; existing cache readers and semantic classification remain open.",
+      "mechanism": [
+        "scripts/qa/classification.py:Classification",
+        "scripts/qa/classify.py:classify_one",
+        "scripts/qa/classification_test.py",
+        "scripts/instruction-audit/qa-classification.test.mjs"
+      ],
+      "negativeControls": ["qa-classification-enforcement.json:controls"],
+      "ordinaryGate": "Existing pnpm check:instruction-audit:self-test adds one Node bridge invoking the 11 standard-library Python tests; no new stage or provider dependency.",
+      "disposition": "Remove hand-maintained output-format prose; derive delivered JSON schema from the output dataclass and validate before writing. Remaining semantic prompt is concise and unqualified."
+    },
+    {
+      "id": "migration-ledger-supplement-completeness",
+      "classification": "mechanically-enforceable",
+      "requirement": "Inventory output includes every declared original and supplementary file exactly once, its actual recorded file byte size, and already recorded supplementary claim dispositions. When a receipt records a later terminal prose decision, current output must select it and retain the prior checkpoint separately.",
+      "sources": [
+        {
+          "path": "scripts/instruction-audit/source-format-supplement.json",
+          "clause": "User inventory requirement: supplementary source formats must be visible alongside the original file inventory."
+        }
+      ],
+      "scope": "The two declared public inventories and recorded claim receipts; discovery/semantic completeness remain open. Terminal-versus-initial decision precedence for recorded receipts; no inference of semantic completion.",
+      "mechanism": [
+        "scripts/instruction-audit/render-migration-ledger.py",
+        "scripts/instruction-audit/migration-ledger.test.mjs"
+      ],
+      "negativeControls": [
+        "migration-ledger-completeness.json:controls",
+        "migration-ledger-terminal-disposition.json: current root receipt fails old renderer, fixed renderer passes; legacy record fallback preserved"
+      ],
+      "ordinaryGate": "One regression test in the existing audit self-test stage; no new CI stage.",
+      "disposition": "Old renderer omitted all12 supplemental sources and10 recorded claim groups; current renderer includes them and normalizes the three claim categories. Current rendering also prioritizes terminal prose decisions over intermediate retention checkpoints."
+    },
+    {
+      "id": "mushroom-cross-family-authored-identity",
+      "classification": "mechanically-enforceable",
+      "requirement": "A Mushroom Unit and Stat Block cannot share an authored ID at decoding, encoding or source projection.",
+      "sources": [
+        {
+          "path": "docs/mushroom-playbook/ARCHITECTURE.md",
+          "sourceLines": [30, 35],
+          "clause": "Unique authored identities across Unit and Stat Block families."
+        }
+      ],
+      "scope": "Two Mushroom families only; not cross-corpus installation or client labels.",
+      "mechanism": [
+        "packages/surface/src/surface/mushroom-collections.ts:mushroomIdentityIssue"
+      ],
+      "negativeControls": [
+        "packages/surface/src/mushroom-publication.test.ts:rejects an authored identity shared by Mushroom record families; failed against old decoder, passes with decode/encode/project guards"
+      ],
+      "ordinaryGate": "Existing Surface production test/coverage shard. No new stage.",
+      "disposition": "Duplicate namespace explanation removed; conditional procedure diagram/table and walkthrough removed with source dispositions.",
+      "parentResidual": "Installation-wide SRD/Mushroom collision rejection, all-owner reporting, unique labels, private fidelity and owner approval remain OPEN."
+    },
+    {
+      "id": "choice-closure-selection-ownership",
+      "classification": "mechanically-enforceable",
+      "requirement": "The three selected Magic Initiate choice facts must refer to an existing covered creation ownership obligation and its canonical runtime owner paths, rather than a literal future owner.",
+      "sources": [
+        {
+          "path": "plans/unit-profile-coverage/LEVEL_LT4_CHOICE_CLOSURE.md",
+          "sourceLines": [44, 46],
+          "clause": "Future spell-access selection ownership metadata"
+        }
+      ],
+      "scope": "The three Magic Initiate choice facts in the level<4 diagnostic projection; not whole spell execution or runtime support.",
+      "mechanism": [
+        "scripts/level-lt4-choice-closure-check.cjs:magicInitiateSelectionOwnership",
+        "plans/rules-kernel-coverage/obligations.jsonl"
+      ],
+      "negativeControls": [
+        "lt4-selection-ownership-enforcement.json: old missing-obligation CLI accepts0 blockers; current rejects3; canonical owner restored passes",
+        "Existing choice-closure self-test: absent/duplicate/noncovered/wrong-runtime/empty-owner cases"
+      ],
+      "ordinaryGate": "Existing unit-profile-coverage:check self-test and rules-kernel-coverage:check. No new stage.",
+      "disposition": "Removed free-text owner metadata; v2 canonical JSON explicitly regenerated with distinct obligationId/runtimeOwners.",
+      "parentResidual": "Other source anchors, static execution owner annotations and whole-runtime support remain separately scoped/unqualified."
+    },
+    {
+      "id": "local-citation-line-bounds",
+      "classification": "mechanically-enforceable",
+      "requirement": "Tracked local line citations must not name nonexistent, reversed or zero target lines after documentation retirement.",
+      "sources": [
+        {
+          "path": "docs/research/quint-usage-retrospective.md",
+          "clause": "Concrete retained citations to removed main architecture and verification instructions; reviewable evidence requirement from the audit."
+        }
+      ],
+      "scope": "Literal local #L line/range fragments admitted by existing Markdown extraction. Does not prove semantic relevance, named heading anchors or external object existence.",
+      "mechanism": ["scripts/check-markdown-links.cjs"],
+      "negativeControls": [
+        "scripts/instruction-audit/local-citation-bounds-enforcement.json:old checker accepts13actual broken citations; new checker rejectsall13before repair; existing self-test boundary cases."
+      ],
+      "ordinaryGate": "Existing pnpm check:markdown-links and existing markdown-links milestone stage; no new stage.",
+      "disposition": "Repair historical evidence with locally verified pinned Git objects; reject recurrence through the existing checker.",
+      "parentResidual": "Semantic citation accuracy and historical research source reconciliation remain open."
+    },
+    {
+      "id": "unit-follow-up-plan-authority",
+      "classification": "mechanically-enforceable",
+      "requirement": "Level-3, level-4 and class-progression follow-up inventory rows distinguish unassigned plans from task IDs derived from the same SRD Unit canonical claim; English recommendation wording cannot establish assignment.",
+      "sources": [
+        {
+          "path": "plans/unit-profile-coverage/SRD_UNIT_INVENTORY.md",
+          "clause": "Follow-up-required dispositions and generated next-action recommendations; original projection semantics remain under reconciliation."
+        }
+      ],
+      "scope": "Follow-up plan projection and canonical claim join only. Assignment is not implementation, human task promotion, runtime support or owner-evidence completion.",
+      "mechanism": [
+        "scripts/srd-unit-inventory.cjs:followUpPlanForClaim/followUpPlanIssues/validateSrdUnitInventory",
+        "plans/unit-profile-coverage/unit-claims.jsonl"
+      ],
+      "negativeControls": [
+        "unit-follow-up-plan-enforcement.json: old validator accepts 80 invented-task plans with convincing English; new validator rejects all80",
+        "scripts/srd-unit-follow-up-plan.test.cjs: absent, invented, partial, stale, extra-field, wrong-collection and wrong-Unit controls"
+      ],
+      "ordinaryGate": "Existing unit-profile-coverage:check and its self-test; no additional CI stage.",
+      "disposition": "Explicitly regenerate canonical reports with structured followUpPlan. Replace80 repeated progression instructions with a short display of actual assignment state.",
+      "parentResidual": "80 unassigned progression rows remain backlog. Other inventory nextAction/acceptance/reason text and five removed projection semantic bodies remain open."
+    },
+    {
+      "id": "lt4-canonical-report-inputs",
+      "classification": "mechanically-enforceable",
+      "requirement": "The level<4 report projects complete provenance from the canonical record selected by Unit identity and keeps strict invocation policy outside persisted report facts.",
+      "sources": [
+        {
+          "path": "plans/unit-profile-coverage/LEVEL_LT4_CHOICE_CLOSURE.md",
+          "sourceLines": [3, 54],
+          "clause": "Target RAW-anchor annotations, non-strict status and public strict command contract"
+        }
+      ],
+      "scope": "19target report inputs, metadata freshness and strict blocker behavior only; not RAW range correctness or whole-feature runtime support.",
+      "mechanism": [
+        "scripts/level-lt4-choice-closure-check.cjs:discoverSurfaceRecords/buildRow/buildReport/main",
+        "Existing JSON and SHA receipt comparison plus self-test"
+      ],
+      "negativeControls": [
+        "lt4-canonical-report-inputs-enforcement.json: old canonical provenance mutation passes; new producer rejects stale JSON/digest",
+        "Old strict command fails on persisted invocation mode with0 blockers; new strict/default both pass and absent canonical owner still produces3 strict blockers"
+      ],
+      "ordinaryGate": "Existing level-lt4-choice-closure:check and unit-profile self-test. No new stage.",
+      "disposition": "Remove parallel anchors, generated instruction notes and stored mode; explicitly regenerate canonical v3 JSON/digest.",
+      "parentResidual": "Source provenance semantic correctness and whole-game feature support remain open; projection equality is not RAW truth."
+    },
+    {
+      "id": "wayfinder-native-frontier",
+      "classification": "mechanically-enforceable",
+      "requirement": "Select native child issues in returned order only when open,unassigned and all native blockers closed; reject malformed/unknown state.",
+      "sources": [
+        {
+          "path": "docs/agents/issue-tracker.md",
+          "sourceLines": [26, 80],
+          "clause": "Map/decision roles, native ordered children and all-blocker frontier predicate"
+        }
+      ],
+      "scope": "Read-only frontier snapshot. No atomic claiming, mutation or global agent-behavior enforcement.",
+      "mechanism": [
+        "scripts/wayfinder-frontier.mjs:selectWayfinderFrontier/readWayfinderFrontier/main",
+        "package.json:wayfinder:frontier"
+      ],
+      "negativeControls": [
+        "issue-tracker-reconciliation.json:four isolated mutants rejected; malformed/unknown snapshots invalid; later-page open blocker excluded"
+      ],
+      "ordinaryGate": "Existing check:instruction-audit:self-test gains five cases; no new stage/dependency.",
+      "disposition": "Delete converted recipe and alternative relationship instructions; retain unqualified residual tracker workflow.",
+      "parentResidual": "Claim-before-work, assignment races, creation/linking and decision-resolution publication remain open."
+    },
+    {
+      "id": "distinct-public-sqlite-storage",
+      "classification": "mechanically-enforceable",
+      "requirement": "The public Node server must not open Play Session and authorization storage using the same SQLite database identity.",
+      "sources": [
+        {
+          "path": "packages/mcp/src/saved-session-authorization/README.md",
+          "sourceLines": [63, 64],
+          "clause": "Separate SQLite paths for Play Sessions and authorization state"
+        }
+      ],
+      "scope": "Public Node startup filesystem snapshot. External filesystem mutation and broader secret/recovery policy excluded.",
+      "mechanism": [
+        "packages/mcp/src/public-configuration.ts:PublicMcpConfigurationSchema",
+        "packages/mcp/src/public-index.ts:configuration"
+      ],
+      "negativeControls": [
+        "distinct-sqlite-storage-enforcement.json: isolated root-filter removal causes six negative cases to fail; dangling-link and symlink-parent-traversal regressions each failed before repair"
+      ],
+      "ordinaryGate": "Existing package production-test/coverage discovery; seven cases, no new CI stage/dependency. Final paired incremental cost unmeasured.",
+      "disposition": "Remove the now-enforced storage separation sentence; secret lifecycle and optional recovery/deletion conditions remain open.",
+      "parentResidual": "Full integration/type qualification, resource cost and remaining authorization policy stay open."
+    }
+  ],
+  "stillRequired": [
+    "Reconcile every source in the complete public and private inventory, including unchanged documents and newly upstream skills.",
+    "Resolve overlapping original records to unique obligations and exactly the requested three claim categories.",
+    "Verify each removed restatement and each mechanical migration at its actual scope.",
+    "Select concise judgment candidates and run a newly preregistered A/B/C experiment on the common post-enforcement code base.",
+    "Produce final per-obligation dispositions, leak audit, scorecard, timing/resource report and integration qualification."
+  ],
+  "documentReconciliations": [
+    {
+      "source": "packages/character-creation-runtime/EXPLANATORY_TIME_DIAGRAM.md",
+      "report": "creation-runtime-reconciliation.json",
+      "scope": "All 652 source lines, including diagrams, tables and code examples. 28 reviewed concepts; boundary/extension judgments were already present in the owning README and remain candidates for fresh ablation.",
+      "disposition": "Deleted after enforcement and Task 1 ablation selected C. All 28 concept dispositions remain in the linked report."
+    },
+    {
+      "source": "plans/unit-profile-coverage/LEVEL_LT4_CHOICE_CLOSURE.md",
+      "report": "lt4-choice-closure-reconciliation.json",
+      "scope": "All54 original source lines mapped,26 overlapping groups; selection ownership child independently repaired.",
+      "disposition": "Default Markdown removed; same shared digest gate/on-demand renderer; v2 selection ownership has its own scoped controls."
+    }
+  ]
+}

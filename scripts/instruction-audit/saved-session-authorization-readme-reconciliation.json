@@ -1,0 +1,230 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "checkedRevision": "70a3796976d93edc8b36c0795d81b61692e52d2f",
+  "status": "Full original-source group inventory and existing-code restatement pruning. Residual enforcement and text-benefit qualification OPEN; source remains pending.",
+  "files": [
+    {
+      "path": "packages/mcp/src/saved-session-authorization/README.md",
+      "bytes": 5110,
+      "sha256": "e2e1065c2417bc4b65bb7a95599c8e81bb34fc695af7ec70793d1897bdfd6284",
+      "lineCount": 97,
+      "claims": [
+        {
+          "sourceLines": [3, 6],
+          "sourceSha256": "0b5d3de37ba69278fb76926b2c30ddb01eb1ad85c96e0077ede7767f356360ad",
+          "classification": "restates-code",
+          "concept": "One Node process composes MCP and authorization routes",
+          "owners": [
+            "packages/mcp/src/public-index.ts",
+            "packages/mcp/src/public-http-server.ts"
+          ],
+          "proseDisposition": "deleted as existing-code/API restatement"
+        },
+        {
+          "sourceLines": [8, 12],
+          "sourceSha256": "aaa342b76fd32e5d796a5bd04f4898a5e5ab9e3079efbf966b0430b1f0a31832",
+          "classification": "mechanically-enforceable",
+          "concept": "Optional credential-free guest/save boundary",
+          "owners": [
+            "packages/mcp/src/saved-session-authorization/service.ts",
+            "packages/mcp/src/saved-session-authorization/pages.test.ts"
+          ],
+          "proseDisposition": "retained concise; enforcement or text-benefit qualification OPEN"
+        },
+        {
+          "sourceLines": [12, 13],
+          "sourceSha256": "4008b8b3c0ce6cfdddc3b4d2090c67c2a2cd56e5f18fabc9b12ef94576c01002",
+          "classification": "restates-code",
+          "concept": "Pre-login client metadata display",
+          "owners": [
+            "packages/mcp/src/saved-session-authorization/pages.ts",
+            "packages/mcp/src/saved-session-authorization/pages.test.ts"
+          ],
+          "proseDisposition": "deleted as existing-code/API restatement"
+        },
+        {
+          "sourceLines": [15, 18],
+          "sourceSha256": "0ee28d35f6da1e31f876ac2aeb157de061bedbaeb283602a9c941ea2bff3fe29",
+          "classification": "restates-code",
+          "concept": "Vault domain, anonymous-only admission and existing startup label normalization",
+          "owners": [
+            "packages/mcp/src/saved-session-authorization/vault-identity.ts",
+            "packages/mcp/src/saved-session-authorization/service.ts",
+            "packages/mcp/src/saved-session-authorization/service.test.ts"
+          ],
+          "proseDisposition": "deleted as existing-code/API restatement"
+        },
+        {
+          "sourceLines": [18, 19],
+          "sourceSha256": "257426e63c37935253284613e25456406e3ced61c1a66604ad6e28426f336ed6",
+          "classification": "irreducible-judgment",
+          "concept": "Condition for enabling anonymous identity deletion",
+          "owners": [
+            "packages/mcp/src/saved-session-authorization/service.ts:makeBetterAuth"
+          ],
+          "proseDisposition": "retained concise; enforcement or text-benefit qualification OPEN"
+        },
+        {
+          "sourceLines": [21, 29],
+          "sourceSha256": "d61179370d4b9f89072c9766a889daed7bec022eab984a443c676f5497ca6dc0",
+          "classification": "restates-code",
+          "concept": "Serialized cleanup, admission capacities, existing-vault access and retention values",
+          "owners": [
+            "packages/mcp/src/saved-session-authorization/capacity.ts",
+            "packages/mcp/src/saved-session-authorization/service.ts",
+            "packages/mcp/src/public-play-session-policy.json",
+            "packages/mcp/src/saved-session-authorization/capacity.test.ts",
+            "packages/mcp/src/saved-session-authorization/service.test.ts"
+          ],
+          "proseDisposition": "deleted as existing-code/API restatement"
+        },
+        {
+          "sourceLines": [31, 36],
+          "sourceSha256": "8daba019fc7768a00f04586748f22f0e5f2a222918815a62519ce4f34b1a79f1",
+          "classification": "restates-code",
+          "concept": "Effect service, Node transport and OAuth/provider composition",
+          "owners": [
+            "packages/mcp/src/saved-session-authorization/service.ts",
+            "packages/mcp/src/saved-session-authorization/http.ts",
+            "packages/mcp/src/public-http-server.ts",
+            "packages/mcp/src/public-oauth.ts"
+          ],
+          "proseDisposition": "deleted as existing-code/API restatement"
+        },
+        {
+          "sourceLines": [38, 41],
+          "sourceSha256": "ac0923bbd7605a9a8e54123d41919f210beb1926c0acdd5abede0471558b5e70",
+          "classification": "restates-code",
+          "concept": "Dependency versions and declarations-only better-call patch",
+          "owners": [
+            "packages/mcp/package.json",
+            "package.json:pnpm.patchedDependencies",
+            "patches/better-call@1.4.0.patch"
+          ],
+          "proseDisposition": "deleted as existing-code/API restatement; prose says exact jose version while manifest permits ^6.2.10; manifest remains canonical"
+        },
+        {
+          "sourceLines": [42, 42],
+          "sourceSha256": "7b6ba3353166cd354bf48a70b04654010a5e3c82dcc810778c1e5cfc33202171",
+          "classification": "irreducible-judgment",
+          "concept": "Upstream condition for retiring dependency declaration patch",
+          "owners": ["patches/better-call@1.4.0.patch"],
+          "proseDisposition": "retained concise; enforcement or text-benefit qualification OPEN"
+        },
+        {
+          "sourceLines": [44, 48],
+          "sourceSha256": "8203850a8099d2e58b1a22d17190f2376eaafb14e6fac616b701988903658c19",
+          "classification": "restates-code",
+          "concept": "Public authorization smoke command",
+          "owners": [
+            "packages/mcp/package.json:scripts.smoke:saved-session-authorization"
+          ],
+          "proseDisposition": "deleted as existing-code/API restatement"
+        },
+        {
+          "sourceLines": [50, 53],
+          "sourceSha256": "901437b2739e2c09812c80b2be6e7dba773fceca091a5687dab06866d0bffc99",
+          "classification": "restates-code",
+          "concept": "Deployed smoke target and deployment invocation",
+          "owners": [
+            "packages/mcp/src/saved-session-authorization/smoke-target.ts",
+            "operations/public-mcp/verify-dokku-publication.sh",
+            "operations/public-mcp/smoke-origin.sh"
+          ],
+          "proseDisposition": "deleted as existing-code/API restatement; no fresh deployed witness claimed"
+        },
+        {
+          "sourceLines": [55, 61],
+          "sourceSha256": "1c27239e84a9e7587acb77c2b66784410609fb1a9ad8276bfb08827a5b630aee",
+          "classification": "restates-code",
+          "concept": "Smoke workflow inventory and token lifetime configuration",
+          "owners": [
+            "packages/mcp/src/saved-session-authorization/smoke.ts",
+            "packages/mcp/src/saved-session-authorization/saved-session-mcp-smoke.ts",
+            "packages/mcp/src/saved-session-authorization/service.ts"
+          ],
+          "proseDisposition": "deleted as existing-code/API restatement; configured scopes/lifetimes are not proof of external client behavior"
+        },
+        {
+          "sourceLines": [63, 64],
+          "sourceSha256": "4e090417c14abe96e9e9674758eab247d7a536b977a63650e241a05fec926677",
+          "classification": "mechanically-enforceable",
+          "concept": "Distinct Play Session and authorization database paths",
+          "owners": [
+            "packages/mcp/src/public-configuration.ts:PublicMcpConfigurationSchema",
+            "packages/mcp/src/public-index.ts:configuration",
+            "packages/mcp/src/public-configuration.test.ts"
+          ],
+          "proseDisposition": "deleted after correlated startup schema rejects same canonical path, existing inode aliases and dangling/path-parent symlink aliases",
+          "enforcementReceipt": "distinct-sqlite-storage-enforcement.json"
+        },
+        {
+          "sourceLines": [66, 69],
+          "sourceSha256": "87f536ee350756ebd6abf39d60a6c9f6342c642283fd54ee483eeff00cae081e",
+          "classification": "irreducible-judgment",
+          "concept": "Secret generation, protected storage and stability across releases",
+          "owners": ["operations/public-mcp/verify-dokku-publication.sh"],
+          "proseDisposition": "retained concise; enforcement or text-benefit qualification OPEN; length/placeholder validation cannot establish entropy, access control or cross-release stability"
+        },
+        {
+          "sourceLines": [71, 77],
+          "sourceSha256": "14ff1399defe25a2a62ea9b6a1028b22c02101d28d5f87d771443202cbd44b79",
+          "classification": "restates-code",
+          "concept": "Environment and public server launch example",
+          "owners": [
+            "packages/mcp/src/public-index.ts",
+            "packages/mcp/package.json:scripts.serve:http"
+          ],
+          "proseDisposition": "deleted as existing-code/API restatement"
+        },
+        {
+          "sourceLines": [79, 82],
+          "sourceSha256": "92957d1a091437a514d398487f28c433d26eacfa3704f334b762789041f75ac9",
+          "classification": "irreducible-judgment",
+          "concept": "Stable operator tunnel for local HTTPS origin",
+          "owners": ["packages/mcp/src/public-origin.ts"],
+          "proseDisposition": "retained concise; enforcement or text-benefit qualification OPEN; origin syntax is checked but tunnel stability is external"
+        },
+        {
+          "sourceLines": [84, 90],
+          "sourceSha256": "12aa2345730c5647788c624a5e8c854bc2a18e984bad07267a905223b16c665a",
+          "classification": "restates-code",
+          "concept": "Read-only aggregate registration evidence command",
+          "owners": [
+            "packages/mcp/src/saved-session-authorization/registration-evidence.ts",
+            "packages/mcp/package.json:scripts.evidence:saved-session-registrations"
+          ],
+          "proseDisposition": "deleted as existing-code/API restatement"
+        },
+        {
+          "sourceLines": [92, 97],
+          "sourceSha256": "d80f94096fc7fa489fdf38118eac1b5d11c42ad419b2cf2e3dbeecd29f042c54",
+          "classification": "irreducible-judgment",
+          "concept": "Browser vault recovery limitation and optional future recovery",
+          "owners": [
+            "packages/mcp/src/saved-session-authorization/pages.ts",
+            "packages/mcp/src/saved-session-authorization/service.ts"
+          ],
+          "proseDisposition": "retained concise; enforcement or text-benefit qualification OPEN; no empirical claim about stable external ChatGPT user identity"
+        }
+      ]
+    }
+  ],
+  "validation": {
+    "command": ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm --filter @dnd/mcp exec vitest run src/saved-session-authorization/service.test.ts src/saved-session-authorization/capacity.test.ts src/saved-session-authorization/pages.test.ts --maxWorkers=1",
+    "result": "3 files,4 tests passed; exit0; Vitest6.24s unpaired diagnostic, not regression measurement",
+    "limits": "Pages tests inspect generated HTML, not browser interaction. Existing full local OAuth smoke and external deployment witness not rerun; no new runtime/security acceptance claim."
+  },
+  "sourceInventoryContinuation": {
+    "allNonemptyNonheadingLinesLocated": true,
+    "overlappingGroups": 18,
+    "afterCurrentBytes": 662,
+    "afterCurrentSha256": "53f2ecee1d236146f932ff4d2a81ca9f241ab783790e9f633a2fa45dc623f7ed"
+  },
+  "parentResiduals": [
+    "Startup storage identity is checked against the observed filesystem; this does not prevent an external actor from changing paths or links after validation.",
+    "Existing startup label normalization is implemented behavior, not proof of compliance with the separate canonical-format/no-load-migration policy.",
+    "Optional recovery and lifecycle conditions remain candidate judgment text without fresh activation/retention evidence. Frozen coding A/B/C campaigns are unchanged."
+  ],
+  "ordinaryGate": "Existing targeted tests and migration-ledger consistency; no new mandatory stage, dependency or runtime change."
+}

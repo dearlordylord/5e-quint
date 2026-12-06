@@ -269,6 +269,45 @@ export const STANDARD_ACTION_KINDS = [
   "utilize",
 ] as const;
 export type StandardActionKind = (typeof STANDARD_ACTION_KINDS)[number];
+
+export const StandardActionKindSchema = Schema.Literals([
+  ...STANDARD_ACTION_KINDS,
+]);
+
+const ACTION_RESTRICTION_ACTIONS_WITHOUT_ATTACK_LIMIT = [
+  "dash",
+  "disengage",
+  "hide",
+  "utilize",
+] as const satisfies ReadonlyArray<StandardActionKind>;
+
+export const ActionRestrictionAllowedActionSchema = Schema.Union([
+  Schema.Struct({
+    action: Schema.Literal("attack"),
+    attackLimit: Schema.Struct({
+      kind: Schema.Literal("attack_count"),
+      count: Schema.Literal(1),
+    }),
+  }),
+  Schema.Struct({
+    action: Schema.Literals(ACTION_RESTRICTION_ACTIONS_WITHOUT_ATTACK_LIMIT),
+  }),
+]);
+export type ActionRestrictionAllowedAction =
+  typeof ActionRestrictionAllowedActionSchema.Type;
+
+export const ActionRestrictionSchema = Schema.Union([
+  Schema.Struct({ kind: Schema.Literal("none") }),
+  Schema.Struct({
+    kind: Schema.Literal("exclude"),
+    actions: Schema.NonEmptyArray(StandardActionKindSchema),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("allow_only"),
+    actions: Schema.NonEmptyArray(ActionRestrictionAllowedActionSchema),
+  }),
+]);
+export type ActionRestriction = typeof ActionRestrictionSchema.Type;
 export type SrdActionKind = StandardActionKind;
 
 export type AlignmentOptionId = `${AlignmentOrder}_${AlignmentMorality}`;

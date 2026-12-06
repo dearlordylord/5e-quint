@@ -1425,35 +1425,50 @@ export function createScenarioSession(input: {
   if (invalid !== undefined) {
     return Result.fail({ tag: "invalid-scenario-session", issues: invalid });
   }
-  let spatial: ScenarioSpatialBoundary;
-  if (spatialEvidence.kind === "geometryDerived") {
-    if (arena === undefined || space === undefined) {
-      return Result.fail({
-        tag: "invalid-scenario-session",
-        issues: [
-          {
-            tag: "invalid-spatial-decision",
-            decisionId: "scenario-geometry",
-            message:
-              "A geometry-derived spatial setup must produce both an arena and a spatial snapshot.",
-          },
-        ],
-      });
-    }
-    spatial = Object.freeze({
-      kind: "geometryDerived" as const,
-      arena,
-      space,
-    });
-  } else {
-    spatial = Object.freeze({
-      kind: "tableAuthored" as const,
-      spatialFingerprint: spatialEvidence.fingerprint,
-      tableAuthoredDecisions: Object.freeze(spatialDecisions),
-    });
-  }
+  const spatialResult = Match.value(spatialEvidence).pipe(
+    Match.when(
+      { kind: "geometryDerived" },
+      (): Result.Result<
+        Extract<ScenarioSpatialBoundary, { readonly kind: "geometryDerived" }>,
+        ScenarioSessionIssue
+      > => {
+        if (arena === undefined || space === undefined) {
+          return Result.fail({
+            tag: "invalid-scenario-session",
+            issues: [
+              {
+                tag: "invalid-spatial-decision",
+                decisionId: "scenario-geometry",
+                message:
+                  "A geometry-derived spatial setup must produce both an arena and a spatial snapshot.",
+              },
+            ],
+          });
+        }
+        return Result.succeed(
+          Object.freeze({
+            kind: "geometryDerived" as const,
+            arena,
+            space,
+          }),
+        );
+      },
+    ),
+    Match.when({ kind: "tableAuthored" }, (evidence) =>
+      Result.succeed(
+        Object.freeze({
+          kind: "tableAuthored" as const,
+          spatialFingerprint: evidence.fingerprint,
+          tableAuthoredDecisions: Object.freeze(spatialDecisions),
+        }),
+      ),
+    ),
+    Match.exhaustive,
+  );
+  if (Result.isFailure(spatialResult))
+    return Result.fail(spatialResult.failure);
   const battlefieldValue = {
-    spatial,
+    spatial: spatialResult.success,
     ambientIllumination: input.ambientIllumination,
     statBlockDamageSelectionPolicy: Object.freeze({
       ...input.statBlockDamageSelectionPolicy,

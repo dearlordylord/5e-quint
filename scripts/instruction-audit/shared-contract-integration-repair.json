@@ -1,0 +1,405 @@
+{
+  "candidateBefore": "7f84a792234349eae297c5c1da28fa265bdf29e2",
+  "status": "Three scoped dependent-artifact repairs qualified locally; next-head hosted integration and distribution qualification pending.",
+  "ci": {
+    "qualityRun": 47645192726,
+    "rawRun": 47645192735,
+    "qntRun": 47645192782,
+    "terminalConclusions": {
+      "Quality": "failure",
+      "Raw Swarm deterministic": "failure",
+      "QNT proofs": "success"
+    },
+    "coverage": "All three7f coverage shards passed; milestone stopped at stale mixed-import exceptions and MCP typecheck stopped at generated codec freshness."
+  },
+  "repairs": {
+    "mixedImports": {
+      "failure": "ActionRestriction and ActionRestrictionAllowedAction Surface safe-list entries became unused after the algebra imports canonical Shared types.",
+      "change": "Remove both stale exceptions; retain the still-used ActionRestrictionSchema entry.",
+      "qualification": "Public check:battle-runtime-import-ownership passed26 execution roots419 reachable modules; no new exception or gate."
+    },
+    "continuationCodec": {
+      "failure": "Existing generator --check rejected stale descriptor byte order.",
+      "change": "Regenerate from canonical types using existing generator.",
+      "comparison": {
+        "beforeNodes": 10972,
+        "afterNodes": 10972,
+        "beforeRoot": "0",
+        "afterRoot": "0",
+        "refinementsEqual": true,
+        "changedNodeIndices": 20,
+        "examples": [
+          {
+            "index": 3167,
+            "before": {
+              "kind": "object",
+              "fields": {
+                "attack": {
+                  "type": 855,
+                  "optional": false
+                },
+                "light": {
+                  "type": 854,
+                  "optional": false
+                },
+                "kind": {
+                  "type": 848,
+                  "optional": false
+                },
+                "expiresAt": {
+                  "type": 858,
+                  "optional": false
+                },
+                "sourceCombatantId": {
+                  "type": 354,
+                  "optional": false
+                },
+                "objectState": {
+                  "type": 3168,
+                  "optional": false
+                }
+              }
+            },
+            "after": {
+              "kind": "object",
+              "fields": {
+                "attack": {
+                  "type": 855,
+                  "optional": false
+                },
+                "kind": {
+                  "type": 848,
+                  "optional": false
+                },
+                "light": {
+                  "type": 854,
+                  "optional": false
+                },
+                "expiresAt": {
+                  "type": 858,
+                  "optional": false
+                },
+                "sourceCombatantId": {
+                  "type": 354,
+                  "optional": false
+                },
+                "objectState": {
+                  "type": 3168,
+                  "optional": false
+                }
+              }
+            }
+          },
+          {
+            "index": 7149,
+            "before": {
+              "kind": "object",
+              "fields": {
+                "holeId": {
+                  "type": 242,
+                  "optional": false
+                },
+                "kind": {
+                  "type": 7150,
+                  "optional": false
+                },
+                "value": {
+                  "type": 7151,
+                  "optional": false
+                },
+                "label": {
+                  "type": 242,
+                  "optional": true
+                }
+              }
+            },
+            "after": {
+              "kind": "object",
+              "fields": {
+                "kind": {
+                  "type": 7150,
+                  "optional": false
+                },
+                "holeId": {
+                  "type": 242,
+                  "optional": false
+                },
+                "value": {
+                  "type": 7151,
+                  "optional": false
+                },
+                "label": {
+                  "type": 242,
+                  "optional": true
+                }
+              }
+            }
+          },
+          {
+            "index": 7381,
+            "before": {
+              "kind": "object",
+              "fields": {
+                "holeId": {
+                  "type": 242,
+                  "optional": false
+                },
+                "kind": {
+                  "type": 7150,
+                  "optional": false
+                },
+                "value": {
+                  "type": 7382,
+                  "optional": false
+                },
+                "label": {
+                  "type": 242,
+                  "optional": true
+                }
+              }
+            },
+            "after": {
+              "kind": "object",
+              "fields": {
+                "kind": {
+                  "type": 7150,
+                  "optional": false
+                },
+                "holeId": {
+                  "type": 242,
+                  "optional": false
+                },
+                "value": {
+                  "type": 7382,
+                  "optional": false
+                },
+                "label": {
+                  "type": 242,
+                  "optional": true
+                }
+              }
+            }
+          }
+        ],
+        "semanticDeepEquality": true,
+        "limit": "Object field insertion ordering changed; this control does not claim unchanged encoded JSON byte order."
+      },
+      "qualification": "Generator succeeded10972nodes63refinements1725451bytes. Deep-value comparison passed; byte-order change is explicitly not a claim of identical encoded JSON bytes.",
+      "freshnessCheck": "Existing --check passed10972nodes63refinements1725451bytes after regeneration.",
+      "runtimeChecks": {
+        "command": "pnpm --filter @dnd/mcp exec vitest run src/play-session-continuation-codec.test.ts --maxWorkers=1 -t 'retains an unanswered Battle selection|rejects malformed canonical state'",
+        "lock": "existing shared broad lock",
+        "result": "1file passed;2selected tests passed,13skipped;16.90s total,399ms tests. Unpaired measurement, not a speedup claim."
+      }
+    },
+    "declarationManifest": {
+      "failure": "CI compiled419 public declarations at10388106bytes, same path ledger; old reviewed manifest was10387881bytes.",
+      "oldArtifact": "Independent --inspect of .audit/protocol-reminder-review/declarations matched old manifest exactly.",
+      "currentEmission": "A strict native compilation scoped to exactly four changed TS source roots completed under the same declaration options with a120s deadline. This is not a new full local graph qualification.",
+      "changedFiles": [
+        {
+          "path": "packages/shared/src/game-facts.d.ts",
+          "beforeBytes": 8291,
+          "afterBytes": 9938,
+          "beforeSha256": "073ea9e844f072d1abedb87e4ae1b8b476e50ec1e86ed7085ba8514bc8a64bb5",
+          "afterSha256": "f3ba87cb3e6d5dbe3c76c69a28417d77e9400108acc88bbaa98d5dfdbfa790b6"
+        },
+        {
+          "path": "packages/shared-algebras/src/action-economy-algebra.d.ts",
+          "beforeBytes": 10755,
+          "afterBytes": 10710,
+          "beforeSha256": "e0d829a886cc407dadb44b8c5c822a4b68b3dfc303c19b7692e7777249773ff0",
+          "afterSha256": "f6e2bf88b7d15021388516fc0e6ce03bbc05c8a55449a5677385f584dcd1c1e2"
+        },
+        {
+          "path": "packages/surface/src/surface/schema-base.d.ts",
+          "beforeBytes": 38791,
+          "afterBytes": 38666,
+          "beforeSha256": "e869f1fa9df600d6c953fd8f2c9b881b650ed8a2620117134c70ae99c81e9edf",
+          "afterSha256": "6882d6ae2d758b1f2cfdb6c2013d61830c91e58f262ad5c89d41a84488ac6307"
+        },
+        {
+          "path": "packages/surface/src/surface/schema-spell.d.ts",
+          "beforeBytes": 3073701,
+          "afterBytes": 3072449,
+          "beforeSha256": "b2e52584af3cd8fbfbc78ea0657f78a3e1a033d0589efc36a9e01231e99fd831",
+          "afterSha256": "0bf04c4ba5544adc76ddbc0f0ab34220e2e05a6982ab05344de47c1c1968fd94"
+        }
+      ],
+      "reconstruction": {
+        "oldArtifact": "Independently inspected old419-file tree matched old manifest.",
+        "substitution": "Replace only the four actual changed emitted declarations; all other415 old files remain.",
+        "ciByteIdentity": "Reconstructed419 files,10388106bytes, unchanged path ledger and content ledger61c407cf2de40486da48462e6240f791307da52355d9f6ca7972cd2a928ef8be exactly match the independently strictly emitted7fCI artifact.",
+        "review": "Read all four actual declaration diffs: Shared canonical schemas/types added, Surface public exports reference them, algebra type import uses Shared; net225bytes.",
+        "qualification": "Only after byte comparison and diff review, update the reviewed manifest. Existing public --inspect then passes.",
+        "limits": "No general compiler performance claim, no new full local typecheck and no claim that the earlier timed-out attempts passed."
+      }
+    }
+  },
+  "resourceInvestigation": {
+    "firstObservation": {
+      "reason": "Dedicated declaration diagnostic has exceeded15 minutes since lock acquired11:56:51UTC; inspect only its process subtree. This is not a successful verification.",
+      "processes": [
+        {
+          "pid": 2519744,
+          "ppid": 2519739,
+          "args": [
+            "bash",
+            "/tmp/dnd-instruction-audit-pr/scripts/with-resource-lock.sh",
+            "broad",
+            "pnpm",
+            "exec",
+            "tsx",
+            "scripts/raw-swarm/sdk-player/declaration-diagnostics-cli.ts",
+            "--out",
+            ".audit/instruction-audit-declarations-7f"
+          ],
+          "rss": "3364 kB",
+          "state": "S (sleeping)",
+          "stat": ["450", "1680", "1418", "5357"]
+        },
+        {
+          "pid": 2522724,
+          "ppid": 2519744,
+          "args": [
+            "/tmp/dnd-process-supervisor.WtygWa/process-supervisor",
+            "--owner-pid",
+            "2519744",
+            "--supervise-only",
+            "pnpm",
+            "exec",
+            "tsx",
+            "scripts/raw-swarm/sdk-player/declaration-diagnostics-cli.ts",
+            "--out",
+            ".audit/instruction-audit-declarations-7f"
+          ],
+          "rss": "1244 kB",
+          "state": "S (sleeping)",
+          "stat": ["46", "75", "0", "0"]
+        },
+        {
+          "pid": 2522727,
+          "ppid": 2522724,
+          "args": [
+            "node",
+            "/usr/local/share/npm-global/bin/pnpm",
+            "exec",
+            "tsx",
+            "scripts/raw-swarm/sdk-player/declaration-diagnostics-cli.ts",
+            "--out",
+            ".audit/instruction-audit-declarations-7f"
+          ],
+          "rss": "29536 kB",
+          "state": "S (sleeping)",
+          "stat": ["68", "28", "0", "0"]
+        },
+        {
+          "pid": 2522757,
+          "ppid": 2522727,
+          "args": [
+            "node",
+            "./node_modules/.bin/../tsx/dist/cli.mjs",
+            "scripts/raw-swarm/sdk-player/declaration-diagnostics-cli.ts",
+            "--out",
+            ".audit/instruction-audit-declarations-7f"
+          ],
+          "rss": "3616 kB",
+          "state": "S (sleeping)",
+          "stat": ["21", "5", "0", "0"]
+        },
+        {
+          "pid": 2522773,
+          "ppid": 2522757,
+          "args": [
+            "/home/node/.local/share/mise/installs/node/24.20.0/bin/node",
+            "--require",
+            "/tmp/dnd-instruction-audit-pr/node_modules/.pnpm/tsx@4.21.0/node_modules/tsx/dist/preflight.cjs",
+            "--import",
+            "file:///tmp/dnd-instruction-audit-pr/node_modules/.pnpm/tsx@4.21.0/node_modules/tsx/dist/loader.mjs",
+            "scripts/raw-swarm/sdk-player/declaration-diagnostics-cli.ts",
+            "--out",
+            ".audit/instruction-audit-declarations-7f"
+          ],
+          "rss": "130384 kB",
+          "state": "S (sleeping)",
+          "stat": ["605", "180", "248", "75"]
+        },
+        {
+          "pid": 2523446,
+          "ppid": 2522773,
+          "args": [
+            "/tmp/dnd-instruction-audit-pr/node_modules/.pnpm/@typescript+typescript-linux-arm64@7.0.2/node_modules/@typescript/typescript-linux-arm64/lib/tsc",
+            "--singleThreaded",
+            "-p",
+            "/tmp/dnd-instruction-audit-pr/scripts/raw-swarm/sdk-player/declarations.tsconfig.json",
+            "--outDir",
+            "/tmp/dnd-declaration-cache/8da6901a529c81f5f1caa79479686cddbec78517116d927d08085c2766aa3fc3/stage-va0FhC/declarations",
+            "--pretty",
+            "false"
+          ],
+          "rss": "8497684 kB",
+          "state": "S (sleeping)",
+          "stat": ["265430", "12330", "0", "0"]
+        }
+      ],
+      "loadavg": "88.51 77.70 51.38 74/4825 2569599",
+      "memory": [
+        "MemTotal:       61677504 kB",
+        "MemAvailable:   23156364 kB",
+        "SwapTotal:      62726072 kB",
+        "SwapFree:       42014396 kB"
+      ],
+      "memory.current": "12862242816",
+      "memory.max": "max",
+      "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+    },
+    "controlledStop": {
+      "command": "pnpm declarations:diagnose --out .audit/instruction-audit-declarations-7f",
+      "handleExit": 137,
+      "elapsedMilliseconds": 1139581,
+      "termination": "Parent sent TERM to confirmed compiler2523446 after15min; then TERM to own lock wrapper2519744 because job did not finish. Managed supervisor returned137. This is controlled cancellation, not successful verification or proof of OOM.",
+      "knownChildPids": [2519744, 2522724, 2522727, 2522757, 2522773, 2523446],
+      "survivors": [],
+      "loadavg": "28.02 55.12 47.64 38/4709 2581482",
+      "memory": [
+        "MemTotal:       61677504 kB",
+        "MemAvailable:   32389128 kB",
+        "SwapTotal:      62726072 kB",
+        "SwapFree:       42515684 kB"
+      ],
+      "memory.current": "3274358784",
+      "memory.max": "max",
+      "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+    },
+    "interpretation": "Local default6GiB differed from successful CI8GiB. RSS8.5GB and high CPU/load suggest pressure but do not prove GC thrashing or an OOM. Controlled cancellation is not a completed verification.",
+    "nextAttempt": "GOMEMLIMIT=8GiB GOGC=75 timeout TERM600s/KILL30s; fresh output path; existing public lock, no parallel heavy verification. No unchanged retry.",
+    "boundedRetry": {
+      "command": "GOMEMLIMIT=8GiB GOGC=75 timeout --signal=TERM --kill-after=30s600s pnpm declarations:diagnose --out .audit/instruction-audit-declarations-7f-8g",
+      "exit": 124,
+      "result": "Timed out; no declaration qualification or manifest refresh. No further unchanged local emission retry.",
+      "survivors": [],
+      "loadavg": "41.80 33.27 36.72 48/4665 2628693",
+      "memory": [
+        "MemTotal:       61677504 kB",
+        "MemAvailable:   31971964 kB",
+        "SwapTotal:      62726072 kB",
+        "SwapFree:       42404500 kB"
+      ],
+      "memory.current": "3355062272",
+      "memory.max": "max",
+      "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+    },
+    "conclusion": "Both full local emission attempts failed to qualify. Matching CI memory settings did not make the600s attempt complete; no proven OOM or demonstrated final speedup. No further whole-graph local emission retry."
+  },
+  "limits": [
+    "Existing failure-detection gates are retained; no new mandatory stage.",
+    "Final combined cost, stable task-wide qualification and full instruction audit remain open."
+  ],
+  "review": {
+    "raw": "No game-rule semantics or source text changed.",
+    "domain": "Canonical Shared facts remain distinct from authored Surface records and runtime state; no support or identity state added.",
+    "architecture": "Remove stale import-policy exceptions; regenerate existing canonical descriptor and review emitted public contract bytes. No adapter, duplicate schema or extra stage.",
+    "quality": "Existing independent freshness, import-ownership and content-ledger checks detected the omissions and remain active. Four scoped strict emissions plus exact CI artifact hash establish the reviewed declaration delta; no full local compilation claim.",
+    "remaining": "New-head CI typecheck, packed distribution gate and final task-wide qualification remain OPEN."
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "path": "docs/tooling/ralph/README.md",
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "bytes": 1616,
+  "sha256": "f6a2cccff50db1f7144aa3c85751f7ee6aa9abb1ebcce011f47127da31a9f5d8",
+  "status": "Source pass complete. Archived subject; shared lock implementation and compatibility alias tests retained.",
+  "claims": [
+    {
+      "sourceLines": [1, 9],
+      "sourceSha256": "547bbf4d9e115a37a35752a5370f02370421c433c5ba3f948b2a7532028e1e1a",
+      "classification": "restates-code-or-types",
+      "concept": "Retired local harness and archival state",
+      "owner": "Git history; tracked ownership search; .gitignore ignores local history",
+      "disposition": "delete obsolete navigation/code description"
+    },
+    {
+      "sourceLines": [11, 14],
+      "sourceSha256": "e9cf69ce50ddc766df509fb09969521d718b7a0a477eb0622366068b2645f916",
+      "classification": "irreducible-judgment",
+      "concept": "External successor and architecture scope",
+      "owner": "Retired navigation; no claim to audit external repository",
+      "disposition": "delete under both preregistered C bundle decisions; no per-file effect inferred"
+    },
+    {
+      "sourceLines": [16, 21],
+      "sourceSha256": "d4fdaf5c39d3fa7356ef034215f4ab9c42648f166ca60f3cec4cd78449aad4a0",
+      "classification": "irreducible-judgment",
+      "concept": "Navigation to preserved evidence and reopening workflow",
+      "owner": "Existing plans remain; no authority or acceptance gate removed",
+      "disposition": "delete under both preregistered C bundle decisions; no per-file effect inferred"
+    },
+    {
+      "sourceLines": [23, 28],
+      "sourceSha256": "ece7bdbd677d55fa7b37746d38bf9c80717d90e33e054f5ebe01f896a0cad975",
+      "classification": "restates-code-or-types",
+      "concept": "Current lock plus three compatibility aliases",
+      "owner": "scripts/with-resource-lock.sh; scripts/resource-lock-self-test.sh",
+      "disposition": "delete obsolete navigation/code description"
+    }
+  ],
+  "evidence": {
+    "boundedTrackedSearch": "git grep -n -E \\.ralph(rc|/)|scripts/ralph|ralph: excluding this archive, audit reports and lockfile",
+    "matches": "Only .gitignore entries for .ralph/ and .ralphrc; not a universal dynamic-reader proof.",
+    "lockOwner": "scripts/with-resource-lock.sh:73-75",
+    "lockTests": "Existing fixed acquisition order and cumulative alias acquisition deadline controls; same unchanged owner as passing resource self-test reported in nested-lock-probe.json."
+  },
+  "limitations": "Historical issue and external successor contents are not independently verified. Their navigation is removed rather than promoted into an executable guarantee. Private ignored history is untouched."
+}

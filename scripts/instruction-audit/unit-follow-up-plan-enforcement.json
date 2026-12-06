@@ -1,0 +1,144 @@
+{
+  "candidateBefore": "7f84a792234349eae297c5c1da28fa265bdf29e2",
+  "status": "SCOPED qualification; overall audit INCOMPLETE",
+  "failure": {
+    "actualRows": 80,
+    "oldCondition": "nextAction.startsWith(\"Promote \")",
+    "control": {
+      "fixture": "80 progression follow-ups with convincing English and invented task references",
+      "beforeIssueCount": 0,
+      "afterIssueCount": 80
+    }
+  },
+  "mechanism": {
+    "authority": "plans/unit-profile-coverage/unit-claims.jsonl",
+    "projection": "followUpPlan: unassigned | claim-tasks(taskIds)",
+    "join": "SRD collection plus candidate Unit identity; exact projected task ID list",
+    "unassignedIsNotSuccess": "Follow-up-required disposition remains unchanged; no task or game feature delivered.",
+    "display": "Only progression nextAction generic prose is shortened. Specific level-3/4 mechanic obligations and independent owner-evidence checks remain."
+  },
+  "migration": {
+    "mode": "Explicit separate canonical JSON write, followed by existing --write projection generator. No compatibility reader or migration on load.",
+    "rows": 80,
+    "allRemainUnassigned": true
+  },
+  "controls": {
+    "oldForgedPlanIssues": 0,
+    "newForgedPlanIssues": 80,
+    "focusedSelfTest": "passed; integrated into existing unit-profile self-test",
+    "canonicalValidation": "passed with all80 explicit unassigned plans",
+    "staleOutput": "Ordinary generator rejected unmigrated stored JSON; regenerated check passed498 Units302 profiles before display shortening.",
+    "finalGeneratedCheck": "Read-only node scripts/unit-profile-coverage-check.cjs through shared broad lock passed498 Units302 profiles after explicit regeneration.",
+    "lint": "final display edit passed focused ESLint",
+    "generatorWrite": "passed498 Units302 profiles; changed JSON values limited to followUpPlan/nextAction/nextActions",
+    "focusedLint": "pnpm exec eslint: four changed script files passed",
+    "ledger": "node --test scripts/instruction-audit/migration-ledger.test.mjs passed",
+    "markdown": "pnpm check:markdown-links passed145 tracked Markdown files"
+  },
+  "cost": {
+    "newStage": false,
+    "newDependency": false,
+    "work": "One claim Map and exact small projection comparison per inventory row; fixture assertions use no external processes or filesystem tree scans.",
+    "measurement": "No speedup/regression claim from unpaired runs. Final stable combined paired cost remains OPEN."
+  },
+  "review": {
+    "raw": "No game-rule mechanics changed; existing claims remain authority.",
+    "domain": "Surface/authored Unit/runtime-support facts and support dispositions unchanged.",
+    "architecture": "Derive task references from existing canonical claims; no second task registry.",
+    "quality": "One projection function reused by builder and validator; independent forged whole-report control exercises authority join.",
+    "residual": "Other narrative ownership and acceptance fields, product-skill qualification, corpus claims and final task-wide convergence remain OPEN."
+  },
+  "generatedDataDiff": [
+    {
+      "path": "plans/unit-profile-coverage/level1-11-mining-audit.json",
+      "beforeBytes": 2810314,
+      "afterBytes": 2809084,
+      "changedValues": 5,
+      "otherFieldChanges": []
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-12-mining-audit.json",
+      "beforeBytes": 2859676,
+      "afterBytes": 2855986,
+      "changedValues": 15,
+      "otherFieldChanges": []
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-13-mining-audit.json",
+      "beforeBytes": 3079326,
+      "afterBytes": 3074406,
+      "changedValues": 20,
+      "otherFieldChanges": []
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-14-mining-audit.json",
+      "beforeBytes": 3125338,
+      "afterBytes": 3117466,
+      "changedValues": 32,
+      "otherFieldChanges": []
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-15-mining-audit.json",
+      "beforeBytes": 3288519,
+      "afterBytes": 3278925,
+      "changedValues": 39,
+      "otherFieldChanges": []
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-16-mining-audit.json",
+      "beforeBytes": 3337829,
+      "afterBytes": 3325283,
+      "changedValues": 51,
+      "otherFieldChanges": []
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-17-mining-audit.json",
+      "beforeBytes": 3511805,
+      "afterBytes": 3497783,
+      "changedValues": 57,
+      "otherFieldChanges": []
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-18-mining-audit.json",
+      "beforeBytes": 3559574,
+      "afterBytes": 3543338,
+      "changedValues": 66,
+      "otherFieldChanges": []
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-19-mining-audit.json",
+      "beforeBytes": 3624793,
+      "afterBytes": 3607081,
+      "changedValues": 72,
+      "otherFieldChanges": []
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-20-mining-audit.json",
+      "beforeBytes": 3675615,
+      "afterBytes": 3655935,
+      "changedValues": 80,
+      "otherFieldChanges": []
+    },
+    {
+      "path": "plans/unit-profile-coverage/srd-unit-inventory.json",
+      "beforeBytes": 3710125,
+      "afterBytes": 3695405,
+      "changedValues": 160,
+      "otherFieldChanges": []
+    }
+  ],
+  "supportedUseTrace": {
+    "advice": "Fresh advice-only Astra38 asked whether an unassigned row could enter supported/completed state. Parent traced the consumer once.",
+    "producer": "srd-unit-inventory.cjs:finalDisposition checks missing authored record or non-installed catalog plus evidence-required classification before selecting the three follow-up dispositions.",
+    "acceptance": "battleReadinessStatus requires independent supported-profile/owner evidence or explicit no-battle-effect closure; nextAction and followUpPlan are not acceptance inputs.",
+    "currentRows": {
+      "count": 80,
+      "finalDisposition": "class-progression-follow-up-required",
+      "unitProfileDisposition": "absent in all80",
+      "battleReadinessStatus": "owner-evidence-required in all80",
+      "accepted": 0
+    },
+    "dataDiff": "All other JSON fields, including support facts, readiness and dispositions, unchanged across all11 generated JSON reports.",
+    "limit": "Assignment reporting correction only; does not satisfy a precise implementation-plan obligation or deliver any pending mechanics."
+  }
+}

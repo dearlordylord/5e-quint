@@ -1,0 +1,63 @@
+{
+  "checkedBaseRevision": "366087c22eafd1049f3092b9e88693cb4a7e90a4",
+  "source": {
+    "path": "packages/mcp/src/saved-session-authorization/README.md",
+    "originalLines": [63, 64]
+  },
+  "requirement": "The public Node server must not open Play Session and authorization storage using the same SQLite database identity.",
+  "mechanism": [
+    "packages/mcp/src/public-configuration.ts:PublicMcpConfigurationSchema",
+    "packages/mcp/src/public-index.ts:configuration"
+  ],
+  "behavior": "The unchanged field schema gains a correlated filesystem identity filter, evaluated before opening either service. Existing real paths compare canonical names and device/inode; missing paths resolve existing ancestors and dangling symlink targets. Unreadable/unresolvable identities reject configuration.",
+  "checks": {
+    "command": ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm --filter @dnd/mcp exec vitest run src/public-configuration.test.ts --maxWorkers=1",
+    "result": "7 passed,exit0; includes missing/existing symlink-parent-traversal regression. After moving configuration constants out of telemetry dependency: Vitest414ms, unpaired diagnostic.",
+    "controls": [
+      "Distinct existing files and missing nested paths accepted",
+      "Exact/relative/literal-dot-segment aliases rejected",
+      "Existing symlink and hard-link aliases rejected",
+      "Symlinked ancestor aliases rejected before database creation",
+      "Relative dangling symlink to the same missing file rejected",
+      "Cyclic/unresolved identity rejected",
+      "Symlink/../ aliases rejected for both missing and existing database; native realpath preserves filesystem traversal order"
+    ],
+    "focusedLint": "Final four changed TypeScript files pass focused ESLint; full compile/integration qualification remains open."
+  },
+  "actualFailureAndRepair": "The first helper accepted a dangling symlink to the same missing database. A focused test failed before following the link target; the corrected helper passes that case and the full six-case file. A seventh case then exposed lexical dot-segment normalization before filesystem traversal. Removing explicit path.resolve was insufficient because Node realpathSync also normalized that spelling; a local native-vs-JS reproduction confirmed the difference. realpathSync.native plus preserved link-target spelling passes all seven cases.",
+  "negativeControl": {
+    "mutation": "Remove only the root configuration distinct-database filter; preserve all original field constraints.",
+    "exitCode": 1,
+    "result": "6 rejection cases fail; distinct-path positive case passes.",
+    "elapsedSeconds": 1.3993297510314733,
+    "sourceSha256": {
+      "packages/mcp/src/public-configuration.ts": "0f981ba4849077acb98674bb620e858e8252f845ae13656dc7576a827074202a",
+      "packages/mcp/src/public-configuration.test.ts": "d16b7d7c97d47e5708496ba322cac63aa7834f8903285ce63de4db069896e9f4"
+    },
+    "limits": "Isolated source/test copies; no production mutation. Wall duration is unpaired diagnostic, not performance measurement."
+  },
+  "fieldParity": "Exact extracted schema-text comparison against checkedBaseRevision succeeds: every pre-existing configuration field/constraint is identical before the added root filter.",
+  "ordinaryGate": "Existing package production-test/coverage discovery; seven cases, no new CI stage/dependency. Final paired incremental cost unmeasured.",
+  "scopeLimits": [
+    "Filesystem identity at startup, not prevention of external filesystem mutation between validation and use.",
+    "Pure schema/real filesystem tests, not a full public process launch or live deployment witness."
+  ],
+  "proseDisposition": "Remove the now-enforced storage separation sentence; secret lifecycle and optional recovery/deletion conditions remain open.",
+  "candidateSourceSha256": {
+    "packages/mcp/src/public-configuration.ts": "0f981ba4849077acb98674bb620e858e8252f845ae13656dc7576a827074202a",
+    "packages/mcp/src/public-configuration.test.ts": "d16b7d7c97d47e5708496ba322cac63aa7834f8903285ce63de4db069896e9f4",
+    "packages/mcp/src/public-index.ts": "475852c9a9235624dd893d0f435637462ec1afa7939aef19ad3f3af9206376b1",
+    "packages/mcp/src/public-service-operations.ts": "132c456b4219de8bc0ced252d74685ab8a9919a5e25a982a9b7f181c8ac6acfd"
+  },
+  "parentReview": {
+    "round1": "Found real dangling-symlink bypass; added failing case, followed target and reran all six cases.",
+    "round2": "Replaced pre-normalized dot-path fixture with a literal dot-segment path and absolute dangling-link fixture with a relative target; all six cases pass.",
+    "scope": "Configuration ownership/type narrowing, early failure and existing field preservation reviewed. No game rule or Surface/Unit semantics changed. Dynamic filesystem mutation remains outside snapshot guarantee.",
+    "round3": "Symlink/../ regression failed against initial helper and first attempted repair; native canonical resolution passes missing/existing aliases. Configuration constants moved to their canonical schema owner; telemetry reexports the same names without a dependency back-edge."
+  },
+  "costDiagnostic": {
+    "before": "7 cases,30.82s with telemetry import path, six original cases and repaired traversal case passed",
+    "after": "same7 cases,414ms with lightweight configuration owner",
+    "limits": "Unpaired observations under uncontrolled shared-host contention; not a quantified speedup. No additional measured CI/whole-package cost claim."
+  }
+}

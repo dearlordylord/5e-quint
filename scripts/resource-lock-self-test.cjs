@@ -44,6 +44,49 @@ const resourceLockEnvironmentKeys = [
 ];
 const childDiagnostics = new WeakMap();
 
+function assertNestedLocksAreRejected(root, temporaryRoot) {
+  const cleanEnvironment = Object.fromEntries(
+    Object.entries(process.env).filter(
+      ([key]) => !resourceLockEnvironmentKeys.includes(key),
+    ),
+  );
+  for (const outer of ["broad", "mbt"]) {
+    for (const inner of ["broad", "mbt"]) {
+      const marker = path.join(
+        temporaryRoot,
+        `nested-${outer}-${inner}.called`,
+      );
+      const wrapper =
+        inner === "broad" ? "with-broad-workspace-lock.sh" : "with-mbt-lock.sh";
+      const result = spawnSync(
+        path.join(root, "scripts", wrapper),
+        [
+          process.execPath,
+          "-e",
+          'require("node:fs").writeFileSync(process.argv[1], "called")',
+          marker,
+        ],
+        {
+          cwd: root,
+          encoding: "utf8",
+          env: { ...cleanEnvironment, DND_RESOURCE_LOCK_KIND: outer },
+        },
+      );
+      assert.equal(
+        result.status,
+        70,
+        `${inner} rejects nesting inside ${outer}`,
+      );
+      assert.match(result.stderr, /refusing nested resource lock inside/);
+      assert.equal(
+        existsSync(marker),
+        false,
+        "a nested lock never launches its payload",
+      );
+    }
+  }
+}
+
 function run(command, args, cwd) {
   const result = spawnSync(command, args, { cwd, encoding: "utf8" });
   assert.equal(
@@ -389,6 +432,8 @@ async function runSelfTest() {
         linked,
       ),
     );
+
+    assertNestedLocksAreRejected(root, temporaryRoot);
 
     for (const variable of resourceLockEnvironmentKeys.filter((key) =>
       key.startsWith("DND_VERIFICATION_"),

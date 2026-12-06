@@ -4,12 +4,10 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-haste-positive
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.HASTE_POSITIVE_EFFECTS
 import { Match, Result, Schema } from "effect";
-import type {
-  ActionRestriction,
-  ActionRestrictionAllowedAction,
-} from "@dnd/surface/surface/types";
 import {
   STANDARD_ACTION_KINDS,
+  type ActionRestriction,
+  type ActionRestrictionAllowedAction,
   type StandardActionKind,
 } from "@dnd/shared/game-facts";
 import type {

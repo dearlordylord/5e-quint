@@ -51,7 +51,7 @@ is not required for every Unit.
 The source artifacts for implementation detail are:
 
 - [Unit profile coverage](../plans/unit-profile-coverage/README.md)
-- [Generated Unit report](../plans/unit-profile-coverage/UNIT_REPORT.md)
+- [Generated Unit report](../plans/unit-profile-coverage/unit-matrix.json)
 - [Coverage matrix plan](../plans/UNIT_PROFILE_COVERAGE_MATRIX_PLAN.md)
 
 The durable coverage lane spans these ownership layers, but the work can move
@@ -175,7 +175,7 @@ and runtime projection remain separate throughout the flow.
 
 Historical matrix status after QMBT66. This section is retained for PRD
 provenance; current generated counts live in
-`plans/unit-profile-coverage/UNIT_REPORT.md`.
+`plans/unit-profile-coverage/unit-matrix.json`.
 
 - 59 authored Units classified in the installed coverage collections.
 - 25 stable executable profiles.

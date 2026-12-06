@@ -719,30 +719,6 @@ export const composeScenarioCharacters: ScenarioCharacters = () => ({
       expect(capabilityContext).not.toContain("README.md");
       expect(existsSync(join(destination, "FILL_TYPES.json"))).toBe(false);
       expect(existsSync(join(destination, "PUBLIC_SDK.md"))).toBe(false);
-      expect(readFileSync(join(destination, "PLAYER.md"), "utf8")).toContain(
-        'kind: "objectTargetChoice" as const',
-      );
-      expect(readFileSync(join(destination, "PLAYER.md"), "utf8")).toContain(
-        "For a repeated-damage allocation",
-      );
-      expect(readFileSync(join(destination, "PLAYER.md"), "utf8")).toContain(
-        "`allocations[i].count` die results",
-      );
-      expect(readFileSync(join(destination, "PLAYER.md"), "utf8")).toContain(
-        "those results belong only to allocation",
-      );
-      expect(readFileSync(join(destination, "PLAYER.md"), "utf8")).toContain(
-        "does not persist the answer prefix",
-      );
-      expect(readFileSync(join(destination, "PLAYER.md"), "utf8")).toContain(
-        "session: first.session",
-      );
-      expect(readFileSync(join(destination, "PLAYER.md"), "utf8")).toContain(
-        "fills: [...acceptedFills, nextFill]",
-      );
-      expect(readFileSync(join(destination, "PLAYER.md"), "utf8")).toContain(
-        "route entries use the tactical cell coordinates",
-      );
       expect(
         filesBelow(destination).some((path) => path.endsWith("supervisor.mjs")),
       ).toBe(false);
@@ -760,17 +736,6 @@ export const composeScenarioCharacters: ScenarioCharacters = () => ({
       expect(
         existsSync(join(trustedDestination, "FRONTIER_FILL_TYPES.md")),
       ).toBe(false);
-      const initialAttempt = readFileSync(
-        join(destination, "attempt.ts"),
-        "utf8",
-      );
-      expect(initialAttempt).toContain(
-        '// Start surfaced movement with resolveScenarioMovement({ kind: "route", session, subject, route, speedKind, fills }); there is no movement field.',
-      );
-      expect(initialAttempt).toContain(
-        "// Every continue and playerConcluded outcome must include a tacticalNote string; playerConcluded also requires a nonempty conclusion.",
-      );
-
       writeFileSync(
         join(destination, "attempt.ts"),
         `import type { PlayerContinuation } from "@dnd/player-sdk";

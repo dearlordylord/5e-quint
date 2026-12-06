@@ -1,0 +1,272 @@
+{
+  "scope": "Same f79694ce7 source, native dependency installation, sequential alternating self-test commands; excludes pnpm startup, workspace eslint traversal and full milestone. Before retains the existing explicit-call-results suite only. After includes all 49 eslint-rule tests. Added instruction suite runs 44 tests; private manifest suite 2.",
+  "samples": [
+    {
+      "condition": "before-eslint-self-tests",
+      "replicate": 1,
+      "seconds": 10.469570363173261,
+      "exitCode": 0,
+      "command": [
+        "node",
+        "--test",
+        "scripts/eslint-rules/explicit-call-results.test.mjs"
+      ]
+    },
+    {
+      "condition": "after-eslint-self-tests",
+      "replicate": 1,
+      "seconds": 10.703775653848425,
+      "exitCode": 0,
+      "command": [
+        "node",
+        "--test",
+        "scripts/eslint-rules/conditional-assignment.test.mjs",
+        "scripts/eslint-rules/explicit-call-results.test.mjs",
+        "scripts/eslint-rules/workspace-scope.test.mjs"
+      ]
+    },
+    {
+      "condition": "added-instruction-self-tests",
+      "replicate": 1,
+      "seconds": 0.8545857770368457,
+      "exitCode": 0,
+      "command": [
+        "node",
+        "--test",
+        "scripts/instruction-audit/creation-planner-probes.test.mjs",
+        "scripts/instruction-audit/inventory.test.mjs",
+        "scripts/instruction-audit/probes.test.mjs",
+        "scripts/srd521/passage.test.mjs"
+      ]
+    },
+    {
+      "condition": "added-private-manifest-self-tests",
+      "replicate": 1,
+      "seconds": 0.06783659593202174,
+      "exitCode": 0,
+      "command": [
+        "node",
+        "--test",
+        "scripts/workspace-private-manifests.test.mjs"
+      ]
+    },
+    {
+      "condition": "added-private-manifest-self-tests",
+      "replicate": 2,
+      "seconds": 0.07424242305569351,
+      "exitCode": 0,
+      "command": [
+        "node",
+        "--test",
+        "scripts/workspace-private-manifests.test.mjs"
+      ]
+    },
+    {
+      "condition": "added-instruction-self-tests",
+      "replicate": 2,
+      "seconds": 0.792479621944949,
+      "exitCode": 0,
+      "command": [
+        "node",
+        "--test",
+        "scripts/instruction-audit/creation-planner-probes.test.mjs",
+        "scripts/instruction-audit/inventory.test.mjs",
+        "scripts/instruction-audit/probes.test.mjs",
+        "scripts/srd521/passage.test.mjs"
+      ]
+    },
+    {
+      "condition": "after-eslint-self-tests",
+      "replicate": 2,
+      "seconds": 17.287476932862774,
+      "exitCode": 0,
+      "command": [
+        "node",
+        "--test",
+        "scripts/eslint-rules/conditional-assignment.test.mjs",
+        "scripts/eslint-rules/explicit-call-results.test.mjs",
+        "scripts/eslint-rules/workspace-scope.test.mjs"
+      ]
+    },
+    {
+      "condition": "before-eslint-self-tests",
+      "replicate": 2,
+      "seconds": 12.111859916942194,
+      "exitCode": 0,
+      "command": [
+        "node",
+        "--test",
+        "scripts/eslint-rules/explicit-call-results.test.mjs"
+      ]
+    },
+    {
+      "condition": "before-eslint-self-tests",
+      "replicate": 3,
+      "seconds": 11.617342924000695,
+      "exitCode": 0,
+      "command": [
+        "node",
+        "--test",
+        "scripts/eslint-rules/explicit-call-results.test.mjs"
+      ]
+    },
+    {
+      "condition": "after-eslint-self-tests",
+      "replicate": 3,
+      "seconds": 10.834589900216088,
+      "exitCode": 0,
+      "command": [
+        "node",
+        "--test",
+        "scripts/eslint-rules/conditional-assignment.test.mjs",
+        "scripts/eslint-rules/explicit-call-results.test.mjs",
+        "scripts/eslint-rules/workspace-scope.test.mjs"
+      ]
+    },
+    {
+      "condition": "added-instruction-self-tests",
+      "replicate": 3,
+      "seconds": 0.8338291409891099,
+      "exitCode": 0,
+      "command": [
+        "node",
+        "--test",
+        "scripts/instruction-audit/creation-planner-probes.test.mjs",
+        "scripts/instruction-audit/inventory.test.mjs",
+        "scripts/instruction-audit/probes.test.mjs",
+        "scripts/srd521/passage.test.mjs"
+      ]
+    },
+    {
+      "condition": "added-private-manifest-self-tests",
+      "replicate": 3,
+      "seconds": 0.07518469099886715,
+      "exitCode": 0,
+      "command": [
+        "node",
+        "--test",
+        "scripts/workspace-private-manifests.test.mjs"
+      ]
+    },
+    {
+      "condition": "added-private-manifest-self-tests",
+      "replicate": 4,
+      "seconds": 0.08971396111883223,
+      "exitCode": 0,
+      "command": [
+        "node",
+        "--test",
+        "scripts/workspace-private-manifests.test.mjs"
+      ]
+    },
+    {
+      "condition": "added-instruction-self-tests",
+      "replicate": 4,
+      "seconds": 0.752643879968673,
+      "exitCode": 0,
+      "command": [
+        "node",
+        "--test",
+        "scripts/instruction-audit/creation-planner-probes.test.mjs",
+        "scripts/instruction-audit/inventory.test.mjs",
+        "scripts/instruction-audit/probes.test.mjs",
+        "scripts/srd521/passage.test.mjs"
+      ]
+    },
+    {
+      "condition": "after-eslint-self-tests",
+      "replicate": 4,
+      "seconds": 9.194187958957627,
+      "exitCode": 0,
+      "command": [
+        "node",
+        "--test",
+        "scripts/eslint-rules/conditional-assignment.test.mjs",
+        "scripts/eslint-rules/explicit-call-results.test.mjs",
+        "scripts/eslint-rules/workspace-scope.test.mjs"
+      ]
+    },
+    {
+      "condition": "before-eslint-self-tests",
+      "replicate": 4,
+      "seconds": 12.27826822292991,
+      "exitCode": 0,
+      "command": [
+        "node",
+        "--test",
+        "scripts/eslint-rules/explicit-call-results.test.mjs"
+      ]
+    },
+    {
+      "condition": "before-eslint-self-tests",
+      "replicate": 5,
+      "seconds": 10.384843240026385,
+      "exitCode": 0,
+      "command": [
+        "node",
+        "--test",
+        "scripts/eslint-rules/explicit-call-results.test.mjs"
+      ]
+    },
+    {
+      "condition": "after-eslint-self-tests",
+      "replicate": 5,
+      "seconds": 14.395556343952194,
+      "exitCode": 0,
+      "command": [
+        "node",
+        "--test",
+        "scripts/eslint-rules/conditional-assignment.test.mjs",
+        "scripts/eslint-rules/explicit-call-results.test.mjs",
+        "scripts/eslint-rules/workspace-scope.test.mjs"
+      ]
+    },
+    {
+      "condition": "added-instruction-self-tests",
+      "replicate": 5,
+      "seconds": 0.95622239401564,
+      "exitCode": 0,
+      "command": [
+        "node",
+        "--test",
+        "scripts/instruction-audit/creation-planner-probes.test.mjs",
+        "scripts/instruction-audit/inventory.test.mjs",
+        "scripts/instruction-audit/probes.test.mjs",
+        "scripts/srd521/passage.test.mjs"
+      ]
+    },
+    {
+      "condition": "added-private-manifest-self-tests",
+      "replicate": 5,
+      "seconds": 0.06663754093460739,
+      "exitCode": 0,
+      "command": [
+        "node",
+        "--test",
+        "scripts/workspace-private-manifests.test.mjs"
+      ]
+    }
+  ],
+  "summary": {
+    "before-eslint-self-tests": {
+      "medianSeconds": 11.617342924000695,
+      "minSeconds": 10.384843240026385,
+      "maxSeconds": 12.27826822292991
+    },
+    "after-eslint-self-tests": {
+      "medianSeconds": 10.834589900216088,
+      "minSeconds": 9.194187958957627,
+      "maxSeconds": 17.287476932862774
+    },
+    "added-instruction-self-tests": {
+      "medianSeconds": 0.8338291409891099,
+      "minSeconds": 0.752643879968673,
+      "maxSeconds": 0.95622239401564
+    },
+    "added-private-manifest-self-tests": {
+      "medianSeconds": 0.07424242305569351,
+      "minSeconds": 0.06663754093460739,
+      "maxSeconds": 0.08971396111883223
+    }
+  }
+}

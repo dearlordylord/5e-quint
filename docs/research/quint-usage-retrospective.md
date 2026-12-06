@@ -26,7 +26,7 @@ cleanup rules, focused selectors, and a default of one trace in the battle
 driver kit. The current architecture therefore gives strong local semantic and
 parity evidence, but deliberately does not exhaustively verify whole-battle
 composition. The repository says this explicitly in
-[`ADR-0001`](../../docs/adr/0001-forest-of-qnt-slices.md#L31-L53).
+[`ADR-0001`](https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/docs/adr/0001-forest-of-qnt-slices.md#L31-L53).
 
 The most important blind spot for the call is directionality. The project
 mostly uses **Quint-generated actions/picks → TypeScript replay → state
@@ -42,7 +42,7 @@ different from generating expected Quint values from TypeScript results.
 
 There is also a live contradiction in this repository. Architecture says,
 “Never generate Quint assertions from TypeScript results”
-([`ARCHITECTURE.md`](../../ARCHITECTURE.md#L477-L495)), and commit
+([`ARCHITECTURE.md`](https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/ARCHITECTURE.md#L477-L495)), and commit
 [`7059aef3`](https://github.com/dearlordylord/5e-quint/commit/7059aef3c11d2d114da34ddd1e7432a2a1a6a2c5)
 removed that pattern from battle. Character creation still does it: a test feeds
 TypeScript results into `renderQuintParityModule`
@@ -184,7 +184,7 @@ then decomposed into focused behavioral slices. ADR-0001, added in
 [`fb4bf3bc`](https://github.com/dearlordylord/5e-quint/commit/fb4bf3bcdf74f1358c3ad1fb5910d7a5a0905ae4),
 rejected a whole-battle top and cross-language harness coupling. Each language
 target instead owns its own harness against the shared Quint source
-([ADR](../../docs/adr/0001-forest-of-qnt-slices.md#L1-L53)).
+([ADR](https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/docs/adr/0001-forest-of-qnt-slices.md#L1-L53)).
 
 The empirical reason became sharper on May 29. An unused import raised a 0.6
 second spec to 85 seconds; a barrel-importing driver took 87.5 seconds against
@@ -195,7 +195,7 @@ case from 87.5 to 18.4 seconds
 The ADR records the resulting conclusion: per-trace transitive import-closure
 instantiation, more than branch count or step depth, was the dominant observed
 cost
-([ADR evidence and rules](../../docs/adr/0001-forest-of-qnt-slices.md#L55-L65)).
+([ADR evidence and rules](https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/docs/adr/0001-forest-of-qnt-slices.md#L55-L65)).
 
 That led to an enforced ≤8-file MBT import-closure budget, pure type leaves, and
 a preference for literal projection witnesses over computed-oracle drivers.
@@ -208,19 +208,19 @@ artifacts in `bfb5a6d99`.
 
 The current shape separates reusable `rule-core` mechanics, package-local
 integration slices/bridges, proof modules, and focused `*.mbt.qnt` witnesses
-([architecture](../../ARCHITECTURE.md#L100-L143)). A typed witness protocol
+([architecture](https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/ARCHITECTURE.md#L100-L143)). A typed witness protocol
 distinguishes init, holes, resolved, and invalid outcomes; `nondet` picks are for
 sampled inputs while separate actions represent procedure paths
-([ADR addendum](../../docs/adr/0001-forest-of-qnt-slices.md#L67-L78)).
+([ADR addendum](https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/docs/adr/0001-forest-of-qnt-slices.md#L67-L78)).
 
 Coverage became an explicit join among semantic obligations, QNT owners, TS
 owners, parity witnesses, supported profiles, and exhaustive TS command
 dispatch. This is valuable governance, but “exhaustive” applies to the
 obligation inventory and dispatch, not all composed reachable states
-([ADR](../../docs/adr/0001-forest-of-qnt-slices.md#L31-L37)). The long-term goal
+([ADR](https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/docs/adr/0001-forest-of-qnt-slices.md#L31-L37)). The long-term goal
 is portable semantic cores/generator input, but generator readiness is tracked
 separately from parity
-([architecture](../../ARCHITECTURE.md#L129-L143)).
+([architecture](https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/ARCHITECTURE.md#L129-L143)).
 
 At the snapshot, reproducible counts are:
 
@@ -252,13 +252,13 @@ Important current operating facts:
   ([driver kit](../../packages/battle-runtime/src/battle-runtime-mbt-driver-kit.test-support.ts#L187-L202)).
 - `MBT_TRACES` controls generated walks, while `MBT_MAX_SAMPLES` is an
   invariant-search budget and does not add traces
-  ([agent rules](../../docs/agents/QNT-MBT.md#L122-L125)).
+  ([agent rules](https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/docs/agents/QNT-MBT.md#L122-L125)).
 - Battle MBT is officially “scarce”: one focused process at a time, shared lock,
   seed reproduction, and offline trace analysis after failure
-  ([agent rules](../../docs/agents/QNT-MBT.md#L18-L49)).
+  ([agent rules](https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/docs/agents/QNT-MBT.md#L18-L49)).
 - Simulated drivers may import pure leaves, not behavioral modules; computed
   oracles are exceptional
-  ([agent rules](../../docs/agents/QNT-MBT.md#L82-L100)).
+  ([agent rules](https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/docs/agents/QNT-MBT.md#L82-L100)).
 - Literal witnesses are fast but can move expected behavior out of the reusable
   semantic core. Reviewers must ensure they state independent RAW facts rather
   than quietly duplicate a reducer algorithm. The representative “literal”

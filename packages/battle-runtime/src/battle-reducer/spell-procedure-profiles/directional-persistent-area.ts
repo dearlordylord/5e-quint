@@ -391,7 +391,13 @@ function isRepresentation(mechanics: SpellMechanics): mechanics is Mechanics {
 }
 
 type Occurrence = ReturnType<typeof spellOngoingOperationOccurrences>[number];
-type Role = "strongWind" | "movementCost" | "endTurn" | "direction";
+const OPERATION_ROLES = [
+  "strongWind",
+  "movementCost",
+  "endTurn",
+  "direction",
+] as const;
+type Role = (typeof OPERATION_ROLES)[number];
 
 type RoleAssignment = Readonly<Record<Role, Occurrence>>;
 type PartialRoleAssignment = Readonly<Partial<Record<Role, Occurrence>>>;
@@ -426,13 +432,6 @@ function operationRoleWitnessScore(role: Role, operation: Operation): number {
     Match.exhaustive,
   );
 }
-
-const OPERATION_ROLES = [
-  "strongWind",
-  "movementCost",
-  "endTurn",
-  "direction",
-] as const satisfies readonly Role[];
 
 function operationRoleAssignments(
   roles: readonly Role[],

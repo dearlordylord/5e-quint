@@ -1,0 +1,102 @@
+{
+  "candidateBefore": "599c212410e5547af77eed4158c6c0636dd0fe54",
+  "status": "Two exact-head CI failures repaired locally; QNT599 is still awaited and next-head hosted qualification is pending.",
+  "failures": [
+    {
+      "run": 47675108426,
+      "job": 146162975804,
+      "failure": "Complexity baseline: old castContactPatron10 disappeared; new contactPatronFreeCastResource12 exceeds existing threshold8.",
+      "repair": "Keep resource enumeration/cardinality separate from pure matching of an authored saving-throw grant to that resource. No new policy, state or dependency.",
+      "checks": [
+        {
+          "command": "pnpm check:complexity:prune under broad wrapper",
+          "result": "pass; only obsolete castContactPatron10 entry removed; no threshold increase/new exception"
+        },
+        {
+          "command": "pnpm --filter @dnd/character-sheet-runtime exec vitest run src/contact-patron.test.ts --maxWorkers=1 under broad wrapper",
+          "result": "3 passed",
+          "durationSeconds": 7.56
+        },
+        {
+          "command": "pnpm --filter @dnd/character-sheet-runtime typecheck under broad wrapper",
+          "result": "exit0, canonical package settings"
+        },
+        {
+          "command": "pnpm exec eslint packages/character-sheet-runtime/src/contact-patron.ts --no-cache under broad wrapper",
+          "result": "exit0"
+        }
+      ]
+    },
+    {
+      "run": 47675108453,
+      "job": 146162975656,
+      "failure": "consumer-protocol-boundaries.test.ts rejects duplicate named root export classFeatureSpellFreeCastGrantsForUnit.",
+      "repair": "Remove direct index re-export; existing canonical export-star supplies the same public function through consumer-protocol.",
+      "checks": [
+        {
+          "command": "pnpm exec vitest run scripts/raw-swarm/sdk-player/consumer-protocol-boundaries.test.ts --maxWorkers=1 under broad wrapper",
+          "result": "1 passed",
+          "durationSeconds": 3.85
+        }
+      ]
+    }
+  ],
+  "preservedHosted599Evidence": {
+    "typecheck": "success",
+    "coverageShards": "runtimes-and-libraries, surface, mcp-and-opaque-oracle all success",
+    "limits": "No claim that the failed milestone or Raw Swarm lane passed. Successful unaffected scopes are evidence for their actual599 inputs."
+  },
+  "declarations": {
+    "method": "Previous strict scoped reconstruction verified byte-equal before TypeScript declaration transpilation of the export-only barrel. New output differs by only40bytes removing the redundant explicit export.",
+    "before": {
+      "comparisonBaseline": {
+        "commit": "993cb0b11152316f8bd7e16693366267bf2ee16d",
+        "files": 530,
+        "bytes": 4667450,
+        "pathLedgerSha256": "fd48241ce438eb0f780a8fc8bfaf0035af6f4d0c686f2590dbe965420794083e"
+      },
+      "measure": {
+        "files": 419,
+        "bytes": 10385954
+      },
+      "pathLedgerSha256": "6f711ac472e95c326305ee84c029a9bde24bb29939fdb00020c1fa5dcd40b1b1",
+      "contentLedgerSha256": "8919fb0ae8ea7fda101cb19bebe6d3b49325505a31abb86263e4e4cd6c54d1ef"
+    },
+    "after": {
+      "comparisonBaseline": {
+        "commit": "993cb0b11152316f8bd7e16693366267bf2ee16d",
+        "files": 530,
+        "bytes": 4667450,
+        "pathLedgerSha256": "fd48241ce438eb0f780a8fc8bfaf0035af6f4d0c686f2590dbe965420794083e"
+      },
+      "measure": {
+        "files": 419,
+        "bytes": 10385914
+      },
+      "pathLedgerSha256": "6f711ac472e95c326305ee84c029a9bde24bb29939fdb00020c1fa5dcd40b1b1",
+      "contentLedgerSha256": "0867b0d27a18b20b56845f153593c771ac6d4d9ced525d423e566810860e9bf7"
+    },
+    "control": {
+      "source": "packages/battle-runtime/src/index.ts",
+      "previousReconstructionByteEqual": true,
+      "beforeBytes": 35366,
+      "afterBytes": 35326,
+      "diagnostics": [],
+      "onlyChange": "Remove duplicate explicit re-export; canonical export-star still supplies the same public function",
+      "destination": ".audit/free-cast-protocol-root-declarations-candidate"
+    },
+    "limits": "419-file artifact is a scoped prediction, not fresh full native emission. RawSwarm599 failed at the earlier protocol-boundary test; it did not independently qualify the previous declaration digest. Next exact-head full strict emission remains required."
+  },
+  "review": {
+    "raw": "No game rule, authored fact, count/reset or saving-throw behavior changes.",
+    "domain": "Sheet derives contact invocation from authored grants; canonical public helper ownership stays consumer-protocol.",
+    "architecture": "Separate candidate enumeration from resource/grant matching, with exact cardinality preserved. No adapter, parallel state or Surface runtime policy.",
+    "quality": "Existing complexity and export-boundary checks detected the mistakes. No new check, stage or exception is added."
+  },
+  "scopeHashes": {
+    "packages/character-sheet-runtime/src/contact-patron.ts": "fb3eeaa03f4df394394e1795cefb16d8ac4d788e0cd4b247a5f21b74fc548eea",
+    "packages/battle-runtime/src/index.ts": "9a001f9e656742efbb8d12e8219be04c5b43e4ac05e08db05840d1f691910e41",
+    "cyclomatic-complexity-baseline.json": "d67cac68cab4b4b9de73d4305a2421b6722fe96ec14ed8c2c834d9277a31ca82",
+    "scripts/raw-swarm/sdk-player/public-declaration-manifest.json": "d8546aa72292bbb36287141499a05bd32923d39b86e74a6d707f00bff2511588"
+  }
+}

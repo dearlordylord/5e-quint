@@ -1,0 +1,274 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "files": [
+    {
+      "path": "packages/opaque-oracle/ARCHITECTURE.md",
+      "bytes": 6559,
+      "sha256": "ae1e8590468aecf9a5629e7ba3cf76e5118be32ea27f5d7fe37a1d45a9846182",
+      "lineCount": 115,
+      "sourcePassComplete": true,
+      "claims": [
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "f344e83ce6a9535873210568e82407e731f25d1a0659fd2ae258d10c6fd8563f",
+          "classification": "irreducible-judgment",
+          "concept": "Architecture title",
+          "owners": [],
+          "disposition": "Delete duplicate architecture narrative under the winning C bundle; retain existing executable owners and canonical domain/policy facts.",
+          "qualification": "Existing owners/controls inspected; no new behavior or test, no fresh execution of unchanged Oracle tests, no per-document causal benefit claim."
+        },
+        {
+          "sourceLines": [3, 9],
+          "sourceSha256": "c59c635940142a276a8c0baa20a1e07f27b40d14c5977ae7f922ca9548580973",
+          "classification": "irreducible-judgment",
+          "concept": "Production observation boundary and canonical Cleanroom role",
+          "owners": ["docs/cleanroom/CONTEXT.md:Opaque Oracle"],
+          "disposition": "Delete duplicate architecture narrative under the winning C bundle; retain existing executable owners and canonical domain/policy facts.",
+          "qualification": "Existing owners/controls inspected; no new behavior or test, no fresh execution of unchanged Oracle tests, no per-document causal benefit claim."
+        },
+        {
+          "sourceLines": [11, 14],
+          "sourceSha256": "b4abea448203c13c6a261fc3af165112476244211476116b2ce5a1de78430d76",
+          "classification": "restates-code",
+          "concept": "Case/Trace/Batch ownership; call-local production evaluation",
+          "owners": [
+            "packages/opaque-oracle/src/oracle-batch-operation.ts",
+            "packages/opaque-oracle/src/oracle-evaluation.ts"
+          ],
+          "disposition": "Delete duplicate architecture narrative under the winning C bundle; retain existing executable owners and canonical domain/policy facts.",
+          "qualification": "Existing owners/controls inspected; no new behavior or test, no fresh execution of unchanged Oracle tests, no per-document causal benefit claim."
+        },
+        {
+          "sourceLines": [16, 16],
+          "sourceSha256": "39e5142a7ceda39cdad4fd8af0aa33b55c8786fd713cf268952f0df8fc8b9846",
+          "classification": "irreducible-judgment",
+          "concept": "Pipeline section heading",
+          "owners": [],
+          "disposition": "Delete duplicate architecture narrative under the winning C bundle; retain existing executable owners and canonical domain/policy facts.",
+          "qualification": "Existing owners/controls inspected; no new behavior or test, no fresh execution of unchanged Oracle tests, no per-document causal benefit claim."
+        },
+        {
+          "sourceLines": [18, 18],
+          "sourceSha256": "9cf9259a5cb64d54d43a3b82345b283fec29edb7f574955674617268898371eb",
+          "classification": "irreducible-judgment",
+          "concept": "Pipeline navigation sentence",
+          "owners": [],
+          "disposition": "Delete duplicate architecture narrative under the winning C bundle; retain existing executable owners and canonical domain/policy facts.",
+          "qualification": "Existing owners/controls inspected; no new behavior or test, no fresh execution of unchanged Oracle tests, no per-document causal benefit claim."
+        },
+        {
+          "sourceLines": [20, 27],
+          "sourceSha256": "a4da349c8b797187e256282f466d3894e7be9c80cdd02c70c9ad8e9367e6ad8f",
+          "classification": "restates-code",
+          "concept": "Raw scan, structural decode, semantic admission and production evaluation",
+          "owners": [
+            "packages/opaque-oracle/src/oracle-case-trace.ts",
+            "packages/opaque-oracle/src/oracle-case-trace.test.ts:duplicate keys and hostile input",
+            "packages/opaque-oracle/src/oracle-document.ts"
+          ],
+          "disposition": "Delete duplicate architecture narrative under the winning C bundle; retain existing executable owners and canonical domain/policy facts.",
+          "qualification": "Existing owners/controls inspected; no new behavior or test, no fresh execution of unchanged Oracle tests, no per-document causal benefit claim."
+        },
+        {
+          "sourceLines": [29, 33],
+          "sourceSha256": "d0f6599e26d19e739700afbb5217c880e112137ac93298bdfad3f7602920a4f1",
+          "classification": "restates-code",
+          "concept": "Publication artifacts derive from canonical Document schemas",
+          "owners": [
+            "packages/opaque-oracle/src/oracle-publication.ts",
+            "packages/opaque-oracle/src/oracle-publication.test.ts:exact generated bytes and Ajv roots"
+          ],
+          "disposition": "Delete duplicate architecture narrative under the winning C bundle; retain existing executable owners and canonical domain/policy facts.",
+          "qualification": "Existing owners/controls inspected; no new behavior or test, no fresh execution of unchanged Oracle tests, no per-document causal benefit claim."
+        },
+        {
+          "sourceLines": [35, 38],
+          "sourceSha256": "235a40e5d6677c1b97626f04d758d8130a89b51c47fbc0b2d0f23188b700be34",
+          "classification": "irreducible-judgment",
+          "concept": "Schema limits and split admission ownership",
+          "owners": [
+            "packages/opaque-oracle/README.md:existing schema-admission distinction",
+            "packages/opaque-oracle/src/oracle-case-trace.ts"
+          ],
+          "disposition": "Delete duplicate architecture narrative under the winning C bundle; retain existing executable owners and canonical domain/policy facts.",
+          "qualification": "Existing owners/controls inspected; no new behavior or test, no fresh execution of unchanged Oracle tests, no per-document causal benefit claim."
+        },
+        {
+          "sourceLines": [40, 40],
+          "sourceSha256": "a98a779c088eb7d7b6fbcc96bae56604afebc09c4afcf8ad025e85b02f8bb623",
+          "classification": "irreducible-judgment",
+          "concept": "Composition/distribution section heading",
+          "owners": [],
+          "disposition": "Delete duplicate architecture narrative under the winning C bundle; retain existing executable owners and canonical domain/policy facts.",
+          "qualification": "Existing owners/controls inspected; no new behavior or test, no fresh execution of unchanged Oracle tests, no per-document causal benefit claim."
+        },
+        {
+          "sourceLines": [42, 50],
+          "sourceSha256": "67a6916e5c3d0ff428f3e199056469580b1babced33b318da34e61fb6e080432",
+          "classification": "restates-code",
+          "concept": "Immutable application and startup projection compose once",
+          "owners": [
+            "packages/opaque-oracle/src/oracle-startup-catalog.ts",
+            "packages/opaque-oracle/src/oracle-catalog-services.ts",
+            "packages/opaque-oracle/src/oracle-distribution.ts"
+          ],
+          "disposition": "Delete duplicate architecture narrative under the winning C bundle; retain existing executable owners and canonical domain/policy facts.",
+          "qualification": "Existing owners/controls inspected; no new behavior or test, no fresh execution of unchanged Oracle tests, no per-document causal benefit claim."
+        },
+        {
+          "sourceLines": [52, 55],
+          "sourceSha256": "c6e24a97d958f8db1b97e564f1655c9722eb8fed72b6c9710067e1aa4718f50d",
+          "classification": "restates-code",
+          "concept": "Source-free construction imports",
+          "owners": [
+            "packages/opaque-oracle/src/oracle-evaluation.ts:source-free-construction imports"
+          ],
+          "disposition": "Delete duplicate architecture narrative under the winning C bundle; retain existing executable owners and canonical domain/policy facts.",
+          "qualification": "Existing owners/controls inspected; no new behavior or test, no fresh execution of unchanged Oracle tests, no per-document causal benefit claim."
+        },
+        {
+          "sourceLines": [57, 65],
+          "sourceSha256": "e52ce5c08ad8c313b32f8f6b56982cc7ecf0f38bfc8eb6a6caf3411155e60b29",
+          "classification": "restates-code",
+          "concept": "Flat distribution, framed identity, strict loading and artifact exclusion",
+          "owners": [
+            "packages/opaque-oracle/scripts/build-distribution.ts",
+            "packages/opaque-oracle/src/oracle-distribution.ts:computeOracleDistributionId/loadOracleApplicationFromDirectory",
+            "packages/opaque-oracle/scripts/check-distribution.ts",
+            "packages/opaque-oracle/src/oracle-distribution.test.ts"
+          ],
+          "disposition": "Delete duplicate architecture narrative under the winning C bundle; retain existing executable owners and canonical domain/policy facts.",
+          "qualification": "Existing owners/controls inspected; no new behavior or test, no fresh execution of unchanged Oracle tests, no per-document causal benefit claim."
+        },
+        {
+          "sourceLines": [67, 76],
+          "sourceSha256": "618bb2ea6bbca39911d534f50fd2993e71013703ac37e55f9f83e5bc294c705a",
+          "classification": "restates-code",
+          "concept": "Commands and atomic stream/HTTP defect handling",
+          "owners": [
+            "packages/opaque-oracle/src/oracle-main.ts",
+            "packages/opaque-oracle/src/oracle-bootstrap.ts",
+            "packages/opaque-oracle/src/oracle-batch-operation.ts",
+            "packages/opaque-oracle/src/oracle-http.test.ts:atomic defect response",
+            "packages/opaque-oracle/src/oracle-stream.test.ts"
+          ],
+          "disposition": "Delete duplicate architecture narrative under the winning C bundle; retain existing executable owners and canonical domain/policy facts.",
+          "qualification": "Existing owners/controls inspected; no new behavior or test, no fresh execution of unchanged Oracle tests, no per-document causal benefit claim."
+        },
+        {
+          "sourceLines": [78, 78],
+          "sourceSha256": "56824f2f4d5dfa31db0effd93260a7b5e4d68912d649df7c9f9d508ac36c2f26",
+          "classification": "irreducible-judgment",
+          "concept": "Corpus publication section heading",
+          "owners": [],
+          "disposition": "Delete duplicate architecture narrative under the winning C bundle; retain existing executable owners and canonical domain/policy facts.",
+          "qualification": "Existing owners/controls inspected; no new behavior or test, no fresh execution of unchanged Oracle tests, no per-document causal benefit claim."
+        },
+        {
+          "sourceLines": [80, 85],
+          "sourceSha256": "274d26978ea2f59dd33608f8868780701ba5d3497ec1b80cedddd5ad0d98a398",
+          "classification": "restates-code",
+          "concept": "Effect corpus CLI composition and injected services",
+          "owners": [
+            "packages/opaque-oracle/scripts/oracle-evaluation-cli.ts",
+            "packages/opaque-oracle/scripts/oracle-evaluation-cli.test.ts:production composition once"
+          ],
+          "disposition": "Delete duplicate architecture narrative under the winning C bundle; retain existing executable owners and canonical domain/policy facts.",
+          "qualification": "Existing owners/controls inspected; no new behavior or test, no fresh execution of unchanged Oracle tests, no per-document causal benefit claim."
+        },
+        {
+          "sourceLines": [87, 92],
+          "sourceSha256": "5019318c4be0a6432232ebfc58c34df214b7a04a8060536cf5a02354b08d1c15",
+          "classification": "restates-code",
+          "concept": "Read-only generate/check; validated atomic write and cleanup",
+          "owners": [
+            "packages/opaque-oracle/scripts/oracle-evaluation-cli.test.ts:read-only generation/check and atomic write/failure cleanup"
+          ],
+          "disposition": "Delete duplicate architecture narrative under the winning C bundle; retain existing executable owners and canonical domain/policy facts.",
+          "qualification": "Existing owners/controls inspected; no new behavior or test, no fresh execution of unchanged Oracle tests, no per-document causal benefit claim."
+        },
+        {
+          "sourceLines": [94, 99],
+          "sourceSha256": "0710cf5e93ef9d31f7ff8940d942ca7838861285647d88f233801caff41158fd",
+          "classification": "restates-code",
+          "concept": "Shared byte sync and independent Ajv compilation",
+          "owners": [
+            "packages/opaque-oracle/src/oracle-publication-validation.ts",
+            "packages/opaque-oracle/src/oracle-publication.test.ts",
+            "packages/opaque-oracle/scripts/oracle-evaluation-cli.test.ts"
+          ],
+          "disposition": "Delete duplicate architecture narrative under the winning C bundle; retain existing executable owners and canonical domain/policy facts.",
+          "qualification": "Existing owners/controls inspected; no new behavior or test, no fresh execution of unchanged Oracle tests, no per-document causal benefit claim."
+        },
+        {
+          "sourceLines": [101, 101],
+          "sourceSha256": "071192c5ef798824d7295ef8c3e8ef02f03b1f85c38d7fe4da6b8077ce8fe4aa",
+          "classification": "irreducible-judgment",
+          "concept": "Identity/presentation section heading",
+          "owners": [],
+          "disposition": "Delete duplicate architecture narrative under the winning C bundle; retain existing executable owners and canonical domain/policy facts.",
+          "qualification": "Existing owners/controls inspected; no new behavior or test, no fresh execution of unchanged Oracle tests, no per-document causal benefit claim."
+        },
+        {
+          "sourceLines": [103, 109],
+          "sourceSha256": "2db04bb7ec009b3532ca10660859fa6eea2051807519f8c2a96e934a060c437a",
+          "classification": "restates-code",
+          "concept": "Trace facts and selected-build authored identity",
+          "owners": [
+            "packages/opaque-oracle/src/oracle-case-trace-schema.ts",
+            "packages/opaque-oracle/src/oracle-publication.test.ts:selected-build identity exception",
+            "docs/mushroom-playbook/AUTHORING.md"
+          ],
+          "disposition": "Delete duplicate architecture narrative under the winning C bundle; retain existing executable owners and canonical domain/policy facts.",
+          "qualification": "Existing owners/controls inspected; no new behavior or test, no fresh execution of unchanged Oracle tests, no per-document causal benefit claim."
+        },
+        {
+          "sourceLines": [111, 115],
+          "sourceSha256": "a22642b60636d604fc21819173557e085f82186c9a88365bb27ccfca0977bbab",
+          "classification": "restates-code",
+          "concept": "Structural admission versus production-only transition correlations",
+          "owners": [
+            "packages/opaque-oracle/src/oracle-case-trace.ts",
+            "packages/opaque-oracle/src/oracle-case-trace-schema.ts",
+            "packages/opaque-oracle/src/oracle-evaluation.ts"
+          ],
+          "disposition": "Delete duplicate architecture narrative under the winning C bundle; retain existing executable owners and canonical domain/policy facts.",
+          "qualification": "Existing owners/controls inspected; no new behavior or test, no fresh execution of unchanged Oracle tests, no per-document causal benefit claim."
+        }
+      ]
+    }
+  ],
+  "pruning": {
+    "decision": "Both frozen preregistered +2 comparisons selected C; remove this duplicate coding/architecture body.",
+    "exposure": [
+      {
+        "receipt": "ablation-v2/task-1-exposure.csv",
+        "condition": "A",
+        "replicates": 3,
+        "rootInjected": false,
+        "directReadRequested": false,
+        "bodyWitnessReturned": false
+      },
+      {
+        "receipt": "ablation-consumer/task-2-exposure.csv",
+        "condition": "A",
+        "replicates": 3,
+        "rootInjected": false,
+        "directReadRequested": false,
+        "bodyWitnessReturned": false
+      }
+    ],
+    "limit": "Bundle decision only; absence of exposure does not independently prove a document useless."
+  },
+  "review": {
+    "preserved": "Canonical Cleanroom role and authoring policy stay at their existing owners. Production schemas/evaluation/distribution/transports/corpus code and tests unchanged. No unique future acceptance program identified in this descriptive body.",
+    "links": "Package README navigation points directly to the canonical role, Trace schema and authoring policy.",
+    "qualification": "Documentation/source disposition only; not whole Cleanroom correctness or final task-wide review convergence.",
+    "evidenceFormat": "Concise located claim labels and exact original hashes; source paragraphs remain available at sourceCommit rather than copied as active guidance."
+  },
+  "cost": {
+    "newStage": false,
+    "newTests": false,
+    "runtimeChange": false
+  }
+}

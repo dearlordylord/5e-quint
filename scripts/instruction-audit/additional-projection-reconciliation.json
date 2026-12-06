@@ -1,0 +1,618 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "candidateBefore": "eb789c54519328d0dc340acf22d4314b78abad6f",
+  "scope": "Two additional exact generated projections; semantic payload reconciliation remains open.",
+  "files": [
+    {
+      "path": "plans/raw-coverage/REPORT.md",
+      "bytes": 496839,
+      "sha256": "87c129b6420ac989069c5c05fb99259d1002f85bb9b68d20aec81446b7d3fb4a",
+      "candidateBeforeRemoval": {
+        "bytes": 496839,
+        "sha256": "87c129b6420ac989069c5c05fb99259d1002f85bb9b68d20aec81446b7d3fb4a"
+      },
+      "sourceLines": [1, 3496],
+      "sections": [
+        {
+          "sourceLines": [1, 2],
+          "heading": "# RAW Coverage Matrix Report",
+          "sourceSha256": "6f186f58ac8527583b4d0f54bda4de5581f57e3d1414a99f1939cb40a8cb4c86"
+        },
+        {
+          "sourceLines": [3, 206],
+          "heading": "## Tracer Scope",
+          "sourceSha256": "436921fcf448b771f9e1746181e5516c4441715d6a5a4160c01a90b279471030"
+        },
+        {
+          "sourceLines": [207, 220],
+          "heading": "## Summary",
+          "sourceSha256": "22f8618f3fc1055b90314daf4a02e90977bb937496cef40800c84ab56bf06f1c"
+        },
+        {
+          "sourceLines": [221, 3145],
+          "heading": "## RAW Review",
+          "sourceSha256": "573e70c648579a1d2d40e5a3714338c3a4d13f164311a4e82b3d41289cc6c6e9"
+        },
+        {
+          "sourceLines": [3146, 3194],
+          "heading": "## Historical Evidence Claims",
+          "sourceSha256": "213665dcced62375290b35d1f02bae67b2bb01c00591e1579b9b81a5c7c02378"
+        },
+        {
+          "sourceLines": [3195, 3206],
+          "heading": "## Tracker Follow-up Claims",
+          "sourceSha256": "0131136d42f7aed4f1f4f46cec869d60b8a6d2c7e5f8da2f951600fd37633d77"
+        },
+        {
+          "sourceLines": [3207, 3289],
+          "heading": "## Requirement Rows",
+          "sourceSha256": "e17a161c75ebe07680329ecfde29cb825d4d431702ca34df138e257c6d29ca71"
+        },
+        {
+          "sourceLines": [3290, 3493],
+          "heading": "## Out Of Promoted Scope",
+          "sourceSha256": "14995ccbfb5a0b9f4547a0df9cb484b30fb30ee59c64b99ef5e08b54e11333b6"
+        },
+        {
+          "sourceLines": [3494, 3496],
+          "heading": "## Ambiguous",
+          "sourceSha256": "bf0d544d6223f8f37321aa698046f07ce33c304af496419bd7e0b13255c4811f"
+        }
+      ],
+      "claims": [
+        {
+          "sourceLines": [1, 2],
+          "sourceSha256": "6f186f58ac8527583b4d0f54bda4de5581f57e3d1414a99f1939cb40a8cb4c86",
+          "classification": "restates-code",
+          "concept": "RAW Coverage Matrix Report",
+          "owners": [
+            "scripts/raw-coverage-check.cjs:buildMatrix/renderReport",
+            "plans/raw-coverage/matrix.json"
+          ],
+          "disposition": "Delete duplicate projection; exact source data and existing finite join validation remain.",
+          "qualification": "Report reproduction and stored historical facts only; no independent proof that review verdicts, game behavior or evidence quality are sound."
+        },
+        {
+          "sourceLines": [3, 206],
+          "sourceSha256": "436921fcf448b771f9e1746181e5516c4441715d6a5a4160c01a90b279471030",
+          "classification": "restates-code",
+          "concept": "Tracer Scope",
+          "owners": [
+            "scripts/raw-coverage-check.cjs:buildMatrix/renderReport",
+            "plans/raw-coverage/matrix.json"
+          ],
+          "disposition": "Delete duplicate projection; exact source data and existing finite join validation remain.",
+          "qualification": "Report reproduction and stored historical facts only; no independent proof that review verdicts, game behavior or evidence quality are sound."
+        },
+        {
+          "sourceLines": [207, 220],
+          "sourceSha256": "22f8618f3fc1055b90314daf4a02e90977bb937496cef40800c84ab56bf06f1c",
+          "classification": "restates-code",
+          "concept": "Summary",
+          "owners": [
+            "scripts/raw-coverage-check.cjs:buildMatrix/renderReport",
+            "plans/raw-coverage/matrix.json"
+          ],
+          "disposition": "Delete duplicate projection; exact source data and existing finite join validation remain.",
+          "qualification": "Report reproduction and stored historical facts only; no independent proof that review verdicts, game behavior or evidence quality are sound."
+        },
+        {
+          "sourceLines": [221, 3145],
+          "sourceSha256": "573e70c648579a1d2d40e5a3714338c3a4d13f164311a4e82b3d41289cc6c6e9",
+          "classification": "restates-code",
+          "concept": "RAW Review",
+          "owners": [
+            "scripts/raw-coverage-check.cjs:buildMatrix/renderReport",
+            "plans/raw-coverage/matrix.json"
+          ],
+          "disposition": "Delete duplicate projection; exact source data and existing finite join validation remain.",
+          "qualification": "Report reproduction and stored historical facts only; no independent proof that review verdicts, game behavior or evidence quality are sound."
+        },
+        {
+          "sourceLines": [3146, 3194],
+          "sourceSha256": "213665dcced62375290b35d1f02bae67b2bb01c00591e1579b9b81a5c7c02378",
+          "classification": "restates-code",
+          "concept": "Historical Evidence Claims",
+          "owners": [
+            "scripts/raw-coverage-check.cjs:buildMatrix/renderReport",
+            "plans/raw-coverage/matrix.json"
+          ],
+          "disposition": "Delete duplicate projection; exact source data and existing finite join validation remain.",
+          "qualification": "Report reproduction and stored historical facts only; no independent proof that review verdicts, game behavior or evidence quality are sound."
+        },
+        {
+          "sourceLines": [3195, 3206],
+          "sourceSha256": "0131136d42f7aed4f1f4f46cec869d60b8a6d2c7e5f8da2f951600fd37633d77",
+          "classification": "restates-code",
+          "concept": "Tracker Follow-up Claims",
+          "owners": [
+            "scripts/raw-coverage-check.cjs:buildMatrix/renderReport",
+            "plans/raw-coverage/matrix.json"
+          ],
+          "disposition": "Delete duplicate projection; exact source data and existing finite join validation remain.",
+          "qualification": "The table permits no tracker status field: validateCoverageClaimRows allows only trackerId, coverageMetric and requirementIds. This establishes representation scope, not ownership of GitHub."
+        },
+        {
+          "sourceLines": [3207, 3289],
+          "sourceSha256": "e17a161c75ebe07680329ecfde29cb825d4d431702ca34df138e257c6d29ca71",
+          "classification": "restates-code",
+          "concept": "Requirement Rows",
+          "owners": [
+            "scripts/raw-coverage-check.cjs:buildMatrix/renderReport",
+            "plans/raw-coverage/matrix.json"
+          ],
+          "disposition": "Delete duplicate projection; exact source data and existing finite join validation remain.",
+          "qualification": "Report reproduction and stored historical facts only; no independent proof that review verdicts, game behavior or evidence quality are sound."
+        },
+        {
+          "sourceLines": [3290, 3493],
+          "sourceSha256": "14995ccbfb5a0b9f4547a0df9cb484b30fb30ee59c64b99ef5e08b54e11333b6",
+          "classification": "mechanically-enforceable",
+          "concept": "Out Of Promoted Scope",
+          "owners": [
+            "scripts/raw-coverage-check.cjs:buildMatrix/renderReport",
+            "plans/raw-coverage/matrix.json"
+          ],
+          "disposition": "Delete duplicate projection and 1725 parallel future-implementation reasons from canonical annotations/matrix. Existing closure tag carries status; source-span reciprocal requirement joins continue enforcing promotion linkage. Canonical validator rejects prose and contradictory requirement claims.",
+          "qualification": "No whole-feature implementation is claimed. Splitting policy is judgment removed under the frozen C decision; no arbitrary future human splitting strategy is mechanically guaranteed."
+        },
+        {
+          "sourceLines": [3494, 3496],
+          "sourceSha256": "bf0d544d6223f8f37321aa698046f07ce33c304af496419bd7e0b13255c4811f",
+          "classification": "restates-code",
+          "concept": "Ambiguous",
+          "owners": [
+            "scripts/raw-coverage-check.cjs:buildMatrix/renderReport",
+            "plans/raw-coverage/matrix.json"
+          ],
+          "disposition": "Delete duplicate projection; exact source data and existing finite join validation remain.",
+          "qualification": "Report reproduction and stored historical facts only; no independent proof that review verdicts, game behavior or evidence quality are sound."
+        },
+        {
+          "sourceLines": [3290, 3493],
+          "classification": "irreducible-judgment",
+          "concept": "Prescribe future implementation splitting/reclassification order",
+          "disposition": "Drop repeated future workflow advice under both fixed bundle C decisions. Existing requirement/source-span reciprocity remains; no new prose owner.",
+          "qualification": "Bundle decision only, no individual-document causal effect."
+        },
+        {
+          "sourceLines": [3197, 3197],
+          "classification": "irreducible-judgment",
+          "concept": "Direct tracker-status readers to GitHub",
+          "disposition": "Delete editorial ownership/navigation sentence under C; status is not represented by these rows.",
+          "qualification": "Field allowlist proves only absence of status in this format, not authority of another service."
+        }
+      ],
+      "sourcePassComplete": true,
+      "subsequentRepair": "raw-coverage-narrative-reconciliation.json"
+    },
+    {
+      "path": "plans/sdk-raw-integration/LEVEL1_5_SDK_RAW_INVENTORY.md",
+      "bytes": 289338,
+      "sha256": "49d3f77ad7e7cc96db5a49fb1b6c5cd6efdb2dd39f54dcc57df2fab8fbf48c41",
+      "candidateBeforeRemoval": {
+        "bytes": 289338,
+        "sha256": "49d3f77ad7e7cc96db5a49fb1b6c5cd6efdb2dd39f54dcc57df2fab8fbf48c41"
+      },
+      "sourceLines": [1, 532],
+      "sections": [
+        {
+          "sourceLines": [1, 10],
+          "heading": "# Level 1-5 SDK RAW Inventory",
+          "sourceSha256": "79bc18adb88c74ad1cfeb5531481e4564e7dfc6f42f081efdde33b66f3d0cf42"
+        },
+        {
+          "sourceLines": [11, 22],
+          "heading": "## Metrics",
+          "sourceSha256": "b3ff67159ac14b721fe0f1263ef7528ae65b04e5bd5f2b721cca5a53e9aec1a0"
+        },
+        {
+          "sourceLines": [23, 36],
+          "heading": "### All Level 1-5 Rows by Level Band",
+          "sourceSha256": "629d0bd0244a437218e5c974dc6231ac8b0b62781a3244331e51d436b256eb27"
+        },
+        {
+          "sourceLines": [37, 48],
+          "heading": "### All Level 1-5 Rows by SDK Disposition",
+          "sourceSha256": "163df47d0667e0a92defcf535eac5fc66cd427aff5464c2e114e3eab1f2ebc0a"
+        },
+        {
+          "sourceLines": [49, 64],
+          "heading": "### All Level 1-5 Rows by Proposed Owner Boundary",
+          "sourceSha256": "1b32542a557fe57b5c5fe4b2a54131df0650a96c8b895f38a4d98dff01904a41"
+        },
+        {
+          "sourceLines": [65, 71],
+          "heading": "### All Level 1-5 Rows by Owner Boundary Status",
+          "sourceSha256": "6317049bec792e45881a20e1ad94f157db4d07988e3eaf94bc821a871889f103"
+        },
+        {
+          "sourceLines": [72, 81],
+          "heading": "### Scenario Groups by Task",
+          "sourceSha256": "e85a1d750e78d0112fcd713912c5d8767d1a0f88c901ea60018970fa4711d491"
+        },
+        {
+          "sourceLines": [82, 99],
+          "heading": "### Scenario Groups by Lane",
+          "sourceSha256": "1dc63e40152e39a1b5596c1397304b0c2369996a304a88f45c37a35026e6620d"
+        },
+        {
+          "sourceLines": [100, 109],
+          "heading": "### Level 5 Completion Rows by SDK Disposition",
+          "sourceSha256": "87e9a518e60b75e89bc2cd77d32e88ad2c0b33ad4c5970c74e9de024bd063826"
+        },
+        {
+          "sourceLines": [110, 119],
+          "heading": "### Level 5 Completion Rows by Proposed Owner Boundary",
+          "sourceSha256": "698e90489f740bb5b2962b544d7b7adac3c572fa5d42a040764968093e0d6378"
+        },
+        {
+          "sourceLines": [120, 125],
+          "heading": "### Level 5 Completion Rows by Owner Boundary Status",
+          "sourceSha256": "5c4099ee491ecede3d0b97a8b06d8a3c6b925d8a02ccde35f6fa422b91716de3"
+        },
+        {
+          "sourceLines": [126, 136],
+          "heading": "### Level 5 Scenario Groups by Lane",
+          "sourceSha256": "e487effdf0fe2421cd7fa3724b57a946e6106e919ab4a08e85fb75e706e0c4a4"
+        },
+        {
+          "sourceLines": [137, 145],
+          "heading": "## Cumulative Level 1-4 Source Reports",
+          "sourceSha256": "6f18dcf628e1da8c4fecb9a186b616bb5c7d8deb60665f11843513d7fc40339c"
+        },
+        {
+          "sourceLines": [146, 260],
+          "heading": "## Existing SDK Seed Scenario Rows",
+          "sourceSha256": "c8179ab201765ce49807ea00b55c7c17ce1cae31c94f072397e45e66b7d38b86"
+        },
+        {
+          "sourceLines": [261, 360],
+          "heading": "## Level 5 Scenario Groups",
+          "sourceSha256": "0ee2c0cd22ed910b919a3a4085706fc59c38e95bd94d3c4e489676a0382b40d3"
+        },
+        {
+          "sourceLines": [361, 503],
+          "heading": "## Level 5 and Spell-Level-3 Completion Rows",
+          "sourceSha256": "c6ece77f5358fffcc45c920c936435f2e889c00e5b2754f78a09435fd1b0de01"
+        },
+        {
+          "sourceLines": [504, 532],
+          "heading": "## Notes",
+          "sourceSha256": "b74954198d1b640264ad366d13aff36bebf7338920f33ea942f5819f4ade3d63"
+        }
+      ],
+      "claims": [
+        {
+          "classification": "restates-code",
+          "concept": "Committed Markdown is a generated projection, with all original sections located above.",
+          "structuredOwners": [
+            "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+          ],
+          "code": ["scripts/sdk-raw-integration-inventory.cjs:renderInventory"],
+          "disposition": "Delete tracked Markdown, retain exact SHA-256 receipt and on-demand rendering. This classifies the duplicate representation, not every underlying semantic payload claim.",
+          "qualificationLimit": "Semantic source pass remains open; JSON is not treated as an enforcement mechanism."
+        },
+        {
+          "classification": "mechanically-enforceable",
+          "concept": "Default checks must detect changed output bytes/membership without retaining the Markdown; optional rendering must reproduce exact UTF-8 bytes.",
+          "code": [
+            "scripts/generated-markdown-snapshots.cjs:createGeneratedMarkdownSnapshots",
+            "scripts/sdk-raw-integration-inventory.cjs:renderInventory"
+          ],
+          "tests": [
+            "scripts/generated-markdown-snapshots.test.cjs:runSelfTest"
+          ],
+          "obligationIds": ["11"],
+          "disposition": "Reuse existing digest mechanism. Both real public/manual CLIs reject corrupted receipts and reproduce the baseline Markdown; ordinary checks do not materialize it.",
+          "qualificationLimit": "Finite fidelity contract only; not proof of coverage, execution, ownership or human-reviewed evidence."
+        },
+        {
+          "sourceLines": [261, 503],
+          "classification": "irreducible-judgment",
+          "concept": "Suggested scenario implementation recipes and next-action advice",
+          "disposition": "Remove 530 suggestedScenario and1364 nextAction copies from this inventory producer/JSON; remove the scenarioSuggestion function and renderer columns under both frozen C bundle decisions.",
+          "qualification": "All other structured inventory fields remain equal except explicit v4-to-v5 schema transition and two removed scope descriptions. Lane/task/owner/RAW/seed facts remain; future scenario acceptance obligations remain open at independent plan owners."
+        },
+        {
+          "sourceLines": [504, 532],
+          "classification": "restates-code",
+          "concept": "Inventory projection, typed closure classification and seed-presence definitions",
+          "owners": [
+            "scripts/sdk-raw-integration-inventory.cjs:sdkInventoryDisposition/ownerBoundaryForMiningRow/assertSeedScenarios/levelFiveClassTableSummaryRecordedClosureEvidence"
+          ],
+          "disposition": "Remove fixed explanatory Notes and introductory scope/purpose/grain duplication from renderer and JSON.",
+          "qualification": "Classification and textual seed-presence validation are existing contracts, not proof of whole SDK scenario assertions or behavior."
+        },
+        {
+          "sourceLines": [504, 532],
+          "classification": "mechanically-enforceable",
+          "concept": "Conditional SDK coverage admission: require actual owner assertions/explicit closure before a task claims coverage",
+          "disposition": "Duplicate acceptance instructions removed from generated report; existing plan remains the independent contract owner. Full semantic coverage-admission enforcement remains OPEN. This audit does not deliver or cancel every planned SDK scenario.",
+          "qualification": "assertSeedScenarios checks row identity, title and source needles. It is source-presence validation, not a witness that a test executed or that all RAW-facing obligations are asserted. The inventory emits seed-scenario-present, not an exhaustive SDK-coverage acceptance decision; Unit battle readiness is a distinct upstream fact.",
+          "closed": false,
+          "canonicalAcceptanceOwners": [
+            {
+              "path": "plans/LEVEL1_5_SDK_RAW_INTEGRATION_TEST_PLAN.md",
+              "lines": [49, 52],
+              "scope": "Coverage unit requires a RAW-facing assertion, not touching a Unit id"
+            },
+            {
+              "path": "plans/LEVEL1_5_SDK_RAW_INTEGRATION_TEST_PLAN.md",
+              "lines": [412, 415],
+              "scope": "Multiple profiles retain their real owners"
+            },
+            {
+              "path": "plans/LEVEL1_5_SDK_RAW_INTEGRATION_TEST_PLAN.md",
+              "lines": [500, 504],
+              "scope": "Planning groups and unresolved owner buckets cannot claim coverage"
+            }
+          ]
+        },
+        {
+          "sourceSectionInventory": true,
+          "sourceLines": [1, 10],
+          "sourceSha256": "79bc18adb88c74ad1cfeb5531481e4564e7dfc6f42f081efdde33b66f3d0cf42",
+          "classification": "restates-code",
+          "concept": "Level 1-5 SDK RAW Inventory \u2014 generated fact/declared planning-state projection",
+          "owners": [
+            "scripts/sdk-raw-integration-inventory.cjs:renderInventory"
+          ],
+          "dispositionRef": "sdk-generated-facts"
+        },
+        {
+          "sourceSectionInventory": true,
+          "sourceLines": [11, 22],
+          "sourceSha256": "b3ff67159ac14b721fe0f1263ef7528ae65b04e5bd5f2b721cca5a53e9aec1a0",
+          "classification": "restates-code",
+          "concept": "Metrics \u2014 generated fact/declared planning-state projection",
+          "owners": [
+            "scripts/sdk-raw-integration-inventory.cjs:buildInventory/renderMetricBlock"
+          ],
+          "dispositionRef": "sdk-generated-facts"
+        },
+        {
+          "sourceSectionInventory": true,
+          "sourceLines": [23, 36],
+          "sourceSha256": "629d0bd0244a437218e5c974dc6231ac8b0b62781a3244331e51d436b256eb27",
+          "classification": "restates-code",
+          "concept": "All Level 1-5 Rows by Level Band \u2014 generated fact/declared planning-state projection",
+          "owners": [
+            "scripts/sdk-raw-integration-inventory.cjs:buildInventory/renderCountRows"
+          ],
+          "dispositionRef": "sdk-generated-facts"
+        },
+        {
+          "sourceSectionInventory": true,
+          "sourceLines": [37, 48],
+          "sourceSha256": "163df47d0667e0a92defcf535eac5fc66cd427aff5464c2e114e3eab1f2ebc0a",
+          "classification": "restates-code",
+          "concept": "All Level 1-5 Rows by SDK Disposition \u2014 generated fact/declared planning-state projection",
+          "owners": [
+            "scripts/sdk-raw-integration-inventory.cjs:buildInventory/renderCountRows"
+          ],
+          "dispositionRef": "sdk-generated-facts"
+        },
+        {
+          "sourceSectionInventory": true,
+          "sourceLines": [49, 64],
+          "sourceSha256": "1b32542a557fe57b5c5fe4b2a54131df0650a96c8b895f38a4d98dff01904a41",
+          "classification": "restates-code",
+          "concept": "All Level 1-5 Rows by Proposed Owner Boundary \u2014 generated fact/declared planning-state projection",
+          "owners": [
+            "scripts/sdk-raw-integration-inventory.cjs:buildInventory/renderCountRows"
+          ],
+          "dispositionRef": "sdk-generated-facts"
+        },
+        {
+          "sourceSectionInventory": true,
+          "sourceLines": [65, 71],
+          "sourceSha256": "6317049bec792e45881a20e1ad94f157db4d07988e3eaf94bc821a871889f103",
+          "classification": "restates-code",
+          "concept": "All Level 1-5 Rows by Owner Boundary Status \u2014 generated fact/declared planning-state projection",
+          "owners": [
+            "scripts/sdk-raw-integration-inventory.cjs:buildInventory/renderCountRows"
+          ],
+          "dispositionRef": "sdk-generated-facts"
+        },
+        {
+          "sourceSectionInventory": true,
+          "sourceLines": [72, 81],
+          "sourceSha256": "e85a1d750e78d0112fcd713912c5d8767d1a0f88c901ea60018970fa4711d491",
+          "classification": "restates-code",
+          "concept": "Scenario Groups by Task \u2014 generated fact/declared planning-state projection",
+          "owners": [
+            "scripts/sdk-raw-integration-inventory.cjs:buildInventory/renderCountRows"
+          ],
+          "dispositionRef": "sdk-generated-facts"
+        },
+        {
+          "sourceSectionInventory": true,
+          "sourceLines": [82, 99],
+          "sourceSha256": "1dc63e40152e39a1b5596c1397304b0c2369996a304a88f45c37a35026e6620d",
+          "classification": "restates-code",
+          "concept": "Scenario Groups by Lane \u2014 generated fact/declared planning-state projection",
+          "owners": [
+            "scripts/sdk-raw-integration-inventory.cjs:buildInventory/renderCountRows"
+          ],
+          "dispositionRef": "sdk-generated-facts"
+        },
+        {
+          "sourceSectionInventory": true,
+          "sourceLines": [100, 109],
+          "sourceSha256": "87e9a518e60b75e89bc2cd77d32e88ad2c0b33ad4c5970c74e9de024bd063826",
+          "classification": "restates-code",
+          "concept": "Level 5 Completion Rows by SDK Disposition \u2014 generated fact/declared planning-state projection",
+          "owners": [
+            "scripts/sdk-raw-integration-inventory.cjs:buildInventory/renderCountRows"
+          ],
+          "dispositionRef": "sdk-generated-facts"
+        },
+        {
+          "sourceSectionInventory": true,
+          "sourceLines": [110, 119],
+          "sourceSha256": "698e90489f740bb5b2962b544d7b7adac3c572fa5d42a040764968093e0d6378",
+          "classification": "restates-code",
+          "concept": "Level 5 Completion Rows by Proposed Owner Boundary \u2014 generated fact/declared planning-state projection",
+          "owners": [
+            "scripts/sdk-raw-integration-inventory.cjs:buildInventory/renderCountRows"
+          ],
+          "dispositionRef": "sdk-generated-facts"
+        },
+        {
+          "sourceSectionInventory": true,
+          "sourceLines": [120, 125],
+          "sourceSha256": "5c4099ee491ecede3d0b97a8b06d8a3c6b925d8a02ccde35f6fa422b91716de3",
+          "classification": "restates-code",
+          "concept": "Level 5 Completion Rows by Owner Boundary Status \u2014 generated fact/declared planning-state projection",
+          "owners": [
+            "scripts/sdk-raw-integration-inventory.cjs:buildInventory/renderCountRows"
+          ],
+          "dispositionRef": "sdk-generated-facts"
+        },
+        {
+          "sourceSectionInventory": true,
+          "sourceLines": [126, 136],
+          "sourceSha256": "e487effdf0fe2421cd7fa3724b57a946e6106e919ab4a08e85fb75e706e0c4a4",
+          "classification": "restates-code",
+          "concept": "Level 5 Scenario Groups by Lane \u2014 generated fact/declared planning-state projection",
+          "owners": [
+            "scripts/sdk-raw-integration-inventory.cjs:buildInventory/renderCountRows"
+          ],
+          "dispositionRef": "sdk-generated-facts"
+        },
+        {
+          "sourceSectionInventory": true,
+          "sourceLines": [137, 145],
+          "sourceSha256": "6f18dcf628e1da8c4fecb9a186b616bb5c7d8deb60665f11843513d7fc40339c",
+          "classification": "restates-code",
+          "concept": "Cumulative Level 1-4 Source Reports \u2014 generated fact/declared planning-state projection",
+          "owners": [
+            "scripts/sdk-raw-integration-inventory.cjs:levelReportSummary/renderLevelReportRows"
+          ],
+          "dispositionRef": "sdk-generated-facts"
+        },
+        {
+          "sourceSectionInventory": true,
+          "sourceLines": [146, 260],
+          "sourceSha256": "c8179ab201765ce49807ea00b55c7c17ce1cae31c94f072397e45e66b7d38b86",
+          "classification": "restates-code",
+          "concept": "Existing SDK Seed Scenario Rows \u2014 generated fact/declared planning-state projection",
+          "owners": [
+            "scripts/sdk-raw-integration-inventory.cjs:seededSdkScenarioRows/assertSeedScenarios/renderInventory"
+          ],
+          "dispositionRef": "sdk-generated-facts"
+        },
+        {
+          "sourceSectionInventory": true,
+          "sourceLines": [261, 360],
+          "sourceSha256": "0ee2c0cd22ed910b919a3a4085706fc59c38e95bd94d3c4e489676a0382b40d3",
+          "classification": "restates-code",
+          "concept": "Level 5 Scenario Groups \u2014 generated fact/declared planning-state projection",
+          "owners": [
+            "scripts/sdk-raw-integration-inventory.cjs:buildScenarioGroups/renderScenarioGroupRows"
+          ],
+          "dispositionRef": "sdk-generated-facts"
+        },
+        {
+          "sourceSectionInventory": true,
+          "sourceLines": [361, 503],
+          "sourceSha256": "c6ece77f5358fffcc45c920c936435f2e889c00e5b2754f78a09435fd1b0de01",
+          "classification": "restates-code",
+          "concept": "Level 5 and Spell-Level-3 Completion Rows \u2014 generated fact/declared planning-state projection",
+          "owners": [
+            "scripts/sdk-raw-integration-inventory.cjs:projectMiningRow/renderLevel5Rows"
+          ],
+          "dispositionRef": "sdk-generated-facts"
+        }
+      ],
+      "subsequentRepair": "sdk-inventory-advisory-pruning.json",
+      "sourcePassComplete": false,
+      "sourceSectionInventory": {
+        "originalSections": 17,
+        "locatedOriginalLines": [1, 532],
+        "scope": "All source sections now have scoped fact/advice/conditional-acceptance classifications. Overlapping column groups remain, and unique atomic-claim reconciliation plus conditional acceptance enforcement remain open."
+      }
+    }
+  ],
+  "verification": [
+    {
+      "command": ["node", "scripts/raw-coverage-check.cjs", "--self-test"],
+      "exitCode": 0,
+      "elapsedSeconds": 0.115,
+      "output": "RAW coverage checker self-test OK.\n"
+    },
+    {
+      "command": ["node", "scripts/raw-coverage-check.cjs"],
+      "exitCode": 0,
+      "elapsedSeconds": 7.593,
+      "output": "RAW coverage tracer OK: 23966/23966 spans classified, 22730/22730 non-fluff spans closed.\n"
+    },
+    {
+      "command": ["node", "scripts/raw-coverage-check.cjs"],
+      "exitCode": 1,
+      "elapsedSeconds": 7.841,
+      "output": "plans/raw-coverage/generated-reports.sha256 is missing or stale. Regenerate the report receipts with this check's --write flag.\n"
+    },
+    {
+      "command": ["node", "scripts/raw-coverage-check.cjs", "--render-reports"],
+      "exitCode": 0,
+      "elapsedSeconds": 6.859,
+      "output": "RAW coverage tracer OK: 23966/23966 spans classified, 22730/22730 non-fluff spans closed.\n"
+    },
+    {
+      "command": ["pnpm", "sdk-raw-integration-inventory:check"],
+      "exitCode": 0,
+      "elapsedSeconds": 1.367,
+      "output": "\n> @ sdk-raw-integration-inventory:check /tmp/dnd-instruction-audit-pr\n> node scripts/sdk-raw-integration-inventory.cjs\n\n"
+    },
+    {
+      "command": ["pnpm", "sdk-raw-integration-inventory:check"],
+      "exitCode": 1,
+      "elapsedSeconds": 1.219,
+      "output": "\n> @ sdk-raw-integration-inventory:check /tmp/dnd-instruction-audit-pr\n> node scripts/sdk-raw-integration-inventory.cjs\n\nError: plans/sdk-raw-integration/generated-reports.sha256 is missing or stale. Regenerate the report receipts with this check's --write flag.\n    at checkOrWriteGeneratedArtifacts (/tmp/dnd-instruction-audit-pr/scripts/sdk-raw-integration-inventory.cjs:6333:38)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n\u2009ELIFECYCLE\u2009 Command failed with exit code 1.\n"
+    },
+    {
+      "command": [
+        "pnpm",
+        "sdk-raw-integration-inventory:check",
+        "--render-reports"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 1.553,
+      "output": "\n> @ sdk-raw-integration-inventory:check /tmp/dnd-instruction-audit-pr\n> node scripts/sdk-raw-integration-inventory.cjs --render-reports\n\n"
+    }
+  ],
+  "limits": [
+    "All seven qualification invocations completed; expected corrupted-receipt exits are negative controls, not failed production qualification.",
+    "At the initial projection-removal checkpoint JSON owners were byte-identical. Subsequent canonical RAW closure and SDK advisory migrations are recorded in their linked repairs; no underlying game behavior or scenario completion is newly accepted.",
+    "RAW report source reconciliation is complete at its declared historical-data scope. SDK report semantics remain open: scenario assertion completeness and independent acceptance contracts are not proved by renderer hashes.",
+    "Existing generated-markdown snapshot implementation and self-tests are reused; no new mandatory CI stage. Additional hash-comparison cost is not separately benchmarked; final end-to-end cost qualification remains open.",
+    "Frozen A/B/C results and text manifests remain unchanged; this is reproducible-output cleanup, not a per-document causal benefit measurement."
+  ],
+  "unchangedStructuredOwners": [
+    {
+      "path": "plans/raw-coverage/matrix.json",
+      "bytes": 4111353,
+      "sha256": "153d24cd2e2469d469644700c40ea4c30331754705f1b07f1b610773704ecfb9"
+    },
+    {
+      "path": "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json",
+      "bytes": 3910957,
+      "sha256": "e41e3cb43886d9b58cc5dd25be22b0752a05b7d2088b65d828aae3ccadf15916"
+    }
+  ],
+  "review": [
+    "RAW: no source or rule interpretation changed; historical matrix is not promoted to current-corpus acceptance.",
+    "Domain: historical row classification and proposed SDK scenario grouping remain distinct from runtime support. Semantic source claims remain open.",
+    "Architecture/connascence: both CLIs reuse the existing snapshot helper and receipt format; no second renderer, data store or mandatory CI stage. Canonical JSON bytes and baseline output digests are unchanged.",
+    "Code quality: focused ESLint passed; shared snapshot self-test and both actual CLI positive/negative/render paths passed. Markdown checker passed for 189 tracked files; git diff --check passed."
+  ],
+  "dispositions": {
+    "sdk-generated-facts": {
+      "owner": "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json",
+      "disposition": "Deleted Markdown projection. Keep the existing canonical structured fact owner and finite generation/digest check; no duplicate instruction body.",
+      "qualification": "This group covers generated scalar/count/reference/status cells and headings, not truth of every RAW assertion. Suggested-scenario and next-action cells in261\u2013503 are separately classified as judgment and were removed by sdk-inventory-advisory-pruning.json."
+    }
+  }
+}

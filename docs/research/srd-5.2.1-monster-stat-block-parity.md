@@ -12,8 +12,7 @@ SRD catalog membership nor a schema capable of preserving every authored Stat
 Block fact. Issue #337 now owns the source-to-catalog outcome with scoped
 structural fidelity; full authored fidelity remains a separately named claim.
 
-This report keeps three claims separate, as required by
-[ADR-0003](../adr/0003-monster-stat-blocks-authored-data-provenance.md):
+This report keeps three claims separate:
 
 1. **Authored membership parity** — every distinct standalone SRD Stat Block is
    present in the SRD collection.
@@ -67,7 +66,7 @@ and need a separately named scope decision.
 
 The installed collection is assembled from only five generated JSON imports
 ([stat-block-catalog.ts](../../packages/surface/src/surface/stat-block-catalog.ts#L4-L10),
-[collection assembly](../../packages/surface/src/surface/stat-block-catalog.ts#L112-L124)).
+[collection assembly](https://github.com/dearlordylord/5e-quint/blob/33080719f1a255bb644d8a10617e478c4d2f93a4/packages/surface/src/surface/stat-block-catalog.ts#L127-L139)).
 Their decoded membership is 21 unique records: 14 sourced from `animals.md`
 and 7 from `monsters-A-Z.md`.
 
@@ -78,7 +77,7 @@ and 7 from `monsters-A-Z.md`.
 | **Standalone total** |    **21** |      **330** | **309** | **6.36%** |
 
 Catalog construction does correctly reject duplicate ids and mixed provenance
-([stat-block-catalog.ts](../../packages/surface/src/surface/stat-block-catalog.ts#L126-L178)).
+([stat-block-catalog.ts](https://github.com/dearlordylord/5e-quint/blob/33080719f1a255bb644d8a10617e478c4d2f93a4/packages/surface/src/surface/stat-block-catalog.ts#L159-L190)).
 The aggregate test, however, checks only that both collections are non-empty
 and provenance-homogeneous; it has no source-derived membership denominator
 ([schema.test.ts](../../packages/surface/src/surface/schema.test.ts#L321-L338)).
@@ -96,10 +95,7 @@ inputs, not completeness against RAW
 
 Architecture defines `StatBlockRecord` as the full authored monster record, not
 only numeric battle data
-([ARCHITECTURE.md](../../ARCHITECTURE.md#authored-content)); ADR-0003 also
-requires an executable/text-only typed distinction with a
-`nonExecutableReason`
-([ADR-0003](../adr/0003-monster-stat-blocks-authored-data-provenance.md#considered-options)).
+([ARCHITECTURE.md](../../ARCHITECTURE.md#authored-content)).
 
 The current `MonsterStatBlockSchema` is merely an alias of the reusable
 `CreatureStatBlockSchema`
@@ -172,9 +168,9 @@ coverage registry is stale or too broad: QCORE11 and QMBT6 are recorded done
 (historical `plans/raw-coverage/task-claims.jsonl`, no longer present), while the generated
 report still gives `RAW-QCORE11-STAT-BLOCK-CONTROLS-001` no runtime or parity
 mapping
-([REPORT.md](../../plans/raw-coverage/REPORT.md#L3210-L3214)). The seven
+([matrix.json](../../plans/raw-coverage/matrix.json)). The seven
 Monsters authored-data requirements also have no owner or task
-([REPORT.md](../../plans/raw-coverage/REPORT.md#L3194-L3201)). Future work should
+([matrix.json](../../plans/raw-coverage/matrix.json)). Future work should
 split this catch-all by procedure family instead of making a blanket parity
 claim.
 

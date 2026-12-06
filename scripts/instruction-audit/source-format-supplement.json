@@ -1,0 +1,1808 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "status": "Supplementary file inventory; NOT a complete claim-level disposition. The original 346-path inventory selected Markdown/mdx/mdc/rules and omitted these agent-facing formats.",
+  "files": [
+    {
+      "path": ".agents/skills/prepare-pr-review/agents/openai.yaml",
+      "bytes": 223,
+      "sha256": "a82c9cbef917a9280e56772fc7c3848c03dd48303fe2f9e4e50efffba1812ddb",
+      "availabilityInRegisteredArms": "Unchanged common non-Markdown configuration in A/B/C; not part of the Markdown treatment manifest.",
+      "role": "Skill UI discovery metadata and invocation prompt",
+      "disposition": "deleted orphan activation metadata after residual skill removal",
+      "classification": "Irreducible judgment call",
+      "limit": "Metadata is not itself a discovered skill without SKILL.md. Actual initial messages show no skill catalog in B/C; this does not establish file absence.",
+      "receipt": "prepare-pr-review-reconciliation.json"
+    },
+    {
+      "path": ".agents/skills/state-machine-workflow/agents/openai.yaml",
+      "bytes": 235,
+      "sha256": "9cfe72ebf3dc037954f493556b75fd4ec55c2bc5002e65caaf96397f2dc8c988",
+      "availabilityInRegisteredArms": "Unchanged common non-Markdown configuration in A/B/C; not part of the Markdown treatment manifest.",
+      "role": "Skill UI discovery metadata and invocation prompt",
+      "disposition": "deleted orphan activation metadata after residual skill removal",
+      "classification": "Irreducible judgment call",
+      "limit": "Metadata is not itself a discovered skill without SKILL.md. Actual initial messages show no skill catalog in B/C; this does not establish file absence.",
+      "receipt": "state-machine-workflow-reconciliation.json"
+    },
+    {
+      "path": ".agents/skills/state-machine-workflow/examples/review-evidence.txt",
+      "bytes": 140,
+      "sha256": "9343069287e660c45e7d388e7e70995c339537b306c45287d0babd9acc82b432",
+      "availabilityInRegisteredArms": "Unchanged common non-Markdown configuration in A/B/C; not part of the Markdown treatment manifest.",
+      "role": "Synthetic example evidence fixture",
+      "classification": "Restates code or types",
+      "disposition": "retained synthetic byte fixture, not an instruction to agents",
+      "limit": "Literal fixture bytes are bound by three executable example fact records. They do not establish real project review results or provider authority."
+    },
+    {
+      "path": ".hapsland/rules/custom/preserve-failure-meaning.jsonc",
+      "bytes": 1210,
+      "sha256": "9be04dbc5e50eb9b2a13b3c3d6dac82faa0bb6614bf6543c74b818002789929c",
+      "availabilityInRegisteredArms": "Unchanged common non-Markdown configuration in A/B/C; not part of the Markdown treatment manifest.",
+      "role": "Natural-language semantic classifier configuration",
+      "classification": "Irreducible judgment call",
+      "disposition": "deleted unqualified semantic classifier prompt; deterministic tool implementation and installed dependency retained",
+      "limit": "The prompt was common to A/B/C, so no isolated causal effect is established. No live classifier quality evidence exists. This deletion does not claim universal enforcement of failure meaning; existing narrowly scoped typed-result/lint obligations remain as documented."
+    },
+    {
+      "path": "plugins/dnd-srd-oracle/skills/dnd-srd-oracle/agents/openai.yaml",
+      "bytes": 203,
+      "sha256": "4b3f01721daf65b3268a741ada420fc1309db2e3436b1ef66d59dde8c25dfe04",
+      "availabilityInRegisteredArms": "Unchanged common non-Markdown configuration in A/B/C; not part of the Markdown treatment manifest.",
+      "role": "Skill UI discovery metadata and invocation prompt",
+      "disposition": "pending",
+      "classification": "Irreducible judgment call",
+      "limit": "Metadata is not itself a discovered skill without SKILL.md. Actual initial messages show no skill catalog in B/C; this does not establish file absence."
+    },
+    {
+      "path": "scripts/qa/classify.py",
+      "bytes": 8540,
+      "sha256": "9533f8baaeb62d1b652566b2dacd1639849e791059dd49d29fac6e00b5a64e4d",
+      "role": "Inline functional QA classifier SYSTEM_PROMPT, not a Markdown document",
+      "sourceExpression": {
+        "path": "scripts/qa/classify.py",
+        "fileBytes": 8540,
+        "fileSha256": "9533f8baaeb62d1b652566b2dacd1639849e791059dd49d29fac6e00b5a64e4d",
+        "expression": "SYSTEM_PROMPT",
+        "sourceLines": [40, 56],
+        "promptUtf8Bytes": 1232,
+        "promptSha256": "2d5b26224bc4436b26c158fa67162f8457dcc5b50ec03c1c536868abda54a819"
+      },
+      "availabilityInRegisteredArms": "Not a varied Markdown treatment. This supplement does not itself establish whether the inline expression entered any model context.",
+      "disposition": "partial: output format enforced; concise semantic prompt and old-cache consumption remain open",
+      "receipt": "qa-classification-enforcement.json",
+      "limit": "No live classifier quality or context-benefit evidence; no whole-source-code string inventory claim.",
+      "claimClassifications": "Five separate claim dispositions use the three requested classes in qa-classification-enforcement.json."
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player-execution.ts",
+      "bytes": 36059,
+      "sha256": "0751508924ecc10e2158c16a6b0b64ff14f19acc9a5eae59fcbb2fc5d719c68f",
+      "currentSha256": "3d4352c2ea6d87d73a39b6084c77ebef3d6c6360a9442467b8c8ae6f2dd87705",
+      "role": "player invocation",
+      "locator": "runCodexInvocation: player args and PLAYER_CONTINUATION_PROTOCOL_REMINDER",
+      "status": "pending-inline-instruction-claim-pass",
+      "qualification": "Whole file byte size; only delivered natural-language expressions are additional agent text. No claim that the entire source file is instructions or has been reconciled.",
+      "availabilityInRegisteredArms": "Not separately varied in the frozen Markdown treatments. Future qualification must inventory actual emitted launcher/capability messages rather than infer exposure from file existence.",
+      "disposition": "pending: inline functional instruction expressions need their own source pass",
+      "receipt": "sdk-player-guides-reconciliation.json",
+      "receiptPointer": "#/deliverySources"
+    },
+    {
+      "path": "scripts/raw-swarm/author-scenario-setup.ts",
+      "bytes": 10312,
+      "sha256": "efc7c9537b855acdefd15bae189d92edfa014b28fd120d3e45a4a02871211e8c",
+      "currentSha256": "efc7c9537b855acdefd15bae189d92edfa014b28fd120d3e45a4a02871211e8c",
+      "role": "neutral/controller setup invocations",
+      "locator": "runSetupAuthor instruction by role",
+      "status": "pending-inline-instruction-claim-pass",
+      "qualification": "Whole file byte size; only delivered natural-language expressions are additional agent text. No claim that the entire source file is instructions or has been reconciled.",
+      "availabilityInRegisteredArms": "Not separately varied in the frozen Markdown treatments. Future qualification must inventory actual emitted launcher/capability messages rather than infer exposure from file existence.",
+      "disposition": "pending: inline functional instruction expressions need their own source pass",
+      "receipt": "sdk-player-guides-reconciliation.json",
+      "receiptPointer": "#/deliverySources"
+    },
+    {
+      "path": "scripts/raw-swarm/author-scenario-characters.ts",
+      "bytes": 8923,
+      "sha256": "d0a8398ab4b0f3a7aa2eca97c0ad8165ccd17a7d1e589c201be8dcdd7a5623e9",
+      "currentSha256": "d0a8398ab4b0f3a7aa2eca97c0ad8165ccd17a7d1e589c201be8dcdd7a5623e9",
+      "role": "character invocation",
+      "locator": "runCodexInvocation character authoring args",
+      "status": "pending-inline-instruction-claim-pass",
+      "qualification": "Whole file byte size; only delivered natural-language expressions are additional agent text. No claim that the entire source file is instructions or has been reconciled.",
+      "availabilityInRegisteredArms": "Not separately varied in the frozen Markdown treatments. Future qualification must inventory actual emitted launcher/capability messages rather than infer exposure from file existence.",
+      "disposition": "pending: inline functional instruction expressions need their own source pass",
+      "receipt": "sdk-player-guides-reconciliation.json",
+      "receiptPointer": "#/deliverySources"
+    },
+    {
+      "path": "scripts/raw-swarm/capability-projection.ts",
+      "bytes": 17340,
+      "sha256": "4d25da83501ccbe572b3f2d91de4f6996ef62d701501d63c9bd3f04a59ef1d20",
+      "currentSha256": "4d25da83501ccbe572b3f2d91de4f6996ef62d701501d63c9bd3f04a59ef1d20",
+      "role": "delivered capability descriptions and caller boundaries",
+      "locator": "capability records summary/boundary and capabilityContextForRole",
+      "status": "pending-inline-instruction-claim-pass",
+      "qualification": "Whole file byte size; only delivered natural-language expressions are additional agent text. No claim that the entire source file is instructions or has been reconciled.",
+      "availabilityInRegisteredArms": "Not separately varied in the frozen Markdown treatments. Future qualification must inventory actual emitted launcher/capability messages rather than infer exposure from file existence.",
+      "disposition": "pending: inline functional instruction expressions need their own source pass",
+      "receipt": "sdk-player-guides-reconciliation.json",
+      "receiptPointer": "#/deliverySources"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/continuation-contract.ts",
+      "bytes": 5835,
+      "sha256": "2cb874dfe4192efc20ac7140e90a4c7d2d728305e774a00abe1b02537b83e858",
+      "currentSha256": "d9d666099fe72c0c0b5e3939c6b4384a2c36af89b8e8345f0d2de53b3d93b123",
+      "role": "delivered continuation protocol reminder",
+      "locator": "PLAYER_CONTINUATION_PROTOCOL_REMINDER",
+      "status": "source-pass-complete-inline-candidate",
+      "qualification": "Whole file byte size; only delivered natural-language expressions are additional agent text. No claim that the entire source file is instructions or has been reconciled.",
+      "availabilityInRegisteredArms": "Not separately varied in the frozen Markdown treatments. Future qualification must inventory actual emitted launcher/capability messages rather than infer exposure from file existence.",
+      "disposition": "Seven repeated API/protocol instructions removed; two semantic caller duties remain explicitly under-enforced and final-ablation qualification is open.",
+      "receipt": "player-protocol-reminder-reconciliation.json",
+      "receiptPointer": "#/claims"
+    },
+    {
+      "path": "scripts/raw-swarm/fixed-scenario-benchmark.ts",
+      "bytes": 97785,
+      "sha256": "b3da3d714db82155e87e215769ce0a2a4a8ffa39604b3c236786083450518c9f",
+      "currentSha256": "b3da3d714db82155e87e215769ce0a2a4a8ffa39604b3c236786083450518c9f",
+      "role": "benchmark-only role invocations",
+      "locator": "character/controller benchmark instruction builders",
+      "status": "pending-inline-instruction-claim-pass",
+      "qualification": "Whole file byte size; only delivered natural-language expressions are additional agent text. No claim that the entire source file is instructions or has been reconciled.",
+      "availabilityInRegisteredArms": "Not separately varied in the frozen Markdown treatments. Future qualification must inventory actual emitted launcher/capability messages rather than infer exposure from file existence.",
+      "disposition": "pending: inline functional instruction expressions need their own source pass",
+      "receipt": "sdk-player-guides-reconciliation.json",
+      "receiptPointer": "#/deliverySources"
+    },
+    {
+      "path": "scripts/raw-swarm/generate-scenario.ts",
+      "bytes": 60958,
+      "sha256": "eedeea8a97d029ee0225f39db9a3eea48857148655f520a02f3dbca0bede84b6",
+      "currentSha256": "eedeea8a97d029ee0225f39db9a3eea48857148655f520a02f3dbca0bede84b6",
+      "role": "scenario review prompt and artifact-policy instructions",
+      "locator": "runCodexJson prompt artifact-policy section",
+      "status": "pending-inline-instruction-claim-pass",
+      "qualification": "Whole original source file size; not delivered prompt bytes. This inventory discovery is not a classified source pass.",
+      "availabilityInRegisteredArms": "Not separately varied in the frozen Markdown instruction treatments. The review invocation was not shown to occur in either task; no exposure inferred from file existence.",
+      "disposition": "pending: inline generation/review instructions require their own source pass; actual reference to AUTHORING.md confirmed",
+      "receipt": "mushroom-collection-contract-reconciliation.json",
+      "receiptPointer": "#/deliverySources"
+    },
+    {
+      "path": "scripts/raw-swarm/scenario-authoring.ts",
+      "bytes": 22562,
+      "sha256": "d3cef9bf596f8a6ae33377489184f220bef277a3ef18a9f14d348d3c064a28b2",
+      "currentSha256": "d3cef9bf596f8a6ae33377489184f220bef277a3ef18a9f14d348d3c064a28b2",
+      "role": "catalogue comparison model prompt",
+      "locator": "scenarioCatalogueComparisonPrompt template",
+      "status": "pending-inline-instruction-claim-pass",
+      "qualification": "Whole original source byte size, not delivered prompt bytes. Executable validator and template text are distinct; inventory discovery is not source-pass completion.",
+      "availabilityInRegisteredArms": "Not separately varied by the frozen Markdown treatments; no invocation or prompt exposure inferred.",
+      "disposition": "pending: classify and qualify inline comparison instructions separately from mechanical byte/shape checks",
+      "receipt": "scenario-authoring-reconciliation.json",
+      "receiptPointer": "#/deliverySources"
+    },
+    {
+      "path": "scripts/raw-swarm/reviews/sdk-player.prompt.txt",
+      "role": "Current direct-SDK one-turn review template",
+      "status": "pending-template-instruction-claim-pass",
+      "bytes": 4991,
+      "sha256": "eef49e1d1502c556e231d5671a4de754f7243dd870648f6773d03b1f5bf78059",
+      "currentSha256": "eef49e1d1502c556e231d5671a4de754f7243dd870648f6773d03b1f5bf78059",
+      "locator": "whole natural-language template",
+      "qualification": "Source template bytes, not actual substituted request size or proof of invocation. Inventory discovery, not claim reconciliation.",
+      "availabilityInRegisteredArms": "Not separately varied by the frozen Markdown treatment manifests; no model activation/exposure inferred.",
+      "disposition": "pending: classify/qualify delivered template claims without treating prompt strings as enforcement",
+      "receipt": "evidence-review-reconciliation.json",
+      "receiptPointer": "#/deliverySources"
+    },
+    {
+      "path": "scripts/raw-swarm/reviews/freeplay-001-goblin-warrior-vs-skeleton.prompt.txt",
+      "role": "Named historical freeplay review task template",
+      "status": "pending-template-instruction-claim-pass",
+      "bytes": 1507,
+      "sha256": "1fd866f8450fa839b37edba3507bc45c4ace6b5cb606677a969445f3e9562975",
+      "currentSha256": "1fd866f8450fa839b37edba3507bc45c4ace6b5cb606677a969445f3e9562975",
+      "locator": "whole natural-language template",
+      "qualification": "Source template bytes, not actual substituted request size or proof of invocation. Inventory discovery, not claim reconciliation.",
+      "availabilityInRegisteredArms": "Not separately varied by the frozen Markdown treatment manifests; no model activation/exposure inferred.",
+      "disposition": "pending: classify/qualify delivered template claims without treating prompt strings as enforcement",
+      "receipt": "evidence-review-reconciliation.json",
+      "receiptPointer": "#/deliverySources"
+    },
+    {
+      "path": "packages/mcp/src/battle-lifecycle-tool-input.ts",
+      "bytes": 4580,
+      "sha256": "cefbeb2ccf16106f2791a154f194826a275426db7a469a0597eada2a9d9b7f01",
+      "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
+      "status": "pending-delivered-guidance-claim-pass",
+      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
+      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
+      "sourceExpressions": [
+        {
+          "property": "description",
+          "sourceLines": [14, 14],
+          "sourceSha256": "6b6a393de0e7d5af93889defdaa792f9384eb08ac2d0c8d94edc0e06e9fd007b"
+        },
+        {
+          "property": "description",
+          "sourceLines": [39, 40],
+          "sourceSha256": "c0cea78a4b74bd2af4634d4fec21134fc59b0d85ceaf724ca712bd0a544e2d9b"
+        }
+      ]
+    },
+    {
+      "path": "packages/mcp/src/battle-tool-definitions.ts",
+      "bytes": 8098,
+      "sha256": "fea2a4686c60724e746c1bd9984c19934016556d206792f9172d7f5f28c54be0",
+      "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
+      "status": "pending-delivered-guidance-claim-pass",
+      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
+      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
+      "sourceExpressions": [
+        {
+          "property": "description",
+          "sourceLines": [45, 46],
+          "sourceSha256": "bba7222732c23ee96f780f1797d0427f5e3e4d216a4dfecb4544d6626bc21bb8"
+        },
+        {
+          "property": "description",
+          "sourceLines": [54, 55],
+          "sourceSha256": "7cfe395a7c5c018317158208cb267bcd6e775f01f10cb6889a788e65f01353be"
+        },
+        {
+          "property": "description",
+          "sourceLines": [66, 67],
+          "sourceSha256": "186511085f52bf6b5ba85e7a38c5737f5351e788d68b7edaab323cff0d617d0a"
+        },
+        {
+          "property": "description",
+          "sourceLines": [78, 79],
+          "sourceSha256": "558421d225e41d38144cefa6552abdc97d11a680ab91b554209427d92b9c3591"
+        },
+        {
+          "property": "description",
+          "sourceLines": [90, 91],
+          "sourceSha256": "8804977e929ab67bd5028fac49d93c42ccaa66e2263f6a58e03bc2d3d111357d"
+        },
+        {
+          "property": "description",
+          "sourceLines": [102, 103],
+          "sourceSha256": "26943768e0022b3e5fb3c70380211f0fae5a437742e0b207d14e1754791f7db0"
+        },
+        {
+          "property": "description",
+          "sourceLines": [114, 115],
+          "sourceSha256": "994628b9d1239fa11febdef7c35cb9d484422ee993624719afd46746bf25c884"
+        },
+        {
+          "property": "description",
+          "sourceLines": [126, 127],
+          "sourceSha256": "037f0da8ae79b23c3a87cac289efe19204fb36c9eab60c5aef51242a297f154a"
+        },
+        {
+          "property": "description",
+          "sourceLines": [138, 139],
+          "sourceSha256": "4665fa60578cb9d869be4ab2723f48ad12e94f6d0327cae49404b787b2e60ca8"
+        },
+        {
+          "property": "description",
+          "sourceLines": [147, 148],
+          "sourceSha256": "5a654c0c2a8bcc31a91a6617dbf7a1247a61811dd9ac2385914830c1804c4d8f"
+        }
+      ]
+    },
+    {
+      "path": "packages/mcp/src/battle-tool-input.ts",
+      "bytes": 15150,
+      "sha256": "d1976f6fb8f26db4db592298bd257a33037b647e65545f8af445cec1577ca731",
+      "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
+      "status": "pending-delivered-guidance-claim-pass",
+      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
+      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
+      "sourceExpressions": [
+        {
+          "property": "description",
+          "sourceLines": [38, 39],
+          "sourceSha256": "38b0d4ddca036aad1dc3a1ad5f464e30c684f1b22f1a10a517e9a89b192e6f4b"
+        },
+        {
+          "property": "description",
+          "sourceLines": [45, 45],
+          "sourceSha256": "e8104f4d5f8a21e4bc7a1a38c44522bee11d8676267ae304980487731f408578"
+        },
+        {
+          "property": "description",
+          "sourceLines": [59, 60],
+          "sourceSha256": "d82e348eea0c79b42524e5d1e89caec50affdd94fd218ef393f0dfc770432c0d"
+        },
+        {
+          "property": "description",
+          "sourceLines": [67, 68],
+          "sourceSha256": "c96552287de13d7aba0cd5f3fcfc0af637b838701c45b0d4687d15597d360094"
+        }
+      ]
+    },
+    {
+      "path": "packages/mcp/src/catalog-unit-tool.ts",
+      "bytes": 3970,
+      "sha256": "25b6e2296e0c22f87d53682f3844235e3f4842ef9896b1dda012bd4bb7ebe9da",
+      "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
+      "status": "pending-delivered-guidance-claim-pass",
+      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
+      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
+      "sourceExpressions": [
+        {
+          "property": "description",
+          "sourceLines": [34, 35],
+          "sourceSha256": "deb9ae3bcbb04970f5ce39b6f3bd651118ecdb1ff9b1c3124d926bc8cfa973d1"
+        },
+        {
+          "property": "description",
+          "sourceLines": [75, 76],
+          "sourceSha256": "fcff80e6f9c45204ba25f9604808aaeef6fd5b5c3ea7f215906ca5027a6733a5"
+        }
+      ]
+    },
+    {
+      "path": "packages/mcp/src/character-creation-fill-tool-input.ts",
+      "bytes": 10201,
+      "sha256": "4355ceb51b572e4e77ccdb926277599620fccc717a66b9fe7e54216c6e810dc4",
+      "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
+      "status": "pending-delivered-guidance-claim-pass",
+      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
+      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
+      "sourceExpressions": [
+        {
+          "property": "description",
+          "sourceLines": [36, 36],
+          "sourceSha256": "d4c7de2609d618b2cd0fc2fd8f5abdb15ad653ab49f25242cd1772d6d7dcd191"
+        },
+        {
+          "property": "description",
+          "sourceLines": [41, 42],
+          "sourceSha256": "a16af88ea7ee60c47e12675f2ce89628a9d34466a7fd68d97284fdebf4c6032a"
+        },
+        {
+          "property": "description",
+          "sourceLines": [96, 96],
+          "sourceSha256": "3c445db4adec68dc53d71a47b9d62ebd9f5dc1ebae1a90df1ac599d212c865f2"
+        },
+        {
+          "property": "description",
+          "sourceLines": [109, 109],
+          "sourceSha256": "d0b9134800b35dbb103af2f68f1e4ec9950b6fb5022f1eee5fce32de2d5525d5"
+        },
+        {
+          "property": "description",
+          "sourceLines": [126, 126],
+          "sourceSha256": "aa54944da77956b7cd5121700ee25e5d37bcdcdabf1e6da246358c49fd6805de"
+        },
+        {
+          "property": "description",
+          "sourceLines": [131, 132],
+          "sourceSha256": "d21384082d026760e5a7066003507fd1736a568fd288641f6202a54b60956814"
+        },
+        {
+          "property": "description",
+          "sourceLines": [137, 138],
+          "sourceSha256": "aacb82120fe2421697da9f2142988769eb5513af4cd6fabf049d5349fba2ae0b"
+        },
+        {
+          "property": "instructions",
+          "sourceLines": [207, 208],
+          "sourceSha256": "79e454d3999d5b3645706ad2b7fc4e45b3239f828ec5da4184391dc74046ef55"
+        }
+      ]
+    },
+    {
+      "path": "packages/mcp/src/character-session-operation-tool-input.ts",
+      "bytes": 13732,
+      "sha256": "3c4fd04f7d0c2bcba314d79cc7a805147658ce172c2da9b206670e6cf563cd73",
+      "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
+      "status": "pending-delivered-guidance-claim-pass",
+      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
+      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
+      "sourceExpressions": [
+        {
+          "property": "description",
+          "sourceLines": [290, 291],
+          "sourceSha256": "111f1ce9a7561e2c43644a65c9fa239ccb45cf87df44b669d31f323306a249fe"
+        },
+        {
+          "property": "description",
+          "sourceLines": [371, 372],
+          "sourceSha256": "b4437ad59644d551670cd8dca79c88f329882504a9586aa1dfbc330edc8450cf"
+        },
+        {
+          "property": "description",
+          "sourceLines": [375, 376],
+          "sourceSha256": "ae486b353baa5ed106363ea24342b2d744f0d6f7b22a48ace965319b3500d32c"
+        }
+      ]
+    },
+    {
+      "path": "packages/mcp/src/character-session-query-tool-input.ts",
+      "bytes": 4752,
+      "sha256": "b8a71f092bd79de4f9af1ad090d404cb8e3fc6666cb36e18f50c69e62777eca7",
+      "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
+      "status": "pending-delivered-guidance-claim-pass",
+      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
+      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
+      "sourceExpressions": [
+        {
+          "property": "description",
+          "sourceLines": [42, 43],
+          "sourceSha256": "2cafdebe388e00b34d501cf90bc62a0ed0be49cfbd2f18a9a19d40c0b81be483"
+        },
+        {
+          "property": "description",
+          "sourceLines": [113, 114],
+          "sourceSha256": "08261f90e0d66ab4b0df3e5f16e99dd0a3662974c721fc1c2af2293b864fe0b0"
+        },
+        {
+          "property": "description",
+          "sourceLines": [117, 118],
+          "sourceSha256": "b95ccc94876cf6cbad7170de4c8b7cc3eea795eeea4a2f06a04c6723c189318e"
+        }
+      ]
+    },
+    {
+      "path": "packages/mcp/src/character-tool-definitions.ts",
+      "bytes": 7096,
+      "sha256": "42a843e8f8af51e0f4c3e45c79a94869917f2e8230d00809758cf433fc91bd21",
+      "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
+      "status": "pending-delivered-guidance-claim-pass",
+      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
+      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
+      "sourceExpressions": [
+        {
+          "property": "description",
+          "sourceLines": [34, 35],
+          "sourceSha256": "8fcc99a0432d002484710bb19009f80963e579ee44a69b6ae53aef7ecc425ae4"
+        },
+        {
+          "property": "description",
+          "sourceLines": [43, 44],
+          "sourceSha256": "6c0fafa681a52772fc11213c482c1eb490d20e00e1a48e407b764b45c931696f"
+        },
+        {
+          "property": "description",
+          "sourceLines": [52, 53],
+          "sourceSha256": "537c92a502e88cf0e77df7356ceb2ff7e183c0fd9ab25888646eafb6b560f202"
+        },
+        {
+          "property": "description",
+          "sourceLines": [61, 62],
+          "sourceSha256": "65a79f865abed55ddb094e50fdd0ef55fa2184ab5263a30702306ff3bec37f80"
+        },
+        {
+          "property": "description",
+          "sourceLines": [70, 71],
+          "sourceSha256": "7f5e0e4c52701b83e12f4b2b55770e917a0727aed2f269113a7ce122c57f5e25"
+        },
+        {
+          "property": "description",
+          "sourceLines": [79, 80],
+          "sourceSha256": "c63080330d4998691c0c07656fad7c024ba556b2091c19f7d071114b33f58868"
+        },
+        {
+          "property": "description",
+          "sourceLines": [88, 89],
+          "sourceSha256": "c7b2ee3de805eac25b0cf84b20f349c654b1da4ea75cd387f3456666a37dae20"
+        },
+        {
+          "property": "description",
+          "sourceLines": [97, 98],
+          "sourceSha256": "28d10d7e12bb661cb66de97f0dab8478534e7ac709b5596e4e918c0acde0c761"
+        }
+      ]
+    },
+    {
+      "path": "packages/mcp/src/character-tool-input.ts",
+      "bytes": 10026,
+      "sha256": "72d4d93037894056e7c27b78b18c591a55c09a38dc04eefabe5066755dceedda",
+      "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
+      "status": "pending-delivered-guidance-claim-pass",
+      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
+      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
+      "sourceExpressions": [
+        {
+          "property": "description",
+          "sourceLines": [37, 37],
+          "sourceSha256": "aa54944da77956b7cd5121700ee25e5d37bcdcdabf1e6da246358c49fd6805de"
+        },
+        {
+          "property": "description",
+          "sourceLines": [43, 44],
+          "sourceSha256": "84bdbea39299ce461f8e2f44c9cc87fbf07e0727368871f7bc20257a67304c48"
+        },
+        {
+          "property": "description",
+          "sourceLines": [50, 50],
+          "sourceSha256": "aa54944da77956b7cd5121700ee25e5d37bcdcdabf1e6da246358c49fd6805de"
+        },
+        {
+          "property": "description",
+          "sourceLines": [54, 55],
+          "sourceSha256": "48d9df970efb109b6bd54bd76e9c01c36596957aaa5b6f689a4f1b552b2fb551"
+        },
+        {
+          "property": "description",
+          "sourceLines": [62, 63],
+          "sourceSha256": "c2c96f6ce19c7e406bd2e75185f70306c7d2f262f632fe627504022cbef4fe11"
+        },
+        {
+          "property": "description",
+          "sourceLines": [71, 72],
+          "sourceSha256": "336a48e1c4c78e19275143dc025c2e0a7337ec2e969e5f94ae6c484ee31ede05"
+        }
+      ]
+    },
+    {
+      "path": "packages/mcp/src/chatgpt/battle-act-selection.ts",
+      "bytes": 1561,
+      "sha256": "7d2903fbb5c309d1bc45744e56219d29fa2364ce466ad0ff9932082eb1392c5b",
+      "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
+      "status": "pending-delivered-guidance-claim-pass",
+      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
+      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
+      "sourceExpressions": [
+        {
+          "property": "description",
+          "sourceLines": [13, 14],
+          "sourceSha256": "535f84ff75f0dba2b3149796e1e2e82b5f546e929d45ce00a4e043096b844573"
+        }
+      ]
+    },
+    {
+      "path": "packages/mcp/src/chatgpt/battle-execution-schema.ts",
+      "bytes": 10806,
+      "sha256": "e927f7cf97ea899513b5b8f6d408386c807794044d8a07cd117e2de70156e3f8",
+      "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
+      "status": "pending-delivered-guidance-claim-pass",
+      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
+      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
+      "sourceExpressions": [
+        {
+          "property": "description",
+          "sourceLines": [214, 214],
+          "sourceSha256": "115c9f7cdec713388940bbaf55d3bb697adc6849e55c9a5c070527e52a4e168f"
+        },
+        {
+          "property": "description",
+          "sourceLines": [287, 288],
+          "sourceSha256": "df68c8100239cdbb9277f139f42ceb8d2c5c614f6d3e601bce05f0b3393325ab"
+        }
+      ]
+    },
+    {
+      "path": "packages/mcp/src/chatgpt/battle-execution-tools.ts",
+      "bytes": 4693,
+      "sha256": "419232454ec9e138fd6739237ddd3bd2a12450e9b5d204a11101823bb5bda2a5",
+      "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
+      "status": "pending-delivered-guidance-claim-pass",
+      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
+      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
+      "sourceExpressions": [
+        {
+          "property": "description",
+          "sourceLines": [45, 45],
+          "sourceSha256": "3ebe04c43142d15669c657a2df449c3afa67901854069b09d1a0671fd053e3ae"
+        }
+      ]
+    },
+    {
+      "path": "packages/mcp/src/chatgpt/battle-guidance.ts",
+      "bytes": 8986,
+      "sha256": "4f704943cbc2a21dbceff09fd311ee63ad827cbe70e23cc4ac46cdc6e9589d6d",
+      "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
+      "status": "pending-delivered-guidance-claim-pass",
+      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
+      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
+      "sourceExpressions": [
+        {
+          "property": "instructions",
+          "sourceLines": [104, 107],
+          "sourceSha256": "3a96c05df36ecf3ee6d4bc75bc26a9a4e74930ee43b91c511c97e67a42b58d98"
+        }
+      ]
+    },
+    {
+      "path": "packages/mcp/src/chatgpt/battle-input-guidance.ts",
+      "bytes": 16417,
+      "sha256": "15af3122c496f19ce33e9879b36a72b21d90c9e49d361136b99efcc6e75d2ed5",
+      "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
+      "status": "pending-delivered-guidance-claim-pass",
+      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
+      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
+      "sourceExpressions": [
+        {
+          "property": "instructions",
+          "sourceLines": [408, 421],
+          "sourceSha256": "5b863b607c7303aa7140392fd8aaaad2e69e10fcfa5e93430c187b36df421f7d"
+        }
+      ]
+    },
+    {
+      "path": "packages/mcp/src/chatgpt/battle-tool-plans.ts",
+      "bytes": 11050,
+      "sha256": "c991a7a48b85380889c8a84a3d0cdafad35b93527e9a2ecffdf7fd4560fd21cc",
+      "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
+      "status": "pending-delivered-guidance-claim-pass",
+      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
+      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
+      "sourceExpressions": [
+        {
+          "property": "description",
+          "sourceLines": [4, 5],
+          "sourceSha256": "5abf2a03647cd2e3d5461e76fea90be304873ea7c05b224165c2dfd118b69453"
+        },
+        {
+          "property": "description",
+          "sourceLines": [9, 10],
+          "sourceSha256": "b79aba13ebfc7bec3fb684d3b55be23f4ea15bec471c8d4b20184d00326578b8"
+        },
+        {
+          "property": "description",
+          "sourceLines": [14, 15],
+          "sourceSha256": "a441a2df1a59adf844452c5ced00d4dc1c1337ef42983a015862ae55db6b0968"
+        },
+        {
+          "property": "description",
+          "sourceLines": [19, 20],
+          "sourceSha256": "80e1dfbbfdf61e8ea93206e603da28638902a47ac86a3aeff527ba44e3939b48"
+        },
+        {
+          "property": "description",
+          "sourceLines": [24, 25],
+          "sourceSha256": "eccc03f4aa2b8bd1d85e8888b49cb93de3de55a9b2d174cf4f8060682de5f907"
+        },
+        {
+          "property": "description",
+          "sourceLines": [29, 30],
+          "sourceSha256": "ccb063040ce5f166fc14ba8bbd3e5f56a7accf9cf904d03f6e0eca0b57d829af"
+        },
+        {
+          "property": "description",
+          "sourceLines": [34, 35],
+          "sourceSha256": "c8234a46ce02aa270ecff173b70329dde06d258c51a77b656e54d4c4a938321a"
+        },
+        {
+          "property": "description",
+          "sourceLines": [39, 40],
+          "sourceSha256": "f30c47cf92013e9576e354295665f96e3e861bf800eeb17122105281e9b4e094"
+        },
+        {
+          "property": "description",
+          "sourceLines": [44, 45],
+          "sourceSha256": "c0a871908088dfe894397f41d9329d6b88088805844c68c40c9a9ab1d193f306"
+        },
+        {
+          "property": "description",
+          "sourceLines": [49, 50],
+          "sourceSha256": "5474cf26fe851d0e12b3981ed5568735689ed421660e0efb3cb4e3abcf8fb122"
+        },
+        {
+          "property": "description",
+          "sourceLines": [54, 55],
+          "sourceSha256": "64e47f1fe2b53352c8fb25439a01e6677f2b8d632fb23513f3ad1ca6f11c556b"
+        },
+        {
+          "property": "description",
+          "sourceLines": [59, 59],
+          "sourceSha256": "b351550fe02b03a4dea77c47e947d09fb3ec744d4e378029d9808e3c1e4183e7"
+        },
+        {
+          "property": "description",
+          "sourceLines": [63, 64],
+          "sourceSha256": "d8bd367e5cb6ee954796adaa3d8d71f685169c42ffc3bb37e88f7c743135e1c6"
+        },
+        {
+          "property": "description",
+          "sourceLines": [68, 68],
+          "sourceSha256": "3b1abb67da52d452a9f4606dd786135b09eb74d9e43a82686a7f968ad1168e6a"
+        },
+        {
+          "property": "description",
+          "sourceLines": [72, 73],
+          "sourceSha256": "f67118fe8db602aec1b276f062bbbd30402e4368ea4069790b48a11550a3147c"
+        },
+        {
+          "property": "description",
+          "sourceLines": [77, 78],
+          "sourceSha256": "e1e15c69ad371dd05cbdbefb9c4e202637272fbb19d5aa2f880338a352dd5e10"
+        },
+        {
+          "property": "description",
+          "sourceLines": [82, 83],
+          "sourceSha256": "3da1c40f36849acd6a26019039070e709a80a4f0818a470d9ce30de740e2e25f"
+        },
+        {
+          "property": "description",
+          "sourceLines": [87, 87],
+          "sourceSha256": "dbd84d02b621abef32cf0f92555f74aa0f21e9014404f799bd4fb331391aea3e"
+        },
+        {
+          "property": "description",
+          "sourceLines": [91, 91],
+          "sourceSha256": "5979a531e580a140cf3edf11bba0eef5807ab280a477c7cc12347021933185a9"
+        },
+        {
+          "property": "description",
+          "sourceLines": [95, 96],
+          "sourceSha256": "ec0452894a01ad450407c8a9a5b814498d24ed972da14933bf9d0ae3325ac279"
+        },
+        {
+          "property": "description",
+          "sourceLines": [100, 101],
+          "sourceSha256": "ffd114e2188b2b97e9d625c0c9ffce0ef4d86e3c275cccd699355e9b41e38dfd"
+        },
+        {
+          "property": "description",
+          "sourceLines": [105, 106],
+          "sourceSha256": "adb17b003d0aec01eacd8644862f713cbc44066482497f848b4886d1f14ca788"
+        },
+        {
+          "property": "description",
+          "sourceLines": [110, 110],
+          "sourceSha256": "e2425039c76fc2b0bbbb9d22521e4344a54ab8a100ee30a7e14a4029e8fbfa35"
+        },
+        {
+          "property": "description",
+          "sourceLines": [114, 115],
+          "sourceSha256": "3479f53156060d0d681faa9156998fafa725616dd0ef24ff4472e60971707da5"
+        },
+        {
+          "property": "description",
+          "sourceLines": [119, 119],
+          "sourceSha256": "f21cdc6fca432ad6543959192bb9530cf09407fc746564ef6e0899b58e309958"
+        },
+        {
+          "property": "description",
+          "sourceLines": [123, 124],
+          "sourceSha256": "c5ccbd91ad079dde04250ea383550da7958d1a894a3fda6fb61cd68f5572a250"
+        },
+        {
+          "property": "description",
+          "sourceLines": [128, 129],
+          "sourceSha256": "750b22aa24e6ba3fd81122675d3a710dcd59ecb5ba3e4aa07ee653552418bfc2"
+        },
+        {
+          "property": "description",
+          "sourceLines": [133, 134],
+          "sourceSha256": "208baa95a1221ec4436b00cae25ae7ee7c5cc8ab89997e78391508163604ce44"
+        },
+        {
+          "property": "description",
+          "sourceLines": [138, 139],
+          "sourceSha256": "529560aad5d82f83866fbae20f9221509fc2e47dca420bfda5de56f291bd866b"
+        },
+        {
+          "property": "description",
+          "sourceLines": [143, 144],
+          "sourceSha256": "b6c8abdacea8415f1df1a5279f05800b771a5e0a77968186d103475d64c511cd"
+        },
+        {
+          "property": "description",
+          "sourceLines": [148, 149],
+          "sourceSha256": "dd9becbd2bed48b57a380469d5dce9d9ef56610b187bdb48b40f768073df8cf9"
+        },
+        {
+          "property": "description",
+          "sourceLines": [153, 154],
+          "sourceSha256": "698840ad048541e4f2021cf8f986531da5633f72ee03b845f3d0933a328a556f"
+        },
+        {
+          "property": "description",
+          "sourceLines": [158, 159],
+          "sourceSha256": "859ce2dc9b534db1bb4614584ff979c9b91875de2f673b2a66cdeef44e3f416f"
+        },
+        {
+          "property": "description",
+          "sourceLines": [163, 164],
+          "sourceSha256": "4d9b4b47da879231cf251d01ab13ac1901d84df4f43a6b0f9f15f66eaec00b5c"
+        },
+        {
+          "property": "description",
+          "sourceLines": [168, 169],
+          "sourceSha256": "e31d9b27f8f01c89d7b501c9dd05f9d97bc1a61c35731a24b931b7732e89d6b0"
+        },
+        {
+          "property": "description",
+          "sourceLines": [173, 174],
+          "sourceSha256": "f00e223dd3481fe5026bb6c4fbbafaf26722a938bc28a9973ca0bf586cca461e"
+        },
+        {
+          "property": "description",
+          "sourceLines": [178, 179],
+          "sourceSha256": "9fd09a61c5e351ed62b180a08c8edb9fbc1ce490b5e286267a81d5b49e868743"
+        },
+        {
+          "property": "description",
+          "sourceLines": [183, 184],
+          "sourceSha256": "8e2458780a1c6ba0bd636d1a9105d3fb949732a2d3677fb1d28e8b12860e4dbd"
+        },
+        {
+          "property": "description",
+          "sourceLines": [188, 189],
+          "sourceSha256": "89bbce7ecc48fca785744922c7688beac7d16de9aac72c296049010c44fbb09f"
+        },
+        {
+          "property": "description",
+          "sourceLines": [193, 194],
+          "sourceSha256": "fadc84224fbdfe74725c3c38d6988d315700c538bcee7ca1d3d106249b89f523"
+        },
+        {
+          "property": "description",
+          "sourceLines": [198, 199],
+          "sourceSha256": "f6e002cb74dbc23db7156a2056b67dbf9be745f11c4393f6720c693b3e78f346"
+        },
+        {
+          "property": "description",
+          "sourceLines": [203, 204],
+          "sourceSha256": "6399fe53570c47124603c89c7b9f986131e67dde4a09aa8fe1ec320ce990aa00"
+        },
+        {
+          "property": "description",
+          "sourceLines": [208, 209],
+          "sourceSha256": "ef179bc43539f77bb98e07f8c240e1ac03fa333ed14205cb0bcb0d3d8ad132fb"
+        },
+        {
+          "property": "description",
+          "sourceLines": [213, 214],
+          "sourceSha256": "7813c9f35d7913c77fa811f0f67d413dfb64953bd05590bfd24cacf4781a7f43"
+        },
+        {
+          "property": "description",
+          "sourceLines": [218, 219],
+          "sourceSha256": "9ee0cc9aef7e4942aca6d0afdff8d971f2fade8b98334704cddc0c73ed8b9d37"
+        },
+        {
+          "property": "description",
+          "sourceLines": [223, 224],
+          "sourceSha256": "ce2f584e161d6d6e75c4d017b0185de4a1f819e12505827d1807a2f7609b2659"
+        },
+        {
+          "property": "description",
+          "sourceLines": [228, 229],
+          "sourceSha256": "8917a7b6d4b3c5537d6b6cf6d131fa8b5d32e1c61ec1b59ff9a040254f01c12f"
+        },
+        {
+          "property": "description",
+          "sourceLines": [233, 234],
+          "sourceSha256": "e84766f257ae9dce04f955d1ee3912fafc1b0c16e2f98c30c9dba73ac284937c"
+        },
+        {
+          "property": "description",
+          "sourceLines": [238, 238],
+          "sourceSha256": "c367f00f769f1c1626203df167748a698ac89387cf5f17b4c0ee9512cb4313a1"
+        },
+        {
+          "property": "description",
+          "sourceLines": [242, 243],
+          "sourceSha256": "154086faf6659f98ca8e5bab2e28fc90b39b37a4da5d53ff2fc96820c17644c0"
+        },
+        {
+          "property": "description",
+          "sourceLines": [247, 248],
+          "sourceSha256": "b84b0e3178757dc44a9c050b7899485b110a7eb1673e8dff47a9f9eb0297055b"
+        },
+        {
+          "property": "description",
+          "sourceLines": [252, 252],
+          "sourceSha256": "0574e313ee8b946b8f333dd2e3b4fcbd5b684b0ff4bc7d39b6b0313c584ee65b"
+        },
+        {
+          "property": "description",
+          "sourceLines": [256, 257],
+          "sourceSha256": "af992028872fb114628014dbfa76757874227f3d86f4c6c6f53208f22c15b0c8"
+        },
+        {
+          "property": "description",
+          "sourceLines": [261, 262],
+          "sourceSha256": "7e0ed74be1b8e3cb3ca2bea57e87f6e3629a2a7f60fe0558b7d15b97e4685844"
+        },
+        {
+          "property": "description",
+          "sourceLines": [266, 267],
+          "sourceSha256": "9ecb2a906ab766ca015d13e9ba5645a071109ed9a8c4729568e99681b05fe808"
+        }
+      ]
+    },
+    {
+      "path": "packages/mcp/src/chatgpt/character-tool-plans.ts",
+      "bytes": 5526,
+      "sha256": "82a82c3e1b5e3000ef6daba8a0de69df155eb0a6c89cda330ed0dd9431178f1f",
+      "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
+      "status": "pending-delivered-guidance-claim-pass",
+      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
+      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
+      "sourceExpressions": [
+        {
+          "property": "description",
+          "sourceLines": [4, 5],
+          "sourceSha256": "ce917b7d2d63e22bf31dc85eaf936dd57d9a12e1c40a5d3b766b9a11a12a7c46"
+        },
+        {
+          "property": "description",
+          "sourceLines": [9, 10],
+          "sourceSha256": "59cb3b8c1e91894d05238aee78ec17102d8e612ebd11e4f8c721e9b66d51b9a9"
+        },
+        {
+          "property": "description",
+          "sourceLines": [14, 15],
+          "sourceSha256": "c9ca0c0b32d17b6522c19a7fb5371c9b458e07706969b930513755b47409dc74"
+        },
+        {
+          "property": "description",
+          "sourceLines": [19, 20],
+          "sourceSha256": "244ba00a41eef7f7a32c4d5bd9305f2606e2b3d33f38aa086878ba34b35e9081"
+        },
+        {
+          "property": "description",
+          "sourceLines": [24, 25],
+          "sourceSha256": "61d1e5164b1a4768fe32b97e5366bb29c073d44de7ced49c71e3aa23d766cf83"
+        },
+        {
+          "property": "description",
+          "sourceLines": [29, 30],
+          "sourceSha256": "e1549159c9244d89e49f1a99a741e3b3c604bc4131ad5a08d59ee351a05ca4a7"
+        },
+        {
+          "property": "description",
+          "sourceLines": [34, 35],
+          "sourceSha256": "556926b972644b3050b36e368cc2a9aef812fa506ff8782cbb7ace2e0c8d16bf"
+        },
+        {
+          "property": "description",
+          "sourceLines": [39, 40],
+          "sourceSha256": "ef823ccf04d4c9784fb9d330607be9ca84d8297fded09c62f3f18cd0b29662f4"
+        },
+        {
+          "property": "description",
+          "sourceLines": [44, 45],
+          "sourceSha256": "adce8b3e03d5e801b11575312b9b96367de706291a15e0665cbbf1718e7f6c04"
+        },
+        {
+          "property": "description",
+          "sourceLines": [49, 50],
+          "sourceSha256": "9bd3a864656a90c81091c1d54fed93bc8f002b5ce92e712add54988eaba71a9c"
+        },
+        {
+          "property": "description",
+          "sourceLines": [54, 55],
+          "sourceSha256": "e23ce9b93feb060b96bf47ef06a05876868b9c29b80a6697222d9ab92c3dc10c"
+        },
+        {
+          "property": "description",
+          "sourceLines": [59, 60],
+          "sourceSha256": "48d8a9fbe410fb5eac06a7554a13822de381850608dc246f3821fb7ee1d10867"
+        },
+        {
+          "property": "description",
+          "sourceLines": [64, 65],
+          "sourceSha256": "24ace3e11e45ae1c62e9d329fb2c7dd95ab5bea56309ad6aabf50b8f8b1b9a05"
+        },
+        {
+          "property": "description",
+          "sourceLines": [69, 70],
+          "sourceSha256": "024abeb323b31e214b52ea6d755833142ffa0d497d821917129a85db854dd638"
+        },
+        {
+          "property": "description",
+          "sourceLines": [74, 75],
+          "sourceSha256": "88a53c0bc9d28e4434ad1e94d940c0a7c9b910f8ef9369e446536e5b4673c902"
+        },
+        {
+          "property": "description",
+          "sourceLines": [79, 80],
+          "sourceSha256": "c018ab8c4875ba645f79700f1c8000dda1e159d5ceeccddca683eb04e31e7937"
+        },
+        {
+          "property": "description",
+          "sourceLines": [84, 85],
+          "sourceSha256": "f9a36f509a2750f4c305e068ee0e6c056f3cf01091bbb769750744ca71868953"
+        },
+        {
+          "property": "description",
+          "sourceLines": [89, 90],
+          "sourceSha256": "4a444d3f3109d2d9f68a19a596041d159d6d9716c8a6efd3267f440024adf5f4"
+        },
+        {
+          "property": "description",
+          "sourceLines": [94, 95],
+          "sourceSha256": "82dfcb48c7bdb093f491e43442b68ecffb16d95dcc3ebb0218f22f0d8fca173b"
+        },
+        {
+          "property": "description",
+          "sourceLines": [99, 100],
+          "sourceSha256": "62f7410190f928b25365a2e005defde32da441dc513f71defcd69d844b23bbba"
+        },
+        {
+          "property": "description",
+          "sourceLines": [104, 105],
+          "sourceSha256": "c72aa35a14312f1fc2d540cbbc79feae60be86e2e073efe8080c03f2ce15bf7a"
+        },
+        {
+          "property": "description",
+          "sourceLines": [109, 110],
+          "sourceSha256": "dbe4e1097267637dd53b9d36a2376385620e25c04fa571e712a49c63dc4adbdb"
+        },
+        {
+          "property": "description",
+          "sourceLines": [114, 115],
+          "sourceSha256": "dbd3a66f3f9016c7ae34b0ffffd2853d2dd0ca2894caf9b8e813d0bbfcc8f5af"
+        },
+        {
+          "property": "description",
+          "sourceLines": [119, 120],
+          "sourceSha256": "524a060b6c1c8c2aad4ceef2d203820c730c781d6ebeb41936cc2c79d50116a8"
+        },
+        {
+          "property": "description",
+          "sourceLines": [124, 125],
+          "sourceSha256": "1380debfe3b40745c3867ba8f4e9dc9c1f9bfdd55c0add5438c77524b05e2095"
+        },
+        {
+          "property": "description",
+          "sourceLines": [129, 130],
+          "sourceSha256": "0b9f63a12d4a760425c77500f1cce7fc5b1bf3cb8ac6da393491217f3a39c559"
+        },
+        {
+          "property": "description",
+          "sourceLines": [134, 135],
+          "sourceSha256": "338abcc97e1bd6da4435a2972508db6f60559b9f36363284b31dc2f07637d914"
+        }
+      ]
+    },
+    {
+      "path": "packages/mcp/src/chatgpt/context-tool-plans.ts",
+      "bytes": 3406,
+      "sha256": "c3fef0750e175e39606698516446084b2dd559850921f4a525fbecd64c1e8aba",
+      "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
+      "status": "pending-delivered-guidance-claim-pass",
+      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
+      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
+      "sourceExpressions": [
+        {
+          "property": "description",
+          "sourceLines": [4, 5],
+          "sourceSha256": "44d6246bb92ad436ec4c844a3e7322f359e0680925d523de9a6a01eacbde8cb1"
+        },
+        {
+          "property": "description",
+          "sourceLines": [9, 10],
+          "sourceSha256": "ef9c61e06bab1a1af29bdc1bcf93c51809d031b12f014b4ac8741c97db9789c2"
+        },
+        {
+          "property": "description",
+          "sourceLines": [14, 15],
+          "sourceSha256": "4e924b10328e0e9ae1f1236b244fbdefb3e214ce9d98b00e8f15160e81f72f3f"
+        },
+        {
+          "property": "description",
+          "sourceLines": [19, 20],
+          "sourceSha256": "f646fa537674a9c8382ad7b6d206d8d70a6a34f51f9a6caf47baf25ef796013b"
+        },
+        {
+          "property": "description",
+          "sourceLines": [24, 25],
+          "sourceSha256": "2a2751e101eee84ab62c663c41bced93e733b3c38314f1766b2c23bd0c35002e"
+        },
+        {
+          "property": "description",
+          "sourceLines": [29, 30],
+          "sourceSha256": "7408418f0cd11c5a8f09d0aa49e9dc3b44753c74438d644afcdebdf4d346eb20"
+        },
+        {
+          "property": "description",
+          "sourceLines": [34, 35],
+          "sourceSha256": "33e67ab5891e81ccc8a9ea61f2abaf945242823a92cf04c986c7341b5248d77e"
+        },
+        {
+          "property": "description",
+          "sourceLines": [39, 40],
+          "sourceSha256": "f00d439362be73bfd4f59c2b05711e6a15ed92fd0615d7360cb4257c312a5e64"
+        },
+        {
+          "property": "description",
+          "sourceLines": [44, 45],
+          "sourceSha256": "1f4466694a945f673f98367a4b65fb22361b9c386b14d50dd24e859582f6cc9c"
+        },
+        {
+          "property": "description",
+          "sourceLines": [49, 50],
+          "sourceSha256": "583199f6fc9169a0240c845632178652cb8f0faacc06abb3f4a223b93b613a04"
+        },
+        {
+          "property": "description",
+          "sourceLines": [54, 55],
+          "sourceSha256": "d79e287ddf55b8fa6d48eb8bab5e4b2792a6b27cc70b9355949061de6f2827b5"
+        },
+        {
+          "property": "description",
+          "sourceLines": [59, 60],
+          "sourceSha256": "132cb2d2cc8e3d299f6626e722bf997c5df6fae6bfcf693abb4ddbe0acb7ec36"
+        },
+        {
+          "property": "description",
+          "sourceLines": [64, 65],
+          "sourceSha256": "cc0e2cf5f197f3d1ec68d9a0054b55b5bfe27c9b7ad1149ed0a7844f6d3a0ea5"
+        },
+        {
+          "property": "description",
+          "sourceLines": [69, 70],
+          "sourceSha256": "37df81a6baaa60b56d0402a86b94dff003d2dac5fa6250e9d056611fbda7d818"
+        },
+        {
+          "property": "description",
+          "sourceLines": [74, 75],
+          "sourceSha256": "6d5669b0ac1376434437b91d533b2fee42f057a1c42940c4c1676e20ac1495d5"
+        },
+        {
+          "property": "description",
+          "sourceLines": [79, 80],
+          "sourceSha256": "e5eb672768a89b3ce466354b88cae82f1b3b8b076981e51fea219420c74ef75e"
+        },
+        {
+          "property": "description",
+          "sourceLines": [84, 85],
+          "sourceSha256": "dbdd85b1a376174de9d3ea1c7bb2ff2d6b07ea72f558845687e552b91667907c"
+        },
+        {
+          "property": "description",
+          "sourceLines": [89, 90],
+          "sourceSha256": "1ac85e7ae8b97c0ec36a36761bde906a64f3e9ebfbc6dcd2feb6064fc66c2dc6"
+        }
+      ]
+    },
+    {
+      "path": "packages/mcp/src/chatgpt/magic-tool-plans.ts",
+      "bytes": 9335,
+      "sha256": "d859061bc6b7c75c1985127a6aaf58d53b7c82c9440640fef968f1bc0e75bdfc",
+      "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
+      "status": "pending-delivered-guidance-claim-pass",
+      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
+      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
+      "sourceExpressions": [
+        {
+          "property": "description",
+          "sourceLines": [4, 5],
+          "sourceSha256": "643e81bbc4b18a4367d99642f7534b6d4f178e03367f3134782dfea527ce1cc8"
+        },
+        {
+          "property": "description",
+          "sourceLines": [9, 10],
+          "sourceSha256": "5b56915c52b469f80a1abb9c68b9f9948f20e909df83f147678f275a091bafdd"
+        },
+        {
+          "property": "description",
+          "sourceLines": [14, 15],
+          "sourceSha256": "453057af7f49f9a710816a0d4525dc8725efb8b03dbd26be21ecff1d53fd1cbe"
+        },
+        {
+          "property": "description",
+          "sourceLines": [19, 20],
+          "sourceSha256": "4b5a69c4099b8aa7a167a5fd8f659161984c82369e41ffefd24bf2687a394164"
+        },
+        {
+          "property": "description",
+          "sourceLines": [24, 25],
+          "sourceSha256": "7d2f70da298a827447c86f55f9b74ed864179c273b4f7673ce2391a009800157"
+        },
+        {
+          "property": "description",
+          "sourceLines": [29, 30],
+          "sourceSha256": "1bc009f44688f502cb4c6a324d0c836cc3925bc21c26f85657d401073feddc4f"
+        },
+        {
+          "property": "description",
+          "sourceLines": [34, 35],
+          "sourceSha256": "f69b35503f64ac683b3e91e664ad94691d2c2c3e63308206c57fca24014cfb38"
+        },
+        {
+          "property": "description",
+          "sourceLines": [39, 40],
+          "sourceSha256": "70731f19cedcba3097ad7b41b35280e2d08029f92b5bb16e0387f689b56667fa"
+        },
+        {
+          "property": "description",
+          "sourceLines": [44, 45],
+          "sourceSha256": "5ec60504f0be0421db369893f90c857230285d76704f70c1818991ecdc66e6af"
+        },
+        {
+          "property": "description",
+          "sourceLines": [49, 50],
+          "sourceSha256": "27aea6c262d4435953fd1d3dec48d5a5f9bf603c939bb2b7b4e1629639cef390"
+        },
+        {
+          "property": "description",
+          "sourceLines": [54, 55],
+          "sourceSha256": "c9173c961470b4e427de6f565828c1895084502c8cfb6bcd8446a8490c181902"
+        },
+        {
+          "property": "description",
+          "sourceLines": [59, 60],
+          "sourceSha256": "210dfa0ae6cda2bbfbf4dcfc7c4eeb06eec22a976f5ca09101d356264762dea3"
+        },
+        {
+          "property": "description",
+          "sourceLines": [64, 65],
+          "sourceSha256": "00069c59fe477102e6d5cc90e0d40b05e3a986dfbbc7add46fef1e018191a11c"
+        },
+        {
+          "property": "description",
+          "sourceLines": [69, 70],
+          "sourceSha256": "5fce53f67e6a34b72e064e14060caf55cc805668ff508d0474b22b3329267fdc"
+        },
+        {
+          "property": "description",
+          "sourceLines": [74, 75],
+          "sourceSha256": "2e7eca269944b7a533762951d1641ba3bf06181aa4cd825d75f3075b5d80ed94"
+        },
+        {
+          "property": "description",
+          "sourceLines": [79, 80],
+          "sourceSha256": "2e74e857ae581c135107105589a8a2935b6b92470ff06b61fa0dd721df4bb9c9"
+        },
+        {
+          "property": "description",
+          "sourceLines": [84, 85],
+          "sourceSha256": "c02785928d379f421c98b461594b085c14b3a1fa179bd813bf13cb64967623a6"
+        },
+        {
+          "property": "description",
+          "sourceLines": [89, 90],
+          "sourceSha256": "d5c307c5d5c4a7eaf5bccba666ba8cd4e444a060cf259fce195fed3f504e90c9"
+        },
+        {
+          "property": "description",
+          "sourceLines": [94, 95],
+          "sourceSha256": "ad0ad720ad917642609832444435fa002271da65830d1195096288a46e4c7a02"
+        },
+        {
+          "property": "description",
+          "sourceLines": [99, 100],
+          "sourceSha256": "1a3918a18f5902438ef80e6c9c5d856081f1cc9ffddd66f1d2ef3e562c72c509"
+        },
+        {
+          "property": "description",
+          "sourceLines": [104, 105],
+          "sourceSha256": "71350f82f23ee85f3cda5fb40e0ecac439bbb89506547b673fef81261d3a10a7"
+        },
+        {
+          "property": "description",
+          "sourceLines": [109, 110],
+          "sourceSha256": "29105a1d52778b2519d7e0c64fe03c0c6b4be4809fc340fc652887514c723117"
+        },
+        {
+          "property": "description",
+          "sourceLines": [114, 115],
+          "sourceSha256": "587c02b2c1f8475c0a69ef4ca2b04535a372a8afefc488bf74452a996166e7b3"
+        },
+        {
+          "property": "description",
+          "sourceLines": [119, 120],
+          "sourceSha256": "0243f0e6f0c252b101d86650778f0ec70755ef6b1dbdaea40e45ca7c40f91e9f"
+        },
+        {
+          "property": "description",
+          "sourceLines": [124, 125],
+          "sourceSha256": "b68454b18383d86afe7215ff497f8181f306f43780d60596247bb718785078fc"
+        },
+        {
+          "property": "description",
+          "sourceLines": [129, 130],
+          "sourceSha256": "49dc71d17e1501026909229625a94938c64626a7e93cc749301bf48912550f11"
+        },
+        {
+          "property": "description",
+          "sourceLines": [134, 135],
+          "sourceSha256": "d1afb252f7dded8ed60a4d223cc657024ac0e1515ba8298cb26b1328388464ce"
+        },
+        {
+          "property": "description",
+          "sourceLines": [139, 140],
+          "sourceSha256": "fcc091e47a2632eb8d53a0f1e97d576dbbbc16bba1ac9689945d5a3adaf2e661"
+        },
+        {
+          "property": "description",
+          "sourceLines": [144, 145],
+          "sourceSha256": "1af4005a69bb9d3d190410b34a7dfe41057c10a1810216f5326759651e729834"
+        },
+        {
+          "property": "description",
+          "sourceLines": [149, 150],
+          "sourceSha256": "1a330f500bf9e9b84929965bb3bcde1caf3f1b458d11f4f7b6ebcfb8caae280e"
+        },
+        {
+          "property": "description",
+          "sourceLines": [154, 155],
+          "sourceSha256": "2c499e95cf2f6dd78f6144ca9104dc6be5cf55f33a54b8a7bfee24cbcb2e80b4"
+        },
+        {
+          "property": "description",
+          "sourceLines": [159, 160],
+          "sourceSha256": "ba742f9e0a942a6e6d33c4843d82c24fa3c922e21c5056362c672123cc6ecad6"
+        },
+        {
+          "property": "description",
+          "sourceLines": [164, 165],
+          "sourceSha256": "5dbf34e1fe8ef9b5d864ef0e559190176138efc0f03ffd41b8744e18a034cd94"
+        },
+        {
+          "property": "description",
+          "sourceLines": [169, 170],
+          "sourceSha256": "a546c625031ae2be5b0d8403f89a2b5d86342dd567850f603b9b2e79a19ea950"
+        },
+        {
+          "property": "description",
+          "sourceLines": [174, 175],
+          "sourceSha256": "2c27af4eb71acee1c54d5f4e9e6e819a453c9c99b1e79a87f695a2c4f08ddef4"
+        },
+        {
+          "property": "description",
+          "sourceLines": [179, 180],
+          "sourceSha256": "e40f086cbd3eab579c50d3b753d37a4d24e798d20d2ad0a1a3ed33606a39843c"
+        },
+        {
+          "property": "description",
+          "sourceLines": [184, 185],
+          "sourceSha256": "8b875532347fcbf39d1435679fb0d6d2852246b33d20fc0c0d7bed4954a61409"
+        },
+        {
+          "property": "description",
+          "sourceLines": [189, 190],
+          "sourceSha256": "4ee1e46717891042758a5dc21556bc70ebb1607616d4de49f8cc5d1885de4c47"
+        },
+        {
+          "property": "description",
+          "sourceLines": [194, 195],
+          "sourceSha256": "4396df9a33d607213449d3484e3e4b570f234210875d917bcb2d62757eb0c751"
+        },
+        {
+          "property": "description",
+          "sourceLines": [199, 200],
+          "sourceSha256": "7398135659c562fd2f12ae09353249a329e37147411fca911ecbb5306123b57c"
+        }
+      ]
+    },
+    {
+      "path": "packages/mcp/src/content-tools.ts",
+      "bytes": 12454,
+      "sha256": "260d048286112bf82ce66a2cb5f6ef772b7d5379bff125aef180525dce03b097",
+      "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
+      "status": "pending-delivered-guidance-claim-pass",
+      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
+      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
+      "sourceExpressions": [
+        {
+          "property": "description",
+          "sourceLines": [151, 152],
+          "sourceSha256": "229ee88ce7f6e2f23992e11d63e40737d116932c95cb762993adeb3543c14964"
+        },
+        {
+          "property": "description",
+          "sourceLines": [160, 161],
+          "sourceSha256": "60f6b247aa7482c30208ef3a3094ea25713c8227c45be6e979eaee42c8e81948"
+        },
+        {
+          "property": "description",
+          "sourceLines": [169, 170],
+          "sourceSha256": "4e9a7a5b3cdb903da1f32c546642fa10ea9d7b3ef22f41b37d5693c0fd6cee24"
+        }
+      ]
+    },
+    {
+      "path": "packages/mcp/src/dice-tool-definitions.ts",
+      "bytes": 1551,
+      "sha256": "cc6c39a637efa5ad8f6be89579687ce47fb5051d61d676894b736da61f7ecf09",
+      "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
+      "status": "pending-delivered-guidance-claim-pass",
+      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
+      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
+      "sourceExpressions": [
+        {
+          "property": "description",
+          "sourceLines": [18, 19],
+          "sourceSha256": "3efcd46a6b2363cc0a296e7aaebe8e6ec791f09ca3d467514a769fb1a36f813b"
+        }
+      ]
+    },
+    {
+      "path": "packages/mcp/src/dice-tool-input.ts",
+      "bytes": 3671,
+      "sha256": "fdacdb70d02348bbebc0f2aef6698ce2b0028e87150fae856fceb9177fdb5f82",
+      "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
+      "status": "pending-delivered-guidance-claim-pass",
+      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
+      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
+      "sourceExpressions": [
+        {
+          "property": "description",
+          "sourceLines": [24, 25],
+          "sourceSha256": "55af5cbe806598bf5b4ef2df52cb307b33492c8678b5148e0a1f2cf58e7c2e6b"
+        },
+        {
+          "property": "description",
+          "sourceLines": [32, 33],
+          "sourceSha256": "679abdd488b13de130630fb6a430871999de1a982156ca519b43dbb5f02bb68f"
+        },
+        {
+          "property": "description",
+          "sourceLines": [42, 43],
+          "sourceSha256": "39e71a8e85e313d03dc594fd38de460780f87bad780eacfc57464c5f25130427"
+        },
+        {
+          "property": "description",
+          "sourceLines": [53, 53],
+          "sourceSha256": "82e285fcdc4db258bf33aca4450e05452db0c00e1adb4282ccbdaed526f043eb"
+        }
+      ]
+    },
+    {
+      "path": "packages/mcp/src/dice-tool-output.ts",
+      "bytes": 2064,
+      "sha256": "8b97fb388250026c190564db07e1afcc3b2559d407f8c665dc714b987e3b1e57",
+      "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
+      "status": "pending-delivered-guidance-claim-pass",
+      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
+      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
+      "sourceExpressions": [
+        {
+          "property": "description",
+          "sourceLines": [13, 13],
+          "sourceSha256": "2b1a1fa51b682ed8e03645ee06a6ebf87bf93edfb0512285abaa7bc619a5d1fe"
+        },
+        {
+          "property": "description",
+          "sourceLines": [47, 48],
+          "sourceSha256": "4fe84edb0076909cb412b4e94ddb3dfe5a61508a3e18be5931bc39acafeec169"
+        },
+        {
+          "property": "description",
+          "sourceLines": [54, 55],
+          "sourceSha256": "1e3dbd923eb0c3c369a2d7f25df419e0e82fc061085818ba46f2506fa2b44f21"
+        },
+        {
+          "property": "description",
+          "sourceLines": [61, 62],
+          "sourceSha256": "e71a49b4b1cc9ebbcdf5de1ab56fe5fe02aa71b5b630fef9431f11551c81ba57"
+        }
+      ]
+    },
+    {
+      "path": "packages/mcp/src/play-session-model-facing-schema.ts",
+      "bytes": 1161,
+      "sha256": "580eaaab2f3b4557fdbc288f8f598ee38cf05fdeb8b9c47f853aad13ee3b42c6",
+      "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
+      "status": "pending-delivered-guidance-claim-pass",
+      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
+      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
+      "sourceExpressions": [
+        {
+          "property": "description",
+          "sourceLines": [6, 7],
+          "sourceSha256": "f4692cd1d41d6d57e0a890e4e20f7ac00ecd5e4933890a963ccc883099ae3bbb"
+        }
+      ]
+    },
+    {
+      "path": "packages/mcp/src/play-session-tool-contract.ts",
+      "bytes": 6019,
+      "sha256": "11c51fab9386bb33ae222b7dd5dbcf50d90a8135029c92616a0eab5dd74de452",
+      "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
+      "status": "pending-delivered-guidance-claim-pass",
+      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
+      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
+      "sourceExpressions": [
+        {
+          "property": "description",
+          "sourceLines": [48, 49],
+          "sourceSha256": "cc03fcc02f45ce894f933bb3d8f7d74ce005cae246247e874b0069201243d49c"
+        },
+        {
+          "property": "description",
+          "sourceLines": [60, 61],
+          "sourceSha256": "6aa268ac0131bd21cc7c9701a19c48a9a69bf818d76804da19107040c9bfb346"
+        },
+        {
+          "property": "description",
+          "sourceLines": [72, 73],
+          "sourceSha256": "f80dc5e7e0cb6b7d1e1481c446a2702722a678bebc2cc132e7edda377845e2f6"
+        },
+        {
+          "property": "description",
+          "sourceLines": [90, 91],
+          "sourceSha256": "7cf42c2174ca271090a61aff37a63dd9791a227d57ac6264d572362d85a031ed"
+        }
+      ]
+    },
+    {
+      "path": "packages/mcp/src/play-session.ts",
+      "bytes": 13580,
+      "sha256": "759c7abf761e48e415528e6d19dbfa5c1c437f3273ae69f6b4460b1ae69dbc45",
+      "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
+      "status": "pending-delivered-guidance-claim-pass",
+      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
+      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
+      "sourceExpressions": [
+        {
+          "property": "description",
+          "sourceLines": [35, 36],
+          "sourceSha256": "d936938af59da3dc21132bbda05d7e9d7ad82a14bba9bfd15df8106d0c6bed5c"
+        }
+      ]
+    },
+    {
+      "path": "packages/mcp/src/protocol-server.ts",
+      "bytes": 12949,
+      "sha256": "7d3d088d1213dcceb290b465319ff76e243c90d8b13ad53b35b55ddd539e56fd",
+      "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
+      "status": "pending-delivered-guidance-claim-pass",
+      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
+      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
+      "sourceExpressions": [
+        {
+          "property": "instructions",
+          "sourceLines": [222, 222],
+          "sourceSha256": "24e217f7e562549b1949d1da408a4880c7d677cd8bd70d82c2318b00cf2cf32e"
+        }
+      ]
+    },
+    {
+      "path": "packages/mcp/src/start-battle-tool-input.ts",
+      "bytes": 10497,
+      "sha256": "caa3ae33c4505b869f58b3903068dc6a2a7285e9f9871ff89fdaba258364560a",
+      "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
+      "status": "pending-delivered-guidance-claim-pass",
+      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
+      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
+      "sourceExpressions": [
+        {
+          "property": "description",
+          "sourceLines": [44, 44],
+          "sourceSha256": "cab637e9bd61e5651e545c7c811aad8a497c36fb3a8335394c52d066122a1cf8"
+        },
+        {
+          "property": "description",
+          "sourceLines": [49, 50],
+          "sourceSha256": "c5279925c1fe1979e1573fe376d3ace956df9cd008762b969aefad8df5357975"
+        },
+        {
+          "property": "description",
+          "sourceLines": [55, 56],
+          "sourceSha256": "4c6c29a5ca9c67053ffb86d819e3b5fc3ce138c6e147e2d19ad40a01aa92f090"
+        },
+        {
+          "property": "description",
+          "sourceLines": [61, 61],
+          "sourceSha256": "670fd2d0e0d037e9dcfbb04a6590828630fe1dd0ba27fd606689d99bd50a5615"
+        },
+        {
+          "property": "description",
+          "sourceLines": [66, 67],
+          "sourceSha256": "797bb9f5fcf069b6bd6aab8d16150d051d5f489bcfe645dfca0412c416d39207"
+        },
+        {
+          "property": "description",
+          "sourceLines": [74, 74],
+          "sourceSha256": "02e89d139673da9ba37a4513c6380567ac17335f09377c717e0bafa312c51bad"
+        },
+        {
+          "property": "description",
+          "sourceLines": [79, 79],
+          "sourceSha256": "e8104f4d5f8a21e4bc7a1a38c44522bee11d8676267ae304980487731f408578"
+        },
+        {
+          "property": "description",
+          "sourceLines": [84, 85],
+          "sourceSha256": "3370e88b08f0c162075224599bfe9a4b178e2cb6d170f908c1aa214ce41bb9db"
+        },
+        {
+          "property": "description",
+          "sourceLines": [90, 91],
+          "sourceSha256": "4c6c29a5ca9c67053ffb86d819e3b5fc3ce138c6e147e2d19ad40a01aa92f090"
+        },
+        {
+          "property": "description",
+          "sourceLines": [96, 96],
+          "sourceSha256": "670fd2d0e0d037e9dcfbb04a6590828630fe1dd0ba27fd606689d99bd50a5615"
+        },
+        {
+          "property": "description",
+          "sourceLines": [101, 102],
+          "sourceSha256": "d33cd0f8423aa95e3c3dee39ab2d06dfbbc703b0b5c183deee731785e3a9fe0f"
+        },
+        {
+          "property": "description",
+          "sourceLines": [110, 110],
+          "sourceSha256": "1573b921ddab5a2f221b6fcfc696bdc5573e10acb6409cb98a127f8cf50e58ed"
+        },
+        {
+          "property": "description",
+          "sourceLines": [115, 115],
+          "sourceSha256": "33e97c18cad6fdfe0d6c3ea24bf37527691e20f20cfbe31cd04c75bf1f1290a2"
+        },
+        {
+          "property": "description",
+          "sourceLines": [126, 127],
+          "sourceSha256": "007fe4204e60cc1139a95558cc78ee3f35e7a4207115c9fc1487895f05e30ce4"
+        },
+        {
+          "property": "description",
+          "sourceLines": [132, 133],
+          "sourceSha256": "1997b714459850b5012db9793c07cfab2165fb8c45fd44f169c2e675cf419c41"
+        },
+        {
+          "property": "description",
+          "sourceLines": [138, 139],
+          "sourceSha256": "e79841f15e04ca73510fdbbf45ce0fe747b8f5368ac80b9479b4fcb81e8364c8"
+        },
+        {
+          "property": "description",
+          "sourceLines": [144, 145],
+          "sourceSha256": "69ba8874c943aa2e95b75b06e3c60d0857f6ab0d36e92c31e683b9d83c11f6ce"
+        },
+        {
+          "property": "description",
+          "sourceLines": [150, 151],
+          "sourceSha256": "9f9e31cb00567f5a51f72944ce2401a2d35972d83acf02250f2f5dfd1d7cd5dd"
+        },
+        {
+          "property": "description",
+          "sourceLines": [159, 159],
+          "sourceSha256": "22a2e2624bd882a88bec31358de3f6119eff5c06d92197cfa3f6ee9c27203f27"
+        },
+        {
+          "property": "description",
+          "sourceLines": [164, 165],
+          "sourceSha256": "54174d69079cac535d06499d5b138fee257f4805946cca5be323ffc76265d947"
+        },
+        {
+          "property": "description",
+          "sourceLines": [170, 171],
+          "sourceSha256": "2fe832906a0134f219035fd60d3a1b9fdfaaa7692be5922b210a70c36ca27783"
+        },
+        {
+          "property": "description",
+          "sourceLines": [176, 177],
+          "sourceSha256": "c0b00cfec2dac6a574fb8d67b08ead3c948c0c4ea1aeb8ba38b4b3e80369290f"
+        },
+        {
+          "property": "description",
+          "sourceLines": [182, 183],
+          "sourceSha256": "d797c1bf2ba915ede94844613162a9e3ecfa25d43ece20e7e00d2ed9c39445e7"
+        }
+      ]
+    },
+    {
+      "path": "packages/mcp/src/workflow-guide.ts",
+      "bytes": 19135,
+      "sha256": "e84bec02eac349c0697ac4e31012854e8ec0f67930a21613ef9820eb1f8cd31c",
+      "role": "Returned lifecycle/workflow instruction arrays, selected by tool surface",
+      "status": "pending-delivered-guidance-claim-pass",
+      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
+      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit."
+    },
+    {
+      "path": "packages/mcp/src/character-finalization-input.ts",
+      "bytes": 10008,
+      "sha256": "a08f91b00324898e6f70f684e9d47dc15a57457465bc92b2c80a0555218c8815",
+      "role": "Returned finalization instruction arrays built in a local variable",
+      "status": "pending-delivered-guidance-claim-pass",
+      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
+      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit."
+    },
+    {
+      "path": "packages/mcp/src/equipped-weapon-battle-blockers.ts",
+      "bytes": 2617,
+      "sha256": "d466b0055e96311f082015e47317bd584d938eb0715322aedf127fd0c0888814",
+      "role": "Returned next-step instructions held in named literal constants",
+      "status": "pending-delivered-guidance-claim-pass",
+      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
+      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit."
+    },
+    {
+      "path": "packages/mcp/src/chatgpt/tool-surface.ts",
+      "bytes": 7277,
+      "sha256": "054b0ac93cca0edc3612217c44d82aaded467db7574d996a3eec0985022d2730",
+      "role": "ChatGPT tool-description overrides supplied positionally to retainedTool",
+      "status": "pending-delivered-guidance-claim-pass",
+      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
+      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit."
+    },
+    {
+      "path": "plugins/dnd-srd-oracle/.codex-plugin/plugin.json",
+      "bytes": 1366,
+      "sha256": "adc67744f2b9091e2d22ebb1638417ab4736ace3c7c150e486da9410f5a2c065",
+      "role": "Plugin listing/skill-discovery descriptions and starter invocation prompts",
+      "status": "pending-delivered-guidance-claim-pass",
+      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
+      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit."
+    },
+    {
+      "path": ".artifacts/dnd-srd-oracle-public/.codex-plugin/plugin.json",
+      "bytes": 1518,
+      "sha256": "46a2a297e9d4f90181d9fa80c5ccc3de605d71d8222b5e7227c5f2281671f564",
+      "role": "Plugin listing/skill-discovery descriptions and starter invocation prompts",
+      "status": "pending-delivered-guidance-claim-pass",
+      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
+      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit."
+    },
+    {
+      "path": ".artifacts/dnd-srd-oracle-public.8e6b3e0fda2701ebb45200340b277b37d4da3414/.codex-plugin/plugin.json",
+      "bytes": 1505,
+      "sha256": "7652b2d51e7539248f0190d280f7662eef0c1f48fc0c480fc52cffe2c49a34c0",
+      "role": "Plugin listing/skill-discovery descriptions and starter invocation prompts",
+      "status": "pending-delivered-guidance-claim-pass",
+      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
+      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit."
+    },
+    {
+      "path": ".artifacts/dnd-srd-oracle-public/skills/dnd-srd-oracle/agents/openai.yaml",
+      "bytes": 203,
+      "sha256": "4b3f01721daf65b3268a741ada420fc1309db2e3436b1ef66d59dde8c25dfe04",
+      "role": "Plugin listing/skill-discovery descriptions and starter invocation prompts",
+      "status": "pending-delivered-guidance-claim-pass",
+      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
+      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit."
+    },
+    {
+      "path": ".artifacts/dnd-srd-oracle-public.8e6b3e0fda2701ebb45200340b277b37d4da3414/skills/dnd-srd-oracle/agents/openai.yaml",
+      "bytes": 203,
+      "sha256": "4b3f01721daf65b3268a741ada420fc1309db2e3436b1ef66d59dde8c25dfe04",
+      "role": "Plugin listing/skill-discovery descriptions and starter invocation prompts",
+      "status": "pending-delivered-guidance-claim-pass",
+      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
+      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit."
+    }
+  ],
+  "ablationLimit": "The registered comparison varied Markdown instruction/skill bundles, not every natural-language configuration value. C means minimal root with zero discovered skills and no extra Markdown treatment docs; it does not mean no other natural-language strings exist. Actual injection and direct/tool-return exposure are audited separately. No retrospective change to conditions, score or prune rule.",
+  "discoveryContinuation": {
+    "receipt": "public-product-skill-delivery-audit.json",
+    "addedFiles": 36,
+    "qualification": "These are omitted source-format inventory entries, not new treatment arms, passed claim audits or enforced rules. MCP description/instruction property discovery and four manually located producer patterns are bounded, not a complete semantic inventory of every natural-language API string."
+  }
+}

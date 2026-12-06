@@ -1,0 +1,115 @@
+{
+  "claim": "Measure selected current public commands against base on identical native dependencies; do not infer an end-to-end CI speedup.",
+  "selectedScopes": ["full-lint"],
+  "before": "825f142319b5972375807c3b5f3657555c2f3432",
+  "after": "82bf2b1d0e35f1b0fc555764d6156a7b1fd85052",
+  "startLoadAverage": [5.3720703125, 5.72802734375, 5.41455078125],
+  "logicalCpus": 12,
+  "runtime": "v24.20.0",
+  "platform": "Linux aarch64",
+  "cache": "Same native dependency bytes hardlinked with independent relative workspace symlinks; filesystem caches not flushed. CI=true; sequential alternating condition order.",
+  "limits": "External host load is uncontrolled. This measures command wall and child CPU time, not aggregate memory, unselected commands, full workspace tests or CI critical-path time. Full lint uses its ordinary uncached command and must finish formatting successfully.",
+  "samples": [
+    {
+      "scope": "full-lint",
+      "condition": "before",
+      "replicate": 1,
+      "command": ["pnpm", "lint"],
+      "elapsedSeconds": 81.55891133309342,
+      "exit": 0,
+      "testCounts": [],
+      "passCounts": [],
+      "failureCounts": [],
+      "outputSha256": "b0678a5367c9f49938ea4755ca814df2eaa19fd114b8930f70aa7e03d9dd10e1",
+      "childCpuUserSeconds": 132.233941,
+      "childCpuSystemSeconds": 3.1851529999999997
+    },
+    {
+      "scope": "full-lint",
+      "condition": "after",
+      "replicate": 1,
+      "command": ["pnpm", "lint"],
+      "elapsedSeconds": 79.71853195386939,
+      "exit": 0,
+      "testCounts": [],
+      "passCounts": [],
+      "failureCounts": [],
+      "outputSha256": "cb4ef77a53da6eedc857f58ac23d088b6a0b194bb7dee36e13da7a8595c1c21b",
+      "childCpuUserSeconds": 129.13672100000002,
+      "childCpuSystemSeconds": 3.0649290000000002
+    },
+    {
+      "scope": "full-lint",
+      "condition": "after",
+      "replicate": 2,
+      "command": ["pnpm", "lint"],
+      "elapsedSeconds": 79.2725185949821,
+      "exit": 0,
+      "testCounts": [],
+      "passCounts": [],
+      "failureCounts": [],
+      "outputSha256": "cb4ef77a53da6eedc857f58ac23d088b6a0b194bb7dee36e13da7a8595c1c21b",
+      "childCpuUserSeconds": 130.838302,
+      "childCpuSystemSeconds": 3.0115689999999997
+    },
+    {
+      "scope": "full-lint",
+      "condition": "before",
+      "replicate": 2,
+      "command": ["pnpm", "lint"],
+      "elapsedSeconds": 80.1618400469888,
+      "exit": 0,
+      "testCounts": [],
+      "passCounts": [],
+      "failureCounts": [],
+      "outputSha256": "b0678a5367c9f49938ea4755ca814df2eaa19fd114b8930f70aa7e03d9dd10e1",
+      "childCpuUserSeconds": 128.90608899999995,
+      "childCpuSystemSeconds": 3.091589000000001
+    },
+    {
+      "scope": "full-lint",
+      "condition": "before",
+      "replicate": 3,
+      "command": ["pnpm", "lint"],
+      "elapsedSeconds": 80.34893005900085,
+      "exit": 0,
+      "testCounts": [],
+      "passCounts": [],
+      "failureCounts": [],
+      "outputSha256": "b0678a5367c9f49938ea4755ca814df2eaa19fd114b8930f70aa7e03d9dd10e1",
+      "childCpuUserSeconds": 131.49016700000004,
+      "childCpuSystemSeconds": 3.300739
+    },
+    {
+      "scope": "full-lint",
+      "condition": "after",
+      "replicate": 3,
+      "command": ["pnpm", "lint"],
+      "elapsedSeconds": 78.50093798199669,
+      "exit": 0,
+      "testCounts": [],
+      "passCounts": [],
+      "failureCounts": [],
+      "outputSha256": "cb4ef77a53da6eedc857f58ac23d088b6a0b194bb7dee36e13da7a8595c1c21b",
+      "childCpuUserSeconds": 129.99139300000002,
+      "childCpuSystemSeconds": 3.3093879999999984
+    }
+  ],
+  "endLoadAverage": [6.51611328125, 6.6845703125, 6.06787109375],
+  "summary": {
+    "full-lint": {
+      "before": {
+        "n": 3,
+        "medianSeconds": 80.34893005900085,
+        "minimumSeconds": 80.1618400469888,
+        "maximumSeconds": 81.55891133309342
+      },
+      "after": {
+        "n": 3,
+        "medianSeconds": 79.2725185949821,
+        "minimumSeconds": 78.50093798199669,
+        "maximumSeconds": 79.71853195386939
+      }
+    }
+  }
+}

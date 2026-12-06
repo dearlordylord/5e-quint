@@ -17,7 +17,7 @@ import {
   heldItemBattleObjectId,
   admitResourceFeature,
   combatantHasActiveDruidWildShape,
-  classFeatureSpellFreeCastProfileForResource,
+  classFeatureSpellFreeCastGrantsForResource,
   characterBattleResourceIsPointPool,
   characterBattleResourceForUnit,
   characterBattleResourceMaxPointsForExecutionFacts,
@@ -1146,14 +1146,12 @@ function classFeatureFreeCastSpellId(
   resource: OwnedCharacterBattleUnitResource,
 ):
   | NonNullable<
-      ReturnType<typeof classFeatureSpellFreeCastProfileForResource>
-    >["spellId"]
+      ReturnType<typeof classFeatureSpellFreeCastGrantsForResource>
+    >["freeCastGrant"]["spellId"]
   | null {
-  const profile = classFeatureSpellFreeCastProfileForResource(
-    resource.ownership,
-  );
-  return profile !== null && !characterBattleResourceIsPointPool(resource.state)
-    ? profile.spellId
+  const grants = classFeatureSpellFreeCastGrantsForResource(resource.ownership);
+  return grants !== null && !characterBattleResourceIsPointPool(resource.state)
+    ? grants.freeCastGrant.spellId
     : null;
 }
 

@@ -292,6 +292,8 @@ module characterCreationRuntimeSlice {
   pure def classEquipmentHasBundleWeapon(draft: Draft): bool =
     draft.classEquipment == ClassEquipmentItemBundleWithWeapon
       or draft.classEquipment == ClassEquipmentItemBundleWithWeaponAndCurrency
+      or (hasFighterProgression(draft)
+        and draft.classEquipment == ClassEquipmentItemBundleWithCurrency)
 
   pure def classEquipmentHasStartingCurrency(draft: Draft): bool = match draft.classEquipment {
     | ClassEquipmentCoinGrant => true

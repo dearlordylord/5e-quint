@@ -11745,7 +11745,11 @@
                   "kind": "grant_spell_free_casts",
                   "spellId": "contact_other_plane",
                   "count": 1,
-                  "resetCadence": "long_rest"
+                  "resetCadence": "long_rest",
+                  "casterSavingThrow": {
+                    "scope": "patron_contact",
+                    "outcome": "automatic_success"
+                  }
                 }
               ]
             },
@@ -113303,7 +113307,11 @@
                   "kind": "grant_spell_free_casts",
                   "spellId": "contact_other_plane",
                   "count": 1,
-                  "resetCadence": "long_rest"
+                  "resetCadence": "long_rest",
+                  "casterSavingThrow": {
+                    "scope": "patron_contact",
+                    "outcome": "automatic_success"
+                  }
                 }
               ]
             },
