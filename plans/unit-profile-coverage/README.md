@@ -4,9 +4,6 @@ This directory is the content/profile coverage layer for authored Surface Units.
 It is intentionally separate from `plans/raw-coverage/`, which tracks coverage
 of SRD rules text spans.
 
-The proposed level-20 orchestration loop is in the
-[factory preparation guideline](../../docs/agents/level-20-workflow-preparation.md).
-
 The Unit profile matrix answers which authored Units instantiate supported
 mechanics profiles, which installed Units are explicitly unsupported or need
 widening, which authored Surface Units are not yet admitted to the Unit catalog,
@@ -412,6 +409,20 @@ interaction across turns, transfers, concentration breaks, recurring triggers,
 or after-hit windows.
 
 ## SRD Unit Inventory
+
+The cumulative level-20 target includes every relevant SRD option through direct
+creation, one-level advancement, legal multiclass paths, sheet projection, and
+legal battle casting. Table-adjudicated effects need an explicit disposition;
+casting costs and subsequent battle-state consequences belong to their runtimes.
+Existing partial-frontier labels do not establish this target.
+
+A frontier closes only after its class, spell-access, and linked cross-chapter
+scope has been checked against local RAW. Semantic omissions, choices,
+replacements, interactions, and owner decisions require source spans, an owner,
+a reason, and any unresolved question in the accepted work item. A bounded
+source-backed slice may proceed with the whole-frontier dependency open; that
+dependency still blocks a frontier-completion claim. Class-derived inventory
+rows reference cross-chapter rules rather than duplicating them.
 
 `srd-unit-inventory.json` and `srd-unit-inventory.json` are generated backlog
 artifacts for SRD text-derived Unit/catalog rows. They are intentionally a

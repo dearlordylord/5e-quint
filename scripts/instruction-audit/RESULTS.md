@@ -28,10 +28,10 @@ The local Traits skill and three preference files are also removed after source
 reconciliation and both bundle retention decisions; live-provider effectiveness
 was not measured. A large byte reduction is not whole-corpus claim completion.
 
-[Corpus progress](corpus-progress.json) counts 67 completed authored source
+[Corpus progress](corpus-progress.json) counts 70 completed authored source
 passes, one partial root, 32 removed projections (30 source passes complete,
 2 inventory bodies still semantically open), 69 preserved reference-data bodies
-and **176 authored files still pending**.
+and **173 authored files still pending**.
 [Two level-3 prechecks](l3-prechecks-reconciliation.json) replace stale report and
 profile-join snapshots with structured owners. Their shared band function now has
 one owner; existing controls reject a real off-by-one mutation. Broader support
@@ -211,3 +211,11 @@ are identical. General future-owner design, RAW completeness and duplicate-state
 parent obligations remain unresolved at their existing owners. No gameplay,
 Surface or runtime model changes, no new CI stage and no per-document causal
 claim follow from this batch.
+
+The [level-20 workflow ledger](level20-workflow-reconciliation.json) reconciles
+three more sources. Completed mining plans and optional factory procedures are
+removed; existing source-preflight checks and fixtures remain. Pilot scheduling
+and routing rules are retired, not claimed implemented by the generic controller.
+Concise product scope and semantic frontier acceptance remain at the inventory
+owner and are not independently qualified as context assistance. Superseded
+full-restart instructions are removed in favor of existing granular stage reuse.

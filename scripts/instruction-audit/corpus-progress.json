@@ -3,12 +3,12 @@
   "scope": "Original tracked inventory only; alias is not a second body. Additional non-Markdown sources remain in source-format-supplement.json; private local supplement is not published. New audit evidence is not recursively claimed as original treatment text.",
   "counts": {
     "common-authoritative-or-historical-reference-data": 69,
-    "pending-source-claim-reconciliation": 176,
+    "pending-source-claim-reconciliation": 173,
     "projection-removed-semantic-subclaims-open": 2,
     "projection-removed-source-pass-complete": 30,
     "root-body-alias": 1,
     "root-partial": 1,
-    "source-pass-complete": 67
+    "source-pass-complete": 70
   },
   "limits": [
     "Source-pass completion counts reviewed files, not a universal engineering guarantee. Each linked report declares actual scope and open residuals.",
@@ -674,12 +674,14 @@
     {
       "path": "docs/agents/level-20-orchestrator-guide.md",
       "bytes": 8527,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "level20-workflow-reconciliation.json"
     },
     {
       "path": "docs/agents/level-20-workflow-preparation.md",
       "bytes": 9811,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "level20-workflow-reconciliation.json"
     },
     {
       "path": "docs/agents/verification.md",
@@ -745,7 +747,8 @@
     {
       "path": "docs/research/level-20-mining-automation.md",
       "bytes": 10604,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "level20-workflow-reconciliation.json"
     },
     {
       "path": "docs/research/mcp-oauth-provider-alternatives.md",

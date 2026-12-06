@@ -1,0 +1,353 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "candidateBefore": "0c89d17b1bf9939fcefaf196fcf253e78ea0a0b7",
+  "scope": "Three level-20 procedure/research sources. Source reconciliation is not whole-policy enforcement or final text-retention qualification.",
+  "limits": [
+    "C won both preregistered coding tasks; no per-file causal attribution is made.",
+    "Product target and semantic frontier acceptance remain concise at the owning plan. This retained contract is not the tested 63-byte C root and has no independent context-benefit result.",
+    "Pilot-specific mechanically observable protocols are retired as optional augmentation, not falsely marked implemented. No scheduler, new CI gate or proof of external agent behavior is introduced.",
+    "Broader RAW discovery, review sufficiency, owner fit, complete runtime support and final audit integration qualification remain open.",
+    "Existing source-preflight tests were inspected; no claim of a fresh run until recorded after this change."
+  ],
+  "files": [
+    {
+      "path": "docs/agents/level-20-orchestrator-guide.md",
+      "bytes": 8527,
+      "sha256": "cb1c601da934a03a5a656df0e84ef58a2375fafb28b7e1c982570745d1e117c6",
+      "lineCount": 94,
+      "claims": [
+        {
+          "sourceLines": [3, 10],
+          "sourceSha256": "99c350b7a24215dccb2d36bd2b893dd7979eb1fa26dd333672ea071a81c6f5e2",
+          "concept": "Pilot procedure and document ownership",
+          "classification": "irreducible-judgment",
+          "disposition": "Retire supplementary pilot instructions under the frozen C retention decision; existing accepted work items and coverage owners retain delivery requirements."
+        },
+        {
+          "sourceLines": [14, 21],
+          "sourceSha256": "0f7df1cce8a9d3a58b257cf416f13d0ce161161e11a7245701469eef41032696",
+          "concept": "Run-record fields and evidence-anchor admission",
+          "classification": "mechanically-enforceable",
+          "disposition": "Retire the proposed factory record/transition protocol, not an implemented input format. Existing controller schema/store own their narrower records. Semantic RAW sufficiency remains human judgment, not a validated URL/hash."
+        },
+        {
+          "sourceLines": [23, 29],
+          "sourceSha256": "7df82ad228cda78ce756799de043faafffb23b79897b2710d419e1aa9fd0d21c",
+          "concept": "Three descendants, one implementer, dependency/write-set scheduling, two-return bound and heavy serialization",
+          "classification": "mechanically-enforceable",
+          "disposition": "Retire pilot-specific scheduling limits under C rather than add a new scheduler solely to police optional prose. The generic passive controller cannot observe external dispatch. Existing public heavy-lock wrappers remain unchanged; no claim that they enforce agent counts or disjoint writes."
+        },
+        {
+          "sourceLines": [31, 37],
+          "sourceSha256": "fb746f7878e88ea258f0cf375903c8be171357bea950eae5d12f267f61f4c64d",
+          "concept": "Task decomposition and owner reuse",
+          "classification": "irreducible-judgment",
+          "disposition": "Drop workflow advice; preserve existing Surface/Unit/runtime owners and accepted task requirements. No universal owner-fit checker is claimed."
+        },
+        {
+          "sourceLines": [43, 43],
+          "sourceSha256": "061a2553c7f88027517d06c1a48c6f3f0d22080a8513b413e661a6aba7c34c5b",
+          "concept": "Survey scope and unresolved evidence",
+          "classification": "irreducible-judgment",
+          "disposition": "Consolidate actual frontier acceptance scope in plans/unit-profile-coverage/README.md#srd-unit-inventory. RAW interpretation remains judgment."
+        },
+        {
+          "sourceLines": [44, 44],
+          "sourceSha256": "9b683fa83b88b5d3138c4600e1b3eefd6f553d1d23ce88f4f7ed8d2fdc95b67b",
+          "concept": "Classification and owner-design decision",
+          "classification": "irreducible-judgment",
+          "disposition": "Consolidate source/owner/reason/unresolved requirements with the owning frontier contract; retire named workflow phases."
+        },
+        {
+          "sourceLines": [45, 48],
+          "sourceSha256": "de941a3846bc5df1447c633880d8c0a7d67a89ae58b4d6c6025f00862d44f0e8",
+          "concept": "Pilot advance and return transitions",
+          "classification": "mechanically-enforceable",
+          "disposition": "Retire this proposed state machine under C. Existing controller transitions are a different, narrower protocol; no invented parity claim."
+        },
+        {
+          "sourceLines": [50, 57],
+          "sourceSha256": "a3279aabd97cef98259651ec367a4a9de361465f0ac903241017d43eeb6b787d",
+          "concept": "Owner reuse routing, four-axis review and support/acceptance limits",
+          "classification": "irreducible-judgment",
+          "disposition": "Drop duplicated reviewer routing. Standing operator review obligations remain. Existing profile/support validators are not proof of whole-frontier acceptance."
+        },
+        {
+          "sourceLines": [59, 64],
+          "sourceSha256": "38bb50404abf88f8a5ca466383f7459da204bcc6314c786f8f4b10ee2788f335",
+          "concept": "Bounded slice may advance while global scope remains open",
+          "classification": "irreducible-judgment",
+          "disposition": "Preserve concise acceptance distinction at the owning inventory plan; do not force an unrelated global matrix onto each slice."
+        },
+        {
+          "sourceLines": [68, 70],
+          "sourceSha256": "8a6a4454774eabdd7c083cc9350b06736a9c6cb129bf1b6cea7140cc2a68b2fd",
+          "concept": "Mandatory pilot baseline and revision/log fields",
+          "classification": "mechanically-enforceable",
+          "disposition": "Retire pilot-only baseline stage. Existing quality command and verification continuation own actual qualification; do not add a permanent CI stage for an optional exercise."
+        },
+        {
+          "sourceLines": [71, 77],
+          "sourceSha256": "abb28febbaeb6d7a89e8f310439cd389d26bfcb0dc09f8aeaacbc1486d89d031",
+          "concept": "Pilot behavior selection and witnesses",
+          "classification": "irreducible-judgment",
+          "disposition": "Drop procedural selection advice under C; accepted task scope and existing witnesses remain authoritative."
+        },
+        {
+          "sourceLines": [78, 81],
+          "sourceSha256": "55ea4dcd70788ef0dc0998340cc8211155ccf0e26f40015381074576ee588025",
+          "concept": "Exercise a reviewer return route without a production defect",
+          "classification": "mechanically-enforceable",
+          "disposition": "Retire optional pilot exercise; no controller state or production test is fabricated to demonstrate an abandoned procedure."
+        },
+        {
+          "sourceLines": [82, 87],
+          "sourceSha256": "bc5cbfa9626fac5ebf8c5149633d3042a9d985eacbed34a8b933ace774d86e49",
+          "concept": "Stable qualification plus full restart for every changed candidate",
+          "classification": "mechanically-enforceable",
+          "disposition": "Delete superseded restart instruction. Existing granular continuation protocol reuses successful unaffected stages. Required integration qualification remains open for this audit."
+        },
+        {
+          "sourceLines": [88, 94],
+          "sourceSha256": "a171b9043637411aa42cf91dac966e90b3daf142f279b48f79fa747c22ebcb0c",
+          "concept": "Factory readiness versus product checkpoint",
+          "classification": "irreducible-judgment",
+          "disposition": "Retire pilot readiness label and arbitrary checkpoint schedule; retain product target at the coverage owner. No readiness or level-completion claim follows."
+        }
+      ]
+    },
+    {
+      "path": "docs/agents/level-20-workflow-preparation.md",
+      "bytes": 9811,
+      "sha256": "08649633dd6896ed6ddcc2374404b12fa87d45dbce4a94733386af3a65539dee",
+      "lineCount": 175,
+      "claims": [
+        {
+          "sourceLines": [3, 7],
+          "sourceSha256": "a90cbd06919530a34ba58f42eeb7e96e3ef2e0b5dccc5b9b197c20ede357a874",
+          "concept": "Preparation procedure role",
+          "classification": "irreducible-judgment",
+          "disposition": "Retire the supplementary procedure under C; it explicitly defines neither runner nor new acceptance gate."
+        },
+        {
+          "sourceLines": [8, 12],
+          "sourceSha256": "9995b5f72d1633e945b54b3295f35202baf1f8c96f9b554bc0f3c1d1e5fae265",
+          "concept": "Cumulative SRD level-20 product scope",
+          "classification": "irreducible-judgment",
+          "disposition": "Preserve concise product acceptance scope at plans/unit-profile-coverage/README.md#srd-unit-inventory. This is an active requirement, not empirically earned coding assistance."
+        },
+        {
+          "sourceLines": [16, 43],
+          "sourceSha256": "1eb6d4081c831bb8b84022cb9fceabbda0a0b3a53eceaf0c5025ab656f474ebc",
+          "concept": "Historical preparation dependency/status diagram",
+          "classification": "restates-code",
+          "disposition": "Delete dated thread and review statuses; they are not evidence of a current pilot or product acceptance."
+        },
+        {
+          "sourceLines": [45, 48],
+          "sourceSha256": "fdaf2afe2a90ff3365bf2d5f8eb7052727966e17baeea7bc9008fd6825049332",
+          "concept": "Pilot ordering, return exercise and comparable baseline",
+          "classification": "mechanically-enforceable",
+          "disposition": "Retire proposed pilot-only protocol. Existing integration requirements remain; do not introduce another mandatory baseline run."
+        },
+        {
+          "sourceLines": [52, 59],
+          "sourceSha256": "da49e86160cb0a2056daecdbae448eac71ea1176dbeb0bb6ac364bfdfaa613d0",
+          "concept": "Run-record schema and anchored transitions",
+          "classification": "mechanically-enforceable",
+          "disposition": "Retire optional factory record/transition protocol; existing controller schemas do not validate semantic evidence or external dispatch."
+        },
+        {
+          "sourceLines": [60, 63],
+          "sourceSha256": "1460ac5dbecd1010014fd6f55a160ae7926ee1847f70f92568e0a7d4e7fe4c3d",
+          "concept": "Owner-fit judgment",
+          "classification": "irreducible-judgment",
+          "disposition": "Drop duplicate architecture advice under C; canonical owners and standing architecture review remain."
+        },
+        {
+          "sourceLines": [65, 97],
+          "sourceSha256": "0ac1024a3f31dae7f492f55bca0fbef5fe8fc75422afc379bab5bb187ba18de0",
+          "concept": "Proposed Survey-to-finish phase graph",
+          "classification": "mechanically-enforceable",
+          "disposition": "Retire the proposed factory machine rather than add unused infrastructure. No claim that the generic controller implements this graph."
+        },
+        {
+          "sourceLines": [99, 114],
+          "sourceSha256": "327fd3b6d3be8987dcad209f94bfa1cae74e95444a667d04f666d0df7c6c01e1",
+          "concept": "Semantic Survey and class/cross-chapter completeness",
+          "classification": "irreducible-judgment",
+          "disposition": "Preserve concise frontier acceptance in the owning plan. Structural preflight already has sourceCompleteness and negative fixtures; it does not establish semantic completeness."
+        },
+        {
+          "sourceLines": [116, 122],
+          "sourceSha256": "4525efa35cff28ddc0d11fd04662d1ff604228dc670d4881a015a4638e6be646",
+          "concept": "Slice versus whole-frontier closure",
+          "classification": "irreducible-judgment",
+          "disposition": "Consolidate at the inventory plan; unfinished global coverage blocks a frontier claim, not every scoped implementation."
+        },
+        {
+          "sourceLines": [124, 134],
+          "sourceSha256": "b2cec776333e676f083fbbc178f620c8852f6f1e9d283b39487e568bba79d172",
+          "concept": "Production slice decomposition and reviewer convergence",
+          "classification": "irreducible-judgment",
+          "disposition": "Delete supplementary process prescription under C; standing operator review obligations and domain ownership remain."
+        },
+        {
+          "sourceLines": [136, 146],
+          "sourceSha256": "ac58afcb353e7f544c68227aed2c0c9b2c7233d075db7f73017e19c90c5e9d80",
+          "concept": "Pilot concurrency, assignment, writes and retry bounds",
+          "classification": "mechanically-enforceable",
+          "disposition": "Retire pilot-specific dispatch protocol. Public verification locks remain enforced; agent counts, dependency readiness and disjoint write sets are not thereby proved."
+        },
+        {
+          "sourceLines": [148, 153],
+          "sourceSha256": "5a0aa2cdf00a73588226040915ebd3064300221afe5d4dc8226cbac40b669cd5",
+          "concept": "Provisional checkpoints and cumulative product acceptance",
+          "classification": "irreducible-judgment",
+          "disposition": "Drop provisional 12/16 milestones, preserve cumulative level-20 scope and explicit table-effect dispositions at the coverage owner."
+        },
+        {
+          "sourceLines": [154, 157],
+          "sourceSha256": "587efbe1f71c7c8182c83f70324c6c932d97dcbc6dce23f082dc84b53cb10f79",
+          "concept": "Stable milestone followed by restart on every revision",
+          "classification": "mechanically-enforceable",
+          "disposition": "Delete stale full-restart policy; existing granular stage reuse governs qualification, with no gate weakened."
+        },
+        {
+          "sourceLines": [159, 175],
+          "sourceSha256": "c3113940774d63440e3c6e12d8131fb68d65d1739d7bcd7484dc97d3dbb30422",
+          "concept": "Pilot behavior selection, return exercise and readiness judgment",
+          "classification": "irreducible-judgment",
+          "disposition": "Retire optional pilot method under C; existing task scope, review and required acceptance remain. Mechanically observable exercise/record fields are separately classified below."
+        },
+        {
+          "sourceLines": [159, 175],
+          "concept": "Pinned pilot witnesses, exactly one production vertical, recorded return exercise and baseline fields",
+          "classification": "mechanically-enforceable",
+          "disposition": "Retire pilot-only protocol under C; no claim these external actions are enforced by the passive controller."
+        }
+      ]
+    },
+    {
+      "path": "docs/research/level-20-mining-automation.md",
+      "bytes": 10604,
+      "sha256": "e240f9b4a44e63b5c554fdddcdf806742f9769a41dd4ded0ef55db5b0f02aa1c",
+      "lineCount": 36,
+      "claims": [
+        {
+          "sourceLines": [3, 8],
+          "sourceSha256": "d546381841d7095953a4aea31fe26b754721dda15a4ab423ff47fc2a83d8734b",
+          "concept": "Implemented extension and historical baseline",
+          "classification": "restates-code",
+          "disposition": "Delete completed research snapshot; current executable owners are scripts/mining-audit-frontiers.cjs and scripts/srd-unit-inventory.cjs."
+        },
+        {
+          "sourceLines": [10, 10],
+          "sourceSha256": "f5459a517c3e6223af7b23b5acf6a65ec84f40d3ab3c74ac2166d44b72dcf3c2",
+          "concept": "Mining plus semantic review decision",
+          "classification": "irreducible-judgment",
+          "disposition": "Preserve frontier acceptance at the inventory owner; retire proposed orchestration terminology. Structural checks are not runtime support."
+        },
+        {
+          "sourceLines": [14, 17],
+          "sourceSha256": "8ada5f079db6c6fe5763d2cd74162d69f16041a1f12b7892ae3d573d511e2e39",
+          "concept": "Pre-extension implementation, caps and reviewed fixture snapshots",
+          "classification": "restates-code",
+          "disposition": "Delete explicitly historical descriptions rather than update another code index. Current generator, validators and self-tests remain authoritative."
+        },
+        {
+          "sourceLines": [21, 21],
+          "sourceSha256": "9b8e31f5b8c447d01a288374d9f4a51d1211a28365390e0752fe0f060768c550",
+          "concept": "Class inventory ranges, axes, source spans and class-specific spell access",
+          "classification": "mechanically-enforceable",
+          "disposition": "Existing srd-unit-inventory.cjs, mining-audit-frontiers.cjs and assertMiningSourceCompleteness enforce the finite structural predicates. Semantic omissions are a separate retained judgment, not a completeness theorem."
+        },
+        {
+          "sourceLines": [22, 22],
+          "sourceSha256": "ee427baf68970fc8eebe8f1a6f316b420be745c0edf552561544938214e4109e",
+          "concept": "Cross-chapter scope cannot close from class rows alone",
+          "classification": "irreducible-judgment",
+          "disposition": "Consolidate acceptance scope in owning plan; existing structural crossChapterPressure anchors do not prove every semantic dependency."
+        },
+        {
+          "sourceLines": [23, 23],
+          "sourceSha256": "00c953efaf469b1b8cd2fa53e91e4d07ee68d232d3d865f62549dd5444809ecf",
+          "concept": "Unreadable/malformed/duplicate/omitted source preflight",
+          "classification": "mechanically-enforceable",
+          "disposition": "Existing sourceCompleteness and assertMiningSourceCompleteness reject unreadable source, missing class/list, truncated tables, omitted/duplicate rows and divergent supplemental data. Keep actual code and fixtures, delete repeated requirements."
+        },
+        {
+          "sourceLines": [24, 24],
+          "sourceSha256": "f48a605e09fe037aa50349121b195be3d25709119f53ee3ce1ecb2441f20f4b4",
+          "concept": "Semantic classification and owner/ambiguity evidence",
+          "classification": "irreducible-judgment",
+          "disposition": "Preserve concise source/owner/reason/unresolved acceptance requirement in inventory plan. Delete proposed orchestrator routing and illustrative RAW paraphrase; local RAW remains unchanged."
+        },
+        {
+          "sourceLines": [28, 29],
+          "sourceSha256": "a6f6694beb59f91a4058833443c5c7db9732e5a29376c6361fe3784b6dc5dcec",
+          "concept": "Already implemented level/spell range and reviewed fixtures",
+          "classification": "mechanically-enforceable",
+          "disposition": "Existing source extraction, class-specific access and range/self-tests own these checks. Delete completed implementation plan; no new game-rule interpretation."
+        },
+        {
+          "sourceLines": [30, 30],
+          "sourceSha256": "69bc5e8c7360b9ad2bfe032b2376831d5442b9a9bd1954ed1213105c667f7186",
+          "concept": "Focused source-completeness negative fixtures and public commands",
+          "classification": "mechanically-enforceable",
+          "disposition": "Existing assertMiningSourceCompleteness, self-test entry point and public unit-profile-coverage:check own verification. No additional stage or duplicated test added."
+        },
+        {
+          "sourceLines": [32, 32],
+          "sourceSha256": "8edc88da06d4a77707d4f49c276b282720e9c030fc97518a1bd7b76dc90d84a4",
+          "concept": "Source discovery and parser fail-closed stop conditions",
+          "classification": "mechanically-enforceable",
+          "disposition": "Parser failures are handled by existing preflight; human RAW search/read obligations remain scoped in the verification/root reconciliation, not globally solved by this deletion."
+        },
+        {
+          "sourceLines": [34, 34],
+          "sourceSha256": "3353b278c5b5a8698a59e0ca9f89a4b0ef23e22e0f3e53a9d02e760662d3d66e",
+          "concept": "Inventory/support/installation distinction",
+          "classification": "restates-code",
+          "disposition": "Existing separate report fields and validators own finite predicates; inventory README already owns the acceptance distinction. Delete duplicate explanation."
+        },
+        {
+          "sourceLines": [36, 36],
+          "sourceSha256": "5c2439739c6cb8e9ad29246e7bd60248eadae69c39d0eef7a6bef0a7610209f3",
+          "concept": "Whole-corpus scope and nonduplicated cross-chapter references",
+          "classification": "irreducible-judgment",
+          "disposition": "Preserve concise frontier acceptance at inventory owner; do not turn historical RAW matrix into an unrelated prerequisite."
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "changedBehavior": "Documentation and traceability only; no runtime, controller, generator, fixture or CI-stage mutation.",
+    "checks": [
+      {
+        "command": "pnpm check:markdown-links",
+        "result": "pass; checker self-test and 191 tracked Markdown files"
+      },
+      {
+        "command": "git diff --check",
+        "result": "pass"
+      },
+      {
+        "command": "python3 scripts/instruction-audit/render-migration-ledger.py",
+        "result": "pass; all 346 inventory owners accepted and shared references resolved"
+      }
+    ],
+    "inspectedExistingEnforcement": [
+      "scripts/srd-unit-inventory.cjs:sourceCompleteness and buildSrdUnitInventory fail-closed entry",
+      "scripts/unit-profile-coverage-self-test.cjs:assertMiningSourceCompleteness, assertMiningAuditClassAccess and runSelfTest wiring",
+      "scripts/mining-audit-frontiers.cjs:miningAuditCharacterLevels"
+    ],
+    "verificationLimit": "No fresh production/profile run for this prose-only delta; earlier scoped profile evidence remains revision-bound. Final task-wide qualification remains open.",
+    "review": [
+      "RAW: no rule or authority changed; removed research examples do not introduce an interpretation.",
+      "Domain: Surface, authored Units, runtime execution and table adjudication remain separate; active cumulative scope survives at the existing owner.",
+      "Architecture/connascence: only incoming Markdown link removed; no executable consumer found in bounded tracked-source search. No new state machine, scheduler or duplicate status registry.",
+      "Code quality/resource use: no new code, tests or mandatory CI stages. Source ranges checked against unchanged original bytes; no uncovered substantive lines."
+    ]
+  }
+}
