@@ -867,7 +867,7 @@
             "witnessKinds": {
               "contract-test": 19,
               "deterministic-qnt-replay": 14,
-              "focused-mbt": 80,
+              "focused-mbt": 81,
               "runtime-test": 46
             }
           },
@@ -1115,7 +1115,7 @@
             "witnessKinds": {
               "contract-test": 19,
               "deterministic-qnt-replay": 15,
-              "focused-mbt": 80,
+              "focused-mbt": 81,
               "runtime-test": 48
             }
           },
@@ -1364,7 +1364,7 @@
             "witnessKinds": {
               "contract-test": 19,
               "deterministic-qnt-replay": 17,
-              "focused-mbt": 83,
+              "focused-mbt": 84,
               "runtime-test": 56
             }
           },
@@ -1620,7 +1620,7 @@
             "witnessKinds": {
               "contract-test": 24,
               "deterministic-qnt-replay": 18,
-              "focused-mbt": 83,
+              "focused-mbt": 84,
               "runtime-test": 58
             }
           },
@@ -1881,7 +1881,7 @@
             "witnessKinds": {
               "contract-test": 24,
               "deterministic-qnt-replay": 19,
-              "focused-mbt": 83,
+              "focused-mbt": 84,
               "runtime-test": 60
             }
           },
@@ -2143,7 +2143,7 @@
             "witnessKinds": {
               "contract-test": 24,
               "deterministic-qnt-replay": 19,
-              "focused-mbt": 83,
+              "focused-mbt": 84,
               "runtime-test": 60
             }
           },
@@ -2405,7 +2405,7 @@
             "witnessKinds": {
               "contract-test": 24,
               "deterministic-qnt-replay": 19,
-              "focused-mbt": 83,
+              "focused-mbt": 84,
               "runtime-test": 60
             }
           },
@@ -2655,7 +2655,7 @@
             "witnessKinds": {
               "contract-test": 24,
               "deterministic-qnt-replay": 19,
-              "focused-mbt": 83,
+              "focused-mbt": 84,
               "runtime-test": 62
             }
           },
