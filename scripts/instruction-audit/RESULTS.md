@@ -15,6 +15,8 @@ bound. The reports preserve those limits, actual injection/file-read audits,
 blind artifact packets, numeric context usage and fixed retention decisions.
 These small, near-ceiling samples do not establish universal equivalence.
 
+[Current migration table](MIGRATIONS.csv) lists every original file with its size
+and status, followed by recorded source dispositions and their receipt links.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
 There are twenty-one scoped obligations, a complete creation-diagram source pass,

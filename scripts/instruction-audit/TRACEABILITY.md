@@ -12,6 +12,15 @@ Original source Markdown was restored before resuming migration. The historical
 CSV below is not the current completion ledger. The tracked base inventory has
 346 paths; local untracked/ignored source reconciliation remains separate.
 
+[Current migration table](MIGRATIONS.csv) joins all 346 original file sizes and
+statuses with the source dispositions recorded so far. It distinguishes inventory
+rows from claim rows and links each claim to its exact structured receipt.
+Overlapping source groups and subclaims remain separate; row totals are not
+unique rules, proved enforcement, or completed files. Regenerate with
+`python3 scripts/instruction-audit/render-migration-ledger.py`. The unreviewed
+files and mechanical parent gaps remain visible rather than receiving invented
+destinations.
+
 [Source-location coverage](source-claim-coverage.json) exposes unmatched line
 ranges in all 345 source bodies. Historical review text locates some content in
 221 bodies; that establishes neither complete claim coverage nor enforcement.
