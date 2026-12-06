@@ -473,7 +473,6 @@ function resolveWeaponHit(input: {
         damage,
         input.damageGroups,
         undefined,
-        undefined,
         input.attackDamageDieFloorChoice === undefined
           ? undefined
           : {

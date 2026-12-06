@@ -168,7 +168,6 @@ import {
 import {
   attackDamageComponents,
   clearPendingAttackRollMissToHitReplacementSelection,
-  selectedAttackDamageRiders,
   selectedAttackDamageDieFloorChoice,
   selectedWeaponDamageDiceRollChoice,
   weaponDamageComponent,
@@ -2153,7 +2152,7 @@ export function validateAttackDamageFill(
   attack: SupportedAttackActionOption,
   critical: boolean,
   attackRoll: AttackRollResult,
-  eligibleAttackDamageRiders: readonly AttackDamageRider[],
+  hitDamageRiders: readonly AttackDamageRider[],
   spellWeaponDamageRiders: readonly SpellAttackDamageComponent[] = [],
   spellMarkedDamageRiders: readonly SpellMarkedDamageRider[] = [],
   ongoingDamageModifier = 0,
@@ -2161,18 +2160,9 @@ export function validateAttackDamageFill(
   eligibleAttackDamageDieFloorChoiceProcedureRefs: readonly BattleProcedureExecutionRef[] = [],
   eligibleCunningStrikeContexts: readonly CunningStrikeContext[] = [],
 ): Result.Result<ResolvedAttackDamageSelection, string> {
-  const selectedRiders = selectedAttackDamageRiders(
-    eligibleAttackDamageRiders,
-    fill.selectedAttackDamageRiderProcedureRefs,
-  );
-  if (selectedRiders === null) {
-    return Result.fail(
-      "Selected attack damage rider is not eligible for this attack.",
-    );
-  }
   const cunningStrikeSelection = validateCunningStrikeDamageRollSelection({
     fill,
-    selectedAttackDamageRiders: selectedRiders,
+    hitDamageRiders,
     contexts: eligibleCunningStrikeContexts,
   });
   if (Result.isFailure(cunningStrikeSelection)) {

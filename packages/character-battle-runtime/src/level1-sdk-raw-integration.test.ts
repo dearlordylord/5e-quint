@@ -111,6 +111,7 @@ import {
   damageRollFillWithGroups,
   monsterBattleInput,
   ordinaryAttackDamageFills,
+  takenAttackDamageUse,
   requireCharacterCombatant,
   requireCombatant,
   requireHole,
@@ -572,14 +573,16 @@ describe("level 1 SDK RAW integration", () => {
       "attackRoll",
     );
     const attackRoll = attackRollFill(roll, { total: 18, naturalD20: 13 });
-    const damage = requireHole(
-      resolveBattleSubject({
-        state,
-        subject,
-        fills: [targetSelection, attackRoll],
-      }),
-      "rolledDice",
-    );
+    const { use, decision, damage } = takenAttackDamageUse({
+      state,
+      subject,
+      prefixFills: [targetSelection, attackRoll],
+    });
+    expect(use).toMatchObject({
+      actorId: rogueId,
+      point: { outcome: "attackHit" },
+    });
+    const sneakAttackProcedureRef = use.useRef;
 
     expect(damage).toMatchObject({
       attack: {
@@ -589,18 +592,11 @@ describe("level 1 SDK RAW integration", () => {
       attackDamageRiders: [
         {
           attackerId: rogueId,
+          procedureRef: sneakAttackProcedureRef,
           damage: { dice: 1, dieSize: 6, damageType: "piercing" },
         },
       ],
     });
-    if (!("attackDamageRiders" in damage)) {
-      throw new Error("Expected an attack damage roll hole.");
-    }
-    const sneakAttackProcedureRef =
-      damage.attackDamageRiders?.[0]?.procedureRef;
-    if (sneakAttackProcedureRef === undefined) {
-      throw new Error("Expected Sneak Attack mechanical procedure reference.");
-    }
 
     const resolved = requireResolved(
       resolveBattleSubject({
@@ -609,10 +605,9 @@ describe("level 1 SDK RAW integration", () => {
         fills: ordinaryAttackDamageFills({
           state,
           subject,
-          prefixFills: [targetSelection, attackRoll],
+          prefixFills: [targetSelection, attackRoll, decision],
           damage,
           damageDice: [[4], [6]],
-          selectedAttackDamageRiderProcedureRefs: [sneakAttackProcedureRef],
         }),
       }),
     );

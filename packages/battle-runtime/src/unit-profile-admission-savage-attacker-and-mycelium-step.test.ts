@@ -5,6 +5,7 @@ import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-suppo
 import { describe, expect, test } from "vitest";
 import { Result } from "effect";
 import {
+  attackDamageUseDecisionFill,
   characterAttackSubjectForTest,
   characterBattleFeatureInitForTest,
   battleProcedureExecutionRefForTest,
@@ -192,7 +193,7 @@ describe("QMBT31 deterministic Savage Attacker profile slice", () => {
         fills: [
           attackTargetFill(target, spellCasterId, spellTargetId),
           attackRollFill(roll, { total: 15, naturalD20: 10 }),
-          damageRollFillWithGroups(damage, [[2]], undefined, {
+          damageRollFillWithGroups(damage, [[2]], {
             procedureRef,
             selection: "first",
             candidates: [
@@ -214,7 +215,7 @@ describe("QMBT31 deterministic Savage Attacker profile slice", () => {
         fills: [
           attackTargetFill(target, spellCasterId, spellTargetId),
           attackRollFill(roll, { total: 15, naturalD20: 10 }),
-          damageRollFillWithGroups(damage, [[8]], undefined, {
+          damageRollFillWithGroups(damage, [[8]], {
             procedureRef,
             selection: "second",
             candidates: [
@@ -282,7 +283,7 @@ describe("QMBT31 deterministic Savage Attacker profile slice", () => {
         fills: [
           attackTargetFill(target, spellCasterId, spellTargetId),
           attackRollFill(roll, { total: 15, naturalD20: 10 }),
-          damageRollFillWithGroups(damage, [[8]], undefined, {
+          damageRollFillWithGroups(damage, [[8]], {
             procedureRef: battleProcedureExecutionRefForTest(
               "foreign-savage-attacker-procedure",
             ),
@@ -349,7 +350,7 @@ describe("QMBT31 deterministic Savage Attacker profile slice", () => {
       fills: [
         attackTargetFill(target, spellCasterId, spellTargetId),
         attackRollFill(roll, { total: 20, naturalD20: 20 }),
-        damageRollFillWithGroups(damage, [[2, 3]], undefined, {
+        damageRollFillWithGroups(damage, [[2, 3]], {
           procedureRef: requireCharacterUnitProcedureRefForTest(
             session,
             spellCasterId,
@@ -412,19 +413,24 @@ describe("QMBT31 deterministic Savage Attacker profile slice", () => {
       }),
       "attackRoll",
     );
-    const damage = requireResultHole(
-      resolveBattleSubject({
-        state,
-        subject,
-        fills: [
-          attackTargetFill(target, spellCasterId, spellTargetId),
-          attackRollFill(roll, {
-            total: 15,
-            naturalD20: 10,
-            rollMode: "advantage",
-          }),
-        ],
+    const hitFills = [
+      attackTargetFill(target, spellCasterId, spellTargetId),
+      attackRollFill(roll, {
+        total: 15,
+        naturalD20: 10,
+        rollMode: "advantage",
       }),
+      attackDamageUseDecisionFill(
+        roll.holeId,
+        requireCharacterUnitProcedureRefForTest(
+          session,
+          spellCasterId,
+          rogueSneakAttackUnitId,
+        ),
+      ),
+    ];
+    const damage = requireResultHole(
+      resolveBattleSubject({ state, subject, fills: hitFills }),
       "rolledDice",
     );
 
@@ -455,35 +461,19 @@ describe("QMBT31 deterministic Savage Attacker profile slice", () => {
       state,
       subject,
       fills: [
-        attackTargetFill(target, spellCasterId, spellTargetId),
-        attackRollFill(roll, {
-          total: 15,
-          naturalD20: 10,
-          rollMode: "advantage",
-        }),
-        damageRollFillWithGroups(
-          damage,
-          [[5], [6]],
-          [
-            requireCharacterUnitProcedureRefForTest(
-              session,
-              spellCasterId,
-              rogueSneakAttackUnitId,
-            ),
+        ...hitFills,
+        damageRollFillWithGroups(damage, [[5], [6]], {
+          procedureRef: requireCharacterUnitProcedureRefForTest(
+            session,
+            spellCasterId,
+            savageAttackerUnitId,
+          ),
+          selection: "second",
+          candidates: [
+            { results: [DieRollResult(2)] },
+            { results: [DieRollResult(5)] },
           ],
-          {
-            procedureRef: requireCharacterUnitProcedureRefForTest(
-              session,
-              spellCasterId,
-              savageAttackerUnitId,
-            ),
-            selection: "second",
-            candidates: [
-              { results: [DieRollResult(2)] },
-              { results: [DieRollResult(5)] },
-            ],
-          },
-        ),
+        }),
       ],
     });
 
@@ -577,7 +567,7 @@ describe("QMBT31 deterministic Savage Attacker profile slice", () => {
         fills: [
           attackTargetFill(target, spellCasterId, spellTargetId),
           attackRollFill(roll, { total: 1, naturalD20: 2 }),
-          damageRollFillWithGroups(hitDamage, [[8]], undefined, {
+          damageRollFillWithGroups(hitDamage, [[8]], {
             procedureRef: requireCharacterUnitProcedureRefForTest(
               weaponSession,
               spellCasterId,

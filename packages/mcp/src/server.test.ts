@@ -4218,7 +4218,40 @@ describe("MCP server route", () => {
       afterTarget.envelope.frontier.replaySubject,
     );
 
+    // Sneak Attack is offered as a use at the hit, before the damage roll.
     expect(afterAttackRoll).toMatchObject({
+      result: { tag: "needsHoles" },
+      envelope: {
+        frontier: {
+          kind: "holes",
+          holes: [
+            {
+              kind: "triggeredUseDecision",
+              useRef: expect.any(String),
+              actorId: "fighter",
+              choices: ["use", "decline"],
+            },
+          ],
+        },
+      },
+    });
+    const sneakAttackUse = afterAttackRoll.envelope.frontier.holes[0] as {
+      readonly holeId: string;
+      readonly useRef: string;
+    };
+    const sneakAttackProcedureRef = sneakAttackUse.useRef;
+    const afterSneakAttackUse = fillBattleHoleThroughTool(
+      root,
+      "fighter",
+      MCP_SYNTHETIC_FINESSE_NEEDLE_NAME,
+      {
+        kind: "triggeredUseDecision",
+        holeId: sneakAttackUse.holeId,
+        value: "use",
+      },
+      afterAttackRoll.envelope.frontier.replaySubject,
+    );
+    expect(afterSneakAttackUse).toMatchObject({
       result: { tag: "needsHoles" },
       envelope: {
         frontier: {
@@ -4229,7 +4262,7 @@ describe("MCP server route", () => {
               holeId: "battle:attack:damage-result:1d4+3-piercing",
               attackDamageRiders: [
                 {
-                  procedureRef: expect.any(String),
+                  procedureRef: sneakAttackProcedureRef,
                   damage: { dice: 1, dieSize: 6, damageType: "piercing" },
                 },
               ],
@@ -4238,17 +4271,6 @@ describe("MCP server route", () => {
         },
       },
     });
-    const sneakAttackProcedureRef =
-      afterAttackRoll.envelope.frontier.holes.flatMap(
-        (hole: {
-          readonly attackDamageRiders?: readonly {
-            readonly procedureRef: string;
-          }[];
-        }) => hole.attackDamageRiders ?? [],
-      )[0]?.procedureRef;
-    if (sneakAttackProcedureRef === undefined) {
-      throw new Error("Expected the mechanical Sneak Attack procedure ref.");
-    }
 
     const afterDamage = fillBattleHoleThroughTool(
       root,
@@ -4257,10 +4279,9 @@ describe("MCP server route", () => {
       {
         kind: "rolledDice",
         holeId: "battle:attack:damage-result:1d4+3-piercing",
-        selectedAttackDamageRiderProcedureRefs: [sneakAttackProcedureRef],
         value: [{ results: [2] }, { results: [3] }],
       },
-      afterAttackRoll.envelope.frontier.replaySubject,
+      afterSneakAttackUse.envelope.frontier.replaySubject,
     );
 
     expect(afterDamage.result).toMatchObject({ tag: "resolved" });
@@ -12493,10 +12514,10 @@ function fillBattleHoleThroughTool(
       | "targetChoice"
       | "attackRoll"
       | "rolledDice"
+      | "triggeredUseDecision"
       | "attackDamageDisposition";
     readonly holeId: string;
     readonly spatialFacts?: readonly unknown[];
-    readonly selectedAttackDamageRiderProcedureRefs?: readonly string[];
     readonly value: unknown;
   },
   subject?: BattleSubject,

@@ -5679,7 +5679,6 @@ type BattleFillEncoded =
   | {
       readonly kind: "rolledDice";
       readonly holeId: string;
-      readonly selectedAttackDamageRiderProcedureRefs?: readonly string[];
       readonly cunningStrikeOption?: {
         readonly procedureRef: string;
         readonly optionId: (typeof BATTLE_CUNNING_STRIKE_OPTION_SELECTION_IDS)[number];
@@ -6946,9 +6945,6 @@ export const BattleFillSchema: Schema.Codec<
     Schema.Struct({
       kind: Schema.Literal("rolledDice"),
       holeId: BattleHoleIdSchema,
-      selectedAttackDamageRiderProcedureRefs: Schema.optionalKey(
-        Schema.Array(BattleProcedureExecutionRef),
-      ),
       cunningStrikeOption: Schema.optionalKey(
         Schema.Struct({
           procedureRef: BattleProcedureExecutionRef,

@@ -114,6 +114,7 @@ import {
   levelFiveWizardBuild,
   monsterBattleInput,
   ordinaryAttackDamageFills,
+  takenAttackDamageUse,
   requireCharacterCombatant,
   requireCombatant,
   requireHole,
@@ -828,12 +829,6 @@ describe("level 5 SDK tracer bullets", () => {
           issuedHole(chosen, "rolledDice"),
           [[2]],
         );
-        expect(
-          answer(chosen, {
-            ...replacement,
-            selectedAttackDamageRiderProcedureRefs: [],
-          }).tag,
-        ).toBe("invalid");
         return answer(chosen, replacement);
       }
       const afterReroll = reroll === "use" ? replacementAnswer() : chosen;
@@ -1236,14 +1231,16 @@ describe("level 5 SDK tracer bullets", () => {
       "attackRoll",
     );
     const attackRoll = attackRollFill(roll, { total: 18, naturalD20: 13 });
-    const damage = requireHole(
-      resolveBattleSubject({
-        state,
-        subject,
-        fills: [targetSelection, attackRoll],
-      }),
-      "rolledDice",
-    );
+    const { use, decision, damage } = takenAttackDamageUse({
+      state,
+      subject,
+      prefixFills: [targetSelection, attackRoll],
+    });
+    expect(use).toMatchObject({
+      actorId: rogueId,
+      point: { outcome: "attackHit" },
+    });
+    const sneakAttackProcedureRef = use.useRef;
 
     expect(damage).toMatchObject({
       attackDamageRiders: expect.arrayContaining([
@@ -1261,12 +1258,10 @@ describe("level 5 SDK tracer bullets", () => {
     if (!("attackDamageRiders" in damage)) {
       throw new Error("Expected an attack damage roll hole.");
     }
-    const sneakAttackProcedureRef =
-      damage.attackDamageRiders?.[0]?.procedureRef;
     const tripOption = damage.cunningStrikeOptions?.find(
       (option) => option.optionId === "trip",
     );
-    if (sneakAttackProcedureRef === undefined || tripOption === undefined) {
+    if (tripOption === undefined) {
       throw new Error(
         "Expected Cunning Strike mechanical procedure references.",
       );
@@ -1275,10 +1270,9 @@ describe("level 5 SDK tracer bullets", () => {
     const damageFills = ordinaryAttackDamageFills({
       state,
       subject,
-      prefixFills: [targetSelection, attackRoll],
+      prefixFills: [targetSelection, attackRoll, decision],
       damage,
       damageDice: [[4], [6, 5]],
-      selectedAttackDamageRiderProcedureRefs: [sneakAttackProcedureRef],
       cunningStrikeOption: {
         procedureRef: tripOption.procedureRef,
         optionId: "trip",

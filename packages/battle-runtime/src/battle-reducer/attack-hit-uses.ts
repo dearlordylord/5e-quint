@@ -2,6 +2,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.remarkable-athlete
 import { damageAmount } from "@dnd/shared/types";
 import type {
+  AttackDamageRider,
   BattleAttackHitAfterDamage,
   BattleAttackHitUsesAfterDamage,
   BattleAttackOutcomePoint,
@@ -12,7 +13,7 @@ import type {
   TriggeredUseFills,
 } from "../battle-state-execution.ts";
 import type { BattleSubject } from "../battle-subjects.ts";
-import type { CombatantId } from "../identity.ts";
+import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import {
   brutalStrikeHitUseEntry,
   type BrutalStrikeSelection,
@@ -25,11 +26,14 @@ import { invalidResult } from "./result-helpers.ts";
 import { stunningStrikeHitUseEntry } from "./stunning-strike.ts";
 import {
   followUpAttackEntry,
+  offeredTriggeredUse,
   resolveTriggeredUsesAtPoint,
+  resolveTriggeredUsesAtPointWithDamageUses,
   resolveTriggeredUsesBeforeAttackDamage,
   triggeredUsesAfterAttackDamageFromOrder,
   type EarlierTriggeredUses,
   type OfferedFollowUpAttack,
+  type OfferedTriggeredUse,
   type TriggeredUseBodyEntry,
   type TriggeredUseBodyResult,
   type TriggeredUseEntry,
@@ -56,6 +60,58 @@ export type AttackHitUsesInput = WeaponMasteryUseInput & {
 };
 
 /**
+ * The damage riders a weapon attack's hit offers (ASSUMPTIONS.md A88): each
+ * one that just happens joins the damage, and each one its owner "can" deal
+ * (Sneak Attack) is a use that joins the damage, decided when the damage's
+ * turn comes.
+ */
+type AttackHitDamageRiders = {
+  readonly damageRiders: readonly AttackDamageRider[];
+};
+
+/**
+ * A damage rider its owner can deal, as a use that joins the attack's damage.
+ * Its dice join the damage roll.
+ */
+/** The label of the use a hit offers for an optional damage rider. */
+export const ATTACK_DAMAGE_USE_LABEL = "Add extra damage dice to this hit";
+
+function offeredAttackDamageUse(
+  useRef: BattleProcedureExecutionRef,
+  actorId: CombatantId,
+  targetId: CombatantId,
+): OfferedTriggeredUse {
+  return offeredTriggeredUse({
+    useRef,
+    actorId,
+    actsOn: [targetId],
+    label: ATTACK_DAMAGE_USE_LABEL,
+  });
+}
+
+/** The damage riders a hit offers that their owners can deal, as uses. */
+function offeredAttackDamageUses(
+  damageRiders: readonly AttackDamageRider[],
+  targetId: CombatantId,
+): readonly OfferedTriggeredUse[] {
+  return damageRiders
+    .filter((rider) => rider.optional)
+    .map((rider) =>
+      offeredAttackDamageUse(rider.procedureRef, rider.attackerId, targetId),
+    );
+}
+
+/** The riders the damage gets: each that just happens, and each one taken. */
+function damageRidersTaken(
+  damageRiders: readonly AttackDamageRider[],
+  chosenDamageUses: readonly BattleProcedureExecutionRef[],
+): readonly AttackDamageRider[] {
+  return damageRiders.filter(
+    (rider) => !rider.optional || chosenDamageUses.includes(rider.procedureRef),
+  );
+}
+
+/**
  * The uses at a weapon attack's hit point, as one stage: Remarkable Athlete,
  * Stunning Strike, Open Hand Technique, Push, Topple, Punch and Grab and
  * Brutal Strike's effect are offered with their decisions, and with the
@@ -67,9 +123,16 @@ export type AttackHitUsesInput = WeaponMasteryUseInput & {
  * damage is dealt. On a miss nothing is offered, so an order, decision or
  * follow-up for this point is invalid.
  */
-export function resolveAttackHitUses(input: AttackHitUsesInput):
+export function resolveAttackHitUses(
+  input: AttackHitUsesInput & AttackHitDamageRiders,
+):
   | (Extract<TriggeredUseBodyResult, { readonly tag: "ok" }> & {
       readonly afterDamage: TriggeredUsesAfterAttackDamage;
+      /**
+       * The damage riders the damage gets: each one that just happens, and
+       * each one its owner took.
+       */
+      readonly damageRiders: readonly AttackDamageRider[];
     })
   | Exclude<TriggeredUseBodyResult, { readonly tag: "ok" }> {
   const point = attackHitPoint(input.attackRollHoleId);
@@ -83,10 +146,12 @@ export function resolveAttackHitUses(input: AttackHitUsesInput):
     return missed.tag === "ok"
       ? {
           ...missed,
+          damageRiders: [],
           afterDamage: {
             point,
             entries: [],
             earlier: { relocatedCreatureIds: new Set() },
+            damageUses: [],
           },
         }
       : missed;
@@ -96,10 +161,18 @@ export function resolveAttackHitUses(input: AttackHitUsesInput):
     fills: input.fills,
     point,
     entries: attackHitUseEntries(input, point),
+    damageUses: offeredAttackDamageUses(
+      input.damageRiders,
+      input.target.combatantId,
+    ),
   });
   if (result.tag !== "ok") return result;
-  const sapped = weaponMasterySapOnHit({ ...input, state: result.state });
-  return sapped.tag === "ok" ? { ...result, state: sapped.state } : sapped;
+  const { chosenDamageUses, ...uses } = result;
+  const damageRiders = damageRidersTaken(input.damageRiders, chosenDamageUses);
+  const sapped = weaponMasterySapOnHit({ ...input, state: uses.state });
+  return sapped.tag === "ok"
+    ? { ...uses, damageRiders, state: sapped.state }
+    : sapped;
 }
 
 /**
@@ -110,7 +183,7 @@ export function resolveAttackHitUses(input: AttackHitUsesInput):
  * invalid.
  */
 export function attackHitUsesAfterDamage(
-  input: AttackHitUsesInput,
+  input: AttackHitUsesInput & Pick<BattleAttackHitAfterDamage, "damageUseRefs">,
   earlier: EarlierTriggeredUses,
   resumeAfter: Parameters<typeof triggeredUsesAfterAttackDamageFromOrder>[2],
 ): ReturnType<typeof triggeredUsesAfterAttackDamageFromOrder> {
@@ -121,6 +194,13 @@ export function attackHitUsesAfterDamage(
       fills: input.fills,
       point,
       entries: attackHitUseEntries(input, point),
+      damageUses: input.damageUseRefs.map((useRef) =>
+        offeredAttackDamageUse(
+          useRef,
+          input.attacker.combatantId,
+          input.target.combatantId,
+        ),
+      ),
     },
     earlier,
     resumeAfter,
@@ -168,6 +248,7 @@ export function attackHitAfterDamage(
     brutalStrikeChosen: input.brutalStrikeChosen,
     targetSpatialFacts: input.targetSpatialFacts,
     relocatedCreatureIds: [...input.afterDamage.earlier.relocatedCreatureIds],
+    damageUseRefs: input.afterDamage.damageUses.map((use) => use.useRef),
   };
 }
 
@@ -272,6 +353,86 @@ export function resolveAnyAttackHitUses(
 }
 
 /**
+ * The hit point of a follow-up attack (Cleave's): the uses whose trigger
+ * admits any attack roll, and the damage riders its hit offers, each one its
+ * owner can deal decided once those uses have run. On a miss nothing is
+ * offered.
+ */
+export function resolveFollowUpAttackHitUsesForSubject(
+  input: SubjectAttackHitUseInput &
+    AttackHitDamageRiders & { readonly targetId: CombatantId },
+):
+  | {
+      readonly tag: "ok";
+      readonly state: BattleState;
+      readonly damageRiders: readonly AttackDamageRider[];
+    }
+  | SubjectAttackHitUseQuestion {
+  const point = {
+    attackRollHoleId: input.attackRollHoleId,
+    outcome: "attackHit",
+  } as const satisfies BattleAttackOutcomePoint;
+  const uses = resolveTriggeredUsesAtPointWithDamageUses({
+    state: input.state,
+    fills: input.fills,
+    point,
+    entries: input.hit ? anyAttackHitUseEntries(input, point) : [],
+    damageUses: input.hit
+      ? offeredAttackDamageUses(input.damageRiders, input.targetId)
+      : [],
+  });
+  if (uses.tag !== "ok") return subjectAttackHitUseQuestion(input, uses);
+  return {
+    tag: "ok",
+    state: uses.state,
+    damageRiders: input.hit
+      ? damageRidersTaken(input.damageRiders, uses.chosenDamageUses)
+      : [],
+  };
+}
+
+type SubjectAttackHitUseInput = Parameters<
+  typeof resolveAnyAttackHitUses
+>[0] & {
+  readonly subject: BattleSubject;
+  readonly invalidFillState: BattleState;
+  /** Replay the interception roll against the original duplicate count until all hit uses settle. */
+  readonly beforeDuplicateDestroyed?: BattleState;
+};
+
+type SubjectAttackHitUseQuestion = {
+  readonly tag: "result";
+  readonly result: Exclude<
+    BattleResolutionResult,
+    { readonly tag: "resolved" }
+  >;
+};
+
+/** A hit point's question or invalid fill, as the subject's result. */
+function subjectAttackHitUseQuestion(
+  input: SubjectAttackHitUseInput,
+  uses: Exclude<TriggeredUseBodyResult, { readonly tag: "ok" }>,
+): SubjectAttackHitUseQuestion {
+  return uses.tag === "invalid"
+    ? {
+        tag: "result",
+        result: invalidResult(
+          input.invalidFillState,
+          "invalidFill",
+          uses.message,
+        ),
+      }
+    : {
+        tag: "result",
+        result: needsHolesResult(
+          input.beforeDuplicateDestroyed ?? input.state,
+          input.subject,
+          uses.holes,
+        ),
+      };
+}
+
+/**
  * {@link resolveAnyAttackHitUses} for a subject: a question ends the command
  * with the subject's holes, and an invalid fill with `invalidFillState`, the
  * state the calling route reports for its other invalid fills at that step
@@ -279,41 +440,12 @@ export function resolveAnyAttackHitUses(
  * where the route reports the roll it has recorded).
  */
 export function resolveAnyAttackHitUsesForSubject(
-  input: Parameters<typeof resolveAnyAttackHitUses>[0] & {
-    readonly subject: BattleSubject;
-    readonly invalidFillState: BattleState;
-    /** Replay the interception roll against the original duplicate count until all hit uses settle. */
-    readonly beforeDuplicateDestroyed?: BattleState;
-  },
+  input: SubjectAttackHitUseInput,
 ):
   | { readonly tag: "ok"; readonly state: BattleState }
-  | {
-      readonly tag: "result";
-      readonly result: Exclude<
-        BattleResolutionResult,
-        { readonly tag: "resolved" }
-      >;
-    } {
+  | SubjectAttackHitUseQuestion {
   const uses = resolveAnyAttackHitUses(input);
-  if (uses.tag === "invalid") {
-    return {
-      tag: "result",
-      result: invalidResult(
-        input.invalidFillState,
-        "invalidFill",
-        uses.message,
-      ),
-    };
-  }
-  if (uses.tag === "needsHoles") {
-    return {
-      tag: "result",
-      result: needsHolesResult(
-        input.beforeDuplicateDestroyed ?? input.state,
-        input.subject,
-        uses.holes,
-      ),
-    };
-  }
-  return { tag: "ok", state: uses.state };
+  return uses.tag === "ok"
+    ? { tag: "ok", state: uses.state }
+    : subjectAttackHitUseQuestion(input, uses);
 }

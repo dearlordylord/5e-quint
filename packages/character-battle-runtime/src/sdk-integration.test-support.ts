@@ -1456,7 +1456,6 @@ export function damageRollFillWithGroups(
   hole: Extract<BattleHole, { readonly kind: "rolledDice" }>,
   groups: readonly (readonly number[])[],
   input: {
-    readonly selectedAttackDamageRiderProcedureRefs?: readonly BattleProcedureExecutionRef[];
     readonly cunningStrikeOption?: Extract<
       BattleFill,
       { readonly kind: "rolledDice" }
@@ -1474,16 +1473,50 @@ export function damageRollFillWithGroups(
       rolledDiceGroup(firstGroup),
       ...restGroups.map((group) => rolledDiceGroup(group)),
     ],
-    ...(input.selectedAttackDamageRiderProcedureRefs === undefined
-      ? {}
-      : {
-          selectedAttackDamageRiderProcedureRefs:
-            input.selectedAttackDamageRiderProcedureRefs,
-        }),
     ...(input.cunningStrikeOption === undefined
       ? {}
       : { cunningStrikeOption: input.cunningStrikeOption }),
   };
+}
+
+/**
+ * Takes the optional damage rider (Sneak Attack, say) a hit offers as a use:
+ * the decision fill, and the damage roll hole the attack then asks for.
+ */
+export function takenAttackDamageUse(input: {
+  readonly state: BattleState;
+  readonly subject: BattleSubject;
+  readonly prefixFills: readonly BattleFill[];
+}): {
+  readonly use: Extract<BattleHole, { readonly kind: "triggeredUseDecision" }>;
+  readonly decision: Extract<
+    BattleFill,
+    { readonly kind: "triggeredUseDecision" }
+  >;
+  readonly damage: Extract<BattleHole, { readonly kind: "rolledDice" }>;
+} {
+  const use = requireHole(
+    resolveBattleSubject({
+      state: input.state,
+      subject: input.subject,
+      fills: input.prefixFills,
+    }),
+    "triggeredUseDecision",
+  );
+  const decision = {
+    kind: "triggeredUseDecision",
+    holeId: use.holeId,
+    value: "use",
+  } as const;
+  const damage = requireHole(
+    resolveBattleSubject({
+      state: input.state,
+      subject: input.subject,
+      fills: [...input.prefixFills, decision],
+    }),
+    "rolledDice",
+  );
+  return { use, decision, damage };
 }
 
 export function ordinaryAttackDamageFills(input: {
@@ -1492,7 +1525,6 @@ export function ordinaryAttackDamageFills(input: {
   readonly prefixFills: readonly BattleFill[];
   readonly damage: Extract<BattleHole, { readonly kind: "rolledDice" }>;
   readonly damageDice: readonly (readonly number[])[];
-  readonly selectedAttackDamageRiderProcedureRefs?: readonly BattleProcedureExecutionRef[];
   readonly cunningStrikeOption?: Extract<
     BattleFill,
     { readonly kind: "rolledDice" }
@@ -1501,12 +1533,6 @@ export function ordinaryAttackDamageFills(input: {
   const throughDamage = [
     ...input.prefixFills,
     damageRollFillWithGroups(input.damage, input.damageDice, {
-      ...(input.selectedAttackDamageRiderProcedureRefs === undefined
-        ? {}
-        : {
-            selectedAttackDamageRiderProcedureRefs:
-              input.selectedAttackDamageRiderProcedureRefs,
-          }),
       ...(input.cunningStrikeOption === undefined
         ? {}
         : { cunningStrikeOption: input.cunningStrikeOption }),

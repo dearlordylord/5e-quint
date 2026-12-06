@@ -898,7 +898,6 @@ export function movementFill(
 export function damageRollFillWithGroups(
   hole: Extract<BattleHole, { readonly kind: "rolledDice" }>,
   groups: readonly (readonly number[])[],
-  selectedAttackDamageRiderProcedureRefs?: readonly BattleProcedureExecutionRef[],
   weaponDamageDiceRollChoice?: Extract<
     BattleFill,
     { readonly kind: "rolledDice" }
@@ -919,9 +918,6 @@ export function damageRollFillWithGroups(
   return {
     kind: "rolledDice",
     holeId: hole.holeId,
-    ...(selectedAttackDamageRiderProcedureRefs === undefined
-      ? {}
-      : { selectedAttackDamageRiderProcedureRefs }),
     ...(weaponDamageDiceRollChoice === undefined
       ? {}
       : { weaponDamageDiceRollChoice }),

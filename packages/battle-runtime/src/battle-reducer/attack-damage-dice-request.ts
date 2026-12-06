@@ -15,10 +15,9 @@ type DamageDiceInput = Pick<
 export function attackDamageDiceRequest(
   input: DamageDiceInput,
 ): BattleDamageRollHole["damageDice"] {
-  if (
-    input.attackDamageRiders?.some((rider) => rider.optional) ||
-    (input.cunningStrikeOptions?.length ?? 0) > 0
-  )
+  // The damage's riders are those it gets (each taken use among them), so
+  // only a Cunning Strike option, which spends its dice, is still a choice.
+  if ((input.cunningStrikeOptions?.length ?? 0) > 0)
     return { kind: "selectionDependent" };
   return {
     kind: "fixed",

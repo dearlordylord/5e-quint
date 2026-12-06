@@ -1070,7 +1070,7 @@ function reactionAttackHitFacts(input: {
         state: input.state,
         attackerId: input.subject.reactorId,
         targetId: input.subject.targetId,
-        eligibleAttackDamageRiders: eligibleDamageRiders,
+        hitDamageRiders: eligibleDamageRiders,
         hiddenBeforeAttack: input.hiddenBeforeAttack,
       })
     : [];
@@ -1110,9 +1110,20 @@ type ReactionAttackDamagePathInput = {
   >;
 };
 
-/** A reaction attack past its hit point, with the uses its order put after the damage. */
-type ReactionAttackAfterHitInput = ReactionAttackDamagePathInput & {
+/**
+ * A reaction attack past its hit point, with the uses its order put after the
+ * damage, the damage riders its damage gets, and the Cunning Strike options
+ * those riders allow.
+ */
+type ReactionAttackAfterHitInput = Omit<
+  ReactionAttackDamagePathInput,
+  "eligibleDamageRiders" | "eligibleCunningStrikeDamageOptions"
+> & {
   readonly afterDamage: TriggeredUsesAfterAttackDamage;
+  readonly hitDamageRiders: readonly AttackDamageRider[];
+  readonly cunningStrikeDamageOptions: ReturnType<
+    typeof eligibleCunningStrikeContexts
+  >;
 };
 
 function resolveReactionAttackDamagePath(
@@ -1202,6 +1213,7 @@ function reactionAttackHitUses(input: ReactionAttackDamagePathInput):
     attackAction: false,
     // A Reaction attack has no Cleave or Horde Breaker after it.
     followUpAttacks: [],
+    damageRiders: input.eligibleDamageRiders,
   });
   if (hitUses.tag === "invalid") {
     return {
@@ -1243,6 +1255,14 @@ function reactionAttackHitUses(input: ReactionAttackDamagePathInput):
       attackRolledState: hitUses.state,
       target,
       afterDamage: hitUses.afterDamage,
+      hitDamageRiders: hitUses.damageRiders,
+      cunningStrikeDamageOptions:
+        input.eligibleCunningStrikeDamageOptions.filter((context) =>
+          hitUses.damageRiders.some(
+            (rider) =>
+              rider.procedureRef === context.sourceDamageRiderProcedureRef,
+          ),
+        ),
     },
     shovePushes: hitUses.shovePushes,
   };
@@ -1410,7 +1430,7 @@ function resolveReactionAttackMissingDamage(
       input.attack,
       input.critical,
       input.effectiveAttackRoll,
-      input.eligibleDamageRiders,
+      input.hitDamageRiders,
       input.spellWeaponDamageRiders,
       input.spellMarkedDamageRiders,
       ongoingFeatureDamageModifier(
@@ -1420,7 +1440,7 @@ function resolveReactionAttackMissingDamage(
       ),
       input.eligibleDamageDiceChoiceUnitIds,
       input.eligibleDamageDieFloorChoiceUnitIds,
-      cunningStrikeDamageRollOptions(input.eligibleCunningStrikeDamageOptions),
+      cunningStrikeDamageRollOptions(input.cunningStrikeDamageOptions),
     ),
   ]);
 }
@@ -1441,7 +1461,7 @@ function resolveReactionAttackRolledDamage(
     input.attack,
     input.critical,
     input.effectiveAttackRoll,
-    input.eligibleDamageRiders,
+    input.hitDamageRiders,
     input.spellWeaponDamageRiders,
     input.spellMarkedDamageRiders,
     ongoingFeatureDamageModifier(
@@ -1451,7 +1471,7 @@ function resolveReactionAttackRolledDamage(
     ),
     input.eligibleDamageDiceChoiceUnitIds,
     input.eligibleDamageDieFloorChoiceUnitIds,
-    input.eligibleCunningStrikeDamageOptions,
+    input.cunningStrikeDamageOptions,
   );
   if (Result.isFailure(damageValidation)) {
     return invalidResult(

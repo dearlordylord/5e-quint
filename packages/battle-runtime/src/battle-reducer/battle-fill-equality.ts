@@ -11,7 +11,6 @@ import type {
   BattleRolledOutcomeAddedDieDecision,
   BattleSavingThrowOutcome,
 } from "../battle-state-execution.ts";
-import type { BattleProcedureExecutionRef } from "../identity.ts";
 import { canonicalStructuralKey } from "@dnd/shared/structural-value";
 import { Match } from "effect";
 import { sameMultisetBy } from "../mechanical-equality.ts";
@@ -85,10 +84,6 @@ export function battleContinuationFillEquals(
         b.kind === "rolledDice" &&
         left.holeId === b.holeId &&
         rolledDiceGroupsEqual(left.value, b.value) &&
-        attackDamageRiderSelectionsEqual(
-          left.selectedAttackDamageRiderProcedureRefs,
-          b.selectedAttackDamageRiderProcedureRefs,
-        ) &&
         cunningStrikeOptionSelectionsEqual(
           left.cunningStrikeOption,
           b.cunningStrikeOption,
@@ -706,16 +701,6 @@ function rolledDiceGroupsEqual(
           (result, resultIndex) => result === b[index]?.results[resultIndex],
         ),
     )
-  );
-}
-
-function attackDamageRiderSelectionsEqual(
-  a: readonly BattleProcedureExecutionRef[] | undefined,
-  b: readonly BattleProcedureExecutionRef[] | undefined,
-): boolean {
-  return (
-    (a ?? []).length === (b ?? []).length &&
-    (a ?? []).every((procedureRef, index) => procedureRef === (b ?? [])[index])
   );
 }
 

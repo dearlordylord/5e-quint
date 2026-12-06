@@ -11,6 +11,9 @@ import {
   attackInitialTargetHole,
   attackRollHoleAfterTarget,
   attackDamageHoleAfterHit,
+  attackDamageUseHoleAfterHit,
+  attackDamageUseDecisionFill,
+  triggeredUseDecisionFill,
   requireHole,
   targetFill,
   attackTargetFill,
@@ -93,15 +96,43 @@ describe("battle runtime: Sneak Attack", () => {
     );
     const target = attackInitialTargetHole(state, attackSubject);
     const roll = attackRollHoleAfterTarget(state, target, attackSubject);
-    const damage = attackDamageHoleAfterHit(
-      state,
-      target,
-      roll,
-      { total: 15, naturalD20: 10, rollMode: "advantage" },
-      attackSubject,
+    const hitFills = [
+      targetFill(target, goblinId),
+      attackRollFill(roll, {
+        total: 15,
+        naturalD20: 10,
+        rollMode: "advantage",
+      }),
+    ];
+    // Sneak Attack is a use the hit offers, decided before the damage roll.
+    const damageUse = requireHole(
+      resolveBattleSubject({ state, subject: attackSubject, fills: hitFills }),
+      "triggeredUseDecision",
+    );
+    expect(damageUse).toMatchObject({
+      useRef: sneakAttackProcedureRef,
+      actorId: fighterId,
+      point: { attackRollHoleId: roll.holeId, outcome: "attackHit" },
+      choices: ["use", "decline"],
+    });
+    const takeSneakAttack = triggeredUseDecisionFill(damageUse, "use");
+    const damage = requireHole(
+      resolveBattleSubject({
+        state,
+        subject: attackSubject,
+        fills: [...hitFills, takeSneakAttack],
+      }),
+      "rolledDice",
     );
     expect(damage).toMatchObject({
       kind: "rolledDice",
+      damageDice: {
+        kind: "fixed",
+        groups: [
+          { dice: 1, dieSize: 4 },
+          { dice: 1, dieSize: 6 },
+        ],
+      },
       attackDamageRiders: [
         {
           attackerId: fighterId,
@@ -110,17 +141,23 @@ describe("battle runtime: Sneak Attack", () => {
         },
       ],
     });
+    // Declined, the damage gets no Sneak Attack dice.
+    const declinedDamage = requireHole(
+      resolveBattleSubject({
+        state,
+        subject: attackSubject,
+        fills: [...hitFills, triggeredUseDecisionFill(damageUse, "decline")],
+      }),
+      "rolledDice",
+    );
+    expect(declinedDamage).not.toHaveProperty("attackDamageRiders");
     const disposition = attackDamageDispositionHoleAfterFills(
       state,
       attackSubject,
       [
-        targetFill(target, goblinId),
-        attackRollFill(roll, {
-          total: 15,
-          naturalD20: 10,
-          rollMode: "advantage",
-        }),
-        damageRollFillWithGroups(damage, [[4], [6]], [sneakAttackProcedureRef]),
+        ...hitFills,
+        takeSneakAttack,
+        damageRollFillWithGroups(damage, [[4], [6]]),
       ],
     );
 
@@ -129,17 +166,9 @@ describe("battle runtime: Sneak Attack", () => {
         state,
         subject: attackSubject,
         fills: [
-          targetFill(target, goblinId),
-          attackRollFill(roll, {
-            total: 15,
-            naturalD20: 10,
-            rollMode: "advantage",
-          }),
-          damageRollFillWithGroups(
-            damage,
-            [[4], [6]],
-            [sneakAttackProcedureRef],
-          ),
+          ...hitFills,
+          takeSneakAttack,
+          damageRollFillWithGroups(damage, [[4], [6]]),
           attackDamageDispositionFill(disposition, {
             kind: "ordinaryDamage",
           }),
@@ -179,7 +208,7 @@ describe("battle runtime: Sneak Attack", () => {
     );
     const target = attackInitialTargetHole(state, attackSubject);
     const roll = attackRollHoleAfterTarget(state, target, attackSubject);
-    const damage = attackDamageHoleAfterHit(
+    const damageUse = attackDamageUseHoleAfterHit(
       state,
       target,
       roll,
@@ -187,11 +216,7 @@ describe("battle runtime: Sneak Attack", () => {
       attackSubject,
     );
 
-    expect(damage).toMatchObject({
-      attackDamageRiders: [
-        expect.objectContaining({ procedureRef: sneakAttackProcedureRef }),
-      ],
-    });
+    expect(damageUse).toMatchObject({ useRef: sneakAttackProcedureRef });
   });
 
   test("Sneak Attack is inactive before its acquired class level", () => {
@@ -334,7 +359,7 @@ describe("battle runtime: Sneak Attack", () => {
     );
     const target = attackInitialTargetHole(state, subject);
     const roll = attackRollHoleAfterTarget(state, target, subject, goblinId);
-    const damage = attackDamageHoleAfterHit(
+    const damageUse = attackDamageUseHoleAfterHit(
       state,
       target,
       roll,
@@ -343,11 +368,7 @@ describe("battle runtime: Sneak Attack", () => {
       goblinId,
     );
 
-    expect(damage).toMatchObject({
-      attackDamageRiders: [
-        expect.objectContaining({ procedureRef: sneakAttackProcedureRef }),
-      ],
-    });
+    expect(damageUse).toMatchObject({ useRef: sneakAttackProcedureRef });
   });
 
   test("Sneak Attack ally-within-5ft branch uses resolved roll mode after Advantage and Disadvantage cancel", () => {
@@ -396,7 +417,7 @@ describe("battle runtime: Sneak Attack", () => {
     const target = attackInitialTargetHole(state, subject);
     const roll = attackRollHoleAfterTarget(state, target, subject, goblinId);
     expect(roll).toHaveProperty("rollMode", "normal");
-    const damage = attackDamageHoleAfterHit(
+    const damageUse = attackDamageUseHoleAfterHit(
       state,
       target,
       roll,
@@ -405,14 +426,10 @@ describe("battle runtime: Sneak Attack", () => {
       goblinId,
     );
 
-    expect(damage).toMatchObject({
-      attackDamageRiders: [
-        expect.objectContaining({ procedureRef: sneakAttackProcedureRef }),
-      ],
-    });
+    expect(damageUse).toMatchObject({ useRef: sneakAttackProcedureRef });
   });
 
-  test("Sneak Attack rejects uneligible selected rider ids", () => {
+  test("Sneak Attack refuses a decision on a use the hit did not offer", () => {
     const state = startBattleRight({
       battleId: battleId("battle-sneak-attack-invalid-selected-rider"),
       combatants: [
@@ -429,13 +446,6 @@ describe("battle runtime: Sneak Attack", () => {
     const subject = fighterAttackSubject(state, "Dagger");
     const target = attackInitialTargetHole(state, subject);
     const roll = attackRollHoleAfterTarget(state, target, subject);
-    const damage = attackDamageHoleAfterHit(
-      state,
-      target,
-      roll,
-      { total: 15, naturalD20: 10, rollMode: "advantage" },
-      subject,
-    );
     expect(
       resolveBattleSubject({
         state,
@@ -452,10 +462,9 @@ describe("battle runtime: Sneak Attack", () => {
             naturalD20: 10,
             rollMode: "advantage",
           }),
-          damageRollFillWithGroups(
-            damage,
-            [[4], [6]],
-            [battleProcedureExecutionRefForTest("missing-procedure")],
+          attackDamageUseDecisionFill(
+            roll.holeId,
+            battleProcedureExecutionRefForTest("missing-procedure"),
           ),
         ],
       }),
@@ -486,16 +495,38 @@ describe("battle runtime: Sneak Attack", () => {
     const subject = fighterAttackSubject(state, "Dagger");
     const target = attackInitialTargetHole(state, subject);
     const roll = attackRollHoleAfterTarget(state, target, subject);
-    const damage = attackDamageHoleAfterHit(
-      state,
-      target,
-      roll,
-      { total: 20, naturalD20: 20 },
-      subject,
-    );
     const sneakAttackProcedureRef = mechanicalSneakAttackProcedureRef(
       state,
       fighterId,
+    );
+    const takeSneakAttack = attackDamageUseDecisionFill(
+      roll.holeId,
+      sneakAttackProcedureRef,
+    );
+    const hitFills = [
+      attackTargetFill(
+        target,
+        subject.actorId,
+        goblinId,
+        attackExecutionSelectionForSubjectForTest(subject),
+        [
+          {
+            kind: "attackerAllyWithin5FeetOfTarget",
+            attackerId: subject.actorId,
+            targetId: goblinId,
+            allyId,
+          },
+        ],
+      ),
+      attackRollFill(roll, {
+        total: 20,
+        naturalD20: 20,
+      }),
+      takeSneakAttack,
+    ];
+    const damage = requireHole(
+      resolveBattleSubject({ state, subject, fills: hitFills }),
+      "rolledDice",
     );
 
     const hit = requireResolved(
@@ -503,32 +534,11 @@ describe("battle runtime: Sneak Attack", () => {
         state,
         subject,
         fills: [
-          attackTargetFill(
-            target,
-            subject.actorId,
-            goblinId,
-            attackExecutionSelectionForSubjectForTest(subject),
-            [
-              {
-                kind: "attackerAllyWithin5FeetOfTarget",
-                attackerId: subject.actorId,
-                targetId: goblinId,
-                allyId,
-              },
-            ],
-          ),
-          attackRollFill(roll, {
-            total: 20,
-            naturalD20: 20,
-          }),
-          damageRollFillWithGroups(
-            damage,
-            [
-              [1, 1],
-              [2, 2],
-            ],
-            [sneakAttackProcedureRef],
-          ),
+          ...hitFills,
+          damageRollFillWithGroups(damage, [
+            [1, 1],
+            [2, 2],
+          ]),
         ],
       }),
     );
@@ -691,22 +701,19 @@ describe("battle runtime: Sneak Attack", () => {
       "attackRoll",
     );
     expect(roll).toHaveProperty("rollMode", "normal");
+    const hitFills = [
+      targetFillWithSight,
+      attackRollFill(roll, { total: 20, naturalD20: 15 }),
+      attackDamageUseDecisionFill(roll.holeId, sneakAttackProcedureRef),
+    ];
     const damage = requireHole(
-      resolveBattleSubject({
-        state,
-        subject,
-        fills: [
-          targetFillWithSight,
-          attackRollFill(roll, { total: 20, naturalD20: 15 }),
-        ],
-      }),
+      resolveBattleSubject({ state, subject, fills: hitFills }),
       "rolledDice",
     );
 
     const damageFills = [
-      targetFillWithSight,
-      attackRollFill(roll, { total: 20, naturalD20: 15 }),
-      damageRollFillWithGroups(damage, [[4], [4]], [sneakAttackProcedureRef]),
+      ...hitFills,
+      damageRollFillWithGroups(damage, [[4], [4]]),
     ];
     const disposition = requireHole(
       resolveBattleSubject({
@@ -790,7 +797,7 @@ describe("battle runtime: Sneak Attack", () => {
       secondRogueSubject,
       goblinId,
     );
-    const damage = attackDamageHoleAfterHit(
+    const damageUse = attackDamageUseHoleAfterHit(
       usedByDifferentRogue,
       target,
       roll,
@@ -799,13 +806,9 @@ describe("battle runtime: Sneak Attack", () => {
       goblinId,
     );
 
-    expect(damage).toMatchObject({
-      attackDamageRiders: [
-        expect.objectContaining({
-          attackerId: secondRogueId,
-          procedureRef: secondRogueSneakAttackProcedureRef,
-        }),
-      ],
+    expect(damageUse).toMatchObject({
+      actorId: secondRogueId,
+      useRef: secondRogueSneakAttackProcedureRef,
     });
   });
 

@@ -7,13 +7,13 @@ import { Result } from "effect";
 
 import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
-import type { BattleUnitRef } from "./index.ts";
 import {
   ATTACK_ACTION_ATTACK_COUNT_SCALING_SUPPORT_PROFILE,
   battleUnitRefWithSupportProfiles,
 } from "./unit-feature-support.ts";
 import {
   attackDamageHoleAfterHit,
+  attackDamageUseDecisionFill,
   attackExecutionSelectionForSubjectForTest,
   attackInitialTargetHole,
   attackRollFill,
@@ -39,7 +39,14 @@ import {
   unitLibrary,
   COLOSSUS_SLAYER_TRIGGER,
   HORDE_BREAKER_TRIGGER,
+  type BattleState,
 } from "./battle-runtime.test-support.ts";
+import type {
+  BattleFill,
+  BattleHole,
+  BattleUnitRef,
+  CombatantId,
+} from "./index.ts";
 
 type HuntersPreyProjection = {
   readonly colossusTargetHp: number;
@@ -166,27 +173,12 @@ function projectColossusSlayer(): HuntersPreyProjection {
   const subject = fighterAttackSubject(state, "Longsword");
   const target = attackInitialTargetHole(state, subject);
   const roll = attackRollHoleAfterTarget(state, target, subject, goblinId);
-  const damage = attackDamageHoleAfterHit(
-    state,
-    target,
-    roll,
-    { total: 15, naturalD20: 10 },
-    subject,
-    goblinId,
-  );
+  const hit = colossusSlayerDecidedHit(state, target, roll, goblinId, "use");
   const resolved = requireResolved(
     resolveBattleSubject({
       state,
       subject,
-      fills: [
-        targetFill(target, goblinId),
-        attackRollFill(roll, { total: 15, naturalD20: 10 }),
-        damageRollFillWithGroups(
-          damage,
-          [[1], [1]],
-          [huntersPreyProcedureRef(state)],
-        ),
-      ],
+      fills: [...hit.fills, damageRollFillWithGroups(hit.damage, [[1], [1]])],
     }),
   );
 
@@ -199,6 +191,39 @@ function projectColossusSlayer(): HuntersPreyProjection {
       ),
     lastResult: "colossusSlayer",
   });
+}
+
+/**
+ * A Longsword hit's fills with Colossus Slayer, which the hit offers as a
+ * use, taken or declined; and the damage roll hole the attack then asks for.
+ */
+function colossusSlayerDecidedHit(
+  state: BattleState,
+  target: BattleHole,
+  roll: BattleHole,
+  targetId: CombatantId,
+  choice: "use" | "decline",
+): {
+  readonly fills: readonly BattleFill[];
+  readonly damage: Extract<BattleHole, { readonly kind: "rolledDice" }>;
+} {
+  const subject = fighterAttackSubject(state, "Longsword");
+  const fills = [
+    targetFill(target, targetId),
+    attackRollFill(roll, { total: 15, naturalD20: 10 }),
+    attackDamageUseDecisionFill(
+      roll.holeId,
+      huntersPreyProcedureRef(state),
+      choice,
+    ),
+  ];
+  return {
+    fills,
+    damage: requireHole(
+      resolveBattleSubject({ state, subject, fills }),
+      "rolledDice",
+    ),
+  };
 }
 
 function projectHordeBreaker(): HuntersPreyProjection {
@@ -239,22 +264,20 @@ function projectSkipThenUseColossusSlayer(): HuntersPreyProjection {
     subject,
     goblinId,
   );
-  const firstDamage = attackDamageHoleAfterHit(
+  const firstHit = colossusSlayerDecidedHit(
     state,
     firstTarget,
     firstRoll,
-    { total: 15, naturalD20: 10 },
-    subject,
     goblinId,
+    "decline",
   );
   const skipped = requireResolved(
     resolveBattleSubject({
       state,
       subject,
       fills: [
-        targetFill(firstTarget, goblinId),
-        attackRollFill(firstRoll, { total: 15, naturalD20: 10 }),
-        damageRollFillWithGroups(firstDamage, [[1]], []),
+        ...firstHit.fills,
+        damageRollFillWithGroups(firstHit.damage, [[1]]),
       ],
     }),
   );
@@ -265,26 +288,20 @@ function projectSkipThenUseColossusSlayer(): HuntersPreyProjection {
     subject,
     skeletonId,
   );
-  const secondDamage = attackDamageHoleAfterHit(
+  const secondHit = colossusSlayerDecidedHit(
     skipped.state,
     secondTarget,
     secondRoll,
-    { total: 15, naturalD20: 10 },
-    subject,
     skeletonId,
+    "use",
   );
   const resolved = requireResolved(
     resolveBattleSubject({
       state: skipped.state,
       subject,
       fills: [
-        targetFill(secondTarget, skeletonId),
-        attackRollFill(secondRoll, { total: 15, naturalD20: 10 }),
-        damageRollFillWithGroups(
-          secondDamage,
-          [[1], [1]],
-          [huntersPreyProcedureRef(skipped.state)],
-        ),
+        ...secondHit.fills,
+        damageRollFillWithGroups(secondHit.damage, [[1], [1]]),
       ],
     }),
   );

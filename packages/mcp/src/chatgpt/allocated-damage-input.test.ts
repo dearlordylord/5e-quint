@@ -205,9 +205,6 @@ it("publishes allocation-ordered damage groups and resolves preserved faces thro
       );
       expect(validate(unsupported).valid).toBe(false);
     }
-    expect(
-      validate({ ...fill, selectedAttackDamageRiderProcedureRefs: [] }).valid,
-    ).toBe(true);
     const resolved = await client.callTool({
       name: "provide_battle_input",
       arguments: { playSessionId, fill },
