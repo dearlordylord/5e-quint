@@ -802,5 +802,6 @@
     "terminalDisposition": "Final618-byte descriptor has a new actual independent static five-case compatibility review and exact source digest. Prior artifact remains retrievable at pinned commit; no static or installed observation is relabeled."
   },
   "finalCanonicalDisposition": "public-product-skill-minimization.json",
-  "sourceSpanEncoding": "UTF-8 exact inclusive source lines, including their original terminal LF. All61 prior hashes preserved unchanged."
+  "sourceSpanEncoding": "UTF-8 exact inclusive source lines, including their original terminal LF. All61 prior hashes preserved unchanged.",
+  "historicalPackageIdentityReceipt": "historical-plugin-package-identity.json"
 }
