@@ -1,0 +1,120 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "path": "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/README.md",
+  "bytes": 5131,
+  "sha256": "5c8bd1f9cc7d9f96ef5d5979261f56756582d9a4f4b2941a4d414eee5fd3ba3b",
+  "status": "source-pass-complete; duplicate engine-contract README removed",
+  "claims": [
+    {
+      "sourceLines": [3, 5],
+      "sourceSha256": "a57ce1895500fe45cb779a4052ef7dee8ad9c413f9a1033aa4237e587752315d",
+      "classification": "irreducible-judgment",
+      "concept": "Separate engine terminology from game-domain vocabulary",
+      "ownerOrDisposition": "Remove navigation/advice under both frozen C bundle decisions. No individual-file causal efficacy claim."
+    },
+    {
+      "sourceLines": [9, 18],
+      "sourceSha256": "5ce65afd21ed4447623d36964cc891f41426b711f936acddd3ce9d40722c027b",
+      "classification": "restates-code",
+      "concept": "Declaration joins authored admission and authored-free execution",
+      "ownerOrDisposition": "profile.ts:SpellProcedureDeclaration intersects admission and execution declarations; execution-profile.ts and resolution-contract.ts own execution shape; static admission is a derived registered view."
+    },
+    {
+      "sourceLines": [20, 26],
+      "sourceSha256": "0a8766ef980ed42fdfa46903bc8ff83f7589412d47d4f326453471d4a46255b3",
+      "classification": "restates-code",
+      "concept": "Mechanical procedure identity differs from authored spell identity; many-to-many composition",
+      "ownerOrDisposition": "registry.ts and roll-modifier.ts own profile registration and mechanics traversal. No copied game-rule interpretation is needed for these engine mappings."
+    },
+    {
+      "sourceLines": [30, 38],
+      "sourceSha256": "1f2521b1466d2b64c2b74adcb77678b40deb7641f3c82e813b0d46851900625e",
+      "classification": "irreducible-judgment",
+      "concept": "Historical scattered-module design rationale",
+      "ownerOrDisposition": "Remove historical architecture motivation under C decisions. No claim that the historical eleven-module count is current or independently proved."
+    },
+    {
+      "sourceLines": [40, 44],
+      "sourceSha256": "1cb88622c1ba5136d9aa929b28d7d8e71b7619c15b95b814d07ceeaabb789423",
+      "classification": "restates-code",
+      "concept": "Canonical declaration map and narrowed registry views",
+      "ownerOrDisposition": "registry.ts:REGISTERED_SPELL_PROCEDURE_DECLARATIONS derives invocation/static maps; admission-registry.ts derives admission; execution-composition.ts calls registeredSpellProcedureExecutions; execution-registry.ts defines authored-free port."
+    },
+    {
+      "sourceLines": [46, 50],
+      "sourceSha256": "8d0088fbeae30dfeab2199a9191d10ad4fe1379ff2ec4231a8dc8a9ff1366f79",
+      "classification": "mechanically-enforceable",
+      "concept": "Required static admission hook and mechanics-free contextual closure",
+      "ownerOrDisposition": "profile.ts:SpellProcedureAdmissionDeclaration.admitMechanics is required; spell-mechanics-admission.ts:AdmittedSpellProcedureMechanics.admit accepts BattleSpellExecutionSource and SpellAdmissionContext. Existing compiler checks those contracts; no universal ban on indirect reparsing claimed."
+    },
+    {
+      "sourceLines": [51, 53],
+      "sourceSha256": "63121d9cbac3df24faff50c34b211af8ce00eb0b7c0b018b8c6082fb24b4e4c2",
+      "classification": "mechanically-enforceable",
+      "concept": "Complete and partial path evidence cardinality",
+      "ownerOrDisposition": "CompleteSpellProcedureMechanicsEvidence consumed NonEmpty/unowned[] versus PartialSpellProcedureMechanicsEvidence both NonEmpty. Existing spell-mechanics-admission.test.ts checks both real compositions."
+    },
+    {
+      "sourceLines": [54, 55],
+      "sourceSha256": "b37afeeb010afa289ad9cfa86a37596a495a005e4e7bef744c7f55f612e82046",
+      "classification": "mechanically-enforceable",
+      "concept": "Accumulate unsupported issues and reject root despite supported sibling",
+      "ownerOrDisposition": "admitBattleSpellMechanicsFrom collects every inspection issue before admitted branch. Existing test accumulates every unsupported issue and rejects the whole root includes supported plus two unsupported entries."
+    },
+    {
+      "sourceLines": [56, 59],
+      "sourceSha256": "5426f42626aea8423f3604eac909867f6e02d8d8e27e55e5c02328d0635bd871",
+      "classification": "restates-code",
+      "concept": "Unowned roots and static-source field boundaries",
+      "ownerOrDisposition": "admitBattleSpellMechanicsFrom returns notBattleOwned when no matching owner; SpellMechanicsAdmissionSource carries mechanics and spellDefinitionRuleFacts. Existing no-owner and renamed-record tests are scoped evidence, not universal source-independence."
+    },
+    {
+      "sourceLines": [61, 64],
+      "sourceSha256": "c219602e253111c083b6e49071e3a3156cd15d48d1c275ac2a38c9297abe0ed0",
+      "classification": "restates-code",
+      "concept": "Historical 99 complete/22 partial counts and compiler-visible migration hook",
+      "ownerOrDisposition": "Remove stale numeric migration narration. Required admitMechanics declaration and mapped registry remain executable owners. This source pass does not qualify all roots or close any separately active acceptance contract."
+    },
+    {
+      "sourceLines": [68, 69],
+      "sourceSha256": "9bf72c40a5784b671ae6a147c9f60521b1fd2d3661e0c6afedf5816890c38e0c",
+      "classification": "irreducible-judgment",
+      "concept": "Placement of implementation glossary",
+      "ownerOrDisposition": "Remove editorial ownership reminder; engine contracts remain colocated in source."
+    },
+    {
+      "sourceLines": [71, 74],
+      "sourceSha256": "609e270359f935bd761829664b540ad7f00f2d128599fb1dc94d3455a44e54c1",
+      "classification": "restates-code",
+      "concept": "Declaration and invocation discriminator names",
+      "ownerOrDisposition": "profile.ts:SpellProcedureDeclaration and SupportedSpellInvocation/BattleSpellProcedureKey declarations."
+    },
+    {
+      "sourceLines": [75, 76],
+      "sourceSha256": "362933f57e85c8f0bff05c717d12ebd609446d347ab14d92e41b5baae1c83959",
+      "classification": "restates-code",
+      "concept": "Admission produces zero or more invocations",
+      "ownerOrDisposition": "AdmittedSpellProcedureMechanics.admit returns readonly Invocation[]; admission-registry-result.test.ts distinguishes admitted empty invocation list from notBattleOwned."
+    },
+    {
+      "sourceLines": [77, 82],
+      "sourceSha256": "4c63616ed3f05502e72b881a89604f2bc79709c35a44048010169a69e61afc30",
+      "classification": "restates-code",
+      "concept": "Declaration/admission/execution registry owner names",
+      "ownerOrDisposition": "registry.ts, admission-registry.ts, execution-composition.ts, execution-registry.ts actual exports."
+    },
+    {
+      "sourceLines": [86, 101],
+      "sourceSha256": "a95c367c0d8f61eb0bfa4429e10891ba1a53c86651c9373c8c9c33bb3408813e",
+      "classification": "restates-code",
+      "concept": "Directory listing and file responsibility annotations",
+      "ownerOrDisposition": "Delete duplicate file index; typed modules and imports are current owners."
+    }
+  ],
+  "validation": {
+    "inspection": "Read entire101line original and relevant declaration/registry/closure/evidence/fold implementations plus existing negative tests. No unresolved new code defect found in this bounded source pass.",
+    "reuse": "Published e3a Quality, typecheck and runtime coverage completed successfully; relevant executable owners/tests unchanged in this documentation-only retirement. No expensive verification repeated.",
+    "limits": "Types enforce their declared inputs and cardinalities, not semantic truth of every evidence path, absence of all indirect reparsing, whole-game support or correctness of historical99/22 counts. No new mandatory gate or rule test."
+  },
+  "retention": "Remove restatements and historical/editorial rationale; both frozen bundle decisions select C. This is source-to-owner reconciliation, not per-file causal efficacy."
+}
