@@ -696,8 +696,8 @@ No global optional-parameter prohibition or new enforcement is claimed. Both
 frozen A cohorts never directly opened this body; C wins at bundle level only.
 
 Current inventory totals supersede dated checkpoints above:398 files (346
-original plus52 supplementary),5,285 overlapping source groups,40 scoped
-engineering obligations,132 completed authored source passes and108 pending.
+original plus52 supplementary),5,330 overlapping source groups,40 scoped
+engineering obligations,133 completed authored source passes and107 pending.
 Thirty-two removed projections have completed source passes; three retain semantic
 subclaims. Full retained-text qualification, final paired check cost, reviewer
 convergence and task-wide qualification remain open.
@@ -1028,3 +1028,12 @@ The existing audit self-test stage runs this suite, without a new stage or
 historical conversion build. Current-format offline conversion, readiness, full
 disk qualification and external writer exclusion remain separate open contracts.
 Operator-only recovery-file retention remains concise and is not automated.
+
+[Migration specification source pass](play-session-migration-spec-reconciliation.json)
+locates 45 source groups and consolidates repeated stories/decisions into a
+concise accepted contract. Canonical snapshot/history/catalog-reference
+restatements have actual code and current test owners. Exact-source offline
+conversion to format1, all-save readiness and complete encoding/disk qualification
+remain open; the historical4→5 fixture cannot close them. This retires duplicate
+text, not the accepted feature or its independent obligations. No new converter,
+fixture, gate or runtime check is introduced by this source pass.

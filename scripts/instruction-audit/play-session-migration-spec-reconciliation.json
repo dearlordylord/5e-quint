@@ -1,0 +1,699 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "candidateBefore": "78d5f28f00899c300cfd9a68d7572c73094f68bc",
+  "files": [
+    {
+      "path": "plans/PLAY_SESSION_MIGRATION_SPEC.md",
+      "bytes": 8020,
+      "sha256": "16968d11846717e2ea9b6bd8e357e6152b90cb4928dff5a27ee4fbbebbb4eba8",
+      "claims": [
+        {
+          "sourceLines": [3, 4],
+          "sourceSha256": "ca4d83287db08d05d9ef56bdc9fb940a26434ca10b47eccdef9218e4c3e5e3dc",
+          "classification": "irreducible-judgment",
+          "concept": "Historical specification authorship and non-implementation claim",
+          "owners": [],
+          "proseDisposition": "consolidate accepted requirement in concise residual contract; not cancelled or claimed delivered",
+          "closed": false,
+          "qualification": "Historical4-to-5 fixture/current restart tests do not establish arbitrary or current-format1 offline release conversion."
+        },
+        {
+          "sourceLines": [8, 12],
+          "sourceSha256": "fe1a2028f78b605e0723fea77322745b079b34889aa91f1e1091ce02f996fc15",
+          "classification": "mechanically-enforceable",
+          "concept": "Catalog corrections may invalidate historical command materialization; issue610 remains open",
+          "owners": [
+            "packages/mcp/src/continuation-graph.ts",
+            "packages/mcp/src/play-session-continuation-codec.ts",
+            "packages/mcp/src/play-session-continuation.ts",
+            "packages/mcp/src/play-session-repository.ts",
+            "packages/mcp/src/play-session-storage-boundary.test.ts",
+            "packages/mcp/src/play-session-storage-format.ts",
+            "packages/mcp/src/recoverable-play-session-protocol.test.ts"
+          ],
+          "proseDisposition": "consolidate accepted requirement in concise residual contract; not cancelled or claimed delivered",
+          "closed": false,
+          "qualification": "Historical4-to-5 fixture/current restart tests do not establish arbitrary or current-format1 offline release conversion."
+        },
+        {
+          "sourceLines": [14, 15],
+          "sourceSha256": "efbce1d36db0351c621137bec7753b925d63c55beec596a0e2d565484ed5a47b",
+          "classification": "irreducible-judgment",
+          "concept": "Simple predictable upgrade design and bounded storage goal",
+          "owners": [],
+          "proseDisposition": "consolidate accepted requirement in concise residual contract; not cancelled or claimed delivered",
+          "closed": false,
+          "qualification": "Historical4-to-5 fixture/current restart tests do not establish arbitrary or current-format1 offline release conversion."
+        },
+        {
+          "sourceLines": [19, 23],
+          "sourceSha256": "5db1b184c17996fec9f5a0a5e674aacd4b7cf3d09607c9cafecaa0d52b1c4872",
+          "classification": "mechanically-enforceable",
+          "concept": "Canonical persistence and all-session offline upgrade before traffic, original-roll replay and single serving implementation",
+          "owners": [
+            "operations/public-mcp/deploy-dokku.sh",
+            "operations/public-mcp/deploy.sh",
+            "operations/public-mcp/migrations/convert.mjs",
+            "operations/public-mcp/migrations/prepare.mjs",
+            "operations/public-mcp/migrations/stop-and-convert.sh",
+            "packages/mcp/src/play-session-continuation.ts",
+            "packages/mcp/src/play-session-repository.ts",
+            "packages/mcp/src/play-session-storage-boundary.test.ts",
+            "packages/mcp/src/play-session-storage-format.ts",
+            "packages/mcp/src/recoverable-play-session-protocol.test.ts",
+            "packages/mcp/test-support/verify-play-session-migration.mjs"
+          ],
+          "proseDisposition": "consolidate accepted requirement in concise residual contract; not cancelled or claimed delivered",
+          "closed": false,
+          "qualification": "Historical4-to-5 fixture/current restart tests do not establish arbitrary or current-format1 offline release conversion."
+        },
+        {
+          "sourceLines": [27, 27],
+          "sourceSha256": "351ba97805768811a149f132e00219e428650bd6c90b4c0cc815c07557e1b2ba",
+          "classification": "mechanically-enforceable",
+          "concept": "Saved character continuation across an actual release change",
+          "owners": [
+            "operations/public-mcp/migrations/convert.mjs",
+            "operations/public-mcp/migrations/prepare.mjs",
+            "packages/mcp/src/continuation-graph.ts",
+            "packages/mcp/src/play-session-continuation-codec.ts",
+            "packages/mcp/src/play-session-continuation.ts",
+            "packages/mcp/src/play-session-repository.ts",
+            "packages/mcp/src/play-session-storage-boundary.test.ts",
+            "packages/mcp/src/play-session-storage-format.ts",
+            "packages/mcp/src/recoverable-play-session-protocol.test.ts",
+            "packages/mcp/test-support/verify-play-session-migration.mjs"
+          ],
+          "proseDisposition": "consolidate accepted requirement in concise residual contract; not cancelled or claimed delivered",
+          "closed": false,
+          "qualification": "Historical4-to-5 fixture/current restart tests do not establish arbitrary or current-format1 offline release conversion."
+        },
+        {
+          "sourceLines": [28, 28],
+          "sourceSha256": "dcd89fde424e77b4f82e35a3744fd6dbd9925b98e742c7e27092424aa21c3736",
+          "classification": "mechanically-enforceable",
+          "concept": "Active battle resumes at the same saved point across release conversion",
+          "owners": [
+            "operations/public-mcp/migrations/convert.mjs",
+            "operations/public-mcp/migrations/prepare.mjs",
+            "packages/mcp/src/play-session-continuation.ts",
+            "packages/mcp/src/play-session-repository.ts",
+            "packages/mcp/src/play-session-storage-boundary.test.ts",
+            "packages/mcp/src/play-session-storage-format.ts",
+            "packages/mcp/src/recoverable-play-session-protocol.test.ts",
+            "packages/mcp/test-support/verify-play-session-migration.mjs"
+          ],
+          "proseDisposition": "consolidate accepted requirement in concise residual contract; not cancelled or claimed delivered",
+          "closed": false,
+          "qualification": "Historical4-to-5 fixture/current restart tests do not establish arbitrary or current-format1 offline release conversion."
+        },
+        {
+          "sourceLines": [29, 29],
+          "sourceSha256": "98169eb452d626fe157d8203505b792965e3dd1b9a3f4e4179b3299a5e8b9ecc",
+          "classification": "mechanically-enforceable",
+          "concept": "Verification reuses original recorded rolls",
+          "owners": [
+            "operations/public-mcp/migrations/convert.mjs",
+            "operations/public-mcp/migrations/prepare.mjs",
+            "packages/mcp/src/play-session-continuation.ts",
+            "packages/mcp/src/play-session-repository.ts",
+            "packages/mcp/src/play-session-storage-boundary.test.ts",
+            "packages/mcp/src/play-session-storage-format.ts",
+            "packages/mcp/src/recoverable-play-session-protocol.test.ts",
+            "packages/mcp/test-support/verify-play-session-migration.mjs"
+          ],
+          "proseDisposition": "consolidate accepted requirement in concise residual contract; not cancelled or claimed delivered",
+          "closed": false,
+          "qualification": "Historical4-to-5 fixture/current restart tests do not establish arbitrary or current-format1 offline release conversion."
+        },
+        {
+          "sourceLines": [30, 30],
+          "sourceSha256": "f13db2a9a7f9f5dc73a89d7c0d4354edc59fb8c38bcf9498a605fab12ed6a086",
+          "classification": "mechanically-enforceable",
+          "concept": "Release conversion retains spent resources",
+          "owners": [
+            "operations/public-mcp/migrations/convert.mjs",
+            "operations/public-mcp/migrations/prepare.mjs",
+            "packages/mcp/src/play-session-continuation.ts",
+            "packages/mcp/src/play-session-repository.ts",
+            "packages/mcp/src/play-session-storage-boundary.test.ts",
+            "packages/mcp/src/play-session-storage-format.ts",
+            "packages/mcp/src/recoverable-play-session-protocol.test.ts",
+            "packages/mcp/test-support/verify-play-session-migration.mjs"
+          ],
+          "proseDisposition": "consolidate accepted requirement in concise residual contract; not cancelled or claimed delivered",
+          "closed": false,
+          "qualification": "Historical4-to-5 fixture/current restart tests do not establish arbitrary or current-format1 offline release conversion."
+        },
+        {
+          "sourceLines": [31, 31],
+          "sourceSha256": "22267830e4c87c46c8bc46b0c1eddf3ee6fce41fa74a4c93b8ea099b84c945de",
+          "classification": "mechanically-enforceable",
+          "concept": "Release conversion retains accepted pending inputs",
+          "owners": [
+            "operations/public-mcp/migrations/convert.mjs",
+            "operations/public-mcp/migrations/prepare.mjs",
+            "packages/mcp/src/play-session-continuation.ts",
+            "packages/mcp/src/play-session-repository.ts",
+            "packages/mcp/src/play-session-storage-boundary.test.ts",
+            "packages/mcp/src/play-session-storage-format.ts",
+            "packages/mcp/src/recoverable-play-session-protocol.test.ts",
+            "packages/mcp/test-support/verify-play-session-migration.mjs"
+          ],
+          "proseDisposition": "consolidate accepted requirement in concise residual contract; not cancelled or claimed delivered",
+          "closed": false,
+          "qualification": "Historical4-to-5 fixture/current restart tests do not establish arbitrary or current-format1 offline release conversion."
+        },
+        {
+          "sourceLines": [32, 32],
+          "sourceSha256": "2a7bdcf1c99c035c5db6613f3d61f2975463bc0b199226cca4f9fca6ad8cb505",
+          "classification": "mechanically-enforceable",
+          "concept": "No request-triggered conversion; finish upgrade before reconnect",
+          "owners": [
+            "operations/public-mcp/deploy-dokku.sh",
+            "operations/public-mcp/deploy.sh",
+            "operations/public-mcp/migrations/stop-and-convert.sh"
+          ],
+          "proseDisposition": "consolidate accepted requirement in concise residual contract; not cancelled or claimed delivered",
+          "closed": false,
+          "qualification": "Historical4-to-5 fixture/current restart tests do not establish arbitrary or current-format1 offline release conversion."
+        },
+        {
+          "sourceLines": [33, 33],
+          "sourceSha256": "09c7b6dbec704c131fd4200f880e5592beab466823ce51339273e94cce81d9a3",
+          "classification": "mechanically-enforceable",
+          "concept": "Single serving format and gameplay implementation",
+          "owners": [
+            "packages/mcp/src/play-session-continuation.ts",
+            "packages/mcp/src/play-session-repository.ts",
+            "packages/mcp/src/play-session-storage-boundary.test.ts",
+            "packages/mcp/src/play-session-storage-format.ts",
+            "packages/mcp/src/recoverable-play-session-protocol.test.ts"
+          ],
+          "proseDisposition": "consolidate accepted requirement in concise residual contract; not cancelled or claimed delivered",
+          "closed": false,
+          "qualification": "Historical4-to-5 fixture/current restart tests do not establish arbitrary or current-format1 offline release conversion."
+        },
+        {
+          "sourceLines": [34, 34],
+          "sourceSha256": "2f03856669f5413dbcf5c5f7aea036a385477674f0c33f28a273c75a8ac7a15a",
+          "classification": "mechanically-enforceable",
+          "concept": "Remove compatibility readers without removing current safeguards",
+          "owners": [
+            "packages/mcp/src/play-session-continuation.ts",
+            "packages/mcp/src/play-session-repository.ts",
+            "packages/mcp/src/play-session-storage-boundary.test.ts",
+            "packages/mcp/src/play-session-storage-format.ts",
+            "packages/mcp/src/recoverable-play-session-protocol.test.ts"
+          ],
+          "proseDisposition": "consolidate accepted requirement in concise residual contract; not cancelled or claimed delivered",
+          "closed": false,
+          "qualification": "Historical4-to-5 fixture/current restart tests do not establish arbitrary or current-format1 offline release conversion."
+        },
+        {
+          "sourceLines": [35, 35],
+          "sourceSha256": "30e6fa12e55a891d6ceef9fecc917a516d20e21ac4c299a534d2568984e5e5f6",
+          "classification": "mechanically-enforceable",
+          "concept": "All saves converted and validated before admission reopens",
+          "owners": [
+            "operations/public-mcp/deploy-dokku.sh",
+            "operations/public-mcp/deploy.sh",
+            "operations/public-mcp/migrations/convert.mjs",
+            "operations/public-mcp/migrations/prepare.mjs",
+            "operations/public-mcp/migrations/stop-and-convert.sh",
+            "packages/mcp/test-support/verify-play-session-migration.mjs"
+          ],
+          "proseDisposition": "consolidate accepted requirement in concise residual contract; not cancelled or claimed delivered",
+          "closed": false,
+          "qualification": "Historical4-to-5 fixture/current restart tests do not establish arbitrary or current-format1 offline release conversion."
+        },
+        {
+          "sourceLines": [36, 36],
+          "sourceSha256": "66f97d3242dacb7b8134f30f9c18bc966b612da0bbc3fea009b852bf6df4ac2c",
+          "classification": "mechanically-enforceable",
+          "concept": "Missing historical information is reported rather than fabricated",
+          "owners": [
+            "operations/public-mcp/migrations/convert.mjs",
+            "operations/public-mcp/migrations/prepare.mjs",
+            "packages/mcp/test-support/verify-play-session-migration.mjs"
+          ],
+          "proseDisposition": "consolidate accepted requirement in concise residual contract; not cancelled or claimed delivered",
+          "closed": false,
+          "qualification": "Historical4-to-5 fixture/current restart tests do not establish arbitrary or current-format1 offline release conversion."
+        },
+        {
+          "sourceLines": [37, 37],
+          "sourceSha256": "02c7ea73db8b581ab9c82dc4d6c12c3c1b5cb16d9182af4a3d179ab32403ea1a",
+          "classification": "irreducible-judgment",
+          "concept": "AI proposes concrete exceptional repairs for operator approval",
+          "owners": ["operations/public-mcp/README.md"],
+          "proseDisposition": "consolidate accepted requirement in concise residual contract; not cancelled or claimed delivered",
+          "closed": false,
+          "qualification": "Historical4-to-5 fixture/current restart tests do not establish arbitrary or current-format1 offline release conversion."
+        },
+        {
+          "sourceLines": [38, 38],
+          "sourceSha256": "e0b4ef6ad44139a6a7a4133d948627ab979fe16d8bd3ff49b7ad2bbf9310f9ab",
+          "classification": "irreducible-judgment",
+          "concept": "Ad hoc rollback must not discard subsequent player progress",
+          "owners": ["operations/public-mcp/README.md"],
+          "proseDisposition": "consolidate accepted requirement in concise residual contract; not cancelled or claimed delivered",
+          "closed": false,
+          "qualification": "Historical4-to-5 fixture/current restart tests do not establish arbitrary or current-format1 offline release conversion."
+        },
+        {
+          "sourceLines": [39, 39],
+          "sourceSha256": "29cdd5689f7d2e30591718ef528fa7ffcd4567591376b9e1457eff6096edb079",
+          "classification": "mechanically-enforceable",
+          "concept": "Complete current save and deployment disk usage measured",
+          "owners": [
+            "operations/public-mcp/migrations/convert.mjs",
+            "operations/public-mcp/migrations/prepare.mjs",
+            "packages/mcp/test-support/verify-play-session-migration.mjs"
+          ],
+          "proseDisposition": "consolidate accepted requirement in concise residual contract; not cancelled or claimed delivered",
+          "closed": false,
+          "qualification": "Historical4-to-5 fixture/current restart tests do not establish arbitrary or current-format1 offline release conversion."
+        },
+        {
+          "sourceLines": [40, 40],
+          "sourceSha256": "d2d822e362d6c7efc6f89623cd3c7737c853ae1a2a339ef046ffd179b4d91eaf",
+          "classification": "restates-code",
+          "concept": "One current canonical snapshot per session",
+          "owners": [
+            "packages/mcp/src/play-session-continuation.ts",
+            "packages/mcp/src/play-session-repository.ts",
+            "packages/mcp/src/play-session-storage-boundary.test.ts",
+            "packages/mcp/src/play-session-storage-format.ts",
+            "packages/mcp/src/recoverable-play-session-protocol.test.ts"
+          ],
+          "proseDisposition": "delete restatement; actual canonical owner retained",
+          "closed": true,
+          "qualification": "Current storage/protocol witness only"
+        },
+        {
+          "sourceLines": [41, 41],
+          "sourceSha256": "22cd469c6ca7c0b38eafec201fe9066b8b5f8238fc98c85f7bade6017ac19187",
+          "classification": "restates-code",
+          "concept": "Shared catalog references instead of embedding a copied catalog",
+          "owners": [
+            "packages/mcp/src/continuation-graph.ts",
+            "packages/mcp/src/play-session-continuation-codec.ts"
+          ],
+          "proseDisposition": "delete restatement; actual canonical owner retained",
+          "closed": true,
+          "qualification": "Current storage/protocol witness only"
+        },
+        {
+          "sourceLines": [42, 42],
+          "sourceSha256": "eb47a8f9c00df553d468a19737c033dc39de58284c99d69c6331c1c831ec288b",
+          "classification": "irreducible-judgment",
+          "concept": "Reuse existing recovery and replay qualification seam",
+          "owners": [],
+          "proseDisposition": "consolidate accepted requirement in concise residual contract; not cancelled or claimed delivered",
+          "closed": false,
+          "qualification": "Historical4-to-5 fixture/current restart tests do not establish arbitrary or current-format1 offline release conversion."
+        },
+        {
+          "sourceLines": [46, 48],
+          "sourceSha256": "ac3ff3ff5071398ba5dd17bb67bf055cbcee129b5b08fd126c88dd5e251b29b4",
+          "classification": "irreducible-judgment",
+          "concept": "SRD5.2.1 authority, supported evolution and explicit ambiguous-decision approval",
+          "owners": ["operations/public-mcp/README.md"],
+          "proseDisposition": "consolidate accepted requirement in concise residual contract; not cancelled or claimed delivered",
+          "closed": false,
+          "qualification": "Historical4-to-5 fixture/current restart tests do not establish arbitrary or current-format1 offline release conversion."
+        },
+        {
+          "sourceLines": [49, 51],
+          "sourceSha256": "c75a822d49c69c47e541e97e0125cb3d803d7cb4d2edd87c03ff02a419ba519a",
+          "classification": "restates-code",
+          "concept": "Canonical continuation rather than retained history owns current restoration",
+          "owners": [
+            "packages/mcp/src/play-session-continuation.ts",
+            "packages/mcp/src/play-session-repository.ts",
+            "packages/mcp/src/play-session-storage-boundary.test.ts",
+            "packages/mcp/src/play-session-storage-format.ts",
+            "packages/mcp/src/recoverable-play-session-protocol.test.ts"
+          ],
+          "proseDisposition": "delete restatement; actual canonical owner retained",
+          "closed": true,
+          "qualification": "Current storage/protocol witness only"
+        },
+        {
+          "sourceLines": [52, 55],
+          "sourceSha256": "68199f25195e3ab48e64ad9d3a6850aac4edb0055f38ea4319335a1294a1d0a7",
+          "classification": "mechanically-enforceable",
+          "concept": "Complete restorable encoding budget includes history, conversion temporaries, SQLite journal/WAL and backups; avoid unbounded copies",
+          "owners": [
+            "operations/public-mcp/migrations/convert.mjs",
+            "operations/public-mcp/migrations/prepare.mjs",
+            "packages/mcp/src/continuation-graph.ts",
+            "packages/mcp/src/play-session-continuation-codec.ts",
+            "packages/mcp/src/play-session-continuation.ts",
+            "packages/mcp/src/play-session-repository.ts",
+            "packages/mcp/src/play-session-storage-boundary.test.ts",
+            "packages/mcp/src/play-session-storage-format.ts",
+            "packages/mcp/src/recoverable-play-session-protocol.test.ts",
+            "packages/mcp/test-support/verify-play-session-migration.mjs"
+          ],
+          "proseDisposition": "consolidate accepted requirement in concise residual contract; not cancelled or claimed delivered",
+          "closed": false,
+          "qualification": "Historical4-to-5 fixture/current restart tests do not establish arbitrary or current-format1 offline release conversion."
+        },
+        {
+          "sourceLines": [56, 58],
+          "sourceSha256": "920a1e6a64359d4461e6509f1338c44a66ef30e87906b445645b8780f07a43d0",
+          "classification": "mechanically-enforceable",
+          "concept": "Remove historical-format and historical-admission compatibility-only paths while preserving saves and current safeguards",
+          "owners": [
+            "packages/mcp/src/play-session-continuation.ts",
+            "packages/mcp/src/play-session-repository.ts",
+            "packages/mcp/src/play-session-storage-boundary.test.ts",
+            "packages/mcp/src/play-session-storage-format.ts",
+            "packages/mcp/src/recoverable-play-session-protocol.test.ts"
+          ],
+          "proseDisposition": "consolidate accepted requirement in concise residual contract; not cancelled or claimed delivered",
+          "closed": false,
+          "qualification": "Historical4-to-5 fixture/current restart tests do not establish arbitrary or current-format1 offline release conversion."
+        },
+        {
+          "sourceLines": [59, 61],
+          "sourceSha256": "a8aa77c1ef77027a7db53223fa7d9378c583eb3266a1901ffc02ac2a75d52329",
+          "classification": "mechanically-enforceable",
+          "concept": "Close admission, drain in-flight work and stop all writers before all-save validation and latest-runtime admission",
+          "owners": [
+            "operations/public-mcp/deploy-dokku.sh",
+            "operations/public-mcp/deploy.sh",
+            "operations/public-mcp/migrations/convert.mjs",
+            "operations/public-mcp/migrations/prepare.mjs",
+            "operations/public-mcp/migrations/stop-and-convert.sh",
+            "packages/mcp/test-support/verify-play-session-migration.mjs"
+          ],
+          "proseDisposition": "consolidate accepted requirement in concise residual contract; not cancelled or claimed delivered",
+          "closed": false,
+          "qualification": "Historical4-to-5 fixture/current restart tests do not establish arbitrary or current-format1 offline release conversion."
+        },
+        {
+          "sourceLines": [62, 63],
+          "sourceSha256": "41e08b8357b17dd2ae56e94aac79b45ce79af5ce000a5026883de5dda953490f",
+          "classification": "mechanically-enforceable",
+          "concept": "Active battles included without old-behavior completion or request-time migration",
+          "owners": [
+            "operations/public-mcp/migrations/convert.mjs",
+            "operations/public-mcp/migrations/prepare.mjs",
+            "packages/mcp/src/play-session-continuation.ts",
+            "packages/mcp/src/play-session-repository.ts",
+            "packages/mcp/src/play-session-storage-boundary.test.ts",
+            "packages/mcp/src/play-session-storage-format.ts",
+            "packages/mcp/src/recoverable-play-session-protocol.test.ts",
+            "packages/mcp/test-support/verify-play-session-migration.mjs"
+          ],
+          "proseDisposition": "consolidate accepted requirement in concise residual contract; not cancelled or claimed delivered",
+          "closed": false,
+          "qualification": "Historical4-to-5 fixture/current restart tests do not establish arbitrary or current-format1 offline release conversion."
+        },
+        {
+          "sourceLines": [64, 66],
+          "sourceSha256": "508be0a2a3a35d8dfa71fd02070d9084a00770c9c6a7f8b83ed99daa6188703c",
+          "classification": "mechanically-enforceable",
+          "concept": "Release-specific offline source implementation materializes initial snapshots outside serving runtime",
+          "owners": [
+            "operations/public-mcp/migrations/convert.mjs",
+            "operations/public-mcp/migrations/prepare.mjs",
+            "packages/mcp/test-support/verify-play-session-migration.mjs"
+          ],
+          "proseDisposition": "consolidate accepted requirement in concise residual contract; not cancelled or claimed delivered",
+          "closed": false,
+          "qualification": "Historical4-to-5 fixture/current restart tests do not establish arbitrary or current-format1 offline release conversion."
+        },
+        {
+          "sourceLines": [67, 69],
+          "sourceSha256": "cead70c468d57504aa1b55fe68dea061b06bae54193ba3c63dbb9bd1f9d66fc4",
+          "classification": "mechanically-enforceable",
+          "concept": "Battle Runtime owns exact reaction/interrupt state, derived requests, ownership, PRNG state and accepted-input cancellation protections",
+          "owners": [
+            "packages/mcp/src/play-session-continuation.ts",
+            "packages/mcp/src/play-session-repository.ts",
+            "packages/mcp/src/play-session-storage-boundary.test.ts",
+            "packages/mcp/src/play-session-storage-format.ts",
+            "packages/mcp/src/recoverable-play-session-protocol.test.ts"
+          ],
+          "proseDisposition": "consolidate accepted requirement in concise residual contract; not cancelled or claimed delivered",
+          "closed": false,
+          "qualification": "Historical4-to-5 fixture/current restart tests do not establish arbitrary or current-format1 offline release conversion."
+        },
+        {
+          "sourceLines": [70, 72],
+          "sourceSha256": "a8108fd11fc0bd10b649e8fffcf5fbf84d5c97fcabfdbbf8105762840cf4d286",
+          "classification": "irreducible-judgment",
+          "concept": "Ambiguous conversion stops for concrete operator-approved repair, without special player migration UI",
+          "owners": ["operations/public-mcp/README.md"],
+          "proseDisposition": "consolidate accepted requirement in concise residual contract; not cancelled or claimed delivered",
+          "closed": false,
+          "qualification": "Historical4-to-5 fixture/current restart tests do not establish arbitrary or current-format1 offline release conversion."
+        },
+        {
+          "sourceLines": [73, 74],
+          "sourceSha256": "865ee48a0debd583ea4e72daeb17c85ce256c960a6e6a634d63b6f340c9624d8",
+          "classification": "irreducible-judgment",
+          "concept": "Failed upgrade recovery remains ad hoc without restoring over subsequent progress",
+          "owners": ["operations/public-mcp/README.md"],
+          "proseDisposition": "consolidate accepted requirement in concise residual contract; not cancelled or claimed delivered",
+          "closed": false,
+          "qualification": "Historical4-to-5 fixture/current restart tests do not establish arbitrary or current-format1 offline release conversion."
+        },
+        {
+          "sourceLines": [75, 77],
+          "sourceSha256": "27ae6372247a544f1e47143514f2aaeea4e62ed2a6f278d611771988a2fb0539",
+          "classification": "irreducible-judgment",
+          "concept": "Explicit format identity is not a universal semantic proof; no fingerprint or semantic-diff framework",
+          "owners": [],
+          "proseDisposition": "consolidate accepted requirement in concise residual contract; not cancelled or claimed delivered",
+          "closed": false,
+          "qualification": "Historical4-to-5 fixture/current restart tests do not establish arbitrary or current-format1 offline release conversion."
+        },
+        {
+          "sourceLines": [81, 85],
+          "sourceSha256": "d19868baa73d8784005eea2e6d3bed033957b6e0314bb9c4ca9823b13bb168db",
+          "classification": "mechanically-enforceable",
+          "concept": "Actual source MCP SQLite save, stopped converter, target MCP reopen and continuation is the primary qualification seam",
+          "owners": [
+            "operations/public-mcp/migrations/convert.mjs",
+            "operations/public-mcp/migrations/prepare.mjs",
+            "packages/mcp/src/play-session-continuation.ts",
+            "packages/mcp/src/play-session-repository.ts",
+            "packages/mcp/src/play-session-storage-boundary.test.ts",
+            "packages/mcp/src/play-session-storage-format.ts",
+            "packages/mcp/src/recoverable-play-session-protocol.test.ts",
+            "packages/mcp/test-support/verify-play-session-migration.mjs"
+          ],
+          "proseDisposition": "consolidate accepted requirement in concise residual contract; not cancelled or claimed delivered",
+          "closed": false,
+          "qualification": "Historical4-to-5 fixture/current restart tests do not establish arbitrary or current-format1 offline release conversion."
+        },
+        {
+          "sourceLines": [87, 91],
+          "sourceSha256": "ae59d6c7b7fe0ea758a6eea08daec8205f95cc0082a3ad4e7907d9a0c814bcd8",
+          "classification": "mechanically-enforceable",
+          "concept": "Existing reaction/damage recovery and original-roll replay with observable ownership and readiness refusal",
+          "owners": [
+            "operations/public-mcp/deploy-dokku.sh",
+            "operations/public-mcp/deploy.sh",
+            "operations/public-mcp/migrations/convert.mjs",
+            "operations/public-mcp/migrations/prepare.mjs",
+            "operations/public-mcp/migrations/stop-and-convert.sh",
+            "packages/mcp/src/play-session-continuation.ts",
+            "packages/mcp/src/play-session-repository.ts",
+            "packages/mcp/src/play-session-storage-boundary.test.ts",
+            "packages/mcp/src/play-session-storage-format.ts",
+            "packages/mcp/src/recoverable-play-session-protocol.test.ts",
+            "packages/mcp/test-support/verify-play-session-migration.mjs"
+          ],
+          "proseDisposition": "consolidate accepted requirement in concise residual contract; not cancelled or claimed delivered",
+          "closed": false,
+          "qualification": "Historical4-to-5 fixture/current restart tests do not establish arbitrary or current-format1 offline release conversion."
+        },
+        {
+          "sourceLines": [93, 96],
+          "sourceSha256": "06d200ebc5eb837b9104df1b20c94cd7d55bdcdcaecafa39c74a02cce9310a6d",
+          "classification": "mechanically-enforceable",
+          "concept": "Replay available histories without new samples; unavailable historical inputs require investigation, not fabricated truth",
+          "owners": [
+            "operations/public-mcp/migrations/convert.mjs",
+            "operations/public-mcp/migrations/prepare.mjs",
+            "packages/mcp/test-support/verify-play-session-migration.mjs"
+          ],
+          "proseDisposition": "consolidate accepted requirement in concise residual contract; not cancelled or claimed delivered",
+          "closed": false,
+          "qualification": "Historical4-to-5 fixture/current restart tests do not establish arbitrary or current-format1 offline release conversion."
+        },
+        {
+          "sourceLines": [98, 101],
+          "sourceSha256": "a508afd1bd5762254271500e113dc7b503705eb04672fc315858ff77024ddfa2",
+          "classification": "mechanically-enforceable",
+          "concept": "Actual full encoding/disk costs rather than sampled save-budget claims; reuse focused checks and existing acceptance gates",
+          "owners": [
+            "operations/public-mcp/migrations/convert.mjs",
+            "operations/public-mcp/migrations/prepare.mjs",
+            "packages/mcp/test-support/verify-play-session-migration.mjs"
+          ],
+          "proseDisposition": "consolidate accepted requirement in concise residual contract; not cancelled or claimed delivered",
+          "closed": false,
+          "qualification": "Historical4-to-5 fixture/current restart tests do not establish arbitrary or current-format1 offline release conversion."
+        },
+        {
+          "sourceLines": [105, 105],
+          "sourceSha256": "bbcd144e67b26d916fdab360502c03d48a649dc415504a289a3047b8326e9714",
+          "classification": "irreducible-judgment",
+          "concept": "Request migration, parallel historical gameplay and old-format serving excluded",
+          "owners": [],
+          "proseDisposition": "consolidate accepted requirement in concise residual contract; not cancelled or claimed delivered",
+          "closed": false,
+          "qualification": "Historical4-to-5 fixture/current restart tests do not establish arbitrary or current-format1 offline release conversion."
+        },
+        {
+          "sourceLines": [106, 106],
+          "sourceSha256": "4656003dbfd83a5612751d4d0b8c90c30585ba7175ae69f2d96a18d12e4a6e88",
+          "classification": "irreducible-judgment",
+          "concept": "Zero-downtime dual-write/expand-contract deployment excluded",
+          "owners": [],
+          "proseDisposition": "consolidate accepted requirement in concise residual contract; not cancelled or claimed delivered",
+          "closed": false,
+          "qualification": "Historical4-to-5 fixture/current restart tests do not establish arbitrary or current-format1 offline release conversion."
+        },
+        {
+          "sourceLines": [107, 108],
+          "sourceSha256": "ad078923f868d8f6022da66cf30c3a9fa1293554c7dcccc3d4c1f5b94905921a",
+          "classification": "irreducible-judgment",
+          "concept": "General AI migration service and player migration-choice UI excluded",
+          "owners": [],
+          "proseDisposition": "consolidate accepted requirement in concise residual contract; not cancelled or claimed delivered",
+          "closed": false,
+          "qualification": "Historical4-to-5 fixture/current restart tests do not establish arbitrary or current-format1 offline release conversion."
+        },
+        {
+          "sourceLines": [109, 109],
+          "sourceSha256": "a4c6027c53b617f4bec2ccdcd960e3e12771ac8f9b14e625fda5ad10347d9a06",
+          "classification": "irreducible-judgment",
+          "concept": "Automatic restoration policy and generic semantic-state diff framework excluded",
+          "owners": [],
+          "proseDisposition": "consolidate accepted requirement in concise residual contract; not cancelled or claimed delivered",
+          "closed": false,
+          "qualification": "Historical4-to-5 fixture/current restart tests do not establish arbitrary or current-format1 offline release conversion."
+        },
+        {
+          "sourceLines": [110, 110],
+          "sourceSha256": "9892ef2f0e20c826f2941b66e145b91b8172f99ac64b7fd2e2d48402bb70a8bd",
+          "classification": "irreducible-judgment",
+          "concept": "Fresh replay rolls and guaranteed recovery of absent historical truth excluded",
+          "owners": [],
+          "proseDisposition": "consolidate accepted requirement in concise residual contract; not cancelled or claimed delivered",
+          "closed": false,
+          "qualification": "Historical4-to-5 fixture/current restart tests do not establish arbitrary or current-format1 offline release conversion."
+        },
+        {
+          "sourceLines": [111, 112],
+          "sourceSha256": "85a11318af810549c5c23871c99656b5b05f324adcea9b2553640499579a8840",
+          "classification": "irreducible-judgment",
+          "concept": "No authority for rules outside SRD, product Skill/listing changes, publication, npm release or deployment",
+          "owners": [],
+          "proseDisposition": "consolidate accepted requirement in concise residual contract; not cancelled or claimed delivered",
+          "closed": false,
+          "qualification": "Historical4-to-5 fixture/current restart tests do not establish arbitrary or current-format1 offline release conversion."
+        },
+        {
+          "sourceLines": [113, 114],
+          "sourceSha256": "d1190aa7f2f1453c0319a4c1673aaddda4d43a5e2ba92b4171944c3fd4744188",
+          "classification": "irreducible-judgment",
+          "concept": "Dice recovery issue612 remains separately deferred and unfulfilled",
+          "owners": [],
+          "proseDisposition": "consolidate accepted requirement in concise residual contract; not cancelled or claimed delivered",
+          "closed": false,
+          "qualification": "Historical4-to-5 fixture/current restart tests do not establish arbitrary or current-format1 offline release conversion."
+        },
+        {
+          "sourceLines": [118, 121],
+          "sourceSha256": "842c2aea9a509352d814022a0c20df3ebdac030da0259df57d083786ab38a163",
+          "classification": "irreducible-judgment",
+          "concept": "Issue610 and accepted continuation/derived-request contracts keep their owners; update implementation owner rather than duplicate it",
+          "owners": [
+            "operations/public-mcp/README.md",
+            "packages/mcp/src/play-session-continuation.ts",
+            "packages/mcp/src/play-session-repository.ts",
+            "packages/mcp/src/play-session-storage-boundary.test.ts",
+            "packages/mcp/src/play-session-storage-format.ts",
+            "packages/mcp/src/recoverable-play-session-protocol.test.ts"
+          ],
+          "proseDisposition": "consolidate accepted requirement in concise residual contract; not cancelled or claimed delivered",
+          "closed": false,
+          "qualification": "Historical4-to-5 fixture/current restart tests do not establish arbitrary or current-format1 offline release conversion."
+        },
+        {
+          "sourceLines": [123, 125],
+          "sourceSha256": "55f1488e8cfe14c4a3f24d3fa4ce20ba9888906d43a63e9d750c55c3a34dae33",
+          "classification": "irreducible-judgment",
+          "concept": "Illustrative missing form choices are exceptional operator decisions, not implemented migration mechanics",
+          "owners": ["operations/public-mcp/README.md"],
+          "proseDisposition": "consolidate accepted requirement in concise residual contract; not cancelled or claimed delivered",
+          "closed": false,
+          "qualification": "Historical4-to-5 fixture/current restart tests do not establish arbitrary or current-format1 offline release conversion."
+        },
+        {
+          "sourceLines": [127, 129],
+          "sourceSha256": "6e0f4f09dd6b2bc6f4a97f52615e73067e2210b96925108d8fbeb14414c57118",
+          "classification": "irreducible-judgment",
+          "concept": "Specification publication did not itself implement, deploy or qualify migration",
+          "owners": [],
+          "proseDisposition": "consolidate accepted requirement in concise residual contract; not cancelled or claimed delivered",
+          "closed": false,
+          "qualification": "Historical4-to-5 fixture/current restart tests do not establish arbitrary or current-format1 offline release conversion."
+        }
+      ],
+      "structuralRanges": [
+        [1, 1],
+        [6, 6],
+        [17, 17],
+        [25, 25],
+        [44, 44],
+        [79, 79],
+        [103, 103],
+        [116, 116]
+      ]
+    }
+  ],
+  "beforeBytes": 8020,
+  "afterBytes": 2946,
+  "currentEvidence": {
+    "canonicalFormat": 1,
+    "currentBoundaryAndProtocol": {
+      "tests": 20,
+      "files": 2,
+      "nativeSession": 94524,
+      "durationSeconds": 50.44,
+      "scope": "Single current canonical snapshot, actual PRNG continuation, pending/cancellation and restart cases; retained history not interpreted during restoration."
+    },
+    "historicalFixture": "packages/mcp/test-support/verify-play-session-migration.mjs: source rows must equal4; converted metadata must equal5; two source-created sessions, original control continuation, unchanged metadata/rates, malformed-row transaction refusal and measured files. Source-inspected, not rerun as current qualification.",
+    "catalogBoundary": "continuation-graph.ts uses catalog reference hashes; absent/changed reference fails. This does not implement migration across arbitrary catalog changes.",
+    "liveIssue": "610 read OPEN before this batch; independent accepted obligations remain active."
+  },
+  "retention": "Normative duplicate mechanics, repeated user stories, rationale and illustration removed. Concise unresolved accepted contract remains explicitly unqualified; neither frozen bundle establishes its individual benefit. This source pass is not delivery or cancellation of its accepted feature.",
+  "unresolved": [
+    "Actual exact-source to current-format1 offline converter and all-save MCP continuation qualification",
+    "Whole deployment admission/draining/unknown-writer and failure-readiness qualification",
+    "Complete current encoding/conversion disk measurements and operator-approved budget",
+    "Historical missing-input repairs, no invented player choices, safe ad hoc rollback and separately deferred dice recovery"
+  ],
+  "ordinaryGate": "No runtime, dependency, test, mandatory stage, rules, authored data, fixture or frozen ablation change in this source pass. Existing source-location/migration-ledger/Markdown checks; current storage tests reused from the immediately preceding unchanged owners.",
+  "review": {
+    "raw": "Authority and supported evolution retained without a new game-rule interpretation.",
+    "domain": "Canonical continuation, catalog references, Battle Runtime execution ownership and derived requests stay distinct.",
+    "architecture": "Historical tooling cannot qualify format1 conversion; no compatibility adapter or new converter introduced.",
+    "quality": "Each user story/decision/omission located separately; repeated acceptance consolidated, existing gates preserved.",
+    "acceptedAstra51Corrections": [
+      "Retain original automatic-restoration restriction rather than an unapproved blanket ban on operator incident repair.",
+      "Retain damage-frontier continuation and explicit conversion-failure readiness refusal.",
+      "Retain proven-source initial materialization before command-reconstruction retirement."
+    ]
+  }
+}
