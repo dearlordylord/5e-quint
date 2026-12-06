@@ -259,7 +259,6 @@ import { ongoingFeatureProfileIsRecklessAttackForFrenzy } from "./barbarian-fren
 import {
   cunningStrikeDamageContinuation,
   cunningStrikeOptionAtHit,
-  type CunningStrikeContext,
   resolveCunningStrikeAfterAttackDamage,
 } from "./cunning-strike.ts";
 import { applyStatBlockAttackHitConditionRiders } from "./statblock-attack-hit-condition-riders.ts";
