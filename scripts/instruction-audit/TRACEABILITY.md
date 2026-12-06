@@ -647,3 +647,11 @@ Darkness object-origin admission remains rejected; the deferred claim stays
 canonical. This source pass changes no game behavior, infers no universal
 architecture enforcement and does not cancel independent work. The active
 Command atomic replay specification now links directly to executable tests.
+
+The [falling, light and chained-attack note reconciliation](spell-event-light-chain-notes-reconciliation.json)
+retires three more historical implementation plans. Existing typed event,
+outline/emitter and chained replay APIs plus named positive/negative tests own
+finite acceptance requirements; old absence/deferment claims are superseded.
+The receipt distinguishes inspected assertions from unexecuted model/runtime
+owners. Canonical Unit claims retain support scope, and caller facts remain
+distinct from map derivation. No runtime behavior or mandatory check changes.

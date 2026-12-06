@@ -3,12 +3,12 @@
   "scope": "Original tracked inventory only; alias is not a second body. Additional non-Markdown sources remain in source-format-supplement.json; private local supplement is not published. New audit evidence is not recursively claimed as original treatment text.",
   "counts": {
     "common-authoritative-or-historical-reference-data": 69,
-    "pending-source-claim-reconciliation": 132,
+    "pending-source-claim-reconciliation": 129,
     "projection-removed-semantic-subclaims-open": 5,
     "projection-removed-source-pass-complete": 30,
     "root-body-alias": 1,
     "root-partial": 1,
-    "source-pass-complete": 108
+    "source-pass-complete": 111
   },
   "limits": [
     "Source-pass completion counts reviewed files, not a universal engineering guarantee. Each linked report declares actual scope and open residuals.",
@@ -1532,7 +1532,8 @@
     {
       "path": "plans/unit-profile-coverage/SRDINV29F_CHROMATIC_ORB_CHAINED_ATTACK_RESEARCH.md",
       "bytes": 9375,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "spell-event-light-chain-notes-reconciliation.json"
     },
     {
       "path": "plans/unit-profile-coverage/SRDINV38_SLEEP_SAVE_LOOP_RESEARCH.md",
@@ -1549,12 +1550,14 @@
     {
       "path": "plans/unit-profile-coverage/SRDINV54_FEATHER_FALL_FALLING_RUNTIME_BOUNDARY_RESEARCH.md",
       "bytes": 5347,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "spell-event-light-chain-notes-reconciliation.json"
     },
     {
       "path": "plans/unit-profile-coverage/SRDINV58B_FAERIE_FIRE_OBJECT_LIGHT_BOUNDARY_RESEARCH.md",
       "bytes": 6190,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "spell-event-light-chain-notes-reconciliation.json"
     },
     {
       "path": "plans/unit-profile-coverage/SRDINV74B_CLEAVE_TOPPLE_SPLIT_RESEARCH.md",
