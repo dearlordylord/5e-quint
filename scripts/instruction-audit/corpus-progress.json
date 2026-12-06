@@ -674,7 +674,8 @@
     {
       "path": "docs/agents/issue-tracker.md",
       "bytes": 3215,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "issue-tracker-reconciliation.json"
     },
     {
       "path": "docs/agents/level-20-orchestrator-guide.md",
@@ -1775,7 +1776,8 @@
     {
       "path": "scripts/linux-verification/README.md",
       "bytes": 6349,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "linux-runner-readme-reconciliation.json"
     },
     {
       "path": "scripts/optional-input-inventory.md",

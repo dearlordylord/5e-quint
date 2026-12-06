@@ -879,3 +879,11 @@ Structured task/lane/owner/RAW/seed facts remain. Full assertion coverage is ope
 
 Metric meanings: [duplicate-description removal](unit-metric-description-pruning.json).
 Existing metrics expressions and key-coverage check remain the executable owners.
+
+Linux runner instructions: [source reconciliation and retry-admission gap](linux-runner-readme-reconciliation.json).
+Existing portable snapshot/container-plan controls retain the finite guarantees;
+end-to-end platform diagnostics remain opt-in.
+
+Wayfinder map frontier: [scoped conversion and open write protocol](issue-tracker-reconciliation.json).
+The read-only native selector validates roles and excludes assigned/closed/blocked
+children in native order. It does not reserve tasks or enforce later agent actions.

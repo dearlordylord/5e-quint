@@ -17,11 +17,11 @@ These small, near-ceiling samples do not establish universal equivalence.
 
 [Current migration table](MIGRATIONS.csv) lists 346 original paths and 52
 supplementary formats/inline sources with file sizes and statuses, followed by
-4,728 recorded source dispositions and their receipt links. These are overlapping
+4,758 recorded source dispositions and their receipt links. These are overlapping
 source groups, not unique rules or proof of whole-corpus completion.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
-There are thirty-seven scoped obligations, a complete creation-diagram source pass,
+There are thirty-eight scoped obligations, a complete creation-diagram source pass,
 a complete rule-README source pass, an obsolete 116 KB refactor-map source pass,
 and 35 generated reports replaced with exact
 render receipts. The root index records 96 judgment clauses removed and four
@@ -515,3 +515,15 @@ remains open; this report is not counted as a completed semantic source pass.
 15parallel metric narratives. Computation code retains the actual denominators;
 complete matrix comparison preserves all numeric results and admission decisions.
 The broader Unit report source pass remains open.
+
+The [Linux runner README reconciliation](linux-runner-readme-reconciliation.json)
+removes duplicate command/isolation/lifecycle narrative. Existing portable
+controls passed21tests, including comparison against actual Linux lock filenames.
+The unique no-unchanged-retry caller policy remains retained and unqualified;
+this source pass stays pending. Full macOS/Docker integration was not rerun.
+
+The [GitHub frontier conversion](issue-tracker-reconciliation.json) replaces
+the native relationship/label/frontier recipe with `pnpm wayfinder:frontier`.
+Five tests and four rejected mutants cover assignment, all blockers, native order
+and pagination. A live read returned475 for map467; no task was claimed or changed.
+The broader tracker mutation/claim/resolution protocol remains open and retained.

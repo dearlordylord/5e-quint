@@ -1,0 +1,218 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "candidateBefore": "6426e72f4e7e1bd55356c7c49bf4c8845b1f8389",
+  "files": [
+    {
+      "path": "scripts/linux-verification/README.md",
+      "bytes": 6349,
+      "sha256": "9f680de6286539eb923861a76bd420a5c3e076ea03ad1ae9e800f751444dc61c",
+      "sourcePassComplete": false,
+      "claims": [
+        {
+          "sourceLines": [3, 13],
+          "sourceSha256": "cdd60586307d27fcbe4bce112b43ccd9459cd9ce76fb5117258e740425ddf4c1",
+          "classification": "restates-code",
+          "concept": "Platform dispatch, pinned tools and image identity",
+          "owners": [
+            "scripts/verification-platform.sh",
+            "scripts/linux-verification/Dockerfile",
+            "scripts/linux-verification/run.mjs:runContainerVerification"
+          ],
+          "dispositionRef": "restates-code"
+        },
+        {
+          "sourceLines": [15, 18],
+          "sourceSha256": "2c1806d3591c25c856b97939ed2f793705ccd442e4aa26544805c15e85c3ea4e",
+          "classification": "restates-code",
+          "concept": "Public entrypoints and composed pipeline workspace",
+          "owners": ["package.json", "scripts/verification-platform.sh"],
+          "dispositionRef": "restates-code"
+        },
+        {
+          "sourceLines": [22, 27],
+          "sourceSha256": "33383bd1432b235cc28f2a26cba427a4b2072f4130e8d04ccac21025d7648b30",
+          "classification": "mechanically-enforceable",
+          "concept": "Frozen source/index, exclusions, symlink confinement and private index",
+          "owners": [
+            "scripts/linux-verification/run.mjs:snapshotInput",
+            "scripts/linux-verification/prepare.sh",
+            "scripts/verification-receipts.mjs"
+          ],
+          "dispositionRef": "mechanically-enforceable"
+        },
+        {
+          "sourceLines": [29, 33],
+          "sourceSha256": "bef9a744663aae667cb87a4a0e05542b22463d7af7fc7625bfe7ea66bf1c1242",
+          "classification": "mechanically-enforceable",
+          "concept": "Cross-revision lock filenames and acquisition ordering",
+          "owners": [
+            "scripts/linux-verification/run.mjs:LOCK_FILES/containerArguments",
+            "scripts/linux-verification/runner.test.mjs",
+            "scripts/with-resource-lock.sh"
+          ],
+          "dispositionRef": "mechanically-enforceable"
+        },
+        {
+          "sourceLines": [35, 46],
+          "sourceSha256": "13b40000a6ec05aff084a5943da910d28b06ddda56ce8ee413e0e95708eeca10",
+          "classification": "mechanically-enforceable",
+          "concept": "Private install/output, source fingerprint verification and container caps",
+          "owners": [
+            "scripts/linux-verification/prepare.sh",
+            "scripts/linux-verification/check-input.mjs:verifyFrozenSource",
+            "scripts/linux-verification/run.mjs:containerArguments/containerLimits"
+          ],
+          "dispositionRef": "mechanically-enforceable"
+        },
+        {
+          "sourceLines": [50, 55],
+          "sourceSha256": "74c0ba999dc39a7ae4ecc7cc1fd815b6b65cd5b97526e8837fbf1b11e1df5bc3",
+          "classification": "restates-code",
+          "concept": "Evidence export and call-local build state",
+          "owners": [
+            "scripts/linux-verification/run.mjs:runContainerVerification",
+            "scripts/linux-verification/entry.mjs"
+          ],
+          "dispositionRef": "restates-code"
+        },
+        {
+          "sourceLines": [57, 65],
+          "sourceSha256": "ac09d57a6cfa0601ae2ef89a3475a98d27bce27085daaa68e234731fe03e6e79",
+          "classification": "restates-code",
+          "concept": "Owned cancellation, parent/client loss and cleanup",
+          "owners": [
+            "scripts/linux-verification/run.mjs:cancel/ownerAlive/ownedContainer",
+            "scripts/linux-verification/entry.mjs:cancel",
+            "scripts/linux-verification/integration.mjs"
+          ],
+          "dispositionRef": "restates-code"
+        },
+        {
+          "sourceLines": [67, 70],
+          "sourceSha256": "eb7cb947e14d034b9c566e533587016c9928dc22f988e007eb1027faf4363f5f",
+          "classification": "restates-code",
+          "concept": "Emergency exit evidence and skipped post-failure source verification",
+          "owners": [
+            "scripts/linux-verification/entry.mjs",
+            "scripts/linux-verification/run.mjs",
+            "scripts/verification-workflow.test.mjs"
+          ],
+          "dispositionRef": "restates-code"
+        },
+        {
+          "sourceLines": [72, 77],
+          "sourceSha256": "c58615b11065db0fd48a75bc34d65de70867ffb7a2a27ebe24f08ac0c20cd73f",
+          "classification": "mechanically-enforceable",
+          "concept": "Configured immutable image, entrypoint/healthcheck and empty workspace",
+          "owners": [
+            "scripts/linux-verification/run.mjs:containerArguments/runContainerVerification",
+            "scripts/linux-verification/entry.mjs"
+          ],
+          "dispositionRef": "mechanically-enforceable"
+        },
+        {
+          "sourceLines": [78, 81],
+          "sourceSha256": "68be6266c81b907f82c8740e21bd0c8a997680f6e59ec604b1fdcba624788a5b",
+          "classification": "mechanically-enforceable",
+          "concept": "Resource bounds and explicit environment allowlist",
+          "owners": [
+            "scripts/linux-verification/run.mjs:containerLimits/containerArguments",
+            "scripts/linux-verification/runner.test.mjs"
+          ],
+          "dispositionRef": "mechanically-enforceable"
+        },
+        {
+          "sourceLines": [83, 86],
+          "sourceSha256": "f262f439dd86202dfb6f0cb876421808154fb07b503344e6c901d607fb18162c",
+          "classification": "irreducible-judgment",
+          "concept": "Choose Node heap and Go targets after exhaustion",
+          "owners": [
+            "scripts/linux-verification/run.mjs:containerArguments/containerLimits"
+          ],
+          "dispositionRef": "irreducible-judgment"
+        },
+        {
+          "sourceLines": [88, 89],
+          "sourceSha256": "e95e91519198f577607db2f4c7f7aee404a1bc6fa7d5c492b8883f956423f531",
+          "classification": "restates-code",
+          "concept": "Repository-contained inputs and no hosted UX certification",
+          "owners": [
+            "scripts/linux-verification/run.mjs:snapshotInput/containerArguments"
+          ],
+          "dispositionRef": "restates-code"
+        },
+        {
+          "sourceLines": [91, 93],
+          "sourceSha256": "899b386e91adf06f63b6a3a92d85ee579b72ecad5b143dfb89ba41496e258aca",
+          "classification": "restates-code",
+          "concept": "Image Java/Dhall tooling and ARM emulation",
+          "owners": [
+            "scripts/linux-verification/Dockerfile",
+            "packages/surface/dhall-json-toolchain.json"
+          ],
+          "dispositionRef": "restates-code"
+        },
+        {
+          "sourceLines": [97, 103],
+          "sourceSha256": "3895c42add4b1adcb283ff7f0bf0c921ca3db202de0753c6315c99d068d14e4e",
+          "classification": "restates-code",
+          "concept": "Portable controls versus opt-in platform integration diagnostic",
+          "owners": [
+            "package.json:check:verification-workflow/check:verification-platform",
+            "scripts/linux-verification/runner.test.mjs",
+            "scripts/linux-verification/integration.mjs"
+          ],
+          "dispositionRef": "restates-code"
+        },
+        {
+          "sourceLines": [69, 70],
+          "classification": "mechanically-enforceable",
+          "concept": "Require demonstrated remediation before retrying unchanged after resource failure",
+          "dispositionRef": "unqualified-retry-policy"
+        }
+      ]
+    }
+  ],
+  "dispositions": {
+    "restates-code": {
+      "disposition": "Delete duplicate README after inspecting executable owners.",
+      "qualification": "Source reconciliation only. Image/lifecycle code inspected; full macOS/Docker execution not newly certified."
+    },
+    "mechanically-enforceable": {
+      "disposition": "Delete duplicate explanation; retain existing runtime/input/plan checks and portable fixtures.",
+      "qualification": "Existing finite controls only. Full end-to-end platform diagnostic remains opt-in and was not rerun."
+    },
+    "irreducible-judgment": {
+      "disposition": "Drop unmeasured heap-tuning prescription under both frozen C bundle decisions.",
+      "qualification": "Explicit forwarded settings and container limits remain; no universal memory fix inferred."
+    },
+    "unqualified-retry-policy": {
+      "disposition": "OPEN: retain the original no-unchanged-retry sentence until an owned retry-admission mechanism exists.",
+      "qualification": "Runner emits emergency evidence but does not prevent another invocation with the same inputs. Code inspection does not discharge this caller protocol."
+    }
+  },
+  "controls": {
+    "ordinary": "pnpm check:verification-workflow:21 passed,0 failed; portable snapshot/container-plan and workflow fixtures. No Docker/macOS runtime invoked.",
+    "coupling": "Existing runner test extracts Linux guard filenames in order and compares generated writable mount paths, avoiding a second expected list.",
+    "plan": "Existing controls reject external symlinks and invalid CPU/memory; assert immutable image, read-only source, explicit writable coordination files and bounded defaults/overrides.",
+    "limits": "End-to-end parent/client loss, container cleanup and image execution remain owned by existing opt-in platform diagnostic. Code inspected; diagnostic not run."
+  },
+  "editorialFindings": [
+    "README said qemu-x86_64-static; current Dockerfile invokes qemu-x86_64 from qemu-user. Deleted stale description, with no image change.",
+    "Heap guidance was not evidence of a measured resource fix. Removal preserves explicit options and separate kernel-enforced caps."
+  ],
+  "empirical": "Both fixed coding-bundle rules choose C; no individual-file effect or new activation/evaluation inferred.",
+  "cost": {
+    "newStage": false,
+    "newDependency": false,
+    "newTests": false,
+    "measurement": "One existing21-test public check; unpaired output is not a timing comparison."
+  },
+  "review": {
+    "raw": "No game-rule/RAW change.",
+    "domain": "Infrastructure only; Surface/Unit/runtime/presentation contracts unchanged.",
+    "architecture": "Code and existing controls own isolation, locking and lifecycle; no replacement prose hub.",
+    "quality": "All original paragraphs located, with15overlapping groups. The unique retry-admission policy remains unqualified; full source pass remains pending.",
+    "taskWide": "Overall audit, retry admission and final qualification remain incomplete."
+  }
+}
