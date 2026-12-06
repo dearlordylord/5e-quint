@@ -235,10 +235,10 @@
         {
           "sourceLines": [247, 258],
           "sourceSha256": "fc0ddd881d8d29e1512a23db8cc54b441cad4472ed57e8a284493edfb8f3789d",
-          "classification": "mechanically-enforceable",
+          "classification": "restates-code",
           "concept": "Class-owned Spell Access/slot/spellbook data and correlated decode rejection",
-          "dispositionRef": "creation",
-          "proseDisposition": "retained-open"
+          "dispositionRef": "creation-decode-restatement",
+          "proseDisposition": "deleted"
         },
         {
           "sourceLines": [260, 262],
@@ -610,8 +610,8 @@
         "packages/surface/src/surface/character-creation-readers.ts",
         "packages/surface/src/surface/character-creation-records.test.ts"
       ],
-      "proseDisposition": "Remove record/decoder/reader inventories; retain detailed class Spell Access decode constraints pending full assertion reconciliation.",
-      "qualification": "Inspected structural readable/unreadable result and class fact variants, exports and actual malformed-creation rejection assertions. Named tests locate slot/choice constraints; not all negative matrix bodies inspected. No whole class/rule-support qualification.",
+      "proseDisposition": "Remove record/decoder/reader inventories and the now reconciled class Spell Access schema description.",
+      "qualification": "Current record/API descriptions only; detailed schema restatement has its own inspected creation-decode-restatement receipt. This is not whole class/rule-support qualification.",
       "closed": false
     },
     "naming": {
@@ -692,6 +692,22 @@
       "proseDisposition": "Remove redundant navigation list; canonical authority routing remains in the context map.",
       "qualification": "Navigation removal is not new enforcement or text-benefit qualification.",
       "closed": false
+    },
+    "creation-decode-restatement": {
+      "owners": [
+        "packages/surface/src/surface/schema-nonspell.ts:WizardSpellcastingCreationSchema",
+        "packages/surface/src/surface/schema-nonspell.ts:PactMagicSpellcastingCreationSchema",
+        "packages/surface/src/surface/schema-nonspell.ts:ListPreparedSpellcastingClassRecordSchema",
+        "packages/surface/src/surface/character-creation-records.test.ts"
+      ],
+      "qualification": "Inspected full existing malformed-record matrix and slot-level negative case, not just test names. Separate spellbook/prepared/slot fields, literal focus/ability/recovery contracts and correlated uniqueness/level/source/replacement checks already reside in schemas. This paragraph describes those current contracts; it adds no new caller protocol. No RAW correctness or complete game-support claim.",
+      "validation": {
+        "revision": "9b6159fcd",
+        "command": ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm --filter @dnd/surface exec vitest run src/surface/character-creation-records.test.ts -t 'rejects malformed character creation records at the decode boundary|rejects prepared options above the represented slot progression'",
+        "result": "2 passed,30 skipped; exit0; Vitest duration1.42s, unpaired diagnostic, not a regression measurement"
+      },
+      "closed": true,
+      "proseDisposition": "Delete code/schema restatement; preserve neighboring runtime ownership requirement, which current implementation contradicts."
     }
   },
   "mechanism": {
@@ -837,6 +853,7 @@
       [163, 165],
       [178, 201],
       [205, 230],
+      [247, 258],
       [266, 297],
       [312, 333],
       [368, 394],
@@ -846,9 +863,9 @@
       [524, 525]
     ],
     "beforeCurrentBytes": 27125,
-    "afterCurrentBytes": 11585,
+    "afterCurrentBytes": 10674,
     "qualification": "Grouped classifications and dispositions, not unique atomic-rule count or full mechanical completion. Historical measurement evidence is grouped with its interpretation rather than credited as code enforcement. Original source status remains pending.",
-    "afterCurrentSha256": "42d71749676105a27427dc23832cf751f935d1a47e4d7266eefe713eb9eec27e",
+    "afterCurrentSha256": "a1f619cf320b81608f95d468c6e45e2fc55d9557bb08ba771ba5ab00122ad49c",
     "existingReferenceReview": {
       "preservedMarkdownAnchors": [
         "raw-locator-and-publication-prose-boundary",
@@ -941,7 +958,7 @@
           ]
         }
       ],
-      "qualification": "Six A attempts never directly opened the original body. Both frozen bundle rules select C; this does not establish a per-paragraph effect or qualify the remaining11585-byte text. No new evaluation or outcome change."
+      "qualification": "Six A attempts never directly opened the original body. Both frozen bundle rules select C; this does not establish a per-paragraph effect or qualify the remaining10674-byte text. No new evaluation or outcome change."
     }
   }
 }
