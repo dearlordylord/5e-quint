@@ -1162,6 +1162,28 @@
       "ordinaryGate": "Existing check:instruction-audit:self-test stage adds existing prepare.test.mjs; runtime guard executes on every preparation.",
       "disposition": "Remove manual target restriction after actual API regression check and early guard.",
       "parentResidual": "Current-format offline conversion/readiness/encoding/disk qualification and external writer/retention policy remain open."
+    },
+    {
+      "id": "non-area-save-input-schema",
+      "classification": "mechanically-enforceable",
+      "requirement": "Advertised current singleTarget and targetList save fills reject area payloads already forbidden by the runtime.",
+      "sources": [
+        {
+          "path": "plugins/dnd-srd-oracle/skills/dnd-srd-oracle/SKILL.md",
+          "sourceLines": [50, 52],
+          "clause": "Current hole matching fillSchema admits only requested fields."
+        }
+      ],
+      "scope": "Two explicit targeting discriminants only; table-fact truth and all other fill families excluded.",
+      "mechanism": [
+        "packages/mcp/src/chatgpt/battle-saving-throw-input-schema.ts:requestedSavingThrowValue"
+      ],
+      "negativeControls": [
+        "public-product-skill-minimization.json:savingThrowSchemaRepair.negativeControl"
+      ],
+      "ordinaryGate": "Existing MCP production tests/coverage; extend one existing schema test, no new stage/dependency/exception.",
+      "disposition": "Delete optional operating body after narrow schema repair and existing tests; required product descriptor remains618bytes.",
+      "parentResidual": "All-family semantic client correctness and individual descriptor effectiveness are unestablished; static review only closes local compatibility."
     }
   ],
   "stillRequired": [

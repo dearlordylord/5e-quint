@@ -21,7 +21,7 @@ supplementary formats/inline sources with file sizes and statuses, followed by
 source groups, not unique rules or proof of whole-corpus completion.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
-There are forty scoped obligations, a complete creation-diagram source pass,
+There are forty-one scoped obligations, a complete creation-diagram source pass,
 a complete rule-README source pass, an obsolete 116 KB refactor-map source pass,
 and 35 generated reports replaced with exact
 render receipts. The root index records 96 judgment clauses removed and four
@@ -30,10 +30,10 @@ The local Traits skill and three preference files are also removed after source
 reconciliation and both bundle retention decisions; live-provider effectiveness
 was not measured. A large byte reduction is not whole-corpus claim completion.
 
-[Corpus progress](corpus-progress.json) counts 133 completed authored source
+[Corpus progress](corpus-progress.json) counts 134 completed authored source
 passes, one partial root, 35 removed projections (32 source passes complete,
 3 bodies still semantically open), 69 preserved reference-data bodies
-and **107 authored files still pending**.
+and **106 authored files still pending**.
 [Two level-3 prechecks](l3-prechecks-reconciliation.json) replace stale report and
 profile-join snapshots with structured owners. Their shared band function now has
 one owner; existing controls reject a real off-by-one mutation. Broader support
@@ -683,3 +683,31 @@ conversion to format1, all-save readiness and complete encoding/disk qualificati
 remain open; the historical4→5 fixture cannot close them. This retires duplicate
 text, not the accepted feature or its independent obligations. No new converter,
 fixture, gate or runtime check is introduced by this source pass.
+
+[Canonical product Skill minimization](public-product-skill-minimization.json)
+removes6,900bytes of optional operating/conversation policy. The618-byte descriptor
+retains discovery metadata and one workflow-router sentence because the existing
+marketplace/package advertises a Skill. It is a product-compatibility exception
+to literal zero Skill files, not a causal retention win. A fresh independent
+static review predicted the five current activation cases before parent label
+comparison; all five matched. Actual model activation/tool execution remained
+zero. Individual text efficacy is unestablished; no third empirical cohort ran.
+
+One concrete mechanic moved from that Skill into the advertised fill schema:
+explicit singleTarget/targetList saves now reject area fields already rejected by
+the runtime. The real old-schema test failed before repair;35final affected
+schema/publication tests pass. Existing source-bound publication validation is
+preserved with genuinely fresh evidence of the exact new descriptor, not a
+rewritten old attestation. Two historical exported packages remain unchanged and
+separately open. Other inline producers and whole-family semantic correctness
+remain unqualified.
+
+The public `check:plugin-submission-fast` gate is **not passing**: it reported
+8,139issues (139open schema nodes,7,983unreviewed high-risk paths,16stale scope
+decisions and one disclosure binding). The [constant-relocation witness](format-constant-disclosure-binding-repair.json)
+repairs only that disclosure binding after reconstructing the prior repository
+bytes exactly; the other three rate/window owners are unchanged. Its five
+existing policy tests pass. The remaining8,138surface findings stay open;
+their baseline attribution is not established, and unrelated review hashes
+were not renewed. Focused compatibility tests do not establish publication
+readiness or final audit completion.

@@ -1,15 +1,15 @@
 {
   "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
   "candidateBefore": "ee4b6e9f7460d93bfe7f575791b087549fa1f542",
-  "status": "Delivery/source-format discovery only; all three original public skill bodies and their benefit/claims remain pending.",
+  "status": "Initial delivery/source discovery snapshot preserved. Current canonical source body is pruned and exact-bound to fresh static compatibility evidence; historical exported packages remain separately open.",
   "files": [
     {
       "path": "plugins/dnd-srd-oracle/skills/dnd-srd-oracle/SKILL.md",
       "originalBytes": 7518,
       "originalSha256": "6d1715da69335a22d3f79160195ffe14e912d58f8942c72806dcdc4ea7f5ef18",
-      "currentBytes": 7518,
-      "currentSha256": "6d1715da69335a22d3f79160195ffe14e912d58f8942c72806dcdc4ea7f5ef18",
-      "unchangedFromOriginal": true,
+      "currentBytes": 618,
+      "currentSha256": "8f0e099dad0aa4d8384b4731c6dddeff7efaa2a2183c1854306fc3cebd043a84",
+      "unchangedFromOriginal": false,
       "initialDiscoverySnapshot": {
         "currentBytes": 7518,
         "currentSha256": "6d1715da69335a22d3f79160195ffe14e912d58f8942c72806dcdc4ea7f5ef18",
@@ -377,7 +377,8 @@
     "canonicalSkillBytes": 7518,
     "preparedSkillBytes": [4250, 4250],
     "preparedSkillBodiesIdentical": true,
-    "qualification": "Canonical Skill restored to original7518bytes after unchanged publication source-binding gate rejected the7295-byte intermediate candidate. Two4250-byte historical copies remain unchanged and differ from canonical, including older operation names. No served-mismatch, fresh activation evidence or release claimed."
+    "qualification": "The initial7518-byte canonical and both4250-byte exported snapshots are preserved in history. Current canonical618-byte descriptor has fresh static source compatibility only. Two historical exported packages remain byte-identical, including their older operations; they are not refreshed current delivery.",
+    "currentCanonicalSkillBytes": 618
   },
   "discovery": {
     "addedSupplementaryFiles": 36,
@@ -548,5 +549,6 @@
     ],
     "limits": "Inventory evidence only; original346-path denominator and119 completed source passes are unchanged. No MCP/game/runtime behavior or mandatory stage changed."
   },
-  "claimContinuation": "public-product-skill-reconciliation.json"
+  "claimContinuation": "public-product-skill-reconciliation.json",
+  "currentCanonicalDisposition": "public-product-skill-minimization.json"
 }

@@ -1,7 +1,7 @@
 {
   "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
   "candidateBefore": "96efe8d0c3108371594dc11b0b64d4a54a99c759",
-  "status": "Original source-group classification plus qualified existing cancellation controls. Canonical prose retirement deferred; complete source passes and text-benefit qualification OPEN.",
+  "status": "Canonical optional operating/conversation body pruned; required618-byte product descriptor remains. Exact-source independent static compatibility reviewed, not empirical instruction benefit. Historical exported bodies unchanged; their retirement remains separate.",
   "files": [
     {
       "path": "plugins/dnd-srd-oracle/skills/dnd-srd-oracle/SKILL.md",
@@ -17,7 +17,8 @@
           "dispositionRef": "delivery",
           "proseDisposition": "retained-open",
           "closed": false,
-          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API.",
+          "terminalProseDisposition": "Retain unchanged product discovery metadata; no measured individual efficacy."
         },
         {
           "sourceLines": [8, 8],
@@ -27,7 +28,8 @@
           "dispositionRef": "conversation",
           "proseDisposition": "retained-open",
           "closed": false,
-          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API.",
+          "terminalProseDisposition": "Delete optional operating/conversation paragraph under both frozen C bundle decisions; retain named runtime/type/test owners and unresolved engineering limits."
         },
         {
           "sourceLines": [10, 10],
@@ -37,7 +39,8 @@
           "dispositionRef": "workflow",
           "proseDisposition": "retained-open",
           "closed": false,
-          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API.",
+          "terminalProseDisposition": "Retain one routing sentence to the existing connection workflow; no measured individual efficacy."
         },
         {
           "sourceLines": [12, 12],
@@ -47,7 +50,8 @@
           "dispositionRef": "creation",
           "proseDisposition": "retained-open",
           "closed": false,
-          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API.",
+          "terminalProseDisposition": "Delete optional operating/conversation paragraph under both frozen C bundle decisions; retain named runtime/type/test owners and unresolved engineering limits."
         },
         {
           "sourceLines": [14, 14],
@@ -57,7 +61,8 @@
           "dispositionRef": "session",
           "proseDisposition": "retained-open",
           "closed": false,
-          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API.",
+          "terminalProseDisposition": "Delete optional operating/conversation paragraph under both frozen C bundle decisions; retain named runtime/type/test owners and unresolved engineering limits."
         },
         {
           "sourceLines": [14, 14],
@@ -67,7 +72,8 @@
           "dispositionRef": "conversation",
           "proseDisposition": "retained-open",
           "closed": false,
-          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API.",
+          "terminalProseDisposition": "Delete optional operating/conversation paragraph under both frozen C bundle decisions; retain named runtime/type/test owners and unresolved engineering limits."
         },
         {
           "sourceLines": [16, 19],
@@ -77,7 +83,8 @@
           "dispositionRef": "session",
           "proseDisposition": "retained-open",
           "closed": false,
-          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API.",
+          "terminalProseDisposition": "Delete optional operating/conversation paragraph under both frozen C bundle decisions; retain named runtime/type/test owners and unresolved engineering limits."
         },
         {
           "sourceLines": [17, 22],
@@ -87,7 +94,8 @@
           "dispositionRef": "conversation",
           "proseDisposition": "retained-open",
           "closed": false,
-          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API.",
+          "terminalProseDisposition": "Delete optional operating/conversation paragraph under both frozen C bundle decisions; retain named runtime/type/test owners and unresolved engineering limits."
         },
         {
           "sourceLines": [21, 22],
@@ -97,7 +105,8 @@
           "dispositionRef": "session",
           "proseDisposition": "retained-open",
           "closed": false,
-          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API.",
+          "terminalProseDisposition": "Delete optional operating/conversation paragraph under both frozen C bundle decisions; retain named runtime/type/test owners and unresolved engineering limits."
         },
         {
           "sourceLines": [24, 24],
@@ -107,7 +116,8 @@
           "dispositionRef": "creation",
           "proseDisposition": "retained-open",
           "closed": false,
-          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API.",
+          "terminalProseDisposition": "Delete optional operating/conversation paragraph under both frozen C bundle decisions; retain named runtime/type/test owners and unresolved engineering limits."
         },
         {
           "sourceLines": [26, 26],
@@ -117,7 +127,8 @@
           "dispositionRef": "inputs",
           "proseDisposition": "retained-open",
           "closed": false,
-          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API.",
+          "terminalProseDisposition": "Delete optional operating/conversation paragraph under both frozen C bundle decisions; retain named runtime/type/test owners and unresolved engineering limits."
         },
         {
           "sourceLines": [26, 26],
@@ -127,7 +138,8 @@
           "dispositionRef": "conversation",
           "proseDisposition": "retained-open",
           "closed": false,
-          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API.",
+          "terminalProseDisposition": "Delete optional operating/conversation paragraph under both frozen C bundle decisions; retain named runtime/type/test owners and unresolved engineering limits."
         },
         {
           "sourceLines": [28, 32],
@@ -137,7 +149,8 @@
           "dispositionRef": "battle",
           "proseDisposition": "retained-open",
           "closed": false,
-          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API.",
+          "terminalProseDisposition": "Delete optional operating/conversation paragraph under both frozen C bundle decisions; retain named runtime/type/test owners and unresolved engineering limits."
         },
         {
           "sourceLines": [34, 37],
@@ -147,7 +160,8 @@
           "dispositionRef": "battle",
           "proseDisposition": "retained-open",
           "closed": false,
-          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API.",
+          "terminalProseDisposition": "Delete optional operating/conversation paragraph under both frozen C bundle decisions; retain named runtime/type/test owners and unresolved engineering limits."
         },
         {
           "sourceLines": [38, 41],
@@ -157,7 +171,8 @@
           "dispositionRef": "inputs",
           "proseDisposition": "retained-open",
           "closed": false,
-          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API.",
+          "terminalProseDisposition": "Delete optional operating/conversation paragraph under both frozen C bundle decisions; retain named runtime/type/test owners and unresolved engineering limits."
         },
         {
           "sourceLines": [39, 41],
@@ -167,7 +182,8 @@
           "dispositionRef": "conversation",
           "proseDisposition": "retained-open",
           "closed": false,
-          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API.",
+          "terminalProseDisposition": "Delete optional operating/conversation paragraph under both frozen C bundle decisions; retain named runtime/type/test owners and unresolved engineering limits."
         },
         {
           "sourceLines": [42, 48],
@@ -177,7 +193,8 @@
           "dispositionRef": "inputs",
           "proseDisposition": "retained-open",
           "closed": false,
-          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API.",
+          "terminalProseDisposition": "Delete optional operating/conversation paragraph under both frozen C bundle decisions; retain named runtime/type/test owners and unresolved engineering limits."
         },
         {
           "sourceLines": [50, 52],
@@ -187,7 +204,15 @@
           "dispositionRef": "inputs",
           "proseDisposition": "retained-open",
           "closed": false,
-          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+          "qualificationLimit": "Explicit singleTarget and targetList save fills now exclude area in advertised JSON Schema, matching existing runtime rejection. Existing area shapes remain accepted. Real old-code API-schema test failed before repair. Does not qualify every fill family or user-supplied fact truth.",
+          "terminalProseDisposition": "Delete optional operating/conversation paragraph under both frozen C bundle decisions; retain named runtime/type/test owners and unresolved engineering limits.",
+          "owners": [
+            "packages/mcp/src/chatgpt/battle-saving-throw-input-schema.ts",
+            "packages/mcp/src/chatgpt/battle-input-guidance.ts"
+          ],
+          "tests": [
+            "packages/mcp/src/chatgpt/battle-area-input-guidance.test.ts"
+          ]
         },
         {
           "sourceLines": [53, 56],
@@ -197,7 +222,8 @@
           "dispositionRef": "inputs",
           "proseDisposition": "retained-open",
           "closed": false,
-          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API.",
+          "terminalProseDisposition": "Delete optional operating/conversation paragraph under both frozen C bundle decisions; retain named runtime/type/test owners and unresolved engineering limits."
         },
         {
           "sourceLines": [57, 59],
@@ -207,7 +233,8 @@
           "dispositionRef": "inputs",
           "proseDisposition": "retained-open",
           "closed": false,
-          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API.",
+          "terminalProseDisposition": "Delete optional operating/conversation paragraph under both frozen C bundle decisions; retain named runtime/type/test owners and unresolved engineering limits."
         },
         {
           "sourceLines": [59, 60],
@@ -217,7 +244,8 @@
           "dispositionRef": "battle",
           "proseDisposition": "retained-open",
           "closed": false,
-          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API.",
+          "terminalProseDisposition": "Delete optional operating/conversation paragraph under both frozen C bundle decisions; retain named runtime/type/test owners and unresolved engineering limits."
         },
         {
           "sourceLines": [60, 64],
@@ -234,7 +262,8 @@
             "packages/mcp/src/battle-action-cancellation-guidance.ts"
           ],
           "tests": ["packages/mcp/src/chatgpt/battle-cancellation.test.ts"],
-          "initialPrunedCandidateDisposition": "partly-deleted"
+          "initialPrunedCandidateDisposition": "partly-deleted",
+          "terminalProseDisposition": "Delete optional operating/conversation paragraph under both frozen C bundle decisions; retain named runtime/type/test owners and unresolved engineering limits."
         },
         {
           "sourceLines": [64, 65],
@@ -244,7 +273,8 @@
           "dispositionRef": "conversation",
           "proseDisposition": "retained-open",
           "closed": false,
-          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API.",
+          "terminalProseDisposition": "Delete optional operating/conversation paragraph under both frozen C bundle decisions; retain named runtime/type/test owners and unresolved engineering limits."
         },
         {
           "sourceLines": [67, 70],
@@ -254,7 +284,8 @@
           "dispositionRef": "dice",
           "proseDisposition": "retained-open",
           "closed": false,
-          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API.",
+          "terminalProseDisposition": "Delete optional operating/conversation paragraph under both frozen C bundle decisions; retain named runtime/type/test owners and unresolved engineering limits."
         },
         {
           "sourceLines": [68, 70],
@@ -264,7 +295,8 @@
           "dispositionRef": "dice",
           "proseDisposition": "retained-open",
           "closed": false,
-          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API.",
+          "terminalProseDisposition": "Delete optional operating/conversation paragraph under both frozen C bundle decisions; retain named runtime/type/test owners and unresolved engineering limits."
         },
         {
           "sourceLines": [72, 76],
@@ -274,7 +306,8 @@
           "dispositionRef": "battle",
           "proseDisposition": "retained-open",
           "closed": false,
-          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API.",
+          "terminalProseDisposition": "Delete optional operating/conversation paragraph under both frozen C bundle decisions; retain named runtime/type/test owners and unresolved engineering limits."
         },
         {
           "sourceLines": [72, 76],
@@ -284,7 +317,8 @@
           "dispositionRef": "conversation",
           "proseDisposition": "retained-open",
           "closed": false,
-          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API.",
+          "terminalProseDisposition": "Delete optional operating/conversation paragraph under both frozen C bundle decisions; retain named runtime/type/test owners and unresolved engineering limits."
         },
         {
           "sourceLines": [78, 81],
@@ -294,7 +328,8 @@
           "dispositionRef": "conversation",
           "proseDisposition": "retained-open",
           "closed": false,
-          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API.",
+          "terminalProseDisposition": "Delete optional operating/conversation paragraph under both frozen C bundle decisions; retain named runtime/type/test owners and unresolved engineering limits."
         },
         {
           "sourceLines": [83, 83],
@@ -304,7 +339,8 @@
           "dispositionRef": "conversation",
           "proseDisposition": "retained-open",
           "closed": false,
-          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API.",
+          "terminalProseDisposition": "Delete optional operating/conversation paragraph under both frozen C bundle decisions; retain named runtime/type/test owners and unresolved engineering limits."
         },
         {
           "sourceLines": [83, 83],
@@ -314,7 +350,8 @@
           "dispositionRef": "conversation",
           "proseDisposition": "retained-open",
           "closed": false,
-          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API.",
+          "terminalProseDisposition": "Delete optional operating/conversation paragraph under both frozen C bundle decisions; retain named runtime/type/test owners and unresolved engineering limits."
         },
         {
           "sourceLines": [85, 85],
@@ -324,7 +361,8 @@
           "dispositionRef": "conversation",
           "proseDisposition": "retained-open",
           "closed": false,
-          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API.",
+          "terminalProseDisposition": "Delete optional operating/conversation paragraph under both frozen C bundle decisions; retain named runtime/type/test owners and unresolved engineering limits."
         },
         {
           "sourceLines": [87, 87],
@@ -334,7 +372,8 @@
           "dispositionRef": "conversation",
           "proseDisposition": "retained-open",
           "closed": false,
-          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API.",
+          "terminalProseDisposition": "Delete optional operating/conversation paragraph under both frozen C bundle decisions; retain named runtime/type/test owners and unresolved engineering limits."
         },
         {
           "sourceLines": [87, 87],
@@ -344,7 +383,8 @@
           "dispositionRef": "session",
           "proseDisposition": "retained-open",
           "closed": false,
-          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API.",
+          "terminalProseDisposition": "Delete optional operating/conversation paragraph under both frozen C bundle decisions; retain named runtime/type/test owners and unresolved engineering limits."
         },
         {
           "sourceLines": [89, 89],
@@ -354,7 +394,8 @@
           "dispositionRef": "catalog",
           "proseDisposition": "retained-open",
           "closed": false,
-          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API.",
+          "terminalProseDisposition": "Delete optional operating/conversation paragraph under both frozen C bundle decisions; retain named runtime/type/test owners and unresolved engineering limits."
         },
         {
           "sourceLines": [89, 89],
@@ -364,8 +405,13 @@
           "dispositionRef": "conversation",
           "proseDisposition": "retained-open",
           "closed": false,
-          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API.",
+          "terminalProseDisposition": "Delete optional operating/conversation paragraph under both frozen C bundle decisions; retain named runtime/type/test owners and unresolved engineering limits."
         }
+      ],
+      "structuralRanges": [
+        [1, 1],
+        [4, 6]
       ]
     },
     {
@@ -504,6 +550,10 @@
           "closed": false,
           "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
         }
+      ],
+      "structuralRanges": [
+        [1, 1],
+        [4, 6]
       ]
     },
     {
@@ -642,6 +692,10 @@
           "closed": false,
           "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
         }
+      ],
+      "structuralRanges": [
+        [1, 1],
+        [4, 6]
       ]
     }
   ],
@@ -723,7 +777,7 @@
     "Configured plugin delivery is not proof of model exposure. Historical exports remain byte-identical; inventory alone does not justify deleting or regenerating pinned historical exports.",
     "Protocol and tool-description prose are candidate duplication destinations, not executable enforcement. Moving guidance to another string does not close a mechanical claim."
   ],
-  "nextRequired": "Inspect actual typed guards and relevant existing tests; prove missing mechanical controls before deleting contract prose. Retention of conversational guidance requires actual exposure and a preregistered blinded comparison on a representative workflow, or removal under the applicable prune decision.",
+  "nextRequired": "Historical exported package role/disposition and remaining inline producer reconciliation stay open. Canonical individual text efficacy is explicitly unestablished; static compatibility is not a causal retention win.",
   "cancellationContinuation": {
     "checkedRevision": "decb4eef5",
     "command": "pnpm --filter @dnd/mcp test src/chatgpt/battle-cancellation.test.ts --pool=threads --maxWorkers=1",
@@ -735,7 +789,8 @@
     "proseDeletion": "Repeated cancellation availability/selection-id/answered-action restriction only; general discovery, recovery and conversational policy retained pending qualification.",
     "prunedCandidateBytes": 7295,
     "prunedCandidateSha256": "6387e4bf1fe76f99aeb1aa283c971240aa250d99835a4abd05cca6a216f66fc8",
-    "retirementDisposition": "Deferred: restore original7518-byte Skill pending a stable product-guidance decision and valid independent evidence. Five cancellation tests remain useful scoped enforcement evidence, not independent activation qualification."
+    "retirementDisposition": "Deferred: restore original7518-byte Skill pending a stable product-guidance decision and valid independent evidence. Five cancellation tests remain useful scoped enforcement evidence, not independent activation qualification.",
+    "terminalDisposition": "Canonical optional operating body now pruned in public-product-skill-minimization.json. Original failed intermediate candidate and static source-binding refusal remain historical evidence, not the current disposition."
   },
   "publicationBindingContinuation": {
     "mechanism": "packages/mcp/src/submission-candidate-static.ts:validateLocalSkillEvaluationBinding",
@@ -743,6 +798,9 @@
     "currentBytes": 7518,
     "currentSha256": "6d1715da69335a22d3f79160195ffe14e912d58f8942c72806dcdc4ea7f5ef18",
     "action": "Restore canonical source byte-identically; preserve original forward-test-results.json and all historical exported packages. No evidence hash rewritten, acceptance check weakened, new judge/campaign launched or product feature dropped.",
-    "qualification": "Temporary working disposition. Existing static predictions do not prove empirical player-workflow benefit; final retention still unresolved. Avoid paying for static requalification of each small intermediate text edit."
-  }
+    "qualification": "Temporary working disposition. Existing static predictions do not prove empirical player-workflow benefit; final retention still unresolved. Avoid paying for static requalification of each small intermediate text edit.",
+    "terminalDisposition": "Final618-byte descriptor has a new actual independent static five-case compatibility review and exact source digest. Prior artifact remains retrievable at pinned commit; no static or installed observation is relabeled."
+  },
+  "finalCanonicalDisposition": "public-product-skill-minimization.json",
+  "sourceSpanEncoding": "UTF-8 exact inclusive source lines, including their original terminal LF. All61 prior hashes preserved unchanged."
 }

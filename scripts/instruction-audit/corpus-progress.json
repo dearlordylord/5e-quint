@@ -3,12 +3,12 @@
   "scope": "Original tracked inventory only; alias is not a second body. Additional non-Markdown sources remain in source-format-supplement.json; private local supplement is not published. New audit evidence is not recursively claimed as original treatment text.",
   "counts": {
     "common-authoritative-or-historical-reference-data": 69,
-    "pending-source-claim-reconciliation": 107,
+    "pending-source-claim-reconciliation": 106,
     "projection-removed-semantic-subclaims-open": 3,
     "projection-removed-source-pass-complete": 32,
     "root-body-alias": 1,
     "root-partial": 1,
-    "source-pass-complete": 133
+    "source-pass-complete": 134
   },
   "limits": [
     "Source-pass completion counts reviewed files, not a universal engineering guarantee. Each linked report declares actual scope and open residuals.",
@@ -1763,8 +1763,9 @@
     {
       "path": "plugins/dnd-srd-oracle/skills/dnd-srd-oracle/SKILL.md",
       "bytes": 7518,
-      "status": "pending-source-claim-reconciliation",
-      "receipt": "public-product-skill-reconciliation.json"
+      "status": "source-pass-complete",
+      "receipt": "public-product-skill-reconciliation.json",
+      "reconciliationState": "Optional operating body removed; required618-byte product descriptor has exact-bound independent static compatibility evidence. Individual efficacy unestablished, historical exports and other inline producers remain separate."
     },
     {
       "path": "prd/01_UNIT_PROFILE_PARITY_MBT.md",

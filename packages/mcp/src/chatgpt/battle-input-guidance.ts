@@ -23,6 +23,7 @@ import {
   requestedDiceValue,
   diceGroupsValue,
 } from "./battle-dice-input-schema.ts";
+import { requestedSavingThrowValue } from "./battle-saving-throw-input-schema.ts";
 import { battleAreaInputInstructions } from "./battle-area-input-instructions.ts";
 import { d20RollModifierInstructions } from "./d20-roll-modifier-input-instructions.ts";
 import { savingThrowInputInstructions } from "./saving-throw-input-instructions.ts";
@@ -56,55 +57,7 @@ function requestedValue(
       hole.allocatedDamageDice,
       definitions,
     );
-  if (
-    hole.kind !== "savingThrowOutcome" ||
-    !("areaInput" in hole) ||
-    hole.areaInput === undefined
-  )
-    return schema;
-  const areaRequest = hole.areaInput;
-  const areaKind = areaRequest.kind;
-  const values = alternatives(schema, definitions).filter(
-    (branch) =>
-      schemaObject(branch.properties) && schemaObject(branch.properties.area),
-  );
-  const narrowed = values.map((branch) => {
-    const properties = record(branch.properties);
-    const areas = alternatives(record(properties.area), definitions).filter(
-      (area) =>
-        areaKind === "areaMembership"
-          ? !schemaObject(record(area.properties).kind) &&
-            !("stagedConditionAutomaticSuccessFacts" in record(area.properties))
-          : areaKind === "stagedConditionAreaMembership"
-            ? !schemaObject(record(area.properties).kind)
-            : hasKind(area, areaKind, definitions),
-    );
-    if (areas.length === 0)
-      throw new Error(
-        "The canonical fill must contain its requested area kind.",
-      );
-    const originAnchorId =
-      "originAnchorId" in areaRequest ? areaRequest.originAnchorId : undefined;
-    const requestedAreas =
-      originAnchorId === undefined
-        ? areas
-        : areas.map((area) => ({
-            ...area,
-            properties: {
-              ...record(area.properties),
-              originAnchorId: { const: originAnchorId },
-            },
-          }));
-    return {
-      ...branch,
-      properties: { ...properties, area: { anyOf: requestedAreas } },
-    };
-  });
-  if (narrowed.length === 0)
-    throw new Error(
-      "The canonical save fill must contain the requested area value.",
-    );
-  return { anyOf: narrowed };
+  return requestedSavingThrowValue(schema, hole, definitions);
 }
 
 function allocatedDamageDiceValue(

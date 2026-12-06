@@ -696,8 +696,8 @@ No global optional-parameter prohibition or new enforcement is claimed. Both
 frozen A cohorts never directly opened this body; C wins at bundle level only.
 
 Current inventory totals supersede dated checkpoints above:398 files (346
-original plus52 supplementary),5,330 overlapping source groups,40 scoped
-engineering obligations,133 completed authored source passes and107 pending.
+original plus52 supplementary),5,330 overlapping source groups,41 scoped
+engineering obligations,134 completed authored source passes and106 pending.
 Thirty-two removed projections have completed source passes; three retain semantic
 subclaims. Full retained-text qualification, final paired check cost, reviewer
 convergence and task-wide qualification remain open.
@@ -1037,3 +1037,31 @@ conversion to format1, all-save readiness and complete encoding/disk qualificati
 remain open; the historical4→5 fixture cannot close them. This retires duplicate
 text, not the accepted feature or its independent obligations. No new converter,
 fixture, gate or runtime check is introduced by this source pass.
+
+[Canonical product Skill minimization](public-product-skill-minimization.json)
+removes6,900bytes of optional operating/conversation policy. The618-byte descriptor
+retains discovery metadata and one workflow-router sentence because the existing
+marketplace/package advertises a Skill. It is a product-compatibility exception
+to literal zero Skill files, not a causal retention win. A fresh independent
+static review predicted the five current activation cases before parent label
+comparison; all five matched. Actual model activation/tool execution remained
+zero. Individual text efficacy is unestablished; no third empirical cohort ran.
+
+One concrete mechanic moved from that Skill into the advertised fill schema:
+explicit singleTarget/targetList saves now reject area fields already rejected by
+the runtime. The real old-schema test failed before repair;35final affected
+schema/publication tests pass. Existing source-bound publication validation is
+preserved with genuinely fresh evidence of the exact new descriptor, not a
+rewritten old attestation. Two historical exported packages remain unchanged and
+separately open. Other inline producers and whole-family semantic correctness
+remain unqualified.
+
+The public `check:plugin-submission-fast` gate is **not passing**: it reported
+8,139issues (139open schema nodes,7,983unreviewed high-risk paths,16stale scope
+decisions and one disclosure binding). The [constant-relocation witness](format-constant-disclosure-binding-repair.json)
+repairs only that disclosure binding after reconstructing the prior repository
+bytes exactly; the other three rate/window owners are unchanged. Its five
+existing policy tests pass. The remaining8,138surface findings stay open;
+their baseline attribution is not established, and unrelated review hashes
+were not renewed. Focused compatibility tests do not establish publication
+readiness or final audit completion.
