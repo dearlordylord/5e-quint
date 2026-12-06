@@ -306,8 +306,34 @@
           "obligationIds": ["11"],
           "disposition": "Reuse existing digest mechanism. Both real public/manual CLIs reject corrupted receipts and reproduce the baseline Markdown; ordinary checks do not materialize it.",
           "qualificationLimit": "Finite fidelity contract only; not proof of coverage, execution, ownership or human-reviewed evidence."
+        },
+        {
+          "sourceLines": [261, 503],
+          "classification": "irreducible-judgment",
+          "concept": "Suggested scenario implementation recipes and next-action advice",
+          "disposition": "Remove 530 suggestedScenario and1364 nextAction copies from this inventory producer/JSON; remove the scenarioSuggestion function and renderer columns under both frozen C bundle decisions.",
+          "qualification": "All other structured inventory fields remain equal except explicit v4-to-v5 schema transition and two removed scope descriptions. Lane/task/owner/RAW/seed facts remain; future scenario acceptance obligations remain open at independent plan owners."
+        },
+        {
+          "sourceLines": [504, 532],
+          "classification": "restates-code",
+          "concept": "Inventory projection, typed closure classification and seed-presence definitions",
+          "owners": [
+            "scripts/sdk-raw-integration-inventory.cjs:sdkInventoryDisposition/ownerBoundaryForMiningRow/assertSeedScenarios/levelFiveClassTableSummaryRecordedClosureEvidence"
+          ],
+          "disposition": "Remove fixed explanatory Notes and introductory scope/purpose/grain duplication from renderer and JSON.",
+          "qualification": "Classification and textual seed-presence validation are existing contracts, not proof of whole SDK scenario assertions or behavior."
+        },
+        {
+          "sourceLines": [504, 532],
+          "classification": "mechanically-enforceable",
+          "concept": "Assert every RAW-facing obligation at its actual SDK owner before claiming scenario coverage",
+          "disposition": "OPEN: full scenario assertion completeness is not established by seed title/needle matching or by a report status. No acceptance contract is marked complete or cancelled.",
+          "qualification": "The original report source pass remains semantically open; removal of planning prose does not discharge this broader obligation.",
+          "closed": false
         }
-      ]
+      ],
+      "subsequentRepair": "sdk-inventory-advisory-pruning.json"
     }
   ],
   "verification": [
@@ -360,8 +386,8 @@
   ],
   "limits": [
     "All seven qualification invocations completed; expected corrupted-receipt exits are negative controls, not failed production qualification.",
-    "Original Markdown snapshots are removed; JSON owners remain byte-identical and retain the historical coverage/planning data. No underlying RAW coverage, scenario execution or completeness claim is newly accepted.",
-    "Historical review metadata, out-of-scope reasons, scenario-group planning, manual closure cells and explanatory renderer sentences are not universally enforced by a render hash. Both source passes remain semantically open.",
+    "At the initial projection-removal checkpoint JSON owners were byte-identical. Subsequent canonical RAW closure and SDK advisory migrations are recorded in their linked repairs; no underlying game behavior or scenario completion is newly accepted.",
+    "RAW report source reconciliation is complete at its declared historical-data scope. SDK report semantics remain open: scenario assertion completeness and independent acceptance contracts are not proved by renderer hashes.",
     "Existing generated-markdown snapshot implementation and self-tests are reused; no new mandatory CI stage. Additional hash-comparison cost is not separately benchmarked; final end-to-end cost qualification remains open.",
     "Frozen A/B/C results and text manifests remain unchanged; this is reproducible-output cleanup, not a per-document causal benefit measurement."
   ],

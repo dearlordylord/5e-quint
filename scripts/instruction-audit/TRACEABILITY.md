@@ -873,3 +873,6 @@ and whole runtime support remain unqualified at their existing owners.
 Historical RAW report: [complete source reconciliation](raw-coverage-narrative-reconciliation.json).
 1,725 duplicate workflow reasons become canonical closure tags; existing requirement
 backlinks remain. Historical review attestations are data, not proof of sound review.
+
+SDK inventory planning advice: [scoped pruning](sdk-inventory-advisory-pruning.json).
+Structured task/lane/owner/RAW/seed facts remain. Full assertion coverage is open.

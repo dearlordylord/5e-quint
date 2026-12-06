@@ -17,7 +17,7 @@ These small, near-ceiling samples do not establish universal equivalence.
 
 [Current migration table](MIGRATIONS.csv) lists 346 original paths and 52
 supplementary formats/inline sources with file sizes and statuses, followed by
-4,725 recorded source dispositions and their receipt links. These are overlapping
+4,728 recorded source dispositions and their receipt links. These are overlapping
 source groups, not unique rules or proof of whole-corpus completion.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
@@ -505,3 +505,8 @@ The [historical RAW report reconciliation](raw-coverage-narrative-reconciliation
 removes 1,725 repeated workflow reasons from canonical annotations and their
 projection. Finite closure tags and reciprocal requirement joins remain; historical
 review verdicts are preserved as records, without a new claim of review quality.
+
+[SDK inventory advisory pruning](sdk-inventory-advisory-pruning.json) removes
+1,364 next-action copies and530 scenario recipes while preserving task/lane/owner,
+RAW, seed, disposition and metric facts. The broader scenario-assertion contract
+remains open; this report is not counted as a completed semantic source pass.
