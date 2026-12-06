@@ -725,6 +725,63 @@
       ],
       "ordinaryGate": "Existing pnpm unit-profile-coverage:check self-tests and report comparisons under the existing milestone stage.",
       "disposition": "Reuse existing enforcement and tests; remove repeated Markdown descriptions. No new test, runtime code or mandatory stage."
+    },
+    {
+      "id": "disposition-gate-not-diagnostic-percentage",
+      "classification": "mechanically-enforceable",
+      "requirement": "A complete diagnostic readiness percentage cannot replace or override failed Unit-profile disposition blockers; disposition and directly supported runtime/profile counts remain distinct.",
+      "sources": [
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_FULL_SUPPORT.md",
+          "clause": "Disposition/diagnostic separation and independent gate rows; exact source spans in the family receipt."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_2_FULL_SUPPORT.md",
+          "clause": "Disposition/diagnostic separation and independent gate rows; exact source spans in the family receipt."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_3_FULL_SUPPORT.md",
+          "clause": "Disposition/diagnostic separation and independent gate rows; exact source spans in the family receipt."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_4_FULL_SUPPORT.md",
+          "clause": "Disposition/diagnostic separation and independent gate rows; exact source spans in the family receipt."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_5_FULL_SUPPORT.md",
+          "clause": "Disposition/diagnostic separation and independent gate rows; exact source spans in the family receipt."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_6_FULL_SUPPORT.md",
+          "clause": "Disposition/diagnostic separation and independent gate rows; exact source spans in the family receipt."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_7_FULL_SUPPORT.md",
+          "clause": "Disposition/diagnostic separation and independent gate rows; exact source spans in the family receipt."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_8_FULL_SUPPORT.md",
+          "clause": "Disposition/diagnostic separation and independent gate rows; exact source spans in the family receipt."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_9_FULL_SUPPORT.md",
+          "clause": "Disposition/diagnostic separation and independent gate rows; exact source spans in the family receipt."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_10_FULL_SUPPORT.md",
+          "clause": "Disposition/diagnostic separation and independent gate rows; exact source spans in the family receipt."
+        }
+      ],
+      "scope": "The existing shared disposition-report builder and renderer for ten configured scopes; no whole-SDK support claim.",
+      "mechanism": [
+        "scripts/level1-full-support-report.cjs:buildStrictFullSupport named blocker conjunction",
+        "scripts/unit-profile-coverage-self-test.cjs:diagnostic-complete report remains blocked; existing 0/1 runtime support fixture"
+      ],
+      "negativeControls": [
+        "strict-report-family-reconciliation.json:negativeControl"
+      ],
+      "ordinaryGate": "Existing pnpm unit-profile-coverage:check self-test and report checks; no new mandatory stage.",
+      "disposition": "Remove redundant/stale renderer prose and keep computed scope data. Add one fixture subcase after proving the exact percentage substitution survived the old self-test."
     }
   ],
   "stillRequired": [

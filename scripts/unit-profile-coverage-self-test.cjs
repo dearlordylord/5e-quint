@@ -677,6 +677,20 @@ function assertLevelNineFinalSupportBlocksUnsupportedAndMissingRows() {
       `Self-test failed: expected strict final-support blockers to block level-1-9 claim, got ${JSON.stringify(report.dispositionGate)}`,
     );
   }
+  const diagnosticCompleteReport = buildLevel19FullSupport(matrix, {
+    rows: inventory.rows.map((row) => ({
+      ...row,
+      finalDisposition: "non-runtime",
+    })),
+  });
+  if (
+    diagnosticCompleteReport.metrics.productReadiness.percent !== "100%" ||
+    diagnosticCompleteReport.dispositionGate.status !== "blocked"
+  ) {
+    fail(
+      "Self-test failed: 100% diagnostic readiness must not override disposition blockers.",
+    );
+  }
 }
 
 function assertLevelEightSpellLevelFourCarryForwardValidation() {
@@ -1611,9 +1625,7 @@ function assertNoMatrixRowsPreserveInventoryAccounting(root) {
   });
   if (
     !rendered.includes("Unit-profile disposition gate:") ||
-    !rendered.includes(
-      "A passing disposition gate does not assert that every row executes through the default SDK",
-    ) ||
+    !rendered.includes("| Unit-profile disposition | [Production admission]") ||
     !rendered.includes(
       "../../packages/character-creation-runtime/src/support-gates.ts",
     ) ||

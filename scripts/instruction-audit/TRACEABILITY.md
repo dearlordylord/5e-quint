@@ -353,3 +353,12 @@ existing assertion; the source was restored exactly. The duplicate proposed
 test was removed. No runtime algorithm, new test or mandatory stage was added.
 Recorded metadata and manual backlog notes remain data, not proof of complete
 gameplay support or earned additional agent guidance.
+
+[Ten disposition-report source passes](strict-report-family-reconciliation.json)
+reuse the shared strict builder. Redundant renderer guidance and a stale
+level-specific explanation are removed; actual bands and the report contract
+are rendered as data. All canonical structured-owner bytes remain unchanged.
+A diagnostic-percentage substitution passed the old self-test. The new fixture
+subcase proves that even 100% diagnostic readiness cannot override blockers,
+and rejects the same mutation. Existing passing-disposition/zero-runtime-support
+coverage remains. Only the ten rendered report digests change.

@@ -49,80 +49,60 @@ const srdAuthoredCharacterCreationOptionGroups = [
 const level1Scope = {
   title: "Character Level 1",
   outputTitle: "Character Level 1 Unit Profile Disposition",
-  description:
-    "This strict view tracks SRD character-level-1, cantrip, and spell-level-1 pressure separately from the broader product readiness closure metric. Character level and spell level are separate axes.",
   levelBands: strictLevelBands,
   maxCharacterLevel: 1,
 };
 const level12Scope = {
   title: "Character Levels 1-2",
   outputTitle: "Character Levels 1-2 Unit Profile Disposition",
-  description:
-    "This strict view tracks SRD character-level-1 plus character-level-2 pressure, cantrips, and spell-level-1 pressure separately from the broader product readiness closure metric. It deliberately excludes spell-level-2 pressure, which first enters the character-level-3 frontier for full casters.",
   levelBands: strictLevel12Bands,
   maxCharacterLevel: 2,
 };
 const level13Scope = {
   title: "Character Levels 1-3",
   outputTitle: "Character Levels 1-3 Unit Profile Disposition",
-  description:
-    "This strict view tracks SRD character-level-1 through character-level-3 pressure, cantrips, and spell-level-1 plus spell-level-2 pressure separately from the broader product readiness closure metric. It deliberately excludes spell-level-3 pressure, which belongs to the character-level-5 frontier for full casters.",
   levelBands: strictLevel13Bands,
   maxCharacterLevel: 3,
 };
 const level14Scope = {
   title: "Character Levels 1-4",
   outputTitle: "Character Levels 1-4 Unit Profile Disposition",
-  description:
-    "This strict view tracks SRD character-level-1 through character-level-4 pressure, cantrips, and spell-level-1 plus spell-level-2 pressure separately from the broader product readiness closure metric. It adds level-4 class-feature pressure while deliberately excluding spell-level-3 pressure, which belongs to the character-level-5 frontier for full casters.",
   levelBands: strictLevel14Bands,
   maxCharacterLevel: 4,
 };
 const level15Scope = {
   title: "Character Levels 1-5",
   outputTitle: "Character Levels 1-5 Unit Profile Disposition",
-  description:
-    "This strict view tracks SRD character-level-1 through character-level-5 pressure, cantrips, and spell-level-1 through spell-level-3 pressure separately from the broader product readiness closure metric. Spell-level-3 pressure enters at character level 5 for full casters and Warlock Pact Magic.",
   levelBands: strictLevel15Bands,
   maxCharacterLevel: 5,
 };
 const level16Scope = {
   title: "Character Levels 1-6",
   outputTitle: "Character Levels 1-6 Unit Profile Disposition",
-  description:
-    "This strict view tracks SRD character-level-1 through character-level-6 pressure, cantrips, and spell-level-1 through spell-level-3 pressure separately from the broader product readiness closure metric. Spell-level-4 pressure first enters the character-level-7 frontier for full casters and Warlock Pact Magic.",
   levelBands: strictLevel16Bands,
   maxCharacterLevel: 6,
 };
 const level17Scope = {
   title: "Character Levels 1-7",
   outputTitle: "Character Levels 1-7 Unit Profile Disposition",
-  description:
-    "This strict view tracks SRD character-level-1 through character-level-7 pressure, cantrips, and spell-level-1 through spell-level-4 pressure separately from the broader product readiness closure metric. Spell-level-4 pressure enters at character level 7 for full casters and Warlock Pact Magic.",
   levelBands: strictLevel17Bands,
   maxCharacterLevel: 7,
 };
 const level18Scope = {
   title: "Character Levels 1-8",
   outputTitle: "Character Levels 1-8 Unit Profile Disposition",
-  description:
-    "This strict view tracks SRD character-level-1 through character-level-8 pressure, cantrips, and spell-level-1 through spell-level-4 pressure separately from the broader product readiness closure metric. Spell-level-5 pressure first enters the character-level-9 frontier for full casters and Warlock Pact Magic.",
   levelBands: strictLevel18Bands,
   maxCharacterLevel: 8,
 };
 const level19Scope = {
   title: "Character Levels 1-9",
   outputTitle: "Character Levels 1-9 Unit Profile Disposition",
-  description:
-    "This strict view tracks SRD character-level-1 through character-level-9 pressure, cantrips, spell-level-1 through spell-level-5 pressure, and Paladin/Ranger spell-level-3 reachability separately from the broader product readiness closure metric. Spell-level-5 pressure enters at character level 9 for full casters and Warlock Pact Magic.",
   levelBands: strictLevel19Bands,
   maxCharacterLevel: 9,
 };
 const level110Scope = {
   title: "Character Levels 1-10",
   outputTitle: "Character Levels 1-10 Unit Profile Disposition",
-  description:
-    "This strict view tracks SRD character-level-1 through character-level-10 pressure, cantrips, spell-level-1 through spell-level-5 pressure, and Paladin/Ranger spell-level-3 reachability separately from the broader product readiness closure metric. Character level 10 carries spell-level-5 pressure forward and deliberately excludes spell-level-6 pressure, which first enters the character-level-11 frontier.",
   levelBands: strictLevel110Bands,
   maxCharacterLevel: 10,
 };
@@ -1859,18 +1839,6 @@ function blockingIssue(count, description) {
   return count === 0 ? "_none_" : `${count} ${description}`;
 }
 
-function strictFinalSupportLabel(scope) {
-  return scope.maxCharacterLevel >= 10
-    ? "Strict level-9/10 final support"
-    : "Strict level-9 final support";
-}
-
-function strictFinalSupportDescription(scope) {
-  return scope.maxCharacterLevel >= 10
-    ? "level-9, level-10, and spell-level-5 rows"
-    : "level-9 and spell-level-5 rows";
-}
-
 function renderFullSupportGateRows(report) {
   const strictTargetOpenCount =
     report.metrics.strictTargetClosure.denominator -
@@ -1886,7 +1854,7 @@ function renderFullSupportGateRows(report) {
     `| Strict runtime/profile closure | ${gateStatus(report.metrics.strictTargetClosure)} | ${renderMetric(report.metrics.strictTargetClosure)} | ${blockingIssue(strictTargetOpenCount, "strict denominator row(s) still open")} |`,
     `| Selected identity readiness | ${gateStatus(report.selectedIdentityReadiness.metrics)} | ${renderMetric(report.selectedIdentityReadiness.metrics)} | ${blockingIssue(selectedIdentityBlockerCount, "selected-identity blocker row(s)")} |`,
     `| SRD authored product readiness | ${authoredReadinessBlockerCount === 0 ? "pass" : "blocked"} | ${renderMetric(report.srdAuthoredProductReadiness.metrics)} | ${blockingIssue(authoredReadinessBlockerCount, "unresolved authored readiness row(s)")} |`,
-    `| ${strictFinalSupportLabel(report.scope)} | ${strictFinalSupportBlockerCount === 0 ? "pass" : "blocked"} | ${renderMetric(report.metrics.strictFinalSupport ?? { numerator: 0, denominator: 0, percent: "n/a" })} | ${blockingIssue(strictFinalSupportBlockerCount, "forbidden final-support disposition row(s)")} |`,
+    `| Strict final support | ${strictFinalSupportBlockerCount === 0 ? "pass" : "blocked"} | ${renderMetric(report.metrics.strictFinalSupport ?? { numerator: 0, denominator: 0, percent: "n/a" })} | ${blockingIssue(strictFinalSupportBlockerCount, "forbidden final-support disposition row(s)")} |`,
   ];
 }
 
@@ -1897,10 +1865,6 @@ function renderSelectedIdentityBlockerRows(rows) {
         (row) =>
           `| \`${row.unitId}\` | ${row.status} | ${row.claimTag} | ${row.selectedIdentityStatus} | ${md(row.reason)} |`,
       );
-}
-
-function renderDispositionDiagnosticSeparation(report) {
-  return `The unit-profile disposition gate uses strict target closure, selected identity readiness, SRD-authored product readiness, and strict final-support blockers. Diagnostic product readiness is a source-row accounting view, so it can report ${renderMetric(report.metrics.productReadiness)} while the disposition gate reports **${report.dispositionGate.status}** only when ${strictFinalSupportDescription(report.scope)} have no unsupported, catalog-only, missing-authored, future-owner, or audit-only closure.`;
 }
 
 function renderStrictFinalSupportBlockerRows(rows) {
@@ -1924,16 +1888,18 @@ function renderStrictFullSupport(report, scope) {
     "",
     "Generated by `scripts/unit-profile-coverage-check.cjs` from `plans/unit-profile-coverage/unit-matrix.json` and `plans/unit-profile-coverage/srd-unit-inventory.json`.",
     "",
-    scope.description,
-    "",
     "## Disposition Summary",
+    "",
+    "| Report contract | Source |",
+    "| --- | --- |",
+    "| Unit-profile disposition | [Production admission](../../packages/character-creation-runtime/src/support-gates.ts) |",
     "",
     `Unit-profile disposition gate: **${report.dispositionGate.status}**.`,
     "",
     `Blockers: strict=${report.dispositionGate.strictTargetOpenCount}, selected-identity=${report.dispositionGate.selectedIdentityBlockerCount}, SRD-authored-readiness=${report.dispositionGate.authoredReadinessBlockerCount}.`,
     report.dispositionGate.strictFinalSupportBlockerCount === undefined
       ? ""
-      : `${strictFinalSupportLabel(scope)} blockers: ${report.dispositionGate.strictFinalSupportBlockerCount}.`,
+      : `Strict final support blockers: ${report.dispositionGate.strictFinalSupportBlockerCount}.`,
     "",
     "## Metrics",
     "",
@@ -1943,27 +1909,19 @@ function renderStrictFullSupport(report, scope) {
     `| Strict target closure | ${renderMetric(report.metrics.strictTargetClosure)} |`,
     `| Selected identity readiness | ${renderMetric(report.selectedIdentityReadiness.metrics)} |`,
     `| Diagnostic product readiness | ${renderMetric(report.metrics.productReadiness)} |`,
-    `| ${strictFinalSupportLabel(scope)} | ${renderMetric(report.metrics.strictFinalSupport ?? { numerator: 0, denominator: 0, percent: "n/a" })} |`,
+    `| Strict final support | ${renderMetric(report.metrics.strictFinalSupport ?? { numerator: 0, denominator: 0, percent: "n/a" })} |`,
     `| SRD authored product readiness | ${renderMetric(report.srdAuthoredProductReadiness.metrics)} |`,
     `| Rules-kernel profile join | ${renderMetric(report.metrics.rulesKernelProfileJoin)} |`,
     `| Rules-kernel covered profile join | ${renderMetric(report.metrics.rulesKernelCoveredProfileJoin)} |`,
     `| Supported Unit rules-kernel chain | ${renderMetric(report.metrics.rulesKernelSupportedUnitCoverage)} |`,
     "",
-    "This report records source and Unit-profile dispositions. A passing disposition gate does not assert that every row executes through the default SDK; use the runtime/profile metric and direct SDK witnesses for that claim. Default Character Creation level limits are defined by [the production support gates](../../packages/character-creation-runtime/src/support-gates.ts).",
-    "",
-    renderDispositionDiagnosticSeparation(report),
-    "",
     "### Diagnostic Product Readiness Accounting",
-    "",
-    "Diagnostic product readiness keeps lower-layer planning pressure visible. Rows in statuses other than `accepted` or `accepted-no-battle-effect` stay visible here, but they do not block the unit-profile disposition gate unless they also appear in SRD-authored readiness blockers. If a diagnostic status should become a blocker, promote that rule into the checker gate with self-test coverage instead of inferring it from this percentage.",
     "",
     "| Status | Rows |",
     "| --- | ---: |",
     ...renderProductReadinessStatusRows(report.metrics.productReadiness),
     "",
     "### Selected Identity Replay Accounting",
-    "",
-    "This is the selected-identity gate layer for the strict denominator. `witness-present` means a concrete selected Unit identity reaches a selected identity replay owner; `not-applicable` is an explicit whole-claim non-applicable disposition; `not-required` is outside this gate denominator rather than a green row. `missing-witness-deferred-not-applicable` means the claim still lacks a replay witness for its supported runtime portion while the deferred closed portion is explicitly outside selected-identity replay.",
     "",
     "| Selected identity status | Rows |",
     "| --- | ---: |",
@@ -1985,11 +1943,7 @@ function renderStrictFullSupport(report, scope) {
     "| --- | --- | ---: | --- |",
     ...renderFullSupportGateRows(report),
     "",
-    "These gate rows govern the Unit-profile disposition only. A 100% result in one layer does not satisfy another layer, failed gates are not combined into a weighted completion percentage, and diagnostic product-readiness rows are intentionally absent unless they enter the SRD-authored blocker set.",
-    "",
-    `### ${strictFinalSupportLabel(scope)} Blockers`,
-    "",
-    `These rows are forbidden as final ${scope.title.toLowerCase()} support for ${strictFinalSupportDescription(scope)}. They may remain only while implementation tasks are in progress.`,
+    "### Strict Final Support Blockers",
     "",
     "| Unit | Blocker kind | Reasons | Level bands | Source rows |",
     "| --- | --- | --- | --- | --- |",
@@ -1998,8 +1952,6 @@ function renderStrictFullSupport(report, scope) {
     ),
     "",
     "## SRD-Authored Product Readiness",
-    "",
-    "This gate checks authored records and retained Unit references that must resolve before finalized characters can honestly be called product-ready. It is intentionally propagated across level reports so higher-level and future PHB+ readiness inherit the same admission discipline.",
     "",
     "| Group | Status | Ready | Meaning |",
     "| --- | --- | ---: | --- |",
@@ -2030,8 +1982,9 @@ function renderStrictFullSupport(report, scope) {
     "",
     "## Scope",
     "",
-    "| Scope fact | Count |",
+    "| Scope fact | Value |",
     "| --- | ---: |",
+    `| Included bands | ${report.scope.levelBands.map((band) => `\`${band}\``).join(", ")} |`,
     `| Candidate Unit ids before exclusions | ${report.summary.candidateUnitIdsBeforeExclusions} |`,
     `| Companion-worktree exclusions | ${report.outsideDenominator.companionWorktree.length} |`,
     `| SRD pressure with no Unit matrix row | ${report.outsideDenominator.noMatrixSrdPressure.length} |`,
@@ -2060,8 +2013,6 @@ function renderStrictFullSupport(report, scope) {
         )),
     "",
     "## Rules-Kernel Join",
-    "",
-    "`plans/unit-profile-coverage/` owns this strict authored-content view. `plans/rules-kernel-coverage/profile-obligations.jsonl` owns the reducer-semantic join for supported profiles.",
     "",
     "| Unit | Status | Profiles Needing Attention | Follow-up tasks |",
     "| --- | --- | --- | --- |",

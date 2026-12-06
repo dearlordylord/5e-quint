@@ -19,7 +19,7 @@ These small, near-ceiling samples do not establish universal equivalence.
 and status, followed by recorded source dispositions and their receipt links.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
-There are twenty-four scoped obligations, a complete creation-diagram source pass,
+There are twenty-five scoped obligations, a complete creation-diagram source pass,
 a complete rule-README source pass, an obsolete 116 KB refactor-map source pass,
 and 32 generated reports replaced with exact
 render receipts. The root index records 96 judgment clauses removed and four
@@ -29,8 +29,8 @@ reconciliation and both bundle retention decisions; live-provider effectiveness
 was not measured. A large byte reduction is not whole-corpus claim completion.
 
 [Corpus progress](corpus-progress.json) counts forty-eight completed authored source
-passes, one partial root, 32 removed projections (14 mining source passes complete,
-18 still semantically open),
+passes, one partial root, 32 removed projections (14 mining and 10 disposition source passes complete,
+8 still semantically open),
 69 preserved reference-data bodies and **195 authored files still pending**.
 [Two level-3 prechecks](l3-prechecks-reconciliation.json) replace stale report and
 profile-join snapshots with structured owners. Their shared band function now has
@@ -156,3 +156,12 @@ existing assertion; the source was restored exactly. The duplicate proposed
 test was removed. No runtime algorithm, new test or mandatory stage was added.
 Recorded metadata and manual backlog notes remain data, not proof of complete
 gameplay support or earned additional agent guidance.
+
+[Ten disposition-report source passes](strict-report-family-reconciliation.json)
+reuse the shared strict builder. Redundant renderer guidance and a stale
+level-specific explanation are removed; actual bands and the report contract
+are rendered as data. All canonical structured-owner bytes remain unchanged.
+A diagnostic-percentage substitution passed the old self-test. The new fixture
+subcase proves that even 100% diagnostic readiness cannot override blockers,
+and rejects the same mutation. Existing passing-disposition/zero-runtime-support
+coverage remains. Only the ten rendered report digests change.

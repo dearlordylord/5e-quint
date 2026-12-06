@@ -106,3 +106,11 @@ adds no test or CI stage. Three temporary negative controls each failed an
 existing assertion; the production file and test module were restored exactly.
 Their child durations are diagnostic receipts, not a paired performance result.
 The migration-table renderer change runs only when regenerating audit evidence.
+
+The disposition family adds one in-memory fixture subcase to the existing
+profile-checker self-test, after the exact faulty percentage substitution
+survived the old test. No new CI stage is added. Ten report outputs shrink
+892,772 → 865,555 UTF-8 bytes; these are artifact sizes, not runtime or context
+savings. Final label-only edits reuse the successful source/metadata check and
+a direct drive of all ten public renderer exports instead of repeating the
+unaffected inventory scan. No paired whole-check timing claim is made.
