@@ -627,3 +627,13 @@ against the committed reviewed manifest. The reminder and guide receipts now
 include this separate exact-head qualification. Its261,699ms integration time
 is unpaired, not a cost comparison. The original local timeout/137 remains
 failed. Other workflow lanes and final task-wide qualification are separate.
+
+The [level-five/six MCP vertical reconciliation](l5-l6-mcp-vertical-reconciliation.json)
+retires two dated decision plans (19,102 bytes;22 source groups). Their creation,
+durable sheet and battle handoff steps already have executable MCP helpers and
+real client/server tests. The receipt names the exact helpers and limits: sheet
+Expertise is separate from the inherited battle act; snapshot checks do not
+prove all internal effects or independent MBT properties. Historical alternative
+selection and task-status advice are retired, without cancelling feature work.
+No runtime, Unit, Surface or acceptance gate changes. Existing tests were
+inspected, not rerun as fresh qualification for a Markdown-only deletion.
