@@ -1073,3 +1073,10 @@ six residual review/context-cost requirements remain, including the partially
 enforced conditional-assignment rule. The source receipt already declared this
 unfinished difference from tested C; obligation rows now agree with the actual
 file. Classification completion must not be read as full prose retirement.
+
+The [distribution ledger](distribution-reconciliation.json) locates all 24 source
+groups. Version grammar, matching manifests, clean checkout, verified tarball
+identity, retry receipts and registry admission stay in `scripts/distribution/release.mjs`
+and its existing tests; packaging and import topology stay in `build.mjs` and
+`check.mjs`. External shared-platform activity and publication interpretation
+remain explicit residuals. No new release behavior, stage or consumer promise.
