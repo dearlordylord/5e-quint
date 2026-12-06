@@ -21,7 +21,7 @@ supplementary formats/inline sources with file sizes and statuses, followed by
 source groups, not unique rules or proof of whole-corpus completion.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
-There are forty-one scoped obligations, a complete creation-diagram source pass,
+There are forty-two scoped obligations, a complete creation-diagram source pass,
 a complete rule-README source pass, an obsolete 116 KB refactor-map source pass,
 and 35 generated reports replaced with exact
 render receipts. The root index records 96 judgment clauses removed and four
@@ -717,3 +717,11 @@ The [distribution source ledger](distribution-reconciliation.json) replaces rele
 implementation narration with the existing publisher, fake-host controls and
 consumer-check owners. Shared-platform exclusion and non-atomic registry reporting
 remain concise external contracts; no publication or new gate was run.
+
+The [tool-context accounting repair](tool-context-complete-result-repair.json)
+reproduces a62-byte undercount in the existing captured-result CLI. It now counts
+valid pagination, metadata and parser-stripped tool extensions alongside tools.
+A second real control reproduces169instead of207bytes for an advertised
+securitySchemes field. One ordinary MCP fixture checks
+the actual CLI, UTF-8 bytes and schema deltas. Mandatory capture/report invocation
+remains unresolved; the residual review instruction is not claimed migrated.

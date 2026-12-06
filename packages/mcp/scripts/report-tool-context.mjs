@@ -22,13 +22,12 @@ function definitionCount(value) {
 }
 
 async function captureReport(path) {
-  const parsed = ListToolsResultSchema.safeParse(
-    JSON.parse(await readFile(path, "utf8")),
-  );
+  const capture = JSON.parse(await readFile(path, "utf8"));
+  const parsed = ListToolsResultSchema.safeParse(capture);
   if (!parsed.success) return undefined;
   const names = new Set(parsed.data.tools.map((tool) => tool.name));
   if (names.size !== parsed.data.tools.length) return undefined;
-  const tools = parsed.data.tools
+  const tools = capture.tools
     .map((tool) => ({
       name: tool.name,
       totalBytes: bytes(tool),
@@ -44,7 +43,7 @@ async function captureReport(path) {
     );
   return {
     toolCount: tools.length,
-    totalBytes: bytes({ tools: parsed.data.tools }),
+    totalBytes: bytes(capture),
     definitionCount: tools.reduce((sum, tool) => sum + tool.definitionCount, 0),
     tools,
   };

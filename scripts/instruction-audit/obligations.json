@@ -436,7 +436,7 @@
       "sources": [
         {
           "path": "CLAUDE.md",
-          "clause": "Production execution must dispatch on parsed Surface shape, typed procedure facts, and runtime state—not names, ids, slugs, or provenance sections."
+          "clause": "Production execution must dispatch on parsed Surface shape, typed procedure facts, and runtime state\u2014not names, ids, slugs, or provenance sections."
         }
       ],
       "scope": "Existing package-source scanner, discovered authored literal lexicon, defined AST/pattern roles, explicit test/artifact exclusions, eight whole-file allowlisted files and exact reviewed collision certificate. It includes SRD identities. Not universal semantic data-flow enforcement.",
@@ -853,7 +853,7 @@
       "sources": [
         {
           "path": "plans/unit-profile-coverage/L3MMETA-06_QUICKENED_REMAINING_ACTION_SPELLS_SURVEY.md",
-          "clause": "Small evidence note, original lines 45–49."
+          "clause": "Small evidence note, original lines 45\u201349."
         }
       ],
       "scope": "Two missing assertions in the existing three-run rule-core example module; no claim of whole-model completeness.",
@@ -864,7 +864,7 @@
         "glyph-quickened-research-reconciliation.json:verification/quint/controls"
       ],
       "ordinaryGate": "Existing qnt-proof-harness.ts runProofModule discovery and TypeScript backend, shared-algebras proof tests/CI proof lane. No new stage or run.",
-      "disposition": "Add direct support and selected-option assertions before removing the research note. Same single predicate true→false defect passes old examples (3 passing) and fails augmented examples (QNT508); intact examples pass all 3.",
+      "disposition": "Add direct support and selected-option assertions before removing the research note. Same single predicate true\u2192false defect passes old examples (3 passing) and fails augmented examples (QNT508); intact examples pass all 3.",
       "limits": [
         "Initial no-match attempt excluded; explicit run-name match required.",
         "Runtime/model predicates unchanged. Existing proof lane covers this module; no fresh full proof suite or MBT result claimed."
@@ -1184,13 +1184,35 @@
       "ordinaryGate": "Existing MCP production tests/coverage; extend one existing schema test, no new stage/dependency/exception.",
       "disposition": "Delete optional operating body after narrow schema repair and existing tests; required product descriptor remains618bytes.",
       "parentResidual": "All-family semantic client correctness and individual descriptor effectiveness are unestablished; static review only closes local compatibility."
+    },
+    {
+      "id": "complete-tool-context-result-bytes",
+      "classification": "mechanically-enforceable",
+      "requirement": "Count the complete validated serialized tools/list result, including pagination and metadata, in before/after reports.",
+      "sources": [
+        {
+          "path": ".claude/review-rules.md",
+          "sourceLines": [119, 121],
+          "clause": "Report before/after schema and full tools/list response bytes."
+        }
+      ],
+      "scope": "Existing offline captured-result accounting CLI only; optional invocation and JSON-RPC envelope excluded.",
+      "mechanism": [
+        "packages/mcp/scripts/report-tool-context.mjs:captureReport"
+      ],
+      "negativeControls": [
+        "tool-context-complete-result-repair.json:negativeControl"
+      ],
+      "ordinaryGate": "Existing MCP Vitest/coverage discovers scripts/report-tool-context.test.ts; no new stage.",
+      "disposition": "Repair demonstrated62-byte undercount. Keep review instruction invocation parent explicitly unresolved; do not claim full text migration.",
+      "parentResidual": "Automatic capture/baseline reporting on changed tool definitions is not enforced."
     }
   ],
   "stillRequired": [
     "Reconcile every source in the complete public and private inventory, including unchanged documents and newly upstream skills.",
     "Resolve overlapping original records to unique obligations and exactly the requested three claim categories.",
     "Verify each removed restatement and each mechanical migration at its actual scope.",
-    "Select concise judgment candidates and run a newly preregistered A/B/C experiment on the common post-enforcement code base.",
+    "Apply the two completed frozen A/B/C promotion decisions to residual text; preserve scorecards/exposure limits and identify any delivery difference from tested C. No third cohort is authorized by the original one-to-two-task contract.",
     "Produce final per-obligation dispositions, leak audit, scorecard, timing/resource report and integration qualification."
   ],
   "documentReconciliations": [

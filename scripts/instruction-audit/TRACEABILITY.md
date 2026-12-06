@@ -697,7 +697,7 @@ No global optional-parameter prohibition or new enforcement is claimed. Both
 frozen A cohorts never directly opened this body; C wins at bundle level only.
 
 Current inventory totals supersede dated checkpoints above:398 files (346
-original plus52 supplementary),5,330 overlapping source groups,41 scoped
+original plus52 supplementary),5,354 overlapping source groups,42 scoped
 engineering obligations,134 completed authored source passes and106 pending.
 Thirty-two removed projections have completed source passes; three retain semantic
 subclaims. Full retained-text qualification, final paired check cost, reviewer
@@ -1081,3 +1081,12 @@ identity, retry receipts and registry admission stay in `scripts/distribution/re
 and its existing tests; packaging and import topology stay in `build.mjs` and
 `check.mjs`. External shared-platform activity and publication interpretation
 remain explicit residuals. No new release behavior, stage or consumer promise.
+
+The [complete tool-context result repair](tool-context-complete-result-repair.json)
+moves actual byte measurement into the existing SDK-validated report CLI. The
+previous implementation omitted nextCursor and \_meta, demonstrated as181instead
+of243bytes by a valid synthetic capture. The same fixture rejects SDK normalization dropping38bytes of advertised
+securitySchemes. Measurement uses validated original JSON; the ordinary MCP
+regression now passes.
+This does not automate capture or require a baseline report on every PR; that
+parent remains retained and open. No new budget, mandatory stage or game rule.

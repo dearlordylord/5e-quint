@@ -1,0 +1,44 @@
+{
+  "candidateBefore": "d153bf150ef1096ce24e1e8e8995a2f92c2b5165",
+  "source": {
+    "path": ".claude/review-rules.md",
+    "originalLines": [119, 121],
+    "requirement": "Before/after serialized input/output schema bytes per tool and full tools/list response size."
+  },
+  "existingMechanism": "packages/mcp/scripts/report-tool-context.mjs, pnpm --filter @dnd/mcp report:tool-context CAPTURE --baseline BASE --output REPORT",
+  "gap": "The validated full tools/list result was reduced to {tools} before total-byte measurement, silently dropping nextCursor and _meta.",
+  "repair": "Validate captured JSON once with the existing SDK ListToolsResultSchema, then measure the original complete result and original tools. SDK parsing drops securitySchemes, so parsed/normalized objects are not the byte-count source. No transport, admission, policy or byte ceiling changes.",
+  "negativeControl": {
+    "command": "pnpm --filter @dnd/mcp exec vitest run scripts/report-tool-context.test.ts",
+    "nativeSession": 42627,
+    "logSha256": "771d3376e76db8c7eed211720a090629722aa2ad38e193e5747ab6f54d28257a",
+    "failed": 1,
+    "observedBytes": 181,
+    "expectedCompleteResultBytes": 243,
+    "meaning": "Actual CLI undercounted a valid result with non-ASCII continuation and metadata by62UTF-8 bytes."
+  },
+  "verification": {
+    "nativeSession": 16852,
+    "testsPassed": 1,
+    "logSha256": "ca433ae39783160f117920c38306dd0c506de810ee5f9a36bb5d3ab0a7bea477",
+    "checks": [
+      "Actual subprocess CLI current and baseline complete-result bytes",
+      "Actual per-tool schema delta27bytes and unchanged output0",
+      "UTF-8 description bytes4 for JSON string \u00e9",
+      "Focused ESLint passes changed CLI and consumer fixture",
+      "Complete raw tool bytes include actual advertised securitySchemes stripped by SDK parser"
+    ],
+    "ordinaryGate": "Existing MCP Vitest discovery/coverage runs the new fixture; no new mandatory stage or dependency.",
+    "timing": "Single focused regression/CLI observations only; no paired incremental or whole-CI benchmark."
+  },
+  "residual": "Mechanical measurement is repaired. The existing command remains an optional diagnostic; no automatic capture, mandatory baseline generation or universal per-PR report invocation is enforced. Keep that unresolved invocation requirement distinct from this scoped child. JSON-RPC envelope bytes are not measured by this tools/list-result reporter.",
+  "rawToolExtensionControl": {
+    "nativeSession": 32873,
+    "logSha256": "d480f3011a72a77497f59d4ddb8bbf74ee094ccb2d520ae49e7716f995275f20",
+    "failed": 1,
+    "observedToolBytes": 169,
+    "expectedToolBytes": 207,
+    "field": "securitySchemes:[{type:noauth}]",
+    "meaning": "SDK accepts the tool but strips its38-byte extension, causing component accounting to undercount unless original validated JSON is retained."
+  }
+}
