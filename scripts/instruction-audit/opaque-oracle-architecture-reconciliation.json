@@ -1,0 +1,273 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "files": [
+    {
+      "path": "packages/opaque-oracle/ARCHITECTURE.md",
+      "bytes": 6559,
+      "sha256": "ae1e8590468aecf9a5629e7ba3cf76e5118be32ea27f5d7fe37a1d45a9846182",
+      "lineCount": 115,
+      "sourcePassComplete": true,
+      "claims": [
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "f344e83ce6a9535873210568e82407e731f25d1a0659fd2ae258d10c6fd8563f",
+          "classification": "irreducible-judgment",
+          "concept": "# Opaque Oracle architecture",
+          "owners": [],
+          "disposition": "Delete duplicate architecture narrative under the winning C bundle; retain existing executable owners and canonical domain/policy facts.",
+          "qualification": "Existing owners/controls inspected; no new behavior or test, no fresh execution of unchanged Oracle tests, no per-document causal benefit claim."
+        },
+        {
+          "sourceLines": [3, 9],
+          "sourceSha256": "c59c635940142a276a8c0baa20a1e07f27b40d14c5977ae7f922ca9548580973",
+          "classification": "irreducible-judgment",
+          "concept": "This package implements the Cleanroom\n[`Opaque Oracle`](../../docs/cleanroom/CONTEXT.md#opaque-oracle) role: it exposes\ncalibrated observations of the main production workflow to independent Target\nSDK conformance tests without exposing source or becoming a Target runtime\ndependency. It owns the production-side observation boundary, not Target-side\ncomparison, discrepancy reporting, or a conformance verdict. RAW and calibrated\nQNT remain rules authority.",
+          "owners": ["docs/cleanroom/CONTEXT.md:Opaque Oracle"],
+          "disposition": "Delete duplicate architecture narrative under the winning C bundle; retain existing executable owners and canonical domain/policy facts.",
+          "qualification": "Existing owners/controls inspected; no new behavior or test, no fresh execution of unchanged Oracle tests, no per-document causal benefit claim."
+        },
+        {
+          "sourceLines": [11, 14],
+          "sourceSha256": "b4abea448203c13c6a261fc3af165112476244211476116b2ce5a1de78430d76",
+          "classification": "restates-code",
+          "concept": "`@dnd/opaque-oracle` owns the language-neutral Case, Trace, and Evaluation\nBatch boundary over one call-local production evaluation. It also owns one\nsource-free application distribution and its thin executable adapters. It does\nnot own a second rules engine, a durable session, or presentation state.",
+          "owners": [
+            "packages/opaque-oracle/src/oracle-batch-operation.ts",
+            "packages/opaque-oracle/src/oracle-evaluation.ts"
+          ],
+          "disposition": "Delete duplicate architecture narrative under the winning C bundle; retain existing executable owners and canonical domain/policy facts.",
+          "qualification": "Existing owners/controls inspected; no new behavior or test, no fresh execution of unchanged Oracle tests, no per-document causal benefit claim."
+        },
+        {
+          "sourceLines": [16, 16],
+          "sourceSha256": "39e5142a7ceda39cdad4fd8af0aa33b55c8786fd713cf268952f0df8fc8b9846",
+          "classification": "irreducible-judgment",
+          "concept": "## Boundary pipeline",
+          "owners": [],
+          "disposition": "Delete duplicate architecture narrative under the winning C bundle; retain existing executable owners and canonical domain/policy facts.",
+          "qualification": "Existing owners/controls inspected; no new behavior or test, no fresh execution of unchanged Oracle tests, no per-document causal benefit claim."
+        },
+        {
+          "sourceLines": [18, 18],
+          "sourceSha256": "9cf9259a5cb64d54d43a3b82345b283fec29edb7f574955674617268898371eb",
+          "classification": "irreducible-judgment",
+          "concept": "Inputs cross one explicit pipeline:",
+          "owners": [],
+          "disposition": "Delete duplicate architecture narrative under the winning C bundle; retain existing executable owners and canonical domain/policy facts.",
+          "qualification": "Existing owners/controls inspected; no new behavior or test, no fresh execution of unchanged Oracle tests, no per-document causal benefit claim."
+        },
+        {
+          "sourceLines": [20, 27],
+          "sourceSha256": "a4da349c8b797187e256282f466d3894e7be9c80cdd02c70c9ad8e9367e6ad8f",
+          "classification": "restates-code",
+          "concept": "1. the raw JSON scanner rejects duplicate member names and hostile input with\n   typed issues before parsing;\n2. the structural Document schemas admit the JSON shape and are the source for\n   the published Draft 2020-12 artifacts;\n3. semantic admission checks runtime correlations that ordinary JSON Schema\n   cannot express, including ownership and checkpoint/frontier relationships;\n4. evaluation calls the existing Character Creation, Character Sheet, and\n   Battle owners and projects their facts into the Trace.",
+          "owners": [
+            "packages/opaque-oracle/src/oracle-case-trace.ts",
+            "packages/opaque-oracle/src/oracle-case-trace.test.ts:duplicate keys and hostile input",
+            "packages/opaque-oracle/src/oracle-document.ts"
+          ],
+          "disposition": "Delete duplicate architecture narrative under the winning C bundle; retain existing executable owners and canonical domain/policy facts.",
+          "qualification": "Existing owners/controls inspected; no new behavior or test, no fresh execution of unchanged Oracle tests, no per-document causal benefit claim."
+        },
+        {
+          "sourceLines": [29, 33],
+          "sourceSha256": "d0f6599e26d19e739700afbb5217c880e112137ac93298bdfad3f7602920a4f1",
+          "classification": "restates-code",
+          "concept": "The `publication/` directory is owned by this package. Generation and sync\nchecking use the canonical Document JSON Schemas exported by\n`oracle-document.ts`; no parallel publication schema graph or validation\nregistry exists. The three committed artifacts have stable root `$id` values,\ncompact JSON encoding, and a final newline.",
+          "owners": [
+            "packages/opaque-oracle/src/oracle-publication.ts",
+            "packages/opaque-oracle/src/oracle-publication.test.ts:exact generated bytes and Ajv roots"
+          ],
+          "disposition": "Delete duplicate architecture narrative under the winning C bundle; retain existing executable owners and canonical domain/policy facts.",
+          "qualification": "Existing owners/controls inspected; no new behavior or test, no fresh execution of unchanged Oracle tests, no per-document causal benefit claim."
+        },
+        {
+          "sourceLines": [35, 38],
+          "sourceSha256": "235a40e5d6677c1b97626f04d758d8130a89b51c47fbc0b2d0f23188b700be34",
+          "classification": "irreducible-judgment",
+          "concept": "Standard Draft 2020-12 cannot observe duplicate raw JSON member names and does\nnot encode arbitrary cross-record correlations. Those are deliberately\npreparse and semantic-admission responsibilities rather than claims made by\nthe published schemas.",
+          "owners": [
+            "packages/opaque-oracle/README.md:existing schema-admission distinction",
+            "packages/opaque-oracle/src/oracle-case-trace.ts"
+          ],
+          "disposition": "Delete duplicate architecture narrative under the winning C bundle; retain existing executable owners and canonical domain/policy facts.",
+          "qualification": "Existing owners/controls inspected; no new behavior or test, no fresh execution of unchanged Oracle tests, no per-document causal benefit claim."
+        },
+        {
+          "sourceLines": [40, 40],
+          "sourceSha256": "a98a779c088eb7d7b6fbcc96bae56604afebc09c4afcf8ad025e85b02f8bb623",
+          "classification": "irreducible-judgment",
+          "concept": "## Application composition and distribution",
+          "owners": [],
+          "disposition": "Delete duplicate architecture narrative under the winning C bundle; retain existing executable owners and canonical domain/policy facts.",
+          "qualification": "Existing owners/controls inspected; no new behavior or test, no fresh execution of unchanged Oracle tests, no per-document causal benefit claim."
+        },
+        {
+          "sourceLines": [42, 50],
+          "sourceSha256": "67a6916e5c3d0ff428f3e199056469580b1babced33b318da34e61fb6e080432",
+          "classification": "restates-code",
+          "concept": "`oracle-startup-catalog.ts` derives the level-one/two workflow projection from\nthe canonical SRD Surface aggregate. `oracle-catalog-services.ts` builds the\nUnit and Stat Block lookup services from one decoded projection. The\n`OracleApplication` in `oracle-distribution.ts` is the single immutable\ncomposition value: its identity, parsed projection, and evaluator services are\ncreated together, and its operation creates all mutable evaluation state inside\neach Case call. The builder is the only source-side staging step: it writes the\nexact projection bytes, while the executable reads only its beside-executable\nassets and rebuilds services from those bytes.",
+          "owners": [
+            "packages/opaque-oracle/src/oracle-startup-catalog.ts",
+            "packages/opaque-oracle/src/oracle-catalog-services.ts",
+            "packages/opaque-oracle/src/oracle-distribution.ts"
+          ],
+          "disposition": "Delete duplicate architecture narrative under the winning C bundle; retain existing executable owners and canonical domain/policy facts.",
+          "qualification": "Existing owners/controls inspected; no new behavior or test, no fresh execution of unchanged Oracle tests, no per-document causal benefit claim."
+        },
+        {
+          "sourceLines": [52, 55],
+          "sourceSha256": "c6e24a97d958f8db1b97e564f1655c9722eb8fed72b6c9710067e1aa4718f50d",
+          "classification": "restates-code",
+          "concept": "The evaluator imports the Character Sheet and Character Battle source-free\nconstruction subpaths. Those contracts require the Stat Block catalog rebuilt\nfrom the startup projection; they do not traverse either package root's bundled\ncanonical-catalog defaults.",
+          "owners": [
+            "packages/opaque-oracle/src/oracle-evaluation.ts:source-free-construction imports"
+          ],
+          "disposition": "Delete duplicate architecture narrative under the winning C bundle; retain existing executable owners and canonical domain/policy facts.",
+          "qualification": "Existing owners/controls inspected; no new behavior or test, no fresh execution of unchanged Oracle tests, no per-document causal benefit claim."
+        },
+        {
+          "sourceLines": [57, 65],
+          "sourceSha256": "e52ce5c08ad8c313b32f8f6b56982cc7ecf0f38bfc8eb6a6caf3411155e60b29",
+          "classification": "restates-code",
+          "concept": "`scripts/build-distribution.ts` emits one flat, deterministic distribution\nroot containing the bundled `oracle.mjs`, the three canonical publication\nschemas, `oracle-startup-surface.json`, and narrow `oracle-identity.json`\nmetadata. `computeOracleDistributionId` hashes named, length-framed executable,\nschema, and projection bytes; identity metadata is excluded from that preimage.\nLoading recomputes the digest, requires the canonical schema bytes and strict\nprojection bytes, and rejects tampering before evaluation. The checker also\nrejects source files, maps, symlinks, workspace links, repository paths, and\nunresolved non-builtin imports.",
+          "owners": [
+            "packages/opaque-oracle/scripts/build-distribution.ts",
+            "packages/opaque-oracle/src/oracle-distribution.ts:computeOracleDistributionId/loadOracleApplicationFromDirectory",
+            "packages/opaque-oracle/scripts/check-distribution.ts",
+            "packages/opaque-oracle/src/oracle-distribution.test.ts"
+          ],
+          "disposition": "Delete duplicate architecture narrative under the winning C bundle; retain existing executable owners and canonical domain/policy facts.",
+          "qualification": "Existing owners/controls inspected; no new behavior or test, no fresh execution of unchanged Oracle tests, no per-document causal benefit claim."
+        },
+        {
+          "sourceLines": [67, 76],
+          "sourceSha256": "618bb2ea6bbca39911d534f50fd2993e71013703ac37e55f9f83e5bc294c705a",
+          "classification": "restates-code",
+          "concept": "`oracle-main.ts` is the one executable root and delegates process edges to\n`oracle-bootstrap.ts`. Its exhaustive commands are `identity`, persistent\nUTF-8/LF-framed `stream`, and loopback-only `serve`. Both evaluation adapters\ndelegate raw input to the shared batch operation and buffer one response before\nwriting it. Decode/domain rejection is response data; a stream evaluator defect\naborts without a partial response, while an HTTP evaluator defect produces one\natomic transport 500 and leaves the listener available for later requests.\nThe HTTP adapter owns only request framing, route/status mapping, and listener\nlifecycle. Startup loads one immutable `OracleApplication`; it does not create\na second composition, evaluator, catalog, asset, or distribution manifest.",
+          "owners": [
+            "packages/opaque-oracle/src/oracle-main.ts",
+            "packages/opaque-oracle/src/oracle-bootstrap.ts",
+            "packages/opaque-oracle/src/oracle-batch-operation.ts",
+            "packages/opaque-oracle/src/oracle-http.test.ts:atomic defect response",
+            "packages/opaque-oracle/src/oracle-stream.test.ts"
+          ],
+          "disposition": "Delete duplicate architecture narrative under the winning C bundle; retain existing executable owners and canonical domain/policy facts.",
+          "qualification": "Existing owners/controls inspected; no new behavior or test, no fresh execution of unchanged Oracle tests, no per-document causal benefit claim."
+        },
+        {
+          "sourceLines": [78, 78],
+          "sourceSha256": "56824f2f4d5dfa31db0effd93260a7b5e4d68912d649df7c9f9d508ac36c2f26",
+          "classification": "irreducible-judgment",
+          "concept": "## Corpus publication",
+          "owners": [],
+          "disposition": "Delete duplicate architecture narrative under the winning C bundle; retain existing executable owners and canonical domain/policy facts.",
+          "qualification": "Existing owners/controls inspected; no new behavior or test, no fresh execution of unchanged Oracle tests, no per-document causal benefit claim."
+        },
+        {
+          "sourceLines": [80, 85],
+          "sourceSha256": "274d26978ea2f59dd33608f8868780701ba5d3497ec1b80cedddd5ad0d98a398",
+          "classification": "restates-code",
+          "concept": "The Effect CLI in `scripts/oracle-evaluation-cli.ts` is the only filesystem\ncomposition boundary for the committed evaluation corpus. Its production\ncomposition root builds the SRD Unit and Stat Block catalogs once and passes\nthe resulting `OracleEvaluationServices` to the core source-batch builder.\nThe command handlers receive `FileSystem`, `Path`, and `Terminal` services;\nNode-specific layers are installed only by the executable bootstrap.",
+          "owners": [
+            "packages/opaque-oracle/scripts/oracle-evaluation-cli.ts",
+            "packages/opaque-oracle/scripts/oracle-evaluation-cli.test.ts:production composition once"
+          ],
+          "disposition": "Delete duplicate architecture narrative under the winning C bundle; retain existing executable owners and canonical domain/policy facts.",
+          "qualification": "Existing owners/controls inspected; no new behavior or test, no fresh execution of unchanged Oracle tests, no per-document causal benefit claim."
+        },
+        {
+          "sourceLines": [87, 92],
+          "sourceSha256": "5019318c4be0a6432232ebfc58c34df214b7a04a8060536cf5a02354b08d1c15",
+          "classification": "restates-code",
+          "concept": "`generate` and `check` are read-only: generation validates its stdout artifact\nbefore display, while checking additionally requires the committed bytes to\nequal the deterministic source artifact. `write` validates first, recursively\ncreates the target directory, and then uses a same-directory temporary file\nand rename. Resource cleanup runs on both successful and failed writes, so a\nfailed temporary write or rename cannot replace the committed target.",
+          "owners": [
+            "packages/opaque-oracle/scripts/oracle-evaluation-cli.test.ts:read-only generation/check and atomic write/failure cleanup"
+          ],
+          "disposition": "Delete duplicate architecture narrative under the winning C bundle; retain existing executable owners and canonical domain/policy facts.",
+          "qualification": "Existing owners/controls inspected; no new behavior or test, no fresh execution of unchanged Oracle tests, no per-document causal benefit claim."
+        },
+        {
+          "sourceLines": [94, 99],
+          "sourceSha256": "0710cf5e93ef9d31f7ff8940d942ca7838861285647d88f233801caff41158fd",
+          "classification": "restates-code",
+          "concept": "Schema snapshots are checked through the shared\n`oracle-publication-validation.ts` helper. Each of the three committed bytes\nis compared with `ORACLE_PUBLICATION_ARTIFACTS`, parsed independently, and\ncompiled independently with Draft 2020-12 Ajv before corpus values are\nvalidated. This keeps the Node schema-sync script and injected-FileSystem CLI\non one publication-byte policy.",
+          "owners": [
+            "packages/opaque-oracle/src/oracle-publication-validation.ts",
+            "packages/opaque-oracle/src/oracle-publication.test.ts",
+            "packages/opaque-oracle/scripts/oracle-evaluation-cli.test.ts"
+          ],
+          "disposition": "Delete duplicate architecture narrative under the winning C bundle; retain existing executable owners and canonical domain/policy facts.",
+          "qualification": "Existing owners/controls inspected; no new behavior or test, no fresh execution of unchanged Oracle tests, no per-document causal benefit claim."
+        },
+        {
+          "sourceLines": [101, 101],
+          "sourceSha256": "071192c5ef798824d7295ef8c3e8ef02f03b1f85c38d7fe4da6b8077ce8fe4aa",
+          "classification": "irreducible-judgment",
+          "concept": "## Identity and presentation",
+          "owners": [],
+          "disposition": "Delete duplicate architecture narrative under the winning C bundle; retain existing executable owners and canonical domain/policy facts.",
+          "qualification": "Existing owners/controls inspected; no new behavior or test, no fresh execution of unchanged Oracle tests, no per-document causal benefit claim."
+        },
+        {
+          "sourceLines": [103, 109],
+          "sourceSha256": "2db04bb7ec009b3532ca10660859fa6eea2051807519f8c2a96e934a060c437a",
+          "classification": "restates-code",
+          "concept": "Trace execution facts exclude session/frame bookkeeping, transport state,\nunstable messages, labels, caches, and presentation-only fields. The Trace\ndoes embed the production `CharacterBuildFact`. Consequently an authored\nstarting item can retain its selected `itemName`: this is the existing\nselected-build authored-identity boundary permitted by the repository\nauthoring policy, not an Oracle-generated display label or a presentation\nregistry. No PHB+ identity or source crosswalk is introduced by this package.",
+          "owners": [
+            "packages/opaque-oracle/src/oracle-case-trace-schema.ts",
+            "packages/opaque-oracle/src/oracle-publication.test.ts:selected-build identity exception",
+            "docs/mushroom-playbook/AUTHORING.md"
+          ],
+          "disposition": "Delete duplicate architecture narrative under the winning C bundle; retain existing executable owners and canonical domain/policy facts.",
+          "qualification": "Existing owners/controls inspected; no new behavior or test, no fresh execution of unchanged Oracle tests, no per-document causal benefit claim."
+        },
+        {
+          "sourceLines": [111, 115],
+          "sourceSha256": "a22642b60636d604fc21819173557e085f82186c9a88365bb27ccfca0977bbab",
+          "classification": "restates-code",
+          "concept": "Creation progression and Battle frontiers are evidence snapshots at this\nboundary. Structural phase order and locally provable ownership/integrity\ninvariants are admitted; transition correlations requiring omitted fills,\ncatalog context, or a live session remain production-evaluator concerns and\nare not falsely represented as portable JSON Schema guarantees.",
+          "owners": [
+            "packages/opaque-oracle/src/oracle-case-trace.ts",
+            "packages/opaque-oracle/src/oracle-case-trace-schema.ts",
+            "packages/opaque-oracle/src/oracle-evaluation.ts"
+          ],
+          "disposition": "Delete duplicate architecture narrative under the winning C bundle; retain existing executable owners and canonical domain/policy facts.",
+          "qualification": "Existing owners/controls inspected; no new behavior or test, no fresh execution of unchanged Oracle tests, no per-document causal benefit claim."
+        }
+      ]
+    }
+  ],
+  "pruning": {
+    "decision": "Both frozen preregistered +2 comparisons selected C; remove this duplicate coding/architecture body.",
+    "exposure": [
+      {
+        "receipt": "ablation-v2/task-1-exposure.csv",
+        "condition": "A",
+        "replicates": 3,
+        "rootInjected": false,
+        "directReadRequested": false,
+        "bodyWitnessReturned": false
+      },
+      {
+        "receipt": "ablation-consumer/task-2-exposure.csv",
+        "condition": "A",
+        "replicates": 3,
+        "rootInjected": false,
+        "directReadRequested": false,
+        "bodyWitnessReturned": false
+      }
+    ],
+    "limit": "Bundle decision only; absence of exposure does not independently prove a document useless."
+  },
+  "review": {
+    "preserved": "Canonical Cleanroom role and authoring policy stay at their existing owners. Production schemas/evaluation/distribution/transports/corpus code and tests unchanged. No unique future acceptance program identified in this descriptive body.",
+    "links": "Package README navigation points directly to the canonical role, Trace schema and authoring policy.",
+    "qualification": "Documentation/source disposition only; not whole Cleanroom correctness or final task-wide review convergence."
+  },
+  "cost": {
+    "newStage": false,
+    "newTests": false,
+    "runtimeChange": false
+  }
+}

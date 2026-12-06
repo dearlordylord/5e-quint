@@ -17,7 +17,7 @@ These small, near-ceiling samples do not establish universal equivalence.
 
 [Current migration table](MIGRATIONS.csv) lists 346 original paths and 52
 supplementary formats/inline sources with file sizes and statuses, followed by
-4,696 recorded source dispositions and their receipt links. These are overlapping
+4,716 recorded source dispositions and their receipt links. These are overlapping
 source groups, not unique rules or proof of whole-corpus completion.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
@@ -30,10 +30,10 @@ The local Traits skill and three preference files are also removed after source
 reconciliation and both bundle retention decisions; live-provider effectiveness
 was not measured. A large byte reduction is not whole-corpus claim completion.
 
-[Corpus progress](corpus-progress.json) counts 119 completed authored source
+[Corpus progress](corpus-progress.json) counts 121 completed authored source
 passes, one partial root, 35 removed projections (30 source passes complete,
 5 bodies still semantically open), 69 preserved reference-data bodies
-and **121 authored files still pending**.
+and **119 authored files still pending**.
 [Two level-3 prechecks](l3-prechecks-reconciliation.json) replace stale report and
 profile-join snapshots with structured owners. Their shared band function now has
 one owner; existing controls reject a real off-by-one mutation. Broader support
@@ -462,3 +462,13 @@ progression recommendations become a short display of that state. Assignment
 is separate from implementation and runtime support. This reuses the existing
 inventory gate; other narrative cells and all five projection semantic passes
 remain open. Final combined cost and task-wide qualification remain open.
+
+The [Opaque Oracle architecture pass](opaque-oracle-architecture-reconciliation.json)
+removes6,559 bytes of duplicate implementation narrative. Existing schema,
+admission, production-composition, distribution, transport and atomic-corpus
+controls remain unchanged. The canonical Cleanroom role and authored-identity
+policy retain their existing owners; README navigation links directly to them
+and the Trace schema. Neither frozen A cohort opened this body; deletion follows
+the C bundle rule, without a per-file causal claim. No runtime change, new check
+or repeated execution of unchanged Oracle tests is claimed. Original authored
+source totals are now121 complete and119 pending; the overall goal remains open.

@@ -96,8 +96,9 @@ records, owners, checkpoints, and frontiers. The raw scanner therefore owns
 duplicate member detection, while semantic admission owns those correlations;
 neither concern is presented as schema parity.
 
-See [`ARCHITECTURE.md`](ARCHITECTURE.md) for the package ownership boundary and
-the selected-build identity exception.
+See the [canonical Oracle role](../../docs/cleanroom/CONTEXT.md#opaque-oracle),
+[Trace schema](src/oracle-case-trace-schema.ts), and
+[authored-identity policy](../../docs/mushroom-playbook/AUTHORING.md).
 
 ## Packaged executable
 

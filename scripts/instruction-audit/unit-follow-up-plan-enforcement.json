@@ -126,5 +126,19 @@
       "changedValues": 160,
       "otherFieldChanges": []
     }
-  ]
+  ],
+  "supportedUseTrace": {
+    "advice": "Fresh advice-only Astra38 asked whether an unassigned row could enter supported/completed state. Parent traced the consumer once.",
+    "producer": "srd-unit-inventory.cjs:finalDisposition checks missing authored record or non-installed catalog plus evidence-required classification before selecting the three follow-up dispositions.",
+    "acceptance": "battleReadinessStatus requires independent supported-profile/owner evidence or explicit no-battle-effect closure; nextAction and followUpPlan are not acceptance inputs.",
+    "currentRows": {
+      "count": 80,
+      "finalDisposition": "class-progression-follow-up-required",
+      "unitProfileDisposition": "absent in all80",
+      "battleReadinessStatus": "owner-evidence-required in all80",
+      "accepted": 0
+    },
+    "dataDiff": "All other JSON fields, including support facts, readiness and dispositions, unchanged across all11 generated JSON reports.",
+    "limit": "Assignment reporting correction only; does not satisfy a precise implementation-plan obligation or deliver any pending mechanics."
+  }
 }

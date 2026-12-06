@@ -684,8 +684,8 @@ No global optional-parameter prohibition or new enforcement is claimed. Both
 frozen A cohorts never directly opened this body; C wins at bundle level only.
 
 Current inventory totals supersede dated checkpoints above:398 files (346
-original plus52 supplementary),4,696 overlapping source groups,35 scoped
-engineering obligations,120 completed authored source passes and120 pending.
+original plus52 supplementary),4,716 overlapping source groups,36 scoped
+engineering obligations,121 completed authored source passes and119 pending.
 Thirty removed projections have completed source passes; five retain semantic
 subclaims. Full retained-text qualification, final paired check cost, reviewer
 convergence and task-wide qualification remain open.
@@ -831,3 +831,13 @@ progression recommendations become a short display of that state. Assignment
 is separate from implementation and runtime support. This reuses the existing
 inventory gate; other narrative cells and all five projection semantic passes
 remain open. Final combined cost and task-wide qualification remain open.
+
+The [Opaque Oracle architecture pass](opaque-oracle-architecture-reconciliation.json)
+removes6,559 bytes of duplicate implementation narrative. Existing schema,
+admission, production-composition, distribution, transport and atomic-corpus
+controls remain unchanged. The canonical Cleanroom role and authored-identity
+policy retain their existing owners; README navigation links directly to them
+and the Trace schema. Neither frozen A cohort opened this body; deletion follows
+the C bundle rule, without a per-file causal claim. No runtime change, new check
+or repeated execution of unchanged Oracle tests is claimed. Original authored
+source totals are now121 complete and119 pending; the overall goal remains open.
