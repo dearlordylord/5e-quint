@@ -7,9 +7,14 @@
       "path": "plugins/dnd-srd-oracle/skills/dnd-srd-oracle/SKILL.md",
       "originalBytes": 7518,
       "originalSha256": "6d1715da69335a22d3f79160195ffe14e912d58f8942c72806dcdc4ea7f5ef18",
-      "currentBytes": 7518,
-      "currentSha256": "6d1715da69335a22d3f79160195ffe14e912d58f8942c72806dcdc4ea7f5ef18",
-      "unchangedFromOriginal": true
+      "currentBytes": 7295,
+      "currentSha256": "6387e4bf1fe76f99aeb1aa283c971240aa250d99835a4abd05cca6a216f66fc8",
+      "unchangedFromOriginal": false,
+      "initialDiscoverySnapshot": {
+        "currentBytes": 7518,
+        "currentSha256": "6d1715da69335a22d3f79160195ffe14e912d58f8942c72806dcdc4ea7f5ef18",
+        "unchangedFromOriginal": true
+      }
     },
     {
       "path": ".artifacts/dnd-srd-oracle-public/skills/dnd-srd-oracle/SKILL.md",
@@ -367,7 +372,7 @@
     "canonicalSkillBytes": 7518,
     "preparedSkillBytes": [4250, 4250],
     "preparedSkillBodiesIdentical": true,
-    "qualification": "4250-byte prepared bodies differ from 7518-byte canonical body, including older operation names. This is historical export evidence, not proof of a currently served mismatch. Do not silently edit pinned snapshots or manufacture release approval."
+    "qualification": "At original discovery the canonical skill was 7518 bytes; it is now 7295 after verified cancellation restatement pruning. Prepared 4250-byte bodies remain identical historical exports with older operation names, not proof of a currently served mismatch. No pinned snapshot regenerated or release performed."
   },
   "discovery": {
     "addedSupplementaryFiles": 36,
@@ -537,5 +542,6 @@
       "git diff --check"
     ],
     "limits": "Inventory evidence only; original346-path denominator and119 completed source passes are unchanged. No MCP/game/runtime behavior or mandatory stage changed."
-  }
+  },
+  "claimContinuation": "public-product-skill-reconciliation.json"
 }

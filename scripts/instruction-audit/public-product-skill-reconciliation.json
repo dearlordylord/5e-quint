@@ -1,7 +1,7 @@
 {
   "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
   "candidateBefore": "96efe8d0c3108371594dc11b0b64d4a54a99c759",
-  "status": "Original source-group classification only; all three source passes and benefit/enforcement qualification remain OPEN. No skill bytes changed.",
+  "status": "Original source-group classification plus cancellation contract restatement removal. All three complete source passes and retained-text benefit qualification remain OPEN.",
   "files": [
     {
       "path": "plugins/dnd-srd-oracle/skills/dnd-srd-oracle/SKILL.md",
@@ -225,9 +225,15 @@
           "classification": "mechanically-enforceable",
           "concept": "Cancellation availability, selection identity and irreversible effects",
           "dispositionRef": "battle",
-          "proseDisposition": "retained-open",
+          "proseDisposition": "partly-deleted",
           "closed": false,
-          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+          "qualificationLimit": "Original lines 61-63 plus the trailing Use on line 60 removed after inspecting production guards and running all five existing MCP cancellation tests. Read-state and refusal recovery instructions remain open. This does not enforce model choice, wording or checkpoint narration.",
+          "owners": [
+            "packages/mcp/src/battle-action-selection-store.ts",
+            "packages/battle-runtime/src/battle-runtime-transaction.ts",
+            "packages/mcp/src/battle-action-cancellation-guidance.ts"
+          ],
+          "tests": ["packages/mcp/src/chatgpt/battle-cancellation.test.ts"]
         },
         {
           "sourceLines": [64, 65],
@@ -716,5 +722,17 @@
     "Configured plugin delivery is not proof of model exposure. Historical exports remain byte-identical; inventory alone does not justify deleting or regenerating pinned historical exports.",
     "Protocol and tool-description prose are candidate duplication destinations, not executable enforcement. Moving guidance to another string does not close a mechanical claim."
   ],
-  "nextRequired": "Inspect actual typed guards and relevant existing tests; prove missing mechanical controls before deleting contract prose. Retention of conversational guidance requires actual exposure and a preregistered blinded comparison on a representative workflow, or removal under the applicable prune decision."
+  "nextRequired": "Inspect actual typed guards and relevant existing tests; prove missing mechanical controls before deleting contract prose. Retention of conversational guidance requires actual exposure and a preregistered blinded comparison on a representative workflow, or removal under the applicable prune decision.",
+  "cancellationContinuation": {
+    "checkedRevision": "decb4eef5",
+    "command": "pnpm --filter @dnd/mcp test src/chatgpt/battle-cancellation.test.ts --pool=threads --maxWorkers=1",
+    "result": "5/5 passed; exit 0",
+    "durationSeconds": 12.55,
+    "testSeconds": 0.146,
+    "qualification": "One focused run, not paired check-cost evidence. No runtime/test source changed. No new stage. Existing tests prove delayed same-action selection rejection, stale-session ownership, checkpoint/turn preservation, rejected-fill cancellation, and accepted-input refusal. No claim all Reaction/event combinations were freshly exercised.",
+    "beforeBytes": 7518,
+    "afterBytes": 7295,
+    "afterSha256": "6387e4bf1fe76f99aeb1aa283c971240aa250d99835a4abd05cca6a216f66fc8",
+    "proseDeletion": "Repeated cancellation availability/selection-id/answered-action restriction only; general discovery, recovery and conversational policy retained pending qualification."
+  }
 }

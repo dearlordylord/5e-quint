@@ -748,9 +748,15 @@ frozen experiment inputs and scores are unchanged.
 
 The [public skill source-group inventory](public-product-skill-reconciliation.json)
 classifies 61 overlapping groups across the canonical 7,518-byte skill and two
-4,250-byte historical copies. Their original bytes are unchanged. All three
+4,250-byte historical copies. Historical copies remain unchanged; the canonical cancellation restatement is pruned. All three
 source passes remain pending: candidate code/test owners are discovery pointers,
 not qualified enforcement. Conversation judgments, current-operation identity,
 actual model exposure and player-workflow benefit still require evidence.
 Duplicated workflow/tool-description strings do not count as executable checks;
 the frozen coding-task scorecards remain unchanged.
+
+The canonical public skill no longer repeats cancellation availability, selection-id
+and answered-action restrictions. Production selection/transaction guards own
+these constraints; the existing five-case MCP cancellation suite passed on the
+unchanged runtime. Discovery, refusal recovery and presentation guidance remain
+open. This focused 12.55-second run is not a paired cost comparison.
