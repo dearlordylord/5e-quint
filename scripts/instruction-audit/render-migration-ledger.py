@@ -92,6 +92,7 @@ def rows():
             if row["source_path"] not in by_path:
                 raise ValueError(f"Unknown inventoried source at {row['receipt']}")
             row["source_bytes"] = by_path[row["source_path"]]["bytes"]
+            row["source_status"] = by_path[row["source_path"]]["status"]
             yield row
 
 

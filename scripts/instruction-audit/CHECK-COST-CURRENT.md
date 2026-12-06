@@ -100,3 +100,9 @@ All CI link tests use a local HTTP fixture. Live GitHub link checking runs only
 when the manual report command is invoked. The standalone controller's existing
 12-test check took 12.780 s of Node test time after the output-handoff change; it
 is not a newly added root CI stage or a whole-workspace performance result.
+
+The mining-report family pass reuses existing profile-checker assertions and
+adds no test or CI stage. Three temporary negative controls each failed an
+existing assertion; the production file and test module were restored exactly.
+Their child durations are diagnostic receipts, not a paired performance result.
+The migration-table renderer change runs only when regenerating audit evidence.

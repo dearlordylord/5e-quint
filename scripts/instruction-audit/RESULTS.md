@@ -19,7 +19,7 @@ These small, near-ceiling samples do not establish universal equivalence.
 and status, followed by recorded source dispositions and their receipt links.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
-There are twenty-three scoped obligations, a complete creation-diagram source pass,
+There are twenty-four scoped obligations, a complete creation-diagram source pass,
 a complete rule-README source pass, an obsolete 116 KB refactor-map source pass,
 and 32 generated reports replaced with exact
 render receipts. The root index records 96 judgment clauses removed and four
@@ -29,7 +29,8 @@ reconciliation and both bundle retention decisions; live-provider effectiveness
 was not measured. A large byte reduction is not whole-corpus claim completion.
 
 [Corpus progress](corpus-progress.json) counts forty-eight completed authored source
-passes, one partial root, 32 removed projections with semantic subclaims open,
+passes, one partial root, 32 removed projections (14 mining source passes complete,
+18 still semantically open),
 69 preserved reference-data bodies and **195 authored files still pending**.
 [Two level-3 prechecks](l3-prechecks-reconciliation.json) replace stale report and
 profile-join snapshots with structured owners. Their shared band function now has
@@ -146,3 +147,12 @@ and typed frontiers own the descriptions. All 12 existing public-session boundar
 tests passed in 9.47 seconds. The stale guest-first root architecture paragraph
 is removed; no authorization or storage behavior changes. Existing owning
 documents retain broader semantic constraints.
+
+[Fourteen mining-report source passes](mining-report-family-reconciliation.json)
+share one checked builder and renderer. The existing checker recomputed all
+structured reports successfully. Controlled defects in class-access filtering,
+identity deduplication and mined-presence/support separation each fail an
+existing assertion; the source was restored exactly. The duplicate proposed
+test was removed. No runtime algorithm, new test or mandatory stage was added.
+Recorded metadata and manual backlog notes remain data, not proof of complete
+gameplay support or earned additional agent guidance.

@@ -652,6 +652,79 @@
       ],
       "ordinaryGate": "Existing standalone controller pnpm check; no new root stage.",
       "disposition": "Canonical path is passed to the actual store and emitted with its snapshot; missing-path mutation rejected. Skill removed under fixed C rule."
+    },
+    {
+      "id": "mining-frontier-report-contracts",
+      "classification": "mechanically-enforceable",
+      "requirement": "Mining report rows reflect reachable class-access scope; mined presence remains distinct from runtime/catalog support; repeated class-list entries count once as a Spell Definition identity within a spell level.",
+      "sources": [
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_7_MINING_AUDIT.md",
+          "clause": "Mining/audit scope and status separation, plus unique-identity summary; exact original spans in family receipt."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_8_MINING_AUDIT.md",
+          "clause": "Mining/audit scope and status separation, plus unique-identity summary; exact original spans in family receipt."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_9_MINING_AUDIT.md",
+          "clause": "Mining/audit scope and status separation, plus unique-identity summary; exact original spans in family receipt."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_10_MINING_AUDIT.md",
+          "clause": "Mining/audit scope and status separation, plus unique-identity summary; exact original spans in family receipt."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_11_MINING_AUDIT.md",
+          "clause": "Mining/audit scope and status separation, plus unique-identity summary; exact original spans in family receipt."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_12_MINING_AUDIT.md",
+          "clause": "Mining/audit scope and status separation, plus unique-identity summary; exact original spans in family receipt."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_13_MINING_AUDIT.md",
+          "clause": "Mining/audit scope and status separation, plus unique-identity summary; exact original spans in family receipt."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_14_MINING_AUDIT.md",
+          "clause": "Mining/audit scope and status separation, plus unique-identity summary; exact original spans in family receipt."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_15_MINING_AUDIT.md",
+          "clause": "Mining/audit scope and status separation, plus unique-identity summary; exact original spans in family receipt."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_16_MINING_AUDIT.md",
+          "clause": "Mining/audit scope and status separation, plus unique-identity summary; exact original spans in family receipt."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_17_MINING_AUDIT.md",
+          "clause": "Mining/audit scope and status separation, plus unique-identity summary; exact original spans in family receipt."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_18_MINING_AUDIT.md",
+          "clause": "Mining/audit scope and status separation, plus unique-identity summary; exact original spans in family receipt."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_19_MINING_AUDIT.md",
+          "clause": "Mining/audit scope and status separation, plus unique-identity summary; exact original spans in family receipt."
+        },
+        {
+          "path": "plans/unit-profile-coverage/LEVEL1_20_MINING_AUDIT.md",
+          "clause": "Mining/audit scope and status separation, plus unique-identity summary; exact original spans in family receipt."
+        }
+      ],
+      "scope": "The one shared mining-report builder across configured frontiers 7 through 20. No all-game or future-backlog support claim.",
+      "mechanism": [
+        "scripts/level1-7-mining-audit-report.cjs:buildMiningAudit and projectAuditRow",
+        "scripts/unit-profile-coverage-check.cjs:independent miningAudits and strict support inputs"
+      ],
+      "negativeControls": [
+        "mining-report-family-reconciliation.json:negativeControls"
+      ],
+      "ordinaryGate": "Existing pnpm unit-profile-coverage:check self-tests and report comparisons under the existing milestone stage.",
+      "disposition": "Reuse existing enforcement and tests; remove repeated Markdown descriptions. No new test, runtime code or mandatory stage."
     }
   ],
   "stillRequired": [

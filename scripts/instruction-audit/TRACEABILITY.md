@@ -344,3 +344,12 @@ Cast explanations, independent validation, export consumers, changed-obligation
 mapping, schema-size reporting and broader conditional-assignment coverage remain
 explicit mechanical gaps. This source pass does not close those parents or claim
 the retained text earned the selected C bundle. No executable gate changed.
+
+[Fourteen mining-report source passes](mining-report-family-reconciliation.json)
+share one checked builder and renderer. The existing checker recomputed all
+structured reports successfully. Controlled defects in class-access filtering,
+identity deduplication and mined-presence/support separation each fail an
+existing assertion; the source was restored exactly. The duplicate proposed
+test was removed. No runtime algorithm, new test or mandatory stage was added.
+Recorded metadata and manual backlog notes remain data, not proof of complete
+gameplay support or earned additional agent guidance.
