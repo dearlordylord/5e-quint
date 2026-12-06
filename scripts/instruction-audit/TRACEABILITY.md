@@ -579,3 +579,21 @@ validation was inspected. Neither file had recorded A exposure in either task,
 and the bundle rule selected C. No game rule, runtime algorithm, structured
 report or acceptance stage changed. Corpus counts are102 completed authored
 source passes and139 pending. Link and ledger checks pass.
+
+The [level<4 choice-closure projection receipt](lt4-choice-closure-reconciliation.json)
+removes the 7,872-byte generated Markdown while preserving canonical JSON
+bytes and all existing modes/strict blocker checks. The public check now uses
+the already-tested shared digest helper; `--render-reports` explicitly recreates
+byte-identical Markdown. The saved old script fails without that file, the new
+default passes, and an actually corrupted receipt fails. No CI stage was added.
+The [five paired diagnostic measurements](lt4-check-cost-samples.json) observed
+median standalone wall time224.47→251.95ms (+27.47ms, about12.2%) and CPU
+229.39→284.04ms. Shared-host noise, five pairs and standalone Node invocations
+limit this result; it is not a whole-CI or production timing comparison.
+
+This projection is not semantically closed: its literal “future character-sheet
+spell-access owner” metadata is contradicted by existing creation parsing and
+finalization owners. Those strings remain in unchanged structured report data
+and require repair/qualification rather than a new instruction. Counts are
+102 completed authored source passes,138 pending,30 completed projection
+passes and five deleted projections with semantic subclaims open.

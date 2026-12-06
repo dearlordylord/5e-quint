@@ -2,6 +2,9 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
+const {
+  createGeneratedMarkdownSnapshots,
+} = require("./generated-markdown-snapshots.cjs");
 
 const root = process.env.LEVEL_LT4_CHOICE_CLOSURE_ROOT ?? process.cwd();
 const write = process.argv.includes("--write");
@@ -602,9 +605,19 @@ async function main() {
     outputMarkdownPath,
     renderMarkdown(report),
   );
+  const snapshots = createGeneratedMarkdownSnapshots({
+    root,
+    receiptPath: path.join(
+      root,
+      "plans/unit-profile-coverage/level-lt4-choice-closure.sha256",
+    ),
+    write,
+    render: process.argv.includes("--render-reports"),
+  });
+  snapshots.record(outputMarkdownPath, markdown);
   const issues = [
     ...writeOrCompare(outputJsonPath, json),
-    ...writeOrCompare(outputMarkdownPath, markdown),
+    ...snapshots.finish(),
   ];
   if (strict && report.blockers.length > 0) {
     issues.push(
