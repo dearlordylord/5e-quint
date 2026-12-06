@@ -655,3 +655,13 @@ finite acceptance requirements; old absence/deferment claims are superseded.
 The receipt distinguishes inspected assertions from unexecuted model/runtime
 owners. Canonical Unit claims retain support scope, and caller facts remain
 distinct from map derivation. No runtime behavior or mandatory check changes.
+
+The [Warlock/companion classification](warlock-companion-classification-open.json)
+records every original nonheading span in four further research bodies, but
+leaves all four sources pending and unchanged. Existing invocation selection,
+conditional access, catalog and companion tests do not establish every old
+proposal predicate. Blade execution and complete Tome selection/reconjure
+coverage remain unestablished. The old no-forever-dismissed-record proposal
+conflicts with a deliberately typed, tested durable-settlement tombstone;
+it is not marked enforced. This is classification progress, not feature
+delivery, retention qualification or completed prose retirement.
