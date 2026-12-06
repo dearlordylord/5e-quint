@@ -338,7 +338,11 @@
     "packages/mcp/README.md",
     "plans/COMMAND_DELEGATED_END_TURN_ATOMIC_REPLAY_SPEC.md",
     "plugins/dnd-srd-oracle/README.md",
-    "plugins/dnd-srd-oracle/publication/README.md"
+    "plugins/dnd-srd-oracle/publication/README.md",
+    {
+      "path": "plugins/dnd-srd-oracle/publication/submission-source.json",
+      "change": "dataHandling.contract points to canonical play-session-access.ts after ADR-0007 removal; discovered in subsequent non-Markdown reference scan."
+    }
   ],
   "sourcePassStatus": "four complete source passes, explicit mechanical parent residuals remain",
   "additionalLocatedSource": [
@@ -444,5 +448,19 @@
       "path": "operations/public-mcp/Dockerfile",
       "sha256": "c2769af19e79c33bf6d890c27103cc66927128e0db89515b7f5b6d3a86bd7ed3"
     }
-  ]
+  ],
+  "additionalReferenceQualification": {
+    "command": "pnpm --filter @dnd/mcp exec vitest run src/plugin-publication-package.test.ts --testTimeout 300000",
+    "wrapper": "scripts/with-broad-workspace-lock.sh with resource owner",
+    "result": "8 tests passed in one file; terminal exit 0",
+    "vitestDurationMs": 712,
+    "scope": "Real package builder in synthetic temporary Git repository; no live submission, deployment or publishing.",
+    "candidateEvidence": {
+      "command": "pnpm --filter @dnd/mcp exec vitest run src/submission-candidate-evidence.test.ts --testTimeout 300000",
+      "result": "4 tests passed; terminal exit 0",
+      "vitestDurationMs": 57650,
+      "scope": "Existing candidate fingerprint, local evaluation binding and case selection gates; no external provider."
+    },
+    "referenceScan": "Exact deleted Markdown paths have no remaining matches in tracked non-Markdown code/config outside original-reference and audit/history artifacts; relative basenames are not covered."
+  }
 }
