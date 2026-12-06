@@ -5,6 +5,8 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { verificationSourceFiles } from "../../../scripts/verification-receipts.mjs";
+import { RECOVERABLE_PLAY_SESSION_FORMAT_VERSION } from "../../../packages/mcp/src/play-session-storage-format.ts";
+import { OFFLINE_CONVERSION_TARGET_FORMAT } from "./convert.mjs";
 
 const directory = dirname(fileURLToPath(import.meta.url));
 const target = resolve(directory, "../../..");
@@ -60,6 +62,13 @@ export async function prepareMigrationKit({
   manifestPath,
   outputDirectory,
 }) {
+  if (
+    RECOVERABLE_PLAY_SESSION_FORMAT_VERSION !== OFFLINE_CONVERSION_TARGET_FORMAT
+  ) {
+    throw new Error(
+      `Historical migration kit targets format ${OFFLINE_CONVERSION_TARGET_FORMAT}; current serving format is ${RECOVERABLE_PLAY_SESSION_FORMAT_VERSION}. Use a target checkout serving the kit's format.`,
+    );
+  }
   const source = resolve(sourceDirectory);
   if (source === target)
     throw new Error("Historical instrumentation requires a separate checkout.");
@@ -148,7 +157,13 @@ export async function prepareMigrationKit({
   writeFileSync(
     resolve(outputDirectory, "prepared.json"),
     JSON.stringify(
-      { ...manifest, targetRelease, targetFormat: 5, bundles, bundleInputs },
+      {
+        ...manifest,
+        targetRelease,
+        targetFormat: OFFLINE_CONVERSION_TARGET_FORMAT,
+        bundles,
+        bundleInputs,
+      },
       null,
       2,
     ) + "\n",

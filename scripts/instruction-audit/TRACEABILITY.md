@@ -696,8 +696,8 @@ No global optional-parameter prohibition or new enforcement is claimed. Both
 frozen A cohorts never directly opened this body; C wins at bundle level only.
 
 Current inventory totals supersede dated checkpoints above:398 files (346
-original plus52 supplementary),5,252 overlapping source groups,39 scoped
-engineering obligations,131 completed authored source passes and109 pending.
+original plus52 supplementary),5,285 overlapping source groups,40 scoped
+engineering obligations,132 completed authored source passes and108 pending.
 Thirty-two removed projections have completed source passes; three retain semantic
 subclaims. Full retained-text qualification, final paired check cost, reviewer
 convergence and task-wide qualification remain open.
@@ -1017,3 +1017,14 @@ and counters are not current coverage evidence. Existing configured floors and
 source globs remain; passing current coverage shards does not establish the
 independent99-percent and zero-complexity-debt targets. The audit does not resume
 the frozen coverage program or modify unrelated untracked artifacts.
+
+[Historical offline-kit source ledger](offline-migration-kit-reconciliation.json)
+locates every original README line in 33 groups. `prepareMigrationKit` now compares
+its fixed historical target against the canonical serving-format constant before
+reading the manifest or modifying a checkout. The actual API regression fails
+against the old implementation and passes with the guard. Existing captured-module
+checks bring the suite to seven cases; current storage/recovery tests pass 20/20.
+The existing audit self-test stage runs this suite, without a new stage or
+historical conversion build. Current-format offline conversion, readiness, full
+disk qualification and external writer exclusion remain separate open contracts.
+Operator-only recovery-file retention remains concise and is not automated.

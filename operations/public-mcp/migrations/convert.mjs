@@ -11,6 +11,8 @@ import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
+export const OFFLINE_CONVERSION_TARGET_FORMAT = 5;
+
 const sha256 = (path) =>
   createHash("sha256").update(readFileSync(path)).digest("hex");
 const bytes = (path) => (existsSync(path) ? statSync(path).size : 0);
@@ -52,7 +54,7 @@ async function convertDatabase({
     if (
       manifest.sourceRelease !== sourceRelease ||
       manifest.targetRelease !== targetRelease ||
-      manifest.targetFormat !== 5
+      manifest.targetFormat !== OFFLINE_CONVERSION_TARGET_FORMAT
     ) {
       return {
         tag: "refused",
@@ -118,7 +120,7 @@ async function convertDatabase({
         "ALTER TABLE play_sessions ADD COLUMN continuation_json TEXT NOT NULL DEFAULT ''",
       );
       const update = database.prepare(
-        "UPDATE play_sessions SET continuation_json = ?, format_version = 5 WHERE play_session_id = ?",
+        `UPDATE play_sessions SET continuation_json = ?, format_version = ${OFFLINE_CONVERSION_TARGET_FORMAT} WHERE play_session_id = ?`,
       );
       const page = snapshot.prepare(
         "SELECT * FROM play_sessions WHERE play_session_id > ? ORDER BY play_session_id LIMIT 16",
@@ -142,7 +144,11 @@ async function convertDatabase({
               throw new Error(materialized.message);
             const continuation = JSON.stringify(materialized.graph);
             const validated = validator.validateConvertedRow(
-              { ...row, format_version: 5, continuation_json: continuation },
+              {
+                ...row,
+                format_version: OFFLINE_CONVERSION_TARGET_FORMAT,
+                continuation_json: continuation,
+              },
               row.play_session_id,
             );
             if (validated.tag !== "validated")

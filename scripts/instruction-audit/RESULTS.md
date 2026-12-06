@@ -17,11 +17,11 @@ These small, near-ceiling samples do not establish universal equivalence.
 
 [Current migration table](MIGRATIONS.csv) lists 346 original paths and 52
 supplementary formats/inline sources with file sizes and statuses, followed by
-5,252 recorded source dispositions and their receipt links. These are overlapping
+5,285 recorded source dispositions and their receipt links. These are overlapping
 source groups, not unique rules or proof of whole-corpus completion.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
-There are thirty-nine scoped obligations, a complete creation-diagram source pass,
+There are forty scoped obligations, a complete creation-diagram source pass,
 a complete rule-README source pass, an obsolete 116 KB refactor-map source pass,
 and 35 generated reports replaced with exact
 render receipts. The root index records 96 judgment clauses removed and four
@@ -30,10 +30,10 @@ The local Traits skill and three preference files are also removed after source
 reconciliation and both bundle retention decisions; live-provider effectiveness
 was not measured. A large byte reduction is not whole-corpus claim completion.
 
-[Corpus progress](corpus-progress.json) counts 131 completed authored source
+[Corpus progress](corpus-progress.json) counts 132 completed authored source
 passes, one partial root, 35 removed projections (32 source passes complete,
 3 bodies still semantically open), 69 preserved reference-data bodies
-and **109 authored files still pending**.
+and **108 authored files still pending**.
 [Two level-3 prechecks](l3-prechecks-reconciliation.json) replace stale report and
 profile-join snapshots with structured owners. Their shared band function now has
 one owner; existing controls reject a real off-by-one mutation. Broader support
@@ -659,3 +659,18 @@ and counters are not current coverage evidence. Existing configured floors and
 source globs remain; passing current coverage shards does not establish the
 independent99-percent and zero-complexity-debt targets. The audit does not resume
 the frozen coverage program or modify unrelated untracked artifacts.
+
+[Historical migration-kit source pass](offline-migration-kit-reconciliation.json)
+maps 33 source groups and replaces the manual target-format restriction with an
+early preparation guard against the canonical serving-format constant. The new
+actual-API test failed before the guard; seven preparation cases and twenty
+current MCP storage/recovery tests pass. Its existing seven-case suite joins the
+existing audit self-test stage; a standalone run took 0.584 s, which is not a
+paired cost measurement. The README shrinks by about 7.5 KB. The historical 4→5
+fixture does not qualify current format-1 offline conversion; that accepted
+specification and release-specific readiness/disk obligations remain open.
+
+Published `c170a8e235705de2726d1e7060b02db036b6cf4b` passed Quality,
+Raw Swarm and QNT (runs47681260391,47681260350,47681260315). Quality includes
+packed SDK/MCP consumers. Subsequent changed inputs still require their own
+qualification; this is not completion of the whole audit.

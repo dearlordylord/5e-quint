@@ -5,9 +5,22 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { loadCaptureModules } from "./prepare.mjs";
+import { loadCaptureModules, prepareMigrationKit } from "./prepare.mjs";
 
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
+
+test("rejects the current format-one target before reading or mutating source files", async (t) => {
+  const directory = mkdtempSync(join(tmpdir(), "migration-target-format-"));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  await assert.rejects(
+    prepareMigrationKit({
+      sourceDirectory: join(directory, "absent-source"),
+      manifestPath: join(directory, "absent-manifest.json"),
+      outputDirectory: join(directory, "absent-output"),
+    }),
+    /Historical migration kit targets format 5; current serving format is 1/,
+  );
+});
 
 test("capture modules come from the manifest commit with exact bytes", async (t) => {
   const repository = mkdtempSync(join(tmpdir(), "migration-capture-"));
