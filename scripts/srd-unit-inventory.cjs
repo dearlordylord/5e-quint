@@ -1,6 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
+const { isDeepStrictEqual } = require("node:util");
 const {
   battleReadinessClosureKind,
   battleReadinessClosureKinds,
@@ -862,6 +863,32 @@ function claimClosedDeferredMechanics(claim) {
 
 function claimFollowUpTasks(claim) {
   return Array.isArray(claim?.followUpTasks) ? claim.followUpTasks : [];
+}
+
+function followUpPlanForClaim(claim) {
+  const tasks = claimFollowUpTasks(claim);
+  return tasks.length === 0
+    ? { kind: "unassigned" }
+    : { kind: "claim-tasks", taskIds: tasks.map((task) => task.id) };
+}
+
+function requiresFollowUpPlan(disposition) {
+  return (
+    disposition === levelThreeFollowUpRequiredDisposition ||
+    disposition === levelFourFollowUpRequiredDisposition ||
+    disposition === classProgressionFollowUpRequiredDisposition
+  );
+}
+
+function followUpPlanIssues(row, claim) {
+  const expected = requiresFollowUpPlan(row.finalDisposition)
+    ? followUpPlanForClaim(claim)
+    : undefined;
+  return isDeepStrictEqual(row.followUpPlan, expected)
+    ? []
+    : [
+        `${row.id} followUpPlan must match its canonical Unit claim tasks (or explicitly be unassigned).`,
+      ];
 }
 
 function followUpTaskOwners(tasks) {
@@ -1954,7 +1981,13 @@ function nextAction(
     return installedClassification.requirement;
   }
   if (disposition === classProgressionFollowUpRequiredDisposition) {
-    return installedClassification.requirement;
+    const claim = ownerEvidenceSources.unitClaims.get(
+      row.candidateUnitId,
+    )?.claim;
+    const plan = followUpPlanForClaim(claim);
+    return plan.kind === "unassigned"
+      ? "No follow-up tasks assigned."
+      : `Follow-up tasks: ${plan.taskIds.join(", ")}.`;
   }
   if (disposition === catalogAuthoredReviewRequiredDisposition) {
     return "Record a checker-visible runtime-detached closure or split a precise executable follow-up before counting this later-frontier spell row as accepted.";
@@ -3943,6 +3976,9 @@ function withState(rows, authored, installedIds, ownerEvidenceSources) {
       characterCreationOwnership: characterCreationOwnership(row),
       unitProfileDisposition: unitClaim?.tag,
       finalDisposition: disposition,
+      ...(requiresFollowUpPlan(disposition)
+        ? { followUpPlan: followUpPlanForClaim(unitClaim) }
+        : {}),
       battleReadinessClosure,
       ownerEvidence:
         catalogAdmission.state === "installed" &&
@@ -5918,10 +5954,18 @@ function validateSubclassOwnership({ expectedOwners, rows, scopeLabel }) {
   return issues;
 }
 
-function validateSrdUnitInventory(report) {
+function validateSrdUnitInventory(report, unitClaims) {
+  const claimsByUnitId = new Map(
+    unitClaims
+      .filter((row) => row.collectionId === "srd-5.2.1")
+      .map((row) => [row.unitId, row.claim]),
+  );
   const issues = [];
   const seen = new Set();
   for (const row of report.rows) {
+    issues.push(
+      ...followUpPlanIssues(row, claimsByUnitId.get(row.candidateUnitId)),
+    );
     if (seen.has(row.id))
       issues.push(`Duplicate SRD inventory row id ${row.id}.`);
     seen.add(row.id);
@@ -6129,14 +6173,6 @@ function validateSrdUnitInventory(report) {
         `${row.id} is a level-3 class/subclass row with generic disposition ${row.finalDisposition}.`,
       );
     }
-    if (
-      row.finalDisposition === levelThreeFollowUpRequiredDisposition &&
-      !row.nextAction.startsWith("Promote ")
-    ) {
-      issues.push(
-        `${row.id} is a level-3 follow-up row without a precise promoted split.`,
-      );
-    }
     if (row.rowKind === "subclass-selection") {
       if (row.subclassSelection === undefined) {
         issues.push(
@@ -6238,14 +6274,6 @@ function validateSrdUnitInventory(report) {
     ) {
       issues.push(
         `${row.id} is a level-4 class-feature row with generic disposition ${row.finalDisposition}.`,
-      );
-    }
-    if (
-      row.finalDisposition === levelFourFollowUpRequiredDisposition &&
-      !row.nextAction.startsWith("Promote ")
-    ) {
-      issues.push(
-        `${row.id} is a level-4 follow-up row without a precise promoted split.`,
       );
     }
   }
@@ -6609,14 +6637,6 @@ function validateSrdUnitInventory(report) {
     ) {
       issues.push(
         `${row.id} is a class progression row with generic disposition ${row.finalDisposition}.`,
-      );
-    }
-    if (
-      row.finalDisposition === classProgressionFollowUpRequiredDisposition &&
-      !row.nextAction.startsWith("Promote ")
-    ) {
-      issues.push(
-        `${row.id} is a class progression follow-up row without a precise promoted split.`,
       );
     }
   }
@@ -7552,4 +7572,6 @@ module.exports = {
   countBattleReadiness,
   renderSrdUnitInventory,
   validateSrdUnitInventory,
+  followUpPlanForClaim,
+  followUpPlanIssues,
 };

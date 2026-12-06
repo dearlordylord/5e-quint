@@ -301,7 +301,7 @@ function main() {
   issues.push(
     ...rulesKernelCoverage.issues.map((issue) => `rules-kernel: ${issue}`),
   );
-  issues.push(...validateSrdUnitInventory(srdUnitInventory));
+  issues.push(...validateSrdUnitInventory(srdUnitInventory, unitClaims));
   issues.push(...validateMcpScenarioEvidence(mcpScenarioEvidence, { root }));
   if (issues.length > 0) {
     for (const issue of issues)

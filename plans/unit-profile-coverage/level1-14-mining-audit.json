@@ -8760,7 +8760,7 @@
         "sourceInventoryRowId": "srd521:classes:level-11:class-feature-grant:barbarian_relentless_rage",
         "state": "present"
       },
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "rowId": "srd521:classes:level-11:class-feature-grant:barbarian_relentless_rage",
       "rowKind": "class-feature-grant",
       "source": {
@@ -8845,7 +8845,7 @@
         "sourceInventoryRowId": "srd521:classes:level-11:class-feature-grant:paladin_radiant_strikes",
         "state": "present"
       },
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "rowId": "srd521:classes:level-11:class-feature-grant:paladin_radiant_strikes",
       "rowKind": "class-feature-grant",
       "source": {
@@ -8886,7 +8886,7 @@
         "sourceInventoryRowId": "srd521:classes:level-11:class-feature-grant:rogue_improved_cunning_strike",
         "state": "present"
       },
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "rowId": "srd521:classes:level-11:class-feature-grant:rogue_improved_cunning_strike",
       "rowKind": "class-feature-grant",
       "source": {
@@ -8927,7 +8927,7 @@
         "sourceInventoryRowId": "srd521:classes:level-11:class-feature-grant:warlock_mystic_arcanum",
         "state": "present"
       },
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "rowId": "srd521:classes:level-11:class-feature-grant:warlock_mystic_arcanum",
       "rowKind": "class-feature-grant",
       "source": {
@@ -9902,7 +9902,7 @@
         "sourceInventoryRowId": "srd521:classes:level-11:subclass-feature-grant:monk_fleet_step",
         "state": "present"
       },
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "rowId": "srd521:classes:level-11:subclass-feature-grant:monk_fleet_step",
       "rowKind": "subclass-feature-grant",
       "source": {
@@ -9989,7 +9989,7 @@
         "sourceInventoryRowId": "srd521:classes:level-12:class-feature-grant:barbarian_ability_score_improvement",
         "state": "present"
       },
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "relatedSources": [
         {
           "kind": "dedicated-rule-text",
@@ -10040,7 +10040,7 @@
         "sourceInventoryRowId": "srd521:classes:level-12:class-feature-grant:bard_ability_score_improvement",
         "state": "present"
       },
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "relatedSources": [
         {
           "kind": "dedicated-rule-text",
@@ -10091,7 +10091,7 @@
         "sourceInventoryRowId": "srd521:classes:level-12:class-feature-grant:cleric_ability_score_improvement",
         "state": "present"
       },
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "relatedSources": [
         {
           "kind": "dedicated-rule-text",
@@ -10142,7 +10142,7 @@
         "sourceInventoryRowId": "srd521:classes:level-12:class-feature-grant:druid_ability_score_improvement",
         "state": "present"
       },
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "relatedSources": [
         {
           "kind": "dedicated-rule-text",
@@ -10251,7 +10251,7 @@
         "sourceInventoryRowId": "srd521:classes:level-12:class-feature-grant:monk_ability_score_improvement",
         "state": "present"
       },
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "relatedSources": [
         {
           "kind": "dedicated-rule-text",
@@ -10302,7 +10302,7 @@
         "sourceInventoryRowId": "srd521:classes:level-12:class-feature-grant:paladin_ability_score_improvement",
         "state": "present"
       },
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "relatedSources": [
         {
           "kind": "dedicated-rule-text",
@@ -10411,7 +10411,7 @@
         "sourceInventoryRowId": "srd521:classes:level-12:class-feature-grant:rogue_ability_score_improvement",
         "state": "present"
       },
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "relatedSources": [
         {
           "kind": "dedicated-rule-text",
@@ -10462,7 +10462,7 @@
         "sourceInventoryRowId": "srd521:classes:level-12:class-feature-grant:sorcerer_ability_score_improvement",
         "state": "present"
       },
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "relatedSources": [
         {
           "kind": "dedicated-rule-text",
@@ -10513,7 +10513,7 @@
         "sourceInventoryRowId": "srd521:classes:level-12:class-feature-grant:warlock_ability_score_improvement",
         "state": "present"
       },
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "relatedSources": [
         {
           "kind": "dedicated-rule-text",
@@ -10564,7 +10564,7 @@
         "sourceInventoryRowId": "srd521:classes:level-12:class-feature-grant:wizard_ability_score_improvement",
         "state": "present"
       },
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "relatedSources": [
         {
           "kind": "dedicated-rule-text",
@@ -11271,7 +11271,7 @@
         "sourceInventoryRowId": "srd521:classes:level-13:class-feature-grant:barbarian_improved_brutal_strike",
         "state": "present"
       },
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "rowId": "srd521:classes:level-13:class-feature-grant:barbarian_improved_brutal_strike",
       "rowKind": "class-feature-grant",
       "source": {
@@ -11366,7 +11366,7 @@
         "sourceInventoryRowId": "srd521:classes:level-13:class-feature-grant:fighter_studied_attacks",
         "state": "present"
       },
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "rowId": "srd521:classes:level-13:class-feature-grant:fighter_studied_attacks",
       "rowKind": "class-feature-grant",
       "source": {
@@ -11407,7 +11407,7 @@
         "sourceInventoryRowId": "srd521:classes:level-13:class-feature-grant:monk_deflect_energy",
         "state": "present"
       },
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "rowId": "srd521:classes:level-13:class-feature-grant:monk_deflect_energy",
       "rowKind": "class-feature-grant",
       "source": {
@@ -11492,7 +11492,7 @@
         "sourceInventoryRowId": "srd521:classes:level-13:class-feature-grant:warlock_mystic_arcanum",
         "state": "present"
       },
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "relatedSources": [
         {
           "kind": "dedicated-rule-text",
@@ -12639,7 +12639,7 @@
         "sourceInventoryRowId": "srd521:classes:level-13:subclass-feature-grant:rogue_use_magic_device",
         "state": "present"
       },
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "rowId": "srd521:classes:level-13:subclass-feature-grant:rogue_use_magic_device",
       "rowKind": "subclass-feature-grant",
       "source": {
@@ -12681,7 +12681,7 @@
         "sourceInventoryRowId": "srd521:classes:level-14:class-feature-grant:cleric_improved_blessed_strikes",
         "state": "present"
       },
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "rowId": "srd521:classes:level-14:class-feature-grant:cleric_improved_blessed_strikes",
       "rowKind": "class-feature-grant",
       "source": {
@@ -12722,7 +12722,7 @@
         "sourceInventoryRowId": "srd521:classes:level-14:class-feature-grant:fighter_ability_score_improvement",
         "state": "present"
       },
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "relatedSources": [
         {
           "kind": "dedicated-rule-text",
@@ -12773,7 +12773,7 @@
         "sourceInventoryRowId": "srd521:classes:level-14:class-feature-grant:monk_disciplined_survivor",
         "state": "present"
       },
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "rowId": "srd521:classes:level-14:class-feature-grant:monk_disciplined_survivor",
       "rowKind": "class-feature-grant",
       "source": {
@@ -12814,7 +12814,7 @@
         "sourceInventoryRowId": "srd521:classes:level-14:class-feature-grant:paladin_restoring_touch",
         "state": "present"
       },
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "rowId": "srd521:classes:level-14:class-feature-grant:paladin_restoring_touch",
       "rowKind": "class-feature-grant",
       "source": {
@@ -12855,7 +12855,7 @@
         "sourceInventoryRowId": "srd521:classes:level-14:class-feature-grant:ranger_natures_veil",
         "state": "present"
       },
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "rowId": "srd521:classes:level-14:class-feature-grant:ranger_natures_veil",
       "rowKind": "class-feature-grant",
       "source": {
@@ -12896,7 +12896,7 @@
         "sourceInventoryRowId": "srd521:classes:level-14:class-feature-grant:rogue_devious_strikes",
         "state": "present"
       },
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "rowId": "srd521:classes:level-14:class-feature-grant:rogue_devious_strikes",
       "rowKind": "class-feature-grant",
       "source": {
@@ -13592,7 +13592,7 @@
         "sourceInventoryRowId": "srd521:classes:level-14:subclass-feature-grant:barbarian_intimidating_presence",
         "state": "present"
       },
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "rowId": "srd521:classes:level-14:subclass-feature-grant:barbarian_intimidating_presence",
       "rowKind": "subclass-feature-grant",
       "source": {
@@ -13634,7 +13634,7 @@
         "sourceInventoryRowId": "srd521:classes:level-14:subclass-feature-grant:bard_peerless_skill",
         "state": "present"
       },
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "rowId": "srd521:classes:level-14:subclass-feature-grant:bard_peerless_skill",
       "rowKind": "subclass-feature-grant",
       "source": {
@@ -13676,7 +13676,7 @@
         "sourceInventoryRowId": "srd521:classes:level-14:subclass-feature-grant:druid_natures_sanctuary",
         "state": "present"
       },
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "rowId": "srd521:classes:level-14:subclass-feature-grant:druid_natures_sanctuary",
       "rowKind": "subclass-feature-grant",
       "source": {
@@ -13718,7 +13718,7 @@
         "sourceInventoryRowId": "srd521:classes:level-14:subclass-feature-grant:sorcerer_dragon_wings",
         "state": "present"
       },
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "rowId": "srd521:classes:level-14:subclass-feature-grant:sorcerer_dragon_wings",
       "rowKind": "subclass-feature-grant",
       "source": {
@@ -13760,7 +13760,7 @@
         "sourceInventoryRowId": "srd521:classes:level-14:subclass-feature-grant:warlock_hurl_through_hell",
         "state": "present"
       },
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "rowId": "srd521:classes:level-14:subclass-feature-grant:warlock_hurl_through_hell",
       "rowKind": "subclass-feature-grant",
       "source": {
@@ -13802,7 +13802,7 @@
         "sourceInventoryRowId": "srd521:classes:level-14:subclass-feature-grant:wizard_overchannel",
         "state": "present"
       },
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "rowId": "srd521:classes:level-14:subclass-feature-grant:wizard_overchannel",
       "rowKind": "subclass-feature-grant",
       "source": {

@@ -12684,8 +12684,11 @@
         "unitId": "barbarian_relentless_rage"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -12756,8 +12759,11 @@
         "unitId": "paladin_radiant_strikes"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -12785,8 +12791,11 @@
         "unitId": "rogue_improved_cunning_strike"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -12814,8 +12823,11 @@
         "unitId": "warlock_mystic_arcanum"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -13718,8 +13730,11 @@
         "unitId": "monk_fleet_step"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -13801,8 +13816,11 @@
         "unitId": "barbarian_ability_score_improvement_l12"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -13840,8 +13858,11 @@
         "unitId": "bard_ability_score_improvement_l12"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -13879,8 +13900,11 @@
         "unitId": "cleric_ability_score_improvement_l12"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -13918,8 +13942,11 @@
         "unitId": "druid_ability_score_improvement_l12"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -14016,8 +14043,11 @@
         "unitId": "monk_ability_score_improvement_l12"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -14055,8 +14085,11 @@
         "unitId": "paladin_ability_score_improvement_l12"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -14153,8 +14186,11 @@
         "unitId": "rogue_ability_score_improvement_l12"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -14192,8 +14228,11 @@
         "unitId": "sorcerer_ability_score_improvement_l12"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -14231,8 +14270,11 @@
         "unitId": "warlock_ability_score_improvement_l12"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -14270,8 +14312,11 @@
         "unitId": "wizard_ability_score_improvement_l12"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -14895,8 +14940,11 @@
         "unitId": "barbarian_improved_brutal_strike"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -14977,8 +15025,11 @@
         "unitId": "fighter_studied_attacks"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -15006,8 +15057,11 @@
         "unitId": "monk_deflect_energy"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -15088,8 +15142,11 @@
         "unitId": "warlock_mystic_arcanum"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -16154,8 +16211,11 @@
         "unitId": "rogue_use_magic_device"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -16183,8 +16243,11 @@
         "unitId": "cleric_improved_blessed_strikes"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -16222,8 +16285,11 @@
         "unitId": "fighter_ability_score_improvement_l14"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -16251,8 +16317,11 @@
         "unitId": "monk_disciplined_survivor"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -16280,8 +16349,11 @@
         "unitId": "paladin_restoring_touch"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -16309,8 +16381,11 @@
         "unitId": "ranger_natures_veil"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -16338,8 +16413,11 @@
         "unitId": "rogue_devious_strikes"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -16963,8 +17041,11 @@
         "unitId": "barbarian_intimidating_presence"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -16993,8 +17074,11 @@
         "unitId": "bard_peerless_skill"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -17023,8 +17107,11 @@
         "unitId": "druid_natures_sanctuary"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -17053,8 +17140,11 @@
         "unitId": "sorcerer_dragon_wings"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -17083,8 +17173,11 @@
         "unitId": "warlock_hurl_through_hell"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -17113,8 +17206,11 @@
         "unitId": "wizard_overchannel"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -17142,8 +17238,11 @@
         "unitId": "barbarian_persistent_rage"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -17171,8 +17270,11 @@
         "unitId": "druid_improved_elemental_fury"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -17200,8 +17302,11 @@
         "unitId": "monk_perfect_focus"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -17282,8 +17387,11 @@
         "unitId": "warlock_mystic_arcanum"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -18170,8 +18278,11 @@
         "unitId": "fighter_superior_critical"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -18200,8 +18311,11 @@
         "unitId": "paladin_smite_of_protection"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -18230,8 +18344,11 @@
         "unitId": "ranger_superior_hunters_defense"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -18269,8 +18386,11 @@
         "unitId": "barbarian_ability_score_improvement_l16"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -18308,8 +18428,11 @@
         "unitId": "bard_ability_score_improvement_l16"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -18347,8 +18470,11 @@
         "unitId": "cleric_ability_score_improvement_l16"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -18386,8 +18512,11 @@
         "unitId": "druid_ability_score_improvement_l16"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -18425,8 +18554,11 @@
         "unitId": "fighter_ability_score_improvement_l16"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -18464,8 +18596,11 @@
         "unitId": "monk_ability_score_improvement_l16"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -18503,8 +18638,11 @@
         "unitId": "paladin_ability_score_improvement_l16"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -18542,8 +18680,11 @@
         "unitId": "ranger_ability_score_improvement_l16"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -18581,8 +18722,11 @@
         "unitId": "rogue_ability_score_improvement_l16"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -18620,8 +18764,11 @@
         "unitId": "sorcerer_ability_score_improvement_l16"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -18659,8 +18806,11 @@
         "unitId": "warlock_ability_score_improvement_l16"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -18698,8 +18848,11 @@
         "unitId": "wizard_ability_score_improvement_l16"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -19340,8 +19493,11 @@
         "unitId": "barbarian_improved_brutal_strike"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -19475,8 +19631,11 @@
         "unitId": "ranger_precise_hunter"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -19573,8 +19732,11 @@
         "unitId": "warlock_mystic_arcanum"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -20735,8 +20897,11 @@
         "unitId": "cleric_supreme_healing"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -20765,8 +20930,11 @@
         "unitId": "monk_quivering_palm"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -20795,8 +20963,11 @@
         "unitId": "rogue_thiefs_reflexes"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -20824,8 +20995,11 @@
         "unitId": "barbarian_indomitable_might"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -20853,8 +21027,11 @@
         "unitId": "bard_superior_inspiration"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -20882,8 +21059,11 @@
         "unitId": "druid_beast_spells"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -20911,8 +21091,11 @@
         "unitId": "monk_superior_defense"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -20940,8 +21123,11 @@
         "unitId": "paladin_aura_expansion"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -21007,8 +21193,11 @@
         "unitId": "rogue_elusive"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -21036,8 +21225,11 @@
         "unitId": "wizard_spell_mastery"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -21841,8 +22033,11 @@
         "unitId": "fighter_survivor"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -21871,8 +22066,11 @@
         "unitId": "sorcerer_dragon_companion"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -21910,8 +22108,11 @@
         "unitId": "barbarian_epic_boon"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -22237,8 +22438,11 @@
         "unitId": "ranger_epic_boon"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -22276,8 +22480,11 @@
         "unitId": "rogue_epic_boon"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -22315,8 +22522,11 @@
         "unitId": "sorcerer_epic_boon"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -22354,8 +22564,11 @@
         "unitId": "warlock_epic_boon"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -22393,8 +22606,11 @@
         "unitId": "wizard_epic_boon"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -24969,8 +25185,11 @@
         "unitId": "cleric_greater_divine_intervention"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -24998,8 +25217,11 @@
         "unitId": "druid_archdruid"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -25108,8 +25330,11 @@
         "unitId": "ranger_foe_slayer"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -25137,8 +25362,11 @@
         "unitId": "rogue_stroke_of_luck"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -25166,8 +25394,11 @@
         "unitId": "sorcerer_arcane_apotheosis"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -25195,8 +25426,11 @@
         "unitId": "warlock_eldritch_master"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -25224,8 +25458,11 @@
         "unitId": "wizard_signature_spells"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {
@@ -25980,8 +26217,11 @@
         "unitId": "paladin_holy_nimbus"
       },
       "finalDisposition": "class-progression-follow-up-required",
+      "followUpPlan": {
+        "kind": "unassigned"
+      },
       "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "No follow-up tasks assigned.",
       "battleReadinessStatus": "owner-evidence-required"
     },
     {

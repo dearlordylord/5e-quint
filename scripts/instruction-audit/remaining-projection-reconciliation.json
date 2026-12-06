@@ -2551,5 +2551,6 @@
     "scripts/ultra-golden-gate.cjs": "6fb761defa72784606acb2b1812d6da1331a416f0b657804f882e474c7fbccef",
     "scripts/unit-profile-coverage-self-test.cjs": "1fd186e0195e09012e39184c9e2e59d4e388161270c78e75ed4fdb7716edf513",
     "scripts/rules-kernel-coverage-check.cjs": "9a36a271be799db76da68e755980b2bf16e566e7721d01fad2465cac5e123e48"
-  }
+  },
+  "subsequentFollowUpPlanRepair": "unit-follow-up-plan-enforcement.json"
 }

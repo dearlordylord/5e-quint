@@ -452,3 +452,13 @@ reducers), authored Surface facts and Unit identity, one canonical shared
 contract, and explicit adapter boundaries. Initial missing/unused imports were
 repaired before affected typechecks and focused lint passed. General purity
 and the remaining corpus obligations are still open.
+
+The [follow-up plan repair](unit-follow-up-plan-enforcement.json) adds the 36th
+scoped obligation. The old validator accepted invented task IDs in all80
+progression follow-ups when the recommendation began with “Promote”. The new
+check derives assignment from the canonical Unit claim, rejects those80
+forgeries, and explicitly preserves all80 as unassigned backlog. Repeated
+progression recommendations become a short display of that state. Assignment
+is separate from implementation and runtime support. This reuses the existing
+inventory gate; other narrative cells and all five projection semantic passes
+remain open. Final combined cost and task-wide qualification remain open.

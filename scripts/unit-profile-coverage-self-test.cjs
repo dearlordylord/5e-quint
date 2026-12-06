@@ -1938,6 +1938,7 @@ function assertMiningAuditClassAccess(root) {
 }
 
 function runSelfTest(root) {
+  require("./srd-unit-follow-up-plan.test.cjs").runSelfTest();
   require("./generated-markdown-snapshots.test.cjs").runSelfTest();
   const choiceClosureIssues =
     require("./level-lt4-choice-closure-check.cjs").runSelfTest();
@@ -4097,23 +4098,26 @@ function runSelfTest(root) {
         );
       }
     }
-    const unreviewedLevelThreeSpellIssues = validateSrdUnitInventory({
-      rows: [
-        {
-          id: "fixture:l3-authored-not-installed",
-          category: "spell Unit pressure",
-          rowKind: "spell-unit-pressure",
-          levelBand: "spell-level-3",
-          candidateUnitId: "fixture_level_three_spell",
-          surface: { state: "current-surface-can-express-source-facts" },
-          authoredContent: { state: "authored-record-present" },
-          catalogAdmission: { state: "not-installed" },
-          finalDisposition: "catalog-only/dead-for-now",
-          ownerEvidence: [],
-        },
-      ],
-      recommendedBatches: [],
-    });
+    const unreviewedLevelThreeSpellIssues = validateSrdUnitInventory(
+      {
+        rows: [
+          {
+            id: "fixture:l3-authored-not-installed",
+            category: "spell Unit pressure",
+            rowKind: "spell-unit-pressure",
+            levelBand: "spell-level-3",
+            candidateUnitId: "fixture_level_three_spell",
+            surface: { state: "current-surface-can-express-source-facts" },
+            authoredContent: { state: "authored-record-present" },
+            catalogAdmission: { state: "not-installed" },
+            finalDisposition: "catalog-only/dead-for-now",
+            ownerEvidence: [],
+          },
+        ],
+        recommendedBatches: [],
+      },
+      [],
+    );
     const laterFrontierReviewExpected =
       "fixture:l3-authored-not-installed is an unreviewed later-frontier authored not-installed Spell Unit row but is not classified catalog-authored-review-required.";
     if (
