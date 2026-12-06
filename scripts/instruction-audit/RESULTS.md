@@ -26,9 +26,9 @@ The local Traits skill and three preference files are also removed after source
 reconciliation and both bundle retention decisions; live-provider effectiveness
 was not measured. A large byte reduction is not whole-corpus claim completion.
 
-[Corpus progress](corpus-progress.json) counts ten completed authored source
+[Corpus progress](corpus-progress.json) counts thirteen completed authored source
 passes, one partial root, 32 removed projections with semantic subclaims open,
-69 preserved reference-data bodies and **233 authored files still pending**.
+69 preserved reference-data bodies and **230 authored files still pending**.
 These are original-inventory counts, with non-Markdown/private supplements
 tracked separately.
 
@@ -41,6 +41,11 @@ existing tests remain. The [verification ledger](verification-reconciliation.jso
 separates removed executable descriptions and workflow suggestions from retained
 input-admission, readiness and semantic stage-reuse gaps. Existing workflow,
 selection and deadline controls passed 29 focused tests; this adds no CI stage.
+The [state-machine source ledger](state-machine-workflow-reconciliation.json)
+maps all three original documents to controller code, schemas, CLI and 12 passing
+standalone tests with pinned dependencies. Two manuals are deleted; the skill
+retains only unresolved caller protocols. Its presence is an acknowledged gap
+from the selected C condition, not a claimed earned instruction.
 
 [Source coverage](source-claim-coverage.json) and
 [additional instruction formats](source-format-supplement.json) expose inventory
@@ -56,7 +61,6 @@ Latest rule self-test medians
 are 7.999→8.634 s (20→83 passing tests), with child CPU +71.5%.
 
 Published 90ae217af passed all three workflows, including QNT proofs. Published
-a22eb362b has passed Quality and Raw Swarm; its QNT proof workflow was still
-running at this update. The later b7956dad5 source batch has focused evidence
+a22eb362b has now passed Quality, Raw Swarm and QNT proofs. The later source batches have focused evidence
 and passed mandatory commit hooks, but still requires combined qualification. Earlier ablations and qualification on the
 pre-port base are historical evidence only; they do not certify this candidate.

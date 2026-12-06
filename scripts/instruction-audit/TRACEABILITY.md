@@ -46,6 +46,13 @@ as explicit gaps. Existing implementations and 29 focused passing tests own the
 removed command, fingerprint, dialogue and deadline descriptions. This does not
 claim a local full milestone or universal scanner/continuation correctness.
 
+The [state-machine workflow ledger](state-machine-workflow-reconciliation.json)
+reconciles its three source documents. Existing pinned controller checks passed
+typecheck and 12 real CLI/watch/migration tests. Runtime, schema, command and
+example descriptions are removed; external-dispatch reservation, stop and task
+handoff caller protocols remain explicit gaps in the residual skill. The
+controller, examples, license and manual check command are retained.
+
 The first removal concerns internal-package privacy. Structured-input provenance
 labels have negative controls, but the broader prohibition is restored because
 label validation does not establish correct attribution. Root
