@@ -527,3 +527,15 @@ The corpus now has 98 completed authored source passes and 143 pending; these
 are file reconciliation counts, not delivery or enforcement completion.
 Markdown links and the migration ledger pass; no runtime changes or new CI
 stage justify repeating the previously checked execution suite.
+
+The [Scenario authoring crosswalk](scenario-authoring-reconciliation.json)
+removes the 10,622-byte duplicate authoring hub. Its 36 overlapping source
+groups distinguish executable completeness, batching, conclusion/evidence shape,
+bounded revision and admission from semantic novelty and review truth. All six
+A replicates left this document unopened; the bundle prune rule selected C.
+Existing inline generation/comparison instructions are explicitly text rather
+than enforcement. The comparison template is the fourteenth supplementary
+source awaiting its own pass. Publication uses ordered renames with rollback;
+the removed word “atomically” did not establish crash or concurrent-reader
+atomicity. Corpus counts are now 99 completed authored passes and 142 pending.
+Link and ledger checks pass. No runtime or CI-stage changes were introduced.

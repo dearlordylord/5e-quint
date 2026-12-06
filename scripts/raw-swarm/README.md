@@ -245,8 +245,10 @@ These terms have one package-wide meaning:
 
 Start with the role protocol for the work you are doing:
 
-- [Scenario authoring](SCENARIO_AUTHORING.md) — operator-owned campaign
-  workflow, complete catalogue comparison, bounded revision, and admission.
+- Authoring entry points: [commands](OPERATIONS.md),
+  [campaign controller](scenario-campaign.ts),
+  [catalogue comparison contracts](scenario-authoring.ts), and
+  [generation and admission](generate-scenario.ts).
 - Execution entry points: [commands and replay](OPERATIONS.md),
   [character author](sdk-player/SCENARIO_CHARACTERS.md),
   [neutral setup author](sdk-player/SCENARIO_SETUP.md),

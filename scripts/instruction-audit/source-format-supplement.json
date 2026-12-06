@@ -171,6 +171,20 @@
       "disposition": "pending: inline generation/review instructions require their own source pass; actual reference to AUTHORING.md confirmed",
       "receipt": "mushroom-collection-contract-reconciliation.json",
       "receiptPointer": "#/deliverySources"
+    },
+    {
+      "path": "scripts/raw-swarm/scenario-authoring.ts",
+      "bytes": 22562,
+      "sha256": "d3cef9bf596f8a6ae33377489184f220bef277a3ef18a9f14d348d3c064a28b2",
+      "currentSha256": "d3cef9bf596f8a6ae33377489184f220bef277a3ef18a9f14d348d3c064a28b2",
+      "role": "catalogue comparison model prompt",
+      "locator": "scenarioCatalogueComparisonPrompt template",
+      "status": "pending-inline-instruction-claim-pass",
+      "qualification": "Whole original source byte size, not delivered prompt bytes. Executable validator and template text are distinct; inventory discovery is not source-pass completion.",
+      "availabilityInRegisteredArms": "Not separately varied by the frozen Markdown treatments; no invocation or prompt exposure inferred.",
+      "disposition": "pending: classify and qualify inline comparison instructions separately from mechanical byte/shape checks",
+      "receipt": "scenario-authoring-reconciliation.json",
+      "receiptPointer": "#/deliverySources"
     }
   ],
   "ablationLimit": "The registered comparison varied Markdown instruction/skill bundles, not every natural-language configuration value. C means minimal root with zero discovered skills and no extra Markdown treatment docs; it does not mean no other natural-language strings exist. Actual injection and direct/tool-return exposure are audited separately. No retrospective change to conditions, score or prune rule."
