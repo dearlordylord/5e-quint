@@ -427,3 +427,12 @@ the finite test set without repeating its successful prefix; neither run is a
 performance comparison. Hostile-creature summon and additional harmful-object
 requirements remain unsupported and unimplemented in canonical deferred tasks.
 Deleting their duplicate research does not turn backlog prose into enforcement.
+
+[Switch-default admission](switch-defaults-enforcement.json) replaces the
+prospective root prohibition with one syntax-only rule in the existing root
+lint gate. Configured parser discovery found 78 existing defaults in 29 files;
+these exact fingerprints remain open legacy exceptions. New defaults in an
+already-exempted file are rejected, while object properties named `default`
+are accepted. Six checks and focused ordinary lint passed. No runtime fallback
+or compiler `never` check was removed; `effect/Match` adoption stays separate.
+The residual root is still not the empirically tested 63-byte C condition.

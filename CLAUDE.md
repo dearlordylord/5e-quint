@@ -28,7 +28,7 @@ slugs, or provenance sections. This applies to SRD records too.
 - Define fixed domain values as a typed `as const` array and derive the union
   from `typeof VALUES[number]`; never maintain both separately.
 - Match literal and discriminated unions with `effect/Match` and
-  `Match.exhaustive`. Do not use a `default` branch.
+  `Match.exhaustive`.
 
 Runtime/domain failures such as absent lookups, unsupported authored data,
 invalid tool input, unreadable content, or session conflicts must use `Either`,

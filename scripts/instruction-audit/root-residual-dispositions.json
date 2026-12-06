@@ -3,7 +3,7 @@
   "scope": "Twenty source units left after the first root prune. Editorial deletion and engineering qualification are independent fields; a bundle result is not proof of enforcement.",
   "frozenCExactRoot": "Use pnpm. Implement the requested task and run focused checks.\n",
   "frozenCRootSha256": "4b7155bd6535a9dc47c62baa65d07af5b2a5d60ed81557a810ca667ed2597d15",
-  "decision": "Both task bundle rules select C. Mechanical parent prose stays until its actual requirement is enforced; publishing, memory and shared-host process authority is not waived. Two generic semantic-selection clauses are corrected to judgment and removed with reasons.",
+  "decision": "Both task bundle rules select C. Partial engineering coverage and prose retirement are recorded separately. No-default prospective prose is replaced by a lint with 78 explicit unresolved legacy sites; other mechanical parent gaps and host authority remain. The residual root is not the measured C condition.",
   "entries": [
     {
       "sourceId": "root-c7ce37e1da57bbd7",
@@ -157,10 +157,10 @@
       "sourceSha256": "a499ea74d211ed737c803bdde6e22e8422a1628466a17f78b5282b7886a7e03b",
       "sourceText": "Do not use a `default` branch.",
       "classification": "mechanically-enforceable",
-      "proseDisposition": "mechanical-parent-retained",
-      "obligationDisposition": "open",
-      "obligationIds": [],
-      "limits": "No general no-default rule was introduced. This syntactic requirement remains mechanical and open rather than being relabeled as judgment."
+      "proseDisposition": "prospective-clause-replaced-by-lint-legacy-sites-open",
+      "obligationDisposition": "new-branches-enforced-78-existing-sites-open",
+      "obligationIds": ["switch-default-admission"],
+      "limits": "Ordinary root ESLint rejects new non-allowlisted switch default branches and excess copies of an existing fingerprint. 78 existing defaults in 29 files remain grandfathered, not migrated. Existing compiler never checks/runtime fallbacks are preserved. effect/Match adoption is separate and open. See switch-defaults-enforcement.json for exact census, tests, controls and cost limits."
     },
     {
       "sourceId": "root-60726132f4c45574",

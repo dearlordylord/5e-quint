@@ -436,7 +436,7 @@
       "sources": [
         {
           "path": "CLAUDE.md",
-          "clause": "Production execution must dispatch on parsed Surface shape, typed procedure facts, and runtime state—not names, ids, slugs, or provenance sections."
+          "clause": "Production execution must dispatch on parsed Surface shape, typed procedure facts, and runtime state\u2014not names, ids, slugs, or provenance sections."
         }
       ],
       "scope": "Existing package-source scanner, discovered authored literal lexicon, defined AST/pattern roles, explicit test/artifact exclusions, nine whole-file allowlisted files and exact reviewed collision certificate. It includes SRD identities. Not universal semantic data-flow enforcement.",
@@ -852,7 +852,7 @@
       "sources": [
         {
           "path": "plans/unit-profile-coverage/L3MMETA-06_QUICKENED_REMAINING_ACTION_SPELLS_SURVEY.md",
-          "clause": "Small evidence note, original lines 45–49."
+          "clause": "Small evidence note, original lines 45\u201349."
         }
       ],
       "scope": "Two missing assertions in the existing three-run rule-core example module; no claim of whole-model completeness.",
@@ -863,10 +863,37 @@
         "glyph-quickened-research-reconciliation.json:verification/quint/controls"
       ],
       "ordinaryGate": "Existing qnt-proof-harness.ts runProofModule discovery and TypeScript backend, shared-algebras proof tests/CI proof lane. No new stage or run.",
-      "disposition": "Add direct support and selected-option assertions before removing the research note. Same single predicate true→false defect passes old examples (3 passing) and fails augmented examples (QNT508); intact examples pass all 3.",
+      "disposition": "Add direct support and selected-option assertions before removing the research note. Same single predicate true\u2192false defect passes old examples (3 passing) and fails augmented examples (QNT508); intact examples pass all 3.",
       "limits": [
         "Initial no-match attempt excluded; explicit run-name match required.",
         "Runtime/model predicates unchanged. Existing proof lane covers this module; no fresh full proof suite or MBT result claimed."
+      ]
+    },
+    {
+      "id": "switch-default-admission",
+      "classification": "mechanically-enforceable",
+      "requirement": "Reject new TypeScript switch default branches; preserve and expose exact existing-site exceptions.",
+      "sources": [
+        {
+          "path": "CLAUDE.md",
+          "clause": "Do not use a `default` branch., original root-a499ea74d211ed73"
+        }
+      ],
+      "scope": "Ordinary root ESLint TypeScript inputs. Prospective admission is enforced; all 78 existing branches remain an explicit migration backlog.",
+      "mechanism": [
+        "scripts/eslint-rules/switch-defaults.mjs",
+        "scripts/eslint-rules/switch-defaults-existing.json",
+        "eslint.config.mjs:dnd/switch-defaults"
+      ],
+      "negativeControls": [
+        "switch-defaults-enforcement.json:controls",
+        "scripts/eslint-rules/switch-defaults.test.mjs"
+      ],
+      "ordinaryGate": "Existing pnpm lint:eslint and check:eslint-rules:self-test paths; no new CI stage.",
+      "disposition": "Replace prospective no-default prose with syntax enforcement. Exact token/owner/discriminant fingerprints and counts avoid a blanket file exemption.",
+      "limits": [
+        "No migration of 78 existing branches, no mandatory Match implementation, no package-local standalone config claim.",
+        "Root residual retention and final check-cost qualification remain open."
       ]
     }
   ],

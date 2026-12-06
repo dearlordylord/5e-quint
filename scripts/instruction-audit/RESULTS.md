@@ -19,7 +19,7 @@ These small, near-ceiling samples do not establish universal equivalence.
 and status, followed by recorded source dispositions and their receipt links.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
-There are twenty-eight scoped obligations, a complete creation-diagram source pass,
+There are twenty-nine scoped obligations, a complete creation-diagram source pass,
 a complete rule-README source pass, an obsolete 116 KB refactor-map source pass,
 and 34 generated reports replaced with exact
 render receipts. The root index records 96 judgment clauses removed and four
@@ -258,3 +258,12 @@ the finite test set without repeating its successful prefix; neither run is a
 performance comparison. Hostile-creature summon and additional harmful-object
 requirements remain unsupported and unimplemented in canonical deferred tasks.
 Deleting their duplicate research does not turn backlog prose into enforcement.
+
+[Switch-default admission](switch-defaults-enforcement.json) replaces the
+prospective root prohibition with one syntax-only rule in the existing root
+lint gate. Configured parser discovery found 78 existing defaults in 29 files;
+these exact fingerprints remain open legacy exceptions. New defaults in an
+already-exempted file are rejected, while object properties named `default`
+are accepted. Six checks and focused ordinary lint passed. No runtime fallback
+or compiler `never` check was removed; `effect/Match` adoption stays separate.
+The residual root is still not the empirically tested 63-byte C condition.
