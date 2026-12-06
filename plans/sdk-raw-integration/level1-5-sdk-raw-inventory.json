@@ -86217,9 +86217,7 @@
       "levelBand": "level-5",
       "rowId": "srd521:classes:level-5:class-feature-grant:rogue_cunning_strike",
       "rowKey": "level-5:Rogue:rogue_cunning_strike",
-      "tracerNeedles": [
-        "Expected Cunning Strike mechanical procedure references."
-      ]
+      "tracerNeedles": ["Expected the Cunning Strike Trip option."]
     },
     {
       "candidateUnitId": "rogue_uncanny_dodge",

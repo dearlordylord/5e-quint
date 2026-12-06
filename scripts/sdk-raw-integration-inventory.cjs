@@ -3676,7 +3676,7 @@ const seededSdkScenarioRows = [
     label: "level5-sdk-tracer-bullets: Cunning Strike",
     path: paths.seedScenarioFiles.level5Tracer,
     rowId: "srd521:classes:level-5:class-feature-grant:rogue_cunning_strike",
-    tracerNeedles: ["Expected Cunning Strike mechanical procedure references."],
+    tracerNeedles: ["Expected the Cunning Strike Trip option."],
   },
   {
     candidateUnitId: "rogue_uncanny_dodge",
