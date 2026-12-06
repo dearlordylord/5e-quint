@@ -10,25 +10,12 @@ The [package README](README.md) owns existing Raw Swarm vocabulary and lanes.
 
 ## Authorization and duration
 
-The initial pilot was authorized on 2026-09-14 with six hours of player
-exploration and no preset deadline for the subsequent fix phase. Preparation
-is outside the six-hour window. Record the actual first-player start and UTC
-cutoff in the GitHub campaign ledger; do not silently reset either after a
-restart. Stop exploratory player work at the cutoff, preserve partial evidence,
-and continue triage, implementation, review, verification, and targeted fix
-confirmation afterward. Confirmation attempts do not extend exploration.
-
 The fix phase drains the problems produced or explicitly adopted by this
 campaign, not the repository's entire backlog. A task requiring a product
 choice, unavailable evidence, or nonconverging design remains explicitly
 unresolved; absence of a time limit does not authorize inventing rules or
 waiving gates. Escalate such tasks with the concrete missing decision. Keep
 working independently actionable tasks. Report unresolved work at handoff.
-
-The user authorized creating the GitHub ledger and tasks, agent delegation,
-and integrating reviewed fixes into `master`. Publishing packages, deploying
-services, modifying unrelated resources, and weakening acceptance contracts
-are outside this authorization.
 
 ## Roles and scheduling
 

@@ -1860,6 +1860,10 @@ type EffectAtom =
             readonly kind: "proficiency_bonus";
           };
       readonly resetCadence: "long_rest" | "short_or_long_rest";
+      readonly casterSavingThrow?: {
+        readonly scope: "patron_contact";
+        readonly outcome: "automatic_success";
+      };
       readonly scaling?: {
         readonly axis: "class";
         readonly tiers: ReadonlyNonEmptyArray<{
@@ -4325,6 +4329,12 @@ export const EffectAtomSchema: Schema.Codec<EffectAtom, unknown, never, never> =
             }),
           ]),
           resetCadence: Schema.Literals(["long_rest", "short_or_long_rest"]),
+          casterSavingThrow: optionalExact(
+            Schema.Struct({
+              scope: Schema.Literal("patron_contact"),
+              outcome: Schema.Literal("automatic_success"),
+            }),
+          ),
           scaling: optionalExact(
             Schema.Struct({
               axis: Schema.Literal("class"),

@@ -118,15 +118,6 @@ Trace files are intentionally regenerable and ignored by Git. They are still
 part of the local review loop: a new or changed authored content record should
 have a fresh trace inspected before the JSON is treated as catalog-ready.
 
-## Runtime Integration
-
-Surface records are consumed by runtime packages through catalog/readers and
-package-specific projection code. Current active consumers include
-`@dnd/character-creation-runtime`, `@dnd/battle-runtime`, and the MCP Surface
-runtime composition path. Future Quint or generator integrations must preserve
-the same ownership boundary: Surface owns authored records and provenance;
-runtime packages own executable semantics and parity tests.
-
 ## Coverage resource study (#591)
 
 On 2026-10-08, two baseline runs used Surface sources at

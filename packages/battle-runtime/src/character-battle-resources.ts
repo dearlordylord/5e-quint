@@ -39,8 +39,9 @@ import {
   speciesLineageOptionSpellGrants,
   speciesTraitSpellGrants,
   spellHasTopLevelRitualTag,
-  supportedClassFeatureSpellFreeCastGrantsForUnit,
-  type SupportedClassFeatureSpellFreeCastProfile,
+  classFeaturePreparedSpellFreeCastGrants,
+  type ClassFeaturePreparedSpellFreeCastGrants,
+  type NumericSpellFreeCastGrant,
 } from "@dnd/surface/surface/types";
 import {
   type CharacterBattleClassLevel,
@@ -1350,7 +1351,7 @@ function classFeatureActivationResourceForUnit(
 function classFeatureSpellFreeCastResource(
   unit: UnitRecord,
 ): LimitedUseCountActivationResource | null {
-  const grants = supportedClassFeatureSpellFreeCastGrantsForUnit(unit);
+  const grants = classFeatureSpellFreeCastGrantsForUnit(unit);
   const freeCastGrant = grants?.freeCastGrant;
   if (freeCastGrant === undefined) {
     return null;
@@ -1361,10 +1362,39 @@ function classFeatureSpellFreeCastResource(
   };
 }
 
-export function classFeatureSpellFreeCastProfileForResource(
+type CharacterBattleClassFeatureSpellFreeCastGrants = Omit<
+  ClassFeaturePreparedSpellFreeCastGrants,
+  "freeCastGrant"
+> & {
+  readonly freeCastGrant: NumericSpellFreeCastGrant;
+};
+
+export function classFeatureSpellFreeCastGrantsForUnit(
+  unit: UnitRecord,
+): CharacterBattleClassFeatureSpellFreeCastGrants | null {
+  const grants = classFeaturePreparedSpellFreeCastGrants(unit);
+  const grant = grants[0];
+  if (
+    grants.length !== 1 ||
+    grant === undefined ||
+    typeof grant.freeCastGrant.count !== "number" ||
+    grant.freeCastGrant.resetCadence !== "long_rest"
+  ) {
+    return null;
+  }
+  return {
+    preparedSpellGrant: grant.preparedSpellGrant,
+    freeCastGrant: {
+      ...grant.freeCastGrant,
+      count: grant.freeCastGrant.count,
+    },
+  };
+}
+
+export function classFeatureSpellFreeCastGrantsForResource(
   resource: CharacterBattleResourceOwnership,
-): SupportedClassFeatureSpellFreeCastProfile | null {
-  return classFeatureSpellFreeCastProfileForUnit(resource.unit);
+): CharacterBattleClassFeatureSpellFreeCastGrants | null {
+  return classFeatureSpellFreeCastGrantsForUnit(resource.unit);
 }
 
 export function characterResourceIsSpellAccessFreeCastForSpell(
@@ -1372,14 +1402,9 @@ export function characterResourceIsSpellAccessFreeCastForSpell(
   spellId: SpellRecord["id"],
 ): boolean {
   return (
-    classFeatureSpellFreeCastProfileForResource(resource)?.spellId === spellId
+    classFeatureSpellFreeCastGrantsForResource(resource)?.freeCastGrant
+      .spellId === spellId
   );
-}
-
-function classFeatureSpellFreeCastProfileForUnit(
-  unit: UnitRecord,
-): SupportedClassFeatureSpellFreeCastProfile | null {
-  return supportedClassFeatureSpellFreeCastGrantsForUnit(unit)?.profile ?? null;
 }
 
 function activationResourceIsUnlimited(

@@ -1,0 +1,130 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "candidateBefore": "99adc1b06943b1cf55b60cbf4dd3ed27e994e613",
+  "status": "Partial A88/A89 source pass only; remaining assumptions and rationale pruning are open.",
+  "files": [
+    {
+      "path": "ASSUMPTIONS.md",
+      "bytes": 59613,
+      "sha256": "1d2656320f7fb0fd4eae30bfd9b4afd2be9af1bc193f60e769228d6050796bbd",
+      "lineCount": 984,
+      "claims": [
+        {
+          "sourceLines": [895, 903],
+          "sourceSha256": "5e13c460abff9c5ba42f11ba719978ef60d9ea6d42753fbe10aa3ff587687a9e",
+          "classification": "restates-code",
+          "concept": "A88 ordering actor, sequential optional decisions, fixed trigger entries and state threaded through completed uses",
+          "proseDisposition": "deleted",
+          "closed": true,
+          "code": "packages/battle-runtime/src/battle-reducer/triggered-use-stage.ts:443",
+          "tests": [
+            "packages/battle-runtime/src/battle-runtime-triggered-use-order.test.ts:126",
+            "packages/battle-runtime/src/battle-runtime-triggered-use-order.test.ts:245",
+            "packages/battle-runtime/src/battle-runtime-triggered-use-order.test.ts:308"
+          ],
+          "qualification": "Existing implementation/test files unchanged from99adc; its runtime/library coverage shard passed. Current selected cases also passed:4tests/2files. This closes only the deleted procedural group, not the whole assumption or file."
+        },
+        {
+          "sourceLines": [905, 918],
+          "sourceSha256": "ae8c31c8256ed6c0d7f0850936586175df5f9823d321ebbffbe8f0ac04349441",
+          "classification": "mechanically-enforceable",
+          "concept": "A88 hit damage, dead participants, extra damage dice, follow-up attacks and post-damage triggers",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Partial source reconciliation: do not use the selected generic ordering cases to qualify every hit/damage/reaction clause; A90 timing is a separate contract."
+        },
+        {
+          "sourceLines": [920, 945],
+          "sourceSha256": "9379dbdbd5087600c64eaeda1ef979026572f627c583d68cfe550f626eddf721",
+          "classification": "irreducible-judgment",
+          "concept": "A88 ambiguity and rationale for optional decision timing, damage ordering, follow-up restriction and dead participants",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Candidate rationale only; not yet concise or independently shown to benefit context. Frozen bundle selection does not prove individual-file causality."
+        },
+        {
+          "sourceLines": [949, 953],
+          "sourceSha256": "359167940840f949977c3aa4752fbc61ef92761cb1e2e3613fbecb7ce42d3f37",
+          "classification": "restates-code",
+          "concept": "A89 chosen out-of-reach benefit spends its use without asking for a grapple save or creating a grapple",
+          "proseDisposition": "deleted",
+          "closed": true,
+          "code": "packages/battle-runtime/src/battle-reducer/punch-and-grab.ts:156; punchAndGrabSpent:243",
+          "tests": [
+            "packages/battle-runtime/src/battle-runtime-class-action-features.test.ts:4418",
+            "packages/battle-runtime/src/battle-runtime-class-action-features.test.ts:4922"
+          ],
+          "qualificationLimit": "The fixture explicitly supplies the earlier movement and fresh reach facts; do not generalize to all movement or interruption timing.",
+          "qualification": "Existing implementation/test files unchanged from99adc; its runtime/library coverage shard passed. Current selected cases also passed:4tests/2files. This closes only the deleted procedural group, not the whole assumption or file."
+        },
+        {
+          "sourceLines": [955, 963],
+          "sourceSha256": "c916ef5bd200edf246cf08c566099dae19bc48ad16c284a4c65372a3e45c2cb1",
+          "classification": "irreducible-judgment",
+          "concept": "A89 RAW ambiguity concerning consumption when a chosen grapple benefit has no target within reach",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Candidate rationale; source-pass remains pending and text benefit unqualified."
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "Only the five recorded source groups are inventoried here;49 headings are not49 fully classified claims.",
+    "No assumption choice or runtime behavior changed. No new test, mandatory stage or requirement is introduced.",
+    "Existing formal/runtime choices remain active; this audit does not authorize changing game interpretations."
+  ],
+  "verification": {
+    "existingCI": {
+      "head": "99adc1b06943b1cf55b60cbf4dd3ed27e994e613",
+      "run": 47662255139,
+      "job": "Coverage (runtimes-and-libraries)",
+      "conclusion": "success"
+    },
+    "scopeBindings": [
+      {
+        "path": "packages/battle-runtime/src/battle-reducer/triggered-use-stage.ts",
+        "sha256": "025338717b87937fc13f61795b256686a2901800295edc70242196b7c13c056d",
+        "unchangedFromCandidateBefore": true
+      },
+      {
+        "path": "packages/battle-runtime/src/battle-reducer/punch-and-grab.ts",
+        "sha256": "c4d9b09f2426dc0dedd52a07fc768b93c0647157e6da6ad6b5088479051da9b2",
+        "unchangedFromCandidateBefore": true
+      },
+      {
+        "path": "packages/battle-runtime/src/battle-runtime-triggered-use-order.test.ts",
+        "sha256": "d84c333413fc24c3852c514624963f6d3d78e059b6b8338e2b525aa59da784f6",
+        "unchangedFromCandidateBefore": true
+      },
+      {
+        "path": "packages/battle-runtime/src/battle-runtime-class-action-features.test.ts",
+        "sha256": "fbb666921219f6cb5867c9c021d89f3d34ee6651860e8309edb0cc46fdbc5d5b",
+        "unchangedFromCandidateBefore": true
+      }
+    ],
+    "currentFocused": {
+      "status": "PASS",
+      "passed": 4,
+      "skipped": 61,
+      "files": 2,
+      "durationMilliseconds": 28540,
+      "limit": "Selected existing cases only; broader A88 clauses and A90 remain unqualified here."
+    }
+  },
+  "removed": [
+    {
+      "sourceLines": [895, 903],
+      "bytes": 632
+    },
+    {
+      "sourceLines": [949, 953],
+      "bytes": 363
+    }
+  ],
+  "currentBytes": 58618,
+  "rawSources": [
+    ".references/srd-5.2.1/rules-glossary.md:1295",
+    ".references/srd-5.2.1/feats.md:77"
+  ]
+}

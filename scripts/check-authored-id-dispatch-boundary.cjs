@@ -33,7 +33,7 @@ const ALLOWLIST_PATH_RULES = [
   {
     reason: "catalog-boundary",
     pattern:
-      /^packages\/surface\/src\/surface\/(?:unit-catalog|stat-block-catalog|schema-nonspell|types)\.ts$/,
+      /^packages\/surface\/src\/surface\/(?:unit-catalog|stat-block-catalog|schema-nonspell)\.ts$/,
   },
   {
     reason: "composition-selection-boundary",
@@ -6608,6 +6608,31 @@ function runSelfTest() {
     addAuthoredIdentityLiteral(selfTestLiterals, literal);
   }
   const authoredAlternation = buildAuthoredAlternation(selfTestLiterals);
+
+  const surfaceTypesPath = "packages/surface/src/surface/types.ts";
+  assert.equal(classifyPath(surfaceTypesPath, ALLOWLIST_PATH_RULES), null);
+  const surfaceSupportPredicate = `
+    function supportedGrants(unit, profile) {
+      return unit.name === profile.unitName &&
+        unit.provenance.section === profile.provenanceSection;
+    }
+  `;
+  for (const exported of [
+    `export ${surfaceSupportPredicate}`,
+    `${surfaceSupportPredicate}\nexport { supportedGrants as readAuthoredFacts };`,
+  ]) {
+    assert.equal(
+      findViolationsForFile(
+        surfaceTypesPath,
+        exported,
+        authoredAlternation,
+        new Set(),
+        new Map(),
+      ).length,
+      2,
+      "Surface structural readers must reject the former authored-identity support predicate, including aliased exports.",
+    );
+  }
 
   const productionBranch = [
     "export function productionSpellDispatch(invocation) {",

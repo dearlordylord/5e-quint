@@ -1,0 +1,43 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "candidateBefore": "99adc1b06943b1cf55b60cbf4dd3ed27e994e613",
+  "status": "Partial Raw Swarm source reconciliation: two historical authorization groups removed. The remaining four-document operations batch remains open.",
+  "files": [
+    {
+      "path": "scripts/raw-swarm/MCP_FEEDBACK_CAMPAIGN.md",
+      "bytes": 17302,
+      "sha256": "9420593eb92088712c1f12325000655a17332edc45ef625ef5df315d0d29e617",
+      "lineCount": 266,
+      "claims": [
+        {
+          "sourceLines": [13, 19],
+          "sourceSha256": "ff340ad35b3bd4c9f2d5d57ddbabd5d3d6eb1761eac8ce000172cdb5f79ba62a",
+          "classification": "irreducible-judgment",
+          "concept": "Historical September pilot authorization and campaign-specific time/permission scope",
+          "proseDisposition": "deleted",
+          "closed": true,
+          "qualification": "A dated record of earlier operator authorization is evidence, not standing permission for the current task. Removed from active instructions; no campaign, GitHub issue, deployment, branch or runtime artifact was changed.",
+          "qualificationLimit": "Does not establish whether the historical fix campaign finished or change any active authorization recorded by its operator or ledger."
+        },
+        {
+          "sourceLines": [28, 31],
+          "sourceSha256": "c1bcf9d07e573eee812d5f1715e7cce9f3bb69aff52374df9595fd50eb6b2fb4",
+          "classification": "irreducible-judgment",
+          "concept": "Historical authorization for ledger/tasks/delegation/master integration; exclusions were scoped to that pilot",
+          "proseDisposition": "deleted",
+          "closed": true,
+          "qualification": "A dated record of earlier operator authorization is evidence, not standing permission for the current task. Removed from active instructions; no campaign, GitHub issue, deployment, branch or runtime artifact was changed.",
+          "qualificationLimit": "Does not establish whether the historical fix campaign finished or change any active authorization recorded by its operator or ledger."
+        }
+      ]
+    }
+  ],
+  "currentBytes": 16489,
+  "limits": [
+    "No standing authorization inferred from repository text. This audit does not run a campaign or authorize external messages, merging, release or deployment.",
+    "No new rule, runtime capability, linter, test, mandatory stage or historical-campaign completion claim.",
+    "Execution, evidence, scheduling, live-client methodology and remaining operational rules are not qualified by this two-group pass."
+  ],
+  "candidateBeforeBytes": 17282,
+  "removedHistoricalBytes": 793
+}

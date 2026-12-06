@@ -24,11 +24,11 @@
     "text retained; no executable migration claimed": 1293
   },
   "sourceStates": {
-    "source-unit-retained-with-whitespace-changes": 1897,
-    "source-unit-retained-verbatim": 1422,
-    "private-source-not-published": 98,
-    "source-unit-edited-or-removed": 3,
-    "source-document-deleted": 111
+    "source-unit-edited-or-removed": 578,
+    "source-document-deleted": 1137,
+    "source-unit-retained-with-whitespace-changes": 1205,
+    "source-unit-retained-verbatim": 513,
+    "private-source-not-published": 98
   },
   "sourceStateMethod": "refresh-claim-ledger.py compares each published statement to the present source, exactly and with collapsed whitespace. Private withheld statements are not inferred. Source presence is not executable-enforcement evidence."
 }

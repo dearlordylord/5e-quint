@@ -90,7 +90,9 @@ async function exerciseLocalMcp(
   client: Client,
   transport: StdioClientTransport,
 ): Promise<void> {
-  await client.connect(transport);
+  await client.connect(transport, {
+    timeout: LOCAL_PLUGIN_WORKFLOW_DEADLINE_MS,
+  });
   const toolNames = (await client.listTools()).tools.map(({ name }) => name);
   expect(toolNames).toContain("create_play_session");
   expect(toolNames).toContain("list_catalog_units");

@@ -545,7 +545,8 @@
     {
       "path": "ASSUMPTIONS.md",
       "bytes": 59613,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "assumptions-runtime-reconciliation.json"
     },
     {
       "path": "CLAUDE.md",
@@ -1806,7 +1807,8 @@
     {
       "path": "scripts/raw-swarm/MCP_FEEDBACK_CAMPAIGN.md",
       "bytes": 17302,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "raw-swarm-operations-reconciliation.json"
     },
     {
       "path": "scripts/raw-swarm/OPERATIONS.md",

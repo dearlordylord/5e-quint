@@ -439,11 +439,12 @@
           "clause": "Production execution must dispatch on parsed Surface shape, typed procedure facts, and runtime state\u2014not names, ids, slugs, or provenance sections."
         }
       ],
-      "scope": "Existing package-source scanner, discovered authored literal lexicon, defined AST/pattern roles, explicit test/artifact exclusions, nine whole-file allowlisted files and exact reviewed collision certificate. It includes SRD identities. Not universal semantic data-flow enforcement.",
+      "scope": "Existing package-source scanner, discovered authored literal lexicon, defined AST/pattern roles, explicit test/artifact exclusions, eight whole-file allowlisted files and exact reviewed collision certificate. It includes SRD identities. Not universal semantic data-flow enforcement.",
       "mechanism": ["scripts/check-authored-id-dispatch-boundary.cjs"],
       "negativeControls": [
         "Built-in ordinary-gate identity/presentation/alias and cohort controls",
-        "scripts/instruction-audit/authored-identity-probe.json:temporary real package-source file rejected by ordinary public command"
+        "scripts/instruction-audit/authored-identity-probe.json:temporary real package-source file rejected by ordinary public command",
+        "scripts/instruction-audit/surface-runtime-support-gap.json:actual pre-repair Surface support table and aliased-export variant each rejected after removing the types.ts exception; current structural reader has zero findings."
       ],
       "ordinaryGate": "Existing pnpm check:authored-id-dispatch, unchanged stage.",
       "disposition": "Existing selector scope demonstrated with a real controlled defect. The original root policy is removed under terminal C pruning; scoped checks and package execution owners remain, without universal semantic enforcement.",

@@ -374,7 +374,8 @@
           "classification": "mechanically-enforceable",
           "concept": "Current and future consumer integration retains authored/runtime ownership",
           "dispositionRef": "projection",
-          "proseDisposition": "retained-open"
+          "proseDisposition": "deleted",
+          "qualification": "Current package-edge descriptions duplicate manifests and import-direction owner. Future ownership remains an open acceptance scope; removing this duplicate does not qualify all future consumers. Scoped three-consumer table repair:surface-runtime-support-gap.json."
         },
         {
           "sourceLines": [459, 465],
@@ -517,7 +518,7 @@
         "scripts/check-battle-runtime-import-ownership.cjs"
       ],
       "proseDisposition": "Remove repeated descriptive goal/dataflow passages; retain unqualified semantic ownership requirements and explicitly remaining prose-sensitive support.",
-      "qualification": "Actual scoped dependency/ownership controls do not prove every consumer strips every authored fact, no source prose influences support, or all future state ownership is correct. Current implementation positively contradicts the structural-only reader rule: the linked receipt locates the exported three-record runtime support table and its three runtime consumers. Renaming the symbols would not close the ownership gap.",
+      "qualification": "The exhibited three-record Surface support table and its three consumers are repaired at canonical authored/reader/runtime owners; the existing identity-dispatch gate now rejects the old table even with aliased export. See surface-runtime-support-gap.json for current controls and open integration qualification. This does not prove universal source-free execution or future ownership.",
       "closed": false,
       "counterexampleReceipt": "surface-runtime-support-gap.json"
     },

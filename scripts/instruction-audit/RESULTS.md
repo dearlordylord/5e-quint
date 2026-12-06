@@ -17,7 +17,7 @@ These small, near-ceiling samples do not establish universal equivalence.
 
 [Current migration table](MIGRATIONS.csv) lists 346 original paths and 52
 supplementary formats/inline sources with file sizes and statuses, followed by
-4,792 recorded source dispositions and their receipt links. These are overlapping
+4,799 recorded source dispositions and their receipt links. These are overlapping
 source groups, not unique rules or proof of whole-corpus completion.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
@@ -325,7 +325,7 @@ unqualified candidate for context benefit, and no new authority, review store
 or publication was created.
 
 The [optional-input reconciliation](optional-input-reconciliation.json) removes
-the dated 60-signature audit (24,797 bytes). Fourteen historical correlated
+the dated 60-signature audit (24,799 bytes). Fourteen historical correlated
 signatures and 46 independence assessments have individual source dispositions;
 current declaration witnesses distinguish surviving owners from removed names.
 The executable scanner remains diagnostic. Its current 2,501-file/101-declaration
@@ -544,3 +544,27 @@ Focused test duration is diagnostic only; incremental paired cost and combined
 compile/coverage qualification remain open. The authorization README now has
 18 located source groups and shrinks 5,110→662 bytes, while lifecycle/recovery
 judgments remain unqualified.
+
+The current [Surface/runtime repair](surface-runtime-support-gap.json) passes
+existing focused runtime/MBT cases and a stable 14-package affected typecheck
+(2,288,070 ms). This is one candidate run, not a paired speed comparison. Scoped
+strict declaration controls predict five changed files in the same 419-file
+public bundle; exact-head hosted emission must independently confirm the digest.
+The [request-metrics binding repair](request-metrics-review-binding-repair.json)
+fixes the published head's one failing MCP test after an unrelated declaration
+relocation; all four coverage thresholds on that run were already satisfied.
+
+The [partial assumptions pass](assumptions-runtime-reconciliation.json) classifies
+five A88/A89 source groups and removes two procedural paragraphs (995 bytes).
+Four existing focused cases pass; the broader 49-section source remains pending.
+The first MCP diagnostic passed 840 tests and every coverage threshold but failed
+on a 60-second SDK connection request inside an existing 120-second workflow.
+Initialization now uses that workflow budget too; its instrumented focused
+test passes. The repeated package-only diagnostic passes all 841 tests in 112 files
+and all four thresholds. Its 1,031,520 ms are an unpaired observation, not a measured speedup.
+Exact-head hosted CI and combined task integration remain open.
+
+[Raw Swarm operations source reconciliation](raw-swarm-operations-reconciliation.json)
+removes 793 bytes of dated pilot authorization from active instructions. It neither
+grants current authority nor declares the historical campaign complete. The
+four-document operations batch remains pending.

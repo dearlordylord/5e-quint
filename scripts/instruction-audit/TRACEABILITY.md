@@ -688,7 +688,7 @@ Current canonical registries, scenario inputs and their acceptance criteria
 remain. Counts measure source disposition, not whole-feature implementation.
 
 The [optional-input source pass](optional-input-reconciliation.json) retires the
-24,797-byte historical audit with all60 signature rows mapped. Current required
+24,799-byte historical audit with all60 signature rows mapped. Current required
 inputs, discriminated resolution and admission boundaries own finite signature
 constraints; seven old refactored names are gone. Per-signature independence
 assessments are design judgments, and the retained syntactic scanner is diagnostic.
@@ -905,11 +905,35 @@ English-substring predicates from the Unit inventory validator. A wording-only
 negative sentence previously rejected an otherwise valid supported row. The
 canonical report is byte-identical; its actual authored grant/runtime owners and
 four existing behavior tests remain. The public self-test/producer passes with
-498 Units and302 profiles. Future recommendations and broader report semantics
+498 Units and 302 profiles. Future recommendations and broader report semantics
 remain open; no new mandatory gate or game behavior is introduced.
 
-[Unit report advisory copies](unit-advisory-pruning.json): delete26,094 recommendation
-fields across25 JSON projections. Complete38-file comparison preserves every other
+[Unit report advisory copies](unit-advisory-pruning.json): delete 26,094 recommendation
+fields across 25 JSON projections. Complete 38-file comparison preserves every other
 value and array order. Batch intent, acceptance and canonical follow-up plans remain.
-This reduces generated output by4,701,943bytes; context exposure and whole-report
+This reduces generated output by 4,701,943 bytes; context exposure and whole-report
 semantic qualification are separate, still-open questions.
+
+[Surface free-cast ownership repair](surface-runtime-support-gap.json) removes
+the exhibited three-record support table. Surface reads authored grant pairs;
+Battle admits its resource shape; Sheet requires an explicit caster-save benefit.
+The existing identity-dispatch check loses its types.ts exception and rejects
+the real old table with direct or aliased exports. This is a scoped repair;
+the broader Surface source pass remains open.
+
+[Request metrics review binding](request-metrics-review-binding-repair.json): the
+configuration declaration relocation invalidated one disclosure source SHA. The
+remaining 11,091 bytes, including all logging/metrics behavior, are byte-identical.
+Only that binding is refreshed; fourteen focused tests pass. Current MCP
+package-only coverage qualification is recorded separately.
+
+[Assumptions A88/A89 source pass](assumptions-runtime-reconciliation.json) removes
+995 bytes of procedural restatement after mapping existing runtime owners and
+passing four selected cases. Five source groups are classified; the remaining
+assumptions, hit/damage clauses and rationale retention remain open. The file
+stays pending, so the completed-source count does not increase.
+
+[Raw Swarm pilot authorization](raw-swarm-operations-reconciliation.json): two
+historical permission/time-window groups are removed from active instructions.
+The original record remains in Git; no current campaign authority, workflow or
+runtime capability is changed. The remaining operations source pass stays open.
