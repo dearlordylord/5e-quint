@@ -539,3 +539,14 @@ source awaiting its own pass. Publication uses ordered renames with rollback;
 the removed word “atomically” did not establish crash or concurrent-reader
 atomicity. Corpus counts are now 99 completed authored passes and 142 pending.
 Link and ledger checks pass. No runtime or CI-stage changes were introduced.
+
+The terminal root now contains the exact 63 bytes selected by both frozen
+experiments, with the unchanged 9-byte `AGENTS.md` symlink. The
+[root residual record](root-residual-dispositions.json) binds the removed
+2,052-byte intermediate root and exact replacement hashes to both scorecards.
+This supersedes earlier statements that the live root differs from C. No new
+model run or scoring change was made. Open parse-once, narrow return, exhaustive
+matching, modeled-rule traceability, authorization and caller-routing limits
+remain open engineering obligations; root deletion is not their enforcement.
+Other role/policy/prompt sources still require their own retention disposition.
+The original root index remains partially qualified for those mechanisms.

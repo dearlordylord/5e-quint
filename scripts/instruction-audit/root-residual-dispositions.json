@@ -14,7 +14,8 @@
       "proseDisposition": "authority-retained",
       "obligationDisposition": "installation-only-demonstrated",
       "obligationIds": ["workspace-install-manager"],
-      "limits": "Root preinstall rejects absent/non-pnpm identity. Arbitrary commands, forged identity and ignored lifecycle scripts are not blocked. Use-pnpm direction is also in frozen C."
+      "limits": "Root preinstall rejects absent/non-pnpm identity. Arbitrary commands, forged identity and ignored lifecycle scripts are not blocked. Use-pnpm direction is also in frozen C.",
+      "terminalProseDisposition": "Use-pnpm intent remains in exact C; remove this duplicate wording."
     },
     {
       "sourceId": "root-a508d9c8a43b9779",
@@ -25,7 +26,8 @@
       "proseDisposition": "authority-retained",
       "obligationDisposition": "caller-authorization-open",
       "obligationIds": [],
-      "limits": "Release implements --dry-run and validates checkout, but it cannot prove a human operator authorized a caller. Agents must use dry-run; bundle scores do not grant publishing permission."
+      "limits": "Release implements --dry-run and validates checkout, but it cannot prove a human operator authorized a caller. Agents must use dry-run; bundle scores do not grant publishing permission.",
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
     },
     {
       "sourceId": "root-d30076fa9e54e798",
@@ -36,7 +38,8 @@
       "proseDisposition": "mixed-retained",
       "obligationDisposition": "privacy-demonstrated-gates-retained",
       "obligationIds": ["internal-package-privacy"],
-      "limits": "Internal manifest privacy subclaim is closed at workspace membership scope. Existing mandatory acceptance stages are retained. This does not prove every possible future acceptance obligation."
+      "limits": "Internal manifest privacy subclaim is closed at workspace membership scope. Existing mandatory acceptance stages are retained. This does not prove every possible future acceptance obligation.",
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
     },
     {
       "sourceId": "root-795411663c16e561",
@@ -50,7 +53,8 @@
         "structured-input-provenance",
         "srd-stat-block-homogeneity"
       ],
-      "limits": "Selecting which combinations are invalid requires domain judgment. Specific schema/catalog invalid combinations have their own mechanisms and controls; no universal domain-correctness claim."
+      "limits": "Selecting which combinations are invalid requires domain judgment. Specific schema/catalog invalid combinations have their own mechanisms and controls; no universal domain-correctness claim.",
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
     },
     {
       "sourceId": "root-c3903737160939b3",
@@ -61,18 +65,20 @@
       "proseDisposition": "mechanical-parent-retained",
       "obligationDisposition": "bounded-selector-demonstrated",
       "obligationIds": ["authored-identity-dispatch-selector"],
-      "limits": "Known source identities, allowed boundaries, AST roles and collision certificate have actual controls. Arbitrary protected expression and all disguised identity flow are not generically decided."
+      "limits": "Known source identities, allowed boundaries, AST roles and collision certificate have actual controls. Arbitrary protected expression and all disguised identity flow are not generically decided.",
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
     },
     {
       "sourceId": "root-ecdc1eda73168be6",
       "sourceUtf8Bytes": [3285, 3434],
       "sourceSha256": "11f9f9e8b6b7a7ce2ecde404d0345fa60d38c77246f91cf323e1b5fe2f89b046",
-      "sourceText": "Production execution must dispatch on\nparsed Surface shape, typed procedure facts, and runtime state\u2014not names, ids,\nslugs, or provenance sections.",
+      "sourceText": "Production execution must dispatch on\nparsed Surface shape, typed procedure facts, and runtime state—not names, ids,\nslugs, or provenance sections.",
       "classification": "mechanically-enforceable",
       "proseDisposition": "mechanical-parent-retained",
       "obligationDisposition": "bounded-selector-demonstrated",
       "obligationIds": ["authored-identity-dispatch-selector"],
-      "limits": "The normal gate rejects a real controlled production dispatch on an SRD name. Its lexicon/role/path selector is not proof every dispatch depends only on lawful Surface facts."
+      "limits": "The normal gate rejects a real controlled production dispatch on an SRD name. Its lexicon/role/path selector is not proof every dispatch depends only on lawful Surface facts.",
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
     },
     {
       "sourceId": "root-f3496f4b89b5eb89",
@@ -83,7 +89,8 @@
       "proseDisposition": "mechanical-parent-retained",
       "obligationDisposition": "bounded-selector-demonstrated",
       "obligationIds": ["authored-identity-dispatch-selector"],
-      "limits": "The controlled defect uses an SRD identity, so SRD inclusion is demonstrated for the existing selector. Parent semantic boundary remains open."
+      "limits": "The controlled defect uses an SRD identity, so SRD inclusion is demonstrated for the existing selector. Parent semantic boundary remains open.",
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
     },
     {
       "sourceId": "root-cb0acba1ac70e90c",
@@ -94,7 +101,8 @@
       "proseDisposition": "mechanical-parent-retained",
       "obligationDisposition": "open",
       "obligationIds": [],
-      "limits": "The existing compiler narrows parsed facts but does not globally reject repeated parsing or define every system boundary. No parse-once guarantee is claimed."
+      "limits": "The existing compiler narrows parsed facts but does not globally reject repeated parsing or define every system boundary. No parse-once guarantee is claimed.",
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
     },
     {
       "sourceId": "root-89338204ed65bd42",
@@ -105,7 +113,8 @@
       "proseDisposition": "mechanical-parent-retained",
       "obligationDisposition": "open",
       "obligationIds": [],
-      "limits": "Explicit/implicit any controls do not ban unknown in every typed internal API. Boundary classification and enforcement of that particular population remain open."
+      "limits": "Explicit/implicit any controls do not ban unknown in every typed internal API. Boundary classification and enforcement of that particular population remain open.",
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
     },
     {
       "sourceId": "root-7d55a40ee8380c3d",
@@ -116,7 +125,8 @@
       "proseDisposition": "mechanical-parent-retained",
       "obligationDisposition": "open",
       "obligationIds": [],
-      "limits": "No global check currently proves every function returns its narrowest available type. Passing typecheck alone is not that proof."
+      "limits": "No global check currently proves every function returns its narrowest available type. Passing typecheck alone is not that proof.",
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
     },
     {
       "sourceId": "root-376d253c0834e171",
@@ -127,7 +137,8 @@
       "proseDisposition": "deleted-under-both-bundle-decisions",
       "obligationDisposition": "generic-domain-selection-judgment",
       "obligationIds": [],
-      "limits": "When a primitive acquires domain meaning is a semantic modeling decision. Concrete branded API assignment constraints remain compiler-owned; they are not all inventoried or declared complete by this disposition."
+      "limits": "When a primitive acquires domain meaning is a semantic modeling decision. Concrete branded API assignment constraints remain compiler-owned; they are not all inventoried or declared complete by this disposition.",
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
     },
     {
       "sourceId": "root-e6a444eb7f59b83b",
@@ -138,7 +149,8 @@
       "proseDisposition": "mechanical-parent-retained",
       "obligationDisposition": "same-file-selector-demonstrated",
       "obligationIds": ["shared-fixed-values"],
-      "limits": "Actual duplicate literal tuple/union definitions failed the normal lint; two repairs and positive/negative controls pass. Cross-file ownership, unrelated names and type-only vocabularies remain outside that selector."
+      "limits": "Actual duplicate literal tuple/union definitions failed the normal lint; two repairs and positive/negative controls pass. Cross-file ownership, unrelated names and type-only vocabularies remain outside that selector.",
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
     },
     {
       "sourceId": "root-b1d5e5d5264ab818",
@@ -149,7 +161,8 @@
       "proseDisposition": "mechanical-parent-retained",
       "obligationDisposition": "open",
       "obligationIds": [],
-      "limits": "Existing exhaustive matches do not enforce the choice of effect/Match at every literal/discriminated union. Existing switch sites remain; no blanket conversion or global exhaustiveness guarantee."
+      "limits": "Existing exhaustive matches do not enforce the choice of effect/Match at every literal/discriminated union. Existing switch sites remain; no blanket conversion or global exhaustiveness guarantee.",
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
     },
     {
       "sourceId": "root-a499ea74d211ed73",
@@ -160,7 +173,8 @@
       "proseDisposition": "prospective-clause-replaced-by-lint-legacy-sites-open",
       "obligationDisposition": "new-branches-enforced-78-existing-sites-open",
       "obligationIds": ["switch-default-admission"],
-      "limits": "Ordinary root ESLint rejects new non-allowlisted switch default branches and excess copies of an existing fingerprint. 78 existing defaults in 29 files remain grandfathered, not migrated. Existing compiler never checks/runtime fallbacks are preserved. effect/Match adoption is separate and open. See switch-defaults-enforcement.json for exact census, tests, controls and cost limits."
+      "limits": "Ordinary root ESLint rejects new non-allowlisted switch default branches and excess copies of an existing fingerprint. 78 existing defaults in 29 files remain grandfathered, not migrated. Existing compiler never checks/runtime fallbacks are preserved. effect/Match adoption is separate and open. See switch-defaults-enforcement.json for exact census, tests, controls and cost limits.",
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
     },
     {
       "sourceId": "root-60726132f4c45574",
@@ -171,7 +185,8 @@
       "proseDisposition": "mechanical-parent-retained",
       "obligationDisposition": "open",
       "obligationIds": ["creation-unit-choice-replacement"],
-      "limits": "Typed parser results in the repaired task preserve precise failures; that bounded repair does not prove all domain lookups/readability/session/unsupported-content failures avoid exceptions."
+      "limits": "Typed parser results in the repaired task preserve precise failures; that bounded repair does not prove all domain lookups/readability/session/unsupported-content failures avoid exceptions.",
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
     },
     {
       "sourceId": "root-0a54b654c8ba3b70",
@@ -182,7 +197,8 @@
       "proseDisposition": "mechanical-parent-retained",
       "obligationDisposition": "open",
       "obligationIds": [],
-      "limits": "A resolvable citation is distinct from faithful RAW formalization. No whole-QNT traceability or semantic-fidelity guarantee is established by this audit."
+      "limits": "A resolvable citation is distinct from faithful RAW formalization. No whole-QNT traceability or semantic-fidelity guarantee is established by this audit.",
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
     },
     {
       "sourceId": "root-964e9f4340d50dde",
@@ -193,7 +209,8 @@
       "proseDisposition": "mixed-retained",
       "obligationDisposition": "nested-guard-demonstrated-caller-routing-open",
       "obligationIds": ["nested-verification-locks"],
-      "limits": "Public wrappers acquire/cap existing locks; a nested protocol-kind guard rejects all four combinations. Arbitrary direct body/Turbo commands and choosing the public route remain outside that guard."
+      "limits": "Public wrappers acquire/cap existing locks; a nested protocol-kind guard rejects all four combinations. Arbitrary direct body/Turbo commands and choosing the public route remain outside that guard.",
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
     },
     {
       "sourceId": "root-f68736bf1aa447c0",
@@ -204,7 +221,8 @@
       "proseDisposition": "nested-subclaim-deleted-caller-routing-retained",
       "obligationDisposition": "nested-guard-demonstrated-caller-routing-open",
       "obligationIds": ["nested-verification-locks"],
-      "limits": "Only never-nest prose is removed after controls; direct Quint/filtered MBT routing remains open. Protocol-field rejection is not proof arbitrary external lock nesting is impossible."
+      "limits": "Only never-nest prose is removed after controls; direct Quint/filtered MBT routing remains open. Protocol-field rejection is not proof arbitrary external lock nesting is impossible.",
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
     },
     {
       "sourceId": "root-5b7db93c990e2e88",
@@ -215,7 +233,8 @@
       "proseDisposition": "authority-retained",
       "obligationDisposition": "host-enforcement-unavailable",
       "obligationIds": [],
-      "limits": "Repo code does not control host memory-tool authorization. Retain the shortest explicit restriction; evaluation score differences cannot authorize persistence."
+      "limits": "Repo code does not control host memory-tool authorization. Retain the shortest explicit restriction; evaluation score differences cannot authorize persistence.",
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
     },
     {
       "sourceId": "root-548f3dfd0d3493e1",
@@ -226,8 +245,41 @@
       "proseDisposition": "authority-retained",
       "obligationDisposition": "host-enforcement-unavailable",
       "obligationIds": [],
-      "limits": "Repo code cannot constrain agent tool selection after a bounded wait. Retain the operative wait restriction required for this shared host; do not pretend a source lint enforces transcript behavior."
+      "limits": "Repo code cannot constrain agent tool selection after a bounded wait. Retain the operative wait restriction required for this shared host; do not pretend a source lint enforces transcript behavior.",
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
     }
   ],
-  "remainingRoot": "An intermediate authority/mechanical residue, not the tested C bytes and not an empirically qualified final instruction set."
+  "remainingRoot": "Exact63-byte C text plus unchanged9-byte AGENTS.md alias. Other retained docs/prompts and open mechanical obligations remain unqualified.",
+  "terminalPruning": {
+    "candidateBefore": "08ddd36a9",
+    "beforeBytes": 2052,
+    "beforeSha256": "c2d3b6670c946b0f283b983a64280434e5ccf32f0e52ab497612db3f3b3f4e34",
+    "afterBytes": 63,
+    "afterSha256": "4b7155bd6535a9dc47c62baa65d07af5b2a5d60ed81557a810ca667ed2597d15",
+    "exactFrozenC": true,
+    "source": "frozenCExactRoot",
+    "scorecards": [
+      {
+        "receipt": "ablation-v2/task-1-scorecard.json",
+        "medians": {
+          "A": 16,
+          "B": 16,
+          "C": 16
+        },
+        "selectedCondition": "C"
+      },
+      {
+        "receipt": "ablation-consumer/task-2-scorecard.json",
+        "medians": {
+          "A": 16,
+          "B": 15,
+          "C": 15
+        },
+        "selectedCondition": "C"
+      }
+    ],
+    "decision": "Apply both pre-registered bundle retention decisions to the actual root: remove all unqualified intermediate text. No new model calls, rule changes or post-hoc scores.",
+    "qualification": "Exact instruction text selected on two frozen tasks, not proof of every repository task or enforcement obligation. Other retained instruction sources remain outside this root-only match. Human publishing authorization, private/public boundaries, required gates and live operator instructions remain binding; no publication/release/merge is performed.",
+    "openEngineering": "All obligationDisposition and limits fields remain unchanged. Deleting empirical losers is prose pruning, not a claim that compiler/lint/test now enforces their parent concepts."
+  }
 }

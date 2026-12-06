@@ -3,7 +3,7 @@
   "path": "CLAUDE.md",
   "bytes": 12891,
   "sha256": "d753798b35f9e6da41a799cc6ff3cb31e81d2a486de052432651bb32ec5d103b",
-  "status": "First-pass root clause index. Mixed dispositions and partial mechanisms still require splitting/qualification before whole-root closure. Live root differs from tested C and is not ablation-qualified.",
+  "status": "Complete original source-span index with partial mechanical engineering qualification. Terminal root now exactly matches selected63-byte C; this does not close open engineering obligations or qualify other retained instruction text.",
   "method": "UTF-8 byte offsets are half-open and refer to the pinned original blob; hashes bind exact source slices. Historical source-line labels were discarded and recomputed by unique normalized substring matching. Nonmatching later instruction additions are counted separately rather than attributed to this blob.",
   "classifications": [
     "restates-code",
@@ -1247,6 +1247,38 @@
       "classification": "restates-code",
       "disposition": "Deleted only never-nest clause after guard qualification; direct Quint/MBT caller routing requirement remains.",
       "evidence": "nested-lock-probe.json"
+    },
+    "terminalPruning": {
+      "candidateBefore": "08ddd36a9",
+      "beforeBytes": 2052,
+      "beforeSha256": "c2d3b6670c946b0f283b983a64280434e5ccf32f0e52ab497612db3f3b3f4e34",
+      "afterBytes": 63,
+      "afterSha256": "4b7155bd6535a9dc47c62baa65d07af5b2a5d60ed81557a810ca667ed2597d15",
+      "exactFrozenC": true,
+      "source": "frozenCExactRoot",
+      "scorecards": [
+        {
+          "receipt": "ablation-v2/task-1-scorecard.json",
+          "medians": {
+            "A": 16,
+            "B": 16,
+            "C": 16
+          },
+          "selectedCondition": "C"
+        },
+        {
+          "receipt": "ablation-consumer/task-2-scorecard.json",
+          "medians": {
+            "A": 16,
+            "B": 15,
+            "C": 15
+          },
+          "selectedCondition": "C"
+        }
+      ],
+      "decision": "Apply both pre-registered bundle retention decisions to the actual root: remove all unqualified intermediate text. No new model calls, rule changes or post-hoc scores.",
+      "qualification": "Exact instruction text selected on two frozen tasks, not proof of every repository task or enforcement obligation. Other retained instruction sources remain outside this root-only match. Human publishing authorization, private/public boundaries, required gates and live operator instructions remain binding; no publication/release/merge is performed.",
+      "openEngineering": "All obligationDisposition and limits fields remain unchanged. Deleting empirical losers is prose pruning, not a claim that compiler/lint/test now enforces their parent concepts."
     }
   }
 }
