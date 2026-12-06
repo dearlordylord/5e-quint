@@ -76,6 +76,7 @@ import {
 import { applyBattleMovement } from "./battle-movement.ts";
 import { parseBattleMovement } from "./movement-procedures.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
+import { mapReadonlyNonEmptyArray } from "../readonly-non-empty-array.ts";
 import { invalidResult } from "./result-helpers.ts";
 import type { BattleSubject } from "../battle-subjects.ts";
 
@@ -229,10 +230,7 @@ function cunningStrikeOptionHole(
     holeInstanceKey: CUNNING_STRIKE_OPTION_HOLE_INSTANCE,
     label: "Add a Cunning Strike effect to this hit's Sneak Attack",
     actorId,
-    options: [
-      cunningStrikeOptionOffered(contexts[0]),
-      ...contexts.slice(1).map(cunningStrikeOptionOffered),
-    ],
+    options: mapReadonlyNonEmptyArray(contexts, cunningStrikeOptionOffered),
   };
 }
 
