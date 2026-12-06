@@ -405,3 +405,10 @@ runtime owners, existing tests, unchanged closure decisions, or retired task
 procedure. Forty-one focused runtime tests passed; no new test/stage or fresh
 QNT/MBT result is claimed. Broader identity-dispatch and review policies remain
 open rather than being declared enforced from these two profiles.
+
+The [additional L3 ledger](l3-additional-surveys-reconciliation.json) locates
+every substantive paragraph in five more surveys, including mixed historical
+and mechanical subclaims. Current declarations and 175 passing focused runtime
+tests replace completed repair/implementation instructions. Canonical closure
+decisions remain unchanged; broad policy and future-owner judgments are not
+claimed enforced by these profile examples.

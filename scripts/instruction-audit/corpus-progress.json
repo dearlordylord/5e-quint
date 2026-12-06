@@ -3,12 +3,12 @@
   "scope": "Original tracked inventory only; alias is not a second body. Additional non-Markdown sources remain in source-format-supplement.json; private local supplement is not published. New audit evidence is not recursively claimed as original treatment text.",
   "counts": {
     "common-authoritative-or-historical-reference-data": 69,
-    "pending-source-claim-reconciliation": 168,
+    "pending-source-claim-reconciliation": 163,
     "projection-removed-semantic-subclaims-open": 4,
     "projection-removed-source-pass-complete": 30,
     "root-body-alias": 1,
     "root-partial": 1,
-    "source-pass-complete": 73
+    "source-pass-complete": 78
   },
   "limits": [
     "Source-pass completion counts reviewed files, not a universal engineering guarantee. Each linked report declares actual scope and open residuals.",
@@ -1220,7 +1220,8 @@
     {
       "path": "plans/unit-profile-coverage/L3_FLY_RUNTIME_SURVEY.md",
       "bytes": 7453,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "l3-additional-surveys-reconciliation.json"
     },
     {
       "path": "plans/unit-profile-coverage/L3_FOLLOWUP_GLYPH_STORED_HOSTILE_CREATURE_SUMMON_LIFECYCLE_RESEARCH.md",
@@ -1246,12 +1247,14 @@
     {
       "path": "plans/unit-profile-coverage/L3_HYPNOTIC_PATTERN_RUNTIME_SURVEY.md",
       "bytes": 7578,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "l3-additional-surveys-reconciliation.json"
     },
     {
       "path": "plans/unit-profile-coverage/L3_LIGHTNING_BOLT_RUNTIME_SURVEY.md",
       "bytes": 3901,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "l3-additional-surveys-reconciliation.json"
     },
     {
       "path": "plans/unit-profile-coverage/L3_METRIC_SCOPE_EXPANSION_PRECHECK.md",
@@ -1262,7 +1265,8 @@
     {
       "path": "plans/unit-profile-coverage/L3_PROTECTION_FROM_ENERGY_RUNTIME_SURVEY.md",
       "bytes": 5714,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "l3-additional-surveys-reconciliation.json"
     },
     {
       "path": "plans/unit-profile-coverage/L3_RULES_KERNEL_JOIN_PRECHECK.md",
@@ -1279,7 +1283,8 @@
     {
       "path": "plans/unit-profile-coverage/L3_SPELL_CLAIRVOYANCE_CLOSURE_SURVEY.md",
       "bytes": 3301,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "l3-additional-surveys-reconciliation.json"
     },
     {
       "path": "plans/unit-profile-coverage/L3_SPELL_TONGUES_CLOSURE_SURVEY.md",

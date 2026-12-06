@@ -1,0 +1,894 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "candidateBefore": "58c9d059f4a01604cfe5b18557dfeee0bff643ef",
+  "scope": "Five additional L3 surveys; complete source-paragraph reconciliation with mixed subclaims explicit.",
+  "files": [
+    {
+      "path": "plans/unit-profile-coverage/L3_LIGHTNING_BOLT_RUNTIME_SURVEY.md",
+      "bytes": 3901,
+      "sha256": "e41a9c69278ef5d1633428a9abdef85eca8d2c0a1d3206db5adb1fdd6389fd11",
+      "lineCount": 76,
+      "currentFacts": {
+        "claimTag": "supported-profile",
+        "profileIds": ["spell.invocation-damage-save-or-attack"],
+        "closureKind": "table-spatial-derivation",
+        "claimSha256": "f48f28d6928ec6ec40836a80e85b3a867571dca64ccacb41d584974e636aa49d",
+        "authoredSourceSha256": "f726b04f43f3d9e4c7391b06e3a44908d27d68923dd28dcf5a8c7088fd6a411b"
+      },
+      "claims": [
+        {
+          "sourceLines": [3, 3],
+          "sourceSha256": "789aabc0d0c4293483bbfc6a2eff260657aae1474d404ed41f43a1f727e32491",
+          "classification": "restates-code",
+          "concept": "Task: `L3-SPELL-LIGHTNING-BOLT-RUNTIME-SURVEY`",
+          "dispositionRef": "destination-1"
+        },
+        {
+          "sourceLines": [7, 14],
+          "sourceSha256": "ea910b7209662cbad86bb9ed8674070a457be46e6fac4937b4050aa427a894ff",
+          "classification": "irreducible-judgment",
+          "concept": "Local RAW exists for SRD 5.2.1 Lightning Bolt in `.references/srd-5.2.1/spells.md#Lightning Bolt`. The spell is a level-3 Evocation spell with Action casting, Self range, Verbal, S",
+          "dispositionRef": "destination-2"
+        },
+        {
+          "sourceLines": [16, 19],
+          "sourceSha256": "d0382517f0f2e4ab0913d0c3cbd865a093454282695e0c8b3f075830f6a29581",
+          "classification": "irreducible-judgment",
+          "concept": "The Rules Glossary says an Area of Effect has a point of origin and excludes locations blocked by Total Cover from that point. A Line extends from a point of origin in a straight p",
+          "dispositionRef": "destination-2"
+        },
+        {
+          "sourceLines": [21, 26],
+          "sourceSha256": "e66527034086b91326474ee57f2a2c02f84358116741b47c63cd4f55c3e4bb36",
+          "classification": "irreducible-judgment",
+          "concept": "`UBIQUITOUS_LANGUAGE.md` confirms the relevant terms: Spell Definition, Spell Access, Spell Invocation, Spell Effect, Area of Effect, Saving Throw, Damage Roll, Damage Type, Hit Po",
+          "dispositionRef": "destination-2"
+        },
+        {
+          "sourceLines": [30, 34],
+          "sourceSha256": "5b86507ee922dda9218ecb15dece3c52e8869dc25eaff1e8a7b3e2be48e8cee6",
+          "classification": "restates-code",
+          "concept": "`lightning_bolt` is authored in `packages/surface/content/lightning_bolt.dhall` and generated JSON. The record already exposes the SRD source facts: Action casting, Self range, Ins",
+          "dispositionRef": "destination-1"
+        },
+        {
+          "sourceLines": [36, 40],
+          "sourceSha256": "e57e3256277429de7d09d520e22c2e8bf6ce011e66a7dee54edbea1e9f1b1399",
+          "classification": "restates-code",
+          "concept": "Before this task, the active Unit matrix reported `lightning_bolt` as an `srd-candidate` with `not-in-unit-catalog` status. Earlier intake research, preserved in git history, corre",
+          "dispositionRef": "destination-1"
+        },
+        {
+          "sourceLines": [42, 42],
+          "sourceSha256": "aa0800ae59d9b1342b27a9688ffb8c6330b4ebf9e54ee1acdbb8d9749be21c80",
+          "classification": "restates-code",
+          "concept": "Existing reusable pieces:",
+          "dispositionRef": "destination-1"
+        },
+        {
+          "sourceLines": [44, 53],
+          "sourceSha256": "823e9b9183597e4b4af3e626b328b7374342d980551632edf627889565532028",
+          "classification": "restates-code",
+          "concept": "- `SpellTargeting` already had a `selfOriginLine` variant. - Saving Throw outcome validation already accepts `selfOriginLine` area facts and requires the area origin anchor to be t",
+          "dispositionRef": "destination-1"
+        },
+        {
+          "sourceLines": [57, 63],
+          "sourceSha256": "a48a8e5f99cf84d382926da59e87aaa0981629c26cfc80e27c398b50a1194c7a",
+          "classification": "mechanically-enforceable",
+          "concept": "Task 20 closes as supported. The only missing runtime boundary was admission of Lightning Bolt's exact self-origin Line shape into the existing `spell.invocation-damage-save-or-att",
+          "dispositionRef": "destination-3"
+        },
+        {
+          "sourceLines": [65, 67],
+          "sourceSha256": "75497825786d405d3035fb7717ca83229adba1de197a7c597b2d083703d7daf1",
+          "classification": "mechanically-enforceable",
+          "concept": "No companion AI or autonomous-control behavior is involved. Runtime admission uses the structural Surface shape and typed support profile, not authored identity dispatch.",
+          "dispositionRef": "destination-3"
+        },
+        {
+          "sourceLines": [71, 76],
+          "sourceSha256": "34c60fb21fa0cb47a10bfc16add182859ec96a22ba6a50f26067e19610612f30",
+          "classification": "mechanically-enforceable",
+          "concept": "This task adds runtime support plus deterministic admission, projection, and resolution evidence for Lightning Bolt. The focused runtime test resolves a caller-supplied Line affect",
+          "dispositionRef": "destination-3"
+        }
+      ]
+    },
+    {
+      "path": "plans/unit-profile-coverage/L3_PROTECTION_FROM_ENERGY_RUNTIME_SURVEY.md",
+      "bytes": 5714,
+      "sha256": "e0e4b20275b40ddfb80af75762811c84f3af3fd1f7a95c97f898e5e8f66edcd1",
+      "lineCount": 109,
+      "currentFacts": {
+        "claimTag": "supported-profile",
+        "profileIds": ["spell.invocation-chosen-damage-resistance"],
+        "closureKind": null,
+        "claimSha256": "89a149edffd193ca4992b307bced2e234c69560ddcd8b2c33e6ad8c1d9170ed6",
+        "authoredSourceSha256": "a36d897d8fe656be420be9fa1c1c523ba62da8fadd7990f6b377bb2c51a6126f"
+      },
+      "claims": [
+        {
+          "sourceLines": [3, 3],
+          "sourceSha256": "f109e6a1f5df8249285864aa7a6726f8ab6c6f9ee538e6fd566c882660f03620",
+          "classification": "restates-code",
+          "concept": "Task: `L3-SPELL-PROTECTION-FROM-ENERGY-RUNTIME-SURVEY`",
+          "dispositionRef": "destination-4"
+        },
+        {
+          "sourceLines": [7, 12],
+          "sourceSha256": "995d2e80880645f1296218501c4e00554985627bbaf111daec0d4030aba66e1e",
+          "classification": "irreducible-judgment",
+          "concept": "Local RAW exists for SRD 5.2.1 Protection from Energy in `.references/srd-5.2.1/spells.md#Protection from Energy`. The spell is a level-3 Abjuration spell with Magic Action casting",
+          "dispositionRef": "destination-5"
+        },
+        {
+          "sourceLines": [14, 18],
+          "sourceSha256": "758643e7c12e418ad97b04727c9dee63a4392edadc403ab6b9fa11e0f31ed746",
+          "classification": "irreducible-judgment",
+          "concept": "`UBIQUITOUS_LANGUAGE.md` confirms the relevant terms: Magic Action, Spell Slot, Concentration, Duration, Damage Type, Resistance, Immunity, Vulnerability, and Creature. It also dis",
+          "dispositionRef": "destination-5"
+        },
+        {
+          "sourceLines": [22, 27],
+          "sourceSha256": "9fe3db16700cf699a8acd9afb574efcd53863f4fdbba459bbb2177382eb86524",
+          "classification": "restates-code",
+          "concept": "`protection_from_energy` is authored in `packages/surface/content/protection_from_energy.dhall` and generated JSON. The record already exposes the action casting, level 3, Touch ra",
+          "dispositionRef": "destination-4"
+        },
+        {
+          "sourceLines": [29, 34],
+          "sourceSha256": "831ee191ea8fc0e0a7220d6aa44662e1f8da1bed583291a5271a89134ce5225a",
+          "classification": "restates-code",
+          "concept": "The target hole is not yet structurally lossless. It records only `selection.mode: \"one\"` and omits the RAW target eligibility facts that other willing-creature spells encode in Su",
+          "dispositionRef": "destination-4"
+        },
+        {
+          "sourceLines": [36, 39],
+          "sourceSha256": "bc4f88a4ec7cb4d834757a722bac98d0c757cff7a4d5725e5cd1a78ab620c232",
+          "classification": "restates-code",
+          "concept": "The active Unit matrix still reports `protection_from_energy` as an `srd-candidate` with `not-in-unit-catalog` status. It has no Unit claim, deterministic admission/projection evid",
+          "dispositionRef": "destination-4"
+        },
+        {
+          "sourceLines": [41, 41],
+          "sourceSha256": "aa0800ae59d9b1342b27a9688ffb8c6330b4ebf9e54ee1acdbb8d9749be21c80",
+          "classification": "restates-code",
+          "concept": "Existing reusable pieces:",
+          "dispositionRef": "destination-4"
+        },
+        {
+          "sourceLines": [43, 53],
+          "sourceSha256": "5a8c3ebd05b9e1165a3d600dbb7d9b11d672c7a13c63cd409c7b2234a04af12a",
+          "classification": "restates-code",
+          "concept": "- Battle runtime already has a source-neutral `damageResistance` active effect carrying `sourceSpellId`, `sourceCombatantId`, `damageType`, and an active effect expiration. - Targe",
+          "dispositionRef": "destination-4"
+        },
+        {
+          "sourceLines": [55, 55],
+          "sourceSha256": "30332ea753ee8c91729e3f30f7478553e253f15fe1f56728db58cd0052bda776",
+          "classification": "restates-code",
+          "concept": "Non-reusable pieces:",
+          "dispositionRef": "destination-4"
+        },
+        {
+          "sourceLines": [57, 64],
+          "sourceSha256": "3002fe4703f3fc88d79465fad554874a907b3014b394b588bce3856154f62941",
+          "classification": "restates-code",
+          "concept": "- `spell.invocation-damage-reduction` belongs to the Resistance cantrip. It creates a once-per-turn d4 reduction with a use marker, not SRD damage-type Resistance. - `spell.invocat",
+          "dispositionRef": "destination-4"
+        },
+        {
+          "sourceLines": [68, 74],
+          "sourceSha256": "af8e792b4eef45055748bbea58c6449d6fd9033dbc2a1364f1f262c106d0a9f0",
+          "classification": "irreducible-judgment",
+          "concept": "Task 19 should close as a precise follow-up split, not as support. The Surface record is already the correct source owner for the chosen damage Resistance, and the battle runtime h",
+          "dispositionRef": "destination-5"
+        },
+        {
+          "sourceLines": [76, 79],
+          "sourceSha256": "e66c302b1bbe63222ad6e8de27d831754b16d21f3bba991ceecbbdad74fe36a8",
+          "classification": "mechanically-enforceable",
+          "concept": "No companion AI or autonomous-control behavior is involved. The spell does not choose actions for the target. Runtime admission must consume typed spell procedure facts and the exi",
+          "dispositionRef": "destination-6"
+        },
+        {
+          "sourceLines": [83, 83],
+          "sourceSha256": "9752fd376174d856edb9a91006c67f37a2e5ec07b8572739633d50c0a4c9d4f5",
+          "classification": "restates-code",
+          "concept": "`L3-FOLLOWUP-PROTECTION-FROM-ENERGY-DAMAGE-RESISTANCE`",
+          "dispositionRef": "destination-4"
+        },
+        {
+          "sourceLines": [85, 93],
+          "sourceSha256": "1ddabe7ad1e2ba9efe7d54616f32a6054106d264020ea6bceafb2bb4ff58b1a3",
+          "classification": "mechanically-enforceable",
+          "concept": "Promote Protection from Energy's active damage Resistance. Required Surface prerequisite: repair the target hole so it structurally admits exactly one willing creature target, matc",
+          "dispositionRef": "destination-6"
+        },
+        {
+          "sourceLines": [95, 103],
+          "sourceSha256": "07caf9a1fefb59e81bbb21d94c8ca752eedc960bdb10b67d0212486a39142eac",
+          "classification": "mechanically-enforceable",
+          "concept": "The active effect must feed the existing target-side damage adjustment pipeline, halve only matching damage, compose with existing Immunity/Resistance/ Vulnerability ordering, avoi",
+          "dispositionRef": "destination-6"
+        },
+        {
+          "sourceLines": [107, 109],
+          "sourceSha256": "7dc8befdeedc7f7b1e37af4f44c4b350755d30b819a0543cef2e2e990b736127",
+          "classification": "irreducible-judgment",
+          "concept": "This survey does not add or change Unit claims, Surface catalog admission, runtime reducers, or promoted Quint behavior. The appropriate verification is coverage consistency and wh",
+          "dispositionRef": "destination-5"
+        },
+        {
+          "sourceLines": [29, 34],
+          "sourceSha256": "831ee191ea8fc0e0a7220d6aa44662e1f8da1bed583291a5271a89134ce5225a",
+          "classification": "mechanically-enforceable",
+          "concept": "Structural repair or nonconflated profile/lifecycle requirement within the historical inventory paragraph",
+          "dispositionRef": "destination-7"
+        },
+        {
+          "sourceLines": [57, 64],
+          "sourceSha256": "3002fe4703f3fc88d79465fad554874a907b3014b394b588bce3856154f62941",
+          "classification": "mechanically-enforceable",
+          "concept": "Structural repair or nonconflated profile/lifecycle requirement within the historical inventory paragraph",
+          "dispositionRef": "destination-7"
+        }
+      ]
+    },
+    {
+      "path": "plans/unit-profile-coverage/L3_SPELL_CLAIRVOYANCE_CLOSURE_SURVEY.md",
+      "bytes": 3301,
+      "sha256": "01a4d9210c63d01cbada8aa8002f347fff0d4cc73ea4a005cb34b74ff41449b1",
+      "lineCount": 81,
+      "currentFacts": {
+        "claimTag": "unsupported-profile",
+        "profileIds": [],
+        "closureKind": "table-perception-exploration",
+        "claimSha256": "87cbf5262fe1b5ae9cb7c226bf89d18c2ecedc9574bd7ee83f68b2bde466e9c6",
+        "authoredSourceSha256": "de39e7cc7d76abc4e32c91d2d9226676478d6cb3927ee5d36405838e8d68a498"
+      },
+      "claims": [
+        {
+          "sourceLines": [3, 3],
+          "sourceSha256": "7dbecfc34920a9f46be39ea5c471e467e7dcc99bf731039c4bcbe5416559ec38",
+          "classification": "restates-code",
+          "concept": "Date: 2026-05-21",
+          "dispositionRef": "destination-8"
+        },
+        {
+          "sourceLines": [7, 10],
+          "sourceSha256": "74d984098982763cdf41a0b43f88311889c2ef6a3502e877da3f84167f1b1e82",
+          "classification": "restates-code",
+          "concept": "Task 27 closes `clairvoyance` as an accepted runtime-detached `unsupported-profile` Unit claim. No battle-runtime behavior, QNT behavior, catalog admission, companion/control model",
+          "dispositionRef": "destination-8"
+        },
+        {
+          "sourceLines": [12, 14],
+          "sourceSha256": "aadb5316887dd16b899c86f41d64600c01d741f9f7afab52294f66996c05e79d",
+          "classification": "irreducible-judgment",
+          "concept": "The spell creates a table-placed remote sensor and remote perception channel. Promoted battle runtime must not treat that sensor as ordinary caster sight, a target-selection proxy,",
+          "dispositionRef": "destination-9"
+        },
+        {
+          "sourceLines": [18, 18],
+          "sourceSha256": "c9361a7b74343edafbaba2341af8398bf2aba3e1cb484301b5be6f418476db2e",
+          "classification": "irreducible-judgment",
+          "concept": "Local RAW checked:",
+          "dispositionRef": "destination-9"
+        },
+        {
+          "sourceLines": [20, 24],
+          "sourceSha256": "c2100ede75bc296e94039510830911759971e0bdf288029f0ebdcc42a8d84f22",
+          "classification": "irreducible-judgment",
+          "concept": "- `.references/srd-5.2.1/spells.md`: Clairvoyance. - `.references/srd-5.2.1/classes.md`: Level 3 Bard spell list. - `.references/srd-5.2.1/classes.md`: Level 3 Cleric spell list. -",
+          "dispositionRef": "destination-9"
+        },
+        {
+          "sourceLines": [26, 26],
+          "sourceSha256": "c015623585228425c050c966ec4c1be770cf2530d3fcfb3d3f09c2b99d29c860",
+          "classification": "irreducible-judgment",
+          "concept": "Ubiquitous-language terms checked:",
+          "dispositionRef": "destination-9"
+        },
+        {
+          "sourceLines": [28, 30],
+          "sourceSha256": "b7052af94caf162ee04660165ab6aa3e30e7974885a7095d073b816762bbe92c",
+          "classification": "irreducible-judgment",
+          "concept": "- Spell Definition, Spell Access, Spell Invocation, Spell Effect, Concentration, Duration, Bonus Action, Invisible, Deafened, Truesight, Vision and Light, and Senses.",
+          "dispositionRef": "destination-9"
+        },
+        {
+          "sourceLines": [32, 32],
+          "sourceSha256": "5fc641472841e0041947da3b91cdaab133e7d7d0637396d66d181e21259da203",
+          "classification": "restates-code",
+          "concept": "Current artifacts checked:",
+          "dispositionRef": "destination-8"
+        },
+        {
+          "sourceLines": [34, 44],
+          "sourceSha256": "d2cd33926b373b7d8459f5065970a26604fa4552cd22f93d2480f03d99c3cb77",
+          "classification": "restates-code",
+          "concept": "- `packages/surface/content/clairvoyance.json` records the SRD spell as a level-3 Divination Spell Definition with 10-minute casting, 1-mile range, V/S/M 100+ GP focus, Concentrati",
+          "dispositionRef": "destination-8"
+        },
+        {
+          "sourceLines": [48, 48],
+          "sourceSha256": "c9d4f3c0e043bfbc3b3012f75ee610b66328fd305e140c9a27e6c0745cbf9226",
+          "classification": "irreducible-judgment",
+          "concept": "RAW requires:",
+          "dispositionRef": "destination-9"
+        },
+        {
+          "sourceLines": [50, 56],
+          "sourceSha256": "056fd89c205636f3d163aa9fad8bab247f74dc467046e210c4d95d69e72ebd3d",
+          "classification": "irreducible-judgment",
+          "concept": "- a location familiar to the caster or an obvious unfamiliar location; - an Invisible, intangible, invulnerable sensor that remains in place; - a cast-time seeing-or-hearing choice",
+          "dispositionRef": "destination-9"
+        },
+        {
+          "sourceLines": [58, 63],
+          "sourceSha256": "d0a92701f624af1c094cccd7526678d4f2aee89fed37bd5807213ae722024733",
+          "classification": "irreducible-judgment",
+          "concept": "Those facts are table/perception/exploration facts, not promoted battle Unit profiles. Location familiarity, obviousness, sensor placement, remote information disclosure, observer-",
+          "dispositionRef": "destination-9"
+        },
+        {
+          "sourceLines": [65, 65],
+          "sourceSha256": "17edb09834427a39a2f495ade38948f27a3b4070e9d7c60de060d5eb2e12ee7b",
+          "classification": "restates-code",
+          "concept": "The checker-visible owner is therefore:",
+          "dispositionRef": "destination-8"
+        },
+        {
+          "sourceLines": [67, 70],
+          "sourceSha256": "ea50fd1218cef2fc8d636848a976832f914fb1b55578f86289886bffcd587007",
+          "classification": "restates-code",
+          "concept": "- `unsupported-profile` - `battleReadinessClosure.kind`: `table-perception-exploration` - `battleReadinessClosure.owner`: runtime-detached table/perception and remote-sensor owner",
+          "dispositionRef": "destination-8"
+        },
+        {
+          "sourceLines": [74, 77],
+          "sourceSha256": "1ce225d0d2a8f72db1dcdbe8eb6272416b815f0039845d5fe4ed0891f6c40a0e",
+          "classification": "irreducible-judgment",
+          "concept": "- `pnpm unit-profile-coverage:check -- --write` - `pnpm unit-profile-coverage:check` - `pnpm rules-kernel-coverage:check` - `git diff --check`",
+          "dispositionRef": "destination-9"
+        },
+        {
+          "sourceLines": [79, 81],
+          "sourceSha256": "f926fba0e8556caa11833eed97f058c64b9be5b4fe00360e95daa999c4ae527f",
+          "classification": "irreducible-judgment",
+          "concept": "MBT is not required because this task changes only profile/planning artifacts and does not modify QNT, runtime behavior, catalog admission, or supported profile evidence.",
+          "dispositionRef": "destination-9"
+        }
+      ]
+    },
+    {
+      "path": "plans/unit-profile-coverage/L3_FLY_RUNTIME_SURVEY.md",
+      "bytes": 7453,
+      "sha256": "c0256b81d3534a837eae3a42a62ce4a9aeb4abf62b69c4e9e1f36cd77d43ada7",
+      "lineCount": 143,
+      "currentFacts": {
+        "claimTag": "supported-profile",
+        "profileIds": ["spell.scalar-buff"],
+        "closureKind": "table-spatial-derivation",
+        "claimSha256": "08801c189de985dbe248d30232eab598bce09d8e7892b4c431943f91d4bb1efb",
+        "authoredSourceSha256": "839f0e440798fcefc9428f136b9484c8c18585bf30224a44f27f9c70055b6cbc"
+      },
+      "claims": [
+        {
+          "sourceLines": [3, 3],
+          "sourceSha256": "1c11592866ecff2ceb004317b78f4ba7d20da7afcbe5156e0c37cd3f4abaa705",
+          "classification": "restates-code",
+          "concept": "Task: `L3-SPELL-FLY-RUNTIME-SURVEY`",
+          "dispositionRef": "destination-10"
+        },
+        {
+          "sourceLines": [7, 14],
+          "sourceSha256": "43fcea50583237dd2da29181f739920ec0565977ea12a6462273e53195693b07",
+          "classification": "irreducible-judgment",
+          "concept": "Local RAW exists for SRD 5.2.1 Fly in `.references/srd-5.2.1/spells.md#Fly`. The spell is a level-3 Transmutation spell with Action casting, Touch range, Verbal, Somatic, and Mater",
+          "dispositionRef": "destination-11"
+        },
+        {
+          "sourceLines": [16, 21],
+          "sourceSha256": "42643add5588697c30b289eac3ac65163306d450b8e376959dd11e97e16e196a",
+          "classification": "irreducible-judgment",
+          "concept": "`UBIQUITOUS_LANGUAGE.md` confirms the relevant terms: Spell Definition, Spell Access, Spell Invocation, Spell Effect, Spell Slot, Concentration, Speed, Movement, and Fly Speed. It ",
+          "dispositionRef": "destination-11"
+        },
+        {
+          "sourceLines": [23, 23],
+          "sourceSha256": "301f7f058d0cec5a1912be8d0e47c2c2091f6735f22d6c41842cb02d74207e8d",
+          "classification": "irreducible-judgment",
+          "concept": "The Rules Glossary confirms the broader flying rules:",
+          "dispositionRef": "destination-11"
+        },
+        {
+          "sourceLines": [25, 32],
+          "sourceSha256": "bee9ee054d2e948bb739674d68a0f20a8b511d48a8fd967dba47e07fd12b2dee",
+          "classification": "irreducible-judgment",
+          "concept": "- while flying, a creature falls if it has the Incapacitated or Prone condition or its Fly Speed is reduced to 0; - hover lets a creature stay aloft in those circumstances; - while",
+          "dispositionRef": "destination-11"
+        },
+        {
+          "sourceLines": [36, 39],
+          "sourceSha256": "ca6a36894764db0b58caba963ae09df7817c89b6a956dbdae53987d1829d8936",
+          "classification": "restates-code",
+          "concept": "`fly` is authored in `packages/surface/content/fly.dhall` and generated JSON. The record already exposes the static spell facts and a direct `grant_speed` effect with `speedKind: \"",
+          "dispositionRef": "destination-10"
+        },
+        {
+          "sourceLines": [41, 46],
+          "sourceSha256": "3d85a31dcb7358cf29a3a434866e1ff915241b5b262287f218478574f795f54b",
+          "classification": "restates-code",
+          "concept": "The Surface target hole is not as operationally precise as sibling touched willing-creature spells such as Jump and Spider Climb: it has a target selection, but does not encode `ta",
+          "dispositionRef": "destination-10"
+        },
+        {
+          "sourceLines": [48, 51],
+          "sourceSha256": "b2cecd4d6f2e2cb6fde67a2982d0eefdb10ea093457d8ba47437f91d0301c47b",
+          "classification": "restates-code",
+          "concept": "The active Unit matrix still reports `fly` as an `srd-candidate` with `not-in-unit-catalog` status. It has no Unit claim, deterministic admission/projection evidence, selected-iden",
+          "dispositionRef": "destination-10"
+        },
+        {
+          "sourceLines": [53, 53],
+          "sourceSha256": "aa0800ae59d9b1342b27a9688ffb8c6330b4ebf9e54ee1acdbb8d9749be21c80",
+          "classification": "restates-code",
+          "concept": "Existing reusable pieces:",
+          "dispositionRef": "destination-10"
+        },
+        {
+          "sourceLines": [55, 62],
+          "sourceSha256": "bec578a1c3a6b63caeb7a9f4f7cef8484fddc5b883ea3c96be6608ecb1aac6fa",
+          "classification": "restates-code",
+          "concept": "- `packages/shared-algebras/src/speed-algebra.ts` already models fixed special Speed candidates and applies global Speed changes to fixed special Speeds. - Battle runtime has `spec",
+          "dispositionRef": "destination-10"
+        },
+        {
+          "sourceLines": [64, 64],
+          "sourceSha256": "39e70b6f2592c6255ba1f9a7888b9725f60e04d210dfc3a6ed7c049a80ae5682",
+          "classification": "restates-code",
+          "concept": "Non-reusable or incomplete pieces:",
+          "dispositionRef": "destination-10"
+        },
+        {
+          "sourceLines": [66, 78],
+          "sourceSha256": "9abc685a4df474417f4a2e416535731fd89f1dc9e0c5a17fdc6f756784641e96",
+          "classification": "restates-code",
+          "concept": "- `BattleMovementSpeedKind` and the `MovementSpeedKind` Quint type currently include Walk, Climb, and Swim only. There is no promoted Fly movement kind. - `BattleSpecialSpeedKind` ",
+          "dispositionRef": "destination-10"
+        },
+        {
+          "sourceLines": [82, 89],
+          "sourceSha256": "7e24a7ad72238c1c8c6c3fc8ae0e6bdc5cb65c3f457cc1679c8f693e4b4e7a89",
+          "classification": "irreducible-judgment",
+          "concept": "Task 19 should close as a follow-up split, not as support and not as runtime-detached closure. Fly has an executable battle-facing core: Action and Spell Slot spend, Concentration,",
+          "dispositionRef": "destination-11"
+        },
+        {
+          "sourceLines": [91, 94],
+          "sourceSha256": "63516165a43c2e0dd713199eb64e422312d572c00c6780524555fc788e5abeb6",
+          "classification": "mechanically-enforceable",
+          "concept": "No companion AI or autonomous-control behavior is involved. Fly grants movement capacity to selected targets; it does not create a companion, choose actions for the target, or intr",
+          "dispositionRef": "destination-12"
+        },
+        {
+          "sourceLines": [98, 98],
+          "sourceSha256": "03b0eb172a50c613bd89c59bd3d57b79b4f11d76783e3ae62d5bc0b9d93535ff",
+          "classification": "restates-code",
+          "concept": "`L3-FOLLOWUP-FLY-SURFACE-TARGET-REPAIR`",
+          "dispositionRef": "destination-10"
+        },
+        {
+          "sourceLines": [100, 107],
+          "sourceSha256": "10d52d44a5da857c9da4057b323bcf541f841c21c53810a8895a8495a0618227",
+          "classification": "mechanically-enforceable",
+          "concept": "Repair the Fly Surface target shape before runtime admission. Required Surface work: keep the existing SRD spell definition, fixed 60-foot Fly Speed grant, hover flag, Concentratio",
+          "dispositionRef": "destination-12"
+        },
+        {
+          "sourceLines": [109, 109],
+          "sourceSha256": "4ce724f872f5cf1c62ec4438ffa1b173f928a1bde598c0bda42be5cad69b13b1",
+          "classification": "restates-code",
+          "concept": "`L3-FOLLOWUP-FLY-SPECIAL-SPEED-RUNTIME`",
+          "dispositionRef": "destination-10"
+        },
+        {
+          "sourceLines": [111, 123],
+          "sourceSha256": "20c0218a4788e1a56f6002f529dc032ad282dfdf61d5989be11054d5de546edd",
+          "classification": "mechanically-enforceable",
+          "concept": "Promote Fly's active Speed grant after Surface target repair. Required runtime work: admit the repaired Surface record into the Unit catalog; add a spell invocation profile for Act",
+          "dispositionRef": "destination-12"
+        },
+        {
+          "sourceLines": [125, 125],
+          "sourceSha256": "6e087a2c6445ccaf786a4adddc8b5688344c967bd8366209921ebde9e62988e0",
+          "classification": "restates-code",
+          "concept": "`L3-FOLLOWUP-FLY-END-FALL-WITNESS`",
+          "dispositionRef": "destination-10"
+        },
+        {
+          "sourceLines": [127, 136],
+          "sourceSha256": "c01bf9182d0641de6c294bebb608c4ca7c5866826572fccedfb2e5a0f1d938d3",
+          "classification": "mechanically-enforceable",
+          "concept": "Promote the spell-end falling boundary after the active Fly effect exists. Required runtime work: connect Fly effect cleanup to a caller-supplied still-aloft/can-stop-fall witness ",
+          "dispositionRef": "destination-12"
+        },
+        {
+          "sourceLines": [140, 143],
+          "sourceSha256": "9475e043543e37581df6b3c390ca8d9a675458b121164f18e774a4be5883ad86",
+          "classification": "irreducible-judgment",
+          "concept": "This survey records a Unit claim only to make the follow-up split checker-visible. It does not add Surface catalog admission, runtime reducers, or promoted Quint behavior. The appr",
+          "dispositionRef": "destination-11"
+        },
+        {
+          "sourceLines": [41, 46],
+          "sourceSha256": "3d85a31dcb7358cf29a3a434866e1ff915241b5b262287f218478574f795f54b",
+          "classification": "mechanically-enforceable",
+          "concept": "Structural repair or nonconflated profile/lifecycle requirement within the historical inventory paragraph",
+          "dispositionRef": "destination-13"
+        },
+        {
+          "sourceLines": [66, 78],
+          "sourceSha256": "9abc685a4df474417f4a2e416535731fd89f1dc9e0c5a17fdc6f756784641e96",
+          "classification": "mechanically-enforceable",
+          "concept": "Structural repair or nonconflated profile/lifecycle requirement within the historical inventory paragraph",
+          "dispositionRef": "destination-13"
+        }
+      ]
+    },
+    {
+      "path": "plans/unit-profile-coverage/L3_HYPNOTIC_PATTERN_RUNTIME_SURVEY.md",
+      "bytes": 7578,
+      "sha256": "5f9c4552b271b62f99b7ca2858d7c55597dbdad06ea60087a35dea2e77574d66",
+      "lineCount": 144,
+      "currentFacts": {
+        "claimTag": "supported-profile",
+        "profileIds": ["spell.invocation-hypnotic-pattern-control"],
+        "closureKind": "table-spatial-derivation",
+        "claimSha256": "ce604c1e76ec4812d3b8d654f030408d217655cf24fd256e2a2d6645817f4f53",
+        "authoredSourceSha256": "0db5a94164c18b7fad895f9db329a9f2d3ccdcb5a3c998ceb40460686b64a05d"
+      },
+      "claims": [
+        {
+          "sourceLines": [3, 3],
+          "sourceSha256": "9c4fcb600cdf5f6f90161463825d8a8575af43ea9f9e4b53dd210114cecc6572",
+          "classification": "restates-code",
+          "concept": "Task: `L3-SPELL-HYPNOTIC-PATTERN-RUNTIME-SURVEY`",
+          "dispositionRef": "destination-14"
+        },
+        {
+          "sourceLines": [7, 16],
+          "sourceSha256": "446c6cb1d14bf4697157042163858fdd395dd9de6b08f6caa8895063c863930b",
+          "classification": "irreducible-judgment",
+          "concept": "Local RAW exists for SRD 5.2.1 Hypnotic Pattern in `.references/srd-5.2.1/spells.md#Hypnotic Pattern`. The spell is a level-3 Illusion spell with Action casting, 120-foot range, So",
+          "dispositionRef": "destination-15"
+        },
+        {
+          "sourceLines": [18, 18],
+          "sourceSha256": "c66a3da3929ff76319204557e592805d619e060c4a193df15058aa36a7f49872",
+          "classification": "irreducible-judgment",
+          "concept": "The Rules Glossary confirms the relevant condition and area terms:",
+          "dispositionRef": "destination-15"
+        },
+        {
+          "sourceLines": [20, 26],
+          "sourceSha256": "d0feda389b51efafc1c4e94f67248b3f0a9130ead3c7a788b1bc4c5312ab18a4",
+          "classification": "irreducible-judgment",
+          "concept": "- Charmed prevents harming the charmer and grants the charmer social Advantage. - Incapacitated blocks actions, Bonus Actions, and Reactions; breaks Concentration; and blocks speec",
+          "dispositionRef": "destination-15"
+        },
+        {
+          "sourceLines": [28, 33],
+          "sourceSha256": "1e72a134d0316e134e9c04861b0a0a4e6df0b8955df54941602289d3e18ef619",
+          "classification": "irreducible-judgment",
+          "concept": "`UBIQUITOUS_LANGUAGE.md` confirms the relevant terms: Spell Definition, Spell Access, Spell Invocation, Spell Effect, Area of Effect, Saving Throw, Concentration, Charmed, Incapaci",
+          "dispositionRef": "destination-15"
+        },
+        {
+          "sourceLines": [37, 42],
+          "sourceSha256": "38b8243969c84a5289fc889f4790a494a15618c9651813dc7829e42ecee514b1",
+          "classification": "restates-code",
+          "concept": "`hypnotic_pattern` is authored in `packages/surface/content/hypnotic_pattern.dhall` and generated JSON. The record already exposes the static spell facts, a point-origin 30-foot Cu",
+          "dispositionRef": "destination-14"
+        },
+        {
+          "sourceLines": [44, 45],
+          "sourceSha256": "a500c06326769e5442bb87fe8a1a839d6a76bd47cdc9e58990feee661418a40f",
+          "classification": "restates-code",
+          "concept": "The Surface record still leaves two exact runtime facts understructured for admission:",
+          "dispositionRef": "destination-14"
+        },
+        {
+          "sourceLines": [47, 52],
+          "sourceSha256": "a2d76baaad0823e62c2f0b9a2008730c5956fa130c9e9999e3b381cf8d361cf5",
+          "classification": "restates-code",
+          "concept": "- the target predicate is \"creature in the area who can see the pattern\", which requires caller-supplied area membership plus sight witness facts rather than an unconstrained area ",
+          "dispositionRef": "destination-14"
+        },
+        {
+          "sourceLines": [54, 57],
+          "sourceSha256": "9e912895cacd1734e558f55073ae6d31edc182f3a709cf5c9b2b9b87c6bea859",
+          "classification": "restates-code",
+          "concept": "The active Unit matrix reports `hypnotic_pattern` as an `srd-candidate` with `not-in-unit-catalog` status. It has no Unit claim, deterministic admission/projection evidence, select",
+          "dispositionRef": "destination-14"
+        },
+        {
+          "sourceLines": [59, 59],
+          "sourceSha256": "aa0800ae59d9b1342b27a9688ffb8c6330b4ebf9e54ee1acdbb8d9749be21c80",
+          "classification": "restates-code",
+          "concept": "Existing reusable pieces:",
+          "dispositionRef": "destination-14"
+        },
+        {
+          "sourceLines": [61, 70],
+          "sourceSha256": "b0d09dfdf57e58646ccc09ce33f6d33c0eb8a6b347eab2bd439e5419c0bdac32",
+          "classification": "restates-code",
+          "concept": "- Battle runtime can spend Magic Actions and Spell Slots, own Concentration, resolve Saving Throw outcomes, and clean up spell-owned conditions on Concentration or duration end. - ",
+          "dispositionRef": "destination-14"
+        },
+        {
+          "sourceLines": [72, 72],
+          "sourceSha256": "39e70b6f2592c6255ba1f9a7888b9725f60e04d210dfc3a6ed7c049a80ae5682",
+          "classification": "restates-code",
+          "concept": "Non-reusable or incomplete pieces:",
+          "dispositionRef": "destination-14"
+        },
+        {
+          "sourceLines": [74, 85],
+          "sourceSha256": "d7e181810c69341ec4e947804d7d837c08b82e1224ad3ffafffa1159b489b13f",
+          "classification": "restates-code",
+          "concept": "- The generic condition-save profile does not admit a linked Charmed, Incapacitated, and Speed 0 bundle whose latter two projections are active only while the spell-owned Charmed e",
+          "dispositionRef": "destination-14"
+        },
+        {
+          "sourceLines": [89, 94],
+          "sourceSha256": "3f5fca0fae0c14ff9727f0cb7c78d9852724f5cc9906a4f8a18422dc4cf5b6ca",
+          "classification": "irreducible-judgment",
+          "concept": "Task 21 should close as a follow-up split, not as support and not as runtime-detached closure. Hypnotic Pattern has an executable battle-facing core: Magic Action and Spell Slot sp",
+          "dispositionRef": "destination-15"
+        },
+        {
+          "sourceLines": [96, 99],
+          "sourceSha256": "32d595272599da7a04f55ec4cfaae68e7262bb3fb16f6f8e6c5b6a7732b17824",
+          "classification": "irreducible-judgment",
+          "concept": "Automatic Cube placement, point-of-origin inclusion, Total Cover, area membership, and the \"can see the pattern\" predicate remain caller/table witness facts. Battle runtime should ",
+          "dispositionRef": "destination-15"
+        },
+        {
+          "sourceLines": [101, 104],
+          "sourceSha256": "c7d3fd89ec17a2cd94b47f770ae54c58621425f8370f55df1e5de36b85c1adf2",
+          "classification": "mechanically-enforceable",
+          "concept": "No companion AI or autonomous-control behavior is involved. The spell prevents affected targets from acting; it does not choose actions for them or introduce an autonomous controll",
+          "dispositionRef": "destination-16"
+        },
+        {
+          "sourceLines": [108, 108],
+          "sourceSha256": "68f80bcd4869ec08b770272ef44e736a504de36937c94873595c422e880b620e",
+          "classification": "restates-code",
+          "concept": "`L3-FOLLOWUP-HYPNOTIC-PATTERN-SURFACE-ESCAPE-REPAIR`",
+          "dispositionRef": "destination-14"
+        },
+        {
+          "sourceLines": [110, 119],
+          "sourceSha256": "06131ed07af6c2333e8b9729082380b3f6699f83f8d1a3e2db64b358eccc02b8",
+          "classification": "mechanically-enforceable",
+          "concept": "Repair Hypnotic Pattern's Surface admission shape before runtime promotion. Required Surface work: keep the existing SRD spell definition, Action casting, level-3 Spell Slot, 120-f",
+          "dispositionRef": "destination-16"
+        },
+        {
+          "sourceLines": [121, 121],
+          "sourceSha256": "d035cd52b0d11de126d783f75fdd1ffd4493100e1b8fc2c56450fca272d27128",
+          "classification": "restates-code",
+          "concept": "`L3-FOLLOWUP-HYPNOTIC-PATTERN-CONTROL-RUNTIME`",
+          "dispositionRef": "destination-14"
+        },
+        {
+          "sourceLines": [123, 137],
+          "sourceSha256": "d80d7af4fa9121bc8c3796daa4d96a1694c68fa5e656c150be93bffbbc08d2dd",
+          "classification": "mechanically-enforceable",
+          "concept": "Promote Hypnotic Pattern's battle control lifecycle after Surface repair. Required runtime work: admit the repaired Surface record into the Unit catalog; spend the caster's Magic A",
+          "dispositionRef": "destination-16"
+        },
+        {
+          "sourceLines": [141, 144],
+          "sourceSha256": "9475e043543e37581df6b3c390ca8d9a675458b121164f18e774a4be5883ad86",
+          "classification": "irreducible-judgment",
+          "concept": "This survey records a Unit claim only to make the follow-up split checker-visible. It does not add Surface catalog admission, runtime reducers, or promoted Quint behavior. The appr",
+          "dispositionRef": "destination-15"
+        },
+        {
+          "sourceLines": [47, 52],
+          "sourceSha256": "a2d76baaad0823e62c2f0b9a2008730c5956fa130c9e9999e3b381cf8d361cf5",
+          "classification": "mechanically-enforceable",
+          "concept": "Structural repair or nonconflated profile/lifecycle requirement within the historical inventory paragraph",
+          "dispositionRef": "destination-17"
+        },
+        {
+          "sourceLines": [74, 85],
+          "sourceSha256": "d7e181810c69341ec4e947804d7d837c08b82e1224ad3ffafffa1159b489b13f",
+          "classification": "mechanically-enforceable",
+          "concept": "Structural repair or nonconflated profile/lifecycle requirement within the historical inventory paragraph",
+          "dispositionRef": "destination-17"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "command": "pnpm --filter @dnd/battle-runtime test src/unit-profile-admission-damage-spells.test.ts src/unit-profile-admission-roll-modifier-and-resistance-spells.test.ts src/unit-profile-admission-scalar-buff-and-heroism-spells.test.ts src/unit-profile-admission-hypnotic-pattern.test.ts",
+    "result": "pass: 4 files, 175 tests",
+    "vitestDurationSeconds": 13.47,
+    "importSeconds": 12.28,
+    "testExecutionSeconds": 1.08,
+    "timingLimit": "Single unpaired warm-environment run; not a speedup/regression measurement or comparable to the different earlier 41-test task."
+  },
+  "limits": [
+    "Current profile/closure tags are recorded disposition, not execution proof; the completed runtime test command supplies the finite execution evidence.",
+    "Canonical Surface data, runtime owners, unit claims and closure fields are unchanged. No new runtime behavior or game-rule interpretation.",
+    "Clairvoyance remains unsupported/table-perception-exploration. Other supported profiles retain typed caller/table spatial boundaries; no automatic geometry, remote targeting, autonomous choice or new actor is inferred.",
+    "Existing profile tests are reused, with no new CI stage or copied implementation test. Broader authored-identity policy, semantic RAW review and future architecture remain open.",
+    "QNT and MBT owners may remain linked in existing data but no new focused parity run is claimed. Published predecessor CI is green; final audit integration and current end-to-end check-cost qualification remain open.",
+    "Both preregistered tasks selected C; no per-document causal effect or new root-retention result is inferred."
+  ],
+  "review": [
+    "RAW: no authority or implementation changes; selected rule paraphrases deleted.",
+    "Domain: separate authored Units, runtime facts, table witness input and presentation; retained unsupported closure is unchanged.",
+    "Architecture/connascence: no duplicate state, geometry derivation, copied registry, compatibility layer or new command vocabulary; current profile and test owners replace stale procedural narration.",
+    "Code quality/resource use: one four-file focused run, reused existing assertions, no new mandatory stage or rerun of unaffected QNT/MBT."
+  ],
+  "dispositions": {
+    "destination-1": {
+      "owners": [
+        "plans/unit-profile-coverage/unit-claims.jsonl",
+        "packages/surface/content/lightning_bolt.json",
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-damage.ts",
+        "packages/battle-runtime/src/unit-profile-admission-damage-spells.test.ts"
+      ],
+      "description": "Delete duplicate authored/type facts, superseded absence/unsupported snapshot, completed task routing or old implementation inventory; current canonical data/code remain unchanged."
+    },
+    "destination-2": {
+      "owners": [
+        ".references/srd-5.2.1/",
+        "UBIQUITOUS_LANGUAGE.md",
+        "plans/unit-profile-coverage/unit-claims.jsonl",
+        "packages/surface/content/lightning_bolt.json"
+      ],
+      "description": "Delete selected RAW/glossary paraphrase, completed planning rationale or historical verification prescription under C. Existing local authority and accepted domain/closure decisions remain at their owners; no new interpretation, exemption or context-benefit finding."
+    },
+    "destination-3": {
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-damage.ts",
+        "packages/battle-runtime/src/unit-profile-admission-damage-spells.test.ts",
+        "plans/unit-profile-coverage/unit-claims.jsonl",
+        "packages/surface/content/lightning_bolt.json"
+      ],
+      "description": "Existing typed profile admission, runtime lifecycle and focused tests replace the completed implementation requirement. Caller/table witness boundaries remain explicit; no universal architecture or identity-dispatch theorem follows."
+    },
+    "destination-4": {
+      "owners": [
+        "plans/unit-profile-coverage/unit-claims.jsonl",
+        "packages/surface/content/protection_from_energy.json",
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/chosen-damage-resistance.ts",
+        "packages/battle-runtime/src/unit-profile-admission-roll-modifier-and-resistance-spells.test.ts"
+      ],
+      "description": "Delete duplicate authored/type facts, superseded absence/unsupported snapshot, completed task routing or old implementation inventory; current canonical data/code remain unchanged."
+    },
+    "destination-5": {
+      "owners": [
+        ".references/srd-5.2.1/",
+        "UBIQUITOUS_LANGUAGE.md",
+        "plans/unit-profile-coverage/unit-claims.jsonl",
+        "packages/surface/content/protection_from_energy.json"
+      ],
+      "description": "Delete selected RAW/glossary paraphrase, completed planning rationale or historical verification prescription under C. Existing local authority and accepted domain/closure decisions remain at their owners; no new interpretation, exemption or context-benefit finding."
+    },
+    "destination-6": {
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/chosen-damage-resistance.ts",
+        "packages/battle-runtime/src/unit-profile-admission-roll-modifier-and-resistance-spells.test.ts",
+        "plans/unit-profile-coverage/unit-claims.jsonl",
+        "packages/surface/content/protection_from_energy.json"
+      ],
+      "description": "Existing typed profile admission, runtime lifecycle and focused tests replace the completed implementation requirement. Caller/table witness boundaries remain explicit; no universal architecture or identity-dispatch theorem follows."
+    },
+    "destination-7": {
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/chosen-damage-resistance.ts",
+        "packages/battle-runtime/src/unit-profile-admission-roll-modifier-and-resistance-spells.test.ts",
+        "plans/unit-profile-coverage/unit-claims.jsonl",
+        "packages/surface/content/protection_from_energy.json"
+      ],
+      "description": "The current structural profile, canonical authored record and passing focused runtime tests own the finite requirement. Delete the obsolete missing-owner/repair prescription; automatic table semantics and global future design remain outside this claim."
+    },
+    "destination-8": {
+      "owners": [
+        "plans/unit-profile-coverage/unit-claims.jsonl",
+        "packages/surface/content/clairvoyance.json"
+      ],
+      "description": "Delete duplicate authored/type facts, superseded absence/unsupported snapshot, completed task routing or old implementation inventory; current canonical data/code remain unchanged."
+    },
+    "destination-9": {
+      "owners": [
+        ".references/srd-5.2.1/",
+        "UBIQUITOUS_LANGUAGE.md",
+        "plans/unit-profile-coverage/unit-claims.jsonl",
+        "packages/surface/content/clairvoyance.json"
+      ],
+      "description": "Delete selected RAW/glossary paraphrase, completed planning rationale or historical verification prescription under C. Existing local authority and accepted domain/closure decisions remain at their owners; no new interpretation, exemption or context-benefit finding."
+    },
+    "destination-10": {
+      "owners": [
+        "plans/unit-profile-coverage/unit-claims.jsonl",
+        "packages/surface/content/fly.json",
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/scalar-buff.ts",
+        "packages/battle-runtime/src/unit-profile-admission-scalar-buff-and-heroism-spells.test.ts"
+      ],
+      "description": "Delete duplicate authored/type facts, superseded absence/unsupported snapshot, completed task routing or old implementation inventory; current canonical data/code remain unchanged."
+    },
+    "destination-11": {
+      "owners": [
+        ".references/srd-5.2.1/",
+        "UBIQUITOUS_LANGUAGE.md",
+        "plans/unit-profile-coverage/unit-claims.jsonl",
+        "packages/surface/content/fly.json"
+      ],
+      "description": "Delete selected RAW/glossary paraphrase, completed planning rationale or historical verification prescription under C. Existing local authority and accepted domain/closure decisions remain at their owners; no new interpretation, exemption or context-benefit finding."
+    },
+    "destination-12": {
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/scalar-buff.ts",
+        "packages/battle-runtime/src/unit-profile-admission-scalar-buff-and-heroism-spells.test.ts",
+        "plans/unit-profile-coverage/unit-claims.jsonl",
+        "packages/surface/content/fly.json"
+      ],
+      "description": "Existing typed profile admission, runtime lifecycle and focused tests replace the completed implementation requirement. Caller/table witness boundaries remain explicit; no universal architecture or identity-dispatch theorem follows."
+    },
+    "destination-13": {
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/scalar-buff.ts",
+        "packages/battle-runtime/src/unit-profile-admission-scalar-buff-and-heroism-spells.test.ts",
+        "plans/unit-profile-coverage/unit-claims.jsonl",
+        "packages/surface/content/fly.json"
+      ],
+      "description": "The current structural profile, canonical authored record and passing focused runtime tests own the finite requirement. Delete the obsolete missing-owner/repair prescription; automatic table semantics and global future design remain outside this claim."
+    },
+    "destination-14": {
+      "owners": [
+        "plans/unit-profile-coverage/unit-claims.jsonl",
+        "packages/surface/content/hypnotic_pattern.json",
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/area-control-condition.ts",
+        "packages/battle-runtime/src/unit-profile-admission-hypnotic-pattern.test.ts"
+      ],
+      "description": "Delete duplicate authored/type facts, superseded absence/unsupported snapshot, completed task routing or old implementation inventory; current canonical data/code remain unchanged."
+    },
+    "destination-15": {
+      "owners": [
+        ".references/srd-5.2.1/",
+        "UBIQUITOUS_LANGUAGE.md",
+        "plans/unit-profile-coverage/unit-claims.jsonl",
+        "packages/surface/content/hypnotic_pattern.json"
+      ],
+      "description": "Delete selected RAW/glossary paraphrase, completed planning rationale or historical verification prescription under C. Existing local authority and accepted domain/closure decisions remain at their owners; no new interpretation, exemption or context-benefit finding."
+    },
+    "destination-16": {
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/area-control-condition.ts",
+        "packages/battle-runtime/src/unit-profile-admission-hypnotic-pattern.test.ts",
+        "plans/unit-profile-coverage/unit-claims.jsonl",
+        "packages/surface/content/hypnotic_pattern.json"
+      ],
+      "description": "Existing typed profile admission, runtime lifecycle and focused tests replace the completed implementation requirement. Caller/table witness boundaries remain explicit; no universal architecture or identity-dispatch theorem follows."
+    },
+    "destination-17": {
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/area-control-condition.ts",
+        "packages/battle-runtime/src/unit-profile-admission-hypnotic-pattern.test.ts",
+        "plans/unit-profile-coverage/unit-claims.jsonl",
+        "packages/surface/content/hypnotic_pattern.json"
+      ],
+      "description": "The current structural profile, canonical authored record and passing focused runtime tests own the finite requirement. Delete the obsolete missing-owner/repair prescription; automatic table semantics and global future design remain outside this claim."
+    }
+  }
+}
