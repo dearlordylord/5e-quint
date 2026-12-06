@@ -924,6 +924,27 @@
         "Direct policy covers packages/ workspace manifests, not distribution wrapper packages.",
         "No new end-to-end timing or final integration qualification."
       ]
+    },
+    {
+      "id": "qa-classification-output-boundary",
+      "classification": "mechanically-enforceable",
+      "requirement": "Reject malformed QA model classifications before new cache writes.",
+      "sources": [
+        {
+          "path": "scripts/qa/classify.py",
+          "clause": "SYSTEM_PROMPT output object, field types, enum and empty not_mechanics summary."
+        }
+      ],
+      "scope": "Uncached classify_one model output only; existing cache readers and semantic classification remain open.",
+      "mechanism": [
+        "scripts/qa/classification.py:Classification",
+        "scripts/qa/classify.py:classify_one",
+        "scripts/qa/classification_test.py",
+        "scripts/instruction-audit/qa-classification.test.mjs"
+      ],
+      "negativeControls": ["qa-classification-enforcement.json:controls"],
+      "ordinaryGate": "Existing pnpm check:instruction-audit:self-test adds one Node bridge invoking the 11 standard-library Python tests; no new stage or provider dependency.",
+      "disposition": "Remove hand-maintained output-format prose; derive delivered JSON schema from the output dataclass and validate before writing. Remaining semantic prompt is concise and unqualified."
     }
   ],
   "stillRequired": [

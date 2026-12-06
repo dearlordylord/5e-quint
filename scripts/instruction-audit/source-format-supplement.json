@@ -53,6 +53,26 @@
       "disposition": "pending",
       "classification": "Irreducible judgment call",
       "limit": "Metadata is not itself a discovered skill without SKILL.md. Actual initial messages show no skill catalog in B/C; this does not establish file absence."
+    },
+    {
+      "path": "scripts/qa/classify.py",
+      "bytes": 8540,
+      "sha256": "9533f8baaeb62d1b652566b2dacd1639849e791059dd49d29fac6e00b5a64e4d",
+      "role": "Inline functional QA classifier SYSTEM_PROMPT, not a Markdown document",
+      "sourceExpression": {
+        "path": "scripts/qa/classify.py",
+        "fileBytes": 8540,
+        "fileSha256": "9533f8baaeb62d1b652566b2dacd1639849e791059dd49d29fac6e00b5a64e4d",
+        "expression": "SYSTEM_PROMPT",
+        "sourceLines": [40, 56],
+        "promptUtf8Bytes": 1232,
+        "promptSha256": "2d5b26224bc4436b26c158fa67162f8457dcc5b50ec03c1c536868abda54a819"
+      },
+      "availabilityInRegisteredArms": "Not a varied Markdown treatment. This supplement does not itself establish whether the inline expression entered any model context.",
+      "disposition": "partial: output format enforced; concise semantic prompt and old-cache consumption remain open",
+      "receipt": "qa-classification-enforcement.json",
+      "limit": "No live classifier quality or context-benefit evidence; no whole-source-code string inventory claim.",
+      "claimClassifications": "Five separate claim dispositions use the three requested classes in qa-classification-enforcement.json."
     }
   ],
   "ablationLimit": "The registered comparison varied Markdown instruction/skill bundles, not every natural-language configuration value. C means minimal root with zero discovered skills and no extra Markdown treatment docs; it does not mean no other natural-language strings exist. Actual injection and direct/tool-return exposure are audited separately. No retrospective change to conditions, score or prune rule."

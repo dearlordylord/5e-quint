@@ -28,8 +28,8 @@ The reconciliation qualifies zero additional claims. Identical text hashes can
 have different meanings in different contexts, so classifier disagreements need
 source review rather than a majority vote.
 
-[Other instruction formats](source-format-supplement.json) adds five omitted
-YAML, JSONC and example-text files. They were common configuration in all
+[Other instruction formats](source-format-supplement.json) adds six omitted
+YAML, JSONC, example-text and inline Python prompt sources. They were common configuration in all
 registered arms, not varied Markdown treatments. Minimal C had no discovered
 skills or extra Markdown treatment docs; it did retain those configuration
 files. The ablation does not establish that every natural-language string was
@@ -40,6 +40,13 @@ with source clauses, exact scope, mechanisms, negative controls, normal gates,
 prose disposition, and unresolved parent obligations. A verified child does not
 close its broader source sentence. In particular, conditional assignment remains
 partial and its original instruction is restored.
+
+[QA classifier output](qa-classification-enforcement.json) now uses an exact
+JSON boundary and a dataclass-derived delivered schema. Four invalid outputs
+cached by the old classifier are refused before writes by the candidate. Eleven
+Python cases run through one bridge in the existing audit self-test gate. The
+semantic classifier prompt remains unqualified; old cache readers are outside
+this migration. Generated schema bytes still count as delivered context.
 
 [Main architecture](main-architecture-reconciliation.json) has a full original
 source pass: 35,821 original bytes become a 2,847-byte residual, with 82 located
