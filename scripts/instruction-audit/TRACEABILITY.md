@@ -697,8 +697,8 @@ No global optional-parameter prohibition or new enforcement is claimed. Both
 frozen A cohorts never directly opened this body; C wins at bundle level only.
 
 Current inventory totals supersede dated checkpoints above:398 files (346
-original plus52 supplementary),5,354 overlapping source groups,42 scoped
-engineering obligations,134 completed authored source passes and106 pending.
+original plus52 supplementary),5,392 overlapping source groups,42 scoped
+engineering obligations,136 completed authored source passes and104 pending.
 Thirty-two removed projections have completed source passes; three retain semantic
 subclaims. Full retained-text qualification, final paired check cost, reviewer
 convergence and task-wide qualification remain open.
@@ -1100,3 +1100,10 @@ Three cheap controls and four existing live-catalog cases pass without snapshot
 updates. MCP Context Cost prose is removed; five other review parents remain.
 These byte counts and single-run test durations are neither token measurements
 nor a paired estimate of added CI cost. Whole-audit qualification remains open.
+
+The [wait/resume research source pass](wait-resume-research-reconciliation.json)
+retires the optional15,098-byte dated vendor note after38 source dispositions.
+Neither frozen A cohort opened it. Its future integration alternatives and
+prototype suggestion were explicitly non-authoritative and unselected; deleting
+them implements no wake feature and cancels no independently accepted contract.
+No new tests or gate are warranted for this source retirement.
