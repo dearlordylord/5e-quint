@@ -1,0 +1,67 @@
+{
+  "status": "open product/input correspondence defect; not repaired and not a completed source pass",
+  "candidate": "bb91347b1",
+  "source": {
+    "path": "scripts/raw-swarm/sdk-player/scenarios/goblin-warrior-skeleton-tracer.md",
+    "lines": [5, 9],
+    "sha256": "d2b68e4f67e7ed80db02ced51d4d0dd9e15cd1e966c0dc429cc6fe43ada5b196",
+    "authoredDistanceFeet": 60,
+    "authoredSpatialMode": "theater of the mind rather than a grid"
+  },
+  "otherEvidence": [
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/goblin-warrior-skeleton-tracer.setup.ts",
+      "lines": [55, 68],
+      "fact": "geometryDerived arena cells(0,0),(1,0) and corresponding initial placements",
+      "sha256": "eec7d95bd1939c5aaa3d21a2bf91d779be3008eca23acd3ed90a905722010a28"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/goblin-warrior-skeleton-tracer.md.scenario-review.json",
+      "fact": "RAW review explicitly records exact60-foot separation; it is not a review of the adjacent-cell setup",
+      "sha256": "06a9c22f50f7acb5c3bcdd9e3023730bd039d67b7479b2b37b91a922a26b8787"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/goblin-warrior-skeleton-tracer.md.stage-facts.json",
+      "fact": "spatialRequirement geometryAssisted disagrees with the original no-grid input",
+      "sha256": "7dc6eaf01a6cf4235ddf509519fb07ccc4bb54f66410c4543bb35a718f0af393"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts",
+      "lines": [763, 785],
+      "fact": "Existing ready-setup test expects enemy-within-five-feet true, preserving the divergent setup rather than the source requirement."
+    }
+  ],
+  "runtimeProbe": {
+    "nativeSession": 62445,
+    "command": ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm exec tsx /tmp/dnd-probe-tracer-source-drift.ts",
+    "probeSha256": "f8988bd4d4cccd19439ae8dc5b98f5390c50bf6e55f55a23dd63d8097c72759f",
+    "logSha256": "f0587e91c9094e74859a64ffcf5a4ff2e29c6dfb9eee18f311624eabe15d4e85",
+    "sourceWitnessesValidated": true,
+    "actualSetupTag": "ready",
+    "actualEnemyWithinFiveFeet": true,
+    "expectedEnemyWithinFiveFeetAtAuthoredInitialDistance": false,
+    "exitCode": 1,
+    "exclusion": "Earlier native30057 failed because the temporary .mts importer treated root CJS modules as ESM; it supplies no product evidence. The corrected .ts probe executes the actual setup API and fails its authored-distance assertion."
+  },
+  "meaning": "A source/canonical-input mismatch must not be reclassified as harmless duplicated prose. Existing source hash/review checks establish byte identity, not semantic correspondence.",
+  "scopeLimits": [
+    "No claim of an SRD rule defect; these are authored encounter initial conditions.",
+    "No scenario source, review approval, runtime, fixture or expected result is rewritten to hide this finding.",
+    "No new mandatory gate or completed enforcement obligation is claimed.",
+    "Repair needs one canonical owner for authored initial facts and setup mode, preserving the encounter contract; broader RAW/domain architecture review remains required."
+  ],
+  "directRelationProbe": {
+    "nativeSession": 62176,
+    "probeSha256": "23404e31be82d0e7dfc3a1719c1aa60b96f02cbcf437863ac3e62af513390ab3",
+    "logSha256": "6b66d16b05a8ad34071cb98a22e64027ea8aea8e87f4a5d6e745812755ea3ef8",
+    "operation": "scenarioRelation on the actual ready setup with Goblin Warrior as source and Skeleton as target",
+    "authoredDistanceFeet": 60,
+    "actualDistanceFeet": 5,
+    "actualSpatialSource": {
+      "kind": "geometryDerived",
+      "adapter": "tactical-space"
+    },
+    "exitCode": 1,
+    "assertion": "Actual initial relation distance must equal the original authored60feet."
+  }
+}

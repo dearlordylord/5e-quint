@@ -1107,3 +1107,11 @@ Neither frozen A cohort opened it. Its future integration alternatives and
 prototype suggestion were explicitly non-authoritative and unselected; deleting
 them implements no wake feature and cancels no independently accepted contract.
 No new tests or gate are warranted for this source retirement.
+
+A [live source/setup drift probe](scenario-source-setup-drift.json) found that
+the canonical Goblin/Skeleton input requires60feet and theater of mind, but
+the ready setup and its existing test use adjacent geometry cells. The actual
+setup API returns an enemy-within-five-feet witness; the source-derived
+assertion fails. A second direct relation probe measures5feet and geometryDerived
+from the actual setup, against authored60feet. This is unresolved input correspondence, not a prose
+restatement or a completed migration. Scenario source counts remain unchanged.
