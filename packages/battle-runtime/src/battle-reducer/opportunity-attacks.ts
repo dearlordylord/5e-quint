@@ -904,7 +904,6 @@ function resolveReactionAttackAfterRoll(afterRollInput: {
     eligibleDamageDieFloorChoiceUnitIds,
     spellWeaponDamageRiders,
     spellMarkedDamageRiders,
-    eligibleCunningStrikeDamageOptions,
   } = hitFacts;
   if (hit && input.handledInterruptTrigger !== "attackHit") {
     const reactionWindow = maybeOpenInterruptWindow(
@@ -961,7 +960,7 @@ function resolveReactionAttackAfterRoll(afterRollInput: {
     eligibleDamageDieFloorChoiceUnitIds,
     spellWeaponDamageRiders,
     spellMarkedDamageRiders,
-    eligibleCunningStrikeDamageOptions,
+    hiddenBeforeAttack,
   });
 }
 
@@ -977,9 +976,6 @@ type ReactionAttackHitFacts = {
     typeof activeSpellWeaponDamageRiders
   >;
   readonly spellMarkedDamageRiders: ReturnType<typeof activeMarkedDamageRiders>;
-  readonly eligibleCunningStrikeDamageOptions: ReturnType<
-    typeof eligibleCunningStrikeContexts
-  >;
 };
 
 type ReactionAttackHitRiderFacts = Pick<
@@ -1065,22 +1061,12 @@ function reactionAttackHitFacts(input: {
         input.attack.procedureRef,
       )
     : [];
-  const eligibleCunningStrikeDamageOptions = input.hit
-    ? eligibleCunningStrikeContexts({
-        state: input.state,
-        attackerId: input.subject.reactorId,
-        targetId: input.subject.targetId,
-        hitDamageRiders: eligibleDamageRiders,
-        hiddenBeforeAttack: input.hiddenBeforeAttack,
-      })
-    : [];
   return {
     eligibleDamageRiders,
     eligibleDamageDiceChoiceUnitIds,
     eligibleDamageDieFloorChoiceUnitIds,
     spellWeaponDamageRiders,
     spellMarkedDamageRiders,
-    eligibleCunningStrikeDamageOptions,
   };
 }
 
@@ -1105,9 +1091,8 @@ type ReactionAttackDamagePathInput = {
     typeof activeSpellWeaponDamageRiders
   >;
   readonly spellMarkedDamageRiders: ReturnType<typeof activeMarkedDamageRiders>;
-  readonly eligibleCunningStrikeDamageOptions: ReturnType<
-    typeof eligibleCunningStrikeContexts
-  >;
+  /** Whether the attacker was hidden before the attack, for Cunning Strike. */
+  readonly hiddenBeforeAttack: BattleHiddenState | null;
 };
 
 /**
@@ -1117,7 +1102,7 @@ type ReactionAttackDamagePathInput = {
  */
 type ReactionAttackAfterHitInput = Omit<
   ReactionAttackDamagePathInput,
-  "eligibleDamageRiders" | "eligibleCunningStrikeDamageOptions"
+  "eligibleDamageRiders" | "hiddenBeforeAttack"
 > & {
   readonly afterDamage: TriggeredUsesAfterAttackDamage;
   readonly hitDamageRiders: readonly AttackDamageRider[];
@@ -1256,13 +1241,13 @@ function reactionAttackHitUses(input: ReactionAttackDamagePathInput):
       target,
       afterDamage: hitUses.afterDamage,
       hitDamageRiders: hitUses.damageRiders,
-      cunningStrikeDamageOptions:
-        input.eligibleCunningStrikeDamageOptions.filter((context) =>
-          hitUses.damageRiders.some(
-            (rider) =>
-              rider.procedureRef === context.sourceDamageRiderProcedureRef,
-          ),
-        ),
+      cunningStrikeDamageOptions: eligibleCunningStrikeContexts({
+        state: input.attackRolledState,
+        attackerId: input.context.input.subject.reactorId,
+        targetId: input.context.input.subject.targetId,
+        hitDamageRiders: hitUses.damageRiders,
+        hiddenBeforeAttack: input.hiddenBeforeAttack,
+      }),
     },
     shovePushes: hitUses.shovePushes,
   };

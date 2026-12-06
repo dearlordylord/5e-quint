@@ -459,23 +459,33 @@ export function resolveTriggeredUsesAtPoint(
   return runOrderedTriggeredUses(input, ordered.uses, NO_EARLIER_USES);
 }
 
+/** The uses at an attack's hit that ran, and the uses joining its damage that their owners took. */
+type TriggeredUsesWithDamageUses = Extract<
+  TriggeredUseBodyResult,
+  { readonly tag: "ok" }
+> & {
+  /** The uses joining the damage that their owners took. */
+  readonly chosenDamageUses: readonly BattleProcedureExecutionRef[];
+};
+
 /**
- * {@link resolveTriggeredUsesAtPoint} at the hit of an attack whose damage is
- * not ordered among the things there (a follow-up attack's), with the uses
- * that join that damage decided once the uses at the point have run.
+ * The one way the uses at an attack's hit are run: the point's fills are
+ * checked and its order asked, the uses ordered before the damage (all of
+ * them, when the damage is not among the things there) are decided and run,
+ * and then each use that joins the damage is decided.
  */
-export function resolveTriggeredUsesAtPointWithDamageUses(
-  input: TriggeredUsesAtPointInput & {
-    readonly damageUses: readonly OfferedTriggeredUse[];
-  },
+function runTriggeredUsesWithDamageUses(
+  input: AttackHitUsesAtPointInput,
+  attackDamage: boolean,
 ):
-  | (Extract<TriggeredUseBodyResult, { readonly tag: "ok" }> & {
-      /** The uses joining the damage that their owners took. */
-      readonly chosenDamageUses: readonly BattleProcedureExecutionRef[];
-    })
+  | {
+      readonly tag: "ok";
+      readonly result: TriggeredUsesWithDamageUses;
+      readonly usesAfterDamage: readonly TriggeredUseEntry[];
+    }
   | Exclude<TriggeredUseBodyResult, { readonly tag: "ok" }> {
   const ordered = orderedSimultaneousEffects(input, {
-    attackDamage: false,
+    attackDamage,
     damageUses: input.damageUses,
   });
   if (ordered.tag !== "ordered") return ordered;
@@ -487,8 +497,26 @@ export function resolveTriggeredUsesAtPointWithDamageUses(
     input.damageUses,
   );
   return damageUses.tag === "decided"
-    ? { ...result, chosenDamageUses: damageUses.chosen }
+    ? {
+        tag: "ok",
+        result: { ...result, chosenDamageUses: damageUses.chosen },
+        usesAfterDamage: ordered.usesAfterDamage,
+      }
     : damageUses;
+}
+
+/**
+ * {@link resolveTriggeredUsesAtPoint} at the hit of an attack whose damage is
+ * not ordered among the things there (a follow-up attack's), with the uses
+ * that join that damage decided once the uses at the point have run.
+ */
+export function resolveTriggeredUsesAtPointWithDamageUses(
+  input: AttackHitUsesAtPointInput,
+):
+  | TriggeredUsesWithDamageUses
+  | Exclude<TriggeredUseBodyResult, { readonly tag: "ok" }> {
+  const run = runTriggeredUsesWithDamageUses(input, false);
+  return run.tag === "ok" ? run.result : run;
 }
 
 /**
@@ -519,41 +547,26 @@ export type TriggeredUsesAfterAttackDamage = {
 export function resolveTriggeredUsesBeforeAttackDamage(
   input: AttackHitUsesAtPointInput,
 ):
-  | (Extract<TriggeredUseBodyResult, { readonly tag: "ok" }> & {
+  | (TriggeredUsesWithDamageUses & {
       readonly afterDamage: TriggeredUsesAfterAttackDamage;
-      /** The uses joining the damage that their owners took. */
-      readonly chosenDamageUses: readonly BattleProcedureExecutionRef[];
     })
   | Exclude<TriggeredUseBodyResult, { readonly tag: "ok" }> {
-  const ordered = orderedSimultaneousEffects(input, {
-    attackDamage: true,
-    damageUses: input.damageUses,
-  });
-  if (ordered.tag !== "ordered") return ordered;
-  const result = runOrderedTriggeredUses(input, ordered.uses, NO_EARLIER_USES);
-  if (result.tag !== "ok") return result;
-  const damageUses = attackDamageUsesDecided(
-    input.fills.decisions,
-    input.point,
-    input.damageUses,
-  );
-  return damageUses.tag === "decided"
-    ? {
-        ...result,
-        chosenDamageUses: damageUses.chosen,
-        afterDamage: {
-          point: input.point,
-          entries: ordered.usesAfterDamage,
-          damageUses: input.damageUses,
-          earlier: {
-            relocatedCreatureIds: relocatedCreatureIds(
-              result.shovePushes,
-              result.movedCreatureIds,
-            ),
-          },
-        },
-      }
-    : damageUses;
+  const run = runTriggeredUsesWithDamageUses(input, true);
+  if (run.tag !== "ok") return run;
+  return {
+    ...run.result,
+    afterDamage: {
+      point: input.point,
+      entries: run.usesAfterDamage,
+      damageUses: input.damageUses,
+      earlier: {
+        relocatedCreatureIds: relocatedCreatureIds(
+          run.result.shovePushes,
+          run.result.movedCreatureIds,
+        ),
+      },
+    },
+  };
 }
 
 /**
@@ -1227,7 +1240,7 @@ export function triggeredUseFillsAtPointIssue(
  * The issue with a fill at this point that the point could never ask for,
  * whatever its uses decide: an order it does not ask for, a decision for a use
  * it did not offer or with a choice the use does not offer, or a follow-up of
- * no offered use. Checked before any use
+ * no offered use with a body. Checked before any use
  * runs, since a later use's follow-ups are known only when its turn comes.
  */
 function triggeredUseFillsOfferedAtPointIssue(
@@ -1260,10 +1273,11 @@ function triggeredUseFillsOfferedAtPointIssue(
   if (offChoice !== undefined) {
     return "A triggered use decision must choose one of the choices its hole offers.";
   }
+  // A use joining the damage has no body, so it asks for no steps.
   const ofNoOfferedUse = fills.followUps.find(
     (fill) =>
       String(fill.holeId).startsWith(prefix) &&
-      triggeredUseOfStep(fill.holeId, point, offered) === null,
+      triggeredUseOfStep(fill.holeId, point, simultaneous.uses) === null,
   );
   return ofNoOfferedUse === undefined
     ? null

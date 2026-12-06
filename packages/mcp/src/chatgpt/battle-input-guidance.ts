@@ -130,11 +130,11 @@ function damageDiceInstructions(hole: BattleHole): readonly string[] {
   if (hole.kind !== "rolledDice" || !("damageDice" in hole)) return [];
   return Match.value(hole.damageDice).pipe(
     Match.when({ kind: "fixed" }, () => [
-      "Use exactly damageDice.groups in order as the groups for roll_dice, then return each group's natural faces in value[].results. These counts already include critical-hit doubling and required damage riders: do not double them again or add modifiers to faces.",
+      "Use exactly damageDice.groups in order as the groups for roll_dice, then return each group's natural faces in value[].results. These counts already include critical-hit doubling and the damage riders this hit gets (required ones and optional ones taken at the hit): do not double them again or add modifiers to faces.",
       "If a fill is rejected, repair it using the existing sampled faces; inspect the current request before drawing any missing dice. A rejected fill is not permission to reroll the pending damage.",
     ]),
     Match.when({ kind: "selectionDependent" }, () => [
-      "Choose optional damage riders and Cunning Strike when constructing this same fill, then roll their corresponding damage groups using the current attack details. Submit the choices and dice together; this choice-dependent request has no fixed groups. Critical-hit doubling applies once.",
+      "Optional damage riders were already taken or declined at the hit. Choose any Cunning Strike effects when constructing this same fill, then roll the damage groups using the current attack details: the riders this hit gets, less the Sneak Attack dice the chosen effects spend. Submit the choices and dice together; this choice-dependent request has no fixed groups. Critical-hit doubling applies once.",
     ]),
     Match.exhaustive,
   );

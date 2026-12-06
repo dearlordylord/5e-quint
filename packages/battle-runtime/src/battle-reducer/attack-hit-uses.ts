@@ -69,13 +69,13 @@ type AttackHitDamageRiders = {
   readonly damageRiders: readonly AttackDamageRider[];
 };
 
+/** The label of the use a hit offers for an optional damage rider. */
+export const ATTACK_DAMAGE_USE_LABEL = "Add extra damage dice to this hit";
+
 /**
  * A damage rider its owner can deal, as a use that joins the attack's damage.
  * Its dice join the damage roll.
  */
-/** The label of the use a hit offers for an optional damage rider. */
-export const ATTACK_DAMAGE_USE_LABEL = "Add extra damage dice to this hit";
-
 function offeredAttackDamageUse(
   useRef: BattleProcedureExecutionRef,
   actorId: CombatantId,

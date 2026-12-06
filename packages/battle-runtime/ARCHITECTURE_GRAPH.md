@@ -462,9 +462,10 @@ flowchart TD
 - Stat Block damage vulnerabilities, resistances, and immunities are read from
   the projected source-free combatant mechanics at the HP mutation boundary.
 - Optional attack damage riders are retained feature profiles, not named
-  reducer branches. The Attack replay exposes eligible rider choices on the
-  damage hole and stores once-per-turn rider use in turn resources; Sneak Attack
-  is the first admitted profile.
+  reducer branches. The hit offers each eligible one as a triggered use that
+  joins the damage, decided when the damage's turn comes; the damage hole lists
+  the riders taken, and once-per-turn rider use is stored in turn resources.
+  Sneak Attack is the first admitted profile.
 - Optional weapon damage dice choices are retained Unit support profiles, not
   named reducer branches. The Attack replay exposes eligible choices on weapon
   hit damage holes and stores once-per-turn choice use in turn resources; Savage

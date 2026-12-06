@@ -37,6 +37,7 @@ import {
 } from "./battle-runtime.test-support.ts";
 import type { BattleState } from "./battle-runtime.test-support.ts";
 import { isCharacterBattleCreatureState } from "./battle-reducer/creature-state.ts";
+import { triggeredUseFollowUp } from "./battle-reducer/triggered-use-stage.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "./index.ts";
 import { describe, expect, test } from "vitest";
 
@@ -469,6 +470,63 @@ describe("battle runtime: Sneak Attack", () => {
         ],
       }),
     ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
+  });
+
+  test("Sneak Attack refuses a step fill keyed to its use, which asks for none", () => {
+    const state = startBattleRight({
+      battleId: battleId("battle-sneak-attack-stray-step"),
+      combatants: [
+        characterSeed({
+          initiative: 20,
+          classLevels: [{ className: "rogue", level: 1 }],
+          unitFeatures: [sneakAttackFeature()],
+          characterUnitRefs: sneakAttackUnitRefs(),
+          attack: testDaggerAttack(),
+        }),
+        statBlockCreatureInit({ initiative: 10 }),
+      ],
+    });
+    const subject = fighterAttackSubject(state, "Dagger");
+    const sneakAttackProcedureRef = mechanicalSneakAttackProcedureRef(
+      state,
+      fighterId,
+    );
+    const target = attackInitialTargetHole(state, subject);
+    const roll = attackRollHoleAfterTarget(state, target, subject);
+    const hitFills = [
+      targetFill(target, goblinId),
+      attackRollFill(roll, {
+        total: 15,
+        naturalD20: 10,
+        rollMode: "advantage",
+      }),
+    ];
+    const strayStep = {
+      kind: "targetChoice",
+      holeId: triggeredUseFollowUp(
+        { attackRollHoleId: roll.holeId, outcome: "attackHit" },
+        sneakAttackProcedureRef,
+        "target",
+        "targetChoice",
+      ).holeId,
+      value: goblinId,
+    } as const;
+    expect(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [
+          ...hitFills,
+          attackDamageUseDecisionFill(roll.holeId, sneakAttackProcedureRef),
+          strayStep,
+        ],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      reason: "invalidFill",
+      message:
+        "A fill names a triggered use step the attackHit outcome did not ask for.",
+    });
   });
 
   test("Sneak Attack damage dice are doubled on critical hits", () => {

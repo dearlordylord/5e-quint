@@ -908,7 +908,12 @@ before the damage run before it is dealt; the uses ordered after it are
 decided once it is dealt, each when its turn comes. A use whose owner, or a
 creature it acts on, is dead by then is skipped; a creature dying at 0 Hit
 Points is still alive. Brutal Strike's extra die stays part of the attack's
-damage roll, not a separate thing in the order. Cleave's and Horde Breaker's
+damage roll, not a separate thing in the order. Likewise a use that adds dice
+to the damage (Sneak Attack, Colossus Slayer) is part of the damage, not a
+thing in the order: so a hit whose only use is one of these asks for no
+order. Each such use is decided when the damage's turn comes, after the uses
+ordered before the damage have run, and the dice of the ones taken join the
+damage roll. Cleave's and Horde Breaker's
 extra attack is one of the things too: it always comes after the damage,
 with the uses ordered there, and a hit offering both asks for their order. An
 extra attack whose owner is dead by its turn is skipped; the creature it

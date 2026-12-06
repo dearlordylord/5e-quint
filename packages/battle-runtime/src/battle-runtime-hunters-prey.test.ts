@@ -3297,6 +3297,53 @@ describe("battle runtime: Hunter's Prey", () => {
         ),
       },
     ]);
+
+    // Declined, the follow-up damage gets no Sneak Attack dice and the
+    // once-per-turn use stays unspent.
+    const declinedFills = [
+      ...hordeHitFills,
+      attackDamageUseDecisionFill(
+        hordeRoll.holeId,
+        sneakAttackProcedureRef,
+        "decline",
+      ),
+    ];
+    const declinedDamage = requireHole(
+      resolveBattleSubject({ state, subject, fills: declinedFills }),
+      "rolledDice",
+    );
+    expect(declinedDamage).not.toHaveProperty("attackDamageRiders");
+    const declined = requireResolved(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [
+          ...declinedFills,
+          damageRollFillWithGroups(declinedDamage, [[1]]),
+        ],
+      }),
+    );
+    expect(
+      declined.state.currentTurnResources.attackDamageRidersUsedThisTurn,
+    ).toEqual([]);
+
+    // A missed follow-up attack offers no use, so a decision on one is refused.
+    expect(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [
+          ...primaryFills,
+          unitFeatureDecisionFill(decision, "use"),
+          secondTargetFill,
+          attackRollFill(hordeRoll, { total: 5, naturalD20: 2 }),
+          attackDamageUseDecisionFill(
+            hordeRoll.holeId,
+            sneakAttackProcedureRef,
+          ),
+        ],
+      }),
+    ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
   });
 
   test("Horde Breaker rejects invalid second-target fills after the original weapon attack misses", () => {
