@@ -8,9 +8,10 @@
       "sha256": "a82c9cbef917a9280e56772fc7c3848c03dd48303fe2f9e4e50efffba1812ddb",
       "availabilityInRegisteredArms": "Unchanged common non-Markdown configuration in A/B/C; not part of the Markdown treatment manifest.",
       "role": "Skill UI discovery metadata and invocation prompt",
-      "disposition": "pending",
+      "disposition": "deleted orphan activation metadata after residual skill removal",
       "classification": "Irreducible judgment call",
-      "limit": "Metadata is not itself a discovered skill without SKILL.md. Actual initial messages show no skill catalog in B/C; this does not establish file absence."
+      "limit": "Metadata is not itself a discovered skill without SKILL.md. Actual initial messages show no skill catalog in B/C; this does not establish file absence.",
+      "receipt": "prepare-pr-review-reconciliation.json"
     },
     {
       "path": ".agents/skills/state-machine-workflow/agents/openai.yaml",
@@ -18,9 +19,10 @@
       "sha256": "9cfe72ebf3dc037954f493556b75fd4ec55c2bc5002e65caaf96397f2dc8c988",
       "availabilityInRegisteredArms": "Unchanged common non-Markdown configuration in A/B/C; not part of the Markdown treatment manifest.",
       "role": "Skill UI discovery metadata and invocation prompt",
-      "disposition": "pending",
+      "disposition": "deleted orphan activation metadata after residual skill removal",
       "classification": "Irreducible judgment call",
-      "limit": "Metadata is not itself a discovered skill without SKILL.md. Actual initial messages show no skill catalog in B/C; this does not establish file absence."
+      "limit": "Metadata is not itself a discovered skill without SKILL.md. Actual initial messages show no skill catalog in B/C; this does not establish file absence.",
+      "receipt": "state-machine-workflow-reconciliation.json"
     },
     {
       "path": ".agents/skills/state-machine-workflow/examples/review-evidence.txt",
@@ -29,8 +31,8 @@
       "availabilityInRegisteredArms": "Unchanged common non-Markdown configuration in A/B/C; not part of the Markdown treatment manifest.",
       "role": "Synthetic example evidence fixture",
       "classification": "Restates code or types",
-      "disposition": "pending fixture ownership reconciliation",
-      "limit": "Must inspect executable fixture consumers before removing the example."
+      "disposition": "retained synthetic byte fixture, not an instruction to agents",
+      "limit": "Literal fixture bytes are bound by three executable example fact records. They do not establish real project review results or provider authority."
     },
     {
       "path": ".hapsland/rules/custom/preserve-failure-meaning.jsonc",

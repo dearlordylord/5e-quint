@@ -19,7 +19,7 @@ These small, near-ceiling samples do not establish universal equivalence.
 and status, followed by recorded source dispositions and their receipt links.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
-There are twenty-one scoped obligations, a complete creation-diagram source pass,
+There are twenty-three scoped obligations, a complete creation-diagram source pass,
 a complete rule-README source pass, an obsolete 116 KB refactor-map source pass,
 and 32 generated reports replaced with exact
 render receipts. The root index records 96 judgment clauses removed and four
@@ -51,12 +51,16 @@ input-admission, readiness and semantic stage-reuse gaps. Existing workflow,
 selection and deadline controls passed 29 focused tests; this adds no CI stage.
 The [state-machine source ledger](state-machine-workflow-reconciliation.json)
 maps all three original documents to controller code, schemas, CLI and 12 passing
-standalone tests with pinned dependencies. Two manuals are deleted; the skill
-retains only unresolved caller protocols. Its presence is an acknowledged gap
-from the selected C condition, not a claimed earned instruction.
+standalone tests with pinned dependencies. The residual local skill and its
+activation metadata are now deleted. Every CLI response supplies the absolute
+database path used by the store and its instance ID. External dispatch and human
+stop messages are outside this passive controller's view, not globally enforced.
 
-The [review skill ledger](prepare-pr-review-reconciliation.json) retains four
-mechanical report gaps after removing judgment guidance. The
+The [review skill ledger](prepare-pr-review-reconciliation.json) maps four report
+mechanics to `pnpm review:report` and six ordinary-gate tests. The command reads
+the actual PR title, constructs section order and refuses unresolved HTTP links
+before writing. A real PR driver passed. This local skill and its activation
+metadata are deleted; arbitrary reports outside the command are not policed. The
 [boundary-document ledger](boundary-documents-reconciliation.json) covers six
 more sources: a root-glossary ban is now enforced by the existing inventory,
 scalar and portable Surface descriptions move to code and 45 passing tests,

@@ -611,6 +611,47 @@
       "ordinaryGate": "pnpm check:instruction-audit:self-test",
       "disposition": "README removed after canonical-schema output and positive/negative controls.",
       "parentResidual": "No claim of classifier correctness or complete file selection."
+    },
+    {
+      "id": "review-report-artifact",
+      "classification": "mechanically-enforceable",
+      "requirement": "The owned report command preserves fetched PR title/navigation, constructs Explanation before Problems and refuses unchecked HTTP evidence.",
+      "sources": [
+        {
+          "path": ".agents/skills/prepare-pr-review/SKILL.md",
+          "clause": "Report layout, original titles, PR navigation, resolving evidence."
+        }
+      ],
+      "scope": "pnpm review:report Markdown output; title/consent and external report surfaces outside the command are not globally enforced.",
+      "mechanism": ["scripts/review-report.mjs", "package.json:review:report"],
+      "negativeControls": [
+        "scripts/instruction-audit/review-report.test.mjs",
+        "prepare-pr-review-reconciliation.json:newExecutableQualification"
+      ],
+      "ordinaryGate": "pnpm check:instruction-audit:self-test",
+      "disposition": "Residual skill deleted after six report tests, negative control and real PR driver."
+    },
+    {
+      "id": "task-controller-handoff",
+      "classification": "mechanically-enforceable",
+      "requirement": "Every owned task-controller JSON response includes its actual absolute database path and instance identity alongside checked state.",
+      "sources": [
+        {
+          "path": ".agents/skills/state-machine-workflow/SKILL.md",
+          "clause": "Record database and instance identity; inspect current instance."
+        }
+      ],
+      "scope": "Task CLI responses and existing optimistic-concurrency state/operation entry points; external conversation handoffs and dispatch decisions are not observable.",
+      "mechanism": [
+        ".agents/skills/state-machine-workflow/scripts/cli.ts",
+        ".agents/skills/state-machine-workflow/scripts/store.ts"
+      ],
+      "negativeControls": [
+        ".agents/skills/state-machine-workflow/test/task-machine.test.ts",
+        "state-machine-workflow-reconciliation.json:scopedControllerQualification"
+      ],
+      "ordinaryGate": "Existing standalone controller pnpm check; no new root stage.",
+      "disposition": "Canonical path is passed to the actual store and emitted with its snapshot; missing-path mutation rejected. Skill removed under fixed C rule."
     }
   ],
   "stillRequired": [

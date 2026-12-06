@@ -1,6 +1,6 @@
 {
   "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
-  "status": "Three complete source passes, with caller protocol gaps retained. This is not final C and not a claim all skill behavior was mechanized.",
+  "status": "Three complete original-source passes; residual SKILL.md and discovery metadata subsequently removed. Existing controller mechanics and new canonical database/instance output are qualified at the CLI boundary.",
   "files": [
     {
       "path": ".agents/skills/state-machine-workflow/SKILL.md",
@@ -57,8 +57,25 @@
           "sourceSha256": "5fd1beb65888ba56df1c5a44b19ba6630f0ef2666e3743e1a87d5222c48389b1",
           "classification": "mechanically-enforceable",
           "concept": "Handoff database/instance identity and inspect resumed evidence",
-          "disposition": "retain mechanical caller gap",
-          "owner": null
+          "disposition": "delete directive after scoped controller qualification and C selection; external caller observability is explicitly limited",
+          "owners": [
+            ".agents/skills/state-machine-workflow/scripts/cli.ts",
+            ".agents/skills/state-machine-workflow/scripts/store.ts",
+            ".agents/skills/state-machine-workflow/test/task-machine.test.ts"
+          ],
+          "qualification": "CLI outputs canonical database path plus instance ID, reads stored state before mutation, checks explicit revision, blocks unresolved operations and stopped instances, and validates receipt bytes. It does not observe external provider calls or human stop messages.",
+          "subclaims": [
+            {
+              "classification": "mechanically-enforceable",
+              "concept": "Owned instance/revision, operation, stop and receipt entry-point invariants",
+              "disposition": "qualified by actual CLI tests; semantic caller intent is not inferred"
+            },
+            {
+              "classification": "irreducible-judgment",
+              "concept": "Select this workflow and interpret external user/provider events not observable to this passive controller",
+              "disposition": "drop under both bundle decisions; no replacement instruction or universal dispatch interposer"
+            }
+          ]
         },
         {
           "sourceLines": [20, 24],
@@ -218,8 +235,25 @@
           "sourceSha256": "cbdc908d5df84a5266ee0d51ea679a8d1bb05e32201dc2e0d331639dc48c7f52",
           "classification": "mechanically-enforceable",
           "concept": "Reserve before external dispatch and reconcile unknown outcomes",
-          "disposition": "retain mechanical caller gap",
-          "owner": null
+          "disposition": "delete directive after scoped controller qualification and C selection; external caller observability is explicitly limited",
+          "owners": [
+            ".agents/skills/state-machine-workflow/scripts/cli.ts",
+            ".agents/skills/state-machine-workflow/scripts/store.ts",
+            ".agents/skills/state-machine-workflow/test/task-machine.test.ts"
+          ],
+          "qualification": "CLI outputs canonical database path plus instance ID, reads stored state before mutation, checks explicit revision, blocks unresolved operations and stopped instances, and validates receipt bytes. It does not observe external provider calls or human stop messages.",
+          "subclaims": [
+            {
+              "classification": "mechanically-enforceable",
+              "concept": "Owned instance/revision, operation, stop and receipt entry-point invariants",
+              "disposition": "qualified by actual CLI tests; semantic caller intent is not inferred"
+            },
+            {
+              "classification": "irreducible-judgment",
+              "concept": "Select this workflow and interpret external user/provider events not observable to this passive controller",
+              "disposition": "drop under both bundle decisions; no replacement instruction or universal dispatch interposer"
+            }
+          ]
         },
         {
           "sourceLines": [93, 99],
@@ -264,8 +298,25 @@
           "sourceSha256": "89b003e66bb6999e917012b131e01f068cfc410746098c534222581e493f379e",
           "classification": "mechanically-enforceable",
           "concept": "Persist stop on user stop or exhausted applicable limit",
-          "disposition": "retain mechanical caller gap",
-          "owner": null
+          "disposition": "delete directive after scoped controller qualification and C selection; external caller observability is explicitly limited",
+          "owners": [
+            ".agents/skills/state-machine-workflow/scripts/cli.ts",
+            ".agents/skills/state-machine-workflow/scripts/store.ts",
+            ".agents/skills/state-machine-workflow/test/task-machine.test.ts"
+          ],
+          "qualification": "CLI outputs canonical database path plus instance ID, reads stored state before mutation, checks explicit revision, blocks unresolved operations and stopped instances, and validates receipt bytes. It does not observe external provider calls or human stop messages.",
+          "subclaims": [
+            {
+              "classification": "mechanically-enforceable",
+              "concept": "Owned instance/revision, operation, stop and receipt entry-point invariants",
+              "disposition": "qualified by actual CLI tests; semantic caller intent is not inferred"
+            },
+            {
+              "classification": "irreducible-judgment",
+              "concept": "Select this workflow and interpret external user/provider events not observable to this passive controller",
+              "disposition": "drop under both bundle decisions; no replacement instruction or universal dispatch interposer"
+            }
+          ]
         },
         {
           "sourceLines": [113, 116],
@@ -314,7 +365,8 @@
           "disposition": "drop under both preregistered C bundle decisions",
           "owner": null
         }
-      ]
+      ],
+      "currentState": "Skill entry point deleted after scoped CLI qualification; historical source claims/byte fingerprints retained."
     },
     {
       "path": ".agents/skills/state-machine-workflow/README.md",
@@ -587,8 +639,25 @@
           "sourceSha256": "e7d8722313ecd29c34e6531e139ffec7ee743528e08bf471b6acf16f2da50fb4",
           "classification": "mechanically-enforceable",
           "concept": "Reserve before caller dispatch; do not infer safe retry from missing acknowledgement",
-          "disposition": "retain mechanical caller gap",
-          "owner": null
+          "disposition": "delete directive after scoped controller qualification and C selection; external caller observability is explicitly limited",
+          "owners": [
+            ".agents/skills/state-machine-workflow/scripts/cli.ts",
+            ".agents/skills/state-machine-workflow/scripts/store.ts",
+            ".agents/skills/state-machine-workflow/test/task-machine.test.ts"
+          ],
+          "qualification": "CLI outputs canonical database path plus instance ID, reads stored state before mutation, checks explicit revision, blocks unresolved operations and stopped instances, and validates receipt bytes. It does not observe external provider calls or human stop messages.",
+          "subclaims": [
+            {
+              "classification": "mechanically-enforceable",
+              "concept": "Owned instance/revision, operation, stop and receipt entry-point invariants",
+              "disposition": "qualified by actual CLI tests; semantic caller intent is not inferred"
+            },
+            {
+              "classification": "irreducible-judgment",
+              "concept": "Select this workflow and interpret external user/provider events not observable to this passive controller",
+              "disposition": "drop under both bundle decisions; no replacement instruction or universal dispatch interposer"
+            }
+          ]
         },
         {
           "sourceLines": [137, 147],
@@ -903,8 +972,8 @@
     "controls": "Actual spawned CLI processes reject stale writers, failed-check acceptance, unknown-operation advancement, bad receipt hashes, corrupt state, runtime mismatch, stale migration plans, active source and existing destination. Tests assert unchanged source and preserved state/operations.",
     "limits": "No external provider, real operation, private persisted task, browser rendering, SSH/container reachability or controller-wide automatic quota enforcement tested."
   },
-  "retention": "Both fixed bundle rules selected C; no per-skill causal effect or live upstream workflow measurement. Mechanical caller requirements stay pending enforcement; implementation, schemas, tests, examples, package metadata, license and image remain.",
-  "config": "Existing agents/openai.yaml is retained while the residual SKILL.md remains; its non-Markdown instruction is still open.",
+  "retention": "Both fixed bundle rules select C. Local SKILL.md and UI activation metadata are deleted; code, schemas, examples, tests, license and graph tooling remain. No global agent-call ordering or automatic detection of conversation stop/limits is claimed.",
+  "config": "agents/openai.yaml removed with the inactive skill; original common-configuration role remains disclosed in source-format-supplement.json.",
   "checkedInputs": [
     {
       "path": ".agents/skills/state-machine-workflow/examples/accept.json",
@@ -986,5 +1055,31 @@
       "path": ".agents/skills/state-machine-workflow/tsconfig.json",
       "sha256": "38ef4851e46724e0508ac9a0eb13faca6a7210ef50c48e262658c8b698febd8a"
     }
-  ]
+  ],
+  "scopedControllerQualification": {
+    "command": "pnpm --dir /tmp/dnd-state-machine-audit-pinned check",
+    "wrapper": "public broad-workspace lock with resource owner",
+    "result": "Pinned TypeScript 5.9.3 passed; all 12 tests passed; 12779.919998 ms Node test duration.",
+    "inputCopy": "Updated CLI, test and package metadata copied into the existing isolated install; pinned platform-local dependencies reused.",
+    "negativeControl": "Removing canonical database from the real spawned CLI response fails the existing forward CLI test; exact bytes restored.",
+    "limits": [
+      "The runtime fingerprint includes CLI bytes. Existing stores require the existing explicit migration operation; no private store was opened or migrated.",
+      "A successful local receipt-byte check cannot establish provider authority, actual dispatch, or user consent.",
+      "No new root CI stage or remote-control subsystem was added."
+    ],
+    "currentOwnerSha256": [
+      {
+        "path": ".agents/skills/state-machine-workflow/scripts/cli.ts",
+        "sha256": "5d8c8c4846fc1fd59eae1729ed9b97cd34f02e78ed9676be09e72bbdc5b96640"
+      },
+      {
+        "path": ".agents/skills/state-machine-workflow/scripts/store.ts",
+        "sha256": "24da0d7bf7b2da1e0f8bbf094aad13e47b12013c73c81e2c227c40fa2c8459f4"
+      },
+      {
+        "path": ".agents/skills/state-machine-workflow/test/task-machine.test.ts",
+        "sha256": "6f2eb57b76ee838fd8f79bf927cad7e5518e359fdddef2617663c5aa7ea80b06"
+      }
+    ]
+  }
 }

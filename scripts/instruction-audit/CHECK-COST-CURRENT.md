@@ -92,3 +92,11 @@ receipts; ranges overlap (28.41–59.40 and 30.52–48.43 ms). Median process CP
 36.83 and 34.13 ms. This excludes rendering, source scans, self-tests and lock
 waits; it establishes no whole-check speedup. [Samples](generated-report-comparison-cost.json)
 and the [comparison script](benchmark-generated-reports.cjs) retain the method.
+
+The report CLI adds six cases to the existing instruction-audit self-test stage,
+with no new CI stage. Its final 53-case Node run took 0.958 s; this is an unpaired
+diagnostic excluding pnpm and lock overhead, not a measured incremental cost.
+All CI link tests use a local HTTP fixture. Live GitHub link checking runs only
+when the manual report command is invoked. The standalone controller's existing
+12-test check took 12.780 s of Node test time after the output-handoff change; it
+is not a newly added root CI stage or a whole-workspace performance result.

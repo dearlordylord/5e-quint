@@ -80,7 +80,13 @@
       "sourceSha256": "a666bb7be1744004f3008ccba89083c7e849414efbd263885ccbe50d9ce3a3d9",
       "classification": "mechanically-enforceable",
       "concept": "Required report part ordering",
-      "disposition": "retain exact report-layout requirement pending a qualified report owner"
+      "disposition": "deleted after owned report CLI qualification; guarantee applies to reports produced by pnpm review:report",
+      "owners": [
+        "scripts/review-report.mjs",
+        "scripts/instruction-audit/review-report.test.mjs",
+        "package.json:review:report"
+      ],
+      "qualification": "Canonical content parser rejects title overrides; CLI reads source title with gh pr view and only writes a local report. Explanation/Problems ordering is constructed. Absolute HTTP(S) links are checked before writing; fragments are explicitly rejected, not reported as resolved."
     },
     {
       "sourceLines": [71, 77],
@@ -108,14 +114,26 @@
       "sourceSha256": "efdee42a8dab705e3395e395105769851e8644fc1a3f35eea52d82e12a1de739",
       "classification": "mechanically-enforceable",
       "concept": "Preserve original PR titles unless operator requests rewrite",
-      "disposition": "retain unresolved mechanical subclaim; tracked Markdown links have existing normal controls, but arbitrary external/HTML reports and PR title authorization are not thereby enforced"
+      "disposition": "deleted after owned report CLI qualification; guarantee applies to reports produced by pnpm review:report",
+      "owners": [
+        "scripts/review-report.mjs",
+        "scripts/instruction-audit/review-report.test.mjs",
+        "package.json:review:report"
+      ],
+      "qualification": "Canonical content parser rejects title overrides; CLI reads source title with gh pr view and only writes a local report. Explanation/Problems ordering is constructed. Absolute HTTP(S) links are checked before writing; fragments are explicitly rejected, not reported as resolved."
     },
     {
       "sourceLines": [86, 90],
       "sourceSha256": "efdee42a8dab705e3395e395105769851e8644fc1a3f35eea52d82e12a1de739",
       "classification": "mechanically-enforceable",
       "concept": "Include accessible navigation to the corresponding source PR",
-      "disposition": "retain unresolved mechanical subclaim; tracked Markdown links have existing normal controls, but arbitrary external/HTML reports and PR title authorization are not thereby enforced"
+      "disposition": "deleted after owned report CLI qualification; guarantee applies to reports produced by pnpm review:report",
+      "owners": [
+        "scripts/review-report.mjs",
+        "scripts/instruction-audit/review-report.test.mjs",
+        "package.json:review:report"
+      ],
+      "qualification": "Canonical content parser rejects title overrides; CLI reads source title with gh pr view and only writes a local report. Explanation/Problems ordering is constructed. Absolute HTTP(S) links are checked before writing; fragments are explicitly rejected, not reported as resolved."
     },
     {
       "sourceLines": [92, 96],
@@ -164,7 +182,13 @@
       "sourceSha256": "b04f4464e5ae4606a6c9e246559d3700d37479a5b002977af26588a5a1de7da1",
       "classification": "mechanically-enforceable",
       "concept": "Evidence links resolve on the delivered report surfaces",
-      "disposition": "retain unresolved mechanical subclaim; tracked Markdown links have existing normal controls, but arbitrary external/HTML reports and PR title authorization are not thereby enforced"
+      "disposition": "deleted after owned report CLI qualification; guarantee applies to reports produced by pnpm review:report",
+      "owners": [
+        "scripts/review-report.mjs",
+        "scripts/instruction-audit/review-report.test.mjs",
+        "package.json:review:report"
+      ],
+      "qualification": "Canonical content parser rejects title overrides; CLI reads source title with gh pr view and only writes a local report. Explanation/Problems ordering is constructed. Absolute HTTP(S) links are checked before writing; fragments are explicitly rejected, not reported as resolved."
     },
     {
       "sourceLines": [138, 145],
@@ -174,12 +198,42 @@
       "disposition": "drop judgment guidance under both fixed C bundle decisions; no per-clause effect inferred"
     }
   ],
-  "retention": "Both preregistered bundle decisions select C; this skill was not a separately randomized treatment. Layout, navigation and title requirements are not relabeled as judgment merely to delete them.",
-  "scope": "Selecting meaningful evidence, relevant tradeoffs, material ambiguity, adequate explanation and conclusions requires judgment; a nonempty field or successful link check does not prove their truth. No new mandatory report schema or cosmetic tests added.",
+  "retention": "Both preregistered bundle decisions select C. The residual skill is now deleted after its observable report contracts acquired an owned CLI and ordinary-gate tests; no individual-skill causal effect or universal model-message enforcement is claimed.",
+  "scope": "Report mechanics are qualified at the owned Markdown CLI. Selecting meaningful evidence, relevant tradeoffs, material ambiguity, adequate explanation and conclusions requires judgment; deleted advice is not declared globally enforced.",
   "existingControl": {
     "command": "pnpm check:markdown-links",
     "result": "Existing self-test passed and 240 tracked Markdown files valid before this edit",
     "limit": "Covers static local references in tracked Markdown, not all HTML/external report interactions or user authorization."
   },
-  "authority": "User advice-only delegation constraint overrides the old skill workflow for this task; no implementation/review workers were spawned while auditing it. Existing substantive review owner remains separately pending."
+  "authority": "User advice-only delegation constraint overrides the old skill workflow for this task; no implementation/review workers were spawned while auditing it. Existing substantive review owner remains separately pending.",
+  "newExecutableQualification": {
+    "command": "pnpm check:instruction-audit:self-test",
+    "result": "Final public audit self-test: 53 tests passed. Six focused report tests also passed, including the actual spawned CLI.",
+    "negativeControl": "Ignoring accumulated URL failures makes three report tests fail; exact source restored.",
+    "realDriver": "pnpm review:report --pr https://github.com/dearlordylord/5e-quint/pull/921 --input .artifacts/instruction-audit/review-input.json --output .artifacts/instruction-audit/current-pr-review.md",
+    "realDriverResult": "terminal exit 0; actual source title and published 7fe649fd9 links used; no GitHub mutation.",
+    "ordinaryGate": "Existing instruction-audit-self-test glob; no new CI stage.",
+    "limits": [
+      "HTTP reachability is not evidence-content truth or authenticated human visibility.",
+      "URL fragments are rejected rather than inferred valid from HTTP success; HTML report interactions are not generated or claimed checked.",
+      "The command cannot police reports or title mutations produced outside its own entry point.",
+      "User permission and substantive explanation/review convergence remain contextual judgments, not a nonempty-field proof."
+    ],
+    "nodeTestDurationMs": 957.879416,
+    "basedOnCommit": "a3e21e85f129ddb0533b7ed6a5a39543178dbf0c",
+    "checkedInputs": [
+      {
+        "path": "scripts/review-report.mjs",
+        "sha256": "ef28a7ec835395120084a2888fb4cef0fe9c00d4eb414d8b2b3f0b75b7d74b39"
+      },
+      {
+        "path": "scripts/instruction-audit/review-report.test.mjs",
+        "sha256": "f5dba65cf4e802e7e1b28b7e3d50c7afd15ee0b4c9cfed175c8c5c94e63d2fc5"
+      },
+      {
+        "path": "package.json",
+        "sha256": "dce1cca36716235e7e948f5089b1152c714cb24dd60f14ccd96c0b77b7f79c1e"
+      }
+    ]
+  }
 }

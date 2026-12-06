@@ -56,15 +56,23 @@ removed command, fingerprint, dialogue and deadline descriptions. This does not
 claim a local full milestone or universal scanner/continuation correctness.
 
 The [state-machine workflow ledger](state-machine-workflow-reconciliation.json)
-reconciles its three source documents. Existing pinned controller checks passed
-typecheck and 12 real CLI/watch/migration tests. Runtime, schema, command and
-example descriptions are removed; external-dispatch reservation, stop and task
-handoff caller protocols remain explicit gaps in the residual skill. The
-controller, examples, license and manual check command are retained.
+reconciles its three source documents. Updated pinned controller checks passed
+typecheck and 12 real CLI/watch/migration tests. Its responses now carry the
+absolute database path passed to the store and the explicit instance ID; removing
+the path fails the actual CLI test. Revision, stopped-state, unresolved-operation
+and receipt-byte guards remain. The local skill and activation metadata are
+removed under C. External dispatch/user intent are unobservable, not declared
+universally enforced. Existing stores require explicit runtime migration; none
+was opened or migrated for this audit.
 
-[PR review coordination](prepare-pr-review-reconciliation.json) has a complete
-source pass with four mechanical report/title/navigation gaps retained. Its
-judgment guidance is removed without creating a new review worker or eval task.
+[PR review coordination](prepare-pr-review-reconciliation.json) now has an owned
+`pnpm review:report` entry point and six ordinary-gate tests for section order,
+fetched title, source PR navigation, refused unresolved links, malformed input
+and real CLI output. An actual run read PR #921 and checked published links.
+Ignoring URL failures causes three tests to fail. HTTP reachability is not
+semantic evidence truth; URL fragments are refused, and arbitrary external/HTML
+reports remain outside this command. The residual skill and activation metadata
+are deleted. No independent implementation/review worker or new eval task ran.
 [Six boundary documents](boundary-documents-reconciliation.json) map navigation,
 placement judgments, scalar contracts, portable Surface case contracts and an
 explicitly superseded ADR. Existing focused tests passed 45 cases. The new
