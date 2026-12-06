@@ -6802,6 +6802,12 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/battle-runtime-opportunity-attack-interrupt-boundaries.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/triggered-damage-use-stage.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-triggered-damage-use-stage.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "profiles": [
@@ -15504,13 +15510,13 @@
       "role": "proof-only"
     },
     {
-      "evidence": "Owns the Triggered Use stage at one outcome point of one attack: which optional uses wait for a decision, which uses run, which decisions are valid, and which follow-up fills belong to a use that runs, independently of battle or authored identity.",
+      "evidence": "Owns the Triggered Use stage at one outcome point of one attack: which optional uses wait for a decision, independent-effect ordering versus damage-modifier decisions at the damage stage, which uses run, which decisions are valid, and which follow-up fills belong to a use that runs, independently of battle or authored identity.",
       "obligationIds": ["BATTLE.ATTACK_OUTCOME.TRIGGERED_USE"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/triggered-use-stage-core.qnt",
       "role": "semantic-core"
     },
     {
-      "evidence": "Executable closed examples cover an optional use waiting for its decision, an automatic use never asked, chosen and declined uses, decisions rejected for unoffered, automatic, other-point or duplicate uses, and a follow-up save only for a chosen use.",
+      "evidence": "Executable closed examples cover an optional use waiting for its decision, an automatic use never asked, chosen and declined uses, decisions rejected for unoffered, automatic, other-point or duplicate uses, a follow-up save only for a chosen use, damage modifiers sharing one damage event, and their decision frontier before and after independently ordered effects.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/triggered-use-stage-core-examples.qnt",
       "role": "proof-only"
