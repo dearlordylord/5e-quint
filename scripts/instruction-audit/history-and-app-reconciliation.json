@@ -1,0 +1,731 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "candidateBefore": "7301f061e",
+  "files": [
+    {
+      "path": "docs/research/unsupported-mechanics-provenance.md",
+      "bytes": 5954,
+      "sha256": "f62e9b09d686ac31005b89b1fe28389392831fcc671907dcc3178ea9f6b75c74",
+      "lineCount": 94,
+      "claims": [
+        {
+          "sourceLines": [3, 6],
+          "sourceSha256": "5c630fb67253d7f86b3453bb0c7d06896e8e8e87a90b287901caf03e302de6c2",
+          "classification": "irreducible-judgment",
+          "concept": "Historical research status and accepted issue/context authority",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [10, 16],
+          "sourceSha256": "d09913d09adaa9989a14e9bba11a33a38c957178f8a6cc6cf7287f632bc16846",
+          "classification": "restates-code",
+          "concept": "Authored breadth, executable subset and unsupported admission are distinct",
+          "dispositionRef": "admission"
+        },
+        {
+          "sourceLines": [10, 16],
+          "sourceSha256": "d09913d09adaa9989a14e9bba11a33a38c957178f8a6cc6cf7287f632bc16846",
+          "classification": "irreducible-judgment",
+          "concept": "No located promise that support becomes total at a Unit-count or character-level threshold",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [20, 27],
+          "sourceSha256": "78f578fa43c53d198f8eac4008a01e35610553dfa1cab5eba1edbaa555526d48",
+          "classification": "restates-code",
+          "concept": "April blocker/report implementation history",
+          "dispositionRef": "history-code"
+        },
+        {
+          "sourceLines": [20, 27],
+          "sourceSha256": "78f578fa43c53d198f8eac4008a01e35610553dfa1cab5eba1edbaa555526d48",
+          "classification": "irreducible-judgment",
+          "concept": "What the located commit establishes, without claiming earliest invention",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [28, 33],
+          "sourceSha256": "40564726632a40d121484de4d4f4be20c2d02c86d877336cfd2313bb4847dc32",
+          "classification": "mechanically-enforceable",
+          "concept": "Legal Surface shapes can fail admission; extend owning profiles rather than inventing support",
+          "dispositionRef": "admission"
+        },
+        {
+          "sourceLines": [34, 39],
+          "sourceSha256": "80f04fd68d1c69b90103543b4b26be518552da23eb7ed4205790743473c3bf56",
+          "classification": "restates-code",
+          "concept": "May procedure-profile and identity-dispatch migration history",
+          "dispositionRef": "history-code"
+        },
+        {
+          "sourceLines": [34, 39],
+          "sourceSha256": "80f04fd68d1c69b90103543b4b26be518552da23eb7ed4205790743473c3bf56",
+          "classification": "mechanically-enforceable",
+          "concept": "Shape/profile dispatch rather than authored identity",
+          "dispositionRef": "identity"
+        },
+        {
+          "sourceLines": [40, 44],
+          "sourceSha256": "886c090688e8b117fe46125d61163745481a0ed1bea7ac6a560e4369a6485bcf",
+          "classification": "restates-code",
+          "concept": "Parsed profile payload propagation history",
+          "dispositionRef": "history-code"
+        },
+        {
+          "sourceLines": [45, 55],
+          "sourceSha256": "dd5b1daa4a164389c364ab889a1710bccf952a65e8f066cc14028e80dfc3458c",
+          "classification": "mechanically-enforceable",
+          "concept": "Complete graph admission rejects before discovery and exposes no partial record",
+          "dispositionRef": "admission"
+        },
+        {
+          "sourceLines": [45, 55],
+          "sourceSha256": "dd5b1daa4a164389c364ab889a1710bccf952a65e8f066cc14028e80dfc3458c",
+          "classification": "irreducible-judgment",
+          "concept": "Targets need no uniform internal representation; unsupported rejection has no feature-count sunset",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [56, 60],
+          "sourceSha256": "5dbdbb2608135315595850461d60f3c6bd6e986ca9a00fb9905992b7c656c907",
+          "classification": "mechanically-enforceable",
+          "concept": "Individual empty probes differ from aggregate no-procedure rejection",
+          "dispositionRef": "admission"
+        },
+        {
+          "sourceLines": [61, 66],
+          "sourceSha256": "00a6c929d7406b89771872b25c63279adcfe059bfa711a12b4bdaf43d750bb4c",
+          "classification": "mechanically-enforceable",
+          "concept": "BattleFill input classification must be exhaustive as the union grows",
+          "dispositionRef": "fill-exhaustiveness"
+        },
+        {
+          "sourceLines": [61, 66],
+          "sourceSha256": "00a6c929d7406b89771872b25c63279adcfe059bfa711a12b4bdaf43d750bb4c",
+          "classification": "irreducible-judgment",
+          "concept": "Parser exhaustiveness does not establish universal Surface execution support",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [67, 74],
+          "sourceSha256": "0ae0843d0209a8eae7db0d722a4b8316f36796fdc7bb59181e863fad33f39192",
+          "classification": "restates-code",
+          "concept": "Historical installation result and 2117-issue reopening report",
+          "dispositionRef": "history-code"
+        },
+        {
+          "sourceLines": [78, 82],
+          "sourceSha256": "3da8653aa33bac9dca3ab53f27861cfe8e8b3421ba7027f42811375ec3f68b70",
+          "classification": "irreducible-judgment",
+          "concept": "A universal schema-expressible support guarantee would revise the accepted contract",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [84, 90],
+          "sourceSha256": "0ef9fa7102e3851229cf63721ff7470811860a028fedd7a38eac15b7bfc2085c",
+          "classification": "irreducible-judgment",
+          "concept": "Permanent source retention and progression horizons are independent design/spec choices",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [92, 94],
+          "sourceSha256": "23385a2d9ec39ea4fc6664f1103134672c0290203f48042729efc9729aa28a36",
+          "classification": "restates-code",
+          "concept": "Read-only research method and obsolete gh CLI failure workaround",
+          "dispositionRef": "history-code"
+        }
+      ],
+      "nonemptyNonheadingLineCoverage": "complete; overlapping subclaims are not unique rules"
+    },
+    {
+      "path": "docs/research/oracle-cleanroom-boundary-audit.md",
+      "bytes": 5378,
+      "sha256": "ec7b0f0a374db80c42f2f7a456a855b18dfeab2229b2386afdd7e9bf14af3cac",
+      "lineCount": 109,
+      "claims": [
+        {
+          "sourceLines": [3, 3],
+          "sourceSha256": "f23bf9da929017be489cc00a97b772471f42d363b39d736fe5cebb1f9d6127db",
+          "classification": "restates-code",
+          "concept": "Research timestamp",
+          "dispositionRef": "history-code"
+        },
+        {
+          "sourceLines": [7, 12],
+          "sourceSha256": "d1ab79b5035ad38718f1cf3f28e55c23e162d5f5d233373f8a60fe48e68a7ee2",
+          "classification": "restates-code",
+          "concept": "Existing application and call-local Oracle composition",
+          "dispositionRef": "oracle"
+        },
+        {
+          "sourceLines": [7, 12],
+          "sourceSha256": "d1ab79b5035ad38718f1cf3f28e55c23e162d5f5d233373f8a60fe48e68a7ee2",
+          "classification": "mechanically-enforceable",
+          "concept": "Opaque Oracle composes existing production logic rather than a second battle engine",
+          "dispositionRef": "oracle"
+        },
+        {
+          "sourceLines": [14, 15],
+          "sourceSha256": "e4fb0f720312d7da4a2559b3226811abe49adf469fde2df3529190b58472c0b2",
+          "classification": "irreducible-judgment",
+          "concept": "Historical separation of Cleanroom prerequisites from product redesign",
+          "dispositionRef": "issue-history"
+        },
+        {
+          "sourceLines": [17, 21],
+          "sourceSha256": "57b0b5b653d9ad0b582b43a047df18831bd285d19c3f5b871480022c51129be1",
+          "classification": "irreducible-judgment",
+          "concept": "Product defects remain independent work; rejected stateless interrupt direction",
+          "dispositionRef": "issue-history"
+        },
+        {
+          "sourceLines": [17, 21],
+          "sourceSha256": "57b0b5b653d9ad0b582b43a047df18831bd285d19c3f5b871480022c51129be1",
+          "classification": "mechanically-enforceable",
+          "concept": "Nested interrupt checkpoints remain runtime-owned",
+          "dispositionRef": "interrupts"
+        },
+        {
+          "sourceLines": [25, 27],
+          "sourceSha256": "c44d7f06a7e0425f79fde848f4a7a12cf014e950399bb9237079e1adeb27a323",
+          "classification": "restates-code",
+          "concept": "Battle runtime capability ownership",
+          "dispositionRef": "runtime"
+        },
+        {
+          "sourceLines": [28, 31],
+          "sourceSha256": "d09915ca255b2160bacbbda24fce52acc0e9fcad5dda6bc963f0d89662f00c65",
+          "classification": "restates-code",
+          "concept": "MCP character/battle/recovery operation inventory",
+          "dispositionRef": "runtime"
+        },
+        {
+          "sourceLines": [32, 35],
+          "sourceSha256": "7fd77699abfa0310c4c2542e2c6ecacb14b32db19b8af9ea00c10b89f150929d",
+          "classification": "restates-code",
+          "concept": "Mixed nonempty roster input and accumulated projection issues",
+          "dispositionRef": "runtime"
+        },
+        {
+          "sourceLines": [36, 39],
+          "sourceSha256": "2c8031d072142ecfabe46d287c8fa706d509125deec17d236f06c25b314e94a8",
+          "classification": "restates-code",
+          "concept": "Ordinary caller replay and runtime interrupt frame descriptions",
+          "dispositionRef": "interrupts"
+        },
+        {
+          "sourceLines": [40, 43],
+          "sourceSha256": "af55c61e20448fee8ceed83637ba268f0459ffd635a868f7f9dbd2be8e36b34c",
+          "classification": "restates-code",
+          "concept": "Historical snapshot shape and projection layout",
+          "dispositionRef": "history-code"
+        },
+        {
+          "sourceLines": [44, 47],
+          "sourceSha256": "4ba354732268c6c0dac3aef02aa8083f74c33a1db3c81aef8a5f90c7c9b7ca75",
+          "classification": "restates-code",
+          "concept": "Historical MCP duplicated payload structure",
+          "dispositionRef": "history-code"
+        },
+        {
+          "sourceLines": [48, 50],
+          "sourceSha256": "e789760234120ddaef13e1867657c9f0f275d23039bf179207d862d10709e944",
+          "classification": "irreducible-judgment",
+          "concept": "ADR replacement decision chronology",
+          "dispositionRef": "issue-history"
+        },
+        {
+          "sourceLines": [52, 55],
+          "sourceSha256": "384889d86688be2cfeb4746a25f7b386c6ecbc08af9d34d70dc3188cb9a59c4f",
+          "classification": "restates-code",
+          "concept": "Historical finite verification counts, not current test qualification",
+          "dispositionRef": "history-code"
+        },
+        {
+          "sourceLines": [61, 61],
+          "sourceSha256": "5866106caaf2af0130a06662d0a478a88f030957b87c9215a2710d33c072fe37",
+          "classification": "irreducible-judgment",
+          "concept": "Historical ticket disposition: 12",
+          "dispositionRef": "issue-history"
+        },
+        {
+          "sourceLines": [62, 62],
+          "sourceSha256": "75cc9a88821be22976ffc1885bf80f3b6f8ee871668f3d24ff21ac9db318344d",
+          "classification": "irreducible-judgment",
+          "concept": "Historical ticket disposition: 32/61/63",
+          "dispositionRef": "issue-history"
+        },
+        {
+          "sourceLines": [63, 63],
+          "sourceSha256": "4b2f6df0e0356e46931571f079d15cd12d4ff5a0df647f0ee030c6e015b84239",
+          "classification": "irreducible-judgment",
+          "concept": "Historical ticket disposition: 33",
+          "dispositionRef": "issue-history"
+        },
+        {
+          "sourceLines": [64, 64],
+          "sourceSha256": "8030736eacfa0b933c5a02c170161e1eadd1a9459b1f868d63b72b20bf3b315f",
+          "classification": "irreducible-judgment",
+          "concept": "Historical ticket disposition: 62",
+          "dispositionRef": "issue-history"
+        },
+        {
+          "sourceLines": [65, 65],
+          "sourceSha256": "c93abc13e662778da9c6d631248e81eb89244c8199f4c12babcd4a0bc5965931",
+          "classification": "irreducible-judgment",
+          "concept": "Historical ticket disposition: 64/65/66",
+          "dispositionRef": "issue-history"
+        },
+        {
+          "sourceLines": [66, 66],
+          "sourceSha256": "ce3c8a0a2e47e243f53dcbb610dc696d2e2ea52c8599e884c04e91d5fdcb76a0",
+          "classification": "irreducible-judgment",
+          "concept": "Historical ticket disposition: 92",
+          "dispositionRef": "issue-history"
+        },
+        {
+          "sourceLines": [67, 67],
+          "sourceSha256": "6d61f616aba3216f8812890695ccb34778d23630bb5372b37d29eec84e65afd7",
+          "classification": "irreducible-judgment",
+          "concept": "Historical ticket disposition: 160",
+          "dispositionRef": "issue-history"
+        },
+        {
+          "sourceLines": [68, 68],
+          "sourceSha256": "98c8cb77c13744e2a3c84c6d71b25d7fa4bcceb2e19f30cae449cfafde270b52",
+          "classification": "irreducible-judgment",
+          "concept": "Historical ticket disposition: 161",
+          "dispositionRef": "issue-history"
+        },
+        {
+          "sourceLines": [69, 69],
+          "sourceSha256": "5447b6cd01c018d91a3239b7bb986d4558530b7a0f0a0d077fb39f5230ff9207",
+          "classification": "irreducible-judgment",
+          "concept": "Historical ticket disposition: 166",
+          "dispositionRef": "issue-history"
+        },
+        {
+          "sourceLines": [70, 70],
+          "sourceSha256": "a157f3fed29186917bbd1e1b53aa599561a6d4105ef76691fe7555d3c8e51e55",
+          "classification": "irreducible-judgment",
+          "concept": "Historical ticket disposition: 169",
+          "dispositionRef": "issue-history"
+        },
+        {
+          "sourceLines": [71, 71],
+          "sourceSha256": "5a3d2dee8dab0d95e573d88700d0080ec0f45605e818f163caa1859721ea46a6",
+          "classification": "irreducible-judgment",
+          "concept": "Historical ticket disposition: 411",
+          "dispositionRef": "issue-history"
+        },
+        {
+          "sourceLines": [72, 72],
+          "sourceSha256": "d197f7c6c9dccd798e501e67e58048a2ee98c1503b29e5a830dbcd90aa6b2e04",
+          "classification": "irreducible-judgment",
+          "concept": "Historical ticket disposition: 168",
+          "dispositionRef": "issue-history"
+        },
+        {
+          "sourceLines": [73, 73],
+          "sourceSha256": "9b8af2972edd9db53052891dd0cd6a09c9eeb10dc3e0d72fac603fe41b254a94",
+          "classification": "irreducible-judgment",
+          "concept": "Historical ticket disposition: 412",
+          "dispositionRef": "issue-history"
+        },
+        {
+          "sourceLines": [74, 74],
+          "sourceSha256": "4851aacae3e2008aded1f3d5dc50e785ba50db0c57f0309dc2e893e01c4c2ea9",
+          "classification": "irreducible-judgment",
+          "concept": "Historical ticket disposition: 93/121/122/94/95",
+          "dispositionRef": "issue-history"
+        },
+        {
+          "sourceLines": [59, 60],
+          "sourceSha256": "b4f203a4ec7012de76d2676f820337c8c7b59525f5f382b41b4605e137034a89",
+          "classification": "restates-code",
+          "concept": "Historical ticket table structure",
+          "dispositionRef": "history-code"
+        },
+        {
+          "sourceLines": [78, 98],
+          "sourceSha256": "5a6bd7a78a87db0cb06dbcc1c8bba04647788401811ec20d099e3c8d6f619f82",
+          "classification": "irreducible-judgment",
+          "concept": "Historical product/Oracle issue DAGs",
+          "dispositionRef": "issue-history"
+        },
+        {
+          "sourceLines": [100, 102],
+          "sourceSha256": "3553cbea544901a282532093df07c70e12eec37412ee4f8bcf7f7d3b185cdf11",
+          "classification": "irreducible-judgment",
+          "concept": "Only a concrete missing fact creates a product dependency",
+          "dispositionRef": "issue-history"
+        },
+        {
+          "sourceLines": [106, 109],
+          "sourceSha256": "a52841cad2158f8743655f0973c042c524d0584b0f080effc8c5478663b6522b",
+          "classification": "irreducible-judgment",
+          "concept": "Historical review method and evidence-over-voting rationale",
+          "dispositionRef": "history"
+        }
+      ],
+      "nonemptyNonheadingLineCoverage": "complete; overlapping subclaims are not unique rules"
+    },
+    {
+      "path": "packages/app/README.md",
+      "bytes": 2244,
+      "sha256": "9a24fbfe6a6967f6494bc22c4e21b47336412d5e9f73e19af11e5b49671ba14a",
+      "lineCount": 49,
+      "claims": [
+        {
+          "sourceLines": [3, 4],
+          "sourceSha256": "fea05ec442c4c19a7e449104e36d4a523c1c22300cc3d31b1f34767942d8b44c",
+          "classification": "restates-code",
+          "concept": "App package role",
+          "dispositionRef": "app-runtime"
+        },
+        {
+          "sourceLines": [8, 14],
+          "sourceSha256": "014c7c57f79cabe58beb484d56137b010559f5daf588cb820cb2d3b7e8350208",
+          "classification": "restates-code",
+          "concept": "Node/package-manager pins and development command",
+          "dispositionRef": "app-run"
+        },
+        {
+          "sourceLines": [16, 16],
+          "sourceSha256": "393e4146ba35d3cc6643a6d6f989db006a27f25d10d1f277166137c7655d2253",
+          "classification": "restates-code",
+          "concept": "Vite development origin",
+          "dispositionRef": "app-run"
+        },
+        {
+          "sourceLines": [18, 22],
+          "sourceSha256": "6f934bbf0af7fc45d8a7fe3a153ba601bc8961c7af97473d020db53e6e50993c",
+          "classification": "restates-code",
+          "concept": "Route/experience table",
+          "dispositionRef": "app-runtime"
+        },
+        {
+          "sourceLines": [24, 25],
+          "sourceSha256": "05dc36cb7a12c4905958b5f18c032a0562a197b736cacd50ba5d16e339d7f7d4",
+          "classification": "restates-code",
+          "concept": "Trace placeholder and entry ownership",
+          "dispositionRef": "app-runtime"
+        },
+        {
+          "sourceLines": [26, 27],
+          "sourceSha256": "aa1d013374b2a063ea0460146702cd99d8b437d3760b2917fb4d45c26254878a",
+          "classification": "restates-code",
+          "concept": "Admin Mirror origin and MCP navigation",
+          "dispositionRef": "app-runtime"
+        },
+        {
+          "sourceLines": [31, 36],
+          "sourceSha256": "28cf82f36f3dbdd7e31f7229121e39a64dad13655ec6fbcb9b85cb81579858d3",
+          "classification": "restates-code",
+          "concept": "Static server methods, confinement and signal-drain implementation and smoke",
+          "dispositionRef": "app-server"
+        },
+        {
+          "sourceLines": [31, 36],
+          "sourceSha256": "28cf82f36f3dbdd7e31f7229121e39a64dad13655ec6fbcb9b85cb81579858d3",
+          "classification": "mechanically-enforceable",
+          "concept": "Path confinement and SIGINT/SIGTERM response drain",
+          "dispositionRef": "app-server"
+        },
+        {
+          "sourceLines": [38, 40],
+          "sourceSha256": "0c3e150e88aa048d6abe2dbc7391ea31df037b151b2c11b4cff9684274161bd5",
+          "classification": "restates-code",
+          "concept": "SVG/Motion scene derives snapshots with DOM tests",
+          "dispositionRef": "app-runtime"
+        },
+        {
+          "sourceLines": [38, 40],
+          "sourceSha256": "0c3e150e88aa048d6abe2dbc7391ea31df037b151b2c11b4cff9684274161bd5",
+          "classification": "mechanically-enforceable",
+          "concept": "No second app battle-state model",
+          "dispositionRef": "app-derived-state"
+        },
+        {
+          "sourceLines": [42, 49],
+          "sourceSha256": "fa11f48f8146ed8f3d6e6b4c0c97a2c043aa7c1986994bbc60a4ad0b092ad5b8",
+          "classification": "restates-code",
+          "concept": "Stored CharacterSheet and runtime capacity projections",
+          "dispositionRef": "app-sheet"
+        },
+        {
+          "sourceLines": [42, 49],
+          "sourceSha256": "fa11f48f8146ed8f3d6e6b4c0c97a2c043aa7c1986994bbc60a4ad0b092ad5b8",
+          "classification": "mechanically-enforceable",
+          "concept": "No parallel app capacity model; derive maxima/capacity from Build and Unit facts",
+          "dispositionRef": "app-derived-state"
+        }
+      ],
+      "nonemptyNonheadingLineCoverage": "complete; overlapping subclaims are not unique rules"
+    }
+  ],
+  "dispositions": {
+    "history": {
+      "proseDisposition": "Deleted duplicate historical rationale under the frozen minimal-C bundle selection. Git history and original accepted authorities retain decisions. No new runtime requirement inferred from research.",
+      "qualification": "Both research sources were never directly opened in either registered task. This is exposure/bundle evidence, not an individual-file causal benefit estimate."
+    },
+    "history-code": {
+      "proseDisposition": "Deleted implementation/measurement/CLI history. Original revision and evidence remain in Git; historical counts are not current guarantees.",
+      "qualification": "No old report or review pass is presented as fresh current qualification."
+    },
+    "issue-history": {
+      "proseDisposition": "Deleted dated local issue-status and dependency copies; issue tracker and existing accepted specification remain the authority. No issue was edited, closed, reopened or declared implemented by this change.",
+      "owners": [
+        "https://github.com/dearlordylord/5e-quint/issues/12",
+        "docs/cleanroom/CONTEXT.md",
+        "packages/opaque-oracle/ARCHITECTURE.md"
+      ],
+      "qualification": "Historical issue states/dependencies are not asserted current. This source-pass retirement neither delivers nor cancels the independent product or Oracle backlog."
+    },
+    "admission": {
+      "owners": [
+        "packages/surface/src/surface/catalog-install.ts:installSrdSurface",
+        "packages/surface/src/surface/catalog-install.test.ts",
+        "packages/battle-runtime/src/stat-block-mechanics-admission.ts:admitCompleteStatBlockMechanicsGraph",
+        "packages/battle-runtime/src/stat-block-mechanics-admission.test.ts"
+      ],
+      "proseDisposition": "Removed duplicate description; preserve canonical Surface/authored Unit graphs and typed admitted/rejected outcomes.",
+      "qualification": "Inspected live all-issue/no-catalog rejection and zero-procedure guard. Existing tests own finite controls. This does not prove every Target adapter, every profile family or every mechanic; no admission gate was relaxed."
+    },
+    "identity": {
+      "owners": [
+        "scripts/instruction-audit/main-architecture-reconciliation.json",
+        "CLAUDE.md"
+      ],
+      "proseDisposition": "Deleted historical migration duplicate; existing root/architecture residual owns the unresolved semantic constraint.",
+      "qualification": "General absence of authored-identity dispatch remains OPEN. Direct import lint and finite source guards do not prove it universally."
+    },
+    "fill-exhaustiveness": {
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer",
+        "scripts/instruction-audit/switch-defaults-enforcement.json"
+      ],
+      "proseDisposition": "Removed historical teaching paraphrase; existing typed parsers/exhaustive matches remain.",
+      "qualification": "General BattleFill parser exhaustiveness is OPEN; this source pass adds no new universal compile guarantee and does not equate syntax-only switch-default admission with Match adoption."
+    },
+    "oracle": {
+      "owners": [
+        "packages/opaque-oracle/src/oracle-evaluation.ts",
+        "packages/opaque-oracle/src/oracle-process-contract.ts",
+        "packages/opaque-oracle/ARCHITECTURE.md"
+      ],
+      "proseDisposition": "Deleted duplicate architecture description. Existing Oracle package composes production workflows.",
+      "qualification": "Composition inspected, not a fresh CLI/HTTP qualification or universal ban on future duplicated algorithms."
+    },
+    "runtime": {
+      "owners": [
+        "packages/battle-runtime/src/battle-session-execution.ts",
+        "packages/mcp/src/start-battle-tool-input.ts",
+        "packages/mcp/src/start-battle-tool.ts"
+      ],
+      "proseDisposition": "Deleted repeated API/ownership inventory; owning contracts remain.",
+      "qualification": "No whole ChatGPT product or complete SRD support claim."
+    },
+    "interrupts": {
+      "owners": [
+        "packages/battle-runtime/src/battle-session-execution.ts",
+        "packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts",
+        "scripts/instruction-audit/ownership-adrs-reconciliation.json"
+      ],
+      "proseDisposition": "Deleted historical duplicate; retain canonical runtime checkpoints and unchanged ordinary replay.",
+      "qualification": "No replay redesign or interrupt behavior change. Existing actual lifecycle/codec checks remain; not rerun for this doc-only deletion."
+    },
+    "app-run": {
+      "owners": [
+        "package.json",
+        "packages/app/package.json",
+        "packages/app/vite.config.ts"
+      ],
+      "proseDisposition": "Removed duplicated version numbers and development origin. Keep one local dev command as concise navigation candidate.",
+      "qualification": "The retained README is not the exact63-byte C arm and remains context-benefit unqualified."
+    },
+    "app-runtime": {
+      "owners": [
+        "packages/app/src/entry.tsx",
+        "packages/app/src/app-routes.ts",
+        "packages/app/src/admin-mirror/admin-mirror-session-boundary.ts",
+        "packages/app/src/admin-mirror/AdminMirrorPage.test.tsx",
+        "packages/app/src/battle-scene/BattlePage.tsx"
+      ],
+      "proseDisposition": "Removed route/implementation summaries; link actual route and runtime projection owners.",
+      "qualification": "No frontend runtime or route changes."
+    },
+    "app-server": {
+      "owners": [
+        "packages/app/static-server.mjs",
+        "scripts/deployment-lifecycle-smoke.ts"
+      ],
+      "proseDisposition": "Removed detailed implementation/test narration; actual server and existing deployment smoke remain.",
+      "qualification": "Inspected exact deployed server copy and both signal cases. No fresh deployment smoke required for unchanged server/artifact inputs; this is not a new successful smoke run."
+    },
+    "app-sheet": {
+      "owners": [
+        "packages/app/src/components/character-creation/characterCreationRuntime.ts:characterSheetSummary",
+        "packages/app/src/components/character-creation/characterCreationRuntime.test.ts",
+        "packages/character-sheet-runtime/src/index.ts"
+      ],
+      "proseDisposition": "Removed repeated capacity/data shape inventory; typed CharacterSheet and summary projection remain.",
+      "qualification": "Inspected existing reduced-max-HP/Hit-Dice/spell-slot/resource and Pact Slot cases. No new game interpretation or fresh test result claimed."
+    },
+    "app-derived-state": {
+      "owners": [
+        "packages/app/src/components/character-creation/characterCreationRuntime.ts",
+        "packages/app/src/components/character-creation/CharacterCreationPage.tsx",
+        "packages/app/src/battle-scene/BattlePage.tsx"
+      ],
+      "proseDisposition": "Keep one concise capacity/projection boundary in package README pending final qualification.",
+      "qualification": "Existing state stores canonical CharacterSheet and scene cursor. A generic ban on future shadow state is semantic/under-enforced; neither type aliases nor import direction lint prove it. No new linter or duplicate store added."
+    }
+  },
+  "changes": {
+    "deleted": [
+      "docs/research/unsupported-mechanics-provenance.md",
+      "docs/research/oracle-cleanroom-boundary-audit.md"
+    ],
+    "condensed": ["packages/app/README.md"]
+  },
+  "validation": {
+    "sourceCoverage": "Every original nonempty nonheading line has a located disposition; multiple claims in one span stay separate.",
+    "exposure": "Both deleted research paths occur in both frozen never-directly-opened lists. Selection was C in both tasks; no per-document causality claimed.",
+    "runtime": "No TypeScript, QNT, dependency, runtime, test assertion or accepted issue changed in this batch. Existing implementation/test owners inspected rather than rerunning broad verification.",
+    "remaining": "Identity dispatch, exhaustive fill classification, future shadow-state prevention, retained README context benefit and task-wide integration remain OPEN.",
+    "exposureRows": [
+      {
+        "task": "ablation-v2",
+        "condition": "A",
+        "replicate": 2,
+        "path": "docs/research/oracle-cleanroom-boundary-audit.md",
+        "rootInjected": false,
+        "directReadRequested": false,
+        "bodyWitnessReturned": false,
+        "searchHitPathObserved": false
+      },
+      {
+        "task": "ablation-v2",
+        "condition": "A",
+        "replicate": 2,
+        "path": "docs/research/unsupported-mechanics-provenance.md",
+        "rootInjected": false,
+        "directReadRequested": false,
+        "bodyWitnessReturned": false,
+        "searchHitPathObserved": false
+      },
+      {
+        "task": "ablation-v2",
+        "condition": "A",
+        "replicate": 1,
+        "path": "docs/research/oracle-cleanroom-boundary-audit.md",
+        "rootInjected": false,
+        "directReadRequested": false,
+        "bodyWitnessReturned": false,
+        "searchHitPathObserved": false
+      },
+      {
+        "task": "ablation-v2",
+        "condition": "A",
+        "replicate": 1,
+        "path": "docs/research/unsupported-mechanics-provenance.md",
+        "rootInjected": false,
+        "directReadRequested": false,
+        "bodyWitnessReturned": false,
+        "searchHitPathObserved": false
+      },
+      {
+        "task": "ablation-v2",
+        "condition": "A",
+        "replicate": 3,
+        "path": "docs/research/oracle-cleanroom-boundary-audit.md",
+        "rootInjected": false,
+        "directReadRequested": false,
+        "bodyWitnessReturned": false,
+        "searchHitPathObserved": false
+      },
+      {
+        "task": "ablation-v2",
+        "condition": "A",
+        "replicate": 3,
+        "path": "docs/research/unsupported-mechanics-provenance.md",
+        "rootInjected": false,
+        "directReadRequested": false,
+        "bodyWitnessReturned": false,
+        "searchHitPathObserved": false
+      },
+      {
+        "task": "ablation-consumer",
+        "condition": "A",
+        "replicate": 1,
+        "path": "docs/research/oracle-cleanroom-boundary-audit.md",
+        "rootInjected": false,
+        "directReadRequested": false,
+        "bodyWitnessReturned": false,
+        "searchHitPathObserved": false
+      },
+      {
+        "task": "ablation-consumer",
+        "condition": "A",
+        "replicate": 1,
+        "path": "docs/research/unsupported-mechanics-provenance.md",
+        "rootInjected": false,
+        "directReadRequested": false,
+        "bodyWitnessReturned": false,
+        "searchHitPathObserved": false
+      },
+      {
+        "task": "ablation-consumer",
+        "condition": "A",
+        "replicate": 2,
+        "path": "docs/research/oracle-cleanroom-boundary-audit.md",
+        "rootInjected": false,
+        "directReadRequested": false,
+        "bodyWitnessReturned": false,
+        "searchHitPathObserved": false
+      },
+      {
+        "task": "ablation-consumer",
+        "condition": "A",
+        "replicate": 2,
+        "path": "docs/research/unsupported-mechanics-provenance.md",
+        "rootInjected": false,
+        "directReadRequested": false,
+        "bodyWitnessReturned": false,
+        "searchHitPathObserved": false
+      },
+      {
+        "task": "ablation-consumer",
+        "condition": "A",
+        "replicate": 3,
+        "path": "docs/research/oracle-cleanroom-boundary-audit.md",
+        "rootInjected": false,
+        "directReadRequested": false,
+        "bodyWitnessReturned": false,
+        "searchHitPathObserved": false
+      },
+      {
+        "task": "ablation-consumer",
+        "condition": "A",
+        "replicate": 3,
+        "path": "docs/research/unsupported-mechanics-provenance.md",
+        "rootInjected": false,
+        "directReadRequested": false,
+        "bodyWitnessReturned": false,
+        "searchHitPathObserved": false
+      }
+    ],
+    "focusedChecks": {
+      "markdown": "pnpm check:markdown-links: self-test and170 source files passed",
+      "ledger": "node --test scripts/instruction-audit/migration-ledger.test.mjs:1 passed,0 failed",
+      "diff": "git diff --check passed"
+    }
+  },
+  "review": {
+    "domain": "Surface corpus, authored Units, installation admission, runtime state and UI summaries stay distinct; no game wording interpreted or runtime changed.",
+    "architecture": "Product and Oracle histories are removed without changing owning packages or issue contracts. App retains one explicit derived-capacity boundary; generic prevention stays open.",
+    "quality": "No new test, CI stage, dependency, adapter or mirror registry. Source groups cover every nonheading original line and exact source hashes.",
+    "qualification": "Prior runtime checks are not presented as fresh passes; only link/ledger checks ran for this documentation delta."
+  }
+}

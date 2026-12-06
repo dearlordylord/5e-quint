@@ -3,12 +3,12 @@
   "scope": "Original tracked inventory only; alias is not a second body. Additional non-Markdown sources remain in source-format-supplement.json; private local supplement is not published. New audit evidence is not recursively claimed as original treatment text.",
   "counts": {
     "common-authoritative-or-historical-reference-data": 69,
-    "pending-source-claim-reconciliation": 149,
+    "pending-source-claim-reconciliation": 146,
     "projection-removed-semantic-subclaims-open": 4,
     "projection-removed-source-pass-complete": 30,
     "root-body-alias": 1,
     "root-partial": 1,
-    "source-pass-complete": 92
+    "source-pass-complete": 95
   },
   "limits": [
     "Source-pass completion counts reviewed files, not a universal engineering guarantee. Each linked report declares actual scope and open residuals.",
@@ -765,7 +765,8 @@
     {
       "path": "docs/research/oracle-cleanroom-boundary-audit.md",
       "bytes": 5378,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "history-and-app-reconciliation.json"
     },
     {
       "path": "docs/research/quint-usage-retrospective.md",
@@ -810,7 +811,8 @@
     {
       "path": "docs/research/unsupported-mechanics-provenance.md",
       "bytes": 5954,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "history-and-app-reconciliation.json"
     },
     {
       "path": "docs/research/workflow-churn-audit.md",
@@ -836,7 +838,8 @@
     {
       "path": "packages/app/README.md",
       "bytes": 2244,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "history-and-app-reconciliation.json"
     },
     {
       "path": "packages/battle-runtime/ARCHITECTURE_GRAPH.md",

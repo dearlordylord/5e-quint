@@ -65,6 +65,14 @@ Python cases run through one bridge in the existing audit self-test gate. The
 semantic classifier prompt remains unqualified; old cache readers are outside
 this migration. Generated schema bytes still count as delivered context.
 
+[Historical admission/Oracle research and app guidance](history-and-app-reconciliation.json)
+now map 62 groups to actual typed install/rejection, runtime interrupt, app route,
+server and sheet projection owners, or explicit historical decision retirement.
+Twelve A exposure records across two tasks contain no injection/read/body/search
+observation for the two deleted research paths. Their deletion changes neither
+accepted issue contracts nor any runtime. Broad identity, exhaustive fill parsing
+and future shadow-state guarantees remain open; the app residual is unqualified.
+
 [Main architecture](main-architecture-reconciliation.json) has a full original
 source pass: 35,821 original bytes become a 2,847-byte residual, with 82 located
 claim groups. Package/type inventories move to their existing owners; obsolete

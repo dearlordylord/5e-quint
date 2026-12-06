@@ -17,7 +17,7 @@ These small, near-ceiling samples do not establish universal equivalence.
 
 [Current migration table](MIGRATIONS.csv) lists 346 original paths and 12
 supplementary formats/inline sources with file sizes and statuses, followed by
-3,971 recorded source dispositions and their receipt links. These are overlapping
+4,033 recorded source dispositions and their receipt links. These are overlapping
 source groups, not unique rules or proof of whole-corpus completion.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
@@ -30,10 +30,10 @@ The local Traits skill and three preference files are also removed after source
 reconciliation and both bundle retention decisions; live-provider effectiveness
 was not measured. A large byte reduction is not whole-corpus claim completion.
 
-[Corpus progress](corpus-progress.json) counts 92 completed authored source
+[Corpus progress](corpus-progress.json) counts 95 completed authored source
 passes, one partial root, 34 removed projections (30 source passes complete,
 4 bodies still semantically open), 69 preserved reference-data bodies
-and **149 authored files still pending**.
+and **146 authored files still pending**.
 [Two level-3 prechecks](l3-prechecks-reconciliation.json) replace stale report and
 profile-join snapshots with structured owners. Their shared band function now has
 one owner; existing controls reject a real off-by-one mutation. Broader support
@@ -288,3 +288,13 @@ The retained native graph reproduces all committed measures and digests across
 419 files. Scoped single-file emission removes exactly one declaration/comment
 block (1,608 bytes); full native emission remains pending isolated CI. The old
 Markdown ablation does not qualify this inline deletion.
+
+[Two historical research sources and the app README](history-and-app-reconciliation.json)
+have 62 located source dispositions. The dated admission/Oracle issue biographies
+are removed; neither was injected, requested, returned or observed in search in
+any of the six registered A attempts across both tasks. That establishes lack of
+observed exposure, not per-file causal effects. Existing typed admission and
+interrupt owners remain; independent backlog is neither delivered nor cancelled.
+The app README shrinks from 2,244 to 430 bytes by linking routes and projections
+instead of restating their implementation. Generic shadow-state prevention and
+the retained README's context benefit remain open. No runtime inputs changed.
