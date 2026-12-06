@@ -277,7 +277,16 @@ units of the local skill and three preference files. Formal schema/directive
 contracts have positive and negative probes; semantic workflow and preference
 judgments failed both bundle retention rules. The provider was absent from eval
 tools, so this measures the available text, not live Traits effectiveness. Manual
-tooling and the unvaried Hapsland rule remain; its source claim is still open.
+tooling remains. The unvaried Hapsland classifier prompt was subsequently removed
+as unqualified judgment text; no isolated classifier effect was measured.
+
+The [selected-identity gate ledger](selected-identity-gate-reconciliation.json)
+removes another duplicate checker description. Existing scanner fixtures cover
+marker/data mismatches, missing runtime imports and unreachable QNT actions.
+Static import reachability does not prove that a runtime function executes;
+the broader requirement remains at its existing coverage README owner. The
+public profile-checker self-test passed without changing its implementation or
+adding a mandatory check.
 
 The [authored identity probe](authored-identity-probe.json) records the unchanged
 normal gate on 1,099 checked source files and its rejection of a controlled real

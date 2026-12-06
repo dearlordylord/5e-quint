@@ -3,11 +3,11 @@
   "scope": "Original tracked inventory only; alias is not a second body. Additional non-Markdown sources remain in source-format-supplement.json; private local supplement is not published. New audit evidence is not recursively claimed as original treatment text.",
   "counts": {
     "common-authoritative-or-historical-reference-data": 69,
-    "pending-source-claim-reconciliation": 196,
+    "pending-source-claim-reconciliation": 195,
     "projection-removed-semantic-subclaims-open": 32,
     "root-body-alias": 1,
     "root-partial": 1,
-    "source-pass-complete": 47
+    "source-pass-complete": 48
   },
   "limits": [
     "Source-pass completion counts reviewed files, not a universal engineering guarantee. Each linked report declares actual scope and open residuals.",
@@ -1477,7 +1477,8 @@
     {
       "path": "plans/unit-profile-coverage/SELECTED_IDENTITY_REDUCER_REPLAY_GATE.md",
       "bytes": 1859,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "selected-identity-gate-reconciliation.json"
     },
     {
       "path": "plans/unit-profile-coverage/SPELL_PROCEDURE_MBT_EVIDENCE_GATE.md",

@@ -41,8 +41,8 @@
       "availabilityInRegisteredArms": "Unchanged common non-Markdown configuration in A/B/C; not part of the Markdown treatment manifest.",
       "role": "Natural-language semantic classifier configuration",
       "classification": "Irreducible judgment call",
-      "disposition": "pending",
-      "limit": "A natural-language classifier is not deterministic mechanical enforcement. Narrow type/lint checks may encode subsets, but no complete witness is established."
+      "disposition": "deleted unqualified semantic classifier prompt; deterministic tool implementation and installed dependency retained",
+      "limit": "The prompt was common to A/B/C, so no isolated causal effect is established. No live classifier quality evidence exists. This deletion does not claim universal enforcement of failure meaning; existing narrowly scoped typed-result/lint obligations remain as documented."
     },
     {
       "path": "plugins/dnd-srd-oracle/skills/dnd-srd-oracle/agents/openai.yaml",
