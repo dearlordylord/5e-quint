@@ -179,7 +179,7 @@ import {
   attackActionBonusWithPassiveFeatureBonus,
   attackActionOptionName,
   attackRollMissToHitReplacementHolePayloadForAttacker,
-  attackOutcomeFactsForCharacterAttack,
+  attackOutcomeFactsForAttack,
   CREATURE_ATTACK_TARGET,
   attackTargetConstraint,
   weaponAttackDamageExpression,
@@ -1325,7 +1325,7 @@ export function huntersPreyHordeBreakerSelection(
   if (!isCharacterBattleCreatureState(attacker)) {
     return null;
   }
-  const facts = attackOutcomeFactsForCharacterAttack(
+  const facts = attackOutcomeFactsForAttack(
     state,
     attackerId,
     attack,
@@ -1509,7 +1509,7 @@ function tacticalMasterReplacementSelection(
   if (!isCharacterBattleCreatureState(attacker)) {
     return null;
   }
-  const facts = attackOutcomeFactsForCharacterAttack(
+  const facts = attackOutcomeFactsForAttack(
     state,
     attackerId,
     attack,
@@ -1612,7 +1612,7 @@ function weaponMasteryPropertyAttack(
   if (!isCharacterBattleCreatureState(attacker)) {
     return null;
   }
-  const facts = attackOutcomeFactsForCharacterAttack(
+  const facts = attackOutcomeFactsForAttack(
     input.state,
     attacker.combatantId,
     attack,

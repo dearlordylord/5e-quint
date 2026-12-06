@@ -44,7 +44,6 @@ import {
   type BoundSupportedAttackActionOption,
   type BattleWeaponDamage,
   type AdmittedThrownWeaponDelivery,
-  type CharacterAttackActionOption,
   type CharacterUnarmedStrikeActionOption,
   type CharacterWeaponAttackActionOption,
   type SelectedStatBlockAttackDamage,
@@ -200,17 +199,17 @@ export function attackGrantForHostSubject(
 }
 
 /**
- * The facts of a character's attack that an Attack Outcome Trigger's filter
- * reads: what it is made with, whether its attack roll is melee or ranged,
- * what it is made against, the ability its roll uses, whether it is made on the
- * attacker's turn, the act that granted it, and whether its weapon has a
- * mastery property the attacker can use. A weapon option carries
+ * The facts of any attack a creature makes that an Attack Outcome Trigger's
+ * filter reads: what it is made with, whether its attack roll is melee or
+ * ranged, what it is made against, the ability its roll uses, whether it is
+ * made on the attacker's turn, the act that granted it, and whether its weapon
+ * has a mastery property the attacker can use. A weapon option carries
  * `masteryProperty` only when the attacker can use it.
  */
-export function attackOutcomeFactsForCharacterAttack(
+export function attackOutcomeFactsForAttack(
   state: BattleState,
   attackerId: CombatantId,
-  attack: CharacterAttackActionOption,
+  attack: SupportedAttackActionOption,
   target: AttackTargetKind,
   grantedBy: AttackGrant,
 ): AttackOutcomeFacts {
@@ -223,51 +222,41 @@ export function attackOutcomeFactsForCharacterAttack(
       Match.exhaustive,
     ),
     target,
-    attackAbility:
-      attack.kind === "weapon" ? attack.ability : attack.attackAbility,
-    turn:
-      currentActorId(state) === attackerId ? "attackersTurn" : "anotherTurn",
+    attackAbility: attackRollAbility(attack),
+    turn: attackTurn(state, attackerId),
   };
 }
 
-/**
- * The facts of any attack a creature makes that an Attack Outcome Trigger's
- * filter reads, as {@link attackOutcomeFactsForCharacterAttack} gives them for
- * a weapon or an Unarmed Strike. A stat block's own attack (a Wild Shape form's
- * Bite) is made with neither, so only a filter that names no source matches it.
- */
-export function attackOutcomeFactsForAttack(
+/** Whether an attack is made on its attacker's own turn. */
+function attackTurn(
   state: BattleState,
   attackerId: CombatantId,
+): AttackOutcomeFacts["turn"] {
+  return currentActorId(state) === attackerId ? "attackersTurn" : "anotherTurn";
+}
+
+/** The ability an attack's attack roll uses. */
+function attackRollAbility(
   attack: SupportedAttackActionOption,
-  target: AttackTargetKind,
-  grantedBy: AttackGrant,
-): AttackOutcomeFacts {
-  if (attack.kind !== "statBlockAttack") {
-    return attackOutcomeFactsForCharacterAttack(
-      state,
-      attackerId,
-      attack,
-      target,
-      grantedBy,
-    );
-  }
-  return {
-    attackSource: "statBlockAttack",
-    grantedBy,
-    attackRange: attack.attack.attackType,
-    target,
-    attackAbility: attack.attack.attackAbility,
-    turn:
-      currentActorId(state) === attackerId ? "attackersTurn" : "anotherTurn",
-  };
+): AttackOutcomeFacts["attackAbility"] {
+  return Match.value(attack).pipe(
+    Match.when({ kind: "weapon" }, ({ ability }) => ability),
+    Match.when({ kind: "unarmedStrike" }, ({ attackAbility }) => attackAbility),
+    Match.when(
+      { kind: "statBlockAttack" },
+      ({ attack: statBlockAttack }) => statBlockAttack.attackAbility,
+    ),
+    Match.exhaustive,
+  );
 }
 
 /**
- * What a Character's attack is made with: the weapon, and whether the attacker
- * can use its mastery property, or an Unarmed Strike.
+ * What an attack is made with: the weapon, and whether the attacker can use its
+ * mastery property, or an Unarmed Strike. A stat block's own attack (a Wild
+ * Shape form's Bite) is made with neither, so it matches no source facet and
+ * no weapon category, usage or properties facet.
  */
-function attackMadeWith(attack: CharacterAttackActionOption): AttackMadeWith {
+function attackMadeWith(attack: SupportedAttackActionOption): AttackMadeWith {
   return Match.value(attack).pipe(
     Match.when({ kind: "weapon" }, ({ weapon }) => ({
       attackSource: "weapon" as const,
@@ -277,6 +266,9 @@ function attackMadeWith(attack: CharacterAttackActionOption): AttackMadeWith {
     })),
     Match.when({ kind: "unarmedStrike" }, () => ({
       attackSource: "unarmedStrike" as const,
+    })),
+    Match.when({ kind: "statBlockAttack" }, () => ({
+      attackSource: "statBlockAttack" as const,
     })),
     Match.exhaustive,
   );
@@ -626,7 +618,11 @@ function isFirstTargetHitAttackDamageRider(
   AttackDamageRiderProfile,
   { readonly hitLimit: "firstTargetHitThisTurn" }
 > {
-  return "hitLimit" in profile;
+  return Match.value(profile).pipe(
+    Match.when({ optional: false }, () => true),
+    Match.when({ optional: true }, () => false),
+    Match.exhaustive,
+  );
 }
 
 /**
@@ -947,7 +943,7 @@ function huntersPreyColossusSlayerRiders(input: {
   if (target === undefined || target.hp >= target.maxHp) {
     return [];
   }
-  const facts = attackOutcomeFactsForCharacterAttack(
+  const facts = attackOutcomeFactsForAttack(
     input.state,
     input.attackerId,
     attack,
@@ -1075,7 +1071,7 @@ function selectedAttackDamageTypeForProfile(input: {
     !attackOutcomeTriggerFires(
       input.profile.trigger,
       "attackHit",
-      attackOutcomeFactsForCharacterAttack(
+      attackOutcomeFactsForAttack(
         input.state,
         input.attackerId,
         input.attack,
@@ -1429,7 +1425,7 @@ export function eligibleWeaponDamageDiceRollChoiceProcedureRefs(
   if (attacker?.origin.kind !== "character" || attack.kind !== "weapon") {
     return [];
   }
-  const facts = attackOutcomeFactsForCharacterAttack(
+  const facts = attackOutcomeFactsForAttack(
     state,
     attackerId,
     attack,

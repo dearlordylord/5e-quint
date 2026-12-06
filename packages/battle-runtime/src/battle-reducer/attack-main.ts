@@ -280,7 +280,7 @@ import {
   recordAttackRollMissToHitReplacementUsed,
   selectedAttackDamageRiders,
   selectedAttackRollMissToHitReplacement,
-  attackOutcomeFactsForCharacterAttack,
+  attackOutcomeFactsForAttack,
   ADDITIONAL_WEAPON_ATTACK_GRANT,
   attackGrantForHostSubject,
   CREATURE_ATTACK_TARGET,
@@ -504,7 +504,7 @@ function brutalStrikeSelection(
   // Brutal Strike is chosen for an attack roll before it is rolled and acts
   // if that roll hits, so the choice is offered for an attack its trigger's
   // filter matches; admission pins the trigger's event to the hit.
-  const facts = attackOutcomeFactsForCharacterAttack(
+  const facts = attackOutcomeFactsForAttack(
     state,
     attackerId,
     attack,

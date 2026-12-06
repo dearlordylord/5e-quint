@@ -12,7 +12,8 @@ import type { AttackRollDefenseSelection as SharedAttackRollDefenseSelection } f
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-die-minimum
 import { d20TestFeatureDieOwnUse } from "@dnd/surface/surface/mechanics-admission";
 import { optionalProperty } from "./optional-property.ts";
-import { Match, Result } from "effect";
+import { Match, Result, Schema } from "effect";
+import { AttackDamageRiderMechanicsSchema } from "@dnd/surface/surface/schema";
 import { sameStringSet } from "./same-string-set.ts";
 import {
   elapsedTimeTicksFromTimeSpanDuration,
@@ -3127,9 +3128,11 @@ function attackDamageRiderMechanicsProjection(
 ): AttackDamageRiderMechanicsProjection | null {
   const mechanics = attackDamageRiderMechanics(unit);
   if (mechanics === null) return null;
-  return "eligibility" in mechanics
-    ? rollEligibilityAttackDamageRiderProjection(mechanics)
-    : firstTargetAttackDamageRiderProjection(mechanics);
+  return Match.value(mechanics).pipe(
+    Match.when({ optional: true }, rollEligibilityAttackDamageRiderProjection),
+    Match.when({ optional: false }, firstTargetAttackDamageRiderProjection),
+    Match.exhaustive,
+  );
 }
 
 /** Once-per-turn extra damage dice of the attack's own type. */
@@ -3142,34 +3145,18 @@ function attackDamageRiderMechanics(
     : null;
 }
 
-function isAttackDamageRiderMechanics(
-  mechanics: Extract<
-    AuthoredUnitSource,
-    { readonly kind: "class_feature" }
-  >["mechanics"],
-): mechanics is AttackDamageRiderMechanics {
-  return (
-    mechanics.family === "on_hit_trigger" &&
-    ("eligibility" in mechanics || "prerequisite" in mechanics) &&
-    "usageLimit" in mechanics &&
-    mechanics.usageLimit.kind === "once_per_turn" &&
-    mechanics.effect.kind === "add_attack_damage_dice" &&
-    mechanics.effect.damageType === "same_as_attack"
-  );
-}
+const isAttackDamageRiderMechanics = Schema.is(
+  AttackDamageRiderMechanicsSchema,
+);
 
 /** Sneak Attack's shape: optional, with its roll requirement. */
 function rollEligibilityAttackDamageRiderProjection(
-  mechanics: Extract<
-    AttackDamageRiderMechanics,
-    { readonly eligibility: unknown }
-  >,
+  mechanics: Extract<AttackDamageRiderMechanics, { readonly optional: true }>,
 ): AttackDamageRiderMechanicsProjection | null {
   const trigger = attackOutcomeTriggerForAuthoredTrigger(mechanics.trigger);
   const dice = mechanics.effect.dice;
-  return mechanics.optional &&
-    mechanics.eligibility ===
-      "advantage_or_non_incapacitated_ally_within_5ft_of_target_without_disadvantage" &&
+  return mechanics.eligibility ===
+    "advantage_or_non_incapacitated_ally_within_5ft_of_target_without_disadvantage" &&
     dice.kind === "class_level_table" &&
     attackOutcomeTriggerFiresOnlyForAnyOf(
       trigger,
@@ -3192,16 +3179,12 @@ function rollEligibilityAttackDamageRiderProjection(
 
 /** Frenzy's shape: mandatory, with its prerequisite and first-target limit. */
 function firstTargetAttackDamageRiderProjection(
-  mechanics: Extract<
-    AttackDamageRiderMechanics,
-    { readonly hitLimit: unknown }
-  >,
+  mechanics: Extract<AttackDamageRiderMechanics, { readonly optional: false }>,
 ): AttackDamageRiderMechanicsProjection | null {
   const trigger = attackOutcomeTriggerForAuthoredTrigger(mechanics.trigger);
   const dice = mechanics.effect.dice;
-  return !mechanics.optional &&
-    mechanics.prerequisite ===
-      "rage_active_and_reckless_attack_used_this_turn" &&
+  return mechanics.prerequisite ===
+    "rage_active_and_reckless_attack_used_this_turn" &&
     mechanics.hitLimit === "first_target_hit_this_turn" &&
     dice.kind === "rage_damage_bonus" &&
     attackOutcomeTriggerFiresOnlyFor(

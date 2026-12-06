@@ -141,7 +141,7 @@ export function traceOnHitTriggerMechanics(
     id: resId,
     category: "resolution",
     atomKind: "attack_roll",
-    label: `attack_roll\n${describeOnHitTrigger(m.trigger)}`,
+    label: `attack_roll\n${describeAttackOutcomeTrigger(m.trigger)}${describeOnHitConditions(m)}`,
   });
 
   const winId = ids("win");
@@ -196,10 +196,17 @@ function tracePrimaryTarget(
   return targetId;
 }
 
-export function describeOnHitTrigger(
-  t: OnHitTriggerMechanics["trigger"],
-): string {
-  return describeAttackOutcomeTrigger(t);
+/**
+ * Labels the conditions a rider checks beside its trigger: Sneak Attack's roll
+ * requirement, and Frenzy's prerequisite and first-target limit.
+ */
+function describeOnHitConditions(m: OnHitTriggerMechanics): string {
+  const conditions = [
+    "eligibility" in m ? m.eligibility : undefined,
+    "prerequisite" in m ? m.prerequisite : undefined,
+    "hitLimit" in m ? m.hitLimit : undefined,
+  ].filter((condition) => condition !== undefined);
+  return conditions.length === 0 ? "" : `\n(${conditions.join(", ")})`;
 }
 
 /**

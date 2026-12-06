@@ -46,13 +46,12 @@ module attackOutcomeTriggerCore {
     | AttackMissed
     | AttackDamageDealt
 
-  // A stat block's own attack (a Wild Shape form's Bite) is neither a weapon
-  // nor an Unarmed Strike. Feature text never names it, so only a filter that
-  // names no source matches it.
+  // The sources a filter can name: feature text names a weapon or an Unarmed
+  // Strike. A stat block's own attack (a Wild Shape form's Bite) is neither,
+  // so no source facet matches it.
   type AttackSource =
     | WeaponAttack
     | UnarmedStrikeAttack
-    | StatBlockAttack
 
   type AttackRange =
     | MeleeAttack
@@ -214,12 +213,6 @@ module attackOutcomeTriggerCore {
     grantedBy: AttackGrant,
   }
 
-  pure def attackSourceOf(madeWith: AttackMadeWith): AttackSource = match madeWith {
-    | MadeWithWeapon(_) => WeaponAttack
-    | MadeWithUnarmedStrike => UnarmedStrikeAttack
-    | MadeWithStatBlockAttack => StatBlockAttack
-  }
-
   // Only a weapon has a mastery property to use.
   pure def weaponMasteryOf(madeWith: AttackMadeWith): AttackWeaponMastery = match madeWith {
     | MadeWithWeapon(attack) => attack.mastery
@@ -242,10 +235,14 @@ module attackOutcomeTriggerCore {
 
   pure def attackSourceFacetHolds(
     facet: AttackSourceFacet,
-    source: AttackSource,
+    madeWith: AttackMadeWith,
   ): bool = match facet {
     | AnyAttackSource => true
-    | OnlyAttackSource(required) => required == source
+    | OnlyAttackSource(required) => match madeWith {
+      | MadeWithWeapon(_) => required == WeaponAttack
+      | MadeWithUnarmedStrike => required == UnarmedStrikeAttack
+      | MadeWithStatBlockAttack => false
+    }
   }
 
   pure def attackRangeFacetHolds(
@@ -336,7 +333,7 @@ module attackOutcomeTriggerCore {
     facets: AttackOutcomeFacets,
     facts: AttackOutcomeFacts,
   ): bool = all {
-    attackSourceFacetHolds(facets.attackSource, attackSourceOf(facts.madeWith)),
+    attackSourceFacetHolds(facets.attackSource, facts.madeWith),
     attackRangeFacetHolds(facets.attackRange, facts.attackRange),
     attackTargetFacetHolds(facets.target, facts.target),
     attackAbilityFacetHolds(facets.attackAbility, facts.attackAbility),
