@@ -841,3 +841,17 @@ and the Trace schema. Neither frozen A cohort opened this body; deletion follows
 the C bundle rule, without a per-file causal claim. No runtime change, new check
 or repeated execution of unchanged Oracle tests is claimed. Original authored
 source totals are now121 complete and119 pending; the overall goal remains open.
+
+The [shared-contract integration repair](shared-contract-integration-repair.json)
+records three dependent artifacts missed after moving the schema owner. The
+unused Surface import exceptions are removed, the continuation descriptor is
+regenerated, and the declaration manifest changes only after actual diff review.
+Four fresh strict declaration emissions substituted into the independently
+verified prior tree reproduce CI's entire419-file content ledger exactly, with
+a225-byte net change. Public inspection then passes. This is scoped
+reconstruction backed by CI byte identity, not a fresh full local typecheck.
+Two full local diagnostic attempts failed: controlled cancellation after19minutes
+(exit137) and a600-second retry timeout (exit124). Both left no observed children
+and no cgroup OOM events. Matching CI's8GiB setting did not establish a fix or
+a performance result. Hosted declaration/distribution qualification on the next
+head and final combined check-cost measurement remain open.

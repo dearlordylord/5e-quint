@@ -1016,5 +1016,6 @@
     "architectureConnascence": "One canonical shared schema; Surface references it and pure resource reducer consumes shared facts. Four direct pure-module guards do not constrain legitimate Surface adapters elsewhere.",
     "codeQuality": "Initial missing/unused imports found and fixed; affected typechecks/focusedlint pass;21rule tests,42reducer tests and110combinedrule tests pass. No new process/dependency/stage or duplicate state.",
     "result": "No further reasonable finding identified for this bounded delta; task-wide reviewer convergence remains OPEN."
-  }
+  },
+  "integrationFollowUp": "shared-contract-integration-repair.json"
 }
