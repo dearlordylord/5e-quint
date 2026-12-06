@@ -36,11 +36,11 @@ import {
   type AttackGrant,
   type AttackMadeWith,
   type AttackOutcomeFacts,
+  type AttackOutcomeTrigger,
   type AttackTargetKind,
 } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import {
   UNARMED_STRIKE_NAME,
-  attackExecutionAbility,
   type BoundSupportedAttackActionOption,
   type BattleWeaponDamage,
   type AdmittedThrownWeaponDelivery,
@@ -225,6 +225,39 @@ export function attackOutcomeFactsForCharacterAttack(
     target,
     attackAbility:
       attack.kind === "weapon" ? attack.ability : attack.attackAbility,
+    turn:
+      currentActorId(state) === attackerId ? "attackersTurn" : "anotherTurn",
+  };
+}
+
+/**
+ * The facts of any attack a creature makes that an Attack Outcome Trigger's
+ * filter reads, as {@link attackOutcomeFactsForCharacterAttack} gives them for
+ * a weapon or an Unarmed Strike. A stat block's own attack (a Wild Shape form's
+ * Bite) is made with neither, so only a filter that names no source matches it.
+ */
+export function attackOutcomeFactsForAttack(
+  state: BattleState,
+  attackerId: CombatantId,
+  attack: SupportedAttackActionOption,
+  target: AttackTargetKind,
+  grantedBy: AttackGrant,
+): AttackOutcomeFacts {
+  if (attack.kind !== "statBlockAttack") {
+    return attackOutcomeFactsForCharacterAttack(
+      state,
+      attackerId,
+      attack,
+      target,
+      grantedBy,
+    );
+  }
+  return {
+    attackSource: "statBlockAttack",
+    grantedBy,
+    attackRange: attack.attack.attackType,
+    target,
+    attackAbility: attack.attack.attackAbility,
     turn:
       currentActorId(state) === attackerId ? "attackersTurn" : "anotherTurn",
   };
@@ -578,23 +611,38 @@ export function attackDamageRiderForProfile(
     : null;
 }
 
-export function weaponAttackSupportsFinesseOrRanged(
-  attack: SupportedAttackActionOption,
-): attack is CharacterWeaponAttackActionOption {
-  return (
-    attack.kind === "weapon" &&
-    (attack.weapon.usage === "ranged" ||
-      attack.weapon.properties.some((property) => property.kind === "finesse"))
-  );
+type AttackDamageRiderProfile = Extract<
+  UnitFeatureProcedureExecution,
+  { readonly kind: "attackDamageRider" }
+>;
+
+/**
+ * Whether the rider deals its damage only to the first target its trigger's
+ * hit strikes on the turn, once its prerequisite holds (Frenzy).
+ */
+function isFirstTargetHitAttackDamageRider(
+  profile: AttackDamageRiderProfile,
+): profile is Extract<
+  AttackDamageRiderProfile,
+  { readonly hitLimit: "firstTargetHitThisTurn" }
+> {
+  return "hitLimit" in profile;
 }
 
-function attackUsesStrengthBasedAttack(
-  attack: SupportedAttackActionOption,
-): attack is
-  | CharacterWeaponAttackActionOption
-  | CharacterUnarmedStrikeActionOption
-  | StatBlockAttackActionOption {
-  return attackExecutionAbility(attack) === "str";
+/**
+ * Whether no attack damage rider the character has asks more than the
+ * ordinary object attack route resolves: only first-target riders (Frenzy)
+ * apply to an object, since the others name a creature.
+ */
+export function attackDamageRidersApplyOnlyToFirstTarget(
+  origin: Pick<CharacterBattleCreatureState["origin"], "execution">,
+): boolean {
+  return origin.execution.procedureBindings.every(
+    (binding) =>
+      binding.procedure.kind !== "unitFeature" ||
+      binding.procedure.execution.kind !== "attackDamageRider" ||
+      isFirstTargetHitAttackDamageRider(binding.procedure.execution),
+  );
 }
 
 export type FrenzyDamageTypeDecision =
@@ -663,6 +711,8 @@ export function frenzyDamageTypeDecision(input: {
   readonly state: BattleState;
   readonly attackerId: CombatantId;
   readonly attack: SupportedAttackActionOption;
+  readonly target: AttackTargetKind;
+  readonly grantedBy: AttackGrant;
   readonly hitWithAttackRoll: boolean;
   readonly selectedDamageType: DamageType | undefined;
 }): FrenzyDamageTypeDecision {
@@ -680,8 +730,7 @@ export function frenzyDamageTypeDecision(input: {
     (binding) =>
       binding.procedure.kind === "unitFeature" &&
       binding.procedure.execution.kind === "attackDamageRider" &&
-      binding.procedure.execution.trigger ===
-        "rageActiveRecklessStrengthBasedAttackFirstHit" &&
+      isFirstTargetHitAttackDamageRider(binding.procedure.execution) &&
       !input.state.currentTurnResources.attackDamageRidersUsedThisTurn.some(
         (usage) =>
           usage.attackerId === input.attackerId &&
@@ -692,6 +741,9 @@ export function frenzyDamageTypeDecision(input: {
         attacker,
         attackerId: input.attackerId,
         attack: input.attack,
+        target: input.target,
+        grantedBy: input.grantedBy,
+        trigger: binding.procedure.execution.trigger,
       }),
   );
   if (bindings.length === 0) {
@@ -835,7 +887,7 @@ export function eligibleAttackDamageRiders(
       ) {
         return [];
       }
-      if (profile.trigger === "rageActiveRecklessStrengthBasedAttackFirstHit") {
+      if (isFirstTargetHitAttackDamageRider(profile)) {
         return frenzyAttackDamageRidersForBinding({
           attacker,
           attackerId,
@@ -849,6 +901,7 @@ export function eligibleAttackDamageRiders(
         state,
         attackerId,
         attack,
+        grantedBy,
         attackRoll,
         targetId,
         targetSpatialFacts,
@@ -964,8 +1017,7 @@ export function frenzyAttackDamageRiders(input: {
   if (
     binding?.procedure.kind !== "unitFeature" ||
     binding.procedure.execution.kind !== "attackDamageRider" ||
-    binding.procedure.execution.trigger !==
-      "rageActiveRecklessStrengthBasedAttackFirstHit"
+    !isFirstTargetHitAttackDamageRider(binding.procedure.execution)
   )
     return [];
   return frenzyAttackDamageRidersForBinding({
@@ -980,19 +1032,14 @@ function frenzyAttackDamageRidersForBinding(input: {
   readonly attacker: CharacterBattleCreatureState;
   readonly attackerId: CombatantId;
   readonly attack: SupportedAttackActionOption;
-  readonly profile: Extract<
-    UnitFeatureProcedureExecution,
-    { readonly kind: "attackDamageRider" }
-  >;
+  readonly profile: AttackDamageRiderProfile;
   readonly procedureRef: BattleProcedureExecutionRef;
   readonly frenzyDamageType: ResolvedFrenzyDamageType;
 }): readonly AttackDamageRider[] {
+  // The choice names this binding only when frenzyDamageTypeDecision found its
+  // trigger firing for the attack.
   const choice = input.frenzyDamageType;
-  if (
-    choice.tag !== "selected" ||
-    choice.procedureRef !== input.procedureRef ||
-    !attackUsesStrengthBasedAttack(input.attack)
-  )
+  if (choice.tag !== "selected" || choice.procedureRef !== input.procedureRef)
     return [];
   const rageDamage = activeRageDamageBonusForFrenzy(
     input.attacker,
@@ -1013,31 +1060,45 @@ function selectedAttackDamageTypeForProfile(input: {
   readonly attackerId: CombatantId;
   readonly targetId: CombatantId;
   readonly attack: SupportedAttackActionOption;
+  readonly grantedBy: AttackGrant;
   readonly attackRoll: AttackRollResult;
   readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
-  readonly profile: Extract<
-    UnitFeatureProcedureExecution,
-    { readonly kind: "attackDamageRider" }
+  readonly profile: Exclude<
+    AttackDamageRiderProfile,
+    { readonly hitLimit: "firstTargetHitThisTurn" }
   >;
 }): DamageType | null {
-  if (input.profile.trigger === "finesseOrRangedAttackWithAdvantageOrAlly") {
-    if (!weaponAttackSupportsFinesseOrRanged(input.attack)) {
-      return null;
-    }
-    const hasRequiredRollContext =
-      d20TestRollMode(input.attackRoll.d20TestRoll) === "advantage" ||
-      (targetHasAdjacentNonIncapacitatedAlly(
+  // The trigger fires only for a weapon hit (admission), and the extra damage
+  // has the weapon's type.
+  if (
+    input.attack.kind !== "weapon" ||
+    !attackOutcomeTriggerFires(
+      input.profile.trigger,
+      "attackHit",
+      attackOutcomeFactsForCharacterAttack(
         input.state,
         input.attackerId,
-        input.targetId,
-        input.targetSpatialFacts,
-      ) &&
-        d20TestRollMode(input.attackRoll.d20TestRoll) !== "disadvantage");
-    return hasRequiredRollContext
-      ? selectedWeaponDamage(input.attack.weapon).damageType
-      : null;
+        input.attack,
+        CREATURE_ATTACK_TARGET,
+        input.grantedBy,
+      ),
+    )
+  ) {
+    return null;
   }
-  return null;
+  const rollMode = d20TestRollMode(input.attackRoll.d20TestRoll);
+  const hasRequiredRollContext =
+    rollMode === "advantage" ||
+    (targetHasAdjacentNonIncapacitatedAlly(
+      input.state,
+      input.attackerId,
+      input.targetId,
+      input.targetSpatialFacts,
+    ) &&
+      rollMode !== "disadvantage");
+  return hasRequiredRollContext
+    ? selectedWeaponDamage(input.attack.weapon).damageType
+    : null;
 }
 
 function frenzyAttackDamageRiderIsEligible(input: {
@@ -1045,15 +1106,22 @@ function frenzyAttackDamageRiderIsEligible(input: {
   readonly attacker: CharacterBattleCreatureState;
   readonly attackerId: CombatantId;
   readonly attack: SupportedAttackActionOption;
-}): input is typeof input & {
-  readonly attack:
-    | CharacterWeaponAttackActionOption
-    | CharacterUnarmedStrikeActionOption
-    | StatBlockAttackActionOption;
-} {
+  readonly target: AttackTargetKind;
+  readonly grantedBy: AttackGrant;
+  readonly trigger: AttackOutcomeTrigger;
+}): boolean {
   return (
-    currentActorId(input.state) === input.attackerId &&
-    attackUsesStrengthBasedAttack(input.attack) &&
+    attackOutcomeTriggerFires(
+      input.trigger,
+      "attackHit",
+      attackOutcomeFactsForAttack(
+        input.state,
+        input.attackerId,
+        input.attack,
+        input.target,
+        input.grantedBy,
+      ),
+    ) &&
     frenzyRecklessAttackWhileRagingUsedThisTurn({
       state: input.state,
       attacker: input.attacker,
@@ -1067,10 +1135,7 @@ function frenzyRecklessAttackWhileRagingUsedThisTurn(input: {
   readonly state: BattleState;
   readonly attacker: CharacterBattleCreatureState;
   readonly attackerId: CombatantId;
-  readonly attack:
-    | CharacterWeaponAttackActionOption
-    | CharacterUnarmedStrikeActionOption
-    | StatBlockAttackActionOption;
+  readonly attack: SupportedAttackActionOption;
 }): boolean {
   const activeRage = activeRageDamageBonusForFrenzy(
     input.attacker,

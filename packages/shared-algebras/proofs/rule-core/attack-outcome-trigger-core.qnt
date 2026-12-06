@@ -46,9 +46,13 @@ module attackOutcomeTriggerCore {
     | AttackMissed
     | AttackDamageDealt
 
+  // A stat block's own attack (a Wild Shape form's Bite) is neither a weapon
+  // nor an Unarmed Strike. Feature text never names it, so only a filter that
+  // names no source matches it.
   type AttackSource =
     | WeaponAttack
     | UnarmedStrikeAttack
+    | StatBlockAttack
 
   type AttackRange =
     | MeleeAttack
@@ -137,6 +141,7 @@ module attackOutcomeTriggerCore {
   type AttackMadeWith =
     | MadeWithWeapon(AttackWithWeapon)
     | MadeWithUnarmedStrike
+    | MadeWithStatBlockAttack
 
   // A facet a filter alternative leaves out doesn't constrain the attack.
   type AttackSourceFacet =
@@ -212,12 +217,14 @@ module attackOutcomeTriggerCore {
   pure def attackSourceOf(madeWith: AttackMadeWith): AttackSource = match madeWith {
     | MadeWithWeapon(_) => WeaponAttack
     | MadeWithUnarmedStrike => UnarmedStrikeAttack
+    | MadeWithStatBlockAttack => StatBlockAttack
   }
 
-  // An Unarmed Strike has no mastery property to use.
+  // Only a weapon has a mastery property to use.
   pure def weaponMasteryOf(madeWith: AttackMadeWith): AttackWeaponMastery = match madeWith {
     | MadeWithWeapon(attack) => attack.mastery
     | MadeWithUnarmedStrike => NoWeaponMastery
+    | MadeWithStatBlockAttack => NoWeaponMastery
   }
 
   pure val unconstrainedFacets: AttackOutcomeFacets = {
@@ -296,6 +303,7 @@ module attackOutcomeTriggerCore {
     | AnyWeaponCategory => true
     | OnlyWeaponCategory(required) => match madeWith {
       | MadeWithUnarmedStrike => false
+      | MadeWithStatBlockAttack => false
       | MadeWithWeapon(attack) => attack.weapon.category == required
     }
   }
@@ -307,6 +315,7 @@ module attackOutcomeTriggerCore {
     | AnyWeaponUsage => true
     | OnlyWeaponUsage(required) => match madeWith {
       | MadeWithUnarmedStrike => false
+      | MadeWithStatBlockAttack => false
       | MadeWithWeapon(attack) => attack.weapon.usage == required
     }
   }
@@ -318,6 +327,7 @@ module attackOutcomeTriggerCore {
     | AnyWeaponProperties => true
     | AllWeaponProperties(required) => match madeWith {
       | MadeWithUnarmedStrike => false
+      | MadeWithStatBlockAttack => false
       | MadeWithWeapon(attack) => required.subseteq(attack.weapon.properties)
     }
   }

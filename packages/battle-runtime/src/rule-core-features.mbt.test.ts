@@ -3086,8 +3086,7 @@ function sneakAttackProcedureRefForProjection(
     (binding) =>
       binding.procedure.kind === "unitFeature" &&
       binding.procedure.execution.kind === "attackDamageRider" &&
-      binding.procedure.execution.trigger ===
-        "finesseOrRangedAttackWithAdvantageOrAlly",
+      "eligibility" in binding.procedure.execution,
   )?.procedureRef;
 }
 

@@ -35,8 +35,17 @@ export const ATTACK_OUTCOME_EVENTS = [
 ] as const;
 export type AttackOutcomeEvent = (typeof ATTACK_OUTCOME_EVENTS)[number];
 
-/** What the attack is made with. */
-export const ATTACK_SOURCES = ["weapon", "unarmedStrike"] as const;
+/**
+ * What the attack is made with: a weapon, an Unarmed Strike, or an attack a
+ * stat block lists (a Wild Shape form's Bite), which is neither. Feature text
+ * names a weapon or an Unarmed Strike, so a filter never names a stat block
+ * attack, and a filter that names a source never matches one.
+ */
+export const ATTACK_SOURCES = [
+  "weapon",
+  "unarmedStrike",
+  "statBlockAttack",
+] as const;
 export type AttackSource = (typeof ATTACK_SOURCES)[number];
 
 /**
@@ -208,7 +217,8 @@ export type AttackMadeWith =
       readonly weapon: AttackWeaponFacts;
       readonly weaponMastery: AttackWeaponMastery;
     }
-  | { readonly attackSource: "unarmedStrike" };
+  | { readonly attackSource: "unarmedStrike" }
+  | { readonly attackSource: "statBlockAttack" };
 
 /**
  * Compiles only while every attack source has its own branch above, so a
@@ -236,7 +246,7 @@ function attackWeapon(facts: AttackMadeWith): AttackWeaponFacts | undefined {
   return facts.attackSource === "weapon" ? facts.weapon : undefined;
 }
 
-/** An Unarmed Strike has no mastery property to use. */
+/** Only a weapon has a mastery property to use. */
 function attackWeaponMastery(facts: AttackMadeWith): AttackWeaponMastery {
   return facts.attackSource === "weapon" ? facts.weaponMastery : "none";
 }

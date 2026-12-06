@@ -117,6 +117,7 @@ import {
 } from "./movement-speed.ts";
 import { attackTargetConstraint } from "./statblock-attacks.ts";
 import {
+  attackDamageRidersApplyOnlyToFirstTarget,
   attackRollMissToHitReplacementHolePayloadForAttacker,
   eligibleAttackDamageDieFloorProcedureRefs,
   ATTACK_ACTION_GRANT,
@@ -454,13 +455,7 @@ export function ordinaryObjectAttackOptionIsSupported(
           option,
           option.procedureRef,
         ).length === 0 &&
-        actor.origin.execution.procedureBindings.every(
-          (binding) =>
-            binding.procedure.kind !== "unitFeature" ||
-            binding.procedure.execution.kind !== "attackDamageRider" ||
-            binding.procedure.execution.trigger ===
-              "rageActiveRecklessStrengthBasedAttackFirstHit",
-        ) &&
+        attackDamageRidersApplyOnlyToFirstTarget(actor.origin) &&
         attackRollMissToHitReplacementHolePayloadForAttacker(actor)
           .missToHitReplacements === undefined
       );

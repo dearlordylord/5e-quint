@@ -7545,11 +7545,19 @@
               "family": "on_hit_trigger",
               "optional": false,
               "trigger": {
-                "kind": "hit_with_attack_roll",
-                "attackFilter": "strength_based_attack",
-                "prerequisite": "rage_active_and_reckless_attack_used_this_turn",
-                "hitLimit": "first_target_hit_this_turn"
+                "kind": "attack_outcome",
+                "on": "attack_hit",
+                "filter": {
+                  "anyOf": [
+                    {
+                      "attackAbility": "str",
+                      "turn": "your_turn"
+                    }
+                  ]
+                }
               },
+              "prerequisite": "rage_active_and_reckless_attack_used_this_turn",
+              "hitLimit": "first_target_hit_this_turn",
               "effect": {
                 "kind": "add_attack_damage_dice",
                 "dice": {
@@ -10781,10 +10789,26 @@
               "family": "on_hit_trigger",
               "optional": true,
               "trigger": {
-                "kind": "hit_with_attack_roll",
-                "weaponFilter": "finesse_or_ranged",
-                "eligibility": "advantage_or_non_incapacitated_ally_within_5ft_of_target_without_disadvantage"
+                "kind": "attack_outcome",
+                "on": "attack_hit",
+                "filter": {
+                  "anyOf": [
+                    {
+                      "target": "creature",
+                      "attackSource": "weapon",
+                      "weaponProperties": [
+                        "finesse"
+                      ]
+                    },
+                    {
+                      "target": "creature",
+                      "attackSource": "weapon",
+                      "weaponUsage": "ranged"
+                    }
+                  ]
+                }
               },
+              "eligibility": "advantage_or_non_incapacitated_ally_within_5ft_of_target_without_disadvantage",
               "effect": {
                 "kind": "add_attack_damage_dice",
                 "dice": {

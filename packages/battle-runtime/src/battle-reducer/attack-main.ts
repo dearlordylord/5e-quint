@@ -1065,6 +1065,8 @@ function resolveOrdinaryObjectAttackHit<
     state: input.attackRolledState,
     attackerId: input.attackerId,
     attack: input.attack,
+    target: "object",
+    grantedBy: attackGrantForHostSubject(input.input.subject),
     hitWithAttackRoll: true,
     selectedDamageType: input.fillSet.frenzyDamageTypeChoice?.value,
   });
@@ -2137,6 +2139,8 @@ function resolveSelectedAttackBeforeDamage<
     state: attackRolledState,
     attackerId,
     attack,
+    target: CREATURE_ATTACK_TARGET,
+    grantedBy,
     hitWithAttackRoll: hit,
     selectedDamageType: fillSet.frenzyDamageTypeChoice?.value,
   });
@@ -5624,6 +5628,8 @@ function followUpAttackDamageRiders(
     state: rolled.state,
     attackerId,
     attack: prepared.attack,
+    target: CREATURE_ATTACK_TARGET,
+    grantedBy: ADDITIONAL_WEAPON_ATTACK_GRANT,
     hitWithAttackRoll: rolled.hit,
     selectedDamageType: input.fillSet.frenzyDamageTypeChoice?.value,
   });

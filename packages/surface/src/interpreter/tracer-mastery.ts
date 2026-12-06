@@ -199,15 +199,7 @@ function tracePrimaryTarget(
 export function describeOnHitTrigger(
   t: OnHitTriggerMechanics["trigger"],
 ): string {
-  return Match.value(t).pipe(
-    Match.discriminatorsExhaustive("kind")({
-      attack_outcome: describeAttackOutcomeTrigger,
-      hit_with_attack_roll: (hit) =>
-        "weaponFilter" in hit
-          ? `(hit with attack roll, ${hit.weaponFilter}, ${hit.eligibility})`
-          : `(hit with attack roll, ${hit.attackFilter}, ${hit.prerequisite}, ${hit.hitLimit})`,
-    }),
-  );
+  return describeAttackOutcomeTrigger(t);
 }
 
 /**

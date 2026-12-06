@@ -147,6 +147,38 @@ module attackOutcomeTriggerCoreExamples {
     }],
   }
 
+  // Sneak Attack: "one creature you hit with an attack roll ... and the attack
+  // uses a Finesse or a Ranged weapon".
+  pure val finesseOrRangedWeaponOnACreature: List[AttackOutcomeFacets] = [
+    { ...weaponHitOnACreature, weaponProperties: AllWeaponProperties(Set(FinesseProperty)) },
+    { ...weaponHitOnACreature, weaponUsage: OnlyWeaponUsage(RangedWeapon) },
+  ]
+
+  pure val sneakAttackTrigger: AttackOutcomeTrigger = {
+    on: AttackHit,
+    anyOf: finesseOrRangedWeaponOnACreature,
+  }
+
+  // Frenzy: "the first target you hit on your turn with a Strength-based
+  // attack". The trigger names no target kind and no source.
+  pure val strengthAttackOnYourTurn: AttackOutcomeFacets = {
+    ...unconstrainedFacets,
+    attackAbility: OnlyAttackAbility(StrengthAttack),
+    turn: OnlyAttackTurn(AttackersTurn),
+  }
+
+  pure val frenzyTrigger: AttackOutcomeTrigger = {
+    on: AttackHit,
+    anyOf: [strengthAttackOnYourTurn],
+  }
+
+  // A Wild Shape form's Bite: a stat block's own attack, neither a weapon nor
+  // an Unarmed Strike.
+  pure val statBlockBiteOnACreature: AttackOutcomeFacts = {
+    ...meleeWeaponAttackOnACreature,
+    madeWith: MadeWithStatBlockAttack,
+  }
+
   run criticalHitTriggerFiresOnlyAtTheCriticalHit = all {
     assert(attackOutcomeTriggerFires(remarkableAthleteTrigger, CriticalHit, meleeWeaponAttackOnACreature)),
     assert(not(attackOutcomeTriggerFires(remarkableAthleteTrigger, AttackHit, meleeWeaponAttackOnACreature))),
@@ -409,5 +441,71 @@ module attackOutcomeTriggerCoreExamples {
       AttackHit,
       flurryOfBlowsHitOnACreature,
     ))),
+  }
+
+  run sneakAttackFiresForAFinesseOrRangedWeaponHitOnACreature = all {
+    assert(attackOutcomeTriggerFires(sneakAttackTrigger, AttackHit, thrownDaggerOnACreature)),
+    assert(attackOutcomeTriggerFires(
+      sneakAttackTrigger,
+      AttackHit,
+      {
+        ...meleeWeaponAttackOnACreature,
+        attackRange: RangedAttack,
+        madeWith: MadeWithWeapon({
+          weapon: { category: SimpleWeapon, usage: RangedWeapon, properties: Set(AmmunitionProperty) },
+          mastery: UsableWeaponMastery,
+        }),
+      },
+    )),
+    // A longsword is neither a Finesse nor a Ranged weapon.
+    assert(not(attackOutcomeTriggerFires(sneakAttackTrigger, AttackHit, meleeWeaponAttackOnACreature))),
+    assert(not(attackOutcomeTriggerFires(sneakAttackTrigger, AttackHit, unarmedStrikeOnACreature))),
+    assert(not(attackOutcomeTriggerFires(
+      sneakAttackTrigger,
+      AttackHit,
+      { ...thrownDaggerOnACreature, target: ObjectTarget },
+    ))),
+    assert(attackOutcomeTriggerFiresOnlyForAnyOf(
+      sneakAttackTrigger,
+      AttackHit,
+      finesseOrRangedWeaponOnACreature,
+    )),
+    // A weapon hit on a creature isn't always made with a Finesse or a Ranged
+    // weapon.
+    assert(not(attackOutcomeTriggerFiresOnlyForAnyOf(
+      creatureWeaponHitTrigger,
+      AttackHit,
+      finesseOrRangedWeaponOnACreature,
+    ))),
+  }
+
+  run frenzyFiresForAStrengthBasedHitOnYourTurnOnAnyTarget = all {
+    assert(attackOutcomeTriggerFires(frenzyTrigger, AttackHit, meleeWeaponAttackOnACreature)),
+    assert(attackOutcomeTriggerFires(frenzyTrigger, AttackHit, unarmedStrikeOnACreature)),
+    assert(attackOutcomeTriggerFires(
+      frenzyTrigger,
+      AttackHit,
+      { ...meleeWeaponAttackOnACreature, target: ObjectTarget },
+    )),
+    assert(not(attackOutcomeTriggerFires(
+      frenzyTrigger,
+      AttackHit,
+      { ...meleeWeaponAttackOnACreature, turn: AnotherTurn },
+    ))),
+    assert(attackOutcomeTriggerFiresOnlyFor(frenzyTrigger, AttackHit, strengthAttackOnYourTurn)),
+    assert(not(attackOutcomeTriggerFiresOnlyFor(brutalStrikeTrigger, AttackMade, strengthAttackOnYourTurn))),
+  }
+
+  run aStatBlockAttackMatchesOnlyAFilterNamingNoSource = all {
+    assert(attackOutcomeTriggerFires(frenzyTrigger, AttackHit, statBlockBiteOnACreature)),
+    assert(not(attackOutcomeTriggerFires(savageAttackerTrigger, AttackHit, statBlockBiteOnACreature))),
+    assert(not(attackOutcomeTriggerFires(stunningStrikeTrigger, AttackHit, statBlockBiteOnACreature))),
+    assert(not(attackOutcomeTriggerFires(sneakAttackTrigger, AttackHit, statBlockBiteOnACreature))),
+    assert(not(attackOutcomeTriggerFires(tacticalMasterTrigger, AttackMade, statBlockBiteOnACreature))),
+    // Only a weapon has a mastery property to use.
+    assert(attackOutcomeFacetsHold(
+      { ...unconstrainedFacets, weaponMastery: OnlyWeaponMastery(NoWeaponMastery) },
+      statBlockBiteOnACreature,
+    )),
   }
 }

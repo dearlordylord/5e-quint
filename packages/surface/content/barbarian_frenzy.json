@@ -13,12 +13,20 @@
       "kind": "add_attack_damage_dice"
     },
     "family": "on_hit_trigger",
+    "hitLimit": "first_target_hit_this_turn",
     "optional": false,
+    "prerequisite": "rage_active_and_reckless_attack_used_this_turn",
     "trigger": {
-      "attackFilter": "strength_based_attack",
-      "hitLimit": "first_target_hit_this_turn",
-      "kind": "hit_with_attack_roll",
-      "prerequisite": "rage_active_and_reckless_attack_used_this_turn"
+      "filter": {
+        "anyOf": [
+          {
+            "attackAbility": "str",
+            "turn": "your_turn"
+          }
+        ]
+      },
+      "kind": "attack_outcome",
+      "on": "attack_hit"
     },
     "usageLimit": {
       "kind": "once_per_turn"

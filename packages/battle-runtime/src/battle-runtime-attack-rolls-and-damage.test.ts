@@ -115,7 +115,6 @@ import {
   unarmedStrikeAttackDamage,
   unarmedStrikeDamageDiceExpr,
   weaponAttackDamageExpression,
-  weaponAttackSupportsFinesseOrRanged,
   weaponTargetConstraint,
   weaponDamageComponent,
 } from "./battle-reducer/statblock-attacks.ts";
@@ -703,7 +702,18 @@ describe("battle runtime: attack rolls and damage", () => {
       kind: "attackDamageRider",
       optional: true,
       usageLimit: "oncePerTurn",
-      trigger: "finesseOrRangedAttackWithAdvantageOrAlly",
+      trigger: {
+        on: "attackHit",
+        filter: {
+          anyOf: [
+            {
+              attackSource: "weapon",
+              target: "creature",
+              weaponProperties: ["finesse"],
+            },
+          ],
+        },
+      },
       eligibility:
         "advantageOrNonIncapacitatedAllyWithin5ftOfTargetWithoutDisadvantage",
       classLevel: classLevel(1),
@@ -867,10 +877,6 @@ describe("battle runtime: attack rolls and damage", () => {
     expect(attackDamageModifier(scimitar)).toBe(0);
     expect(Number(attackActionBonus(fighter.origin.attack))).toBe(3);
     expect(Number(attackActionBonus(scimitar))).toBe(4);
-    expect(weaponAttackSupportsFinesseOrRanged(fighter.origin.attack)).toBe(
-      false,
-    );
-    expect(weaponAttackSupportsFinesseOrRanged(shortbow)).toBe(false);
     expect(passiveRangedAttackRollBonus(undefined, shortbow)).toBe(0);
 
     expect(statBlockAttackTargetConstraint(scimitar)).toEqual({
