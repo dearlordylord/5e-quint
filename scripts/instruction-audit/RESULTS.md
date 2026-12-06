@@ -17,7 +17,7 @@ These small, near-ceiling samples do not establish universal equivalence.
 
 [Current migration table](MIGRATIONS.csv) lists 346 original paths and 52
 supplementary formats/inline sources with file sizes and statuses, followed by
-4,501 recorded source dispositions and their receipt links. These are overlapping
+4,562 recorded source dispositions and their receipt links. These are overlapping
 source groups, not unique rules or proof of whole-corpus completion.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
@@ -376,3 +376,12 @@ class decode details and historical measurement interpretation remain open;
 the source is still counted pending, not as a120th completed pass. Existing
 receipt owners now point to code/manifests where README descriptions were removed.
 The remaining body is not qualified by six attempts that never opened the old one.
+
+The [public skill source-group inventory](public-product-skill-reconciliation.json)
+classifies 61 overlapping groups across the canonical 7,518-byte skill and two
+4,250-byte historical copies. Their original bytes are unchanged. All three
+source passes remain pending: candidate code/test owners are discovery pointers,
+not qualified enforcement. Conversation judgments, current-operation identity,
+actual model exposure and player-workflow benefit still require evidence.
+Duplicated workflow/tool-description strings do not count as executable checks;
+the frozen coding-task scorecards remain unchanged.

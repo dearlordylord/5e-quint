@@ -684,7 +684,7 @@ No global optional-parameter prohibition or new enforcement is claimed. Both
 frozen A cohorts never directly opened this body; C wins at bundle level only.
 
 Current inventory totals supersede dated checkpoints above:398 files (346
-original plus52 supplementary),4,501 overlapping source groups,34 scoped
+original plus52 supplementary),4,562 overlapping source groups,34 scoped
 engineering obligations,119 completed authored source passes and121 pending.
 Thirty removed projections have completed source passes; five retain semantic
 subclaims. Full retained-text qualification, final paired check cost, reviewer
@@ -745,3 +745,12 @@ not a completed source pass or a measured winning bundle. The original source
 stays pending, with119 completed authored files and121 pending. Current receipt
 owners follow removed descriptions into actual schema/manifest/check owners;
 frozen experiment inputs and scores are unchanged.
+
+The [public skill source-group inventory](public-product-skill-reconciliation.json)
+classifies 61 overlapping groups across the canonical 7,518-byte skill and two
+4,250-byte historical copies. Their original bytes are unchanged. All three
+source passes remain pending: candidate code/test owners are discovery pointers,
+not qualified enforcement. Conversation judgments, current-operation identity,
+actual model exposure and player-workflow benefit still require evidence.
+Duplicated workflow/tool-description strings do not count as executable checks;
+the frozen coding-task scorecards remain unchanged.

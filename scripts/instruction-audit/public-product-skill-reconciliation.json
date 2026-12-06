@@ -1,0 +1,720 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "candidateBefore": "96efe8d0c3108371594dc11b0b64d4a54a99c759",
+  "status": "Original source-group classification only; all three source passes and benefit/enforcement qualification remain OPEN. No skill bytes changed.",
+  "files": [
+    {
+      "path": "plugins/dnd-srd-oracle/skills/dnd-srd-oracle/SKILL.md",
+      "bytes": 7518,
+      "sha256": "6d1715da69335a22d3f79160195ffe14e912d58f8942c72806dcdc4ea7f5ef18",
+      "lineCount": 89,
+      "claims": [
+        {
+          "sourceLines": [2, 3],
+          "sourceSha256": "2290df1003c5c26df4b979b13d3cfc0fdc30496051a749be01ca3f6533019125",
+          "classification": "irreducible-judgment",
+          "concept": "Skill discovery scope and user-intent routing",
+          "dispositionRef": "delivery",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [8, 8],
+          "sourceSha256": "b04de51e1ac2df4bab8738d7237fb8927d10d2ef2d87682664df432a9526b7b9",
+          "classification": "irreducible-judgment",
+          "concept": "Determine immediate goal; avoid redundant discovery",
+          "dispositionRef": "conversation",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [10, 10],
+          "sourceSha256": "7077851ec38d42ff926ce667f08a32028b3ff41ae7d91946a64ef1ee24863f42",
+          "classification": "mechanically-enforceable",
+          "concept": "Discover connection-specific tool names and reuse returned routing",
+          "dispositionRef": "workflow",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [12, 12],
+          "sourceSha256": "cc5ecccb6cc31f410ffe10a9f186988a2294c12fb286318e452241b72c805045",
+          "classification": "mechanically-enforceable",
+          "concept": "Catalog presence distinct from legal character choices",
+          "dispositionRef": "creation",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [14, 14],
+          "sourceSha256": "b07d96d70fd894ccd7002989aa03a54c510f0bf9af6103742b7986812f871900",
+          "classification": "mechanically-enforceable",
+          "concept": "Retain session identity and resume matching journey",
+          "dispositionRef": "session",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [14, 14],
+          "sourceSha256": "b07d96d70fd894ccd7002989aa03a54c510f0bf9af6103742b7986812f871900",
+          "classification": "irreducible-judgment",
+          "concept": "Hide ordinary handle management from user",
+          "dispositionRef": "conversation",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [16, 19],
+          "sourceSha256": "2db07c82772aa4199250f0d72f4cadd83472b76b21dfd64e5c62645b0033acbb",
+          "classification": "restates-code",
+          "concept": "Public OAuth persistence versus process-local stdio sessions",
+          "dispositionRef": "session",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [17, 22],
+          "sourceSha256": "3b850df0f3f479b460a7fa3b041d61e04ed81e9cecffb1647005826c66457b70",
+          "classification": "irreducible-judgment",
+          "concept": "Authentication prompts, explicit recovery selection and deletion consent",
+          "dispositionRef": "conversation",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [21, 22],
+          "sourceSha256": "3cb5fc67d10c18a1877ba41fbda3aac017c8469db60d99403feadd721e4ee99c",
+          "classification": "restates-code",
+          "concept": "Deletion is permanent",
+          "dispositionRef": "session",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [24, 24],
+          "sourceSha256": "60e566e3c59916694bd0f0dad282930a7d8add4b05db052e53aa7d7e50a1fa78",
+          "classification": "mechanically-enforceable",
+          "concept": "Read continuation and detailed creation holes before choices",
+          "dispositionRef": "creation",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [26, 26],
+          "sourceSha256": "884edc8d4d031b872e7b6117876cd1278bfc9ee31a5ba138e519bfab37ca32d8",
+          "classification": "mechanically-enforceable",
+          "concept": "Returned identifiers and capability membership are authoritative",
+          "dispositionRef": "inputs",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [26, 26],
+          "sourceSha256": "884edc8d4d031b872e7b6117876cd1278bfc9ee31a5ba138e519bfab37ca32d8",
+          "classification": "irreducible-judgment",
+          "concept": "Do not invent rules results or authored records",
+          "dispositionRef": "conversation",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [28, 32],
+          "sourceSha256": "c595ab53612248242e12677aa7cb8f706139883a72352491bb15ff09b4f0be2d",
+          "classification": "mechanically-enforceable",
+          "concept": "Setup phase and roster operations follow exposed state",
+          "dispositionRef": "battle",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [34, 37],
+          "sourceSha256": "0d1824154c2289ff6709551a7a5d022f002fc5fda3cb7e0a4af72b9f32217cc8",
+          "classification": "mechanically-enforceable",
+          "concept": "Ready call arguments and opaque selection identity",
+          "dispositionRef": "battle",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [38, 41],
+          "sourceSha256": "eee61a0fe39c12c285cbea55c236d3d42c6ecf8bccc4fc045ce7052605ee0d69",
+          "classification": "mechanically-enforceable",
+          "concept": "Table-required arguments and complete attack selection",
+          "dispositionRef": "inputs",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [39, 41],
+          "sourceSha256": "a4a12ec379028177e22923202150052852ac5dd36dbb3370236a15e4769cb45b",
+          "classification": "irreducible-judgment",
+          "concept": "Present attack names and distinguish damage alternatives",
+          "dispositionRef": "conversation",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [42, 48],
+          "sourceSha256": "7abca21bc7ea9698ef46a28672869cd020bff3865d4953023a6139c312d5419f",
+          "classification": "mechanically-enforceable",
+          "concept": "Ordinary inputs and Reaction rolls belong to retained transaction",
+          "dispositionRef": "inputs",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [50, 52],
+          "sourceSha256": "c0de6c699f75d8f47ac7df96b5fb7a76374fee1f197edf7e8ab2e33e88b08843",
+          "classification": "mechanically-enforceable",
+          "concept": "Current hole schema pins kind, identity and admitted fields",
+          "dispositionRef": "inputs",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [53, 56],
+          "sourceSha256": "77cfefe38676a661cad871a776af1c9614c79f8abf1a8d4d6aee97aff6fe6088",
+          "classification": "mechanically-enforceable",
+          "concept": "Point-anchor and rolled-save input distinctions",
+          "dispositionRef": "inputs",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [57, 59],
+          "sourceSha256": "20d8e079b4223350161c4277306bb406953b8f9d03bf2071235caec3aafe58b8",
+          "classification": "mechanically-enforceable",
+          "concept": "Explicit empty collections distinct from missing table facts",
+          "dispositionRef": "inputs",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [59, 60],
+          "sourceSha256": "b4d063a851c1bbb784644c407b6ff15c65f391b91dc3d74f61a9050b1f2f15b6",
+          "classification": "mechanically-enforceable",
+          "concept": "Rejected fill recovery rediscovery protocol",
+          "dispositionRef": "battle",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [60, 64],
+          "sourceSha256": "67c56be92ce8f80f8c61d7665f417b5d3d6876ee716bf0793a026f7430e44847",
+          "classification": "mechanically-enforceable",
+          "concept": "Cancellation availability, selection identity and irreversible effects",
+          "dispositionRef": "battle",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [64, 65],
+          "sourceSha256": "8dc2061f45403d36830f9cd4bd5ca903d057ca929ffbd235b50912e834f1d63d",
+          "classification": "irreducible-judgment",
+          "concept": "Explain blocked recovery and preserve checkpoint",
+          "dispositionRef": "conversation",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [67, 70],
+          "sourceSha256": "eb6012e33dd388c8af9abe2cf4fde4abf30c82588f32389e38e75c0d6e4e19c1",
+          "classification": "restates-code",
+          "concept": "Raw dice operation is independent from Battle mutation",
+          "dispositionRef": "dice",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [68, 70],
+          "sourceSha256": "7d1a622c7d08a479cf9400735535c84716d710492f2cb92ebfc4653d117ea853",
+          "classification": "mechanically-enforceable",
+          "concept": "Preserve ordered dice faces and match current typed request",
+          "dispositionRef": "dice",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [72, 76],
+          "sourceSha256": "a8e5da7b1f34e89bd69b41b810019596f8fd278de19d11290530b1f772ceea93",
+          "classification": "mechanically-enforceable",
+          "concept": "Checkpoint effects distinct from unfinished proposed outcomes",
+          "dispositionRef": "battle",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [72, 76],
+          "sourceSha256": "a8e5da7b1f34e89bd69b41b810019596f8fd278de19d11290530b1f772ceea93",
+          "classification": "irreducible-judgment",
+          "concept": "Report pending outcomes and committed Reactions accurately",
+          "dispositionRef": "conversation",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [78, 81],
+          "sourceSha256": "cfae1f97089c27725f4676df9d2ad9f4d9244438d0e0bee83eabf5030d48d4e8",
+          "classification": "irreducible-judgment",
+          "concept": "Map display distinguishes table geometry and applied outcomes",
+          "dispositionRef": "conversation",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [83, 83],
+          "sourceSha256": "1311196fa0b0cccad48ecdd9d2fdedecc756a5009382d433d575e381787facf0",
+          "classification": "irreducible-judgment",
+          "concept": "Batch independent choices, defer dependent choices, force singleton choices",
+          "dispositionRef": "conversation",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [83, 83],
+          "sourceSha256": "1311196fa0b0cccad48ecdd9d2fdedecc756a5009382d433d575e381787facf0",
+          "classification": "irreducible-judgment",
+          "concept": "Faithful rules presentation and synthetic non-SRD narration",
+          "dispositionRef": "conversation",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [85, 85],
+          "sourceSha256": "41ac7939993a94ff0ed0b0c653052173892bc222c31b16c372cdcc837b5b6e06",
+          "classification": "irreducible-judgment",
+          "concept": "Report relevant envelope facts and preserve meaningful user choice",
+          "dispositionRef": "conversation",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [87, 87],
+          "sourceSha256": "75b2cd2931eaa7517bea129bb8c9ab0820e5e53e00eefe4dab0d596c4ea13b0c",
+          "classification": "irreducible-judgment",
+          "concept": "Unavailable-session explanation must not invent cause or replace journey",
+          "dispositionRef": "conversation",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [87, 87],
+          "sourceSha256": "75b2cd2931eaa7517bea129bb8c9ab0820e5e53e00eefe4dab0d596c4ea13b0c",
+          "classification": "mechanically-enforceable",
+          "concept": "Follow typed restoration guidance",
+          "dispositionRef": "session",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [89, 89],
+          "sourceSha256": "45f75f417c37d22f0b13eab89c0da692d746289eed1b2055cda0248b05a736a7",
+          "classification": "restates-code",
+          "concept": "Installed redistributable catalog is current execution boundary",
+          "dispositionRef": "catalog",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [89, 89],
+          "sourceSha256": "45f75f417c37d22f0b13eab89c0da692d746289eed1b2055cda0248b05a736a7",
+          "classification": "irreducible-judgment",
+          "concept": "Do not promise invented import or admission capability",
+          "dispositionRef": "conversation",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        }
+      ]
+    },
+    {
+      "path": ".artifacts/dnd-srd-oracle-public/skills/dnd-srd-oracle/SKILL.md",
+      "bytes": 4250,
+      "sha256": "846ff2cca7bdd944afa08a1419440726cb9f8ff714d0431ac928a30b9d45b98d",
+      "lineCount": 43,
+      "claims": [
+        {
+          "sourceLines": [2, 3],
+          "sourceSha256": "2290df1003c5c26df4b979b13d3cfc0fdc30496051a749be01ca3f6533019125",
+          "classification": "irreducible-judgment",
+          "concept": "Historical skill discovery scope and user-intent routing",
+          "dispositionRef": "delivery",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [8, 8],
+          "sourceSha256": "b04de51e1ac2df4bab8738d7237fb8927d10d2ef2d87682664df432a9526b7b9",
+          "classification": "irreducible-judgment",
+          "concept": "Historical Establish the user's immediate goal",
+          "dispositionRef": "conversation",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [10, 10],
+          "sourceSha256": "cc5ecccb6cc31f410ffe10a9f186988a2294c12fb286318e452241b72c805045",
+          "classification": "mechanically-enforceable",
+          "concept": "Historical Distinguish browsing installed catalog presence from asking which choices are currently legal for a character",
+          "dispositionRef": "creation",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [12, 12],
+          "sourceSha256": "b07d96d70fd894ccd7002989aa03a54c510f0bf9af6103742b7986812f871900",
+          "classification": "mechanically-enforceable",
+          "concept": "Historical Create a Play Session for a new journey",
+          "dispositionRef": "session",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [14, 20],
+          "sourceSha256": "f1c27cc872b746823cdbd487edc20f6af43fee261d6144f7b0395bce0f6d2087",
+          "classification": "mechanically-enforceable",
+          "concept": "Historical Public Play Sessions require standard MCP OAuth and are saved from creation",
+          "dispositionRef": "session",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [22, 22],
+          "sourceSha256": "de7bd9b9f5657b815e691a3a612fd4a95f4a9c2190d493f2a2d1532370fa6a31",
+          "classification": "mechanically-enforceable",
+          "concept": "Historical For a character-creation continuation, use `read_play_session` first",
+          "dispositionRef": "creation",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [24, 24],
+          "sourceSha256": "884edc8d4d031b872e7b6117876cd1278bfc9ee31a5ba138e519bfab37ca32d8",
+          "classification": "mechanically-enforceable",
+          "concept": "Historical Treat returned catalog records, character-creation holes and options, battle acts, runtime holes, projections, and operation resul",
+          "dispositionRef": "inputs",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [26, 30],
+          "sourceSha256": "e1ec72d811c145faf63366a63eb084b08a733e7b58cf9afee328715bacdda792",
+          "classification": "mechanically-enforceable",
+          "concept": "Historical For Battle setup, follow the returned `battleState` variant",
+          "dispositionRef": "battle",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [32, 35],
+          "sourceSha256": "c016044ffa198880b30d97d8553f55b51276c97bd9a9c1dcb3ee65a7710d8965",
+          "classification": "mechanically-enforceable",
+          "concept": "Historical `roll_dice` is an optional independent raw-face request",
+          "dispositionRef": "dice",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [37, 37],
+          "sourceSha256": "1311196fa0b0cccad48ecdd9d2fdedecc756a5009382d433d575e381787facf0",
+          "classification": "irreducible-judgment",
+          "concept": "Historical Present relevant returned rules facts faithfully",
+          "dispositionRef": "conversation",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [39, 39],
+          "sourceSha256": "d817081def8b017fed16132d6256a6e5ddbe0c5f88770bf6322a7cf9d1634cc0",
+          "classification": "irreducible-judgment",
+          "concept": "Historical After every operation, report the envelope's typed operation result, relevant projection, unresolved inputs, next operations, and ",
+          "dispositionRef": "conversation",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [41, 41],
+          "sourceSha256": "75b2cd2931eaa7517bea129bb8c9ab0820e5e53e00eefe4dab0d596c4ea13b0c",
+          "classification": "irreducible-judgment",
+          "concept": "Historical When a Play Session is unavailable, explain that the service cannot access the handle, follow the returned new-session restoration",
+          "dispositionRef": "conversation",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [43, 43],
+          "sourceSha256": "45f75f417c37d22f0b13eab89c0da692d746289eed1b2055cda0248b05a736a7",
+          "classification": "mechanically-enforceable",
+          "concept": "Historical If asked to import or execute user-authored records, state that this MCP uses only its installed redistributable SRD catalogs",
+          "dispositionRef": "catalog",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        }
+      ]
+    },
+    {
+      "path": ".artifacts/dnd-srd-oracle-public.8e6b3e0fda2701ebb45200340b277b37d4da3414/skills/dnd-srd-oracle/SKILL.md",
+      "bytes": 4250,
+      "sha256": "846ff2cca7bdd944afa08a1419440726cb9f8ff714d0431ac928a30b9d45b98d",
+      "lineCount": 43,
+      "claims": [
+        {
+          "sourceLines": [2, 3],
+          "sourceSha256": "2290df1003c5c26df4b979b13d3cfc0fdc30496051a749be01ca3f6533019125",
+          "classification": "irreducible-judgment",
+          "concept": "Historical skill discovery scope and user-intent routing",
+          "dispositionRef": "delivery",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [8, 8],
+          "sourceSha256": "b04de51e1ac2df4bab8738d7237fb8927d10d2ef2d87682664df432a9526b7b9",
+          "classification": "irreducible-judgment",
+          "concept": "Historical Establish the user's immediate goal",
+          "dispositionRef": "conversation",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [10, 10],
+          "sourceSha256": "cc5ecccb6cc31f410ffe10a9f186988a2294c12fb286318e452241b72c805045",
+          "classification": "mechanically-enforceable",
+          "concept": "Historical Distinguish browsing installed catalog presence from asking which choices are currently legal for a character",
+          "dispositionRef": "creation",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [12, 12],
+          "sourceSha256": "b07d96d70fd894ccd7002989aa03a54c510f0bf9af6103742b7986812f871900",
+          "classification": "mechanically-enforceable",
+          "concept": "Historical Create a Play Session for a new journey",
+          "dispositionRef": "session",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [14, 20],
+          "sourceSha256": "f1c27cc872b746823cdbd487edc20f6af43fee261d6144f7b0395bce0f6d2087",
+          "classification": "mechanically-enforceable",
+          "concept": "Historical Public Play Sessions require standard MCP OAuth and are saved from creation",
+          "dispositionRef": "session",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [22, 22],
+          "sourceSha256": "de7bd9b9f5657b815e691a3a612fd4a95f4a9c2190d493f2a2d1532370fa6a31",
+          "classification": "mechanically-enforceable",
+          "concept": "Historical For a character-creation continuation, use `read_play_session` first",
+          "dispositionRef": "creation",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [24, 24],
+          "sourceSha256": "884edc8d4d031b872e7b6117876cd1278bfc9ee31a5ba138e519bfab37ca32d8",
+          "classification": "mechanically-enforceable",
+          "concept": "Historical Treat returned catalog records, character-creation holes and options, battle acts, runtime holes, projections, and operation resul",
+          "dispositionRef": "inputs",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [26, 30],
+          "sourceSha256": "e1ec72d811c145faf63366a63eb084b08a733e7b58cf9afee328715bacdda792",
+          "classification": "mechanically-enforceable",
+          "concept": "Historical For Battle setup, follow the returned `battleState` variant",
+          "dispositionRef": "battle",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [32, 35],
+          "sourceSha256": "c016044ffa198880b30d97d8553f55b51276c97bd9a9c1dcb3ee65a7710d8965",
+          "classification": "mechanically-enforceable",
+          "concept": "Historical `roll_dice` is an optional independent raw-face request",
+          "dispositionRef": "dice",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [37, 37],
+          "sourceSha256": "1311196fa0b0cccad48ecdd9d2fdedecc756a5009382d433d575e381787facf0",
+          "classification": "irreducible-judgment",
+          "concept": "Historical Present relevant returned rules facts faithfully",
+          "dispositionRef": "conversation",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [39, 39],
+          "sourceSha256": "d817081def8b017fed16132d6256a6e5ddbe0c5f88770bf6322a7cf9d1634cc0",
+          "classification": "irreducible-judgment",
+          "concept": "Historical After every operation, report the envelope's typed operation result, relevant projection, unresolved inputs, next operations, and ",
+          "dispositionRef": "conversation",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [41, 41],
+          "sourceSha256": "75b2cd2931eaa7517bea129bb8c9ab0820e5e53e00eefe4dab0d596c4ea13b0c",
+          "classification": "irreducible-judgment",
+          "concept": "Historical When a Play Session is unavailable, explain that the service cannot access the handle, follow the returned new-session restoration",
+          "dispositionRef": "conversation",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        },
+        {
+          "sourceLines": [43, 43],
+          "sourceSha256": "45f75f417c37d22f0b13eab89c0da692d746289eed1b2055cda0248b05a736a7",
+          "classification": "mechanically-enforceable",
+          "concept": "Historical If asked to import or execute user-authored records, state that this MCP uses only its installed redistributable SRD catalogs",
+          "dispositionRef": "catalog",
+          "proseDisposition": "retained-open",
+          "closed": false,
+          "qualificationLimit": "Claim classification and candidate owner discovery only. Neither full enforcement nor individual text benefit is qualified. Historical operation names are not asserted as current API."
+        }
+      ]
+    }
+  ],
+  "dispositions": {
+    "delivery": {
+      "candidateOwners": [
+        "plugins/dnd-srd-oracle/.codex-plugin/plugin.json",
+        "plugins/dnd-srd-oracle/publication/prepare-package.mjs"
+      ],
+      "closed": false,
+      "qualification": "Owner discovery is not proof of all stated semantic and conversational requirements. No new check or test execution credited."
+    },
+    "conversation": {
+      "candidateOwners": [],
+      "closed": false,
+      "qualification": "Owner discovery is not proof of all stated semantic and conversational requirements. No new check or test execution credited."
+    },
+    "workflow": {
+      "candidateOwners": [
+        "packages/mcp/src/workflow-guide.ts",
+        "packages/mcp/src/content-tools.ts"
+      ],
+      "closed": false,
+      "qualification": "Owner discovery is not proof of all stated semantic and conversational requirements. No new check or test execution credited."
+    },
+    "creation": {
+      "candidateOwners": [
+        "packages/mcp/src/character-creation-fill-tool-input.ts",
+        "packages/mcp/src/creation-input-guidance.test.ts"
+      ],
+      "closed": false,
+      "qualification": "Owner discovery is not proof of all stated semantic and conversational requirements. No new check or test execution credited."
+    },
+    "session": {
+      "candidateOwners": [
+        "packages/mcp/src/play-session.ts",
+        "packages/mcp/src/play-session-tool-contract.ts",
+        "packages/mcp/src/play-session-management-protocol.ts"
+      ],
+      "closed": false,
+      "qualification": "Owner discovery is not proof of all stated semantic and conversational requirements. No new check or test execution credited."
+    },
+    "battle": {
+      "candidateOwners": [
+        "packages/mcp/src/chatgpt/battle-guidance.ts",
+        "packages/mcp/src/chatgpt/battle-cancellation.test.ts",
+        "packages/mcp/src/battle-action-cancellation-guidance.ts"
+      ],
+      "closed": false,
+      "qualification": "Owner discovery is not proof of all stated semantic and conversational requirements. No new check or test execution credited."
+    },
+    "inputs": {
+      "candidateOwners": [
+        "packages/mcp/src/chatgpt/battle-input-guidance.ts",
+        "packages/mcp/src/chatgpt/battle-dice-input-guidance.test.ts",
+        "packages/mcp/src/chatgpt/battle-area-input-guidance.test.ts"
+      ],
+      "closed": false,
+      "qualification": "Owner discovery is not proof of all stated semantic and conversational requirements. No new check or test execution credited."
+    },
+    "dice": {
+      "candidateOwners": [
+        "packages/mcp/src/dice-tools.ts",
+        "packages/mcp/src/dice-result-ownership.test.ts"
+      ],
+      "closed": false,
+      "qualification": "Owner discovery is not proof of all stated semantic and conversational requirements. No new check or test execution credited."
+    },
+    "catalog": {
+      "candidateOwners": ["packages/mcp/src/catalog-unit-tool.ts"],
+      "closed": false,
+      "qualification": "Owner discovery is not proof of all stated semantic and conversational requirements. No new check or test execution credited."
+    }
+  },
+  "deliveryReceipt": "public-product-skill-delivery-audit.json",
+  "limits": [
+    "Overlapping source groups are not unique atomic rules; authentication, narration and choice batching still mix judgments and enforceable subclaims.",
+    "Frozen coding-task bundle medians cannot establish individual skill benefit or a player-facing workflow effect. No new cohort was run and no scores changed.",
+    "Configured plugin delivery is not proof of model exposure. Historical exports remain byte-identical; inventory alone does not justify deleting or regenerating pinned historical exports.",
+    "Protocol and tool-description prose are candidate duplication destinations, not executable enforcement. Moving guidance to another string does not close a mechanical claim."
+  ],
+  "nextRequired": "Inspect actual typed guards and relevant existing tests; prove missing mechanical controls before deleting contract prose. Retention of conversational guidance requires actual exposure and a preregistered blinded comparison on a representative workflow, or removal under the applicable prune decision."
+}

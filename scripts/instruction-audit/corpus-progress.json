@@ -79,7 +79,8 @@
     {
       "path": ".artifacts/dnd-srd-oracle-public.8e6b3e0fda2701ebb45200340b277b37d4da3414/skills/dnd-srd-oracle/SKILL.md",
       "bytes": 4250,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "public-product-skill-reconciliation.json"
     },
     {
       "path": ".artifacts/dnd-srd-oracle-public/README.md",
@@ -89,7 +90,8 @@
     {
       "path": ".artifacts/dnd-srd-oracle-public/skills/dnd-srd-oracle/SKILL.md",
       "bytes": 4250,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "public-product-skill-reconciliation.json"
     },
     {
       "path": ".artifacts/mcp-review-connection-2026-09-08.md",
@@ -1747,7 +1749,8 @@
     {
       "path": "plugins/dnd-srd-oracle/skills/dnd-srd-oracle/SKILL.md",
       "bytes": 7518,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "public-product-skill-reconciliation.json"
     },
     {
       "path": "prd/01_UNIT_PROFILE_PARITY_MBT.md",
