@@ -258,10 +258,8 @@ import {
 import { ongoingFeatureProfileIsRecklessAttackForFrenzy } from "./barbarian-frenzy.ts";
 import {
   cunningStrikeDamageContinuation,
-  decideCunningStrikeOption,
-  eligibleCunningStrikeContexts,
+  cunningStrikeOptionAtHit,
   type CunningStrikeContext,
-  type CunningStrikeOptionDecided,
   resolveCunningStrikeAfterAttackDamage,
 } from "./cunning-strike.ts";
 import { applyStatBlockAttackHitConditionRiders } from "./statblock-attack-hit-condition-riders.ts";
@@ -1429,52 +1427,6 @@ function fillsBeforePrimaryAttackRollIssue(
   /* v8 ignore stop -- @preserve */
 }
 
-/**
- * The Cunning Strike effect a hit's taken Sneak Attack carries, decided before
- * the damage roll, or the result that asks for it or refuses its fill.
- */
-function attackHitCunningStrikeOption(stage: {
-  readonly input: AttackProcedureResolutionInput;
-  readonly fill: ParsedAttackFillSet["cunningStrikeOption"];
-  readonly attackRolledState: BattleState;
-  readonly attackerId: CombatantId;
-  readonly targetId: CombatantId;
-  readonly hit: boolean;
-  readonly hitDamageRiders: readonly AttackDamageRider[];
-  readonly hiddenBeforeAttack: CunningStrikeContext["hiddenBeforeAttack"];
-}):
-  | CunningStrikeOptionDecided
-  | { readonly tag: "result"; readonly result: BattleResolutionResult } {
-  const decided = decideCunningStrikeOption({
-    actorId: stage.attackerId,
-    fill: stage.fill,
-    hitDamageRiders: stage.hitDamageRiders,
-    contexts: stage.hit
-      ? eligibleCunningStrikeContexts({
-          state: stage.attackRolledState,
-          attackerId: stage.attackerId,
-          targetId: stage.targetId,
-          hitDamageRiders: stage.hitDamageRiders,
-          hiddenBeforeAttack: stage.hiddenBeforeAttack,
-        })
-      : [],
-  });
-  return Match.value(decided).pipe(
-    Match.when({ tag: "decided" }, (value) => value),
-    Match.when({ tag: "invalid" }, ({ message }) => ({
-      tag: "result" as const,
-      result: invalidResult(stage.input.state, "invalidFill", message),
-    })),
-    Match.when({ tag: "needsHole" }, ({ hole }) => ({
-      tag: "result" as const,
-      result: needsHolesResult(stage.attackRolledState, stage.input.subject, [
-        hole,
-      ]),
-    })),
-    Match.exhaustive,
-  );
-}
-
 function resolveSelectedAttackBeforeDamage<
   Attack extends BoundSupportedAttackActionOption,
 >(
@@ -2369,15 +2321,16 @@ function resolveSelectedAttackBeforeDamage<
     return needsHolesResult(attackRolledState, input.subject, hitUses.holes);
   }
   const hitWeaponDamageDiceRollChoices = hitUses.weaponDamageDiceRollChoices;
-  const cunningStrikeOption = attackHitCunningStrikeOption({
-    input,
+  const cunningStrikeOption = cunningStrikeOptionAtHit({
     fill: fillSet.cunningStrikeOption,
-    attackRolledState,
     attackerId,
     targetId: target.combatantId,
     hit,
     hitDamageRiders: hitUses.damageRiders,
     hiddenBeforeAttack,
+    attackRolledState,
+    invalidState: input.state,
+    subject: input.subject,
   });
   if (cunningStrikeOption.tag === "result") return cunningStrikeOption.result;
   const selectedCunningStrike = cunningStrikeOption.cunningStrike;

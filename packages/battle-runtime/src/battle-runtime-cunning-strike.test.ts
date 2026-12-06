@@ -546,6 +546,98 @@ describe("battle runtime: Cunning Strike", () => {
     });
   });
 
+  test("Opportunity Attack refuses a Cunning Strike option the hit did not offer", () => {
+    const window = cunningStrikeOpportunityAttackDamageWindow("trip");
+    const forgedFills = window.damageAppliedFills.map((fill) =>
+      fill.kind === "cunningStrikeOption" && fill.value.kind === "use"
+        ? {
+            ...fill,
+            value: {
+              ...fill.value,
+              option: {
+                ...fill.value.option,
+                procedureRef: battleProcedureExecutionRefForTest(
+                  "foreign-cunning-strike-procedure",
+                ),
+              },
+            },
+          }
+        : fill,
+    );
+
+    expect(
+      resolveBattleSubject({
+        state: window.state,
+        subject: window.subject,
+        fills: forgedFills,
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      reason: "invalidFill",
+      message: "Selected Cunning Strike option is not offered at this hit.",
+    });
+  });
+
+  test("Opportunity Attack refuses a Cunning Strike fill when the hit declined Sneak Attack", () => {
+    const window = cunningStrikeOpportunityAttackDamageWindow("trip");
+    const roll = requireHole(
+      resolveBattleSubject({
+        state: window.state,
+        subject: window.subject,
+        fills: [],
+      }),
+      "attackRoll",
+    );
+    const optionFill = window.damageAppliedFills.find(
+      (fill) => fill.kind === "cunningStrikeOption",
+    );
+    if (optionFill === undefined) {
+      throw new Error("Expected the Opportunity Attack's Cunning Strike fill.");
+    }
+    const sneakAttackDeclined = [
+      attackRollFill(roll, {
+        total: 15,
+        naturalD20: 10,
+        rollMode: "advantage",
+      }),
+      attackDamageUseDecisionFill(
+        roll.holeId,
+        requireCharacterUnitProcedureRefForTest(
+          window.session,
+          fighterId,
+          "rogue_sneak_attack",
+        ),
+        "decline",
+      ),
+    ];
+
+    const declined = resolveBattleSubject({
+      state: window.state,
+      subject: window.subject,
+      fills: sneakAttackDeclined,
+    });
+    if (declined.tag !== "needsHoles") {
+      throw new Error("Expected the damage roll after declining Sneak Attack.");
+    }
+    expect(
+      battleResolutionHolesForTest(declined).map((hole) => hole.kind),
+    ).not.toContain("cunningStrikeOption");
+    expect(
+      resolveBattleSubject({
+        state: window.state,
+        subject: window.subject,
+        fills: [
+          ...sneakAttackDeclined,
+          { ...optionFill, value: { kind: "decline" } },
+        ],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      reason: "invalidFill",
+      message: "This hit offers no Cunning Strike effect.",
+    });
+  });
+
   test("Trip survives attack damage continuations and resolves immediately after damage", () => {
     const window = cunningStrikeDamageWindow("trip", {
       targetConcentrating: true,

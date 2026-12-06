@@ -96,8 +96,7 @@ import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import {
   cunningStrikeDamageContinuation,
-  decideCunningStrikeOption,
-  eligibleCunningStrikeContexts,
+  cunningStrikeOptionAtHit,
   resolveCunningStrikeAfterAttackDamage,
   type CunningStrikeContext,
 } from "./cunning-strike.ts";
@@ -1238,38 +1237,18 @@ function reactionAttackHitUses(input: ReactionAttackDamagePathInput):
     };
   }
   /* v8 ignore stop -- @preserve */
-  const cunningStrikeOption = decideCunningStrikeOption({
-    actorId: input.context.input.subject.reactorId,
+  const cunningStrikeOption = cunningStrikeOptionAtHit({
     fill: input.fillSet.cunningStrikeOption,
+    attackerId: input.context.input.subject.reactorId,
+    targetId: input.context.input.subject.targetId,
+    hit: true,
     hitDamageRiders: hitUses.damageRiders,
-    contexts: eligibleCunningStrikeContexts({
-      state: input.attackRolledState,
-      attackerId: input.context.input.subject.reactorId,
-      targetId: input.context.input.subject.targetId,
-      hitDamageRiders: hitUses.damageRiders,
-      hiddenBeforeAttack: input.hiddenBeforeAttack,
-    }),
+    hiddenBeforeAttack: input.hiddenBeforeAttack,
+    attackRolledState: input.attackRolledState,
+    invalidState: input.context.input.state,
+    subject: input.context.input.subject,
   });
-  if (cunningStrikeOption.tag === "invalid") {
-    return {
-      tag: "result",
-      result: invalidResult(
-        input.context.input.state,
-        "invalidFill",
-        cunningStrikeOption.message,
-      ),
-    };
-  }
-  if (cunningStrikeOption.tag === "needsHole") {
-    return {
-      tag: "result",
-      result: needsHolesResult(
-        input.attackRolledState,
-        input.context.input.subject,
-        [cunningStrikeOption.hole],
-      ),
-    };
-  }
+  if (cunningStrikeOption.tag === "result") return cunningStrikeOption;
   return {
     tag: "ok",
     afterHitUses: {

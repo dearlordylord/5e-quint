@@ -129,7 +129,7 @@ function attackDiceInstructions(hole: BattleHole): readonly string[] {
 function damageDiceInstructions(hole: BattleHole): readonly string[] {
   if (hole.kind !== "rolledDice" || !("damageDice" in hole)) return [];
   return [
-    "Use exactly damageDice.groups in order as the groups for roll_dice, then return each group's natural faces in value[].results. These counts already include critical-hit doubling, the damage riders this hit gets (required ones and optional ones taken at the hit), and the Sneak Attack dice a chosen Cunning Strike effect removes: do not double them again or add modifiers to faces.",
+    "Use exactly damageDice.groups in order as the groups for roll_dice, then return each group's natural faces in value[].results. These counts already include critical-hit doubling and the damage riders this hit gets (required ones and optional ones taken at the hit), and already leave out the Sneak Attack dice a chosen Cunning Strike effect removes: do not double them again, remove dice yourself, or add modifiers to faces.",
     "If a fill is rejected, repair it using the existing sampled faces; inspect the current request before drawing any missing dice. A rejected fill is not permission to reroll the pending damage.",
   ];
 }

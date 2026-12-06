@@ -2021,7 +2021,7 @@ export const OPERATION_ACCOUNTING = {
       "cunningStrikeOption",
       at(
         "packages/battle-runtime/src/battle-reducer/cunning-strike.ts",
-        "decideCunningStrikeOption",
+        "cunningStrikeOptionAtHit",
       ),
       REASONS.unitDecision,
     ),

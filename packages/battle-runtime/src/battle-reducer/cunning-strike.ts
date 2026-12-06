@@ -30,6 +30,7 @@ import type {
   BattleFill,
   BattleCunningStrikeEndTurnCoverFactsHole,
   BattleMovementHole,
+  BattleResolutionResult,
   BattleState,
   BattleToolPossessionFactsHole,
   BattleUnitFeatureSavingThrowOutcomeHole,
@@ -74,6 +75,9 @@ import {
 } from "./movement-speed.ts";
 import { applyBattleMovement } from "./battle-movement.ts";
 import { parseBattleMovement } from "./movement-procedures.ts";
+import { needsHolesResult } from "./needs-holes-result.ts";
+import { invalidResult } from "./result-helpers.ts";
+import type { BattleSubject } from "../battle-subjects.ts";
 
 const byCunningStrikeEffectKind = Match.discriminator("kind");
 
@@ -266,7 +270,7 @@ export type CunningStrikeOptionDecided = {
  * before rolling (SRD 5.2.1 "Level 5: Cunning Strike"). With no effect it can
  * add, nothing is asked.
  */
-export function decideCunningStrikeOption(input: {
+function decideCunningStrikeOption(input: {
   readonly actorId: CombatantId;
   readonly fill: BattleCunningStrikeOptionFill | undefined;
   readonly hitDamageRiders: readonly AttackDamageRider[];
@@ -337,6 +341,55 @@ export function decideCunningStrikeOption(input: {
         : rider,
     ),
   };
+}
+
+/**
+ * The Cunning Strike question at a hit, for every attack path that can take
+ * Sneak Attack: the effect decided, or the result that asks it or refuses the
+ * fill. A miss offers no effect.
+ */
+export function cunningStrikeOptionAtHit(input: {
+  readonly fill: BattleCunningStrikeOptionFill | undefined;
+  readonly attackerId: CombatantId;
+  readonly targetId: CombatantId;
+  readonly hit: boolean;
+  /** The damage riders the hit's damage gets, after its uses. */
+  readonly hitDamageRiders: readonly AttackDamageRider[];
+  readonly hiddenBeforeAttack: CunningStrikeContext["hiddenBeforeAttack"];
+  /** The state after the attack roll, which the question is asked in. */
+  readonly attackRolledState: BattleState;
+  /** The state a refused fill is reported against. */
+  readonly invalidState: BattleState;
+  readonly subject: BattleSubject;
+}):
+  | CunningStrikeOptionDecided
+  | { readonly tag: "result"; readonly result: BattleResolutionResult } {
+  const decided = decideCunningStrikeOption({
+    actorId: input.attackerId,
+    fill: input.fill,
+    hitDamageRiders: input.hitDamageRiders,
+    contexts: input.hit
+      ? eligibleCunningStrikeContexts({
+          state: input.attackRolledState,
+          attackerId: input.attackerId,
+          targetId: input.targetId,
+          hitDamageRiders: input.hitDamageRiders,
+          hiddenBeforeAttack: input.hiddenBeforeAttack,
+        })
+      : [],
+  });
+  return Match.value(decided).pipe(
+    Match.when({ tag: "decided" }, (value) => value),
+    Match.when({ tag: "invalid" }, ({ message }) => ({
+      tag: "result" as const,
+      result: invalidResult(input.invalidState, "invalidFill", message),
+    })),
+    Match.when({ tag: "needsHole" }, ({ hole }) => ({
+      tag: "result" as const,
+      result: needsHolesResult(input.attackRolledState, input.subject, [hole]),
+    })),
+    Match.exhaustive,
+  );
 }
 
 export function resolveCunningStrikeAfterAttackDamage(input: {
