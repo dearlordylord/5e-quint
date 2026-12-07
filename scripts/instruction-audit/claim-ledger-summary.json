@@ -18,17 +18,18 @@
     "local-source-text-withheld": 98
   },
   "destinationEvidence": {
-    "no independently verified per-unit destination recorded": 1420,
+    "no independently verified per-unit destination recorded": 1374,
+    "Current SHA-joined private unit disposition; see linked bounded scope. Not whole-source or new enforcement qualification.": 98,
     "verified syntactic subset; see TRACEABILITY.md for exact limits": 1,
-    "original audit evidence pointer; not proof of executable enforcement": 817,
-    "text retained; no executable migration claimed": 1293
+    "original audit evidence pointer; not proof of executable enforcement": 771,
+    "text retained; no executable migration claimed": 1287
   },
   "sourceStates": {
-    "source-unit-edited-or-removed": 767,
-    "source-document-deleted": 1775,
+    "source-unit-edited-or-removed": 1001,
+    "source-document-deleted": 2151,
     "private-source-not-published": 98,
-    "source-unit-retained-verbatim": 310,
-    "source-unit-retained-with-whitespace-changes": 581
+    "source-unit-retained-verbatim": 85,
+    "source-unit-retained-with-whitespace-changes": 196
   },
   "sourceStateMethod": "refresh-claim-ledger.py compares each published statement to the present source, exactly and with collapsed whitespace. Private withheld statements are not inferred. Source presence is not executable-enforcement evidence."
 }

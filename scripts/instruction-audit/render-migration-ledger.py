@@ -166,7 +166,70 @@ def rows():
             yield row
 
 
+def validate_claim_authority(claim, dispositions):
+    authority = claim['authority']
+    allowed = {
+        'restates-code': {'copied-code-or-history'},
+        'mechanically-enforceable': {'accepted-existing-contract', 'superseded-proposal'},
+        'irreducible-judgment': {'retired-guidance'},
+    }
+    assert claim['classification'] in allowed
+    assert authority in allowed[claim['classification']]
+    disposition = dispositions[claim['dispositionRef']]
+    assert disposition['authority'] == authority
+    if authority == 'accepted-existing-contract':
+        owners = claim.get('owners', disposition.get('owners'))
+        assert isinstance(owners, list) and owners
+        assert all(isinstance(owner, str) and (DIRECTORY.parent.parent / owner).is_file() for owner in owners)
+
+
+def validate_private_unit_dispositions(document, legacy_records):
+    expected = {row['unit_id']: row for row in legacy_records
+                if row['source_visibility'] == 'local-source-text-withheld'}
+    units = document['units']
+    assert len(units) == len(expected)
+    assert len({unit['id'] for unit in units}) == len(units)
+    assert {unit['id'] for unit in units} == set(expected)
+    for unit in units:
+        assert set(unit) == {'id', 'path', 'sourceUnitSha256', 'sourceUnitBytes',
+                             'legacySourceLines', 'currentTextPresence', 'publicOwnerReceipt', 'claims'}
+        original = expected[unit['id']]
+        assert unit['path'] == original['source_path']
+        assert unit['sourceUnitSha256'] == original['source_unit_sha256']
+        assert unit['legacySourceLines'] == [int(original['source_start_line']), int(original['source_end_line'])]
+        assert type(unit['sourceUnitBytes']) is int and unit['sourceUnitBytes'] > 0
+        assert (DIRECTORY / unit['publicOwnerReceipt']).is_file()
+        assert unit['claims']
+        cursor = 0
+        for claim in unit['claims']:
+            expected_fields = {'sourceUnitUtf8Span', 'sourceSha256', 'classification', 'concept', 'dispositionRef', 'authority'}
+            if claim['authority'] == 'accepted-existing-contract':
+                expected_fields.add('owners')
+            assert set(claim) == expected_fields
+            validate_claim_authority(claim, document['dispositions'])
+            start, end = claim['sourceUnitUtf8Span']
+            assert type(start) is int and type(end) is int
+            assert start == cursor and start < end <= unit['sourceUnitBytes']
+            assert classification_category(claim['classification']) == claim['classification']
+            assert claim['classification'] in {'restates-code', 'mechanically-enforceable', 'irreducible-judgment'}
+            assert document['dispositions'][claim['dispositionRef']]['disposition']
+            assert isinstance(claim['concept'], str) and claim['concept'].strip()
+            assert len(claim['sourceSha256']) == 64 and all(char in '0123456789abcdef' for char in claim['sourceSha256'])
+            if start == 0 and end == unit['sourceUnitBytes']:
+                assert claim['sourceSha256'] == unit['sourceUnitSha256']
+            cursor = end
+        assert cursor == unit['sourceUnitBytes']
+
+
+def private_unit_summary():
+    document = json.loads((DIRECTORY / 'private-source-unit-dispositions.json').read_text())
+    with (DIRECTORY / 'CLAIM-LEDGER.csv').open() as source:
+        validate_private_unit_dispositions(document, list(csv.DictReader(source)))
+    return len(document['units']), sum(len(unit['claims']) for unit in document['units']), len({unit['path'] for unit in document['units']})
+
+
 def summary():
+    private_units, private_claims, private_paths = private_unit_summary()
     progress = json.loads((DIRECTORY / 'corpus-progress.json').read_text())
     sources = progress['files']
     complete = sum(source['status'] == 'source-pass-complete' for source in sources)
@@ -204,6 +267,9 @@ plus recorded claim categories, destinations, qualification limits and receipts]
 negative controls and ordinary gates. [Corpus progress](corpus-progress.json) records
 pending sources; [supplementary formats](source-format-supplement.json) and private
 source reconciliation are not silently included in the authored-source numerator.
+The [private legacy-unit supplement](private-source-unit-dispositions.json) records
+{private_units} SHA-joined units / {private_claims} classified subclaims across {private_paths} paths.
+This does not close whole private source bodies or the private-filesystem inventory.
 
 Both frozen blinded evaluations are complete. Each task has three fresh isolated
 attempts per condition, separate blinded judging, automated probes and exposure

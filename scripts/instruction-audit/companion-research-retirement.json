@@ -1,0 +1,1209 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "path": "plans/RESEARCH_summons_and_polymorph.md",
+  "bytes": 18653,
+  "sha256": "9c65af01f4043ea85f3cbcac6db8fe6bf444b83f5ef18aefb34f8f1b885e628a",
+  "sourcePassComplete": true,
+  "claims": [
+    {
+      "sourceLines": [1, 1],
+      "sourceUtf8Span": [0, 62],
+      "sourceSha256": "e66cdad91a87b2455ac8f8b11636f6a56b70aafd5a44f6150c115e050a79aecd",
+      "classification": "irreducible-judgment",
+      "concept": "Research framing",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [3, 8],
+      "sourceUtf8Span": [63, 408],
+      "sourceSha256": "3d0147647bee97fa9ed397d9d6c8ce7643b0624c21b92393ce63a5c6e8f87449",
+      "classification": "irreducible-judgment",
+      "concept": "Research framing",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [10, 10],
+      "sourceUtf8Span": [409, 413],
+      "sourceSha256": "f52d711103d50a437830c6fbcd04fb4bab49a0f82f6d26d1c791c6e8488dd090",
+      "classification": "irreducible-judgment",
+      "concept": "Research framing",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [12, 12],
+      "sourceUtf8Span": [414, 452],
+      "sourceSha256": "fb9522fb814bd0818d2278bc6d27774f8c5e6bea623f4d9fc990ed1c972696d9",
+      "classification": "restates-code",
+      "concept": "Noncanonical catalog and rule summary",
+      "dispositionRef": "restates-code",
+      "authority": "copied-code-or-history"
+    },
+    {
+      "sourceLines": [14, 14],
+      "sourceUtf8Span": [453, 464],
+      "sourceSha256": "c444ff2f99a2f86ce17c8eb4b9b45ac3ada753a7e45c168e53bfbaafa8b294d9",
+      "classification": "restates-code",
+      "concept": "Noncanonical catalog and rule summary",
+      "dispositionRef": "restates-code",
+      "authority": "copied-code-or-history"
+    },
+    {
+      "sourceLines": [16, 16],
+      "sourceUtf8Span": [465, 517],
+      "sourceSha256": "6de9dccc25e787a30067a318f2b9d0edec84660623f766b0ebdf874d65723f70",
+      "classification": "restates-code",
+      "concept": "Noncanonical catalog and rule summary",
+      "dispositionRef": "restates-code",
+      "authority": "copied-code-or-history"
+    },
+    {
+      "sourceLines": [17, 17],
+      "sourceUtf8Span": [517, 531],
+      "sourceSha256": "5cb0682bc5eec6af7d1330c8d2b9fd3a4a50a5891bc5acdc31f8da06e2308dea",
+      "classification": "restates-code",
+      "concept": "Noncanonical catalog and rule summary",
+      "dispositionRef": "restates-code",
+      "authority": "copied-code-or-history"
+    },
+    {
+      "sourceLines": [18, 18],
+      "sourceUtf8Span": [531, 589],
+      "sourceSha256": "c425f9efdb7c2ccaa438de38e044ff50db1f7e0946dca1fb259af41a3c497479",
+      "classification": "restates-code",
+      "concept": "Noncanonical catalog and rule summary",
+      "dispositionRef": "restates-code",
+      "authority": "copied-code-or-history"
+    },
+    {
+      "sourceLines": [19, 19],
+      "sourceUtf8Span": [589, 647],
+      "sourceSha256": "aa422f98f2acad018bc7238ca757468cc12508ce227b03a4fcc4c52b70e7d1a4",
+      "classification": "restates-code",
+      "concept": "Noncanonical catalog and rule summary",
+      "dispositionRef": "restates-code",
+      "authority": "copied-code-or-history"
+    },
+    {
+      "sourceLines": [20, 20],
+      "sourceUtf8Span": [647, 710],
+      "sourceSha256": "93469ff768adf63d04055645ca0588871651efe6d47e10a7c42c815d1d135b19",
+      "classification": "restates-code",
+      "concept": "Noncanonical catalog and rule summary",
+      "dispositionRef": "restates-code",
+      "authority": "copied-code-or-history"
+    },
+    {
+      "sourceLines": [21, 21],
+      "sourceUtf8Span": [710, 777],
+      "sourceSha256": "6045ceaa0a440afa0e053ec1d7af0651e235a6ba0cda0cbb8f1407fe7f1fbfe3",
+      "classification": "restates-code",
+      "concept": "Noncanonical catalog and rule summary",
+      "dispositionRef": "restates-code",
+      "authority": "copied-code-or-history"
+    },
+    {
+      "sourceLines": [22, 22],
+      "sourceUtf8Span": [777, 855],
+      "sourceSha256": "05b5b18a7c9d5e93c596eb5d067d6d1d98c1e7e6c9fe96a4d9b811b386ef812f",
+      "classification": "restates-code",
+      "concept": "Noncanonical catalog and rule summary",
+      "dispositionRef": "restates-code",
+      "authority": "copied-code-or-history"
+    },
+    {
+      "sourceLines": [23, 23],
+      "sourceUtf8Span": [855, 942],
+      "sourceSha256": "40d13d022d1cd835f69def7e1fc5c3f1aef01c9e157a56cdedcb87394f917461",
+      "classification": "restates-code",
+      "concept": "Noncanonical catalog and rule summary",
+      "dispositionRef": "restates-code",
+      "authority": "copied-code-or-history"
+    },
+    {
+      "sourceLines": [24, 24],
+      "sourceUtf8Span": [942, 1028],
+      "sourceSha256": "2dfc0e017da1acdf1ebc544c6b7b48811c1908a8739b44cc79bdf456b6e17a24",
+      "classification": "restates-code",
+      "concept": "Noncanonical catalog and rule summary",
+      "dispositionRef": "restates-code",
+      "authority": "copied-code-or-history"
+    },
+    {
+      "sourceLines": [25, 25],
+      "sourceUtf8Span": [1028, 1092],
+      "sourceSha256": "3cbaec453c9293fdcdf1328d65c718d4abb611e0a6f0cc113b783905cad326ea",
+      "classification": "restates-code",
+      "concept": "Noncanonical catalog and rule summary",
+      "dispositionRef": "restates-code",
+      "authority": "copied-code-or-history"
+    },
+    {
+      "sourceLines": [26, 26],
+      "sourceUtf8Span": [1092, 1207],
+      "sourceSha256": "9a7c87ec8b38fc00b3ef954a2d37a2e3d4e246507e5b006155a10e77a0332fb3",
+      "classification": "restates-code",
+      "concept": "Noncanonical catalog and rule summary",
+      "dispositionRef": "restates-code",
+      "authority": "copied-code-or-history"
+    },
+    {
+      "sourceLines": [27, 27],
+      "sourceUtf8Span": [1207, 1273],
+      "sourceSha256": "1a66f744160ced563dbd433ca42aaa1958bb4e935063261f89ed8377eba1870d",
+      "classification": "restates-code",
+      "concept": "Noncanonical catalog and rule summary",
+      "dispositionRef": "restates-code",
+      "authority": "copied-code-or-history"
+    },
+    {
+      "sourceLines": [28, 28],
+      "sourceUtf8Span": [1273, 1353],
+      "sourceSha256": "00dcef834ed9259f265cdf74e647e94880a9001cd37dbde1a48f8f1bd646949f",
+      "classification": "restates-code",
+      "concept": "Noncanonical catalog and rule summary",
+      "dispositionRef": "restates-code",
+      "authority": "copied-code-or-history"
+    },
+    {
+      "sourceLines": [29, 29],
+      "sourceUtf8Span": [1353, 1435],
+      "sourceSha256": "83d6f96aec42365498b5d39a638468e83140eea0bd8319a10f0bc72e8d0c64f7",
+      "classification": "restates-code",
+      "concept": "Noncanonical catalog and rule summary",
+      "dispositionRef": "restates-code",
+      "authority": "copied-code-or-history"
+    },
+    {
+      "sourceLines": [30, 30],
+      "sourceUtf8Span": [1435, 1503],
+      "sourceSha256": "9c8db8cc2e817f358121c3eee18dd0db1e414804be0f8a692efb7c51583c896a",
+      "classification": "restates-code",
+      "concept": "Noncanonical catalog and rule summary",
+      "dispositionRef": "restates-code",
+      "authority": "copied-code-or-history"
+    },
+    {
+      "sourceLines": [31, 31],
+      "sourceUtf8Span": [1503, 1556],
+      "sourceSha256": "1927489367f31641e95df449fa03d70b47f116f41ee7bbdfe3b8534c6617146c",
+      "classification": "restates-code",
+      "concept": "Noncanonical catalog and rule summary",
+      "dispositionRef": "restates-code",
+      "authority": "copied-code-or-history"
+    },
+    {
+      "sourceLines": [32, 32],
+      "sourceUtf8Span": [1556, 1624],
+      "sourceSha256": "f21b1d33d4014037bedb836ccebc90bb6366c3832dc6f0b4b04c4a3ea1e1fdfe",
+      "classification": "restates-code",
+      "concept": "Noncanonical catalog and rule summary",
+      "dispositionRef": "restates-code",
+      "authority": "copied-code-or-history"
+    },
+    {
+      "sourceLines": [33, 33],
+      "sourceUtf8Span": [1624, 1709],
+      "sourceSha256": "a5bb40bba3c2a25d85a7c3d79b56dc055b60cd6de0bafe3ec24444efbc1ec824",
+      "classification": "restates-code",
+      "concept": "Noncanonical catalog and rule summary",
+      "dispositionRef": "restates-code",
+      "authority": "copied-code-or-history"
+    },
+    {
+      "sourceLines": [34, 34],
+      "sourceUtf8Span": [1709, 1787],
+      "sourceSha256": "c653b62226c86d5de205d7d3575adecec9e17dfdef2708c590d852a9a4dbcf8f",
+      "classification": "restates-code",
+      "concept": "Noncanonical catalog and rule summary",
+      "dispositionRef": "restates-code",
+      "authority": "copied-code-or-history"
+    },
+    {
+      "sourceLines": [35, 35],
+      "sourceUtf8Span": [1787, 1859],
+      "sourceSha256": "46538f45f82b57d56ffb523e3805795270ec055cf837639223b57c3383b1f8a6",
+      "classification": "restates-code",
+      "concept": "Noncanonical catalog and rule summary",
+      "dispositionRef": "restates-code",
+      "authority": "copied-code-or-history"
+    },
+    {
+      "sourceLines": [36, 36],
+      "sourceUtf8Span": [1859, 1929],
+      "sourceSha256": "9130171bb95bc002cd88c3e60adc8768c32a3617600bdb4449268bcd1cb3b60b",
+      "classification": "restates-code",
+      "concept": "Noncanonical catalog and rule summary",
+      "dispositionRef": "restates-code",
+      "authority": "copied-code-or-history"
+    },
+    {
+      "sourceLines": [37, 37],
+      "sourceUtf8Span": [1929, 2016],
+      "sourceSha256": "934c9c6aa7c4fb0ad1a5507da5b9a8122a4365adf2e813f96c01f5d4876abcc0",
+      "classification": "restates-code",
+      "concept": "Noncanonical catalog and rule summary",
+      "dispositionRef": "restates-code",
+      "authority": "copied-code-or-history"
+    },
+    {
+      "sourceLines": [39, 39],
+      "sourceUtf8Span": [2017, 2036],
+      "sourceSha256": "c1982b65da1773924271eca7eb6eb061e36dad20d3226a599d642e3247a65957",
+      "classification": "restates-code",
+      "concept": "Noncanonical catalog and rule summary",
+      "dispositionRef": "restates-code",
+      "authority": "copied-code-or-history"
+    },
+    {
+      "sourceLines": [41, 41],
+      "sourceUtf8Span": [2037, 2074],
+      "sourceSha256": "9399cfb75e7cdc980cef428d50fad03494590a1f98e194e7a4115d819a23d735",
+      "classification": "restates-code",
+      "concept": "Noncanonical catalog and rule summary",
+      "dispositionRef": "restates-code",
+      "authority": "copied-code-or-history"
+    },
+    {
+      "sourceLines": [42, 42],
+      "sourceUtf8Span": [2074, 2088],
+      "sourceSha256": "5cb0682bc5eec6af7d1330c8d2b9fd3a4a50a5891bc5acdc31f8da06e2308dea",
+      "classification": "restates-code",
+      "concept": "Noncanonical catalog and rule summary",
+      "dispositionRef": "restates-code",
+      "authority": "copied-code-or-history"
+    },
+    {
+      "sourceLines": [43, 43],
+      "sourceUtf8Span": [2088, 2165],
+      "sourceSha256": "2a12128731369fa025bf275f0b5c9bbbdc6a5edad55f928d13a6f31c4c879812",
+      "classification": "restates-code",
+      "concept": "Noncanonical catalog and rule summary",
+      "dispositionRef": "restates-code",
+      "authority": "copied-code-or-history"
+    },
+    {
+      "sourceLines": [44, 44],
+      "sourceUtf8Span": [2165, 2245],
+      "sourceSha256": "db17ce6e8d9a601fb90ce7e04924e5e91cf57bbd7e1ec8b379df07976dbbafa4",
+      "classification": "restates-code",
+      "concept": "Noncanonical catalog and rule summary",
+      "dispositionRef": "restates-code",
+      "authority": "copied-code-or-history"
+    },
+    {
+      "sourceLines": [45, 45],
+      "sourceUtf8Span": [2245, 2333],
+      "sourceSha256": "aedfb2eadd6dbd322a9d61d853bc9d0804ef0cf3720b2998e9bd49011981c2e5",
+      "classification": "restates-code",
+      "concept": "Noncanonical catalog and rule summary",
+      "dispositionRef": "restates-code",
+      "authority": "copied-code-or-history"
+    },
+    {
+      "sourceLines": [46, 46],
+      "sourceUtf8Span": [2333, 2408],
+      "sourceSha256": "d455cfb6c118903c03212a4eeb1c065748d3bcf939ac5e9eff60c4d41cd2a9ed",
+      "classification": "restates-code",
+      "concept": "Noncanonical catalog and rule summary",
+      "dispositionRef": "restates-code",
+      "authority": "copied-code-or-history"
+    },
+    {
+      "sourceLines": [47, 47],
+      "sourceUtf8Span": [2408, 2516],
+      "sourceSha256": "c60c0220ac7860136f765722d512273c0cf5421fcd9f6a11bf04f306b708684c",
+      "classification": "restates-code",
+      "concept": "Noncanonical catalog and rule summary",
+      "dispositionRef": "restates-code",
+      "authority": "copied-code-or-history"
+    },
+    {
+      "sourceLines": [49, 49],
+      "sourceUtf8Span": [2517, 2559],
+      "sourceSha256": "86e2095529f704a70a92048c36c8e5a9e2fd6ea5e6b3f851b370383c24722341",
+      "classification": "restates-code",
+      "concept": "Noncanonical catalog and rule summary",
+      "dispositionRef": "restates-code",
+      "authority": "copied-code-or-history"
+    },
+    {
+      "sourceLines": [51, 53],
+      "sourceUtf8Span": [2560, 2901],
+      "sourceSha256": "aa12d93a11ef8ae07d3bf7253dfeac8e85f0ed597016f28ddb99e83b226a7f12",
+      "classification": "restates-code",
+      "concept": "Noncanonical catalog and rule summary",
+      "dispositionRef": "restates-code",
+      "authority": "copied-code-or-history"
+    },
+    {
+      "sourceLines": [55, 55],
+      "sourceUtf8Span": [2902, 2906],
+      "sourceSha256": "f52d711103d50a437830c6fbcd04fb4bab49a0f82f6d26d1c791c6e8488dd090",
+      "classification": "restates-code",
+      "concept": "Noncanonical catalog and rule summary",
+      "dispositionRef": "restates-code",
+      "authority": "copied-code-or-history"
+    },
+    {
+      "sourceLines": [57, 57],
+      "sourceUtf8Span": [2907, 2940],
+      "sourceSha256": "45d8f538826073a863748b922e0324aba544f5dbd8ac2b27b498d07fd4c91ec0",
+      "classification": "mechanically-enforceable",
+      "concept": "Inferred representation patterns",
+      "dispositionRef": "mechanically-enforceable",
+      "authority": "superseded-proposal"
+    },
+    {
+      "sourceLines": [59, 59],
+      "sourceUtf8Span": [2941, 3022],
+      "sourceSha256": "1691d1bf7cbaf96a7f2673ea5c69e142464f5003a4339ad9620b973ca0a562fd",
+      "classification": "mechanically-enforceable",
+      "concept": "Inferred representation patterns",
+      "dispositionRef": "mechanically-enforceable",
+      "authority": "superseded-proposal"
+    },
+    {
+      "sourceLines": [61, 61],
+      "sourceUtf8Span": [3023, 3071],
+      "sourceSha256": "362f86a7d19be2f244b06bbcc4b3279056500caec3bb88fe89898ac83ddadce6",
+      "classification": "mechanically-enforceable",
+      "concept": "Inferred representation patterns",
+      "dispositionRef": "mechanically-enforceable",
+      "authority": "superseded-proposal"
+    },
+    {
+      "sourceLines": [63, 65],
+      "sourceUtf8Span": [3072, 3414],
+      "sourceSha256": "e98d91596272bb48f7cd86ed96bb93a29a34f786923d8f4b78a2ff99cb43733d",
+      "classification": "mechanically-enforceable",
+      "concept": "Inferred representation patterns",
+      "dispositionRef": "mechanically-enforceable",
+      "authority": "superseded-proposal"
+    },
+    {
+      "sourceLines": [67, 71],
+      "sourceUtf8Span": [3415, 3859],
+      "sourceSha256": "aa95e69b010630723300988af1b04867d6d38f228c5e4ef0a15fc4436d3bea5b",
+      "classification": "mechanically-enforceable",
+      "concept": "Inferred representation patterns",
+      "dispositionRef": "mechanically-enforceable",
+      "authority": "superseded-proposal"
+    },
+    {
+      "sourceLines": [73, 73],
+      "sourceUtf8Span": [3860, 3896],
+      "sourceSha256": "48f7198b3982747536393b66cb41b00b75238b84de196976a62c041ed280fea4",
+      "classification": "mechanically-enforceable",
+      "concept": "Inferred representation patterns",
+      "dispositionRef": "mechanically-enforceable",
+      "authority": "superseded-proposal"
+    },
+    {
+      "sourceLines": [75, 77],
+      "sourceUtf8Span": [3897, 4183],
+      "sourceSha256": "6adc6cc0e1595086ea31d444a437a5422d13c146f0ef80ed92e2126265799f91",
+      "classification": "mechanically-enforceable",
+      "concept": "Inferred representation patterns",
+      "dispositionRef": "mechanically-enforceable",
+      "authority": "superseded-proposal"
+    },
+    {
+      "sourceLines": [79, 82],
+      "sourceUtf8Span": [4184, 4563],
+      "sourceSha256": "2a072795e2e333ba4a4853074aa650754a4a20338ce17852713682c54bbce5b5",
+      "classification": "mechanically-enforceable",
+      "concept": "Inferred representation patterns",
+      "dispositionRef": "mechanically-enforceable",
+      "authority": "superseded-proposal"
+    },
+    {
+      "sourceLines": [84, 84],
+      "sourceUtf8Span": [4564, 4614],
+      "sourceSha256": "c68d4ea71123b632a9dd265b9d43ccb39a2fb66239aff45638d3f9ee8652be89",
+      "classification": "mechanically-enforceable",
+      "concept": "Inferred representation patterns",
+      "dispositionRef": "mechanically-enforceable",
+      "authority": "superseded-proposal"
+    },
+    {
+      "sourceLines": [86, 90],
+      "sourceUtf8Span": [4615, 5426],
+      "sourceSha256": "8a3fc20b26b8eff02686465a686c1a4f377d82c5d5580b330c852e56a08b8ced",
+      "classification": "mechanically-enforceable",
+      "concept": "Inferred representation patterns",
+      "dispositionRef": "mechanically-enforceable",
+      "authority": "superseded-proposal"
+    },
+    {
+      "sourceLines": [92, 95],
+      "sourceUtf8Span": [5427, 5805],
+      "sourceSha256": "1fee984ba1007436c5eb173f72cc959ec710d400a28327aba030a5ab7d7dde4f",
+      "classification": "mechanically-enforceable",
+      "concept": "Inferred representation patterns",
+      "dispositionRef": "mechanically-enforceable",
+      "authority": "superseded-proposal"
+    },
+    {
+      "sourceLines": [97, 97],
+      "sourceUtf8Span": [5806, 5876],
+      "sourceSha256": "458534706e0ed64cb33e93f9553d3a4c2cdc1de2381b6be9ac7fdea8c35d66ff",
+      "classification": "mechanically-enforceable",
+      "concept": "Inferred representation patterns",
+      "dispositionRef": "mechanically-enforceable",
+      "authority": "superseded-proposal"
+    },
+    {
+      "sourceLines": [99, 102],
+      "sourceUtf8Span": [5877, 6399],
+      "sourceSha256": "f987e0e8866c8493ddd87808ccb4a91ba745c07ccd2faa6a0c23c06d1be0e2a5",
+      "classification": "mechanically-enforceable",
+      "concept": "Inferred representation patterns",
+      "dispositionRef": "mechanically-enforceable",
+      "authority": "superseded-proposal"
+    },
+    {
+      "sourceLines": [104, 108],
+      "sourceUtf8Span": [6400, 6762],
+      "sourceSha256": "45c2cdf9d2194134adee18d0cadb5de0bfbebb8f981011f23146d219b509e112",
+      "classification": "mechanically-enforceable",
+      "concept": "Inferred representation patterns",
+      "dispositionRef": "mechanically-enforceable",
+      "authority": "superseded-proposal"
+    },
+    {
+      "sourceLines": [110, 110],
+      "sourceUtf8Span": [6763, 6797],
+      "sourceSha256": "b70160305f4e4aaed8f2694076b29351a4bc4c15b111d38a68a1be8a1ec691b1",
+      "classification": "mechanically-enforceable",
+      "concept": "Inferred representation patterns",
+      "dispositionRef": "mechanically-enforceable",
+      "authority": "superseded-proposal"
+    },
+    {
+      "sourceLines": [112, 115],
+      "sourceUtf8Span": [6798, 7215],
+      "sourceSha256": "db45030ee56987bdf58caa0430720dedcbff9cbbf8ca14e535f406eb72ba247d",
+      "classification": "mechanically-enforceable",
+      "concept": "Inferred representation patterns",
+      "dispositionRef": "mechanically-enforceable",
+      "authority": "superseded-proposal"
+    },
+    {
+      "sourceLines": [117, 120],
+      "sourceUtf8Span": [7216, 7437],
+      "sourceSha256": "96691bfb30addf476440a9a6b865dfc2f6af882e52c4f765089033b91c29e09b",
+      "classification": "mechanically-enforceable",
+      "concept": "Inferred representation patterns",
+      "dispositionRef": "mechanically-enforceable",
+      "authority": "superseded-proposal"
+    },
+    {
+      "sourceLines": [122, 122],
+      "sourceUtf8Span": [7438, 7495],
+      "sourceSha256": "c005f5aa0bb3c252916119eb8c97d5879b0ab9a1f8e1be838ac4e83baaf7135d",
+      "classification": "mechanically-enforceable",
+      "concept": "Inferred representation patterns",
+      "dispositionRef": "mechanically-enforceable",
+      "authority": "superseded-proposal"
+    },
+    {
+      "sourceLines": [124, 128],
+      "sourceUtf8Span": [7496, 7955],
+      "sourceSha256": "1353c4dfcb416374d67e78fcdbc39e4c9ed89d605c756b57786cfd27cd150f38",
+      "classification": "mechanically-enforceable",
+      "concept": "Inferred representation patterns",
+      "dispositionRef": "mechanically-enforceable",
+      "authority": "superseded-proposal"
+    },
+    {
+      "sourceLines": [130, 133],
+      "sourceUtf8Span": [7956, 8169],
+      "sourceSha256": "d3fc8878709fcdc8b713328417c1697b6f2db8b1a729ac1421d8b62556adf51b",
+      "classification": "mechanically-enforceable",
+      "concept": "Inferred representation patterns",
+      "dispositionRef": "mechanically-enforceable",
+      "authority": "superseded-proposal"
+    },
+    {
+      "sourceLines": [135, 135],
+      "sourceUtf8Span": [8170, 8221],
+      "sourceSha256": "bd32f68d400bedd5c91f946c310f24f4bb1c30e37d86f59ea3c87e320ec0a13e",
+      "classification": "mechanically-enforceable",
+      "concept": "Inferred representation patterns",
+      "dispositionRef": "mechanically-enforceable",
+      "authority": "superseded-proposal"
+    },
+    {
+      "sourceLines": [137, 139],
+      "sourceUtf8Span": [8222, 8438],
+      "sourceSha256": "4a5d1fb92e835fb788ab607d390333142e98aa32a5ae080ee6b637343f884c37",
+      "classification": "mechanically-enforceable",
+      "concept": "Inferred representation patterns",
+      "dispositionRef": "mechanically-enforceable",
+      "authority": "superseded-proposal"
+    },
+    {
+      "sourceLines": [141, 145],
+      "sourceUtf8Span": [8439, 8677],
+      "sourceSha256": "0781e9b4f5ae72596eed36651728b6206c52b4ded5a743a396f0c51466e9e165",
+      "classification": "mechanically-enforceable",
+      "concept": "Inferred representation patterns",
+      "dispositionRef": "mechanically-enforceable",
+      "authority": "superseded-proposal"
+    },
+    {
+      "sourceLines": [147, 147],
+      "sourceUtf8Span": [8678, 8719],
+      "sourceSha256": "b4938e9413cad2f6d335512f6e1ea0fa830b86cac7966fef654159f234a9f2c4",
+      "classification": "mechanically-enforceable",
+      "concept": "Inferred representation patterns",
+      "dispositionRef": "mechanically-enforceable",
+      "authority": "superseded-proposal"
+    },
+    {
+      "sourceLines": [149, 151],
+      "sourceUtf8Span": [8720, 8892],
+      "sourceSha256": "862bbda17c145ea64c3a16dd78c27fa521289eb45ce7781f79c5b6a9f2bbd243",
+      "classification": "mechanically-enforceable",
+      "concept": "Inferred representation patterns",
+      "dispositionRef": "mechanically-enforceable",
+      "authority": "superseded-proposal"
+    },
+    {
+      "sourceLines": [153, 153],
+      "sourceUtf8Span": [8893, 8919],
+      "sourceSha256": "b6b09352ca3ee04363982798e351d0c8514b711389107e5bd6f584540a735eeb",
+      "classification": "mechanically-enforceable",
+      "concept": "Inferred representation patterns",
+      "dispositionRef": "mechanically-enforceable",
+      "authority": "superseded-proposal"
+    },
+    {
+      "sourceLines": [155, 155],
+      "sourceUtf8Span": [8920, 8924],
+      "sourceSha256": "f52d711103d50a437830c6fbcd04fb4bab49a0f82f6d26d1c791c6e8488dd090",
+      "classification": "mechanically-enforceable",
+      "concept": "Inferred representation patterns",
+      "dispositionRef": "mechanically-enforceable",
+      "authority": "superseded-proposal"
+    },
+    {
+      "sourceLines": [157, 157],
+      "sourceUtf8Span": [8925, 8977],
+      "sourceSha256": "549a1b4b3ea297a976ccb97c4d780aca33b7b510676ebdbac385d139eb05f990",
+      "classification": "restates-code",
+      "concept": "Noncanonical rule-family summary",
+      "dispositionRef": "restates-code",
+      "authority": "copied-code-or-history"
+    },
+    {
+      "sourceLines": [159, 161],
+      "sourceUtf8Span": [8978, 9132],
+      "sourceSha256": "f9d6b17bf590381217911ca6eb175d382938a78ec2e5244ad25467542d0d5420",
+      "classification": "restates-code",
+      "concept": "Noncanonical rule-family summary",
+      "dispositionRef": "restates-code",
+      "authority": "copied-code-or-history"
+    },
+    {
+      "sourceLines": [163, 168],
+      "sourceUtf8Span": [9133, 9763],
+      "sourceSha256": "3825c7bd45b33638ab7ea63a67e6b1d4caf9df001e82ff0d6d71f6b20af256c0",
+      "classification": "restates-code",
+      "concept": "Noncanonical rule-family summary",
+      "dispositionRef": "restates-code",
+      "authority": "copied-code-or-history"
+    },
+    {
+      "sourceLines": [170, 172],
+      "sourceUtf8Span": [9764, 9963],
+      "sourceSha256": "f7b43435a78056ed33b2eae45d83edec95b8ed8a110e78a9815174bc164d3862",
+      "classification": "restates-code",
+      "concept": "Noncanonical rule-family summary",
+      "dispositionRef": "restates-code",
+      "authority": "copied-code-or-history"
+    },
+    {
+      "sourceLines": [174, 175],
+      "sourceUtf8Span": [9964, 10055],
+      "sourceSha256": "58cc83961f713a0b8ba2d17c8c2d65db7d5a7f5a7039c9c3661205d3d7a00526",
+      "classification": "restates-code",
+      "concept": "Noncanonical rule-family summary",
+      "dispositionRef": "restates-code",
+      "authority": "copied-code-or-history"
+    },
+    {
+      "sourceLines": [177, 177],
+      "sourceUtf8Span": [10056, 10060],
+      "sourceSha256": "f52d711103d50a437830c6fbcd04fb4bab49a0f82f6d26d1c791c6e8488dd090",
+      "classification": "restates-code",
+      "concept": "Noncanonical rule-family summary",
+      "dispositionRef": "restates-code",
+      "authority": "copied-code-or-history"
+    },
+    {
+      "sourceLines": [179, 179],
+      "sourceUtf8Span": [10061, 10096],
+      "sourceSha256": "652e94d950ad90301bfed9a81146b51514e81f2d9d4cad37462706c15d9d10b3",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed work decomposition",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [181, 181],
+      "sourceUtf8Span": [10097, 10157],
+      "sourceSha256": "924e03da66a709d6283c6167a8d50a7b9173e16f0a3a6d2c01553a332a4dfd96",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed work decomposition",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [183, 183],
+      "sourceUtf8Span": [10158, 10270],
+      "sourceSha256": "b48ec49b94395526d7be56ef830c6d96ee6f2ec53d8fe223bef07d36bc64f53b",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed work decomposition",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [185, 188],
+      "sourceUtf8Span": [10271, 10526],
+      "sourceSha256": "6da1a5a13f1de1c041bf607800edd2589be6074e206423083483a19798bec400",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed work decomposition",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [190, 190],
+      "sourceUtf8Span": [10527, 10606],
+      "sourceSha256": "b5e9a2c9c25ecc6e0069ee703a8a8723d773bbee322b66369ebfb5a9cdf9eae4",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed work decomposition",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [192, 194],
+      "sourceUtf8Span": [10607, 10801],
+      "sourceSha256": "19fbffd2b0520a3830df76b1ef0ce5f107bab9848d7f5aa35207de903365271f",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed work decomposition",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [196, 196],
+      "sourceUtf8Span": [10802, 10914],
+      "sourceSha256": "ad3e5020d6b50f179210952756f88d41bb953b74f1b168fdc9d43b20d81d39d6",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed work decomposition",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [198, 200],
+      "sourceUtf8Span": [10915, 11063],
+      "sourceSha256": "047e07436a4a705317f53e9b65bb64805075b11adbdc5168dbe6ef5e32df096c",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed work decomposition",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [202, 202],
+      "sourceUtf8Span": [11064, 11180],
+      "sourceSha256": "747df2331162c1208622afef26002ab7249e5d6a74094c7c9d80331e096a401e",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed work decomposition",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [204, 207],
+      "sourceUtf8Span": [11181, 11421],
+      "sourceSha256": "9c2d4eebbb6f2fd2606e1a348d54cb4cb33b3cff255c3d27a62051a467c6b5bf",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed work decomposition",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [209, 209],
+      "sourceUtf8Span": [11422, 11483],
+      "sourceSha256": "7520dab2d948a52cb595c72e20e4e8f28274decffcef6f355088fb34a6e72a6b",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed work decomposition",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [211, 212],
+      "sourceUtf8Span": [11484, 11576],
+      "sourceSha256": "a7b902946964ed8b99749393e80a0291888d1eb3d0197ed2cd767379280d8625",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed work decomposition",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [214, 214],
+      "sourceUtf8Span": [11577, 11633],
+      "sourceSha256": "357505852a7adabf428c8612a01b1075f98d884c8af4de27ecada5202f03dc01",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed work decomposition",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [216, 218],
+      "sourceUtf8Span": [11634, 11919],
+      "sourceSha256": "ac7fc9cefef26f91e42b4a230808c7af169bbe0be794fe520bf67a2a4ca526bb",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed work decomposition",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [220, 220],
+      "sourceUtf8Span": [11920, 11978],
+      "sourceSha256": "3897e8a5e286c39d05a5dcc5c14686c632dfb2f81dab3f710916fec359053f5d",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed work decomposition",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [222, 223],
+      "sourceUtf8Span": [11979, 12079],
+      "sourceSha256": "02a20afea66fd9910cb296fcc9e41c64e9314d165292b29ddb212406f8c964a6",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed work decomposition",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [225, 225],
+      "sourceUtf8Span": [12080, 12189],
+      "sourceSha256": "f954fa9b295232f3ae56d9106fd94eb0fcf4ab622bdab30668e6a4f3d5248fba",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed work decomposition",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [227, 228],
+      "sourceUtf8Span": [12190, 12289],
+      "sourceSha256": "f32b383002aec1a1909be13ab9d5829bb719cc956c22ff2d9cc638dbea4d8e5b",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed work decomposition",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [230, 230],
+      "sourceUtf8Span": [12290, 12294],
+      "sourceSha256": "f52d711103d50a437830c6fbcd04fb4bab49a0f82f6d26d1c791c6e8488dd090",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed work decomposition",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [232, 232],
+      "sourceUtf8Span": [12295, 12368],
+      "sourceSha256": "90ce586a47636cbb1649fba50241ee84c16b045f78f5d39679f2ac9ce8aaaf65",
+      "classification": "irreducible-judgment",
+      "concept": "Superseded publication boundary and private pressure cases",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [234, 240],
+      "sourceUtf8Span": [12369, 12842],
+      "sourceSha256": "69573be3da6d79743a6a7f0bb21b5e8669c70725a0d7f0d8847b5cde6d81adce",
+      "classification": "irreducible-judgment",
+      "concept": "Superseded publication boundary and private pressure cases",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [242, 242],
+      "sourceUtf8Span": [12843, 12894],
+      "sourceSha256": "99e82ef746f63461e6b3f876add8242e472b5511be868d204b0340ebc0568a1d",
+      "classification": "irreducible-judgment",
+      "concept": "Superseded publication boundary and private pressure cases",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [244, 246],
+      "sourceUtf8Span": [12895, 13107],
+      "sourceSha256": "4430ee78873ea6c34ca58e493226ecfc813765eaeda6cc7f57550b5a1f6928e0",
+      "classification": "irreducible-judgment",
+      "concept": "Superseded publication boundary and private pressure cases",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [248, 248],
+      "sourceUtf8Span": [13108, 13153],
+      "sourceSha256": "c31607db645e1d43c3e975d9a722ed4335a3c6d64dc3c351aa787ca59b8b32e4",
+      "classification": "irreducible-judgment",
+      "concept": "Superseded publication boundary and private pressure cases",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [249, 249],
+      "sourceUtf8Span": [13153, 13171],
+      "sourceSha256": "831fe3c04df7a9636704897ab8a76cc59f773c34bfa6860f2a2c02e60a033832",
+      "classification": "irreducible-judgment",
+      "concept": "Superseded publication boundary and private pressure cases",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [250, 250],
+      "sourceUtf8Span": [13171, 13244],
+      "sourceSha256": "6d2b8c031a6054ba13eba9b1b7e55fc10fdceba5589f466729fbce879e22ea44",
+      "classification": "irreducible-judgment",
+      "concept": "Superseded publication boundary and private pressure cases",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [251, 251],
+      "sourceUtf8Span": [13244, 13306],
+      "sourceSha256": "0a150ef82f3f3d00cf43b2ec140c4d3632a394c6945c82e76375238f2b5cd8fd",
+      "classification": "irreducible-judgment",
+      "concept": "Superseded publication boundary and private pressure cases",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [252, 252],
+      "sourceUtf8Span": [13306, 13374],
+      "sourceSha256": "ad79cd4bb8f83c8aa35ac76190f40ae19586831f399dca0e00a6313e3bad4810",
+      "classification": "irreducible-judgment",
+      "concept": "Superseded publication boundary and private pressure cases",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [253, 253],
+      "sourceUtf8Span": [13374, 13454],
+      "sourceSha256": "fa38693d9a19605c47563d4feca7916a83b1d2ba5b7ca8f13e5534304141f1e3",
+      "classification": "irreducible-judgment",
+      "concept": "Superseded publication boundary and private pressure cases",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [254, 254],
+      "sourceUtf8Span": [13454, 13521],
+      "sourceSha256": "60496762f9a7fe20a93eed7c875c4f271dd8ac56102cc3babe772b4c0da35adf",
+      "classification": "irreducible-judgment",
+      "concept": "Superseded publication boundary and private pressure cases",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [255, 255],
+      "sourceUtf8Span": [13521, 13594],
+      "sourceSha256": "57e615cc70311c9ec314225a1704a0a6cf204722177a568c1a45d2e6d2b572fa",
+      "classification": "irreducible-judgment",
+      "concept": "Superseded publication boundary and private pressure cases",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [256, 256],
+      "sourceUtf8Span": [13594, 13659],
+      "sourceSha256": "09a0a66505985130fc23606c917f25c9d712c0cf172ab1bf8c576ff95b3fd822",
+      "classification": "irreducible-judgment",
+      "concept": "Superseded publication boundary and private pressure cases",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [257, 257],
+      "sourceUtf8Span": [13659, 13750],
+      "sourceSha256": "7394e9032c04e90caadcc5af3c26d5ad5032e4235fbc540d48d06dddfad10ba4",
+      "classification": "irreducible-judgment",
+      "concept": "Superseded publication boundary and private pressure cases",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [258, 258],
+      "sourceUtf8Span": [13750, 13816],
+      "sourceSha256": "dc3f196b13825cc83fa83f778ca3140b97ca9b4b745599af7cd69c8057d50ec0",
+      "classification": "irreducible-judgment",
+      "concept": "Superseded publication boundary and private pressure cases",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [260, 264],
+      "sourceUtf8Span": [13817, 14142],
+      "sourceSha256": "b441f6cfec5140a56233a7c537c297ae5d909c14740d09b3fe71095c9e6cc8cf",
+      "classification": "irreducible-judgment",
+      "concept": "Superseded publication boundary and private pressure cases",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [266, 266],
+      "sourceUtf8Span": [14143, 14169],
+      "sourceSha256": "93565fb630e4139baabfb6a37a908f7cebe0c2a25a237163c90d22a599525636",
+      "classification": "irreducible-judgment",
+      "concept": "Superseded publication boundary and private pressure cases",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [268, 272],
+      "sourceUtf8Span": [14170, 14649],
+      "sourceSha256": "aa2aac18afceb05abdb0b8be6c942129733f13328de0f0fea62af8a47bca1629",
+      "classification": "irreducible-judgment",
+      "concept": "Superseded publication boundary and private pressure cases",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [274, 279],
+      "sourceUtf8Span": [14650, 15059],
+      "sourceSha256": "0a0d0b3631f6098b4fef6aaa3c90e22d15cb37744acef93242e31c47b1aa7d4c",
+      "classification": "irreducible-judgment",
+      "concept": "Superseded publication boundary and private pressure cases",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [281, 281],
+      "sourceUtf8Span": [15060, 15113],
+      "sourceSha256": "651d327b0faf247a96957c4bfd45bafb5b13ac9bece20d51ae136fc6008b9f07",
+      "classification": "irreducible-judgment",
+      "concept": "Superseded publication boundary and private pressure cases",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [283, 284],
+      "sourceUtf8Span": [15114, 15461],
+      "sourceSha256": "5945ba1f15c2395b37d6abb33b5237e64168e7bee095d10978a71cab5aeebd31",
+      "classification": "irreducible-judgment",
+      "concept": "Superseded publication boundary and private pressure cases",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [286, 286],
+      "sourceUtf8Span": [15462, 15492],
+      "sourceSha256": "d09e9829057ea8a7ca569e9b36f43b1a3f052eb0cdd9823c8b476dca4720efec",
+      "classification": "irreducible-judgment",
+      "concept": "Superseded publication boundary and private pressure cases",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [288, 290],
+      "sourceUtf8Span": [15493, 15887],
+      "sourceSha256": "86a2304da633b7e1ad8ea074f617f3173e81ade8f7302da23d60343a07153629",
+      "classification": "irreducible-judgment",
+      "concept": "Superseded publication boundary and private pressure cases",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [292, 292],
+      "sourceUtf8Span": [15888, 15914],
+      "sourceSha256": "b089bd497e9ff892cacd828ee8a9384df1ac532ef7534baf3a690e60aaca5a12",
+      "classification": "irreducible-judgment",
+      "concept": "Superseded publication boundary and private pressure cases",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [294, 296],
+      "sourceUtf8Span": [15915, 16252],
+      "sourceSha256": "5cceaebe80bbc571b6b83039f51b42466c64fc7361e2f6d7d3227d980f238670",
+      "classification": "irreducible-judgment",
+      "concept": "Superseded publication boundary and private pressure cases",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [298, 301],
+      "sourceUtf8Span": [16253, 16534],
+      "sourceSha256": "ab0290ba833839b9148ce3bd6c38bf096551903a74edb69d95f0c5606bb8ce78",
+      "classification": "irreducible-judgment",
+      "concept": "Superseded publication boundary and private pressure cases",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [303, 303],
+      "sourceUtf8Span": [16535, 16539],
+      "sourceSha256": "f52d711103d50a437830c6fbcd04fb4bab49a0f82f6d26d1c791c6e8488dd090",
+      "classification": "irreducible-judgment",
+      "concept": "Superseded publication boundary and private pressure cases",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [305, 305],
+      "sourceUtf8Span": [16540, 16586],
+      "sourceSha256": "1a1eb2bef04f3d50effd062d8f9986aef824dcc2e968c51c7e814c28f57397c0",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed feature-group relationships",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [307, 311],
+      "sourceUtf8Span": [16587, 17238],
+      "sourceSha256": "c6df7722ab606eec2d643b4242541d9ca9ace9d14321c21ed6b363ebc5af0d3e",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed feature-group relationships",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [313, 313],
+      "sourceUtf8Span": [17239, 17243],
+      "sourceSha256": "f52d711103d50a437830c6fbcd04fb4bab49a0f82f6d26d1c791c6e8488dd090",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed feature-group relationships",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [315, 315],
+      "sourceUtf8Span": [17244, 17272],
+      "sourceSha256": "b47aa1f15ceecfe251f2af8b67b0eac768d0968ebca53d1af922c7918949d39a",
+      "classification": "irreducible-judgment",
+      "concept": "Historical implementation priorities",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [317, 321],
+      "sourceUtf8Span": [17273, 17615],
+      "sourceSha256": "a05fa08f8593374bc6822659227c4cd79dbf85e65c791796bd37638ff1c474b9",
+      "classification": "irreducible-judgment",
+      "concept": "Historical implementation priorities",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [323, 323],
+      "sourceUtf8Span": [17616, 17629],
+      "sourceSha256": "a8089bc5dd76821dd31c067e2bad7f37bfbe048361bf9ed1520a20dedc5d8687",
+      "classification": "irreducible-judgment",
+      "concept": "Historical implementation priorities",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [325, 335],
+      "sourceUtf8Span": [17630, 18281],
+      "sourceSha256": "6575d63af9c45e1f593c13abf5fb639a426c5620fb3035ff57e8dd0bc48e23e3",
+      "classification": "irreducible-judgment",
+      "concept": "Historical implementation priorities",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [337, 338],
+      "sourceUtf8Span": [18282, 18374],
+      "sourceSha256": "b813efe6d522206c49f017632f0bee30e7a1254165235966f96593b66e62df65",
+      "classification": "irreducible-judgment",
+      "concept": "Historical implementation priorities",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    },
+    {
+      "sourceLines": [340, 343],
+      "sourceUtf8Span": [18375, 18653],
+      "sourceSha256": "2b9acecef913c9245186ecec024c0a2256c89bac97be55f484594298b7f1831c",
+      "classification": "irreducible-judgment",
+      "concept": "Historical implementation priorities",
+      "dispositionRef": "irreducible-judgment",
+      "authority": "retired-guidance"
+    }
+  ],
+  "dispositions": {
+    "restates-code": {
+      "disposition": "Retire the dated summary. Native authored records, schemas, tracer implementations and local RAW retain their independent authority; no old numeric snapshot or paraphrase is qualified as current execution support.",
+      "owners": [
+        "packages/surface/src/surface/schema-spell.ts",
+        "packages/surface/src/surface/types.ts",
+        "packages/surface/src/interpreter/tracer-spell-core.ts",
+        "packages/surface/src/interpreter/tracer-creature-actions.ts",
+        ".references/srd-5.2.1/spells.md"
+      ],
+      "authority": "copied-code-or-history"
+    },
+    "mechanically-enforceable": {
+      "disposition": "Retire a superseded representation/extension proposal, not an accepted additional obligation. Actual compiled schemas and existing tracer/runtime owners remain canonical. Proposed alternative field names, family boundaries and universal fit are not declared implemented. No new runtime feature or acceptance gate is introduced.",
+      "owners": [
+        "packages/surface/src/surface/schema-spell.ts",
+        "packages/surface/src/surface/types.ts",
+        "packages/surface/src/interpreter/tracer-creature-actions.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spawned-companion-lifecycle-admission.ts",
+        "packages/battle-runtime/src/companion-subjects.ts",
+        "packages/battle-runtime/src/companion-admission.ts"
+      ],
+      "authority": "superseded-proposal"
+    },
+    "irreducible-judgment": {
+      "disposition": "Retire obsolete prioritization, speculative design choices and private pressure examples under the earned-retention default. Current publication governance and caller decision ownership remain independently owned; no active accepted feature contract is cancelled.",
+      "owners": [
+        "ARCHITECTURE.md",
+        "docs/mushroom-playbook/AUTHORING.md",
+        "docs/mushroom-playbook/ARCHITECTURE.md"
+      ],
+      "authority": "retired-guidance"
+    }
+  },
+  "candidateBefore": {
+    "commit": "96ab1d35e2b28bff315fae82b570015f6b5e5088",
+    "bytes": 20659,
+    "sha256": "9dc79e69d952eb3906544816f8991e23ed96f6697e4f0697ca6b58dd2553fa4c",
+    "lineCount": 358,
+    "semanticComparison": "Original and current alphanumeric token streams are identical in order; byte/line coordinates remain distinct. Full current source inspected; current bytes archived outside public worktree."
+  },
+  "privacy": "No original private example strings, source labels, crosswalks or quoted source bodies copied into this receipt. The original file remains identified by byte hash and claim coordinates, not a public archive copy.",
+  "counterexamplesToWholeProposalAdoption": [
+    "Native payload family is spawned_creature, rather than the proposed family name.",
+    "Canonical familiar record selects familiar_form_catalog; two other native records use inline. Reanimation and multi-spawn use independent families.",
+    "Current lifecycle admission is narrowed; an authored payload or tracer node does not imply whole-family runtime execution."
+  ],
+  "qualification": {
+    "kind": "Source/owner/exposure reconciliation only; no game behavior change or new proof/MBT/runtime qualification.",
+    "independentReview": "Fresh Astra84 read-only source review confirms current schema/tracer/companion owners and no live external incoming reference; no implementation delegate.",
+    "retainedCallerPolicy": "ARCHITECTURE.md spatial frontier owns caller tactics. Existing companion-subject/admission APIs and lifecycle tests remain unchanged."
+  },
+  "retention": {
+    "bundleSelections": ["C", "C"],
+    "neverDirectlyOpenedLists": [
+      "ablation-v2/task-1-never-directly-opened.txt",
+      "ablation-consumer/task-2-never-directly-opened.txt"
+    ],
+    "limit": "Both plans are present in both never-directly-opened lists. This is exposure evidence, not isolated efficacy or proof of no snippet influence. Frozen cohorts and scorecards are unchanged."
+  },
+  "limits": [
+    "Paragraphs, code proposals and table rows are source-accounting groups, not a count of unique enforced laws.",
+    "Historical private source units and non-Markdown/private inventory require their own dispositions.",
+    "No full-family support, new companion design, tactics policy, alternative content grammar or publication approval is delivered."
+  ],
+  "dispositionAuthorityRequired": true
+}

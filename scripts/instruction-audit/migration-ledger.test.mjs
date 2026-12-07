@@ -51,6 +51,45 @@ assert len([r for r in claims if r['source_path'] == qa['source']['path']]) == l
 # Selected source inventories must account for the actual original bytes.
 # This qualifies source coverage only, never the prose's enforcement claims.
 import copy, hashlib, subprocess
+# Known private units remain hash-only, separately counted, and completely located.
+import csv
+private_document = json.loads((root / 'private-source-unit-dispositions.json').read_text())
+with (root / 'CLAIM-LEDGER.csv').open() as handle:
+    legacy_records = list(csv.DictReader(handle))
+ledger.validate_private_unit_dispositions(private_document, legacy_records)
+presence_spec = importlib.util.spec_from_file_location('presence', root / 'refresh-claim-ledger.py')
+presence = importlib.util.module_from_spec(presence_spec)
+presence_spec.loader.exec_module(presence)
+assert presence.refreshed_rows(legacy_records) == legacy_records, 'Stale source-presence states: refresh claim ledger'
+legacy_summary = json.loads((root / 'claim-ledger-summary.json').read_text())
+assert presence.refreshed_summary(legacy_summary, legacy_records) == legacy_summary, 'Stale source/destination counters'
+# A real deleted-source row must never continue to report retained text.
+removed_index = next(index for index, row in enumerate(legacy_records) if row['source_path'] == 'plans/RESEARCH_summons_and_polymorph.md' and row['source_visibility'] != 'local-source-text-withheld')
+stale_presence = copy.deepcopy(legacy_records)
+stale_presence[removed_index]['current_source_state'] = 'source-unit-retained-verbatim'
+assert presence.refreshed_rows(stale_presence) != stale_presence
+for mutation in ['missing-unit', 'duplicate-unit', 'wrong-unit-hash', 'wrong-classification', 'wrong-subspan', 'wrong-authority', 'raw-source-field']:
+    broken = copy.deepcopy(private_document)
+    if mutation == 'missing-unit':
+        broken['units'].pop()
+    elif mutation == 'duplicate-unit':
+        broken['units'][0] = copy.deepcopy(broken['units'][1])
+    elif mutation == 'wrong-unit-hash':
+        broken['units'][0]['sourceUnitSha256'] = '0' * 64
+    elif mutation == 'wrong-classification':
+        broken['units'][0]['claims'][0]['classification'] = 'unreviewed'
+    elif mutation == 'wrong-subspan':
+        broken['units'][0]['claims'][0]['sourceUnitUtf8Span'][0] += 1
+    elif mutation == 'wrong-authority':
+        broken['units'][0]['claims'][0]['authority'] = 'superseded-proposal'
+    else:
+        broken['units'][0]['claims'][0]['sourceText'] = 'synthetic raw source field'
+    try:
+        ledger.validate_private_unit_dispositions(broken, legacy_records)
+    except (AssertionError, ValueError):
+        pass
+    else:
+        raise AssertionError((mutation, 'accepted invalid private unit reconciliation'))
 # Bad range/concept joins must refuse rendering instead of dropping evidence.
 creation_receipt = json.loads((root / 'creation-runtime-reconciliation.json').read_text())
 for name in ['scope', 'surface-boundary', 'extension-review']:
@@ -95,6 +134,8 @@ def validate_receipt_source(document, original):
             assert [start, end] == [offsets[first - 1], offsets[last]]
         assert hashlib.sha256(original[start:end]).hexdigest() == claim['sourceSha256']
         assert claim.get('disposition') or claim.get('dispositionRef')
+        if document.get('dispositionAuthorityRequired'):
+            ledger.validate_claim_authority(claim, document['dispositions'])
         covered[start:end] = b'1' * (end - start)
     assert all(covered[index] for index, value in enumerate(original) if value not in b' \\t\\r\\n')
 
@@ -120,6 +161,8 @@ for name in [
     'glama-research-reconciliation.json',
     'incursion-research-reconciliation.json',
     'stat-block-pressure-report-reconciliation.json',
+    'companion-design-retirement.json',
+    'companion-research-retirement.json',
 ]:
     receipt = json.loads((root / name).read_text())
     document = receipt['files'][0] | {'sourceCommit': receipt['sourceCommit']} if name in {'linux-runner-readme-reconciliation.json', 'glama-research-reconciliation.json', 'incursion-research-reconciliation.json'} else receipt
@@ -141,6 +184,15 @@ for name in [
             pass
         else:
             raise AssertionError((name, mutation, 'accepted incomplete source mapping'))
+    if document.get('dispositionAuthorityRequired'):
+        broken = copy.deepcopy(document)
+        broken['claims'][0]['authority'] = 'accepted-existing-contract'
+        try:
+            validate_receipt_source(broken, original_bytes)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError((name, 'accepted inconsistent claim/disposition authority'))
     for index, claim in enumerate(document['claims']):
         if 'sourceText' not in claim:
             continue

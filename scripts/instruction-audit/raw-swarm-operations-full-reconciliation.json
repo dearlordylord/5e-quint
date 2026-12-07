@@ -2838,7 +2838,8 @@
         "legacyClassification": "mechanical-candidate"
       }
     ],
-    "limit": "The 29 withheld source hashes remain unresolved as private text. Public-source completion does not attest to their contents or publish them. No false public line coordinates are substituted."
+    "limit": "The29 withheld legacy units now have exact SHA-joined private source review and terminal text dispositions in private-source-unit-dispositions.json. This does not attest to an entire private source body, republish it or substitute public source coordinates.",
+    "currentReconciliation": "private-source-unit-dispositions.json"
   },
   "proposalDisposition": {
     "unimplemented": [

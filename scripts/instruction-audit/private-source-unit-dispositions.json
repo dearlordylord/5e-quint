@@ -1,0 +1,2007 @@
+{
+  "scope": "All98 local-source-text-withheld records in the frozen legacy CLAIM-LEDGER.csv, across16 paths. This is NOT a complete private-filesystem inventory or whole-private-body source pass. Original local line numbers are not public Git-body coordinates.",
+  "sourceJoin": "Local review input joined by exact SHA256 to every exported unit. All98 exact recorded units were manually read; three mixed units (one split into three claims) have distinct byte/hash-bound subclaims. Source text remains local and is not copied into this receipt. One unit is an archive-marker statement, not the original body it describes.",
+  "status": "Terminal text dispositions for these known legacy units; no whole private source or new enforcement promotion.",
+  "units": [
+    {
+      "id": "claim-review-root.json:321",
+      "path": ".claude/review-rules.md",
+      "sourceUnitSha256": "6e84b819ba9685b80a2d5081f39f9dddb739073a710b5b11a5d45eb6e8399d6f",
+      "sourceUnitBytes": 77,
+      "legacySourceLines": [133, 133],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "review-rules-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 77],
+          "sourceSha256": "6e84b819ba9685b80a2d5081f39f9dddb739073a710b5b11a5d45eb6e8399d6f",
+          "classification": "irreducible-judgment",
+          "concept": "Review evidence and correction judgment",
+          "dispositionRef": "irreducible-judgment",
+          "authority": "retired-guidance"
+        }
+      ]
+    },
+    {
+      "id": "claim-review-root.json:322",
+      "path": ".claude/review-rules.md",
+      "sourceUnitSha256": "b83694a43c0c395b5d4a5b474360aa23254cbbcef0208764776d017e1fee92b5",
+      "sourceUnitBytes": 95,
+      "legacySourceLines": [135, 136],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "review-rules-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 95],
+          "sourceSha256": "b83694a43c0c395b5d4a5b474360aa23254cbbcef0208764776d017e1fee92b5",
+          "classification": "irreducible-judgment",
+          "concept": "Review evidence and correction judgment",
+          "dispositionRef": "irreducible-judgment",
+          "authority": "retired-guidance"
+        }
+      ]
+    },
+    {
+      "id": "claim-review-root.json:323",
+      "path": ".claude/review-rules.md",
+      "sourceUnitSha256": "c8d16ecc637fd7f7cb6567b18971d4f280b59b48c307ab698df91256f244a232",
+      "sourceUnitBytes": 192,
+      "legacySourceLines": [136, 138],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "review-rules-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 192],
+          "sourceSha256": "c8d16ecc637fd7f7cb6567b18971d4f280b59b48c307ab698df91256f244a232",
+          "classification": "irreducible-judgment",
+          "concept": "Review evidence and correction judgment",
+          "dispositionRef": "irreducible-judgment",
+          "authority": "retired-guidance"
+        }
+      ]
+    },
+    {
+      "id": "claim-review-root.json:324",
+      "path": ".claude/review-rules.md",
+      "sourceUnitSha256": "e7fe848bd14fe14f4bd2818cfcadf1ade865b87fdc3c9898a1bb78504be2d9ca",
+      "sourceUnitBytes": 94,
+      "legacySourceLines": [139, 140],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "review-rules-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 94],
+          "sourceSha256": "e7fe848bd14fe14f4bd2818cfcadf1ade865b87fdc3c9898a1bb78504be2d9ca",
+          "classification": "irreducible-judgment",
+          "concept": "Review evidence and correction judgment",
+          "dispositionRef": "irreducible-judgment",
+          "authority": "retired-guidance"
+        }
+      ]
+    },
+    {
+      "id": "claim-review-root.json:325",
+      "path": ".claude/review-rules.md",
+      "sourceUnitSha256": "b54e939c4ab15521f89413296b8df109b338beeb4c6d7f114a24e66366a0fb30",
+      "sourceUnitBytes": 129,
+      "legacySourceLines": [140, 141],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "review-rules-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 129],
+          "sourceSha256": "b54e939c4ab15521f89413296b8df109b338beeb4c6d7f114a24e66366a0fb30",
+          "classification": "irreducible-judgment",
+          "concept": "Review evidence and correction judgment",
+          "dispositionRef": "irreducible-judgment",
+          "authority": "retired-guidance"
+        }
+      ]
+    },
+    {
+      "id": "claim-review-root.json:326",
+      "path": ".claude/review-rules.md",
+      "sourceUnitSha256": "1e7da3e40cd4f1db4e795ae399246a1f0482e06db8a6b050c6767e6319c6ade6",
+      "sourceUnitBytes": 157,
+      "legacySourceLines": [142, 143],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "review-rules-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 157],
+          "sourceSha256": "1e7da3e40cd4f1db4e795ae399246a1f0482e06db8a6b050c6767e6319c6ade6",
+          "classification": "irreducible-judgment",
+          "concept": "Review evidence and correction judgment",
+          "dispositionRef": "irreducible-judgment",
+          "authority": "retired-guidance"
+        }
+      ]
+    },
+    {
+      "id": "claim-review-root.json:327",
+      "path": ".claude/review-rules.md",
+      "sourceUnitSha256": "33913c57752838bf5d2e2d844838dd9723f3bc383cd0cf34f8294ff1943aad37",
+      "sourceUnitBytes": 86,
+      "legacySourceLines": [144, 145],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "review-rules-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 86],
+          "sourceSha256": "33913c57752838bf5d2e2d844838dd9723f3bc383cd0cf34f8294ff1943aad37",
+          "classification": "irreducible-judgment",
+          "concept": "Review evidence and correction judgment",
+          "dispositionRef": "irreducible-judgment",
+          "authority": "retired-guidance"
+        }
+      ]
+    },
+    {
+      "id": "claim-review-root.json:328",
+      "path": ".claude/review-rules.md",
+      "sourceUnitSha256": "51131139e40ac08a1bcd6977d5d7294fbc961cb79377324e4a33272745d18c57",
+      "sourceUnitBytes": 58,
+      "legacySourceLines": [145, 145],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "review-rules-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 58],
+          "sourceSha256": "51131139e40ac08a1bcd6977d5d7294fbc961cb79377324e4a33272745d18c57",
+          "classification": "irreducible-judgment",
+          "concept": "Review evidence and correction judgment",
+          "dispositionRef": "irreducible-judgment",
+          "authority": "retired-guidance"
+        }
+      ]
+    },
+    {
+      "id": "claim-review-root.json:329",
+      "path": ".claude/review-rules.md",
+      "sourceUnitSha256": "cbbfe4ccdd5a4b2e2f932b3ecd475e84c6ad4b2dbe93f4d85af2e9a3672e2819",
+      "sourceUnitBytes": 109,
+      "legacySourceLines": [146, 147],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "review-rules-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 109],
+          "sourceSha256": "cbbfe4ccdd5a4b2e2f932b3ecd475e84c6ad4b2dbe93f4d85af2e9a3672e2819",
+          "classification": "irreducible-judgment",
+          "concept": "Review evidence and correction judgment",
+          "dispositionRef": "irreducible-judgment",
+          "authority": "retired-guidance"
+        }
+      ]
+    },
+    {
+      "id": "claim-review-root.json:330",
+      "path": ".claude/review-rules.md",
+      "sourceUnitSha256": "d7fad1ea3b267265652387668a78df8b1f6ecbb3c08d6fb08fe42bc41a5f229c",
+      "sourceUnitBytes": 150,
+      "legacySourceLines": [147, 149],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "review-rules-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 150],
+          "sourceSha256": "d7fad1ea3b267265652387668a78df8b1f6ecbb3c08d6fb08fe42bc41a5f229c",
+          "classification": "irreducible-judgment",
+          "concept": "Review evidence and correction judgment",
+          "dispositionRef": "irreducible-judgment",
+          "authority": "retired-guidance"
+        }
+      ]
+    },
+    {
+      "id": "claim-review-root.json:393",
+      "path": "CLAUDE.md",
+      "sourceUnitSha256": "bac983d0fd56db80619b05e635ab55e8d8eafcd5998c8ee59116e8b9191e370c",
+      "sourceUnitBytes": 154,
+      "legacySourceLines": [99, 100],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "root-residual-dispositions.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 154],
+          "sourceSha256": "bac983d0fd56db80619b05e635ab55e8d8eafcd5998c8ee59116e8b9191e370c",
+          "classification": "irreducible-judgment",
+          "concept": "Operator communication and verification-cost judgment",
+          "dispositionRef": "irreducible-judgment",
+          "authority": "retired-guidance"
+        }
+      ]
+    },
+    {
+      "id": "claim-review-root.json:394",
+      "path": "CLAUDE.md",
+      "sourceUnitSha256": "b9e13e319aa8e9dc0c17f7f8a327c11500985d6e8478e09dcb9a1024a64afff3",
+      "sourceUnitBytes": 154,
+      "legacySourceLines": [101, 102],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "root-residual-dispositions.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 154],
+          "sourceSha256": "b9e13e319aa8e9dc0c17f7f8a327c11500985d6e8478e09dcb9a1024a64afff3",
+          "classification": "irreducible-judgment",
+          "concept": "Operator communication and verification-cost judgment",
+          "dispositionRef": "irreducible-judgment",
+          "authority": "retired-guidance"
+        }
+      ]
+    },
+    {
+      "id": "claim-review-root.json:395",
+      "path": "CLAUDE.md",
+      "sourceUnitSha256": "59f2fd19c9e70a92a92d87436987149b9350473e7e7ec25b66bc47f68c8883ee",
+      "sourceUnitBytes": 73,
+      "legacySourceLines": [102, 103],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "root-residual-dispositions.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 73],
+          "sourceSha256": "59f2fd19c9e70a92a92d87436987149b9350473e7e7ec25b66bc47f68c8883ee",
+          "classification": "irreducible-judgment",
+          "concept": "Operator communication and verification-cost judgment",
+          "dispositionRef": "irreducible-judgment",
+          "authority": "retired-guidance"
+        }
+      ]
+    },
+    {
+      "id": "claim-review-root.json:420",
+      "path": "CLAUDE.md",
+      "sourceUnitSha256": "8b831e28c5d80b07565bf7638ccafa18e99015c495330d4867e9be1a29d2cf2d",
+      "sourceUnitBytes": 117,
+      "legacySourceLines": [159, 160],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "root-residual-dispositions.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 117],
+          "sourceSha256": "8b831e28c5d80b07565bf7638ccafa18e99015c495330d4867e9be1a29d2cf2d",
+          "classification": "irreducible-judgment",
+          "concept": "Operator communication and verification-cost judgment",
+          "dispositionRef": "irreducible-judgment",
+          "authority": "retired-guidance"
+        }
+      ]
+    },
+    {
+      "id": "claim-review-root.json:421",
+      "path": "CLAUDE.md",
+      "sourceUnitSha256": "2075e042f171dd039d4984cfea73d2578fb6fb2990b3bbb184eb8c77d99b4fd5",
+      "sourceUnitBytes": 176,
+      "legacySourceLines": [160, 162],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "root-residual-dispositions.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 176],
+          "sourceSha256": "2075e042f171dd039d4984cfea73d2578fb6fb2990b3bbb184eb8c77d99b4fd5",
+          "classification": "irreducible-judgment",
+          "concept": "Operator communication and verification-cost judgment",
+          "dispositionRef": "irreducible-judgment",
+          "authority": "retired-guidance"
+        }
+      ]
+    },
+    {
+      "id": "claim-review-root.json:422",
+      "path": "CLAUDE.md",
+      "sourceUnitSha256": "cb1ae7f8862a12d14781a2ac53bee6e4757edb173bd93a501c86debcba8a618e",
+      "sourceUnitBytes": 88,
+      "legacySourceLines": [162, 163],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "root-residual-dispositions.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 88],
+          "sourceSha256": "cb1ae7f8862a12d14781a2ac53bee6e4757edb173bd93a501c86debcba8a618e",
+          "classification": "irreducible-judgment",
+          "concept": "Operator communication and verification-cost judgment",
+          "dispositionRef": "irreducible-judgment",
+          "authority": "retired-guidance"
+        }
+      ]
+    },
+    {
+      "id": "claim-review-root.json:423",
+      "path": "CLAUDE.md",
+      "sourceUnitSha256": "763acfd3669db095b4d56d209f13b5bb9fe375915fb08384f264a677d8efa369",
+      "sourceUnitBytes": 35,
+      "legacySourceLines": [164, 164],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "root-residual-dispositions.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 35],
+          "sourceSha256": "763acfd3669db095b4d56d209f13b5bb9fe375915fb08384f264a677d8efa369",
+          "classification": "irreducible-judgment",
+          "concept": "Operator communication and verification-cost judgment",
+          "dispositionRef": "irreducible-judgment",
+          "authority": "retired-guidance"
+        }
+      ]
+    },
+    {
+      "id": "claim-review-root.json:424",
+      "path": "CLAUDE.md",
+      "sourceUnitSha256": "d62458a4e12e6a07f36ba6a8ae5852fb8c5d23d1a88d4b90e06725b30d717975",
+      "sourceUnitBytes": 36,
+      "legacySourceLines": [164, 164],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "root-residual-dispositions.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 36],
+          "sourceSha256": "d62458a4e12e6a07f36ba6a8ae5852fb8c5d23d1a88d4b90e06725b30d717975",
+          "classification": "irreducible-judgment",
+          "concept": "Operator communication and verification-cost judgment",
+          "dispositionRef": "irreducible-judgment",
+          "authority": "retired-guidance"
+        }
+      ]
+    },
+    {
+      "id": "claim-review-root.json:425",
+      "path": "CLAUDE.md",
+      "sourceUnitSha256": "6e734524343796d6fc29a02b53a3f124071a89d06a6d01eaba10c57fc8e8b15a",
+      "sourceUnitBytes": 73,
+      "legacySourceLines": [165, 165],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "root-residual-dispositions.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 73],
+          "sourceSha256": "6e734524343796d6fc29a02b53a3f124071a89d06a6d01eaba10c57fc8e8b15a",
+          "classification": "irreducible-judgment",
+          "concept": "Operator communication and verification-cost judgment",
+          "dispositionRef": "irreducible-judgment",
+          "authority": "retired-guidance"
+        }
+      ]
+    },
+    {
+      "id": "p1-0242",
+      "path": "packages/battle-runtime/src/battle-reducer/REFACTOR_MAP.md",
+      "sourceUnitSha256": "4f53de973baa73a10b76cc4794e9ff341558fcf2081303a031a8202b968b1c4e",
+      "sourceUnitBytes": 587,
+      "legacySourceLines": [65, 65],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "refactor-map-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 587],
+          "sourceSha256": "4f53de973baa73a10b76cc4794e9ff341558fcf2081303a031a8202b968b1c4e",
+          "classification": "restates-code",
+          "concept": "Historical reducer map and symbol snapshot",
+          "dispositionRef": "restates-code",
+          "authority": "copied-code-or-history"
+        }
+      ]
+    },
+    {
+      "id": "p1-0248",
+      "path": "packages/battle-runtime/src/battle-reducer/REFACTOR_MAP.md",
+      "sourceUnitSha256": "d47a9a0d2e5a3262a3499854f4994f1b58bb58aa5a3b9c34e9b83475128e87b5",
+      "sourceUnitBytes": 256,
+      "legacySourceLines": [74, 74],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "refactor-map-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 256],
+          "sourceSha256": "d47a9a0d2e5a3262a3499854f4994f1b58bb58aa5a3b9c34e9b83475128e87b5",
+          "classification": "restates-code",
+          "concept": "Historical reducer map and symbol snapshot",
+          "dispositionRef": "restates-code",
+          "authority": "copied-code-or-history"
+        }
+      ]
+    },
+    {
+      "id": "p1-0271",
+      "path": "packages/battle-runtime/src/battle-reducer/REFACTOR_MAP.md",
+      "sourceUnitSha256": "83938faf6db5febe0a5e3caf9edc1bb1ae54a5f5fea8988886ac4ad9a2bbcd0a",
+      "sourceUnitBytes": 59,
+      "legacySourceLines": [106, 106],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "refactor-map-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 59],
+          "sourceSha256": "83938faf6db5febe0a5e3caf9edc1bb1ae54a5f5fea8988886ac4ad9a2bbcd0a",
+          "classification": "restates-code",
+          "concept": "Historical reducer map and symbol snapshot",
+          "dispositionRef": "restates-code",
+          "authority": "copied-code-or-history"
+        }
+      ]
+    },
+    {
+      "id": "p1-0313",
+      "path": "packages/battle-runtime/src/battle-reducer/REFACTOR_MAP.md",
+      "sourceUnitSha256": "404d8157dfc31d90f40045a82ec9bdd3c3eea5ea04a99bd966e7f37b26da6505",
+      "sourceUnitBytes": 988,
+      "legacySourceLines": [166, 166],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "refactor-map-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 988],
+          "sourceSha256": "404d8157dfc31d90f40045a82ec9bdd3c3eea5ea04a99bd966e7f37b26da6505",
+          "classification": "restates-code",
+          "concept": "Historical reducer map and symbol snapshot",
+          "dispositionRef": "restates-code",
+          "authority": "copied-code-or-history"
+        }
+      ]
+    },
+    {
+      "id": "p1-0315",
+      "path": "packages/battle-runtime/src/battle-reducer/REFACTOR_MAP.md",
+      "sourceUnitSha256": "1e0e3088d453bdc3cf69126e1ee44bab74602aa46cc405b5c0e062be638da6cd",
+      "sourceUnitBytes": 532,
+      "legacySourceLines": [174, 174],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "refactor-map-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 532],
+          "sourceSha256": "1e0e3088d453bdc3cf69126e1ee44bab74602aa46cc405b5c0e062be638da6cd",
+          "classification": "restates-code",
+          "concept": "Historical reducer map and symbol snapshot",
+          "dispositionRef": "restates-code",
+          "authority": "copied-code-or-history"
+        }
+      ]
+    },
+    {
+      "id": "p1-0476",
+      "path": "packages/battle-runtime/src/battle-reducer/REFACTOR_MAP.md",
+      "sourceUnitSha256": "8a79998465fb95c7c1c1e2cc8577a83b2c291c6f14366603056a72af00722f6d",
+      "sourceUnitBytes": 48,
+      "legacySourceLines": [245, 245],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "refactor-map-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 48],
+          "sourceSha256": "8a79998465fb95c7c1c1e2cc8577a83b2c291c6f14366603056a72af00722f6d",
+          "classification": "restates-code",
+          "concept": "Historical reducer map and symbol snapshot",
+          "dispositionRef": "restates-code",
+          "authority": "copied-code-or-history"
+        }
+      ]
+    },
+    {
+      "id": "p1-0839",
+      "path": "packages/battle-runtime/src/battle-reducer/REFACTOR_MAP.md",
+      "sourceUnitSha256": "d8d695b9a38b58dff78f4fa7b33e59a73076725ae7f29951b0957e5a01d95dbb",
+      "sourceUnitBytes": 234,
+      "legacySourceLines": [429, 429],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "refactor-map-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 234],
+          "sourceSha256": "d8d695b9a38b58dff78f4fa7b33e59a73076725ae7f29951b0957e5a01d95dbb",
+          "classification": "restates-code",
+          "concept": "Historical reducer map and symbol snapshot",
+          "dispositionRef": "restates-code",
+          "authority": "copied-code-or-history"
+        }
+      ]
+    },
+    {
+      "id": "p1-0863",
+      "path": "packages/battle-runtime/src/battle-reducer/REFACTOR_MAP.md",
+      "sourceUnitSha256": "34f6474018bd4013b11b29b6c9ad2b3a5dcb15d20267d50b6a393ee8bdf638fb",
+      "sourceUnitBytes": 140,
+      "legacySourceLines": [437, 437],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "refactor-map-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 140],
+          "sourceSha256": "34f6474018bd4013b11b29b6c9ad2b3a5dcb15d20267d50b6a393ee8bdf638fb",
+          "classification": "restates-code",
+          "concept": "Historical reducer map and symbol snapshot",
+          "dispositionRef": "restates-code",
+          "authority": "copied-code-or-history"
+        }
+      ]
+    },
+    {
+      "id": "p1-0876",
+      "path": "packages/battle-runtime/src/battle-reducer/REFACTOR_MAP.md",
+      "sourceUnitSha256": "f2a7da5c175e2800eff1b0fc723acce14922c09886f9eb5aa2e68c0f5ff92d5c",
+      "sourceUnitBytes": 193,
+      "legacySourceLines": [441, 441],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "refactor-map-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 193],
+          "sourceSha256": "f2a7da5c175e2800eff1b0fc723acce14922c09886f9eb5aa2e68c0f5ff92d5c",
+          "classification": "restates-code",
+          "concept": "Historical reducer map and symbol snapshot",
+          "dispositionRef": "restates-code",
+          "authority": "copied-code-or-history"
+        }
+      ]
+    },
+    {
+      "id": "p1-0877",
+      "path": "packages/battle-runtime/src/battle-reducer/REFACTOR_MAP.md",
+      "sourceUnitSha256": "11753fcdafbb43e82c703469aef6d0dcf7f1cb6f656f9b503e114174fcf7dc4b",
+      "sourceUnitBytes": 612,
+      "legacySourceLines": [441, 441],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "refactor-map-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 612],
+          "sourceSha256": "11753fcdafbb43e82c703469aef6d0dcf7f1cb6f656f9b503e114174fcf7dc4b",
+          "classification": "irreducible-judgment",
+          "concept": "Unadopted helper-placement alternative",
+          "dispositionRef": "irreducible-judgment",
+          "authority": "retired-guidance"
+        }
+      ]
+    },
+    {
+      "id": "p1-0882",
+      "path": "packages/battle-runtime/src/battle-reducer/REFACTOR_MAP.md",
+      "sourceUnitSha256": "618f8b8f66177017394744e3aec293cb7fd77b41cee211d79452c5e4445642f5",
+      "sourceUnitBytes": 340,
+      "legacySourceLines": [443, 443],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "refactor-map-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 340],
+          "sourceSha256": "618f8b8f66177017394744e3aec293cb7fd77b41cee211d79452c5e4445642f5",
+          "classification": "restates-code",
+          "concept": "Historical reducer map and symbol snapshot",
+          "dispositionRef": "restates-code",
+          "authority": "copied-code-or-history"
+        }
+      ]
+    },
+    {
+      "id": "p1-2519",
+      "path": "docs/research/quint-usage-retrospective.md",
+      "sourceUnitSha256": "93835ad995399a5a0add8418e37216002d3c9c9dbf5233d0aac7aa6f34e32d6a",
+      "sourceUnitBytes": 201,
+      "legacySourceLines": [253, 255],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "quint-retrospective-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 83],
+          "sourceSha256": "c448d006f0d91378f70f052ac133c9ba25d88ca18d3a3f05fbc7d6aac2afaa32",
+          "classification": "mechanically-enforceable",
+          "concept": "One focused MBT process and shared-lock admission",
+          "dispositionRef": "existing-control",
+          "owners": [
+            "scripts/with-mbt-lock.sh",
+            "scripts/check-mbt-driver-closure.cjs"
+          ],
+          "authority": "accepted-existing-contract"
+        },
+        {
+          "sourceUnitUtf8Span": [83, 201],
+          "sourceSha256": "a683aeaebe631b13acd4c6f3d85e72df07ba840ce3ae6fff18b7d203ced4a052",
+          "classification": "irreducible-judgment",
+          "concept": "Reproduction and offline analysis workflow judgment",
+          "dispositionRef": "irreducible-judgment",
+          "authority": "retired-guidance"
+        }
+      ]
+    },
+    {
+      "id": "p1-2520",
+      "path": "docs/research/quint-usage-retrospective.md",
+      "sourceUnitSha256": "fa866b7e3b14efb5d030e0ffda53b8a624ef4ec28942662784de2d85c1f8cfbc",
+      "sourceUnitBytes": 170,
+      "legacySourceLines": [256, 258],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "quint-retrospective-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 170],
+          "sourceSha256": "fa866b7e3b14efb5d030e0ffda53b8a624ef4ec28942662784de2d85c1f8cfbc",
+          "classification": "mechanically-enforceable",
+          "concept": "Focused lock/closure controls",
+          "dispositionRef": "existing-control",
+          "owners": [
+            "scripts/with-mbt-lock.sh",
+            "scripts/check-mbt-driver-closure.cjs"
+          ],
+          "authority": "accepted-existing-contract"
+        }
+      ]
+    },
+    {
+      "id": "p1-2950",
+      "path": "scripts/raw-swarm/README.md",
+      "sourceUnitSha256": "975645ae72aeef07c3ac824fbaa1bcc056ca9d1cf97af99b458def83c95bdbb8",
+      "sourceUnitBytes": 101,
+      "legacySourceLines": [54, 62],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "raw-swarm-readme-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 101],
+          "sourceSha256": "975645ae72aeef07c3ac824fbaa1bcc056ca9d1cf97af99b458def83c95bdbb8",
+          "classification": "mechanically-enforceable",
+          "concept": "Scoped verification continuation and unchanged-input reuse",
+          "dispositionRef": "existing-control",
+          "owners": [
+            "scripts/verification-receipts.mjs",
+            "scripts/workspace-quality-harness.mjs"
+          ],
+          "authority": "accepted-existing-contract"
+        }
+      ]
+    },
+    {
+      "id": "p2-u00103",
+      "path": "scripts/raw-swarm/OPERATIONS.md",
+      "sourceUnitSha256": "f4776c14e4847741ffe80145c7ec72359783c287bf43ee503e4d05173c1cdf40",
+      "sourceUnitBytes": 172,
+      "legacySourceLines": [202, 204],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "raw-swarm-operations-full-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 172],
+          "sourceSha256": "f4776c14e4847741ffe80145c7ec72359783c287bf43ee503e4d05173c1cdf40",
+          "classification": "restates-code",
+          "concept": "Historical declaration emission/measurement snapshot",
+          "dispositionRef": "restates-code",
+          "authority": "copied-code-or-history"
+        }
+      ]
+    },
+    {
+      "id": "p2-u00104",
+      "path": "scripts/raw-swarm/OPERATIONS.md",
+      "sourceUnitSha256": "61134146271bc541cf2799289b62c0753bcbfca6cebf1d891252c8258996626f",
+      "sourceUnitBytes": 114,
+      "legacySourceLines": [204, 205],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "raw-swarm-operations-full-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 28],
+          "sourceSha256": "859a993c714de20636e165cb0c977e97680ed6cb5b0a8f60da3bb088b29c3c55",
+          "classification": "mechanically-enforceable",
+          "concept": "Declaration byte cap",
+          "dispositionRef": "existing-control",
+          "owners": [
+            "scripts/raw-swarm/sdk-player/consumer-distribution.ts",
+            "scripts/raw-swarm/sdk-player/consumer-distribution.test.ts"
+          ],
+          "authority": "accepted-existing-contract"
+        },
+        {
+          "sourceUnitUtf8Span": [28, 72],
+          "sourceSha256": "917796a8c441b23120bc9e5d5c7569e6485c2a26c3181a9b4e0cc90504d907c2",
+          "classification": "restates-code",
+          "concept": "Historical declaration byte margin",
+          "dispositionRef": "restates-code",
+          "authority": "copied-code-or-history"
+        },
+        {
+          "sourceUnitUtf8Span": [72, 114],
+          "sourceSha256": "686e3add4e0bc7b0fe1be954c66cc543552ba52678c6d69cf4b31235b3fbaf95",
+          "classification": "mechanically-enforceable",
+          "concept": "Still-enforced declaration file-count ceiling",
+          "dispositionRef": "existing-control",
+          "owners": [
+            "scripts/raw-swarm/sdk-player/consumer-distribution.ts",
+            "scripts/raw-swarm/sdk-player/consumer-distribution.test.ts"
+          ],
+          "authority": "accepted-existing-contract"
+        }
+      ]
+    },
+    {
+      "id": "p2-u00105",
+      "path": "scripts/raw-swarm/OPERATIONS.md",
+      "sourceUnitSha256": "72041fc7baaa8d2261345948571f950fb2cb86f17cd247112324d54113d22031",
+      "sourceUnitBytes": 165,
+      "legacySourceLines": [205, 207],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "raw-swarm-operations-full-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 165],
+          "sourceSha256": "72041fc7baaa8d2261345948571f950fb2cb86f17cd247112324d54113d22031",
+          "classification": "mechanically-enforceable",
+          "concept": "Declaration closure, manifest/cap or dependency authenticity control",
+          "dispositionRef": "existing-control",
+          "owners": [
+            "scripts/raw-swarm/sdk-player/consumer-distribution.ts",
+            "scripts/raw-swarm/sdk-player/consumer-distribution.test.ts"
+          ],
+          "authority": "accepted-existing-contract"
+        }
+      ]
+    },
+    {
+      "id": "p2-u00106",
+      "path": "scripts/raw-swarm/OPERATIONS.md",
+      "sourceUnitSha256": "353393bee59aa50a0166a5747e3a7535a3bc9dd46cb6a6350ab52adae71c1d45",
+      "sourceUnitBytes": 220,
+      "legacySourceLines": [207, 210],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "raw-swarm-operations-full-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 108],
+          "sourceSha256": "a81ab7808d9b61eb5ac58da74b65957e9df9faa58a3013082c15b8ea0721dcc1",
+          "classification": "mechanically-enforceable",
+          "concept": "Exact manifest and cap-boundary checks",
+          "dispositionRef": "existing-control",
+          "owners": [
+            "scripts/raw-swarm/sdk-player/consumer-distribution.ts",
+            "scripts/raw-swarm/sdk-player/consumer-distribution.test.ts"
+          ],
+          "authority": "accepted-existing-contract"
+        },
+        {
+          "sourceUnitUtf8Span": [108, 220],
+          "sourceSha256": "b054f218f686a0ae05c9faa6eb38d18fb69d25f3c1416c4eae3195a34fdf0005",
+          "classification": "irreducible-judgment",
+          "concept": "Measurement/review decision on changed inputs",
+          "dispositionRef": "irreducible-judgment",
+          "authority": "retired-guidance"
+        }
+      ]
+    },
+    {
+      "id": "p2-u00107",
+      "path": "scripts/raw-swarm/OPERATIONS.md",
+      "sourceUnitSha256": "25de3c567a0efdfd1a892cefa4754ccf3142a98217e0c0eaf55ae0294f340205",
+      "sourceUnitBytes": 162,
+      "legacySourceLines": [210, 213],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "raw-swarm-operations-full-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 162],
+          "sourceSha256": "25de3c567a0efdfd1a892cefa4754ccf3142a98217e0c0eaf55ae0294f340205",
+          "classification": "restates-code",
+          "concept": "Historical declaration emission/measurement snapshot",
+          "dispositionRef": "restates-code",
+          "authority": "copied-code-or-history"
+        }
+      ]
+    },
+    {
+      "id": "p2-u00108",
+      "path": "scripts/raw-swarm/OPERATIONS.md",
+      "sourceUnitSha256": "fa79afcfcf5d468b88a6ec06350c42df2fb071e2c8918d6a37e41b855d6be550",
+      "sourceUnitBytes": 291,
+      "legacySourceLines": [213, 217],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "raw-swarm-operations-full-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 291],
+          "sourceSha256": "fa79afcfcf5d468b88a6ec06350c42df2fb071e2c8918d6a37e41b855d6be550",
+          "classification": "restates-code",
+          "concept": "Historical declaration emission/measurement snapshot",
+          "dispositionRef": "restates-code",
+          "authority": "copied-code-or-history"
+        }
+      ]
+    },
+    {
+      "id": "p2-u00109",
+      "path": "scripts/raw-swarm/OPERATIONS.md",
+      "sourceUnitSha256": "8e3cd1fa4fba4276428ea6dffbc58707eb66076ce1f3d2e85c52307ed108c648",
+      "sourceUnitBytes": 146,
+      "legacySourceLines": [219, 220],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "raw-swarm-operations-full-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 146],
+          "sourceSha256": "8e3cd1fa4fba4276428ea6dffbc58707eb66076ce1f3d2e85c52307ed108c648",
+          "classification": "restates-code",
+          "concept": "Historical declaration emission/measurement snapshot",
+          "dispositionRef": "restates-code",
+          "authority": "copied-code-or-history"
+        }
+      ]
+    },
+    {
+      "id": "p2-u00110",
+      "path": "scripts/raw-swarm/OPERATIONS.md",
+      "sourceUnitSha256": "43e9e1eadd2b5133dc3971a3a34529ef43f70d5502f8996b397424eb344028cb",
+      "sourceUnitBytes": 186,
+      "legacySourceLines": [220, 224],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "raw-swarm-operations-full-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 186],
+          "sourceSha256": "43e9e1eadd2b5133dc3971a3a34529ef43f70d5502f8996b397424eb344028cb",
+          "classification": "restates-code",
+          "concept": "Historical declaration emission/measurement snapshot",
+          "dispositionRef": "restates-code",
+          "authority": "copied-code-or-history"
+        }
+      ]
+    },
+    {
+      "id": "p2-u00111",
+      "path": "scripts/raw-swarm/OPERATIONS.md",
+      "sourceUnitSha256": "8b83b1673ad243ce782cd822b4cdd05bc91bf4f2139e396218ee6cda0a267ac0",
+      "sourceUnitBytes": 490,
+      "legacySourceLines": [224, 231],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "raw-swarm-operations-full-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 490],
+          "sourceSha256": "8b83b1673ad243ce782cd822b4cdd05bc91bf4f2139e396218ee6cda0a267ac0",
+          "classification": "restates-code",
+          "concept": "Historical declaration emission/measurement snapshot",
+          "dispositionRef": "restates-code",
+          "authority": "copied-code-or-history"
+        }
+      ]
+    },
+    {
+      "id": "p2-u00112",
+      "path": "scripts/raw-swarm/OPERATIONS.md",
+      "sourceUnitSha256": "d5ea3364c75f5f50eed145f010f6a1274b3a959155996614a4dd9590734693f7",
+      "sourceUnitBytes": 71,
+      "legacySourceLines": [231, 232],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "raw-swarm-operations-full-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 71],
+          "sourceSha256": "d5ea3364c75f5f50eed145f010f6a1274b3a959155996614a4dd9590734693f7",
+          "classification": "restates-code",
+          "concept": "Historical declaration emission/measurement snapshot",
+          "dispositionRef": "restates-code",
+          "authority": "copied-code-or-history"
+        }
+      ]
+    },
+    {
+      "id": "p2-u00113",
+      "path": "scripts/raw-swarm/OPERATIONS.md",
+      "sourceUnitSha256": "72747fa50a8044fa282749d08437d88ea047d6042a71a5686b6772fd5b8e0763",
+      "sourceUnitBytes": 144,
+      "legacySourceLines": [232, 234],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "raw-swarm-operations-full-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 144],
+          "sourceSha256": "72747fa50a8044fa282749d08437d88ea047d6042a71a5686b6772fd5b8e0763",
+          "classification": "restates-code",
+          "concept": "Historical declaration emission/measurement snapshot",
+          "dispositionRef": "restates-code",
+          "authority": "copied-code-or-history"
+        }
+      ]
+    },
+    {
+      "id": "p2-u00114",
+      "path": "scripts/raw-swarm/OPERATIONS.md",
+      "sourceUnitSha256": "dd02f92f0ce976b63d9dfbffc38c58208a0a72e165f7b0a2e77a8736a6be40d2",
+      "sourceUnitBytes": 77,
+      "legacySourceLines": [234, 235],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "raw-swarm-operations-full-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 77],
+          "sourceSha256": "dd02f92f0ce976b63d9dfbffc38c58208a0a72e165f7b0a2e77a8736a6be40d2",
+          "classification": "restates-code",
+          "concept": "Historical declaration emission/measurement snapshot",
+          "dispositionRef": "restates-code",
+          "authority": "copied-code-or-history"
+        }
+      ]
+    },
+    {
+      "id": "p2-u00115",
+      "path": "scripts/raw-swarm/OPERATIONS.md",
+      "sourceUnitSha256": "2f4d74ca61a448814aa8423f2dafd4de2363283a0afe0df2a475390662af77b9",
+      "sourceUnitBytes": 111,
+      "legacySourceLines": [237, 238],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "raw-swarm-operations-full-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 111],
+          "sourceSha256": "2f4d74ca61a448814aa8423f2dafd4de2363283a0afe0df2a475390662af77b9",
+          "classification": "restates-code",
+          "concept": "Historical declaration emission/measurement snapshot",
+          "dispositionRef": "restates-code",
+          "authority": "copied-code-or-history"
+        }
+      ]
+    },
+    {
+      "id": "p2-u00116",
+      "path": "scripts/raw-swarm/OPERATIONS.md",
+      "sourceUnitSha256": "bc2723f9632c14c4769b81057777e35f1a6544684530f2d9e969e07f41fc7c43",
+      "sourceUnitBytes": 204,
+      "legacySourceLines": [238, 241],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "raw-swarm-operations-full-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 204],
+          "sourceSha256": "bc2723f9632c14c4769b81057777e35f1a6544684530f2d9e969e07f41fc7c43",
+          "classification": "restates-code",
+          "concept": "Historical declaration emission/measurement snapshot",
+          "dispositionRef": "restates-code",
+          "authority": "copied-code-or-history"
+        }
+      ]
+    },
+    {
+      "id": "p2-u00117",
+      "path": "scripts/raw-swarm/OPERATIONS.md",
+      "sourceUnitSha256": "1b7becf95ab30486804421263148f5ae5a4ed02a472cfc9d87762b5a2834873d",
+      "sourceUnitBytes": 149,
+      "legacySourceLines": [241, 243],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "raw-swarm-operations-full-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 149],
+          "sourceSha256": "1b7becf95ab30486804421263148f5ae5a4ed02a472cfc9d87762b5a2834873d",
+          "classification": "restates-code",
+          "concept": "Historical declaration emission/measurement snapshot",
+          "dispositionRef": "restates-code",
+          "authority": "copied-code-or-history"
+        }
+      ]
+    },
+    {
+      "id": "p2-u00118",
+      "path": "scripts/raw-swarm/OPERATIONS.md",
+      "sourceUnitSha256": "05fa75eb1b1e26830404d163303653631e82b12e61d315c2902b22e3d2d93156",
+      "sourceUnitBytes": 116,
+      "legacySourceLines": [243, 244],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "raw-swarm-operations-full-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 116],
+          "sourceSha256": "05fa75eb1b1e26830404d163303653631e82b12e61d315c2902b22e3d2d93156",
+          "classification": "restates-code",
+          "concept": "Historical declaration emission/measurement snapshot",
+          "dispositionRef": "restates-code",
+          "authority": "copied-code-or-history"
+        }
+      ]
+    },
+    {
+      "id": "p2-u00119",
+      "path": "scripts/raw-swarm/OPERATIONS.md",
+      "sourceUnitSha256": "513c83c7dc8f30e85f2a85ccf17f0876361b76c49db227cc774959452d623daf",
+      "sourceUnitBytes": 223,
+      "legacySourceLines": [244, 248],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "raw-swarm-operations-full-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 223],
+          "sourceSha256": "513c83c7dc8f30e85f2a85ccf17f0876361b76c49db227cc774959452d623daf",
+          "classification": "restates-code",
+          "concept": "Historical declaration emission/measurement snapshot",
+          "dispositionRef": "restates-code",
+          "authority": "copied-code-or-history"
+        }
+      ]
+    },
+    {
+      "id": "p2-u00120",
+      "path": "scripts/raw-swarm/OPERATIONS.md",
+      "sourceUnitSha256": "3a6abea4aaca56edbfd9496533b92f54a7ea85ddcf0d90b534ddfc6bbc680059",
+      "sourceUnitBytes": 172,
+      "legacySourceLines": [248, 251],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "raw-swarm-operations-full-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 172],
+          "sourceSha256": "3a6abea4aaca56edbfd9496533b92f54a7ea85ddcf0d90b534ddfc6bbc680059",
+          "classification": "restates-code",
+          "concept": "Historical declaration emission/measurement snapshot",
+          "dispositionRef": "restates-code",
+          "authority": "copied-code-or-history"
+        }
+      ]
+    },
+    {
+      "id": "p2-u00121",
+      "path": "scripts/raw-swarm/OPERATIONS.md",
+      "sourceUnitSha256": "a3354369bea001925aaa8560e74ba8aa840a1e412d965bdea2153a5b32080570",
+      "sourceUnitBytes": 139,
+      "legacySourceLines": [253, 254],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "raw-swarm-operations-full-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 139],
+          "sourceSha256": "a3354369bea001925aaa8560e74ba8aa840a1e412d965bdea2153a5b32080570",
+          "classification": "restates-code",
+          "concept": "Historical declaration emission/measurement snapshot",
+          "dispositionRef": "restates-code",
+          "authority": "copied-code-or-history"
+        }
+      ]
+    },
+    {
+      "id": "p2-u00122",
+      "path": "scripts/raw-swarm/OPERATIONS.md",
+      "sourceUnitSha256": "593552b4cbabbc26912380eb2dcd473423240d9e158099591e356b0fe763234a",
+      "sourceUnitBytes": 189,
+      "legacySourceLines": [254, 258],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "raw-swarm-operations-full-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 189],
+          "sourceSha256": "593552b4cbabbc26912380eb2dcd473423240d9e158099591e356b0fe763234a",
+          "classification": "restates-code",
+          "concept": "Historical declaration emission/measurement snapshot",
+          "dispositionRef": "restates-code",
+          "authority": "copied-code-or-history"
+        }
+      ]
+    },
+    {
+      "id": "p2-u00123",
+      "path": "scripts/raw-swarm/OPERATIONS.md",
+      "sourceUnitSha256": "f6dc5f51a198e9dc4b8ca1b5a310ff6783e0d467cd9496d90aa84d537a65b1aa",
+      "sourceUnitBytes": 270,
+      "legacySourceLines": [258, 262],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "raw-swarm-operations-full-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 270],
+          "sourceSha256": "f6dc5f51a198e9dc4b8ca1b5a310ff6783e0d467cd9496d90aa84d537a65b1aa",
+          "classification": "restates-code",
+          "concept": "Historical declaration emission/measurement snapshot",
+          "dispositionRef": "restates-code",
+          "authority": "copied-code-or-history"
+        }
+      ]
+    },
+    {
+      "id": "p2-u00124",
+      "path": "scripts/raw-swarm/OPERATIONS.md",
+      "sourceUnitSha256": "e7570f4f34bb94b7c045a63d395cf18d625721d9d10117195fdb5e6632187bce",
+      "sourceUnitBytes": 84,
+      "legacySourceLines": [262, 263],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "raw-swarm-operations-full-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 84],
+          "sourceSha256": "e7570f4f34bb94b7c045a63d395cf18d625721d9d10117195fdb5e6632187bce",
+          "classification": "restates-code",
+          "concept": "Historical declaration emission/measurement snapshot",
+          "dispositionRef": "restates-code",
+          "authority": "copied-code-or-history"
+        }
+      ]
+    },
+    {
+      "id": "p2-u00125",
+      "path": "scripts/raw-swarm/OPERATIONS.md",
+      "sourceUnitSha256": "d3d14a11ea718d6c55c1fc644fd9fd3e087e00a3ebadda40f440a0f84c26c687",
+      "sourceUnitBytes": 164,
+      "legacySourceLines": [265, 267],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "raw-swarm-operations-full-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 164],
+          "sourceSha256": "d3d14a11ea718d6c55c1fc644fd9fd3e087e00a3ebadda40f440a0f84c26c687",
+          "classification": "restates-code",
+          "concept": "Historical declaration emission/measurement snapshot",
+          "dispositionRef": "restates-code",
+          "authority": "copied-code-or-history"
+        }
+      ]
+    },
+    {
+      "id": "p2-u00126",
+      "path": "scripts/raw-swarm/OPERATIONS.md",
+      "sourceUnitSha256": "b67d15e807b90f09254d4ebb1cf9947b4f9edc0130c6af35cb41ca45d223c296",
+      "sourceUnitBytes": 127,
+      "legacySourceLines": [267, 268],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "raw-swarm-operations-full-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 127],
+          "sourceSha256": "b67d15e807b90f09254d4ebb1cf9947b4f9edc0130c6af35cb41ca45d223c296",
+          "classification": "restates-code",
+          "concept": "Historical declaration emission/measurement snapshot",
+          "dispositionRef": "restates-code",
+          "authority": "copied-code-or-history"
+        }
+      ]
+    },
+    {
+      "id": "p2-u00127",
+      "path": "scripts/raw-swarm/OPERATIONS.md",
+      "sourceUnitSha256": "ceec629a7a4fdedb8875ce4e6b433d202d4a6ff934005b3e580063131a34f9f1",
+      "sourceUnitBytes": 132,
+      "legacySourceLines": [268, 270],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "raw-swarm-operations-full-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 132],
+          "sourceSha256": "ceec629a7a4fdedb8875ce4e6b433d202d4a6ff934005b3e580063131a34f9f1",
+          "classification": "restates-code",
+          "concept": "Historical declaration emission/measurement snapshot",
+          "dispositionRef": "restates-code",
+          "authority": "copied-code-or-history"
+        }
+      ]
+    },
+    {
+      "id": "p2-u00128",
+      "path": "scripts/raw-swarm/OPERATIONS.md",
+      "sourceUnitSha256": "f262568f107314fef90ad842d96b3802f9af8cc84f9614b979b9a8c15aa92375",
+      "sourceUnitBytes": 62,
+      "legacySourceLines": [270, 271],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "raw-swarm-operations-full-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 62],
+          "sourceSha256": "f262568f107314fef90ad842d96b3802f9af8cc84f9614b979b9a8c15aa92375",
+          "classification": "restates-code",
+          "concept": "Historical declaration emission/measurement snapshot",
+          "dispositionRef": "restates-code",
+          "authority": "copied-code-or-history"
+        }
+      ]
+    },
+    {
+      "id": "p2-u00150",
+      "path": "scripts/raw-swarm/OPERATIONS.md",
+      "sourceUnitSha256": "2716efd2b4a8238957e43b837b471febb0671a7b87ed4cf47571fb0c6fd1a164",
+      "sourceUnitBytes": 200,
+      "legacySourceLines": [317, 320],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "raw-swarm-operations-full-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 200],
+          "sourceSha256": "2716efd2b4a8238957e43b837b471febb0671a7b87ed4cf47571fb0c6fd1a164",
+          "classification": "restates-code",
+          "concept": "Historical declaration emission/measurement snapshot",
+          "dispositionRef": "restates-code",
+          "authority": "copied-code-or-history"
+        }
+      ]
+    },
+    {
+      "id": "p2-u00151",
+      "path": "scripts/raw-swarm/OPERATIONS.md",
+      "sourceUnitSha256": "d61f8fec7361df2a3e63a8b9febc053ce9c1f09c91b3850dc96636b5eaf4fec4",
+      "sourceUnitBytes": 199,
+      "legacySourceLines": [320, 323],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "raw-swarm-operations-full-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 199],
+          "sourceSha256": "d61f8fec7361df2a3e63a8b9febc053ce9c1f09c91b3850dc96636b5eaf4fec4",
+          "classification": "mechanically-enforceable",
+          "concept": "Declaration closure, manifest/cap or dependency authenticity control",
+          "dispositionRef": "existing-control",
+          "owners": [
+            "scripts/raw-swarm/sdk-player/consumer-distribution.ts",
+            "scripts/raw-swarm/sdk-player/consumer-distribution.test.ts"
+          ],
+          "authority": "accepted-existing-contract"
+        }
+      ]
+    },
+    {
+      "id": "p2-u00493",
+      "path": "scripts/raw-swarm/OPERATIONS.md",
+      "sourceUnitSha256": "df25b94f6e36c42c1bc57ca4f7c9a40a5d2bd8b600d2ef9d7441dca9d4315d89",
+      "sourceUnitBytes": 84,
+      "legacySourceLines": [1243, 1244],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "raw-swarm-operations-full-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 84],
+          "sourceSha256": "df25b94f6e36c42c1bc57ca4f7c9a40a5d2bd8b600d2ef9d7441dca9d4315d89",
+          "classification": "irreducible-judgment",
+          "concept": "Issue-tracker workflow ownership",
+          "dispositionRef": "irreducible-judgment",
+          "authority": "retired-guidance"
+        }
+      ]
+    },
+    {
+      "id": "p2-u01519",
+      "path": "plans/DESIGN_C4a_spawned_companion.md",
+      "sourceUnitSha256": "44cb330babebf65107e1e45d16378f487754fec7cb450c5eb0bed434cf9a86c9",
+      "sourceUnitBytes": 123,
+      "legacySourceLines": [1, 362],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "companion-design-retirement.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 123],
+          "sourceSha256": "44cb330babebf65107e1e45d16378f487754fec7cb450c5eb0bed434cf9a86c9",
+          "classification": "restates-code",
+          "concept": "Archive marker; not the original private design body",
+          "dispositionRef": "restates-code",
+          "authority": "copied-code-or-history"
+        }
+      ]
+    },
+    {
+      "id": "p3-00361",
+      "path": "packages/battle-runtime/ARCHITECTURE_GRAPH.md",
+      "sourceUnitSha256": "0daae43f6978a2d8ca1cf0a2b18239ed124e3bd9d56a63e484ff47602f0bb138",
+      "sourceUnitBytes": 215,
+      "legacySourceLines": [29, 31],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "battle-architecture-graph-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 215],
+          "sourceSha256": "0daae43f6978a2d8ca1cf0a2b18239ed124e3bd9d56a63e484ff47602f0bb138",
+          "classification": "restates-code",
+          "concept": "Historical API/call-graph snapshot",
+          "dispositionRef": "restates-code",
+          "authority": "copied-code-or-history"
+        }
+      ]
+    },
+    {
+      "id": "p3-00402",
+      "path": "packages/battle-runtime/ARCHITECTURE_GRAPH.md",
+      "sourceUnitSha256": "823626b13b0a0ebb97953f430c118072e3c4234a28a3c17c79f46527c74d5a96",
+      "sourceUnitBytes": 108,
+      "legacySourceLines": [332, 333],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "battle-architecture-graph-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 108],
+          "sourceSha256": "823626b13b0a0ebb97953f430c118072e3c4234a28a3c17c79f46527c74d5a96",
+          "classification": "restates-code",
+          "concept": "Historical API/call-graph snapshot",
+          "dispositionRef": "restates-code",
+          "authority": "copied-code-or-history"
+        }
+      ]
+    },
+    {
+      "id": "p3-00403",
+      "path": "packages/battle-runtime/ARCHITECTURE_GRAPH.md",
+      "sourceUnitSha256": "3a2b08be4f3a9860a71eb501101363120e263f5427de7286c31ca1ed1f4c4f52",
+      "sourceUnitBytes": 187,
+      "legacySourceLines": [333, 335],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "battle-architecture-graph-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 187],
+          "sourceSha256": "3a2b08be4f3a9860a71eb501101363120e263f5427de7286c31ca1ed1f4c4f52",
+          "classification": "restates-code",
+          "concept": "Historical API/call-graph snapshot",
+          "dispositionRef": "restates-code",
+          "authority": "copied-code-or-history"
+        }
+      ]
+    },
+    {
+      "id": "p3-00592",
+      "path": "packages/character-creation-runtime/EXPLANATORY_TIME_DIAGRAM.md",
+      "sourceUnitSha256": "5e23d17c53c063e91b0b4b25f4a6bbcf49400efbd738191c6b285b189fc3d3df",
+      "sourceUnitBytes": 195,
+      "legacySourceLines": [646, 648],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "creation-runtime-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 195],
+          "sourceSha256": "5e23d17c53c063e91b0b4b25f4a6bbcf49400efbd738191c6b285b189fc3d3df",
+          "classification": "restates-code",
+          "concept": "Existing creation progression control flow",
+          "dispositionRef": "restates-code",
+          "authority": "copied-code-or-history"
+        }
+      ]
+    },
+    {
+      "id": "p3-00636",
+      "path": "packages/shared-algebras/proofs/rule-core/README.md",
+      "sourceUnitSha256": "ff38d254ff05ca88e91edb9290d28410a5bf4b16a03214dedf62a201bf6256e1",
+      "sourceUnitBytes": 28,
+      "legacySourceLines": [79, 79],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "rule-core-readme-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 28],
+          "sourceSha256": "ff38d254ff05ca88e91edb9290d28410a5bf4b16a03214dedf62a201bf6256e1",
+          "classification": "restates-code",
+          "concept": "Copied rule-core procedure description",
+          "dispositionRef": "restates-code",
+          "authority": "copied-code-or-history"
+        }
+      ]
+    },
+    {
+      "id": "p3-00653",
+      "path": "packages/shared-algebras/proofs/rule-core/README.md",
+      "sourceUnitSha256": "ff38d254ff05ca88e91edb9290d28410a5bf4b16a03214dedf62a201bf6256e1",
+      "sourceUnitBytes": 28,
+      "legacySourceLines": [112, 112],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "rule-core-readme-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 28],
+          "sourceSha256": "ff38d254ff05ca88e91edb9290d28410a5bf4b16a03214dedf62a201bf6256e1",
+          "classification": "restates-code",
+          "concept": "Copied rule-core procedure description",
+          "dispositionRef": "restates-code",
+          "authority": "copied-code-or-history"
+        }
+      ]
+    },
+    {
+      "id": "p3-00687",
+      "path": "packages/shared-algebras/proofs/rule-core/README.md",
+      "sourceUnitSha256": "b5bbbbd853195b72e54adf5db6f9bdb3035e6378b84e55e6983975811524f66a",
+      "sourceUnitBytes": 98,
+      "legacySourceLines": [175, 176],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "rule-core-readme-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 98],
+          "sourceSha256": "b5bbbbd853195b72e54adf5db6f9bdb3035e6378b84e55e6983975811524f66a",
+          "classification": "restates-code",
+          "concept": "Copied rule-core procedure description",
+          "dispositionRef": "restates-code",
+          "authority": "copied-code-or-history"
+        }
+      ]
+    },
+    {
+      "id": "p3-01344",
+      "path": "plans/RESEARCH_summons_and_polymorph.md",
+      "sourceUnitSha256": "3531b93f56c9ef13a627dda5f4f3ec1d7dd2f7cd2e9e32604f3dbb2afd09fe9c",
+      "sourceUnitBytes": 72,
+      "legacySourceLines": [159, 160],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "companion-research-retirement.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 72],
+          "sourceSha256": "3531b93f56c9ef13a627dda5f4f3ec1d7dd2f7cd2e9e32604f3dbb2afd09fe9c",
+          "classification": "restates-code",
+          "concept": "Dated local rules summary",
+          "dispositionRef": "restates-code",
+          "authority": "copied-code-or-history"
+        }
+      ]
+    },
+    {
+      "id": "p3-01371",
+      "path": "plans/RESEARCH_summons_and_polymorph.md",
+      "sourceUnitSha256": "6779ab054c33380205ae3f46c4c6fc35daf7fe6a698c673e6d5ddeca1b6d745e",
+      "sourceUnitBytes": 118,
+      "legacySourceLines": [234, 235],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "companion-research-retirement.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 118],
+          "sourceSha256": "6779ab054c33380205ae3f46c4c6fc35daf7fe6a698c673e6d5ddeca1b6d745e",
+          "classification": "irreducible-judgment",
+          "concept": "Superseded companion research and design judgment",
+          "dispositionRef": "irreducible-judgment",
+          "authority": "retired-guidance"
+        }
+      ]
+    },
+    {
+      "id": "p3-01372",
+      "path": "plans/RESEARCH_summons_and_polymorph.md",
+      "sourceUnitSha256": "6b4f82367938807cc52602709cabb57ab40a746a964e98c7689566f608426edb",
+      "sourceUnitBytes": 73,
+      "legacySourceLines": [235, 236],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "companion-research-retirement.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 73],
+          "sourceSha256": "6b4f82367938807cc52602709cabb57ab40a746a964e98c7689566f608426edb",
+          "classification": "irreducible-judgment",
+          "concept": "Superseded companion research and design judgment",
+          "dispositionRef": "irreducible-judgment",
+          "authority": "retired-guidance"
+        }
+      ]
+    },
+    {
+      "id": "p3-01373",
+      "path": "plans/RESEARCH_summons_and_polymorph.md",
+      "sourceUnitSha256": "0a7bd37316373fb5feb544cc1ce2005f5b5d3776c8f97069d8c9c022bb50d619",
+      "sourceUnitBytes": 110,
+      "legacySourceLines": [236, 237],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "companion-research-retirement.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 110],
+          "sourceSha256": "0a7bd37316373fb5feb544cc1ce2005f5b5d3776c8f97069d8c9c022bb50d619",
+          "classification": "irreducible-judgment",
+          "concept": "Superseded companion research and design judgment",
+          "dispositionRef": "irreducible-judgment",
+          "authority": "retired-guidance"
+        }
+      ]
+    },
+    {
+      "id": "p3-01374",
+      "path": "plans/RESEARCH_summons_and_polymorph.md",
+      "sourceUnitSha256": "a2611ae1f61e29d8f2699d8808f443e84b380d6c20295a4e83baa448aba84b3e",
+      "sourceUnitBytes": 273,
+      "legacySourceLines": [239, 242],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "companion-research-retirement.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 273],
+          "sourceSha256": "a2611ae1f61e29d8f2699d8808f443e84b380d6c20295a4e83baa448aba84b3e",
+          "classification": "irreducible-judgment",
+          "concept": "Superseded companion research and design judgment",
+          "dispositionRef": "irreducible-judgment",
+          "authority": "retired-guidance"
+        }
+      ]
+    },
+    {
+      "id": "p3-01375",
+      "path": "plans/RESEARCH_summons_and_polymorph.md",
+      "sourceUnitSha256": "c820dd11e3f9a8fbc556cb2a3552adea2fce56d2c2984328c2e41ee0b5a2b2d0",
+      "sourceUnitBytes": 89,
+      "legacySourceLines": [242, 243],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "companion-research-retirement.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 89],
+          "sourceSha256": "c820dd11e3f9a8fbc556cb2a3552adea2fce56d2c2984328c2e41ee0b5a2b2d0",
+          "classification": "irreducible-judgment",
+          "concept": "Superseded companion research and design judgment",
+          "dispositionRef": "irreducible-judgment",
+          "authority": "retired-guidance"
+        }
+      ]
+    },
+    {
+      "id": "p3-01376",
+      "path": "plans/RESEARCH_summons_and_polymorph.md",
+      "sourceUnitSha256": "08a0a33e823aad42c346b96fe7e39d586106d5965ed0b181c2b6f5a61f662364",
+      "sourceUnitBytes": 45,
+      "legacySourceLines": [245, 245],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "companion-research-retirement.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 45],
+          "sourceSha256": "08a0a33e823aad42c346b96fe7e39d586106d5965ed0b181c2b6f5a61f662364",
+          "classification": "irreducible-judgment",
+          "concept": "Superseded companion research and design judgment",
+          "dispositionRef": "irreducible-judgment",
+          "authority": "retired-guidance"
+        }
+      ]
+    },
+    {
+      "id": "p3-01377",
+      "path": "plans/RESEARCH_summons_and_polymorph.md",
+      "sourceUnitSha256": "71498b1644c019fa815cdfa2641c837525ab2b690e965de856f90c478195c956",
+      "sourceUnitBytes": 79,
+      "legacySourceLines": [247, 247],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "companion-research-retirement.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 79],
+          "sourceSha256": "71498b1644c019fa815cdfa2641c837525ab2b690e965de856f90c478195c956",
+          "classification": "mechanically-enforceable",
+          "concept": "Mechanically representable companion distinction; superseded research proposal",
+          "dispositionRef": "superseded-proposal",
+          "authority": "superseded-proposal"
+        }
+      ]
+    },
+    {
+      "id": "p3-01378",
+      "path": "plans/RESEARCH_summons_and_polymorph.md",
+      "sourceUnitSha256": "8887e99634ddf5d2dfcad923c7131920cbf7ba52346bf976492cff551d1cd33e",
+      "sourceUnitBytes": 75,
+      "legacySourceLines": [248, 248],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "companion-research-retirement.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 75],
+          "sourceSha256": "8887e99634ddf5d2dfcad923c7131920cbf7ba52346bf976492cff551d1cd33e",
+          "classification": "mechanically-enforceable",
+          "concept": "Mechanically representable companion distinction; superseded research proposal",
+          "dispositionRef": "superseded-proposal",
+          "authority": "superseded-proposal"
+        }
+      ]
+    },
+    {
+      "id": "p3-01379",
+      "path": "plans/RESEARCH_summons_and_polymorph.md",
+      "sourceUnitSha256": "52ef7307dea300e60610fe3828b80bdcb02ea49c5edfcb0463b3a356a33a9e62",
+      "sourceUnitBytes": 78,
+      "legacySourceLines": [249, 249],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "companion-research-retirement.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 78],
+          "sourceSha256": "52ef7307dea300e60610fe3828b80bdcb02ea49c5edfcb0463b3a356a33a9e62",
+          "classification": "mechanically-enforceable",
+          "concept": "Mechanically representable companion distinction; superseded research proposal",
+          "dispositionRef": "superseded-proposal",
+          "authority": "superseded-proposal"
+        }
+      ]
+    },
+    {
+      "id": "p3-01380",
+      "path": "plans/RESEARCH_summons_and_polymorph.md",
+      "sourceUnitSha256": "966fed94f118f72fc1b54e5e88e851c159eb03c9c3dc2b658cd3e1af4a4bf084",
+      "sourceUnitBytes": 74,
+      "legacySourceLines": [250, 250],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "companion-research-retirement.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 74],
+          "sourceSha256": "966fed94f118f72fc1b54e5e88e851c159eb03c9c3dc2b658cd3e1af4a4bf084",
+          "classification": "mechanically-enforceable",
+          "concept": "Mechanically representable companion distinction; superseded research proposal",
+          "dispositionRef": "superseded-proposal",
+          "authority": "superseded-proposal"
+        }
+      ]
+    },
+    {
+      "id": "p3-01381",
+      "path": "plans/RESEARCH_summons_and_polymorph.md",
+      "sourceUnitSha256": "bb2e7f809a813f76b9c4ffb72b2661171110952e8f97f43a84816d5fc43629d7",
+      "sourceUnitBytes": 135,
+      "legacySourceLines": [251, 252],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "companion-research-retirement.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 135],
+          "sourceSha256": "bb2e7f809a813f76b9c4ffb72b2661171110952e8f97f43a84816d5fc43629d7",
+          "classification": "mechanically-enforceable",
+          "concept": "Mechanically representable companion distinction; superseded research proposal",
+          "dispositionRef": "superseded-proposal",
+          "authority": "superseded-proposal"
+        }
+      ]
+    },
+    {
+      "id": "p3-01382",
+      "path": "plans/RESEARCH_summons_and_polymorph.md",
+      "sourceUnitSha256": "6f43b2f683da6b49756e5e3adea018b026cb3ac09cc8ce989c853b754dfea11a",
+      "sourceUnitBytes": 234,
+      "legacySourceLines": [254, 256],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "companion-research-retirement.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 234],
+          "sourceSha256": "6f43b2f683da6b49756e5e3adea018b026cb3ac09cc8ce989c853b754dfea11a",
+          "classification": "irreducible-judgment",
+          "concept": "Superseded companion research and design judgment",
+          "dispositionRef": "irreducible-judgment",
+          "authority": "retired-guidance"
+        }
+      ]
+    },
+    {
+      "id": "p3-01388",
+      "path": "plans/RESEARCH_summons_and_polymorph.md",
+      "sourceUnitSha256": "becbfb0167d007de383a9993117f427c6e335c9442503443bdd0fde27b044dec",
+      "sourceUnitBytes": 137,
+      "legacySourceLines": [272, 273],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "companion-research-retirement.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 137],
+          "sourceSha256": "becbfb0167d007de383a9993117f427c6e335c9442503443bdd0fde27b044dec",
+          "classification": "irreducible-judgment",
+          "concept": "Superseded companion research and design judgment",
+          "dispositionRef": "irreducible-judgment",
+          "authority": "retired-guidance"
+        }
+      ]
+    },
+    {
+      "id": "p3-01389",
+      "path": "plans/RESEARCH_summons_and_polymorph.md",
+      "sourceUnitSha256": "4b59e80eefbcc53d73e59aa9cf19921e63082e543ceb59403780c80ea157bb2c",
+      "sourceUnitBytes": 79,
+      "legacySourceLines": [273, 274],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "companion-research-retirement.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 79],
+          "sourceSha256": "4b59e80eefbcc53d73e59aa9cf19921e63082e543ceb59403780c80ea157bb2c",
+          "classification": "irreducible-judgment",
+          "concept": "Superseded companion research and design judgment",
+          "dispositionRef": "irreducible-judgment",
+          "authority": "retired-guidance"
+        }
+      ]
+    },
+    {
+      "id": "p3-01390",
+      "path": "plans/RESEARCH_summons_and_polymorph.md",
+      "sourceUnitSha256": "2f64ce9bba4b390a929445267a2f928fde9b98d7f933ebdff49fc0fc10928546",
+      "sourceUnitBytes": 149,
+      "legacySourceLines": [276, 277],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "companion-research-retirement.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 149],
+          "sourceSha256": "2f64ce9bba4b390a929445267a2f928fde9b98d7f933ebdff49fc0fc10928546",
+          "classification": "mechanically-enforceable",
+          "concept": "Mechanically representable companion distinction; superseded research proposal",
+          "dispositionRef": "superseded-proposal",
+          "authority": "superseded-proposal"
+        }
+      ]
+    },
+    {
+      "id": "p3-01391",
+      "path": "plans/RESEARCH_summons_and_polymorph.md",
+      "sourceUnitSha256": "6a4952d3e9b1ebb235b5fd995e3cb7357bbd4a479da04334092a79a27a1c9286",
+      "sourceUnitBytes": 130,
+      "legacySourceLines": [278, 279],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "companion-research-retirement.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 130],
+          "sourceSha256": "6a4952d3e9b1ebb235b5fd995e3cb7357bbd4a479da04334092a79a27a1c9286",
+          "classification": "irreducible-judgment",
+          "concept": "Superseded companion research and design judgment",
+          "dispositionRef": "irreducible-judgment",
+          "authority": "retired-guidance"
+        }
+      ]
+    },
+    {
+      "id": "p3-01392",
+      "path": "plans/RESEARCH_summons_and_polymorph.md",
+      "sourceUnitSha256": "a099d11dffc79ed48343770048225c0fe88e9fbb2e3b56eddd7969368df6bc15",
+      "sourceUnitBytes": 99,
+      "legacySourceLines": [279, 280],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "companion-research-retirement.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 99],
+          "sourceSha256": "a099d11dffc79ed48343770048225c0fe88e9fbb2e3b56eddd7969368df6bc15",
+          "classification": "mechanically-enforceable",
+          "concept": "Existing separation of ongoing effects and companion payloads",
+          "dispositionRef": "existing-control",
+          "owners": [
+            "packages/surface/src/surface/schema-spell.ts",
+            "packages/surface/src/interpreter/tracer-spell-core.ts"
+          ],
+          "authority": "accepted-existing-contract"
+        }
+      ]
+    },
+    {
+      "id": "p4-14-0024",
+      "path": "docs/research/level-20-mining-automation.md",
+      "sourceUnitSha256": "2da992df9a5087d175fa8bb6dfd536860cc1480d5e0db4642a00ff0f09374b17",
+      "sourceUnitBytes": 651,
+      "legacySourceLines": [24, 24],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "level20-workflow-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 651],
+          "sourceSha256": "2da992df9a5087d175fa8bb6dfd536860cc1480d5e0db4642a00ff0f09374b17",
+          "classification": "irreducible-judgment",
+          "concept": "Unadopted research workflow recommendation",
+          "dispositionRef": "irreducible-judgment",
+          "authority": "retired-guidance"
+        }
+      ]
+    },
+    {
+      "id": "p4-04-0307",
+      "path": "docs/research/workflow-churn-audit.md",
+      "sourceUnitSha256": "c2ba55833b827a2164547b6305412683d47a1fae718448789e873da19be17d50",
+      "sourceUnitBytes": 452,
+      "legacySourceLines": [307, 312],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "workflow-churn-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 452],
+          "sourceSha256": "c2ba55833b827a2164547b6305412683d47a1fae718448789e873da19be17d50",
+          "classification": "mechanically-enforceable",
+          "concept": "Ordinary coverage must neutralize inherited proof opt-ins",
+          "dispositionRef": "existing-control",
+          "owners": ["scripts/workspace-quality-harness.mjs"],
+          "authority": "accepted-existing-contract"
+        }
+      ]
+    },
+    {
+      "id": "p4-08-0178",
+      "path": "scripts/raw-swarm/MCP_FEEDBACK_CAMPAIGN.md",
+      "sourceUnitSha256": "f8430c7314446e21b518e4430d7ee6420f4c03963591a6ce304815b97a2548ce",
+      "sourceUnitBytes": 457,
+      "legacySourceLines": [178, 184],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "manual-exploration-protocols-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 457],
+          "sourceSha256": "f8430c7314446e21b518e4430d7ee6420f4c03963591a6ce304815b97a2548ce",
+          "classification": "irreducible-judgment",
+          "concept": "Issue/reviewer workflow judgment",
+          "dispositionRef": "irreducible-judgment",
+          "authority": "retired-guidance"
+        }
+      ]
+    },
+    {
+      "id": "p4-08-0218",
+      "path": "scripts/raw-swarm/MCP_FEEDBACK_CAMPAIGN.md",
+      "sourceUnitSha256": "008e81dd79555f0ed5846859b42a6e2ad7bd1c4b59083b7c6a3780f242827155",
+      "sourceUnitBytes": 680,
+      "legacySourceLines": [218, 226],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "manual-exploration-protocols-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 680],
+          "sourceSha256": "008e81dd79555f0ed5846859b42a6e2ad7bd1c4b59083b7c6a3780f242827155",
+          "classification": "irreducible-judgment",
+          "concept": "Issue/reviewer workflow judgment",
+          "dispositionRef": "irreducible-judgment",
+          "authority": "retired-guidance"
+        }
+      ]
+    },
+    {
+      "id": "u0761",
+      "path": "scripts/distribution/README.md",
+      "sourceUnitSha256": "7e11989acb03a8d51133450c15f207c1104f613486f64d0cff241d6944bfbd92",
+      "sourceUnitBytes": 95,
+      "legacySourceLines": [48, 50],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "distribution-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 95],
+          "sourceSha256": "7e11989acb03a8d51133450c15f207c1104f613486f64d0cff241d6944bfbd92",
+          "classification": "irreducible-judgment",
+          "concept": "Reviewer convergence judgment",
+          "dispositionRef": "irreducible-judgment",
+          "authority": "retired-guidance"
+        }
+      ]
+    },
+    {
+      "id": "u0815",
+      "path": "scripts/linux-verification/README.md",
+      "sourceUnitSha256": "7714c15933b560902c6a6c3946fff33a30127fd313c673796967703f7622ebd8",
+      "sourceUnitBytes": 155,
+      "legacySourceLines": [9, 10],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "linux-runner-readme-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 155],
+          "sourceSha256": "7714c15933b560902c6a6c3946fff33a30127fd313c673796967703f7622ebd8",
+          "classification": "restates-code",
+          "concept": "Container toolchain/cache/environment projection",
+          "dispositionRef": "restates-code",
+          "authority": "copied-code-or-history"
+        }
+      ]
+    },
+    {
+      "id": "u0816",
+      "path": "scripts/linux-verification/README.md",
+      "sourceUnitSha256": "29d1dfd9dde259cea4b61991a7713767e189d8579ce6f18d45aee79be272cd9e",
+      "sourceUnitBytes": 50,
+      "legacySourceLines": [11, 11],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "linux-runner-readme-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 50],
+          "sourceSha256": "29d1dfd9dde259cea4b61991a7713767e189d8579ce6f18d45aee79be272cd9e",
+          "classification": "restates-code",
+          "concept": "Container toolchain/cache/environment projection",
+          "dispositionRef": "restates-code",
+          "authority": "copied-code-or-history"
+        }
+      ]
+    },
+    {
+      "id": "u0817",
+      "path": "scripts/linux-verification/README.md",
+      "sourceUnitSha256": "0d15f96363d3575bd63a92d36cbc10ae52075762a693fd7f1b062be90019d08f",
+      "sourceUnitBytes": 140,
+      "legacySourceLines": [11, 13],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "linux-runner-readme-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 140],
+          "sourceSha256": "0d15f96363d3575bd63a92d36cbc10ae52075762a693fd7f1b062be90019d08f",
+          "classification": "restates-code",
+          "concept": "Container toolchain/cache/environment projection",
+          "dispositionRef": "restates-code",
+          "authority": "copied-code-or-history"
+        }
+      ]
+    },
+    {
+      "id": "u0818",
+      "path": "scripts/linux-verification/README.md",
+      "sourceUnitSha256": "dadb3e29e14df9938c4ce70757096317a0648f0fbbb0d38b2f4523cdf5b0f673",
+      "sourceUnitBytes": 38,
+      "legacySourceLines": [13, 13],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "linux-runner-readme-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 38],
+          "sourceSha256": "dadb3e29e14df9938c4ce70757096317a0648f0fbbb0d38b2f4523cdf5b0f673",
+          "classification": "restates-code",
+          "concept": "Container toolchain/cache/environment projection",
+          "dispositionRef": "restates-code",
+          "authority": "copied-code-or-history"
+        }
+      ]
+    },
+    {
+      "id": "u0857",
+      "path": "scripts/linux-verification/README.md",
+      "sourceUnitSha256": "0fba05dc869ca53d80661e41a9a9e93982360a5e45511cbdff6f8ae589f447c0",
+      "sourceUnitBytes": 82,
+      "legacySourceLines": [79, 80],
+      "currentTextPresence": "not-present-as-recorded-unit",
+      "publicOwnerReceipt": "linux-runner-readme-reconciliation.json",
+      "claims": [
+        {
+          "sourceUnitUtf8Span": [0, 82],
+          "sourceSha256": "0fba05dc869ca53d80661e41a9a9e93982360a5e45511cbdff6f8ae589f447c0",
+          "classification": "restates-code",
+          "concept": "Container toolchain/cache/environment projection",
+          "dispositionRef": "restates-code",
+          "authority": "copied-code-or-history"
+        }
+      ]
+    }
+  ],
+  "dispositions": {
+    "restates-code": {
+      "disposition": "Recorded local sentence is absent from delivered text. Retire the copied code/control-flow/measurement/history description. Its linked source receipt retains canonical owner pointers and actual qualification; historical metrics are not declared current. An archive marker proves no original-body semantics.",
+      "authority": "copied-code-or-history"
+    },
+    "irreducible-judgment": {
+      "disposition": "Recorded local sentence is absent from delivered text. Retire unearned generic workflow, judgment and research guidance under both frozen C bundle choices. Current user instructions and independently adopted governance/acceptance contracts remain authoritative. No individual-clause efficacy is claimed.",
+      "authority": "retired-guidance"
+    },
+    "existing-control": {
+      "authority": "accepted-existing-contract",
+      "disposition": "Retire the duplicate local sentence only. The existing bounded control remains accepted and owned by the linked source receipt and native files. This is reuse/source reconciliation, not a new passed full compiler/proof run or universal workflow guarantee."
+    },
+    "superseded-proposal": {
+      "authority": "superseded-proposal",
+      "disposition": "Retire a research question/representation proposal, not an adopted additional runtime obligation. Actual canonical schemas and existing accepted capabilities remain independent. No feature completion or cancellation is claimed."
+    }
+  },
+  "concreteExistingControls": {
+    "declarations": [
+      "scripts/raw-swarm/sdk-player/consumer-distribution.ts",
+      "scripts/raw-swarm/sdk-player/consumer-distribution.test.ts"
+    ],
+    "proofEnvironment": [
+      "scripts/workspace-quality-harness.mjs:coverageEnvironment",
+      "scripts/workspace-quality-harness.mjs:coverage fixture inherited proof flags1 must become0"
+    ],
+    "lockAndClosure": [
+      "scripts/with-mbt-lock.sh",
+      "scripts/check-mbt-driver-closure.cjs"
+    ],
+    "continuation": [
+      "scripts/verification-receipts.mjs",
+      "docs/agents/verification.md"
+    ],
+    "container": [
+      "scripts/linux-verification.cjs",
+      "scripts/linux-verification/Dockerfile"
+    ]
+  },
+  "limits": [
+    "Per-unit category/disposition accounting does not validate private source bodies beyond the exact recorded units.",
+    "No source-pass count, scoped enforcement obligation, acceptance stage or model cohort added.",
+    "Byte-normalized absence is a text-presence observation, not evidence that a concept cannot be supplied by another document or user message.",
+    "Public original-body source receipts and actual existing test qualifications remain separately scoped.",
+    "Raw private strings, archived bodies and source crosswalks are deliberately not published."
+  ],
+  "qualification": {
+    "sourceReview": "Astra84 independently recomputed all98unit and101 initial subspan hashes against private bytes and found no complete withheld strings in the three new public receipts.",
+    "delta": "Accepted caller boundary now has its own existing-policy disposition. Historical margin and still-enforced file ceiling have separate claims, giving102subclaims. Final new subspans recomputed locally from exact private bytes.",
+    "observedAgainstCommit": "96ab1d35e2b28bff315fae82b570015f6b5e5088",
+    "sourceJoinSha256": "cea5b4526cd2d0c38e7587f95836626d80ade1cf289c6f846b47231ce0c5ff73",
+    "metadataCheck": {
+      "command": "pnpm check:instruction-audit:self-test",
+      "exitCode": 0,
+      "tests": 83,
+      "logSha256": "976bd93779e7fcdf5bf42a3b2b1375e5b286f0978be4dacaca1fa5203256ef32",
+      "controls": [
+        "missing unit",
+        "duplicate unit",
+        "wrong unit hash",
+        "unrecognized classification",
+        "wrong subspan",
+        "inconsistent authority",
+        "raw source field"
+      ],
+      "limit": "CI can validate exported identity, metadata and typed authority consistency without private bodies. Exact subspan hashes were computed/reviewed locally; CI does not re-read private source or establish semantic correctness."
+    }
+  }
+}

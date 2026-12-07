@@ -2,10 +2,10 @@
   "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
   "scope": "Original tracked inventory only; alias is not a second body. Additional non-Markdown sources remain in source-format-supplement.json; private local supplement is not published. New audit evidence is not recursively claimed as original treatment text.",
   "counts": {
-    "source-pass-complete": 170,
+    "source-pass-complete": 172,
     "common-authoritative-or-historical-reference-data": 69,
     "root-body-alias": 1,
-    "pending-source-claim-reconciliation": 70,
+    "pending-source-claim-reconciliation": 68,
     "root-partial": 1,
     "projection-removed-source-pass-complete": 32,
     "projection-removed-semantic-subclaims-open": 3
@@ -16,7 +16,7 @@
     "35 generated projections are deleted. Thirty-two have scoped completed source-pass receipts; the SRD inventory, Unit report and SDK integration inventory semantics remain open. Historical RAW review attestations remain data, without a new claim that those reviews were sound. The level<4 source projection/command metadata pass is complete; canonical RAW locator accuracy and whole-runtime support remain broader open concerns. The level<4 stale selection-owner child has a separate canonical-link repair; reproduction never proves whole-game support.",
     "Source matching alone qualifies no claims. All unreviewed authored files, non-Markdown formats and the private supplement remain open.",
     "The five proposed Surface-to-battle architecture sources have complete source dispositions, including eight groups of unimplemented or unestablished proposal acceptance predicates. Their source-pass completion is neither architecture-program delivery nor cancellation; independent active contracts retain their existing owners.",
-    "The OPERATIONS public source pass leaves29 older local-source-withheld units hash-recorded and unqualified in its receipt; these are part of the still-open private supplement, not completed private review.",
+    "The29 withheld OPERATIONS units are included in the98-unit private legacy disposition supplement. This is not a whole-private-filesystem or source-body pass; other private/non-Markdown reconciliation remains open.",
     "Two further SRD audit Markdown projections are retired with complete source dispositions under source-pass-complete, in addition to the35 earlier projection-status entries. Their archived JSON/manual findings remain unchanged."
   ],
   "files": [
@@ -1064,7 +1064,8 @@
     {
       "path": "plans/DESIGN_C4a_spawned_companion.md",
       "bytes": 16998,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "companion-design-retirement.json"
     },
     {
       "path": "plans/LEVEL1_5_SDK_RAW_INTEGRATION_TEST_PLAN.md",
@@ -1102,7 +1103,8 @@
     {
       "path": "plans/RESEARCH_summons_and_polymorph.md",
       "bytes": 18653,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "companion-research-retirement.json"
     },
     {
       "path": "plans/RESEARCH_witness_literal_capture_gate.md",
