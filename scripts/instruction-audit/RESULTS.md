@@ -17,7 +17,7 @@ These small, near-ceiling samples do not establish universal equivalence.
 
 [Current migration table](MIGRATIONS.csv) lists 346 original paths and 52
 supplementary formats/inline sources with file sizes and statuses, followed by
-5,867 recorded source dispositions and their receipt links. These are overlapping
+5,891 recorded source dispositions and their receipt links. These are overlapping
 source groups, not unique rules or proof of whole-corpus completion.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
@@ -53,8 +53,9 @@ Those 69 include 68 common corpus/history paths and one historical QA input
 varied in A; the common SRD README is counted in its separate source pass.
 These are original-inventory counts, with non-Markdown/private supplements
 tracked separately. The [scenario input claim inventory](scenario-input-claim-inventory.json)
-records119 groups across all23 unchanged encounter sources (27 sentence/clause
-dispositions for the crank body; other bodies remain paragraph groups) and
+records143 groups across all23 unchanged encounter sources (27 sentence/clause
+dispositions for the crank,17 for the tracer and14 for the lantern; other bodies
+remain paragraph groups) and
 records their actual task-delivery consumers. Finite source-to-runtime
 correspondence remains open; none receives completed-source or text-efficacy credit.
 The [historical package identity receipt](historical-plugin-package-identity.json)
