@@ -1,0 +1,676 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "path": "plans/rules-kernel-coverage/HIT_POINT_DAMAGE_RUST_DRY_RUN.md",
+  "bytes": 10325,
+  "sha256": "4fe04830f07d39b632bb27ce73272db9f9d41640c4bb8d0dc98801ad7588fc7d",
+  "sourcePassComplete": true,
+  "status": "Original source claims reconciled; hypothetical Rust/documentary copies retired. No Rust target delivery or whole-generator support credit.",
+  "claims": [
+    {
+      "sourceLines": [1, 1],
+      "sourceUtf8Span": [0, 32],
+      "sourceSha256": "5ade88296e9679ab40f0c62753bb03ea66fc2970819bd07a8ffe26a1d7c3217b",
+      "classification": "irreducible-judgment",
+      "concept": "Document framing, task status or section label",
+      "dispositionRef": "framing"
+    },
+    {
+      "sourceLines": [3, 3],
+      "sourceUtf8Span": [33, 89],
+      "sourceSha256": "6f17378bc2302c7c8a9328de2cddfbfa3470abc111bc0bcea0e62f332492ab07",
+      "classification": "irreducible-judgment",
+      "concept": "Document framing, task status or section label",
+      "dispositionRef": "framing"
+    },
+    {
+      "sourceLines": [5, 6],
+      "sourceUtf8Span": [90, 242],
+      "sourceSha256": "c6b323551ad2e64e779ae88256e2104e355a17d326942ed64ff86db426143c15",
+      "classification": "irreducible-judgment",
+      "concept": "Document framing, task status or section label",
+      "dispositionRef": "framing"
+    },
+    {
+      "sourceLines": [8, 8],
+      "sourceUtf8Span": [243, 253],
+      "sourceSha256": "6c9a86e79ff06d538293b232913dfea1eecfa0eb0e7eb4c0373c7e3bac548f7a",
+      "classification": "irreducible-judgment",
+      "concept": "Document framing, task status or section label",
+      "dispositionRef": "framing"
+    },
+    {
+      "sourceLines": [10, 10],
+      "sourceUtf8Span": [254, 336],
+      "sourceSha256": "671c73237567c46903c440a79ecb2ca7e337131bab5b3491be4d18c464bef1a2",
+      "classification": "restates-code",
+      "concept": "Copied QNT, parity witness and runtime owner listing",
+      "dispositionRef": "native"
+    },
+    {
+      "sourceLines": [11, 12],
+      "sourceUtf8Span": [336, 437],
+      "sourceSha256": "afd95bd09b81beb51668b3885a095af2556f81425f344dc364bb994f311efc56",
+      "classification": "restates-code",
+      "concept": "Copied QNT, parity witness and runtime owner listing",
+      "dispositionRef": "native"
+    },
+    {
+      "sourceLines": [13, 14],
+      "sourceUtf8Span": [437, 532],
+      "sourceSha256": "14787b663ef68abe8614255fed23192960f0100389cc7c159e2bdb8dc1e1835a",
+      "classification": "restates-code",
+      "concept": "Copied QNT, parity witness and runtime owner listing",
+      "dispositionRef": "native"
+    },
+    {
+      "sourceLines": [15, 16],
+      "sourceUtf8Span": [532, 623],
+      "sourceSha256": "a1cd457ec5bdd435392a5d4f75dbcb19d9eba9d8a4d0bfeccb21ea237abd6933",
+      "classification": "restates-code",
+      "concept": "Copied QNT, parity witness and runtime owner listing",
+      "dispositionRef": "native"
+    },
+    {
+      "sourceLines": [18, 18],
+      "sourceUtf8Span": [624, 648],
+      "sourceSha256": "5b82d90f0fa11a087576d71811e55f7f65ed093872b9d4c8f487cfb656b0773a",
+      "classification": "irreducible-judgment",
+      "concept": "Document framing, task status or section label",
+      "dispositionRef": "framing"
+    },
+    {
+      "sourceLines": [20, 21],
+      "sourceUtf8Span": [649, 761],
+      "sourceSha256": "289e6b96ad940d80ed05fef607401deb346f948423fca6b41090f2fc6175c467",
+      "classification": "restates-code",
+      "concept": "Deterministic replay case list and finite evidence description",
+      "dispositionRef": "replay"
+    },
+    {
+      "sourceLines": [23, 23],
+      "sourceUtf8Span": [762, 818],
+      "sourceSha256": "ccd4ddc7ff64848d1616984411d84cd40b140abc9bc07545d745e0fd9e230f7a",
+      "classification": "restates-code",
+      "concept": "Deterministic replay case list and finite evidence description",
+      "dispositionRef": "replay"
+    },
+    {
+      "sourceLines": [24, 24],
+      "sourceUtf8Span": [818, 866],
+      "sourceSha256": "71c305efad2f343638dd47df9a9fdd2b46ffa4a145ccc785fabfdead98442aaf",
+      "classification": "restates-code",
+      "concept": "Deterministic replay case list and finite evidence description",
+      "dispositionRef": "replay"
+    },
+    {
+      "sourceLines": [25, 26],
+      "sourceUtf8Span": [866, 954],
+      "sourceSha256": "048303964216f2e02c8b8bb7883cf6491f207acd338a912bc279fbd1b7b4f694",
+      "classification": "restates-code",
+      "concept": "Deterministic replay case list and finite evidence description",
+      "dispositionRef": "replay"
+    },
+    {
+      "sourceLines": [27, 28],
+      "sourceUtf8Span": [954, 1050],
+      "sourceSha256": "e8c3f829032e7170ba3b63676f1f7776d3c42a4c435ecc8869855b819c4a8e77",
+      "classification": "restates-code",
+      "concept": "Deterministic replay case list and finite evidence description",
+      "dispositionRef": "replay"
+    },
+    {
+      "sourceLines": [30, 36],
+      "sourceUtf8Span": [1051, 1566],
+      "sourceSha256": "972e7309835bcd55fa632d1be1cccd4ed596975d5747c9113ff879779ed74f20",
+      "classification": "restates-code",
+      "concept": "Deterministic replay case list and finite evidence description",
+      "dispositionRef": "replay"
+    },
+    {
+      "sourceLines": [38, 39],
+      "sourceUtf8Span": [1567, 1727],
+      "sourceSha256": "af4dd5f00c451b177e3da8694c320d7abe338e7469a25efca37abe13c3548c8e",
+      "classification": "restates-code",
+      "concept": "Deterministic replay case list and finite evidence description",
+      "dispositionRef": "replay"
+    },
+    {
+      "sourceLines": [41, 41],
+      "sourceUtf8Span": [1728, 1756],
+      "sourceSha256": "d20f021ca328ab6aa7d0128c2771a22bd2279092961a4ffb3a469784f571123b",
+      "classification": "irreducible-judgment",
+      "concept": "Document framing, task status or section label",
+      "dispositionRef": "framing"
+    },
+    {
+      "sourceLines": [43, 44],
+      "sourceUtf8Span": [1757, 1906],
+      "sourceSha256": "1ffd06997c782545299a0540f21b792e879722b7a65b200ef651493717625ab2",
+      "classification": "restates-code",
+      "concept": "Copied RAW, vocabulary or original vertical scope",
+      "dispositionRef": "raw"
+    },
+    {
+      "sourceLines": [45, 46],
+      "sourceUtf8Span": [1906, 2025],
+      "sourceSha256": "52887b58b46da48d24f1d72c7850c095f2120a2564139158a32aa8f73d0c755f",
+      "classification": "restates-code",
+      "concept": "Copied RAW, vocabulary or original vertical scope",
+      "dispositionRef": "raw"
+    },
+    {
+      "sourceLines": [47, 49],
+      "sourceUtf8Span": [2025, 2217],
+      "sourceSha256": "3400ec35fe329160a8da5b79946fe1c340f7c3c3f9ec9d6c53a34b6e527878e5",
+      "classification": "restates-code",
+      "concept": "Copied RAW, vocabulary or original vertical scope",
+      "dispositionRef": "raw"
+    },
+    {
+      "sourceLines": [50, 51],
+      "sourceUtf8Span": [2217, 2359],
+      "sourceSha256": "4b2595c53da9b032d92d4708c5a5bacc1528ab57aa678902e7bdad67db164930",
+      "classification": "restates-code",
+      "concept": "Copied RAW, vocabulary or original vertical scope",
+      "dispositionRef": "raw"
+    },
+    {
+      "sourceLines": [52, 53],
+      "sourceUtf8Span": [2359, 2512],
+      "sourceSha256": "24475ea6df7993e2521854cf45c5a5c1af1aa3f0ef66d5018e35d97f07925a3c",
+      "classification": "restates-code",
+      "concept": "Copied RAW, vocabulary or original vertical scope",
+      "dispositionRef": "raw"
+    },
+    {
+      "sourceLines": [54, 55],
+      "sourceUtf8Span": [2512, 2655],
+      "sourceSha256": "9a1376de9b45ce08791485e87051559781abf133e57ad612bd1e05408e80689a",
+      "classification": "restates-code",
+      "concept": "Copied RAW, vocabulary or original vertical scope",
+      "dispositionRef": "raw"
+    },
+    {
+      "sourceLines": [57, 57],
+      "sourceUtf8Span": [2656, 2677],
+      "sourceSha256": "0a80483ae4e478791c66e8a01c02de061d1bcd0a63819319ee6b6a3a73b9f1d7",
+      "classification": "irreducible-judgment",
+      "concept": "Document framing, task status or section label",
+      "dispositionRef": "framing"
+    },
+    {
+      "sourceLines": [59, 59],
+      "sourceUtf8Span": [2678, 2751],
+      "sourceSha256": "11e3218abb866d68773790dd0436da1611d75535625f846ee66fbb8e1433e4e3",
+      "classification": "restates-code",
+      "concept": "QNT Semantic Core: copied native definitions or transition",
+      "dispositionRef": "native"
+    },
+    {
+      "sourceLines": [61, 61],
+      "sourceUtf8Span": [2752, 2805],
+      "sourceSha256": "a48cc5498dfd0b475b4d753a470e813d0960982a3ee9d05292c41470214826fb",
+      "classification": "restates-code",
+      "concept": "QNT Semantic Core: copied native definitions or transition",
+      "dispositionRef": "native"
+    },
+    {
+      "sourceLines": [62, 62],
+      "sourceUtf8Span": [2805, 2824],
+      "sourceSha256": "5973e4fa59ed73acd6b96d4ac4edef7d8b81a6029011371c6a6486dbe781af82",
+      "classification": "restates-code",
+      "concept": "QNT Semantic Core: copied native definitions or transition",
+      "dispositionRef": "native"
+    },
+    {
+      "sourceLines": [63, 63],
+      "sourceUtf8Span": [2824, 2841],
+      "sourceSha256": "737c5e417e5f48c219283a7aa7d71dbce70527f4ed9413c0255c5fbdd8a1f995",
+      "classification": "restates-code",
+      "concept": "QNT Semantic Core: copied native definitions or transition",
+      "dispositionRef": "native"
+    },
+    {
+      "sourceLines": [64, 64],
+      "sourceUtf8Span": [2841, 2857],
+      "sourceSha256": "c1be8c9a74bf552f4e93d7f0d0c8c4f28179c0bd3535fa46dcb4446fbdb73180",
+      "classification": "restates-code",
+      "concept": "QNT Semantic Core: copied native definitions or transition",
+      "dispositionRef": "native"
+    },
+    {
+      "sourceLines": [65, 65],
+      "sourceUtf8Span": [2857, 2876],
+      "sourceSha256": "6383f5f85bca8ded38dac5fb885dfba4b0f85f7989a5e6a1df34e7759ba6adf1",
+      "classification": "restates-code",
+      "concept": "QNT Semantic Core: copied native definitions or transition",
+      "dispositionRef": "native"
+    },
+    {
+      "sourceLines": [66, 66],
+      "sourceUtf8Span": [2876, 2892],
+      "sourceSha256": "a47b99b313b2e412ada1ec305cdb8a246c3880aad4ea6fd994a107a5620fa5c6",
+      "classification": "restates-code",
+      "concept": "QNT Semantic Core: copied native definitions or transition",
+      "dispositionRef": "native"
+    },
+    {
+      "sourceLines": [67, 67],
+      "sourceUtf8Span": [2892, 2938],
+      "sourceSha256": "990a159c0a7ec06e8081f22acaf350a952508a45d2b186cfafca0056c292dcdf",
+      "classification": "restates-code",
+      "concept": "QNT Semantic Core: copied native definitions or transition",
+      "dispositionRef": "native"
+    },
+    {
+      "sourceLines": [68, 68],
+      "sourceUtf8Span": [2938, 2967],
+      "sourceSha256": "47e444c22f05de5a199d38f444932eb01b9e239eb1d9d503c4acfa868a337f22",
+      "classification": "restates-code",
+      "concept": "QNT Semantic Core: copied native definitions or transition",
+      "dispositionRef": "native"
+    },
+    {
+      "sourceLines": [69, 69],
+      "sourceUtf8Span": [2967, 3010],
+      "sourceSha256": "8741c07ee20fc2c038dcc7b670e7315a77dab5210e50f072a37bc68c2b6317d0",
+      "classification": "restates-code",
+      "concept": "QNT Semantic Core: copied native definitions or transition",
+      "dispositionRef": "native"
+    },
+    {
+      "sourceLines": [71, 73],
+      "sourceUtf8Span": [3011, 3182],
+      "sourceSha256": "ff8ceee47327b965455a2ce4642ff4bfeb083c241c60d2c4268b777ffcf3599e",
+      "classification": "restates-code",
+      "concept": "QNT Semantic Core: copied native definitions or transition",
+      "dispositionRef": "native"
+    },
+    {
+      "sourceLines": [75, 75],
+      "sourceUtf8Span": [3183, 3211],
+      "sourceSha256": "02a73fd6bd0cd6ec8914c955d921a56bc599b81a43d084af515d838236f2303d",
+      "classification": "irreducible-judgment",
+      "concept": "Document framing, task status or section label",
+      "dispositionRef": "framing"
+    },
+    {
+      "sourceLines": [77, 79],
+      "sourceUtf8Span": [3212, 3391],
+      "sourceSha256": "ff159ee5cae98ceef6f0805f2a197cd35e5303ba9abe9aa5143a22918bcfcfda",
+      "classification": "irreducible-judgment",
+      "concept": "Unimplemented Rust record/newtype or API design sketch",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [81, 85],
+      "sourceUtf8Span": [3392, 3464],
+      "sourceSha256": "1e6ea337e2995f24622c69f48c8f920cfeb1cd2c5f1e655e6c3291b4c5d01cc3",
+      "classification": "irreducible-judgment",
+      "concept": "Unimplemented Rust record/newtype or API design sketch",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [87, 91],
+      "sourceUtf8Span": [3465, 3608],
+      "sourceSha256": "15fe0f3cc23565b293c0a594b8d6416d93e53b58565b050231600714a43a0045",
+      "classification": "irreducible-judgment",
+      "concept": "Unimplemented Rust record/newtype or API design sketch",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [93, 100],
+      "sourceUtf8Span": [3609, 3811],
+      "sourceSha256": "b1a6e17e0853c2367d6277a2b4e9085af6bc899419dcc78e9a4d0f6b44a7e1ce",
+      "classification": "irreducible-judgment",
+      "concept": "Unimplemented Rust record/newtype or API design sketch",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [102, 102],
+      "sourceUtf8Span": [3812, 3865],
+      "sourceSha256": "c35e5c1832b7935ba74ebbb1e3a6f9ae4e3895f7317de45a65944019d539a56e",
+      "classification": "irreducible-judgment",
+      "concept": "Unimplemented Rust record/newtype or API design sketch",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [104, 109],
+      "sourceUtf8Span": [3866, 4022],
+      "sourceSha256": "0b36599cfb63d442739c6d90578fad79ce5feba5a08a8840ecaea2132d0b2fdb",
+      "classification": "irreducible-judgment",
+      "concept": "Unimplemented Rust record/newtype or API design sketch",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [111, 111],
+      "sourceUtf8Span": [4023, 4048],
+      "sourceSha256": "eca78ce516d2b9a7682558cc942e20739d8f2a9c4c7084fb60d402dbec40c2a2",
+      "classification": "mechanically-enforceable",
+      "concept": "Conditional constructor admission; native legal-state predicates remain canonical",
+      "dispositionRef": "constructors"
+    },
+    {
+      "sourceLines": [113, 113],
+      "sourceUtf8Span": [4049, 4099],
+      "sourceSha256": "85cda4e11a70e47704bc0a627d42119a5b62ac2f57a43d1d9dcd79be84d0f14a",
+      "classification": "restates-code",
+      "concept": "Superseded strictly-positive maximum sketch",
+      "dispositionRef": "stale-maximum"
+    },
+    {
+      "sourceLines": [114, 115],
+      "sourceUtf8Span": [4099, 4205],
+      "sourceSha256": "898e6678e02041de4af5ac9c08b6551df4089fda1cf1463585c31de5ae27fc4a",
+      "classification": "mechanically-enforceable",
+      "concept": "Conditional constructor admission; native legal-state predicates remain canonical",
+      "dispositionRef": "constructors"
+    },
+    {
+      "sourceLines": [116, 116],
+      "sourceUtf8Span": [4205, 4270],
+      "sourceSha256": "f90f64fb57e38435dc93d19852f75f392d2ecb5735550893af7c09eb7699350c",
+      "classification": "mechanically-enforceable",
+      "concept": "Conditional constructor admission; native legal-state predicates remain canonical",
+      "dispositionRef": "constructors"
+    },
+    {
+      "sourceLines": [117, 119],
+      "sourceUtf8Span": [4270, 4471],
+      "sourceSha256": "82b09c2dc98886dd371aae2336e721b59959cf5363b50a220dc181ec27d278d4",
+      "classification": "mechanically-enforceable",
+      "concept": "Conditional constructor admission; native legal-state predicates remain canonical",
+      "dispositionRef": "constructors"
+    },
+    {
+      "sourceLines": [120, 122],
+      "sourceUtf8Span": [4471, 4637],
+      "sourceSha256": "241caf38f4b208944a3fd2fdc8298540c8ab73e1a87e73f0cdda025046ad10ca",
+      "classification": "mechanically-enforceable",
+      "concept": "Conditional constructor admission; native legal-state predicates remain canonical",
+      "dispositionRef": "constructors"
+    },
+    {
+      "sourceLines": [123, 124],
+      "sourceUtf8Span": [4637, 4770],
+      "sourceSha256": "9693e07cf5955fe37468ec0516be53b382e0f2e36c05cf4e90cb60ac0baf292f",
+      "classification": "mechanically-enforceable",
+      "concept": "Conditional constructor admission; native legal-state predicates remain canonical",
+      "dispositionRef": "constructors"
+    },
+    {
+      "sourceLines": [125, 129],
+      "sourceUtf8Span": [4770, 5111],
+      "sourceSha256": "39a7c6eb80e37a2393fcfcc4b798a73b74aec7e059681118ab50a84374f6c0cd",
+      "classification": "mechanically-enforceable",
+      "concept": "Conditional constructor admission; native legal-state predicates remain canonical",
+      "dispositionRef": "constructors"
+    },
+    {
+      "sourceLines": [131, 131],
+      "sourceUtf8Span": [5112, 5132],
+      "sourceSha256": "99b71dadd2606a1b6af26cf385731231beb10634c35a435452f27804eee909c0",
+      "classification": "irreducible-judgment",
+      "concept": "Document framing, task status or section label",
+      "dispositionRef": "framing"
+    },
+    {
+      "sourceLines": [133, 133],
+      "sourceUtf8Span": [5133, 5412],
+      "sourceSha256": "0cf760619e5ad85e9f69058c47660bcbfd9711616929552a6091a7a925c5f693",
+      "classification": "restates-code",
+      "concept": "Copied QNT-to-Rust function mapping or pure transition algorithm",
+      "dispositionRef": "native"
+    },
+    {
+      "sourceLines": [134, 134],
+      "sourceUtf8Span": [5412, 5691],
+      "sourceSha256": "d98436577b13463f0acae9df7b05cb31737d35d167ff02b424296ac6087d7c4e",
+      "classification": "restates-code",
+      "concept": "Copied QNT-to-Rust function mapping or pure transition algorithm",
+      "dispositionRef": "native"
+    },
+    {
+      "sourceLines": [135, 135],
+      "sourceUtf8Span": [5691, 5970],
+      "sourceSha256": "9ba7a0bcab93486a38a3bbee8b73e097039057c2c4a7b25a78ff9cfc43f1bbcd",
+      "classification": "restates-code",
+      "concept": "Copied QNT-to-Rust function mapping or pure transition algorithm",
+      "dispositionRef": "native"
+    },
+    {
+      "sourceLines": [136, 136],
+      "sourceUtf8Span": [5970, 6249],
+      "sourceSha256": "a4ad9ac5e12e3314af3504bab0e7686dcfd2146ea57dedb9fc3ad2219b8ac354",
+      "classification": "restates-code",
+      "concept": "Copied QNT-to-Rust function mapping or pure transition algorithm",
+      "dispositionRef": "native"
+    },
+    {
+      "sourceLines": [137, 137],
+      "sourceUtf8Span": [6249, 6528],
+      "sourceSha256": "f68e58aa0e43c261a30e3692e5fc00608d93579138ec55ffa27dcc847d447092",
+      "classification": "restates-code",
+      "concept": "Copied QNT-to-Rust function mapping or pure transition algorithm",
+      "dispositionRef": "native"
+    },
+    {
+      "sourceLines": [138, 138],
+      "sourceUtf8Span": [6528, 6807],
+      "sourceSha256": "f424464f8782356cdbb95e42a10f6782f95a4e6521b84c67a0c5bd5755d0cdb0",
+      "classification": "restates-code",
+      "concept": "Copied QNT-to-Rust function mapping or pure transition algorithm",
+      "dispositionRef": "native"
+    },
+    {
+      "sourceLines": [139, 139],
+      "sourceUtf8Span": [6807, 7086],
+      "sourceSha256": "d1d49a4ec7ee765d2a8c048221a99f3e0e1ed9d7b4f3432a5d9cd15831209804",
+      "classification": "restates-code",
+      "concept": "Copied QNT-to-Rust function mapping or pure transition algorithm",
+      "dispositionRef": "native"
+    },
+    {
+      "sourceLines": [140, 140],
+      "sourceUtf8Span": [7086, 7365],
+      "sourceSha256": "4eb8f0e85ce20ae411157195787e030d110bed266735ce9505bf8e65b7f9d8f1",
+      "classification": "restates-code",
+      "concept": "Copied QNT-to-Rust function mapping or pure transition algorithm",
+      "dispositionRef": "native"
+    },
+    {
+      "sourceLines": [142, 142],
+      "sourceUtf8Span": [7366, 7405],
+      "sourceSha256": "f9812c9678a3cd95489bafbe9eb4bff0e172e3b74ac14915214e90a48b80064e",
+      "classification": "restates-code",
+      "concept": "Copied QNT-to-Rust function mapping or pure transition algorithm",
+      "dispositionRef": "native"
+    },
+    {
+      "sourceLines": [144, 149],
+      "sourceUtf8Span": [7406, 7592],
+      "sourceSha256": "040b9d49c8949474162109eb42fc7c7c8685690c3edd95e356094e2e11227dc0",
+      "classification": "restates-code",
+      "concept": "Copied QNT-to-Rust function mapping or pure transition algorithm",
+      "dispositionRef": "native"
+    },
+    {
+      "sourceLines": [151, 157],
+      "sourceUtf8Span": [7593, 7803],
+      "sourceSha256": "b4fd3d663b24d8678de7395af774ac698347cacfa249cf73778f4fd337469a51",
+      "classification": "restates-code",
+      "concept": "Copied QNT-to-Rust function mapping or pure transition algorithm",
+      "dispositionRef": "native"
+    },
+    {
+      "sourceLines": [159, 188],
+      "sourceUtf8Span": [7804, 9017],
+      "sourceSha256": "7b71c5e58cc2e6d526682341c130fe77427e056bcd883f0e718fef7fc8d8c779",
+      "classification": "restates-code",
+      "concept": "Copied QNT-to-Rust function mapping or pure transition algorithm",
+      "dispositionRef": "native"
+    },
+    {
+      "sourceLines": [190, 206],
+      "sourceUtf8Span": [9018, 9562],
+      "sourceSha256": "044a4ca58be3806eb481a30ea2cb8e7d615ec6cd2f550119464a2feaa60fa652",
+      "classification": "restates-code",
+      "concept": "Copied QNT-to-Rust function mapping or pure transition algorithm",
+      "dispositionRef": "native"
+    },
+    {
+      "sourceLines": [208, 210],
+      "sourceUtf8Span": [9563, 9762],
+      "sourceSha256": "d17e7d8ba2703e50a0ddd47ceb6461fc3b92db6a1048f05fd7cb1f469914b409",
+      "classification": "restates-code",
+      "concept": "Copied QNT-to-Rust function mapping or pure transition algorithm",
+      "dispositionRef": "native"
+    },
+    {
+      "sourceLines": [212, 212],
+      "sourceUtf8Span": [9763, 9782],
+      "sourceSha256": "30cb631be758ff06038e9960e8f53b9489028d00750e437549c685e64d95e519",
+      "classification": "irreducible-judgment",
+      "concept": "Document framing, task status or section label",
+      "dispositionRef": "framing"
+    },
+    {
+      "sourceLines": [214, 216],
+      "sourceUtf8Span": [9783, 9979],
+      "sourceSha256": "763217546a763b5cae438afc3d2b1185de60015f958440ae47f1871c2a20ae51",
+      "classification": "restates-code",
+      "concept": "Generator construct inventory and documentary scope",
+      "dispositionRef": "subset"
+    },
+    {
+      "sourceLines": [217, 218],
+      "sourceUtf8Span": [9979, 10113],
+      "sourceSha256": "ce266d6479197513ed13f01044cbd1c5c483027b576af4167e54687726322abd",
+      "classification": "restates-code",
+      "concept": "Generator construct inventory and documentary scope",
+      "dispositionRef": "subset"
+    },
+    {
+      "sourceLines": [219, 219],
+      "sourceUtf8Span": [10113, 10191],
+      "sourceSha256": "46063a2bac8392bbd486eb65f48ccb5a95e27556407d242c6f949bc768d11718",
+      "classification": "restates-code",
+      "concept": "Generator construct inventory and documentary scope",
+      "dispositionRef": "subset"
+    },
+    {
+      "sourceLines": [220, 221],
+      "sourceUtf8Span": [10191, 10325],
+      "sourceSha256": "f1ec46888546d15abf0b427bf91053af2777e0885fbbf131190cd8592e625acb",
+      "classification": "restates-code",
+      "concept": "Generator construct inventory and documentary scope",
+      "dispositionRef": "subset"
+    }
+  ],
+  "dispositions": {
+    "constructors": {
+      "owners": [
+        "packages/shared-algebras/proofs/rule-core/hit-point-damage.qnt",
+        "packages/shared-algebras/proofs/rule-core/hit-point-recovery.qnt",
+        "packages/shared-algebras/proofs/rule-core/zero-hit-point-lifecycle.qnt",
+        "packages/character-sheet-runtime/src/hit-points.ts",
+        "packages/character-sheet-runtime/src/sheet-types.ts"
+      ],
+      "disposition": "Native QNT legal-state predicates and typed sheet constructors own actual admission. Remove the copied conditional Rust-constructor directions; no generated Rust constructors exist or are newly qualified. The old unconditionally positive maximum sentence is separately superseded, not promoted into an invalid check."
+    },
+    "framing": {
+      "disposition": "Delete documentary status, manual-review chronology and section framing under the two unchanged frozen C decisions. No individual-document causal efficacy claim."
+    },
+    "native": {
+      "owners": [
+        "packages/shared-algebras/proofs/rule-core/hit-point-damage.qnt",
+        "packages/shared-algebras/proofs/rule-core/hit-point-recovery.qnt",
+        "packages/shared-algebras/proofs/rule-core/zero-hit-point-lifecycle.qnt",
+        "packages/character-sheet-runtime/src/hit-points.ts",
+        "packages/character-sheet-runtime/src/sheet-types.ts"
+      ],
+      "disposition": "Delete copied pure definitions, type listings, algorithm translations and state descriptions. Native QNT predicates/transitions and canonical sheet union/getters are the executable owners. Hypothetical Rust method spelling and storage layout are not current APIs."
+    },
+    "proposal": {
+      "owners": [
+        "plans/rules-kernel-coverage/kernel-ir-boundaries.jsonl",
+        "docs/adr/0001-forest-of-qnt-slices.md"
+      ],
+      "disposition": "Remove explicitly hypothetical Rust wrapper/newtype/signature choices. These documents disclaimed generated Rust source, an ABI and runtime delivery. Independent state-IR ownership and target calibration contracts remain at canonical owners; deletion neither implements nor cancels a Rust target."
+    },
+    "raw": {
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md",
+        ".references/srd-5.2.1/rules-glossary.md",
+        "UBIQUITOUS_LANGUAGE.md"
+      ],
+      "disposition": "Delete copied RAW summaries and domain glossary lists; local corpus remains authority. No new rule interpretation or duplicate rulebook."
+    },
+    "replay": {
+      "owners": [
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "packages/battle-runtime/src/rule-core-hit-point-damage.mbt.test.ts",
+        "packages/character-sheet-runtime/src/hp-rest-hit-dice.mbt.test.ts"
+      ],
+      "disposition": "Delete the duplicate deterministic-replay narrative. Existing canonical obligation rows retain exact finite case rationale, QNT spec/step and actual runtime witnesses. Closed fixture replay is not random sequencing/interleaving coverage. No fresh MBT result or generated-language readiness credit."
+    },
+    "stale-maximum": {
+      "owners": [
+        "packages/shared-algebras/proofs/rule-core/hit-point-damage.qnt",
+        "packages/shared-algebras/proofs/rule-core/hit-point-recovery-examples.qnt"
+      ],
+      "disposition": "Delete superseded unconditional positive-maximum sketch. Current legalVitals admits maximum0 for a dead creature and the native example checks that case. No fresh Quint execution claimed, and no rule/type rejecting that already legal state is introduced."
+    },
+    "subset": {
+      "owners": [
+        "plans/rules-kernel-coverage/generator-readiness.jsonl",
+        "scripts/rules-kernel-coverage-check.cjs"
+      ],
+      "disposition": "Canonical semanticCore/proofOnly/subset/blockedBy/status and all existing validators remain. Remove only optional dryRun path metadata and duplicate historical documentary claims, regenerate existing artifacts. Subset cleanliness is not whole generator or language-target delivery."
+    }
+  },
+  "qualification": {
+    "readScope": "Entire original/current byte-identical body read; canonical QNT predicates/transitions, native sheet HP union/constructor/getters/healing, state IR row and optional dryRun validation inspected.",
+    "limits": [
+      "No generated Rust source, compiler result, ABI or language-runtime delivery.",
+      "No fresh QNT proof or MBT run; existing scoped parity witnesses retain their canonical obligations.",
+      "Exactly two frozen ABC cohorts unchanged and both select C; no per-document causal efficacy claim.",
+      "Native positive-healing dead rejection is distinct from the zero-input identity return.",
+      "No new local compiler/full milestone result. Mandatory CI and stable combined task qualification remain required."
+    ],
+    "checks": [
+      {
+        "log": "dnd-rust-dry-run-existing-sheet-tests.log",
+        "sha256": "b492d10ebea63469e3af0590add2b2ddc22c2ed89d175cb0a3821875cf8a4424",
+        "result": "43 existing rest/healing tests PASS before native change."
+      },
+      {
+        "log": "dnd-rust-recovery-capped-healing-controlled-before.log",
+        "sha256": "23e6054634615e746d4bad3212e2884203f1eda26747c0d53aa7594565aa9b5b",
+        "result": "Actual old-code maximum1 marker regression FAILS; maximum2 actual-gain control PASSES; overflow rejection assertion passes."
+      },
+      {
+        "log": "dnd-rust-recovery-capped-healing-after.log",
+        "sha256": "b4d21e557538c2a4ea325f11a33c33daa19508a96a064e7df85c4bfa3303bd74",
+        "result": "82 tests PASS in lifecycle, rests and healing benefit modules after native correction."
+      },
+      {
+        "log": "dnd-rust-recovery-resource-caller-tests.log",
+        "sha256": "4ed23cefa5ce0eda2cba03f165787eecc7b858b5e043d6e7938ffadfcb833324",
+        "result": "31 resource-caller module tests PASS; current healing caller inspected and retains separate resource spending."
+      }
+    ],
+    "excludedProbe": "Initial capped-healing-before.log used the wrong existing test-helper signature; excluded from bug proof. Controlled-before uses the correct helper and validates both fixture maxima.",
+    "review": "Read-only advice Astra87 identified the no-regained-HP counterexample and unconditional-positive-maximum stale sketch; scoped repair reviewed without remaining blocker. No additional experiment or implementation delegation.",
+    "registryCheck": {
+      "command": "pnpm rules-kernel-coverage:check --write",
+      "result": "PASS; existing self-test and219obligations; no checker/schema weakened. Regenerated matrix removes only documentary dryRun fields and matching historical rationale tails.",
+      "logSha256": "72a25bcf221b222975b864e3b20b62bc3988b0c3916f4beafda531c704f58d72"
+    },
+    "registryInputComparison": "Parsed all old/current rows: semanticCore, proofOnly, subset, blockedBy, status, evidence, owner/witness paths and step actions unchanged. Only optional dryRun fields and historical dry-run rationale tails removed.",
+    "sourceHashes": {
+      "packages/character-sheet-runtime/src/hit-points.ts": "0d5fdfac8c6e139f078f8536f869e45d57d7cf6b0ab17d76c55e75024690fb5b",
+      "packages/character-sheet-runtime/src/sheet-lifecycle.test.ts": "464cfabc69e8522e812e25d823805ebb3d6db024fc3150e70d24831ff26a7bde"
+    }
+  }
+}

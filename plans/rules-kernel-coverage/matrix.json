@@ -4168,7 +4168,7 @@
       "kind": "state-transition",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "DRP-T13 keeps positive Hit Point damage as a deterministic replay. The four explicitly named fixture cases cover Temporary Hit Points absorbing first, a monster dying at 0 Hit Points, a player character falling Unconscious at 0 Hit Points, and a player character dying from massive damage. The QNT driver computes the expected projections for those four cases from applyResolvedDamageToPositiveHitPoints in the hit-point-damage semantic core, while the TS witness compares production applyBattleHitPointDamage and hpDamageProjection output to those QNT-owned q fields. qReplayIndex only orders the closed case table once per case; random branch interleavings are not the risk at this shared positive-HP damage boundary, and the manual Rust dry-run remains documentation-only generator-readiness evidence with no committed Rust source or ABI.",
+          "deterministicReplayRationale": "DRP-T13 keeps positive Hit Point damage as a deterministic replay. The four explicitly named fixture cases cover Temporary Hit Points absorbing first, a monster dying at 0 Hit Points, a player character falling Unconscious at 0 Hit Points, and a player character dying from massive damage. The QNT driver computes the expected projections for those four cases from applyResolvedDamageToPositiveHitPoints in the hit-point-damage semantic core, while the TS witness compares production applyBattleHitPointDamage and hpDamageProjection output to those QNT-owned q fields. qReplayIndex only orders the closed case table once per case; random branch interleavings are not the risk at this shared positive-HP damage boundary.",
           "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/rule-core-hit-point-damage.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/rule-core-hit-point-damage.mbt.qnt",
@@ -4196,7 +4196,7 @@
       "kind": "state-transition",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "DRP-T14 keeps Character Sheet HP/rest/Hit Dice as a deterministic replay, not a generative sheet-runtime MBT. The closed fixture covers the named gate and benefit cases: Short Rest and Long Rest start HP gates, 16-hour Long Rest calendar wait rejection, Short Rest and Long Rest duration-proof rejections at the benefit boundary, one-die and two-die sequential Short Rest Hit Point Dice spends, interrupted Short Rest no-benefit, Long Rest HP/Hit Point Dice/max-HP-reduction reset, interrupted Long Rest before/after the one-hour Short Rest benefit threshold, Long Rest physical-exertion threshold rejection, and interruption-at-required-duration rejection. The fixture projects positive Hit Point healing through hit-point-recovery and ordinary Long Rest duration and interruption extension through long-rest-timing. Short Rest timing, Hit Point Dice spending, and Stable calendar recovery remain distinct rule facts and runtime owners. The manual Rust dry-run remains documentation-only generator-readiness evidence for the pure healing projection, with no generated Rust source, ABI, or parallel sheet recovery state. Random branch interleavings are not the risk at this sheet boundary.",
+          "deterministicReplayRationale": "DRP-T14 keeps Character Sheet HP/rest/Hit Dice as a deterministic replay, not a generative sheet-runtime MBT. The closed fixture covers the named gate and benefit cases: Short Rest and Long Rest start HP gates, 16-hour Long Rest calendar wait rejection, Short Rest and Long Rest duration-proof rejections at the benefit boundary, one-die and two-die sequential Short Rest Hit Point Dice spends, interrupted Short Rest no-benefit, Long Rest HP/Hit Point Dice/max-HP-reduction reset, interrupted Long Rest before/after the one-hour Short Rest benefit threshold, Long Rest physical-exertion threshold rejection, and interruption-at-required-duration rejection. The fixture projects positive Hit Point healing through hit-point-recovery and ordinary Long Rest duration and interruption extension through long-rest-timing. Short Rest timing, Hit Point Dice spending, and Stable calendar recovery remain distinct rule facts and runtime owners. Random branch interleavings are not the risk at this sheet boundary.",
           "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/character-sheet-runtime/src/hp-rest-hit-dice.mbt.test.ts",
           "qntSpecPath": "packages/character-sheet-runtime/character-sheet-hp-rest-hit-dice.mbt.qnt",
@@ -19452,7 +19452,6 @@
   "generatorReadiness": [
     {
       "blockedBy": [],
-      "dryRun": "plans/rules-kernel-coverage/HIT_POINT_DAMAGE_RUST_DRY_RUN.md",
       "generatorSubset": [
         "variant",
         "record",
@@ -22189,7 +22188,6 @@
     },
     {
       "blockedBy": [],
-      "dryRun": "plans/rules-kernel-coverage/HIT_POINT_RECOVERY_RUST_DRY_RUN.md",
       "generatorSubset": [
         "import",
         "variant",

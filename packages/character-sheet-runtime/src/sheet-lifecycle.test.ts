@@ -143,6 +143,73 @@ describe("Character Sheet runtime / sheet lifecycle and stored parsing", () => {
     ).toBe(sheet);
   });
 
+  test.each([1, 2] as const)(
+    "capped healing clears Knocked Out only when HP increases below maximum %s",
+    (effectiveMaximum) => {
+      const base = requireSuccess(
+        rebuildCharacterSheetFixture({
+          characterId: characterSheetId("character:synthetic-capped-healing"),
+          build,
+          currentHp: Hp(1),
+          tempHp: Hp(3),
+          unitLibrary,
+        }),
+      );
+      const normalMaximum = requireSuccess(
+        characterSheetNormalHitPointMaximum({ sheet: base, unitLibrary }),
+      );
+      const sheet = requireSuccess(
+        rebuildCharacterSheetFixture({
+          characterId: base.characterId,
+          build,
+          currentHp: Hp(1),
+          positiveHpUnconscious: { tag: "knockedOut" },
+          tempHp: Hp(3),
+          hitPointMaximumReduction: Hp(normalMaximum - effectiveMaximum),
+          unitLibrary,
+        }),
+      );
+      expect(sheet.hitPoints).toEqual({ tag: "knockedOut", tempHp: Hp(3) });
+      expect(characterSheetHitPointMaximum(sheet)).toBe(effectiveMaximum);
+      if (effectiveMaximum === 1) {
+        const rejected = recoverCharacterSheetHitPoints({
+          sheet,
+          unitLibrary,
+          healing: Hp(1),
+          overflow: {
+            tag: "rejectAboveMaximum",
+            message: "Synthetic healing exceeds the maximum.",
+          },
+          deadCharacterMessage: "Synthetic healing cannot revive.",
+        });
+        expect(rejected).toEqual(
+          Result.fail({
+            tag: "characterSheetIssue",
+            message: "Synthetic healing exceeds the maximum.",
+          }),
+        );
+      }
+      const healed = requireSuccess(
+        recoverCharacterSheetHitPoints({
+          sheet,
+          unitLibrary,
+          healing: Hp(1),
+          overflow: { tag: "capAtMaximum" },
+          deadCharacterMessage: "Synthetic healing cannot revive.",
+        }),
+      );
+      if (effectiveMaximum === 1) {
+        expect(healed).toBe(sheet);
+      } else {
+        expect(healed.hitPoints).toEqual({
+          tag: "positive",
+          currentHp: Hp(2),
+          tempHp: Hp(3),
+        });
+      }
+    },
+  );
+
   test("retains nondefault stored sheet state", () => {
     const saved = saveCharacter("character:synthetic-retained-state");
     const parsed = requireSuccess(

@@ -1896,6 +1896,28 @@
       "ordinaryGate": "Existing battle-runtime package test module; no extra stage, dependency, execution frequency or timeout.",
       "disposition": "Use the existing owned retry-envelope projection for the generic invalid fallback. Full source retained pending broader acceptance reconciliation.",
       "parentResidual": "All-option replay equivalence, every legitimate metadata combination, and accepted/declined Opportunity Attack followed by End Turn remain open."
+    },
+    {
+      "id": "capped-healing-zero-gain-preserves-knockout",
+      "classification": "mechanically-enforceable",
+      "requirement": "Healing capped to current HP must preserve Knocked Out; cleanup occurs only after actual regained HP, with overflow rejection kept first.",
+      "sources": [
+        {
+          "path": "plans/rules-kernel-coverage/HIT_POINT_RECOVERY_RUST_DRY_RUN.md",
+          "clause": "Runtime Projection Boundary, Generator Notes and review outcome: one actual regained-HP fact governs cleanup; canonical sheet owns state."
+        }
+      ],
+      "scope": "Real canonical Knocked Out sheets at1HP with effective maximum1/2 and Temporary HP3. Maximum1 capped positive healing returns the original sheet; maximum2 heals to positive2; maximum1 rejectAboveMaximum remains a typed failure.",
+      "mechanism": [
+        "packages/character-sheet-runtime/src/hit-points.ts:recoverCharacterSheetHitPoints",
+        "packages/character-sheet-runtime/src/sheet-lifecycle.test.ts:capped healing clears Knocked Out only when HP increases"
+      ],
+      "negativeControls": [
+        "rust-recovery-dry-run-retirement.json:corrected actual old-code max1 case fails while max2 control passes; initial wrong test-helper probe excluded"
+      ],
+      "ordinaryGate": "Existing sheet-lifecycle module in ordinary character-sheet-runtime tests; no new stage, dependencies, frequency or timeout.",
+      "disposition": "Compute capped branded HP once after overflow guard; same HP preserves original canonical sheet; remove copied Rust proposal after exact source reconciliation.",
+      "parentResidual": "No generated Rust wrapper, ABI, independent target calibration or full healing/rest lifecycle parity established."
     }
   ],
   "stillRequired": [

@@ -305,10 +305,12 @@ export function recoverCharacterSheetHitPoints<
     return characterSheetIssue(input.overflow.message);
   }
   /* v8 ignore stop -- @preserve */
+  const nextHp = Hp(
+    Math.min(Number(hitPointMaximum.success), Number(recoveredHp)),
+  );
+  if (nextHp === currentHp) return Result.succeed(input.sheet);
   const hitPoints = characterSheetHitPoints({
-    currentHp: Hp(
-      Math.min(Number(hitPointMaximum.success), Number(recoveredHp)),
-    ),
+    currentHp: nextHp,
     tempHp: characterSheetTempHp(input.sheet),
   });
   /* v8 ignore start -- @preserve -- The recovery calculation above produces a nonnegative canonical HP state. */
