@@ -17,6 +17,7 @@ original = json.loads((root / 'corpus-progress.json').read_text())['files']
 supplement = json.loads((root / 'source-format-supplement.json').read_text())['files']
 expected = {f['path']: f['bytes'] for f in original + supplement}
 records = list(ledger.rows())
+assert (root / "TRACEABILITY.md").read_text() == ledger.traceability(), "Stale obligation index: regenerate from current registry"
 assert (root / "RESULTS.md").read_text() == ledger.summary(), "Stale audit summary: regenerate from current source/obligation/scorecard owners"
 inventory = [r for r in records if r['record_kind'] == 'file-inventory']
 assert collections.Counter(r['source_path'] for r in inventory) == collections.Counter(expected.keys())

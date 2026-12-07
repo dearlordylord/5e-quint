@@ -19,5 +19,13 @@
     "pnpm check:instruction-audit:self-test",
     "pnpm exec eslint scripts/instruction-audit/migration-ledger.test.mjs",
     "pnpm check:markdown-links"
-  ]
+  ],
+  "traceabilityIndex": {
+    "beforeBytes": 90991,
+    "afterBytes": 35910,
+    "mechanism": "Same renderer --traceability projects all64 registry entries into rule/requirement/source/executable-owner rows. Real existing owner files are linked; full negative controls, gate, scope and parent residuals stay in the registry and receipts.",
+    "regression": "Old report fails AssertionError: Stale obligation index: regenerate from current registry.",
+    "redLogSha256": "a081e05bdbf832cfb2487c32fa6cbdda0ff4fb5fe89294ac73e51b88e23d985f",
+    "history": "Immutable f98b8f1a6 traceability retains earlier chronological notes. No qualifications or frozen evidence are regraded."
+  }
 }
