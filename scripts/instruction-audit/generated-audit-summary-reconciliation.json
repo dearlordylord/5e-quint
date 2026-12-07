@@ -1,0 +1,23 @@
+{
+  "sourceCommit": "f98b8f1a600013534c479cc639a599b5edc61777",
+  "path": "scripts/instruction-audit/RESULTS.md",
+  "problem": "Current-looking summary had stale165complete/75pending and sixty obligations; append-only updates contradicted its top-level report.",
+  "beforeBytes": 78746,
+  "afterBytes": 3709,
+  "beforeSha256": "e76a1c8ac126ab3f56705899f3bf2f57024c7322d8306bf08ce85c69c37c4dd6",
+  "mechanism": "Existing migration renderer --summary derives source counts from actual file statuses, obligation count from registry, disposition/inventory counts from actual rows and all scores/selection from both frozen scorecards. Existing migration test requires exact report equality.",
+  "red": "Old chronological report fails with AssertionError: Stale audit summary: regenerate from current source/obligation/scorecard owners",
+  "redLogSha256": "5b8591de0381c32525c8ea3a4f2444eddc74bb1728f2d00df0389773878885d5",
+  "history": "Immutable previous Git report retains chronological claims, qualifications, local RAW quotations and links. Current generated report links that object and current evidence owners.",
+  "limits": [
+    "No change to frozen cohorts, probes, scorecards, source-completion statuses or semantic implementation claims.",
+    "Generated narrative still carries concise human-authored scope and method qualifications; source equality does not prove those judgments.",
+    "No new CI stage or dependency; existing audit self-test is extended."
+  ],
+  "commands": [
+    "node --test scripts/instruction-audit/migration-ledger.test.mjs",
+    "pnpm check:instruction-audit:self-test",
+    "pnpm exec eslint scripts/instruction-audit/migration-ledger.test.mjs",
+    "pnpm check:markdown-links"
+  ]
+}
