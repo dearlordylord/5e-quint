@@ -380,3 +380,36 @@ ten passing cases. These are diagnostic observations, not a controlled benchmark
 cache warmth and shared-host load were not controlled, there are no paired
 medians/ranges or profiler attribution, and no stable speedup or whole-CI impact
 is established. No benchmark stage or additional recurring check was added.
+
+## Recent diagnostic cost and decisions
+
+These observations account for bounded investigations, not before/after speed
+measurements or total audit expenditure. Recorded process and test durations
+have different boundaries and must not be summed into a CI critical path.
+
+| Investigation                                 |                                                Recorded duration | Result and subsequent action                                                                                                                         |
+| --------------------------------------------- | ---------------------------------------------------------------: | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Production damage-call mutation               | 73.664 s rejected mutation; 93.400 s restored production command | Existing parity comparison detects bypassing the actual production reducer. Reuse this receipt for the same unchanged driver; no new permanent test. |
+| Intrinsic damage assertion: primitive probes  |                              4.926 s baseline; 5.370 s candidate | Three valid inputs preserve results; three out-of-domain inputs now assert. This alone does not qualify composed callers.                            |
+| Intrinsic damage assertion: composed caller   |                              8.163 s baseline; 7.271 s candidate | Existing zero-HP feature caller returns a rejection before the change and asserts after it. Reject the change and restore original source.           |
+| Intrinsic damage assertion: focused induction |                                          74.68 s Vitest duration | Passes under its guarded input domain, but does not establish caller equivalence. The cheaper composed counterexample is decisive.                   |
+
+The [production-call receipt](production-damage-driver-qualification.json) and
+[rejected assertion receipt](damage-precondition-rejected-candidate.json) retain
+scope, commands and limitations. The assertion study also ran 24 existing
+examples and encountered a Java-version failure; complete wall/CPU timing for
+those operations was not retained. Consequently this table is a partial cost
+account, not a total. No full milestone was run for either investigation.
+
+The induction run did not resolve the relevant caller-contract risk. Inspecting
+and executing the composed caller first would have rejected the candidate
+without that proof run. Subsequent work reuses the rejected candidate evidence
+rather than revisiting the assertion or repeating unaffected proofs.
+
+The Character Sheet/Battle documentation batch removes a stale whole-Build
+preservation statement after inspecting existing equipment settlement and its
+save/restore assertions. Only the existing migration-ledger test ran after the
+prose correction (1.934 s observed Node duration); runtime tests and QNT proofs
+were not repeated. Changes remain grouped for publication rather than launching
+CI for each sentence. Whole-candidate timing and integration qualification
+remain outstanding.

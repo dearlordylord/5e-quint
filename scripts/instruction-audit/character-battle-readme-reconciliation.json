@@ -279,8 +279,8 @@
           "classification": "mechanically-enforceable",
           "concept": "Runtime encounter state such as combatant ids, initiative, turns, reactions,",
           "owners": ["packages/character-battle-runtime/src/index.ts"],
-          "disposition": "Retained pending broader boundary, capacity and semantic-admission qualification.",
-          "limit": "Only the three named existing negative settlement cases were freshly executed. Function/branch ownership review is not proof of every summarized behavior."
+          "disposition": "Retain encounter-state exclusion pending broad qualification. Delete the stale claim that settlement preserves Build and writes only sheet play state: settleHeldItemFromBattle validates and updates build.equipment. No new enforcement credit.",
+          "limit": "Existing source inspection: src/index.ts settleHeldItemFromBattle calls validateRetainedCharacterEquipment before rebuilding sheet.build.equipment; src/index.test.ts lines 631-651 assert changed inventory/loadout and save/restore equality. These tests were not rerun for this prose-only correction. This does not close the encounter-state exclusion parent."
         },
         {
           "sourceLines": [85, 86],
@@ -338,7 +338,7 @@
       ]
     }
   ],
-  "currentBytes": 1622,
+  "currentBytes": 1525,
   "qualification": {
     "existingTests": {
       "passed": 3,
@@ -413,7 +413,8 @@
       ],
       "scope": "Direct statically spelled package, relative re-export and TypeScript import-type references in production Battle runtime. Existing .test/.spec exemptions, computed module names and semantic/transitive coupling are outside this proof. No new check or dependency edge added."
     },
-    "astra73": "Split stale recreation/parse claims from current slot-source replacement. Removed stale claims receive no enforcement credit."
+    "astra73": "Split stale recreation/parse claims from current slot-source replacement. Removed stale claims receive no enforcement credit.",
+    "staleBuildPreservation": "The original lines 80-83 combine an open encounter-state exclusion with obsolete whole-Build preservation. Existing equipment settlement mutates validated build.equipment; remove only the obsolete conjunct, with no new check or semantic implementation."
   },
   "remaining": "Universal capacity derivation, no parallel application projections and QNT/TS semantic admission remain retained/open. Removing API prose does not close these parents. Source status stays pending and the two frozen experiments are unchanged."
 }

@@ -19,9 +19,7 @@ projections before any sheet state is written.
 [Source-free construction exports](src/source-free-construction.ts)
 
 Runtime encounter state such as combatant ids, initiative, turns, reactions,
-active effects, and battle-local resources is not written to `CharacterBuild`;
-settlement preserves the durable build output and writes only Character Sheet
-play-state fields.
+active effects, and battle-local resources is not written to `CharacterBuild`.
 
 MCP and app code should call this package instead of owning parallel
 Character Sheet/battle projection logic.
