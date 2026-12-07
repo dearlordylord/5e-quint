@@ -1,0 +1,101 @@
+{
+  "revision": "60bae765e669111184f78cdadcdc8986db70b55c",
+  "status": "All15watched checks terminal pass; connector independently confirms all three head workflows completed success.",
+  "checks": {
+    "List coverage shards": {
+      "status": "pass",
+      "duration": "20s",
+      "url": "https://github.com/dearlordylord/5e-quint/actions/runs/47794446953/job/146544561467"
+    },
+    "QNT proof lane (battle-runtime-0)": {
+      "status": "pass",
+      "duration": "35m13s",
+      "url": "https://github.com/dearlordylord/5e-quint/actions/runs/47794447143/job/146544562966"
+    },
+    "QNT proof lane (battle-runtime-1)": {
+      "status": "pass",
+      "duration": "21m7s",
+      "url": "https://github.com/dearlordylord/5e-quint/actions/runs/47794447143/job/146544562956"
+    },
+    "QNT proof lane (battle-runtime-2)": {
+      "status": "pass",
+      "duration": "22m36s",
+      "url": "https://github.com/dearlordylord/5e-quint/actions/runs/47794447143/job/146544563153"
+    },
+    "QNT proof lane (battle-runtime-3)": {
+      "status": "pass",
+      "duration": "18m8s",
+      "url": "https://github.com/dearlordylord/5e-quint/actions/runs/47794447143/job/146544563047"
+    },
+    "QNT proof lane (character-creation-slice)": {
+      "status": "pass",
+      "duration": "41s",
+      "url": "https://github.com/dearlordylord/5e-quint/actions/runs/47794447143/job/146544562536"
+    },
+    "QNT proof lane (shared-algebras)": {
+      "status": "pass",
+      "duration": "16m29s",
+      "url": "https://github.com/dearlordylord/5e-quint/actions/runs/47794447143/job/146544563058"
+    },
+    "Raw Swarm deterministic lane": {
+      "status": "pass",
+      "duration": "25m1s",
+      "url": "https://github.com/dearlordylord/5e-quint/actions/runs/47794447221/job/146544562896"
+    },
+    "Resource-bounded workspace quality": {
+      "status": "pass",
+      "duration": "17m54s",
+      "url": "https://github.com/dearlordylord/5e-quint/actions/runs/47794446953/job/146544561923"
+    },
+    "Typecheck": {
+      "status": "pass",
+      "duration": "16m29s",
+      "url": "https://github.com/dearlordylord/5e-quint/actions/runs/47794446953/job/146544561788"
+    },
+    "Coverage (mcp-and-opaque-oracle)": {
+      "status": "pass",
+      "duration": "14m12s",
+      "url": "https://github.com/dearlordylord/5e-quint/actions/runs/47794446953/job/146544766441"
+    },
+    "Coverage (runtimes-and-libraries)": {
+      "status": "pass",
+      "duration": "12m5s",
+      "url": "https://github.com/dearlordylord/5e-quint/actions/runs/47794446953/job/146544766444"
+    },
+    "Coverage (surface)": {
+      "status": "pass",
+      "duration": "12m18s",
+      "url": "https://github.com/dearlordylord/5e-quint/actions/runs/47794446953/job/146544766476"
+    },
+    "Workspace quality gate": {
+      "status": "pass",
+      "duration": "3s",
+      "url": "https://github.com/dearlordylord/5e-quint/actions/runs/47794446953/job/146554787121"
+    },
+    "Bounded QNT proof lane": {
+      "status": "pass",
+      "duration": "4s",
+      "url": "https://github.com/dearlordylord/5e-quint/actions/runs/47794447143/job/146564748297"
+    }
+  },
+  "workflows": [
+    {
+      "id": 47794446953,
+      "name": "Quality",
+      "conclusion": "success"
+    },
+    {
+      "id": 47794447221,
+      "name": "Raw Swarm deterministic",
+      "conclusion": "success"
+    },
+    {
+      "id": 47794447143,
+      "name": "QNT proofs",
+      "conclusion": "success"
+    }
+  ],
+  "watchLogSha256": "2c933646dabcfbc20bcce29b928f1109149d12d470137fa4e21f5d566be807ce",
+  "method": "Awaited original gh pr checks watcher native41456 to terminal exit0, no restart; GitHub connector fetch_commit_workflow_runs queried exact head SHA and pull_request event.",
+  "limit": "Published60bae qualification only. Later commits require their own affected/integration qualification; hosted durations are not causal performance comparisons."
+}
