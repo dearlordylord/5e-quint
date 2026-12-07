@@ -1,0 +1,411 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "path": "packages/opaque-oracle/README.md",
+  "bytes": 9016,
+  "sha256": "918e875f2abb2ecef196503dc3d77e36bddbdbe5de2f1ea10d2091484de8df72",
+  "status": "Source-pass complete; implementation walkthroughs deleted in favor of actual schemas, code and existing acceptance owners.",
+  "claims": [
+    {
+      "sourceLines": [1, 3],
+      "sourceUtf8Span": [0, 35],
+      "sourceSha256": "dc1ffbc629f276a1581c5e0a01898f779a57cfd08a3be0b256b6eb9a66c91de6",
+      "classification": "irreducible-judgment",
+      "concept": "Package caption and purpose heading",
+      "owners": [],
+      "disposition": "Keep concise package identity; remove redundant section heading."
+    },
+    {
+      "sourceLines": [5, 9],
+      "sourceUtf8Span": [36, 393],
+      "sourceSha256": "11b02c84d1ddfe1789652918313f4733d4f44970d06037fd2b4d5a2560d5136b",
+      "classification": "irreducible-judgment",
+      "concept": "Cleanroom behavioral calibration role and source-free consumption",
+      "owners": ["docs/cleanroom/CONTEXT.md#opaque-oracle"],
+      "disposition": "Replace duplicate domain-role prose with canonical Cleanroom role link. No new role or instruction efficacy claim."
+    },
+    {
+      "sourceLines": [11, 15],
+      "sourceUtf8Span": [394, 740],
+      "sourceSha256": "4b34f51a5eca271bfd3d59ce6d555686c0535218f7ca9defd516d8fccc5dea7c",
+      "classification": "irreducible-judgment",
+      "concept": "Motivation: composed-workflow drift",
+      "owners": ["docs/cleanroom/CONTEXT.md#opaque-oracle"],
+      "disposition": "Delete duplicated motivation; canonical Cleanroom context retains role rationale. No claim that conformance is complete."
+    },
+    {
+      "sourceLines": [17, 22],
+      "sourceUtf8Span": [741, 1152],
+      "sourceSha256": "2c5816838df338380d5502e4ac146b66bd122b4b161681f1216ceebcf015a6b4",
+      "classification": "irreducible-judgment",
+      "concept": "Oracle discrepancy is evidence rather than rules authority",
+      "owners": ["docs/cleanroom/CONTEXT.md#oracle-discrepancy"],
+      "disposition": "Replace duplicate interpretation guidance with canonical owning context links. Rule interpretation remains external to Oracle output; no new judgment automated."
+    },
+    {
+      "sourceLines": [24, 27],
+      "sourceUtf8Span": [1153, 1447],
+      "sourceSha256": "cb3f940484112790b66ee8c7734abc5f0735cff4535f0d65ebd1907932480ef7",
+      "classification": "restates-code",
+      "concept": "Call-local contract, mechanical outcomes and selected authored identity",
+      "owners": [
+        "packages/opaque-oracle/src/oracle-case-trace-schema.ts",
+        "packages/opaque-oracle/src/oracle-document.ts",
+        "packages/opaque-oracle/src/oracle-evaluation.ts"
+      ],
+      "disposition": "Delete implementation/type restatement; linked executable/schema remains the owner. No universal semantic guarantee is inferred from finite tests."
+    },
+    {
+      "sourceLines": [28, 30],
+      "sourceUtf8Span": [1447, 1677],
+      "sourceSha256": "d20445f02ca25ec22851fee0a7656f81f0f6d4d4d10f116952cd923a31888a19",
+      "classification": "restates-code",
+      "concept": "Creation-to-battle workflow branch inventory",
+      "owners": [
+        "packages/opaque-oracle/src/oracle-case-trace.ts",
+        "packages/opaque-oracle/src/oracle-evaluation.ts"
+      ],
+      "disposition": "Delete implementation/type restatement; linked executable/schema remains the owner. No universal semantic guarantee is inferred from finite tests."
+    },
+    {
+      "sourceLines": [32, 35],
+      "sourceUtf8Span": [1678, 1886],
+      "sourceSha256": "685575a8d578375bf58060650989b064f5ad2a0e2ff2f12388366612ed11a167",
+      "classification": "restates-code",
+      "concept": "Ordered nonempty creation-fill batches",
+      "owners": [
+        "packages/opaque-oracle/src/oracle-case-trace-schema.ts",
+        "packages/opaque-oracle/src/oracle-document.ts"
+      ],
+      "disposition": "Delete implementation/type restatement; linked executable/schema remains the owner. No universal semantic guarantee is inferred from finite tests."
+    },
+    {
+      "sourceLines": [36, 37],
+      "sourceUtf8Span": [1886, 1983],
+      "sourceSha256": "6f99894c95ec0aba76e53a35db442d2cd635b57caa8b3b58fed230611e9a8bcd",
+      "classification": "restates-code",
+      "concept": "Fresh sheet alternatives and distinct known forms",
+      "owners": [
+        "packages/opaque-oracle/src/oracle-case-trace-schema.ts",
+        "packages/opaque-oracle/src/oracle-document.ts"
+      ],
+      "disposition": "Delete implementation/type restatement; linked executable/schema remains the owner. No universal semantic guarantee is inferred from finite tests."
+    },
+    {
+      "sourceLines": [38, 40],
+      "sourceUtf8Span": [1983, 2204],
+      "sourceSha256": "9e1757a1cc9a2c3d4aba06aa9171e8d84cf462242ee915030e7e41e2506bbf7c",
+      "classification": "restates-code",
+      "concept": "Roster variants, order and empty-roster rejection",
+      "owners": [
+        "packages/opaque-oracle/src/oracle-case-trace-schema.ts",
+        "packages/character-battle-runtime/src/battle-roster-composition.ts"
+      ],
+      "disposition": "Delete implementation/type restatement; linked executable/schema remains the owner. No universal semantic guarantee is inferred from finite tests."
+    },
+    {
+      "sourceLines": [41, 42],
+      "sourceUtf8Span": [2204, 2323],
+      "sourceSha256": "c1e2b84bd9bec52fed2448bd2f0857627386249f585abcd95b99dc77524ccf89",
+      "classification": "restates-code",
+      "concept": "Ordinary-subject or interrupt-decision attempt alternatives",
+      "owners": ["packages/opaque-oracle/src/oracle-case-trace-schema.ts"],
+      "disposition": "Delete implementation/type restatement; linked executable/schema remains the owner. No universal semantic guarantee is inferred from finite tests."
+    },
+    {
+      "sourceLines": [44, 47],
+      "sourceUtf8Span": [2324, 2634],
+      "sourceSha256": "fbb1cce9aac9bf0ef15a8550e947feac2bad4854f3d31d79624ebf8195a335f8",
+      "classification": "restates-code",
+      "concept": "Deterministic call-local identity, revision threading and projection",
+      "owners": [
+        "packages/opaque-oracle/src/oracle-evaluation.ts:evaluateOracleCase"
+      ],
+      "disposition": "Delete implementation/type restatement; linked executable/schema remains the owner. No universal semantic guarantee is inferred from finite tests."
+    },
+    {
+      "sourceLines": [47, 51],
+      "sourceUtf8Span": [2556, 2906],
+      "sourceSha256": "2206c96aa962fb9969ab544d79786c3648cbe33e902a67908776fb688502add3",
+      "classification": "restates-code",
+      "concept": "Excluded internal/presentation fields and authored selection identity exception",
+      "owners": [
+        "packages/opaque-oracle/src/oracle-case-trace-schema.ts",
+        "packages/opaque-oracle/src/oracle-evaluation.ts"
+      ],
+      "disposition": "Delete implementation/type restatement; linked executable/schema remains the owner. No universal semantic guarantee is inferred from finite tests."
+    },
+    {
+      "sourceLines": [53, 58],
+      "sourceUtf8Span": [2907, 3396],
+      "sourceSha256": "908862729d2c881bf16a06f4783a90926c906dc2d569fdaea1476900ba6e4e37",
+      "classification": "restates-code",
+      "concept": "Checkpoint initiative stack and exclusive nonempty mechanical frontiers",
+      "owners": [
+        "packages/opaque-oracle/src/oracle-case-trace-schema.ts",
+        "packages/opaque-oracle/src/oracle-document.ts"
+      ],
+      "disposition": "Delete implementation/type restatement; linked executable/schema remains the owner. No universal semantic guarantee is inferred from finite tests."
+    },
+    {
+      "sourceLines": [59, 62],
+      "sourceUtf8Span": [3396, 3701],
+      "sourceSha256": "941fe41ee1ce0df3fb20515ef6d4c90a6fc7953e1ed106bcf2aa451c46f09ae9",
+      "classification": "restates-code",
+      "concept": "Battle settlement/rejection/retry continuation alternatives",
+      "owners": [
+        "packages/opaque-oracle/src/oracle-evaluation.ts:appendBattleAttempts",
+        "packages/opaque-oracle/src/oracle-case-trace.ts"
+      ],
+      "disposition": "Delete implementation/type restatement; linked executable/schema remains the owner. No universal semantic guarantee is inferred from finite tests."
+    },
+    {
+      "sourceLines": [62, 64],
+      "sourceUtf8Span": [3629, 3852],
+      "sourceSha256": "9e286c6bbf0a32a9dbfa38078069e3d3dd51054b8427b94ad587b8ca249efd5c",
+      "classification": "restates-code",
+      "concept": "Exhausted/surplus inputs and malformed owner defects",
+      "owners": ["packages/opaque-oracle/src/oracle-evaluation.ts"],
+      "disposition": "Delete implementation/type restatement; linked executable/schema remains the owner. No universal semantic guarantee is inferred from finite tests."
+    },
+    {
+      "sourceLines": [64, 68],
+      "sourceUtf8Span": [3780, 4139],
+      "sourceSha256": "e3df658262b5c2f28d3e60fbadcb7a28eb28913505e90555dececc5c0d0f890f",
+      "classification": "restates-code",
+      "concept": "Strict raw JSON scan, structural Document decode and semantic admission order",
+      "owners": [
+        "packages/opaque-oracle/src/oracle-decode.ts",
+        "packages/opaque-oracle/src/oracle-document.ts"
+      ],
+      "disposition": "Delete implementation/type restatement; linked executable/schema remains the owner. No universal semantic guarantee is inferred from finite tests."
+    },
+    {
+      "sourceLines": [68, 73],
+      "sourceUtf8Span": [4064, 4461],
+      "sourceSha256": "e0221f6a8461060a98d95160242cb838cf96a2558faf4ecb387e66967fae588f",
+      "classification": "restates-code",
+      "concept": "Publication schemas versus runtime correlations and absent transport state",
+      "owners": [
+        "packages/opaque-oracle/src/oracle-publication.ts",
+        "packages/opaque-oracle/scripts/oracle-publication-validation.ts",
+        "packages/opaque-oracle/src/oracle-case-trace-schema.ts"
+      ],
+      "disposition": "Delete implementation/type restatement; linked executable/schema remains the owner. No universal semantic guarantee is inferred from finite tests."
+    },
+    {
+      "sourceLines": [75, 78],
+      "sourceUtf8Span": [4462, 4731],
+      "sourceSha256": "93260a57f829165c0f31a04eee683ede332570391d40490c2af119617a6e179d",
+      "classification": "restates-code",
+      "concept": "Production discovery/resolution/mechanical-frontier projection",
+      "owners": ["packages/opaque-oracle/src/oracle-evaluation.ts"],
+      "disposition": "Delete implementation/type restatement; linked executable/schema remains the owner. No universal semantic guarantee is inferred from finite tests."
+    },
+    {
+      "sourceLines": [78, 82],
+      "sourceUtf8Span": [4659, 5026],
+      "sourceSha256": "0f91e25b79f01afa512f9861afdf6a6432d6704d3f7126077ff954acc42c5073",
+      "classification": "restates-code",
+      "concept": "Origin-correlated entry diagnostics and call-local session ownership",
+      "owners": [
+        "packages/opaque-oracle/src/oracle-evaluation.ts",
+        "packages/character-battle-runtime/src/battle-roster-composition.ts"
+      ],
+      "disposition": "Delete implementation/type restatement; linked executable/schema remains the owner. No universal semantic guarantee is inferred from finite tests."
+    },
+    {
+      "sourceLines": [84, 91],
+      "sourceUtf8Span": [5027, 5514],
+      "sourceSha256": "bca02871a09f2809bbdb61cfb18ea0c184fbbba4cd0d1167bc391eea08c0cf84",
+      "classification": "restates-code",
+      "concept": "Three generated Draft2020-12 publication artifacts and sync validation",
+      "owners": [
+        "packages/opaque-oracle/src/oracle-publication.ts",
+        "packages/opaque-oracle/scripts/check-schema-sync.ts",
+        "packages/opaque-oracle/scripts/oracle-publication-validation.ts"
+      ],
+      "disposition": "Delete implementation/type restatement; linked executable/schema remains the owner. No universal semantic guarantee is inferred from finite tests."
+    },
+    {
+      "sourceLines": [93, 97],
+      "sourceUtf8Span": [5515, 5865],
+      "sourceSha256": "39d63a4cad13e3b2dd0957476711b0bd5d15d8ae0c3b00e9c480be3de22036e9",
+      "classification": "restates-code",
+      "concept": "Raw duplicate detection and semantic correlation outside structural JSONSchema",
+      "owners": [
+        "packages/opaque-oracle/src/oracle-decode.ts",
+        "packages/opaque-oracle/src/oracle-document.ts"
+      ],
+      "disposition": "Delete implementation/type restatement; linked executable/schema remains the owner. No universal semantic guarantee is inferred from finite tests."
+    },
+    {
+      "sourceLines": [99, 100],
+      "sourceUtf8Span": [5866, 5985],
+      "sourceSha256": "74f150ecf58f4f4ccbf467421a10f89715662f1e0b4baade33d163a18705fbc2",
+      "classification": "irreducible-judgment",
+      "concept": "Package architecture ownership pointer",
+      "owners": [
+        "docs/cleanroom/CONTEXT.md#opaque-oracle",
+        "scripts/instruction-audit/opaque-oracle-architecture-reconciliation.json"
+      ],
+      "disposition": "Replace already-retired architecture pointer with canonical role/schema/authoring links. Earlier architecture source disposition remains unchanged."
+    },
+    {
+      "sourceLines": [102, 110],
+      "sourceUtf8Span": [5986, 6229],
+      "sourceSha256": "78a25e401b8a053d2acd254e3b22d30c4dff61bfacb597f9837fa61f564b8988",
+      "classification": "restates-code",
+      "concept": "One source-free root, immutable composition and build/check scripts",
+      "owners": [
+        "packages/opaque-oracle/package.json",
+        "packages/opaque-oracle/scripts/build-distribution.ts",
+        "packages/opaque-oracle/scripts/check-distribution.ts"
+      ],
+      "disposition": "Delete implementation/type restatement; linked executable/schema remains the owner. No universal semantic guarantee is inferred from finite tests."
+    },
+    {
+      "sourceLines": [112, 117],
+      "sourceUtf8Span": [6230, 6641],
+      "sourceSha256": "64767b18223bdc6348b6dda0e16315a744c6ca2cb56e2719ad0c083b77f356fb",
+      "classification": "restates-code",
+      "concept": "Packaged assets, framed identity and verified startup projection",
+      "owners": [
+        "packages/opaque-oracle/src/oracle-distribution.ts",
+        "packages/opaque-oracle/src/oracle-startup-catalog.ts"
+      ],
+      "disposition": "Delete implementation/type restatement; linked executable/schema remains the owner. No universal semantic guarantee is inferred from finite tests."
+    },
+    {
+      "sourceLines": [119, 123],
+      "sourceUtf8Span": [6642, 6766],
+      "sourceSha256": "8f64137b37ff4f310a5fd8d375bfabfcc0cc7ac55b8f7a7061cc179fefc982c9",
+      "classification": "restates-code",
+      "concept": "Executable identity/stream/serve command grammar",
+      "owners": [
+        "packages/opaque-oracle/src/oracle-bootstrap.ts",
+        "packages/opaque-oracle/src/oracle-main.ts"
+      ],
+      "disposition": "Delete implementation/type restatement; linked executable/schema remains the owner. No universal semantic guarantee is inferred from finite tests."
+    },
+    {
+      "sourceLines": [125, 129],
+      "sourceUtf8Span": [6767, 7146],
+      "sourceSha256": "086be2823a7a480c647327cfe925255e3eb90688c7e56f4ded9bc71140fdef68",
+      "classification": "restates-code",
+      "concept": "Identity response, UTF8/LF stream framing and decode/defect behavior",
+      "owners": [
+        "packages/opaque-oracle/src/oracle-stream.ts",
+        "packages/opaque-oracle/src/oracle-process-contract.ts"
+      ],
+      "disposition": "Delete implementation/type restatement; linked executable/schema remains the owner. No universal semantic guarantee is inferred from finite tests."
+    },
+    {
+      "sourceLines": [130, 134],
+      "sourceUtf8Span": [7146, 7532],
+      "sourceSha256": "a96a844370424eacfe7bf5ab2fbddcb777a32d0d7d9a8aeffa002fc06e19feec",
+      "classification": "restates-code",
+      "concept": "Numeric loopback/readiness endpoints and atomic response statuses",
+      "owners": [
+        "packages/opaque-oracle/src/oracle-http.ts",
+        "packages/opaque-oracle/src/oracle-process-contract.ts"
+      ],
+      "disposition": "Delete implementation/type restatement; linked executable/schema remains the owner. No universal semantic guarantee is inferred from finite tests."
+    },
+    {
+      "sourceLines": [135, 136],
+      "sourceUtf8Span": [7532, 7674],
+      "sourceSha256": "c64bb348c572be0a6d2d24a12ec7a538e46bb1542d14fa923167a0910ebbc15b",
+      "classification": "restates-code",
+      "concept": "Signal shutdown, bounded request bodies and call-local request state",
+      "owners": [
+        "packages/opaque-oracle/src/oracle-http.ts",
+        "packages/opaque-oracle/src/oracle-http-internal.ts"
+      ],
+      "disposition": "Delete implementation/type restatement; linked executable/schema remains the owner. No universal semantic guarantee is inferred from finite tests."
+    },
+    {
+      "sourceLines": [137, 140],
+      "sourceUtf8Span": [7674, 7969],
+      "sourceSha256": "5d98ffaf74320dceb0119134ba55e0c1c09a57a2009deca1fabe50f3d5c4e362",
+      "classification": "restates-code",
+      "concept": "Relocatable offline assets and test-only defect injection boundary",
+      "owners": [
+        "packages/opaque-oracle/src/oracle-distribution.ts",
+        "packages/opaque-oracle/src/oracle-distribution.test.ts",
+        "packages/opaque-oracle/src/oracle-http.test.ts"
+      ],
+      "disposition": "Delete implementation/type restatement; linked executable/schema remains the owner. No universal semantic guarantee is inferred from finite tests."
+    },
+    {
+      "sourceLines": [142, 150],
+      "sourceUtf8Span": [7970, 8199],
+      "sourceSha256": "777219467fa9abccd9214f3138889576f21d31c9e0ee9f6df9818513959e3f1b",
+      "classification": "restates-code",
+      "concept": "Corpus CLI commands",
+      "owners": [
+        "packages/opaque-oracle/package.json",
+        "packages/opaque-oracle/scripts/oracle-evaluation-cli.ts"
+      ],
+      "disposition": "Delete implementation/type restatement; linked executable/schema remains the owner. No universal semantic guarantee is inferred from finite tests."
+    },
+    {
+      "sourceLines": [152, 159],
+      "sourceUtf8Span": [8200, 8702],
+      "sourceSha256": "31115b5666b3683031d6b1e0adc24ec2f6dc212b9e3c514fb17a5a0e8c61624a",
+      "classification": "restates-code",
+      "concept": "Read-only corpus generation/check, schema validation, semantic admission and canonical-byte comparison",
+      "owners": [
+        "packages/opaque-oracle/scripts/oracle-evaluation-cli.ts",
+        "packages/opaque-oracle/src/oracle-corpus.ts"
+      ],
+      "disposition": "Delete implementation/type restatement; linked executable/schema remains the owner. No universal semantic guarantee is inferred from finite tests."
+    },
+    {
+      "sourceLines": [161, 165],
+      "sourceUtf8Span": [8703, 9016],
+      "sourceSha256": "f8ddb45607a354324bb3340de066647e9eb4b8cd22f50aad158ba7c88b06596b",
+      "classification": "restates-code",
+      "concept": "Validated same-directory temporary write, rename, cleanup and override options",
+      "owners": ["packages/opaque-oracle/scripts/oracle-evaluation-cli.ts"],
+      "disposition": "Delete implementation/type restatement; linked executable/schema remains the owner. No universal semantic guarantee is inferred from finite tests."
+    }
+  ],
+  "qualification": {
+    "method": "Full source dispositions and direct code/test-owner inspection; exact Git diff proves package, listed transitive workspace owners, dependency lock and existing Quality plan/workflow unchanged from previously terminal-green8ee61b7de.",
+    "reusedRevision": "8ee61b7de",
+    "reusedExistingStages": [
+      "opaque-oracle-schema-sync",
+      "opaque-oracle-corpus",
+      "opaque-oracle-distribution"
+    ],
+    "sourceInputComparison": [
+      "packages/opaque-oracle",
+      "packages/shared",
+      "packages/surface",
+      "packages/battle-runtime",
+      "packages/character-creation-runtime",
+      "packages/character-sheet-runtime",
+      "packages/character-battle-runtime",
+      "pnpm-lock.yaml",
+      "package.json",
+      "scripts/quality-milestone-plan.cjs",
+      ".github/workflows/quality.yml"
+    ],
+    "newExecution": "No expensive Oracle package tests/builds/distribution repeated for this prose-only deletion. Existing audit self-test validates ledger accounting separately.",
+    "finiteControls": [
+      "oracle-document.test.ts malformed/duplicate/correlation cases",
+      "oracle-process-contract.test.ts response/readiness variants",
+      "oracle-stream.test.ts framing controls",
+      "oracle-http.test.ts bounded requests/defect/signal controls",
+      "oracle-distribution.test.ts packaged stream/HTTP parity",
+      "scripts/oracle-evaluation-cli.test.ts publication/corpus/write failures"
+    ]
+  },
+  "limits": [
+    "Existing finite tests/structural schemas do not prove complete game-rule implementation or universal conformance.",
+    "Exact source identity supports reuse of named prior CI stages; it is not final-head task-wide qualification or universal transitive input fingerprint.",
+    "No new package code, type, schema, authored data, new gate or API changes.",
+    "Canonical Cleanroom role and existing independent acceptance contracts remain owned by their existing sources.",
+    "Remaining concise navigation is not a promoted agent instruction; no individual-document efficacy claim or new cohort."
+  ]
+}
