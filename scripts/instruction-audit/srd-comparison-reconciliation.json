@@ -1,0 +1,158 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "status": "historical-comparison-retired-no-new-measurement",
+  "files": [
+    {
+      "path": "docs/research/srd-5.2.1-downfallx-comparison.md",
+      "bytes": 4997,
+      "sha256": "0327a419abac3fe3e0a07fda51d2d4248ee9391316de1875d623c8424ebb1322",
+      "lineCount": 65,
+      "claims": [
+        {
+          "sourceLines": [3, 9],
+          "sourceUtf8Span": [56, 537],
+          "sourceSha256": "7813487000d5dda6b8248d818fd46c804ec3e7aeba2669b995d72388931ab357",
+          "classification": "irreducible-judgment",
+          "concept": "Historical qualification, PDF oracle, working and retired corpus ownership",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [13, 20],
+          "sourceUtf8Span": [568, 1177],
+          "sourceSha256": "e648b91ee8ee31729a79012dc4f8e1bb06c05475bacf252e8148cd8c068bca21",
+          "classification": "irreducible-judgment",
+          "concept": "Historical normalization, multiset and coverage methodology; denominator",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [22, 24],
+          "sourceUtf8Span": [1178, 1925],
+          "sourceSha256": "0c7ead4c3484608df64ceeb221d91a1b0296c5254ecc2a05a4439b346020adc2",
+          "classification": "irreducible-judgment",
+          "concept": "Historical reviewed RAW publication and measured scores",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [25, 25],
+          "sourceUtf8Span": [1925, 2174],
+          "sourceSha256": "a9eb9cbb1f6019bd7ab5a8ce58743be90b8d4ab3421bde95b058bad3523d07da",
+          "classification": "irreducible-judgment",
+          "concept": "Pinned upstream publication and measured scores",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [26, 26],
+          "sourceUtf8Span": [2174, 2423],
+          "sourceSha256": "822bc49aa6c7ec1f84b6a616fdeeeaf6dbd1848e7aaac5f997d49ee62393ba18",
+          "classification": "irreducible-judgment",
+          "concept": "Pinned corrected publication and measured scores",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [27, 27],
+          "sourceUtf8Span": [2423, 2672],
+          "sourceSha256": "1d2f00d4bdf5b773a84235f76177fbfc5953c0174bd79bf70e94fedaaf4dbdf9",
+          "classification": "irreducible-judgment",
+          "concept": "Retired candidate publication and measured scores",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [29, 32],
+          "sourceUtf8Span": [2673, 2981],
+          "sourceSha256": "5c018e936a8a9856eabd9bc07a4ca94a45b1cf60fd3e7ee5c8a6fbf99f764da0",
+          "classification": "irreducible-judgment",
+          "concept": "Historical extraction metric improvement and comparative interpretation",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [33, 36],
+          "sourceUtf8Span": [2981, 3205],
+          "sourceSha256": "552c1b5b578f32473a9990ad7542512aaddbb946c3c4b44383ae379871c5f454",
+          "classification": "irreducible-judgment",
+          "concept": "Limits of global n-gram evidence and separate defect review",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [40, 44],
+          "sourceUtf8Span": [3255, 3591],
+          "sourceSha256": "9ed4486f11a89330cc8aa38cafc493f0f23d57235036305931e8940f44860b50",
+          "classification": "irreducible-judgment",
+          "concept": "Observed column reading order on two PDF pages",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [45, 46],
+          "sourceUtf8Span": [3591, 3742],
+          "sourceSha256": "4092fb3a9ef71ac1d1795a43f05e17ff8fecf6eb18733ef365866e03dc534b5f",
+          "classification": "irreducible-judgment",
+          "concept": "Observed physical page spanning two sections; retired mapping lesson",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [47, 50],
+          "sourceUtf8Span": [3742, 4016],
+          "sourceSha256": "5770c82e03ff3106ead1ea89baad962b0a28accc652c84cb9ec710f0fcbf4e92",
+          "classification": "irreducible-judgment",
+          "concept": "Historical OCR correction and limited 28-page sample",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [51, 55],
+          "sourceUtf8Span": [4016, 4331],
+          "sourceSha256": "d81f41c751bb06ecc93a23377241754a81374084e1eedbf35166604a410848d0",
+          "classification": "irreducible-judgment",
+          "concept": "Retired candidate structural parity and failed anchor substitution",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [56, 61],
+          "sourceUtf8Span": [4331, 4769],
+          "sourceSha256": "d550026bd480d8618319a77dce31ba967fc6665880faed88cc4072e007dab02d",
+          "classification": "irreducible-judgment",
+          "concept": "Historical local passage/table comparisons and candidate tradeoff",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [63, 65],
+          "sourceUtf8Span": [4770, 4997],
+          "sourceSha256": "6a063ee0697b54515a9c93b1babea7a1c6615f744018d3e9f9c9378bc855d841",
+          "classification": "irreducible-judgment",
+          "concept": "Non-exhaustive methodological scope",
+          "dispositionRef": "history"
+        }
+      ]
+    }
+  ],
+  "dispositions": {
+    "history": {
+      "proseDisposition": "Retire historical extraction narrative under both frozen minimal-C bundle decisions. Immutable source remains the original evidence; no individual-file causal effect inferred.",
+      "qualification": "No new PDF extraction, visual audit, metric reproduction, source migration, RAW change or current conversion-completeness claim. Retired-generator proposals do not create new implementation obligations. Existing RAW authority and acceptance gates remain unchanged."
+    }
+  },
+  "empirical": {
+    "exposure": [
+      {
+        "source": "docs/research/srd-5.2.1-downfallx-comparison.md",
+        "cohort": "ablation-v2/task-1-exposure.csv",
+        "replicates": 3,
+        "directReads": 0,
+        "bodyWitnesses": 0,
+        "rootInjected": false
+      },
+      {
+        "source": "docs/research/srd-5.2.1-downfallx-comparison.md",
+        "cohort": "ablation-consumer/task-2-exposure.csv",
+        "replicates": 3,
+        "directReads": 0,
+        "bodyWitnesses": 0,
+        "rootInjected": false
+      }
+    ]
+  },
+  "review": {
+    "domain": "No Surface, Unit, runtime, narration, or rules changes.",
+    "acceptance": "Sibling defect index remains in checkout, including DX-006/DX-007 recorded unresolved presentation defects. Its findings are neither cancelled nor freshly requalified.",
+    "links": "Both sibling incoming links point to immutable original report.",
+    "cost": "No dependency, CI stage, test frequency or source corpus change."
+  }
+}

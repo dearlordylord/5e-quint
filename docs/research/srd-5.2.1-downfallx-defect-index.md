@@ -6,7 +6,7 @@ The oracle is the checked-in [official SRD 5.2.1 PDF](../../.references/SRD_CC_v
 page numbers below are **physical PDF pages**. “Corrected locally” means the
 present [working RAW corpus](../../.references/srd-5.2.1/) has a repair; it does
 not mean upstream changed. For overall corpus-quality measurements, see the
-[four-way comparison](srd-5.2.1-downfallx-comparison.md).
+[four-way comparison](https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/docs/research/srd-5.2.1-downfallx-comparison.md).
 
 | ID     | Kind and impact                                                                                                                                                                                                                                  | Pinned upstream evidence                                                                                                                                                                                                                                                       | PDF oracle                                                                                                                                                                                                                                                                          | Local correction                                                                                                                    | Status                                         |
 | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
@@ -30,5 +30,5 @@ not mean upstream changed. For overall corpus-quality measurements, see the
 
 These IDs concern only the pinned upstream snapshot. Defects in this project's
 older local Markdown (for example, Pony or Giant Octopus) and in the separate
-[retired PDF-generated candidate](srd-5.2.1-downfallx-comparison.md) are not
+[retired PDF-generated candidate](https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/docs/research/srd-5.2.1-downfallx-comparison.md) are not
 Downfallx findings and are deliberately excluded here.
