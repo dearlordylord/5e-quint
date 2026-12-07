@@ -53,6 +53,7 @@ import {
   statBlockCreatureInit,
   targetFill,
   testCharacterD20Statistics,
+  transactionHoleForTest,
   triggeredUseDecisionFill,
   unitLibrary,
   wizardId,
@@ -327,6 +328,83 @@ describe("battle runtime: Reaction windows at a step of a hit's order", () => {
       Number(state.combatants.get(goblinId)?.hp),
     );
     expect(resolved.state.interruptStack).toEqual([]);
+  });
+
+  test("a host answers the damage roll after Topple's window with only its new answer, and the attack ends", () => {
+    const session = turnSessionWithReadiedRay({
+      initiative: 20,
+      characterUnitRefs: masteryToppleUnitRefs(),
+      weaponMasteries: quarterstaffWeaponMasterySelections(),
+      attack: testQuarterstaffAttack(),
+    });
+    const { state } = session;
+    const subject = fighterAttackSubject(state, "Quarterstaff");
+    const targetHole = attackInitialTargetHole(state, subject);
+    const rollHole = attackRollHoleAfterTarget(state, targetHole, subject);
+    const rolled = [
+      targetFill(targetHole, goblinId),
+      attackRollFill(rollHole, { total: 15, naturalD20: 10 }),
+    ];
+    const ordered = withSimultaneousEffectOrder(
+      resolveBattleSubject({ state, subject, fills: rolled }),
+      rolled,
+    );
+    const useTopple = triggeredUseDecisionFill(
+      requireHole(
+        resolveBattleSubject({ state, subject, fills: ordered }),
+        "triggeredUseDecision",
+      ),
+      "use",
+    );
+    const save = requireHole(
+      resolveBattleSubject({ state, subject, fills: [...ordered, useTopple] }),
+      "savingThrowOutcome",
+    );
+    const window = settleBattleRuntimeTransaction({
+      session,
+      transaction: null,
+      operation: {
+        kind: "ordinarySubject",
+        subject,
+        fills: [...ordered, useTopple, goblinSave(save, false)],
+      },
+    });
+    if (window.tag !== "needsHoles")
+      throw new Error(`Expected the saveFailed window, got ${window.tag}.`);
+    const declined = settleBattleRuntimeTransaction({
+      session: window.resolution.session,
+      transaction: window.transaction,
+      operation: {
+        kind: "interruptDecision",
+        fill: interruptDecisionFill(
+          battleFrontierInterruptDecisionForState(
+            window.resolution.session.state,
+          )!.decisionHole,
+          { kind: "decline", responderId: wizardId },
+        ),
+      },
+    });
+    if (declined.tag !== "needsHoles")
+      throw new Error(`Expected the damage roll, got ${declined.tag}.`);
+    // The host sends only the roll: the order and Topple's decision it sent
+    // before the window are the transaction's, and are not taken twice.
+    const settled = settleBattleRuntimeTransaction({
+      session: declined.resolution.session,
+      transaction: declined.transaction,
+      operation: {
+        kind: "ordinarySubject",
+        subject,
+        fills: [
+          damageRollFill(transactionHoleForTest(declined, "rolledDice"), 1),
+        ],
+      },
+    });
+
+    expect(settled.tag).toBe("settled");
+    if (settled.tag !== "settled")
+      throw new Error(`Expected the attack to end, got ${settled.tag}.`);
+    expect(goblinHasCondition(settled.session.state, "prone")).toBe(true);
+    expect(goblinHpOf(settled.session.state)).toBeLessThan(goblinHpOf(state));
   });
 
   test("two uses before the damage: each failed save opens its window, the second on the replay after the first", () => {

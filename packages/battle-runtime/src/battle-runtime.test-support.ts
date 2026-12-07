@@ -19,6 +19,10 @@ import type { WeaponMasteryPropertySupportProfile } from "./unit-feature-executi
 import type { SpeedModifierFeature } from "./active-effect/speed-modifier.ts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
+import type {
+  BattlePendingTransaction,
+  BattleRuntimeTransactionResult,
+} from "./battle-runtime-transaction.ts";
 
 import {
   battleStateWithAllocatedEffectForTest,
@@ -2338,6 +2342,36 @@ export function findHole<Kind extends BattleHole["kind"]>(
     throw new Error(`Expected ${kind} hole.`);
   }
   return hole;
+}
+
+/** The question of `kind` a host transaction asks. */
+export function transactionHoleForTest<Kind extends BattleHole["kind"]>(
+  result: BattleRuntimeTransactionResult,
+  kind: Kind,
+): Extract<BattleHole, { readonly kind: Kind }> {
+  if (
+    result.tag !== "needsHoles" ||
+    result.resolution.envelope.frontier.kind !== "holes"
+  ) {
+    throw new Error(`Expected the transaction to ask ${kind}.`);
+  }
+  return findHole(result.resolution.envelope.frontier.holes, kind);
+}
+
+/** The session and transaction a host's next answer to `result` goes to. */
+export function transactionNextAnswerForTest(
+  result: BattleRuntimeTransactionResult,
+): {
+  readonly session: BattleRuntimeSession;
+  readonly transaction: BattlePendingTransaction;
+} {
+  if (result.tag !== "needsHoles") {
+    throw new Error(`Expected a question, got ${result.tag}.`);
+  }
+  return {
+    session: result.resolution.session,
+    transaction: result.transaction,
+  };
 }
 
 function isSpellProcedureSelectorForTest(

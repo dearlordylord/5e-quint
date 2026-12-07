@@ -1139,9 +1139,41 @@ describe("SRDINV31 deterministic True Strike and Divine Smite admission", () => 
         responderId: spellTargetId,
       }),
     });
+    // The damage roll waits on the battle as the window left it: the smite's
+    // casting runs again with the roll, so it spends its Bonus Action and
+    // Spell Slot once, as the attack ends.
     expect(declined).toMatchObject({
       tag: "needsHoles",
       frontier: { kind: "holes", holes: [{ kind: "rolledDice" }] },
+      snapshot: {
+        turn: { bonusActionQuotaAvailable: true, spellSlotUsesThisTurn: [] },
+      },
+    });
+    if (declined.tag !== "needsHoles") {
+      throw new Error(
+        "Expected the attack's damage after the declined window.",
+      );
+    }
+    const damage = requireHole(
+      battleResolutionHolesForTest(declined),
+      "rolledDice",
+    );
+    expect(damage).toEqual(
+      expect.objectContaining({
+        spellWeaponDamageRiders: [
+          expect.objectContaining({
+            damage: { expr: { dice: 2, dieSize: 8 }, damageType: "radiant" },
+          }),
+        ],
+      }),
+    );
+    const smitten = resolveBattleSubject({
+      state: declined.state,
+      subject: hit.subject,
+      fills: [...windowFills, damageRollFillWithGroups(damage, [[3], [4, 4]])],
+    });
+    expect(smitten).toMatchObject({
+      tag: "resolved",
       snapshot: {
         turn: {
           bonusActionQuotaAvailable: false,
@@ -1151,22 +1183,19 @@ describe("SRDINV31 deterministic True Strike and Divine Smite admission", () => 
         },
       },
     });
-    if (declined.tag !== "needsHoles") {
-      throw new Error(
-        "Expected the attack's damage after the declined window.",
-      );
+    if (smitten.tag !== "resolved") {
+      throw new Error("Expected the smite's damage dealt.");
     }
+    const caster = requireCombatant(smitten.state, spellCasterId);
     expect(
-      requireHole(battleResolutionHolesForTest(declined), "rolledDice"),
-    ).toEqual(
-      expect.objectContaining({
-        spellWeaponDamageRiders: [
-          expect.objectContaining({
-            damage: { expr: { dice: 2, dieSize: 8 }, damageType: "radiant" },
-          }),
-        ],
-      }),
-    );
+      caster.origin.kind === "character"
+        ? caster.origin.spellcasting?.spellSlots.map((slot) => slot.expended)
+        : undefined,
+    ).toEqual([1]);
+    expect(
+      Number(requireCombatant(hit.battle, spellTargetId).hp) -
+        Number(requireCombatant(smitten.state, spellTargetId).hp),
+    ).toBe(11);
     smiteCountered({ castWindow, window });
   });
 

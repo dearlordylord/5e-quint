@@ -10,10 +10,13 @@ import {
   readyDeclarationFillForTest,
   requireCharacterSpellProcedureRefForTest,
   simultaneousEffectOrderFill,
+  transactionHoleForTest,
+  transactionNextAnswerForTest,
   triggeredUseDecisionFill,
   withAttackHitEffectSpellUse,
 } from "./battle-runtime.test-support.ts";
 import { ATTACK_HIT_EFFECT_SPELL_USE_LABEL } from "./battle-reducer/attack-hit-effect-spells.ts";
+import { settleBattleRuntimeTransaction } from "./battle-runtime-transaction.ts";
 import {
   ATTACK_HIT_SPELL_CAST_REACTION_FACTS_HOLE_ID,
   type BattleState,
@@ -1297,6 +1300,83 @@ describe("Ensnaring Strike as a use in the hit's order", () => {
     }
     expectRestrained(resolved.state, true);
     expectSlotsExpended(resolved.state, 1);
+  });
+
+  test("through a host, after the declined Counterspell window, the save and the damage each sent alone cast it once and end the attack", () => {
+    const hit = ensnaringHit({
+      preparedSpells: [spellRecord(ensnaringStrikeUnitId)],
+      targetSpellcasting: counterspellTargetSpellcasting(),
+    });
+    const ensnaring = withAttackHitEffectSpellUse({
+      state: hit.state.state,
+      subject: hit.subject,
+      fills: hit.fills,
+    });
+    const window = settleBattleRuntimeTransaction({
+      session: battleRuntimeSessionForTest(hit.state),
+      transaction: null,
+      operation: {
+        kind: "ordinarySubject",
+        subject: hit.subject,
+        fills: [...ensnaring.fills, counterspellFacts(hit.state)],
+      },
+    });
+    if (window.tag !== "needsHoles") {
+      throw new Error(`Expected the Counterspell window, got ${window.tag}.`);
+    }
+    const decision = battleFrontierInterruptDecisionForState(
+      window.resolution.session.state,
+    );
+    if (decision === null) throw new Error("Expected the window's decision.");
+    const declined = settleBattleRuntimeTransaction({
+      session: window.resolution.session,
+      transaction: window.transaction,
+      operation: {
+        kind: "interruptDecision",
+        fill: interruptDecisionFill(decision.decisionHole, {
+          kind: "decline",
+          responderId: spellTargetId,
+        }),
+      },
+    });
+    // The host sends each new answer alone: the transaction holds the ones
+    // before the window, and the casting runs once, with the last answer.
+    const saved = settleBattleRuntimeTransaction({
+      ...transactionNextAnswerForTest(declined),
+      operation: {
+        kind: "ordinarySubject",
+        subject: hit.subject,
+        fills: [
+          savingThrowOutcomeFill(
+            transactionHoleForTest(declined, "savingThrowOutcome"),
+            [{ targetId: spellTargetId, succeeded: false, withoutRoll: true }],
+          ),
+        ],
+      },
+    });
+    const settled = settleBattleRuntimeTransaction({
+      ...transactionNextAnswerForTest(saved),
+      operation: {
+        kind: "ordinarySubject",
+        subject: hit.subject,
+        fills: [
+          damageRollFillWithGroups(
+            transactionHoleForTest(saved, "rolledDice"),
+            [[3]],
+          ),
+        ],
+      },
+    });
+    if (settled.tag !== "settled") {
+      throw new Error(`Expected the attack to end, got ${settled.tag}.`);
+    }
+    expectRestrained(settled.session.state, true);
+    expectSlotsExpended(settled.session.state, 1);
+    expect(settled.session.state.currentTurnResources).toMatchObject({
+      spellSlotUsesThisTurn: [
+        { kind: "committed", combatantId: spellCasterId },
+      ],
+    });
   });
 
   test("countered, it wastes its Bonus Action, keeps its Spell Slot, and the target makes no save", () => {

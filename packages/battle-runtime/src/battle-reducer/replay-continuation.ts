@@ -369,10 +369,11 @@ export function resolveReplayContinuationFromState(
     };
   }
   const continuation = replayContinuationAfterSequencePart(input, result);
+  const questionState = replayQuestionState(input, replayState, result);
   const pendingState = {
-    ...result.state,
+    ...questionState,
     interruptStack: [
-      ...result.state.interruptStack,
+      ...questionState.interruptStack,
       replayContinuationFrame(continuation, input.handledInterruptOccurrence),
     ],
   };
@@ -381,6 +382,23 @@ export function resolveReplayContinuationFromState(
     state: pendingState,
     snapshot: snapshotBattle(pendingState),
   };
+}
+
+/**
+ * The battle a replay's question waits on. A weapon attack's hit replays its
+ * order from the step a window stopped it at, so the things after that step
+ * run again with each answer (a spell's casting, a use's effect): its question
+ * waits on the battle as the window left it, not with those things done,
+ * which the next answer would otherwise do a second time.
+ */
+function replayQuestionState(
+  input: ReplayContinuationResolutionInput,
+  replayState: BattleState,
+  result: Extract<BattleResolutionResult, { tag: "needsHoles" }>,
+): BattleState {
+  return input.continuation.attackHitOrderProgress === undefined
+    ? result.state
+    : replayState;
 }
 
 function replayContinuationAfterSequencePart(
