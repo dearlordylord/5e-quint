@@ -291,3 +291,8 @@ new recurring command or CI stage. Initial production-source control:6failures,
 not a paired speed comparison. Existing MCP typecheck passes; no new SDK
 emission or full milestone. Actual content-tool results grow1,384bytes regular
 and1,328bytes ChatGPT; no model-quality, token or latency benefit is claimed.
+
+Awesome-list readiness research retirement changes documentation only. It adds
+no command, external health probe, CI stage, dependency, recurring test or
+runtime work. Existing local distribution/hosting acceptance contracts remain;
+no registry, Docker or provider qualification ran for deleting this snapshot.

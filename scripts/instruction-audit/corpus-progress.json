@@ -2,13 +2,13 @@
   "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
   "scope": "Original tracked inventory only; alias is not a second body. Additional non-Markdown sources remain in source-format-supplement.json; private local supplement is not published. New audit evidence is not recursively claimed as original treatment text.",
   "counts": {
+    "source-pass-complete": 154,
     "common-authoritative-or-historical-reference-data": 69,
-    "pending-source-claim-reconciliation": 87,
-    "projection-removed-semantic-subclaims-open": 3,
-    "projection-removed-source-pass-complete": 32,
     "root-body-alias": 1,
+    "pending-source-claim-reconciliation": 86,
     "root-partial": 1,
-    "source-pass-complete": 153
+    "projection-removed-source-pass-complete": 32,
+    "projection-removed-semantic-subclaims-open": 3
   },
   "limits": [
     "Source-pass completion counts reviewed files, not a universal engineering guarantee. Each linked report declares actual scope and open residuals.",
@@ -729,7 +729,9 @@
     {
       "path": "docs/research/awesome-mcp-submission-readiness.md",
       "bytes": 13428,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "awesome-readiness-reconciliation.json",
+      "disposition": "Dated possible-submission research retired; no present external readiness or upstream acceptance qualified."
     },
     {
       "path": "docs/research/chatgpt-plugin-submission-rejection-audit.md",

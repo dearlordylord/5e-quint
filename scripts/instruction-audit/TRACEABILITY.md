@@ -1237,3 +1237,11 @@ records six original-example failures, two development corrections, protocol
 sentence repairs and the increased tool-result bytes. Canonical procedure
 references use production constructors; they are illustrative identities, not
 provenance for a live session. The rest of the guide remains a partial pass.
+
+`docs/research/awesome-mcp-submission-readiness.md` is retired with its
+[50-group receipt](awesome-readiness-reconciliation.json). Local package/bin
+metadata remains in `distribution/mcp/package.json`; the Docker build/start
+recipe remains in `operations/public-mcp/Dockerfile`. Published-registry and
+Glama readiness are historical unqualified observations, not facts transferred
+to those files. Optional submission and competitive-positioning recommendations
+are discarded; no new mandatory external gate replaces a speculative listing.
