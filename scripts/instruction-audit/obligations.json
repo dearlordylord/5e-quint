@@ -1758,8 +1758,8 @@
         "oauth-token-expiration-enforcement.json:old verifier actual Success regression"
       ],
       "ordinaryGate": "Existing MCP production tests and coverage shard.",
-      "disposition": "Remove three duplicated expiry mentions after old-code rejection control and current acceptance/expired/missing-exp controls; full source still pending.",
-      "parentResidual": "Live provider registration, ChatGPT flow, operational/security review and complete research-source reconciliation remain open."
+      "disposition": "Remove three duplicated expiry mentions after old-code rejection control and current acceptance/expired/missing-exp controls; later full source accounting is separately recorded in oauth-provider-research-reconciliation.json.",
+      "parentResidual": "Live provider registration, ChatGPT flow, operational/security review remain open; historical source inventory completion gives them no additional qualification."
     }
   ],
   "stillRequired": [

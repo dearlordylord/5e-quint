@@ -2,10 +2,10 @@
   "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
   "scope": "Original tracked inventory only; alias is not a second body. Additional non-Markdown sources remain in source-format-supplement.json; private local supplement is not published. New audit evidence is not recursively claimed as original treatment text.",
   "counts": {
-    "source-pass-complete": 165,
+    "source-pass-complete": 166,
     "common-authoritative-or-historical-reference-data": 69,
     "root-body-alias": 1,
-    "pending-source-claim-reconciliation": 75,
+    "pending-source-claim-reconciliation": 74,
     "root-partial": 1,
     "projection-removed-source-pass-complete": 32,
     "projection-removed-semantic-subclaims-open": 3
@@ -779,8 +779,8 @@
     {
       "path": "docs/research/mcp-oauth-provider-alternatives.md",
       "bytes": 24641,
-      "status": "pending-source-claim-reconciliation",
-      "receipt": "oauth-token-expiration-enforcement.json"
+      "status": "source-pass-complete",
+      "receipt": "oauth-provider-research-reconciliation.json"
     },
     {
       "path": "docs/research/mcp-starting-equipment-and-weapon-support.md",

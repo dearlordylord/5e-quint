@@ -82,6 +82,7 @@ for name in [
     'character-sheet-readme-reconciliation.json',
     'iroh-research-reconciliation.json',
     'root-readme-reconciliation.json',
+    'oauth-provider-research-reconciliation.json',
 ]:
     document = json.loads((root / name).read_text())
     original_bytes = subprocess.check_output(['git', 'show', document['sourceCommit'] + ':' + document['path']])

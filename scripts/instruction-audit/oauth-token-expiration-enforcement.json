@@ -3,7 +3,7 @@
   "path": "docs/research/mcp-oauth-provider-alternatives.md",
   "bytes": 24641,
   "sha256": "e84544013dcaef1f9417014212074a4f06fbe781a0f786f5ef6f35817318bfe5",
-  "status": "partial-source-child-qualified; provider research and remaining parent obligations open",
+  "status": "Scoped expiration child qualified; later full source reconciliation is recorded separately, broader engineering parents remain open.",
   "claims": [
     {
       "sourceLines": [44, 44],
@@ -58,7 +58,7 @@
   "limits": [
     "No live OAuth provider or ChatGPT flow qualified.",
     "No universal authorization, key rotation, recovery, concurrency, provider protocol or login UX guarantee.",
-    "Existing source recommendation and pricing not refreshed or endorsed; broader source pass remains pending.",
+    "Existing source recommendation and pricing not refreshed or endorsed; later full source accounting is owned by oauth-provider-research-reconciliation.json and does not qualify broader engineering.",
     "Surface authored facts, Unit identity, game runtime and narration unchanged."
   ],
   "compiler": {
@@ -80,7 +80,7 @@
     "quality": "One verification option and one real RSA/JWKS missing-exp regression within existing test; valid and expired controls remain. No reasonable findings in this bounded delta.",
     "limit": "No universal security audit or live provider qualification."
   },
-  "advice80Correction": "Exact migrated expiry words only, not the adjacent issuer/audience/subject/scope claims. Full provider-source inventory remains incomplete.",
+  "advice80Correction": "Exact migrated expiry words only, not adjacent issuer/audience/subject/scope claims. At this checkpoint the full source inventory was incomplete; oauth-provider-research-reconciliation.json subsequently completes source accounting only.",
   "retiredHistoricalGuidance": [
     {
       "sourceLines": [5, 29],
@@ -144,5 +144,6 @@
     "markdownLinks": "pass",
     "eslint": "pass",
     "scope": "Prose and bookkeeping only after the qualified TypeScript child; no expensive compiler repeat."
-  }
+  },
+  "laterSourceReceipt": "oauth-provider-research-reconciliation.json"
 }
