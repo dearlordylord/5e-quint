@@ -1758,5 +1758,95 @@
       ],
       "qualificationLimit": "Direct source inspection of Math.ceil(classLevel / 2). Existing selected budget rejection is not a direct Wizard4/Wizard5 boundary test."
     }
-  ]
+  ],
+  "classTableSourceDerivation": {
+    "source": ".references/srd-5.2.1/classes.md",
+    "sourceSha256": "faed31b122429262362f97cec71c0ada54786dc7d8c26ebfaa104d4e26325327",
+    "owner": "scripts/srd-unit-inventory.cjs#classTableProgressionDeltas",
+    "qualification": "Existing source parser reused; five focused accounting tests PASS, including all twelve proficiency changes and Warlock slot level/count distinction. Derived source facts only, not runtime support or a new maintained progression owner.",
+    "classes": [
+      {
+        "className": "Barbarian",
+        "sourceRows": [95, 103],
+        "changedColumns": ["Proficiency Bonus"]
+      },
+      {
+        "className": "Bard",
+        "sourceRows": [526, 545],
+        "changedColumns": [
+          "Proficiency Bonus",
+          "Bardic Die",
+          "Prepared Spells",
+          "3"
+        ]
+      },
+      {
+        "className": "Cleric",
+        "sourceRows": [1889, 1906],
+        "changedColumns": ["Proficiency Bonus", "Prepared Spells", "3"]
+      },
+      {
+        "className": "Druid",
+        "sourceRows": [3165, 3184],
+        "changedColumns": ["Proficiency Bonus", "Prepared Spells", "3"]
+      },
+      {
+        "className": "Fighter",
+        "sourceRows": [4666, 4673],
+        "changedColumns": ["Proficiency Bonus"]
+      },
+      {
+        "className": "Monk",
+        "sourceRows": [4991, 4999],
+        "changedColumns": ["Proficiency Bonus", "Martial Arts", "Focus Points"]
+      },
+      {
+        "className": "Paladin",
+        "sourceRows": [5412, 5424],
+        "changedColumns": ["Proficiency Bonus", "Prepared Spells", "1", "2"]
+      },
+      {
+        "className": "Ranger",
+        "sourceRows": [6189, 6201],
+        "changedColumns": [
+          "Proficiency Bonus",
+          "Favored Enemy",
+          "Prepared Spells",
+          "1",
+          "2"
+        ]
+      },
+      {
+        "className": "Rogue",
+        "sourceRows": [6928, 6934],
+        "changedColumns": ["Proficiency Bonus", "Sneak Attack"]
+      },
+      {
+        "className": "Sorcerer",
+        "sourceRows": [7313, 7330],
+        "changedColumns": [
+          "Proficiency Bonus",
+          "Sorcery Points",
+          "Prepared Spells",
+          "3"
+        ]
+      },
+      {
+        "className": "Warlock",
+        "sourceRows": [8789, 8799],
+        "changedColumns": [
+          "Proficiency Bonus",
+          "Eldritch Invocations",
+          "Prepared Spells",
+          "Slot Level"
+        ]
+      },
+      {
+        "className": "Wizard",
+        "sourceRows": [9934, 9950],
+        "changedColumns": ["Proficiency Bonus", "Prepared Spells", "3"]
+      }
+    ],
+    "deltaCount": 37
+  }
 }

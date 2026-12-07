@@ -4,6 +4,11 @@ import { createRequire } from "node:module";
 import { test } from "node:test";
 const require = createRequire(import.meta.url);
 const {
+  srdClassNames,
+  classFeatureTableRow,
+  classTableProgressionDeltas,
+} = require("../srd-unit-inventory.cjs");
+const {
   assertLevelFiveCharacterRows,
   assertSeedOwnerBoundaries,
 } = require("../sdk-raw-integration-inventory.cjs");
@@ -23,6 +28,51 @@ const lines = readFileSync(
 const rows = inventory.level5CompletionRows.filter(
   (row) => row.levelBand === "level-5",
 );
+test("level-four to level-five source deltas distinguish Pact Slot level from unchanged slot count", () => {
+  for (const className of srdClassNames) {
+    const currentFeatureTable = classFeatureTableRow(lines, className, 5);
+    const previousFeatureTable = classFeatureTableRow(lines, className, 4);
+    assert.ok(currentFeatureTable && previousFeatureTable, className);
+    const deltas = classTableProgressionDeltas({
+      currentFeatureTable,
+      previousFeatureTable,
+    });
+    assert.ok(
+      deltas.some(
+        (delta) =>
+          delta.column === "Proficiency Bonus" &&
+          delta.previousValue === "+2" &&
+          delta.currentValue === "+3",
+      ),
+      className,
+    );
+    if (className === "Warlock") {
+      const slotColumn = currentFeatureTable.header.indexOf("Spell Slots");
+      const previousSlotColumn =
+        previousFeatureTable.header.indexOf("Spell Slots");
+      assert.notEqual(slotColumn, -1);
+      assert.notEqual(previousSlotColumn, -1);
+      assert.equal(currentFeatureTable.row.cells[slotColumn], "2");
+      assert.equal(previousFeatureTable.row.cells[previousSlotColumn], "2");
+      assert.ok(
+        deltas.some(
+          (delta) =>
+            delta.column === "Slot Level" &&
+            delta.previousValue === "2" &&
+            delta.currentValue === "3",
+        ),
+      );
+      assert.equal(
+        deltas.some((delta) => delta.column === "Spell Slots"),
+        false,
+      );
+      assert.equal(
+        deltas.some((delta) => delta.kind === "spell-slot-count"),
+        false,
+      );
+    }
+  }
+});
 test("twelve class summaries and sixteen feature grants match the local level-five tables", () => {
   assert.equal(
     rows.filter((row) => row.rowKind === "class-table-summary").length,
