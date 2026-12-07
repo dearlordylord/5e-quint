@@ -1,0 +1,472 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "path": "plans/srd-corpus-audit/authored-prose-policy-research.md",
+  "bytes": 17149,
+  "sha256": "710743559aebcd7a3267bb60e43450ec8e174fdeb39b9b7071348d95cced7176",
+  "candidateBeforeDeletionSha256": "d841e09661b231ecae030636bb84ba209faa2598ef5a56decc26e5f152a29eee",
+  "candidateDiffersFromOriginal": "Only three relative links had been repaired to pinned historical Git URLs; no semantic content change.",
+  "sourcePassComplete": true,
+  "status": "Historical research retired; adopted publication boundary remains at existing production owners. No new content migration or game-rule change.",
+  "claims": [
+    {
+      "sourceLines": [1, 1],
+      "sourceUtf8Span": [0, 37],
+      "sourceSha256": "7cac52fffc0d0134d4798959fd2d681899dd7a1429b65b562addee32a203cc85",
+      "classification": "irreducible-judgment",
+      "concept": "# Authored SRD prose policy research",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [3, 3],
+      "sourceUtf8Span": [38, 50],
+      "sourceSha256": "5fc0e9f1c54c2c173bd1edd10dfde6433c328fcab74b74eaebb91f03e7ceb381",
+      "classification": "irreducible-judgment",
+      "concept": "## Question",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [5, 7],
+      "sourceUtf8Span": [51, 230],
+      "sourceSha256": "895c421c0621949ee8792f798d83321304150d8b8b00f38b2ffabc628746656b",
+      "classification": "irreducible-judgment",
+      "concept": "For publishable SRD 5.2.1 Surface records, should prose fields be exact local RAW excerpts, or should records avoid verbatim RAW and carry only source-derived/structured content?",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [9, 10],
+      "sourceUtf8Span": [231, 391],
+      "sourceSha256": "4d55b68e877a256d37d3238239517fb580fccb3c8470d94f7f92dd695bbc3b8f",
+      "classification": "irreducible-judgment",
+      "concept": "This note evaluates both positions against primary repository evidence. It does not decide Mushroom/PHB+ expression policy, which already has a separate owner.",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [12, 12],
+      "sourceUtf8Span": [392, 413],
+      "sourceSha256": "480b66b24f68b92f51b13ff5052de65c4a9698dc9467489e4d5e953f7f2fec1d",
+      "classification": "irreducible-judgment",
+      "concept": "## Executive finding",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [14, 16],
+      "sourceUtf8Span": [414, 578],
+      "sourceSha256": "5783b98e00d497ee3c0d5eff00a906877ec53d1316c9577dc0a375564dc00325",
+      "classification": "irreducible-judgment",
+      "concept": "The repository has no evidenced product decision that handwritten SRD summaries are needed for MCP usability, client usability, licensing, or mechanics projection.",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [18, 18],
+      "sourceUtf8Span": [579, 597],
+      "sourceSha256": "daf81c918ed51b0026b9d910cb238980c40a8cc1ad11fb76b973a4a0ea6c5f41",
+      "classification": "irreducible-judgment",
+      "concept": "## Owner decision",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [20, 26],
+      "sourceUtf8Span": [598, 1062],
+      "sourceSha256": "d67ae26481c54126f7835fcccd1b9acd04455708f7dbc7c7ab171767ab60653b",
+      "classification": "restates-code",
+      "concept": "Issue [#237](https://github.com/dearlordylord/5e-quint/issues/237) adopts the generated-projection compromise from this research: canonical mechanics records retain typed facts and precise local RAW locators, while the portable SRD publicat",
+      "dispositionRef": "code"
+    },
+    {
+      "sourceLines": [28, 29],
+      "sourceUtf8Span": [1063, 1153],
+      "sourceSha256": "371d6e3195a781ff439241739dbd0f1344774e54484ccb76c2113cb8ffd710af",
+      "classification": "mechanically-enforceable",
+      "concept": "The current `summary` policy is a late audit design, not an original Surface requirement:",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [31, 48],
+      "sourceUtf8Span": [1154, 2623],
+      "sourceSha256": "3b653b19c9ca411cff2a13cbbb22d4c947d7f1d3ed2d4f8aaba0351c546a67ce",
+      "classification": "mechanically-enforceable",
+      "concept": "1. The original Surface prototype introduced a required free-text    `description` beside structured `mechanics`, but did not define whether it    was an excerpt or summary ([commit `6d0eeefd4`](https://github.com/dearlordylord/5e-quint/com",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [50, 59],
+      "sourceUtf8Span": [2624, 3243],
+      "sourceSha256": "9c71943032fc31d5c09b00eb1fcc207c95ce497d2af13b58d0136b50c2b4b1cc",
+      "classification": "mechanically-enforceable",
+      "concept": "The result is a historical hybrid. The current corpus has 599 top-level `description` values: 349 are already normalized contiguous RAW excerpts and 250 are not. The schemas nevertheless classify all 599 as `summary`. Across all nested posi",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [61, 61],
+      "sourceUtf8Span": [3244, 3314],
+      "sourceSha256": "67ee0e9e899fc7edfbb2baf31d02d8930e5407b61e96d433428a9e3a4b172194",
+      "classification": "irreducible-judgment",
+      "concept": "## Position A: publishable SRD prose should always be exact local RAW",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [63, 63],
+      "sourceUtf8Span": [3315, 3337],
+      "sourceSha256": "e3e2d12a5035950dee79877f82567469cbe509d849acd1d9d285d48f089c5934",
+      "classification": "irreducible-judgment",
+      "concept": "### Strongest reasons",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [65, 71],
+      "sourceUtf8Span": [3338, 3801],
+      "sourceSha256": "5aa9b7b31c9c56f336ea780ef1e6006b73ea603e5d4b733c2f2289acb704a439",
+      "classification": "irreducible-judgment",
+      "concept": "1. **Exact copying is licensed here.** The local SRD states that SRD 5.2.1 is    provided under CC BY 4.0 and may be used as permitted by that license when    the specified attribution is included    ([`legal.md`](../../.references/srd-5.2.",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [73, 78],
+      "sourceUtf8Span": [3802, 4183],
+      "sourceSha256": "00c287e296ec2d7f23ba19c6f1798224e1319bda4fd95375c15c758774f82eeb",
+      "classification": "restates-code",
+      "concept": "2. **Exact evidence has a small, deterministic contract.** The current exact    check tokenizes candidate and source and requires one contiguous word    sequence    ([audit lines 2329\u20132331](../../scripts/srd521-surface-authored-corpus-audit",
+      "dispositionRef": "code"
+    },
+    {
+      "sourceLines": [80, 84],
+      "sourceUtf8Span": [4184, 4566],
+      "sourceSha256": "71b2b4386cbf357d6c275fe755e6acc636c6cdc4e3fb5d83d3998c2c31e6c82c",
+      "classification": "irreducible-judgment",
+      "concept": "3. **It eliminates paraphrase-created rules choices.** A summary necessarily    chooses what to omit, combine, reorder, or rename. Those choices can alter    targeting, conditions, exceptions, timing, or scaling even when every word    appe",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [86, 89],
+      "sourceUtf8Span": [4567, 4866],
+      "sourceSha256": "94ea9add9a46d64e9a4fc6be6e440bba2d12bfded4a93c1ff33215ab8e4e9b59",
+      "classification": "irreducible-judgment",
+      "concept": "4. **It gives a standalone catalog faithful presentation text.** If a consumer    must inspect a Surface record without separately joining the local RAW    corpus, exact excerpts provide authoritative user-facing wording. This is    the str",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [91, 99],
+      "sourceUtf8Span": [4867, 5563],
+      "sourceSha256": "d73b1e3a3d081cb92408fd15f558ac8b5f0a33287cc81b372e52481223bc3a8f",
+      "classification": "restates-code",
+      "concept": "5. **It simplifies review and future mutation coverage.** Exactness can be    checked by source locator plus sequence equality. The current summary    checker needs stemming, word equivalences, relation windows, typed    modifier/noun assoc",
+      "dispositionRef": "code"
+    },
+    {
+      "sourceLines": [101, 101],
+      "sourceUtf8Span": [5564, 5592],
+      "sourceSha256": "dc0431690c08ce378cff8dace26adc69f4469e85cd02421f2940ddc6362324e9",
+      "classification": "irreducible-judgment",
+      "concept": "### Limits of this position",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [103, 113],
+      "sourceUtf8Span": [5593, 6311],
+      "sourceSha256": "487426fa77918f520f3b17c552f6aac049b1554d88d2d4f0ccb110406663fac9",
+      "classification": "irreducible-judgment",
+      "concept": "- \u201cExact\u201d must mean a mechanically derived or reviewed excerpt from a precise   local locator. Hand-copying still permits accidental omissions and stale   duplicates. - An exact excerpt does not prove that typed `mechanics` faithfully model",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [115, 115],
+      "sourceUtf8Span": [6312, 6390],
+      "sourceSha256": "b9a693c8c6a20834c155f5223283ae9ed389f8d332ea6eb48a9a584cc14ed80e",
+      "classification": "irreducible-judgment",
+      "concept": "## Position B: publishable mechanics records should never duplicate RAW prose",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [117, 119],
+      "sourceUtf8Span": [6391, 6604],
+      "sourceSha256": "274891a0f800e27bb23b39c18170d38f8ff50d84adc56d65acb7f5ea736ff7ae",
+      "classification": "restates-code",
+      "concept": "The defensible version of this position is not \u201ckeep clever paraphrases.\u201d It is: **store typed mechanics and a precise source reference; obtain prose from the canonical RAW owner when presentation needs it.**",
+      "dispositionRef": "code"
+    },
+    {
+      "sourceLines": [121, 121],
+      "sourceUtf8Span": [6605, 6627],
+      "sourceSha256": "e3e2d12a5035950dee79877f82567469cbe509d849acd1d9d285d48f089c5934",
+      "classification": "irreducible-judgment",
+      "concept": "### Strongest reasons",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [123, 129],
+      "sourceUtf8Span": [6628, 7120],
+      "sourceSha256": "9dfb6dbb9a3782cb3ca77c057d122d94f0f712a388880b6634852b5c43e4d1a1",
+      "classification": "restates-code",
+      "concept": "1. **The Cleanroom Core already contains both RAW and the mechanics slice.**    The owning glossary says the Core contains licensed RAW and the generated    Cleanroom Mechanics Slice    ([`docs/cleanroom/CONTEXT.md`](../../docs/cleanroom/CO",
+      "dispositionRef": "code"
+    },
+    {
+      "sourceLines": [131, 136],
+      "sourceUtf8Span": [7121, 7541],
+      "sourceSha256": "a86ca4ada35b8ba2a5c2118786e4fea1f00ff4883903ba5255db511183f5d764",
+      "classification": "restates-code",
+      "concept": "2. **The portable Surface boundary is mechanics/catalog integrity, not a second    RAW corpus.** The Portable Surface Contract accepts the generated aggregate,    while the complete canonical SRD catalog remains source-side authority    ([`",
+      "dispositionRef": "code"
+    },
+    {
+      "sourceLines": [138, 146],
+      "sourceUtf8Span": [7542, 8107],
+      "sourceSha256": "85840cefbf5944f79a000646e4ac4ed923b7ccb644956454c3be06cec7203e61",
+      "classification": "restates-code",
+      "concept": "3. **Current MCP behavior does not use Unit descriptions.** Catalog discovery    returns only Unit `id` and `name`    ([`content-tools.ts`](../../packages/mcp/src/content-tools.ts#L23-L34),    [lines 268\u2013285](../../packages/mcp/src/content-",
+      "dispositionRef": "code"
+    },
+    {
+      "sourceLines": [148, 154],
+      "sourceUtf8Span": [8108, 8603],
+      "sourceSha256": "215a97801c25efbd281513dcdea646ee3cb25c04d84f471928c1b681baba7101",
+      "classification": "restates-code",
+      "concept": "4. **Structured mechanics, not prose, are the execution contract.** Surface    documentation says runtime packages execute reusable domain facts and must    not recover missing behavior from authored identity. The Cleanroom glossary    like",
+      "dispositionRef": "code"
+    },
+    {
+      "sourceLines": [156, 162],
+      "sourceUtf8Span": [8604, 9114],
+      "sourceSha256": "9434264a2f6a2752582b80a15f7726833355e96aea27c017f371a65bf7f605b0",
+      "classification": "mechanically-enforceable",
+      "concept": "5. **The original summaries partly acted as an omission basket.** During the    early survey, records could preserve a rider in `description` while omitting    it from structured mechanics; the Fire Bolt survey result states exactly    that",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [164, 167],
+      "sourceUtf8Span": [9115, 9414],
+      "sourceSha256": "c7c24683b91f33e8712a272b1c09c40c00d9452a4f8fabe508d2ded13c3c0939",
+      "classification": "irreducible-judgment",
+      "concept": "6. **One source removes drift and semantic-audit complexity.** If presentation    reads RAW through a stable source locator, a source correction cannot leave    an independently maintained summary stale. It also removes the need to    decid",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [169, 169],
+      "sourceUtf8Span": [9415, 9443],
+      "sourceSha256": "dc0431690c08ce378cff8dace26adc69f4469e85cd02421f2940ddc6362324e9",
+      "classification": "irreducible-judgment",
+      "concept": "### Limits of this position",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [171, 185],
+      "sourceUtf8Span": [9444, 10558],
+      "sourceSha256": "7506d781cc75172fcfeeccb3fc9cb24c8ca2a9fa3240795b813eae2a3c780b70",
+      "classification": "irreducible-judgment",
+      "concept": "- A Surface artifact used without the RAW corpus would lose self-contained   user-facing rule text. That is an owner-level product tradeoff. - Joining presentation to line/range locators requires stable canonical   locators or a generated e",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [187, 187],
+      "sourceUtf8Span": [10559, 10613],
+      "sourceSha256": "ff5c67e8f5a572a7e3fa33f949bb4f98fbe7918e25e3c47f1c32049832861a10",
+      "classification": "irreducible-judgment",
+      "concept": "## What the current `summary` checker actually proves",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [189, 189],
+      "sourceUtf8Span": [10614, 10656],
+      "sourceSha256": "cb2e975d3c1cb8b538dc56bc7b364dbf2ced0242f216aeb1429f454437c6209e",
+      "classification": "irreducible-judgment",
+      "concept": "It is not a semantic equivalence checker.",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [191, 193],
+      "sourceUtf8Span": [10657, 10903],
+      "sourceSha256": "91ab761b95fab1d19ec1a5447144399d285b7b17d52af926a657c09b583d06c9",
+      "classification": "restates-code",
+      "concept": "For a summary-role value, the production audit accepts an exact normalized substring immediately; otherwise it applies lexical/structural heuristics ([audit lines 2310\u20132326](../../scripts/srd521-surface-authored-corpus-audit.cjs#L2310-L2326",
+      "dispositionRef": "code"
+    },
+    {
+      "sourceLines": [195, 206],
+      "sourceUtf8Span": [10904, 11614],
+      "sourceSha256": "7edb834a19f760b509a9683996db1e9ecc79230229d7b648d4c5ca1bff6be2f3",
+      "classification": "restates-code",
+      "concept": "- every meaningful candidate word must have a source stem or one of a small   explicit equivalences; - selected domain-word order must match a sufficiently similar source sentence; - `and`, `or`, `when`, `where`, and `whether` must have loc",
+      "dispositionRef": "code"
+    },
+    {
+      "sourceLines": [208, 211],
+      "sourceUtf8Span": [11615, 11933],
+      "sourceSha256": "4255e884e9af33f451ca8c5811ce4bf681856ed9a66f2a7703c79bb24114d0e1",
+      "classification": "irreducible-judgment",
+      "concept": "It does **not** prove logical equivalence, completeness, negation preservation, scope, implication, exception equivalence, or that every omitted RAW fact is present in typed mechanics. Passing means \u201cno implemented heuristic found an unsupp",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [213, 213],
+      "sourceUtf8Span": [11934, 11985],
+      "sourceSha256": "2dea47eaf9022b4f8586c88c066937c0e9224bc74ea8f78c5a84a76626ff613e",
+      "classification": "irreducible-judgment",
+      "concept": "## Provenance of the design: fact versus inference",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [215, 215],
+      "sourceUtf8Span": [11986, 12008],
+      "sourceSha256": "dffb958df2a3fa3718b2ee763024081253bc462e6a9b48e869fab095cb18ed0e",
+      "classification": "irreducible-judgment",
+      "concept": "### Established facts",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [217, 228],
+      "sourceUtf8Span": [12009, 12942],
+      "sourceSha256": "84dd36e552678689b4af08d08a94ce0d967e6dfaf317cbaa67f99d9a429062ae",
+      "classification": "mechanically-enforceable",
+      "concept": "- Free-text `description` predates MCP production and predates the corpus audit.   It was present in the first isolated Surface prototype   ([commit `6d0eeefd4`](https://github.com/dearlordylord/5e-quint/commit/6d0eeefd4)). - The original p",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [230, 230],
+      "sourceUtf8Span": [12943, 12968],
+      "sourceSha256": "420e4997c7ba804fa399e4f2f158dcdf8cc87fae67358adc8bfcf0170faa2b42",
+      "classification": "irreducible-judgment",
+      "concept": "### Supported inferences",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [232, 239],
+      "sourceUtf8Span": [12969, 13478],
+      "sourceSha256": "f536166baa94dcca85337ac6643006ab87cdd0f73a960bddafbab187057ba44c",
+      "classification": "irreducible-judgment",
+      "concept": "- The heterogeneous corpus is primarily accidental implementation history:   early human/agent authors copied some passages and compressed others because   no prose policy existed. - Summaries were useful during the prototype as human-reada",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [241, 241],
+      "sourceUtf8Span": [13479, 13499],
+      "sourceSha256": "f8e8e76b216cab77f2cfb1d8628d7f0985c581e8c15a6738bdd4dc93d8c53091",
+      "classification": "irreducible-judgment",
+      "concept": "### Not established",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [243, 248],
+      "sourceUtf8Span": [13500, 13920],
+      "sourceSha256": "c02ebac4d3b3ed7c47c8155049980f2193fc12fe6526cabcaa8eae333fe7bf93",
+      "classification": "irreducible-judgment",
+      "concept": "- No primary source found says summaries exist to optimize MCP tokens, improve a   React client, satisfy CC BY, or serve runtime mechanics. - No primary source found says the portable Surface aggregate must be   independently human-readable",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [250, 250],
+      "sourceUtf8Span": [13921, 13940],
+      "sourceSha256": "b51c53303a3313edc0c6771090338771bc6d7c6ef6b68155dffdfec9aee833ce",
+      "classification": "irreducible-judgment",
+      "concept": "## Decision matrix",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [252, 257],
+      "sourceUtf8Span": [13941, 15447],
+      "sourceSha256": "0b9089246aeeecd295cb0e1bb0e3ac6a7f51dfd3f2dd54af4b3012bfc18c16c2",
+      "classification": "irreducible-judgment",
+      "concept": "| Policy                                                      | Fidelity                       | Audit complexity                        | Duplicate state       | Standalone display | Current evidence                                        ",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [259, 259],
+      "sourceUtf8Span": [15448, 15466],
+      "sourceSha256": "9fb1c07928533d69fd511d5ce5e3ba7afc9e11aa7bb85b07a7cf298d6ed28bc9",
+      "classification": "irreducible-judgment",
+      "concept": "## Recommendation",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [261, 261],
+      "sourceUtf8Span": [15467, 15521],
+      "sourceSha256": "68209f222dcaa44acc69af828e8ad22f25fc9b9a40c86a64906a3d89a6a17af1",
+      "classification": "irreducible-judgment",
+      "concept": "Do not retain the current handwritten-summary policy.",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [263, 263],
+      "sourceUtf8Span": [15522, 15557],
+      "sourceSha256": "b0885c997415b61a8929fa725b1006895f7c236f559eada8716718fda9a097a7",
+      "classification": "irreducible-judgment",
+      "concept": "Decide the boundary in this order:",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [265, 276],
+      "sourceUtf8Span": [15558, 16331],
+      "sourceSha256": "03de604b08f63bfaaead3d50775b17d49f0582b95d14180165f843db69452e8c",
+      "classification": "irreducible-judgment",
+      "concept": "1. **Does a Surface/Cleanroom mechanics record need self-contained user-facing    rules prose?**    - If **no**, remove top-level `description` from the mechanics slice and      retain precise RAW locators plus typed mechanics.    - If **ye",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [278, 281],
+      "sourceUtf8Span": [16332, 16639],
+      "sourceSha256": "b82f4b90c5e6190596ad497d60fe92ff82595078d4eb2280c1d3a9338b953776",
+      "classification": "irreducible-judgment",
+      "concept": "Given the current declared Cleanroom Core and MCP behavior, the strongest evidence favors **typed mechanics + source locator for top-level descriptions**. If the owner wants the aggregate to double as a standalone rules compendium, the reco",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [283, 283],
+      "sourceUtf8Span": [16640, 16668],
+      "sourceSha256": "5fa53adf2684354e3a69b68eec9af9f0295d676ef22e3571290e9eca8f6dbf60",
+      "classification": "irreducible-judgment",
+      "concept": "## Resolved owner questions",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [285, 291],
+      "sourceUtf8Span": [16669, 17149],
+      "sourceSha256": "f64a8f12f03379854c4bbd9a495f2aa0154ba27e825ee8d775f49a35f8c65e6e",
+      "classification": "restates-code",
+      "concept": "1. The portable Surface aggregate benefits from standalone readability but does    not require handwritten prose; generated exact excerpts provide it. 2. Top-level `description` is not durable canonical mechanics state. 3. Nested prose stay",
+      "dispositionRef": "code"
+    }
+  ],
+  "dispositions": {
+    "code": {
+      "disposition": "Delete duplicated schema-role and canonical/publication explanations; retain existing producers, schemas, checker and fixtures.",
+      "owners": [
+        "packages/surface/src/surface/srd-surface-types.ts",
+        "packages/surface/src/surface/schema-base.ts",
+        "scripts/srd-surface-publication-artifacts.ts:buildSrdSurfacePublication",
+        "scripts/srd521-surface-authored-corpus-audit.cjs:rulesExcerptForSection",
+        "scripts/check-surface-content-json-sync.test.ts",
+        "scripts/srd521-surface-authored-role-traversal.test.ts"
+      ],
+      "qualification": "Code inspected; existing tests cover invalid excerpt resolutions and artifact drift. Lexical summary checks are heuristics, never semantic equivalence. No fresh whole-publication or nested-support qualification."
+    },
+    "history": {
+      "disposition": "Archive observations, original metrics and implementation-history citations in the exact immutable Git source. Historical numbers are not current metrics or desired behavior.",
+      "owner": "https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/plans/srd-corpus-audit/authored-prose-policy-research.md",
+      "qualification": "Existing inventory control verifies original bytes/hash/spans. External issues/commits, historical counts and legal conclusions are not freshly authenticated or rerun. No current legal conclusion is offered."
+    },
+    "judgment": {
+      "disposition": "Drop tradeoffs, alternatives, inferences and recommendations under both frozen C bundle decisions. Rejected research alternatives do not become new obligations.",
+      "qualification": "No individual-text efficacy inferred. Nested authored/prose-sensitive records remain unchanged; PHB+ ownership separate. Exact excerpts do not establish mechanics completeness or RAW parity."
+    },
+    "navigation": {
+      "disposition": "Delete retired report headings/navigation with the body.",
+      "qualification": "No current Markdown links to this path found outside audit evidence."
+    }
+  },
+  "review": {
+    "raw": "No rule interpretation/content change; RAW/license files preserved. Historical legal argument archived without a fresh conclusion.",
+    "domain": "Surface facts, Unit identity, publication prose and runtime support remain separate. Nested fields unchanged.",
+    "architecture": "Existing constructor derives excerpts from the existing locator owner; no second policy/API/registry.",
+    "quality": "Extend existing source-inventory control with receipt filename; no new stage, dependency or runtime check."
+  },
+  "empirical": "Both frozen task-level decisions select C; no individual-document effect claim or extra cohorts.",
+  "cost": {
+    "newMandatoryStage": false,
+    "newRuntimeChecks": false,
+    "qualification": "Combined audit metadata test only; runtime owners unchanged."
+  },
+  "validation": {
+    "combinedAudit": "90 cases:89 passed,1 failed at source-span newline accounting.",
+    "repair": "Corrected original full-line byte ranges and final-line bound. Existing migration-ledger test passed on repaired receipt in1.53s. Successful unaffected89 cases reused; no full restart.",
+    "runtime": "No runtime/type/generator code changes; no new broad/runtime qualification claimed."
+  }
+}
