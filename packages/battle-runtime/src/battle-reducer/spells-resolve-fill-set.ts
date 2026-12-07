@@ -46,6 +46,7 @@ import {
   SPELL_CAST_REACTION_FACTS_HOLE_ID,
 } from "./battle-runtime-protocol.ts";
 import { isTargetListSpellInvocation } from "./spells-invocation-guards.ts";
+import { parseSpellCastReactionFactsFill } from "./spell-cast-reaction-facts-fill.ts";
 import { type SelfTransformationModeKind } from "./domain-constants.ts";
 import type { RuntimeSpellProcedureExecution } from "../character-execution.ts";
 import type {
@@ -2300,33 +2301,6 @@ function spellInvocationMakesOneAttackRoll(
     invocation.procedure === "spatialMeleeSpellAttackProxy" ||
     invocation.procedure === "attackBurstSaveDamage"
   );
-}
-
-export function parseSpellCastReactionFactsFill(
-  fill: BattleFill,
-):
-  | { readonly tag: "notSpellCastReactionFactsFill" }
-  | { readonly tag: "ok"; readonly facts: readonly SpellCastReactionFact[] }
-  | { readonly tag: "invalid"; readonly message: string } {
-  if (
-    fill.kind !== "targetSpatialFacts" ||
-    fill.holeId !== SPELL_CAST_REACTION_FACTS_HOLE_ID
-  ) {
-    return { tag: "notSpellCastReactionFactsFill" };
-  }
-  return fill.spatialFacts.every(isSpellCastReactionFact)
-    ? { tag: "ok", facts: fill.spatialFacts }
-    : {
-        tag: "invalid",
-        message:
-          "Spell-cast Reaction trigger facts must describe interrupted-caster visibility.",
-      };
-}
-
-function isSpellCastReactionFact(
-  fact: BattleTargetSpatialFact,
-): fact is SpellCastReactionFact {
-  return fact.kind === "spellCastInterruptionTriggerCasterVisibleWithinRange";
 }
 
 function isSpellAttackProximityTargetFill(

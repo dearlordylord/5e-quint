@@ -68,7 +68,7 @@ import {
 import { isSaveGatedConditionWithRepeatDamageRepeatSaveFill } from "./staged-condition-repeat-save.ts";
 import { isDuplicateHitInterceptionDuplicateRollFill } from "./duplicate-hit-interception.ts";
 import { DamageRelationshipDecisionsByHole } from "./damage-relationship-decisions.ts";
-import { parseSpellCastReactionFactsFill } from "./spells-resolve-fill-set.ts";
+import { parseSpellCastReactionFactsFill } from "./spell-cast-reaction-facts-fill.ts";
 import { ongoingFeatureEnemyRelationshipDecisionRequired } from "./attack-roll.ts";
 
 export function attackDamageReductionRedirectDamageTypeValue(

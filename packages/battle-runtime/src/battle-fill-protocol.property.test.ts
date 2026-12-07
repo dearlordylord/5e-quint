@@ -33,10 +33,8 @@ import {
   validateSpellBurstDamageFill,
   validateSpellHealingFill,
 } from "./battle-reducer/spells-damage-fills.ts";
-import {
-  parseSpellCastReactionFactsFill,
-  spellFillSet,
-} from "./battle-reducer/spells-resolve-fill-set.ts";
+import { spellFillSet } from "./battle-reducer/spells-resolve-fill-set.ts";
+import { parseSpellCastReactionFactsFill } from "./battle-reducer/spell-cast-reaction-facts-fill.ts";
 import { ATTACK_ROLL_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
 import { triggeredUseDecisionHoleId } from "./battle-reducer/triggered-use-stage.ts";
 import {

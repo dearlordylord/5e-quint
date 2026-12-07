@@ -62,7 +62,7 @@ import {
   isAttackHitBonusActionSpellInvocation,
   isAttackHitDamageSpellInvocation,
 } from "./spell-interrupt-procedure-kinds.ts";
-import { executableSpellProceduresForActor } from "./attack-hit-damage-spells.ts";
+import { executableSpellProceduresForActor } from "./executable-spell-procedures.ts";
 import {
   claimPendingSpellSlotUseThisTurn,
   spellActTurnResourceAvailable,

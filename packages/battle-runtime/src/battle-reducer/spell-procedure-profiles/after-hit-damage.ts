@@ -29,10 +29,12 @@ import {
 //
 // What stays in shared infrastructure:
 //   - The hit offers the spell as a use that joins its damage, and opens the
-//     Reaction window on its casting, in attack-hit-damage-spells.ts.
+//     Reaction window on its casting, in attack-hit-damage-spells.ts; its
+//     casting's spend and the damage it adds are in
+//     attack-hit-damage-spell-casts.ts, which the attack reaches without
+//     this profile's admission.
 //   - The metamagic table entry remains Wave 9 migration work.
 
-import { spendActivationResource } from "@dnd/shared-algebras/action-economy-algebra";
 import type { CreatureType } from "@dnd/shared/game-facts";
 import type {
   DamageType,
@@ -40,31 +42,13 @@ import type {
   DiceExpr,
   SpellMechanics,
 } from "@dnd/surface/surface/types";
-import { Result, Match } from "effect";
+import { resolveAfterHitDamage } from "./attack-hit-damage-spell-casts.ts";
 
-import {
-  type AttackSpellDamageAddition,
-  type AvailableBattleAct,
-  type BattleCreatureState,
-  type BattleResolutionResult,
-  type BattleState,
-} from "../../battle-state-execution.ts";
-import {
-  type BattleResourcePoolExecutionRef,
-  type CombatantId,
-} from "../../identity.ts";
-import { battleCreatureType } from "../domain-helpers.ts";
-import { invalidResult, resolvedResult } from "../result-helpers.ts";
+import { type AvailableBattleAct } from "../../battle-state-execution.ts";
 import { sameStringSet } from "../spells-execution-facts.ts";
-import {
-  spendSpellAccessFreeCastResource,
-  spendSpellCastResources,
-  type SpellCastResourceSpendResult,
-} from "../spells-resolve-resources.ts";
 import type {
   SpellAdmissionContext,
   SpellProcedureDeclaration,
-  SpellProcedureProfileResolveInput,
 } from "./profile.ts";
 import type { SpellDefinitionRuleFacts } from "../../procedure-execution/spell-rule-facts.ts";
 import {
@@ -113,8 +97,6 @@ type AfterHitDamageMechanicsFacts = SpellDefinitionRuleFacts & {
   readonly conditionalBonusExpr: DiceExpr;
   readonly conditionalBonusDamageType: DamageType;
 };
-type AfterHitDamageResolveInput =
-  SpellProcedureProfileResolveInput<AfterHitDamageInvocation>;
 
 function admitAfterHitDamage(
   spell: BattleSpellExecutionSource,
@@ -439,117 +421,6 @@ function sameCreatureTypeSet(
 
 function discoverAfterHitDamageCastAct(): readonly AvailableBattleAct[] {
   return [];
-}
-
-/**
- * Divine Smite cast at the hit whose order took it, once the Reaction window
- * on its casting closed without countering it: its Bonus Action and spell slot
- * (or free cast) are spent. The damage it adds to the attack is
- * {@link afterHitDamageSpellDamage}, which the hit's damage roll takes.
- */
-export function resolveAfterHitDamage(
-  input: AfterHitDamageResolveInput,
-): BattleResolutionResult {
-  const { state, casterId } = input.input;
-  const resourced = Match.value(input.invocation.resource).pipe(
-    Match.when({ tag: "spellAccessFreeCast" }, ({ resourcePoolRef }) =>
-      spendAfterHitDamageFreeCastResource(
-        state,
-        casterId,
-        resourcePoolRef,
-        input.invocation,
-      ),
-    ),
-    Match.when({ tag: "spellSlot" }, () =>
-      spendAfterHitSpellCastResources(state, casterId, input.invocation),
-    ),
-    Match.when({ tag: "statBlockAtWill" }, () =>
-      spendAfterHitSpellCastResources(state, casterId, input.invocation),
-    ),
-    Match.when({ tag: "statBlockLimited" }, () =>
-      spendAfterHitSpellCastResources(state, casterId, input.invocation),
-    ),
-    Match.exhaustive,
-  );
-  return resourced.tag === "invalid"
-    ? resourced
-    : resolvedResult(resourced.state);
-}
-
-function spendAfterHitSpellCastResources(
-  state: BattleState,
-  casterId: CombatantId,
-  invocation: AfterHitDamageResolveInput["invocation"],
-): SpellCastResourceSpendResult {
-  return spendSpellCastResources({
-    state,
-    actorId: casterId,
-    invocation,
-    errorState: state,
-  });
-}
-
-/**
- * The damage Divine Smite adds to the attack whose hit cast it ("The target
- * takes an extra 2d8 Radiant damage from the attack. The damage increases by
- * 1d8 if the target is a Fiend or an Undead").
- */
-export function afterHitDamageSpellDamage(
-  invocation: AfterHitDamageResolveInput["invocation"],
-  casterId: CombatantId,
-  target: BattleCreatureState,
-): AttackSpellDamageAddition {
-  const targetCreatureType = battleCreatureType(target);
-  const conditionalBonusApplies =
-    targetCreatureType !== null &&
-    invocation.conditionalBonusDamage.targetCreatureTypes.includes(
-      targetCreatureType,
-    );
-  return {
-    kind: "attackSpellDamageAddition",
-    sourceProcedure: "afterHitDamage",
-    sourceProcedureRef: invocation.sourceProcedureRef,
-    sourceCombatantId: casterId,
-    damage: {
-      expr: {
-        ...invocation.damage.expr,
-        dice:
-          invocation.damage.expr.dice +
-          (conditionalBonusApplies
-            ? invocation.conditionalBonusDamage.expr.dice
-            : 0),
-      },
-      damageType: invocation.damage.damageType,
-    },
-  };
-}
-
-function spendAfterHitDamageFreeCastResource(
-  state: BattleState,
-  casterId: CombatantId,
-  resourcePoolRef: BattleResourcePoolExecutionRef,
-  invocation: AfterHitDamageResolveInput["invocation"],
-): SpellCastResourceSpendResult {
-  const spentBonusAction = spendActivationResource(state.currentTurnResources, {
-    kind: "bonusAction",
-  });
-  if (Result.isFailure(spentBonusAction)) {
-    return invalidResult(
-      state,
-      "staleSubject",
-      "Bonus Action spell is no longer available for the current actor.",
-    );
-  }
-  return spendSpellAccessFreeCastResource(
-    {
-      ...state,
-      currentTurnResources: spentBonusAction.success,
-    },
-    casterId,
-    resourcePoolRef,
-    invocation,
-    state,
-  );
 }
 
 const AfterHitDamageInvocationSchema = spellProcedureExecutionSchema(

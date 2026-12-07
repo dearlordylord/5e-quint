@@ -3,8 +3,7 @@ import { AttackOutcomeTriggerExecutionSchema } from "../attack-outcome-codecs.ts
 import { leveledSpellInvocationOptions } from "./profile.ts";
 import { spellAdmissionActionCost } from "./profile.ts";
 
-import { castAfterHitSlotSpell } from "../after-hit-spell-resolution.ts";
-import { replaceTargetActiveEffect } from "../active-effect-replacement.ts";
+import { resolveAfterHitTimedDamageAndSave } from "./attack-hit-damage-spell-casts.ts";
 import type {
   BattleSpellExecutionSource,
   SupportedSpellInvocation,
@@ -50,20 +49,13 @@ import type {
   SpellMechanics,
 } from "@dnd/surface/surface/types";
 
-import {
-  type AttackSpellDamageAddition,
-  type BattleActDiscoveryCandidate,
-  type BattleExecutableSpellInvocation,
-  type BattleResolutionResult,
-  type BattleState,
-} from "../../battle-state-execution.ts";
+import { type BattleActDiscoveryCandidate } from "../../battle-state-execution.ts";
 import { CombatantId } from "../../identity.ts";
 import { supportedDamageAmountExpr } from "../spells-execution-facts.ts";
 import { scalarBuffActiveEffectExpiration } from "../spells-profiles-support.ts";
 import type {
   SpellAdmissionContext,
   SpellProcedureDeclaration,
-  SpellProcedureProfileResolveInput,
 } from "./profile.ts";
 
 import type { SpellDefinitionRuleFacts } from "../../procedure-execution/spell-rule-facts.ts";
@@ -143,8 +135,6 @@ const SpellTurnStartDamageAndSaveEffectSchema = Schema.Struct({
   }),
   expiresAt: BattleActiveEffectExpirationSchema,
 });
-type AfterHitTimedDamageAndSaveResolveInput =
-  SpellProcedureProfileResolveInput<AfterHitTimedDamageAndSaveInvocation>;
 
 function admitAfterHitTimedDamageAndSave(
   spell: BattleSpellExecutionSource,
@@ -542,67 +532,6 @@ function admitAfterHitTimedDamageAndSaveMechanics(
 
 function discoverAfterHitTimedDamageAndSaveCastAct(): readonly BattleActDiscoveryCandidate[] {
   return [];
-}
-
-function applyAfterHitTimedDamageAndSaveSpellEffect(
-  state: BattleState,
-  targetId: CombatantId,
-  invocation: Extract<
-    BattleExecutableSpellInvocation,
-    { readonly procedure: "afterHitTimedDamageAndSave" }
-  >,
-): BattleState {
-  return replaceTargetActiveEffect(
-    state,
-    targetId,
-    (effect) =>
-      effect.kind === "spellTurnStartDamageAndSave" &&
-      effect.sourceProcedureRef === invocation.sourceProcedureRef &&
-      effect.sourceCombatantId === invocation.activeEffect.sourceCombatantId,
-    {
-      ...invocation.activeEffect,
-      sourceProcedureRef: invocation.sourceProcedureRef,
-    },
-  );
-}
-
-/**
- * Searing Smite cast at the hit whose order took it, once the Reaction window
- * on its casting closed without countering it: its Bonus Action and spell slot
- * are spent and its effect on the target applies. The damage it adds to the
- * attack is {@link afterHitTimedDamageAndSaveSpellDamage}.
- */
-export function resolveAfterHitTimedDamageAndSave(
-  input: AfterHitTimedDamageAndSaveResolveInput,
-): BattleResolutionResult {
-  return castAfterHitSlotSpell({
-    state: input.input.state,
-    casterId: input.input.casterId,
-    invocation: input.invocation,
-    applyEffect: (state) =>
-      applyAfterHitTimedDamageAndSaveSpellEffect(
-        state,
-        input.input.target.combatantId,
-        input.invocation,
-      ),
-  });
-}
-
-/** The damage Searing Smite adds to the attack whose hit cast it ("As you hit the target, it takes an extra 1d6 Fire damage from the attack"). */
-export function afterHitTimedDamageAndSaveSpellDamage(
-  invocation: AfterHitTimedDamageAndSaveResolveInput["invocation"],
-  casterId: CombatantId,
-): AttackSpellDamageAddition {
-  return {
-    kind: "attackSpellDamageAddition",
-    sourceProcedure: "afterHitTimedDamageAndSave",
-    sourceProcedureRef: invocation.sourceProcedureRef,
-    sourceCombatantId: casterId,
-    damage: {
-      expr: invocation.immediateDamage.expr,
-      damageType: invocation.immediateDamage.damageType,
-    },
-  };
 }
 
 const AfterHitTimedDamageAndSaveInvocationSchema =

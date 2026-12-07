@@ -19,9 +19,9 @@ import type { BattleInterruptSubject } from "../battle-subjects.ts";
 import type { CombatantId } from "../identity.ts";
 import {
   attackHitDamageSpellInvocation,
-  executableSpellProceduresForActor,
   type AttackHitDamageSpellInvocation,
 } from "./attack-hit-damage-spells.ts";
+import { executableSpellProceduresForActor } from "./executable-spell-procedures.ts";
 import { currentInterruptCheckpoint } from "./battle-snapshot.ts";
 import {
   battleReducerRouteFill,

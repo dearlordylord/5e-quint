@@ -21,7 +21,6 @@ import type {
   BattleResolutionResult,
   BattleSpellCastReactionFact,
   BattleState,
-  CharacterBattleCreatureState,
 } from "../battle-state-execution.ts";
 import {
   characterSpellProcedure,
@@ -49,22 +48,18 @@ import {
 } from "./spell-cast-interruption-reaction-discovery.ts";
 import { isAttackHitDamageSpellInvocation } from "./spell-interrupt-procedure-kinds.ts";
 import {
-  afterHitDamageSpellDamage,
-  resolveAfterHitDamage,
-} from "./spell-procedure-profiles/after-hit-damage.ts";
-import {
   afterHitDamageAndIlluminationSpellDamage,
-  resolveAfterHitDamageAndIllumination,
-} from "./spell-procedure-profiles/after-hit-damage-and-illumination.ts";
-import {
+  afterHitDamageSpellDamage,
   afterHitTimedDamageAndSaveSpellDamage,
+  resolveAfterHitDamage,
+  resolveAfterHitDamageAndIllumination,
   resolveAfterHitTimedDamageAndSave,
-} from "./spell-procedure-profiles/after-hit-timed-damage-and-save.ts";
+} from "./spell-procedure-profiles/attack-hit-damage-spell-casts.ts";
 import {
   spellActTurnResourceAvailable,
   spellHasAvailableSpend,
 } from "./spell-turn-resources.ts";
-import { activeOngoingFeaturesPreventSpellInvocation } from "./spells-invocation-guards.ts";
+import { executableSpellProceduresForActor } from "./executable-spell-procedures.ts";
 
 /** A spell cast as a weapon attack hits whose damage joins the attack's. */
 export type AttackHitDamageSpellInvocation = Extract<
@@ -76,25 +71,6 @@ export type AttackHitDamageSpellInvocation = Extract<
       | "afterHitDamageAndIllumination";
   }
 >;
-
-/** The spell invocations a character can cast now, as its execution binds them. */
-export function executableSpellProceduresForActor(
-  state: BattleState,
-  actor: CharacterBattleCreatureState,
-): readonly BattleSpellProcedureExecution[] {
-  return actor.origin.execution.procedureBindings.flatMap((binding) => {
-    if (binding.procedure.kind !== "spellInvocation") return [];
-    const invocation = characterSpellProcedure(
-      actor.origin.execution,
-      binding.procedureRef,
-      actor,
-    );
-    return invocation === undefined ||
-      activeOngoingFeaturesPreventSpellInvocation(state, actor, invocation)
-      ? []
-      : [invocation];
-  });
-}
 
 /**
  * The spells whose damage joins the attack's that the attacker can cast as
@@ -195,25 +171,19 @@ function castAttackHitDamageSpell(input: {
     Match.when({ procedure: "afterHitDamage" }, (invocation) =>
       resolveAfterHitDamage({
         input: cast,
-        actorId: input.casterId,
         invocation,
-        fillSet: null,
       }),
     ),
     Match.when({ procedure: "afterHitTimedDamageAndSave" }, (invocation) =>
       resolveAfterHitTimedDamageAndSave({
         input: cast,
-        actorId: input.casterId,
         invocation,
-        fillSet: null,
       }),
     ),
     Match.when({ procedure: "afterHitDamageAndIllumination" }, (invocation) =>
       resolveAfterHitDamageAndIllumination({
         input: cast,
-        actorId: input.casterId,
         invocation,
-        fillSet: null,
       }),
     ),
     Match.exhaustive,

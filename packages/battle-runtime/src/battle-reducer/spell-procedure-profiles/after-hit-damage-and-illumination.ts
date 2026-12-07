@@ -3,8 +3,7 @@ import { AttackOutcomeTriggerExecutionSchema } from "../attack-outcome-codecs.ts
 import { leveledSpellInvocationOptions } from "./profile.ts";
 import { supportedDamageAmountExpr } from "../spells-execution-facts.ts";
 import { spellAdmissionActionCost } from "./profile.ts";
-import { castAfterHitSlotSpell } from "../after-hit-spell-resolution.ts";
-import { replaceTargetActiveEffect } from "../active-effect-replacement.ts";
+import { resolveAfterHitDamageAndIllumination } from "./attack-hit-damage-spell-casts.ts";
 import type {
   BattleSpellExecutionSource,
   SupportedSpellInvocation,
@@ -47,20 +46,13 @@ import type {
 } from "@dnd/surface/surface/types";
 import { Result } from "effect";
 
-import {
-  type AttackSpellDamageAddition,
-  type BattleActDiscoveryCandidate,
-  type BattleExecutableSpellInvocation,
-  type BattleResolutionResult,
-  type BattleState,
-} from "../../battle-state-execution.ts";
+import { type BattleActDiscoveryCandidate } from "../../battle-state-execution.ts";
 import { CombatantId } from "../../identity.ts";
 import { sameStringSet } from "../spells-execution-facts.ts";
 import { illuminationEmissionFactsFromSurface } from "./illumination-emission-facts.ts";
 import type {
   SpellAdmissionContext,
   SpellProcedureDeclaration,
-  SpellProcedureProfileResolveInput,
 } from "./profile.ts";
 import type { SpellDefinitionRuleFacts } from "../../procedure-execution/spell-rule-facts.ts";
 import {
@@ -129,8 +121,6 @@ const AfterHitDamageAndIlluminationEffectSchema = Schema.Struct({
     durationTicks: ElapsedTimeTicksSchema,
   }),
 });
-type AfterHitDamageAndIlluminationResolveInput =
-  SpellProcedureProfileResolveInput<AfterHitDamageAndIlluminationInvocation>;
 
 function admitAfterHitDamageAndIllumination(
   spell: BattleSpellExecutionSource,
@@ -554,67 +544,6 @@ function admitAfterHitDamageAndIlluminationMechanics(
 
 function discoverAfterHitDamageAndIlluminationCastAct(): readonly BattleActDiscoveryCandidate[] {
   return [];
-}
-
-function applyAfterHitDamageAndIlluminationSpellEffect(
-  state: BattleState,
-  targetId: CombatantId,
-  invocation: Extract<
-    BattleExecutableSpellInvocation,
-    { readonly procedure: "afterHitDamageAndIllumination" }
-  >,
-): BattleState {
-  return replaceTargetActiveEffect(
-    state,
-    targetId,
-    (effect) =>
-      effect.kind === "afterHitDamageAndIllumination" &&
-      effect.sourceProcedureRef === invocation.sourceProcedureRef &&
-      effect.sourceCombatantId === invocation.activeEffect.sourceCombatantId,
-    {
-      ...invocation.activeEffect,
-      sourceProcedureRef: invocation.sourceProcedureRef,
-    },
-  );
-}
-
-/**
- * Shining Smite cast at the hit whose order took it, once the Reaction window
- * on its casting closed without countering it: its Bonus Action and spell slot
- * are spent and its effect on the target applies. The damage it adds to the
- * attack is {@link afterHitDamageAndIlluminationSpellDamage}.
- */
-export function resolveAfterHitDamageAndIllumination(
-  input: AfterHitDamageAndIlluminationResolveInput,
-): BattleResolutionResult {
-  return castAfterHitSlotSpell({
-    state: input.input.state,
-    casterId: input.input.casterId,
-    invocation: input.invocation,
-    applyEffect: (state) =>
-      applyAfterHitDamageAndIlluminationSpellEffect(
-        state,
-        input.input.target.combatantId,
-        input.invocation,
-      ),
-  });
-}
-
-/** The damage Shining Smite adds to the attack whose hit cast it ("The target hit by the strike takes an extra 2d6 Radiant damage from the attack"). */
-export function afterHitDamageAndIlluminationSpellDamage(
-  invocation: AfterHitDamageAndIlluminationResolveInput["invocation"],
-  casterId: CombatantId,
-): AttackSpellDamageAddition {
-  return {
-    kind: "attackSpellDamageAddition",
-    sourceProcedure: "afterHitDamageAndIllumination",
-    sourceProcedureRef: invocation.sourceProcedureRef,
-    sourceCombatantId: casterId,
-    damage: {
-      expr: invocation.damage.expr,
-      damageType: invocation.damage.damageType,
-    },
-  };
 }
 
 const AfterHitDamageAndIlluminationInvocationSchema =
