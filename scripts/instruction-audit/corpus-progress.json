@@ -1144,7 +1144,8 @@
     {
       "path": "plans/raw-coverage/README.md",
       "bytes": 3277,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "raw-coverage-classification-reconciliation.json"
     },
     {
       "path": "plans/raw-coverage/REPORT.md",

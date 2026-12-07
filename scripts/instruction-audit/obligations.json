@@ -1691,6 +1691,29 @@
       "qualification": "mcp-package-readme-reconciliation.json#packedReadmeGate",
       "disposition": "Keep generated package metadata under an actual archive delivery assertion.",
       "parentResidual": "Full source audit and final instruction promotion remain open."
+    },
+    {
+      "id": "historical-raw-span-classification",
+      "classification": "mechanically-enforceable",
+      "requirement": "Historical RAW matrix admits exactly one annotation per spanId, with a classification from the existing domain vocabulary or fluff.",
+      "sources": [
+        {
+          "path": "plans/raw-coverage/README.md",
+          "clause": "one primary classification per span"
+        }
+      ],
+      "scope": "Historical raw-coverage checker input admission only; not current corpus acceptance, correctness of classifications, review attestation truth or general RAW completeness.",
+      "mechanism": [
+        "scripts/raw-coverage-check.cjs:indexAnnotations/buildMatrix"
+      ],
+      "negativeControls": [
+        "scripts/raw-coverage-check.cjs:runSelfTests",
+        "raw-coverage-classification-reconciliation.json#negativeControls"
+      ],
+      "ordinaryGate": "Existing opt-in node scripts/raw-coverage-check.cjs and --self-test; no mandatory CI stage added.",
+      "qualification": "raw-coverage-classification-reconciliation.json",
+      "disposition": "Duplicate README bullet deleted after actual unchanged historical matrix and guard-removal controls pass.",
+      "parentResidual": "Other historical README claims and overall source pass remain open."
     }
   ],
   "stillRequired": [

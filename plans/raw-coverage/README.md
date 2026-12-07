@@ -8,7 +8,6 @@ root rather than duplicating generated heading metadata.
 The matrix records:
 
 - generated span identity from local SRD text;
-- one primary classification per span;
 - requirement ids for non-fluff domain spans;
 - RAW review agent signoff for each covered section;
 - QNT/runtime/verification owner claims;

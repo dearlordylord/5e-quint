@@ -1,0 +1,65 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "path": "plans/raw-coverage/README.md",
+  "bytes": 3277,
+  "sha256": "2b5cb2c05ed2ebbc117057658c99d4310511a7928c9d35645b1590c6dea8f623",
+  "status": "Partial source reconciliation; historical classification cardinality child enforced, remaining source claims open.",
+  "claims": [
+    {
+      "sourceLines": [11, 11],
+      "sourceUtf8Span": [366, 405],
+      "sourceSha256": "f279c2b8c445556055d3697efe452a64b13ea9e0ef6262ac9436f4be9126d971",
+      "classification": "mechanically-enforceable",
+      "concept": "Exactly one recognized primary classification per historical RAW span",
+      "disposition": "Remove the duplicate README bullet after moving duplicate-ID rejection and existing-vocabulary admission into indexAnnotations in the actual matrix builder.",
+      "owners": [
+        "scripts/raw-coverage-check.cjs:indexAnnotations/buildMatrix/runSelfTests"
+      ],
+      "obligationIds": ["historical-raw-span-classification"],
+      "qualificationLimit": "No proof of classification truth, RAW signoff accuracy, requirement completeness or current corpus acceptance."
+    }
+  ],
+  "problem": "Map construction silently overwrote duplicate span IDs; truthy unknown classification tags bypassed domain closure validation and raw rows inflated classified-span counts.",
+  "checks": [
+    {
+      "command": "node scripts/raw-coverage-check.cjs --self-test",
+      "exitCode": 0,
+      "scope": "All seven recognized tags accepted; identical/conflicting duplicate IDs and misspelled, empty and absent classifications rejected."
+    },
+    {
+      "command": ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh node scripts/raw-coverage-check.cjs",
+      "exitCode": 0,
+      "logSha256": "bb7ed6d3e4ab8a4fac1ec37cd66336fee06f27e9f2330c228b9d46c046f6a8e1",
+      "result": "23966/23966 spans classified;22730/22730 non-fluff spans closed. Existing matrix/projection digests unchanged."
+    },
+    {
+      "command": "pnpm exec eslint scripts/raw-coverage-check.cjs scripts/instruction-audit/migration-ledger.test.mjs",
+      "exitCode": 0
+    }
+  ],
+  "negativeControls": [
+    {
+      "mutation": "silent-overwrite",
+      "exitCode": 1,
+      "logSha256": "fb65c45cf6bee360f9d16458836e3061cb7a601d5ffbcea682f0d33507754728"
+    },
+    {
+      "mutation": "unknown-classification",
+      "exitCode": 1,
+      "logSha256": "ec6c1cbd5437ac492b43f21ff7dd7d65a1161780c19bfefc4ac61992d2de4293"
+    }
+  ],
+  "negativeControlMethod": "Compile the actual checker source in a subprocess after removing only each new guard, explicitly invoke main with --self-test. Both controls fail the corresponding did-not-throw assertion. Original tracked source is never mutated. The first harness attempt omitted the require.main entrypoint and exited0 without executing checks; excluded from product evidence.",
+  "cost": "Replace existing annotations Map construction with one linear uniqueness/vocabulary validation pass using the existing domainClassifications set. No dependency, new stage, network, corpus reclassification or added CI frequency. Historical diagnostic remains opt-in. No paired timing claim.",
+  "review": {
+    "raw": "Historical accounting metadata only; no rule interpretation or SRD changes.",
+    "domain": "No Surface/Unit/runtime/narration changes.",
+    "architecture": "Validation at existing annotation index boundary before dependent coverage calculations. Existing vocabulary reused.",
+    "quality": "Duplicate same-tag and conflicting-tag rows both rejected; empty/missing/typo tags rejected; valid original corpus passes."
+  },
+  "limits": [
+    "This is a historical diagnostic, not current rules acceptance or a new mandatory CI gate.",
+    "README source remains pending; one bullet disposition is not whole-file completion.",
+    "Frozen ABC cohorts and all authored scenario authorities unchanged."
+  ]
+}

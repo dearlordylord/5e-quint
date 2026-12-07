@@ -542,6 +542,27 @@ function validateRawCoverageOwnerClaims(requirements, scanRoot = root) {
   }
 }
 
+function indexAnnotations(annotations) {
+  const indexed = new Map();
+  for (const annotation of annotations) {
+    if (indexed.has(annotation.spanId)) {
+      fail(
+        `Duplicate annotation for span ${annotation.spanId}. Keep one primary classification per span.`,
+      );
+    }
+    if (
+      annotation.classification !== "fluff" &&
+      !domainClassifications.has(annotation.classification)
+    ) {
+      fail(
+        `Annotation ${annotation.spanId} has unknown classification: ${annotation.classification}.`,
+      );
+    }
+    indexed.set(annotation.spanId, annotation);
+  }
+  return indexed;
+}
+
 function buildMatrix() {
   const sections = readSections();
   const annotations = readJsonl(paths.annotations);
@@ -557,9 +578,7 @@ function buildMatrix() {
   const generatedById = new Map(
     generatedSpans.map((span) => [span.spanId, span]),
   );
-  const annotationsById = new Map(
-    annotations.map((span) => [span.spanId, span]),
-  );
+  const annotationsById = indexAnnotations(annotations);
   const requirementsById = new Map(
     requirements.map((requirement) => [requirement.id, requirement]),
   );
@@ -637,8 +656,6 @@ function buildMatrix() {
       fail(
         `Annotation references unknown generated span: ${annotation.spanId}`,
       );
-    if (!annotation.classification)
-      fail(`Annotation ${annotation.spanId} has no classification.`);
     const requirementIds = requirementIdsForAnnotation(annotation);
     if (domainClassifications.has(annotation.classification)) {
       if (
@@ -1008,6 +1025,29 @@ function writeFixtureVerificationClaims(fixtureRoot) {
 }
 
 function runSelfTests() {
+  const annotation = { spanId: "fixture-001", classification: "fluff" };
+  for (const classification of [...domainClassifications, "fluff"]) {
+    const candidate = { ...annotation, classification };
+    assertDeepEqual(
+      [...indexAnnotations([candidate]).values()],
+      [candidate],
+      `recognized annotation classification ${classification}`,
+    );
+  }
+  for (const classification of ["fluff", "rule-procedure"]) {
+    assertThrowsWith(
+      "duplicate annotation must not overwrite an earlier classification",
+      () => indexAnnotations([annotation, { ...annotation, classification }]),
+      "Duplicate annotation for span fixture-001",
+    );
+  }
+  for (const classification of ["rule-procdure", "", undefined]) {
+    assertThrowsWith(
+      "unknown annotation classification must not bypass domain closure",
+      () => indexAnnotations([{ ...annotation, classification }]),
+      "unknown classification",
+    );
+  }
   const outOfScope = {
     spanId: "FIXTURE-UNCLAIMED",
     classification: "rule-procedure",

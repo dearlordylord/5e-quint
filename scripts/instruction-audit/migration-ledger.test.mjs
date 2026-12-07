@@ -52,6 +52,7 @@ def validate_readme_source(document, original):
         offsets.append(offsets[-1] + len(line))
     covered = bytearray(len(original))
     for claim in document['claims']:
+        assert claim.get('classification') in {'restates-code', 'mechanically-enforceable', 'irreducible-judgment'}
         first, last = claim['sourceLines']
         assert 1 <= first <= last <= len(lines)
         start, end = claim['sourceUtf8Span']
@@ -71,10 +72,12 @@ for name in [
     document = json.loads((root / name).read_text())
     original_bytes = subprocess.check_output(['git', 'show', document['sourceCommit'] + ':' + document['path']])
     validate_readme_source(document, original_bytes)
-    for mutation in ['missing-claims', 'wrong-span', 'wrong-hash']:
+    for mutation in ['missing-claims', 'missing-classification', 'wrong-span', 'wrong-hash']:
         broken = copy.deepcopy(document)
         if mutation == 'missing-claims':
             broken['claims'] = []
+        elif mutation == 'missing-classification':
+            del broken['claims'][0]['classification']
         elif mutation == 'wrong-span':
             broken['claims'][0]['sourceUtf8Span'][1] -= 1
         else:

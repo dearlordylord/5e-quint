@@ -956,3 +956,13 @@ of every non-whitespace byte, with missing-claim, shifted-range and wrong-hash
 negative controls. All 83 audit self-tests pass. This proves source accounting
 only; it does not validate classification, implementation or text efficacy.
 No source-completion count, enforcement obligation or CI stage is added.
+
+The [historical RAW classification repair](raw-coverage-classification-reconciliation.json)
+moves the one-primary-classification rule into the actual annotation index.
+Duplicate ids and unknown tags now fail before matrix construction; the unchanged
+23,966-span matrix passes, and removing either guard makes its self-test fail.
+The duplicated README bullet is removed. This is the 61st scoped obligation;
+the historical diagnostic stays opt-in, and its README source pass stays open.
+Astra78 also found that an unclassified README claim could count toward byte
+coverage while disappearing from the ledger. The existing ledger test now rejects
+that case explicitly. No experiment cohort or mandatory CI stage changes.

@@ -1,11 +1,12 @@
 {
   "status": "Source-accounting control only; no additional completed source, enforcement obligation or text-retention promotion.",
   "problem": "The migration-ledger check validated record membership and categories but could accept missing README claims or corrupted source locators. Manual byte-coverage inspections were not a durable control.",
-  "mechanism": "Existing migration-ledger.test.mjs validates five completed package/plugin README receipts against their recorded original Git objects: full file size/hash, exact line-to-byte ranges, per-claim hash, nonempty disposition and coverage of every non-whitespace source byte.",
+  "mechanism": "Existing migration-ledger.test.mjs validates five completed package/plugin README receipts against their recorded original Git objects: full file size/hash, exact line-to-byte ranges, per-claim hash, nonempty disposition and coverage of every non-whitespace source byte. Each claim must also carry one of the three accepted categories before its bytes count.",
   "negativeControls": [
     "Drop all claims",
     "Shift one claimed byte boundary",
-    "Replace one claim hash"
+    "Replace one claim hash",
+    "Remove a claim classification (Astra78: byte coverage alone previously accepted a claim omitted by the ledger renderer)"
   ],
   "scope": "Five named README receipts only. Overlapping groups remain allowed; semantic atomicity, correct classification, destination implementation and efficacy are not established by byte coverage.",
   "checks": [
