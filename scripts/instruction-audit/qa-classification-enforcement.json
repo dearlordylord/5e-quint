@@ -148,8 +148,31 @@
   },
   "limits": [
     "This is a boundary-format migration, not RAW interpretation, injection-resistance or live model-quality proof.",
-    "No classification service/provider invoked and no corpus/cache file read, rewritten or migrated. Existing cache-skip and rebuild readers remain outside this scoped enforcement; old malformed cache data may still be consumed.",
+    "No classification service/provider invoked and no real corpus/cache file read, rewritten or migrated. The cacheReadContinuation qualifies current format readers with synthetic fixtures only; semantic accuracy and identity/provenance remain unqualified.",
     "The frozen coding ablations did not isolate this inline functional prompt. Residual classifier instructions and accuracy remain empirically unqualified.",
     "Supplementary inline expression inventory only; no claim that every natural-language literal in source code is now inventoried."
-  ]
+  ],
+  "cacheReadContinuation": {
+    "candidateBefore": "8df8928a4",
+    "requirement": "Apply the same canonical Classification contract to existing cache skip and rebuild readers; malformed cache must not replace the previous output.",
+    "mechanism": [
+      "scripts/qa/classification.py:parse_json",
+      "scripts/qa/classification.py:Classification.from_value",
+      "scripts/qa/classify.py:load_cached_classification",
+      "scripts/qa/classify.py:has_cached_classification",
+      "scripts/qa/classify.py:rebuild_from_cache"
+    ],
+    "negativeControl": {
+      "originalResult": "14 tests run;3 failing assertions: invalid cached boolean accepted as completed, invalid cached enum rebuilt, duplicate JSON key rebuilt. Same new test file against unchanged original implementation.",
+      "logSha256": "c13a57a5376231e81b737dc77eeefb3fac779170729ed3b65ecaa61e8f3e04c3"
+    },
+    "candidateResult": "15 standard-library Python tests pass via the existing audit bridge;83 Node audit tests pass. Valid cached records keep identical output. Invalid records fail without a model call, cache modification, output replacement or leftover temporary file.",
+    "ordinaryGate": "Existing pnpm check:instruction-audit:self-test; no new stage, dependency or frequency.",
+    "resourceUse": "Cache records are validated once per read, and rebuild streams to a temporary file in the destination directory before atomic replacement; no second in-memory corpus copy.",
+    "limits": [
+      "Synthetic temporary-directory fixtures only; real corpus/cache files were not accessed or migrated.",
+      "No model call, semantic accuracy, source/id/hash provenance validation or context-benefit evidence.",
+      "Original cache-read gap in the historical verification entry is resolved for these format readers; semantic prompt qualification remains open."
+    ]
+  }
 }

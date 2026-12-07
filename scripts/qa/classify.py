@@ -18,10 +18,11 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from qa_utils import entry_hash
-from classification import Classification
+from classification import Classification, parse_json
 
 BASE_DIR = os.path.join(os.path.dirname(__file__), "../..")
 QA_DIR = os.path.join(BASE_DIR, ".references/qa")
@@ -61,11 +62,29 @@ def format_prompt(entry):
     return "\n\n".join(parts)
 
 
+def load_cached_classification(path):
+    with open(path) as source:
+        record = parse_json(source.read())
+    names = Classification.schema()["required"]
+    if not isinstance(record, dict) or record.keys() != {*names, "source", "id", "hash"}:
+        raise ValueError("cached classification must contain exactly its declared fields")
+    Classification.from_value({name: record[name] for name in names})
+    return record
+
+
+def has_cached_classification(h):
+    path = os.path.join(CACHE_DIR, f"{h}.json")
+    if not os.path.exists(path):
+        return False
+    load_cached_classification(path)
+    return True
+
+
 def classify_one(entry):
     """Classify a single entry via claude CLI. Returns (hash, result_dict) or (hash, None)."""
     h = entry_hash(entry)
     cache_file = os.path.join(CACHE_DIR, f"{h}.json")
-    if os.path.exists(cache_file):
+    if has_cached_classification(h):
         return h, None, "cached"
 
     prompt = format_prompt(entry)
@@ -124,18 +143,23 @@ def load_corpus(source):
 def rebuild_from_cache(entries):
     """Rebuild classified.jsonl from cache files, preserving entry data."""
     entry_by_hash = {entry_hash(e): e for e in entries}
+    temporary_path = None
     count = 0
-    with open(OUTPUT, "w") as fout:
-        for fname in sorted(os.listdir(CACHE_DIR)):
-            if not fname.endswith(".json"):
-                continue
-            h = fname[:-5]
-            with open(os.path.join(CACHE_DIR, fname)) as f:
-                classification = json.load(f)
-            entry = entry_by_hash.get(h, {})
-            merged = {**entry, **classification}
-            fout.write(json.dumps(merged, ensure_ascii=False) + "\n")
-            count += 1
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", dir=os.path.dirname(OUTPUT), delete=False) as fout:
+            temporary_path = fout.name
+            for fname in sorted(os.listdir(CACHE_DIR)):
+                if not fname.endswith(".json"):
+                    continue
+                classification = load_cached_classification(os.path.join(CACHE_DIR, fname))
+                entry = entry_by_hash.get(fname[:-5], {})
+                fout.write(json.dumps({**entry, **classification}, ensure_ascii=False) + "\n")
+                count += 1
+        os.replace(temporary_path, OUTPUT)
+        temporary_path = None
+    finally:
+        if temporary_path is not None:
+            os.unlink(temporary_path)
     print(f"Rebuilt {OUTPUT} with {count} entries")
 
 
@@ -157,7 +181,7 @@ def main():
         return
 
     # Filter to uncached
-    uncached = [e for e in entries if not os.path.exists(os.path.join(CACHE_DIR, f"{entry_hash(e)}.json"))]
+    uncached = [e for e in entries if not has_cached_classification(entry_hash(e))]
     cached_count = len(entries) - len(uncached)
     print(f"Cached: {cached_count}, Uncached: {len(uncached)}")
 

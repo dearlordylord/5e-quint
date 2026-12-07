@@ -10,6 +10,19 @@ RawCategory = Literal[
     "other_mechanics", "not_mechanics",
 ]
 
+
+def parse_json(text):
+    def unique_object(pairs):
+        result = {}
+        for name, value in pairs:
+            if name in result:
+                raise ValueError(f"duplicate classification field: {name}")
+            result[name] = value
+        return result
+
+    return json.loads(text, object_pairs_hook=unique_object)
+
+
 EMPTY_SUMMARY_CATEGORY: RawCategory = "not_mechanics"
 
 
@@ -38,15 +51,10 @@ class Classification:
 
     @classmethod
     def parse(cls, text):
-        def unique_object(pairs):
-            result = {}
-            for name, value in pairs:
-                if name in result:
-                    raise ValueError(f"duplicate classification field: {name}")
-                result[name] = value
-            return result
+        return cls.from_value(parse_json(text))
 
-        value = json.loads(text, object_pairs_hook=unique_object)
+    @classmethod
+    def from_value(cls, value):
         kinds = get_type_hints(cls)
         if not isinstance(value, dict) or value.keys() != kinds.keys():
             raise ValueError("classification must contain exactly its declared fields")
