@@ -19,6 +19,7 @@ module triggeredUseStageCoreExamples {
     point: hit,
     useRef: "topple",
     optional: true,
+    timing: IndependentEffect,
     choices: useOrDecline,
     followUpSteps: Set({ choice: "use", step: "save" }),
   }
@@ -26,6 +27,7 @@ module triggeredUseStageCoreExamples {
     point: hit,
     useRef: "sap",
     optional: false,
+    timing: IndependentEffect,
     choices: Set(),
     followUpSteps: Set(),
   }
@@ -33,6 +35,7 @@ module triggeredUseStageCoreExamples {
     point: damageDealt,
     useRef: "slow",
     optional: true,
+    timing: IndependentEffect,
     choices: useOrDecline,
     followUpSteps: Set(),
   }
@@ -42,6 +45,7 @@ module triggeredUseStageCoreExamples {
     point: hit,
     useRef: "openHand",
     optional: true,
+    timing: IndependentEffect,
     choices: Set("addle", "push", "topple", DECLINE),
     followUpSteps: Set({ choice: "push", step: "save" }, { choice: "topple", step: "save" }),
   }
@@ -146,6 +150,7 @@ module triggeredUseStageCoreExamples {
     point: hit,
     useRef: "automaticWithSave",
     optional: false,
+    timing: IndependentEffect,
     choices: Set(),
     followUpSteps: Set({ choice: JUST_HAPPENS, step: "save" }),
   }
@@ -170,6 +175,7 @@ module triggeredUseStageCoreExamples {
     point: hit,
     useRef: "push",
     optional: true,
+    timing: IndependentEffect,
     choices: useOrDecline,
     followUpSteps: Set(),
   }
@@ -307,5 +313,60 @@ module triggeredUseStageCoreExamples {
       Set({ point: hit, useRef: "push", choice: "use" }),
       false,
     ) == Set()),
+  }
+
+  pure val sneakAttack: OfferedUse = {
+    point: hit,
+    useRef: "sneakAttack",
+    optional: true,
+    timing: AttackDamageModifier,
+    choices: useOrDecline,
+    followUpSteps: Set(),
+  }
+  pure val savageAttacker: OfferedUse = { ...sneakAttack, useRef: "savageAttacker" }
+
+  run damageModifiersJoinOneDamageEvent = all {
+    assert(simultaneousEffectsAt(hit, Set(sneakAttack, savageAttacker), damageAtHit)
+      == Set(AttackDamage)),
+    assert(not(orderAsked(hit, Set(sneakAttack, savageAttacker), damageAtHit))),
+    assert(nextAwaitedDecision(hit, Set(sneakAttack, savageAttacker), damageAtHit, Set(), Set(), false)
+      == Set("sneakAttack", "savageAttacker")),
+    assert(nextAwaitedDecision(hit, Set(sneakAttack, savageAttacker), damageAtHit, Set(),
+      Set({ point: hit, useRef: "sneakAttack", choice: DECLINE }), false) == Set("savageAttacker")),
+    assert(decisionsValid(hit, Set(sneakAttack),
+      Set({ point: hit, useRef: "sneakAttack", choice: "use" }))),
+    assert(not(followUpsValid(hit, Set(sneakAttack),
+      Set({ point: hit, useRef: "sneakAttack", choice: "use" }),
+      Set({ point: hit, useRef: "sneakAttack", step: "save" })))),
+    assert(not(orderValid(hit, Set(sneakAttack, topple), damageAtHit,
+      Set({ point: hit, effects: [TriggeredUse("sneakAttack"), AttackDamage, TriggeredUse("topple")] })))),
+  }
+
+  run damageModifiersWaitForTheDamageTurn = all {
+    assert(nextAwaitedDecision(hit, Set(sneakAttack, topple), damageAtHit, Set(), Set(), false)
+      == Set()),
+    assert(nextAwaitedDecision(hit, Set(sneakAttack, topple), damageAtHit,
+      Set(toppleThenDamage), Set(), false) == Set("topple")),
+    assert(nextAwaitedDecision(hit, Set(sneakAttack, topple), damageAtHit,
+      Set(toppleThenDamage), Set({ point: hit, useRef: "topple", choice: DECLINE }), false)
+      == Set("sneakAttack")),
+    assert(nextAwaitedDecision(hit, Set(sneakAttack, topple), damageAtHit,
+      Set(damageThenTopple), Set(), false) == Set("sneakAttack")),
+    assert(nextAwaitedDecision(hit, Set(sneakAttack, topple), damageAtHit,
+      Set(damageThenTopple), Set({ point: hit, useRef: "sneakAttack", choice: "use" }), false)
+      == Set()),
+    assert(nextAwaitedDecision(hit, Set(sneakAttack, topple), damageAtHit,
+      Set(damageThenTopple), Set({ point: hit, useRef: "sneakAttack", choice: "use" }), true)
+      == Set("topple")),
+  }
+
+  run withoutADamageMarkerTheBodiesPrecedeTheDamageModifiers = all {
+    assert(nextAwaitedDecision(hit, Set(sneakAttack, topple), noDamage, Set(), Set(), false)
+      == Set("topple")),
+    assert(nextAwaitedDecision(hit, Set(sneakAttack, topple), noDamage, Set(),
+      Set({ point: hit, useRef: "topple", choice: DECLINE }), false) == Set("sneakAttack")),
+    assert(nextAwaitedDecision(hit, Set(sneakAttack, push, topple), noDamage,
+      Set(pushThenTopple), Set({ point: hit, useRef: "push", choice: DECLINE },
+        { point: hit, useRef: "topple", choice: DECLINE }), false) == Set("sneakAttack")),
   }
 }
