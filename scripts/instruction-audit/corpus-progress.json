@@ -2,10 +2,10 @@
   "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
   "scope": "Original tracked inventory only; alias is not a second body. Additional non-Markdown sources remain in source-format-supplement.json; private local supplement is not published. New audit evidence is not recursively claimed as original treatment text.",
   "counts": {
-    "source-pass-complete": 178,
+    "source-pass-complete": 179,
     "common-authoritative-or-historical-reference-data": 69,
     "root-body-alias": 1,
-    "pending-source-claim-reconciliation": 62,
+    "pending-source-claim-reconciliation": 61,
     "root-partial": 1,
     "projection-removed-source-pass-complete": 32,
     "projection-removed-semantic-subclaims-open": 3
@@ -803,7 +803,8 @@
     {
       "path": "docs/research/raw-swarm-capability-context-and-complete-path.md",
       "bytes": 16212,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "capability-context-report-retirement.json"
     },
     {
       "path": "docs/research/srd-5.2.1-downfallx-comparison.md",
@@ -1223,7 +1224,8 @@
     {
       "path": "plans/stat-block-execution-reconciliation/REPORT.md",
       "bytes": 9017,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "execution-reconciliation-report-open.json"
     },
     {
       "path": "plans/stat-block-procedure-pressure/REPORT.md",

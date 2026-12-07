@@ -103,7 +103,7 @@ export default {
       direction:
         "{{owner}} must not depend on {{target}}. Keep composition in its owning higher package and pass lower-layer facts through the owned API.",
       planningArtifact:
-        "Runtime packages must not import Stat Block procedure planning artifacts. Derive execution facts from their owning runtime or Surface API.",
+        "Runtime packages must not import Stat Block planning artifacts. Derive execution facts from their owning runtime or Surface API.",
       surfaceFree:
         "This pure reducer algebra must not import Surface. Put shared reducer facts in @dnd/shared and keep Surface translation in its adapter.",
     },
@@ -117,9 +117,14 @@ export default {
       if (typeof specifier !== "string") return;
       if (
         (specifier.startsWith(".") || isAbsolute(specifier)) &&
-        isWithinDirectory(
-          join(root, "plans/stat-block-procedure-pressure"),
-          resolve(dirname(context.filename), specifier),
+        [
+          "stat-block-procedure-pressure",
+          "stat-block-execution-reconciliation",
+        ].some((directory) =>
+          isWithinDirectory(
+            join(root, "plans", directory),
+            resolve(dirname(context.filename), specifier),
+          ),
         )
       ) {
         context.report({ node: source, messageId: "planningArtifact" });

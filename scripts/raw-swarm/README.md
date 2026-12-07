@@ -23,3 +23,5 @@
 [Declaration diagnostic](declaration-diagnostics.mjs)
 
 [Authored content policy](../../docs/mushroom-playbook/AUTHORING.md)
+
+[Historical capability-context measurements](https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/docs/research/raw-swarm-capability-context-and-complete-path.md).

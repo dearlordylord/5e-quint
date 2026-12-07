@@ -443,7 +443,7 @@
       "sources": [
         {
           "path": "CLAUDE.md",
-          "clause": "Production execution must dispatch on parsed Surface shape, typed procedure facts, and runtime state\u2014not names, ids, slugs, or provenance sections."
+          "clause": "Production execution must dispatch on parsed Surface shape, typed procedure facts, and runtime state—not names, ids, slugs, or provenance sections."
         }
       ],
       "scope": "Existing package-source scanner, discovered authored literal lexicon, defined AST/pattern roles, explicit test/artifact exclusions, eight whole-file allowlisted files and exact reviewed collision certificate. It includes SRD identities. Not universal semantic data-flow enforcement.",
@@ -860,7 +860,7 @@
       "sources": [
         {
           "path": "plans/unit-profile-coverage/L3MMETA-06_QUICKENED_REMAINING_ACTION_SPELLS_SURVEY.md",
-          "clause": "Small evidence note, original lines 45\u201349."
+          "clause": "Small evidence note, original lines 45–49."
         }
       ],
       "scope": "Two missing assertions in the existing three-run rule-core example module; no claim of whole-model completeness.",
@@ -871,7 +871,7 @@
         "glyph-quickened-research-reconciliation.json:verification/quint/controls"
       ],
       "ordinaryGate": "Existing qnt-proof-harness.ts runProofModule discovery and TypeScript backend, shared-algebras proof tests/CI proof lane. No new stage or run.",
-      "disposition": "Add direct support and selected-option assertions before removing the research note. Same single predicate true\u2192false defect passes old examples (3 passing) and fails augmented examples (QNT508); intact examples pass all 3.",
+      "disposition": "Add direct support and selected-option assertions before removing the research note. Same single predicate true→false defect passes old examples (3 passing) and fails augmented examples (QNT508); intact examples pass all 3.",
       "limits": [
         "Initial no-match attempt excluded; explicit run-name match required.",
         "Runtime/model predicates unchanged. Existing proof lane covers this module; no fresh full proof suite or MBT result claimed."
@@ -1325,7 +1325,7 @@
       "sources": [
         {
           "path": "plans/unit-profile-coverage/L1L_LANGUAGE_ACCESS_PRECHECK.md",
-          "clause": "Validate source ownership and reject restored source/language mismatches; original lines148\u2013167 and210\u2013216."
+          "clause": "Validate source ownership and reject restored source/language mismatches; original lines148–167 and210–216."
         }
       ],
       "scope": "One canonical valid saved Rogue language choice, substituting fighter_second_wind while keeping its language option and other decisions unchanged. Both original and replacement are existing class_feature Units; this is not an unknown-id test or complete malformed-correlation coverage.",
@@ -1475,7 +1475,7 @@
         "packages/battle-runtime/battle-runtime-death-saving-throw-witness-tests.qnt"
       ],
       "negativeControls": [
-        "Mutating the existing roll5 literal failure count2\u21921 makes exactly the corresponding rule-core comparison fail; original driver restored byte-for-byte."
+        "Mutating the existing roll5 literal failure count2→1 makes exactly the corresponding rule-core comparison fail; original driver restored byte-for-byte."
       ],
       "ordinaryGate": "Existing self-discovered bounded battle-runtime QNT proof lane.",
       "disposition": "Four finite samples qualified through the existing harness; MBT driver and rule core unchanged.",
@@ -1545,7 +1545,7 @@
         "scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts"
       ],
       "negativeControls": [
-        "Ordinary Dodge runtime mutation true\u2192false leaves all six initial-state cases passing and makes the new turn/attack frontier case fail; source restored byte-identical."
+        "Ordinary Dodge runtime mutation true→false leaves all six initial-state cases passing and makes the new turn/attack frontier case fail; source restored byte-identical."
       ],
       "ordinaryGate": "Existing Raw Swarm deterministic lane; lane-classification.cjs already lists scenario-setup-runtime.test.ts. No new stage.",
       "disposition": "Existing scheduled test now resolves the named setup through Dodge and End Turn, preserves the battlefield, supplies typed target/proximity facts from actual geometry, and requires a Disadvantage attack-roll frontier. Counterfactual End Turn without Dodge has no roll-mode constraint.",
@@ -1791,43 +1791,56 @@
     {
       "id": "runtime-planning-import-boundary",
       "classification": "mechanically-enforceable",
-      "requirement": "Workspace package code must not import Stat Block procedure pressure planning evidence as execution authority.",
+      "requirement": "Workspace package code must not import Stat Block pressure or execution-reconciliation planning evidence as execution authority.",
       "sources": [
         {
           "path": "plans/stat-block-procedure-pressure/REPORT.md",
           "clause": "Runtime code must not import this directory."
+        },
+        {
+          "path": "plans/stat-block-execution-reconciliation/REPORT.md",
+          "clause": "Production code must not import this directory."
         }
       ],
-      "scope": "Existing package-source ESLint visitor, recognized static relative/absolute paths under plans/stat-block-procedure-pressure; test/spec readers retain existing exemption. Test-support readers are checked. Other plans directories are outside this clause.",
+      "scope": "Existing package-source ESLint visitor, recognized static relative/absolute paths under plans/stat-block-procedure-pressure and plans/stat-block-execution-reconciliation; test/spec readers retain exemption, test-support checked. Other plans directories remain outside this clause.",
       "mechanism": ["scripts/eslint-rules/workspace-import-direction.mjs"],
       "negativeControls": [
         "stat-block-pressure-report-reconciliation.json:actual old root lint0findings; focused old fixture0!==1",
-        "scripts/eslint-rules/workspace-import-direction.test.mjs:static planning import forms and ordinary root lint"
+        "scripts/eslint-rules/workspace-import-direction.test.mjs:static planning import forms and ordinary root lint",
+        "execution-reconciliation-report-open.json:actual prior rule fails new execution-directory fixture0!==1"
       ],
       "ordinaryGate": "Existing pnpm check:eslint-rules:self-test and pnpm lint, no stage/frequency added.",
       "disposition": "Delete generated reminder after enforcing boundary through existing ordinary lint.",
       "parentResidual": "Aliases/computed paths/file URLs and universal runtime data provenance remain outside this finite control."
     },
     {
-      "id": "stat-block-pressure-artifact-consistency",
+      "id": "stat-block-planning-artifact-consistency",
       "classification": "mechanically-enforceable",
       "requirement": "Retire default generated Markdown while retaining exact canonical JSON and formatted report consistency checks.",
       "sources": [
         {
           "path": "plans/stat-block-procedure-pressure/REPORT.md",
           "clause": "Generated planning evidence; regenerate with public command."
+        },
+        {
+          "path": "plans/stat-block-execution-reconciliation/REPORT.md",
+          "clause": "Generated planning and coverage evidence; regenerate with public command."
         }
       ],
-      "scope": "Existing pressure artifact writer/checker and explicit --render-report; same report/JSON content, digest storage representation.",
+      "scope": "Existing pressure and execution-reconciliation writers/checkers and explicit --render-report; unchanged report/JSON bytes, digest storage representation.",
       "mechanism": [
         "scripts/stat-block-procedure-pressure.ts:artifactEntries, runSelfTest and main",
-        "plans/stat-block-procedure-pressure/REPORT.sha256"
+        "plans/stat-block-procedure-pressure/REPORT.sha256",
+        "scripts/stat-block-execution-reconciliation.cjs:writeArtifacts, assertArtifacts, runSelfTest and main",
+        "plans/stat-block-execution-reconciliation/REPORT.sha256"
       ],
       "negativeControls": [
         "stat-block-pressure-report-reconciliation.json:old writer fails required digest/no-Markdown control",
-        "Existing self-test missing/stale accumulation and changed-presentation digest mismatch"
+        "Existing self-test missing/stale accumulation and changed-presentation digest mismatch",
+        "execution-reconciliation-report-open.json:actual old writer emits Markdown/no digest with unchanged JSON; new self-test exercises actual writer and stale/missing/optional artifact controls",
+        "execution-reconciliation-report-open.json:both actual writer recovery checks fail before and pass after; stale optional Markdown is refreshed only when present"
       ],
-      "ordinaryGate": "Existing pressure self-test and ordinary pressure check stages, unchanged required commands.",
+      "ordinaryGate": "Existing pressure and execution-reconciliation self-test/check stages, unchanged required commands.",
       "disposition": "Default Markdown removed; actual public writer does not restore it; explicit rendering matches original bytes.",
       "parentResidual": "Planning projections do not certify runtime execution, universal content completeness or capability admission."
     },
@@ -1859,7 +1872,7 @@
       "sources": [
         {
           "path": "plans/WILD_SHAPE_SENSE_LANGUAGE_PROJECTION_PLAN.md",
-          "clause": "Lines66\u201368: character or active form passive Perception projection."
+          "clause": "Lines66–68: character or active form passive Perception projection."
         }
       ],
       "scope": "Explicit retained-Wisdom12 versus Beast10 regression, plus existing higher-Beast15 witness. Does not independently prove every proficiency or circumstantial modifier combination.",

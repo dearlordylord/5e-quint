@@ -660,5 +660,14 @@
     "domain": "Authored identity, source content, runtime facts and narration ownership unchanged.",
     "architecture": "Canonical JSON plus digest replaces default Markdown duplication; shared cap is one fact; existing import boundary owns planning prohibition. Astra83 boundary review: narrowed prohibition to original directory and removed test-support exception; present rendered files are checked for staleness.",
     "quality": "Existing positive and adversarial checks retained; parser fixture now fixes tsconfigRootDir explicitly after actual root lint populates multiple parser roots."
+  },
+  "recoveryFollowup": {
+    "scope": "Existing optional rendered report recovery, not source-parent completion.",
+    "finding": "The old public writer left optional stale Markdown unchanged, contradicting its regeneration diagnostic.",
+    "red": "/tmp/dnd-report-repair-pressure-before.log:exit1 with the actual writer in the existing self-test",
+    "repair": "Refresh optionalMarkdown only when already present; the path lives in the existing artifact-path contract. Clean writer still emits JSON+digest without Markdown.",
+    "green": "Existing public pressure self-test and ordinary check both pass; focused ESLint passes.",
+    "limits": "No source completion, new semantic runtime evidence, stage, dependency, or speed comparison.",
+    "compiler": "Public check:surface-publication-typecheck passed at uncommitted batch inputs; changed TypeScript hash recorded in execution-reconciliation-report-open.json."
   }
 }

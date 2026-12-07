@@ -175,41 +175,46 @@ test("ordinary root lint rejects the real package boundary violation", async () 
   }
 });
 
-test("runtime packages reject static planning-artifact imports while tests may inspect evidence", () => {
-  const target = "../../../plans/stat-block-procedure-pressure/inventory.json";
-  for (const code of [
-    `import evidence from "${target}";`,
-    `export * from "${target}";`,
-    `const evidence = import("${target}");`,
-    `const evidence = require("${target}");`,
-    `type Evidence = import("${target}");`,
-    `import evidence = require("${target}");`,
-  ]) {
-    const messages = lint(code);
-    assert.equal(messages.length, 1, JSON.stringify(messages));
-    assert.equal(
-      messages[0].messageId,
-      "planningArtifact",
-      JSON.stringify(messages),
-    );
+for (const directory of [
+  "stat-block-procedure-pressure",
+  "stat-block-execution-reconciliation",
+]) {
+  test(`runtime packages reject ${directory} imports while tests may inspect evidence`, () => {
+    const target = `../../../plans/${directory}/inventory.json`;
+    for (const code of [
+      `import evidence from "${target}";`,
+      `export * from "${target}";`,
+      `const evidence = import("${target}");`,
+      `const evidence = require("${target}");`,
+      `type Evidence = import("${target}");`,
+      `import evidence = require("${target}");`,
+    ]) {
+      const messages = lint(code);
+      assert.equal(messages.length, 1, JSON.stringify(messages));
+      assert.equal(
+        messages[0].messageId,
+        "planningArtifact",
+        JSON.stringify(messages),
+      );
+      assert.deepEqual(
+        lint(code, "packages/battle-runtime/src/evidence.test.ts"),
+        [],
+      );
+      assert.equal(
+        lint(code, "packages/battle-runtime/src/evidence.test-support.ts")[0]
+          ?.messageId,
+        "planningArtifact",
+      );
+    }
     assert.deepEqual(
-      lint(code, "packages/battle-runtime/src/evidence.test.ts"),
+      lint(
+        'import evidence from "../../../plans/unit-profile-coverage/fixtures/value.json";',
+      ),
       [],
     );
-    assert.equal(
-      lint(code, "packages/battle-runtime/src/evidence.test-support.ts")[0]
-        ?.messageId,
-      "planningArtifact",
+    assert.deepEqual(
+      lint('import evidence from "../../../plans-adapter/value.ts";'),
+      [],
     );
-  }
-  assert.deepEqual(
-    lint(
-      'import evidence from "../../../plans/unit-profile-coverage/fixtures/value.json";',
-    ),
-    [],
-  );
-  assert.deepEqual(
-    lint('import evidence from "../../../plans-adapter/value.ts";'),
-    [],
-  );
-});
+  });
+}

@@ -47,6 +47,7 @@ import {
 export const STAT_BLOCK_PROCEDURE_PRESSURE_ARTIFACT_PATHS = {
   json: "plans/stat-block-procedure-pressure/inventory.json",
   markdownDigest: "plans/stat-block-procedure-pressure/REPORT.sha256",
+  optionalMarkdown: "plans/stat-block-procedure-pressure/REPORT.md",
 } as const;
 
 export type StatBlockProcedurePressureArtifactIssue =
@@ -1013,7 +1014,7 @@ export function checkStatBlockProcedurePressureArtifacts(
   }
   const renderedPath = join(
     repoRoot,
-    "plans/stat-block-procedure-pressure/REPORT.md",
+    STAT_BLOCK_PROCEDURE_PRESSURE_ARTIFACT_PATHS.optionalMarkdown,
   );
   if (
     existsSync(renderedPath) &&
@@ -1032,6 +1033,11 @@ export function writeStatBlockProcedurePressureArtifacts(
     mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, contents);
   }
+  const renderedPath = join(
+    repoRoot,
+    STAT_BLOCK_PROCEDURE_PRESSURE_ARTIFACT_PATHS.optionalMarkdown,
+  );
+  if (existsSync(renderedPath)) writeFileSync(renderedPath, artifacts.markdown);
 }
 
 function artifactEntries(
@@ -1309,12 +1315,14 @@ function runSelfTest(): void {
         "A present rendered report must not silently become stale.",
       );
     }
-    writeFileSync(renderedPath, artifacts.markdown);
+    writeStatBlockProcedurePressureArtifacts(fixtureRoot, artifacts);
     if (
       checkStatBlockProcedurePressureArtifacts(fixtureRoot, artifacts)
         .length !== 0
     ) {
-      throw new Error("An exact optional rendered report must be accepted.");
+      throw new Error(
+        "Regeneration must repair a stale optional rendered report.",
+      );
     }
     rmSync(renderedPath);
     const changedPresentation = checkStatBlockProcedurePressureArtifacts(
