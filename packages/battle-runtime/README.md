@@ -13,3 +13,5 @@
 ## Quint, MBT, and RAW parity
 
 [Obligation registry](../../plans/rules-kernel-coverage/matrix.json) · [Witness closure check](../../scripts/check-mbt-driver-closure.cjs)
+
+MBT witnesses must call production entrypoints.

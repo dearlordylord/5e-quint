@@ -5,8 +5,8 @@
   "sha256": "77007cf729c88cf7c69e1c80c20ab182b5483bab785cf14e06af839562792559",
   "candidateBeforePruningSha256": "8bc9ea6daa6aedb84f19c7194c30ed6e4842067cb246491e282128ca596ce5c0",
   "candidateDiffersFromOriginal": "Only two generated-report links had been repaired to their canonical JSON owners.",
-  "sourcePassComplete": true,
-  "status": "Battle API/type/control restatements pruned to direct owning-code navigation; production runtime, models, supported restrictions and all acceptance gates unchanged.",
+  "sourcePassComplete": false,
+  "status": "partial source disposition; production-entrypoint invocation requirement retained pending executable ownership",
   "claims": [
     {
       "sourceLines": [1, 1],
@@ -556,8 +556,8 @@
         "scripts/check-mbt-driver-closure.cjs",
         "scripts/check-qnt-inventory.cjs"
       ],
-      "disposition": "Delete duplicated API/type/reducer/support/test inventory or executable-boundary explanation; existing owner and acceptance gate remain.",
-      "qualification": "Existing driver-closure/storage/budget and reachable QNT inventory checks remain. They establish their own finite structural limits, not arbitrary witness correctness or complete RAW calibration. Human selection of a valid independent oracle remains judgment."
+      "disposition": "Remove duplicated descriptions of existing structural checks, but retain the production-entrypoint invocation requirement until an executable owner checks actual calls.",
+      "qualification": "Closure/storage/budget and reachable QNT inventory controls do not establish that an imported production entrypoint is called. Production invocation remains explicitly OPEN. Oracle independence and arbitrary witness semantics are likewise not established by those checks."
     },
     "coverage": {
       "owners": [
@@ -589,5 +589,11 @@
     "links": "pnpm check:markdown-links:self-testPASS and102trackedMarkdownfilesvalid. Three referenced anchors retained as navigation.",
     "master": "Fresh origin/master fetch;0behind before this batch, no rebase needed.",
     "limits": "Source/metadata/link qualification only. No changed runtime/model/policy input, so no runtime/compiler/MBT rerun. Unpaired observed duration is not marginal CI cost."
+  },
+  "reviewFollowup": {
+    "reviewer": "Fresh Astra94 advice-only session,2026-12-07T16:16Z; no delegated edits or verification.",
+    "finding": "A driver can import a production entrypoint without calling it; cited structural gates do not prove the call requirement.",
+    "repair": "Restore original requirement in Battle README and reopen its source-pass status. Do not add a new general instruction or claim closure through weaker metadata.",
+    "nextOwnerSearch": "Shared-algebras and rule-core proof guidance plus existing driver/coverage owners; avoid building a new verification framework without an actual supported-use gap and bounded cost."
   }
 }
