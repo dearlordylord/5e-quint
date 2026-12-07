@@ -247,20 +247,20 @@
           "sourceUtf8Span": [4580, 4747],
           "sourceSha256": "86a51dee2f0fa6a3486f5b454d79493d8a2c92028308a3df6d505cd31b293cf6",
           "classification": "restates-code",
-          "concept": "4. Recreate the Character Sheet from durable sheet/build facts plus battle-owned",
-          "owners": ["packages/character-battle-runtime/src/index.ts"],
-          "disposition": "API/sequence prose removed; implementation and typed exports remain the owning representation.",
-          "limit": "Only the three named existing negative settlement cases were freshly executed. Function/branch ownership review is not proof of every summarized behavior."
+          "concept": "Obsolete implementation restatement: recreate the Character Sheet before slot settlement",
+          "owners": [],
+          "disposition": "Removed stale implementation description; current code constructs typed fields directly. No matching fresh-parse mechanism or enforcement credit.",
+          "limit": "Historical documentation is evidence of the removed claim, not evidence that the described behavior ever existed or remains required."
         },
         {
           "sourceLines": [75, 76],
           "sourceUtf8Span": [4748, 4907],
           "sourceSha256": "350f8ce43475fc7ddd9dab6993e78dce4d4e5a7158b6c1c5a38848ec20f9f06e",
           "classification": "restates-code",
-          "concept": "5. Replace Spell Slot source state only after the fresh sheet parse succeeds, so",
+          "concept": "Current slot-source replacement after constructing typed settled sheet fields",
           "owners": ["packages/character-battle-runtime/src/index.ts"],
-          "disposition": "API/sequence prose removed; implementation and typed exports remain the owning representation.",
-          "limit": "Only the three named existing negative settlement cases were freshly executed. Function/branch ownership review is not proof of every summarized behavior."
+          "disposition": "Current implementation owns conditional slot-source replacement; the removed fresh-parse condition is separately recorded as stale.",
+          "limit": "Source span contains both the slot-replacement operation and a stale parse prerequisite. Only the former maps to current code; selected negative tests do not prove all ordering invariants."
         },
         {
           "sourceLines": [77, 78],
@@ -324,6 +324,16 @@
           ],
           "disposition": "Existing configured root ESLint rejects three concrete forbidden import forms before deleting this sentence.",
           "limit": "Direct statically spelled package, relative re-export and TypeScript import-type references in production Battle runtime. Existing .test/.spec exemptions, computed module names and semantic/transitive coupling are outside this proof. No new check or dependency edge added."
+        },
+        {
+          "sourceLines": [75, 76],
+          "sourceUtf8Span": [4748, 4907],
+          "sourceSha256": "350f8ce43475fc7ddd9dab6993e78dce4d4e5a7158b6c1c5a38848ec20f9f06e",
+          "classification": "restates-code",
+          "concept": "Obsolete implementation restatement: fresh-sheet parse must succeed before slot replacement",
+          "owners": [],
+          "disposition": "Removed stale parse/order condition with no enforcement credit; it does not describe the current control flow.",
+          "limit": "No new parsing stage or transaction-order invariant is introduced to reproduce obsolete prose."
         }
       ]
     }
@@ -402,7 +412,8 @@
         }
       ],
       "scope": "Direct statically spelled package, relative re-export and TypeScript import-type references in production Battle runtime. Existing .test/.spec exemptions, computed module names and semantic/transitive coupling are outside this proof. No new check or dependency edge added."
-    }
+    },
+    "astra73": "Split stale recreation/parse claims from current slot-source replacement. Removed stale claims receive no enforcement credit."
   },
   "remaining": "Universal capacity derivation, no parallel application projections and QNT/TS semantic admission remain retained/open. Removing API prose does not close these parents. Source status stays pending and the two frozen experiments are unchanged."
 }

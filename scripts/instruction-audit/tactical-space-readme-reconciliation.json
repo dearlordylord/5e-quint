@@ -27,7 +27,7 @@
           "concept": "This package is not a Battle Runtime, MCP, or Target SDK completeness",
           "owners": ["ARCHITECTURE.md#spatial-modeling-frontier"],
           "disposition": "Remove duplicate policy or speculative integration prose under the frozen bundle pruning decisions; canonical spatial ownership remains unchanged.",
-          "limit": "Existing finite examples and property tests do not prove all geometries, browser portability, remote authentication, evaluator purity or complete game-rule behavior."
+          "limit": "Preserved canonical policy means caller spatial ownership and optional adapter/completeness status only. The separate-decision procedure has its own discarded disposition."
         },
         {
           "sourceLines": [18, 21],
@@ -211,6 +211,16 @@
           "limit": "No browser execution or portability qualification.",
           "sourceUtf8Span": [4709, 5227],
           "sourceSha256": "826d64c01773508c1454b3b5b2b084ed1f4e943f4f303ffb2031e61233515010"
+        },
+        {
+          "sourceLines": [8, 14],
+          "sourceUtf8Span": [306, 796],
+          "sourceSha256": "6067048d3fc14e87853a63daf3ac6cc49e63ca842d9e04ddd78f4ac9d2848253",
+          "classification": "irreducible-judgment",
+          "concept": "Pure geometry expansion requires a separate architecture decision",
+          "owners": [],
+          "disposition": "Discarded process judgment under the frozen bundle prune rule. This procedure is absent from the cited canonical architecture; it was not transferred or mechanically enforced.",
+          "limit": "Only caller spatial ownership and optional adapter/completeness status are preserved by the existing architecture owner. No new feature authorization is inferred from deleting this research procedure."
         }
       ]
     }
@@ -253,7 +263,8 @@
           "endColumn": 36
         }
       ]
-    }
+    },
+    "astra73": "Separated the discarded architecture-decision procedure from the ownership rules actually preserved."
   },
   "empiricalDecision": "Both unchanged frozen bundle scorecards select C; this does not establish an individual causal effect for this README. No new cohort or changed rubric."
 }
