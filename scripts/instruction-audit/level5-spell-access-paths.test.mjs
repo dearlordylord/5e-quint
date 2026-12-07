@@ -56,7 +56,7 @@ test("a duplicate path replacing the omitted one cannot hide behind unchanged co
   );
 });
 
-test("unreachable class access and unreadable source shape fail the completeness check", () => {
+test("unreachable class access and missing source headings fail the completeness check", () => {
   assert.throws(
     () =>
       assertLevelFiveSpellAccessPaths(

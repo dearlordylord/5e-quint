@@ -39,8 +39,8 @@
     }
   ],
   "qualification": {
-    "normalInventoryCheck": "PASS",
-    "focusedNodeTests": "10 PASS,0 skipped;199.048ms total for three suites in one observed run",
+    "normalInventoryCheck": "PASS after both source denominator checks and seed-owner admission check",
+    "focusedNodeTests": "14 PASS,0 skipped;165.459ms across four focused Node suites in final observed run.",
     "focusedEslint": "PASS",
     "compilerReuse": "No TypeScript or generated compiler inputs changed after the completed affected MCP/app check on8e1a323bc and prior10+4 scope qualification. No repeated broad compiler run for Node-only metadata checks.",
     "limits": "This establishes exact source accounting for level3 class access paths reachable at level5. It does not establish execution support for the42 spells or wholeSDK coverage. No source-pass completion credit until the entire document is reconciled."
@@ -52,5 +52,19 @@
     "newParser": false,
     "singleRunPositiveProbeMilliseconds": 15.300893,
     "comparison": "Single observations, not a paired benchmark or CI speed estimate. No full milestone was rerun."
+  },
+  "characterDenominator": {
+    "sourceLines": [13, 17],
+    "mechanism": "scripts/sdk-raw-integration-inventory.cjs#assertLevelFiveCharacterRows",
+    "expected": "Derive twelve class summary identities and sixteen feature-grant identities from existing local SRD level5 table parser; compare exact class/kind/concept keys, rejecting omissions, extras and duplicates.",
+    "negativeControl": "Replace unseeded Wild Resurgence with another unseeded feature grant; all28 rows and every seed survive, but missing/duplicate guard rejects.",
+    "tests": "scripts/instruction-audit/level5-character-accounting.test.mjs"
+  },
+  "seedOwnerAdmission": {
+    "sourceLines": [211, 217],
+    "mechanism": "scripts/sdk-raw-integration-inventory.cjs#assertSeedOwnerBoundaries",
+    "gap": "Seed disposition was selected before the future-owner branch. Existing seed source/title checks did not themselves reject attaching a seed to a future-owner row.",
+    "negativeControl": "Attach a real existing seed descriptor to an actual future-owner row: rejected until proposed owner is promoted.",
+    "scope": "Projected SDK inventory owner facts only; no invented execution support or implementation of future features."
   }
 }

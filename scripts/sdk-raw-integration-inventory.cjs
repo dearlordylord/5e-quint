@@ -19,6 +19,8 @@ const {
 
 const {
   srdClassNames,
+  classFeatureTableRow,
+  featureTableNames,
   spellListEntries,
   classSpellLevelIsReachableByCharacterLevel,
 } = require("./srd-unit-inventory.cjs");
@@ -5834,6 +5836,14 @@ function assertLevelFiveSpellAccessPaths(rows, classLines) {
     .map((row) =>
       JSON.stringify([row.className, spellNameFromPressureRow(row)]),
     );
+  assertSourceDenominator({
+    label: "Level-5 SRD spell access paths",
+    expected,
+    actual,
+  });
+}
+
+function assertSourceDenominator({ label, expected, actual }) {
   const actualSet = new Set(actual);
   const missing = [...expected].filter((key) => !actualSet.has(key));
   const unexpected = [...actualSet].filter((key) => !expected.has(key));
@@ -5845,9 +5855,53 @@ function assertLevelFiveSpellAccessPaths(rows, classLines) {
     duplicates > 0
   ) {
     throw new Error(
-      `Level-5 SRD spell access paths differ: missing ${JSON.stringify(missing)}, unexpected ${JSON.stringify(unexpected)}, duplicate paths ${duplicates}; expected ${expected.size}.`,
+      `${label} differ: missing ${JSON.stringify(missing)}, unexpected ${JSON.stringify(unexpected)}, duplicate paths ${duplicates}; expected ${expected.size}.`,
     );
   }
+}
+
+function assertLevelFiveCharacterRows(rows, classLines) {
+  const expected = new Set(
+    srdClassNames.flatMap((className) => {
+      const table = classFeatureTableRow(classLines, className, 5);
+      if (table === undefined)
+        throw new Error(`Missing level-5 class table: ${className}`);
+      return [
+        JSON.stringify([
+          className,
+          "class-table-summary",
+          `${className} level 5 feature table row`,
+        ]),
+        ...featureTableNames(table).map((feature) =>
+          JSON.stringify([
+            className,
+            "class-feature-grant",
+            `${className} ${feature}`,
+          ]),
+        ),
+      ];
+    }),
+  );
+  const actual = rows
+    .filter((row) => row.levelBand === "level-5")
+    .map((row) => JSON.stringify([row.className, row.rowKind, row.concept]));
+  assertSourceDenominator({
+    label: "Level-5 SRD character rows",
+    expected,
+    actual,
+  });
+}
+
+function assertSeedOwnerBoundaries(rows) {
+  const premature = rows.filter(
+    (row) =>
+      row.existingSdkScenario !== undefined &&
+      row.proposedOwnerBoundary === "future-runtime-owner-before-sdk",
+  );
+  if (premature.length > 0)
+    throw new Error(
+      `SDK seeds require an existing owner: ${premature.map((row) => row.rowId).join(", ")}`,
+    );
 }
 
 function assertSurfaceClassSpellAccessCoversMinedRows(rows) {
@@ -6068,14 +6122,14 @@ function buildInventory() {
     )
     .sort((left, right) => left.rowId.localeCompare(right.rowId));
   assertLocalRawSources(miningRows);
+  assertSeedOwnerBoundaries(miningRows);
   assertSeedScenarios(seedScenarioSources, miningRows);
   assertSurfaceClassSpellAccessCoversMinedRows(miningRows);
-  assertLevelFiveSpellAccessPaths(
-    miningRows,
-    fs
-      .readFileSync(path.join(root, ".references/srd-5.2.1/classes.md"), "utf8")
-      .split(/\r?\n/),
-  );
+  const classLines = fs
+    .readFileSync(path.join(root, ".references/srd-5.2.1/classes.md"), "utf8")
+    .split(/\r?\n/);
+  assertLevelFiveSpellAccessPaths(miningRows, classLines);
+  assertLevelFiveCharacterRows(miningRows, classLines);
   const levelOneFourRows = miningRows.filter(
     (row) => row.levelBand !== "level-5" && row.levelBand !== "spell-level-3",
   );
@@ -6402,6 +6456,8 @@ if (require.main === module) {
 
 module.exports = {
   assertLevelFiveSpellAccessPaths,
+  assertLevelFiveCharacterRows,
+  assertSeedOwnerBoundaries,
   spellDescriptionSource,
   levelFiveClassTableSummaryRecordedClosureEvidence,
 };

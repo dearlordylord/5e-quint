@@ -7246,6 +7246,8 @@ function renderSrdUnitInventory(report) {
 
 module.exports = {
   srdClassNames: classOrder,
+  classFeatureTableRow,
+  featureTableNames,
   spellListEntries,
   characterLevelBands,
   buildSrdUnitInventory,

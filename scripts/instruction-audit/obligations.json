@@ -1366,6 +1366,52 @@
       "ordinaryGate": "Existing scenario-setup-runtime.test.ts under the repository test suite; no new mandatory stage or timeout.",
       "disposition": "Finite initial-state contract resides in existing executable setup and regression; narrative remains canonical task input.",
       "parentResidual": "Stat-block identity, free-hand decision, possession, exact four-turn completion, action choices and later fingerprint preservation remain unqualified."
+    },
+    {
+      "id": "level5-source-denominator",
+      "classification": "mechanically-enforceable",
+      "requirement": "Level5 accounting preserves every independently reachable SRD class summary, feature grant and class/spell access path rather than only aggregate row or unique spell counts.",
+      "sources": [
+        {
+          "path": "plans/unit-profile-coverage/L5_FULL_SRD_REACHABLE_UNIT_ACCOUNTING.md",
+          "clause": "28 character-level rows,110 independently reachable spell-level3 class-list paths,138 total;42 unique spell identities are grouping keys rather than the denominator."
+        }
+      ],
+      "scope": "Local SRD5.2.1 level5 class table summaries and feature grants plus spell-level3 class-list access reachable at character5; no spell/runtime execution qualification.",
+      "mechanism": [
+        "scripts/sdk-raw-integration-inventory.cjs:assertLevelFiveCharacterRows",
+        "scripts/sdk-raw-integration-inventory.cjs:assertLevelFiveSpellAccessPaths",
+        "scripts/srd-unit-inventory.cjs:classFeatureTableRow/featureTableNames/spellListEntries/classSpellLevelIsReachableByCharacterLevel"
+      ],
+      "negativeControls": [
+        "scripts/instruction-audit/level5-spell-access-paths.test.mjs",
+        "scripts/instruction-audit/level5-character-accounting.test.mjs",
+        "scripts/instruction-audit/level5-spell-access-completeness.json"
+      ],
+      "ordinaryGate": "pnpm sdk-raw-integration-inventory:check; existing pnpm check:instruction-audit:self-test wildcard",
+      "disposition": "Exact source accounting enforced before retiring stale L5 snapshot prose. Source retirement remains pending.",
+      "parentResidual": "Five SDK scenario paths,58 future-owner rows and whole-game execution support are distinct existing obligations; no completion or cancellation inferred."
+    },
+    {
+      "id": "sdk-seed-owner-admission",
+      "classification": "mechanically-enforceable",
+      "requirement": "A projected SDK seed cannot bypass a future-runtime-owner-before-sdk boundary.",
+      "sources": [
+        {
+          "path": "plans/unit-profile-coverage/L5_FULL_SRD_REACHABLE_UNIT_ACCOUNTING.md",
+          "clause": "Preserve current runtime-detached closure; do not add SDK scenarios until the durable owner exists."
+        }
+      ],
+      "scope": "All projected level1-5 inventory rows carrying existingSdkScenario; uses the canonical proposedOwnerBoundary fact.",
+      "mechanism": [
+        "scripts/sdk-raw-integration-inventory.cjs:assertSeedOwnerBoundaries"
+      ],
+      "negativeControls": [
+        "scripts/instruction-audit/level5-character-accounting.test.mjs:future-owner rows cannot acquire SDK seeds before owner promotion"
+      ],
+      "ordinaryGate": "pnpm sdk-raw-integration-inventory:check; existing pnpm check:instruction-audit:self-test wildcard",
+      "disposition": "Actual future-owner row with a copied real seed descriptor is rejected; existing112 seeded rows remain admitted. No new CI stage.",
+      "parentResidual": "A promoted owner boundary and a discovered seed are not proof of complete runtime behavior or all scenario assertions."
     }
   ],
   "stillRequired": [
