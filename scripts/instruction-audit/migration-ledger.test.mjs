@@ -191,6 +191,7 @@ for name in [
     'cleanroom-context-reconciliation.json',
     'battle-requirements-reconciliation.json',
     'cleanroom-readiness-ledger-reconciliation.json',
+    'distribution-changelog-reconciliation.json',
     'scenario-input-claim-inventory.json',
     'creation-readme-reconciliation.json',
     'battle-readme-reconciliation.json',

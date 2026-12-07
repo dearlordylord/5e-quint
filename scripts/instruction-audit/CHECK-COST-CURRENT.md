@@ -561,3 +561,9 @@ paused resume/checkpoint prefix and active execution suffix remain byte-identica
 Existing ledger validation passes in1.026 s. No Cleanroom continuation, issue
 mutation, milestone, Oracle or typecheck is run for this prose-only change;
 historical successes remain historical and all active contracts retain scope.
+
+The distribution changelog source-role pass inventories44 groups/27010 original
+bytes while leaving release notes unchanged as human-facing migration/history
+data. Existing byte/disposition validation passes in0.975 s. No package content,
+version, packed consumer, publication, runtime or type input changes; no
+additional distribution or gameplay gate is launched for this metadata pass.
