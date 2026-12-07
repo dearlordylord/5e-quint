@@ -174,8 +174,10 @@ review convergence and task-wide qualification remain open.
 [Check costs](CHECK-COST-CURRENT.md) distinguish measured public-command overhead
 from unmeasured memory and CI effects. Three full-lint pairs measured medians
 80.349→79.273 s, about 1.3% lower; this is a small sample, not a universal speedup.
-Latest rule self-test medians
-are 7.999→8.634 s (20→83 passing tests), with child CPU +71.5%.
+The newest rule self-test pairs measured 7.603→8.470 s
+(20→122 passing tests): +0.867 s (+11.4%) wall and +104.4% child CPU.
+All six commands passed at candidate `76781f2cd`. Earlier 83-test samples
+remain historical; these measurements do not qualify a later changed gate.
 The updated inventory comparison measured 8.438→9.502 s (+1.064 s, 12.6%),
 28→43 child tests; all six commands passed. These separate measurements do not
 prove full-CI timing or aggregate memory.

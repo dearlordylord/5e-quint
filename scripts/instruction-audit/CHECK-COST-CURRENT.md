@@ -1,4 +1,34 @@
-# Current repeated check costs
+# Measured check costs by revision
+
+The newest rule self-test measurement compares original base
+`825f142319b5972375807c3b5f3657555c2f3432` with candidate
+`76781f2cd` in three alternating pairs. All six public commands passed;
+both worktrees were clean after measurement. Passing tests grew **20 → 122**.
+
+| Rule self-test measurement |      Original |     Candidate |
+| -------------------------- | ------------: | ------------: |
+| Wall median                |       7.603 s |       8.470 s |
+| Wall range                 | 7.363–7.716 s | 8.351–9.287 s |
+| Child CPU median           |      11.774 s |      24.062 s |
+
+The expanded gate adds **0.867 s median wall time (+11.4%)** in this sample.
+Child CPU rises **104.4%**. These compare different test workloads deliberately:
+they measure the cost of gate expansion, not equal-work algorithm performance.
+Three pairs were announced before launching the batch. Node v24.20.0,
+Linux arm64, the frozen lockfile, the existing native dependency setup,
+`CI=true` and the broad-lock method match the earlier measurements. Order is
+before/after, after/before, before/after; lock admission is outside timing.
+Warm caches and external host load remain uncontrolled. Load changes from
+[5.092, 4.916, 4.967] to [6.170, 5.299, 5.098].
+[Raw six-command samples](check-cost-eslint122-samples.json) record revisions,
+commands, work counts, exits, wall time, child CPU, load and output hashes.
+
+This refresh covers only the rule self-test gate. The full-lint and inventory
+numbers below belong to older candidates; their input files have since changed.
+They are historical measurements, not final-head performance qualification.
+No full milestone, coverage, aggregate-memory or CI critical-path delta is proved.
+
+## Earlier full-lint measurement
 
 Full public `pnpm lint` took a median **80.349 → 79.273 s** in three
 alternating pairs, about 1.3% less elapsed time. All six commands completed both
@@ -20,17 +50,17 @@ the confirmation medians. The registered confirmation size was three pairs
 before that batch ran. Use `--scope full-lint --repetitions 3` with the existing
 runner; default `--scope all` still measures only its original two cheap gates.
 
-The latest expanded ESLint self-test gate (83 tests) took a median **0.635 s
+The earlier expanded ESLint self-test gate (83 tests) took a median **0.635 s
 longer** than the original gate (20 tests), about 7.9%, in five alternating
 pairs. This measures the public self-test commands, not full lint or CI.
 
-| Latest self-test measurement | Original                                   | Current                                    |
-| ---------------------------- | ------------------------------------------ | ------------------------------------------ |
-| Revision                     | `825f142319b5972375807c3b5f3657555c2f3432` | `cea24c2cd9d51d6ec398518b17ec6986680b9d02` |
-| Passing tests per sample     | 20                                         | 83                                         |
-| Wall median                  | 7.999 s                                    | 8.634 s                                    |
-| Wall range                   | 7.666–8.047 s                              | 8.187–8.766 s                              |
-| Child CPU median             | 12.415 s                                   | 21.291 s                                   |
+| Earlier self-test measurement | Original                                   | Earlier candidate                          |
+| ----------------------------- | ------------------------------------------ | ------------------------------------------ |
+| Revision                      | `825f142319b5972375807c3b5f3657555c2f3432` | `cea24c2cd9d51d6ec398518b17ec6986680b9d02` |
+| Passing tests per sample      | 20                                         | 83                                         |
+| Wall median                   | 7.999 s                                    | 8.634 s                                    |
+| Wall range                    | 7.666–8.047 s                              | 8.187–8.766 s                              |
+| Child CPU median              | 12.415 s                                   | 21.291 s                                   |
 
 All ten samples passed. Sampled wall ranges are separated; child CPU rose
 71.5%. The extra CPU covers the entire expanded fixture set, not just the newest
