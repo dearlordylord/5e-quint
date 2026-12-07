@@ -1,5 +1,5 @@
 {
-  "status": "Local focused repair qualified; replacement hosted CI not yet qualified.",
+  "status": "Local focused repair qualified. Published445 QNT and Raw Swarm passed; Quality remains pending. No whole-candidate acceptance.",
   "base": "70d695396",
   "observedFailure": {
     "run": 47881507405,
@@ -74,5 +74,30 @@
     "Complete wall timing for provenance and PDF commands was not retained; their successful exits are recorded without a performance comparison.",
     "Existing successful unaffected verification is not restarted solely for this repair.",
     "A new lightweight case is added to the existing workflow test file; no new permanent command or CI stage."
-  ]
+  ],
+  "publishedQualification": {
+    "revision": "445b6423cf6a1c51dc243a2054f2139527c11178",
+    "observedUtc": "2026-12-07T18:45:59.863507+00:00",
+    "qnt": {
+      "run": 47886721632,
+      "url": "https://github.com/dearlordylord/5e-quint/actions/runs/47886721632",
+      "watchExit": 0,
+      "summaryJob": 146889759753,
+      "longestListedProofJob": "battle-runtime-3:33m53s",
+      "watchLogSha256": "81a0dcf015036741c5dc50dbcfe73c6d3269ecf2560b7365e9b43909c371e63e"
+    },
+    "rawSwarm": {
+      "run": 47886721814,
+      "url": "https://github.com/dearlordylord/5e-quint/actions/runs/47886721814",
+      "watchExit": 0,
+      "job": 146865922492,
+      "jobDuration": "19m20s",
+      "watchLogSha256": "827b87ff627e5d1dd4fa834f71eccf3cd4998270bae15e8b8f98e32eed225691"
+    },
+    "quality": {
+      "run": 47886721801,
+      "status": "completion handle90261 still active at last supported wait; no success inferred"
+    },
+    "limits": "Hosted durations are single revision-specific job observations, not before/after performance measurements. Later local commits do not inherit unrelated Quality or deployment qualification."
+  }
 }
