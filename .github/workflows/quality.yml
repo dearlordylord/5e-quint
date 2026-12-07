@@ -29,6 +29,32 @@ jobs:
       - name: Set up the workspace
         uses: ./.github/actions/setup-workspace
 
+      - name: Verify changed SRD corpus against its pinned PDF
+        env:
+          SRD_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -euo pipefail
+          if [ -n "${SRD_BASE:-}" ] && ! [[ "$SRD_BASE" =~ ^0+$ ]]; then
+            pdf_path="$(node -p "JSON.parse(require('node:fs').readFileSync('scripts/srd521/pdf-source.json', 'utf8')).path")"
+            status=0
+            git diff --quiet "$SRD_BASE...HEAD" -- \
+              .references/srd-5.2.1 "$pdf_path" \
+              scripts/srd521 package.json pnpm-lock.yaml \
+              scripts/resource-lock-owner.sh scripts/with-broad-workspace-lock.sh \
+              .github/workflows/quality.yml .github/actions/setup-workspace || status=$?
+            case "$status" in
+              0) echo "SRD verification inputs unchanged"; exit 0 ;;
+              1) ;;
+              *) exit "$status" ;;
+            esac
+          fi
+          if ! command -v pdfinfo >/dev/null || ! command -v pdftotext >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install --no-install-recommends -y poppler-utils
+          fi
+          . scripts/resource-lock-owner.sh
+          with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm srd:verify
+
       - name: Run workspace quality gate
         # The typecheck and coverage jobs below run those checks in parallel.
         run: pnpm quality:milestone --defer coverage,typecheck

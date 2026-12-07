@@ -28,6 +28,24 @@ numbers below belong to older candidates; their input files have since changed.
 They are historical measurements, not final-head performance qualification.
 No full milestone, coverage, aggregate-memory or CI critical-path delta is proved.
 
+## Conditional SRD CI entry
+
+The new same-job SRD entry took **11.551 s median wall time** when it executed
+its existing verifier (range 11.497–11.756 s), and **0.032 s** when inputs were
+unchanged (range 0.030–0.053 s), in three alternating pairs. All six commands
+passed; the executed branch completed eight assertions against the pinned
+364-page PDF. Child CPU medians were 11.985 s and 0.030 s, respectively.
+
+This is the added conditional workload, not an equal-work speedup or whole-CI
+delta. The actual workflow shell was measured with unchanged input selection
+versus its manual-invocation branch that forces verification. Relevant changes
+across the whole PR select the same verifier branch. Measurements include lock
+admission and setup; external host load and warm caches were uncontrolled.
+The workflow was an uncommitted input identified by its SHA-256. No hosted-runner,
+cold Poppler installation, aggregate memory or final candidate timing is proved.
+[Raw six-command samples](check-cost-srd-ci-samples.json) retain exit codes,
+work counts, CPU/wall samples and output hashes. This adds no benchmark stage.
+
 ## Earlier full-lint measurement
 
 Full public `pnpm lint` took a median **80.349 → 79.273 s** in three

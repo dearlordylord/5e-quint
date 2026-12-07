@@ -513,3 +513,116 @@ test("resumed artifacts and changed candidate cannot pass qualification", async 
     );
   }
 });
+
+test("SRD CI entry runs for whole-PR inputs, skips unrelated changes and rejects bad bases", (t) => {
+  const workflow = readFileSync(".github/workflows/quality.yml", "utf8");
+  const section = workflow
+    .split(
+      "      - name: Verify changed SRD corpus against its pinned PDF\n",
+    )[1]
+    ?.split("\n      - name:")[0];
+  assert(section, "Missing SRD CI entry");
+  const body = section
+    .split("        run: |\n")[1]
+    .split("\n")
+    .map((line) => line.replace(/^ {10}/, ""))
+    .join("\n");
+  const root = fixture(t);
+  const bin = join(root, "bin");
+  mkdirSync(bin);
+  mkdirSync(join(root, "scripts"));
+  writeFileSync(
+    join(root, "scripts/resource-lock-owner.sh"),
+    'with_resource_lock_owner() { "$@"; }\n',
+  );
+  const lock = join(root, "scripts/with-broad-workspace-lock.sh");
+  writeFileSync(lock, '#!/bin/sh\nexec "$@"\n');
+  chmodSync(lock, 0o755);
+  for (const command of ["pdfinfo", "pdftotext", "pnpm"]) {
+    const path = join(bin, command);
+    writeFileSync(
+      path,
+      command === "pnpm"
+        ? '#!/bin/sh\nprintf "%s\\n" "$*" >> "$SRD_MARKER"\n'
+        : "#!/bin/sh\nexit 0\n",
+    );
+    chmodSync(path, 0o755);
+  }
+  const git = (...args) => {
+    const result = spawnSync("git", args, { cwd: root, encoding: "utf8" });
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout.trim();
+  };
+  const commit = () => {
+    git("add", ".");
+    git(
+      "-c",
+      "user.name=Fixture",
+      "-c",
+      "user.email=fixture@example.invalid",
+      "commit",
+      "--quiet",
+      "-m",
+      "input",
+    );
+  };
+  commit();
+  mkdirSync(join(root, "scripts/srd521"));
+  writeFileSync(
+    join(root, "scripts/srd521/pdf-source.json"),
+    JSON.stringify({ path: ".references/custom-srd.pdf" }),
+  );
+  commit();
+  const base = git("rev-parse", "HEAD");
+  const marker = join(root, "calls");
+  const run = (revision = base) => {
+    rmSync(marker, { force: true });
+    return spawnSync("bash", ["-c", body], {
+      cwd: root,
+      encoding: "utf8",
+      env: {
+        ...process.env,
+        PATH: `${bin}:${process.env.PATH}`,
+        SRD_BASE: revision,
+        SRD_MARKER: marker,
+      },
+    });
+  };
+  writeFileSync(join(root, "unrelated.md"), "unrelated");
+  commit();
+  assert.equal(run().status, 0);
+  assert(!existsSync(marker));
+  for (const path of [
+    ".references/srd-5.2.1/spells.md",
+    ".references/custom-srd.pdf",
+    "scripts/srd521/pdf-source.json",
+    "scripts/srd521/verify.mjs",
+    "package.json",
+    "pnpm-lock.yaml",
+    ".github/workflows/quality.yml",
+    ".github/actions/setup-workspace/action.yml",
+  ]) {
+    const prior = git("rev-parse", "HEAD");
+    const target = join(root, path);
+    mkdirSync(join(target, ".."), { recursive: true });
+    writeFileSync(
+      target,
+      path === "scripts/srd521/pdf-source.json"
+        ? JSON.stringify({ path: ".references/custom-srd.pdf", changed: true })
+        : "changed",
+    );
+    commit();
+    // A later unrelated commit must not hide the earlier input change.
+    writeFileSync(join(root, "unrelated.md"), path);
+    commit();
+    const result = run(prior);
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(readFileSync(marker, "utf8"), "srd:verify\n");
+  }
+  for (const revision of ["", "0".repeat(40)]) {
+    assert.equal(run(revision).status, 0);
+    assert.equal(readFileSync(marker, "utf8"), "srd:verify\n");
+  }
+  assert.notEqual(run("missing-srd-base").status, 0);
+  assert(!existsSync(marker));
+});

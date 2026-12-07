@@ -4,7 +4,7 @@
   "bytes": 17466,
   "sha256": "7ca7420ff355853a5c41199345d3ef051c3db40410fbd250b52912d79cf3d8e8",
   "sourcePassComplete": false,
-  "status": "Full original-byte inventory; historical assertions and unresolved table-structure parents remain OPEN. No fresh upstream/PDF comparison or local repair is claimed.",
+  "status": "Full original-byte inventory; DX-001 local transcription child now has a conditional CI gate and its duplicated row is removed. Other historical assertions and table-structure parents remain OPEN.",
   "claims": [
     {
       "sourceLines": [1, 1],
@@ -147,7 +147,7 @@
       "sourceSha256": "5c00229df21488a7fd1f3a574c226cff804a80de5070efb11653373e44b6b82e",
       "classification": "mechanically-enforceable",
       "concept": "DX-001 column 4: [`spells.md:5423`](../../.references/srd-5.2.1/spells.md#L5423) stops at the PDF wording.",
-      "dispositionRef": "historical-comparison",
+      "dispositionRef": "telekinesis-local-repair",
       "sourceText": "[`spells.md:5423`](../../.references/srd-5.2.1/spells.md#L5423) stops at the PDF wording."
     },
     {
@@ -612,7 +612,7 @@
   ],
   "dispositions": {
     "historical-comparison": {
-      "disposition": "Retained pending reconciliation. Seven pinned-upstream findings are historical comparisons, not executable acceptance or current upstream status.",
+      "disposition": "Historical assertions retained in exact source spans and immutable archive; all other rows remain in the source pending reconciliation. Removing DX-001 does not authenticate its pinned-upstream claim or change the remaining obligations.",
       "owners": [
         "scripts/srd521/verify.mjs",
         "packages/surface/src/surface/stat-block-scoped-fidelity.ts"
@@ -622,6 +622,15 @@
     "scope-and-navigation": {
       "disposition": "Candidate to prune after the independent evidence/acceptance owners are reconciled. Headings, identifiers, oracle scope, exclusions and comparison limitations remain recorded in the original source; none earns retention from this inventory.",
       "qualificationLimit": "Table labels and source/status qualifiers are metadata, not new domain rules or a claim of individual-document efficacy."
+    },
+    "telekinesis-local-repair": {
+      "disposition": "Delete duplicate DX-001 row after qualifying existing verifier through conditional Quality CI entry. Exact original upstream/PDF narrative remains in this receipt and immutable archive.",
+      "owners": [
+        "scripts/srd521/verify.mjs",
+        ".github/workflows/quality.yml",
+        "scripts/verification-workflow.test.mjs"
+      ],
+      "qualificationLimit": "One historical extra-text corruption fails through the actual CI shell body, restored corpus passes. Current local transcription only; no universal spell interpretation, upstream authenticity, table layout or runtime support claim."
     }
   },
   "openParents": [
@@ -656,8 +665,8 @@
   "review": {
     "raw": "No rule implementation or interpretation. Original report retained; its historical claims are not newly authenticated.",
     "domain": "Corpus transcription and HTML layout are separate from Surface authored identity, Unit identity, runtime support and narration.",
-    "architecture": "Existing corpus verifier and Surface scoped fidelity parser are inspected candidate owners, not credited as complete controls for all seven findings.",
-    "quality": "67 overlapping source groups map exact original bytes; source remains pending. No new stage, dependency or expensive check."
+    "architecture": "Second pass removed the duplicated PDF filename from CI selection: the canonical pdf-source.json supplies it. Whole-PR input admission, unrelated skip, missing base rejection and lock-wrapper inputs are covered. Historical table layout remains a separate owner and open obligation.",
+    "quality": "Existing verification-workflow command passes23 tests, actual old workflow fails the new selector regression, and actual historical text corruption fails through the new CI shell. Audit83 and link105 checks pass. Source remains pending for all other claims."
   },
   "currentCorpusDiagnostic": {
     "command": ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm srd:verify",
@@ -682,5 +691,36 @@
       ".references/srd-5.2.1/legal.md": "4853c1acffa2373e71383af6787b43b7864e1ea92195b7f5b8baf8c30076f839"
     },
     "qualificationLimit": "Diagnostic only. No srd:verify reference found in current .github/workflows or scripts/quality-milestone-plan.cjs; mandatory recurrence is not established. Five-gram overlap is not a proof of exact table cells, header alignment, RAW fidelity, upstream defects or current runtime support. No assertion is added, no domain rule is changed, and whole-source completion remains false."
-  }
+  },
+  "archive": "https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/docs/research/srd-5.2.1-downfallx-defect-index.md",
+  "ciFollowup": {
+    "acceptedRequirement": "Original user goal2: move enforceable rules into CI/lints/tests before deleting duplicated prose.",
+    "supportedUseFailure": "Actual historical extra examples inserted into the current spell source fail the existing verifier; the old Quality workflow did not call that verifier.",
+    "currentCheckGap": "Existing verifier was diagnostic-only; new same-job conditional entry admits whole-PR changes to corpus, PDF, verifier, manifest, workspace dependencies, workflow/setup and lock wrappers.",
+    "mechanism": ".github/workflows/quality.yml:Verify changed SRD corpus against its pinned PDF",
+    "negativeControl": {
+      "actualOldWorkflow": "New regression fails with Missing SRD CI entry when actual HEAD workflow is restored temporarily.",
+      "oldWorkflowLog": "/tmp/dnd-srd-ci-old-workflow-test.log",
+      "actualCorruption": "Existing extra-text insertion causes exit1 at Telekinesis PDF ending through actual CI body.",
+      "negativeLog": "/tmp/dnd-srd-ci-entry-negative.log",
+      "positiveLog": "/tmp/dnd-srd-ci-entry-positive.log"
+    },
+    "qualification": {
+      "command": "pnpm check:verification-workflow",
+      "passed": 23,
+      "log": "/tmp/dnd-srd-verification-workflow-tests.log",
+      "scope": "New test executes actual workflow shell with real Git histories and stubbed command boundary; covers each selected input family, earlier relevant commit followed by irrelevant commit, unrelated skip, manual run and invalid-base rejection. Actual verifier separately executes through the shell on real PDF/corpus. The PDF input path is derived from its canonical manifest; the fixture uses a different PDF filename. Empty/manual and all-zero initial-push bases both run.",
+      "limit": "Hosted runner execution, cold apt-get fallback and full workflow outcome are not yet observed."
+    },
+    "costAndFrequency": "One existing verifier call in existing Quality job only when relevant PR/push inputs change, or on manual/initial invocation. No new job, runtime code, model/proof campaign or package dependency. Poppler tools are checked and installed only if absent on the runner; cold installation cost unmeasured. Existing workflow regression command gains one focused fixture test.",
+    "retentionDecision": "Frozen C selections justify removal of optional duplicate narrative, not deletion of independently accepted corpus acceptance. No new ablation cohort.",
+    "costSamples": "check-cost-srd-ci-samples.json",
+    "checkedInputs": {
+      ".github/workflows/quality.yml": "cc58e224946f9c828a6b059b40ff204fed3efa1c42d439897a509e3c02d2e7a1",
+      "scripts/verification-workflow.test.mjs": "c6e741a8e89cc3bacd7e2b750cde7b63d53e169e1aeb37464c1d132eb89b3587",
+      "scripts/srd521/verify.mjs": "a7bfeffd33e6cb87cb504e33bc5a81cca5cc75a6797801e1f18e2f1e2a5d21f1"
+    }
+  },
+  "afterBytes": 16678,
+  "afterSha256": "2b47507640937c20742e74a341e4f9ac6f21a1fbba1a898777a32404a51c6407"
 }

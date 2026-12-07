@@ -1953,6 +1953,29 @@
       "ordinaryGate": "Existing @dnd/shared-algebras typecheck, which includes **/*.ts tests; existing runtime-hole test remains4tests. No new gate or MBT lane.",
       "disposition": "Remove duplicate shared-identity README statement after qualifying the static child.",
       "parentResidual": "Replay stability/correlation, key derivation/uniqueness and consumer executable variants remain OPEN."
+    },
+    {
+      "id": "srd-pdf-transcription-ci",
+      "classification": "mechanically-enforceable",
+      "requirement": "Relevant corpus/PDF/verifier input changes must run the existing pinned-PDF transcription checks in Quality CI; historical Telekinesis extra text must fail.",
+      "sources": [
+        {
+          "path": "docs/research/srd-5.2.1-downfallx-defect-index.md",
+          "clause": "Original DX-001 local-repair cell and PDF-ending claim; original user goal2 requires executable enforcement before deleting prose."
+        }
+      ],
+      "scope": "Existing eight finite text assertions, pinned PDF hash/pages, forbidden phrase and aggregate similarity. Narrow corruption witness for DX-001; no exact HTML table alignment or universal corpus/runtime fidelity.",
+      "mechanism": [
+        "scripts/srd521/verify.mjs",
+        ".github/workflows/quality.yml",
+        "scripts/verification-workflow.test.mjs"
+      ],
+      "negativeControls": [
+        "srd-defect-index-open.json#ciFollowup:actual old workflow fails new entry-point regression; actual historical insertion fails through current CI shell, restored source passes"
+      ],
+      "ordinaryGate": "Existing Quality job, conditionally on whole-PR relevant changes; existing check:verification-workflow owns the selector regression.",
+      "disposition": "Delete duplicate DX-001 row; retain exact original source/archive and broader pending index.",
+      "parentResidual": "DX-002–007 exact corrections/HTML layout and pinned-upstream historical assertions remain OPEN. Hosted execution and cold tool-install cost remain unobserved."
     }
   ],
   "stillRequired": [
