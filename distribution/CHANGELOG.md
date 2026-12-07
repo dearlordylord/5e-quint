@@ -12,9 +12,12 @@
   roll, hit and Critical Hit, and what the hit offers its damage) in a new
   `attackHitOrderProgress` on the `replay` continuation, with what the uses so
   far did, and a hit's order can resume after a `triggeredUse`
-  (`BattleHitOrderResumePoint`). The uses at a Reaction attack's hit (an
-  Opportunity Attack) or a follow-up attack's (Cleave, Horde Breaker) open no
-  such window yet.
+  (`BattleHitOrderResumePoint`). Restoring a saved Battle refuses an
+  `attackHitOrderProgress` whose replay fills hold no attack roll or no order
+  listing its use before the damage. A use still ordered before the damage is
+  skipped when the Reaction killed a creature it acts on, and the damage is
+  still dealt. The uses at a Reaction attack's hit (an Opportunity Attack) or a
+  follow-up attack's (Cleave, Horde Breaker) open no such window yet.
 
 - Cunning Strike ("you can add one of the following Cunning Strike effects
   ... You remove the die before rolling") is now its own question: once a

@@ -320,6 +320,7 @@ import type {
   BattleAttackRollRelationshipFact,
   BattleAttackRollResult,
   BattleAttackHitRecord,
+  BattleAttackRollRecord,
   AttackSpellDamageAddition,
   BattleAfterDamageEvent,
   AttackDamageRider,
@@ -1467,7 +1468,7 @@ function resolveAttackRollStage<
     grantedBy,
   });
   if (grazeMissDamage.tag === "result") return grazeMissDamage.result;
-  const record: BattleAttackHitRecord = {
+  const record: BattleAttackRollRecord = {
     attackRoll: settled.effectiveAttackRoll,
     criticalHit: rolled.critical,
     hiddenBeforeAttack: rolled.hiddenBeforeAttack,
@@ -1612,7 +1613,7 @@ function settleAttackRoll<Attack extends BoundSupportedAttackActionOption>({
 /** The battle the attack roll leaves, and whether its hit is a Critical Hit. */
 type RolledAttack = {
   readonly attackRolledState: BattleState;
-  readonly hiddenBeforeAttack: BattleAttackHitRecord["hiddenBeforeAttack"];
+  readonly hiddenBeforeAttack: BattleAttackRollRecord["hiddenBeforeAttack"];
   readonly critical: boolean;
 };
 
@@ -1802,7 +1803,7 @@ function duplicateHitResult<Attack extends BoundSupportedAttackActionOption>(
 
 /** What a hit offers its damage, before the hit's uses decide on any of it. */
 type HitDamageOffers = Omit<
-  BattleAttackHitRecord,
+  BattleAttackRollRecord,
   "attackRoll" | "criticalHit" | "hiddenBeforeAttack"
 >;
 
@@ -1922,7 +1923,7 @@ function fixedHitDamageByType(
   state: BattleState,
   attackerId: CombatantId,
   attack: BoundSupportedAttackActionOption,
-  hit: BattleAttackHitRecord,
+  hit: BattleAttackRollRecord,
 ): readonly DamageAmountByTypeEntry[] | null {
   return eligibleFixedHitDamage({
     baseDamage: fixedAttackDamageByTypeEntries(
@@ -2006,7 +2007,7 @@ type AttackRollStage = {
   readonly attacker: BattleCreatureState;
   readonly attackRolledState: BattleState;
   readonly hit: boolean;
-  readonly settled: BattleAttackHitRecord;
+  readonly settled: BattleAttackRollRecord;
   readonly fixedDamageByTypeBeforeTargetAdjustments:
     | readonly DamageAmountByTypeEntry[]
     | null;
@@ -2049,7 +2050,7 @@ function attackRollStageOfResumedHit({
     tag: "rolled",
     attacker,
     attackRolledState: input.state,
-    hit: true,
+    hit: settled.hit,
     settled,
     ...fixedDamageAfterTargetAdjustments(
       input.state,
@@ -2682,6 +2683,7 @@ function resolveSelectedAttackBeforeDamage<
       input,
       attack,
       attackerId,
+      hit,
       settled,
       targetSpatialFacts: fillSet.targetSpatialFacts,
     }),
@@ -3955,9 +3957,13 @@ function primaryAttackHitOrder(input: {
   readonly input: AttackProcedureResolutionInput;
   readonly attack: BoundSupportedAttackActionOption;
   readonly attackerId: CombatantId;
-  readonly settled: BattleAttackHitRecord;
+  readonly hit: boolean;
+  readonly settled: BattleAttackRollRecord;
   readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
 }): AttackHitOrder<TriggeredUseReactionWindow> {
+  // A miss has no hit's order to stop, only the uses at the miss.
+  if (!input.hit) return HIT_ORDER_WITHOUT_REACTION_WINDOWS;
+  const hitRecord: BattleAttackHitRecord = { ...input.settled, hit: true };
   const progress = input.input.attackHitOrderProgress;
   const reductions = input.input.pendingAttackDamageReductions;
   return {
@@ -3988,7 +3994,7 @@ function primaryAttackHitOrder(input: {
             subject: input.input.subject,
             fills: input.input.fills,
             attackHitOrderProgress: {
-              hit: input.settled,
+              hit: hitRecord,
               resumeAfter: { kind: "triggeredUse", useRef: step.useRef },
               shovePushes: [
                 ...(progress?.shovePushes ?? []),

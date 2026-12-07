@@ -124,6 +124,7 @@ import type {
   BattleHole,
   BattleInterruptedProcedure,
   BattleSpellAttackSequenceProgress,
+  BattleAttackHitOrderProgress,
   BattleFallingCreatureMitigationTriggerFact,
   BattleStatBlockExecutionCatalog,
 } from "./battle-state-execution.ts";
@@ -1278,6 +1279,62 @@ type RetainedSequenceWindow = Extract<
   { kind: "interruptCheckpoint" | "replayContinuation" }
 >;
 
+/**
+ * Each saved hit's order progress belongs to the hit it resumes: the replay's
+ * fills hold the attack roll it settled and an order listing the use it
+ * resumes after before the attack's damage.
+ */
+function validateRetainedAttackHitOrderProgress(
+  state: BattleRuntimeSessionContinuation["state"],
+): Result.Result<void, string> {
+  for (const entry of state.interruptStack) {
+    const continuation = retainedReplayContinuation(entry);
+    const progress = continuation?.attackHitOrderProgress;
+    if (continuation === undefined || progress === undefined) continue;
+    if (!retainedAttackHitOrderProgressBelongsToFills(continuation, progress))
+      return Result.fail(
+        "Saved hit's order progress does not belong to its attack's fills.",
+      );
+  }
+  return Result.succeed(undefined);
+}
+
+function retainedReplayContinuation(
+  entry: BattleRuntimeSessionContinuation["state"]["interruptStack"][number],
+): Extract<BattleInterruptedProcedure, { kind: "replay" }> | undefined {
+  if (entry.kind === "replayContinuation")
+    return entry.continuation.kind === "replay"
+      ? entry.continuation
+      : undefined;
+  if (entry.kind !== "interruptCheckpoint") return undefined;
+  return entry.frame.continuation.kind === "replay"
+    ? entry.frame.continuation
+    : undefined;
+}
+
+function retainedAttackHitOrderProgressBelongsToFills(
+  continuation: Extract<BattleInterruptedProcedure, { kind: "replay" }>,
+  progress: BattleAttackHitOrderProgress,
+): boolean {
+  const { useRef } = progress.resumeAfter;
+  return (
+    continuation.fills.some((fill) => fill.kind === "attackRoll") &&
+    continuation.fills.some((fill) => {
+      if (fill.kind !== "simultaneousEffectOrder") return false;
+      const effects = fill.value.effects;
+      const index = effects.findIndex(
+        (effect) => effect.kind === "triggeredUse" && effect.useRef === useRef,
+      );
+      return (
+        index !== -1 &&
+        effects
+          .slice(index + 1)
+          .some((effect) => effect.kind === "attackDamage")
+      );
+    })
+  );
+}
+
 function validateRetainedSpellAttackSequenceProgress(
   state: BattleRuntimeSessionContinuation["state"],
 ): Result.Result<void, string> {
@@ -1588,6 +1645,7 @@ function validateRetainedSession(
     yield* validateRetainedSiphoningSpellAttacks(retained);
     yield* validateRetainedSiphoningAttackHitCheckpoints(retained);
     yield* validateRetainedSpellAttackSequenceProgress(retained.state);
+    yield* validateRetainedAttackHitOrderProgress(retained.state);
   });
 }
 

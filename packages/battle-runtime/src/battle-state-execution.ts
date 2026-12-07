@@ -1072,13 +1072,11 @@ export type BattleHitOrderResumePoint =
     };
 
 /**
- * A weapon attack's hit as its attack roll settled it, read once from the
- * battle when the roll is resolved. Each step of the hit's order acts on the
- * battle (a Stunned target, a spent use, an effect on the next attack roll),
- * so once the order has begun the hit is read from here, not from the battle
- * again.
+ * A weapon attack's roll as it settled, read once from the battle when the
+ * roll is resolved: the roll, Critical Hit, and what a hit offers its damage
+ * (nothing on a miss).
  */
-export type BattleAttackHitRecord = {
+export type BattleAttackRollRecord = {
   readonly attackRoll: BattleAttackRollResult;
   readonly criticalHit: boolean;
   /** Where the attacker was hidden before the attack revealed it. */
@@ -1089,6 +1087,16 @@ export type BattleAttackHitRecord = {
   readonly damageDieFloorChoices: readonly BattleProcedureExecutionRef[];
   readonly spellWeaponDamageRiders: readonly SpellAttackDamageComponent[];
   readonly spellMarkedDamageRiders: readonly SpellMarkedDamageRider[];
+};
+
+/**
+ * A weapon attack's hit as its attack roll settled it. Each step of the hit's
+ * order acts on the battle (a Stunned target, a spent use, an effect on the
+ * next attack roll), so once the order has begun the hit is read from here,
+ * not from the battle again.
+ */
+export type BattleAttackHitRecord = BattleAttackRollRecord & {
+  readonly hit: true;
 };
 
 /**

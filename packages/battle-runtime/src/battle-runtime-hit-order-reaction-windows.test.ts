@@ -1,14 +1,29 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.stunning-strike
+import { Result } from "effect";
 import { describe, expect, test } from "vitest";
+import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
+import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
+import {
+  restoreBattleRuntimeContinuation,
+  retainBattleRuntimeContinuation,
+  settleBattleRuntimeTransaction,
+} from "./battle-runtime-transaction.ts";
 import { classLevel } from "@dnd/shared/types";
 import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import type { BattleFill, BattleHole } from "./battle-state-execution.ts";
-import { battleStunningStrikeSupportForUnit } from "./unit-feature-support.ts";
+import {
+  battleOpenHandTechniqueSupportForUnit,
+  battleStunningStrikeSupportForUnit,
+} from "./unit-feature-support.ts";
 import {
   attackInitialTargetHole,
   attackRollFill,
   attackRollHoleAfterTarget,
   damageRollFill,
+  damageRollFillWithGroups,
+  grappleOutcomeFill,
+  grapplerUnitRefs,
   fighterAttackSubject,
   masteryToppleUnitRefs,
   quarterstaffWeaponMasterySelections,
@@ -313,6 +328,241 @@ describe("battle runtime: Reaction windows at a step of a hit's order", () => {
     );
     expect(resolved.state.interruptStack).toEqual([]);
   });
+
+  test("two uses before the damage: each failed save opens its window, the second on the replay after the first", () => {
+    const hit = grapplingMonkHit([
+      "Stunning Strike",
+      "Punch and Grab",
+      "The attack's damage",
+    ]);
+    const firstWindow = requireWindow(
+      resolveBattleSubject({
+        state: hit.state,
+        subject: hit.subject,
+        fills: hit.fills,
+      }),
+    );
+    expect(goblinStunned(firstWindow.state)).toBe(true);
+    const declinedFirst = declineWindow(firstWindow.state);
+
+    // The order goes on with Punch and Grab, asked through the replay.
+    const punchAndGrab = requireHole(declinedFirst, "triggeredUseDecision");
+    expect(punchAndGrab).toMatchObject({ label: "Punch and Grab" });
+    if (declinedFirst.tag !== "needsHoles") {
+      throw new Error(`Expected Punch and Grab, got ${declinedFirst.tag}.`);
+    }
+    const usePunchAndGrab = triggeredUseDecisionFill(punchAndGrab, "use");
+    const grapple = requireHole(
+      resolveBattleSubject({
+        state: declinedFirst.state,
+        subject: hit.subject,
+        fills: [...hit.fills, usePunchAndGrab],
+      }),
+      "grappleOutcome",
+    );
+    const secondWindow = requireWindow(
+      resolveBattleSubject({
+        state: declinedFirst.state,
+        subject: hit.subject,
+        fills: [
+          ...hit.fills,
+          usePunchAndGrab,
+          grappleOutcomeFill(grapple, false),
+        ],
+      }),
+    );
+    expect(secondWindow.state.grapples).toHaveLength(1);
+    expect(goblinHpOf(secondWindow.state)).toBe(goblinHpOf(hit.state));
+
+    const resolved = requireResolved(declineWindow(secondWindow.state));
+    expect(goblinStunned(resolved.state)).toBe(true);
+    expect(resolved.state.grapples).toHaveLength(1);
+    expect(goblinHpOf(resolved.state)).toBeLessThan(goblinHpOf(hit.state));
+    expect(resolved.state.interruptStack).toEqual([]);
+  });
+
+  test("a use still ordered before the damage is skipped when the Reaction killed its target, and the damage is still dealt", () => {
+    const hit = grapplingMonkHit([
+      "Stunning Strike",
+      "Punch and Grab",
+      "The attack's damage",
+    ]);
+    const window = requireWindow(
+      resolveBattleSubject({
+        state: hit.state,
+        subject: hit.subject,
+        fills: hit.fills,
+      }),
+    );
+    const killed = releaseRayAt(window.state, {
+      critical: true,
+      damage: [8, 8],
+    });
+
+    // Punch and Grab is not asked, and the attack ends with its damage.
+    const resolved = requireResolved(killed);
+    expect(goblinHpOf(resolved.state)).toBe(0);
+    expect(resolved.state.grapples).toEqual([]);
+    expect(resolved.state.interruptStack).toEqual([]);
+  });
+
+  test("after the damage: Stunning Strike's window opens, then the order asks for Punch and Grab", () => {
+    const hit = grapplingMonkHit([
+      "The attack's damage",
+      "Stunning Strike",
+      "Punch and Grab",
+    ]);
+    const window = requireWindow(
+      resolveBattleSubject({
+        state: hit.state,
+        subject: hit.subject,
+        fills: hit.fills,
+      }),
+    );
+    expect(goblinHpOf(window.state)).toBeLessThan(goblinHpOf(hit.state));
+    const declined = declineWindow(window.state);
+    const punchAndGrab = requireHole(declined, "triggeredUseDecision");
+    expect(punchAndGrab).toMatchObject({ label: "Punch and Grab" });
+    if (declined.tag !== "needsHoles") {
+      throw new Error(`Expected Punch and Grab, got ${declined.tag}.`);
+    }
+    const resolved = requireResolved(
+      resolveBattleSubject({
+        state: declined.state,
+        subject: hit.subject,
+        fills: [
+          ...hit.fills,
+          triggeredUseDecisionFill(punchAndGrab, "decline"),
+        ],
+      }),
+    );
+    expect(goblinStunned(resolved.state)).toBe(true);
+    expect(resolved.state.grapples).toEqual([]);
+    expect(resolved.state.interruptStack).toEqual([]);
+  });
+
+  test("Open Hand Technique's Topple: a failed save opens a saveFailed window on a Flurry of Blows hit", () => {
+    const state = turnWithReadiedRay({
+      displayName: "Open Hand Monk",
+      initiative: 20,
+      attack: null,
+      classLevels: [{ className: "monk", level: classLevel(3) }],
+      knownLanguages: ["Common"],
+      d20Statistics: testCharacterD20Statistics({ str: 16, wis: 16 }),
+      resources: [monksFocusResource({ usesRemaining: 2 })],
+      characterUnitRefs: [openHandTechniqueUnitRef()],
+    });
+    const flurry = requireResolved(
+      resolveBattleSubject({
+        state,
+        subject: actSubject(
+          state,
+          (subject) =>
+            subject.tag === "monkFocusOption" &&
+            subject.option === "flurryOfBlows",
+        ),
+        fills: [],
+      }),
+    ).state;
+    const subject = actSubject(
+      flurry,
+      (candidate) => candidate.tag === "monkFocusFlurryOfBlowsStrike",
+    );
+    const target = requireHole(
+      resolveBattleSubject({ state: flurry, subject, fills: [] }),
+      "targetChoice",
+    );
+    const roll = requireHole(
+      resolveBattleSubject({
+        state: flurry,
+        subject,
+        fills: [targetFill(target, goblinId)],
+      }),
+      "attackRoll",
+    );
+    const rolled = [
+      targetFill(target, goblinId),
+      attackRollFill(roll, { total: 20, naturalD20: 15 }),
+    ];
+    const ordered = withSimultaneousEffectOrder(
+      resolveBattleSubject({ state: flurry, subject, fills: rolled }),
+      rolled,
+    );
+    const decision = requireHole(
+      resolveBattleSubject({ state: flurry, subject, fills: ordered }),
+      "triggeredUseDecision",
+    );
+    const topple = triggeredUseDecisionFill(
+      decision,
+      "applyConditionOnFailedSave",
+    );
+    const save = requireHole(
+      resolveBattleSubject({
+        state: flurry,
+        subject,
+        fills: [...ordered, topple],
+      }),
+      "savingThrowOutcome",
+    );
+    const window = requireWindow(
+      resolveBattleSubject({
+        state: flurry,
+        subject,
+        fills: [...ordered, topple, goblinSave(save, false)],
+      }),
+    );
+    expect(goblinHasCondition(window.state, "prone")).toBe(true);
+    expect(goblinHpOf(window.state)).toBe(goblinHpOf(flurry));
+    // The Flurry strike's damage is fixed, so declining the window deals it.
+    const declined = requireResolved(declineWindow(window.state));
+    expect(goblinHpOf(declined.state)).toBeLessThan(goblinHpOf(flurry));
+    expect(goblinHasCondition(declined.state, "prone")).toBe(true);
+    expect(declined.state.interruptStack).toEqual([]);
+  });
+
+  test("restoring a saved window refuses hit order progress that its attack's fills do not order before the damage", () => {
+    const hit = stunningStrikeHit();
+    const window = settleBattleRuntimeTransaction({
+      session: monkSessionWithReadiedRay(),
+      transaction: null,
+      operation: {
+        kind: "ordinarySubject",
+        subject: hit.subject,
+        fills: hit.fills,
+      },
+    });
+    if (window.tag !== "needsHoles")
+      throw new Error(`Expected the saveFailed window, got ${window.tag}.`);
+    const saved = retainBattleRuntimeContinuation(
+      window.resolution.session,
+      window.transaction,
+    );
+    if (Result.isFailure(saved)) throw new Error(saved.failure);
+    expect(
+      Result.isSuccess(
+        restoreBattleRuntimeContinuation(structuredClone(saved.success)),
+      ),
+    ).toBe(true);
+
+    const corrupted = structuredClone(saved.success);
+    const progress = corrupted.sessions
+      .flatMap(({ state }) => state.interruptStack)
+      .flatMap((entry) =>
+        entry.kind === "interruptCheckpoint" &&
+        entry.frame.continuation.kind === "replay" &&
+        entry.frame.continuation.attackHitOrderProgress !== undefined
+          ? [entry.frame.continuation.attackHitOrderProgress]
+          : [],
+      )[0];
+    if (progress === undefined)
+      throw new Error("Expected the saved hit's order progress.");
+    Reflect.set(progress.resumeAfter, "useRef", "not-a-use-in-the-order");
+    expect(restoreBattleRuntimeContinuation(corrupted)).toEqual(
+      Result.fail(
+        "Saved hit's order progress does not belong to its attack's fills.",
+      ),
+    );
+  });
 });
 
 /**
@@ -383,7 +633,11 @@ function stunningStrikeHit(input: { readonly damageFirst?: boolean } = {}) {
 }
 
 function monkTurnWithReadiedRay(): BattleState {
-  return turnWithReadiedRay({
+  return monkSessionWithReadiedRay().state;
+}
+
+function monkSessionWithReadiedRay(): BattleRuntimeSession {
+  return turnSessionWithReadiedRay({
     displayName: "Stunning Strike Monk",
     initiative: 20,
     attack: null,
@@ -407,6 +661,13 @@ function monkTurnWithReadiedRay(): BattleState {
 function turnWithReadiedRay(
   attacker: Parameters<typeof characterSeed>[0],
 ): BattleState {
+  return turnSessionWithReadiedRay(attacker).state;
+}
+
+/** {@link turnWithReadiedRay}'s state with its battle's admitted context. */
+function turnSessionWithReadiedRay(
+  attacker: Parameters<typeof characterSeed>[0],
+): BattleRuntimeSession {
   const session = startBattleSessionRight({
     battleId: battleId("battle-hit-order-reaction-windows"),
     combatants: [
@@ -433,8 +694,11 @@ function turnWithReadiedRay(
       trigger: "saveFailed",
     }),
   );
-  return requireResolved(endTurn({ state: ready.state, actorId: wizardId }))
-    .state;
+  return battleRuntimeSessionForTest({
+    state: requireResolved(endTurn({ state: ready.state, actorId: wizardId }))
+      .state,
+    context: session.context,
+  });
 }
 
 function stunningStrikeUnitRef() {
@@ -457,6 +721,182 @@ function attackSubject(state: BattleState): BattleSubject {
     throw new Error("Expected the Monk's attack action.");
   }
   return act.subject;
+}
+
+/**
+ * The Stunning Strike Monk's hit with Grappler's Punch and Grab too, in
+ * `order`, both uses taken up to Stunning Strike's failed save.
+ */
+function grapplingMonkHit(order: readonly string[]) {
+  const state = turnWithReadiedRay({
+    displayName: "Grappling Monk",
+    initiative: 20,
+    attack: null,
+    classLevels: [{ className: "monk", level: classLevel(5) }],
+    knownLanguages: ["Common"],
+    d20Statistics: testCharacterD20Statistics({
+      str: 16,
+      dex: 16,
+      int: 16,
+      wis: 16,
+    }),
+    resources: [monksFocusResource({ usesRemaining: 2 })],
+    characterUnitRefs: [stunningStrikeUnitRef(), ...grapplerUnitRefs()],
+  });
+  const subject = attackSubject(state);
+  const target = requireHole(
+    resolveBattleSubject({ state, subject, fills: [] }),
+    "targetChoice",
+  );
+  const roll = requireHole(
+    resolveBattleSubject({
+      state,
+      subject,
+      fills: [targetFill(target, goblinId)],
+    }),
+    "attackRoll",
+  );
+  const rolled = [
+    targetFill(target, goblinId),
+    attackRollFill(roll, { total: 20, naturalD20: 15 }),
+  ];
+  const orderHole = requireHole(
+    resolveBattleSubject({ state, subject, fills: rolled }),
+    "simultaneousEffectOrder",
+  );
+  const ordered = [...rolled, simultaneousEffectOrderFill(orderHole, order)];
+  const decision = requireHole(
+    resolveBattleSubject({ state, subject, fills: ordered }),
+    "triggeredUseDecision",
+  );
+  expect(decision).toMatchObject({ label: "Stunning Strike" });
+  const useStunningStrike = triggeredUseDecisionFill(decision, "use");
+  const save = requireHole(
+    resolveBattleSubject({
+      state,
+      subject,
+      fills: [...ordered, useStunningStrike],
+    }),
+    "savingThrowOutcome",
+  );
+  return {
+    state,
+    subject,
+    fills: [...ordered, useStunningStrike, goblinSave(save, false)],
+  };
+}
+
+function requireWindow(
+  result: ReturnType<typeof resolveBattleSubject>,
+): Extract<ReturnType<typeof resolveBattleSubject>, { tag: "needsHoles" }> {
+  expect(result).toMatchObject({
+    tag: "needsHoles",
+    frontier: { kind: "interruptDecision", trigger: "saveFailed" },
+  });
+  if (result.tag !== "needsHoles") {
+    throw new Error(`Expected a saveFailed window, got ${result.tag}.`);
+  }
+  return result;
+}
+
+function declineWindow(state: BattleState) {
+  return resolveBattleInterrupt({
+    state,
+    fill: interruptDecisionFill(
+      battleFrontierInterruptDecisionForState(state)!.decisionHole,
+      { kind: "decline", responderId: wizardId },
+    ),
+  });
+}
+
+/** The Wizard releases the Readied Ray of Frost at the Goblin, and it hits. */
+function releaseRayAt(
+  state: BattleState,
+  ray: { readonly critical: boolean; readonly damage: readonly number[] },
+) {
+  const release = reactionChoiceWithSubject(
+    battleFrontierInterruptDecisionForState(state)!.choices,
+  );
+  if (
+    release.subject.tag !== "runtimeCommand" ||
+    release.subject.command !== "releaseReadiedSpell"
+  ) {
+    throw new Error("Expected the Readied Ray of Frost's release.");
+  }
+  const released = resolveBattleInterrupt({
+    state,
+    fill: interruptDecisionFill(
+      battleFrontierInterruptDecisionForState(state)!.decisionHole,
+      {
+        kind: "resolve",
+        responderId: wizardId,
+        choice: {
+          kind: "releaseReadiedSpell",
+          procedureRef: release.subject.procedureRef,
+          fills: [],
+        },
+      },
+    ),
+  });
+  const raySubject = release.subject;
+  const rayTarget = requireHole(released, "targetChoice");
+  if (released.tag !== "needsHoles") {
+    throw new Error(`Expected the Ray's target, got ${released.tag}.`);
+  }
+  const rayRoll = requireHole(
+    resolveBattleSubject({
+      state: released.state,
+      subject: raySubject,
+      fills: [targetFill(rayTarget, goblinId)],
+    }),
+    "attackRoll",
+  );
+  const rayRolled = [
+    targetFill(rayTarget, goblinId),
+    // Attack rolls against the Stunned Goblin have Advantage.
+    attackRollFill(rayRoll, {
+      total: 25,
+      naturalD20: ray.critical ? 20 : 15,
+      rollMode: "advantage",
+    }),
+  ];
+  const rayDamage = requireHole(
+    resolveBattleSubject({
+      state: released.state,
+      subject: raySubject,
+      fills: rayRolled,
+    }),
+    "rolledDice",
+  );
+  return resolveBattleSubject({
+    state: released.state,
+    subject: raySubject,
+    fills: [...rayRolled, damageRollFillWithGroups(rayDamage, [ray.damage])],
+  });
+}
+
+function actSubject(
+  state: BattleState,
+  predicate: (subject: BattleSubject) => boolean,
+): BattleSubject {
+  const act = discoverBattleActCandidates(state).find((candidate) =>
+    predicate(candidate.subject),
+  );
+  if (act === undefined) throw new Error("Expected the battle act.");
+  return act.subject;
+}
+
+function openHandTechniqueUnitRef() {
+  const unit = unitLibrary.requireUnit("monk_open_hand_technique");
+  const support = battleOpenHandTechniqueSupportForUnit(unit);
+  if (support === null || support === "unsupported") {
+    throw new Error("Expected Open Hand Technique support profile.");
+  }
+  return { unit, supportProfiles: [support] };
+}
+
+function goblinHpOf(state: BattleState): number {
+  return Number(state.combatants.get(goblinId)?.hp);
 }
 
 function goblinSave(

@@ -986,10 +986,14 @@ comes before the next thing in the order, the damage too when the use was
 ordered before it. The rest of the order is then decided, each use when its
 turn comes, on the battle as the Reaction left it: a use whose owner or target
 is dead by then is skipped (A88). The attack roll, its hit and Critical Hit,
-and what the hit offers its damage stay as they were when the roll was made.
-Cleave and Horde Breaker take their chosen places among the effects ordered
-after the damage. The same Reaction timing to the damage applies to a Reaction
-attack's hit, such as an Opportunity Attack.
+and what the hit offers its damage stay as they were when the roll was made,
+and the damage is still dealt when its turn comes, also to a target the
+Reaction dropped to 0 Hit Points or killed. Cleave and Horde Breaker take their
+chosen places among the effects ordered after the damage. The same Reaction
+timing to the damage applies to a Reaction attack's hit, such as an
+Opportunity Attack. The model opens a window at a use's step only at the hit
+of an attack that is not itself a Reaction attack or a follow-up attack
+(Cleave's, Horde Breaker's); at those, a failed save from a use opens none.
 
 **Rules basis / gap:** `.references/srd-5.2.1/playing-the-game.md`,
 "Reactions": "A Reaction is an instant response to a trigger of some kind,
@@ -1002,4 +1006,5 @@ the attack hits waits for the others. The model reads "instant" as right after
 the thing that triggered it, so the Reaction comes before anything ordered
 after that thing. The attack roll was made before any of them, so a Reaction
 or an earlier use (a Stunned or Prone target) doesn't change what the roll
-was or whether it hit.
+was or whether it hit, and the hit's damage, one of the things that happen
+when it hits, is dealt in its turn whatever the Reaction did.

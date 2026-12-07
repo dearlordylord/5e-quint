@@ -13,7 +13,6 @@ import type { SupportedAttackActionOption } from "../battle-action-options.ts";
 import type {
   BattleAttackOutcomePoint,
   BattleCreatureState,
-  BattleFill,
   BattleHoleId,
   BattleShovePushOutcome,
   BattleState,
@@ -30,7 +29,6 @@ import {
   weaponMasteryPushCanMoveTarget,
 } from "./attack-roll.ts";
 import { CREATURE_ATTACK_TARGET } from "./statblock-attacks.ts";
-import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
 import {
   afterFailedSave,
   offeredTriggeredUse,
@@ -264,15 +262,6 @@ function withParticipantsAtPoint<
   );
 }
 
-/** Whether the creature Topple's save is for failed it. */
-function toppledTargetFailedSave(
-  save: Extract<BattleFill, { readonly kind: "savingThrowOutcome" }>,
-): boolean {
-  return savingThrowOutcomesThatStand(save.value).outcomes.some(
-    (outcome) => !outcome.succeeded,
-  );
-}
-
 /** Topple: a chosen use asks for the target's Constitution save. */
 function toppleUseEntry(
   input: WeaponMasteryUseInput,
@@ -320,7 +309,7 @@ function toppleUseEntry(
         shovePushes: [],
         movedCreatureIds: [],
       };
-      return toppledTargetFailedSave(save)
+      return toppled.failed
         ? afterFailedSave(done, input.target.combatantId)
         : done;
     },

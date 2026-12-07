@@ -922,7 +922,12 @@ export function applyWeaponMasteryToppleSavingThrow(
   targetId: CombatantId,
   fill: Extract<BattleFill, { readonly kind: "savingThrowOutcome" }>,
 ):
-  | { readonly tag: "ok"; readonly state: BattleState }
+  | {
+      readonly tag: "ok";
+      readonly state: BattleState;
+      /** Whether the target failed the save, and was knocked Prone. */
+      readonly failed: boolean;
+    }
   | { readonly tag: "invalid"; readonly message: string } {
   const outcomes = savingThrowOutcomesThatStand(fill.value).outcomes;
   // A chosen Topple forces the save: the use's owner declines with the use
@@ -960,7 +965,7 @@ export function applyWeaponMasteryToppleSavingThrow(
     relationshipFacts,
   );
   if (outcomes[0].succeeded) {
-    return { tag: "ok", state: savingThrowExtendedState };
+    return { tag: "ok", state: savingThrowExtendedState, failed: false };
   }
   const target = savingThrowExtendedState.combatants.get(targetId);
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
@@ -973,6 +978,7 @@ export function applyWeaponMasteryToppleSavingThrow(
   /* v8 ignore stop -- @preserve */
   return {
     tag: "ok",
+    failed: true,
     state: {
       ...savingThrowExtendedState,
       combatants: new Map(savingThrowExtendedState.combatants).set(targetId, {

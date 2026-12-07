@@ -228,7 +228,7 @@ function resolvePunchAndGrab(
     return { tag: "invalid", message: admission.failure };
   }
   const usedState = punchAndGrabSpent(state, hit.attackerId);
-  const grappled: TriggeredUseBodyResult = {
+  const applied: TriggeredUseBodyResult = {
     tag: "ok",
     state: applyGrappleSavingThrowOutcome({
       state: usedState,
@@ -240,8 +240,8 @@ function resolvePunchAndGrab(
     movedCreatureIds: [],
   };
   return outcome.value.succeeded
-    ? grappled
-    : afterFailedSave(grappled, hit.link.targetId);
+    ? applied
+    : afterFailedSave(applied, hit.link.targetId);
 }
 
 /** Punch and Grab's once-per-turn benefit, spent by the attacker. */
