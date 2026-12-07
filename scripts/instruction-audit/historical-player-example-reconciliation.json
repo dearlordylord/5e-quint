@@ -153,5 +153,6 @@
     "No production runtime, scenario source, review record, formal model or public API changed.",
     "No new test, dependency, recurring stage or performance measurement.",
     "Frozen cohorts unchanged; historical narrative retirement is not an individual-text benefit claim."
-  ]
+  ],
+  "commentCorrection": "Astra79 found the unchanged TypeScript comment still claimed its exact wrapper could replace attempt.ts. Remove only that unsupported sentence; algorithm, public types and historical evidence remain unchanged. No current compatibility or constructor claim is introduced."
 }

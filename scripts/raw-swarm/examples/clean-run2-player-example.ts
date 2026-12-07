@@ -3,7 +3,7 @@ import type { PlayerContinuation } from "@dnd/player-sdk";
 export const continueBattle: PlayerContinuation = async (context) => {
   /**
    * A cleaned, representative slice of database run 2's public-SDK player
-   * program. This exact wrapper can replace the harness's attempt.ts.
+   * program.
    */
   type AvailableBattleAct = ReturnType<
     typeof context.sdk.discoverBattleActs

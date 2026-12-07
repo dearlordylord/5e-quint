@@ -371,7 +371,7 @@
     }
   ],
   "qualification": {
-    "method": "Full source dispositions and direct code/test-owner inspection; exact Git diff proves package, listed transitive workspace owners, dependency lock and existing Quality plan/workflow unchanged from previously terminal-green8ee61b7de.",
+    "method": "Full source dispositions and direct code/test-owner inspection; exact Git diff at the pre-pruning candidate proves package, listed transitive workspace owners, dependency lock and existing Quality plan/workflow unchanged from previously terminal-green8ee61b7de.",
     "reusedRevision": "8ee61b7de",
     "reusedExistingStages": [
       "opaque-oracle-schema-sync",
@@ -399,7 +399,8 @@
       "oracle-http.test.ts bounded requests/defect/signal controls",
       "oracle-distribution.test.ts packaged stream/HTTP parity",
       "scripts/oracle-evaluation-cli.test.ts publication/corpus/write failures"
-    ]
+    ],
+    "proseDeltaException": "Subsequent source-only pruning changes packages/opaque-oracle/README.md. Exclude that README from executable-input equality; no package code, test, manifest, publication or data change is included in the reused qualification."
   },
   "limits": [
     "Existing finite tests/structural schemas do not prove complete game-rule implementation or universal conformance.",

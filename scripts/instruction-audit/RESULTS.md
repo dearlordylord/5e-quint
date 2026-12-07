@@ -991,3 +991,14 @@ links to canonical role and executable owners. Named package/dependency sources
 and existing Quality stages are unchanged from terminal-green `8ee61b7de`,
 so those scoped checks are reused. No new game-rule, conformance or universal
 semantic proof is claimed. Corpus progress is 164 of 240; 76 remain pending.
+
+The [sparse-save child](sparse-sheet-save-reconciliation.json) replaces the
+Character Sheet sparse-expenditure instruction with four existing-suite cases
+through actual versioned save parsing, retention and JSON restoration. Zero
+resource/ordinary/Pact spends disappear; positive spends and unspent created
+slot capacity survive. Three independent production guard mutations fail.
+This is the 62nd scoped obligation; the README source pass stays pending.
+Astra79 also removes an unsupported drop-in comment from the historical player
+example and qualifies the Oracle equality statement with its README exception.
+[Published `a3d552215` CI](published-a3d552-ci-qualification.json) is now entirely
+green; later local changes require their own qualification.

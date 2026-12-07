@@ -47,7 +47,7 @@ All subpaths below are under `@dnd/character-sheet-runtime`.
   inapplicable; an applicable Wild Shape roster is non-empty. Expenditure
   exceptions: missing ordinary slot levels and absent Pact expenditure mean
   zero spent; the ordinary expenditure list exists only on spellcasting sheets.
-- Store only nonzero resource and slot expenditures. Admit only supported
+- Admit only supported
   feature-resource profiles. Free-cast resources are keyed by the Spell Access
   pair of source Unit and Spell Unit, independently of ordinary and Pact Slots.
 - Static projections remove root-record identity and Material-component prose.

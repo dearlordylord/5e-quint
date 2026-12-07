@@ -1714,6 +1714,30 @@
       "qualification": "raw-coverage-classification-reconciliation.json",
       "disposition": "Duplicate README bullet deleted after actual unchanged historical matrix and guard-removal controls pass.",
       "parentResidual": "Other historical README claims and overall source pass remain open."
+    },
+    {
+      "id": "sparse-sheet-save-expenditures",
+      "classification": "mechanically-enforceable",
+      "requirement": "Canonical restored/retained resource and ordinary/Pact slot expenditure state omits zero spends, preserving positive spends and applicable created-slot capacities.",
+      "sources": [
+        {
+          "path": "packages/character-sheet-runtime/README.md",
+          "clause": "Store only nonzero resource and slot expenditures."
+        }
+      ],
+      "scope": "Real versioned saves for one admitted point-pool resource through common resource normalization, ordinary slots and Pact expenditure; no universal resource support or arbitrary typed-object mutation guarantee.",
+      "mechanism": [
+        "packages/character-sheet-runtime/src/resources.ts:resourceExpendituresFromInput",
+        "packages/character-sheet-runtime/src/spell-slots.ts",
+        "packages/character-sheet-runtime/src/spell-slots.test.ts"
+      ],
+      "negativeControls": [
+        "sparse-sheet-save-reconciliation.json#negativeControls"
+      ],
+      "ordinaryGate": "Existing Character Sheet production tests and runtimes-and-libraries coverage shard; four cases, no new CI stage.",
+      "qualification": "sparse-sheet-save-reconciliation.json",
+      "disposition": "Delete sparse-expenditure storage sentence; retain remaining source policy pending its own reconciliation.",
+      "parentResidual": "Other Character Sheet storage/admission/capacity/proof contracts remain open."
     }
   ],
   "stillRequired": [
