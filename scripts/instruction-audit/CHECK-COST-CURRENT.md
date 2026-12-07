@@ -512,3 +512,22 @@ a check. Four original source groups have owner/disposition receipts; the
 remaining operations claims stay open. The combined migration-ledger check
 passed in0.931 s after regenerating its stale summary. No deployment, network
 smoke or gameplay suite was run for this text-only delta.
+
+Strict immutable-image admission repairs an actual accepted-invalid input:
+`@sha256:` passed the former substring guard. Four malformed digest cases join
+the existing deployment operations test; no new test file or CI stage is added.
+The unchanged focused public command fails against the old guard (1.07 s Vitest
+wall) and passes all4 tests with the corrected guard (1.05 s). These are
+regression controls with different outcomes, not a speedup comparison. Focused
+ESLint passes; migration ledger passes in0.911 s. Registry/digest authenticity
+and live deployment are outside this local configuration check.
+
+The required public affected typecheck for the digest repair passed with stable
+inputs in533.888 s (8 min54 s), selecting14 packages. This is a single observed
+run, not a comparative benchmark. `affectedPackages` currently selects every
+package when any changed path is outside a workspace package; operations and
+audit metadata trigger that fallback. Its conservative scope is materially more
+expensive than the1.05 s focused regression. The passed production/type inputs
+will be reused across subsequent unrelated prose changes; another typecheck is
+reserved for changes that invalidate them. No planner change or additional
+benchmark was added in this batch.

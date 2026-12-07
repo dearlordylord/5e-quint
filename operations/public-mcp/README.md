@@ -1,9 +1,9 @@
 # Public MCP operations
 
-Staging and production must use different Compose project names, host names,
-absolute state directories, TLS state volumes, environment files, and image
-release records. `verify-config.sh` enforces the named environment suffixes and
-immutable image digest before Compose reads the deployment.
+Staging and production must use different host names, TLS state volumes and
+environment files. [Configuration validation](verify-config.sh) owns project,
+state/release-directory suffixes and immutable image digest admission before
+Compose reads the deployment.
 
 ## Deploy and smoke
 

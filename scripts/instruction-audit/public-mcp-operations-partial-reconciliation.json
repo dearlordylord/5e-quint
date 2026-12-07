@@ -4,7 +4,7 @@
   "bytes": 20588,
   "sha256": "2e6496b81e94ed1263d48d4cc8697ea65122d922f7680729ceab55b548a30f98",
   "sourcePassComplete": false,
-  "status": "Partial: four executable-description groups reconciled; remaining operator, hosting, privacy, rollback and publication requirements not yet classified claim by claim.",
+  "status": "Partial: five original groups reconciled; strict image-digest admission repaired with historical negative control. Remaining operator/hosting/privacy/storage/publication contracts open.",
   "claims": [
     {
       "sourceLines": [198, 206],
@@ -47,10 +47,58 @@
         "operations/public-mcp/check-connectivity.test.mjs"
       ],
       "disposition": "Replace executable threshold/workflow/request matrix repetition with canonical implementation links. Retain operator credentials, publication readiness distinction and bounded-memory maintenance tradeoff. No new enforcement or live deployment qualification."
+    },
+    {
+      "sourceLines": [8, 11],
+      "sourceUtf8Span": [348, 641],
+      "sourceSha256": "9336b6aaa61b71d132ef35cc4f73bf8fdd925230e13811e333b58fdacf03edf0",
+      "classification": "mechanically-enforceable",
+      "concept": "Environment-isolation and immutable image digest admission",
+      "owners": [
+        "operations/public-mcp/verify-config.sh",
+        "packages/mcp/src/public-deployment-operations.test.ts"
+      ],
+      "disposition": "Digest admission repaired and executable suffix checks linked. Host names, TLS volumes and environment-file isolation retained as judgment/remaining qualification. No whole-isolation claim."
     }
   ],
   "qualification": {
     "method": "Inspect deployment clean-master/release/publication and resource checks, smoke-origin, connectivity schedule and request validator. No executable changes.",
     "limits": "Does not qualify deployment, gateway behavior, telemetry privacy, persistence, storage conversion or publication. Not a full original-byte inventory or empirical per-document efficacy result."
+  },
+  "digestRepair": {
+    "oldImplementation": "Accepts any string containing @sha256:, including empty digest.",
+    "negativeControl": {
+      "command": "pnpm --filter @dnd/mcp test src/public-deployment-operations.test.ts",
+      "lock": "public broad-workspace wrapper",
+      "exit": 1,
+      "durationSeconds": 1.07,
+      "actual": "Empty digest status0 rather than expected65."
+    },
+    "positiveControl": {
+      "sameCommand": true,
+      "exit": 0,
+      "testsPassed": 4,
+      "durationSeconds": 1.05,
+      "invalidDigests": [
+        "empty",
+        "63hexcharacters",
+        "64nonhexcharacters",
+        "validdigestplusmutabletagsuffix"
+      ]
+    },
+    "limits": "Mocked external commands; actual verify-config.sh executes. No container, registry or deployed service contacted. Focused lint/affected typecheck and stable integration remain required.",
+    "qualification": {
+      "focusedEslint": "PASS",
+      "affectedTypecheck": {
+        "command": "pnpm typecheck:affected --base 3f45d7208",
+        "result": "PASS",
+        "durationMilliseconds": 533888,
+        "packages": 14,
+        "inputsStable": true,
+        "inputSha256": "5125677dc6c9252de7ce2f2aabf7364fa901d061592d52d071a6704187703481",
+        "scopeCause": "Existing affectedPackages returns all packages for any path outside a workspace project, including operations and audit metadata."
+      },
+      "limits": "Final combined milestone and hosted CI remain separate. This passed input set is not automatically invalidated by later unrelated prose edits."
+    }
   }
 }

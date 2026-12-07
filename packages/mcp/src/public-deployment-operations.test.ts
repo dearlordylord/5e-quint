@@ -324,6 +324,27 @@ describe("public MCP deployment operations", () => {
       expectReleaseHistory(releaseDirectory, ["3", "1"]);
 
       const disabledConfiguration = readFileSync(environmentFile, "utf8");
+      for (const invalidDigest of [
+        "",
+        "a".repeat(63),
+        "g".repeat(64),
+        `${"a".repeat(64)}:latest`,
+      ]) {
+        writeFileSync(
+          environmentFile,
+          disabledConfiguration.replace(
+            /@sha256:[0-9a-f]{64}/u,
+            `@sha256:${invalidDigest}`,
+          ),
+        );
+        expect(
+          runVerification(environmentFile, binaryDirectory, commandLog),
+        ).toMatchObject({
+          status: 65,
+          stderr: expect.stringContaining("immutable sha256 digest"),
+        });
+      }
+      writeFileSync(environmentFile, disabledConfiguration);
       writeFileSync(
         environmentFile,
         disabledConfiguration.replace(

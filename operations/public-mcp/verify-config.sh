@@ -58,7 +58,7 @@ done
   echo "COMPOSE_PROJECT_NAME must end in -$DND_MCP_ENVIRONMENT" >&2
   exit 65
 }
-[[ "$DND_MCP_IMAGE" == *@sha256:* ]] || {
+[[ "$DND_MCP_IMAGE" =~ ^[^[:space:]@]+@sha256:[0-9a-f]{64}$ ]] || {
   echo "DND_MCP_IMAGE must use an immutable sha256 digest" >&2
   exit 65
 }
