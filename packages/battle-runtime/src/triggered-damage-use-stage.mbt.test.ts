@@ -28,6 +28,7 @@ import {
   resolveTriggeredUsesBeforeAttackDamage,
   resolveTriggeredUsesAtPointWithDamageUses,
   resolveTriggeredUsesAfterAttackDamage,
+  NO_REACTION_WINDOWS,
 } from "./battle-reducer/triggered-use-stage.ts";
 import {
   MBT_TEST_TIMEOUT_MS,
@@ -116,6 +117,7 @@ function attackDamageFrontier(
         state: before.state,
         fills: input.fills,
         afterDamage: before.afterDamage,
+        reactionWindows: NO_REACTION_WINDOWS,
       })
     : before;
 }
@@ -148,6 +150,7 @@ function projectRuntime(scenario: number): Projection {
     point,
     entries,
     damageUses,
+    reactionWindows: NO_REACTION_WINDOWS,
   };
   const result =
     scenario === 9 || scenario === 10 || scenario === 12
