@@ -79,8 +79,6 @@ export function combatantPerceptionCommunicationProjection(
 }
 
 function combatantPassivePerception(combatant: BattleCreatureState): number {
-  const activeForm = activeDruidWildShapeForm(combatant);
-  if (activeForm !== null) return activeForm.statBlock.passivePerception;
   if (combatant.origin.kind === "statBlock") {
     return combatant.origin.mechanics.passivePerception;
   }

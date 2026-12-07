@@ -708,6 +708,44 @@ test("projects Wild Shape form senses while retaining character communication", 
   expect(sights(reverted.session, 30)).toBe(true);
 });
 
+test("Wild Shape passive Perception retains a higher character check bonus", () => {
+  const base = assertStatBlockForTest(
+    statBlockCatalog,
+    statBlockId("stat_block_riding_horse"),
+  );
+  const form = {
+    ...base,
+    statBlock: {
+      ...base.statBlock,
+      passivePerception: NonNegativeInteger(10),
+      skillModifiers: [{ skill: "perception", modifier: Integer(0) }],
+    },
+  } satisfies StatBlockRecord;
+  const initial = wildShapeBattle({
+    knownLanguages: ["Common", "Druidic", "Goblin"],
+    knownForms: [form],
+    d20Statistics: {
+      abilityScores: { str: 10, dex: 10, con: 10, int: 10, wis: 14, cha: 10 },
+      savingThrowProficiencies: [],
+      skillProficiencies: [],
+      skillExpertise: [],
+    },
+  });
+  expect(
+    combatantPerceptionCommunicationProjection(
+      requireCombatant(initial.state, characterCombatantId),
+      initial.context,
+    ).passivePerception,
+  ).toBe(12);
+  const assumed = resolveWildShapeSessionWithMergedEquipment(initial, form.id);
+  const combatant = requireCombatant(assumed.state, characterCombatantId);
+
+  expect(
+    combatantPerceptionCommunicationProjection(combatant, assumed.context)
+      .passivePerception,
+  ).toBe(12);
+});
+
 test("projects no special senses when the active Wild Shape form has none", () => {
   const form = assertStatBlockForTest(
     statBlockCatalog,
@@ -788,6 +826,7 @@ function wildShapeBattle(input: {
   readonly knownLanguages: ["Common", ...("Druidic" | "Goblin")[]];
   readonly knownForms: readonly StatBlockRecord[];
   readonly withClassBlindsight?: true;
+  readonly d20Statistics?: Parameters<typeof characterSeed>[0]["d20Statistics"];
 }): BattleRuntimeSession {
   return startBattleSessionRight({
     battleId: battleId("battle:projection-wild-shape"),
@@ -798,6 +837,9 @@ function wildShapeBattle(input: {
         initiative: 20,
         classLevels: [{ className: "druid", level: 2 }],
         knownLanguages: input.knownLanguages,
+        ...(input.d20Statistics === undefined
+          ? {}
+          : { d20Statistics: input.d20Statistics }),
         ...(input.withClassBlindsight === true
           ? {
               characterUnitRefs: [
