@@ -1062,7 +1062,8 @@
     {
       "path": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
       "bytes": 40882,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "cleanroom-readiness-ledger-reconciliation.json"
     },
     {
       "path": "plans/COMMAND_DELEGATED_END_TURN_ATOMIC_REPLAY_SPEC.md",

@@ -554,3 +554,10 @@ the cross-creature cleanup contract remains active and unqualified. The
 original-byte validator passes in0.947 s before the final disposition wording
 clarification; unchanged source spans and generated metadata are reused. No
 RAW rule, runtime, QNT, MBT or typecheck is rerun for this prose-only change.
+
+Cleanroom readiness-ledger cleanup removes22120 bytes of completed historical
+receipt-table repetition. Full40882-byte original inventory contains92 groups;
+paused resume/checkpoint prefix and active execution suffix remain byte-identical.
+Existing ledger validation passes in1.026 s. No Cleanroom continuation, issue
+mutation, milestone, Oracle or typecheck is run for this prose-only change;
+historical successes remain historical and all active contracts retain scope.
