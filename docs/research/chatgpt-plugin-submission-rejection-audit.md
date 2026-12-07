@@ -418,6 +418,9 @@ artifact, package and portal-observation binding.
 Capture the complete normalized `initialize` response hash and the portal Scan
 Tools snapshot identifier.
 
+Re-run the scan after every schema, description, Skill, policy, or authorization
+change.
+
 ### 6. Requirement freshness and independent sign-off
 
 Within seven days of submission, re-read the official URLs cited above, record the

@@ -1199,8 +1199,8 @@
     "qualification": "Read-only owner discovery, not fresh test execution. This is not the proposed all-leaf necessity review, full actual-output allowlist, live deployment binding or external-policy freshness gate. Broad proposals remain OPEN."
   },
   "currentDocument": {
-    "bytes": 35184,
-    "sha256": "c7acc04aa233724175ee58bd3130bb9926fc06641399bad9c84236d250e05e30",
+    "bytes": 35274,
+    "sha256": "123e04bfa2b4c39d07ec48a17072107d84fd0d2810b40a3c742f93be12eb91a5",
     "status": "Remaining historical findings, all-leaf/output breadth, metadata semantics, policy/deletion coverage and independent sign-off are still pending reconciliation."
   },
   "liveGateQualification": {
@@ -1235,5 +1235,17 @@
       "inventory": "Existing migration/original-byte validator passed,1.995 s observed",
       "reviewLimit": "The small import change retains identical function identities and evidence semantics. Full initialize digest and portal snapshot identifier remain unimplemented residuals; whole source remains pending."
     }
+  },
+  "scanInvalidationSourceReview": {
+    "advice": "Fresh advice-only Astra95 at approximately16:46UTC requested producer tracing before interpreting digest equality as complete scan invalidation.",
+    "owners": [
+      "packages/mcp/scripts/submission-candidate-cli.ts",
+      "packages/mcp/src/submission-candidate-evidence.ts",
+      "packages/mcp/src/submission-candidate-static.ts",
+      "packages/mcp/src/submission-live-gate.ts"
+    ],
+    "qualified": "CLI resolves HEAD and rejects tracked dirty source; fingerprint includes release, skillSource digest and localSkillEvaluation digest; skillSource reads Skill Markdown and agents/openai.yaml. Live gate compares deployment/live release and portal candidate fingerprint.",
+    "residual": "This establishes tracked code/Skill candidate binding. It does not independently detect every authorization configuration/deployment change under the same release, nor prove that a supplied portal attestation was refreshed. Original explicit rescan instruction restored; original full initialize digest and portal snapshot identifier remain explicit too.",
+    "qualification": "Source inspection only. No new gate, deployment, portal scan or test run; historical audit remains pending."
   }
 }

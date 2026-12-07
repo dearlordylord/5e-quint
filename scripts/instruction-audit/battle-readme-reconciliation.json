@@ -382,7 +382,8 @@
       "sourceSha256": "7d388c89fafec21c809726ac5b6507f8a5ac89b0dff05e4030a70c280fd8cfff",
       "classification": "mechanically-enforceable",
       "concept": "- pair a small `*.mbt.qnt` root with a `src/*.mbt.test.ts` driver; - import small pure leaves and state fixture bounds; - project narrow mechanical facts, not full state or authored records; - call production entrypoints",
-      "dispositionRef": "witness"
+      "dispositionRef": "witness",
+      "qualificationLimit": "Scoped production-damage-driver-qualification.json: one deterministic driver fails when applyScenario bypasses production applyBattleHitPointDamage and passes after byte-identical restoration. No all-driver invocation, duplicate-logic exclusion, full state-space or shared-algebra-wide coverage claim; parent remains OPEN."
     },
     {
       "sourceLines": [249, 252],
@@ -595,5 +596,10 @@
     "finding": "A driver can import a production entrypoint without calling it; cited structural gates do not prove the call requirement.",
     "repair": "Restore original requirement in Battle README and reopen its source-pass status. Do not add a new general instruction or claim closure through weaker metadata.",
     "nextOwnerSearch": "Shared-algebras and rule-core proof guidance plus existing driver/coverage owners; avoid building a new verification framework without an actual supported-use gap and bounded cost."
+  },
+  "productionCallFollowup": {
+    "receipt": "production-damage-driver-qualification.json",
+    "scope": "Existing positive-HP damage witness only; broader source and production-call parents remain OPEN.",
+    "advice": "Fresh Astra95 advice-only at approximately16:46UTC; next fresh advice due17:16UTC."
   }
 }

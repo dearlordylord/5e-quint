@@ -3700,7 +3700,7 @@
         "packages/battle-runtime/src/stat-block-attack-resolution.mbt.test.ts"
       ],
       "proseDisposition": "Retain interim unresolved mechanical constraint, without final instruction-retention or enforcement credit.",
-      "qualificationLimit": "Production reducer calls must be qualified per actual action and compared projection; import reachability alone is insufficient.",
+      "qualificationLimit": "Scoped production-damage-driver-qualification.json: one deterministic driver fails when applyScenario bypasses production applyBattleHitPointDamage and passes after byte-identical restoration. No all-driver invocation, duplicate-logic exclusion, full state-space or shared-algebra-wide coverage claim; parent remains OPEN.",
       "closed": false
     },
     {
@@ -4098,5 +4098,10 @@
     "sourceLines": [635, 640],
     "references": ["GitHub#423", "GitHub#425"],
     "disposition": "Historical missing-owner/capability routing remains recoverable in immutable source and the independent tracker. Current issue status/support was not verified here; no task closed, capability declared absent or accepted work cancelled."
+  },
+  "productionCallFollowup": {
+    "receipt": "production-damage-driver-qualification.json",
+    "scope": "Existing positive-HP damage witness only; broader source and production-call parents remain OPEN.",
+    "advice": "Fresh Astra95 advice-only at approximately16:46UTC; next fresh advice due17:16UTC."
   }
 }

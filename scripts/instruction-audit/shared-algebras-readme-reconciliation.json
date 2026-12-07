@@ -332,7 +332,7 @@
           "concept": "Replay canonical production algebra in package tests",
           "dispositionRef": "verification",
           "proseDisposition": "condensed-open",
-          "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
+          "qualificationLimit": "Scoped production-damage-driver-qualification.json: one deterministic driver fails when applyScenario bypasses production applyBattleHitPointDamage and passes after byte-identical restoration. No all-driver invocation, duplicate-logic exclusion, full state-space or shared-algebra-wide coverage claim; parent remains OPEN.",
           "sourceUtf8Span": [10178, 10413]
         },
         {
@@ -1237,5 +1237,10 @@
     ],
     "scope": "Documentation disposition only. No runtime, Surface translation, Unit identity, test obligation, proof model or frozen evaluation input changes. Source pass remains incomplete.",
     "rejectedAlternative": "An internal QNT assertion is not qualified by action.fail(): pinned Quint 0.35.0 implements fail as Boolean negation while assert returns QNT508. No assertion or new verification harness added."
+  },
+  "productionCallFollowup": {
+    "receipt": "production-damage-driver-qualification.json",
+    "scope": "Existing positive-HP damage witness only; broader source and production-call parents remain OPEN.",
+    "advice": "Fresh Astra95 advice-only at approximately16:46UTC; next fresh advice due17:16UTC."
   }
 }
