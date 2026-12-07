@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 import {
   selectedSubmissionReviewCaseIdentities,
   sha256,
-} from "./submission-candidate-evidence.ts";
+} from "./submission-candidate-static.ts";
 import { evaluateLiveSubmission } from "./submission-live-gate.ts";
 
 const release = "a".repeat(40);

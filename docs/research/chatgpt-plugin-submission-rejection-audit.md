@@ -410,18 +410,13 @@ actually delete all promised stores. Phrase-presence tests are not sufficient.
 
 ### 5. Live release and portal attestation
 
-After deployment, capture and bind:
+The [live gate](../../packages/mcp/src/submission-live-gate.ts),
+[attestation codecs](../../packages/mcp/src/submission-live-attestation-schemas.ts),
+and [live observer](../../packages/mcp/scripts/submission-live-cli.ts) own release,
+artifact, package and portal-observation binding.
 
-- `/version` release and reviewed Git commit;
-- privacy-page content hash;
-- normalized `initialize` and `tools/list` hashes, tool count, and names;
-- actual-output fixture results;
-- authorization discovery and reviewer-access results; and
-- the portal Scan Tools snapshot identifier/time.
-
-The submission package must fail if production is old, any hash drifts, or Scan
-Tools ran before the final deployment. Re-run the scan after every schema,
-description, Skill, policy, or authorization change.
+Capture the complete normalized `initialize` response hash and the portal Scan
+Tools snapshot identifier.
 
 ### 6. Requirement freshness and independent sign-off
 

@@ -3,7 +3,7 @@ import { Result, Schema } from "effect";
 import {
   selectedSubmissionReviewCaseIdentities,
   sha256,
-} from "./submission-candidate-evidence.ts";
+} from "./submission-candidate-static.ts";
 import {
   DeploymentAttestationSchema,
   PublicationAttestationSchema,

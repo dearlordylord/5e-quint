@@ -8,7 +8,7 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/
 import type { Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
 import { Result, Schema } from "effect";
 
-import { sha256 } from "../src/submission-candidate-evidence.ts";
+import { sha256 } from "../src/submission-candidate-static.ts";
 import { evaluateLiveSubmission } from "../src/submission-live-gate.ts";
 
 const options = parseOptions(process.argv.slice(2));

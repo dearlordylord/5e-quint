@@ -905,7 +905,8 @@
       "sourceSha256": "32577b61897301c0034d18916abe5c9e38a637fe64f80425f3f6ad2aa88ccce9",
       "classification": "mechanically-enforceable",
       "concept": "After deployment, capture and bind:",
-      "dispositionRef": "mechanical"
+      "dispositionRef": "live-binding",
+      "qualificationLimit": "Implementation-owned evidence admission only. No live deployment, portal scan, actual production tool execution or external-policy validation performed in this audit batch."
     },
     {
       "sourceLines": [415, 415],
@@ -913,7 +914,8 @@
       "sourceSha256": "ca0cae3bd90765f006a1c65e15c668cd1bc5da5f2b41f1d1c1b0fe618d0543c0",
       "classification": "mechanically-enforceable",
       "concept": "- `/version` release and reviewed Git commit;",
-      "dispositionRef": "mechanical"
+      "dispositionRef": "live-binding",
+      "qualificationLimit": "Implementation-owned evidence admission only. No live deployment, portal scan, actual production tool execution or external-policy validation performed in this audit batch."
     },
     {
       "sourceLines": [416, 416],
@@ -921,7 +923,8 @@
       "sourceSha256": "1ca37d2563ae5251cada20170a4b642ba4e77a5cdcce197cc24bbdb5d13328f3",
       "classification": "mechanically-enforceable",
       "concept": "- privacy-page content hash;",
-      "dispositionRef": "mechanical"
+      "dispositionRef": "live-binding",
+      "qualificationLimit": "Implementation-owned evidence admission only. No live deployment, portal scan, actual production tool execution or external-policy validation performed in this audit batch."
     },
     {
       "sourceLines": [417, 417],
@@ -929,7 +932,8 @@
       "sourceSha256": "2a276493770b584dac5782b7eeabc33929dae96eaad313065f5feb9233dcab72",
       "classification": "mechanically-enforceable",
       "concept": "- normalized `initialize` and `tools/list` hashes, tool count, and names;",
-      "dispositionRef": "mechanical"
+      "dispositionRef": "live-binding",
+      "qualificationLimit": "Implementation-owned evidence admission only. No live deployment, portal scan, actual production tool execution or external-policy validation performed in this audit batch."
     },
     {
       "sourceLines": [418, 418],
@@ -937,7 +941,8 @@
       "sourceSha256": "8828ed4fc60bb0a7be10cb5178201f7a0af4efc19ec7e81070b913da539bd825",
       "classification": "mechanically-enforceable",
       "concept": "- actual-output fixture results;",
-      "dispositionRef": "mechanical"
+      "dispositionRef": "live-binding",
+      "qualificationLimit": "Implementation-owned evidence admission only. No live deployment, portal scan, actual production tool execution or external-policy validation performed in this audit batch."
     },
     {
       "sourceLines": [419, 419],
@@ -945,7 +950,8 @@
       "sourceSha256": "f072ee843b56aa502c469db33df469289341415cb8d49840be47442740454d58",
       "classification": "mechanically-enforceable",
       "concept": "- authorization discovery and reviewer-access results; and",
-      "dispositionRef": "mechanical"
+      "dispositionRef": "live-binding",
+      "qualificationLimit": "Implementation-owned evidence admission only. No live deployment, portal scan, actual production tool execution or external-policy validation performed in this audit batch."
     },
     {
       "sourceLines": [420, 420],
@@ -953,7 +959,8 @@
       "sourceSha256": "93fd0f8d59808830933ee2cf85915db30cddf0c36a7f3f58247f7a8c19cc2db1",
       "classification": "mechanically-enforceable",
       "concept": "- the portal Scan Tools snapshot identifier/time.",
-      "dispositionRef": "mechanical"
+      "dispositionRef": "live-binding",
+      "qualificationLimit": "Implementation-owned evidence admission only. No live deployment, portal scan, actual production tool execution or external-policy validation performed in this audit batch."
     },
     {
       "sourceLines": [422, 424],
@@ -961,7 +968,8 @@
       "sourceSha256": "164a56b472ad85647543e01ea65781fdad6d1566152689d3ce1954a47b145cb1",
       "classification": "mechanically-enforceable",
       "concept": "The submission package must fail if production is old, any hash drifts, or Scan Tools ran before the final deployment. Re-run the scan after every schema, description, Skill, policy, or authorization change.",
-      "dispositionRef": "mechanical"
+      "dispositionRef": "live-binding",
+      "qualificationLimit": "Implementation-owned evidence admission only. No live deployment, portal scan, actual production tool execution or external-policy validation performed in this audit batch."
     },
     {
       "sourceLines": [426, 426],
@@ -1156,6 +1164,17 @@
     "mechanical": {
       "closed": false,
       "qualification": "Potential typed schema, output, inventory, policy mapping and deployment-attestation controls. Requirements are not satisfied by an inventory or a test name. Identify existing enforcement and accepted obligation ownership before deleting normative prose."
+    },
+    "live-binding": {
+      "closed": false,
+      "owners": [
+        "packages/mcp/src/submission-live-gate.ts",
+        "packages/mcp/src/submission-live-attestation-schemas.ts",
+        "packages/mcp/scripts/submission-live-cli.ts"
+      ],
+      "tests": ["packages/mcp/src/submission-live-gate.test.ts"],
+      "proseDisposition": "deleted-code-owned-live-evidence-binding",
+      "qualification": "Existing candidate fingerprint/source/deployment/package bindings, live public-contract/privacy/terms digests, selected case evidence and portal/deployment/test observation order own this evidence-admission contract. Observer hashes server version/instructions/tools; this is not every initialize response field. Attestations and supplied case results are evidence boundaries, not independent proof that humans performed every attested action or current production is ready. The complete normalized initialize-response digest remains an OPEN residual and is retained explicitly in the source; the current observer captures serverVersion/instructions/tools only. Portal snapshot identifier is also not represented by the typed scannedAt/scannedBy attestation and remains explicit in the source."
     }
   },
   "limits": [
@@ -1178,5 +1197,43 @@
     ],
     "observedScope": "Existing scanner rejects duplicate tool names/titles, missing metadata, selected unexplained vocabulary, named authorization-secret fields, unreviewed high-risk fields, open schema nodes and stale scope decisions. Tests include referenced/nested schema owners and rooted canonical ownership.",
     "qualification": "Read-only owner discovery, not fresh test execution. This is not the proposed all-leaf necessity review, full actual-output allowlist, live deployment binding or external-policy freshness gate. Broad proposals remain OPEN."
+  },
+  "currentDocument": {
+    "bytes": 35184,
+    "sha256": "c7acc04aa233724175ee58bd3130bb9926fc06641399bad9c84236d250e05e30",
+    "status": "Remaining historical findings, all-leaf/output breadth, metadata semantics, policy/deletion coverage and independent sign-off are still pending reconciliation."
+  },
+  "liveGateQualification": {
+    "checkedBase": "f71b7d051",
+    "before": {
+      "command": "pnpm --filter @dnd/mcp exec vitest run src/submission-live-gate.test.ts --pool=threads --maxWorkers=1",
+      "tests": 10,
+      "passed": 10,
+      "durationSeconds": 30.1,
+      "importSeconds": 29.86,
+      "testMilliseconds": 14
+    },
+    "change": "Gate, CLI and gate test import existing canonical helpers directly from submission-candidate-static.ts rather than loading the runtime/evidence facade and its battle fixtures. No algorithm, schema or evidence requirement changed.",
+    "costLimit": "Single unpaired diagnostic, not a benchmark, whole-CI speedup or controlled causal estimate. No benchmark stage added.",
+    "after": {
+      "tests": 10,
+      "passed": 10,
+      "durationSeconds": 0.807,
+      "importSeconds": 0.547,
+      "testMilliseconds": 19,
+      "qualification": "One unpaired diagnostic run after import repair. Warm caches and shared-host conditions were not controlled. Test work/counts unchanged; no claim about end-to-end submission, full CI, stable ratio or median."
+    },
+    "review": {
+      "raw": "No rules changed.",
+      "domain": "No Surface, Unit, Battle or narration contracts changed.",
+      "architecture": "Direct import uses the same existing exported functions; removes unintended runtime/evidence/test-fixture initialization from the standalone live gate. Evidence generation keeps its original dependencies.",
+      "codeQuality": "Three import target edits, no new state, aliases, helpers, dependencies or stages. Existing positive and negative gate cases execute unchanged."
+    },
+    "checks": {
+      "existingGate": "10/10 passed on repaired imports",
+      "focusedLint": "Three changed TypeScript files passed",
+      "inventory": "Existing migration/original-byte validator passed,1.995 s observed",
+      "reviewLimit": "The small import change retains identical function identities and evidence semantics. Full initialize digest and portal snapshot identifier remain unimplemented residuals; whole source remains pending."
+    }
   }
 }

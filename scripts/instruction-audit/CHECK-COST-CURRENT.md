@@ -368,3 +368,15 @@ failed137 profiler are historical observations, not this audit's measured costs
 or savings. No old diagnostic driver or expensive test was repeated for prose.
 
 The [Linux emergency-check samples](linux-emergency-check-cost-samples.json) are inconclusive about timing: three alternating pairs of the public verification-workflow command expand21to22passing tests. Before wall median0.565s (range0.543–0.653); after0.548s (0.541–0.563), with overlapping ranges. Child CPU medians are0.758s and0.799s. All six commands pass and the new regression executes in all three after runs. This is below the five-run checklist threshold, without profiler attribution; no speedup, regression, full-CI or memory conclusion follows.
+
+## Live submission gate import diagnostic
+
+The existing ten-case live gate file passed before and after switching three
+imports to their canonical `submission-candidate-static.ts` owner. The facade
+previously also loaded MCP runtime and battle representative fixtures.
+One unpaired Vitest run observed 30.10 s total / 29.86 s import / 14 ms tests
+before; one observed 0.807 s total / 0.547 s import / 19 ms tests after. Both ran
+ten passing cases. These are diagnostic observations, not a controlled benchmark:
+cache warmth and shared-host load were not controlled, there are no paired
+medians/ranges or profiler attribution, and no stable speedup or whole-CI impact
+is established. No benchmark stage or additional recurring check was added.
