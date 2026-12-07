@@ -719,6 +719,13 @@
       ".github/workflows/quality.yml": "cc58e224946f9c828a6b059b40ff204fed3efa1c42d439897a509e3c02d2e7a1",
       "scripts/verification-workflow.test.mjs": "c6e741a8e89cc3bacd7e2b750cde7b63d53e169e1aeb37464c1d132eb89b3587",
       "scripts/srd521/verify.mjs": "a7bfeffd33e6cb87cb504e33bc5a81cca5cc75a6797801e1f18e2f1e2a5d21f1"
+    },
+    "workspaceInventoryQualification": {
+      "command": ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm check:workspace-quality-inventory",
+      "exitCode": 0,
+      "checkedCommit": "e8a0dc0c2",
+      "log": "/tmp/dnd-srd-ci-workspace-inventory.log",
+      "scope": "Existing mandatory workspace-quality inventory/harness self-test, including the verification-workflow fixture and current Quality job acceptance contracts. No full milestone or hosted CI outcome claimed."
     }
   },
   "afterBytes": 16678,
