@@ -1140,3 +1140,5 @@ parser, runtime state, or spell support was added. Canonical data and five missi
 SDK paths remain unchanged; progression source reconciliation is separate.
 
 The retired `INDUCTIVE_PROOF_SPIKE.md` has a complete [source receipt](inductive-spike-reconciliation.json): existing lane classification and formal invariant owners replace the report. The tentative initiative proof-shaping suggestion remains unimplemented; historical simulation statements are not current proof evidence. No executable or formal inputs changed.
+
+`authored-scenario-initial-relations` qualifies four initial actor/distance contracts in the existing Raw Swarm setup test file. Its [receipt](scenario-initial-relations-reconciliation.json) records the failing95-foot control, canonical source hashes, the23 task-input bodies, actual observed runtimes and limits. Setup correspondence does not prove later Dodge, range, Disengage or multi-turn execution outcomes.

@@ -794,6 +794,72 @@ describe("scenario setup public-SDK boundary", () => {
     }
   }, 120_000);
 
+  test.each([
+    {
+      scenario: "synthetic-dodge-defense-lifetime-retry-002",
+      actors: ["skeleton", "goblin-warrior"],
+      firstActors: ["skeleton"],
+      relations: [["skeleton", "goblin-warrior", 15]],
+    },
+    {
+      scenario: "synthetic-shortbow-long-range-disadvantage-retry-002",
+      actors: ["skeleton", "wolf"],
+      firstActors: ["skeleton"],
+      relations: [["skeleton", "wolf", 100]],
+    },
+    {
+      scenario: "synthetic-disengage-crossing-001",
+      actors: ["skeleton", "wolf", "goblin-warrior"],
+      firstActors: [],
+      relations: [["skeleton", "wolf", 5]],
+    },
+    {
+      scenario: "synthetic-disengage-multiple-reactors-001",
+      actors: ["wolf", "skeleton", "goblin-warrior"],
+      firstActors: [],
+      relations: [
+        ["wolf", "skeleton", 5],
+        ["wolf", "goblin-warrior", 5],
+      ],
+    },
+  ] as const)(
+    "preserves the authored initial actors and distances for $scenario",
+    async ({ scenario, actors, firstActors, relations }) => {
+      const setup = await evaluateScenarioSetup(
+        resolve(
+          repoRoot,
+          `scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-${scenario}.setup.ts`,
+        ),
+        [],
+      );
+      expect(setup.tag).toBe("ready");
+      if (setup.tag !== "ready") return;
+      expect([...setup.session.battle.state.combatants.keys()].sort()).toEqual(
+        [...actors].sort(),
+      );
+      expect(
+        initiativeEntries(setup.session.battle.state.initiative)
+          .slice(0, firstActors.length)
+          .map(({ creature }) => creature),
+      ).toEqual(firstActors);
+      expect(setup.session.battlefield.spatial.kind).toBe("geometryDerived");
+      for (const [sourceId, targetId, expectedDistance] of relations) {
+        const relation = scenarioRelation({
+          session: setup.session,
+          sourceId: combatantId(sourceId),
+          targetId: combatantId(targetId),
+        });
+        expect(relation.tag).toBe("relation");
+        if (relation.tag !== "relation") continue;
+        expect(Number(relation.relation.distanceFeet)).toBe(expectedDistance);
+        expect(relation.relation.attackerCanSeeTarget).toBe(true);
+        expect(relation.relation.cover).toBe("none");
+        expect(relation.relation.traversal).toBe("open");
+      }
+    },
+    120_000,
+  );
+
   test("preserves the crank scenario's authored actors, order and five Table decisions", async () => {
     const setup = await evaluateScenarioSetup(
       resolve(

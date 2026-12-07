@@ -1,0 +1,281 @@
+{
+  "status": "four-finite-initial-state-contracts-qualified-family-source-pass-open",
+  "base": "825f142319b5972375807c3b5f3657555c2f3432",
+  "claims": [
+    {
+      "source": {
+        "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-dodge-defense-lifetime-retry-002.md",
+        "sourceLines": [1, 1],
+        "sourceSha256": "92348e901c309902380c28a863286f3fb732258043f86d3b03d9f2736bbcea8a",
+        "sourceUtf8Span": [0, 836],
+        "sourceBytes": 1731
+      },
+      "classification": "mechanically-enforceable",
+      "concept": "Authored initial actor identities and named pair distances; declared initial turn prefix only where specified.",
+      "owners": [
+        "scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts",
+        "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-dodge-defense-lifetime-retry-002.setup.ts"
+      ],
+      "assertedActors": ["skeleton", "goblin-warrior"],
+      "assertedRelationFeet": [["skeleton", "goblin-warrior", 15]],
+      "assertedInitiativePrefix": ["skeleton"],
+      "disposition": "Existing deterministic test file extended; scenario input unchanged.",
+      "qualificationLimit": "Only listed actor identities, pair distances, clear sight, no cover, open traversal and geometry mode are asserted. Source paragraph contains other facts; this does not qualify its unlisted coordinates, Hit Points, conditions, goals, multi-turn tactics or game-rule outcomes.",
+      "setupSha256": "9d03fc64775da459513533299d9d9ace209d440b5ae66a386d2b136734ba966b"
+    },
+    {
+      "source": {
+        "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-shortbow-long-range-disadvantage-retry-002.md",
+        "sourceLines": [1, 2],
+        "sourceSha256": "d56a98bcf64e2f8b8c9cde194647b237fbe7e833a61625b20df237563008186b",
+        "sourceUtf8Span": [0, 1671],
+        "sourceBytes": 1671
+      },
+      "classification": "mechanically-enforceable",
+      "concept": "Authored initial actor identities and named pair distances; declared initial turn prefix only where specified.",
+      "owners": [
+        "scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts",
+        "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-shortbow-long-range-disadvantage-retry-002.setup.ts"
+      ],
+      "assertedActors": ["skeleton", "wolf"],
+      "assertedRelationFeet": [["skeleton", "wolf", 100]],
+      "assertedInitiativePrefix": ["skeleton"],
+      "disposition": "Existing deterministic test file extended; scenario input unchanged.",
+      "qualificationLimit": "Only listed actor identities, pair distances, clear sight, no cover, open traversal and geometry mode are asserted. Source paragraph contains other facts; this does not qualify its unlisted coordinates, Hit Points, conditions, goals, multi-turn tactics or game-rule outcomes.",
+      "setupSha256": "e7a429c08bb625b2db471abe3b89cd946335d488c9bd9233d8f58d450ba44585"
+    },
+    {
+      "source": {
+        "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-disengage-crossing-001.md",
+        "sourceLines": [1, 2],
+        "sourceSha256": "46d14b8921ba3ec8bb218eb39ca771abacd8beb8635032162e9cbd8e9925d8d5",
+        "sourceUtf8Span": [0, 1272],
+        "sourceBytes": 1272
+      },
+      "classification": "mechanically-enforceable",
+      "concept": "Authored initial actor identities and named pair distances; declared initial turn prefix only where specified.",
+      "owners": [
+        "scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts",
+        "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-disengage-crossing-001.setup.ts"
+      ],
+      "assertedActors": ["skeleton", "wolf", "goblin-warrior"],
+      "assertedRelationFeet": [["skeleton", "wolf", 5]],
+      "assertedInitiativePrefix": [],
+      "disposition": "Existing deterministic test file extended; scenario input unchanged.",
+      "qualificationLimit": "Only listed actor identities, pair distances, clear sight, no cover, open traversal and geometry mode are asserted. Source paragraph contains other facts; this does not qualify its unlisted coordinates, Hit Points, conditions, goals, multi-turn tactics or game-rule outcomes.",
+      "setupSha256": "b73b70c600941937069f5f8f79a73d9e0987dcde74c736660b84c540e863989f"
+    },
+    {
+      "source": {
+        "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-disengage-multiple-reactors-001.md",
+        "sourceLines": [1, 2],
+        "sourceSha256": "c9def26f36c764178f3207a9b9fd7cb14f880d4dfc73f239fcf53b16ddc835e0",
+        "sourceUtf8Span": [0, 1330],
+        "sourceBytes": 1330
+      },
+      "classification": "mechanically-enforceable",
+      "concept": "Authored initial actor identities and named pair distances; declared initial turn prefix only where specified.",
+      "owners": [
+        "scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts",
+        "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-disengage-multiple-reactors-001.setup.ts"
+      ],
+      "assertedActors": ["wolf", "skeleton", "goblin-warrior"],
+      "assertedRelationFeet": [
+        ["wolf", "skeleton", 5],
+        ["wolf", "goblin-warrior", 5]
+      ],
+      "assertedInitiativePrefix": [],
+      "disposition": "Existing deterministic test file extended; scenario input unchanged.",
+      "qualificationLimit": "Only listed actor identities, pair distances, clear sight, no cover, open traversal and geometry mode are asserted. Source paragraph contains other facts; this does not qualify its unlisted coordinates, Hit Points, conditions, goals, multi-turn tactics or game-rule outcomes.",
+      "setupSha256": "8c83415b819ef1248911469390e6fc7bc8a38cfd473bf08037ad9820192550cb"
+    }
+  ],
+  "taskInputCarrier": {
+    "owner": "scripts/raw-swarm/sdk-player/consumer-distribution.ts",
+    "operation": "buildConsumerDistribution copies scenarioPath verbatim to destination/SCENARIO.md",
+    "sourceSha256": "940f771c246d7489defe17c801a37623c0273045a1dbd83647c38220c80a0a41",
+    "limit": "Delivery and setup existence do not prove scenario usefulness, source/setup correspondence or later execution. Task objectives must be distinguished from standing instructions; no additional ablation was run."
+  },
+  "familyObserved": [
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/four-way-crank-control-cycle.md",
+      "originalBytes": 3006,
+      "currentSha256": "b428449321078f448fa61411cc7cc757ff7234fe7bad165d74c385a0e4619e79",
+      "typedSetup": "scripts/raw-swarm/sdk-player/scenarios/four-way-crank-control-cycle.setup.ts"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/goblin-warrior-skeleton-tracer.md",
+      "originalBytes": 1204,
+      "currentSha256": "d2b68e4f67e7ed80db02ced51d4d0dd9e15cd1e966c0dc429cc6fe43ada5b196",
+      "typedSetup": "scripts/raw-swarm/sdk-player/scenarios/goblin-warrior-skeleton-tracer.setup.ts"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/lantern-intercept-pairwise-control.md",
+      "originalBytes": 1473,
+      "currentSha256": "931337797a67a7b2e370ba5167f84de4d8ede61351518f151fe46c48ded0740b",
+      "typedSetup": "scripts/raw-swarm/sdk-player/scenarios/lantern-intercept-pairwise-control.setup.ts"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/mounted-dispatch-through-flooded-orchard.md",
+      "originalBytes": 4310,
+      "currentSha256": "81b3ca56ba4e8bbf24b7f4ecd043794eecb224eda2fad71c8f54c50407b00c72",
+      "typedSetup": "scripts/raw-swarm/sdk-player/scenarios/mounted-dispatch-through-flooded-orchard.setup.ts"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/open-grid-wolf-skeleton-pursuit.md",
+      "originalBytes": 1631,
+      "currentSha256": "0a0e06e2179ed3c79d5eedb9cfa4dcce04b3ecff32687da3434faa5b45095723",
+      "typedSetup": "scripts/raw-swarm/sdk-player/scenarios/open-grid-wolf-skeleton-pursuit.setup.ts"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/orc-fighter-rogue-close-interception.md",
+      "originalBytes": 4809,
+      "currentSha256": "2a2685f0137245058375de322443adfe9c029f5d6d9558716586f04b7c08a1a8",
+      "typedSetup": "scripts/raw-swarm/sdk-player/scenarios/orc-fighter-rogue-close-interception.setup.ts"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/prone-target-roll-mode-distance-probe.md",
+      "originalBytes": 1644,
+      "currentSha256": "49ab6035845f1f09423d7f98ffab81c40a81fbcab340f830a7ff2abda46f4ff9",
+      "typedSetup": "scripts/raw-swarm/sdk-player/scenarios/prone-target-roll-mode-distance-probe.setup.ts"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-dash-extended-route-001.md",
+      "originalBytes": 1131,
+      "currentSha256": "af9fa6838dffd902bfdbcca1e69eeabb3985e54678bb6f03e785f6d31e8852d6",
+      "typedSetup": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-dash-extended-route-001.setup.ts"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-disengage-crossing-001.md",
+      "originalBytes": 1272,
+      "currentSha256": "46d14b8921ba3ec8bb218eb39ca771abacd8beb8635032162e9cbd8e9925d8d5",
+      "typedSetup": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-disengage-crossing-001.setup.ts"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-disengage-multiple-reactors-001.md",
+      "originalBytes": 1330,
+      "currentSha256": "c9def26f36c764178f3207a9b9fd7cb14f880d4dfc73f239fcf53b16ddc835e0",
+      "typedSetup": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-disengage-multiple-reactors-001.setup.ts"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-dodge-defense-lifetime-retry-002.md",
+      "originalBytes": 1731,
+      "currentSha256": "d61058e7cc2650b40e9ddcf96d977267a7e30887c1f330afb858acef3a837703",
+      "typedSetup": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-dodge-defense-lifetime-retry-002.setup.ts"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-help-attack-held-advantage-retry-002.md",
+      "originalBytes": 1932,
+      "currentSha256": "ca883bdd18536a6535f4ed98a03f749f28c8d081490cc044774b219909a6dbd7",
+      "typedSetup": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-help-attack-held-advantage-retry-002.setup.ts"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-large-footprint-route-001.md",
+      "originalBytes": 2633,
+      "currentSha256": "1a05e37b54115fa0bf05a7427627eed2523ba27b55ca27d212604ec8e36b2b29",
+      "typedSetup": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-large-footprint-route-001.setup.ts"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-shortbow-long-range-disadvantage-retry-002.md",
+      "originalBytes": 1671,
+      "currentSha256": "d56a98bcf64e2f8b8c9cde194647b237fbe7e833a61625b20df237563008186b",
+      "typedSetup": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-shortbow-long-range-disadvantage-retry-002.setup.ts"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-total-cover-transition-001.md",
+      "originalBytes": 1435,
+      "currentSha256": "9002c593ea2ac558a30f815f6fd62d2fef2daa48d2e656a8ebd13e13e29c2654",
+      "typedSetup": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-total-cover-transition-001.setup.ts"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-watchfire-rotation-retry-001.md",
+      "originalBytes": 2594,
+      "currentSha256": "9c941aa981140bfb61f39116cc9f406ed66c2a9d61b836d8d3b9ac18fc42b0c7",
+      "typedSetup": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-watchfire-rotation-retry-001.setup.ts"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-wolf-bite-prone-prefix-001.md",
+      "originalBytes": 1270,
+      "currentSha256": "0911f1730798633397fc2c600fe7e82b65de62d3a78a4093eab37df9e76b7a30",
+      "typedSetup": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-wolf-bite-prone-prefix-001.setup.ts"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/sand-band-four-skeleton-skirmish.md",
+      "originalBytes": 1871,
+      "currentSha256": "944633366726d04ed1263a822d6f1e401ab4bd2e86cb8297962885e0d32888e5",
+      "typedSetup": "scripts/raw-swarm/sdk-player/scenarios/sand-band-four-skeleton-skirmish.setup.ts"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/synthetic-beacon-eight-round-defense.md",
+      "originalBytes": 3472,
+      "currentSha256": "ca42ec447f1f3e91ac4abe84b0cfe6872b2b47dcd8afcf23ecaa7e7c1c87d3ff",
+      "typedSetup": "scripts/raw-swarm/sdk-player/scenarios/synthetic-beacon-eight-round-defense.setup.ts"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/table-authored-shove-then-grapple.md",
+      "originalBytes": 1965,
+      "currentSha256": "5629ee1ef8adb5764d63602be806c8295ac235c7f09f94f12a715d98d0a63a84",
+      "typedSetup": "scripts/raw-swarm/sdk-player/scenarios/table-authored-shove-then-grapple.setup.ts"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/table-authored-three-shove-cycle.md",
+      "originalBytes": 2049,
+      "currentSha256": "6309153a4148436af5968fe3a269827d5222c7c563465c0610c38a64df656dff",
+      "typedSetup": "scripts/raw-swarm/sdk-player/scenarios/table-authored-three-shove-cycle.setup.ts"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/table-d20-circumstance-advantage-probe-repair-retry.md",
+      "originalBytes": 1921,
+      "currentSha256": "98b16ef0db6e340c6e179fcdcf19abb5562c4cf741bf1becbd6f138122079a52",
+      "typedSetup": "scripts/raw-swarm/sdk-player/scenarios/table-d20-circumstance-advantage-probe-repair-retry.setup.ts"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/scenarios/two-goblins-pursue-skeleton.md",
+      "originalBytes": 2303,
+      "currentSha256": "f9d0ef81285267ed94daf97457b4af1d55d21e647034d51eace267e74829ab3a",
+      "typedSetup": "scripts/raw-swarm/sdk-player/scenarios/two-goblins-pursue-skeleton.setup.ts"
+    }
+  ],
+  "qualification": {
+    "positive": {
+      "command": ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm exec vitest run scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts -t \"preserves the authored initial actors and distances\"",
+      "status": "PASS",
+      "passed": 4,
+      "skipped": 34,
+      "durationSeconds": 14.74,
+      "importSeconds": 14.48,
+      "testMilliseconds": 131,
+      "queueMilliseconds": 23
+    },
+    "negative": {
+      "mutation": "Long-range setup Skeleton cell y23\u219222, giving95feet rather than authored100; source MD and expectations unchanged.",
+      "status": "EXPECTED-FAIL",
+      "passed": 3,
+      "failed": 1,
+      "skipped": 34,
+      "observedFailure": "expected95 to be100",
+      "durationSeconds": 8.75,
+      "importSeconds": 8.52,
+      "testMilliseconds": 150,
+      "queueMilliseconds": 29,
+      "canonicalSetupRestoredByteForByte": true,
+      "logSha256": "8f09d7a4b3e480bcff3542f041a4ac7f6bccd695a75c553cc36e3dbccffaf573"
+    },
+    "excludedAttempt": "First negative-control filter selected zero cases (38 skipped), so it supplies no product evidence. Corrected filter selected all four existing table cases, with exactly the mutated distance failing.",
+    "lint": "Focused ESLint PASS.",
+    "limits": "Single observed runtimes, not paired before/after costs or CI speedups. Production TypeScript and all canonical authored scenario/setup bytes unchanged. This test extension does not qualify complete battle execution or private task-source review.",
+    "checkedTestSha256": "ec345e306a6d6c292e5b277ff29fbc75df1f0248dcc61a0f385080ba9960180f"
+  },
+  "gateJustification": {
+    "supportedUseFailure": "The earlier real tracer defect admitted adjacent geometry despite an authored60-foot Table relation; see scenario-source-setup-drift.json.",
+    "currentGap": "Existing ready-setup and protocol checks did not pin these four task-authored initial actor/distance contracts.",
+    "costAndFrequency": "Extend the already scheduled scenario-setup-runtime.test.ts; no new stage, dependency, parser or benchmark cohort. Four selected cases observed131ms test time; imports14.48s already belong to the existing test file. No paired marginal CI estimate.",
+    "scopeLimit": "Unlisted setup facts and strategy/continuation predicates remain open."
+  },
+  "remaining": [
+    "Classify every scenario claim, including mixed task-data, mechanics and judgment clauses",
+    "Remove or structurally derive duplicated initial-fact prose without invalidating authored-source review contracts",
+    "Enforce required continuations such as crank four-turn execution separately from setup",
+    "Resolve general player instruction pruning under frozen C decisions; no individual-scenario efficacy claim"
+  ]
+}

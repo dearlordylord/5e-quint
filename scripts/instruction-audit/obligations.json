@@ -1412,6 +1412,39 @@
       "ordinaryGate": "pnpm sdk-raw-integration-inventory:check; existing pnpm check:instruction-audit:self-test wildcard",
       "disposition": "Actual future-owner row with a copied real seed descriptor is rejected; existing112 seeded rows remain admitted. No new CI stage.",
       "parentResidual": "A promoted owner boundary and a discovered seed are not proof of complete runtime behavior or all scenario assertions."
+    },
+    {
+      "id": "authored-scenario-initial-relations",
+      "classification": "mechanically-enforceable",
+      "requirement": "Four named authored SDK scenarios retain their declared initial actor identities and pair distances, with Skeleton first where the task specifies it.",
+      "sources": [
+        {
+          "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-dodge-defense-lifetime-retry-002.md",
+          "clause": "Authored initial actor identities and named pair distances; declared initial turn prefix only where specified."
+        },
+        {
+          "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-shortbow-long-range-disadvantage-retry-002.md",
+          "clause": "Authored initial actor identities and named pair distances; declared initial turn prefix only where specified."
+        },
+        {
+          "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-disengage-crossing-001.md",
+          "clause": "Authored initial actor identities and named pair distances; declared initial turn prefix only where specified."
+        },
+        {
+          "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-disengage-multiple-reactors-001.md",
+          "clause": "Authored initial actor identities and named pair distances; declared initial turn prefix only where specified."
+        }
+      ],
+      "scope": "Dodge, long-range Shortbow, Disengage crossing and multiple-reactor initial states; exact fields and limits in scenario-initial-relations-reconciliation.json.",
+      "mechanism": [
+        "scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts"
+      ],
+      "negativeControls": [
+        "Controlled long-range setup displacement produces95feet; unchanged100-foot assertion rejects it. Canonical setup restored."
+      ],
+      "ordinaryGate": "Existing Raw Swarm deterministic lane, scenario-setup-runtime.test.ts",
+      "disposition": "Four existing-family finite contracts qualified. Scenario MD remains canonical task input pending full source/ownership reconciliation.",
+      "parentResidual": "All other initial facts, full multi-turn execution, strategy choices, scenario usefulness and general prose pruning remain open."
     }
   ],
   "stillRequired": [
