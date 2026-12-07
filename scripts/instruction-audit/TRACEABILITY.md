@@ -1138,3 +1138,5 @@ missing unseeded feature fails even when all28 rows and existing seeds survive.
 Fourteen focused Node cases and the normal inventory gate pass. No new CI stage,
 parser, runtime state, or spell support was added. Canonical data and five missing
 SDK paths remain unchanged; progression source reconciliation is separate.
+
+The retired `INDUCTIVE_PROOF_SPIKE.md` has a complete [source receipt](inductive-spike-reconciliation.json): existing lane classification and formal invariant owners replace the report. The tentative initiative proof-shaping suggestion remains unimplemented; historical simulation statements are not current proof evidence. No executable or formal inputs changed.
