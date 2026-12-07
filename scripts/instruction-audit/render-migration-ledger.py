@@ -83,6 +83,34 @@ def recorded_rows(value, context, pointer, dispositions):
             yield from recorded_rows(child, local, f"{pointer}/{key}", dispositions)
 
 
+def receipt_rows(document, context, receipt):
+    dispositions = document.get("dispositions", {})
+    yield from recorded_rows(document, context, receipt + "#", dispositions)
+    concepts = document.get("concepts")
+    ranges = document.get("sourceRanges")
+    if not isinstance(concepts, dict) or not isinstance(ranges, list):
+        return
+    source_context = dict(context)
+    source = document.get("source", {})
+    if isinstance(source, dict) and "path" in source:
+        source_context["path"] = source["path"]
+    for index, source_range in enumerate(ranges):
+        first, last = source_range.get("startLine"), source_range.get("endLine")
+        references = source_range.get("concepts")
+        if (type(first) is not int or type(last) is not int or
+                first < 1 or last < first or
+                not isinstance(references, list) or not references):
+            raise ValueError(f"Invalid source range at {receipt}#/sourceRanges/{index}")
+        for reference_index, name in enumerate(references):
+            concept = concepts.get(name) if isinstance(name, str) else None
+            if not isinstance(concept, dict) or not isinstance(concept.get("classification"), str):
+                raise ValueError(f"Unknown classified concept {name!r} at {receipt}#/sourceRanges/{index}")
+            yield from recorded_rows(
+                {**concept, "sourceLines": [first, last]}, source_context,
+                f"{receipt}#/sourceRanges/{index}/concepts/{reference_index}", dispositions,
+            )
+
+
 def rows():
     progress = json.loads((DIRECTORY / "corpus-progress.json").read_text())
     supplement = json.loads((DIRECTORY / "source-format-supplement.json").read_text())
@@ -128,7 +156,7 @@ def rows():
             "path": sources[0]["path"] if len(sources) == 1 else "",
             "source_status": "; ".join(sorted({s["status"] for s in sources})),
         }
-        for row in recorded_rows(document, context, receipt + "#", document.get("dispositions", {})):
+        for row in receipt_rows(document, context, receipt):
             if not row["source_path"]:
                 raise ValueError(f"Missing source owner at {row['receipt']}")
             if row["source_path"] not in by_path:

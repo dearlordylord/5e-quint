@@ -21,6 +21,9 @@ inventory = [r for r in records if r['record_kind'] == 'file-inventory']
 assert collections.Counter(r['source_path'] for r in inventory) == collections.Counter(expected.keys())
 assert {r['source_path']: r['source_bytes'] for r in inventory} == expected
 claims = [r for r in records if r['record_kind'] == 'source-disposition']
+# The Creation receipt stores source ranges separately from shared concepts.
+creation_atomicity = [r for r in claims if r['source_path'] == 'packages/character-creation-runtime/EXPLANATORY_TIME_DIAGRAM.md' and r['source_lines'] == '[10, 12]' and r['classification'] == 'mechanically-enforceable']
+assert any('fill-reducer.ts' in r['destination_or_disposition'] for r in creation_atomicity), 'Creation atomicity source range lost from review table'
 for source in original:
     if source['status'] == 'source-pass-complete':
         assert source.get('receipt'), source['path']
@@ -46,6 +49,20 @@ assert len([r for r in claims if r['source_path'] == qa['source']['path']]) == l
 # Selected source inventories must account for the actual original bytes.
 # This qualifies source coverage only, never the prose's enforcement claims.
 import copy, hashlib, subprocess
+# Bad range/concept joins must refuse rendering instead of dropping evidence.
+creation_receipt = json.loads((root / 'creation-runtime-reconciliation.json').read_text())
+for mutation in ['unknown-concept', 'invalid-range']:
+    broken = copy.deepcopy(creation_receipt)
+    if mutation == 'unknown-concept':
+        broken['sourceRanges'][0]['concepts'] = ['absent-concept']
+    else:
+        broken['sourceRanges'][0]['startLine'] = 0
+    try:
+        list(ledger.receipt_rows(broken, {'path': creation_receipt['source']['path'], 'source_status': 'fixture'}, 'fixture'))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError((mutation, 'accepted invalid source/concept join'))
 
 def validate_receipt_source(document, original):
     assert len(original) == document['bytes']
