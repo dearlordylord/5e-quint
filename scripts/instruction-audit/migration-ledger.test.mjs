@@ -43,7 +43,7 @@ legacy_row = next(ledger.recorded_rows(legacy, {'path': 'example.md', 'source_st
 assert json.loads(legacy_row['destination_or_disposition']) == {'proseDisposition': 'keep concise'}
 qa = json.loads((root / 'qa-classification-enforcement.json').read_text())
 assert len([r for r in claims if r['source_path'] == qa['source']['path']]) == len(qa['claims'])
-# Selected completed source passes must account for the actual original bytes.
+# Selected source inventories must account for the actual original bytes.
 # This qualifies source coverage only, never the prose's enforcement claims.
 import copy, hashlib, subprocess
 
@@ -60,7 +60,11 @@ def validate_receipt_source(document, original):
         first, last = claim['sourceLines']
         assert 1 <= first <= last <= len(lines)
         start, end = claim['sourceUtf8Span']
-        assert [start, end] == [offsets[first - 1], offsets[last]]
+        if 'sourceText' in claim:
+            assert offsets[first - 1] <= start < end <= offsets[last]
+            assert original[start:end] == claim['sourceText'].encode('utf-8')
+        else:
+            assert [start, end] == [offsets[first - 1], offsets[last]]
         assert hashlib.sha256(original[start:end]).hexdigest() == claim['sourceSha256']
         assert claim.get('disposition') or claim.get('dispositionRef')
         covered[start:end] = b'1' * (end - start)
@@ -75,6 +79,8 @@ for name in [
     'raw-coverage-classification-reconciliation.json',
     'historical-player-example-reconciliation.json',
     'opaque-oracle-readme-reconciliation.json',
+    'character-sheet-readme-reconciliation.json',
+    'iroh-research-reconciliation.json',
 ]:
     document = json.loads((root / name).read_text())
     original_bytes = subprocess.check_output(['git', 'show', document['sourceCommit'] + ':' + document['path']])
