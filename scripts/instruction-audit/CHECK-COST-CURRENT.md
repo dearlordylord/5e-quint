@@ -272,3 +272,13 @@ The Tactical Space README pass reused the whole existing package test file:
 53 passed in 0.800 s (0.563 s import, 0.171 s tests). A configured-ESLint negative
 import probe also passed. No new recurring check or behavior was introduced;
 this diagnostic is not a paired speed comparison or a browser/network benchmark.
+
+The MCP guidance batch reused existing gates. Four real catalog cases passed
+in 27.54 s (8.83 s import, 18.65 s tests); two new report regressions passed in
+1.316 s including startup. The unchanged 422-file declaration closure was a
+cache hit, with 6.530 s wrapper time; no fresh emission occurred. Catalogs lost
+980 bytes per ChatGPT variant and 1,051 bytes per regular variant. These are
+serialized payload deltas, not token, latency or model-quality measurements.
+Two small regressions extend the existing accounting node-test file; no new
+recurring stage or timeout was added. Final paired whole-candidate costs remain
+open, and these single diagnostics must not be added as an overall CI estimate.

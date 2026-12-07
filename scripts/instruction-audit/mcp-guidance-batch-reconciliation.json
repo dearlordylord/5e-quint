@@ -1,0 +1,774 @@
+{
+  "checkedAgainstCommit": "4405ac5ab",
+  "status": "partial-five-producers-31-deletions-qualified-not-the-complete-29-producer-pass",
+  "claims": [
+    {
+      "source": {
+        "path": "packages/mcp/src/chatgpt/context-tool-plans.ts",
+        "sourceLines": [4, 5],
+        "sourceSha256": "901563b289263f4b313ff47148a99af98fe0a53cf2fd3b22d98311ea44f6df03",
+        "checkedAgainstCommit": "4405ac5ab",
+        "beforeBytes": 3406
+      },
+      "classification": "mechanically-enforceable",
+      "concept": "One registered tool definition owns the report description: cancel_battle_action",
+      "removedExpression": "\"Cancel a selected, unanswered Battle action before input or checkpoint progress is committed. The Battle checkpoint and turn stay unchanged. On success, call read_battle_state for available actions. If cancellation is unavailable, complete the returned current input request.\"",
+      "owners": [
+        "packages/mcp/scripts/chatgpt-tool-plan-check.ts",
+        "packages/mcp/src/chatgpt/tool-catalog.ts"
+      ],
+      "disposition": "Remove duplicate plan description; actual registered tool definition owns description.",
+      "limit": "Plan metadata was consumed by the on-demand accounting report, not these tools/list definitions; deleting its placeholder gets no delivered-byte credit."
+    },
+    {
+      "source": {
+        "path": "packages/mcp/src/chatgpt/context-tool-plans.ts",
+        "sourceLines": [14, 15],
+        "sourceSha256": "431b9a9fc6c948d987166746489cfdeb4a46cb2c5d7f06458ba78811edafcfd7",
+        "checkedAgainstCommit": "4405ac5ab",
+        "beforeBytes": 3406
+      },
+      "classification": "mechanically-enforceable",
+      "concept": "One registered tool definition owns the report description: create_character_draft",
+      "removedExpression": "\"Retain the existing create_character_draft operation and its current input contract.\"",
+      "owners": [
+        "packages/mcp/scripts/chatgpt-tool-plan-check.ts",
+        "packages/mcp/src/chatgpt/tool-catalog.ts"
+      ],
+      "disposition": "Remove duplicate plan description; actual registered tool definition owns description.",
+      "limit": "Plan metadata was consumed by the on-demand accounting report, not these tools/list definitions; deleting its placeholder gets no delivered-byte credit."
+    },
+    {
+      "source": {
+        "path": "packages/mcp/src/chatgpt/context-tool-plans.ts",
+        "sourceLines": [19, 20],
+        "sourceSha256": "811503a880aa35fbc3a58b9e2549c25e4426c07607e8aff03b3fc12fddaeb708",
+        "checkedAgainstCommit": "4405ac5ab",
+        "beforeBytes": 3406
+      },
+      "classification": "mechanically-enforceable",
+      "concept": "One registered tool definition owns the report description: create_play_session",
+      "removedExpression": "\"Retain the existing create_play_session operation and its current input contract.\"",
+      "owners": [
+        "packages/mcp/scripts/chatgpt-tool-plan-check.ts",
+        "packages/mcp/src/chatgpt/tool-catalog.ts"
+      ],
+      "disposition": "Remove duplicate plan description; actual registered tool definition owns description.",
+      "limit": "Plan metadata was consumed by the on-demand accounting report, not these tools/list definitions; deleting its placeholder gets no delivered-byte credit."
+    },
+    {
+      "source": {
+        "path": "packages/mcp/src/chatgpt/context-tool-plans.ts",
+        "sourceLines": [24, 25],
+        "sourceSha256": "6d963e6fb9717725b09379f5e5a0d1e19723d2411537861c968b5b1f54e964c7",
+        "checkedAgainstCommit": "4405ac5ab",
+        "beforeBytes": 3406
+      },
+      "classification": "mechanically-enforceable",
+      "concept": "One registered tool definition owns the report description: delete_saved_play_session",
+      "removedExpression": "\"Retain the existing delete_saved_play_session operation and its current input contract.\"",
+      "owners": [
+        "packages/mcp/scripts/chatgpt-tool-plan-check.ts",
+        "packages/mcp/src/chatgpt/tool-catalog.ts"
+      ],
+      "disposition": "Remove duplicate plan description; actual registered tool definition owns description.",
+      "limit": "Plan metadata was consumed by the on-demand accounting report, not these tools/list definitions; deleting its placeholder gets no delivered-byte credit."
+    },
+    {
+      "source": {
+        "path": "packages/mcp/src/chatgpt/context-tool-plans.ts",
+        "sourceLines": [29, 30],
+        "sourceSha256": "51223b44231b4a2d1bdfeaaa7d949e29f446ead1c06247ba33d076151fd345df",
+        "checkedAgainstCommit": "4405ac5ab",
+        "beforeBytes": 3406
+      },
+      "classification": "mechanically-enforceable",
+      "concept": "One registered tool definition owns the report description: describe_mcp_workflow",
+      "removedExpression": "\"Retain the existing describe_mcp_workflow operation and its current input contract.\"",
+      "owners": [
+        "packages/mcp/scripts/chatgpt-tool-plan-check.ts",
+        "packages/mcp/src/chatgpt/tool-catalog.ts"
+      ],
+      "disposition": "Remove duplicate plan description; actual registered tool definition owns description.",
+      "limit": "Plan metadata was consumed by the on-demand accounting report, not these tools/list definitions; deleting its placeholder gets no delivered-byte credit."
+    },
+    {
+      "source": {
+        "path": "packages/mcp/src/chatgpt/context-tool-plans.ts",
+        "sourceLines": [34, 35],
+        "sourceSha256": "09ad4fcf74d7f23daa9d57649180f87083bf164e3ae6e8966025effe92d543e1",
+        "checkedAgainstCommit": "4405ac5ab",
+        "beforeBytes": 3406
+      },
+      "classification": "mechanically-enforceable",
+      "concept": "One registered tool definition owns the report description: get_character_creation_choices",
+      "removedExpression": "\"Retain the existing get_character_creation_choices operation and its current input contract.\"",
+      "owners": [
+        "packages/mcp/scripts/chatgpt-tool-plan-check.ts",
+        "packages/mcp/src/chatgpt/tool-catalog.ts"
+      ],
+      "disposition": "Remove duplicate plan description; actual registered tool definition owns description.",
+      "limit": "Plan metadata was consumed by the on-demand accounting report, not these tools/list definitions; deleting its placeholder gets no delivered-byte credit."
+    },
+    {
+      "source": {
+        "path": "packages/mcp/src/chatgpt/context-tool-plans.ts",
+        "sourceLines": [39, 40],
+        "sourceSha256": "04b6f27bd6e10962ad00e83f2800509a5d053c19a05696c55bcffb9830a20c99",
+        "checkedAgainstCommit": "4405ac5ab",
+        "beforeBytes": 3406
+      },
+      "classification": "mechanically-enforceable",
+      "concept": "One registered tool definition owns the report description: apply_character_creation_choices",
+      "removedExpression": "\"Retain the existing apply_character_creation_choices operation and its current input contract.\"",
+      "owners": [
+        "packages/mcp/scripts/chatgpt-tool-plan-check.ts",
+        "packages/mcp/src/chatgpt/tool-catalog.ts"
+      ],
+      "disposition": "Remove duplicate plan description; actual registered tool definition owns description.",
+      "limit": "Plan metadata was consumed by the on-demand accounting report, not these tools/list definitions; deleting its placeholder gets no delivered-byte credit."
+    },
+    {
+      "source": {
+        "path": "packages/mcp/src/chatgpt/context-tool-plans.ts",
+        "sourceLines": [44, 45],
+        "sourceSha256": "72634bc941c5452b9e5a84011fcfc52549b8a490d30d96138c4d65e3465ca6f6",
+        "checkedAgainstCommit": "4405ac5ab",
+        "beforeBytes": 3406
+      },
+      "classification": "mechanically-enforceable",
+      "concept": "One registered tool definition owns the report description: finalize_character",
+      "removedExpression": "\"Retain the existing finalize_character operation and its current input contract.\"",
+      "owners": [
+        "packages/mcp/scripts/chatgpt-tool-plan-check.ts",
+        "packages/mcp/src/chatgpt/tool-catalog.ts"
+      ],
+      "disposition": "Remove duplicate plan description; actual registered tool definition owns description.",
+      "limit": "Plan metadata was consumed by the on-demand accounting report, not these tools/list definitions; deleting its placeholder gets no delivered-byte credit."
+    },
+    {
+      "source": {
+        "path": "packages/mcp/src/chatgpt/context-tool-plans.ts",
+        "sourceLines": [49, 50],
+        "sourceSha256": "f482f677643eca08b3171e040544b02af8e0fc683204b526a292bd9e8be221b9",
+        "checkedAgainstCommit": "4405ac5ab",
+        "beforeBytes": 3406
+      },
+      "classification": "mechanically-enforceable",
+      "concept": "One registered tool definition owns the report description: inspect_stat_block",
+      "removedExpression": "\"Read the canonical installed SRD Stat Block without changing a Play Session.\"",
+      "owners": [
+        "packages/mcp/scripts/chatgpt-tool-plan-check.ts",
+        "packages/mcp/src/chatgpt/tool-catalog.ts"
+      ],
+      "disposition": "Remove duplicate plan description; actual registered tool definition owns description.",
+      "limit": "Plan metadata was consumed by the on-demand accounting report, not these tools/list definitions; deleting its placeholder gets no delivered-byte credit."
+    },
+    {
+      "source": {
+        "path": "packages/mcp/src/chatgpt/context-tool-plans.ts",
+        "sourceLines": [54, 55],
+        "sourceSha256": "d72b0403471488b5716f343569654cabc347ba23f0f8e373e6e9bc1cfe541d27",
+        "checkedAgainstCommit": "4405ac5ab",
+        "beforeBytes": 3406
+      },
+      "classification": "mechanically-enforceable",
+      "concept": "One registered tool definition owns the report description: inspect_catalog_unit",
+      "removedExpression": "\"Retain the existing inspect_catalog_unit operation and its current input contract.\"",
+      "owners": [
+        "packages/mcp/scripts/chatgpt-tool-plan-check.ts",
+        "packages/mcp/src/chatgpt/tool-catalog.ts"
+      ],
+      "disposition": "Remove duplicate plan description; actual registered tool definition owns description.",
+      "limit": "Plan metadata was consumed by the on-demand accounting report, not these tools/list definitions; deleting its placeholder gets no delivered-byte credit."
+    },
+    {
+      "source": {
+        "path": "packages/mcp/src/chatgpt/context-tool-plans.ts",
+        "sourceLines": [59, 60],
+        "sourceSha256": "c4e4a7c24e6c5347da6c85f8d266d2bc5948d084cb90e071ae8d1ec1bf2c99fe",
+        "checkedAgainstCommit": "4405ac5ab",
+        "beforeBytes": 3406
+      },
+      "classification": "mechanically-enforceable",
+      "concept": "One registered tool definition owns the report description: inspect_character_session",
+      "removedExpression": "\"Retain the existing inspect_character_session operation and its current input contract.\"",
+      "owners": [
+        "packages/mcp/scripts/chatgpt-tool-plan-check.ts",
+        "packages/mcp/src/chatgpt/tool-catalog.ts"
+      ],
+      "disposition": "Remove duplicate plan description; actual registered tool definition owns description.",
+      "limit": "Plan metadata was consumed by the on-demand accounting report, not these tools/list definitions; deleting its placeholder gets no delivered-byte credit."
+    },
+    {
+      "source": {
+        "path": "packages/mcp/src/chatgpt/context-tool-plans.ts",
+        "sourceLines": [64, 65],
+        "sourceSha256": "98d5a0be8bde35553bb0eee48bee4642ecebdd75fbb5230587978bcc243dc5d3",
+        "checkedAgainstCommit": "4405ac5ab",
+        "beforeBytes": 3406
+      },
+      "classification": "mechanically-enforceable",
+      "concept": "One registered tool definition owns the report description: list_catalog_units",
+      "removedExpression": "\"Retain the existing list_catalog_units operation and its current input contract.\"",
+      "owners": [
+        "packages/mcp/scripts/chatgpt-tool-plan-check.ts",
+        "packages/mcp/src/chatgpt/tool-catalog.ts"
+      ],
+      "disposition": "Remove duplicate plan description; actual registered tool definition owns description.",
+      "limit": "Plan metadata was consumed by the on-demand accounting report, not these tools/list definitions; deleting its placeholder gets no delivered-byte credit."
+    },
+    {
+      "source": {
+        "path": "packages/mcp/src/chatgpt/context-tool-plans.ts",
+        "sourceLines": [69, 70],
+        "sourceSha256": "7c619af65ecfda2ed299e3797765559d9f044c030e3c285b98216d6a551c1566",
+        "checkedAgainstCommit": "4405ac5ab",
+        "beforeBytes": 3406
+      },
+      "classification": "mechanically-enforceable",
+      "concept": "One registered tool definition owns the report description: list_characters",
+      "removedExpression": "\"Retain the existing list_characters operation and its current input contract.\"",
+      "owners": [
+        "packages/mcp/scripts/chatgpt-tool-plan-check.ts",
+        "packages/mcp/src/chatgpt/tool-catalog.ts"
+      ],
+      "disposition": "Remove duplicate plan description; actual registered tool definition owns description.",
+      "limit": "Plan metadata was consumed by the on-demand accounting report, not these tools/list definitions; deleting its placeholder gets no delivered-byte credit."
+    },
+    {
+      "source": {
+        "path": "packages/mcp/src/chatgpt/context-tool-plans.ts",
+        "sourceLines": [74, 75],
+        "sourceSha256": "bf2c2a3e3347caec1f0a5c952b404d63e10baa885ae466ef7b37018c9cd3fe0a",
+        "checkedAgainstCommit": "4405ac5ab",
+        "beforeBytes": 3406
+      },
+      "classification": "mechanically-enforceable",
+      "concept": "One registered tool definition owns the report description: list_saved_play_sessions",
+      "removedExpression": "\"Retain the existing list_saved_play_sessions operation and its current input contract.\"",
+      "owners": [
+        "packages/mcp/scripts/chatgpt-tool-plan-check.ts",
+        "packages/mcp/src/chatgpt/tool-catalog.ts"
+      ],
+      "disposition": "Remove duplicate plan description; actual registered tool definition owns description.",
+      "limit": "Plan metadata was consumed by the on-demand accounting report, not these tools/list definitions; deleting its placeholder gets no delivered-byte credit."
+    },
+    {
+      "source": {
+        "path": "packages/mcp/src/chatgpt/context-tool-plans.ts",
+        "sourceLines": [79, 80],
+        "sourceSha256": "a8e999c06b2dd73d312a062bd66a3bba0f72f4e8de8aa127ba6ec9a6d6ace41b",
+        "checkedAgainstCommit": "4405ac5ab",
+        "beforeBytes": 3406
+      },
+      "classification": "mechanically-enforceable",
+      "concept": "One registered tool definition owns the report description: list_stat_blocks",
+      "removedExpression": "\"Retain the existing list_stat_blocks operation and its current input contract.\"",
+      "owners": [
+        "packages/mcp/scripts/chatgpt-tool-plan-check.ts",
+        "packages/mcp/src/chatgpt/tool-catalog.ts"
+      ],
+      "disposition": "Remove duplicate plan description; actual registered tool definition owns description.",
+      "limit": "Plan metadata was consumed by the on-demand accounting report, not these tools/list definitions; deleting its placeholder gets no delivered-byte credit."
+    },
+    {
+      "source": {
+        "path": "packages/mcp/src/chatgpt/context-tool-plans.ts",
+        "sourceLines": [84, 85],
+        "sourceSha256": "bab5624f9f7496fec3b05f3fa0a7a9705db05e96010c30e00478c4551644ad20",
+        "checkedAgainstCommit": "4405ac5ab",
+        "beforeBytes": 3406
+      },
+      "classification": "mechanically-enforceable",
+      "concept": "One registered tool definition owns the report description: read_play_session",
+      "removedExpression": "\"Retain the existing read_play_session operation and its current input contract.\"",
+      "owners": [
+        "packages/mcp/scripts/chatgpt-tool-plan-check.ts",
+        "packages/mcp/src/chatgpt/tool-catalog.ts"
+      ],
+      "disposition": "Remove duplicate plan description; actual registered tool definition owns description.",
+      "limit": "Plan metadata was consumed by the on-demand accounting report, not these tools/list definitions; deleting its placeholder gets no delivered-byte credit."
+    },
+    {
+      "source": {
+        "path": "packages/mcp/src/chatgpt/context-tool-plans.ts",
+        "sourceLines": [89, 90],
+        "sourceSha256": "54fbc38cbf03591883cf05f9ba8c898c6909a38b2a14c379d8e379c5b34b5466",
+        "checkedAgainstCommit": "4405ac5ab",
+        "beforeBytes": 3406
+      },
+      "classification": "mechanically-enforceable",
+      "concept": "One registered tool definition owns the report description: roll_dice",
+      "removedExpression": "\"Retain the existing roll_dice operation and its current input contract.\"",
+      "owners": [
+        "packages/mcp/scripts/chatgpt-tool-plan-check.ts",
+        "packages/mcp/src/chatgpt/tool-catalog.ts"
+      ],
+      "disposition": "Remove duplicate plan description; actual registered tool definition owns description.",
+      "limit": "Plan metadata was consumed by the on-demand accounting report, not these tools/list definitions; deleting its placeholder gets no delivered-byte credit."
+    },
+    {
+      "source": {
+        "path": "packages/mcp/src/chatgpt/battle-tool-plans.ts",
+        "sourceLines": [77, 78],
+        "sourceSha256": "d000d9e7ffaf323e5c2a5a46a0963699bae1e36c4b73a6407465126a36a5034b",
+        "checkedAgainstCommit": "4405ac5ab",
+        "beforeBytes": 11050
+      },
+      "classification": "mechanically-enforceable",
+      "concept": "One registered tool definition owns the report description: end_battle",
+      "removedExpression": "\"Retain the existing end_battle operation and its current input contract.\"",
+      "owners": [
+        "packages/mcp/scripts/chatgpt-tool-plan-check.ts",
+        "packages/mcp/src/chatgpt/tool-catalog.ts"
+      ],
+      "disposition": "Remove duplicate plan description; actual registered tool definition owns description.",
+      "limit": "Plan metadata was consumed by the on-demand accounting report, not these tools/list definitions; deleting its placeholder gets no delivered-byte credit."
+    },
+    {
+      "source": {
+        "path": "packages/mcp/src/chatgpt/battle-tool-plans.ts",
+        "sourceLines": [148, 149],
+        "sourceSha256": "144c6a4a68d3a2cdb8c32e7bbd869177435de33d9860a6ad548848d96e149aee",
+        "checkedAgainstCommit": "4405ac5ab",
+        "beforeBytes": 11050
+      },
+      "classification": "mechanically-enforceable",
+      "concept": "One registered tool definition owns the report description: read_battle_state",
+      "removedExpression": "\"Retain the existing read_battle_state operation and its current input contract.\"",
+      "owners": [
+        "packages/mcp/scripts/chatgpt-tool-plan-check.ts",
+        "packages/mcp/src/chatgpt/tool-catalog.ts"
+      ],
+      "disposition": "Remove duplicate plan description; actual registered tool definition owns description.",
+      "limit": "Plan metadata was consumed by the on-demand accounting report, not these tools/list definitions; deleting its placeholder gets no delivered-byte credit."
+    },
+    {
+      "source": {
+        "path": "packages/mcp/src/chatgpt/battle-tool-plans.ts",
+        "sourceLines": [242, 243],
+        "sourceSha256": "9f98e79ccd482044333b5bad7abe3d9cff2278985c97742f88d40bbef5a1fda0",
+        "checkedAgainstCommit": "4405ac5ab",
+        "beforeBytes": 11050
+      },
+      "classification": "mechanically-enforceable",
+      "concept": "One registered tool definition owns the report description: select_stat_block",
+      "removedExpression": "\"Retain the existing select_stat_block operation and its current input contract.\"",
+      "owners": [
+        "packages/mcp/scripts/chatgpt-tool-plan-check.ts",
+        "packages/mcp/src/chatgpt/tool-catalog.ts"
+      ],
+      "disposition": "Remove duplicate plan description; actual registered tool definition owns description.",
+      "limit": "Plan metadata was consumed by the on-demand accounting report, not these tools/list definitions; deleting its placeholder gets no delivered-byte credit."
+    },
+    {
+      "source": {
+        "path": "packages/mcp/src/chatgpt/battle-tool-plans.ts",
+        "sourceLines": [261, 262],
+        "sourceSha256": "d26ec6de880086e37c987e08a37c2ceed03da0f4989026645625881e85f91a4b",
+        "checkedAgainstCommit": "4405ac5ab",
+        "beforeBytes": 11050
+      },
+      "classification": "mechanically-enforceable",
+      "concept": "One registered tool definition owns the report description: start_battle",
+      "removedExpression": "\"Retain the existing start_battle operation and its current input contract.\"",
+      "owners": [
+        "packages/mcp/scripts/chatgpt-tool-plan-check.ts",
+        "packages/mcp/src/chatgpt/tool-catalog.ts"
+      ],
+      "disposition": "Remove duplicate plan description; actual registered tool definition owns description.",
+      "limit": "Plan metadata was consumed by the on-demand accounting report, not these tools/list definitions; deleting its placeholder gets no delivered-byte credit."
+    },
+    {
+      "source": {
+        "path": "packages/mcp/src/character-session-operation-tool-input.ts",
+        "sourceLines": [375, 376],
+        "sourceSha256": "a269468cb0140f9b35c728fd9ce4f9af8a87e679af617dc48e0a9533a834e3e2",
+        "checkedAgainstCommit": "4405ac5ab",
+        "beforeBytes": 13732
+      },
+      "classification": "restates-code",
+      "concept": "Schema-shaped instruction: Choose exactly one kind and provide that variant's fields. ",
+      "removedExpression": "Choose exactly one kind and provide that variant's fields. ",
+      "owners": ["packages/mcp/src/character-session-operation-tool-input.ts"],
+      "disposition": "Remove discriminated-union shape instruction; canonical operation/query schema owns required fields.",
+      "limit": "Only the removed annotation/sentence is qualified. Other semantic guidance in the same producer remains open."
+    },
+    {
+      "source": {
+        "path": "packages/mcp/src/character-session-query-tool-input.ts",
+        "sourceLines": [117, 118],
+        "sourceSha256": "677fc9c8ab06890de9f2b6194efc90a87862ca39de7f3b6c232c8628e747c1bb",
+        "checkedAgainstCommit": "4405ac5ab",
+        "beforeBytes": 4752
+      },
+      "classification": "restates-code",
+      "concept": "Schema-shaped instruction: Choose exactly one kind and provide its required fields. ",
+      "removedExpression": "Choose exactly one kind and provide its required fields. ",
+      "owners": ["packages/mcp/src/character-session-query-tool-input.ts"],
+      "disposition": "Remove discriminated-union shape instruction; canonical operation/query schema owns required fields.",
+      "limit": "Only the removed annotation/sentence is qualified. Other semantic guidance in the same producer remains open."
+    },
+    {
+      "source": {
+        "path": "packages/mcp/src/start-battle-tool-input.ts",
+        "sourceLines": [44, 44],
+        "sourceSha256": "2b823e1c9afb608f8752b9ab302fe31ed412e5d15207742061345666197d2961",
+        "checkedAgainstCommit": "4405ac5ab",
+        "beforeBytes": 10497
+      },
+      "classification": "restates-code",
+      "concept": "Schema-shaped instruction: Battle combatant source: finalized character session.",
+      "removedExpression": "Battle combatant source: finalized character session.",
+      "owners": ["packages/mcp/src/start-battle-tool-input.ts"],
+      "disposition": "Remove annotation repeating literal discriminator, optional/numeric, array or required-field schema constraints.",
+      "limit": "Only the removed annotation/sentence is qualified. Other semantic guidance in the same producer remains open."
+    },
+    {
+      "source": {
+        "path": "packages/mcp/src/start-battle-tool-input.ts",
+        "sourceLines": [74, 74],
+        "sourceSha256": "ad88caa800bd8dec0c086ce959d15eb20961ea282e131b297f50e822dfa7423c",
+        "checkedAgainstCommit": "4405ac5ab",
+        "beforeBytes": 10497
+      },
+      "classification": "restates-code",
+      "concept": "Schema-shaped instruction: Battle combatant source: SRD Stat Block catalog record.",
+      "removedExpression": "Battle combatant source: SRD Stat Block catalog record.",
+      "owners": ["packages/mcp/src/start-battle-tool-input.ts"],
+      "disposition": "Remove annotation repeating literal discriminator, optional/numeric, array or required-field schema constraints.",
+      "limit": "Only the removed annotation/sentence is qualified. Other semantic guidance in the same producer remains open."
+    },
+    {
+      "source": {
+        "path": "packages/mcp/src/start-battle-tool-input.ts",
+        "sourceLines": [110, 110],
+        "sourceSha256": "f07e8fb4a5e46a292c7618bc6a8026c1b790d891c419590d1d59a188ecd903e9",
+        "checkedAgainstCommit": "4405ac5ab",
+        "beforeBytes": 10497
+      },
+      "classification": "restates-code",
+      "concept": "Schema-shaped instruction: Optional non-negative current HP override.",
+      "removedExpression": "Optional non-negative current HP override.",
+      "owners": ["packages/mcp/src/start-battle-tool-input.ts"],
+      "disposition": "Remove annotation repeating literal discriminator, optional/numeric, array or required-field schema constraints.",
+      "limit": "Only the removed annotation/sentence is qualified. Other semantic guidance in the same producer remains open."
+    },
+    {
+      "source": {
+        "path": "packages/mcp/src/start-battle-tool-input.ts",
+        "sourceLines": [115, 115],
+        "sourceSha256": "da6066f1df3176a5d4f66420e3dcb64cd5d2fb3eaae7cb18b3420a7c1496f60a",
+        "checkedAgainstCommit": "4405ac5ab",
+        "beforeBytes": 10497
+      },
+      "classification": "restates-code",
+      "concept": "Schema-shaped instruction: Optional non-negative Temporary Hit Points.",
+      "removedExpression": "Optional non-negative Temporary Hit Points.",
+      "owners": ["packages/mcp/src/start-battle-tool-input.ts"],
+      "disposition": "Remove annotation repeating literal discriminator, optional/numeric, array or required-field schema constraints.",
+      "limit": "Only the removed annotation/sentence is qualified. Other semantic guidance in the same producer remains open."
+    },
+    {
+      "source": {
+        "path": "packages/mcp/src/start-battle-tool-input.ts",
+        "sourceLines": [182, 183],
+        "sourceSha256": "5547e6a38bb840dc5727842f01b8349828ba320fcf4424f2cc9a7a38fcd6b0b9",
+        "checkedAgainstCommit": "4405ac5ab",
+        "beforeBytes": 10497
+      },
+      "classification": "restates-code",
+      "concept": "Schema-shaped instruction: Start a battle session from an initial combatant roster. Provide caller-supplied Initiative for every combatant.",
+      "removedExpression": "Start a battle session from an initial combatant roster. Provide caller-supplied Initiative for every combatant.",
+      "owners": ["packages/mcp/src/start-battle-tool-input.ts"],
+      "disposition": "Remove annotation repeating literal discriminator, optional/numeric, array or required-field schema constraints.",
+      "limit": "Only the removed annotation/sentence is qualified. Other semantic guidance in the same producer remains open."
+    },
+    {
+      "source": {
+        "path": "packages/mcp/src/start-battle-tool-input.ts",
+        "sourceLines": [170, 171],
+        "sourceSha256": "a89d0743666d65fd5ca86890697ca240f128defda20bcdd91203cdce0f060766",
+        "checkedAgainstCommit": "4405ac5ab",
+        "beforeBytes": 10497
+      },
+      "classification": "restates-code",
+      "concept": "Schema-shaped instruction: Non-empty initial combatant roster. Each combatant comes from a finalized character session or an ordinary SRD Stat Block.",
+      "removedExpression": "Non-empty initial combatant roster. Each combatant comes from a finalized character session or an ordinary SRD Stat Block.",
+      "owners": ["packages/mcp/src/start-battle-tool-input.ts"],
+      "disposition": "Remove annotation repeating literal discriminator, optional/numeric, array or required-field schema constraints.",
+      "limit": "Only the removed annotation/sentence is qualified. Other semantic guidance in the same producer remains open."
+    },
+    {
+      "source": {
+        "path": "packages/mcp/src/start-battle-tool-input.ts",
+        "sourceLines": [176, 177],
+        "sourceSha256": "c2f0956560f6195230e0c45e12213d43701b743fd0788d3eff8694cac0bfd6e9",
+        "checkedAgainstCommit": "4405ac5ab",
+        "beforeBytes": 10497
+      },
+      "classification": "restates-code",
+      "concept": "Schema-shaped instruction: Explicit retained-companion admissions. Use an empty array when no retained companion enters the battle.",
+      "removedExpression": "Explicit retained-companion admissions. Use an empty array when no retained companion enters the battle.",
+      "owners": ["packages/mcp/src/start-battle-tool-input.ts"],
+      "disposition": "Remove annotation repeating literal discriminator, optional/numeric, array or required-field schema constraints.",
+      "limit": "Only the removed annotation/sentence is qualified. Other semantic guidance in the same producer remains open."
+    },
+    {
+      "source": {
+        "path": "packages/mcp/src/start-battle-tool-input.ts",
+        "sourceLines": [164, 165],
+        "sourceSha256": "1b70779190c0fd00f4911b9471802602f862da506e1b86c085f9e5cfc305c5ee",
+        "checkedAgainstCommit": "4405ac5ab",
+        "beforeBytes": 10497
+      },
+      "classification": "restates-code",
+      "concept": "Schema-shaped instruction: This field is required.",
+      "removedExpression": "This field is required.",
+      "owners": ["packages/mcp/src/start-battle-tool-input.ts"],
+      "disposition": "Remove duplicate required-field sentence; retain Initiative-mode semantics.",
+      "limit": "Only the removed annotation/sentence is qualified. Other semantic guidance in the same producer remains open."
+    }
+  ],
+  "mechanism": {
+    "report": "Accounting reads each implemented registered description; a missing definition reports an issue and cannot be replaced by plan fallback prose. Tool family/selection metadata remains the existing owner.",
+    "factory": "ChatGptDescribedToolName derives names with owned descriptions from the existing plan. The stateful factory accepts only those names; retained tool descriptions stay in their registered definitions. No second runtime name registry added.",
+    "limits": "This does not ban arbitrary future duplicate fields or qualify every semantic instruction. Existing source names and family coverage remain unchanged."
+  },
+  "qualification": {
+    "compiler": {
+      "command": "pnpm --filter @dnd/mcp typecheck under public broad lock",
+      "exitCode": 0,
+      "twoNegativeNameContracts": true,
+      "logSha256": "4aa6942f2dbbb224ab174b65893848c37333025632e3d0d7de5d853a840c3a29",
+      "limit": "Production and new type contract passed before two node regression tests were appended; the added test delta was executed separately."
+    },
+    "accounting": {
+      "command": "pnpm --filter @dnd/mcp check:operation-accounting under public broad lock",
+      "exitCode": 0,
+      "existingNodeTests": 8,
+      "families": 24,
+      "overlappingMembers": 582,
+      "chatGptTools": 140,
+      "logSha256": "50aca1df66f8536f4b993f75288e0b82e10acb509fc35ce90083fc76500be496"
+    },
+    "regressionContinuation": {
+      "passed": 2,
+      "durationMilliseconds": 1316.358628,
+      "logSha256": "7898c920ecb218772da9a280958cefe58b750a0952dacc499b6d919844fdea9f",
+      "cases": [
+        "Registered definition text owns the report without duplicated plan prose",
+        "Absent registered definition fails instead of fabricating fallback text"
+      ],
+      "ordinaryGate": "Added to the existing execution-hole-bindings.node-test.ts run by check:operation-accounting; no new stage."
+    },
+    "catalogs": {
+      "passed": 4,
+      "files": 3,
+      "skipped": 18,
+      "durationSeconds": 27.54,
+      "importSeconds": 8.83,
+      "testSeconds": 18.65,
+      "updatedSnapshots": 4,
+      "logSha256": "39fec03a31af25a57e55d1f6b3f0dd319436796c52b02d540d6bac81dacf4c69"
+    },
+    "schemaComparison": {
+      "exitCode": 0,
+      "owners": [
+        "startBattleInputSchema",
+        "ApplyCharacterSessionOperationArgsSchema",
+        "queryCharacterSessionInputSchema"
+      ],
+      "result": "Exact validation schema equality after description exclusion.",
+      "logSha256": "e4e8e9b27b34063eedf6a87cf0dce8d02a361defa80dc884203579eec091020a"
+    },
+    "declarations": {
+      "exitCode": 0,
+      "cache": "hit",
+      "matchesReview": true,
+      "files": 422,
+      "bytes": 10274005,
+      "wallMilliseconds": 6530,
+      "limit": "Reused unchanged declaration input closure; no fresh emission or manifest change claimed.",
+      "logSha256": "8aaf4e44704a996befe38b39f0b27dc5a573536361c85d1541571862870c7d6b"
+    },
+    "eslint": "All twelve changed/new TypeScript files passed root ESLint.",
+    "developmentFailure": "Initial nested AST edit ranges overlapped and produced a syntax error in start-battle-tool-input.ts. Restored only the owned file from HEAD, removed disjoint annotation suffixes instead, and formatted successfully before running compiler/tests. No failed source entered qualification."
+  },
+  "catalogMetrics": [
+    {
+      "catalog": "hosted-chatgpt.snap",
+      "toolCount": 140,
+      "beforeResponseBytes": 239119,
+      "responseBytes": 238139,
+      "savedBytes": 980,
+      "changedTools": [
+        {
+          "name": "add_combatant",
+          "beforeInputBytes": 3166,
+          "inputBytes": 2860,
+          "beforeOutputBytes": 0,
+          "outputBytes": 0,
+          "beforeDescriptionBytes": 114,
+          "descriptionBytes": 114
+        },
+        {
+          "name": "start_battle",
+          "beforeInputBytes": 4916,
+          "inputBytes": 4242,
+          "beforeOutputBytes": 0,
+          "outputBytes": 0,
+          "beforeDescriptionBytes": 287,
+          "descriptionBytes": 287
+        }
+      ]
+    },
+    {
+      "catalog": "hosted-regular.snap",
+      "toolCount": 28,
+      "beforeResponseBytes": 79878,
+      "responseBytes": 78827,
+      "savedBytes": 1051,
+      "changedTools": [
+        {
+          "name": "apply_character_session_operation",
+          "beforeInputBytes": 32369,
+          "inputBytes": 32310,
+          "beforeOutputBytes": 0,
+          "outputBytes": 0,
+          "beforeDescriptionBytes": 608,
+          "descriptionBytes": 608
+        },
+        {
+          "name": "battle_lifecycle",
+          "beforeInputBytes": 4799,
+          "inputBytes": 4538,
+          "beforeOutputBytes": 0,
+          "outputBytes": 0,
+          "beforeDescriptionBytes": 219,
+          "descriptionBytes": 219
+        },
+        {
+          "name": "query_character_session",
+          "beforeInputBytes": 4155,
+          "inputBytes": 4098,
+          "beforeOutputBytes": 0,
+          "outputBytes": 0,
+          "beforeDescriptionBytes": 475,
+          "descriptionBytes": 475
+        },
+        {
+          "name": "start_battle",
+          "beforeInputBytes": 5260,
+          "inputBytes": 4586,
+          "beforeOutputBytes": 0,
+          "outputBytes": 0,
+          "beforeDescriptionBytes": 352,
+          "descriptionBytes": 352
+        }
+      ]
+    },
+    {
+      "catalog": "localProcess-chatgpt.snap",
+      "toolCount": 138,
+      "beforeResponseBytes": 236971,
+      "responseBytes": 235991,
+      "savedBytes": 980,
+      "changedTools": [
+        {
+          "name": "add_combatant",
+          "beforeInputBytes": 3166,
+          "inputBytes": 2860,
+          "beforeOutputBytes": 0,
+          "outputBytes": 0,
+          "beforeDescriptionBytes": 114,
+          "descriptionBytes": 114
+        },
+        {
+          "name": "start_battle",
+          "beforeInputBytes": 4916,
+          "inputBytes": 4242,
+          "beforeOutputBytes": 0,
+          "outputBytes": 0,
+          "beforeDescriptionBytes": 287,
+          "descriptionBytes": 287
+        }
+      ]
+    },
+    {
+      "catalog": "localProcess-regular.snap",
+      "toolCount": 26,
+      "beforeResponseBytes": 77460,
+      "responseBytes": 76409,
+      "savedBytes": 1051,
+      "changedTools": [
+        {
+          "name": "apply_character_session_operation",
+          "beforeInputBytes": 32369,
+          "inputBytes": 32310,
+          "beforeOutputBytes": 0,
+          "outputBytes": 0,
+          "beforeDescriptionBytes": 608,
+          "descriptionBytes": 608
+        },
+        {
+          "name": "battle_lifecycle",
+          "beforeInputBytes": 4799,
+          "inputBytes": 4538,
+          "beforeOutputBytes": 0,
+          "outputBytes": 0,
+          "beforeDescriptionBytes": 219,
+          "descriptionBytes": 219
+        },
+        {
+          "name": "query_character_session",
+          "beforeInputBytes": 4155,
+          "inputBytes": 4098,
+          "beforeOutputBytes": 0,
+          "outputBytes": 0,
+          "beforeDescriptionBytes": 475,
+          "descriptionBytes": 475
+        },
+        {
+          "name": "start_battle",
+          "beforeInputBytes": 5260,
+          "inputBytes": 4586,
+          "beforeOutputBytes": 0,
+          "outputBytes": 0,
+          "beforeDescriptionBytes": 352,
+          "descriptionBytes": 352
+        }
+      ]
+    }
+  ],
+  "rawLocalReplies": [
+    {
+      "surface": "regular",
+      "transport": "localProcess",
+      "beforeBytes": 77460,
+      "afterBytes": 76409,
+      "savedBytes": 1051,
+      "beforeSha256": "428a7a69ede5c7b1f1c85923c804139f3bdd91097f41f509d7f70f8415107fb1",
+      "afterSha256": "11aa94d4ac56c6b70e370dcb824e5eee53cae19eafd7db162b97708db46122e8",
+      "equalExcludingDescriptionsBeforeReferenceExpansion": true,
+      "equalAfterLocalReferenceExpansion": true,
+      "normalizedSha256": "1010988b2133b70585d1ce5ff1897801dc8943d50025352740f184850e4eff10"
+    },
+    {
+      "surface": "chatgpt",
+      "transport": "localProcess",
+      "beforeBytes": 236971,
+      "afterBytes": 235991,
+      "savedBytes": 980,
+      "beforeSha256": "1a424530719c3b691717a7b873290731e9db9a6922014965e4ec824fce0719b8",
+      "afterSha256": "d85a04b42192d941ecbbf28c1c7fdca7078c47bf01fccabf0e4f41925afb982e",
+      "equalExcludingDescriptionsBeforeReferenceExpansion": false,
+      "equalAfterLocalReferenceExpansion": true,
+      "normalizedSha256": "d624bb5b5989e40de3b22ca5f7aa8b22b77bda3c26625d53a24b913712f8d6a7"
+    }
+  ],
+  "wireComparisonLimit": "Regular raw reply matches exactly excluding descriptions. ChatGPT add_combatant additionally factors the identical nonnegative integer schema into local $defs/d3; the initial structural comparison correctly detected this. After resolving local JSON pointers, both complete raw replies match excluding descriptions and definition storage. Normalizer rejects cycles, external refs, $id and $dynamicRef. Hosted complete replies were measured by existing wire tests, but not independently normalized from persisted full payloads.",
+  "normalizerSha256": "e6bc26393a235a5b37c91602889029d8714028d44789e7477fe0ec162a6ae6cb",
+  "scope": "Twenty-one unused tools/list descriptor placeholders removed and the report owner repaired; seven redundant schema annotations and three shape sentences removed. Source status remains partial for these five producers. Remaining24 of the 29 producers, dynamic guidance helper strings, workflow guide and field-level semantics remain open. No A/B/C cohort, rule, score, game implementation, Surface/Unit/runtime/narration owner or recurring CI stage changed."
+}

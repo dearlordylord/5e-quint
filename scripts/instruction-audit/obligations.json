@@ -1568,6 +1568,35 @@
       "disposition": "Typed successor API accepts the complete native result.",
       "parentResidual": "Native effect fields remain optional and structurally typed. This does not establish result provenance, prevent deliberately fabricated native-shaped values, or enforce general connascence. The broad root parent remains open.",
       "qualification": "scenario-native-result-reconciliation.json"
+    },
+    {
+      "id": "tool-report-description-owner",
+      "classification": "mechanically-enforceable",
+      "requirement": "Report registered tool descriptions instead of independent plan placeholder prose; reject missing definitions.",
+      "sources": [
+        {
+          "path": "packages/mcp/src/chatgpt/context-tool-plans.ts",
+          "clause": "Retain existing operation descriptions in the independent plan"
+        },
+        {
+          "path": "packages/mcp/src/chatgpt/battle-tool-plans.ts",
+          "clause": "Four retained-tool plan placeholders"
+        }
+      ],
+      "scope": "On-demand ChatGPT accounting report and the typed stateful factory. No universal ban on arbitrary duplicate metadata.",
+      "mechanism": [
+        "packages/mcp/scripts/chatgpt-tool-plan-check.ts",
+        "packages/mcp/src/chatgpt/tool-catalog.ts",
+        "packages/mcp/src/chatgpt/stateful-tool.ts"
+      ],
+      "negativeControls": [
+        "Two existing-gate node regressions",
+        "Two compiler-negative retained-name contracts"
+      ],
+      "ordinaryGate": "Existing MCP typecheck and check:operation-accounting.",
+      "disposition": "Actual registered definitions now own report descriptions; 21 plan placeholders deleted.",
+      "parentResidual": "Remaining semantic tool guidance, actual agent behavior and broader source classification remain open.",
+      "qualification": "mcp-guidance-batch-reconciliation.json"
     }
   ],
   "stillRequired": [

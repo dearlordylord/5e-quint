@@ -1,6 +1,6 @@
-{"toolCount":140,"totalBytes":239085,"definitionCount":145,"responseBytes":239119}
+{"toolCount":140,"totalBytes":238105,"definitionCount":146,"responseBytes":238139}
 {"name":"activate_held_magic_item","totalBytes":1327,"inputBytes":651,"outputBytes":0,"descriptionBytes":385,"definitionCount":0,"sha256":"e02d61ad9eaeeef3553039c71b65962ac4cdd19db7c060ed3d33875c2bf7a3ef"}
-{"name":"add_combatant","totalBytes":3549,"inputBytes":3166,"outputBytes":0,"descriptionBytes":114,"definitionCount":3,"sha256":"02a593121afd62a0e0331ba6d508150b84958b19b4ec15034036e43b127f1ce9"}
+{"name":"add_combatant","totalBytes":3243,"inputBytes":2860,"outputBytes":0,"descriptionBytes":114,"definitionCount":4,"sha256":"b564b034bbe380e72f33e0dad4b3eea08b83e7f71b3b3499b23d0191d1e79d73"}
 {"name":"adjust_spell_altitude","totalBytes":1331,"inputBytes":651,"outputBytes":0,"descriptionBytes":395,"definitionCount":0,"sha256":"4afc5533626cdf35d7dce8924ccb5bd2c6f2cced4fb28e533f7560291f84beb2"}
 {"name":"advance_class_level","totalBytes":8341,"inputBytes":7961,"outputBytes":0,"descriptionBytes":99,"definitionCount":10,"sha256":"ed1c5faf6df367cc847e46fe3c0d255a5e4e2455a5099b81e8dfde9c45e03bde"}
 {"name":"allocate_ongoing_spell_damage","totalBytes":1352,"inputBytes":651,"outputBytes":0,"descriptionBytes":400,"definitionCount":0,"sha256":"e4adab598ee653a6bf489b67a2e82c69339e387099c609b4e0d3a286d1cfa370"}
@@ -131,7 +131,7 @@
 {"name":"shove","totalBytes":2687,"inputBytes":2132,"outputBytes":0,"descriptionBytes":302,"definitionCount":4,"sha256":"a8f5e6ac567af466dc4a78a485224768e61aa1d45cc75850cb3c7d805271a083"}
 {"name":"spend_spell_access_free_cast","totalBytes":1133,"inputBytes":748,"outputBytes":0,"descriptionBytes":86,"definitionCount":1,"sha256":"bda92117a8617064492fc02b247e41b95fdbb143c5f92694510c27ce37467a2a"}
 {"name":"stand_up","totalBytes":1275,"inputBytes":651,"outputBytes":0,"descriptionBytes":365,"definitionCount":0,"sha256":"b1275c9e9b980af78f63deced836fb626589d95c4a35da4275e144f1bcafef6b"}
-{"name":"start_battle","totalBytes":5524,"inputBytes":4916,"outputBytes":0,"descriptionBytes":287,"definitionCount":2,"sha256":"1a59bafca8202bb0fa750d72ad6829fabc9ffe963c9d5fe420dbabd374c21500"}
+{"name":"start_battle","totalBytes":4850,"inputBytes":4242,"outputBytes":0,"descriptionBytes":287,"definitionCount":2,"sha256":"a76e650a084a6504a115196f0111e138ce03a16b71b136503e9d248a68cdb5c3"}
 {"name":"start_turn","totalBytes":1355,"inputBytes":651,"outputBytes":0,"descriptionBytes":441,"definitionCount":0,"sha256":"ef5b9a41c14b738cadb653122d00a502a43b0efcd66e2a052120ea6845ecf1f4"}
 {"name":"steady_aim","totalBytes":1289,"inputBytes":651,"outputBytes":0,"descriptionBytes":375,"definitionCount":0,"sha256":"a6f699155b88e489083c578651125ea5b3bdecf8bdbc216f9ba72a753364e67e"}
 {"name":"sustain_ongoing_feature","totalBytes":1345,"inputBytes":651,"outputBytes":0,"descriptionBytes":405,"definitionCount":0,"sha256":"28b4e168cacb739dc3e46ab227fb58e08181cbc5e5353cc40e9708c7e839b340"}

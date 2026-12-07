@@ -409,8 +409,8 @@
       "bytes": 13732,
       "sha256": "3c4fd04f7d0c2bcba314d79cc7a805147658ce172c2da9b206670e6cf563cd73",
       "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
-      "status": "pending-delivered-guidance-claim-pass",
-      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "status": "partial-delivered-guidance-claim-pass",
+      "disposition": "31 scoped descriptor/shape deletions across five producers qualified; semantic and other expressions remain open.",
       "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
       "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
       "sourceExpressions": [
@@ -429,15 +429,16 @@
           "sourceLines": [375, 376],
           "sourceSha256": "ae486b353baa5ed106363ea24342b2d744f0d6f7b22a48ace965319b3500d32c"
         }
-      ]
+      ],
+      "receipt": "mcp-guidance-batch-reconciliation.json"
     },
     {
       "path": "packages/mcp/src/character-session-query-tool-input.ts",
       "bytes": 4752,
       "sha256": "b8a71f092bd79de4f9af1ad090d404cb8e3fc6666cb36e18f50c69e62777eca7",
       "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
-      "status": "pending-delivered-guidance-claim-pass",
-      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "status": "partial-delivered-guidance-claim-pass",
+      "disposition": "31 scoped descriptor/shape deletions across five producers qualified; semantic and other expressions remain open.",
       "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
       "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
       "sourceExpressions": [
@@ -456,7 +457,8 @@
           "sourceLines": [117, 118],
           "sourceSha256": "b95ccc94876cf6cbad7170de4c8b7cc3eea795eeea4a2f06a04c6723c189318e"
         }
-      ]
+      ],
+      "receipt": "mcp-guidance-batch-reconciliation.json"
     },
     {
       "path": "packages/mcp/src/character-tool-definitions.ts",
@@ -647,8 +649,8 @@
       "bytes": 11050,
       "sha256": "c991a7a48b85380889c8a84a3d0cdafad35b93527e9a2ecffdf7fd4560fd21cc",
       "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
-      "status": "pending-delivered-guidance-claim-pass",
-      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "status": "partial-delivered-guidance-claim-pass",
+      "disposition": "31 scoped descriptor/shape deletions across five producers qualified; semantic and other expressions remain open.",
       "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
       "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
       "sourceExpressions": [
@@ -927,7 +929,8 @@
           "sourceLines": [266, 267],
           "sourceSha256": "9ecb2a906ab766ca015d13e9ba5645a071109ed9a8c4729568e99681b05fe808"
         }
-      ]
+      ],
+      "receipt": "mcp-guidance-batch-reconciliation.json"
     },
     {
       "path": "packages/mcp/src/chatgpt/character-tool-plans.ts",
@@ -1081,8 +1084,8 @@
       "bytes": 3406,
       "sha256": "c3fef0750e175e39606698516446084b2dd559850921f4a525fbecd64c1e8aba",
       "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
-      "status": "pending-delivered-guidance-claim-pass",
-      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "status": "partial-delivered-guidance-claim-pass",
+      "disposition": "31 scoped descriptor/shape deletions across five producers qualified; semantic and other expressions remain open.",
       "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
       "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
       "sourceExpressions": [
@@ -1176,7 +1179,8 @@
           "sourceLines": [89, 90],
           "sourceSha256": "1ac85e7ae8b97c0ec36a36761bde906a64f3e9ebfbc6dcd2feb6064fc66c2dc6"
         }
-      ]
+      ],
+      "receipt": "mcp-guidance-batch-reconciliation.json"
     },
     {
       "path": "packages/mcp/src/chatgpt/magic-tool-plans.ts",
@@ -1588,8 +1592,8 @@
       "bytes": 10497,
       "sha256": "caa3ae33c4505b869f58b3903068dc6a2a7285e9f9871ff89fdaba258364560a",
       "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
-      "status": "pending-delivered-guidance-claim-pass",
-      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "status": "partial-delivered-guidance-claim-pass",
+      "disposition": "31 scoped descriptor/shape deletions across five producers qualified; semantic and other expressions remain open.",
       "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
       "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
       "sourceExpressions": [
@@ -1708,7 +1712,8 @@
           "sourceLines": [182, 183],
           "sourceSha256": "d797c1bf2ba915ede94844613162a9e3ecfa25d43ece20e7e00d2ed9c39445e7"
         }
-      ]
+      ],
+      "receipt": "mcp-guidance-batch-reconciliation.json"
     },
     {
       "path": "packages/mcp/src/workflow-guide.ts",

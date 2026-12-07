@@ -17,11 +17,11 @@ These small, near-ceiling samples do not establish universal equivalence.
 
 [Current migration table](MIGRATIONS.csv) lists 346 original paths and 52
 supplementary formats/inline sources with file sizes and statuses, followed by
-6,518 recorded source dispositions and their receipt links. These are overlapping
+6,549 recorded source dispositions and their receipt links. These are overlapping
 source groups, not unique rules or proof of whole-corpus completion.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
-There are fifty-five scoped obligations, a complete creation-diagram source pass,
+There are fifty-six scoped obligations, a complete creation-diagram source pass,
 a complete rule-README source pass, an obsolete 116 KB refactor-map source pass,
 and 37 generated reports retired. The latest two SRD reports retain historical
 JSON and optional renderers; their receipt records stale locator differences. The root index records 96 judgment clauses removed and four
@@ -41,10 +41,10 @@ The local Traits skill and three preference files are also removed after source
 reconciliation and both bundle retention decisions; live-provider effectiveness
 was not measured. The obsolete GH-328 local-agent handoff is retired: its API/installed evidence split is already typed and tested; actual host observations and independent issue completion remain open. A large byte reduction is not whole-corpus claim completion.
 
-[Corpus progress](corpus-progress.json) counts 152 completed authored source
-passes, one partial root, 37 removed projections (34 source passes complete,
+[Corpus progress](corpus-progress.json) counts 153 completed authored source
+passes, one partial root, 35 removed projections (32 source passes complete,
 3 bodies still semantically open), 69 preserved reference-data bodies
-and **88 authored files still pending**.
+and **87 authored files still pending**.
 The [retired SRD comparison](srd-comparison-reconciliation.json) has fourteen
 source groups. The original Git report retains its historical measurements.
 The separate defect index remains in the checkout, including its two recorded
@@ -879,3 +879,18 @@ package tests passed in 0.8 s, including malformed inputs and forged/stale previ
 rejection. This does not qualify browser execution, networking or every geometry.
 Authored source passes are now 153/240; 87 remain pending. Broader architecture
 obligations are unchanged.
+
+The [MCP guidance batch](mcp-guidance-batch-reconciliation.json) removes 21
+independent plan descriptions and makes the accounting report consume actual
+registered tool descriptions. Two regressions reject missing definitions and
+check the report owner; two compiler-negative contracts distinguish owned
+and retained descriptors. Seven redundant schema annotations and three shape
+sentences were also removed. Existing MCP typecheck, operation accounting and
+four real catalog cases passed; the later node-test delta passed separately.
+Each ChatGPT catalog lost 980 bytes and each regular catalog 1,051 bytes.
+The source placeholders earn no tools/list savings. Full captured local replies
+are equivalent excluding descriptions after expanding local schema references;
+ChatGPT additionally shares one unchanged integer schema. The unchanged
+422-file declaration closure passed from cache. Five producer passes remain
+partial, and all semantic guidance and other producers remain open. There are
+now 56 scoped obligations; source progress remains 153/240 with87 pending.
