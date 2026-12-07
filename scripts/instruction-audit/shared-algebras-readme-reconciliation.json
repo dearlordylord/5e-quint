@@ -251,8 +251,8 @@
           "classification": "irreducible-judgment",
           "concept": "Bounded transition parity versus authored cross-product tests",
           "dispositionRef": "verification",
-          "proseDisposition": "condensed-open",
-          "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
+          "proseDisposition": "deleted-under-frozen-C-prune-rule",
+          "qualificationLimit": "Verification-scope advice retired under the completed bundle-level C selection. No individual-claim causal benefit, product coverage or new enforcement is inferred. Separate mechanical production-replay and transition-test obligations remain OPEN.",
           "sourceUtf8Span": [3605, 4008]
         },
         {
@@ -261,8 +261,8 @@
           "classification": "irreducible-judgment",
           "concept": "Distinct vocabulary, authored-record and reducer coverage scopes",
           "dispositionRef": "verification",
-          "proseDisposition": "condensed-open",
-          "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
+          "proseDisposition": "deleted-under-frozen-C-prune-rule",
+          "qualificationLimit": "Verification-scope advice retired under the completed bundle-level C selection. No individual-claim causal benefit, product coverage or new enforcement is inferred. Separate mechanical production-replay and transition-test obligations remain OPEN.",
           "sourceUtf8Span": [4009, 4556]
         },
         {
@@ -281,8 +281,8 @@
           "classification": "irreducible-judgment",
           "concept": "Reuse algebra proof for unchanged reducer families",
           "dispositionRef": "verification",
-          "proseDisposition": "condensed-open",
-          "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
+          "proseDisposition": "deleted-under-frozen-C-prune-rule",
+          "qualificationLimit": "Verification-scope advice retired under the completed bundle-level C selection. No individual-claim causal benefit, product coverage or new enforcement is inferred. Separate mechanical production-replay and transition-test obligations remain OPEN.",
           "sourceUtf8Span": [8857, 9116]
         },
         {
@@ -1170,8 +1170,8 @@
       "result": "Passed final focused lint after the StandardActionKind type import repair."
     }
   ],
-  "afterBytes": 976,
-  "afterSha256": "fb30e73288080e17daa7ad9dfb0618251258c3d9fb54b26caa07e0a0e5a3f500",
+  "afterBytes": 707,
+  "afterSha256": "ef779ede137aaf887987cf5c9d903031ce399f9e1fad2d192fbd4d37cd1d827a",
   "resourceScope": "Existing AST rule and stage reused. Extra four-file/Surface-target branch plus O(1) path set; no new filesystem scan, process, dependency or stage. Four named paths are explicit maintenance scope. Unpaired test timings are not combined-cost claims.",
   "ablationLimit": "Retained concise ownership and verification policy remains unqualified. Frozen cohorts/scores unchanged; no individual README benefit inferred.",
   "qualifiedSourceHashes": {
@@ -1227,5 +1227,15 @@
       "path": "packages/shared-algebras/src/runtime-hole-algebra.test.ts",
       "sha256": "11db7a16ba32aae038292a068311df91757c20682477e92965a36a20713ddc75"
     }
+  },
+  "verificationPolicyPruning": {
+    "decision": "Delete remaining judgment-only coverage-scope advice under frozen C selection; retain mechanical transition-test and production-replay obligations.",
+    "removedSourceLines": [
+      [69, 74],
+      [76, 84],
+      [109, 112]
+    ],
+    "scope": "Documentation disposition only. No runtime, Surface translation, Unit identity, test obligation, proof model or frozen evaluation input changes. Source pass remains incomplete.",
+    "rejectedAlternative": "An internal QNT assertion is not qualified by action.fail(): pinned Quint 0.35.0 implements fail as Boolean negation while assert returns QNT508. No assertion or new verification harness added."
   }
 }
