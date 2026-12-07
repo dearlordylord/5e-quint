@@ -47,7 +47,6 @@ import { currentInterruptFrame, snapshotBattle } from "./battle-snapshot.ts";
 import { withEndedOngoingFeatureFlightFallCleanup } from "./ended-ongoing-feature-flight-fall-cleanup.ts";
 export {
   attackDamageContinuationConcentrationFrame,
-  attackHitBonusActionSpellReactionChoices,
   interruptCheckpointFrame,
   interruptChoices,
   interruptWindowProgress,
@@ -129,7 +128,6 @@ import {
   resolveCreatureTypeProtectionPossessionAttemptCommand,
   resolveProtectionRelevantEffectSaveCommand,
 } from "./protection-charm-procedures.ts";
-import { resolveCastAttackHitBonusActionSpellCommand } from "./attack-hit-bonus-action-spell-procedures.ts";
 import { resolveD20TestRerollFills } from "./d20-test-reroll-fills.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { battleReducerRouteForInterrupt } from "./interrupt-route-projection.ts";
@@ -538,7 +536,6 @@ const INTERRUPT_COMMAND_REQUIRES_CHECKPOINT = {
   releaseReadiedAction: true,
   releaseReadiedAttack: true,
   castTriggeredReactionSpell: true,
-  castAttackHitBonusActionSpell: true,
   opportunityAttack: true,
   retaliationAttack: true,
 } as const satisfies Record<BattleInterruptSubject["command"], boolean>;
@@ -1398,16 +1395,6 @@ function resolveBattleSubjectAfterD20TestRerolls(
       }
       if (subject.command === "castTriggeredReactionSpell") {
         return resolveCastTriggeredReactionSpellCommand(
-          {
-            ...input,
-            subject,
-            ...handledInterruptRouteOption,
-          },
-          options.executionRegistry,
-        );
-      }
-      if (subject.command === "castAttackHitBonusActionSpell") {
-        return resolveCastAttackHitBonusActionSpellCommand(
           {
             ...input,
             subject,

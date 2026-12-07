@@ -8,8 +8,6 @@
 // casting (Counterspell's) opens there, and the hit's order goes on once it
 // closes, with the spell's damage joining the attack's unless it was
 // countered.
-import { attackOutcomeTriggerFires } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
-import type { AttackOutcomeFacts } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import { Match } from "effect";
 import type {
   AttackSpellDamageAddition,
@@ -26,7 +24,7 @@ import {
   type BattleSpellProcedureExecution,
 } from "../character-execution-queries.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
-import { attackHitBonusActionSpellCaster } from "./attack-hit-bonus-action-spell-caster.ts";
+import { attackHitBonusActionSpellUses } from "./attack-hit-bonus-action-spell-caster.ts";
 import { isCharacterBattleCreatureState } from "./creature-state-execution.ts";
 import {
   maybeOpenPostCastReadySpellCastWindow,
@@ -53,11 +51,6 @@ import {
   resolveAfterHitDamageAndIllumination,
   resolveAfterHitTimedDamageAndSave,
 } from "./spell-procedure-profiles/attack-hit-damage-spell-casts.ts";
-import {
-  spellActTurnResourceAvailable,
-  spellHasAvailableSpend,
-} from "./spell-turn-resources.ts";
-import { executableSpellProceduresForActor } from "./executable-spell-procedures.ts";
 
 /** A spell cast as a weapon attack hits whose damage joins the attack's. */
 export type AttackHitDamageSpellInvocation = Extract<
@@ -67,41 +60,12 @@ export type AttackHitDamageSpellInvocation = Extract<
 
 /**
  * The spells whose damage joins the attack's that the attacker can cast as
- * this weapon attack hits: its own attack on its turn, made with something
- * other than a Bonus Action (whose Bonus Action is already taken), while it
- * can take actions, has its Bonus Action and the spell's resource, and is
- * outside magic suppression, with the spell's trigger firing for this attack.
+ * this weapon attack hits ({@link attackHitBonusActionSpellUses}).
  */
-export function attackHitDamageSpellUses(input: {
-  readonly state: BattleState;
-  readonly subject: BattleAttackHostSubject;
-  readonly attackerId: CombatantId;
-  readonly attackOutcomeFacts: AttackOutcomeFacts;
-}): readonly BattleProcedureExecutionRef[] {
-  const { state, attackerId } = input;
-  const attacker = attackHitBonusActionSpellCaster({
-    state,
-    attackerId,
-    attackMadeWithBonusAction: input.subject.tag === "bonusAction",
-  });
-  if (attacker === null) return [];
-  return executableSpellProceduresForActor(state, attacker).flatMap(
-    (invocation) =>
-      isAttackHitDamageSpellInvocation(invocation) &&
-      attackOutcomeTriggerFires(
-        invocation.trigger,
-        "attackHit",
-        input.attackOutcomeFacts,
-      ) &&
-      spellHasAvailableSpend(attacker, invocation) &&
-      spellActTurnResourceAvailable(
-        state.currentTurnResources,
-        attackerId,
-        invocation,
-      )
-        ? [invocation.sourceProcedureRef]
-        : [],
-  );
+export function attackHitDamageSpellUses(
+  input: Parameters<typeof attackHitBonusActionSpellUses>[0],
+): readonly BattleProcedureExecutionRef[] {
+  return attackHitBonusActionSpellUses(input, isAttackHitDamageSpellInvocation);
 }
 
 /** The spell a use at the hit that joins its damage casts, if `useRef` is one. */

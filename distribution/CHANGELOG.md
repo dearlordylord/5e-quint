@@ -2,14 +2,33 @@
 
 ## 0.2.0 — unreleased
 
+- Ensnaring Strike (cast with a "Bonus Action, which you take immediately
+  after hitting a creature") is now a use at a weapon attack's hit that acts
+  on the creature hit, ordered with the hit's other things (ASSUMPTIONS.md
+  A88). It is offered as a `triggeredUseDecision` hole labelled "Cast a spell
+  on the creature this hit struck" and decided when its turn comes. The
+  `castAttackHitBonusActionSpell` interrupt command, its `attackHit` Reaction
+  window choice and the `castAttackHitBonusActionSpell` interrupt selection
+  are removed. Its casting goes like a smite's: the table's facts for the
+  `spellCast` window when a creature could cast Counterspell, that window
+  before the spell takes effect, then the target's Strength save as the use's
+  own `savingThrowOutcome` hole (Advantage for a Large or larger target), the
+  window for a spell Readied for a casting once it is cast, and the
+  `saveFailed` window on a failed save (ASSUMPTIONS.md A90). A countered
+  Ensnaring Strike wastes its Bonus Action and keeps its Spell Slot. One
+  ordered after the attack's damage resumes in its casting from the work
+  after the damage (`hitUsesAfterDamage`, whose hit now records
+  `hitEffectSpellUses`). A hit takes one spell cast with the attacker's one
+  Bonus Action: a smite and Ensnaring Strike both taken at one hit are
+  refused.
+
 - Divine Smite, Searing Smite and Shining Smite (cast with a "Bonus Action,
   which you take immediately after hitting a target", their damage "from the
   attack") are now uses at a weapon attack's hit that join its damage, like
   Sneak Attack (ASSUMPTIONS.md A88). They are offered as `triggeredUseDecision`
   holes labelled "Use with this hit's damage roll" and decided when the
   damage's turn comes; they are no longer `castAttackHitBonusActionSpell`
-  choices in the hit's `attackHit` Reaction window (Ensnaring Strike still
-  is). Taking one casts it there: when a creature could cast Counterspell, the
+  choices in the hit's `attackHit` Reaction window. Taking one casts it there: when a creature could cast Counterspell, the
   attack first asks the table's facts with its own hole,
   `ATTACK_HIT_SPELL_CAST_REACTION_FACTS_HOLE_ID` (`targetSpatialFacts`, apart
   from the facts for the casting that made the attack, such as True

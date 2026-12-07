@@ -1336,7 +1336,10 @@ function retainedAttackHitOrderProgressBelongsToFills(
     Match.when(
       { kind: "spellCastUse" },
       ({ useRef }) =>
-        progress.hit.damageSpellUses.includes(useRef) &&
+        [
+          ...progress.hit.damageSpellUses,
+          ...progress.hit.hitEffectSpellUses,
+        ].includes(useRef) &&
         continuation.fills.some(
           (fill) =>
             fill.kind === "triggeredUseDecision" &&

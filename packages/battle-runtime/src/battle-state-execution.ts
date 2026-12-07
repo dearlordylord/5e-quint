@@ -1046,6 +1046,12 @@ export type BattleAttackHitAfterDamage = {
    * decisions stay among the hit's fills.
    */
   readonly damageUseRefs: readonly BattleProcedureExecutionRef[];
+  /**
+   * The spells the hit offered to cast on the creature it hit (Ensnaring
+   * Strike), each a use among the hit's things, whose decisions stay among
+   * the hit's fills.
+   */
+  readonly hitEffectSpellUses: readonly BattleProcedureExecutionRef[];
 };
 
 /** The hit's work for after its damage, once the damage it dealt is known. */
@@ -1056,9 +1062,9 @@ export type BattleAttackHitUsesAfterDamage = BattleAttackHitAfterDamage & {
 
 /**
  * Where a weapon attack's hit's order resumes: right after the damage, right
- * after a use whose step opened a Reaction window (ASSUMPTIONS.md A90), or
- * after a follow-up attack ordered after the damage, once that attack has
- * been made.
+ * after a use whose step opened a Reaction window (ASSUMPTIONS.md A90), in
+ * the casting of a spell a use ordered after the damage casts, or after a
+ * follow-up attack ordered after the damage, once that attack has been made.
  */
 export type BattleHitOrderResumePoint =
   | { readonly kind: "attackDamage" }
@@ -1066,6 +1072,7 @@ export type BattleHitOrderResumePoint =
       readonly kind: "triggeredUse";
       readonly useRef: BattleProcedureExecutionRef;
     }
+  | BattleHitSpellCastResumePoint
   | {
       readonly kind: "followUpAttack";
       readonly useRef: BattleProcedureExecutionRef;
@@ -1093,6 +1100,12 @@ export type BattleAttackRollRecord = {
    * comes.
    */
   readonly damageSpellUses: readonly BattleProcedureExecutionRef[];
+  /**
+   * The spells the attacker can cast as the attack hits that act on the
+   * creature hit (Ensnaring Strike), each a use ordered with the hit's other
+   * things.
+   */
+  readonly hitEffectSpellUses: readonly BattleProcedureExecutionRef[];
 };
 
 /**
@@ -1123,7 +1136,8 @@ export type BattleHitSpellCastStep =
 
 /**
  * Where a weapon attack's hit's order resumes in the casting of a spell that
- * a use at the hit casts (a smite whose damage joins the attack's).
+ * a use at the hit casts: a smite whose damage joins the attack's, or a spell
+ * that acts on the creature hit (Ensnaring Strike).
  */
 export type BattleHitSpellCastResumePoint = {
   readonly kind: "spellCastUse";
@@ -1500,7 +1514,6 @@ export function interruptChoiceResponderId(
             releaseReadiedAction: (value) => value.reactorId,
             releaseReadiedAttack: (value) => value.reactorId,
             castTriggeredReactionSpell: (value) => value.reactorId,
-            castAttackHitBonusActionSpell: (value) => value.casterId,
             opportunityAttack: (value) => value.reactorId,
             retaliationAttack: (value) => value.reactorId,
           }),
@@ -1536,10 +1549,6 @@ export type BattleInterruptProcedureSelection = {
     }
   | {
       readonly kind: "castTriggeredReactionSpell";
-      readonly procedureRef: BattleProcedureExecutionRef;
-    }
-  | {
-      readonly kind: "castAttackHitBonusActionSpell";
       readonly procedureRef: BattleProcedureExecutionRef;
     }
   | {

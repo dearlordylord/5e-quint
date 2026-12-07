@@ -130,10 +130,12 @@ import {
   type FollowUpAttackProcedure,
   type FollowUpAttackTurn,
   type OfferedFollowUpAttack,
+  type TriggeredUseReactionStep,
   type TriggeredUseReactionWindow,
   type TriggeredUseReactionWindows,
   type TriggeredUsesAfterAttackDamage,
 } from "./triggered-use-stage.ts";
+import { attackHitSpellCastReactionFactsFromFills } from "./spell-cast-reaction-facts-fill.ts";
 import { resolveWeaponMasteryGraze } from "./weapon-mastery-graze.ts";
 
 import {
@@ -260,6 +262,7 @@ import {
   resolveFollowUpAttackHitUsesForSubject,
   resolveAttackHitUses,
   HIT_ORDER_WITHOUT_REACTION_WINDOWS,
+  NO_HIT_SPELL_CASTING,
   type AttackHitOrder,
 } from "./attack-hit-uses.ts";
 import {
@@ -268,6 +271,7 @@ import {
   attackHitDamageSpellUses,
   type AttackHitDamageSpellCast,
 } from "./attack-hit-damage-spells.ts";
+import { attackHitEffectSpellUses } from "./attack-hit-effect-spells.ts";
 import { ongoingFeatureProfileIsRecklessAttackForFrenzy } from "./barbarian-frenzy.ts";
 import {
   cunningStrikeDamageContinuation,
@@ -339,6 +343,7 @@ import type {
   BattleHoleId,
   BattleInterruptedProcedure,
   BattleAttackHitOrderProgress,
+  BattleHitSpellCastResumePoint,
   BattleResolutionResult,
   BattleShovePushOutcome,
   BattleSpellCastReactionFact,
@@ -1830,6 +1835,7 @@ const NO_HIT_DAMAGE_OFFERS: HitDamageOffers = {
   spellWeaponDamageRiders: [],
   spellMarkedDamageRiders: [],
   damageSpellUses: [],
+  hitEffectSpellUses: [],
 };
 
 /**
@@ -1931,7 +1937,7 @@ function hitDamageOffers<Attack extends BoundSupportedAttackActionOption>(
         attackRolledState.combatants.get(attackerId),
         target.combatantId,
       ),
-      damageSpellUses: attackHitDamageSpellUses({
+      ...hitSpellUses({
         state: attackRolledState,
         subject: input.subject,
         attackerId,
@@ -1944,6 +1950,16 @@ function hitDamageOffers<Attack extends BoundSupportedAttackActionOption>(
         ),
       }),
     },
+  };
+}
+
+/** The spells the attacker can cast as the hit lands, by what they act on. */
+function hitSpellUses(
+  input: Parameters<typeof attackHitDamageSpellUses>[0],
+): Pick<HitDamageOffers, "damageSpellUses" | "hitEffectSpellUses"> {
+  return {
+    damageSpellUses: attackHitDamageSpellUses(input),
+    hitEffectSpellUses: attackHitEffectSpellUses(input),
   };
 }
 
@@ -2714,6 +2730,12 @@ function resolveSelectedAttackBeforeDamage<
     damageRiders: eligibleDamageRiders,
     weaponDamageDiceRollChoices: eligibleDamageDiceChoiceUnitIds,
     damageSpellUses: settled.damageSpellUses,
+    hitEffectSpellUses: settled.hitEffectSpellUses,
+    hitSpellCastReactionFacts: fillSet.hitSpellCastReactionFacts,
+    spellCastResume: hitEffectSpellCastResume(
+      input.attackHitOrderProgress,
+      settled.hitEffectSpellUses,
+    ),
     order: primaryAttackHitOrder({
       input,
       attack,
@@ -2997,6 +3019,7 @@ function resolveSelectedAttackBeforeDamage<
               ...nonEmptyArrayProperty("shovePushesBeforeDamage", shovePushes),
               hitAfterDamage: attackHitAfterDamage({
                 afterDamage: hitUses.afterDamage,
+                hitEffectSpellUses: hitUses.hitEffectSpellUses,
                 criticalHit: critical,
                 brutalStrikeChosen: brutalStrikeSelected,
                 targetSpatialFacts: fillSet.targetSpatialFacts,
@@ -3121,6 +3144,7 @@ function resolveSelectedAttackBeforeDamage<
       },
       criticalHit: critical,
       brutalStrikeChosen: brutalStrikeSelected,
+      hitEffectSpellUses: hitUses.hitEffectSpellUses,
     });
   }
   if (hit && fillSet.damageRoll == null) {
@@ -3501,6 +3525,7 @@ function resolveSelectedAttackBeforeDamage<
             ...nonEmptyArrayProperty("shovePushesBeforeDamage", shovePushes),
             hitAfterDamage: attackHitAfterDamage({
               afterDamage: hitUses.afterDamage,
+              hitEffectSpellUses: hitUses.hitEffectSpellUses,
               criticalHit: critical,
               brutalStrikeChosen: brutalStrikeSelected,
               targetSpatialFacts: fillSet.targetSpatialFacts,
@@ -3586,6 +3611,7 @@ function resolveSelectedAttackBeforeDamage<
               ...nonEmptyArrayProperty("shovePushesBeforeDamage", shovePushes),
               hitAfterDamage: attackHitAfterDamage({
                 afterDamage: hitUses.afterDamage,
+                hitEffectSpellUses: hitUses.hitEffectSpellUses,
                 criticalHit: critical,
                 brutalStrikeChosen: brutalStrikeSelected,
                 targetSpatialFacts: fillSet.targetSpatialFacts,
@@ -3745,6 +3771,7 @@ function resolveSelectedAttackBeforeDamage<
       },
       criticalHit: critical,
       brutalStrikeChosen: brutalStrikeSelected,
+      hitEffectSpellUses: hitUses.hitEffectSpellUses,
     });
   }
 
@@ -3865,6 +3892,7 @@ function resolvePrimaryAttackAfterDamage(input: {
   >;
   readonly criticalHit: boolean;
   readonly brutalStrikeChosen: boolean;
+  readonly hitEffectSpellUses: readonly BattleProcedureExecutionRef[];
 }): BattleResolutionResult {
   const state = stateAfterVexWeaponDamage({
     ...input.usesAfterDamage,
@@ -3882,6 +3910,7 @@ function resolvePrimaryAttackAfterDamage(input: {
     criticalHit: input.criticalHit,
     brutalStrikeChosen: input.brutalStrikeChosen,
     targetSpatialFacts: input.fillSet.targetSpatialFacts,
+    hitEffectSpellUses: input.hitEffectSpellUses,
   });
   const followUpFills = attackFollowUpFillsAfterPrimaryDamage(input.fills);
   if (input.deferredMarkedSecondary !== undefined)
@@ -3930,6 +3959,7 @@ function resolvePrimaryAttackAfterDamage(input: {
       damageUseRefs: input.usesAfterDamage.afterDamage.damageUses.map(
         (use) => use.useRef,
       ),
+      hitEffectSpellUses: input.hitEffectSpellUses,
       damageAmount: toDamageAmount(input.usesAfterDamage.damageAmount),
     },
     followUp,
@@ -4019,36 +4049,89 @@ function primaryAttackHitOrder(input: {
   return {
     resumedAfter: attackHitOrderResumedAfter(progress),
     reactionWindows: (step) => {
-      const result = maybeOpenInterruptWindow(
-        stateWithThrownWeaponReleasedPendingContinuation({
+      const continuationAfter = (
+        resumeAfter: BattleAttackHitOrderProgress["resumeAfter"],
+      ) =>
+        attackHitOrderReplay({
+          input: input.input,
+          settled: input.settled,
+          resumeAfter,
+          shovePushes: [...(progress?.shovePushes ?? []), ...step.shovePushes],
+          relocatedCreatureIds: [...step.earlier.relocatedCreatureIds],
+        });
+      const result = hitOrderStepReactionWindow({
+        step,
+        state: stateWithThrownWeaponReleasedPendingContinuation({
           state: step.state,
           attackerId: input.attackerId,
           attack: input.attack,
           facts: input.targetSpatialFacts,
           subject: input.input.subject,
         }),
+        subject: input.input.subject,
+        continuationAfter,
+      });
+      return result === null ? null : { tag: "reactionWindow", result };
+    },
+  };
+}
+
+/**
+ * The Reaction window a step of a hit's order opens on `state`, or null when
+ * no creature can react to it: a failed save's, whose continuation resumes
+ * the order after the step's use, or a spell's casting's, whose continuation
+ * resumes the use at the step the window closes at.
+ */
+function hitOrderStepReactionWindow(input: {
+  readonly step: TriggeredUseReactionStep;
+  readonly state: BattleState;
+  readonly subject: BattleAttackHostSubject;
+  readonly continuationAfter: (
+    resumeAfter: BattleAttackHitOrderProgress["resumeAfter"],
+  ) => BattleInterruptedProcedure;
+}): Extract<BattleResolutionResult, { readonly tag: "needsHoles" }> | null {
+  const { step } = input;
+  const trigger = step.reactionTrigger;
+  return trigger.trigger === "spellCastStep"
+    ? trigger.openWindow({
+        state: input.state,
+        subject: input.subject,
+        continuation: input.continuationAfter({
+          kind: "spellCastUse",
+          useRef: step.useRef,
+          step: trigger.windowClosesAt,
+        }),
+      })
+    : maybeOpenInterruptWindow(
+        input.state,
         {
-          trigger: step.reactionTrigger.trigger,
-          targetId: step.reactionTrigger.targetId,
+          trigger: trigger.trigger,
+          targetId: trigger.targetId,
           sourceProcedureRef: step.useRef,
-          continuation: attackHitOrderReplay({
-            input: input.input,
-            settled: input.settled,
-            resumeAfter: { kind: "triggeredUse", useRef: step.useRef },
-            shovePushes: [
-              ...(progress?.shovePushes ?? []),
-              ...step.shovePushes,
-            ],
-            relocatedCreatureIds: [...step.earlier.relocatedCreatureIds],
+          continuation: input.continuationAfter({
+            kind: "triggeredUse",
+            useRef: step.useRef,
           }),
         },
         // Each step's Reaction trigger is its own, even on the replay after
         // an earlier step's window.
         undefined,
       );
-      return result === null ? null : { tag: "reactionWindow", result };
-    },
-  };
+}
+
+/**
+ * Where the hit's order resumes in the casting of a spell a use at the hit
+ * casts on the creature hit, if the replay resumes there.
+ */
+function hitEffectSpellCastResume(
+  progress: BattleAttackHitOrderProgress | undefined,
+  hitEffectSpellUses: readonly BattleProcedureExecutionRef[],
+): BattleHitSpellCastResumePoint | null {
+  const resumeAfter = progress?.resumeAfter;
+  return resumeAfter?.kind === "spellCastUse" &&
+    hitEffectSpellUses.includes(resumeAfter.useRef)
+    ? resumeAfter
+    : null;
 }
 
 /** The pushes of the hit's order so far, before a window it opened too. */
@@ -4082,7 +4165,12 @@ function attackHitOrderResumedAfter(
         useRef,
         earlier,
       }),
-      spellCastUse: () => ({ kind: "attackDamageUses" as const, earlier }),
+      // A smite's casting resumes at the damage, and a spell cast on the
+      // creature hit resumes within its use.
+      spellCastUse: ({ useRef }) =>
+        progress.hit.hitEffectSpellUses.includes(useRef)
+          ? { kind: "withinUse" as const, useRef, earlier }
+          : { kind: "attackDamageUses" as const, earlier },
     }),
   );
 }
@@ -4347,13 +4435,12 @@ function resolveAttackHitWorkAfterDamage(input: {
   const reactionWindows: TriggeredUseReactionWindows<
     TriggeredUseReactionWindow
   > = (step) => {
-    const result = maybeOpenInterruptWindow(
-      step.state,
-      {
-        trigger: step.reactionTrigger.trigger,
-        targetId: step.reactionTrigger.targetId,
-        sourceProcedureRef: step.useRef,
-        continuation: primaryAttackAfterDamageWork({
+    const result = hitOrderStepReactionWindow({
+      step,
+      state: step.state,
+      subject: input.followUp.subject,
+      continuationAfter: (resumeAfter) =>
+        primaryAttackAfterDamageWork({
           subject: input.followUp.subject,
           firstTargetId: input.followUp.firstTargetId,
           attack: input.followUp.attack,
@@ -4366,12 +4453,10 @@ function resolveAttackHitWorkAfterDamage(input: {
           hitUsesAfterDamage: {
             ...input.hit,
             relocatedCreatureIds: [...step.earlier.relocatedCreatureIds],
-            resumeAfter: { kind: "triggeredUse", useRef: step.useRef },
+            resumeAfter,
           },
         }),
-      },
-      undefined,
-    );
+    });
     return result === null ? null : { tag: "reactionWindow", result };
   };
   for (;;) {
@@ -4654,6 +4739,7 @@ function resolveHordeBreakerDamageDealt(
       brutalStrike: null,
       attackAction: false,
       followUpAttacks: [],
+      ...NO_HIT_SPELL_CASTING,
     },
     {
       relocatedCreatureIds: new Set(damage.hitAfterDamage.relocatedCreatureIds),
@@ -4854,6 +4940,30 @@ function resumePrimaryAttackFollowUp(input: {
 }
 
 /**
+ * The fills of the uses at a hit, and the table's facts for the Reaction
+ * window on a spell's casting there, once given.
+ */
+function attackHitUseFills(fills: readonly BattleFill[]):
+  | {
+      readonly tag: "ok";
+      readonly fills: TriggeredUseFills;
+      readonly reactionFacts:
+        | readonly BattleSpellCastReactionFact[]
+        | undefined;
+    }
+  | { readonly tag: "invalid"; readonly message: string } {
+  const useFills = attackTriggeredUseFills(fills);
+  if (useFills.tag === "invalid") return useFills;
+  const reactionFacts = attackHitSpellCastReactionFactsFromFills(fills);
+  if (reactionFacts.tag === "invalid") return reactionFacts;
+  return {
+    tag: "ok",
+    fills: useFills.fills,
+    reactionFacts: reactionFacts.facts,
+  };
+}
+
+/**
  * The input of the hit's things after `work.resumeAfter`, rebuilt on the
  * battle as it now stands; nothing is left when the attacker or the creature
  * it hit has left the battle.
@@ -4873,7 +4983,7 @@ function resumedAttackHitUsesAfterDamage(
   const target = input.state.combatants.get(input.firstTargetId);
   if (attacker === undefined || target === undefined)
     return { tag: "done", state: input.state };
-  const fills = attackTriggeredUseFills(input.fills);
+  const fills = attackHitUseFills(input.fills);
   if (fills.tag === "invalid")
     return {
       tag: "result",
@@ -4915,6 +5025,10 @@ function resumedAttackHitUsesAfterDamage(
         }),
         input.subject.actorId,
       ),
+      hitEffectSpellUses: work.hitEffectSpellUses,
+      hitSpellCastReactionFacts: fills.reactionFacts,
+      spellCastResume:
+        work.resumeAfter.kind === "spellCastUse" ? work.resumeAfter : null,
     },
     { relocatedCreatureIds: new Set(work.relocatedCreatureIds) },
     work.resumeAfter,
@@ -6537,6 +6651,7 @@ function resolveHordeBreakerHitUsesAndMiss(
     // follows.
     weaponDamageDiceRollChoices: [],
     damageSpellUses: [],
+    ...NO_HIT_SPELL_CASTING,
     // A follow-up attack's procedure opens no Reaction window at a step of
     // its hit's order yet.
     order: HIT_ORDER_WITHOUT_REACTION_WINDOWS,
@@ -6565,6 +6680,7 @@ function resolveHordeBreakerHitUsesAndMiss(
         damageRiders: hitUses.damageRiders,
         hordeBreakerHitAfterDamage: attackHitAfterDamage({
           afterDamage: hitUses.afterDamage,
+          hitEffectSpellUses: hitUses.hitEffectSpellUses,
           criticalHit: rolled.critical,
           brutalStrikeChosen: false,
           targetSpatialFacts: prepared.targetFacts,

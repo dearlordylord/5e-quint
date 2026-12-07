@@ -9,17 +9,21 @@ import {
   battleProcedureExecutionRefForTest,
   readyDeclarationFillForTest,
   requireCharacterSpellProcedureRefForTest,
+  simultaneousEffectOrderFill,
+  triggeredUseDecisionFill,
+  withAttackHitEffectSpellUse,
 } from "./battle-runtime.test-support.ts";
+import { ATTACK_HIT_EFFECT_SPELL_USE_LABEL } from "./battle-reducer/attack-hit-effect-spells.ts";
+import {
+  ATTACK_HIT_SPELL_CAST_REACTION_FACTS_HOLE_ID,
+  type BattleState,
+} from "./index.ts";
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.AFTER_HIT_DAMAGE_RIDERS
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SRDINV31D ensnaring_strike
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SRDINV31E searing_smite
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-after-hit-restraint-turn-start-damage spell.invocation-after-hit-timed-damage-save
 import { describe, expect, test } from "vitest";
 import { characterSpellInvocationRefForProcedureRefForTest } from "./battle-runtime.test-support.ts";
-import type {
-  BattleInterruptProcedureChoice,
-  BattleRuntimeSession,
-} from "./index.ts";
 import {
   ensnaringStrikeHelperId,
   ensnaringStrikeUnitId,
@@ -42,7 +46,11 @@ import {
   zeroAbilityWeaponAttack,
   zeroAbilityWeaponAttackWithSyntheticMastery,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
-import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
+import {
+  counterspellSeesCasterFact,
+  counterspellTargetSpellcasting,
+  spellBattle,
+} from "./unit-profile-admission-spell-battle.test-support.ts";
 import { savingThrowOutcomeFill } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 import {
@@ -58,26 +66,7 @@ import {
   resolveBattleSubject,
   spellSlotInvocationRef,
 } from "./unit-profile-admission.test-support.ts";
-
-function afterHitChoiceMatchesSpell(
-  session: BattleRuntimeSession,
-  candidate: BattleInterruptProcedureChoice,
-  spellId: string,
-): boolean {
-  if (
-    candidate.kind !== "nestedProcedure" ||
-    candidate.subject.command !== "castAttackHitBonusActionSpell"
-  ) {
-    return false;
-  }
-  return (
-    characterSpellInvocationRefForProcedureRefForTest(
-      session,
-      candidate.subject.casterId,
-      candidate.subject.procedureRef,
-    ).spellId === spellId
-  );
-}
+import type { BattleFill } from "./unit-profile-admission.test-support.ts";
 
 describe("SRDINV31 deterministic Ensnaring Strike and Searing Smite admission", () => {
   test("ensnaring_strike gives a Large target Advantage on its saving throw", () => {
@@ -105,36 +94,14 @@ describe("SRDINV31 deterministic Ensnaring Strike and Searing Smite admission", 
       }),
       "attackRoll",
     );
-    const awaitingReaction = resolveBattleSubject({
+    const ensnaring = withAttackHitEffectSpellUse({
       state: state.state,
       subject,
       fills: [targetFill, attackRollFill(roll, { total: 15, naturalD20: 10 })],
     });
-    if (awaitingReaction.tag !== "needsHoles") {
-      throw new Error("Expected Ensnaring Strike attack-hit window.");
-    }
-    const choice = battleFrontierInterruptDecisionForState(
-      awaitingReaction.state,
-    )?.choices.find((candidate) =>
-      afterHitChoiceMatchesSpell(
-        battleRuntimeSessionForTest({
-          ...state,
-          state: awaitingReaction.state,
-        }),
-        candidate,
-        ensnaringStrikeUnitId,
-      ),
-    );
-    if (
-      choice === undefined ||
-      choice.kind !== "nestedProcedure" ||
-      choice.subject.command !== "castAttackHitBonusActionSpell"
-    ) {
-      throw new Error("Expected Ensnaring Strike after-hit choice.");
-    }
 
     expect(
-      requireHole(choice.initialHoles, "savingThrowOutcome"),
+      requireResultHole(ensnaring.result, "savingThrowOutcome"),
     ).toMatchObject({
       targetRollModes: [{ targetId: spellTargetId, rollMode: "advantage" }],
     });
@@ -164,74 +131,35 @@ describe("SRDINV31 deterministic Ensnaring Strike and Searing Smite admission", 
       "attackRoll",
     );
     const rollFill = attackRollFill(roll, { total: 15, naturalD20: 10 });
-    const awaitingReaction = resolveBattleSubject({
+    const ensnaring = withAttackHitEffectSpellUse({
       state: state.state,
       subject,
       fills: [targetFill, rollFill],
     });
-    if (awaitingReaction.tag !== "needsHoles") {
-      throw new Error("Expected Ensnaring Strike attack-hit window.");
-    }
-    const choice = battleFrontierInterruptDecisionForState(
-      awaitingReaction.state,
-    )?.choices.find((candidate) =>
-      afterHitChoiceMatchesSpell(
-        battleRuntimeSessionForTest({
-          ...state,
-          state: awaitingReaction.state,
-        }),
-        candidate,
-        ensnaringStrikeUnitId,
-      ),
-    );
-    if (
-      choice === undefined ||
-      choice.kind !== "nestedProcedure" ||
-      choice.subject.command !== "castAttackHitBonusActionSpell"
-    ) {
-      throw new Error("Expected Ensnaring Strike after-hit choice.");
-    }
-    const save = requireHole(choice.initialHoles, "savingThrowOutcome");
+    const save = requireResultHole(ensnaring.result, "savingThrowOutcome");
     expect(save).toMatchObject({ ability: "str" });
-    const afterEnsnaring = resolveBattleInterrupt({
-      state: awaitingReaction.state,
-      fill: interruptDecisionFill(
-        requireHole(
-          battleResolutionHolesForTest(awaitingReaction),
-          "interruptDecision",
-        ),
+    const ensnaredFills = [
+      ...ensnaring.fills,
+      savingThrowOutcomeFill(save, [
         {
-          kind: "resolve",
-          responderId: spellCasterId,
-          choice: {
-            kind: "castAttackHitBonusActionSpell",
-            procedureRef: choice.subject.procedureRef,
-            fills: [
-              savingThrowOutcomeFill(save, [
-                {
-                  targetId: spellTargetId,
-                  succeeded: false,
-                  withoutRoll: true as const,
-                },
-              ]),
-            ],
-          },
+          targetId: spellTargetId,
+          succeeded: false,
+          withoutRoll: true as const,
         },
-      ),
-    });
-    if (afterEnsnaring.tag !== "needsHoles") {
-      throw new Error(
-        "Expected Ensnaring Strike replay to need attack damage.",
-      );
-    }
-    const damage = requireHole(
-      battleResolutionHolesForTest(afterEnsnaring),
+      ]),
+    ];
+    const damage = requireResultHole(
+      resolveBattleSubject({
+        state: state.state,
+        subject,
+        fills: ensnaredFills,
+      }),
       "rolledDice",
     );
     const afterWeaponDamage = resolveBattleSubject({
-      state: afterEnsnaring.state,
+      state: state.state,
       subject,
-      fills: [targetFill, rollFill, damageRollFillWithGroups(damage, [[3]])],
+      fills: [...ensnaredFills, damageRollFillWithGroups(damage, [[3]])],
     });
     if (afterWeaponDamage.tag !== "resolved") {
       throw new Error("Expected Ensnaring Strike host attack to resolve.");
@@ -254,7 +182,7 @@ describe("SRDINV31 deterministic Ensnaring Strike and Searing Smite admission", 
     );
     expect(turnStartDamage).toMatchObject({
       spellTurnStartDamage: {
-        sourceProcedureRef: choice.subject.procedureRef,
+        sourceProcedureRef: ensnaring.useRef,
         targetId: spellTargetId,
         trigger: { kind: "condition", conditions: ["restrained"] },
         damage: { expr: { dice: 1, dieSize: 6 }, damageType: "piercing" },
@@ -813,59 +741,25 @@ describe("SRDINV31 deterministic Ensnaring Strike and Searing Smite admission", 
       "attackRoll",
     );
     const rollFill = attackRollFill(roll, { total: 15, naturalD20: 10 });
-    const awaitingAttackHit = resolveBattleSubject({
+    const ensnaring = withAttackHitEffectSpellUse({
       state: casterTurn.state,
       subject,
       fills: [targetFill, rollFill],
     });
-    if (awaitingAttackHit.tag !== "needsHoles") {
-      throw new Error("Expected Ensnaring Strike attack-hit window.");
-    }
-    const choice = battleFrontierInterruptDecisionForState(
-      awaitingAttackHit.state,
-    )?.choices.find((candidate) =>
-      afterHitChoiceMatchesSpell(
-        battleRuntimeSessionForTest({
-          ...initialState,
-          state: awaitingAttackHit.state,
-        }),
-        candidate,
-        ensnaringStrikeUnitId,
-      ),
-    );
-    if (
-      choice === undefined ||
-      choice.kind !== "nestedProcedure" ||
-      choice.subject.command !== "castAttackHitBonusActionSpell"
-    ) {
-      throw new Error("Expected Ensnaring Strike after-hit choice.");
-    }
-    const save = requireHole(choice.initialHoles, "savingThrowOutcome");
-    const awaitingSaveFailedReaction = resolveBattleInterrupt({
-      state: awaitingAttackHit.state,
-      fill: interruptDecisionFill(
-        requireHole(
-          battleResolutionHolesForTest(awaitingAttackHit),
-          "interruptDecision",
-        ),
-        {
-          kind: "resolve",
-          responderId: spellCasterId,
-          choice: {
-            kind: "castAttackHitBonusActionSpell",
-            procedureRef: choice.subject.procedureRef,
-            fills: [
-              savingThrowOutcomeFill(save, [
-                {
-                  targetId: spellTargetId,
-                  succeeded: false,
-                  withoutRoll: true as const,
-                },
-              ]),
-            ],
+    const save = requireResultHole(ensnaring.result, "savingThrowOutcome");
+    const awaitingSaveFailedReaction = resolveBattleSubject({
+      state: casterTurn.state,
+      subject,
+      fills: [
+        ...ensnaring.fills,
+        savingThrowOutcomeFill(save, [
+          {
+            targetId: spellTargetId,
+            succeeded: false,
+            withoutRoll: true as const,
           },
-        },
-      ),
+        ]),
+      ],
     });
     expect(awaitingSaveFailedReaction).toMatchObject({
       tag: "needsHoles",
@@ -978,59 +872,25 @@ describe("SRDINV31 deterministic Ensnaring Strike and Searing Smite admission", 
       "attackRoll",
     );
     const rollFill = attackRollFill(roll, { total: 15, naturalD20: 10 });
-    const awaitingAttackHit = resolveBattleSubject({
+    const ensnaring = withAttackHitEffectSpellUse({
       state: casterTurn.state,
       subject,
       fills: [targetFill, rollFill],
     });
-    if (awaitingAttackHit.tag !== "needsHoles") {
-      throw new Error("Expected Ensnaring Strike attack-hit window.");
-    }
-    const choice = battleFrontierInterruptDecisionForState(
-      awaitingAttackHit.state,
-    )?.choices.find((candidate) =>
-      afterHitChoiceMatchesSpell(
-        battleRuntimeSessionForTest({
-          ...initialState,
-          state: awaitingAttackHit.state,
-        }),
-        candidate,
-        ensnaringStrikeUnitId,
-      ),
-    );
-    if (
-      choice === undefined ||
-      choice.kind !== "nestedProcedure" ||
-      choice.subject.command !== "castAttackHitBonusActionSpell"
-    ) {
-      throw new Error("Expected Ensnaring Strike after-hit choice.");
-    }
-    const save = requireHole(choice.initialHoles, "savingThrowOutcome");
-    const awaitingSpellCastReaction = resolveBattleInterrupt({
-      state: awaitingAttackHit.state,
-      fill: interruptDecisionFill(
-        requireHole(
-          battleResolutionHolesForTest(awaitingAttackHit),
-          "interruptDecision",
-        ),
-        {
-          kind: "resolve",
-          responderId: spellCasterId,
-          choice: {
-            kind: "castAttackHitBonusActionSpell",
-            procedureRef: choice.subject.procedureRef,
-            fills: [
-              savingThrowOutcomeFill(save, [
-                {
-                  targetId: spellTargetId,
-                  succeeded: false,
-                  withoutRoll: true as const,
-                },
-              ]),
-            ],
+    const save = requireResultHole(ensnaring.result, "savingThrowOutcome");
+    const awaitingSpellCastReaction = resolveBattleSubject({
+      state: casterTurn.state,
+      subject,
+      fills: [
+        ...ensnaring.fills,
+        savingThrowOutcomeFill(save, [
+          {
+            targetId: spellTargetId,
+            succeeded: false,
+            withoutRoll: true as const,
           },
-        },
-      ),
+        ]),
+      ],
     });
     expect(awaitingSpellCastReaction).toMatchObject({
       tag: "needsHoles",
@@ -1191,59 +1051,25 @@ describe("SRDINV31 deterministic Ensnaring Strike and Searing Smite admission", 
       "attackRoll",
     );
     const rollFill = attackRollFill(roll, { total: 15, naturalD20: 10 });
-    const awaitingAttackHit = resolveBattleSubject({
+    const ensnaring = withAttackHitEffectSpellUse({
       state: casterTurn.state,
       subject,
       fills: [targetFill, rollFill],
     });
-    if (awaitingAttackHit.tag !== "needsHoles") {
-      throw new Error("Expected Ensnaring Strike attack-hit window.");
-    }
-    const choice = battleFrontierInterruptDecisionForState(
-      awaitingAttackHit.state,
-    )?.choices.find((candidate) =>
-      afterHitChoiceMatchesSpell(
-        battleRuntimeSessionForTest({
-          ...initialState,
-          state: awaitingAttackHit.state,
-        }),
-        candidate,
-        ensnaringStrikeUnitId,
-      ),
-    );
-    if (
-      choice === undefined ||
-      choice.kind !== "nestedProcedure" ||
-      choice.subject.command !== "castAttackHitBonusActionSpell"
-    ) {
-      throw new Error("Expected Ensnaring Strike after-hit choice.");
-    }
-    const save = requireHole(choice.initialHoles, "savingThrowOutcome");
-    const awaitingSaveFailedReaction = resolveBattleInterrupt({
-      state: awaitingAttackHit.state,
-      fill: interruptDecisionFill(
-        requireHole(
-          battleResolutionHolesForTest(awaitingAttackHit),
-          "interruptDecision",
-        ),
-        {
-          kind: "resolve",
-          responderId: spellCasterId,
-          choice: {
-            kind: "castAttackHitBonusActionSpell",
-            procedureRef: choice.subject.procedureRef,
-            fills: [
-              savingThrowOutcomeFill(save, [
-                {
-                  targetId: spellTargetId,
-                  succeeded: false,
-                  withoutRoll: true as const,
-                },
-              ]),
-            ],
+    const save = requireResultHole(ensnaring.result, "savingThrowOutcome");
+    const awaitingSaveFailedReaction = resolveBattleSubject({
+      state: casterTurn.state,
+      subject,
+      fills: [
+        ...ensnaring.fills,
+        savingThrowOutcomeFill(save, [
+          {
+            targetId: spellTargetId,
+            succeeded: false,
+            withoutRoll: true as const,
           },
-        },
-      ),
+        ]),
+      ],
     });
     if (awaitingSaveFailedReaction.tag !== "needsHoles") {
       throw new Error("Expected Ensnaring Strike save-failed reaction.");
@@ -1274,5 +1100,403 @@ describe("SRDINV31 deterministic Ensnaring Strike and Searing Smite admission", 
     expect(
       battleFrontierInterruptDecisionForState(afterSaveFailedDecline.state),
     ).toBeNull();
+  });
+});
+
+describe("Ensnaring Strike as a use in the hit's order", () => {
+  /** The caster's Shortbow hit on the target, with Ensnaring Strike prepared. */
+  function ensnaringHit(
+    input: Omit<Parameters<typeof spellBattle>[0], "attack"> = {
+      preparedSpells: [spellRecord(ensnaringStrikeUnitId)],
+    },
+  ) {
+    const state = spellBattle({
+      ...input,
+      attack: zeroAbilityWeaponAttackWithSyntheticMastery("weapon_shortbow"),
+    });
+    const subject = weaponAttackSubject(state, "Shortbow");
+    const targetFill = attackTargetFill(
+      requireResultHole(
+        resolveBattleSubject({ state: state.state, subject, fills: [] }),
+        "targetChoice",
+      ),
+      spellCasterId,
+      spellTargetId,
+    );
+    const rollFill = attackRollFill(
+      requireResultHole(
+        resolveBattleSubject({
+          state: state.state,
+          subject,
+          fills: [targetFill],
+        }),
+        "attackRoll",
+      ),
+      { total: 15, naturalD20: 10 },
+    );
+    return { state, subject, fills: [targetFill, rollFill] };
+  }
+
+  /** The target's failed Strength save against Ensnaring Strike. */
+  function failedSave(
+    result: Parameters<typeof requireResultHole>[0],
+  ): BattleFill {
+    return savingThrowOutcomeFill(
+      requireResultHole(result, "savingThrowOutcome"),
+      [{ targetId: spellTargetId, succeeded: false, withoutRoll: true }],
+    );
+  }
+
+  /** The table's facts that the target sees the caster cast. */
+  function counterspellFacts(
+    state: ReturnType<typeof spellBattle>,
+  ): BattleFill {
+    return {
+      kind: "targetSpatialFacts",
+      holeId: ATTACK_HIT_SPELL_CAST_REACTION_FACTS_HOLE_ID,
+      spatialFacts: [counterspellSeesCasterFact(state)],
+    };
+  }
+
+  /** The Counterspell window's decision, cast by the target or declined. */
+  function counterspellDecision(
+    window: Extract<
+      ReturnType<typeof resolveBattleSubject>,
+      { readonly tag: "needsHoles" }
+    >,
+    counter: boolean,
+  ) {
+    const decision = battleFrontierInterruptDecisionForState(window.state);
+    if (decision?.trigger !== "spellCast") {
+      throw new Error("Expected the window on Ensnaring Strike's casting.");
+    }
+    const choice = decision.choices.find(
+      (candidate) =>
+        candidate.kind === "nestedProcedure" &&
+        candidate.subject.command === "castTriggeredReactionSpell",
+    );
+    if (
+      choice?.kind !== "nestedProcedure" ||
+      choice.subject.command !== "castTriggeredReactionSpell"
+    ) {
+      throw new Error("Expected Counterspell in the window.");
+    }
+    const decided = resolveBattleInterrupt({
+      state: window.state,
+      fill: interruptDecisionFill(
+        decision.decisionHole,
+        counter
+          ? {
+              kind: "resolve",
+              responderId: spellTargetId,
+              choice: {
+                kind: "castTriggeredReactionSpell",
+                procedureRef: choice.subject.procedureRef,
+                fills: [
+                  savingThrowOutcomeFill(
+                    requireHole(choice.initialHoles, "savingThrowOutcome"),
+                    [
+                      {
+                        targetId: spellCasterId,
+                        succeeded: false,
+                        withoutRoll: true,
+                      },
+                    ],
+                  ),
+                ],
+              },
+            }
+          : { kind: "decline", responderId: spellTargetId },
+      ),
+    });
+    if (decided.tag === "invalid") {
+      throw new Error(`Expected the window decided: ${decided.message}`);
+    }
+    return decided;
+  }
+
+  function expectRestrained(state: BattleState, restrained: boolean): void {
+    expect(
+      withDerivedConditions(requireCombatant(state, spellTargetId)),
+    ).toMatchObject({ conditions: expect.objectContaining({ restrained }) });
+  }
+
+  function expectSlotsExpended(state: BattleState, expended: number): void {
+    const caster = requireCombatant(state, spellCasterId);
+    if (
+      caster.origin.kind !== "character" ||
+      caster.origin.spellcasting === undefined
+    ) {
+      throw new Error("Expected the spellcasting caster.");
+    }
+    expect(
+      caster.origin.spellcasting.spellSlots.map((slot) => slot.expended),
+    ).toEqual([expended]);
+  }
+
+  test("its casting asks the table's facts and opens Counterspell's window; declined, the target saves and the hit's order goes on", () => {
+    const hit = ensnaringHit({
+      preparedSpells: [spellRecord(ensnaringStrikeUnitId)],
+      targetSpellcasting: counterspellTargetSpellcasting(),
+    });
+    const ensnaring = withAttackHitEffectSpellUse({
+      state: hit.state.state,
+      subject: hit.subject,
+      fills: hit.fills,
+    });
+    // spells.md Counterspell: its trigger is seeing the caster within 60
+    // feet, a fact the table declares before the window opens.
+    expect(ensnaring.result).toMatchObject({
+      tag: "needsHoles",
+      frontier: {
+        kind: "holes",
+        holes: [
+          {
+            kind: "targetSpatialFacts",
+            holeId: ATTACK_HIT_SPELL_CAST_REACTION_FACTS_HOLE_ID,
+            spellBeingCast: { casterId: spellCasterId },
+          },
+        ],
+      },
+    });
+    const windowFills = [...ensnaring.fills, counterspellFacts(hit.state)];
+    const castWindow = resolveBattleSubject({
+      state: hit.state.state,
+      subject: hit.subject,
+      fills: windowFills,
+    });
+    expect(castWindow).toMatchObject({
+      tag: "needsHoles",
+      frontier: { kind: "interruptDecision", trigger: "spellCast" },
+      snapshot: { turn: { bonusActionQuotaAvailable: true } },
+    });
+    if (castWindow.tag !== "needsHoles") {
+      throw new Error("Expected the window on Ensnaring Strike's casting.");
+    }
+    const declined = counterspellDecision(castWindow, false);
+    const savedFills = [...windowFills, failedSave(declined)];
+    const damage = requireResultHole(
+      resolveBattleSubject({
+        state: declined.state,
+        subject: hit.subject,
+        fills: savedFills,
+      }),
+      "rolledDice",
+    );
+    const resolved = resolveBattleSubject({
+      state: declined.state,
+      subject: hit.subject,
+      fills: [...savedFills, damageRollFillWithGroups(damage, [[3]])],
+    });
+    if (resolved.tag !== "resolved") {
+      throw new Error("Expected the attack to resolve after the save.");
+    }
+    expectRestrained(resolved.state, true);
+    expectSlotsExpended(resolved.state, 1);
+  });
+
+  test("countered, it wastes its Bonus Action, keeps its Spell Slot, and the target makes no save", () => {
+    const hit = ensnaringHit({
+      preparedSpells: [spellRecord(ensnaringStrikeUnitId)],
+      targetSpellcasting: counterspellTargetSpellcasting(),
+    });
+    const ensnaring = withAttackHitEffectSpellUse({
+      state: hit.state.state,
+      subject: hit.subject,
+      fills: hit.fills,
+    });
+    const windowFills = [...ensnaring.fills, counterspellFacts(hit.state)];
+    const castWindow = resolveBattleSubject({
+      state: hit.state.state,
+      subject: hit.subject,
+      fills: windowFills,
+    });
+    if (castWindow.tag !== "needsHoles") {
+      throw new Error("Expected the window on Ensnaring Strike's casting.");
+    }
+    // spells.md Counterspell: "the spell dissipates with no effect, and the
+    // action, Bonus Action, or Reaction used to cast it is wasted. If that
+    // spell was cast with a spell slot, the slot isn't expended."
+    const countered = counterspellDecision(castWindow, true);
+    expect(countered).toMatchObject({
+      tag: "needsHoles",
+      frontier: { kind: "holes", holes: [{ kind: "rolledDice" }] },
+      snapshot: { turn: { bonusActionQuotaAvailable: false } },
+    });
+    const damage = requireResultHole(countered, "rolledDice");
+    const resolved = resolveBattleSubject({
+      state: countered.state,
+      subject: hit.subject,
+      fills: [...windowFills, damageRollFillWithGroups(damage, [[3]])],
+    });
+    if (resolved.tag !== "resolved") {
+      throw new Error("Expected the attack to resolve without the spell.");
+    }
+    expectRestrained(resolved.state, false);
+    expectSlotsExpended(resolved.state, 0);
+    expect(
+      requireCombatant(resolved.state, spellCasterId).concentration,
+    ).toBeNull();
+  });
+
+  /**
+   * The hit's order with the attack's damage first, its damage dealt: the
+   * fills up to Ensnaring Strike's decision, and the result asking it.
+   */
+  function ensnaringAfterTheDamage(hit: ReturnType<typeof ensnaringHit>) {
+    const order = requireResultHole(
+      resolveBattleSubject({
+        state: hit.state.state,
+        subject: hit.subject,
+        fills: hit.fills,
+      }),
+      "simultaneousEffectOrder",
+    );
+    const ordered = [
+      ...hit.fills,
+      simultaneousEffectOrderFill(order, [
+        "The attack's damage",
+        ATTACK_HIT_EFFECT_SPELL_USE_LABEL,
+      ]),
+    ];
+    const damage = requireResultHole(
+      resolveBattleSubject({
+        state: hit.state.state,
+        subject: hit.subject,
+        fills: ordered,
+      }),
+      "rolledDice",
+    );
+    const damaged = [...ordered, damageRollFillWithGroups(damage, [[3]])];
+    const decision = requireResultHole(
+      resolveBattleSubject({
+        state: hit.state.state,
+        subject: hit.subject,
+        fills: damaged,
+      }),
+      "triggeredUseDecision",
+    );
+    return [...damaged, triggeredUseDecisionFill(decision, "use")];
+  }
+
+  test("ordered after the attack's damage, it is cast once the damage is dealt", () => {
+    const hit = ensnaringHit();
+    const fills = ensnaringAfterTheDamage(hit);
+    const afterSave = resolveBattleSubject({
+      state: hit.state.state,
+      subject: hit.subject,
+      fills: [
+        ...fills,
+        failedSave(
+          resolveBattleSubject({
+            state: hit.state.state,
+            subject: hit.subject,
+            fills,
+          }),
+        ),
+      ],
+    });
+    if (afterSave.tag !== "resolved") {
+      throw new Error("Expected the hit's order to end after the save.");
+    }
+    expectRestrained(afterSave.state, true);
+    expect(requireCombatant(afterSave.state, spellTargetId).hp).toBe(Hp(9));
+  });
+
+  test.each([
+    { counter: false, restrained: true, expended: 1 },
+    { counter: true, restrained: false, expended: 0 },
+  ])(
+    "ordered after the damage, its casting's window resumes the work after the damage (countered: $counter)",
+    ({ counter, restrained, expended }) => {
+      const hit = ensnaringHit({
+        preparedSpells: [spellRecord(ensnaringStrikeUnitId)],
+        targetSpellcasting: counterspellTargetSpellcasting(),
+      });
+      const fills = [
+        ...ensnaringAfterTheDamage(hit),
+        counterspellFacts(hit.state),
+      ];
+      const castWindow = resolveBattleSubject({
+        state: hit.state.state,
+        subject: hit.subject,
+        fills,
+      });
+      if (castWindow.tag !== "needsHoles") {
+        throw new Error("Expected the window on Ensnaring Strike's casting.");
+      }
+      const decided = counterspellDecision(castWindow, counter);
+      const resolved = counter
+        ? decided
+        : resolveBattleSubject({
+            state: decided.state,
+            subject: hit.subject,
+            fills: [...fills, failedSave(decided)],
+          });
+      if (resolved.tag !== "resolved") {
+        throw new Error("Expected the hit's order to end.");
+      }
+      expectRestrained(resolved.state, restrained);
+      expectSlotsExpended(resolved.state, expended);
+    },
+  );
+
+  test("a hit takes only one spell cast with the attacker's one Bonus Action", () => {
+    const state = spellBattle({
+      preparedSpells: [
+        spellRecord(ensnaringStrikeUnitId),
+        spellRecord(searingSmiteUnitId),
+      ],
+      spellSlots: [{ spellLevel: 1, count: 2 }],
+      attack: zeroAbilityWeaponAttack("weapon_longsword"),
+    });
+    const subject = weaponAttackSubject(state, "Longsword");
+    const targetFill = attackTargetFill(
+      requireResultHole(
+        resolveBattleSubject({ state: state.state, subject, fills: [] }),
+        "targetChoice",
+      ),
+      spellCasterId,
+      spellTargetId,
+    );
+    const rollFill = attackRollFill(
+      requireResultHole(
+        resolveBattleSubject({
+          state: state.state,
+          subject,
+          fills: [targetFill],
+        }),
+        "attackRoll",
+      ),
+      { total: 15, naturalD20: 10 },
+    );
+    const ensnaring = withAttackHitEffectSpellUse({
+      state: state.state,
+      subject,
+      fills: [targetFill, rollFill],
+    });
+    const ensnared = [...ensnaring.fills, failedSave(ensnaring.result)];
+    const atDamage = resolveBattleSubject({
+      state: state.state,
+      subject,
+      fills: ensnared,
+    });
+    // The smite was offered with the hit, before Ensnaring Strike spent the
+    // turn's one Bonus Action that its casting also needs.
+    const [smite] = attackDamageSpellUseHoles(atDamage);
+    if (smite === undefined) {
+      throw new Error("Expected Searing Smite offered with the damage.");
+    }
+    expect(
+      resolveBattleSubject({
+        state: state.state,
+        subject,
+        fills: [...ensnared, triggeredUseDecisionFill(smite, "use")],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message:
+        "A hit can take only one spell cast with the attacker's one Bonus Action.",
+    });
   });
 });

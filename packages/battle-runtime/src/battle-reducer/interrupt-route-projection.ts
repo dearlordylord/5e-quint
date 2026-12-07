@@ -7,7 +7,6 @@ import type {
   BattleResolutionResult,
   BattleState,
 } from "../battle-state-execution.ts";
-import { afterHitSpellRouteForInterrupt } from "./after-hit-spell-routes.ts";
 import { reactionSpellRouteForInterrupt } from "./reaction-spell-routes.ts";
 import {
   battleReducerRouteHolesForResolution,
@@ -38,15 +37,6 @@ export function battleReducerRouteForInterrupt(
   });
   if (reactionSpellRoute !== undefined) {
     return reactionSpellRoute;
-  }
-  const afterHitSpellRoute = afterHitSpellRouteForInterrupt({
-    before,
-    fill,
-    holes,
-    result,
-  });
-  if (afterHitSpellRoute !== undefined) {
-    return afterHitSpellRoute;
   }
   const eventForOwner = (
     owner: BattleReducerRouteOwnerGroup,

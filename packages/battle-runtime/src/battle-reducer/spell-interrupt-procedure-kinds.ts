@@ -45,19 +45,6 @@ export function isTriggeredReactionSpellInvocation<
   );
 }
 
-export function isAttackHitBonusActionSpellInvocation<
-  TInvocation extends { readonly procedure: string },
->(
-  invocation: TInvocation,
-): invocation is Extract<
-  TInvocation,
-  { readonly procedure: AttackHitBonusActionSpellProcedure }
-> {
-  return ATTACK_HIT_BONUS_ACTION_SPELL_PROCEDURES.some(
-    (procedure) => procedure === invocation.procedure,
-  );
-}
-
 /**
  * The spells cast as a weapon attack hits whose damage joins the attack's (a
  * smite): uses that join the hit's damage, not Reactions.

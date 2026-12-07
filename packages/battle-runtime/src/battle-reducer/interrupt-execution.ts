@@ -1,4 +1,3 @@
-import { attackOutcomeTriggerFires } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import {
   settleDeferredMarkedSecondaryDamage,
   type BattleDeferredMarkedSecondaryDamage,
@@ -14,7 +13,6 @@ import {
 import { isReadiedWeaponChangeActionSubject } from "../battle-subjects.ts";
 import {
   checkpointWithAcceptedSubjectReplayEvidence,
-  interruptedProcedureSubject,
   stateForSubjectContinuation,
 } from "./subject-continuation-phase.ts";
 import type { BoundSupportedAttackActionOption } from "../battle-action-options.ts";
@@ -51,18 +49,7 @@ import { reactionRollOrDamageReductionChoices } from "./reaction-modifiers.ts";
 import { triggeredReactionSpellChoices } from "./reaction-triggered-spells.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { battleStateAfterTargetActionEarlyEndForActor } from "./targeting-save-interdiction.ts";
-import { attackHitBonusActionSpellCaster } from "./attack-hit-bonus-action-spell-caster.ts";
-import { afterHitSaveGatedConditionSavingThrowOutcomeHole } from "./after-hit-save-gated-condition-hole.ts";
-import {
-  isAttackHitBonusActionSpellInvocation,
-  isAttackHitDamageSpellInvocation,
-} from "./spell-interrupt-procedure-kinds.ts";
-import { executableSpellProceduresForActor } from "./executable-spell-procedures.ts";
-import {
-  claimPendingSpellSlotUseThisTurn,
-  spellActTurnResourceAvailable,
-  spellHasAvailableSpend,
-} from "./spell-turn-resources.ts";
+import { claimPendingSpellSlotUseThisTurn } from "./spell-turn-resources.ts";
 import {
   readiedMovementInitialHoles,
   readiedSpellInitialHoles,
@@ -1008,8 +995,6 @@ export function interruptChoices(
     ...readiedActionReactionChoices(state, frame),
     ...readiedAttackReactionChoices(state, frame),
   ];
-  const attackHitBonusActionSpellChoices =
-    attackHitBonusActionSpellReactionChoices(state, frame);
   const triggeredSpellChoices = triggeredReactionSpellChoices(state, frame);
   const modifierChoices = reactionRollOrDamageReductionChoices(state, frame);
   const retaliationChoices = retaliationReactionAttackChoices(state, frame);
@@ -1026,74 +1011,10 @@ export function interruptChoices(
       ]
     : [
         ...readiedChoices,
-        ...attackHitBonusActionSpellChoices,
         ...triggeredSpellChoices,
         ...retaliationChoices,
         ...modifierChoices,
       ];
-}
-
-export function attackHitBonusActionSpellReactionChoices(
-  state: BattleState,
-  frame: BattleInterruptCheckpointInput,
-): readonly BattleInterruptProcedureChoice[] {
-  if (frame.trigger !== "attackHit") return [];
-  const actor = attackHitBonusActionSpellCaster({
-    state,
-    attackerId: frame.attackerId,
-    attackMadeWithBonusAction:
-      interruptedProcedureSubject(frame.continuation).tag === "bonusAction",
-  });
-  const target = state.combatants.get(frame.targetId);
-  if (actor === null || target === undefined) return [];
-  return executableSpellProceduresForActor(state, actor).flatMap(
-    (invocation): readonly BattleInterruptProcedureChoice[] => {
-      // A smite whose damage joins the attack's is a use at the hit's
-      // damage (attack-hit-damage-spells.ts), not a choice in this window.
-      if (
-        !isAttackHitBonusActionSpellInvocation(invocation) ||
-        isAttackHitDamageSpellInvocation(invocation) ||
-        !attackOutcomeTriggerFires(
-          invocation.trigger,
-          "attackHit",
-          frame.attackOutcomeFacts,
-        ) ||
-        !spellHasAvailableSpend(actor, invocation) ||
-        !spellActTurnResourceAvailable(
-          state.currentTurnResources,
-          frame.attackerId,
-          invocation,
-        )
-      ) {
-        return [];
-      }
-      const procedureRef = invocation.sourceProcedureRef;
-      const initialHoles =
-        invocation.procedure === "afterHitSaveGatedCondition"
-          ? [
-              afterHitSaveGatedConditionSavingThrowOutcomeHole(
-                state,
-                frame.attackerId,
-                target,
-                invocation,
-              ),
-            ]
-          : [];
-      return [
-        {
-          kind: "nestedProcedure" as const,
-          initialHoles,
-          subject: {
-            tag: "runtimeCommand" as const,
-            actorId: currentActorId(state),
-            command: "castAttackHitBonusActionSpell" as const,
-            casterId: frame.attackerId,
-            procedureRef,
-          },
-        },
-      ];
-    },
-  );
 }
 
 export function opportunityAttackReactionChoices(

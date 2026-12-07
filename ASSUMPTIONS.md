@@ -915,8 +915,11 @@ order: so a hit whose only use is one of these asks for no order. Each such
 use is decided when the damage's turn comes, after the uses ordered before the
 damage have run, and the ones taken shape the damage roll. A spell cast as the
 attack hits whose damage joins the attack's (Divine Smite, Searing Smite,
-Shining Smite) is such a use too: it is cast when the damage's turn comes, and
-one such spell at most is cast at a hit. Cleave's and Horde
+Shining Smite) is such a use too: it is cast when the damage's turn comes. A
+spell cast as the attack hits that acts on the creature hit without adding
+damage (Ensnaring Strike) is a thing in the order like the hit's other
+effects, cast when its turn comes. One spell of either kind at most is cast at
+a hit. Cleave's and Horde
 Breaker's extra attack is one of the things too: it always comes after the
 damage, with the uses ordered there, and a hit offering both asks for their
 order. An extra attack whose owner is dead by its turn is skipped; the
@@ -945,8 +948,13 @@ comes. Divine Smite is cast with a "Bonus Action, which you take immediately
 after hitting a target" and "The target takes an extra 2d8 Radiant damage from
 the attack" (`.references/srd-5.2.1/spells.md`, "Divine Smite"; Searing Smite
 and Shining Smite alike): its damage is the attack's, so the model casts it
-with the damage like the other uses that join it. The turn has one Bonus
-Action, so a second such spell can't be cast at the same hit. Cleave ("If you hit a creature
+with the damage like the other uses that join it. Ensnaring Strike is cast with
+a "Bonus Action, which you take immediately after hitting a creature with a
+weapon", and "As you hit the target, grasping vines appear on it, and it makes
+a Strength saving throw" (`.references/srd-5.2.1/spells.md`, "Ensnaring
+Strike"): it adds no damage and acts on the creature hit, so the model orders
+it with the hit's effects. The turn has one Bonus Action, so a second spell
+cast with it can't be cast at the same hit. Cleave ("If you hit a creature
 with a melee attack roll using this weapon, you can make a melee attack roll
 with the weapon against a second creature", `.references/srd-5.2.1/equipment.md`,
 "Cleave") and Horde Breaker ("when you make an attack with a weapon, you can
@@ -991,12 +999,15 @@ after the damage and before Slow. A use is another: a creature failing the
 saving throw of Stunning Strike, Topple, Open Hand Technique or Punch and
 Grab's grapple is the trigger of a Reaction readied for a failed save, which
 comes before the next thing in the order, the damage too when the use was
-ordered before it. Casting a spell whose damage joins the attack's (A88) is
-the trigger of Counterspell and of a spell readied for a casting, offered when
-the damage's turn comes, before the spell takes effect (Counterspell) or once
-it is cast (the readied spell). A countered spell adds no damage, its Bonus
-Action is wasted and its Spell Slot isn't expended, and the attack's damage is
-dealt without it. The rest of the order is then decided, each use when its
+ordered before it. Casting a spell at the hit (A88) is the trigger of Counterspell
+and of a spell readied for a casting, offered when the spell's turn comes (for
+a spell whose damage joins the attack's, the damage's turn), before the spell
+takes effect (Counterspell) or once it is cast (the readied spell). A countered
+spell has no effect, its Bonus Action is wasted and its Spell Slot isn't
+expended: a smite adds no damage, and the attack's damage is dealt without it;
+Ensnaring Strike's target makes no save. Ensnaring Strike's target fails its
+save while the spell is being cast, so a Reaction readied for a failed save
+comes after the casting is done and its own readied-spell window has closed. The rest of the order is then decided, each use when its
 turn comes, on the battle as the Reaction left it: a use whose owner or target
 is dead by then is skipped (A88). The attack roll, its hit and Critical Hit,
 and what the hit offers its damage stay as they were when the roll was made,

@@ -137,15 +137,6 @@ describe("Interrupt-decision call projection input contracts", () => {
       {
         subject: {
           ...common,
-          command: "castAttackHitBonusActionSpell",
-          casterId: fighterId,
-          procedureRef,
-        },
-        tool: "cast_spell",
-      },
-      {
-        subject: {
-          ...common,
           command: "opportunityAttack",
           reactorId: fighterId,
           targetId: goblinId,

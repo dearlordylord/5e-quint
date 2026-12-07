@@ -17,7 +17,7 @@
     },
     "packages/battle-runtime/src/battle-act-composition.ts": {
       "module/binding:directSpellProcedurePresentationText": 13,
-      "module/binding:intrinsicActPresentation": 17,
+      "module/binding:intrinsicActPresentation": 16,
       "module/binding:intrinsicActPresentationText": 10,
       "module/binding:intrinsicSubjectPresentation": 14,
       "module/binding:procedurePresentationJoin": 21
@@ -32,7 +32,6 @@
       "module/binding:resolveReplaceSelfTransformationModeCommand": 12
     },
     "packages/battle-runtime/src/battle-reducer/after-hit-spell-routes.ts": {
-      "module/binding:afterHitSpellRouteForInterrupt": 19,
       "module/binding:afterHitSpellTurnBoundaryRouteForResolution": 11
     },
     "packages/battle-runtime/src/battle-reducer/api-lifecycle.ts": {
@@ -49,9 +48,6 @@
     "packages/battle-runtime/src/battle-reducer/attack-damage-redirect.ts": {
       "module/binding:attackDamageReductionZeroDamageRedirectSelection": 11,
       "module/binding:resolveAttackDamageReductionZeroDamageRedirectAfterReduction": 18
-    },
-    "packages/battle-runtime/src/battle-reducer/attack-hit-bonus-action-spell-procedures.ts": {
-      "module/binding:resolveCastAttackHitBonusActionSpellCommand": 24
     },
     "packages/battle-runtime/src/battle-reducer/attack-main.ts": {
       "module/binding:brutalStrikeSelection": 10,
@@ -140,7 +136,7 @@
       "module/binding:damageRelationshipQuestions": 13
     },
     "packages/battle-runtime/src/battle-reducer/dispatcher.ts": {
-      "module/binding:resolveBattleSubjectAfterD20TestRerolls/call:iife:argument--1": 66
+      "module/binding:resolveBattleSubjectAfterD20TestRerolls/call:iife:argument--1": 65
     },
     "packages/battle-runtime/src/battle-reducer/effect-lifecycle-routes.ts": {
       "module/binding:rollModifierRouteForResolution": 16,
@@ -183,7 +179,7 @@
       "module/binding:interruptStackResumeDiscoveryRouteForResolution": 9
     },
     "packages/battle-runtime/src/battle-reducer/magic-suppression-action-interdiction.ts": {
-      "module/binding:magicSuppressionSubjectInterdiction": 13
+      "module/binding:magicSuppressionSubjectInterdiction": 11
     },
     "packages/battle-runtime/src/battle-reducer/marked-damage-routes.ts": {
       "module/binding:markedDamageRiderRouteForResolution": 12

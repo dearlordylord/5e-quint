@@ -15,6 +15,8 @@ import type {
   BattleShovePushOutcome,
   BattleSimultaneousEffectOrderOption,
   BattleHitOrderResumePoint,
+  BattleHitSpellCastStep,
+  BattleInterruptedProcedure,
   BattleSimultaneousEffectRef,
   BattleState,
   BattleTargetChoiceHole,
@@ -28,6 +30,7 @@ import type {
   TriggeredUseFollowUpFill,
   TriggeredUseFollowUpFillKind,
 } from "../battle-state-execution.ts";
+import type { BattleSubject } from "../battle-subjects.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import {
   TRIGGERED_USE_FOLLOW_UP_FILL_KINDS,
@@ -65,10 +68,14 @@ import {
  *
  * A step of a use can trigger a Reaction ("Playing the Game", Reactions: "A
  * Reaction is an instant response to a trigger of some kind"): the creature it
- * acts on fails the use's saving throw. The run then hands the step to the
- * attack procedure, which opens that Reaction's window on the battle as the
- * step left it (ASSUMPTIONS.md A90). With no one to react the run goes on;
- * otherwise the window's continuation resumes the order after the step.
+ * acts on fails the use's saving throw, or the use casts a spell. The run then
+ * hands the step to the attack procedure, which opens that Reaction's window
+ * on the battle as the step left it (ASSUMPTIONS.md A90). With no one to react
+ * the run goes on; otherwise the window's continuation resumes the order after
+ * the step. A spell's casting is a step within its use: the window on the
+ * casting (Counterspell's) opens before the spell takes effect, and a window
+ * for what the casting triggers once it is done (a Readied spell's) after it,
+ * and the replay resumes the use itself at the step the window closed at.
  */
 
 const TRIGGERED_USE_HOLE_ID_PREFIX = "battle:triggered-use:";
@@ -285,16 +292,40 @@ export type TriggeredUseQuestion =
 
 /**
  * The Reaction trigger a use's step sets off: the creature the use acts on
- * failed the use's saving throw.
+ * failed the use's saving throw, or the use's casting of a spell reached a
+ * step a Reaction answers.
  */
-export type TriggeredUseReactionTrigger = {
-  readonly trigger: "saveFailed";
-  readonly targetId: CombatantId;
+export type TriggeredUseReactionTrigger =
+  | {
+      readonly trigger: "saveFailed";
+      readonly targetId: CombatantId;
+    }
+  | TriggeredUseSpellCastStep;
+
+/**
+ * A step of a use's casting of a spell that a Reaction answers: the casting
+ * itself, before the spell takes effect (Counterspell's), or the casting done
+ * (a spell Readied for a casting). The use stops there while the window is
+ * open, and `next` is the rest of it: run at once when no creature can react,
+ * or on the replay once the window closes, which resumes the use at
+ * `windowClosesAt`.
+ */
+export type TriggeredUseSpellCastStep = {
+  readonly trigger: "spellCastStep";
+  readonly windowClosesAt: BattleHitSpellCastStep;
+  /** The step's window on `state`, or null when no creature can react to it. */
+  readonly openWindow: (input: {
+    readonly state: BattleState;
+    readonly subject: BattleSubject;
+    readonly continuation: BattleInterruptedProcedure;
+  }) => Extract<BattleResolutionResult, { readonly tag: "needsHoles" }> | null;
+  readonly next: (state: BattleState) => TriggeredUseBodyResult;
 };
 
 /**
  * What a use's body comes back with: it ran in full (and its last step may
- * have set off a Reaction trigger), or it stops with a question.
+ * have set off a Reaction trigger), it reached a step of a spell's casting
+ * that a Reaction answers, or it stops with a question.
  */
 export type TriggeredUseBodyResult =
   | ({ readonly tag: "ok" } & TriggeredUsesDone)
@@ -698,38 +729,55 @@ export type TriggeredUsesBeforeAttackDamage = TriggeredUsesWithDamageUses & {
 };
 
 /**
- * {@link resolveTriggeredUsesBeforeAttackDamage} from where the hit's order
- * stopped: right after `resumeAfter`, a use ordered before the damage whose
- * step opened a Reaction window, once that window has closed (ASSUMPTIONS.md
- * A90). The order comes from the hit's fills, and its things are built on the
- * battle as it now stands: a use no longer offered there, or whose owner or a
- * creature it acts on is dead by now, is left out (A88). The uses still
- * ordered before the damage then run after the ones `earlier`, and the rest
- * goes on as at the hit. An order that does not list `resumeAfter` before the
- * damage is invalid.
+ * Where a hit's order resumes at a use ordered before its damage, once a
+ * Reaction window a step of the use opened has closed: right after the use, or
+ * within it, at a step of the casting of the spell it casts (which the use's
+ * entry takes from the replay).
  */
-export function resolveTriggeredUsesBeforeAttackDamageAfterUse<
+export type TriggeredUseResume =
+  | {
+      readonly kind: "afterUse";
+      readonly useRef: BattleProcedureExecutionRef;
+    }
+  | {
+      readonly kind: "withinUse";
+      readonly useRef: BattleProcedureExecutionRef;
+    };
+
+/**
+ * {@link resolveTriggeredUsesBeforeAttackDamage} from where the hit's order
+ * stopped: at `resume`, a use ordered before the damage whose step opened a
+ * Reaction window, once that window has closed (ASSUMPTIONS.md A90). The order
+ * comes from the hit's fills, and its things are built on the battle as it now
+ * stands: a use no longer offered there, or whose owner or a creature it acts
+ * on is dead by now, is left out (A88). The uses still ordered before the
+ * damage (the resumed use first, when the order resumes within it) then run
+ * after the ones `earlier`, and the rest goes on as at the hit. An order that
+ * does not list the use before the damage is invalid.
+ */
+export function resolveTriggeredUsesBeforeAttackDamageAtUse<
   Window extends TriggeredUseReactionWindow,
 >(
   input: AttackHitUsesAtPointInput & {
     readonly reactionWindows: TriggeredUseReactionWindows<Window>;
   },
   earlier: EarlierTriggeredUses,
-  resumeAfter: BattleProcedureExecutionRef,
+  resume: TriggeredUseResume,
 ): TriggeredUsesBeforeAttackDamage | TriggeredUseQuestion | Window {
   const order = input.fills.orders.find(
     (fill) => fill.holeId === simultaneousEffectOrderHoleId(input.point),
   );
   const effects = order?.value.effects ?? [];
   const index = effects.findIndex(
-    (effect) => effect.kind === "triggeredUse" && effect.useRef === resumeAfter,
+    (effect) =>
+      effect.kind === "triggeredUse" && effect.useRef === resume.useRef,
   );
-  const rest = effects.slice(index + 1);
+  const rest = effects.slice(resume.kind === "withinUse" ? index : index + 1);
   if (index === -1 || !rest.some((effect) => effect.kind === "attackDamage")) {
     return {
       tag: "invalid",
       message:
-        "A simultaneous effect order must list the use the hit's order resumes after before the attack's damage.",
+        "A simultaneous effect order must list the use the hit's order resumes at before the attack's damage.",
     };
   }
   const ordered = usesAroundAttackDamage(input.entries, rest);
@@ -857,12 +905,14 @@ export function triggeredUsesAfterAttackDamageFromOrder(
         "A simultaneous effect order does not list the thing the hit's work resumes after.",
     };
   }
+  // A spell's casting resumes within its use, so the use comes again.
+  const start = resumeAfter.kind === "spellCastUse" ? index : index + 1;
   return {
     tag: "ok",
     afterDamage: {
       point: input.point,
       entries: order.value.effects
-        .slice(index + 1)
+        .slice(start)
         .flatMap((effect) => entriesOfEffect(input.entries, effect)),
       earlier,
       damageUses: input.damageUses,
@@ -883,8 +933,9 @@ function thingsAfterWithoutOrder(
       attackDamage: () => followUpAttackEntries(entries),
       // A use and the damage ask for an order, so a hit that asked none had
       // no use to resume after.
-      /* v8 ignore next -- @preserve -- Unreachable: a use's step needs an order at the hit. */
+      /* v8 ignore next 2 -- @preserve -- Unreachable: a use's step needs an order at the hit. */
       triggeredUse: () => [],
+      spellCastUse: () => [],
       followUpAttack: () => [],
     }),
   );
@@ -900,6 +951,10 @@ function resumePointEffect(
         kind: "attackDamage",
       }),
       triggeredUse: ({ useRef }): BattleSimultaneousEffectRef => ({
+        kind: "triggeredUse",
+        useRef,
+      }),
+      spellCastUse: ({ useRef }): BattleSimultaneousEffectRef => ({
         kind: "triggeredUse",
         useRef,
       }),
@@ -1312,23 +1367,50 @@ function runChosenUseBody<Window extends TriggeredUseReactionWindow>(
   before: EarlierTriggeredUses,
   reactionWindows: TriggeredUseReactionWindows<Window>,
 ): TriggeredUsesRunResult<Window> {
-  const result = body.run(done.state);
+  return runUseBodyFrom(
+    body.run(done.state),
+    useRef,
+    done,
+    before,
+    reactionWindows,
+  );
+}
+
+/**
+ * The rest of a use's body from what its last step came back with: a step of
+ * a spell's casting that opens no window goes on with the rest of the use.
+ */
+function runUseBodyFrom<Window extends TriggeredUseReactionWindow>(
+  result: TriggeredUseBodyResult,
+  useRef: BattleProcedureExecutionRef,
+  done: TriggeredUsesDone,
+  before: EarlierTriggeredUses,
+  reactionWindows: TriggeredUseReactionWindows<Window>,
+): TriggeredUsesRunResult<Window> {
   if (result.tag === "needsHoles" || result.tag === "invalid") return result;
   const ran: TriggeredUsesDone = {
     state: result.state,
     shovePushes: [...done.shovePushes, ...result.shovePushes],
     movedCreatureIds: [...done.movedCreatureIds, ...result.movedCreatureIds],
   };
-  const window =
-    result.tag === "reactionTriggered"
-      ? reactionWindows({
-          ...ran,
-          useRef,
-          reactionTrigger: result.reactionTrigger,
-          earlier: earlierWith(before, ran),
-        })
-      : null;
-  return window ?? { tag: "ok", ...ran };
+  if (result.tag === "ok") return { tag: "ok", ...ran };
+  const window = reactionWindows({
+    ...ran,
+    useRef,
+    reactionTrigger: result.reactionTrigger,
+    earlier: earlierWith(before, ran),
+  });
+  if (window !== null) return window;
+  const trigger = result.reactionTrigger;
+  return trigger.trigger === "spellCastStep"
+    ? runUseBodyFrom(
+        trigger.next(ran.state),
+        useRef,
+        ran,
+        before,
+        reactionWindows,
+      )
+    : { tag: "ok", ...ran };
 }
 
 function relocatedCreatureIds(

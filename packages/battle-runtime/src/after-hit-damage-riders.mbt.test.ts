@@ -42,7 +42,6 @@ import {
   attackRollFill,
   attackTargetFill,
   damageRollFillWithGroups,
-  interruptDecisionFill,
   characterCreature,
   requireCombatant,
   requireHole,
@@ -69,8 +68,8 @@ import {
   battleFrontierInterruptDecisionForState,
   resolveBattleSubject,
   triggeredUseDecisionFill,
+  withAttackHitEffectSpellUse,
   paladinsSmiteResource,
-  characterSpellInvocationForProcedureRefForTest,
   characterSpellInvocationRefForProcedureRefForTest,
   startBattleSessionRight,
   type MembersOf,
@@ -80,13 +79,11 @@ import {
   battleId,
   discoverBattleActs,
   endTurn,
-  resolveBattleInterrupt,
   type BattleFill,
   type BattleHole,
   type BattleReducerRouteEvent,
   type BattleResolutionResult,
   type BattleRuntimeSession,
-  type BattleSelectedSpellInvocation,
   type BattleState,
   type BattleSubject,
 } from "./index.ts";
@@ -116,7 +113,7 @@ type AfterHitPhase =
 const AFTER_HIT_HOLES = [
   "TargetChoice",
   "AttackRoll",
-  "InterruptDecision",
+  "HitOrder",
   "DamageUseDecision",
   "SaveOutcome",
   "AttackDamageRoll",
@@ -142,20 +139,6 @@ type AfterHitSpellsState = {
   readonly lastResult: "init" | "needsHoles" | "resolved" | "invalid";
 };
 
-type InterruptChoiceFill = Extract<
-  Extract<
-    Extract<BattleFill, { readonly kind: "interruptDecision" }>["value"],
-    { readonly kind: "resolve" }
-  >["choice"],
-  { readonly kind: "castAttackHitBonusActionSpell" }
->;
-
-type PendingAfterHitChoice = {
-  readonly procedureRef: InterruptChoiceFill["procedureRef"];
-  readonly invocation: BattleSelectedSpellInvocation;
-  readonly initialHoles: readonly BattleHole[];
-};
-
 type PendingInvocation =
   | { readonly tag: "none" }
   | {
@@ -171,17 +154,15 @@ type PendingInvocation =
       >;
     }
   | {
-      readonly tag: "afterHitChoice";
+      readonly tag: "hitOrder";
+      /** The battle the attack began on, which its fills are resolved on. */
+      readonly attackState: BattleState;
       readonly subject: Extract<BattleSubject, { readonly tag: "action" }>;
       readonly targetFill: Extract<
         BattleFill,
         { readonly kind: "targetChoice" }
       >;
       readonly attackFill: Extract<BattleFill, { readonly kind: "attackRoll" }>;
-      readonly interruptHole: Extract<
-        BattleHole,
-        { readonly kind: "interruptDecision" }
-      >;
     }
   | {
       readonly tag: "damageUseDecision";
@@ -196,17 +177,16 @@ type PendingInvocation =
     }
   | {
       readonly tag: "ensnaringSave";
+      /** The battle the attack began on, which its fills are resolved on. */
+      readonly attackState: BattleState;
       readonly subject: Extract<BattleSubject, { readonly tag: "action" }>;
       readonly targetFill: Extract<
         BattleFill,
         { readonly kind: "targetChoice" }
       >;
       readonly attackFill: Extract<BattleFill, { readonly kind: "attackRoll" }>;
-      readonly interruptHole: Extract<
-        BattleHole,
-        { readonly kind: "interruptDecision" }
-      >;
-      readonly choice: PendingAfterHitChoice;
+      /** The hit's order and the decision taking Ensnaring Strike. */
+      readonly useFills: readonly BattleFill[];
     }
   | {
       readonly tag: "attackDamage";
@@ -258,7 +238,7 @@ const AFTER_HIT_TARGET_INITIAL_HP = 30;
 type AfterHitRouteSurface =
   | "fresh"
   | "interruptDecision"
-  | "saveGatedInterruptDecision"
+  | "saveGatedUseDecision"
   | "slotSpend"
   | "freeCastSpend"
   | "saveGatedSlotAndActionEconomySpend"
@@ -287,7 +267,7 @@ type NonStartReducerRouteEvent = Exclude<
 const AFTER_HIT_ROUTE_SURFACE_BY_TAG = {
   FreshRouteSurface: "fresh",
   InterruptDecisionRouteSurface: "interruptDecision",
-  SaveGatedInterruptDecisionRouteSurface: "saveGatedInterruptDecision",
+  SaveGatedUseDecisionRouteSurface: "saveGatedUseDecision",
   SlotSpendRouteSurface: "slotSpend",
   FreeCastSpendRouteSurface: "freeCastSpend",
   SaveGatedSlotAndActionEconomySpendRouteSurface:
@@ -309,7 +289,7 @@ const AFTER_HIT_ROUTE_SURFACE_BY_TAG = {
 const afterHitRouteDriverSchema = {
   init: {},
   doRouteInterruptDecision: {},
-  doRouteSaveGatedInterruptDecision: {},
+  doRouteSaveGatedUseDecision: {},
   doRouteSlotSpend: {},
   doRouteFreeCastSpend: {},
   doRouteSaveGatedSlotAndActionEconomySpend: {},
@@ -332,7 +312,7 @@ type AfterHitRouteStepAction = Exclude<AfterHitRouteAction, "init" | "step">;
 
 const AFTER_HIT_ROUTE_STEP_ACTIONS = [
   "doRouteInterruptDecision",
-  "doRouteSaveGatedInterruptDecision",
+  "doRouteSaveGatedUseDecision",
   "doRouteSlotSpend",
   "doRouteFreeCastSpend",
   "doRouteSaveGatedSlotAndActionEconomySpend",
@@ -434,18 +414,14 @@ function afterHitRouteForAction(
         "battleInterruptStack",
       ),
     ]),
-    doRouteSaveGatedInterruptDecision: routeState(
-      "saveGatedInterruptDecision",
-      [
-        afterHitStartRoute(),
-        afterHitDiscoverRoute(interruptDecision, "battleInterruptStack"),
-        afterHitResolveRoute(
-          "interruptDecision",
-          savingThrowOutcome,
-          "battleInterruptStack",
-        ),
-      ],
-    ),
+    doRouteSaveGatedUseDecision: routeState("saveGatedUseDecision", [
+      afterHitStartRoute(),
+      afterHitResolveRoute(
+        "triggeredUseDecision",
+        savingThrowOutcome,
+        "battleSpellSlotAndActionEconomy",
+      ),
+    ]),
     doRouteSlotSpend: routeState("slotSpend", [
       afterHitStartRoute(),
       afterHitDiscoverRoute(
@@ -471,10 +447,6 @@ function afterHitRouteForAction(
       "saveGatedSlotAndActionEconomySpend",
       [
         afterHitStartRoute(),
-        afterHitDiscoverRoute(
-          savingThrowOutcome,
-          "battleSpellSlotAndActionEconomy",
-        ),
         afterHitResolveRoute(
           "savingThrowOutcome",
           rolledDice,
@@ -489,7 +461,6 @@ function afterHitRouteForAction(
     ]),
     doRouteSaveGatedCondition: routeState("saveGatedCondition", [
       afterHitStartRoute(),
-      afterHitDiscoverRoute(savingThrowOutcome, "battleConditionLifecycle"),
       afterHitResolveRoute(
         "savingThrowOutcome",
         rolledDice,
@@ -498,7 +469,6 @@ function afterHitRouteForAction(
     ]),
     doRouteSaveGatedConcentration: routeState("saveGatedConcentration", [
       afterHitStartRoute(),
-      afterHitDiscoverRoute(savingThrowOutcome, "battleConcentration"),
       afterHitResolveRoute(
         "savingThrowOutcome",
         rolledDice,
@@ -577,8 +547,7 @@ function observeAfterHitPublicRouteSurface(
 ): AfterHitRouteState {
   const observers = {
     doRouteInterruptDecision: observeAfterHitInterruptDecisionRoute,
-    doRouteSaveGatedInterruptDecision:
-      observeAfterHitSaveGatedInterruptDecisionRoute,
+    doRouteSaveGatedUseDecision: observeAfterHitSaveGatedUseDecisionRoute,
     doRouteSlotSpend: observeAfterHitSlotSpendRoute,
     doRouteFreeCastSpend: observeAfterHitFreeCastSpendRoute,
     doRouteSaveGatedSlotAndActionEconomySpend:
@@ -819,7 +788,7 @@ function observeAfterHitInterruptDecisionRoute(): AfterHitRuntimeState {
   };
 }
 
-function observeAfterHitSaveGatedInterruptDecisionRoute(): AfterHitRuntimeState {
+function observeAfterHitSaveGatedUseDecisionRoute(): AfterHitRuntimeState {
   const ready = afterHitEnsnaringSaveReady();
   expectObservedHoleKinds(ready, ["savingThrowOutcome"]);
   expect(ready.pending.tag).toBe("ensnaringSave");
@@ -992,8 +961,8 @@ function createAfterHitSpellsRouteDriver() {
         state = routeState("fresh", [afterHitStartRoute()]);
       },
       doRouteInterruptDecision: () => transition("doRouteInterruptDecision"),
-      doRouteSaveGatedInterruptDecision: () =>
-        transition("doRouteSaveGatedInterruptDecision"),
+      doRouteSaveGatedUseDecision: () =>
+        transition("doRouteSaveGatedUseDecision"),
       doRouteSlotSpend: () => transition("doRouteSlotSpend"),
       doRouteFreeCastSpend: () => transition("doRouteFreeCastSpend"),
       doRouteSaveGatedSlotAndActionEconomySpend: () =>
@@ -1497,12 +1466,8 @@ function fillHitAttackRoll(state: AfterHitRuntimeState): AfterHitRuntimeState {
     }),
     "Expected the after-hit attack roll to ask about the hit's spells.",
   );
-  const holes = battleResolutionHolesForTest(afterHit);
-  const interruptHole = holes.find(
-    (
-      hole,
-    ): hole is Extract<BattleHole, { readonly kind: "interruptDecision" }> =>
-      hole.kind === "interruptDecision",
+  const orderHole = battleResolutionHolesForTest(afterHit).find(
+    (hole) => hole.kind === "simultaneousEffectOrder",
   );
   const shared = {
     ...state,
@@ -1514,16 +1479,16 @@ function fillHitAttackRoll(state: AfterHitRuntimeState): AfterHitRuntimeState {
     lastResult: "needsHoles",
     route: appendObservedRouteEvents(state.route, afterHit.routeEvents),
   } as const;
-  if (interruptHole !== undefined) {
+  if (orderHole !== undefined) {
     return {
       ...shared,
-      holes: [interruptHole],
+      holes: [orderHole],
       pending: {
-        tag: "afterHitChoice",
+        tag: "hitOrder",
+        attackState: state.battle.state,
         subject: state.pending.subject,
         targetFill: state.pending.targetFill,
         attackFill,
-        interruptHole,
       },
     };
   }
@@ -1621,27 +1586,37 @@ function requireAfterHitDamageSpellUse(
   return offer.useRef;
 }
 
+/**
+ * Ensnaring Strike taken at the hit: ordered before the attack's damage and
+ * decided "use" when its turn comes, its casting asks for the target's save.
+ */
 function chooseEnsnaringStrike(
   state: AfterHitRuntimeState,
 ): AfterHitRuntimeState {
-  if (state.pending.tag !== "afterHitChoice") {
-    throw new Error("Expected pending Ensnaring Strike choice.");
+  if (state.pending.tag !== "hitOrder") {
+    throw new Error("Expected pending order of the hit's things.");
   }
-  const choice = requireAfterHitChoice(state.battle, ensnaringStrikeUnitId);
-  const saveHole = requireHole(choice.initialHoles, "savingThrowOutcome");
+  const attackFills = [state.pending.targetFill, state.pending.attackFill];
+  const taken = withAttackHitEffectSpellUse({
+    state: state.pending.attackState,
+    subject: state.pending.subject,
+    fills: attackFills,
+  });
+  const saveHole = requireResultHole(taken.result, "savingThrowOutcome");
   return {
     ...state,
     phase: "ensnaringSaveNeeded",
     holes: [saveHole],
     pending: {
       tag: "ensnaringSave",
+      attackState: state.pending.attackState,
       subject: state.pending.subject,
       targetFill: state.pending.targetFill,
       attackFill: state.pending.attackFill,
-      interruptHole: state.pending.interruptHole,
-      choice,
+      useFills: taken.fills.slice(attackFills.length),
     },
     lastResult: "needsHoles",
+    route: appendObservedRouteEvents(state.route, taken.result.routeEvents),
   };
 }
 
@@ -1652,34 +1627,33 @@ function fillEnsnaringSave(
   if (state.pending.tag !== "ensnaringSave") {
     throw new Error("Expected pending Ensnaring Strike saving throw.");
   }
-  const saveFill = savingThrowOutcomeFill(
-    requireHole(state.holes, "savingThrowOutcome"),
-    [{ targetId: spellTargetId, succeeded, withoutRoll: true as const }],
-  );
-  const afterChoice = requireNeedsHoles(
-    resolveBattleInterrupt({
-      state: state.battle.state,
-      fill: interruptDecisionFill(state.pending.interruptHole, {
-        kind: "resolve",
-        responderId: spellCasterId,
-        choice: {
-          kind: "castAttackHitBonusActionSpell",
-          procedureRef: state.pending.choice.procedureRef,
-          fills: [saveFill],
-        },
-      }),
+  const damageUseFills = [
+    ...state.pending.useFills,
+    savingThrowOutcomeFill(requireHole(state.holes, "savingThrowOutcome"), [
+      { targetId: spellTargetId, succeeded, withoutRoll: true as const },
+    ]),
+  ];
+  const afterSave = requireNeedsHoles(
+    resolveBattleSubject({
+      state: state.pending.attackState,
+      subject: state.pending.subject,
+      fills: [
+        state.pending.targetFill,
+        state.pending.attackFill,
+        ...damageUseFills,
+      ],
     }),
     "Expected Ensnaring Strike to request host attack damage.",
   );
   const damageHole = requireHole(
-    battleResolutionHolesForTest(afterChoice),
+    battleResolutionHolesForTest(afterSave),
     "rolledDice",
   );
   return {
     ...state,
     battle: battleRuntimeSessionForTest({
       ...state.battle,
-      state: afterChoice.state,
+      state: afterSave.state,
     }),
     phase: "attackDamageNeeded",
     holes: [damageHole],
@@ -1688,12 +1662,12 @@ function fillEnsnaringSave(
       subject: state.pending.subject,
       targetFill: state.pending.targetFill,
       attackFill: state.pending.attackFill,
-      damageUseFills: [],
-      attackState: afterChoice.state,
+      damageUseFills,
+      attackState: state.pending.attackState,
       riderDice: 0,
     },
     lastResult: "needsHoles",
-    route: appendObservedRouteEvents(state.route, afterChoice.routeEvents),
+    route: appendObservedRouteEvents(state.route, afterSave.routeEvents),
   };
 }
 
@@ -2077,7 +2051,7 @@ function battleHolesToAfterHitHoles(
   const projectedHoles = holes.map((hole) => {
     if (hole.kind === "targetChoice") return "TargetChoice";
     if (hole.kind === "attackRoll") return "AttackRoll";
-    if (hole.kind === "interruptDecision") return "InterruptDecision";
+    if (hole.kind === "simultaneousEffectOrder") return "HitOrder";
     if (hole.kind === "triggeredUseDecision") return "DamageUseDecision";
     if (
       hole.kind === "savingThrowOutcome" &&
@@ -2198,50 +2172,6 @@ function compareAfterHitStates(
     throw error;
   }
   return true;
-}
-
-function requireAfterHitChoice(
-  session: BattleRuntimeSession,
-  spellId: string,
-  options: { readonly invocationTag?: string } = {},
-): PendingAfterHitChoice {
-  const choice = battleFrontierInterruptDecisionForState(
-    session.state,
-  )?.choices.find((candidate) => {
-    if (
-      candidate.kind !== "nestedProcedure" ||
-      candidate.subject.tag !== "runtimeCommand" ||
-      candidate.subject.command !== "castAttackHitBonusActionSpell"
-    )
-      return false;
-    const invocationRef = characterSpellInvocationRefForProcedureRefForTest(
-      session,
-      candidate.subject.casterId,
-      candidate.subject.procedureRef,
-    );
-    return (
-      invocationRef.spellId === spellId &&
-      (options.invocationTag === undefined ||
-        invocationRef.tag === options.invocationTag)
-    );
-  });
-  if (
-    choice === undefined ||
-    choice.kind !== "nestedProcedure" ||
-    choice.subject.tag !== "runtimeCommand" ||
-    choice.subject.command !== "castAttackHitBonusActionSpell"
-  ) {
-    throw new Error(`Expected ${spellId} after-hit spell choice.`);
-  }
-  return {
-    procedureRef: choice.subject.procedureRef,
-    invocation: characterSpellInvocationForProcedureRefForTest(
-      session,
-      choice.subject.casterId,
-      choice.subject.procedureRef,
-    ),
-    initialHoles: choice.initialHoles,
-  };
 }
 
 function requireSpellRestraintEscapeAct(

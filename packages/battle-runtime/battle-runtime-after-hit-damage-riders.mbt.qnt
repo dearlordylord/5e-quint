@@ -30,7 +30,7 @@ module battleRuntimeAfterHitSpellsMbt {
   type AfterHitHole =
     | TargetChoice
     | AttackRoll
-    | InterruptDecision
+    | HitOrder
     | DamageUseDecision
     | SaveOutcome
     | AttackDamageRoll
@@ -194,8 +194,8 @@ module battleRuntimeAfterHitSpellsMbt {
 
   // A spell cast at the hit whose damage joins the attack's (Divine, Searing
   // and Shining Smite) is decided when the damage's turn comes, as a use with
-  // the damage roll; Ensnaring Strike is still offered in the attack-hit
-  // Reaction window.
+  // the damage roll. Ensnaring Strike acts on the creature hit: it is a use
+  // of its own in the hit's order, which the attacker orders first.
   pure def isEnsnaringStrikeScenario(scenario: AfterHitScenario): bool =
     scenario == EnsnaringStrikeFailedSave or
       scenario == EnsnaringStrikeSuccessfulSave
@@ -215,7 +215,7 @@ module battleRuntimeAfterHitSpellsMbt {
       false,
       false,
       false,
-      if (isEnsnaringStrikeScenario(qState.qScenario)) Set(InterruptDecision)
+      if (isEnsnaringStrikeScenario(qState.qScenario)) Set(HitOrder)
       else Set(DamageUseDecision),
       WNeedsHoles,
     ),
@@ -263,13 +263,15 @@ module battleRuntimeAfterHitSpellsMbt {
     ),
   }
 
+  // Ensnaring Strike ordered before the attack's damage and decided "use":
+  // its casting asks for the target's save before anything is spent.
   action doChooseEnsnaringStrike = all {
     (
       qState.qScenario == EnsnaringStrikeFailedSave or
       qState.qScenario == EnsnaringStrikeSuccessfulSave
     ),
     qState.qPhase == AfterHitChoiceNeeded,
-    qState.protocol.holes == Set(InterruptDecision),
+    qState.protocol.holes == Set(HitOrder),
     recordProjection(
       qState.qScenario,
       EnsnaringSaveNeeded,

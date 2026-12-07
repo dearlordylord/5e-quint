@@ -7,8 +7,10 @@ import type {
   BattleAttackHitAfterDamage,
   BattleAttackHitUsesAfterDamage,
   BattleAttackOutcomePoint,
+  BattleHitSpellCastResumePoint,
   BattleHoleId,
   BattleResolutionResult,
+  BattleSpellCastReactionFact,
   BattleState,
   BattleTargetSpatialFact,
   TriggeredUseFills,
@@ -21,6 +23,7 @@ import {
 } from "./brutal-strike-effect.ts";
 import { openHandTechniqueHitUseEntry } from "./open-hand-technique.ts";
 import { ATTACK_DAMAGE_USE_LABEL } from "./attack-damage-use-label.ts";
+import { attackHitEffectSpellUseEntries } from "./attack-hit-effect-spells.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { punchAndGrabHitUseEntry } from "./punch-and-grab.ts";
 import { remarkableAthleteHitUseEntry } from "./remarkable-athlete-critical-movement.ts";
@@ -33,8 +36,9 @@ import {
   resolveTriggeredUsesAtPoint,
   resolveTriggeredUsesAtPointWithDamageUses,
   resolveTriggeredUsesBeforeAttackDamage,
-  resolveTriggeredUsesBeforeAttackDamageAfterUse,
+  resolveTriggeredUsesBeforeAttackDamageAtUse,
   resolveTriggeredUsesAtAttackDamage,
+  triggeredUseDecisionHoleId,
   triggeredUsesAfterAttackDamageFromOrder,
   type EarlierTriggeredUses,
   type OfferedFollowUpAttack,
@@ -65,18 +69,42 @@ export type AttackHitUsesInput = WeaponMasteryUseInput & {
   readonly attackAction: boolean;
   /** The follow-up attacks the hit offers (Cleave's, Horde Breaker's). */
   readonly followUpAttacks: readonly OfferedFollowUpAttack[];
+  /**
+   * The spells the hit offers to cast on the creature it hit (Ensnaring
+   * Strike), as its roll settled it.
+   */
+  readonly hitEffectSpellUses: readonly BattleProcedureExecutionRef[];
+  /** The table's facts for the Reaction window on a casting at the hit, once asked. */
+  readonly hitSpellCastReactionFacts:
+    | readonly BattleSpellCastReactionFact[]
+    | undefined;
+  /** Where the hit's order resumes in a spell's casting, if it does. */
+  readonly spellCastResume: BattleHitSpellCastResumePoint | null;
 };
+
+/**
+ * The casting at a hit that offers no spell to cast on the creature it hit (a
+ * Reaction attack's, a follow-up attack's).
+ */
+export const NO_HIT_SPELL_CASTING = {
+  hitEffectSpellUses: [],
+  hitSpellCastReactionFacts: undefined,
+  spellCastResume: null,
+} as const satisfies Pick<
+  AttackHitUsesInput,
+  "hitEffectSpellUses" | "hitSpellCastReactionFacts" | "spellCastResume"
+>;
 
 /**
  * Where a hit's order runs from, and what a step of it that sets off a
  * Reaction trigger does: from the start, or from right after the use whose
- * step opened a Reaction window, once that window has closed (with what the
- * uses up to it did).
+ * step opened a Reaction window, or within the use whose spell's casting
+ * opened one, once that window has closed (with what the uses before it did).
  */
 export type AttackHitOrder<Window extends TriggeredUseReactionWindow> = {
   readonly resumedAfter:
     | {
-        readonly kind: "triggeredUse";
+        readonly kind: "triggeredUse" | "withinUse";
         readonly useRef: BattleProcedureExecutionRef;
         readonly earlier: EarlierTriggeredUses;
       }
@@ -188,8 +216,7 @@ function damageRidersTaken(
 
 /**
  * What the damage gets: each rider that just happens, and each use taken. Two
- * weapon damage dice roll choices, or two spells (each cast with the
- * attacker's one Bonus Action), are refused.
+ * weapon damage dice roll choices are refused.
  */
 function attackDamageUsesTaken(
   offers: AttackHitDamageUseOffers,
@@ -208,14 +235,9 @@ function attackDamageUsesTaken(
     };
   }
   /* v8 ignore stop -- @preserve */
-  const [damageSpellUse, secondDamageSpellUse] = taken(offers.damageSpellUses);
-  if (secondDamageSpellUse !== undefined) {
-    return {
-      tag: "invalid",
-      message:
-        "A hit can take only one spell whose damage joins the attack's: each is cast with the attacker's one Bonus Action.",
-    };
-  }
+  // At most one spell is taken: each is cast with the attacker's one Bonus
+  // Action (hitBonusActionSpellsIssue).
+  const [damageSpellUse] = taken(offers.damageSpellUses);
   return {
     damageRiders: damageRidersTaken(offers.damageRiders, chosenDamageUses),
     weaponDamageDiceRollChoices,
@@ -242,7 +264,8 @@ export function resolveAttackHitUses<
     AttackHitDamageUseOffers & { readonly order: AttackHitOrder<Window> },
 ):
   | (Extract<TriggeredUsesRunResult, { readonly tag: "ok" }> &
-      AttackHitDamageUsesTaken & {
+      AttackHitDamageUsesTaken &
+      Pick<AttackHitUsesInput, "hitEffectSpellUses"> & {
         readonly afterDamage: TriggeredUsesAfterAttackDamage;
       })
   | TriggeredUseQuestion
@@ -261,6 +284,7 @@ export function resolveAttackHitUses<
           damageRiders: [],
           weaponDamageDiceRollChoices: [],
           damageSpellUse: null,
+          hitEffectSpellUses: [],
           afterDamage: {
             point,
             entries: [],
@@ -270,6 +294,8 @@ export function resolveAttackHitUses<
         }
       : missed;
   }
+  const spellsIssue = hitBonusActionSpellsIssue(input, point);
+  if (spellsIssue !== null) return spellsIssue;
   const stage = {
     state: input.state,
     fills: input.fills,
@@ -289,7 +315,12 @@ export function resolveAttackHitUses<
   if ("tag" in taken) return taken;
   const sapped = weaponMasterySapOnHit({ ...input, state: uses.state });
   return sapped.tag === "ok"
-    ? { ...uses, ...taken, state: sapped.state }
+    ? {
+        ...uses,
+        ...taken,
+        hitEffectSpellUses: input.hitEffectSpellUses,
+        state: sapped.state,
+      }
     : sapped;
 }
 
@@ -300,20 +331,49 @@ function resolveAttackHitOrderFrom<Window extends TriggeredUseReactionWindow>(
 ): ReturnType<typeof resolveTriggeredUsesBeforeAttackDamage<Window>> {
   if (resumedAfter === null)
     return resolveTriggeredUsesBeforeAttackDamage(stage);
-  // The use the order resumes after, or none when it resumes at the damage.
-  const afterUse = Match.value(resumedAfter).pipe(
+  // The use the order resumes at, or none when it resumes at the damage.
+  const atUse = Match.value(resumedAfter).pipe(
     Match.discriminatorsExhaustive("kind")({
-      triggeredUse: ({ useRef }) => useRef,
+      triggeredUse: ({ useRef }) => ({ kind: "afterUse" as const, useRef }),
+      withinUse: ({ useRef }) => ({ kind: "withinUse" as const, useRef }),
       attackDamageUses: () => null,
     }),
   );
-  return afterUse === null
+  return atUse === null
     ? resolveTriggeredUsesAtAttackDamage(stage, resumedAfter.earlier)
-    : resolveTriggeredUsesBeforeAttackDamageAfterUse(
+    : resolveTriggeredUsesBeforeAttackDamageAtUse(
         stage,
         resumedAfter.earlier,
-        afterUse,
+        atUse,
       );
+}
+
+/**
+ * Two spells taken at one hit, refused: each of them (a smite, Ensnaring
+ * Strike) is cast with the attacker's one Bonus Action. A spell ordered after
+ * the damage, taken once a smite was cast with the damage, is refused where it
+ * is cast, its Bonus Action already spent.
+ */
+function hitBonusActionSpellsIssue(
+  input: Pick<AttackHitUsesInput, "fills" | "hitEffectSpellUses"> &
+    Pick<AttackHitDamageUseOffers, "damageSpellUses">,
+  point: BattleAttackOutcomePoint,
+): { readonly tag: "invalid"; readonly message: string } | null {
+  const taken = [...input.damageSpellUses, ...input.hitEffectSpellUses].filter(
+    (useRef) =>
+      input.fills.decisions.some(
+        (fill) =>
+          fill.holeId === triggeredUseDecisionHoleId(point, useRef) &&
+          fill.value !== "decline",
+      ),
+  );
+  return taken.length > 1
+    ? {
+        tag: "invalid",
+        message:
+          "A hit can take only one spell cast with the attacker's one Bonus Action.",
+      }
+    : null;
 }
 
 /**
@@ -370,7 +430,10 @@ export function attackHitUsesAfterDamageWork(
       };
 }
 
-type AttackHitAfterDamageInput = {
+type AttackHitAfterDamageInput = Pick<
+  AttackHitUsesInput,
+  "hitEffectSpellUses"
+> & {
   readonly afterDamage: TriggeredUsesAfterAttackDamage;
   readonly criticalHit: boolean;
   readonly brutalStrikeChosen: boolean;
@@ -390,6 +453,7 @@ export function attackHitAfterDamage(
     targetSpatialFacts: input.targetSpatialFacts,
     relocatedCreatureIds: [...input.afterDamage.earlier.relocatedCreatureIds],
     damageUseRefs: input.afterDamage.damageUses.map((use) => use.useRef),
+    hitEffectSpellUses: input.hitEffectSpellUses,
   };
 }
 
@@ -446,6 +510,18 @@ function attackHitUseEntries(
           },
           point,
         ),
+    ...attackHitEffectSpellUseEntries(
+      {
+        state: input.state,
+        attackerId: input.attacker.combatantId,
+        targetId: input.target.combatantId,
+        useRefs: input.hitEffectSpellUses,
+        fills: input.fills,
+        reactionFacts: input.hitSpellCastReactionFacts,
+        spellCastResume: input.spellCastResume,
+      },
+      point,
+    ),
     ...input.followUpAttacks.map(followUpAttackEntry),
   ].flatMap((entry) => (entry === null ? [] : [entry]));
 }

@@ -116,11 +116,6 @@ function readyNestedSelection(
         procedureRef,
         fills: [] as const,
       }),
-      castAttackHitBonusActionSpell: ({ command, procedureRef }) => ({
-        kind: command,
-        procedureRef,
-        fills: [] as const,
-      }),
       opportunityAttack: ({
         command,
         tag: _tag,

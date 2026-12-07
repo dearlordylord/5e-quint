@@ -1294,10 +1294,7 @@ function interruptChoiceTurnResource(
 ): BattleInterruptChoiceTurnResource {
   return Match.value(choice).pipe(
     Match.discriminatorsExhaustive("kind")({
-      nestedProcedure: ({ subject }) =>
-        subject.command === "castAttackHitBonusActionSpell"
-          ? ("none" as const)
-          : ("reaction" as const),
+      nestedProcedure: () => "reaction" as const,
       reactionModifier: () => "reaction" as const,
     }),
   );
@@ -1362,14 +1359,6 @@ function sameInterruptProcedureChoice(
         choice.kind === "nestedProcedure" &&
         choice.subject.command === "castTriggeredReactionSpell" &&
         choice.subject.reactorId === responderId &&
-        choice.subject.procedureRef === decision.procedureRef,
-    ),
-    Match.when(
-      { kind: "castAttackHitBonusActionSpell" },
-      (decision) =>
-        choice.kind === "nestedProcedure" &&
-        choice.subject.command === "castAttackHitBonusActionSpell" &&
-        choice.subject.casterId === responderId &&
         choice.subject.procedureRef === decision.procedureRef,
     ),
     Match.when(

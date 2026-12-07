@@ -1,7 +1,11 @@
 import { optionalProperty } from "./optional-property.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { abilityModifier } from "@dnd/shared-algebras/armor-class-algebra";
-import { proficiencyBonus, type ProficiencyBonus } from "@dnd/shared/types";
+import {
+  movementFeet,
+  proficiencyBonus,
+  type ProficiencyBonus,
+} from "@dnd/shared/types";
 import type {
   ClassName,
   SpellRecord,
@@ -18,6 +22,7 @@ import {
   endTurn,
   resolveBattleInterrupt,
   resolveBattleSubject,
+  spellSlotInvocationRef,
   startBattle,
   type CharacterBattleCombatantInit,
   type BattleResolutionResult,
@@ -489,4 +494,48 @@ export function resolvedAnimalFriendshipState(
     throw new Error("Expected Animal Friendship to resolve.");
   }
   return resolved.state;
+}
+
+/** The target's spellcasting: a wizard with Counterspell and its slot. */
+export function counterspellTargetSpellcasting() {
+  return {
+    spellcastingSource: {
+      tag: "classSpellcasting",
+      className: "wizard",
+      abilityModifier: abilityModifier(3),
+    },
+    proficiencyBonus: proficiencyBonus(2),
+    canCastSpells: true,
+    cantrips: [],
+    preparedSpells: [spellRecord("counterspell")],
+    featurePreparedSpells: [],
+    spellAccesses: [],
+    spellbookRitualSpellAccesses: [],
+    invocationSpellAccesses: [],
+    spellSlots: [{ spellLevel: 3, count: 1 }],
+  } satisfies Parameters<typeof spellBattle>[0]["targetSpellcasting"];
+}
+
+/**
+ * The table's fact that the target sees the caster cast, for the target's
+ * Counterspell ({@link counterspellTargetSpellcasting}).
+ */
+export function counterspellSeesCasterFact(
+  state: ReturnType<typeof spellBattle>,
+) {
+  return {
+    kind: "spellCastInterruptionTriggerCasterVisibleWithinRange",
+    reactorId: spellTargetId,
+    casterId: spellCasterId,
+    sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
+      battleRuntimeSessionForTest(state),
+      spellTargetId,
+      spellSlotInvocationRef(
+        "counterspell",
+        3,
+        "spellCastInterruptionReaction",
+      ),
+    ),
+    rangeFeet: movementFeet(60),
+  } as const;
 }

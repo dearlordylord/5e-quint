@@ -630,15 +630,6 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.admittedSubject,
     ),
-    "runtimeCommand.castAttackHitBonusActionSpell": account(
-      "operation",
-      "runtimeCommand.castAttackHitBonusActionSpell",
-      at(
-        "packages/battle-runtime/src/battle-reducer/attack-hit-bonus-action-spell-procedures.ts",
-        "resolveCastAttackHitBonusActionSpellCommand",
-      ),
-      REASONS.admittedSubject,
-    ),
     "runtimeCommand.castTriggeredReactionSpell": account(
       "operation",
       "runtimeCommand.castTriggeredReactionSpell",
@@ -1173,15 +1164,6 @@ export const OPERATION_ACCOUNTING = {
     ),
   },
   battleInterruptSubjects: {
-    "runtimeCommand.castAttackHitBonusActionSpell": account(
-      "operation",
-      "runtimeCommand.castAttackHitBonusActionSpell",
-      at(
-        "packages/battle-runtime/src/battle-reducer/attack-hit-bonus-action-spell-procedures.ts",
-        "resolveCastAttackHitBonusActionSpellCommand",
-      ),
-      REASONS.admittedSubject,
-    ),
     "runtimeCommand.castTriggeredReactionSpell": account(
       "operation",
       "runtimeCommand.castTriggeredReactionSpell",
@@ -2240,15 +2222,6 @@ export const OPERATION_ACCOUNTING = {
     ),
   },
   interruptSelections: {
-    castAttackHitBonusActionSpell: account(
-      "operation",
-      "castAttackHitBonusActionSpell",
-      at(
-        "packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts",
-        "resolveInterruptLifecycleDecision",
-      ),
-      REASONS.interruptSelection,
-    ),
     castTriggeredReactionSpell: account(
       "operation",
       "castTriggeredReactionSpell",

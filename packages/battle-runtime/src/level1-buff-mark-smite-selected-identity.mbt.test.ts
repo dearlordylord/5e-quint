@@ -38,6 +38,7 @@ import { describe, expect, it } from "vitest";
 import {
   attackDamageSpellUseFill,
   resolveBattleSubject,
+  withAttackHitEffectSpellUse,
 } from "./battle-runtime.test-support.ts";
 import { admitCharacterWeaponAttackExecutionWeapon } from "./battle-runtime.test-support.ts";
 import { battleObjectId } from "./identity.ts";
@@ -68,7 +69,6 @@ import type {
 
 import {
   battleId,
-  battleFrontierInterruptDecisionForState,
   battleReducerStartRouteEvent,
   characterId,
   combatantId,
@@ -76,7 +76,6 @@ import {
   discoverBattleActCandidates,
   endTurn,
   initiativeScore,
-  resolveBattleInterrupt,
   snapshotBattle,
   startBattle,
   type AvailableBattleAct,
@@ -86,7 +85,6 @@ import {
   type BattleDamageRollHole,
   type BattleFill,
   type BattleHole,
-  type BattleInterruptProcedureChoice,
   type BattleProcedureExecutionRef,
   type BattleReducerRouteEvent,
   type BattleResolutionResult,
@@ -133,7 +131,6 @@ import {
 import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
 import { damageTypeChoiceFill } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle.ts";
-import type { BattleInterruptSubject } from "./battle-subjects.ts";
 
 type Level1BuffMarkSmiteSelectedIdentityAction =
   | "doDivineFavorWeaponDamageRider"
@@ -201,10 +198,6 @@ type BonusActionCastSpellId = MembersOf<
   | typeof hexUnitId
   | typeof shillelaghUnitId
 >;
-type AttackHitBonusActionSpellId = MembersOf<
-  Level1BuffMarkSmiteSpellId,
-  typeof ensnaringStrikeUnitId
->;
 type ActionCastSpellId = MembersOf<
   Level1BuffMarkSmiteSpellId,
   | typeof falseLifeUnitId
@@ -212,30 +205,6 @@ type ActionCastSpellId = MembersOf<
   | typeof longstriderUnitId
   | typeof trueStrikeUnitId
 >;
-type NestedProcedureChoice = Extract<
-  BattleInterruptProcedureChoice,
-  { readonly kind: "nestedProcedure" }
->;
-type AttackHitBonusActionSpellChoice = NestedProcedureChoice & {
-  readonly subject: Extract<
-    BattleInterruptSubject,
-    {
-      readonly tag: "runtimeCommand";
-      readonly command: "castAttackHitBonusActionSpell";
-    }
-  >;
-};
-
-function isAttackHitBonusActionSpellChoice(
-  choice: BattleInterruptProcedureChoice,
-): choice is AttackHitBonusActionSpellChoice {
-  return (
-    choice.kind === "nestedProcedure" &&
-    choice.subject.tag === "runtimeCommand" &&
-    choice.subject.command === "castAttackHitBonusActionSpell"
-  );
-}
-
 type TemporaryHitPointsSourceSpellId = typeof falseLifeUnitId | "none";
 type HeroismSourceSpellId = typeof heroismUnitId | "none";
 type LongstriderSourceSpellId = typeof longstriderUnitId | "none";
@@ -1896,45 +1865,33 @@ function createLevel1BuffMarkSmiteSelectedIdentityRuntime() {
       resetProcedureProjections();
 
       const hit = resolveLongswordHitWithAttackRoll({ state });
-      const attackHitWindow = requireAttackHitWindow(hit.afterAttackRoll);
-      const ensnaringChoice = attackHitBonusActionSpellChoice(
-        attackHitWindow,
-        ensnaringStrikeUnitId,
-      );
+      const ensnaring = withAttackHitEffectSpellUse({
+        state,
+        subject: hit.subject,
+        fills: [hit.targetFill, hit.attackFill],
+      });
       const save = requireHole(
-        ensnaringChoice.initialHoles,
+        battleResolutionHolesForTest(requireNeedsHoles(ensnaring.result)),
         "savingThrowOutcome",
       );
-      const afterEnsnaring = resolveBattleInterrupt({
-        state: attackHitWindow.state,
-        fill: interruptDecisionFill(
-          requireHole(
-            battleResolutionHolesForTest(attackHitWindow),
-            "interruptDecision",
-          ),
-          {
-            kind: "resolve",
-            responderId: casterId,
-            choice: {
-              kind: "castAttackHitBonusActionSpell",
-              procedureRef: ensnaringChoice.subject.procedureRef,
-              fills: [
-                savingThrowOutcomeFill(save, [
-                  { targetId, succeeded: false, withoutRoll: true as const },
-                ]),
-              ],
-            },
-          },
-        ),
+      const ensnaredFills = [
+        ...ensnaring.fills,
+        savingThrowOutcomeFill(save, [
+          { targetId, succeeded: false, withoutRoll: true as const },
+        ]),
+      ];
+      const afterEnsnaring = resolveBattleSubject({
+        state,
+        subject: hit.subject,
+        fills: ensnaredFills,
       });
       const afterEnsnaringDamage = requireNeedsHoles(afterEnsnaring);
       const weaponDamage = requireDamageRollHole(afterEnsnaringDamage);
       const afterWeaponDamage = resolveBattleSubject({
-        state: afterEnsnaringDamage.state,
+        state,
         subject: hit.subject,
         fills: [
-          hit.targetFill,
-          hit.attackFill,
+          ...ensnaredFills,
           damageRollFillWithGroups(weaponDamage, [[3]]),
         ],
       });
@@ -1977,6 +1934,7 @@ function createLevel1BuffMarkSmiteSelectedIdentityRuntime() {
       });
       recordRouteEvents(
         hit,
+        ensnaring.result,
         afterEnsnaring,
         afterWeaponDamage,
         awaitingTurnStartDamage,
@@ -3085,13 +3043,6 @@ function rolledDiceGroup(
   };
 }
 
-function interruptDecisionFill(
-  hole: Extract<BattleHole, { readonly kind: "interruptDecision" }>,
-  value: Extract<BattleFill, { readonly kind: "interruptDecision" }>["value"],
-): Extract<BattleFill, { readonly kind: "interruptDecision" }> {
-  return { kind: "interruptDecision", holeId: hole.holeId, value };
-}
-
 function savingThrowOutcomeFill(
   hole: Extract<BattleHole, { readonly kind: "savingThrowOutcome" }>,
   outcomes: readonly {
@@ -3253,19 +3204,6 @@ function requireHole<K extends BattleHole["kind"]>(
   return hole;
 }
 
-function requireAttackHitWindow(
-  result: BattleResolutionResult,
-): Extract<BattleResolutionResult, { readonly tag: "needsHoles" }> {
-  if (
-    result.tag !== "needsHoles" ||
-    battleFrontierInterruptDecisionForState(result.state)?.trigger !==
-      "attackHit"
-  ) {
-    throw new Error("Expected attack-hit reaction window.");
-  }
-  return result;
-}
-
 function advanceMarkedDamageRoundToCasterTurn(state: BattleState): BattleState {
   const targetTurn = requireResolvedResult(
     endTurn({ state, actorId: casterId }),
@@ -3323,26 +3261,6 @@ function isMarkedDamageTransferAct(
   candidate: ReturnType<typeof discoverBattleActCandidates>[number],
 ): candidate is MechanicalBonusActionSpellAct {
   return candidate.subject.tag === "bonusActionSpell";
-}
-
-function attackHitBonusActionSpellChoice(
-  result: Extract<BattleResolutionResult, { readonly tag: "needsHoles" }>,
-  spellId: AttackHitBonusActionSpellId,
-): AttackHitBonusActionSpellChoice {
-  const choice = battleFrontierInterruptDecisionForState(
-    result.state,
-  )?.choices.find((candidate): candidate is AttackHitBonusActionSpellChoice => {
-    if (
-      !isAttackHitBonusActionSpellChoice(candidate) ||
-      candidate.subject.casterId !== casterId
-    )
-      return false;
-    return true;
-  });
-  if (choice === undefined) {
-    throw new Error(`Expected ${spellId} after-hit Bonus Action Spell choice.`);
-  }
-  return choice;
 }
 
 function spellRestraintEscapeAct(state: BattleState): AvailableBattleAct & {
