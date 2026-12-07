@@ -188,6 +188,7 @@ for name in [
     'level5-progression-audit-reconciliation.json',
     'creation-battle-admission-plan-reconciliation.json',
     'sdk-raw-integration-plan-reconciliation.json',
+    'cleanroom-context-reconciliation.json',
     'scenario-input-claim-inventory.json',
     'creation-readme-reconciliation.json',
     'battle-readme-reconciliation.json',

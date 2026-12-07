@@ -710,7 +710,8 @@
     {
       "path": "docs/cleanroom/CONTEXT.md",
       "bytes": 17170,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "cleanroom-context-reconciliation.json"
     },
     {
       "path": "docs/mushroom-playbook/ARCHITECTURE.md",

@@ -539,3 +539,10 @@ candidate. Full original47624-byte inventory has305 groups. Existing ledger
 validation passes in0.902 s; no SDK suite, generated-inventory reproduction,
 typecheck, QNT proof or CI stage is added or repeated for this prose delta.
 The earlier passing typecheck inputs relevant to code/types remain unchanged.
+
+The Cleanroom context pass inventories120 original groups across17170 bytes,
+separating vocabulary decisions from embedded mechanical acceptance candidates.
+The glossary is unchanged and its unresolved admission/conformance contracts
+remain open. Existing source-byte/migration validation passes in0.960 s. No
+Oracle, target, connector, typecheck or new gate is run for this inventory-only
+delta; prior passing production/type inputs are unchanged.

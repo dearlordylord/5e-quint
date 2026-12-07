@@ -1,0 +1,1098 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "path": "docs/cleanroom/CONTEXT.md",
+  "bytes": 17170,
+  "sha256": "9ec89e611a6bdfaf5e020445cfc79a6e4f10d5b9124fac6dd0259a30af9b6784",
+  "sourcePassComplete": false,
+  "status": "Full original-byte claim inventory. Canonical glossary remains unchanged. Mechanical acceptance embedded in definitions explicitly open; concise semantic retention still requires final reconciliation.",
+  "claims": [
+    {
+      "sourceLines": [1, 1],
+      "sourceUtf8Span": [0, 24],
+      "sourceSha256": "8f56859f3b155336ee2135011050b545004c9f8170f6fbd2297b802fa1998244",
+      "classification": "irreducible-judgment",
+      "concept": ": # Cleanroom SDK Context",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [3, 3],
+      "sourceUtf8Span": [25, 163],
+      "sourceSha256": "4aa7d985f5259b8a5840d987be5f44b6a4ac501c07efc79d124b46221f536033",
+      "classification": "irreducible-judgment",
+      "concept": ": This context names the language-neutral cleanroom workflow used to build independent D&D SDKs from the repository's allowed rules corpus.",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [5, 5],
+      "sourceUtf8Span": [164, 176],
+      "sourceSha256": "0d3895bc0865e9cc961020b57fe9ee667cba4f52a0ed236b9d063f5b21b0d41e",
+      "classification": "irreducible-judgment",
+      "concept": ": ## Language",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [7, 7],
+      "sourceUtf8Span": [177, 193],
+      "sourceSha256": "9f1360256566bd0a41499132e24f88c34e88d30741f9f562da32c40c277c7340",
+      "classification": "irreducible-judgment",
+      "concept": "Target SDK: **Target SDK**:",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [8, 8],
+      "sourceUtf8Span": [193, 365],
+      "sourceSha256": "a43b8f0f1902059a75b5c5cf61c2549b1e68a3582253ed53ed55a83c36a0d2be",
+      "classification": "irreducible-judgment",
+      "concept": "Target SDK: A durable, independent D&D SDK implemented from the allowed cleanroom corpus. A Target SDK is production software rather than a disposable experiment or evidence artifact.",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [9, 9],
+      "sourceUtf8Span": [365, 426],
+      "sourceSha256": "b5c3c642841dc003761adf393f03173ea744ff02d8c992ec50bd5fe13f5c9128",
+      "classification": "irreducible-judgment",
+      "concept": "Target SDK: _Avoid_: Target, cleanroom target, experiment implementation",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [11, 11],
+      "sourceUtf8Span": [427, 456],
+      "sourceSha256": "afbb1b21aa451252bb4a36fd376d75e855771f113d8cb9c01103f84d8f6a55b3",
+      "classification": "irreducible-judgment",
+      "concept": "Target Language Profile: **Target Language Profile**:",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [12, 12],
+      "sourceUtf8Span": [456, 643],
+      "sourceSha256": "1242856fa8ebbda13ea69a2afc063f6d6077e46bc4eb5abac7ddd94ea68676ad",
+      "classification": "irreducible-judgment",
+      "concept": "Target Language Profile: The language and ordinary toolchain chosen for one Target SDK, such as Rust and Cargo. It does not change the language-neutral cleanroom corpus or define a separate source-side workflow.",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [13, 13],
+      "sourceUtf8Span": [643, 675],
+      "sourceSha256": "a0522613de68ba63333450790f4a528b7f331ae5c571b381cc2e5f9fecee88a9",
+      "classification": "irreducible-judgment",
+      "concept": "Target Language Profile: _Avoid_: Target, target profile",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [15, 15],
+      "sourceUtf8Span": [676, 702],
+      "sourceSha256": "a858730fb3047c0886ac532d783663a33931e4ed9b68b2f42405c2ed59eabf69",
+      "classification": "irreducible-judgment",
+      "concept": "Cleanroom Constraint: **Cleanroom Constraint**:",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [16, 16],
+      "sourceUtf8Span": [702, 864],
+      "sourceSha256": "cb9247feebdc2e1bc9317c38b6d8d5bf889b82cf4679e97afc721addca2d15ff",
+      "classification": "irreducible-judgment",
+      "concept": "Cleanroom Constraint: The restriction on which source knowledge may be used to build a Target SDK. It constrains inputs; it is not a second product, task ledger, or acceptance system.",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [17, 17],
+      "sourceUtf8Span": [864, 898],
+      "sourceSha256": "9ad5fa60406a6789250d42a4fee8dcc66f4e47b076d450c984e58cb5caafbc11",
+      "classification": "irreducible-judgment",
+      "concept": "Cleanroom Constraint: _Avoid_: Cleanroom implementation",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [19, 19],
+      "sourceUtf8Span": [899, 921],
+      "sourceSha256": "7dae208b3cfce3ea9aaad65c8e31ff976ffff59c1c8c65c87cdd4c4dd2e78e86",
+      "classification": "irreducible-judgment",
+      "concept": "Source Readiness: **Source Readiness**:",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [20, 20],
+      "sourceUtf8Span": [921, 1370],
+      "sourceSha256": "f2fe7a3cfc4b5bfbeff0d6dd30d34286b2490ce644a3402a653497c16883024f",
+      "classification": "mechanically-enforceable",
+      "concept": "Source Readiness: The atomic handoff condition in which one coherent source state supplies a complete Cleanroom Harness through which the Cleanroom Core, applicable Target Language Adapter, and Opaque Oracle are discoverable, with every source-owned ",
+      "disposition": "OPEN: retain semantic acceptance contract until complete production admission/conformance/handoff evidence qualifies it. A decoded schema or selected passing scenario is insufficient; this source inventory does not ship the requirement.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [21, 21],
+      "sourceUtf8Span": [1370, 1448],
+      "sourceSha256": "38365060736d5529d2d1ec66e54a2baad0b5db0160a5b15f16eae9d9820f5d7c",
+      "classification": "irreducible-judgment",
+      "concept": "Source Readiness: _Avoid_: Partial readiness, dirty-rehearsal acceptance, Target SDK acceptance",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [23, 23],
+      "sourceUtf8Span": [1449, 1472],
+      "sourceSha256": "9e1d8ebfea421b9570404e945e5e8f8ae5c21c95e94c6dbc988cf9dc1ee350c6",
+      "classification": "irreducible-judgment",
+      "concept": "Cleanroom Harness: **Cleanroom Harness**:",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [24, 24],
+      "sourceUtf8Span": [1472, 1834],
+      "sourceSha256": "ce2d752677518ea5724e0d50be4ad1e7cafd8f6de17cb79338221d4cc6c5d92e",
+      "classification": "irreducible-judgment",
+      "concept": "Cleanroom Harness: The source-produced deployment artifact and instructions given to an AI agent to establish a Target SDK workspace in any Target Language Profile with an applicable Adapter. It requires the agent to discover and use the declared Cor",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [25, 25],
+      "sourceUtf8Span": [1834, 1901],
+      "sourceSha256": "14a62367d56fd76aef1452e9c8d2978a65ba2f9a1b13e99844a67e744ef6247f",
+      "classification": "irreducible-judgment",
+      "concept": "Cleanroom Harness: _Avoid_: Target test harness, reference SDK, fixed physical bundle",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [27, 27],
+      "sourceUtf8Span": [1902, 1922],
+      "sourceSha256": "68cf3beae0455df05284df05b6746e657205bffcd49a546caeb1ef1d9159df9c",
+      "classification": "irreducible-judgment",
+      "concept": "Cleanroom Core: **Cleanroom Core**:",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [28, 28],
+      "sourceUtf8Span": [1922, 2272],
+      "sourceSha256": "9bb8140c02d57514cafbbe84a6070728c6ba430706801d185ef59093a768b646",
+      "classification": "irreducible-judgment",
+      "concept": "Cleanroom Core: The one language-neutral input corpus used to build independent Target SDKs, containing licensed RAW, source-ready assumptions and shared language, the generated Cleanroom Mechanics Slice, portable schemas and cases, and active calibr",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [29, 29],
+      "sourceUtf8Span": [2272, 2334],
+      "sourceSha256": "c15e943fb42cd11dda1719e8a8bbb797ffe47420d515fe8fbe180fd457427632",
+      "classification": "irreducible-judgment",
+      "concept": "Cleanroom Core: _Avoid_: Per-Unit package, export catalog, experiment catalog",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [31, 31],
+      "sourceUtf8Span": [2335, 2376],
+      "sourceSha256": "3a005795d93b7e657dc9a535051eb524a1d52b9386726d95289b3ee031e5418d",
+      "classification": "irreducible-judgment",
+      "concept": "Reducer-Eligible Authored Mechanics: **Reducer-Eligible Authored Mechanics**:",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [32, 32],
+      "sourceUtf8Span": [2376, 2629],
+      "sourceSha256": "1cabc3f90a59a03b86d061259e7517c090d036673f46f0498e11eb30dc364a03",
+      "classification": "irreducible-judgment",
+      "concept": "Reducer-Eligible Authored Mechanics: The authored mechanics whose rules consequences can be owned by a Functional Reducer rather than decided by the table. They may consume explicit table-supplied witnesses; needing a witness does not make the result",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [33, 33],
+      "sourceUtf8Span": [2629, 2734],
+      "sourceSha256": "80d611f22c2a7bb3c917ffeb7fe9a2731b35fc3eebdd463014c27d48809903ee",
+      "classification": "irreducible-judgment",
+      "concept": "Reducer-Eligible Authored Mechanics: _Avoid_: Treating every rule that mentions space, objects, tactics, or a caller choice as non-executable",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [35, 35],
+      "sourceUtf8Span": [2735, 2777],
+      "sourceSha256": "04c93c8095301bf9ab58673fd0a7faacbfd1d8a03c4ae027ef40deebec3f7f00",
+      "classification": "irreducible-judgment",
+      "concept": "Source-Executable Authored Mechanics: **Source-Executable Authored Mechanics**:",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [36, 36],
+      "sourceUtf8Span": [2777, 3041],
+      "sourceSha256": "b699eb6ed275c27966363057ff88b3d561ecdb60dcb5c4b71c4245314d4cd7a9",
+      "classification": "irreducible-judgment",
+      "concept": "Source-Executable Authored Mechanics: The Reducer-Eligible Authored Mechanics actually supported through production TypeScript Functional Reducers in the source snapshot. Authored mechanics outside the Source Execution Horizon or without a production",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [37, 37],
+      "sourceUtf8Span": [3041, 3126],
+      "sourceSha256": "d1d6215f29f384811781fc5e1c0aec34875438c41214dd0ebe2fc311d18f7dac",
+      "classification": "irreducible-judgment",
+      "concept": "Source-Executable Authored Mechanics: _Avoid_: Catalog-only mechanics, planned runtime support, test-helper-only execution",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [39, 39],
+      "sourceUtf8Span": [3127, 3157],
+      "sourceSha256": "f3da80a00c9b3b7814f97f55faca00772c46629fa25ffeca303b1b8628ab931f",
+      "classification": "irreducible-judgment",
+      "concept": "Source Execution Horizon: **Source Execution Horizon**:",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [40, 40],
+      "sourceUtf8Span": [3157, 3429],
+      "sourceSha256": "85f7ed17347c4b485b0f0b386ddd876b47fb651a5c23e2e9a75dca3bc242d9ef",
+      "classification": "irreducible-judgment",
+      "concept": "Source Execution Horizon: The character-progression range used when package eligibility depends on acquiring or composing a mechanic through character advancement. It assigns no fictitious level to non-progression roots and does not cap extension inp",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [41, 41],
+      "sourceUtf8Span": [3429, 3484],
+      "sourceSha256": "4b8cb5f18f6d73abad5117a7b9c55ad417980393214b36cdf56aa776a45807a5",
+      "classification": "irreducible-judgment",
+      "concept": "Source Execution Horizon: _Avoid_: Spell-level horizon, maximum executable level",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [43, 43],
+      "sourceUtf8Span": [3485, 3516],
+      "sourceSha256": "df966ee7ac5495c50f9e9c6af1a5ff966891c78749d2482f696316774e712979",
+      "classification": "irreducible-judgment",
+      "concept": "Cleanroom Mechanics Slice: **Cleanroom Mechanics Slice**:",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [44, 44],
+      "sourceUtf8Span": [3516, 3879],
+      "sourceSha256": "a0a041485e900b0e7d83d0d01831f9bbec24678a1a2470ec0a9e29234e851a53",
+      "classification": "mechanically-enforceable",
+      "concept": "Cleanroom Mechanics Slice: The source-derived packaged projection of complete Authored Mechanics Graphs whose represented mechanics are Source-Executable and whose progression-governed roots fall within the Source Execution Horizon. Each included gra",
+      "disposition": "OPEN: retain semantic acceptance contract until complete production admission/conformance/handoff evidence qualifies it. A decoded schema or selected passing scenario is insufficient; this source inventory does not ship the requirement.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [45, 45],
+      "sourceUtf8Span": [3879, 3951],
+      "sourceSha256": "63e0b6f79ddc85fc008b302362f11944aef34a75dad27b200fa2656a4464c05e",
+      "classification": "irreducible-judgment",
+      "concept": "Cleanroom Mechanics Slice: _Avoid_: Support scope, per-Unit package, Target capability declaration",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [47, 47],
+      "sourceUtf8Span": [3952, 3984],
+      "sourceSha256": "172551879e286af014cad29f5265832704aea4e7fa3dc0605f6952753c8cebfb",
+      "classification": "irreducible-judgment",
+      "concept": "Cleanroom Workflow Horizon: **Cleanroom Workflow Horizon**:",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [48, 48],
+      "sourceUtf8Span": [3984, 4271],
+      "sourceSha256": "9b265447ae0d35b531220706c25e084d91f8b22a045f292fade24ae1cc09527d",
+      "classification": "mechanically-enforceable",
+      "concept": "Cleanroom Workflow Horizon: The character-progression range for which the Cleanroom requires composed public Character Creation-to-Battle SDK workflows. It narrows public workflow reachability, not package membership, Static Mechanics Admission, Spel",
+      "disposition": "OPEN: retain semantic acceptance contract until complete production admission/conformance/handoff evidence qualifies it. A decoded schema or selected passing scenario is insufficient; this source inventory does not ship the requirement.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [49, 49],
+      "sourceUtf8Span": [4271, 4424],
+      "sourceSha256": "357e2330a6c9fd1b53230496c7f49dd8e95cd53ed27815a1250c204198e149fd",
+      "classification": "irreducible-judgment",
+      "concept": "Cleanroom Workflow Horizon: _Avoid_: Spell-level horizon; truncating authored records at the horizon; treating the horizon as the maximum level representable by Target domain types",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [51, 51],
+      "sourceUtf8Span": [4425, 4454],
+      "sourceSha256": "061b88ede5b8344d79c96b129cb805c721590f8ddfe37bf5f153816932fc5cdb",
+      "classification": "irreducible-judgment",
+      "concept": "Target Language Adapter: **Target Language Adapter**:",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [52, 52],
+      "sourceUtf8Span": [4454, 4797],
+      "sourceSha256": "995147ba40201252b46c79a0f14b1c4dfe90e0ffb091314fd7dbfcf1661818a8",
+      "classification": "irreducible-judgment",
+      "concept": "Target Language Adapter: The deliberately small language-specific profile paired with the Cleanroom Core, linking the real language Quint connector and its documentation and carrying one canonical native Oracle property-test example. It contains no c",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [53, 53],
+      "sourceUtf8Span": [4797, 4871],
+      "sourceSha256": "5d0fb00bcee83b86a6f53f2692ed4a3af21ed21073ea0ab226d670743b783533",
+      "classification": "irreducible-judgment",
+      "concept": "Target Language Adapter: _Avoid_: Target implementation kit, conformance harness, reducer skeleton",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [55, 55],
+      "sourceUtf8Span": [4872, 4902],
+      "sourceSha256": "7b91cc72bad16e107eb8eb96f9765d7635b65345a49b966f1c31dc2063e0fb16",
+      "classification": "irreducible-judgment",
+      "concept": "Cleanroom Acceptance Run: **Cleanroom Acceptance Run**:",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [56, 56],
+      "sourceUtf8Span": [4902, 5215],
+      "sourceSha256": "e084759ebe68229f3867dff9dee4ff54f633207885bd3355ac8e1bd32306349a",
+      "classification": "irreducible-judgment",
+      "concept": "Cleanroom Acceptance Run: A portability and conformance run that begins in a fresh Target workspace where the AI agent receives the Cleanroom Harness and ordinary Target toolchain, then obtains only the inputs and conformance tools made discoverable ",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [57, 57],
+      "sourceUtf8Span": [5215, 5279],
+      "sourceSha256": "5602dd2659cd17e91e85f69ffddec624a2a67267bdbaf7e63d65213be47261aa",
+      "classification": "irreducible-judgment",
+      "concept": "Cleanroom Acceptance Run: _Avoid_: Promoting a rehearsal result, receipt-based acceptance",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [59, 59],
+      "sourceUtf8Span": [5280, 5311],
+      "sourceSha256": "ae558e763f4e7a2eccfa192a94a350864b10f38d064f2f93b91a3d654a3ec698",
+      "classification": "irreducible-judgment",
+      "concept": "Dirty-Cleanroom Rehearsal: **Dirty-Cleanroom Rehearsal**:",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [60, 60],
+      "sourceUtf8Span": [5311, 5635],
+      "sourceSha256": "e0be6eb0015cd513f128f0d67c40991b1e0cd0ad387b295fceb82997305301f5",
+      "classification": "irreducible-judgment",
+      "concept": "Dirty-Cleanroom Rehearsal: A diagnostic run that stages the declared cleanroom inputs into an existing or otherwise contaminated Target workspace to expose artifact, connector, or Target implementation failures quickly. It may use source-side orchest",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [61, 61],
+      "sourceUtf8Span": [5635, 5692],
+      "sourceSha256": "32a05d5ff4c0bfa21d522b76dff7f73807cbdbb68c315a1c3720e66cebc99cf9",
+      "classification": "irreducible-judgment",
+      "concept": "Dirty-Cleanroom Rehearsal: _Avoid_: Cleanroom acceptance, portable harness contract",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [63, 63],
+      "sourceUtf8Span": [5693, 5712],
+      "sourceSha256": "848fa6aabd5c4d2ba2185804e05c52f79a028da40346486e51d86a4955629804",
+      "classification": "irreducible-judgment",
+      "concept": "Opaque Oracle: **Opaque Oracle**:",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [64, 64],
+      "sourceUtf8Span": [5712, 6011],
+      "sourceSha256": "bf815c29aefd7c86655c70db62df72cc7d4de6efd3b1223bfcb8248ec8a4ab1f",
+      "classification": "irreducible-judgment",
+      "concept": "Opaque Oracle: The role in which Target SDK tests query a source-free distribution of the main production application's CLI or HTTP surface to discover calibrated behavior for one stateless Character Creation-to-Battle evaluation. The Target remains ",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [65, 65],
+      "sourceUtf8Span": [6011, 6106],
+      "sourceSha256": "9531287bbafd0ab4a6f44e60b83da254c768041d83e1c1dddba061b4e72bd3d8",
+      "classification": "irreducible-judgment",
+      "concept": "Opaque Oracle: _Avoid_: Reference SDK, separate Oracle implementation, Target dependency, source-code handoff",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [67, 67],
+      "sourceUtf8Span": [6107, 6124],
+      "sourceSha256": "7dd7712598fe0c471e72be0107e5064f171438a75cecc2d97be938feb65f3a73",
+      "classification": "irreducible-judgment",
+      "concept": "Oracle Case: **Oracle Case**:",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [68, 68],
+      "sourceUtf8Span": [6124, 6486],
+      "sourceSha256": "63a327d0ecc51ed106921f21462a5e4c870fd56f2a8b6ad34c301854a240c7ce",
+      "classification": "mechanically-enforceable",
+      "concept": "Oracle Case: The self-contained, schema-decoded input to one Opaque Oracle evaluation, containing ordered Character Creation fills, fresh-sheet input, Battle-entry facts, and ordered Battle Act attempts with Runtime Hole fills. It carries no transpor",
+      "disposition": "OPEN: retain semantic acceptance contract until complete production admission/conformance/handoff evidence qualifies it. A decoded schema or selected passing scenario is insufficient; this source inventory does not ship the requirement.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [69, 69],
+      "sourceUtf8Span": [6486, 6540],
+      "sourceSha256": "c67df4cd31706551ab4ca1d9e418fc19cd0cc85e54966744ca45f8e770c0f5e1",
+      "classification": "irreducible-judgment",
+      "concept": "Oracle Case: _Avoid_: Oracle session, transport-specific test case",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [71, 71],
+      "sourceUtf8Span": [6541, 6570],
+      "sourceSha256": "a8c4903ccdd6cccf530b56c92cc1d46a3d142b34843469b7d2907e89d97d80cd",
+      "classification": "irreducible-judgment",
+      "concept": "Oracle Evaluation Batch: **Oracle Evaluation Batch**:",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [72, 72],
+      "sourceUtf8Span": [6570, 7016],
+      "sourceSha256": "c6945d3aa739e2633929ee37efea6c07f529d2199c1a7edb6c39c621e28f7904",
+      "classification": "mechanically-enforceable",
+      "concept": "Oracle Evaluation Batch: A non-empty, ordered collection of Oracle Cases decoded atomically and evaluated sequentially by the main production application. Each normally evaluated Case has exactly one position-corresponding Oracle Trace; singleton eva",
+      "disposition": "OPEN: retain semantic acceptance contract until complete production admission/conformance/handoff evidence qualifies it. A decoded schema or selected passing scenario is insufficient; this source inventory does not ship the requirement.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [73, 73],
+      "sourceUtf8Span": [7016, 7063],
+      "sourceSha256": "8a9ec3f843d24dc716260660116057feccf735795fedd18633d0a7948d5a2bfe",
+      "classification": "irreducible-judgment",
+      "concept": "Oracle Evaluation Batch: _Avoid_: Partial batch, correlated request set",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [75, 75],
+      "sourceUtf8Span": [7064, 7082],
+      "sourceSha256": "a41aeefd7d75e1e4e1fbd4f3785e4c2832595350c816272c448234e3e9af6a86",
+      "classification": "irreducible-judgment",
+      "concept": "Oracle Trace: **Oracle Trace**:",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [76, 76],
+      "sourceUtf8Span": [7082, 7612],
+      "sourceSha256": "ef46a4ec00409353bd14177ba51e52fd7224eff60fd2a4499669e72ecc90d1ca",
+      "classification": "mechanically-enforceable",
+      "concept": "Oracle Trace: A source-owned, language-neutral ordered trace returned by evaluating an Oracle Case through the real production Character Creation-to-Battle workflow. It contains mechanics-relevant workflow outcomes plus the exclusive Oracle Continuat",
+      "disposition": "OPEN: retain semantic acceptance contract until complete production admission/conformance/handoff evidence qualifies it. A decoded schema or selected passing scenario is insufficient; this source inventory does not ship the requirement.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [77, 77],
+      "sourceUtf8Span": [7612, 7670],
+      "sourceSha256": "3a9174240d902a9ebd106473dcc8b28a8176cc524373406f77c403cb4caebb71",
+      "classification": "irreducible-judgment",
+      "concept": "Oracle Trace: _Avoid_: Internal execution trace, final observation only",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [79, 79],
+      "sourceUtf8Span": [7671, 7705],
+      "sourceSha256": "773f2bdf3a2968944bd34f912882765e2c15296f5e723b8bcf11d1c4a366f3dd",
+      "classification": "irreducible-judgment",
+      "concept": "Oracle Continuation Frontier: **Oracle Continuation Frontier**:",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [80, 80],
+      "sourceUtf8Span": [7705, 8075],
+      "sourceSha256": "4f847ab092227290f6ae314a8167decb00e1f92118c99eefe97498df4d54ffb9",
+      "classification": "mechanically-enforceable",
+      "concept": "Oracle Continuation Frontier: The one decision boundary at which a successful Oracle Case may stop after Battle entry: the canonical set of currently available Battle Acts, the ordered non-empty ordinary Runtime Holes for one selected Act, or one int",
+      "disposition": "OPEN: retain semantic acceptance contract until complete production admission/conformance/handoff evidence qualifies it. A decoded schema or selected passing scenario is insufficient; this source inventory does not ship the requirement.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [81, 81],
+      "sourceUtf8Span": [8075, 8151],
+      "sourceSha256": "a76fdfcc07d1c8500d0f2c2481123b801b096f8732d85f19bda3e194a49b822f",
+      "classification": "irreducible-judgment",
+      "concept": "Oracle Continuation Frontier: _Avoid_: Active battle marker, creation continuation, internal replay state",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [83, 83],
+      "sourceUtf8Span": [8152, 8183],
+      "sourceSha256": "aff91a49dc0df8852fd59612342128da3158bd570f6c23517d22361bd7d3702c",
+      "classification": "irreducible-judgment",
+      "concept": "Oracle Workflow Rejection: **Oracle Workflow Rejection**:",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [84, 84],
+      "sourceUtf8Span": [8183, 8503],
+      "sourceSha256": "81070447588251a1f72ba2e62d60136c96e33d8b1a86097b6cee52af821aec21",
+      "classification": "mechanically-enforceable",
+      "concept": "Oracle Workflow Rejection: A typed outcome showing that structurally valid Case data contradicts the composed evaluation lifecycle, such as creation input exhaustion/surplus or Battle input supplied beyond the current Act-or-Hole frontier. It is dete",
+      "disposition": "OPEN: retain semantic acceptance contract until complete production admission/conformance/handoff evidence qualifies it. A decoded schema or selected passing scenario is insufficient; this source inventory does not ship the requirement.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [85, 85],
+      "sourceUtf8Span": [8503, 8555],
+      "sourceSha256": "e3872b35724a244391dd0f3d779374976f8a424f1d39fe165377fd005d65ed46",
+      "classification": "irreducible-judgment",
+      "concept": "Oracle Workflow Rejection: _Avoid_: Protocol error, exception, partial success",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [87, 87],
+      "sourceUtf8Span": [8556, 8580],
+      "sourceSha256": "c1ac5a64d27c86a5b510a83f24518db4634a980821ee1e150ab77af1b27d212e",
+      "classification": "irreducible-judgment",
+      "concept": "Oracle Discrepancy: **Oracle Discrepancy**:",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [88, 88],
+      "sourceUtf8Span": [8580, 8900],
+      "sourceSha256": "38c5d98b0d490d8070f6be5255f325010becb690f1efa178f46851784bab1c53",
+      "classification": "irreducible-judgment",
+      "concept": "Oracle Discrepancy: A difference identified by a Target-owned test between its SDK observations and the Oracle Trace for the same replayable Oracle Case. The difference is evidence rather than an Oracle verdict; the implementer owns failure behavior,",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [89, 89],
+      "sourceUtf8Span": [8900, 8954],
+      "sourceSha256": "51a59f4729ac4503ad3716122ac0155ef51140ccade101f52fc3d37168f16ea4",
+      "classification": "irreducible-judgment",
+      "concept": "Oracle Discrepancy: _Avoid_: Oracle verdict, generated golden expectation",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [91, 91],
+      "sourceUtf8Span": [8955, 8986],
+      "sourceSha256": "5d8bad3cb058a0ac375596dba47c0c88fcbde0ee1ce8ac397e23288a89308f46",
+      "classification": "irreducible-judgment",
+      "concept": "Portable Surface Contract: **Portable Surface Contract**:",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [92, 92],
+      "sourceUtf8Span": [8986, 9390],
+      "sourceSha256": "5343392c4ff1ebb66a0c2a7ca85ff4699d30e181fc3dfe12686bfb87e4f7d49f",
+      "classification": "mechanically-enforceable",
+      "concept": "Portable Surface Contract: The language-neutral boundary that accepts the complete generated Surface aggregate for the Cleanroom Mechanics Slice or rejects it with typed content issues. The complete canonical SRD catalog remains the source-side publi",
+      "disposition": "OPEN: retain semantic acceptance contract until complete production admission/conformance/handoff evidence qualifies it. A decoded schema or selected passing scenario is insufficient; this source inventory does not ship the requirement.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [93, 93],
+      "sourceUtf8Span": [9390, 9466],
+      "sourceSha256": "62a9d2f5b44b4e513cfcaded454fff048be94430391425d6e929b715d28ad574",
+      "classification": "irreducible-judgment",
+      "concept": "Portable Surface Contract: _Avoid_: Dhall schema, mechanics support manifest, content release protocol",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [95, 95],
+      "sourceUtf8Span": [9467, 9485],
+      "sourceSha256": "30d04ed53d272e2e1c8d48b8698d71c32f0964da9e63b093d88ca770f0b946f4",
+      "classification": "irreducible-judgment",
+      "concept": "Rules Corpus: **Rules Corpus**:",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [96, 96],
+      "sourceUtf8Span": [9485, 9814],
+      "sourceSha256": "5825280dbf4661eaaab07a488da3aee9240e519ac11830855049126172556e97",
+      "classification": "irreducible-judgment",
+      "concept": "Rules Corpus: The language-neutral rules knowledge allowed by the Cleanroom Constraint, including RAW, the generated Cleanroom Mechanics Slice, formal QNT semantics, source-ready rules assumptions, and shared D&D language. It contains no canonical Dh",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [97, 97],
+      "sourceUtf8Span": [9814, 9851],
+      "sourceSha256": "4904b6a308449cadbc34667da50d7c1e26de93840e77bcd3163d95b1fe6166ae",
+      "classification": "irreducible-judgment",
+      "concept": "Rules Corpus: _Avoid_: Guidance bundle, Unit index",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [99, 99],
+      "sourceUtf8Span": [9852, 9876],
+      "sourceSha256": "f75abd9a0658748da55bc01e845ea0da8c9118e0bb208687cbcaca959c8d97ad",
+      "classification": "irreducible-judgment",
+      "concept": "Functional Reducer: **Functional Reducer**:",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [100, 100],
+      "sourceUtf8Span": [9876, 10172],
+      "sourceSha256": "eb6b92ac2fdae204ccdc9b7f9ede5212e1d592c5b9db0c137697f0b7fe8f51bc",
+      "classification": "irreducible-judgment",
+      "concept": "Functional Reducer: The central rules engine for a domain such as character creation or battle, consuming parsed authored mechanics, reducer state, and commands/fills to return the next state, required holes, or a typed rejection. QNT conformance tar",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [101, 101],
+      "sourceUtf8Span": [10172, 10246],
+      "sourceSha256": "7d69fa5b6a77c584892a0d36f07364a4264fde28edfe57b2593712174da21741",
+      "classification": "irreducible-judgment",
+      "concept": "Functional Reducer: _Avoid_: Treating SDK or MCP behavior as the primary rules implementation",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [103, 103],
+      "sourceUtf8Span": [10247, 10272],
+      "sourceSha256": "4486911977aefda5826f79becab819e1e43cb3fbd589f2dedd647f0b29019866",
+      "classification": "irreducible-judgment",
+      "concept": "Conformance Closure: **Conformance Closure**:",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [104, 104],
+      "sourceUtf8Span": [10272, 10777],
+      "sourceSha256": "1aa2038999f5ced1d9f0ae953c7438a4a446092278242222fd8b0a32112a7a3a",
+      "classification": "mechanically-enforceable",
+      "concept": "Conformance Closure: The fail-closed, role-specific executable relation showing that every required Cleanroom QNT artifact ran through its applicable Quint lane, every runtime-bearing replay ran through the real language connector and reached the pro",
+      "disposition": "OPEN: retain semantic acceptance contract until complete production admission/conformance/handoff evidence qualifies it. A decoded schema or selected passing scenario is insufficient; this source inventory does not ship the requirement.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [105, 105],
+      "sourceUtf8Span": [10777, 10839],
+      "sourceSha256": "83be791083d062643145454f929e2b2dbd3880033719d2bfa7f44849793fcaf9",
+      "classification": "irreducible-judgment",
+      "concept": "Conformance Closure: _Avoid_: Coverage manifest, completion inventory, Core digest",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [107, 107],
+      "sourceUtf8Span": [10840, 10871],
+      "sourceSha256": "401fafefa5670ee2a4a9b67169b1510f6e87c026d33cc472b99d442f78ae6793",
+      "classification": "irreducible-judgment",
+      "concept": "Rule Capability Increment: **Rule Capability Increment**:",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [108, 108],
+      "sourceUtf8Span": [10871, 11241],
+      "sourceSha256": "73593c5143a48737531aa85652d017d34a3dcbd0c9ec4ee69766777139e16f95",
+      "classification": "mechanically-enforceable",
+      "concept": "Rule Capability Increment: A completed Target SDK foundation increment for one reusable D&D rule capability. Its observable path begins with supplied parsed mechanics, runs applicable QNT through the real language connector into the production Functi",
+      "disposition": "OPEN: retain semantic acceptance contract until complete production admission/conformance/handoff evidence qualifies it. A decoded schema or selected passing scenario is insufficient; this source inventory does not ship the requirement.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [109, 109],
+      "sourceUtf8Span": [11241, 11321],
+      "sourceSha256": "ae9b0f1541de1ac19157a7a149ee4dd51b8724802cdbf241672e17948c802ed1",
+      "classification": "irreducible-judgment",
+      "concept": "Rule Capability Increment: _Avoid_: Unit batch, spell implementation task, helper-only rule implementation",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [111, 111],
+      "sourceUtf8Span": [11322, 11355],
+      "sourceSha256": "f90d591e965f9edb603a9e183ef41a221771de733c6fe5bd3ab90d464eb5cb24",
+      "classification": "irreducible-judgment",
+      "concept": "Implemented Authored Record: **Implemented Authored Record**:",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [112, 112],
+      "sourceUtf8Span": [11355, 11763],
+      "sourceSha256": "886a75ec6f4565a7cabd420a32b4621b296c0bf37e2c165820d0770f2effc73f",
+      "classification": "mechanically-enforceable",
+      "concept": "Implemented Authored Record: A domain-facing conformance claim that one complete Authored Mechanics Graph is statically admitted, has applicable QNT parity through production Functional Reducers, passes synthetic-identity checks, and is exercised end",
+      "disposition": "OPEN: retain semantic acceptance contract until complete production admission/conformance/handoff evidence qualifies it. A decoded schema or selected passing scenario is insufficient; this source inventory does not ship the requirement.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [113, 113],
+      "sourceUtf8Span": [11763, 11842],
+      "sourceSha256": "eb2d5999bb2fce8b128a129f358862b5787c93858c1554f6162bcab68b7c8612",
+      "classification": "irreducible-judgment",
+      "concept": "Implemented Authored Record: _Avoid_: Partially implemented Unit, record-specific reducer, per-Unit package",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [115, 115],
+      "sourceUtf8Span": [11843, 11861],
+      "sourceSha256": "feb2822b51814b470db8719bcaa9cfb3970a5c6e5c946a7f3994224d185675f4",
+      "classification": "irreducible-judgment",
+      "concept": "SDK Scenario: **SDK Scenario**:",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [116, 116],
+      "sourceUtf8Span": [11861, 12093],
+      "sourceSha256": "ec5a1cbb3d8d204e6fbbab839192c02359f303608c256a388379a68b8559bbd9",
+      "classification": "irreducible-judgment",
+      "concept": "SDK Scenario: An end-to-end use of the Target SDK through public domain APIs, from authored-content selection or user-facing input through the Functional Reducer and composed outcome. It proves public reachability rather than primary QNT parity.",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [117, 117],
+      "sourceUtf8Span": [12093, 12148],
+      "sourceSha256": "7ff479dba7de7a5db90e68d07d5ba2286776ab726c7cf6580a7728de847bc2f5",
+      "classification": "irreducible-judgment",
+      "concept": "SDK Scenario: _Avoid_: Selected-identity projection, adapter fixture",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [119, 119],
+      "sourceUtf8Span": [12149, 12173],
+      "sourceSha256": "9ea604ea414560f559959416663a833c7cc837706ea549e5c772207f4e137d51",
+      "classification": "irreducible-judgment",
+      "concept": "Authored Selection: **Authored Selection**:",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [120, 120],
+      "sourceUtf8Span": [12173, 12537],
+      "sourceSha256": "0b80c3e320ae63630b840129bdd7c1fa35348b8bb8b7c415122a2b44d96fcbe3",
+      "classification": "irreducible-judgment",
+      "concept": "Authored Selection: Selection of a real Surface record by authored identity, such as a wizard choosing the SRD Ice Knife record. Identity is valid at catalog, selection, provenance, replay, and presentation boundaries. After selection, binding and re",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [121, 121],
+      "sourceUtf8Span": [12537, 12643],
+      "sourceSha256": "5be7f184acf4f83e07628f0753a5dee49e6d22562f8a5e4f9a0d575dafab13ee",
+      "classification": "irreducible-judgment",
+      "concept": "Authored Selection: _Avoid_: Erasing authored identity from user workflows; dispatching runtime semantics by spell or Unit id",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [123, 123],
+      "sourceUtf8Span": [12644, 12665],
+      "sourceSha256": "ee3ee3c7f6b4671f39c4082f9e3ca85c1b33e8f88d45f7d9b4ef0f8697473241",
+      "classification": "irreducible-judgment",
+      "concept": "Authored Record: **Authored Record**:",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [124, 124],
+      "sourceUtf8Span": [12665, 12977],
+      "sourceSha256": "449dc2a2119cafd66df327a70e40b81f79656fcb88efca3f881830b3f8849b05",
+      "classification": "irreducible-judgment",
+      "concept": "Authored Record: A top-level decoded authored aggregate in the Surface corpus: either a `UnitRecord` or a `StatBlockRecord`. They share the authored-record role, but remain distinct families because their catalogs, provenance boundaries, and executio",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [125, 125],
+      "sourceUtf8Span": [12977, 13050],
+      "sourceSha256": "67f36fca4c4608b184630d592dfdc555851712826583f34afba6776832e92d87",
+      "classification": "irreducible-judgment",
+      "concept": "Authored Record: _Avoid_: Using \u201cUnit\u201d as the umbrella term for every authored record",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [127, 127],
+      "sourceUtf8Span": [13051, 13072],
+      "sourceSha256": "7e3ecaaf734768453d0093d95b359ad8bcc113516a966b53a043ee4b7c82c435",
+      "classification": "irreducible-judgment",
+      "concept": "Execution State: **Execution State**:",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [128, 128],
+      "sourceUtf8Span": [13072, 13366],
+      "sourceSha256": "45e1bad04bf1ab2945c3ef8bea59121b8f2ee80a090466b734375354fb5c19f8",
+      "classification": "irreducible-judgment",
+      "concept": "Execution State: The complete state used by a reducer transition, including authored catalogs, admitted mechanics, and mutable runtime facts. \u201cImmutable context\u201d may describe a current lifecycle optimization, but it is not a domain boundary; a rules-",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [129, 129],
+      "sourceUtf8Span": [13366, 13424],
+      "sourceSha256": "57af96da041ecd4ec4bcca4544220a90c41ecc3d64ca0b2fb8d0832b9191a884",
+      "classification": "irreducible-judgment",
+      "concept": "Execution State: _Avoid_: Treating catalogs as categorically outside state",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [131, 131],
+      "sourceUtf8Span": [13425, 13454],
+      "sourceSha256": "0cfb60b0019865debaaf73b34bd8b6ce263119289e11cf6a1e67b8148c257100",
+      "classification": "irreducible-judgment",
+      "concept": "Derived Mechanics Cache: **Derived Mechanics Cache**:",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [132, 132],
+      "sourceUtf8Span": [13454, 13781],
+      "sourceSha256": "ca7448fc92f2c7320d372f0b52b6c74b0bcdafeaa685ddacdf036c05a7f34953",
+      "classification": "irreducible-judgment",
+      "concept": "Derived Mechanics Cache: An optional memoization of mechanics inspection or executable projections derived from authored records and support code. It is a performance/lifecycle optimization, not a second source of truth, an authored-content store, or",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [133, 133],
+      "sourceUtf8Span": [13781, 13864],
+      "sourceSha256": "e274f6ca9564316a912e865d266bc7fb37f2f5c950cedbc5f4ca8df59b95851e",
+      "classification": "irreducible-judgment",
+      "concept": "Derived Mechanics Cache: _Avoid_: Treating cached projections as an independently maintained support ledger",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [135, 135],
+      "sourceUtf8Span": [13865, 13895],
+      "sourceSha256": "2ef8993e0b17533477a84aa753dbea8c71de56c5a518e15b40d7ef0efd90b009",
+      "classification": "irreducible-judgment",
+      "concept": "Authored Mechanics Graph: **Authored Mechanics Graph**:",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [136, 136],
+      "sourceUtf8Span": [13895, 14259],
+      "sourceSha256": "b1182ba422cb825d93e9b418ee32d057454872e9e7deece27a7c7068aa6fdd86",
+      "classification": "irreducible-judgment",
+      "concept": "Authored Mechanics Graph: The connected authored content rooted at a `UnitRecord` or `StatBlockRecord`, including its nested mechanics and Authored Dependencies whose mechanics must be consulted to interpret or execute the root. It contains authored ",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [137, 137],
+      "sourceUtf8Span": [14259, 14419],
+      "sourceSha256": "c6451f173203a83de29ec308bd180e64d0b591305d3a7248225fde8840db5494",
+      "classification": "irreducible-judgment",
+      "concept": "Authored Mechanics Graph: _Avoid_: Treating Unit and Stat Block catalogs as unrelated execution boundaries; traversing every identity-shaped Authored Reference as a mechanics dependency",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [139, 139],
+      "sourceUtf8Span": [14420, 14444],
+      "sourceSha256": "44123c1f94bce7fd99c7979824c4930089f5854bba6bef7f393ab2ee8f5ae4f3",
+      "classification": "irreducible-judgment",
+      "concept": "Authored Reference: **Authored Reference**:",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [140, 140],
+      "sourceUtf8Span": [14444, 14688],
+      "sourceSha256": "49e1705ab3832c02f3e31c6ecf3a59654f253c92af8682b99bf10088e0651c34",
+      "classification": "irreducible-judgment",
+      "concept": "Authored Reference: An identity edge explicitly named by authored content, such as a Unit or Stat Block catalog reference. It exists because the rule refers to that authored record; it is not generic indirection or a reason to copy the referenced rec",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [141, 141],
+      "sourceUtf8Span": [14688, 14765],
+      "sourceSha256": "958cebde8de4de286679dd3bf5c4ea913645bb22a8e312e6503a3cfbb15f4f9e",
+      "classification": "irreducible-judgment",
+      "concept": "Authored Reference: _Avoid_: Treating every lookup or copied projection as an authored reference",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [143, 143],
+      "sourceUtf8Span": [14766, 14791],
+      "sourceSha256": "8e746b189c821d0107a036adba97fec6520459b607961a88fec7a3f94d29e74e",
+      "classification": "irreducible-judgment",
+      "concept": "Authored Dependency: **Authored Dependency**:",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [144, 144],
+      "sourceUtf8Span": [14791, 15049],
+      "sourceSha256": "137dec880618d8e540b7bfeb4a1c0613cb726e97f8c8cbf4c719b8791eb8e888",
+      "classification": "irreducible-judgment",
+      "concept": "Authored Dependency: Authored content whose mechanics must be consulted to interpret or execute another authored record. A dependency may be embedded, referenced by identity, or constructed by the source mechanics; it does not authorize independently",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [145, 145],
+      "sourceUtf8Span": [15049, 15118],
+      "sourceSha256": "104a5bc56604800f5d624b1eaca8581311f8bf7f79a8979e5b79f8df810d72a8",
+      "classification": "irreducible-judgment",
+      "concept": "Authored Dependency: _Avoid_: Calling a duplicated subset of fields the dependency itself",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [147, 147],
+      "sourceUtf8Span": [15119, 15153],
+      "sourceSha256": "d0995805ead480756bb5ce96a83fa75a1e4f9c9d047c801d6605f4ad5792f1e4",
+      "classification": "irreducible-judgment",
+      "concept": "Authored Input Specification: **Authored Input Specification**:",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [148, 148],
+      "sourceUtf8Span": [15153, 15471],
+      "sourceSha256": "6ad6fdf9d188936bba7e11750f7397bd924c84cff721730223cc5ec7b998a309",
+      "classification": "irreducible-judgment",
+      "concept": "Authored Input Specification: A rule-defined constraint or parameter shape in authored mechanics, such as \u201cone creature target,\u201d a slot-scaling axis, or a selectable option. An authored `holeId` may name this specification, but it describes what a pr",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [149, 149],
+      "sourceUtf8Span": [15471, 15553],
+      "sourceSha256": "3e69b29f7e06e728ed5c542b1474048a05443c943235d0cfb6d8ecd5784798fa",
+      "classification": "irreducible-judgment",
+      "concept": "Authored Input Specification: _Avoid_: Calling an authored input specification a filled value or a runtime hole",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [151, 151],
+      "sourceUtf8Span": [15554, 15572],
+      "sourceSha256": "9f4c40df2548cadc7e5513a4d365b12b6fb4e15f5568e07224ca9a10898f4aed",
+      "classification": "irreducible-judgment",
+      "concept": "Runtime Hole: **Runtime Hole**:",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [152, 152],
+      "sourceUtf8Span": [15572, 15893],
+      "sourceSha256": "5258ed8c70f5837a334f237cd1cc4ce22af54e18d2f778c09797ac5c33d8cea6",
+      "classification": "irreducible-judgment",
+      "concept": "Runtime Hole: A live reducer-workflow request for a value required to complete an executable procedure, created only after that procedure becomes available for interaction. An authored `holeId` may identify the corresponding input specification, but ",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [153, 153],
+      "sourceUtf8Span": [15893, 15981],
+      "sourceSha256": "68c5d65252fc85826811e52ce51bff40ac6a4002d31e81031248eacfebfddfd1",
+      "classification": "irreducible-judgment",
+      "concept": "Runtime Hole: _Avoid_: Treating unresolved authored references and runtime inputs as the same concept",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [155, 155],
+      "sourceUtf8Span": [15982, 16014],
+      "sourceSha256": "e63e04afb1d1a0ca0c99969f9937778c6e16bad5858829d64aaa3770cc3a4a1d",
+      "classification": "irreducible-judgment",
+      "concept": "Static Mechanics Admission: **Static Mechanics Admission**:",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [156, 156],
+      "sourceUtf8Span": [16014, 16437],
+      "sourceSha256": "8e9ca65779b9cf1f5032d4834f566b4c9c8caa1bdc4bb001d4f243cdf4bbf2a0",
+      "classification": "mechanically-enforceable",
+      "concept": "Static Mechanics Admission: The observable support relation evaluated during catalog installation over the packaged Cleanroom Mechanics Slice, backed by production Functional Reducer execution for every represented mechanic or typed issues attributed",
+      "disposition": "OPEN: retain semantic acceptance contract until complete production admission/conformance/handoff evidence qualifies it. A decoded schema or selected passing scenario is insufficient; this source inventory does not ship the requirement.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [157, 157],
+      "sourceUtf8Span": [16437, 16713],
+      "sourceSha256": "6ab213616e8e717675e93c30ebaa6c55b303cb3ddfbd138d09885ca42211fd0c",
+      "classification": "irreducible-judgment",
+      "concept": "Static Mechanics Admission: _Avoid_: Treating a derived cache, per-record receipt, or support-status record as the admitted object; claiming admission from decoding or shape recognition alone; merging selected records into an admission unit; returnin",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [159, 159],
+      "sourceUtf8Span": [16714, 16744],
+      "sourceSha256": "6698176457907b365dff39c655e7af8c5b3905150046db865c6511d6d5089b1f",
+      "classification": "irreducible-judgment",
+      "concept": "Accidental Combinatorics: **Accidental Combinatorics**:",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [160, 160],
+      "sourceUtf8Span": [16744, 17073],
+      "sourceSha256": "c6f15161a0ce0a782f929bdef5313442ca340b77a991f0d34ff284d909b6a005",
+      "classification": "irreducible-judgment",
+      "concept": "Accidental Combinatorics: Pairwise or authored-identity-specific wiring between reusable rule capabilities when RAW does not define the pair as a distinct rule, such as spell-specific copies of general continuation or damage lifecycles. Conformance f",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    },
+    {
+      "sourceLines": [161, 161],
+      "sourceUtf8Span": [17073, 17170],
+      "sourceSha256": "26ede65c2c7606c100293fc7de46144e5010d102ef43fa63f09cc513666706d5",
+      "classification": "irreducible-judgment",
+      "concept": "Accidental Combinatorics: _Avoid_: Treating one observed content interaction as part of either content record's definition",
+      "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
+      "owners": ["docs/cleanroom/CONTEXT.md"]
+    }
+  ],
+  "qualification": {
+    "method": "Read complete context and CONTEXT-MAP ownership; separate naming decisions from operational acceptance embedded in definitions. Inspect Oracle Case and nonempty Batch schemas, batch decode rejection assertions and production trace comparison; these narrow owners do not qualify all glossary promises.",
+    "limits": "No runtime/schema/prose change, no fresh Oracle run, no Source Readiness/Target SDK/whole conformance claim, no assertion that C cohort proves individual glossary utility.",
+    "inspectedOwners": [
+      "packages/opaque-oracle/src/oracle-case-trace-schema.ts",
+      "packages/opaque-oracle/src/oracle-batch-operation.test.ts"
+    ]
+  }
+}
