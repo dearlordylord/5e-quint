@@ -197,3 +197,11 @@ cache timeout failures is a valid speedup baseline. Compiler-invocation count,
 aggregate RSS, repeated cost and final whole-CI effects remain unmeasured here.
 See the [bounded receipt](master923-integration-repair.json) for actual hashes,
 negative controls, scope and integration limits.
+
+Latest merged9a7 declaration diagnostic (native8958) completed strict emission
+and admission:422 files/10,274,065 bytes,231.520s diagnostic/237.924s wall,41ms
+queue,cache miss. Exit1 was the old421-file review mismatch; the manifest was
+reconciled from the completed report without recompilation. This single run is
+not a matched performance comparison or proof of a speedup. The focused crank
+and tracer setup pair took8.90s command/87ms tests with23ms queue; no whole-suite
+overhead percentage is inferred.

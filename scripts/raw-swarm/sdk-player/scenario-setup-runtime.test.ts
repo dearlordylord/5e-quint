@@ -794,6 +794,45 @@ describe("scenario setup public-SDK boundary", () => {
     }
   }, 120_000);
 
+  test("preserves the crank scenario's authored actors, order and five Table decisions", async () => {
+    const setup = await evaluateScenarioSetup(
+      resolve(
+        repoRoot,
+        "scripts/raw-swarm/sdk-player/scenarios/four-way-crank-control-cycle.setup.ts",
+      ),
+      [],
+    );
+    expect(setup.tag).toBe("ready");
+    if (setup.tag !== "ready") return;
+    expect([...setup.session.battle.state.combatants.keys()].sort()).toEqual([
+      "brine",
+      "rivet",
+      "soot",
+      "tangle",
+    ]);
+    expect(
+      initiativeEntries(setup.session.battle.state.initiative).map(
+        ({ creature }) => creature,
+      ),
+    ).toEqual(["brine", "rivet", "soot", "tangle"]);
+    expect(setup.session.battlefield.ambientIllumination).toBe("brightLight");
+    const spatial = setup.session.battlefield.spatial;
+    expect(spatial.kind).toBe("tableAuthored");
+    if (spatial.kind !== "tableAuthored") return;
+    expect(
+      spatial.tableAuthoredDecisions.map(({ decision }) => decision.question),
+    ).toEqual([
+      { kind: "shoveTarget", shoverId: "brine", targetId: "rivet" },
+      { kind: "grappleTarget", grapplerId: "rivet", targetId: "soot" },
+      { kind: "shoveTarget", shoverId: "soot", targetId: "tangle" },
+      { kind: "shoveTarget", shoverId: "tangle", targetId: "brine" },
+      { kind: "shoveTarget", shoverId: "tangle", targetId: "soot" },
+    ]);
+    for (const { decision } of spatial.tableAuthoredDecisions) {
+      expect(decision.answer).toMatchObject({ distanceFeet: 5 });
+    }
+  });
+
   test("evaluates an adjacent ordinary TypeScript setup", async () => {
     const setupPath = ADJACENT_STAT_BLOCK_SETUP;
     const result = await evaluateScenarioSetup(setupPath, []);

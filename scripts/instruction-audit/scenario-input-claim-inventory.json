@@ -1,7 +1,7 @@
 {
   "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
   "candidateBefore": "bb3817d5a255948787783e14943ff0c849348466",
-  "scope": "All23 original scenario bodies fully read; paragraph-level source groups separate finite constraints from authored objectives. Groups overlap and are not unique atomic rules. This advances claim inventory, not source-pass completion or general semantic enforcement.",
+  "scope": "All23 original scenario bodies fully read; first crank body now has sentence/clause dispositions, remaining bodies retain overlapping paragraph groups. Counts are not unique atomic rules. No source-pass completion or general semantic enforcement is claimed.",
   "consumers": [
     {
       "path": "scripts/raw-swarm/scenario-admission.ts",
@@ -31,46 +31,299 @@
       "claims": [
         {
           "sourceLines": [1, 1],
-          "sourceSha256": "25dac4d559e079c75617f09e03dff18592173a928b3ee32076334c264c35c41b",
+          "sourceSha256": "fcadb68b9d781aa448fadc29efba114c308b51d273ca57fdc6279a8364def95e",
+          "sourceExcerpt": "Four canonical combatants contest a closed floodgate crank in bright light on stable stone: two Goblin Warriors called Brine and Soot, a Skeleton called Rivet, and a Wolf called Tangle.",
           "classification": "mechanically-enforceable",
-          "concept": "Four combatants, hostility cycle and crank objectives \u2014 finite initial facts, required operations or observable frontier",
-          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "concept": "Four named stat-block combatants and bright initial illumination",
+          "owners": [
+            "scripts/raw-swarm/sdk-player/scenarios/four-way-crank-control-cycle.setup.ts",
+            "scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts:preserves the crank scenario's authored actors, order and five Table decisions"
+          ],
+          "disposition": "Retain canonical encounter task input; no claim of individual instruction efficacy. Actor IDs and illumination are checked; stat-block identity and stable-stone fiction are not qualified by that child.",
           "closed": false
         },
         {
           "sourceLines": [1, 1],
-          "sourceSha256": "25dac4d559e079c75617f09e03dff18592173a928b3ee32076334c264c35c41b",
+          "sourceSha256": "fcadb68b9d781aa448fadc29efba114c308b51d273ca57fdc6279a8364def95e",
+          "sourceExcerpt": "The crank is not manipulated during these four turns.",
+          "classification": "mechanically-enforceable",
+          "concept": "Crank must remain untouched for all four turns",
+          "owners": [],
+          "disposition": "Retain canonical encounter task input; no claim of individual instruction efficacy. Execution trace predicate remains open; setup has no crank object and is not evidence of later non-interaction.",
+          "closed": false
+        },
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "fcadb68b9d781aa448fadc29efba114c308b51d273ca57fdc6279a8364def95e",
+          "sourceExcerpt": "Brine is hostile to Rivet",
+          "classification": "mechanically-enforceable",
+          "concept": "Declared hostility: Brine is hostile to Rivet",
+          "owners": [],
+          "disposition": "Retain canonical encounter task input; no claim of individual instruction efficacy. Authored objective does not imply a stored hostility relation; trace/target-policy correspondence remains open.",
+          "closed": false
+        },
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "fcadb68b9d781aa448fadc29efba114c308b51d273ca57fdc6279a8364def95e",
+          "sourceExcerpt": "knock it prone, reducing its immediate ability to resist pressure around the crank.",
           "classification": "irreducible-judgment",
-          "concept": "Four combatants, hostility cycle and crank objectives \u2014 authored objective or delegated tactical judgment",
-          "disposition": "Preserve scenario-specific task intent as input to the existing runner, without treating it as generally applicable agent guidance or giving it individual efficacy credit.",
+          "concept": "Tactical intent: knock it prone, reducing its immediate ability to resist pressure around the crank.",
+          "owners": [],
+          "disposition": "Retain canonical encounter task input; no claim of individual instruction efficacy. Delegate authored motivation/tactical assessment to player; finite allowed action/target constraints are separately mechanical.",
+          "closed": false
+        },
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "fcadb68b9d781aa448fadc29efba114c308b51d273ca57fdc6279a8364def95e",
+          "sourceExcerpt": "Rivet is hostile to Soot",
+          "classification": "mechanically-enforceable",
+          "concept": "Declared hostility: Rivet is hostile to Soot",
+          "owners": [],
+          "disposition": "Retain canonical encounter task input; no claim of individual instruction efficacy. Authored objective does not imply a stored hostility relation; trace/target-policy correspondence remains open.",
+          "closed": false
+        },
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "fcadb68b9d781aa448fadc29efba114c308b51d273ca57fdc6279a8364def95e",
+          "sourceExcerpt": "grapple Soot, keeping that goblin occupied.",
+          "classification": "irreducible-judgment",
+          "concept": "Tactical intent: grapple Soot, keeping that goblin occupied.",
+          "owners": [],
+          "disposition": "Retain canonical encounter task input; no claim of individual instruction efficacy. Delegate authored motivation/tactical assessment to player; finite allowed action/target constraints are separately mechanical.",
+          "closed": false
+        },
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "fcadb68b9d781aa448fadc29efba114c308b51d273ca57fdc6279a8364def95e",
+          "sourceExcerpt": "Soot is hostile to Tangle",
+          "classification": "mechanically-enforceable",
+          "concept": "Declared hostility: Soot is hostile to Tangle",
+          "owners": [],
+          "disposition": "Retain canonical encounter task input; no claim of individual instruction efficacy. Authored objective does not imply a stored hostility relation; trace/target-policy correspondence remains open.",
+          "closed": false
+        },
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "fcadb68b9d781aa448fadc29efba114c308b51d273ca57fdc6279a8364def95e",
+          "sourceExcerpt": "knock the wolf prone before it can disrupt Soot\u2019s position.",
+          "classification": "irreducible-judgment",
+          "concept": "Tactical intent: knock the wolf prone before it can disrupt Soot\u2019s position.",
+          "owners": [],
+          "disposition": "Retain canonical encounter task input; no claim of individual instruction efficacy. Delegate authored motivation/tactical assessment to player; finite allowed action/target constraints are separately mechanical.",
+          "closed": false
+        },
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "fcadb68b9d781aa448fadc29efba114c308b51d273ca57fdc6279a8364def95e",
+          "sourceExcerpt": "Tangle is hostile to Brine and Soot",
+          "classification": "mechanically-enforceable",
+          "concept": "Declared hostility: Tangle is hostile to Brine and Soot",
+          "owners": [],
+          "disposition": "Retain canonical encounter task input; no claim of individual instruction efficacy. Authored objective does not imply a stored hostility relation; trace/target-policy correspondence remains open.",
+          "closed": false
+        },
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "fcadb68b9d781aa448fadc29efba114c308b51d273ca57fdc6279a8364def95e",
+          "sourceExcerpt": "knock prone whichever goblin remains the more effective immediate obstacle when Tangle\u2019s turn begins.",
+          "classification": "irreducible-judgment",
+          "concept": "Tactical intent: knock prone whichever goblin remains the more effective immediate obstacle when Tangle\u2019s turn begins.",
+          "owners": [],
+          "disposition": "Retain canonical encounter task input; no claim of individual instruction efficacy. Delegate authored motivation/tactical assessment to player; finite allowed action/target constraints are separately mechanical.",
+          "closed": false
+        },
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "fcadb68b9d781aa448fadc29efba114c308b51d273ca57fdc6279a8364def95e",
+          "sourceExcerpt": "Each combatant seriously seeks sole control of the crank\u2019s immediate vicinity for a later attempt to operate it.",
+          "classification": "irreducible-judgment",
+          "concept": "Seriously pursue later sole control of crank vicinity",
+          "owners": [],
+          "disposition": "Retain canonical encounter task input; no claim of individual instruction efficacy. Authored motivation has no objective score or demonstrated individual retention benefit.",
+          "closed": false
+        },
+        {
+          "sourceLines": [1, 1],
+          "sourceSha256": "fcadb68b9d781aa448fadc29efba114c308b51d273ca57fdc6279a8364def95e",
+          "sourceExcerpt": "Use only the canonical Goblin Warrior, Skeleton, and Wolf stat blocks; no Character Sheets are needed.",
+          "classification": "mechanically-enforceable",
+          "concept": "Only named canonical stat blocks; no Character Sheets",
+          "owners": [
+            "scripts/raw-swarm/sdk-player/scenarios/four-way-crank-control-cycle.setup.ts"
+          ],
+          "disposition": "Retain canonical encounter task input; no claim of individual instruction efficacy. Setup reads those three catalog entries and takes no sheets; exact admitted stat-block identity remains to qualify.",
           "closed": false
         },
         {
           "sourceLines": [3, 3],
-          "sourceSha256": "595049b1257462391d0cef131d0c8e646199f0af3b6e4e4175cf89be333b5d2e",
+          "sourceSha256": "8e69adfd3c516683abfa2bff487aa6fcdd89a848d773c65957b0d9753e2e94a8",
+          "sourceExcerpt": "Use the fully table-authored spatial boundary.",
           "classification": "mechanically-enforceable",
-          "concept": "Five Table relations, free-hand decision and excluded movement \u2014 finite initial facts, required operations or observable frontier",
-          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "concept": "Use Table-owned spatial mode",
+          "owners": [
+            "scripts/raw-swarm/sdk-player/scenarios/four-way-crank-control-cycle.setup.ts",
+            "scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts:preserves the crank scenario's authored actors, order and five Table decisions"
+          ],
+          "disposition": "Retain canonical encounter task input; no claim of individual instruction efficacy. New initial-state regression checks tableAuthored mode; no game-rule interpretation is asserted.",
+          "closed": false
+        },
+        {
+          "sourceLines": [3, 3],
+          "sourceSha256": "8e69adfd3c516683abfa2bff487aa6fcdd89a848d773c65957b0d9753e2e94a8",
+          "sourceExcerpt": "At the initial and only spatial fingerprint, Table supplies five separate exact decisions: Brine is adjacent to and within ordinary Shove reach of Rivet; Rivet is adjacent to and within ordinary Grapple reach of Soot; Soot is adjacent to and within ordinary Shove reach of Tangle; Tangle is adjacent to and within ordinary Shove reach of Brine; and Tangle is adjacent to and within ordinary Shove reach of Soot.",
+          "classification": "mechanically-enforceable",
+          "concept": "Five exact named Shove/Grapple decisions",
+          "owners": [
+            "scripts/raw-swarm/sdk-player/scenarios/four-way-crank-control-cycle.setup.ts",
+            "scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts:preserves the crank scenario's authored actors, order and five Table decisions"
+          ],
+          "disposition": "Retain canonical encounter task input; no claim of individual instruction efficacy. New initial-state regression checks the exact five question tuples and five-foot answers. Does not establish all four later turns or fingerprint persistence.",
+          "closed": false
+        },
+        {
+          "sourceLines": [3, 3],
+          "sourceSha256": "8e69adfd3c516683abfa2bff487aa6fcdd89a848d773c65957b0d9753e2e94a8",
+          "sourceExcerpt": "No other pairwise spatial relation is needed.",
+          "classification": "mechanically-enforceable",
+          "concept": "No additional pairwise relation required",
+          "owners": [
+            "scripts/raw-swarm/sdk-player/scenarios/four-way-crank-control-cycle.setup.ts"
+          ],
+          "disposition": "Retain canonical encounter task input; no claim of individual instruction efficacy. Initial five-decision count checked; sufficiency during complete execution remains open.",
+          "closed": false
+        },
+        {
+          "sourceLines": [3, 3],
+          "sourceSha256": "8e69adfd3c516683abfa2bff487aa6fcdd89a848d773c65957b0d9753e2e94a8",
+          "sourceExcerpt": "These finite named-combatant decisions are not reusable conditional terrain rules.",
+          "classification": "mechanically-enforceable",
+          "concept": "Exact decisions must not become reusable terrain rules",
+          "owners": [
+            "scripts/raw-swarm/sdk-player/scenario-session.ts:createScenarioSession"
+          ],
+          "disposition": "Retain canonical encounter task input; no claim of individual instruction efficacy. Existing constructor binds decisions to lineage/fingerprint; source-specific reuse rejection not independently qualified here.",
+          "closed": false
+        },
+        {
+          "sourceLines": [3, 3],
+          "sourceSha256": "8e69adfd3c516683abfa2bff487aa6fcdd89a848d773c65957b0d9753e2e94a8",
+          "sourceExcerpt": "As a separate non-spatial setup decision, Table decides that Rivet has one free hand available for its Grapple attempt; Rivet does not release, draw, pick up, or otherwise change possession of anything during the scenario.",
+          "classification": "mechanically-enforceable",
+          "concept": "Rivet free-hand fact and unchanged possessions",
+          "owners": [],
+          "disposition": "Retain canonical encounter task input; no claim of individual instruction efficacy. Non-spatial Table decision and later possession trace remain open; absence of an initial setup field is not a proven runtime defect.",
+          "closed": false
+        },
+        {
+          "sourceLines": [3, 3],
+          "sourceSha256": "8e69adfd3c516683abfa2bff487aa6fcdd89a848d773c65957b0d9753e2e94a8",
+          "sourceExcerpt": "No combatant moves, no push effect may be selected, and the scenario requires no arena, coordinates, placements, geometry-derived questions, movement routes, cover decisions, or attack-procedure spatial questions.",
+          "classification": "mechanically-enforceable",
+          "concept": "No movement, push, geometry or other listed spatial requests",
+          "owners": [
+            "scripts/raw-swarm/sdk-player/scenarios/four-way-crank-control-cycle.setup.ts"
+          ],
+          "disposition": "Retain canonical encounter task input; no claim of individual instruction efficacy. Initial tableAuthored mode checked. Execution-wide prohibited acts and questions remain open.",
           "closed": false
         },
         {
           "sourceLines": [5, 5],
-          "sourceSha256": "a34ab6895f6db0d6cfafb3d09676f45236e805fb99c4aa187ee2e9aae9e01f41",
+          "sourceSha256": "c00fb4c69d41023b6ba0a02b076d3c01ffb50cb77147f60698d1521f363f3e8f",
+          "sourceExcerpt": "Run exactly one turn for each combatant in the order Brine, Rivet, Soot, then Tangle.",
           "classification": "mechanically-enforceable",
-          "concept": "Four ordered turns, permitted acts and adaptive final target \u2014 finite initial facts, required operations or observable frontier",
-          "disposition": "Preserve authored task-input authority; identify executable consumer below. Finite source-to-setup and source-to-observation correspondence remains open except the existing tracer initial-state receipt.",
+          "concept": "Exactly four ordered turns",
+          "owners": [
+            "scripts/raw-swarm/sdk-player/scenarios/four-way-crank-control-cycle.setup.ts",
+            "scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts:preserves the crank scenario's authored actors, order and five Table decisions"
+          ],
+          "disposition": "Retain canonical encounter task input; no claim of individual instruction efficacy. Only initial initiative order checked; exactly one completed turn each remains open.",
           "closed": false
         },
         {
           "sourceLines": [5, 5],
-          "sourceSha256": "a34ab6895f6db0d6cfafb3d09676f45236e805fb99c4aa187ee2e9aae9e01f41",
+          "sourceSha256": "c00fb4c69d41023b6ba0a02b076d3c01ffb50cb77147f60698d1521f363f3e8f",
+          "sourceExcerpt": "On Brine\u2019s turn, Brine uses the ordinary Shove option of an Unarmed Strike against Rivet and selects the knock-prone effect.",
+          "classification": "mechanically-enforceable",
+          "concept": "Required turn action: On Brine\u2019s turn, Brine uses the ordinary Shove option of an Unarmed Strike against Rivet and selects the knock-prone effect.",
+          "owners": [],
+          "disposition": "Retain canonical encounter task input; no claim of individual instruction efficacy. Scenario execution/observation predicate remains open; no runtime campaign run supplied.",
+          "closed": false
+        },
+        {
+          "sourceLines": [5, 5],
+          "sourceSha256": "c00fb4c69d41023b6ba0a02b076d3c01ffb50cb77147f60698d1521f363f3e8f",
+          "sourceExcerpt": "On Rivet\u2019s turn, Rivet uses the ordinary Grapple option of an Unarmed Strike against Soot with its free hand.",
+          "classification": "mechanically-enforceable",
+          "concept": "Required turn action: On Rivet\u2019s turn, Rivet uses the ordinary Grapple option of an Unarmed Strike against Soot with its free hand.",
+          "owners": [],
+          "disposition": "Retain canonical encounter task input; no claim of individual instruction efficacy. Scenario execution/observation predicate remains open; no runtime campaign run supplied.",
+          "closed": false
+        },
+        {
+          "sourceLines": [5, 5],
+          "sourceSha256": "c00fb4c69d41023b6ba0a02b076d3c01ffb50cb77147f60698d1521f363f3e8f",
+          "sourceExcerpt": "On Soot\u2019s turn, Soot uses the ordinary Shove option of an Unarmed Strike against Tangle and selects the knock-prone effect.",
+          "classification": "mechanically-enforceable",
+          "concept": "Required turn action: On Soot\u2019s turn, Soot uses the ordinary Shove option of an Unarmed Strike against Tangle and selects the knock-prone effect.",
+          "owners": [],
+          "disposition": "Retain canonical encounter task input; no claim of individual instruction efficacy. Scenario execution/observation predicate remains open; no runtime campaign run supplied.",
+          "closed": false
+        },
+        {
+          "sourceLines": [5, 5],
+          "sourceSha256": "c00fb4c69d41023b6ba0a02b076d3c01ffb50cb77147f60698d1521f363f3e8f",
+          "sourceExcerpt": "On Tangle\u2019s turn, Tangle\u2019s player chooses Brine or Soot",
+          "classification": "mechanically-enforceable",
+          "concept": "Tangle target limited to Brine or Soot",
+          "owners": [],
+          "disposition": "Retain canonical encounter task input; no claim of individual instruction efficacy. Later action and target trace predicate remains open.",
+          "closed": false
+        },
+        {
+          "sourceLines": [5, 5],
+          "sourceSha256": "c00fb4c69d41023b6ba0a02b076d3c01ffb50cb77147f60698d1521f363f3e8f",
+          "sourceExcerpt": "which goblin\u2019s objective and current conditions make it the more effective immediate obstacle",
           "classification": "irreducible-judgment",
-          "concept": "Four ordered turns, permitted acts and adaptive final target \u2014 authored objective or delegated tactical judgment",
-          "disposition": "Preserve scenario-specific task intent as input to the existing runner, without treating it as generally applicable agent guidance or giving it individual efficacy credit.",
+          "concept": "Choose effective obstacle using current conditions",
+          "owners": [],
+          "disposition": "Retain canonical encounter task input; no claim of individual instruction efficacy. Player tactical judgment; no causal individual retention evidence.",
+          "closed": false
+        },
+        {
+          "sourceLines": [5, 5],
+          "sourceSha256": "c00fb4c69d41023b6ba0a02b076d3c01ffb50cb77147f60698d1521f363f3e8f",
+          "sourceExcerpt": "uses the ordinary Shove option of an Unarmed Strike against that goblin and selects the knock-prone effect.",
+          "classification": "mechanically-enforceable",
+          "concept": "Tangle uses knock-prone Shove",
+          "owners": [],
+          "disposition": "Retain canonical encounter task input; no claim of individual instruction efficacy. Later action/effect trace predicate remains open.",
+          "closed": false
+        },
+        {
+          "sourceLines": [5, 5],
+          "sourceSha256": "c00fb4c69d41023b6ba0a02b076d3c01ffb50cb77147f60698d1521f363f3e8f",
+          "sourceExcerpt": "Resolve every surfaced target, saving throw, condition, roll, interrupt, and End Turn continuation through the player SDK.",
+          "classification": "mechanically-enforceable",
+          "concept": "Resolve all SDK continuations via player SDK",
+          "owners": [],
+          "disposition": "Retain canonical encounter task input; no claim of individual instruction efficacy. Complete surfaced-frontier execution and player-only capability correspondence remain unqualified; byte delivery is not enforcement.",
+          "closed": false
+        },
+        {
+          "sourceLines": [5, 5],
+          "sourceSha256": "c00fb4c69d41023b6ba0a02b076d3c01ffb50cb77147f60698d1521f363f3e8f",
+          "sourceExcerpt": "Prone and grappled conditions, rolls, and other non-movement Battle outcomes leave the sole spatial fingerprint unchanged, so all five exact spatial decisions remain bound throughout the scenario.",
+          "classification": "mechanically-enforceable",
+          "concept": "Conditions/rolls preserve sole fingerprint and all decisions",
+          "owners": [
+            "scripts/raw-swarm/sdk-player/scenario-session.ts:scenarioSessionWithBattleResult"
+          ],
+          "disposition": "Retain canonical encounter task input; no claim of individual instruction efficacy. Source-specific non-movement successor and complete four-turn correspondence remain open.",
           "closed": false
         }
       ],
-      "structuralRanges": []
+      "structuralRanges": [],
+      "claimSplitMethod": "Sentence/explicit clause excerpts replace five overlapping paragraph groups; each excerpt verified against unchanged source. Mixed tactical-choice sentence split into finite target/action and judgment clauses. This is partial correspondence evidence, not source-pass completion."
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/goblin-warrior-skeleton-tracer.md",

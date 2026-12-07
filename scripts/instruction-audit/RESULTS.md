@@ -17,11 +17,11 @@ These small, near-ceiling samples do not establish universal equivalence.
 
 [Current migration table](MIGRATIONS.csv) lists 346 original paths and 52
 supplementary formats/inline sources with file sizes and statuses, followed by
-5,569 recorded source dispositions and their receipt links. These are overlapping
+5,591 recorded source dispositions and their receipt links. These are overlapping
 source groups, not unique rules or proof of whole-corpus completion.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
-There are forty-six scoped obligations, a complete creation-diagram source pass,
+There are forty-seven scoped obligations, a complete creation-diagram source pass,
 a complete rule-README source pass, an obsolete 116 KB refactor-map source pass,
 and 37 generated reports retired. The latest two SRD reports retain historical
 JSON and optional renderers; their receipt records stale locator differences. The root index records 96 judgment clauses removed and four
@@ -53,7 +53,8 @@ Those 69 include 68 common corpus/history paths and one historical QA input
 varied in A; the common SRD README is counted in its separate source pass.
 These are original-inventory counts, with non-Markdown/private supplements
 tracked separately. The [scenario input claim inventory](scenario-input-claim-inventory.json)
-classifies97 overlapping groups across all23 unchanged encounter sources and
+records119 groups across all23 unchanged encounter sources (27 sentence/clause
+dispositions for the crank body; other bodies remain paragraph groups) and
 records their actual task-delivery consumers. Finite source-to-runtime
 correspondence remains open; none receives completed-source or text-efficacy credit.
 The [historical package identity receipt](historical-plugin-package-identity.json)
@@ -757,3 +758,11 @@ A second real control reproduces169instead of207bytes for an advertised
 securitySchemes field. One ordinary MCP fixture checks
 the actual CLI, UTF-8 bytes and schema deltas. Mandatory capture/report invocation
 remains unresolved; the residual review instruction is not claimed migrated.
+
+A second authored setup correspondence child now checks the crank scenario’s
+four actor IDs, initial initiative order, bright illumination, Table spatial mode
+and five exact named reach questions. It passes alongside the tracer regression
+(native85761:2 tests,87ms test time/8.90s command). The27 crank clause dispositions
+separate tactical judgment from finite actions and explicitly leave possession,
+free-hand evidence, complete four-turn execution and later fingerprint persistence
+open. No original scenario bytes, RAW review or source-pass count changes.

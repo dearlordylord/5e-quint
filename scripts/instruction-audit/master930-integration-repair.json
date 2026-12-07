@@ -1,5 +1,5 @@
 {
-  "status": "combined declaration emission admitted; manifest reconciled; integration commit pending",
+  "status": "Merged and published c5b07bd59; CI report digest repair locally generated; remaining CI/task qualification open",
   "publishedBeforeMerge": "c71f8b007599bf46c2189635589510deb2ed89e7",
   "upstream": "9a7ddef51bec9d502a076c1db23f93e74f33eaa9",
   "previousIntegratedMaster": "6dbc5555ac7777dff05929b2f372a254b1a8b864",
@@ -77,5 +77,15 @@
     }
   },
   "initialUpstream": "7f75ba1de6e58097c7ed7ba10ed678b35ac65f9e",
-  "candidateSelection": "Fetched again before any new long emission and found PR930. Aborted only the uncommitted7f75 merge (validated own language test backed up/hash-checked and preserved), then merged latest9a7 directly. No separate7f75 strict emission or unqualified intermediate merge commit. Original825 inventory and frozen evaluations unchanged."
+  "candidateSelection": "Fetched again before any new long emission and found PR930. Aborted only the uncommitted7f75 merge (validated own language test backed up/hash-checked and preserved), then merged latest9a7 directly. No separate7f75 strict emission or unqualified intermediate merge commit. Original825 inventory and frozen evaluations unchanged.",
+  "publishedMerge": "c5b07bd59ab0b5c4e34d1a600a19697446cce2b0",
+  "ciFailure": {
+    "job": 146326582861,
+    "run": 47726717599,
+    "firstFailure": "rules-kernel-coverage generated-reports.sha256 stale after merged upstream matrix/report changes",
+    "successfulPrefixStages": 10,
+    "repair": "Native96316 regenerates only digest,219-obligation matrix byte-identical. Native15847 PASS read-only rules-kernel-coverage, spell-lifecycle owner manifest58 obligations and sdk-raw-integration inventory. Default Markdown stays retired; no gate weakened.",
+    "expectedDigest": "d72f8935ba7c6edae03081cd01b2a486284c6b3ba9787cb5b9ea144ffa762a36",
+    "reuseLimit": "Passing unaffected CI stages remain evidence for their own scope. No relabeling blocked stages or whole failed milestone as green."
+  }
 }

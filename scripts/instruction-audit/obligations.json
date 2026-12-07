@@ -1339,6 +1339,32 @@
       "ordinaryGate": "Existing character-sheet-runtime production test/coverage suite; no added script, stage, dependency or timeout.",
       "disposition": "Keep source-key ownership in existing finalization and restoration APIs and qualify this one previously unestablished correlation with a real malformed input.",
       "parentResidual": "Grant-versus-choice shape, other source correlations, allowed-language membership, duplicate facts and runtime-detached communication remain subject to their existing bounded evidence/open parents in l1-prechecks-reconciliation.json."
+    },
+    {
+      "id": "crank-authored-initial-relations",
+      "classification": "mechanically-enforceable",
+      "requirement": "Preserve the authored four actor IDs, initial order, bright illumination, Table mode and exactly five named Shove/Grapple questions with five-foot answers.",
+      "sources": [
+        {
+          "path": "scripts/raw-swarm/sdk-player/scenarios/four-way-crank-control-cycle.md",
+          "clause": "Initial actors/light line1; exact five Table decisions line3; initial order line5."
+        }
+      ],
+      "scope": "Actual initial setup only; no complete encounter execution or RAW interpretation.",
+      "mechanism": [
+        "scripts/raw-swarm/sdk-player/scenarios/four-way-crank-control-cycle.setup.ts"
+      ],
+      "negativeControls": [
+        "scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts:preserves the crank scenario's authored actors, order and five Table decisions"
+      ],
+      "validation": {
+        "focused": "Native85761 PASS2 selected tests (new crank and existing tracer),87ms tests/8.90s command,23ms queue.",
+        "limits": "Pins a second instance of the previously demonstrated tracer source/setup drift class. New crank behavior is not claimed to have been defective. Existing broad scenario execution/initial-state families remain open.",
+        "lint": "Native9515 focused ESLint passes; no new exception."
+      },
+      "ordinaryGate": "Existing scenario-setup-runtime.test.ts under the repository test suite; no new mandatory stage or timeout.",
+      "disposition": "Finite initial-state contract resides in existing executable setup and regression; narrative remains canonical task input.",
+      "parentResidual": "Stat-block identity, free-hand decision, possession, exact four-turn completion, action choices and later fingerprint preservation remain unqualified."
     }
   ],
   "stillRequired": [
