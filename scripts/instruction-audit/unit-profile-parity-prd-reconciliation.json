@@ -1,0 +1,329 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "path": "prd/01_UNIT_PROFILE_PARITY_MBT.md",
+  "bytes": 16219,
+  "sha256": "87ea3ff70a03aca9325642e43095e716de233ab258ffd3481cb27f54b6dbe8c0",
+  "sourcePassComplete": false,
+  "status": "Complete original-byte inventory. Retire historical QMBT status/queue snapshot and optional motivational workflow text; existing semantic/support/testing/exclusion requirements retained and unqualified.",
+  "claims": [
+    {
+      "sourceLines": [1, 1],
+      "sourceUtf8Span": [0, 58],
+      "sourceSha256": "a01306808bdf0d6497f8466baebba5451ae947abdc29f2124fb4ad39754959a8",
+      "classification": "irreducible-judgment",
+      "concept": "# PRD: Unit Profile Coverage and Selected identity replay",
+      "owners": [],
+      "disposition": "Retain navigation."
+    },
+    {
+      "sourceLines": [3, 3],
+      "sourceUtf8Span": [59, 76],
+      "sourceSha256": "6538a111cf46dfc4edebad59943510006933fbf4c4a614c0065efc0675ef82bb",
+      "classification": "mechanically-enforceable",
+      "concept": "Date: 2026-05-06",
+      "owners": [],
+      "disposition": "Retain semantic, coverage, ownership and gate requirement pending qualification; inventory does not establish implementation."
+    },
+    {
+      "sourceLines": [5, 5],
+      "sourceUtf8Span": [77, 91],
+      "sourceSha256": "06b9bba48c167017b535aa2e8486d5cacd2af524640659a88269a945f987c167",
+      "classification": "mechanically-enforceable",
+      "concept": "Status: Draft",
+      "owners": [],
+      "disposition": "Retain semantic, coverage, ownership and gate requirement pending qualification; inventory does not establish implementation."
+    },
+    {
+      "sourceLines": [7, 7],
+      "sourceUtf8Span": [92, 139],
+      "sourceSha256": "16acfdbbeb1083d35d3af124b6c87ed88e3dc90f738de44da73aa3e15286515b",
+      "classification": "mechanically-enforceable",
+      "concept": "Owner: Rule-core / battle-runtime architecture",
+      "owners": [],
+      "disposition": "Retain semantic, coverage, ownership and gate requirement pending qualification; inventory does not establish implementation."
+    },
+    {
+      "sourceLines": [9, 9],
+      "sourceUtf8Span": [140, 161],
+      "sourceSha256": "00ba1987c8a1849f57acb9da51119228d46291f210898c7d61ff345a0dd3fc5f",
+      "classification": "irreducible-judgment",
+      "concept": "## Problem Statement",
+      "owners": [],
+      "disposition": "Retain navigation."
+    },
+    {
+      "sourceLines": [11, 13],
+      "sourceUtf8Span": [162, 387],
+      "sourceSha256": "6731411c68d6daf5a5e16da4398d0ae52180226091a635dd51824beea84ffdaf",
+      "classification": "mechanically-enforceable",
+      "concept": "The project now has promoted QCORE proofs and focused QMBT runtime parity for core procedure families, but that does not answer a separate product question: which authored Surface Units are covered by those pro",
+      "owners": [],
+      "disposition": "Retain semantic, coverage, ownership and gate requirement pending qualification; inventory does not establish implementation."
+    },
+    {
+      "sourceLines": [15, 17],
+      "sourceUtf8Span": [388, 590],
+      "sourceSha256": "49c04a2e6512537018d5a79296f10326abbd9a7413d479c150bbeb4a01a4e784",
+      "classification": "mechanically-enforceable",
+      "concept": "QNT intentionally models reusable rule procedures, not a catalog of authored Unit ids. That keeps the state space tractable, but it leaves a gap unless the TypeScript side owns a second coverage layer:",
+      "owners": [],
+      "disposition": "Retain semantic, coverage, ownership and gate requirement pending qualification; inventory does not establish implementation."
+    },
+    {
+      "sourceLines": [19, 26],
+      "sourceUtf8Span": [591, 1078],
+      "sourceSha256": "352bd135b7374264abb2ec8d8324fd5c55fefe29abb2639b49805ac4efc068d2",
+      "classification": "mechanically-enforceable",
+      "concept": "- every shipped Unit must be classified as supported, unsupported, needing Surface widening, needing an assumption, or closed by assumption; - supported Units must point to stable mechanics profiles; - supporte",
+      "owners": [],
+      "disposition": "Retain semantic, coverage, ownership and gate requirement pending qualification; inventory does not establish implementation."
+    },
+    {
+      "sourceLines": [28, 28],
+      "sourceUtf8Span": [1079, 1135],
+      "sourceSha256": "42054b417d747cb012d885f9400debf5475d17dd310b1c45f395f1c05405a6bb",
+      "classification": "mechanically-enforceable",
+      "concept": "Without this layer, the project risks two bad outcomes:",
+      "owners": [],
+      "disposition": "Retain semantic, coverage, ownership and gate requirement pending qualification; inventory does not establish implementation."
+    },
+    {
+      "sourceLines": [30, 32],
+      "sourceUtf8Span": [1136, 1327],
+      "sourceSha256": "d1194d488675756c77f20b9059808a65185658f3097e2916d76b7da846f56adf",
+      "classification": "mechanically-enforceable",
+      "concept": "- QNT grows into catalog enumeration and state-space explosion; - authored Units stay trackable in a planning matrix but never prove they are actually admitted by production runtime paths.",
+      "owners": [],
+      "disposition": "Retain semantic, coverage, ownership and gate requirement pending qualification; inventory does not establish implementation."
+    },
+    {
+      "sourceLines": [34, 34],
+      "sourceUtf8Span": [1328, 1340],
+      "sourceSha256": "62be97bbe6c8ba9515b40eb2d9174d3380c4f86675daab4a30ad1602caf3f464",
+      "classification": "irreducible-judgment",
+      "concept": "## Solution",
+      "owners": [],
+      "disposition": "Retain navigation."
+    },
+    {
+      "sourceLines": [36, 36],
+      "sourceUtf8Span": [1341, 1399],
+      "sourceSha256": "6672bfcaac0cf7f874dc59ee3017553e293eab90f3540be44a19dff47c3d3c14",
+      "classification": "mechanically-enforceable",
+      "concept": "Keep the architecture split into two verification layers.",
+      "owners": [],
+      "disposition": "Retain semantic, coverage, ownership and gate requirement pending qualification; inventory does not establish implementation."
+    },
+    {
+      "sourceLines": [38, 40],
+      "sourceUtf8Span": [1400, 1612],
+      "sourceSha256": "94c9ee9d19fb6de43f1935d8677f0c0c54e6fb9980e96f8944c95edbe6aef368",
+      "classification": "mechanically-enforceable",
+      "concept": "**Procedure Parity MBT** proves behavior shapes. Existing focused QMBT lanes compare QCORE-observable projections against production reducers for bounded procedure profiles. They do not enumerate authored Units",
+      "owners": [],
+      "disposition": "Retain semantic, coverage, ownership and gate requirement pending qualification; inventory does not establish implementation."
+    },
+    {
+      "sourceLines": [42, 45],
+      "sourceUtf8Span": [1613, 1898],
+      "sourceSha256": "a568c93375fdfae763b3a4c571847f7e4b6d89586b95fecf82d4c8a7962585c6",
+      "classification": "mechanically-enforceable",
+      "concept": "**Selected identity replay** proves selected authored identities. It binds concrete Unit ids from the Unit profile matrix into production runtime fixtures and compares the same scalar projections used by Proced",
+      "owners": [],
+      "disposition": "Retain semantic, coverage, ownership and gate requirement pending qualification; inventory does not establish implementation."
+    },
+    {
+      "sourceLines": [47, 49],
+      "sourceUtf8Span": [1899, 2088],
+      "sourceSha256": "1760aa0dc529a50512538b10c069517e8d492e73932269c35f2afaebfd48321a",
+      "classification": "mechanically-enforceable",
+      "concept": "Every executable Unit should receive deterministic matrix/projection/admission coverage. Deterministic QNT replay or MBT by concrete Unit id is separate and is not required for every Unit.",
+      "owners": [],
+      "disposition": "Retain semantic, coverage, ownership and gate requirement pending qualification; inventory does not establish implementation."
+    },
+    {
+      "sourceLines": [51, 51],
+      "sourceUtf8Span": [2089, 2141],
+      "sourceSha256": "2d5ebf483f36df91e8028813e8f1ace40aeaee94c9cd47484bce77c036b92c6a",
+      "classification": "mechanically-enforceable",
+      "concept": "The source artifacts for implementation detail are:",
+      "owners": [],
+      "disposition": "Retain semantic, coverage, ownership and gate requirement pending qualification; inventory does not establish implementation."
+    },
+    {
+      "sourceLines": [53, 55],
+      "sourceUtf8Span": [2142, 2355],
+      "sourceSha256": "90c04eca4ef6dad2a50cc7e8d4032658725b319ba3a8cca71c834e2f3ae56d58",
+      "classification": "mechanically-enforceable",
+      "concept": "- [Unit profile coverage](../plans/unit-profile-coverage/README.md) - [Generated Unit report](../plans/unit-profile-coverage/UNIT_REPORT.md) - [Coverage matrix plan](../plans/UNIT_PROFILE_COVERAGE_MATRIX_PLAN.m",
+      "owners": [],
+      "disposition": "Retain semantic, coverage, ownership and gate requirement pending qualification; inventory does not establish implementation."
+    },
+    {
+      "sourceLines": [57, 58],
+      "sourceUtf8Span": [2356, 2501],
+      "sourceSha256": "46a4d78004e96e2c475630ab1e18d57e6a3753f48d344a43a40435c91556f779",
+      "classification": "irreducible-judgment",
+      "concept": "The durable coverage lane spans these ownership layers, but the work can move through them in either direction depending on what already exists.",
+      "owners": [],
+      "disposition": "Delete motivational story or preferred sequencing advice under frozen C selection; implementation/testing/exclusion requirements remain."
+    },
+    {
+      "sourceLines": [60, 60],
+      "sourceUtf8Span": [2502, 2571],
+      "sourceSha256": "b96acaf8ffa27874701324ebdac94fa1fac677c92533156710323c3e062c7b50",
+      "classification": "irreducible-judgment",
+      "concept": "For already-authored TypeScript content, the usual evidence flow is:",
+      "owners": [],
+      "disposition": "Delete motivational story or preferred sequencing advice under frozen C selection; implementation/testing/exclusion requirements remain."
+    },
+    {
+      "sourceLines": [62, 69],
+      "sourceUtf8Span": [2572, 2798],
+      "sourceSha256": "5110382b3bd7fc65896c49f6b6220ae791923bd375e346861ba6d509e3bb6743",
+      "classification": "irreducible-judgment",
+      "concept": "```text authored Unit sources -> TypeScript catalog/support admission -> QNT Procedure Parity profiles -> focused QMBT Procedure Parity -> matrix profile/evidence accounting -> selective Selected identity repla",
+      "owners": [],
+      "disposition": "Delete motivational story or preferred sequencing advice under frozen C selection; implementation/testing/exclusion requirements remain."
+    },
+    {
+      "sourceLines": [71, 72],
+      "sourceUtf8Span": [2799, 2940],
+      "sourceSha256": "6f01d28d44b6fb4c2dea87c339ffde1bd02ce2af65ccbb248e37c9ebc9b59a61",
+      "classification": "irreducible-judgment",
+      "concept": "For not-yet-implemented mechanics, the preferred red/green flow may start from matrix pressure and QNT/MBT before TypeScript implementation:",
+      "owners": [],
+      "disposition": "Delete motivational story or preferred sequencing advice under frozen C selection; implementation/testing/exclusion requirements remain."
+    },
+    {
+      "sourceLines": [74, 81],
+      "sourceUtf8Span": [2941, 3248],
+      "sourceSha256": "7a1a3cf905f407e2e473f7e0956407d1540edb1d68252b0a6d2e2341675b4067",
+      "classification": "irreducible-judgment",
+      "concept": "```text matrix gap or authored-source pressure -> QNT Procedure Parity profile -> focused Procedure Parity MBT expectation -> TypeScript catalog/support/runtime implementation -> deterministic admission/project",
+      "owners": [],
+      "disposition": "Delete motivational story or preferred sequencing advice under frozen C selection; implementation/testing/exclusion requirements remain."
+    },
+    {
+      "sourceLines": [83, 88],
+      "sourceUtf8Span": [3249, 3690],
+      "sourceSha256": "410e838e7bfa52434e800cd4840f17418fd629a96bd32965a3376854ac0639ff",
+      "classification": "mechanically-enforceable",
+      "concept": "Authored Unit sources are not all the same boundary. SRD-backed Unit records live in this repo. Private PHB/XPHB pressure lives outside this repo and must only surface here through public mechanics-only Classic",
+      "owners": [],
+      "disposition": "Retain semantic, coverage, ownership and gate requirement pending qualification; inventory does not establish implementation."
+    },
+    {
+      "sourceLines": [90, 90],
+      "sourceUtf8Span": [3691, 3707],
+      "sourceSha256": "7b9933ebcc8d70842800a3f6372190282c9fe41eab59f98a81964a2e2086159f",
+      "classification": "irreducible-judgment",
+      "concept": "## User Stories",
+      "owners": [],
+      "disposition": "Delete motivational story or preferred sequencing advice under frozen C selection; implementation/testing/exclusion requirements remain."
+    },
+    {
+      "sourceLines": [92, 114],
+      "sourceUtf8Span": [3708, 5326],
+      "sourceSha256": "fbf70d2b2e7c3c2e6693dd927b6139ea1056ea0be8dcdd89edd376ecbb43e84c",
+      "classification": "irreducible-judgment",
+      "concept": "1. As a rule-core maintainer, I want QNT to prove procedure shapes without authored Unit enumeration, so that proofs stay tractable. 2. As a runtime maintainer, I want each supported Unit profile to cite runtim",
+      "owners": [],
+      "disposition": "Delete motivational story or preferred sequencing advice under frozen C selection; implementation/testing/exclusion requirements remain."
+    },
+    {
+      "sourceLines": [116, 116],
+      "sourceUtf8Span": [5327, 5355],
+      "sourceSha256": "7ebfbb551df2b055d4c7d276b90a3a3d57c86dfa21c10cb9e165784d8b36acdf",
+      "classification": "irreducible-judgment",
+      "concept": "## Implementation Decisions",
+      "owners": [],
+      "disposition": "Retain navigation."
+    },
+    {
+      "sourceLines": [118, 145],
+      "sourceUtf8Span": [5356, 7131],
+      "sourceSha256": "1a3ac53e532fb096e07284852e7f67a0ecadaa67712f1c59348e6f446b34c4cf",
+      "classification": "mechanically-enforceable",
+      "concept": "- Procedure Parity MBT and Selected identity replay are distinct concepts. - Existing focused QMBT lanes are Procedure Parity MBT. - The Unit profile matrix owns concrete authored Unit identity coverage. - QNT ",
+      "owners": [],
+      "disposition": "Retain semantic, coverage, ownership and gate requirement pending qualification; inventory does not establish implementation."
+    },
+    {
+      "sourceLines": [147, 147],
+      "sourceUtf8Span": [7132, 7153],
+      "sourceSha256": "692a4c8b0a45838d3fbceb8df5a9737ffd236d816cc23777ac1265ba99e2fb0b",
+      "classification": "irreducible-judgment",
+      "concept": "## Testing Decisions",
+      "owners": [],
+      "disposition": "Retain navigation."
+    },
+    {
+      "sourceLines": [149, 160],
+      "sourceUtf8Span": [7154, 7945],
+      "sourceSha256": "4d2bb79be60cbe4bb6fa780d3c51b0d2bdaf3602aab381bc303b23c416637768",
+      "classification": "mechanically-enforceable",
+      "concept": "- The Unit profile checker is the fast gate for matrix shape, owner claims, profile references, collection boundaries, expression gates, and generated reports. - Deterministic runtime tests should cover broad U",
+      "owners": [],
+      "disposition": "Retain semantic, coverage, ownership and gate requirement pending qualification; inventory does not establish implementation."
+    },
+    {
+      "sourceLines": [162, 162],
+      "sourceUtf8Span": [7946, 7962],
+      "sourceSha256": "22a0114d4fef576f1b2b520aca10fcbb049fa923eddcf7c3bc59a13bc296f4d4",
+      "classification": "irreducible-judgment",
+      "concept": "## Out of Scope",
+      "owners": [],
+      "disposition": "Retain navigation."
+    },
+    {
+      "sourceLines": [164, 172],
+      "sourceUtf8Span": [7963, 8422],
+      "sourceSha256": "adc0c1c6e3d27f88db3ba3f86f7a80240f32cba6ad1f3be32b70304d7405cd60",
+      "classification": "mechanically-enforceable",
+      "concept": "- Enumerating every authored Unit in QNT. - Running MBT for every shipped Unit id. - Duplicating Surface Unit mechanics into QNT fixtures. - Making the Unit profile matrix a runtime registry. - Treating unsuppo",
+      "owners": [],
+      "disposition": "Retain semantic, coverage, ownership and gate requirement pending qualification; inventory does not establish implementation."
+    },
+    {
+      "sourceLines": [174, 174],
+      "sourceUtf8Span": [8423, 8440],
+      "sourceSha256": "c8725ae50297130e97c6aa18708ef1e031e3e952617a064eddbeb23a8e34f888",
+      "classification": "irreducible-judgment",
+      "concept": "## Further Notes",
+      "owners": ["plans/unit-profile-coverage/unit-matrix.json"],
+      "disposition": "Retire dated QMBT counters, implementation/queue history and then-next task to immutable original source; no current support, issue closure or queue assertion."
+    },
+    {
+      "sourceLines": [176, 178],
+      "sourceUtf8Span": [8441, 8604],
+      "sourceSha256": "9dac8ca5b2d669b8924ae1473e069b2f31ec594459b44f16c136f445bf0431e4",
+      "classification": "restates-code",
+      "concept": "Historical matrix status after QMBT66. This section is retained for PRD provenance; current generated counts live in `plans/unit-profile-coverage/UNIT_REPORT.md`.",
+      "owners": ["plans/unit-profile-coverage/unit-matrix.json"],
+      "disposition": "Retire dated QMBT counters, implementation/queue history and then-next task to immutable original source; no current support, issue closure or queue assertion."
+    },
+    {
+      "sourceLines": [180, 295],
+      "sourceUtf8Span": [8605, 16079],
+      "sourceSha256": "fc6fd28292bb14ae4eacd9a9524c5edc7486157c26268632789485ac22a68028",
+      "classification": "restates-code",
+      "concept": "- 59 authored Units classified in the installed coverage collections. - 25 stable executable profiles. - 33 of 45 installed executable Units mapped to supported profiles. - all executable supported profiles cur",
+      "owners": ["plans/unit-profile-coverage/unit-matrix.json"],
+      "disposition": "Retire dated QMBT counters, implementation/queue history and then-next task to immutable original source; no current support, issue closure or queue assertion."
+    },
+    {
+      "sourceLines": [297, 298],
+      "sourceUtf8Span": [16080, 16219],
+      "sourceSha256": "f23c77873018b41d8d8b714767008139b135d55614bac2505d077a5beaa9ee86",
+      "classification": "restates-code",
+      "concept": "QMBT66 completed the recursive planning checkpoint. The next open task is QMBT67 Bardic Inspiration reaction-reduction projection cleanup.",
+      "owners": ["plans/unit-profile-coverage/unit-matrix.json"],
+      "disposition": "Retire dated QMBT counters, implementation/queue history and then-next task to immutable original source; no current support, issue closure or queue assertion."
+    }
+  ],
+  "qualification": {
+    "method": "Immutable history link replaces dated implementation/queue narrative; canonical current matrix/checker remain. Direct source comparison preserves Implementation Decisions, Testing Decisions and Out of Scope exactly.",
+    "limits": "No current supported count, last-open-task, issue completion, runtime correctness or new enforcement inferred. No game-rule implementation changed, no runtime/QNT checks repeated, and frozen evaluations unchanged."
+  }
+}

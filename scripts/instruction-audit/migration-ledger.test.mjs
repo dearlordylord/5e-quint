@@ -181,6 +181,8 @@ for name in [
     'equipment-research-reconciliation.json',
     'unit-profile-readme-reconciliation.json',
     'kernel-readme-reconciliation.json',
+    'unit-profile-matrix-plan-reconciliation.json',
+    'unit-profile-parity-prd-reconciliation.json',
     'scenario-input-claim-inventory.json',
     'creation-readme-reconciliation.json',
     'battle-readme-reconciliation.json',

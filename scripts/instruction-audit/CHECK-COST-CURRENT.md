@@ -442,3 +442,14 @@ authority record, setup, runtime behavior or standing instruction was changed.
 No gameplay replay, proof or MBT was run. This establishes complete inventory
 coverage for those inputs, not compliance with their execution requirements or
 an instruction-efficacy result. Timing is unpaired diagnostic data.
+
+The Unit Profile Matrix plan/selected-identity PRD batch removes 14,140 current
+UTF-8 bytes. The plan drops an obsolete illustrative TypeScript sketch and
+motivational phase stories; its eight build sections, eight acceptance sections
+and final verification contract remain byte-identical. The PRD retires dated
+QMBT counters/queue history to an immutable source link and removes preferred
+work sequencing/stories; implementation, testing and scope exclusions remain
+byte-identical. Two new source receipts classify 121 original groups. Existing
+migration-ledger validation passes in 1.657 s observed process duration after
+the combined edits. No runtime test, generator, proof or MBT was repeated, and
+no permanent stage added. No phase completion or new enforcement is inferred.

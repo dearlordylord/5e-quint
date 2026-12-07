@@ -1150,7 +1150,8 @@
     {
       "path": "plans/UNIT_PROFILE_COVERAGE_MATRIX_PLAN.md",
       "bytes": 19221,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "unit-profile-matrix-plan-reconciliation.json"
     },
     {
       "path": "plans/WILD_SHAPE_SENSE_LANGUAGE_PROJECTION_PLAN.md",
@@ -1833,7 +1834,8 @@
     {
       "path": "prd/01_UNIT_PROFILE_PARITY_MBT.md",
       "bytes": 16219,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "unit-profile-parity-prd-reconciliation.json"
     },
     {
       "path": "scripts/distribution/README.md",

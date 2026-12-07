@@ -73,84 +73,8 @@ the tracer proves the shape belongs in a package or script boundary:
 - `UNIT_REPORT.md`: generated human report.
 - `unit-matrix.json`: generated machine report.
 
-Logical shapes:
-
-```typescript
-type UnitCollectionId = "srd-5.2.1" | "classic-2024-non-srd-mechanics";
-
-type UnitCollectionPolicy =
-  | {
-      readonly tag: "srd";
-      readonly provenance: "srd-5.2.1";
-      readonly distribution: "creative-commons-srd";
-    }
-  | {
-      readonly tag: "classic-non-srd-mechanics";
-      readonly provenance: "classic-2024-mechanics-source-lane";
-      readonly distribution: "public-mechanics-only-renamed";
-      readonly protectedExpression: "excluded";
-    };
-
-type MechanicsProfileClaim =
-  | {
-      readonly tag: "supported-profile";
-      readonly profileIds: ReadonlyNonEmptyArray<string>;
-      readonly rawRequirementIds: ReadonlyArray<string>;
-    }
-  | {
-      readonly tag: "unsupported-profile";
-      readonly reason: string;
-      readonly futureProfileOwner?: string;
-    }
-  | {
-      readonly tag: "needs-surface-widening";
-      readonly issue: string;
-    }
-  | {
-      readonly tag: "needs-assumption";
-      readonly issue: string;
-    }
-  | {
-      readonly tag: "closed-by-assumption";
-      readonly assumptionId: string;
-    };
-
-type UnitCoverageClaim = {
-  readonly unitId: string;
-  readonly collectionId: UnitCollectionId;
-  readonly syntheticLabel?: string;
-  readonly sourceRecordPath: string;
-  readonly claim: MechanicsProfileClaim;
-};
-
-type MechanicsProfile = {
-  readonly id: string;
-  readonly title: string;
-  readonly profileKind:
-    | "character-creation"
-    | "passive"
-    | "action"
-    | "bonus-action"
-    | "reaction"
-    | "spell-invocation"
-    | "persistent-effect"
-    | "summoned-companion"
-    | "stat-block-control"
-    | "resource"
-    | "equipment"
-    | "table-caller";
-  readonly qntOwners: ReadonlyArray<string>;
-  readonly runtimeOwners: ReadonlyArray<string>;
-  readonly verificationOwners: ReadonlyArray<{
-    readonly kind:
-      | "qnt-proof"
-      | "focused-mbt"
-      | "runtime-test"
-      | "catalog-test";
-    readonly ownerPath: string;
-  }>;
-};
-```
+[Canonical vocabulary](../scripts/unit-profile-coverage-config.cjs) ·
+[Claim/evidence validation](../scripts/unit-profile-coverage-validation.cjs)
 
 Invalid states to reject:
 
@@ -204,15 +128,6 @@ The report must separate:
 
 ## Phase 1: Collection Boundary Tracer
 
-**User stories**:
-
-- As a maintainer, I can distinguish SRD Unit provenance from public renamed
-  Classic non-SRD mechanics records.
-- As an author, I can add a Classic non-SRD mechanics-only Unit without
-  polluting the SRD collection.
-- As a reviewer, I can see that SRD remains conceptually part of Classic while
-  storage stays split for provenance and distribution.
-
 ### What To Build
 
 Create the initial unit-profile coverage directory, collection policy artifact,
@@ -240,14 +155,6 @@ without requiring runtime behavior.
 
 ## Phase 2: Profile Taxonomy Tracer
 
-**User stories**:
-
-- As a QNT author, I can prove a mechanics profile once instead of proving every
-  authored Unit separately.
-- As a Surface author, I can see which profile a Unit instantiates.
-- As a reviewer, I can reject broad profile names that hide unsupported
-  mechanics.
-
 ### What To Build
 
 Define the first narrow `MechanicsProfile` rows and map a small set of existing
@@ -270,14 +177,6 @@ named.
 ---
 
 ## Phase 3: Catalog Gate
-
-**User stories**:
-
-- As a maintainer, I can prove every shipped Unit is classified by profile or
-  explicitly closed.
-- As a runtime author, I can rely on profile support gates rather than Unit ids.
-- As a reviewer, I can catch unsupported authored mechanics before they leak
-  into runtime.
 
 ### What To Build
 
@@ -302,14 +201,6 @@ artifacts; generated inventory comes from the authored collections.
 
 ## Phase 4: QCORE Profile Backfill
 
-**User stories**:
-
-- As a project owner, I can see which existing QCORE proofs cover authored Unit
-  profiles.
-- As a QNT author, I can choose the next profile based on uncovered Units.
-- As a maintainer, I can distinguish profile coverage from raw SRD text
-  coverage.
-
 ### What To Build
 
 Backfill profile claims for existing reusable proof families. Map current
@@ -333,13 +224,6 @@ remainder as unsupported/widening.
 ---
 
 ## Phase 5: QMBT Profile Parity
-
-**User stories**:
-
-- As a runtime author, I can see which supported profiles have parity tests.
-- As a maintainer, I can avoid running MBT for every individual Unit.
-- As a reviewer, I can verify representative profile semantics through focused
-  MBT lanes.
 
 ### What To Build
 
@@ -367,15 +251,6 @@ Unit ids into production runtime fixtures, not enumerate all Units in QNT.
 
 ## Phase 6: Classic Non-SRD Authoring Lane
 
-**User stories**:
-
-- As an author, I can add public mechanics-only renamed Classic non-SRD records
-  safely.
-- As a reviewer, I can inspect synthetic mushroom-themed names and structured
-  mechanics without protected expression.
-- As a maintainer, I can prevent SRD overlap from being duplicated in the
-  Classic non-SRD collection.
-
 ### What To Build
 
 Define the authoring workflow for Classic non-SRD mechanics-only records:
@@ -398,13 +273,6 @@ exercise obvious copyright-boundary risks.
 
 ## Phase 7: Broad Unit Coverage
 
-**User stories**:
-
-- As a project owner, I can see profile coverage over all shipped Units.
-- As a planner, I can choose future Surface widenings from unsupported Units.
-- As a runtime author, I can focus implementation on profiles with many blocked
-  Units.
-
 ### What To Build
 
 Expand from the tracer to all installed SRD Units and the first tranche of
@@ -424,13 +292,6 @@ from authored Surface records through runtime support gates.
 ---
 
 ## Phase 8: Workspace Workflow
-
-**User stories**:
-
-- As a contributor, I get a clear failure when adding a Unit without profile
-  coverage.
-- As a planner, I can connect QCORE/QMBT work to Unit profile pressure.
-- As a maintainer, I can keep provenance and distribution boundaries visible.
 
 ### What To Build
 
