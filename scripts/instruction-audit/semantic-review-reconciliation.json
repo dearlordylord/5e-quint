@@ -1,9 +1,9 @@
 {
-  "sourceCommit": "20f4778ba36b77e03f17d8b9723734fc2e608602",
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
   "originalInventorySourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
   "path": "scripts/semantic-review/README.md",
-  "bytes": 2139,
-  "sha256": "b9ab606328f9d33adbbbb7403151fe62625131217eea6c67e20423ab254e838d",
+  "bytes": 2391,
+  "sha256": "12bfcb6330cd19dcfc4f75aee03880fa871e618c1cd70c94fcc5cab536b54203",
   "priorOriginalSourceChanges": "traits-reconciliation.json:relatedPartialDocumentChange",
   "claims": [
     {
@@ -12,7 +12,8 @@
       "classification": "restates-code",
       "claim": "Tool ownership; removed Traits navigation is stale.",
       "owner": "Existing manual tool scripts and pinned dependencies.",
-      "disposition": "deleted-after-source-reconciliation"
+      "disposition": "deleted-after-source-reconciliation",
+      "sourceUtf8Span": [19, 236]
     },
     {
       "sourceLines": [9, 9],
@@ -20,63 +21,95 @@
       "classification": "restates-code",
       "claim": "Public launcher command.",
       "owner": "package.json:review:traits",
-      "disposition": "deleted-after-source-reconciliation"
+      "disposition": "deleted-after-source-reconciliation",
+      "sourceUtf8Span": [254, 324]
     },
     {
-      "sourceLines": [10, 20],
-      "sourceSha256": "a8104b1f2f346598f22192dfb210b11898eb45313081729e74b258a91481354a",
+      "sourceLines": [10, 21],
+      "sourceSha256": "17b53e98dd0013fb2a8c3b29504093f67fcff41834fbb61578774f921394e2db",
       "classification": "irreducible-judgment",
       "claim": "Operator registration and restart advice.",
       "owner": "Deleted under selected C bundle rule.",
-      "disposition": "deleted-after-source-reconciliation"
+      "disposition": "deleted-after-source-reconciliation",
+      "sourceUtf8Span": [324, 731]
     },
     {
-      "sourceLines": [22, 25],
+      "sourceLines": [23, 26],
       "sourceSha256": "186786757038315a1cc6b4c3eb4cca8645cc824011d3dfe279206cd36ccb7dbd",
       "classification": "restates-code",
       "claim": "Environment preservation and pinned entry; login advice is judgment.",
       "owner": "traits-server.mjs; login judgment removed under bundle rule.",
-      "disposition": "deleted-after-source-reconciliation"
+      "disposition": "deleted-after-source-reconciliation",
+      "sourceUtf8Span": [732, 1029]
     },
     {
-      "sourceLines": [27, 30],
+      "sourceLines": [28, 31],
       "sourceSha256": "da6725ed7236a380909fe36004bc11dbb2e93140cca5e87b0021a2ddda641620",
       "classification": "restates-code",
       "claim": "Disposable provider execution and process settings.",
       "owner": "codex-language-model.ts; no live authentication or model run.",
-      "disposition": "deleted-after-source-reconciliation"
+      "disposition": "deleted-after-source-reconciliation",
+      "sourceUtf8Span": [1030, 1297]
     },
     {
-      "sourceLines": [34, 38],
+      "sourceLines": [35, 39],
       "sourceSha256": "f483dd89b973d73eb761b019c29e498eaf9c3f73d5cd6081596876591d4c606a",
       "classification": "restates-code",
       "claim": "Manual Hapsland selection example.",
       "owner": "Pinned Hapsland CLI; no classifier quality claim.",
-      "disposition": "deleted-after-source-reconciliation"
+      "disposition": "deleted-after-source-reconciliation",
+      "sourceUtf8Span": [1313, 1518]
     },
     {
-      "sourceLines": [40, 52],
-      "sourceSha256": "25cc35fb7a96accb596d978edf8d8d4fa25348909824ec10ba63eef4cb5ea7ba",
+      "sourceLines": [41, 54],
+      "sourceSha256": "f655a49ae5eaf07731c4689b73c141d33a40d0f6353c74950c175138b42e793b",
       "classification": "restates-code",
       "claim": "Client arguments and tool include parameter.",
       "owner": "traits-client.mjs and pinned CheckTraits parameter schema.",
-      "disposition": "deleted-after-source-reconciliation"
+      "disposition": "deleted-after-source-reconciliation",
+      "sourceUtf8Span": [1519, 1933]
     },
     {
-      "sourceLines": [54, 55],
-      "sourceSha256": "238df01c65901c550fde44a64a734bf48daa5dbe1840452c0fd7854ddd6f748d",
+      "sourceLines": [56, 59],
+      "sourceSha256": "71a51f3f01a51a704dc8a6a90071a799b3bd45734534d61ea35f14bff0dd2c93",
       "classification": "mechanically-enforceable",
       "claim": "Report unknown assessment coverage and retain chunk positions and uncertainty.",
       "owner": "traits-review-summary.mjs; traits-review-summary.test.mjs. Hapsland exit behavior is a separate code restatement, not a new gate.",
-      "disposition": "deleted-after-source-reconciliation"
+      "disposition": "deleted-after-source-reconciliation",
+      "sourceUtf8Span": [1934, 2219]
     },
     {
-      "sourceLines": [57, 59],
+      "sourceLines": [61, 63],
       "sourceSha256": "3e6035896ef3ae1c2e8ff0f6b5f4ed11e0a177060c729bdb51b27fd920e976ee",
       "classification": "restates-code",
       "claim": "Raw artifact location; result placement advice is judgment.",
       "owner": "traits-client.mjs; placement judgment removed under bundle rule.",
-      "disposition": "deleted-after-source-reconciliation"
+      "disposition": "deleted-after-source-reconciliation",
+      "sourceUtf8Span": [2220, 2391]
+    },
+    {
+      "sourceLines": [1, 1],
+      "classification": "irreducible-judgment",
+      "claim": "Document/section navigation",
+      "disposition": "Retire with duplicate manual-tool guide; no per-heading efficacy claim.",
+      "sourceUtf8Span": [0, 18],
+      "sourceSha256": "d41e72a9dd52ce25d27f3d8496044a4418ce291d0ef149af3ad11c67a7415511"
+    },
+    {
+      "sourceLines": [7, 7],
+      "classification": "irreducible-judgment",
+      "claim": "Document/section navigation",
+      "disposition": "Retire with duplicate manual-tool guide; no per-heading efficacy claim.",
+      "sourceUtf8Span": [237, 253],
+      "sourceSha256": "d2ca79e29230692153e605eb3102e8158849a78b4835af7e60e07992f1f86a76"
+    },
+    {
+      "sourceLines": [33, 33],
+      "classification": "irreducible-judgment",
+      "claim": "Document/section navigation",
+      "disposition": "Retire with duplicate manual-tool guide; no per-heading efficacy claim.",
+      "sourceUtf8Span": [1298, 1312],
+      "sourceSha256": "cec75c93609e4049fd290e5b57e4e9db7864181ae2955ba0ad3568fe3fe6b3d0"
     }
   ],
   "qualification": {
@@ -98,5 +131,12 @@
     "domain": "Unknown coverage differs from no assessments and complete compliance; inconclusive findings preserved.",
     "architecture": "Real CLI decodes once using canonical upstream CheckReport.",
     "codeQuality": "Explicit malformed-output result; snapshot identity and chunk positions retained."
-  }
+  },
+  "previousSourceCheckpoint": {
+    "sourceCommit": "20f4778ba36b77e03f17d8b9723734fc2e608602",
+    "bytes": 2139,
+    "sha256": "b9ab606328f9d33adbbbb7403151fe62625131217eea6c67e20423ab254e838d",
+    "note": "Earlier receipt used the post-Traits-pruning checkpoint. Source spans below now use the original inventory object; prior removed fragments remain attributed through traits-reconciliation.json:relatedPartialDocumentChange."
+  },
+  "sourceAccountingRepair": "All original bytes now use the inventory revision; earlier tool/assessment qualification is unchanged and retains its recorded limits."
 }

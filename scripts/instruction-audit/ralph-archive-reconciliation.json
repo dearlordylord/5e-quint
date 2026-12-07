@@ -8,10 +8,11 @@
     {
       "sourceLines": [1, 9],
       "sourceSha256": "547bbf4d9e115a37a35752a5370f02370421c433c5ba3f948b2a7532028e1e1a",
-      "classification": "restates-code-or-types",
+      "classification": "restates-code",
       "concept": "Retired local harness and archival state",
       "owner": "Git history; tracked ownership search; .gitignore ignores local history",
-      "disposition": "delete obsolete navigation/code description"
+      "disposition": "delete obsolete navigation/code description",
+      "sourceUtf8Span": [0, 507]
     },
     {
       "sourceLines": [11, 14],
@@ -19,23 +20,26 @@
       "classification": "irreducible-judgment",
       "concept": "External successor and architecture scope",
       "owner": "Retired navigation; no claim to audit external repository",
-      "disposition": "delete under both preregistered C bundle decisions; no per-file effect inferred"
+      "disposition": "delete under both preregistered C bundle decisions; no per-file effect inferred",
+      "sourceUtf8Span": [508, 753]
     },
     {
-      "sourceLines": [16, 21],
-      "sourceSha256": "d4fdaf5c39d3fa7356ef034215f4ab9c42648f166ca60f3cec4cd78449aad4a0",
+      "sourceLines": [16, 22],
+      "sourceSha256": "3406a229958d8a361b2056292f3aa29d90976a13336af39d16c65422dbb3dfa1",
       "classification": "irreducible-judgment",
       "concept": "Navigation to preserved evidence and reopening workflow",
       "owner": "Existing plans remain; no authority or acceptance gate removed",
-      "disposition": "delete under both preregistered C bundle decisions; no per-file effect inferred"
+      "disposition": "delete under both preregistered C bundle decisions; no per-file effect inferred",
+      "sourceUtf8Span": [754, 1228]
     },
     {
       "sourceLines": [23, 28],
       "sourceSha256": "ece7bdbd677d55fa7b37746d38bf9c80717d90e33e054f5ebe01f896a0cad975",
-      "classification": "restates-code-or-types",
+      "classification": "restates-code",
       "concept": "Current lock plus three compatibility aliases",
       "owner": "scripts/with-resource-lock.sh; scripts/resource-lock-self-test.sh",
-      "disposition": "delete obsolete navigation/code description"
+      "disposition": "delete obsolete navigation/code description",
+      "sourceUtf8Span": [1228, 1616]
     }
   ],
   "evidence": {
@@ -44,5 +48,6 @@
     "lockOwner": "scripts/with-resource-lock.sh:73-75",
     "lockTests": "Existing fixed acquisition order and cumulative alias acquisition deadline controls; same unchanged owner as passing resource self-test reported in nested-lock-probe.json."
   },
-  "limitations": "Historical issue and external successor contents are not independently verified. Their navigation is removed rather than promoted into an executable guarantee. Private ignored history is untouched."
+  "limitations": "Historical issue and external successor contents are not independently verified. Their navigation is removed rather than promoted into an executable guarantee. Private ignored history is untouched.",
+  "sourceAccountingRepair": "The navigation/reopening sentence now includes its final original line22; exact byte spans and canonical category names allow existing full-source controls. No lock, acceptance or issue contract changed."
 }

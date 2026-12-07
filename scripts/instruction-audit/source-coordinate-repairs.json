@@ -1,0 +1,36 @@
+{
+  "status": "Completed source-coordinate corrections; source counts and engineering obligations unchanged.",
+  "trigger": "One-off candidate locator scan of all168 completed original sources. Heuristic gaps were reviewed before calling them missing claims.",
+  "fixes": [
+    {
+      "source": "scripts/semantic-review/README.md",
+      "receipt": "semantic-review-reconciliation.json",
+      "problem": "Original inventory coordinates were compared with a receipt authored against the later20f4778 post-Traits-pruning checkpoint.",
+      "repair": "Use original825f142319 source object, exact original line/UTF-8 spans and hashes; retain prior removed-fragment attribution and previous checkpoint metadata. Add document/section navigation records.",
+      "limit": "Earlier assessment/helper qualification remains scoped to its recorded input revision; no new classifier-quality guarantee."
+    },
+    {
+      "source": "docs/tooling/ralph/README.md",
+      "receipt": "ralph-archive-reconciliation.json",
+      "problem": "Navigation/reopening sentence final original line22 was omitted from the claimed16\u201321 range.",
+      "repair": "Extend through22, recompute exact span/hash and normalize category spelling.",
+      "limit": "No lock implementation, historical issue-state or acceptance contract changed."
+    }
+  ],
+  "structuralCandidates": {
+    "Creation17ResidualLines": "Inspected diagram syntax; every line belongs to existing nonClaimSyntax metadata.",
+    "graphFiles": "All candidate lines occur in each existing structuralLinesWithoutIndependentClaims list; style/node semantics remain owned by their already classified graph claims.",
+    "remainingExamples": "Table header rows or navigation lead-ins (Verification:, command owns release, role-protocol introduction); no behavioral predicate added.",
+    "limit": "This bounded review of candidate lines is not a universal proof of semantic atomicity or completeness."
+  },
+  "validation": {
+    "command": "pnpm check:instruction-audit:self-test",
+    "exitCode": 0,
+    "tests": 83,
+    "durationMilliseconds": 814.626435,
+    "logSha256": "0c4b11498a86d27dec506dd991e0e33b080c4f32bb726355c7b85da8ad39de79",
+    "scope": "Two additional full-source byte/hash/range/category/non-whitespace controls and the existing four corruptions per receipt. Seventeen selected full-source inventories total."
+  },
+  "cost": "Two small original Git object reads in the existing check. No new gate, dependency, test frequency, game/runtime change or expensive verification repeat.",
+  "remaining": "Full original corpus reconciliation, semantic parents, non-Markdown/private supplements and final integration remain open."
+}
