@@ -2003,5 +2003,90 @@
       ],
       "limit": "CI can validate exported identity, metadata and typed authority consistency without private bodies. Exact subspan hashes were computed/reviewed locally; CI does not re-read private source or establish semantic correctness."
     }
+  },
+  "capturedPrivateBodies": {
+    "scope": "All8 untracked admitted bodies in the original local inventory-complete.json; metadata-only11507paths and filesystem discovery closure remain outside this supplement. Captured untracked status is not present-day delivery state.",
+    "sourceInventorySha256": "e050a91eff0760f1baaa08f574a2304d7fd4ab71c6e0610c8d910d983acac902",
+    "files": [
+      {
+        "path": ".agents/skills/prepare-pr-review/SKILL.md",
+        "bytes": 9868,
+        "sha256": "9b24fd442e8d2c5015bed653359422dfc2aeeb39a01165a15719fc9857466666",
+        "captureTracking": "untracked in the local capture; this is not a claim about Git tracking at another revision",
+        "role": "private variant of the review skill",
+        "disposition": "The private variant adds integration/contributor communication guidance to the frozen public skill. Public-body source dispositions cover matching text only; added clauses need separate classification. No independent private-variant exposure/benefit evidence.",
+        "status": "variant-specific claim pass open",
+        "publicBodyReceipt": "prepare-pr-review-reconciliation.json"
+      },
+      {
+        "path": ".agents/skills/state-machine-workflow/README.md",
+        "bytes": 6765,
+        "sha256": "50acf909a334c8df12e592e734e4d2730b4b2789993bbed0bb22c67bc70d913e",
+        "captureTracking": "untracked in the local capture; this is not a claim about Git tracking at another revision",
+        "role": "exact duplicate of the frozen public source body",
+        "disposition": "Reuse the existing complete original-source claim dispositions; do not count this captured copy as another authored source pass.",
+        "receipt": "state-machine-workflow-reconciliation.json",
+        "status": "hash-identical existing source dispositions"
+      },
+      {
+        "path": ".agents/skills/state-machine-workflow/SKILL.md",
+        "bytes": 7257,
+        "sha256": "ac4e76d0b406c25cccd7aaace223ab018f2c363f81dcef6a99de92804528ad26",
+        "captureTracking": "untracked in the local capture; this is not a claim about Git tracking at another revision",
+        "role": "exact duplicate of the frozen public source body",
+        "disposition": "Reuse the existing complete original-source claim dispositions; do not count this captured copy as another authored source pass.",
+        "receipt": "state-machine-workflow-reconciliation.json",
+        "status": "hash-identical existing source dispositions"
+      },
+      {
+        "path": ".agents/skills/state-machine-workflow/references/definition.md",
+        "bytes": 5892,
+        "sha256": "db2fb58564e0b8835387b8f766e64bc22284c84d129dec0fdef7a35a1309ceaf",
+        "captureTracking": "untracked in the local capture; this is not a claim about Git tracking at another revision",
+        "role": "exact duplicate of the frozen public source body",
+        "disposition": "Reuse the existing complete original-source claim dispositions; do not count this captured copy as another authored source pass.",
+        "receipt": "state-machine-workflow-reconciliation.json",
+        "status": "hash-identical existing source dispositions"
+      },
+      {
+        "path": ".agents/skills/traits/SKILL.md",
+        "bytes": 8162,
+        "sha256": "b8162e74ae8309dac66bc6681018153c6e0b9048fb1915124539e9c71bcec87a",
+        "captureTracking": "untracked in the local capture; this is not a claim about Git tracking at another revision",
+        "role": "exact duplicate of the frozen public source body",
+        "disposition": "Reuse the existing complete original-source claim dispositions; do not count this captured copy as another authored source pass.",
+        "receipt": "traits-reconciliation.json",
+        "status": "hash-identical existing source dispositions"
+      },
+      {
+        "path": "AGENTS.local.md",
+        "bytes": 1531,
+        "sha256": "ca0daa191e4d5db03364328c8f3ea9c3dcb35c22cd08bcf7c7fe2d5267975df5",
+        "captureTracking": "untracked in the local capture; this is not a claim about Git tracking at another revision",
+        "role": "private local instruction body",
+        "disposition": "Hash/byte inventory only. The98-unit supplement does not replace full line-level classification of this distinct body. No private text published.",
+        "status": "whole-body claim pass open"
+      },
+      {
+        "path": "codex-session-01a22cb6-5838-7393-8f0b-938e43604f0e.md",
+        "bytes": 2521481,
+        "sha256": "c003cc31f9bd109abbb65763fa61126125467fe09968562f946a229ebfe105d2",
+        "captureTracking": "untracked in the local capture; this is not a claim about Git tracking at another revision",
+        "role": "historical conversation record",
+        "disposition": "Preserved local history data, not an active instruction file. Embedded historical directives are not assumed to be current policy. No automatic deletion or public transcript export.",
+        "status": "history-data role; whole transcript content not classified as active instructions"
+      },
+      {
+        "path": "plans/PLAY_SESSION_MIGRATION_SPEC.md",
+        "bytes": 8020,
+        "sha256": "16968d11846717e2ea9b6bd8e357e6152b90cb4928dff5a27ee4fbbebbb4eba8",
+        "captureTracking": "untracked in the local capture; this is not a claim about Git tracking at another revision",
+        "role": "exact duplicate of the frozen public source body",
+        "disposition": "Reuse the existing complete original-source claim dispositions; do not count this captured copy as another authored source pass.",
+        "receipt": "play-session-migration-spec-reconciliation.json",
+        "status": "hash-identical existing source dispositions"
+      }
+    ],
+    "qualification": "Five captured bodies are exact SHA256 matches to already inventoried public originals; three other bodies remain separately scoped. None adds a source-pass completion or experimental replicate. Original private files are not changed."
   }
 }
