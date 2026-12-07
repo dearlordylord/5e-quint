@@ -6,7 +6,7 @@
       "path": "scripts/linux-verification/README.md",
       "bytes": 6349,
       "sha256": "9f680de6286539eb923861a76bd420a5c3e076ea03ad1ae9e800f751444dc61c",
-      "sourcePassComplete": false,
+      "sourcePassComplete": true,
       "claims": [
         {
           "sourceLines": [3, 13],
@@ -182,11 +182,12 @@
         },
         {
           "sourceLines": [69, 70],
-          "classification": "mechanically-enforceable",
-          "concept": "Require demonstrated remediation before retrying unchanged after resource failure",
+          "classification": "irreducible-judgment",
+          "concept": "Decide whether resource-failure evidence demonstrates remediation before another verification attempt",
           "dispositionRef": "unqualified-retry-policy",
           "sourceSha256": "ce4fe53b7c7da6a74c9db600f1a83203e9a588c10fb53d2d7b51ff9a591dc522",
-          "sourceUtf8Span": [4381, 4519]
+          "sourceUtf8Span": [4381, 4519],
+          "qualification": "Remediation depends on external load, process ownership and operator intent absent from the invocation schema. Equal source/arguments alone cannot distinguish an unchanged resource cause from a repaired environment; no universal retry ban is claimed."
         },
         {
           "sourceLines": [1, 1],
@@ -237,8 +238,8 @@
       "qualification": "Explicit forwarded settings and container limits remain; no universal memory fix inferred."
     },
     "unqualified-retry-policy": {
-      "disposition": "OPEN: retain the original no-unchanged-retry sentence until an owned retry-admission mechanism exists.",
-      "qualification": "Runner emits emergency evidence but does not prevent another invocation with the same inputs. Code inspection does not discharge this caller protocol."
+      "disposition": "Drop the remaining standing caller advice under both frozen C bundle decisions. This is a judgment about demonstrated environmental remediation, not a structured retry-admission contract. Existing emergency status/evidence mechanisms remain.",
+      "qualification": "No new executable enforcement, automatic remediation, unchanged-source prohibition or individual-document efficacy is claimed. Explicit operator/session resource instructions continue to govern this work."
     }
   },
   "controls": {
@@ -262,8 +263,13 @@
     "raw": "No game-rule/RAW change.",
     "domain": "Infrastructure only; Surface/Unit/runtime/presentation contracts unchanged.",
     "architecture": "Code and existing controls own isolation, locking and lifecycle; no replacement prose hub.",
-    "quality": "All original paragraphs located, with15overlapping groups. The unique retry-admission policy remains unqualified; full source pass remains pending.",
-    "taskWide": "Overall audit, retry admission and final qualification remain incomplete."
+    "quality": "All original paragraphs have terminal source dispositions. Existing executable isolation/lifecycle controls remain; caller remediation judgment is dropped under the frozen bundle selection.",
+    "taskWide": "Overall audit and final qualification remain incomplete. Source review is not end-to-end macOS certification."
   },
-  "sourceAccounting": "Exact original line-to-UTF8 ranges, per-claim hashes and full non-whitespace coverage. No retry-admission enforcement or source-pass completion is claimed."
+  "sourceAccounting": "Exact original line-to-UTF8 ranges and hashes retained. Complete source disposition; no new retry-admission mechanism or automatic resource repair.",
+  "classificationCorrection": {
+    "prior": "The remaining sentence was classified as mechanically enforceable retry admission.",
+    "reason": "The prose specifies demonstrated removal of an environmental cause but provides no structured remediation token or deterministic source predicate. Treating equal command/source bytes as unchanged resources would reject valid retries after external remediation.",
+    "outcome": "Reclassify caller judgment; delete under the already frozen C decisions, without credit for a new guard."
+  }
 }

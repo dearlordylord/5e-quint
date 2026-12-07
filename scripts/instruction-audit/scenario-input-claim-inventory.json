@@ -323,7 +323,9 @@
         }
       ],
       "structuralRanges": [],
-      "claimSplitMethod": "Sentence/explicit clause excerpts replace five overlapping paragraph groups; each excerpt verified against unchanged source. Mixed tactical-choice sentence split into finite target/action and judgment clauses. This is partial correspondence evidence, not source-pass completion."
+      "claimSplitMethod": "Sentence/explicit clause excerpts replace five overlapping paragraph groups; each excerpt verified against unchanged source. Mixed tactical-choice sentence split into finite target/action and judgment clauses. This is partial correspondence evidence, not source-pass completion.",
+      "sourceRole": "authored-encounter-task-input",
+      "auditWorkBoundary": "Classify and remove duplicated standing guidance; preserve exact reviewed task data. Existing open execution predicates describe fixture qualification limits, not automatic feature-delivery scope."
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/goblin-warrior-skeleton-tracer.md",
@@ -538,7 +540,9 @@
           "sourceSha256": "edc26f7453ddd4ab8ceafa28386c7ef75f9b76f1c0afa9784d13ffc34eea2f22"
         }
       ],
-      "claimReview": "Manually split finite facts, protocol requirements and delegated tactical judgments; execution enforcement and task-input minimization remain open."
+      "claimReview": "Manually split finite facts, protocol requirements and delegated tactical judgments; execution enforcement and task-input minimization remain open.",
+      "sourceRole": "authored-encounter-task-input",
+      "auditWorkBoundary": "Classify and remove duplicated standing guidance; preserve exact reviewed task data. Existing open execution predicates describe fixture qualification limits, not automatic feature-delivery scope."
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/lantern-intercept-pairwise-control.md",
@@ -715,7 +719,9 @@
         }
       ],
       "structuralRanges": [],
-      "claimReview": "Manually split finite facts, protocol requirements and delegated tactical judgments; execution enforcement and task-input minimization remain open."
+      "claimReview": "Manually split finite facts, protocol requirements and delegated tactical judgments; execution enforcement and task-input minimization remain open.",
+      "sourceRole": "authored-encounter-task-input",
+      "auditWorkBoundary": "Classify and remove duplicated standing guidance; preserve exact reviewed task data. Existing open execution predicates describe fixture qualification limits, not automatic feature-delivery scope."
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/mounted-dispatch-through-flooded-orchard.md",
@@ -1135,7 +1141,9 @@
         }
       ],
       "structuralRanges": [],
-      "claimReview": "Manual sentence-level first pass; mixed finite subclauses identified, terminal pruning/derivation and enforcement still open."
+      "claimReview": "Manual sentence-level first pass; mixed finite subclauses identified, terminal pruning/derivation and enforcement still open.",
+      "sourceRole": "authored-encounter-task-input",
+      "auditWorkBoundary": "Classify and remove duplicated standing guidance; preserve exact reviewed task data. Existing open execution predicates describe fixture qualification limits, not automatic feature-delivery scope."
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/open-grid-wolf-skeleton-pursuit.md",
@@ -1316,7 +1324,9 @@
         }
       ],
       "structuralRanges": [],
-      "claimReview": "Manual sentence-level dispositions; mixed clauses and limits are explicitly identified. No source-pass completion or complete execution enforcement."
+      "claimReview": "Manual sentence-level dispositions; mixed clauses and limits are explicitly identified. No source-pass completion or complete execution enforcement.",
+      "sourceRole": "authored-encounter-task-input",
+      "auditWorkBoundary": "Classify and remove duplicated standing guidance; preserve exact reviewed task data. Existing open execution predicates describe fixture qualification limits, not automatic feature-delivery scope."
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/orc-fighter-rogue-close-interception.md",
@@ -1758,7 +1768,9 @@
         }
       ],
       "structuralRanges": [],
-      "claimReview": "Manual sentence-level first pass; mixed finite subclauses identified, terminal pruning/derivation and enforcement still open."
+      "claimReview": "Manual sentence-level first pass; mixed finite subclauses identified, terminal pruning/derivation and enforcement still open.",
+      "sourceRole": "authored-encounter-task-input",
+      "auditWorkBoundary": "Classify and remove duplicated standing guidance; preserve exact reviewed task data. Existing open execution predicates describe fixture qualification limits, not automatic feature-delivery scope."
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/prone-target-roll-mode-distance-probe.md",
@@ -1930,7 +1942,9 @@
       ],
       "structuralRanges": [],
       "claimReview": "Manual sentence-level first pass; mixed finite subclauses explicitly identified but their separate terminal dispositions remain open. No guessed runtime owner or source-pass completion.",
-      "executionWitness": "prone-probe-execution-reconciliation.json"
+      "executionWitness": "prone-probe-execution-reconciliation.json",
+      "sourceRole": "authored-encounter-task-input",
+      "auditWorkBoundary": "Classify and remove duplicated standing guidance; preserve exact reviewed task data. Existing open execution predicates describe fixture qualification limits, not automatic feature-delivery scope."
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-dash-extended-route-001.md",
@@ -2037,7 +2051,9 @@
         }
       ],
       "structuralRanges": [],
-      "claimReview": "Manual sentence-level dispositions; mixed clauses and limits are explicitly identified. No source-pass completion or complete execution enforcement."
+      "claimReview": "Manual sentence-level dispositions; mixed clauses and limits are explicitly identified. No source-pass completion or complete execution enforcement.",
+      "sourceRole": "authored-encounter-task-input",
+      "auditWorkBoundary": "Classify and remove duplicated standing guidance; preserve exact reviewed task data. Existing open execution predicates describe fixture qualification limits, not automatic feature-delivery scope."
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-disengage-crossing-001.md",
@@ -2166,7 +2182,9 @@
         }
       ],
       "structuralRanges": [],
-      "claimReview": "Manual sentence-level dispositions; mixed clauses and limits are explicitly identified. No source-pass completion or complete execution enforcement."
+      "claimReview": "Manual sentence-level dispositions; mixed clauses and limits are explicitly identified. No source-pass completion or complete execution enforcement.",
+      "sourceRole": "authored-encounter-task-input",
+      "auditWorkBoundary": "Classify and remove duplicated standing guidance; preserve exact reviewed task data. Existing open execution predicates describe fixture qualification limits, not automatic feature-delivery scope."
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-disengage-multiple-reactors-001.md",
@@ -2282,7 +2300,9 @@
         }
       ],
       "structuralRanges": [],
-      "claimReview": "Manual sentence-level dispositions; mixed clauses and limits are explicitly identified. No source-pass completion or complete execution enforcement."
+      "claimReview": "Manual sentence-level dispositions; mixed clauses and limits are explicitly identified. No source-pass completion or complete execution enforcement.",
+      "sourceRole": "authored-encounter-task-input",
+      "auditWorkBoundary": "Classify and remove duplicated standing guidance; preserve exact reviewed task data. Existing open execution predicates describe fixture qualification limits, not automatic feature-delivery scope."
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-dodge-defense-lifetime-retry-002.md",
@@ -2454,7 +2474,9 @@
         }
       ],
       "structuralRanges": [],
-      "claimReview": "Manual sentence-level dispositions; mixed clauses and limits are explicitly identified. No source-pass completion or complete execution enforcement."
+      "claimReview": "Manual sentence-level dispositions; mixed clauses and limits are explicitly identified. No source-pass completion or complete execution enforcement.",
+      "sourceRole": "authored-encounter-task-input",
+      "auditWorkBoundary": "Classify and remove duplicated standing guidance; preserve exact reviewed task data. Existing open execution predicates describe fixture qualification limits, not automatic feature-delivery scope."
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-help-attack-held-advantage-retry-002.md",
@@ -2643,7 +2665,9 @@
         }
       ],
       "structuralRanges": [],
-      "claimReview": "Manual sentence-level dispositions; mixed clauses and limits are explicitly identified. No source-pass completion or complete execution enforcement."
+      "claimReview": "Manual sentence-level dispositions; mixed clauses and limits are explicitly identified. No source-pass completion or complete execution enforcement.",
+      "sourceRole": "authored-encounter-task-input",
+      "auditWorkBoundary": "Classify and remove duplicated standing guidance; preserve exact reviewed task data. Existing open execution predicates describe fixture qualification limits, not automatic feature-delivery scope."
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-large-footprint-route-001.md",
@@ -2909,7 +2933,9 @@
         }
       ],
       "structuralRanges": [],
-      "claimReview": "Manual sentence-level first pass; mixed finite subclauses explicitly identified but their separate terminal dispositions remain open. No guessed runtime owner or source-pass completion."
+      "claimReview": "Manual sentence-level first pass; mixed finite subclauses explicitly identified but their separate terminal dispositions remain open. No guessed runtime owner or source-pass completion.",
+      "sourceRole": "authored-encounter-task-input",
+      "auditWorkBoundary": "Classify and remove duplicated standing guidance; preserve exact reviewed task data. Existing open execution predicates describe fixture qualification limits, not automatic feature-delivery scope."
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-shortbow-long-range-disadvantage-retry-002.md",
@@ -3054,7 +3080,9 @@
         }
       ],
       "structuralRanges": [],
-      "claimReview": "Manual sentence-level first pass; mixed finite subclauses explicitly identified but their separate terminal dispositions remain open. No guessed runtime owner or source-pass completion."
+      "claimReview": "Manual sentence-level first pass; mixed finite subclauses explicitly identified but their separate terminal dispositions remain open. No guessed runtime owner or source-pass completion.",
+      "sourceRole": "authored-encounter-task-input",
+      "auditWorkBoundary": "Classify and remove duplicated standing guidance; preserve exact reviewed task data. Existing open execution predicates describe fixture qualification limits, not automatic feature-delivery scope."
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-total-cover-transition-001.md",
@@ -3188,7 +3216,9 @@
         }
       ],
       "structuralRanges": [],
-      "claimReview": "Manual sentence-level first pass; mixed finite subclauses explicitly identified but their separate terminal dispositions remain open. No guessed runtime owner or source-pass completion."
+      "claimReview": "Manual sentence-level first pass; mixed finite subclauses explicitly identified but their separate terminal dispositions remain open. No guessed runtime owner or source-pass completion.",
+      "sourceRole": "authored-encounter-task-input",
+      "auditWorkBoundary": "Classify and remove duplicated standing guidance; preserve exact reviewed task data. Existing open execution predicates describe fixture qualification limits, not automatic feature-delivery scope."
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-watchfire-rotation-retry-001.md",
@@ -3399,7 +3429,9 @@
         }
       ],
       "structuralRanges": [],
-      "claimReview": "Manual sentence-level first pass; mixed finite subclauses explicitly identified but their separate terminal dispositions remain open. No guessed runtime owner or source-pass completion."
+      "claimReview": "Manual sentence-level first pass; mixed finite subclauses explicitly identified but their separate terminal dispositions remain open. No guessed runtime owner or source-pass completion.",
+      "sourceRole": "authored-encounter-task-input",
+      "auditWorkBoundary": "Classify and remove duplicated standing guidance; preserve exact reviewed task data. Existing open execution predicates describe fixture qualification limits, not automatic feature-delivery scope."
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-wolf-bite-prone-prefix-001.md",
@@ -3535,7 +3567,9 @@
         }
       ],
       "structuralRanges": [],
-      "claimReview": "Manual sentence-level first pass; mixed finite subclauses explicitly identified but their separate terminal dispositions remain open. No guessed runtime owner or source-pass completion."
+      "claimReview": "Manual sentence-level first pass; mixed finite subclauses explicitly identified but their separate terminal dispositions remain open. No guessed runtime owner or source-pass completion.",
+      "sourceRole": "authored-encounter-task-input",
+      "auditWorkBoundary": "Classify and remove duplicated standing guidance; preserve exact reviewed task data. Existing open execution predicates describe fixture qualification limits, not automatic feature-delivery scope."
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/sand-band-four-skeleton-skirmish.md",
@@ -3669,7 +3703,9 @@
         }
       ],
       "structuralRanges": [],
-      "claimReview": "Manual sentence-level first pass; mixed finite subclauses identified, terminal pruning/derivation and enforcement still open."
+      "claimReview": "Manual sentence-level first pass; mixed finite subclauses identified, terminal pruning/derivation and enforcement still open.",
+      "sourceRole": "authored-encounter-task-input",
+      "auditWorkBoundary": "Classify and remove duplicated standing guidance; preserve exact reviewed task data. Existing open execution predicates describe fixture qualification limits, not automatic feature-delivery scope."
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/synthetic-beacon-eight-round-defense.md",
@@ -3979,7 +4015,9 @@
         }
       ],
       "structuralRanges": [],
-      "claimReview": "Manual sentence-level first pass; mixed finite subclauses identified, terminal pruning/derivation and enforcement still open."
+      "claimReview": "Manual sentence-level first pass; mixed finite subclauses identified, terminal pruning/derivation and enforcement still open.",
+      "sourceRole": "authored-encounter-task-input",
+      "auditWorkBoundary": "Classify and remove duplicated standing guidance; preserve exact reviewed task data. Existing open execution predicates describe fixture qualification limits, not automatic feature-delivery scope."
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/table-authored-shove-then-grapple.md",
@@ -4146,7 +4184,9 @@
         }
       ],
       "structuralRanges": [],
-      "claimReview": "Manual sentence-level first pass; mixed finite subclauses explicitly identified but their separate terminal dispositions remain open. No guessed runtime owner or source-pass completion."
+      "claimReview": "Manual sentence-level first pass; mixed finite subclauses explicitly identified but their separate terminal dispositions remain open. No guessed runtime owner or source-pass completion.",
+      "sourceRole": "authored-encounter-task-input",
+      "auditWorkBoundary": "Classify and remove duplicated standing guidance; preserve exact reviewed task data. Existing open execution predicates describe fixture qualification limits, not automatic feature-delivery scope."
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/table-authored-three-shove-cycle.md",
@@ -4335,7 +4375,9 @@
         }
       ],
       "structuralRanges": [],
-      "claimReview": "Manual sentence-level first pass; mixed finite subclauses explicitly identified but their separate terminal dispositions remain open. No guessed runtime owner or source-pass completion."
+      "claimReview": "Manual sentence-level first pass; mixed finite subclauses explicitly identified but their separate terminal dispositions remain open. No guessed runtime owner or source-pass completion.",
+      "sourceRole": "authored-encounter-task-input",
+      "auditWorkBoundary": "Classify and remove duplicated standing guidance; preserve exact reviewed task data. Existing open execution predicates describe fixture qualification limits, not automatic feature-delivery scope."
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/table-d20-circumstance-advantage-probe-repair-retry.md",
@@ -4513,7 +4555,9 @@
         }
       ],
       "structuralRanges": [],
-      "claimReview": "Manual sentence-level first pass; mixed finite subclauses explicitly identified but their separate terminal dispositions remain open. No guessed runtime owner or source-pass completion."
+      "claimReview": "Manual sentence-level first pass; mixed finite subclauses explicitly identified but their separate terminal dispositions remain open. No guessed runtime owner or source-pass completion.",
+      "sourceRole": "authored-encounter-task-input",
+      "auditWorkBoundary": "Classify and remove duplicated standing guidance; preserve exact reviewed task data. Existing open execution predicates describe fixture qualification limits, not automatic feature-delivery scope."
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/two-goblins-pursue-skeleton.md",
@@ -4768,7 +4812,9 @@
         }
       ],
       "structuralRanges": [],
-      "claimReview": "Manual sentence-level first pass; mixed finite subclauses explicitly identified but their separate terminal dispositions remain open. No guessed runtime owner or source-pass completion."
+      "claimReview": "Manual sentence-level first pass; mixed finite subclauses explicitly identified but their separate terminal dispositions remain open. No guessed runtime owner or source-pass completion.",
+      "sourceRole": "authored-encounter-task-input",
+      "auditWorkBoundary": "Classify and remove duplicated standing guidance; preserve exact reviewed task data. Existing open execution predicates describe fixture qualification limits, not automatic feature-delivery scope."
     }
   ],
   "existingConcreteRepair": "scenario-source-setup-drift.json",
@@ -4841,5 +4887,12 @@
       "qualificationReceipt": "scenario-shared-execution-reconciliation.json"
     }
   ],
-  "qualificationLimit": "396 first-pass sentence/clause groups remain in files[].claims; three overlapping scoped qualification records are separate. No source-pass credit."
+  "qualificationLimit": "396 first-pass sentence/clause groups remain in files[].claims; three overlapping scoped qualification records are separate. No source-pass credit.",
+  "scopeCorrection": {
+    "sourceRole": "The 23 bodies are exact authored encounter/task inputs delivered as SCENARIO.md, not a bundle of optional standing coding instructions.",
+    "inventory": "Existing per-clause classifications and source hashes remain. Initial values, selected procedures and acceptance frontiers are task-specific requirements; tactical intent/preferences are task-specific judgment.",
+    "executionGap": "An unchecked encounter outcome is not automatically a request to implement a new game capability in this audit. A repeated supported-use defect still needs an executable regression at its owner.",
+    "empiricalLimit": "Frozen A/B/C coding-instruction trials do not establish efficacy or dispensability of encounter task data. No new cohorts or scenario-retention efficacy claims.",
+    "completionLimit": "Keep existing source-pass/enforcement statuses and denominator unchanged until mixed-clause terminal dispositions and genuinely standing directives are reconciled. This corrects the work boundary; it does not declare all 23 complete."
+  }
 }
