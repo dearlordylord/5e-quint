@@ -750,7 +750,8 @@
     {
       "path": "docs/research/glama-mcp-hosting-and-session-model.md",
       "bytes": 16378,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "glama-research-reconciliation.json"
     },
     {
       "path": "docs/research/incursion-ruleset-architecture.md",

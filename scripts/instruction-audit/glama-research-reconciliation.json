@@ -1,0 +1,305 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "status": "partial-historical-research-pruning-provider-qualification-open",
+  "files": [
+    {
+      "path": "docs/research/glama-mcp-hosting-and-session-model.md",
+      "bytes": 16378,
+      "sha256": "fc02883b1c605c0602b089bdea8a874150429f3ae089a38271ad351e7df155b0",
+      "lineCount": 227,
+      "claims": [
+        {
+          "sourceLines": [3, 3],
+          "sourceUtf8Span": [47, 73],
+          "sourceSha256": "7e8dfb51351c8622c8cbdf1a9a697c6bb13e300bc0009af879d71c56a6c4fc2a",
+          "classification": "irreducible-judgment",
+          "concept": "Historical research date",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [7, 8],
+          "sourceUtf8Span": [102, 256],
+          "sourceSha256": "bd58b9ab897f7c31f59bd0459868431e20518233e4b83ad1bcf4a49d14661f3b",
+          "classification": "irreducible-judgment",
+          "concept": "Optional provider feasibility research question",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [10, 20],
+          "sourceUtf8Span": [257, 1123],
+          "sourceSha256": "68f8a515a75bb21bb0f0d9b3346561491d73911b43a0fa17feee3056d79aca6e",
+          "classification": "mechanically-enforceable",
+          "concept": "Local explicit session handle and principal contracts mixed with historical protocol/provider assessment",
+          "dispositionRef": "session"
+        },
+        {
+          "sourceLines": [22, 28],
+          "sourceUtf8Span": [1124, 1594],
+          "sourceSha256": "16273af35c3339a7ba5edbfc9fa5f44ca43cd9c5f9467a6f987e8f0209f674c9",
+          "classification": "mechanically-enforceable",
+          "concept": "Proposed durable paths, authorization secret and public origin deployment inputs",
+          "dispositionRef": "gateway"
+        },
+        {
+          "sourceLines": [30, 30],
+          "sourceUtf8Span": [1595, 1637],
+          "sourceSha256": "19d19b0e0d20bd20f203c81813882e1f5c36dafc8ec87b1d4965994f55fd8473",
+          "classification": "irreducible-judgment",
+          "concept": "Historical blocker framing",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [32, 40],
+          "sourceUtf8Span": [1638, 2277],
+          "sourceSha256": "44950c62c97423fe2a942dbad56feb869dbe668b51349a205333ccbc756f39cc",
+          "classification": "mechanically-enforceable",
+          "concept": "Gateway full-payload capture conflicts with local log privacy; redaction condition",
+          "dispositionRef": "privacy"
+        },
+        {
+          "sourceLines": [41, 52],
+          "sourceUtf8Span": [2277, 3143],
+          "sourceSha256": "df658e47cf1d5a87677b964fce1d5cbf5847fc4a78370b2a0ebda6f5f9f393ed",
+          "classification": "mechanically-enforceable",
+          "concept": "Same-origin OAuth/discovery routes and bearer challenge through provider gateway",
+          "dispositionRef": "gateway"
+        },
+        {
+          "sourceLines": [54, 58],
+          "sourceUtf8Span": [3144, 3455],
+          "sourceSha256": "7476e0cb40b97ab4c88ec151f881da990d3beeaa287282c8550c29260d64fbab",
+          "classification": "restates-code",
+          "concept": "Health and ping alias plus OCI healthcheck",
+          "dispositionRef": "health"
+        },
+        {
+          "sourceLines": [62, 69],
+          "sourceUtf8Span": [3511, 3677],
+          "sourceSha256": "466bdc988f2462f624ccb735328615bb9dc5b2fb70b1a959c730f00321570ae8",
+          "classification": "restates-code",
+          "concept": "Neighboring pinned project registry metadata example",
+          "dispositionRef": "external"
+        },
+        {
+          "sourceLines": [71, 84],
+          "sourceUtf8Span": [3678, 4740],
+          "sourceSha256": "2f8030becb6192b1f29ea17254cedc64e3d3df8f65437c9fb6fe25ed25821ae9",
+          "classification": "irreducible-judgment",
+          "concept": "Historical vendor schema discrepancy and conservative metadata/admin recommendation",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [86, 97],
+          "sourceUtf8Span": [4741, 5666],
+          "sourceSha256": "85c9eb7474b7192c210de9c33995fa370357b57d0b8d5ff1d20051ea289e1f3d",
+          "classification": "restates-code",
+          "concept": "Pinned neighboring project image history and stdio/container mechanisms",
+          "dispositionRef": "external"
+        },
+        {
+          "sourceLines": [99, 113],
+          "sourceUtf8Span": [5667, 6887],
+          "sourceSha256": "5240ccafa4a69a598c1c2ea4c8cab7eb326c42b42ad9abca9041e0ac02911bf6",
+          "classification": "irreducible-judgment",
+          "concept": "Neighboring request-scoped credential source inspection and limited gateway inference",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [117, 129],
+          "sourceUtf8Span": [6933, 7713],
+          "sourceSha256": "b0e0b38ac96a99450a1145b3d3b15629b789941f349b986bf12918d49bb8e47e",
+          "classification": "irreducible-judgment",
+          "concept": "Historical vendor deployment/profile/log/account scope observations",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [131, 141],
+          "sourceUtf8Span": [7714, 8490],
+          "sourceSha256": "3e157be7760d30501b263078d8eef910d4e42e790ca03a04c19610decdee7af4",
+          "classification": "mechanically-enforceable",
+          "concept": "Application principal owns local authorization; vendor identity/cardinality remains unqualified",
+          "dispositionRef": "session"
+        },
+        {
+          "sourceLines": [145, 149],
+          "sourceUtf8Span": [8537, 9787],
+          "sourceSha256": "1bed3a98bb64fcfc039313a43b213c65af6323c060220c9d692684c79bbc1feb",
+          "classification": "mechanically-enforceable",
+          "concept": "Transport, gateway and Play Session identities and retention are distinct",
+          "dispositionRef": "session"
+        },
+        {
+          "sourceLines": [151, 159],
+          "sourceUtf8Span": [9788, 10394],
+          "sourceSha256": "6f022f0d70dcd24e37231aa7d769c3b95ab841a60ac2d28ee32cdedc14396af6",
+          "classification": "irreducible-judgment",
+          "concept": "Historical protocol compatibility interpretation and provider session warning",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [161, 171],
+          "sourceUtf8Span": [10395, 11049],
+          "sourceSha256": "464bc1a8168d3fee5227f68c923eca5daef4f4bd7e56dbf017f4fa009acea2ba",
+          "classification": "mechanically-enforceable",
+          "concept": "OAuth/create/handle/reconstruct/revision/list/resume/delete application protocol",
+          "dispositionRef": "session"
+        },
+        {
+          "sourceLines": [173, 179],
+          "sourceUtf8Span": [11050, 11559],
+          "sourceSha256": "68c091cf3bfb36d7cb66904511fbc7bf1ee4aa19cad6cad94006ae37207f1c80",
+          "classification": "mechanically-enforceable",
+          "concept": "Canonical transactional session storage and future replica topology constraints",
+          "dispositionRef": "gateway"
+        },
+        {
+          "sourceLines": [183, 193],
+          "sourceUtf8Span": [11579, 14472],
+          "sourceSha256": "95dad90fca46dc17b801f824bc4feded4057e06072579afe8e37b3ebe18e9f6f",
+          "classification": "mechanically-enforceable",
+          "concept": "Mixed local contract and historical provider fit summary",
+          "dispositionRef": "gateway"
+        },
+        {
+          "sourceLines": [197, 205],
+          "sourceUtf8Span": [14515, 15102],
+          "sourceSha256": "a1276a88b8533d7666238aeeb4c26e5a6e4fc6ec8e53e4490c64832c1c0858ad",
+          "classification": "irreducible-judgment",
+          "concept": "Suggested optional private provider experiment and staged access",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [207, 208],
+          "sourceUtf8Span": [15103, 15198],
+          "sourceSha256": "27ba397a3121dc2d162ce08c1c6abafb29ba83d9d77507bf60eeab968d9bdab8",
+          "classification": "mechanically-enforceable",
+          "concept": "Gateway reaches health alias",
+          "dispositionRef": "gateway"
+        },
+        {
+          "sourceLines": [209, 211],
+          "sourceUtf8Span": [15198, 15394],
+          "sourceSha256": "f2f2cc5a9afe51aded0b21402b08364310b6b0ca9c15d29e13fab50bb5370fd8",
+          "classification": "mechanically-enforceable",
+          "concept": "One origin routes MCP and full OAuth/discovery/JWKS surfaces",
+          "dispositionRef": "gateway"
+        },
+        {
+          "sourceLines": [212, 214],
+          "sourceUtf8Span": [15394, 15555],
+          "sourceSha256": "da3cf58e6dfb4bd405a2a4dbcad20682848d3978ea1dd2d60b7b3e320eb78d12",
+          "classification": "mechanically-enforceable",
+          "concept": "Gateway preserves anonymous discovery and application OAuth bearer/challenge",
+          "dispositionRef": "gateway"
+        },
+        {
+          "sourceLines": [215, 215],
+          "sourceUtf8Span": [15555, 15626],
+          "sourceSha256": "a32f1e1f95dd8d00740dd90174e8cad78a73f7ab4305d856bf29ac601b264cc8",
+          "classification": "mechanically-enforceable",
+          "concept": "Restart retains both databases and authorization secret",
+          "dispositionRef": "gateway"
+        },
+        {
+          "sourceLines": [216, 220],
+          "sourceUtf8Span": [15626, 15993],
+          "sourceSha256": "ae2ae79205cc09b4dc2c9ae0eb00b7a7d0753b883a4076cb026be31f20ef9c15",
+          "classification": "mechanically-enforceable",
+          "concept": "Gateway disables/redacts payload retention before public adoption",
+          "dispositionRef": "privacy"
+        },
+        {
+          "sourceLines": [221, 222],
+          "sourceUtf8Span": [15993, 16124],
+          "sourceSha256": "953ecad02780f841ef95737b113548ae342b4a4701d7588320beb6cd5c273b2f",
+          "classification": "mechanically-enforceable",
+          "concept": "Two unrelated accounts cannot access each other through provider",
+          "dispositionRef": "gateway"
+        },
+        {
+          "sourceLines": [224, 227],
+          "sourceUtf8Span": [16125, 16378],
+          "sourceSha256": "102250ed49df0d94ff4fe853cb191bd052e8c475b237c1e44ece16eb47d342f8",
+          "classification": "irreducible-judgment",
+          "concept": "Directory listing versus gateway adoption recommendation",
+          "dispositionRef": "history"
+        }
+      ]
+    }
+  ],
+  "dispositions": {
+    "history": {
+      "proseDisposition": "Drop dated provider/protocol observations and optional experiment strategy under both frozen C bundle decisions. Immutable original remains historical evidence; no per-document causal effect.",
+      "qualification": "No current external service/specification/legal claim, vendor configuration change, deployment, or additional ABC cohort. This does not cancel independently accepted deployment contracts."
+    },
+    "external": {
+      "proseDisposition": "Remove pinned external implementation restatement; immutable report retains original source links.",
+      "qualification": "No upstream run or current vendor schema certification."
+    },
+    "health": {
+      "proseDisposition": "Remove duplicate local health explanation after inspecting canonical route constant, OCI health command, and passing existing real HTTP case.",
+      "owners": [
+        "packages/mcp/src/public-http-routes.ts:PUBLIC_HEALTH_PATHS",
+        "packages/mcp/src/public-http-boundary.test.ts",
+        "operations/public-mcp/Dockerfile"
+      ],
+      "qualification": "Real local HTTP /health and /ping response assertions passed. Does not prove gateway routing or deployed container health."
+    },
+    "session": {
+      "proseDisposition": "Remove repeated application description; canonical local implementation/tests and operations owner remain. Broader protocol/recovery/retention and provider identity parents stay OPEN.",
+      "owners": [
+        "packages/mcp/src/play-session-protocol.ts",
+        "packages/mcp/src/public-play-session-boundary.test.ts",
+        "operations/public-mcp/README.md"
+      ],
+      "qualification": "Selected existing tests prove wrong guest grant denial, stale grant denial after save, other-principal run/list/delete denial, owner list/delete, and hosted creation fail-closed without OAuth. Not full concurrent two-provider-account flow or transport reconnect/restart qualification."
+    },
+    "privacy": {
+      "proseDisposition": "Remove duplicated local logging narrative; retain gateway privacy acceptance requirement at canonical operations owner and concise interim pointer. Provider qualification OPEN.",
+      "owners": [
+        "packages/mcp/src/public-service-operations.ts",
+        "packages/mcp/src/public-http-boundary.test.ts",
+        "operations/public-mcp/README.md"
+      ],
+      "qualification": "Selected real HTTP attack rejection test checks stderr excludes session ID, private input, arguments keys and metrics secret while retaining typed rejection. Not all successful responses or gateway payload capture."
+    },
+    "gateway": {
+      "proseDisposition": "Remove historical provider fit table and duplicate operational checklist; current canonical operations owner retains requirements. Live routing, retention, origin and unrelated-account provider qualification remain OPEN.",
+      "owners": [
+        "operations/public-mcp/README.md",
+        "operations/public-mcp/glama.env.example",
+        "packages/mcp/src/saved-session-authorization/hosted-anonymous-boundary-smoke.ts"
+      ],
+      "qualification": "No live provider deployment, routing, restart, secret durability, OAuth-flow or two-account test run. Source remains pending, not completion credit."
+    }
+  },
+  "qualification": {
+    "checkedRevision": "334a15561",
+    "command": ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm exec vitest run packages/mcp/src/public-http-boundary.test.ts packages/mcp/src/public-play-session-boundary.test.ts -t 'serves health, release|logs a named tool rejection|isolates guest access|fails hosted stateful access closed'",
+    "exitCode": 0,
+    "passed": 4,
+    "skipped": 21,
+    "durationSeconds": 23.7,
+    "importSeconds": 21.31,
+    "testsSeconds": 2.19,
+    "queueMilliseconds": 32,
+    "logSha256": "17c2a306003d5b5f686cb683dd07f660843401c54be6611efb842c37aaa08dcc",
+    "scope": "Single focused local verification; no new test, CI stage or performance comparison."
+  },
+  "review": {
+    "domain": "No game rule, Surface, Unit, runtime or narration changes.",
+    "acceptance": "Canonical operations document already owns all retained provider adoption conditions. Its substantive text and service configuration are unchanged; source report pending until remaining mechanical claims resolved.",
+    "exposure": "No new experiment run; bundle-level C decision does not prove this individual report harmful."
+  },
+  "beforePruning": {
+    "revision": "334a15561",
+    "bytes": 16382,
+    "sha256": "46b3216daeb8b48c81cf9fed46c815cdc24c103d84282bf1abcc3c7f24ca5b24",
+    "deltaFromFrozen": "Only three previously migrated ADR links and their labels differ; classification spans refer to frozen source, not rewritten links."
+  },
+  "retained": {
+    "bytes": 962,
+    "sha256": "d2477ea934a9d8710a4c34466922ea55a1eae0dc89a2fdcadf055001ee4aacbc",
+    "status": "interim-open-mechanical-parents"
+  }
+}
