@@ -1,0 +1,670 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "path": "plans/rules-kernel-coverage/PRD_B_C_COVERAGE_AND_GENERATOR_READINESS.md",
+  "bytes": 9799,
+  "sha256": "b73523a7a071240104014a9476331cb15e2c747061ee20f6440b77bc2a27e790",
+  "currentSha256": "b73523a7a071240104014a9476331cb15e2c747061ee20f6440b77bc2a27e790",
+  "sourcePassComplete": false,
+  "status": "Full original claim inventory; program acceptance and retention reconciliation OPEN. Source retained, no source completion credit.",
+  "claims": [
+    {
+      "sourceLines": [1, 1],
+      "sourceUtf8Span": [0, 61],
+      "sourceSha256": "76371f708ba2ac967a611a672404ab62ecd3929fcf29cb13863ea4488a2b092c",
+      "classification": "irreducible-judgment",
+      "concept": "Program motivation, phase scope, semantics denominator or exclusions",
+      "dispositionRef": "scope"
+    },
+    {
+      "sourceLines": [3, 3],
+      "sourceUtf8Span": [62, 83],
+      "sourceSha256": "00ba1987c8a1849f57acb9da51119228d46291f210898c7d61ff345a0dd3fc5f",
+      "classification": "irreducible-judgment",
+      "concept": "Program motivation, phase scope, semantics denominator or exclusions",
+      "dispositionRef": "scope"
+    },
+    {
+      "sourceLines": [5, 8],
+      "sourceUtf8Span": [84, 383],
+      "sourceSha256": "b8685bf0040492c96aad0ae405aea3cb171ceaab05efc6a9453c5890f21ab54d",
+      "classification": "irreducible-judgment",
+      "concept": "Program motivation, phase scope, semantics denominator or exclusions",
+      "dispositionRef": "scope"
+    },
+    {
+      "sourceLines": [10, 10],
+      "sourceUtf8Span": [384, 417],
+      "sourceSha256": "411c289247460374e4296bc16a1da42d2908d84469d2568c97ae538a4f511ddc",
+      "classification": "irreducible-judgment",
+      "concept": "Program motivation, phase scope, semantics denominator or exclusions",
+      "dispositionRef": "scope"
+    },
+    {
+      "sourceLines": [12, 14],
+      "sourceUtf8Span": [418, 599],
+      "sourceSha256": "d03a8145446564404964f3ed66b91af82496d053da38e09b98e98f9c44848534",
+      "classification": "irreducible-judgment",
+      "concept": "Program motivation, phase scope, semantics denominator or exclusions",
+      "dispositionRef": "scope"
+    },
+    {
+      "sourceLines": [15, 16],
+      "sourceUtf8Span": [599, 748],
+      "sourceSha256": "017efca41a9da799f6d980a1fbecfc98dbe3b90a1fcf20f21b047c6dda30f5a8",
+      "classification": "irreducible-judgment",
+      "concept": "Program motivation, phase scope, semantics denominator or exclusions",
+      "dispositionRef": "scope"
+    },
+    {
+      "sourceLines": [18, 21],
+      "sourceUtf8Span": [749, 1019],
+      "sourceSha256": "7f0dd9817cab0cb1f90eae19c99f07deaeec0ce51fc7e28aed3631c22c6b23a3",
+      "classification": "irreducible-judgment",
+      "concept": "Program motivation, phase scope, semantics denominator or exclusions",
+      "dispositionRef": "scope"
+    },
+    {
+      "sourceLines": [23, 23],
+      "sourceUtf8Span": [1020, 1032],
+      "sourceSha256": "62be97bbe6c8ba9515b40eb2d9174d3380c4f86675daab4a30ad1602caf3f464",
+      "classification": "irreducible-judgment",
+      "concept": "Program motivation, phase scope, semantics denominator or exclusions",
+      "dispositionRef": "scope"
+    },
+    {
+      "sourceLines": [25, 26],
+      "sourceUtf8Span": [1033, 1139],
+      "sourceSha256": "ad3f88c3525b27bf6583c3492ef55484cde2d4e447b2f6bc531c3ab75e204753",
+      "classification": "mechanically-enforceable",
+      "concept": "Solution: manifest, ownership or parity acceptance",
+      "dispositionRef": "manifest"
+    },
+    {
+      "sourceLines": [28, 30],
+      "sourceUtf8Span": [1140, 1330],
+      "sourceSha256": "7070e772c0824da33bec49fec4e1616fc64dc35ef28e4befa0a10da89c516d9f",
+      "classification": "mechanically-enforceable",
+      "concept": "Solution: manifest, ownership or parity acceptance",
+      "dispositionRef": "parent"
+    },
+    {
+      "sourceLines": [32, 39],
+      "sourceUtf8Span": [1331, 1505],
+      "sourceSha256": "85e0ee82a5720ce95b08bf1dc830e2b6c4be4c777526d56a7d4ce3a311765f49",
+      "classification": "mechanically-enforceable",
+      "concept": "Solution: manifest, ownership or parity acceptance",
+      "dispositionRef": "parent"
+    },
+    {
+      "sourceLines": [41, 42],
+      "sourceUtf8Span": [1506, 1606],
+      "sourceSha256": "08c9999801c91124eaeddf10711c855c9cd137d9b1a955f1da6f46c52e3eee09",
+      "classification": "mechanically-enforceable",
+      "concept": "Solution: manifest, ownership or parity acceptance",
+      "dispositionRef": "parent"
+    },
+    {
+      "sourceLines": [44, 50],
+      "sourceUtf8Span": [1607, 1757],
+      "sourceSha256": "89d4cc91686861af2a54c6dcf01f31718b544a739996ed62751f0d74858f59f0",
+      "classification": "mechanically-enforceable",
+      "concept": "Solution: manifest, ownership or parity acceptance",
+      "dispositionRef": "parent"
+    },
+    {
+      "sourceLines": [52, 55],
+      "sourceUtf8Span": [1758, 2016],
+      "sourceSha256": "85ef715f3ff3125a85cfb28cc5fd500204370baa813c41a399987828e1ca406c",
+      "classification": "mechanically-enforceable",
+      "concept": "Solution: manifest, ownership or parity acceptance",
+      "dispositionRef": "manifest"
+    },
+    {
+      "sourceLines": [57, 57],
+      "sourceUtf8Span": [2017, 2033],
+      "sourceSha256": "7b9933ebcc8d70842800a3f6372190282c9fe41eab59f98a81964a2e2086159f",
+      "classification": "irreducible-judgment",
+      "concept": "Program motivation, phase scope, semantics denominator or exclusions",
+      "dispositionRef": "scope"
+    },
+    {
+      "sourceLines": [59, 59],
+      "sourceUtf8Span": [2034, 2202],
+      "sourceSha256": "03580ed5b6501c25a2f49331902b1abdc2ebefddbafe88793d05892370f32dba",
+      "classification": "mechanically-enforceable",
+      "concept": "User story1: 1. As the project owner, I want every current reducer semantic to have a stable obligation id",
+      "dispositionRef": "parent"
+    },
+    {
+      "sourceLines": [60, 60],
+      "sourceUtf8Span": [2202, 2320],
+      "sourceSha256": "bc44998dfa1031b749ec8d60c6e9a99b61977bb1eb4aa7c5a86bc6d81fa60f8f",
+      "classification": "mechanically-enforceable",
+      "concept": "User story2: 2. As the project owner, I want every obligation to name a QNT owner",
+      "dispositionRef": "manifest"
+    },
+    {
+      "sourceLines": [61, 61],
+      "sourceUtf8Span": [2320, 2463],
+      "sourceSha256": "9f02fbc6535aa7cc428ae75b5eba3e61d0fe2158cf1c83a0bd02e4b9efe00adc",
+      "classification": "mechanically-enforceable",
+      "concept": "User story3: 3. As the project owner, I want every covered obligation to name a TS parity witness",
+      "dispositionRef": "manifest"
+    },
+    {
+      "sourceLines": [62, 62],
+      "sourceUtf8Span": [2463, 2622],
+      "sourceSha256": "ac924ef29f4b1a3d10c78460515d0a326445b78c4f2b5d3dd05f2811f225d092",
+      "classification": "mechanically-enforceable",
+      "concept": "User story4: 4. As the project owner, I want Surface catalog breadth separated from reducer semantics",
+      "dispositionRef": "parent"
+    },
+    {
+      "sourceLines": [63, 63],
+      "sourceUtf8Span": [2622, 2793],
+      "sourceSha256": "df432aea74ca055427b0c0e6b89a34976a5c04505ca19beb5035eb44a0843355",
+      "classification": "mechanically-enforceable",
+      "concept": "User story5: 5. As a runtime maintainer, I want every supported Surface executable profile to map to a covered obligation",
+      "dispositionRef": "manifest"
+    },
+    {
+      "sourceLines": [64, 64],
+      "sourceUtf8Span": [2793, 2969],
+      "sourceSha256": "f97b26fb8db88f935fced17853600eb51d83a2420cffc9450a5de13dd2f872ec",
+      "classification": "mechanically-enforceable",
+      "concept": "User story6: 6. As a runtime maintainer, I want parser-only and catalog-only support classified outside the QNT denominator",
+      "dispositionRef": "parent"
+    },
+    {
+      "sourceLines": [65, 65],
+      "sourceUtf8Span": [2969, 3097],
+      "sourceSha256": "5e9baa2e5e2c406b6d736a3de32480b062be9c8a11092bae275d75a4dd738ca3",
+      "classification": "mechanically-enforceable",
+      "concept": "User story7: 7. As a runtime maintainer, I want every Battle hole kind classified",
+      "dispositionRef": "manifest"
+    },
+    {
+      "sourceLines": [66, 66],
+      "sourceUtf8Span": [3097, 3251],
+      "sourceSha256": "63dd4893e13b64e2f7e191418077e8e36534ad88504b5890fbf94a23680b42d8",
+      "classification": "mechanically-enforceable",
+      "concept": "User story8: 8. As a runtime maintainer, I want option frontiers modeled semantically",
+      "dispositionRef": "manifest"
+    },
+    {
+      "sourceLines": [67, 67],
+      "sourceUtf8Span": [3251, 3395],
+      "sourceSha256": "15e51ed51075cb8474a8294148605dbae606ecf8736b6ae9ae2b5c7cae04f138",
+      "classification": "mechanically-enforceable",
+      "concept": "User story9: 9. As a runtime maintainer, I want concrete Surface option enumeration covered deterministically",
+      "dispositionRef": "manifest"
+    },
+    {
+      "sourceLines": [68, 68],
+      "sourceUtf8Span": [3395, 3616],
+      "sourceSha256": "e93508bab00e1accd53ff21dda4b7599e512db2bc43662bca2f985d2934dde49",
+      "classification": "mechanically-enforceable",
+      "concept": "User story10: 10. As a battle-runtime contributor, I want movement, reactions, spells, features, stat-block controls, active effects, resources, and holes covered as separate obligations",
+      "dispositionRef": "parent"
+    },
+    {
+      "sourceLines": [69, 69],
+      "sourceUtf8Span": [3616, 3844],
+      "sourceSha256": "2c8a1c5d9ae5e8085bd1acff132c7ceb1a06daa9090862d4984d2fcebdb103f1",
+      "classification": "mechanically-enforceable",
+      "concept": "User story11: 11. As a character-creation contributor, I want supported choices, fill validation, batch atomicity, advancement, and finalization covered as obligations",
+      "dispositionRef": "parent"
+    },
+    {
+      "sourceLines": [70, 70],
+      "sourceUtf8Span": [3844, 4085],
+      "sourceSha256": "536c3e4537c36c4723e318d445fbfefb8a0f9ccfcd49292d2e39302ba7461dfa",
+      "classification": "mechanically-enforceable",
+      "concept": "User story12: 12. As a character-sheet contributor, I want HP, rests, Hit Dice, spell slots, pact slots, Lay On Hands, Arcane Recovery, Armor Class, and weapon mastery reselection covered as obligations",
+      "dispositionRef": "parent"
+    },
+    {
+      "sourceLines": [71, 71],
+      "sourceUtf8Span": [4085, 4262],
+      "sourceSha256": "87188bbb5a3bfced35410495cad232b4ec0a6cdae89a95651c2d25050acda92a",
+      "classification": "mechanically-enforceable",
+      "concept": "User story13: 13. As a character-battle contributor, I want battle initialization and handoff settlement covered as obligations",
+      "dispositionRef": "parent"
+    },
+    {
+      "sourceLines": [72, 72],
+      "sourceUtf8Span": [4262, 4416],
+      "sourceSha256": "97f1a1faf5aaf420f1e43f6f9d4e29c7dd00cf1ebb73d7967512b4a7022e30c0",
+      "classification": "mechanically-enforceable",
+      "concept": "User story14: 14. As a reviewer, I want transitional gaps reported explicitly",
+      "dispositionRef": "parent"
+    },
+    {
+      "sourceLines": [73, 73],
+      "sourceUtf8Span": [4416, 4561],
+      "sourceSha256": "4a145fcb24a9c77f6c810b205f3dca09aa53711508484ce042611e4c5a402da5",
+      "classification": "mechanically-enforceable",
+      "concept": "User story15: 15. As a reviewer, I want the checker to fail on unknown markers or stale generated reports",
+      "dispositionRef": "manifest"
+    },
+    {
+      "sourceLines": [74, 74],
+      "sourceUtf8Span": [4561, 4756],
+      "sourceSha256": "6abc1828cce2e47852ab4429962999e672d06e4c0345724475fbdbeefafe23de",
+      "classification": "mechanically-enforceable",
+      "concept": "User story16: 16. As a future generator author, I want to know which QNT files are semantic core, proof-only, MBT fixture, bridge, selected identity trace, or legacy",
+      "dispositionRef": "generator"
+    },
+    {
+      "sourceLines": [75, 75],
+      "sourceUtf8Span": [4756, 4894],
+      "sourceSha256": "2afe33d1c471f42bbf650facaec2821ed0337916b7593c45c7325c02293da3e4",
+      "classification": "mechanically-enforceable",
+      "concept": "User story17: 17. As a future generator author, I want a documented generation subset",
+      "dispositionRef": "generator"
+    },
+    {
+      "sourceLines": [76, 76],
+      "sourceUtf8Span": [4894, 5064],
+      "sourceSha256": "8ef5f0ba649af926e17307370d4a3634d5ca904e5babc3812679b4e380514645",
+      "classification": "mechanically-enforceable",
+      "concept": "User story18: 18. As a future generator author, I want generation-blocking fixture assumptions identified",
+      "dispositionRef": "parent"
+    },
+    {
+      "sourceLines": [77, 77],
+      "sourceUtf8Span": [5064, 5252],
+      "sourceSha256": "e44c1e5b7ec12a82e6eeb21f97dfcddc47b3e70295617715bf194cf4fb62224d",
+      "classification": "mechanically-enforceable",
+      "concept": "User story19: 19. As a future generator author, I want kernel IR types identified",
+      "dispositionRef": "generator"
+    },
+    {
+      "sourceLines": [78, 78],
+      "sourceUtf8Span": [5252, 5410],
+      "sourceSha256": "43ace0a9f86ed822a0e5067f19be780439ed0ab15af3a84bb1c8c8dcbbec02a1",
+      "classification": "mechanically-enforceable",
+      "concept": "User story20: 20. As the project owner, I want C to stop before Rust generation",
+      "dispositionRef": "parent"
+    },
+    {
+      "sourceLines": [80, 80],
+      "sourceUtf8Span": [5411, 5439],
+      "sourceSha256": "7ebfbb551df2b055d4c7d276b90a3a3d57c86dfa21c10cb9e165784d8b36acdf",
+      "classification": "irreducible-judgment",
+      "concept": "Program motivation, phase scope, semantics denominator or exclusions",
+      "dispositionRef": "scope"
+    },
+    {
+      "sourceLines": [82, 82],
+      "sourceUtf8Span": [5440, 5497],
+      "sourceSha256": "449565adf3f2fe748713d9b879d038d360a8717a082877a2bb231709d21f9cd1",
+      "classification": "irreducible-judgment",
+      "concept": "Implementation Decisions: manifest, ownership or parity acceptance",
+      "dispositionRef": "scope"
+    },
+    {
+      "sourceLines": [83, 83],
+      "sourceUtf8Span": [5497, 5604],
+      "sourceSha256": "9b3a18d1c6509bda1c8d9a6be13513700ad99d136baeb12734ebba7dc4dfcd5b",
+      "classification": "irreducible-judgment",
+      "concept": "Implementation Decisions: manifest, ownership or parity acceptance",
+      "dispositionRef": "scope"
+    },
+    {
+      "sourceLines": [84, 84],
+      "sourceUtf8Span": [5604, 5727],
+      "sourceSha256": "2240f7679f1aa033689c7e3b48d9aad294f81e022ddffe338413cbb174a8f391",
+      "classification": "irreducible-judgment",
+      "concept": "Implementation Decisions: manifest, ownership or parity acceptance",
+      "dispositionRef": "scope"
+    },
+    {
+      "sourceLines": [85, 85],
+      "sourceUtf8Span": [5727, 5870],
+      "sourceSha256": "554dd4f72e09aaa17ef82fdba958eb2f9e5e81cea955388c8b4c0d6e8d369def",
+      "classification": "irreducible-judgment",
+      "concept": "Implementation Decisions: manifest, ownership or parity acceptance",
+      "dispositionRef": "scope"
+    },
+    {
+      "sourceLines": [86, 86],
+      "sourceUtf8Span": [5870, 6037],
+      "sourceSha256": "2fb431b9e8e8daf3bddeed8c73c62f8805cec838e0738811d7f58f627c5909ff",
+      "classification": "mechanically-enforceable",
+      "concept": "Implementation Decisions: manifest, ownership or parity acceptance",
+      "dispositionRef": "parent"
+    },
+    {
+      "sourceLines": [87, 87],
+      "sourceUtf8Span": [6037, 6194],
+      "sourceSha256": "3d6738d92fd53634f0464f360c3d2d7adfe0f8e4ca36ccd919eaa74a16213380",
+      "classification": "mechanically-enforceable",
+      "concept": "Implementation Decisions: manifest, ownership or parity acceptance",
+      "dispositionRef": "manifest"
+    },
+    {
+      "sourceLines": [88, 88],
+      "sourceUtf8Span": [6194, 6273],
+      "sourceSha256": "a5a6c241edf4c4c654338ad844ab0c5b648d3fa94cb7597f3707839893793849",
+      "classification": "mechanically-enforceable",
+      "concept": "Implementation Decisions: manifest, ownership or parity acceptance",
+      "dispositionRef": "parent"
+    },
+    {
+      "sourceLines": [89, 89],
+      "sourceUtf8Span": [6273, 6423],
+      "sourceSha256": "62c92d6edadc590046c6a594aa6d066cb7028dfaae5089eec465944d5434678b",
+      "classification": "mechanically-enforceable",
+      "concept": "Implementation Decisions: manifest, ownership or parity acceptance",
+      "dispositionRef": "manifest"
+    },
+    {
+      "sourceLines": [90, 90],
+      "sourceUtf8Span": [6423, 6569],
+      "sourceSha256": "3e3fdda8584f683bebe8f9fe3fc64c77de2f453301dfcccacc74e319e6cdaab3",
+      "classification": "mechanically-enforceable",
+      "concept": "Implementation Decisions: manifest, ownership or parity acceptance",
+      "dispositionRef": "parent"
+    },
+    {
+      "sourceLines": [91, 91],
+      "sourceUtf8Span": [6569, 6726],
+      "sourceSha256": "e59f9d73ee64a27fa7e653738f02e4fb67b7bf8329dc0936de9335daed6c8cb2",
+      "classification": "mechanically-enforceable",
+      "concept": "Implementation Decisions: manifest, ownership or parity acceptance",
+      "dispositionRef": "parent"
+    },
+    {
+      "sourceLines": [92, 92],
+      "sourceUtf8Span": [6726, 6857],
+      "sourceSha256": "75c4d1a3f4aaa8ebeffab30b918a7fe428d54cb50c0954212fd22e3ba4c9644b",
+      "classification": "mechanically-enforceable",
+      "concept": "Implementation Decisions: manifest, ownership or parity acceptance",
+      "dispositionRef": "manifest"
+    },
+    {
+      "sourceLines": [93, 94],
+      "sourceUtf8Span": [6857, 6989],
+      "sourceSha256": "372ddc6cbfef7803aa8dc1643688acca606ebc8e77b3427dff51dfa0b83b44f8",
+      "classification": "mechanically-enforceable",
+      "concept": "Implementation Decisions: manifest, ownership or parity acceptance",
+      "dispositionRef": "generator"
+    },
+    {
+      "sourceLines": [95, 95],
+      "sourceUtf8Span": [6989, 7039],
+      "sourceSha256": "4f2402920d93e8fb584e38a3e6e61ceb4f3ab2f43e704599a910b4ae83cdaaba",
+      "classification": "mechanically-enforceable",
+      "concept": "Implementation Decisions: manifest, ownership or parity acceptance",
+      "dispositionRef": "generator"
+    },
+    {
+      "sourceLines": [96, 96],
+      "sourceUtf8Span": [7039, 7119],
+      "sourceSha256": "46722fba5d00daa906b4f041012606d067c3ed34c92db5cc0db7a165eb026cb8",
+      "classification": "mechanically-enforceable",
+      "concept": "Implementation Decisions: manifest, ownership or parity acceptance",
+      "dispositionRef": "generator"
+    },
+    {
+      "sourceLines": [97, 97],
+      "sourceUtf8Span": [7119, 7250],
+      "sourceSha256": "cf89ff34926ab530e9625a130fceb73601ff3824d1ee1146f27079641d99c0cb",
+      "classification": "mechanically-enforceable",
+      "concept": "Implementation Decisions: manifest, ownership or parity acceptance",
+      "dispositionRef": "manual"
+    },
+    {
+      "sourceLines": [99, 99],
+      "sourceUtf8Span": [7251, 7272],
+      "sourceSha256": "692a4c8b0a45838d3fbceb8df5a9737ffd236d816cc23777ac1265ba99e2fb0b",
+      "classification": "irreducible-judgment",
+      "concept": "Program motivation, phase scope, semantics denominator or exclusions",
+      "dispositionRef": "scope"
+    },
+    {
+      "sourceLines": [101, 101],
+      "sourceUtf8Span": [7273, 7352],
+      "sourceSha256": "5916ea16cb2fe798498871f9f7ad6ed32bd344938514755b9e5356d703042664",
+      "classification": "mechanically-enforceable",
+      "concept": "Testing Decisions: manifest, ownership or parity acceptance",
+      "dispositionRef": "manifest"
+    },
+    {
+      "sourceLines": [102, 102],
+      "sourceUtf8Span": [7352, 7447],
+      "sourceSha256": "548d1beecff17d8aa5772bb331888dad8e08de537ff72439cd21e9e45f0f5414",
+      "classification": "mechanically-enforceable",
+      "concept": "Testing Decisions: manifest, ownership or parity acceptance",
+      "dispositionRef": "manifest"
+    },
+    {
+      "sourceLines": [103, 103],
+      "sourceUtf8Span": [7447, 7504],
+      "sourceSha256": "a5e7d54ab7bb66b029f5e8066fdc85b1e0cc301f11160ef0c9816bbf7f7c9384",
+      "classification": "mechanically-enforceable",
+      "concept": "Testing Decisions: manifest, ownership or parity acceptance",
+      "dispositionRef": "manifest"
+    },
+    {
+      "sourceLines": [104, 104],
+      "sourceUtf8Span": [7504, 7613],
+      "sourceSha256": "f210fb15f67c715f8c4af00c9a7bc0216171662f5869ad1023fec9c7e842c21a",
+      "classification": "mechanically-enforceable",
+      "concept": "Testing Decisions: manifest, ownership or parity acceptance",
+      "dispositionRef": "parity"
+    },
+    {
+      "sourceLines": [105, 105],
+      "sourceUtf8Span": [7613, 7840],
+      "sourceSha256": "ad1deffe638c6d5a8780ccc4f06c76c22e7903076f356388d4c0d2898b547101",
+      "classification": "mechanically-enforceable",
+      "concept": "Testing Decisions: manifest, ownership or parity acceptance",
+      "dispositionRef": "parity"
+    },
+    {
+      "sourceLines": [106, 106],
+      "sourceUtf8Span": [7840, 8151],
+      "sourceSha256": "b42ac61e5f080723c5cd64ea419cc861c41e1ce3462f0947a7d71c8dc0abf728",
+      "classification": "mechanically-enforceable",
+      "concept": "Testing Decisions: manifest, ownership or parity acceptance",
+      "dispositionRef": "parity"
+    },
+    {
+      "sourceLines": [107, 107],
+      "sourceUtf8Span": [8151, 8302],
+      "sourceSha256": "7a8c595fa752d4a8f92e7d30094894421215f3f267278a80665aeac6429e8831",
+      "classification": "mechanically-enforceable",
+      "concept": "Testing Decisions: manifest, ownership or parity acceptance",
+      "dispositionRef": "parity"
+    },
+    {
+      "sourceLines": [108, 108],
+      "sourceUtf8Span": [8302, 8380],
+      "sourceSha256": "52c0e31753b7d831c1f63d91cab4db5c38f593ce3b492a43317cfb78cc78fcea",
+      "classification": "mechanically-enforceable",
+      "concept": "Testing Decisions: manifest, ownership or parity acceptance",
+      "dispositionRef": "parity"
+    },
+    {
+      "sourceLines": [109, 109],
+      "sourceUtf8Span": [8380, 8511],
+      "sourceSha256": "6266f5c3dbfdbbc468802b327f8026caf656023ab40edbc35a927420d0b46157",
+      "classification": "mechanically-enforceable",
+      "concept": "Testing Decisions: manifest, ownership or parity acceptance",
+      "dispositionRef": "parity"
+    },
+    {
+      "sourceLines": [110, 110],
+      "sourceUtf8Span": [8511, 8665],
+      "sourceSha256": "2aba6ac30f369e7fc888feed223d54de9c1add221071dae3dc22146a81b13ff6",
+      "classification": "mechanically-enforceable",
+      "concept": "Testing Decisions: manifest, ownership or parity acceptance",
+      "dispositionRef": "manifest"
+    },
+    {
+      "sourceLines": [111, 111],
+      "sourceUtf8Span": [8665, 8746],
+      "sourceSha256": "f2596bb8942490763a45ed7958fe4f151743a5321ccce255bb1ef09763518fde",
+      "classification": "irreducible-judgment",
+      "concept": "Testing Decisions: manifest, ownership or parity acceptance",
+      "dispositionRef": "scope"
+    },
+    {
+      "sourceLines": [113, 113],
+      "sourceUtf8Span": [8747, 8763],
+      "sourceSha256": "22a0114d4fef576f1b2b520aca10fcbb049fa923eddcf7c3bc59a13bc296f4d4",
+      "classification": "irreducible-judgment",
+      "concept": "Program motivation, phase scope, semantics denominator or exclusions",
+      "dispositionRef": "scope"
+    },
+    {
+      "sourceLines": [115, 115],
+      "sourceUtf8Span": [8764, 8809],
+      "sourceSha256": "421b91bdcbc1dba16b0da9f206d9808286f3b77301891e1080716a24307e362b",
+      "classification": "irreducible-judgment",
+      "concept": "Program motivation, phase scope, semantics denominator or exclusions",
+      "dispositionRef": "scope"
+    },
+    {
+      "sourceLines": [116, 116],
+      "sourceUtf8Span": [8809, 8834],
+      "sourceSha256": "7999024c528031b76f8b62f6be0c7224b2f4b3855d4e2ce05c2bc6d96d8a49d0",
+      "classification": "irreducible-judgment",
+      "concept": "Program motivation, phase scope, semantics denominator or exclusions",
+      "dispositionRef": "scope"
+    },
+    {
+      "sourceLines": [117, 117],
+      "sourceUtf8Span": [8834, 8889],
+      "sourceSha256": "4fde11fe94859dd7e78339998c41cf6d0556b91ee49708062673cf4e81d04a57",
+      "classification": "irreducible-judgment",
+      "concept": "Program motivation, phase scope, semantics denominator or exclusions",
+      "dispositionRef": "scope"
+    },
+    {
+      "sourceLines": [118, 118],
+      "sourceUtf8Span": [8889, 8985],
+      "sourceSha256": "f297a69f4b4ade8ba506e0f4f370017a1ac684ffe817c87e0cbff679b72d7dbd",
+      "classification": "irreducible-judgment",
+      "concept": "Program motivation, phase scope, semantics denominator or exclusions",
+      "dispositionRef": "scope"
+    },
+    {
+      "sourceLines": [119, 119],
+      "sourceUtf8Span": [8985, 9052],
+      "sourceSha256": "23a452ae56a1d5d6f69cebc1f3e4304d85bf8bfbae211adeae45c15a6473fb30",
+      "classification": "irreducible-judgment",
+      "concept": "Program motivation, phase scope, semantics denominator or exclusions",
+      "dispositionRef": "scope"
+    },
+    {
+      "sourceLines": [120, 120],
+      "sourceUtf8Span": [9052, 9134],
+      "sourceSha256": "5a4496a21456f49469ce8a528ee7c529c75a8b15a01bd35702c7c7d3a30dda07",
+      "classification": "irreducible-judgment",
+      "concept": "Program motivation, phase scope, semantics denominator or exclusions",
+      "dispositionRef": "scope"
+    },
+    {
+      "sourceLines": [121, 121],
+      "sourceUtf8Span": [9134, 9220],
+      "sourceSha256": "de235dd479ca1c8e2a57b1cbf433c6510fe5d2f3cb83501f42a8d2dff9454154",
+      "classification": "irreducible-judgment",
+      "concept": "Program motivation, phase scope, semantics denominator or exclusions",
+      "dispositionRef": "scope"
+    },
+    {
+      "sourceLines": [123, 123],
+      "sourceUtf8Span": [9221, 9238],
+      "sourceSha256": "c8725ae50297130e97c6aa18708ef1e031e3e952617a064eddbeb23a8e34f888",
+      "classification": "irreducible-judgment",
+      "concept": "Program motivation, phase scope, semantics denominator or exclusions",
+      "dispositionRef": "scope"
+    },
+    {
+      "sourceLines": [125, 126],
+      "sourceUtf8Span": [9239, 9388],
+      "sourceSha256": "042c09bdf18857245a93bf032b42317632c8b818961168c320109f30f601dd5a",
+      "classification": "mechanically-enforceable",
+      "concept": "Further Notes: manifest, ownership or parity acceptance",
+      "dispositionRef": "parent"
+    },
+    {
+      "sourceLines": [128, 132],
+      "sourceUtf8Span": [9389, 9698],
+      "sourceSha256": "c763f6730df67daf8ff7619ee359b1c9384c9f8b626e4e2351a31eab2f425c46",
+      "classification": "mechanically-enforceable",
+      "concept": "Further Notes: manifest, ownership or parity acceptance",
+      "dispositionRef": "manual"
+    },
+    {
+      "sourceLines": [134, 135],
+      "sourceUtf8Span": [9699, 9799],
+      "sourceSha256": "ab666fcfbab6ee2ba57a72ab657b3b92730c8018e6e797ba4170af921810e256",
+      "classification": "mechanically-enforceable",
+      "concept": "Further Notes: manifest, ownership or parity acceptance",
+      "dispositionRef": "parent"
+    }
+  ],
+  "dispositions": {
+    "scope": {
+      "owners": [
+        "docs/cleanroom/CONTEXT.md",
+        "docs/adr/0001-forest-of-qnt-slices.md"
+      ],
+      "disposition": "Separate B/C phase strategy, semantic-denominator judgment, exclusions and MBT resource preference are judgment candidates. No phase is delivered/canceled merely by classification, and existing active acceptance requirements remain."
+    },
+    "manifest": {
+      "owners": [
+        "scripts/rules-kernel-coverage-check.cjs",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "plans/rules-kernel-coverage/profile-obligations.jsonl"
+      ],
+      "disposition": "Existing checker validates declared IDs, join consistency, source markers, actual paths and generated-artifact freshness. These finite checks are not proof that every legal runtime branch has been enumerated or that all marked assertions establish semantic equivalence. Source remains pending."
+    },
+    "parent": {
+      "owners": [
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "plans/rules-kernel-coverage/profile-obligations.jsonl",
+        "plans/rules-kernel-coverage/kernel-ir-boundaries.jsonl",
+        "docs/cleanroom/CONTEXT.md"
+      ],
+      "disposition": "Keep broad semantic coverage, real production support, option legality, composition, family coverage and calibration acceptance OPEN. Schema/catalog presence or a row named covered is insufficient for universal support/completeness. Existing Surface authored identity, profile and runtime ownership stay distinct."
+    },
+    "generator": {
+      "owners": [
+        "scripts/rules-kernel-coverage-check.cjs",
+        "plans/rules-kernel-coverage/generator-readiness.jsonl",
+        "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
+        "plans/rules-kernel-coverage/kernel-ir-boundaries.jsonl"
+      ],
+      "disposition": "Canonical role/subset/semantic-proof split and IR rows retain actual checked inputs. Existing kernel219 gate passed for6ea; no generator/emitter, Rust ABI, target calibration or complete Source Readiness is established. All old/current status/core/proof/subset/blocker/witness fields preserved by documentary retirement."
+    },
+    "parity": {
+      "owners": [
+        "scripts/rules-kernel-coverage-check.cjs",
+        "scripts/rules-kernel-coverage-self-test.cjs",
+        "plans/rules-kernel-coverage/obligations.jsonl"
+      ],
+      "disposition": "Current finite marker/path/witness-kind/role/rationale checks own declared parity admission. They do not mechanically establish that arbitrary prose rationale is correct or every replay explores all meaningful interleavings. Preserve focused-random versus named closed-replay distinction, existing gates and open stronger semantic parents."
+    },
+    "manual": {
+      "owners": [
+        "plans/rules-kernel-coverage/README.md",
+        "scripts/instruction-audit/rust-damage-dry-run-retirement.json",
+        "scripts/instruction-audit/rust-recovery-dry-run-retirement.json"
+      ],
+      "disposition": "The PRD explicitly requires a manual dry run before future generation. Current live Rust-sketch instructions were retired; immutable historical artifacts remain linked from the owning README and original source commits. Their existence is historical evidence, not fresh proof of current C completion: the damage sketch has a documented superseded maximum constructor. This acceptance parent remains OPEN; no StageD/E generator or compile/parity guarantee invented."
+    }
+  },
+  "qualification": {
+    "readScope": "Entire current PRD read and original frozen source hash bound; canonical checker/registry ownership inspected in preceding source audits. No runtime/schema/registry changes by this inventory.",
+    "limits": [
+      "Source retained and sourcePassComplete:false.",
+      "Exactly two unchanged frozen ABC experiments choose C; no new cohorts.",
+      "Kernel219 success covers native finite admission/artifact checks only, not broad B/C semantics or language-target delivery."
+    ]
+  }
+}

@@ -234,10 +234,10 @@ Source-Readiness command; the available cleanroom script is provenance-only
 #38 remain real deliverables.
 
 Historical generator/readiness plans must not be revived as delivery
-scaffolding. Their current owner explicitly says the old A/B queues are parked,
+scaffolding. The archived backlog explicitly says the old A/B queues are parked,
 not active, and must be reopened only through tracker-authoritative bounded
 issues
-([`QNT_GENERATOR_READINESS_BACKLOG.md`](../../plans/QNT_GENERATOR_READINESS_BACKLOG.md#L1-L18)).
+([`archived backlog`](https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/plans/QNT_GENERATOR_READINESS_BACKLOG.md#L1-L18)).
 
 ## Ticket-by-ticket dispositions
 

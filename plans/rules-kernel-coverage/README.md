@@ -160,13 +160,10 @@ empty, every QNT owner role is classified, and the kernel IR boundary inventory
 is complete. Building an emitter or committing generated Rust is outside this
 readiness gate.
 
-There is no active generator-readiness blocker queue while every checked row is
-`generation-subset-clean` and every `blockedBy` and `followUpTaskIds` array is
-empty. The checked entrypoints for future work are `generator-readiness.jsonl`,
-`qnt-owner-roles.jsonl`, `kernel-ir-boundaries.jsonl`, and the scoped manual
-Hit Point dry runs in this directory. Parked non-runnable ideas live in
-`../QNT_GENERATOR_READINESS_BACKLOG.md`; reopen one only by creating a fresh,
-small delivery from current checker-owned inputs.
+[Readiness](generator-readiness.jsonl) · [QNT owner roles](qnt-owner-roles.jsonl) · [IR boundaries](kernel-ir-boundaries.jsonl).
+
+[Historical damage dry run](https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/plans/rules-kernel-coverage/HIT_POINT_DAMAGE_RUST_DRY_RUN.md) ·
+[Historical recovery dry run](https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/plans/rules-kernel-coverage/HIT_POINT_RECOVERY_RUST_DRY_RUN.md).
 
 `generator-readiness.jsonl` is obligation-centered. Each row must point to a
 real obligation id and must explicitly declare `semanticCore`, `proofOnly`,
