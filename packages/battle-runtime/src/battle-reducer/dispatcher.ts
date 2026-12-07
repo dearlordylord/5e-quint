@@ -728,10 +728,6 @@ function interruptConsumerRouteOptions(
         options.pendingAttackDamageReductions,
       ),
       ...optionalProperty(
-        "pendingAttackDamageAdditions",
-        options.pendingAttackDamageAdditions,
-      ),
-      ...optionalProperty(
         "spatialMeleeSpellAttackProxyCommitCheckpoint",
         options.spatialMeleeSpellAttackProxyCommitCheckpoint ??
           (occurrence.trigger === "attackHit"

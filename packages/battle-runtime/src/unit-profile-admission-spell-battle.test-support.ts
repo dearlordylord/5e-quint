@@ -326,8 +326,14 @@ export function spellBattleWithTargetRayOfFrost(
   });
 }
 
+/** What the target's Readied Ray of Frost waits for. */
+type ReadyTargetRayOfFrostTrigger = Parameters<
+  typeof resolveReadySpellForTest
+>[0]["trigger"];
+
 export function readyTargetRayOfFrost(
   session: BattleRuntimeSession,
+  trigger: ReadyTargetRayOfFrostTrigger = "saveFailed",
 ): BattleRuntimeSession {
   const readied = resolveReadySpellForTest({
     state: session.state,
@@ -337,7 +343,7 @@ export function readyTargetRayOfFrost(
       spellTargetId,
       cantripSpellInvocationRef(rayOfFrostUnitId, "spellAttackDamage"),
     ),
-    trigger: "saveFailed",
+    trigger,
   });
   if (readied.tag !== "resolved") {
     throw new Error("Expected target to Ready Ray of Frost.");
@@ -351,6 +357,7 @@ export function readyTargetRayOfFrost(
 export function endCasterTurnAndReadyTargetRayOfFrost(input: {
   readonly session: BattleRuntimeSession;
   readonly casterId: Parameters<typeof endTurn>[0]["actorId"];
+  readonly trigger?: ReadyTargetRayOfFrostTrigger;
 }): BattleRuntimeSession {
   const targetTurn = endTurn({
     state: input.session.state,
@@ -364,17 +371,20 @@ export function endCasterTurnAndReadyTargetRayOfFrost(input: {
       ...input.session,
       state: targetTurn.state,
     }),
+    input.trigger,
   );
 }
 
 export function spellBattleWithTargetReadiedRay(
   input: SpellBattleWithTargetRayOfFrostInput = {},
+  trigger?: ReadyTargetRayOfFrostTrigger,
 ): BattleRuntimeSession {
   const session = spellBattleWithTargetRayOfFrost(input);
   const casterId = input.casterId ?? spellCasterId;
   const readied = endCasterTurnAndReadyTargetRayOfFrost({
     session,
     casterId,
+    ...(trigger === undefined ? {} : { trigger }),
   });
   const afterTargetTurn = endTurn({
     state: readied.state,

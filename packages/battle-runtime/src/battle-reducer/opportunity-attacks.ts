@@ -1204,8 +1204,10 @@ function reactionAttackHitUses(input: ReactionAttackDamagePathInput):
     followUpAttacks: [],
     damageRiders: input.eligibleDamageRiders,
     weaponDamageDiceRollChoices: input.eligibleDamageDiceChoiceUnitIds,
-    // A Reaction attack's procedure opens no Reaction window at a step of its
-    // hit's order yet.
+    // A Reaction attack's procedure casts no spell with its hit's damage
+    // (whose casting would open a Reaction window), and opens no Reaction
+    // window at a step of its hit's order, yet.
+    damageSpellUses: [],
     order: HIT_ORDER_WITHOUT_REACTION_WINDOWS,
   });
   if (hitUses.tag === "invalid") {

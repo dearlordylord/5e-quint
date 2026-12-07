@@ -913,7 +913,10 @@ damage (Sneak Attack's or Colossus Slayer's dice, or Savage Attacker's second
 roll of the weapon's damage dice) is part of the damage, not a thing in the
 order: so a hit whose only use is one of these asks for no order. Each such
 use is decided when the damage's turn comes, after the uses ordered before the
-damage have run, and the ones taken shape the damage roll. Cleave's and Horde
+damage have run, and the ones taken shape the damage roll. A spell cast as the
+attack hits whose damage joins the attack's (Divine Smite, Searing Smite,
+Shining Smite) is such a use too: it is cast when the damage's turn comes, and
+one such spell at most is cast at a hit. Cleave's and Horde
 Breaker's extra attack is one of the things too: it always comes after the
 damage, with the uses ordered there, and a hit offering both asks for their
 order. An extra attack whose owner is dead by its turn is skipped; the
@@ -938,7 +941,12 @@ damage roll rather than ordering it apart. Sneak Attack ("you can deal an extra
 dice twice and use either roll against the target", `.references/srd-5.2.1/feats.md`,
 "Savage Attacker") change the damage roll itself, so the model takes them as
 part of the damage too, each a choice its owner makes when the damage's turn
-comes. Cleave ("If you hit a creature
+comes. Divine Smite is cast with a "Bonus Action, which you take immediately
+after hitting a target" and "The target takes an extra 2d8 Radiant damage from
+the attack" (`.references/srd-5.2.1/spells.md`, "Divine Smite"; Searing Smite
+and Shining Smite alike): its damage is the attack's, so the model casts it
+with the damage like the other uses that join it. The turn has one Bonus
+Action, so a second such spell can't be cast at the same hit. Cleave ("If you hit a creature
 with a melee attack roll using this weapon, you can make a melee attack roll
 with the weapon against a second creature", `.references/srd-5.2.1/equipment.md`,
 "Cleave") and Horde Breaker ("when you make an attack with a weapon, you can
@@ -983,7 +991,12 @@ after the damage and before Slow. A use is another: a creature failing the
 saving throw of Stunning Strike, Topple, Open Hand Technique or Punch and
 Grab's grapple is the trigger of a Reaction readied for a failed save, which
 comes before the next thing in the order, the damage too when the use was
-ordered before it. The rest of the order is then decided, each use when its
+ordered before it. Casting a spell whose damage joins the attack's (A88) is
+the trigger of Counterspell and of a spell readied for a casting, offered when
+the damage's turn comes, before the spell takes effect (Counterspell) or once
+it is cast (the readied spell). A countered spell adds no damage, its Bonus
+Action is wasted and its Spell Slot isn't expended, and the attack's damage is
+dealt without it. The rest of the order is then decided, each use when its
 turn comes, on the battle as the Reaction left it: a use whose owner or target
 is dead by then is skipped (A88). The attack roll, its hit and Critical Hit,
 and what the hit offers its damage stay as they were when the roll was made,
@@ -1007,4 +1020,10 @@ the thing that triggered it, so the Reaction comes before anything ordered
 after that thing. The attack roll was made before any of them, so a Reaction
 or an earlier use (a Stunned or Prone target) doesn't change what the roll
 was or whether it hit, and the hit's damage, one of the things that happen
-when it hits, is dealt in its turn whatever the Reaction did.
+when it hits, is dealt in its turn whatever the Reaction did. Counterspell
+interrupts "a creature in the process of casting a spell", and on a failed
+save "the spell dissipates with no effect, and the action, Bonus Action, or
+Reaction used to cast it is wasted. If that spell was cast with a spell slot,
+the slot isn't expended" (`.references/srd-5.2.1/spells.md`, "Counterspell"):
+a countered smite's extra damage never joins the attack's, while the attack's
+own damage, which the smite didn't cause, is still dealt.

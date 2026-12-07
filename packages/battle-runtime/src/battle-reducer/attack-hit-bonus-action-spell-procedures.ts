@@ -6,31 +6,21 @@ import type {
 } from "../battle-state-execution.ts";
 import type { BattleInterruptTrigger } from "../battle-interrupt-triggers.ts";
 import { sameBattleSubject, type BattleSubject } from "../battle-subjects.ts";
-import {
-  characterSpellProcedure,
-  type BattleSpellProcedureExecution,
-} from "../character-execution-queries.ts";
+import { characterSpellProcedure } from "../character-execution-queries.ts";
 import { currentInterruptCheckpoint } from "./battle-snapshot.ts";
-import { copyInterruptCheckpointIdentity } from "./interrupt-checkpoint-identity.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
 import {
   combatantCanTakeActions,
   isCharacterBattleCreatureState,
 } from "./creature-state-execution.ts";
-import { fillsBelongToSpellCastHoles } from "./fill-hole-protocol.ts";
-import { interruptedProcedureSupportsAttackDamageChanges } from "./interrupt-execution.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { isAttackHitBonusActionSpellInvocation } from "./spell-interrupt-procedure-kinds.ts";
 import {
   spellProcedureExecutionFor,
   type SpellProcedureExecutionRegistry,
 } from "./spell-procedure-profiles/execution-registry.ts";
-import {
-  spellActTurnResourceAvailable,
-  spellHasAvailableSpend,
-} from "./spell-turn-resources.ts";
+import { spellHasAvailableSpend } from "./spell-turn-resources.ts";
 import { activeOngoingFeaturesPreventSpellInvocation } from "./spells-invocation-guards.ts";
-import { spellFillSet } from "./spells-resolve-fill-set.ts";
 
 type AttackHitBonusActionSpellCommandSubject = Extract<
   BattleSubject,
@@ -44,60 +34,6 @@ type AttackHitBonusActionSpellCommandInput =
   BattleResolutionInputForSubject<AttackHitBonusActionSpellCommandSubject> & {
     readonly handledInterruptTrigger?: BattleInterruptTrigger;
   };
-
-type AttackHitBonusActionSpellInvocation = Extract<
-  BattleSpellProcedureExecution,
-  {
-    readonly procedure:
-      | "afterHitDamage"
-      | "afterHitSaveGatedCondition"
-      | "afterHitTimedDamageAndSave"
-      | "afterHitDamageAndIllumination";
-  }
->;
-
-function attackHitBonusActionSpellFillValidation(
-  input: BattleResolutionInputForSubject<AttackHitBonusActionSpellCommandSubject>,
-  invocation: AttackHitBonusActionSpellInvocation,
-):
-  | {
-      readonly tag: "validNonSave";
-      readonly fillSet: Extract<
-        ReturnType<typeof spellFillSet>,
-        { readonly tag: "ok" }
-      >;
-    }
-  | {
-      readonly tag: "invalid";
-      readonly result: Extract<
-        BattleResolutionResult,
-        { readonly tag: "invalid" }
-      >;
-    } {
-  const fillSet = spellFillSet(
-    input.fills,
-    invocation,
-    invocation.sourceProcedureRef,
-    input.subject.actorId,
-    input.state,
-  );
-  if (fillSet.tag === "invalid") {
-    return {
-      tag: "invalid",
-      result: invalidResult(input.state, "invalidFill", fillSet.message),
-    };
-  }
-  return fillsBelongToSpellCastHoles(input.fills)
-    ? { tag: "validNonSave", fillSet }
-    : {
-        tag: "invalid",
-        result: invalidResult(
-          input.state,
-          "invalidFill",
-          "Attack-hit Bonus Action spell accepts only spell-cast Reaction trigger facts.",
-        ),
-      };
-}
 
 export function resolveCastAttackHitBonusActionSpellCommand(
   input: AttackHitBonusActionSpellCommandInput,
@@ -188,115 +124,22 @@ export function resolveCastAttackHitBonusActionSpellCommand(
       "Attack-hit Bonus Action spell no longer has its required runtime spell resource.",
     );
   }
-  if (invocation.procedure === "afterHitSaveGatedCondition") {
-    return spellProcedureExecutionFor(
-      executionRegistry,
-      invocation.procedure,
-    ).resolve({
-      input: { ...input, target },
-      actorId: input.subject.casterId,
-      invocation,
-      fillSet: input.fills,
-    });
-  }
-  if (!interruptedProcedureSupportsAttackDamageChanges(frame.continuation)) {
+  if (invocation.procedure !== "afterHitSaveGatedCondition") {
+    // A smite whose damage joins the attack's is a use at the hit's damage,
+    // never this window's command.
     return invalidResult(
       input.state,
-      "unsupportedSubject",
-      "After-hit damage cannot modify a stored-glyph replay continuation.",
+      "unsupportedActOption",
+      "A spell whose damage joins the attack's is cast as a use at the hit's damage.",
     );
   }
-  const attackDamageChangeFrame = {
-    ...frame,
-    continuation: frame.continuation,
-  };
-  copyInterruptCheckpointIdentity(frame, attackDamageChangeFrame);
-  const fillValidation = attackHitBonusActionSpellFillValidation(
-    input,
+  return spellProcedureExecutionFor(
+    executionRegistry,
+    invocation.procedure,
+  ).resolve({
+    input: { ...input, target },
+    actorId: input.subject.casterId,
     invocation,
-  );
-  if (fillValidation.tag === "invalid") {
-    return fillValidation.result;
-  }
-  if (
-    !spellActTurnResourceAvailable(
-      input.state.currentTurnResources,
-      input.subject.casterId,
-      invocation,
-    )
-  ) {
-    return invalidResult(
-      input.state,
-      "staleSubject",
-      "Attack-hit Bonus Action spell is no longer available for this turn.",
-    );
-  }
-  if (invocation.procedure === "afterHitDamage") {
-    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-    if (fillValidation.tag !== "validNonSave") {
-      /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-      return invalidResult(
-        input.state,
-        "invalidFill",
-        "Attack-hit damage spell fills were not parsed.",
-      );
-    }
-    /* v8 ignore stop -- @preserve */
-    return spellProcedureExecutionFor(
-      executionRegistry,
-      invocation.procedure,
-    ).resolve({
-      input: { ...input, frame: attackDamageChangeFrame, target },
-      actorId: input.subject.casterId,
-      invocation,
-      fillSet: fillValidation.fillSet,
-    });
-  }
-  if (invocation.procedure === "afterHitDamageAndIllumination") {
-    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-    if (fillValidation.tag !== "validNonSave") {
-      /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-      return invalidResult(
-        input.state,
-        "invalidFill",
-        "Attack-hit damage and illumination spell fills were not parsed.",
-      );
-    }
-    /* v8 ignore stop -- @preserve */
-    return spellProcedureExecutionFor(
-      executionRegistry,
-      invocation.procedure,
-    ).resolve({
-      input: { ...input, frame: attackDamageChangeFrame, target },
-      actorId: input.subject.casterId,
-      invocation,
-      fillSet: fillValidation.fillSet,
-    });
-  }
-  if (invocation.procedure === "afterHitTimedDamageAndSave") {
-    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-    if (fillValidation.tag !== "validNonSave") {
-      /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-      return invalidResult(
-        input.state,
-        "invalidFill",
-        "Attack-hit timed damage and save spell fills were not parsed.",
-      );
-    }
-    /* v8 ignore stop -- @preserve */
-    return spellProcedureExecutionFor(
-      executionRegistry,
-      invocation.procedure,
-    ).resolve({
-      input: { ...input, frame: attackDamageChangeFrame, target },
-      actorId: input.subject.casterId,
-      invocation,
-      fillSet: fillValidation.fillSet,
-    });
-  }
-  return invalidResult(
-    input.state,
-    "unsupportedActOption",
-    "Attack-hit Bonus Action spell command requires a supported prepared after-hit spell.",
-  );
+    fillSet: input.fills,
+  });
 }

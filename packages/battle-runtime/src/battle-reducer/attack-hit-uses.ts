@@ -33,6 +33,7 @@ import {
   resolveTriggeredUsesAtPointWithDamageUses,
   resolveTriggeredUsesBeforeAttackDamage,
   resolveTriggeredUsesBeforeAttackDamageAfterUse,
+  resolveTriggeredUsesAtAttackDamage,
   triggeredUsesAfterAttackDamageFromOrder,
   type EarlierTriggeredUses,
   type OfferedFollowUpAttack,
@@ -72,10 +73,21 @@ export type AttackHitUsesInput = WeaponMasteryUseInput & {
  * uses up to it did).
  */
 export type AttackHitOrder<Window extends TriggeredUseReactionWindow> = {
-  readonly resumedAfter: {
-    readonly useRef: BattleProcedureExecutionRef;
-    readonly earlier: EarlierTriggeredUses;
-  } | null;
+  readonly resumedAfter:
+    | {
+        readonly kind: "triggeredUse";
+        readonly useRef: BattleProcedureExecutionRef;
+        readonly earlier: EarlierTriggeredUses;
+      }
+    | {
+        /**
+         * At the damage, its uses decided: a spell one of them cast opened a
+         * Reaction window on its casting.
+         */
+        readonly kind: "attackDamageUses";
+        readonly earlier: EarlierTriggeredUses;
+      }
+    | null;
   readonly reactionWindows: TriggeredUseReactionWindows<Window>;
 };
 
@@ -99,6 +111,8 @@ export const HIT_ORDER_WITHOUT_REACTION_WINDOWS: AttackHitOrder<never> = {
 type AttackHitDamageUseOffers = {
   readonly damageRiders: readonly AttackDamageRider[];
   readonly weaponDamageDiceRollChoices: readonly BattleProcedureExecutionRef[];
+  /** The spells whose damage joins the attack's that the attacker can cast (a smite). */
+  readonly damageSpellUses: readonly BattleProcedureExecutionRef[];
 };
 
 /** What the damage of a weapon attack's hit gets from its damage uses. */
@@ -110,6 +124,8 @@ type AttackHitDamageUsesTaken = {
   readonly damageRiders: readonly AttackDamageRider[];
   /** The weapon damage dice roll choices their owners took. */
   readonly weaponDamageDiceRollChoices: readonly BattleProcedureExecutionRef[];
+  /** The spell whose damage joins the attack's that its caster took, if any. */
+  readonly damageSpellUse: BattleProcedureExecutionRef | null;
 };
 
 /**
@@ -153,6 +169,9 @@ function offeredAttackDamageUses(
     ...offers.weaponDamageDiceRollChoices.map((procedureRef) =>
       offeredAttackDamageUse(procedureRef, attackerId, targetId),
     ),
+    ...offers.damageSpellUses.map((procedureRef) =>
+      offeredAttackDamageUse(procedureRef, attackerId, targetId),
+    ),
   ];
 }
 
@@ -166,16 +185,40 @@ function damageRidersTaken(
   );
 }
 
-/** What the damage gets: each rider that just happens, and each use taken. */
+/**
+ * What the damage gets: each rider that just happens, and each use taken. Two
+ * weapon damage dice roll choices, or two spells (each cast with the
+ * attacker's one Bonus Action), are refused.
+ */
 function attackDamageUsesTaken(
   offers: AttackHitDamageUseOffers,
   chosenDamageUses: readonly BattleProcedureExecutionRef[],
-): AttackHitDamageUsesTaken {
+):
+  | AttackHitDamageUsesTaken
+  | { readonly tag: "invalid"; readonly message: string } {
+  const taken = (offered: readonly BattleProcedureExecutionRef[]) =>
+    offered.filter((procedureRef) => chosenDamageUses.includes(procedureRef));
+  const weaponDamageDiceRollChoices = taken(offers.weaponDamageDiceRollChoices);
+  /* v8 ignore start -- @preserve -- Two weapon damage dice roll choices taken at one hit: no admitted content binds two, and the damage roll fill carries only one, so the second use is refused where it is decided. */
+  if (weaponDamageDiceRollChoices.length > 1) {
+    return {
+      tag: "invalid",
+      message: "A hit can take only one weapon damage dice roll choice.",
+    };
+  }
+  /* v8 ignore stop -- @preserve */
+  const [damageSpellUse, secondDamageSpellUse] = taken(offers.damageSpellUses);
+  if (secondDamageSpellUse !== undefined) {
+    return {
+      tag: "invalid",
+      message:
+        "A hit can take only one spell whose damage joins the attack's: each is cast with the attacker's one Bonus Action.",
+    };
+  }
   return {
     damageRiders: damageRidersTaken(offers.damageRiders, chosenDamageUses),
-    weaponDamageDiceRollChoices: offers.weaponDamageDiceRollChoices.filter(
-      (procedureRef) => chosenDamageUses.includes(procedureRef),
-    ),
+    weaponDamageDiceRollChoices,
+    damageSpellUse: damageSpellUse ?? null,
   };
 }
 
@@ -216,6 +259,7 @@ export function resolveAttackHitUses<
           ...missed,
           damageRiders: [],
           weaponDamageDiceRollChoices: [],
+          damageSpellUse: null,
           afterDamage: {
             point,
             entries: [],
@@ -237,30 +281,31 @@ export function resolveAttackHitUses<
     ),
     reactionWindows: input.order.reactionWindows,
   };
-  const resumedAfter = input.order.resumedAfter;
-  const result =
-    resumedAfter === null
-      ? resolveTriggeredUsesBeforeAttackDamage(stage)
-      : resolveTriggeredUsesBeforeAttackDamageAfterUse(
-          stage,
-          resumedAfter.earlier,
-          resumedAfter.useRef,
-        );
+  const result = resolveAttackHitOrderFrom(stage, input.order.resumedAfter);
   if (result.tag !== "ok") return result;
   const { chosenDamageUses, ...uses } = result;
   const taken = attackDamageUsesTaken(input, chosenDamageUses);
-  /* v8 ignore start -- @preserve -- Two weapon damage dice roll choices taken at one hit: no admitted content binds two, and the damage roll fill carries only one, so the second use is refused where it is decided. */
-  if (taken.weaponDamageDiceRollChoices.length > 1) {
-    return {
-      tag: "invalid",
-      message: "A hit can take only one weapon damage dice roll choice.",
-    };
-  }
-  /* v8 ignore stop -- @preserve */
+  if ("tag" in taken) return taken;
   const sapped = weaponMasterySapOnHit({ ...input, state: uses.state });
   return sapped.tag === "ok"
     ? { ...uses, ...taken, state: sapped.state }
     : sapped;
+}
+
+/** The hit's order from the start, or from where it stopped for a window. */
+function resolveAttackHitOrderFrom<Window extends TriggeredUseReactionWindow>(
+  stage: Parameters<typeof resolveTriggeredUsesBeforeAttackDamage<Window>>[0],
+  resumedAfter: AttackHitOrder<Window>["resumedAfter"],
+): ReturnType<typeof resolveTriggeredUsesBeforeAttackDamage<Window>> {
+  if (resumedAfter === null)
+    return resolveTriggeredUsesBeforeAttackDamage(stage);
+  return resumedAfter.kind === "triggeredUse"
+    ? resolveTriggeredUsesBeforeAttackDamageAfterUse(
+        stage,
+        resumedAfter.earlier,
+        resumedAfter.useRef,
+      )
+    : resolveTriggeredUsesAtAttackDamage(stage, resumedAfter.earlier);
 }
 
 /**

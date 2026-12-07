@@ -51,12 +51,12 @@
       "module/binding:resolveAttackDamageReductionZeroDamageRedirectAfterReduction": 18
     },
     "packages/battle-runtime/src/battle-reducer/attack-hit-bonus-action-spell-procedures.ts": {
-      "module/binding:resolveCastAttackHitBonusActionSpellCommand": 33
+      "module/binding:resolveCastAttackHitBonusActionSpellCommand": 24
     },
     "packages/battle-runtime/src/battle-reducer/attack-main.ts": {
       "module/binding:brutalStrikeSelection": 10,
       "module/binding:resolveAdditionalWeaponAttackDamage": 9,
-      "module/binding:resolveSelectedAttackBeforeDamage": 155
+      "module/binding:resolveSelectedAttackBeforeDamage": 154
     },
     "packages/battle-runtime/src/battle-reducer/attack-resolution.ts": {
       "module/binding:classFeatureExtraAttackForActor": 10,
@@ -96,7 +96,7 @@
       "module/binding:characterEffectiveLoadoutFromOrigin": 9
     },
     "packages/battle-runtime/src/battle-reducer/combatant-lifecycle-routes.ts": {
-      "module/binding:concentrationRouteForResolution": 22,
+      "module/binding:concentrationRouteForResolution": 21,
       "module/binding:zeroHitPointConcentrationTeardown": 9
     },
     "packages/battle-runtime/src/battle-reducer/combatant-removal.ts": {
@@ -174,7 +174,6 @@
     },
     "packages/battle-runtime/src/battle-reducer/interrupt-execution.ts": {
       "module/binding:attackHitBonusActionSpellReactionChoices": 10,
-      "module/binding:attackHitBonusActionSpellReactionChoices/call:executableSpellProceduresForActor(state, actor).flatMap:argument-0": 10,
       "module/binding:retaliationReactionAttackChoices": 9,
       "module/binding:stateForOpeningInterruptCheckpoint": 9
     },

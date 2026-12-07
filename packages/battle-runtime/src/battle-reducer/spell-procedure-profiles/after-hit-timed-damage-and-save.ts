@@ -3,7 +3,7 @@ import { AttackOutcomeTriggerExecutionSchema } from "../attack-outcome-codecs.ts
 import { leveledSpellInvocationOptions } from "./profile.ts";
 import { spellAdmissionActionCost } from "./profile.ts";
 
-import { resolveAfterHitSlotSpellDamageCast } from "../after-hit-spell-resolution.ts";
+import { castAfterHitSlotSpell } from "../after-hit-spell-resolution.ts";
 import { replaceTargetActiveEffect } from "../active-effect-replacement.ts";
 import type {
   BattleSpellExecutionSource,
@@ -566,27 +566,19 @@ function applyAfterHitTimedDamageAndSaveSpellEffect(
   );
 }
 
-function resolveAfterHitTimedDamageAndSave(
+/**
+ * Searing Smite cast at the hit whose order took it, once the Reaction window
+ * on its casting closed without countering it: its Bonus Action and spell slot
+ * are spent and its effect on the target applies. The damage it adds to the
+ * attack is {@link afterHitTimedDamageAndSaveSpellDamage}.
+ */
+export function resolveAfterHitTimedDamageAndSave(
   input: AfterHitTimedDamageAndSaveResolveInput,
 ): BattleResolutionResult {
-  const damageAddition: AttackSpellDamageAddition = {
-    kind: "attackSpellDamageAddition",
-    sourceProcedure: "afterHitTimedDamageAndSave",
-    sourceProcedureRef: input.invocation.sourceProcedureRef,
-    sourceCombatantId: input.input.subject.casterId,
-    damage: {
-      expr: input.invocation.immediateDamage.expr,
-      damageType: input.invocation.immediateDamage.damageType,
-    },
-  };
-  return resolveAfterHitSlotSpellDamageCast({
-    input: input.input,
-    frame: input.input.frame,
-    fillSet: input.fillSet,
-    casterId: input.input.subject.casterId,
+  return castAfterHitSlotSpell({
+    state: input.input.state,
+    casterId: input.input.casterId,
     invocation: input.invocation,
-    targetId: input.input.target.combatantId,
-    damageAddition,
     applyEffect: (state) =>
       applyAfterHitTimedDamageAndSaveSpellEffect(
         state,
@@ -594,6 +586,23 @@ function resolveAfterHitTimedDamageAndSave(
         input.invocation,
       ),
   });
+}
+
+/** The damage Searing Smite adds to the attack whose hit cast it ("As you hit the target, it takes an extra 1d6 Fire damage from the attack"). */
+export function afterHitTimedDamageAndSaveSpellDamage(
+  invocation: AfterHitTimedDamageAndSaveResolveInput["invocation"],
+  casterId: CombatantId,
+): AttackSpellDamageAddition {
+  return {
+    kind: "attackSpellDamageAddition",
+    sourceProcedure: "afterHitTimedDamageAndSave",
+    sourceProcedureRef: invocation.sourceProcedureRef,
+    sourceCombatantId: casterId,
+    damage: {
+      expr: invocation.immediateDamage.expr,
+      damageType: invocation.immediateDamage.damageType,
+    },
+  };
 }
 
 const AfterHitTimedDamageAndSaveInvocationSchema =

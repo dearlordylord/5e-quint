@@ -35,10 +35,7 @@ import {
   type BattleSubject,
   type ReadiedAttackWeaponChange,
 } from "../battle-subjects.ts";
-import {
-  characterSpellProcedure,
-  type BattleSpellProcedureExecution,
-} from "../character-execution-queries.ts";
+import type { BattleSpellProcedureExecution } from "../character-execution-queries.ts";
 import {
   battleReplayStackDepth,
   CombatantId,
@@ -61,13 +58,16 @@ import { invalidResult } from "./result-helpers.ts";
 import { battleStateAfterTargetActionEarlyEndForActor } from "./targeting-save-interdiction.ts";
 import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-action-interdiction.ts";
 import { afterHitSaveGatedConditionSavingThrowOutcomeHole } from "./after-hit-save-gated-condition-hole.ts";
-import { isAttackHitBonusActionSpellInvocation } from "./spell-interrupt-procedure-kinds.ts";
+import {
+  isAttackHitBonusActionSpellInvocation,
+  isAttackHitDamageSpellInvocation,
+} from "./spell-interrupt-procedure-kinds.ts";
+import { executableSpellProceduresForActor } from "./attack-hit-damage-spells.ts";
 import {
   claimPendingSpellSlotUseThisTurn,
   spellActTurnResourceAvailable,
   spellHasAvailableSpend,
 } from "./spell-turn-resources.ts";
-import { activeOngoingFeaturesPreventSpellInvocation } from "./spells-invocation-guards.ts";
 import {
   readiedMovementInitialHoles,
   readiedSpellInitialHoles,
@@ -101,7 +101,6 @@ import type {
   BattleAttackDamageContinuationRepeatSaveFrame,
   BattleAttackDamageContinuationWithoutConcentration,
   BattleDroppedObjectOutcome,
-  CharacterBattleCreatureState,
   BattleInterruptedProcedure,
   BattleObjectDamageOutcome,
   BattleObjectIgnitionOutcome,
@@ -693,6 +692,12 @@ export function maybeOpenPostCastReadySpellCastWindow(input: {
   readonly spellProcedure: BattleSpellProcedureExecution["procedure"];
   readonly targetIds: readonly CombatantId[];
   readonly handledInterruptTrigger?: BattleInterruptTrigger;
+  /**
+   * What goes on once the window closes: the procedure the casting was a step
+   * of (a weapon attack whose hit cast a smite). Without it the casting's own
+   * procedure is done.
+   */
+  readonly continuation?: BattleInterruptedProcedure;
 }): Extract<BattleResolutionResult, { readonly tag: "needsHoles" }> | null {
   return input.handledInterruptTrigger !== "spellCast"
     ? maybeOpenInterruptWindowWithChoices(
@@ -710,7 +715,10 @@ export function maybeOpenPostCastReadySpellCastWindow(input: {
           concentrationCommitment: { kind: "none" },
           targetIds: input.targetIds,
           reactionSpellTargetFacts: [],
-          continuation: { kind: "resolved", subject: input.subject },
+          continuation: input.continuation ?? {
+            kind: "resolved",
+            subject: input.subject,
+          },
         },
         input.handledInterruptTrigger,
         [...readiedSpellReactionChoices(input.state, "spellCast")],
@@ -1057,14 +1065,11 @@ export function attackHitBonusActionSpellReactionChoices(
   }
   return executableSpellProceduresForActor(state, actor).flatMap(
     (invocation): readonly BattleInterruptProcedureChoice[] => {
+      // A smite whose damage joins the attack's is a use at the hit's
+      // damage (attack-hit-damage-spells.ts), not a choice in this window.
       if (
         !isAttackHitBonusActionSpellInvocation(invocation) ||
-        ((invocation.procedure === "afterHitDamage" ||
-          invocation.procedure === "afterHitTimedDamageAndSave" ||
-          invocation.procedure === "afterHitDamageAndIllumination") &&
-          !interruptedProcedureSupportsAttackDamageChanges(
-            frame.continuation,
-          )) ||
+        isAttackHitDamageSpellInvocation(invocation) ||
         !attackOutcomeTriggerFires(
           invocation.trigger,
           "attackHit",
@@ -1106,24 +1111,6 @@ export function attackHitBonusActionSpellReactionChoices(
       ];
     },
   );
-}
-
-function executableSpellProceduresForActor(
-  state: BattleState,
-  actor: CharacterBattleCreatureState,
-): readonly BattleSpellProcedureExecution[] {
-  return actor.origin.execution.procedureBindings.flatMap((binding) => {
-    if (binding.procedure.kind !== "spellInvocation") return [];
-    const invocation = characterSpellProcedure(
-      actor.origin.execution,
-      binding.procedureRef,
-      actor,
-    );
-    return invocation === undefined ||
-      activeOngoingFeaturesPreventSpellInvocation(state, actor, invocation)
-      ? []
-      : [invocation];
-  });
 }
 
 export function opportunityAttackReactionChoices(

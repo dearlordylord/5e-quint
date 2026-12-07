@@ -3,7 +3,7 @@ import { AttackOutcomeTriggerExecutionSchema } from "../attack-outcome-codecs.ts
 import { leveledSpellInvocationOptions } from "./profile.ts";
 import { supportedDamageAmountExpr } from "../spells-execution-facts.ts";
 import { spellAdmissionActionCost } from "./profile.ts";
-import { resolveAfterHitSlotSpellDamageCast } from "../after-hit-spell-resolution.ts";
+import { castAfterHitSlotSpell } from "../after-hit-spell-resolution.ts";
 import { replaceTargetActiveEffect } from "../active-effect-replacement.ts";
 import type {
   BattleSpellExecutionSource,
@@ -578,27 +578,19 @@ function applyAfterHitDamageAndIlluminationSpellEffect(
   );
 }
 
-function resolveAfterHitDamageAndIllumination(
+/**
+ * Shining Smite cast at the hit whose order took it, once the Reaction window
+ * on its casting closed without countering it: its Bonus Action and spell slot
+ * are spent and its effect on the target applies. The damage it adds to the
+ * attack is {@link afterHitDamageAndIlluminationSpellDamage}.
+ */
+export function resolveAfterHitDamageAndIllumination(
   input: AfterHitDamageAndIlluminationResolveInput,
 ): BattleResolutionResult {
-  const damageAddition: AttackSpellDamageAddition = {
-    kind: "attackSpellDamageAddition",
-    sourceProcedure: "afterHitDamageAndIllumination",
-    sourceProcedureRef: input.invocation.sourceProcedureRef,
-    sourceCombatantId: input.input.subject.casterId,
-    damage: {
-      expr: input.invocation.damage.expr,
-      damageType: input.invocation.damage.damageType,
-    },
-  };
-  return resolveAfterHitSlotSpellDamageCast({
-    input: input.input,
-    frame: input.input.frame,
-    fillSet: input.fillSet,
-    casterId: input.input.subject.casterId,
+  return castAfterHitSlotSpell({
+    state: input.input.state,
+    casterId: input.input.casterId,
     invocation: input.invocation,
-    targetId: input.input.target.combatantId,
-    damageAddition,
     applyEffect: (state) =>
       applyAfterHitDamageAndIlluminationSpellEffect(
         state,
@@ -606,6 +598,23 @@ function resolveAfterHitDamageAndIllumination(
         input.invocation,
       ),
   });
+}
+
+/** The damage Shining Smite adds to the attack whose hit cast it ("The target hit by the strike takes an extra 2d6 Radiant damage from the attack"). */
+export function afterHitDamageAndIlluminationSpellDamage(
+  invocation: AfterHitDamageAndIlluminationResolveInput["invocation"],
+  casterId: CombatantId,
+): AttackSpellDamageAddition {
+  return {
+    kind: "attackSpellDamageAddition",
+    sourceProcedure: "afterHitDamageAndIllumination",
+    sourceProcedureRef: invocation.sourceProcedureRef,
+    sourceCombatantId: casterId,
+    damage: {
+      expr: invocation.damage.expr,
+      damageType: invocation.damage.damageType,
+    },
+  };
 }
 
 const AfterHitDamageAndIlluminationInvocationSchema =

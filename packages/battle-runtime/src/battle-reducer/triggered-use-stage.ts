@@ -746,6 +746,42 @@ export function resolveTriggeredUsesBeforeAttackDamageAfterUse<
 }
 
 /**
+ * {@link resolveTriggeredUsesBeforeAttackDamage} once the hit's order has
+ * reached its damage and stopped there: a use that joins the damage cast a
+ * spell, and a Reaction window on the casting has closed. Every use ordered
+ * before the damage has run, so only the uses that join the damage are
+ * decided again, from the hit's fills, and the things after the damage come
+ * back from the order as at the hit. Without an order fill the hit had no use
+ * before or after its damage, and at most one follow-up attack after it.
+ */
+export function resolveTriggeredUsesAtAttackDamage(
+  input: AttackHitUsesAtPointInput,
+  earlier: EarlierTriggeredUses,
+): TriggeredUsesBeforeAttackDamage | TriggeredUseQuestion {
+  const order = input.fills.orders.find(
+    (fill) => fill.holeId === simultaneousEffectOrderHoleId(input.point),
+  );
+  const ordered: OrderedSimultaneousEffects =
+    order === undefined
+      ? {
+          tag: "ordered",
+          uses: [],
+          usesAfterDamage: followUpAttackEntries(input.entries),
+        }
+      : usesAroundAttackDamage(input.entries, order.value.effects);
+  if (ordered.tag !== "ordered") return ordered;
+  const run = runUsesThenDamageUses(
+    input,
+    { ...ordered, uses: [] },
+    earlier,
+    NO_REACTION_WINDOWS,
+  );
+  return run.tag === "ok"
+    ? { ...run.result, afterDamage: run.afterDamage }
+    : run;
+}
+
+/**
  * The decisions of the uses that join a weapon attack's damage, asked
  * together when the damage's turn comes.
  */

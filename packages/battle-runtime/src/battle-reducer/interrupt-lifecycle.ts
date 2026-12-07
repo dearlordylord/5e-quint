@@ -504,12 +504,6 @@ export function resolveActiveInterruptProcedure(input: {
             pendingAttackDamageReductions:
               activeInterrupt.pendingAttackDamageReductions,
           }),
-      ...(activeInterrupt.pendingAttackDamageAdditions === undefined
-        ? {}
-        : {
-            pendingAttackDamageAdditions:
-              activeInterrupt.pendingAttackDamageAdditions,
-          }),
       ...optionalProperty(
         "spatialMeleeSpellAttackProxyCommitCheckpoint",
         activeInterrupt.spatialMeleeSpellAttackProxyCommitCheckpoint,

@@ -3614,6 +3614,43 @@ export function withAttackDamageUseDecisions(
 }
 
 /**
+ * The decision holes of the spells a hit offers to join its damage (Divine
+ * Smite, say), decided when the damage's turn comes: those whose use is one
+ * of the attacker's spells.
+ */
+export function attackDamageSpellUseHoles(
+  result: ReturnType<typeof resolveBattleSubjectRuntime>,
+): readonly Extract<BattleHole, { readonly kind: "triggeredUseDecision" }>[] {
+  if (result.tag !== "needsHoles") return [];
+  return battleResolutionHolesForTest(result).flatMap((hole) => {
+    if (
+      hole.kind !== "triggeredUseDecision" ||
+      hole.label !== ATTACK_DAMAGE_USE_LABEL
+    ) {
+      return [];
+    }
+    const actor = result.state.combatants.get(hole.actorId);
+    const binding = isCharacterBattleCreatureState(actor)
+      ? actor.origin.execution.procedureBindings.find(
+          (candidate) => candidate.procedureRef === hole.useRef,
+        )
+      : undefined;
+    return binding?.procedure.kind === "spellInvocation" ? [hole] : [];
+  });
+}
+
+/** The fill taking the one spell the hit offers to join its damage. */
+export function attackDamageSpellUseFill(
+  result: ReturnType<typeof resolveBattleSubjectRuntime>,
+): BattleTriggeredUseDecisionFill {
+  const [hole, ...others] = attackDamageSpellUseHoles(result);
+  if (hole === undefined || others.length > 0) {
+    throw new Error("Expected one spell offered to join the hit's damage.");
+  }
+  return triggeredUseDecisionFill(hole, "use");
+}
+
+/**
  * The order fill for the things at a point, listing them by label in the
  * given order (the hole's own order when none is given). The attack's damage
  * is listed by its label, "The attack's damage".

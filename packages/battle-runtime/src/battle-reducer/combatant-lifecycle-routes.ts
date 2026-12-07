@@ -13,10 +13,7 @@ import type {
   BattleState,
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
-import {
-  afterHitSpellConcentrationTeardownRoutes,
-  afterHitSpellSavingThrowCompletionRoutes,
-} from "./after-hit-spell-routes.ts";
+import { afterHitSpellConcentrationTeardownRoutes } from "./after-hit-spell-routes.ts";
 import {
   battleReducerRouteFill,
   battleReducerRouteHole,
@@ -182,17 +179,6 @@ export function concentrationRouteForResolution(
   }
   if (result.tag === "invalid") {
     return undefined;
-  }
-
-  const afterHitSavingThrowCompletionRoute =
-    afterHitSpellSavingThrowCompletionRoutes({
-      state: input.state,
-      fills: input.fills
-        .map(battleReducerRouteFill)
-        .filter((fill): fill is BattleReducerRouteFill => fill !== undefined),
-    });
-  if (afterHitSavingThrowCompletionRoute !== undefined) {
-    return afterHitSavingThrowCompletionRoute;
   }
 
   const fill = input.fills.at(-1);

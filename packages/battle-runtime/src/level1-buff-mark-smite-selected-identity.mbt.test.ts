@@ -35,7 +35,10 @@ import {
 // UNIT-IDENTITY-REPLAY: L1E-TRUE-STRIKE true_strike doTrueStrikeSpellHostedWeaponAttack
 import { Result } from "effect";
 import { describe, expect, it } from "vitest";
-import { resolveBattleSubject } from "./battle-runtime.test-support.ts";
+import {
+  attackDamageSpellUseFill,
+  resolveBattleSubject,
+} from "./battle-runtime.test-support.ts";
 import { admitCharacterWeaponAttackExecutionWeapon } from "./battle-runtime.test-support.ts";
 import { battleObjectId } from "./identity.ts";
 
@@ -200,9 +203,7 @@ type BonusActionCastSpellId = MembersOf<
 >;
 type AttackHitBonusActionSpellId = MembersOf<
   Level1BuffMarkSmiteSpellId,
-  | typeof divineSmiteUnitId
-  | typeof ensnaringStrikeUnitId
-  | typeof searingSmiteUnitId
+  typeof ensnaringStrikeUnitId
 >;
 type ActionCastSpellId = MembersOf<
   Level1BuffMarkSmiteSpellId,
@@ -1858,29 +1859,17 @@ function createLevel1BuffMarkSmiteSelectedIdentityRuntime() {
       state = session.state;
       resetProcedureProjections();
 
-      const hit = resolveLongswordHitWithAttackRoll({ state });
-      const attackHitWindow = requireAttackHitWindow(hit.afterAttackRoll);
-      const smiteChoice = attackHitBonusActionSpellChoice(
-        attackHitWindow,
-        divineSmiteUnitId,
-      );
-      const afterSmite = resolveBattleInterrupt({
-        state: attackHitWindow.state,
-        fill: interruptDecisionFill(
-          requireHole(
-            battleResolutionHolesForTest(attackHitWindow),
-            "interruptDecision",
-          ),
-          {
-            kind: "resolve",
-            responderId: casterId,
-            choice: {
-              kind: "castAttackHitBonusActionSpell",
-              procedureRef: smiteChoice.subject.procedureRef,
-              fills: [],
-            },
-          },
-        ),
+      const attackState = state;
+      const hit = resolveLongswordHitWithAttackRoll({ state: attackState });
+      const smiteFills = [
+        hit.targetFill,
+        hit.attackFill,
+        attackDamageSpellUseFill(hit.afterAttackRoll),
+      ];
+      const afterSmite = resolveBattleSubject({
+        state: attackState,
+        subject: hit.subject,
+        fills: smiteFills,
       });
       const afterSmiteDamage = requireNeedsHoles(afterSmite);
       const damage = requireDamageRollHole(afterSmiteDamage);
@@ -1891,13 +1880,9 @@ function createLevel1BuffMarkSmiteSelectedIdentityRuntime() {
       );
       projectedDamageRiderSourceSpellId = divineSmiteUnitId;
       const resolved = resolveBattleSubject({
-        state: afterSmiteDamage.state,
+        state: attackState,
         subject: hit.subject,
-        fills: [
-          hit.targetFill,
-          hit.attackFill,
-          damageRollFillWithGroups(damage, [[4], [3, 4]]),
-        ],
+        fills: [...smiteFills, damageRollFillWithGroups(damage, [[4], [3, 4]])],
       });
       recordRouteEvents(hit, afterSmite, resolved);
       recordResolvedResult(resolved, "divineSmite");
@@ -2280,29 +2265,17 @@ function createLevel1BuffMarkSmiteSelectedIdentityRuntime() {
       state = session.state;
       resetProcedureProjections();
 
-      const hit = resolveLongswordHitWithAttackRoll({ state });
-      const attackHitWindow = requireAttackHitWindow(hit.afterAttackRoll);
-      const searingSmiteChoice = attackHitBonusActionSpellChoice(
-        attackHitWindow,
-        searingSmiteUnitId,
-      );
-      const afterSearingSmite = resolveBattleInterrupt({
-        state: attackHitWindow.state,
-        fill: interruptDecisionFill(
-          requireHole(
-            battleResolutionHolesForTest(attackHitWindow),
-            "interruptDecision",
-          ),
-          {
-            kind: "resolve",
-            responderId: casterId,
-            choice: {
-              kind: "castAttackHitBonusActionSpell",
-              procedureRef: searingSmiteChoice.subject.procedureRef,
-              fills: [],
-            },
-          },
-        ),
+      const attackState = state;
+      const hit = resolveLongswordHitWithAttackRoll({ state: attackState });
+      const searingSmiteFills = [
+        hit.targetFill,
+        hit.attackFill,
+        attackDamageSpellUseFill(hit.afterAttackRoll),
+      ];
+      const afterSearingSmite = resolveBattleSubject({
+        state: attackState,
+        subject: hit.subject,
+        fills: searingSmiteFills,
       });
       const afterSearingSmiteDamage = requireNeedsHoles(afterSearingSmite);
       const weaponDamage = requireDamageRollHole(afterSearingSmiteDamage);
@@ -2312,11 +2285,10 @@ function createLevel1BuffMarkSmiteSelectedIdentityRuntime() {
         searingSmiteUnitId,
       );
       const afterWeaponDamage = resolveBattleSubject({
-        state: afterSearingSmiteDamage.state,
+        state: attackState,
         subject: hit.subject,
         fills: [
-          hit.targetFill,
-          hit.attackFill,
+          ...searingSmiteFills,
           damageRollFillWithGroups(weaponDamage, [[4], [3]]),
         ],
       });

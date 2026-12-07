@@ -996,6 +996,22 @@ function stateAfterCounteredLongCasting(
     : state;
 }
 
+/**
+ * What goes on once a casting is countered: the procedure the casting was a
+ * step of (a smite at a weapon attack's hit), without the spell, or else the
+ * casting's own procedure, done.
+ */
+function counteredSpellCastContinuation(
+  checkpoint: SpellCastInterruptCheckpoint,
+): SpellCastInterruptCheckpoint["continuation"] {
+  return (
+    checkpoint.counteredContinuation ?? {
+      kind: "resolved",
+      subject: interruptedProcedureSubject(checkpoint.continuation),
+    }
+  );
+}
+
 function stateAfterCounteredSpellCast(
   state: BattleState,
   frame: Extract<BattleInterruptCheckpoint, { readonly trigger: "spellCast" }>,
@@ -1056,10 +1072,7 @@ function stateAfterCounteredSpellCast(
   const spellCastInterruptionFrame = {
     ...spellCastCheckpoint,
     offeredResponders: spellCastCheckpoint.eligibleResponders,
-    continuation: {
-      kind: "resolved" as const,
-      subject: interruptedProcedureSubject(spellCastCheckpoint.continuation),
-    },
+    continuation: counteredSpellCastContinuation(spellCastCheckpoint),
   } satisfies SpellCastInterruptCheckpoint;
   const spellCastInterruptionFrameWithIdentity =
     copySpellCastInterruptCheckpointIdentityAndReturnTarget({

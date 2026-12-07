@@ -1087,6 +1087,12 @@ export type BattleAttackRollRecord = {
   readonly damageDieFloorChoices: readonly BattleProcedureExecutionRef[];
   readonly spellWeaponDamageRiders: readonly SpellAttackDamageComponent[];
   readonly spellMarkedDamageRiders: readonly SpellMarkedDamageRider[];
+  /**
+   * The spells the attacker can cast as the attack hits whose damage joins
+   * the attack's (Divine Smite), each a use decided when the damage's turn
+   * comes.
+   */
+  readonly damageSpellUses: readonly BattleProcedureExecutionRef[];
 };
 
 /**
@@ -1100,6 +1106,32 @@ export type BattleAttackHitRecord = BattleAttackRollRecord & {
 };
 
 /**
+ * The steps of a use's casting of a spell at a weapon attack's hit where the
+ * hit's order can stop for a Reaction window: the window on the casting
+ * (Counterspell's) closed with the spell still to take effect, the spell
+ * countered there, or the spell cast and the window after it closed.
+ */
+export const BATTLE_HIT_SPELL_CAST_STEPS = [
+  "castWindowClosed",
+  "countered",
+  "cast",
+] as const;
+
+/** A step of a use's casting of a spell at a weapon attack's hit. */
+export type BattleHitSpellCastStep =
+  (typeof BATTLE_HIT_SPELL_CAST_STEPS)[number];
+
+/**
+ * Where a weapon attack's hit's order resumes in the casting of a spell that
+ * a use at the hit casts (a smite whose damage joins the attack's).
+ */
+export type BattleHitSpellCastResumePoint = {
+  readonly kind: "spellCastUse";
+  readonly useRef: BattleProcedureExecutionRef;
+  readonly step: BattleHitSpellCastStep;
+};
+
+/**
  * How far a weapon attack's hit's order had gone before the damage when a
  * step of it opened a Reaction window: the replay once the window closes
  * takes the hit from `hit`, keeps what the steps before did, and goes on with
@@ -1107,10 +1139,9 @@ export type BattleAttackHitRecord = BattleAttackRollRecord & {
  */
 export type BattleAttackHitOrderProgress = {
   readonly hit: BattleAttackHitRecord;
-  readonly resumeAfter: Extract<
-    BattleHitOrderResumePoint,
-    { readonly kind: "triggeredUse" }
-  >;
+  readonly resumeAfter:
+    | Extract<BattleHitOrderResumePoint, { readonly kind: "triggeredUse" }>
+    | BattleHitSpellCastResumePoint;
   /** The pushes of the steps already taken. */
   readonly shovePushes: readonly BattleShovePushOutcome[];
   /** The creatures the steps already taken moved or pushed. */
@@ -1136,7 +1167,6 @@ export type BattleInterruptedProcedure = BattleAcceptedSubjectReplayEvidence &
         readonly parentPosition?: never;
         readonly glyphStoredSpellReleaseReplay?: never;
         readonly attackDamageReductions?: ReadonlyNonEmptyArray<BattlePendingAttackDamageReduction>;
-        readonly attackDamageAdditions?: ReadonlyNonEmptyArray<AttackSpellDamageAddition>;
         readonly objectOutcomes?: BattleObjectOutcomeAccumulation;
         readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: BattleSpatialMeleeSpellAttackProxyCommitCheckpoint;
         readonly siphoningSpellCastCommitCheckpoint?: BattleSiphoningSpellCastCommitCheckpoint;
@@ -1150,7 +1180,6 @@ export type BattleInterruptedProcedure = BattleAcceptedSubjectReplayEvidence &
         readonly parentPosition: BattleStartTurnOccurrenceSequenceCheckpoint;
         readonly glyphStoredSpellReleaseReplay?: never;
         readonly attackDamageReductions?: never;
-        readonly attackDamageAdditions?: never;
         readonly objectOutcomes?: BattleObjectOutcomeAccumulation;
         readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: never;
         readonly siphoningSpellCastCommitCheckpoint?: never;
@@ -1167,7 +1196,6 @@ export type BattleInterruptedProcedure = BattleAcceptedSubjectReplayEvidence &
         readonly parentPosition?: never;
         readonly glyphStoredSpellReleaseReplay: GlyphStoredSpellReleaseReplayContext;
         readonly attackDamageReductions?: never;
-        readonly attackDamageAdditions?: never;
         readonly objectOutcomes?: BattleObjectOutcomeAccumulation;
         readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: never;
         readonly siphoningSpellCastCommitCheckpoint?: never;
@@ -1535,7 +1563,6 @@ type BattleActiveInterruptProcedure = {
   readonly handledInterruptOccurrence?: BattleHandledInterruptOccurrence;
   readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: BattleSpatialMeleeSpellAttackProxyCommitCheckpoint;
   readonly pendingAttackDamageReductions?: ReadonlyNonEmptyArray<BattlePendingAttackDamageReduction>;
-  readonly pendingAttackDamageAdditions?: ReadonlyNonEmptyArray<AttackSpellDamageAddition>;
 };
 type BattleInterruptCheckpointBase = {
   readonly eligibleResponders: readonly CombatantId[];
@@ -1592,6 +1619,13 @@ export type BattleInterruptCheckpoint =
       readonly concentrationCommitment: BattleSpellCastConcentrationCommitment;
       readonly targetIds: readonly CombatantId[];
       readonly reactionSpellTargetFacts: readonly BattleSpellCastReactionFact[];
+      /**
+       * What the battle goes on with when the spell is countered, for a
+       * casting that is one step of a larger procedure (a smite cast at a
+       * weapon attack's hit, whose attack goes on without the spell). Without
+       * it, a countered spell's procedure ends.
+       */
+      readonly counteredContinuation?: BattleInterruptedProcedure;
     })
   | (BattleInterruptCheckpointWithContinuationBase & {
       readonly trigger: "saveFailed";
@@ -9251,7 +9285,6 @@ export type BattleInterruptRouteOptions =
       readonly handledInterruptOccurrence?: never;
       readonly replayParentPosition?: never;
       readonly pendingAttackDamageReductions?: never;
-      readonly pendingAttackDamageAdditions?: never;
       readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: never;
       readonly siphoningSpellCastCommitCheckpoint?: never;
       readonly spellAttackSequenceProgress?: never;
@@ -9262,7 +9295,6 @@ export type BattleInterruptRouteOptions =
       readonly replayParentPosition?: BattleStartTurnOccurrenceSequenceCheckpoint;
       readonly objectOutcomes?: BattleObjectOutcomeAccumulation;
       readonly pendingAttackDamageReductions?: ReadonlyNonEmptyArray<BattlePendingAttackDamageReduction>;
-      readonly pendingAttackDamageAdditions?: ReadonlyNonEmptyArray<AttackSpellDamageAddition>;
       readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: BattleSpatialMeleeSpellAttackProxyCommitCheckpoint;
       readonly siphoningSpellCastCommitCheckpoint?: BattleSiphoningSpellCastCommitCheckpoint;
       readonly spellAttackSequenceProgress?: BattleSpellAttackSequenceProgress;

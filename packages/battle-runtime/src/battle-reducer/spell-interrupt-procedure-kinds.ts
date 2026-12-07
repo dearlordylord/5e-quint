@@ -57,3 +57,28 @@ export function isAttackHitBonusActionSpellInvocation<
     (procedure) => procedure === invocation.procedure,
   );
 }
+
+/**
+ * The spells cast as a weapon attack hits whose damage joins the attack's (a
+ * smite): uses that join the hit's damage, not Reactions.
+ */
+export const ATTACK_HIT_DAMAGE_SPELL_PROCEDURES = [
+  "afterHitDamage",
+  "afterHitTimedDamageAndSave",
+  "afterHitDamageAndIllumination",
+] as const satisfies readonly AttackHitBonusActionSpellProcedure[];
+export type AttackHitDamageSpellProcedure =
+  (typeof ATTACK_HIT_DAMAGE_SPELL_PROCEDURES)[number];
+
+export function isAttackHitDamageSpellInvocation<
+  TInvocation extends { readonly procedure: string },
+>(
+  invocation: TInvocation,
+): invocation is Extract<
+  TInvocation,
+  { readonly procedure: AttackHitDamageSpellProcedure }
+> {
+  return ATTACK_HIT_DAMAGE_SPELL_PROCEDURES.some(
+    (procedure) => procedure === invocation.procedure,
+  );
+}

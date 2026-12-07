@@ -97,21 +97,24 @@ module battleRuntimeAfterHitSpellsRouteMbt {
     List(startRoute),
   )
 
+  // A spell cast at the hit whose damage joins the attack's is decided as a
+  // use with the attack's damage roll; its casting opens the Reaction window
+  // on a spell's casting (a Readied spell's, Counterspell's).
   action doRouteInterruptDecision = all {
     qSurface == FreshRouteSurface,
     recordSurface(
       InterruptDecisionRouteSurface,
       List(
         startRoute,
-        discoverAfterHit(Set(InterruptDecisionHoleKind), BattleInterruptStackOwner),
         resolveAfterHit(
-          InterruptDecisionFillKind,
-          Set(RolledDiceHoleKind),
+          TriggeredUseDecisionFillKind,
+          Set(InterruptDecisionHoleKind),
           BattleInterruptStackOwner,
         ),
       ),
     ),
   }
+
 
   action doRouteSaveGatedInterruptDecision = all {
     qSurface == InterruptDecisionRouteSurface,
@@ -136,11 +139,11 @@ module battleRuntimeAfterHitSpellsRouteMbt {
       List(
         startRoute,
         discoverAfterHit(
-          Set(InterruptDecisionHoleKind),
+          Set(TriggeredUseDecisionHoleKind),
           BattleSpellSlotAndActionEconomyOwner,
         ),
         resolveAfterHit(
-          InterruptDecisionFillKind,
+          TriggeredUseDecisionFillKind,
           Set(RolledDiceHoleKind),
           BattleSpellSlotAndActionEconomyOwner,
         ),
@@ -154,9 +157,9 @@ module battleRuntimeAfterHitSpellsRouteMbt {
       FreeCastSpendRouteSurface,
       List(
         startRoute,
-        discoverAfterHit(Set(InterruptDecisionHoleKind), BattleFeatureResourceOwner),
+        discoverAfterHit(Set(TriggeredUseDecisionHoleKind), BattleFeatureResourceOwner),
         resolveAfterHit(
-          InterruptDecisionFillKind,
+          TriggeredUseDecisionFillKind,
           Set(RolledDiceHoleKind),
           BattleFeatureResourceOwner,
         ),
@@ -312,9 +315,9 @@ module battleRuntimeAfterHitSpellsRouteMbt {
       IlluminationEffectRouteSurface,
       List(
         startRoute,
-        discoverAfterHit(Set(InterruptDecisionHoleKind), BattleActiveEffectOwner),
+        discoverAfterHit(Set(TriggeredUseDecisionHoleKind), BattleActiveEffectOwner),
         resolveAfterHit(
-          InterruptDecisionFillKind,
+          TriggeredUseDecisionFillKind,
           Set(RolledDiceHoleKind),
           BattleActiveEffectOwner,
         ),
@@ -328,9 +331,9 @@ module battleRuntimeAfterHitSpellsRouteMbt {
       IlluminationConcentrationRouteSurface,
       List(
         startRoute,
-        discoverAfterHit(Set(InterruptDecisionHoleKind), BattleConcentrationOwner),
+        discoverAfterHit(Set(TriggeredUseDecisionHoleKind), BattleConcentrationOwner),
         resolveAfterHit(
-          InterruptDecisionFillKind,
+          TriggeredUseDecisionFillKind,
           Set(RolledDiceHoleKind),
           BattleConcentrationOwner,
         ),

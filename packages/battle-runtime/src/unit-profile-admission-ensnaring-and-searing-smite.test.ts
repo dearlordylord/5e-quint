@@ -2,6 +2,8 @@ import { withDerivedConditions } from "./condition-ledger.test-support.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
+  attackDamageSpellUseFill,
+  attackDamageSpellUseHoles,
   battleEffectExecutionRefForTest,
   battleFrontierInterruptDecisionForState,
   battleProcedureExecutionRefForTest,
@@ -42,7 +44,6 @@ import {
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import { savingThrowOutcomeFill } from "./unit-profile-admission-spell-fill.test-support.ts";
-import { afterHitSpellSavingThrowCompletionRoutes } from "./battle-reducer/after-hit-spell-routes.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 import {
   abilityModifier,
@@ -417,41 +418,21 @@ describe("SRDINV31 deterministic Ensnaring Strike and Searing Smite admission", 
       "attackRoll",
     );
     const rollFill = attackRollFill(roll, { total: 15, naturalD20: 10 });
-    const awaitingReaction = resolveBattleSubject({
+    const afterHit = resolveBattleSubject({
       state: state.state,
       subject,
       fills: [targetFill, rollFill],
     });
-    if (awaitingReaction.tag !== "needsHoles") {
-      throw new Error("Expected Searing Smite attack-hit window.");
-    }
-    const choice = battleFrontierInterruptDecisionForState(
-      awaitingReaction.state,
-    )?.choices.find((candidate) =>
-      afterHitChoiceMatchesSpell(
-        battleRuntimeSessionForTest({
-          ...state,
-          state: awaitingReaction.state,
-        }),
-        candidate,
-        searingSmiteUnitId,
-      ),
-    );
-    if (
-      choice === undefined ||
-      choice.kind !== "nestedProcedure" ||
-      choice.subject.command !== "castAttackHitBonusActionSpell"
-    ) {
-      throw new Error("Expected Searing Smite after-hit choice.");
+    const searingFill = attackDamageSpellUseFill(afterHit);
+    const [searingOffer] = attackDamageSpellUseHoles(afterHit);
+    if (searingOffer === undefined) {
+      throw new Error("Expected Searing Smite offered at the hit's damage.");
     }
     expect(
       characterSpellInvocationRefForProcedureRefForTest(
-        battleRuntimeSessionForTest({
-          ...state,
-          state: awaitingReaction.state,
-        }),
-        choice.subject.casterId,
-        choice.subject.procedureRef,
+        battleRuntimeSessionForTest(state),
+        searingOffer.actorId,
+        searingOffer.useRef,
       ),
     ).toEqual(
       spellSlotInvocationRef(
@@ -461,54 +442,25 @@ describe("SRDINV31 deterministic Ensnaring Strike and Searing Smite admission", 
       ),
     );
 
-    const afterSearing = resolveBattleInterrupt({
-      state: awaitingReaction.state,
-      fill: interruptDecisionFill(
-        requireHole(
-          battleResolutionHolesForTest(awaitingReaction),
-          "interruptDecision",
-        ),
-        {
-          kind: "resolve",
-          responderId: spellCasterId,
-          choice: {
-            kind: "castAttackHitBonusActionSpell",
-            procedureRef: choice.subject.procedureRef,
-            fills: [],
-          },
-        },
-      ),
+    const afterSearing = resolveBattleSubject({
+      state: state.state,
+      subject,
+      fills: [targetFill, rollFill, searingFill],
     });
     if (afterSearing.tag !== "needsHoles") {
-      throw new Error("Expected Searing Smite replay to need attack damage.");
+      throw new Error("Expected Searing Smite to leave the damage roll.");
     }
-    expect(
-      afterHitSpellSavingThrowCompletionRoutes({
-        state: state.state,
-        fills: ["rolledDice", "savingThrowOutcome"],
-      }),
-    ).toBeUndefined();
-    expect(
-      afterHitSpellSavingThrowCompletionRoutes({
-        state: afterSearing.state,
-        fills: ["rolledDice", "savingThrowOutcome"],
-      }),
-    ).toEqual([
-      {
-        kind: "resolveBattleSubject",
-        subject: "afterHitSpell",
-        fill: "rolledDice",
-        holes: ["savingThrowOutcome"],
-        owner: "battleHitPoint",
-      },
-      {
-        kind: "resolveBattleSubject",
-        subject: "afterHitSpell",
-        fill: "savingThrowOutcome",
-        holes: [],
-        owner: "battleActiveEffect",
-      },
-    ]);
+    expect(afterSearing.routeEvents).toEqual(
+      expect.arrayContaining([
+        {
+          kind: "resolveBattleSubject",
+          subject: "afterHitSpell",
+          fill: "triggeredUseDecision",
+          holes: ["rolledDice"],
+          owner: "battleSpellSlotAndActionEconomy",
+        },
+      ]),
+    );
     const damage = requireHole(
       battleResolutionHolesForTest(afterSearing),
       "rolledDice",
@@ -517,7 +469,7 @@ describe("SRDINV31 deterministic Ensnaring Strike and Searing Smite admission", 
       expect.objectContaining({
         spellWeaponDamageRiders: [
           expect.objectContaining({
-            sourceProcedureRef: choice.subject.procedureRef,
+            sourceProcedureRef: searingOffer.useRef,
             damage: {
               expr: { dice: 3, dieSize: 6 },
               damageType: "fire",
@@ -527,11 +479,12 @@ describe("SRDINV31 deterministic Ensnaring Strike and Searing Smite admission", 
       }),
     );
     const afterWeaponDamage = resolveBattleSubject({
-      state: afterSearing.state,
+      state: state.state,
       subject,
       fills: [
         targetFill,
         rollFill,
+        searingFill,
         damageRollFillWithGroups(damage, [[4], [1, 2, 3]]),
       ],
     });
@@ -643,7 +596,7 @@ describe("SRDINV31 deterministic Ensnaring Strike and Searing Smite admission", 
     const turnStartDamage = requireResultHole(awaitingTurnStart, "rolledDice");
     expect(turnStartDamage).toMatchObject({
       spellTurnStartDamage: {
-        sourceProcedureRef: choice.subject.procedureRef,
+        sourceProcedureRef: searingOffer.useRef,
         targetId: spellTargetId,
         trigger: {
           kind: "saveToEnd",
@@ -667,7 +620,7 @@ describe("SRDINV31 deterministic Ensnaring Strike and Searing Smite admission", 
     );
     expect(turnStartSave).toMatchObject({
       spellTurnStartSave: {
-        sourceProcedureRef: choice.subject.procedureRef,
+        sourceProcedureRef: searingOffer.useRef,
         targetId: spellTargetId,
         save: { ability: "con", dc: { kind: "caster_spell_save_dc" } },
       },

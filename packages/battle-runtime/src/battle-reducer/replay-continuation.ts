@@ -356,7 +356,7 @@ export function resolveReplayContinuationFromState(
     sameBattleSubject(activeInterrupt.subject, input.continuation.subject)
   ) {
     const pendingState =
-      activeInterruptWithReplayContinuationAttackDamageChanges(
+      activeInterruptWithReplayContinuationAttackDamageReductions(
         result.state,
         input.continuation,
         { ...interruptCheckpoint, activeInterrupt },
@@ -442,10 +442,6 @@ function replayInterruptRouteOptions(
     ...optionalProperty(
       "pendingAttackDamageReductions",
       continuation.attackDamageReductions,
-    ),
-    ...optionalProperty(
-      "pendingAttackDamageAdditions",
-      continuation.attackDamageAdditions,
     ),
     ...optionalProperty(
       "spatialMeleeSpellAttackProxyCommitCheckpoint",
@@ -567,7 +563,7 @@ type ActiveInterruptCheckpoint = BattleInterruptCheckpoint & {
   >;
 };
 
-function activeInterruptWithReplayContinuationAttackDamageChanges(
+function activeInterruptWithReplayContinuationAttackDamageReductions(
   state: BattleState,
   continuation: Extract<
     BattleInterruptedProcedure,
@@ -575,26 +571,14 @@ function activeInterruptWithReplayContinuationAttackDamageChanges(
   >,
   frame: ActiveInterruptCheckpoint,
 ): BattleState {
-  if (
-    continuation.attackDamageReductions === undefined &&
-    continuation.attackDamageAdditions === undefined
-  ) {
+  if (continuation.attackDamageReductions === undefined) {
     return state;
   }
   const updatedFrame: ActiveInterruptCheckpoint = {
     ...frame,
     activeInterrupt: {
       ...frame.activeInterrupt,
-      ...(continuation.attackDamageReductions === undefined
-        ? {}
-        : {
-            pendingAttackDamageReductions: continuation.attackDamageReductions,
-          }),
-      ...(continuation.attackDamageAdditions === undefined
-        ? {}
-        : {
-            pendingAttackDamageAdditions: continuation.attackDamageAdditions,
-          }),
+      pendingAttackDamageReductions: continuation.attackDamageReductions,
     },
   };
   copyInterruptCheckpointIdentity(frame, updatedFrame);

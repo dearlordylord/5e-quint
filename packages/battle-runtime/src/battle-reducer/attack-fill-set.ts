@@ -27,6 +27,7 @@ import {
   ATTACK_ROLL_HOLE_ID,
   ATTACK_TARGET_HOLE_ID,
   FRENZY_DAMAGE_TYPE_HOLE_ID,
+  SPELL_CAST_REACTION_FACTS_HOLE_ID,
   type AttackFillSet,
   type SelectedAttackFillSet,
 } from "./battle-runtime-protocol.ts";
@@ -67,6 +68,7 @@ import {
 import { isSaveGatedConditionWithRepeatDamageRepeatSaveFill } from "./staged-condition-repeat-save.ts";
 import { isDuplicateHitInterceptionDuplicateRollFill } from "./duplicate-hit-interception.ts";
 import { DamageRelationshipDecisionsByHole } from "./damage-relationship-decisions.ts";
+import { parseSpellCastReactionFactsFill } from "./spells-resolve-fill-set.ts";
 import { ongoingFeatureEnemyRelationshipDecisionRequired } from "./attack-roll.ts";
 
 export function attackDamageReductionRedirectDamageTypeValue(
@@ -158,6 +160,7 @@ export function selectedAttackFillSet(
     huntersPreyHordeBreakerAttackRoll,
     huntersPreyHordeBreakerDamageRoll,
     triggeredUseFills,
+    hitSpellCastReactionFacts,
   } = context;
 
   if (objectTarget !== undefined) {
@@ -257,6 +260,7 @@ export function selectedAttackFillSet(
     huntersPreyHordeBreakerDamageDisposition,
     huntersPreyHordeBreakerDamageDispositionFilled,
     triggeredUseFills,
+    hitSpellCastReactionFacts,
   };
 }
 
@@ -359,6 +363,7 @@ function createSelectedAttackFillContext(): SelectedAttackFillContext {
     huntersPreyHordeBreakerAttackRoll: undefined,
     huntersPreyHordeBreakerDamageRoll: undefined,
     triggeredUseFills: receivedTriggeredUseFills(),
+    hitSpellCastReactionFacts: undefined,
   };
 }
 
@@ -579,7 +584,9 @@ function processSelectedAttackSupportedFill(input: {
       processObjectTargetChoiceFill(value, context),
     ),
     Match.when({ kind: "targetSpatialFacts" }, (value) =>
-      processTargetSpatialFactsFill(value, context),
+      value.holeId === SPELL_CAST_REACTION_FACTS_HOLE_ID
+        ? processHitSpellCastReactionFactsFill(value, context)
+        : processTargetSpatialFactsFill(value, context),
     ),
     Match.when({ kind: "attackRoll" }, (value) =>
       processAttackRollFill({
@@ -932,6 +939,31 @@ function processTargetSpatialFactsFill(
   return spatialFactValidation === null
     ? null
     : selectedAttackFillError(spatialFactValidation);
+}
+
+/** The table's facts for the Reaction window on a spell cast at the hit. */
+function processHitSpellCastReactionFactsFill(
+  fill: Extract<BattleFill, { readonly kind: "targetSpatialFacts" }>,
+  context: SelectedAttackFillContext,
+): SelectedAttackFillProcessingResult {
+  if (context.hitSpellCastReactionFacts !== undefined) {
+    return selectedAttackFillError(
+      "The Reaction facts for a spell cast at the hit were filled twice.",
+    );
+  }
+  const parsed = parseSpellCastReactionFactsFill(fill);
+  return Match.value(parsed).pipe(
+    Match.when({ tag: "ok" }, ({ facts }) => {
+      context.hitSpellCastReactionFacts = facts;
+      return null;
+    }),
+    Match.when({ tag: "invalid" }, ({ message }) =>
+      selectedAttackFillError(message),
+    ),
+    /* v8 ignore next -- @preserve -- Internal invariant: the caller routes only the spell-cast Reaction facts hole here. */
+    Match.when({ tag: "notSpellCastReactionFactsFill" }, () => null),
+    Match.exhaustive,
+  );
 }
 
 function processAdditionalAttackRollFill(

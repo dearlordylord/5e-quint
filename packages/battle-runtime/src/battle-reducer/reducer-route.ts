@@ -9,6 +9,7 @@ import type {
 import { activeFeatureSpellAttackRollModeDiscoveryRouteEvents } from "./active-feature-spell-routes.ts";
 import {
   afterHitSpellDiscoveryRoutesForDiscoveredAct,
+  afterHitDamageSpellUseRouteForResolution,
   afterHitSpellDiscoveryRoutesForResolution,
   afterHitSpellEscapeRouteForResolution,
   afterHitSpellTurnBoundaryRouteForResolution,
@@ -493,6 +494,11 @@ function inferBattleReducerRouteForResolution(
     }),
     terminalRouteCandidate(() =>
       withWildShapeTerminal(companionRouteForResolution(input, result)),
+    ),
+    terminalRouteCandidate(() =>
+      withWildShapeTerminal(
+        afterHitDamageSpellUseRouteForResolution(input, result),
+      ),
     ),
     terminalRouteCandidate(() => {
       const interruptResumeRoute =

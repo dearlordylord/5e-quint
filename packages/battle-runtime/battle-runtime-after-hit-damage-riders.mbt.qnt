@@ -31,6 +31,7 @@ module battleRuntimeAfterHitSpellsMbt {
     | TargetChoice
     | AttackRoll
     | InterruptDecision
+    | DamageUseDecision
     | SaveOutcome
     | AttackDamageRoll
     | TurnStartDamageRoll
@@ -191,6 +192,14 @@ module battleRuntimeAfterHitSpellsMbt {
     ),
   }
 
+  // A spell cast at the hit whose damage joins the attack's (Divine, Searing
+  // and Shining Smite) is decided when the damage's turn comes, as a use with
+  // the damage roll; Ensnaring Strike is still offered in the attack-hit
+  // Reaction window.
+  pure def isEnsnaringStrikeScenario(scenario: AfterHitScenario): bool =
+    scenario == EnsnaringStrikeFailedSave or
+      scenario == EnsnaringStrikeSuccessfulSave
+
   action doFillHitAttackRoll = all {
     qState.qPhase == AttackRollNeeded,
     qState.protocol.holes == Set(AttackRoll),
@@ -206,7 +215,8 @@ module battleRuntimeAfterHitSpellsMbt {
       false,
       false,
       false,
-      Set(InterruptDecision),
+      if (isEnsnaringStrikeScenario(qState.qScenario)) Set(InterruptDecision)
+      else Set(DamageUseDecision),
       WNeedsHoles,
     ),
   }
@@ -214,7 +224,7 @@ module battleRuntimeAfterHitSpellsMbt {
   action doChooseDivineSmiteSlot = all {
     qState.qScenario == DivineSmiteSlot,
     qState.qPhase == AfterHitChoiceNeeded,
-    qState.protocol.holes == Set(InterruptDecision),
+    qState.protocol.holes == Set(DamageUseDecision),
     recordProjection(
       DivineSmiteSlot,
       AttackDamageNeeded,
@@ -235,7 +245,7 @@ module battleRuntimeAfterHitSpellsMbt {
   action doChooseDivineSmiteFreeCast = all {
     qState.qScenario == DivineSmiteFreeCast,
     qState.qPhase == AfterHitChoiceNeeded,
-    qState.protocol.holes == Set(InterruptDecision),
+    qState.protocol.holes == Set(DamageUseDecision),
     recordProjection(
       DivineSmiteFreeCast,
       AttackDamageNeeded,
@@ -322,7 +332,7 @@ module battleRuntimeAfterHitSpellsMbt {
   action doChooseSearingSmite = all {
     qState.qScenario == SearingSmiteHit,
     qState.qPhase == AfterHitChoiceNeeded,
-    qState.protocol.holes == Set(InterruptDecision),
+    qState.protocol.holes == Set(DamageUseDecision),
     recordProjection(
       SearingSmiteHit,
       AttackDamageNeeded,
@@ -343,7 +353,7 @@ module battleRuntimeAfterHitSpellsMbt {
   action doChooseShiningSmite = all {
     qState.qScenario == ShiningSmiteHit,
     qState.qPhase == AfterHitChoiceNeeded,
-    qState.protocol.holes == Set(InterruptDecision),
+    qState.protocol.holes == Set(DamageUseDecision),
     recordProjection(
       ShiningSmiteHit,
       AttackDamageNeeded,

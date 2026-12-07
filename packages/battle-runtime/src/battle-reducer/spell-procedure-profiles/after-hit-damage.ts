@@ -2,11 +2,6 @@ import type { AttackOutcomeTrigger } from "@dnd/shared-algebras/attack-outcome-t
 import { AttackOutcomeTriggerExecutionSchema } from "../attack-outcome-codecs.ts";
 import { leveledSpellInvocationOptions } from "./profile.ts";
 import { supportedDamageAmountExpr } from "../spells-execution-facts.ts";
-import { optionalProperty } from "../../optional-property.ts";
-import {
-  completeAfterHitSpellDamageCast,
-  maybeOpenAfterHitSpellCastInterrupt,
-} from "../after-hit-spell-resolution.ts";
 import type {
   BattleSpellExecutionSource,
   SupportedSpellInvocation,
@@ -33,8 +28,8 @@ import {
 //     Damage Roll, Spell Slot, and Spell Invocation.
 //
 // What stays in shared infrastructure:
-//   - The attack-hit interrupt checkpoint and eligibility orchestration stay in
-//     dispatcher.ts until the after-hit rider family migrates together.
+//   - The hit offers the spell as a use that joins its damage, and opens the
+//     Reaction window on its casting, in attack-hit-damage-spells.ts.
 //   - The metamagic table entry remains Wave 9 migration work.
 
 import { spendActivationResource } from "@dnd/shared-algebras/action-economy-algebra";
@@ -50,6 +45,7 @@ import { Result, Match } from "effect";
 import {
   type AttackSpellDamageAddition,
   type AvailableBattleAct,
+  type BattleCreatureState,
   type BattleResolutionResult,
   type BattleState,
 } from "../../battle-state-execution.ts";
@@ -58,9 +54,8 @@ import {
   type CombatantId,
 } from "../../identity.ts";
 import { battleCreatureType } from "../domain-helpers.ts";
-import { invalidResult } from "../result-helpers.ts";
+import { invalidResult, resolvedResult } from "../result-helpers.ts";
 import { sameStringSet } from "../spells-execution-facts.ts";
-import { fillsBelongToSpellCastHoles } from "../fill-hole-protocol.ts";
 import {
   spendSpellAccessFreeCastResource,
   spendSpellCastResources,
@@ -446,104 +441,87 @@ function discoverAfterHitDamageCastAct(): readonly AvailableBattleAct[] {
   return [];
 }
 
-function resolveAfterHitDamage(
+/**
+ * Divine Smite cast at the hit whose order took it, once the Reaction window
+ * on its casting closed without countering it: its Bonus Action and spell slot
+ * (or free cast) are spent. The damage it adds to the attack is
+ * {@link afterHitDamageSpellDamage}, which the hit's damage roll takes.
+ */
+export function resolveAfterHitDamage(
   input: AfterHitDamageResolveInput,
 ): BattleResolutionResult {
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (!fillsBelongToSpellCastHoles(input.input.fills)) {
-    return invalidResult(
-      input.input.state,
-      "invalidFill",
-      "Attack-hit Bonus Action spell accepts only spell-cast Reaction trigger facts.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-  const spellCastReactionWindow = maybeOpenAfterHitSpellCastInterrupt({
-    input: input.input,
-    invocation: input.invocation,
-    fillSet: input.fillSet,
-    casterId: input.input.subject.casterId,
-    targetId: input.input.target.combatantId,
-  });
-  if (spellCastReactionWindow !== null) {
-    return spellCastReactionWindow;
-  }
-
+  const { state, casterId } = input.input;
   const resourced = Match.value(input.invocation.resource).pipe(
     Match.when({ tag: "spellAccessFreeCast" }, ({ resourcePoolRef }) =>
       spendAfterHitDamageFreeCastResource(
-        input.input.state,
-        input.input.subject.casterId,
+        state,
+        casterId,
         resourcePoolRef,
         input.invocation,
       ),
     ),
     Match.when({ tag: "spellSlot" }, () =>
-      spendSpellCastResources({
-        state: input.input.state,
-        actorId: input.input.subject.casterId,
-        invocation: input.invocation,
-        errorState: input.input.state,
-      }),
+      spendAfterHitSpellCastResources(state, casterId, input.invocation),
     ),
     Match.when({ tag: "statBlockAtWill" }, () =>
-      spendSpellCastResources({
-        state: input.input.state,
-        actorId: input.input.subject.casterId,
-        invocation: input.invocation,
-        errorState: input.input.state,
-      }),
+      spendAfterHitSpellCastResources(state, casterId, input.invocation),
     ),
     Match.when({ tag: "statBlockLimited" }, () =>
-      spendSpellCastResources({
-        state: input.input.state,
-        actorId: input.input.subject.casterId,
-        invocation: input.invocation,
-        errorState: input.input.state,
-      }),
+      spendAfterHitSpellCastResources(state, casterId, input.invocation),
     ),
     Match.exhaustive,
   );
-  if (resourced.tag === "invalid") {
-    return resourced;
-  }
+  return resourced.tag === "invalid"
+    ? resourced
+    : resolvedResult(resourced.state);
+}
 
-  const targetCreatureType = battleCreatureType(input.input.target);
+function spendAfterHitSpellCastResources(
+  state: BattleState,
+  casterId: CombatantId,
+  invocation: AfterHitDamageResolveInput["invocation"],
+): SpellCastResourceSpendResult {
+  return spendSpellCastResources({
+    state,
+    actorId: casterId,
+    invocation,
+    errorState: state,
+  });
+}
+
+/**
+ * The damage Divine Smite adds to the attack whose hit cast it ("The target
+ * takes an extra 2d8 Radiant damage from the attack. The damage increases by
+ * 1d8 if the target is a Fiend or an Undead").
+ */
+export function afterHitDamageSpellDamage(
+  invocation: AfterHitDamageResolveInput["invocation"],
+  casterId: CombatantId,
+  target: BattleCreatureState,
+): AttackSpellDamageAddition {
+  const targetCreatureType = battleCreatureType(target);
   const conditionalBonusApplies =
     targetCreatureType !== null &&
-    input.invocation.conditionalBonusDamage.targetCreatureTypes.includes(
+    invocation.conditionalBonusDamage.targetCreatureTypes.includes(
       targetCreatureType,
     );
-  const damageAddition: AttackSpellDamageAddition = {
+  return {
     kind: "attackSpellDamageAddition",
     sourceProcedure: "afterHitDamage",
-    sourceProcedureRef: input.invocation.sourceProcedureRef,
-    sourceCombatantId: input.input.subject.casterId,
+    sourceProcedureRef: invocation.sourceProcedureRef,
+    sourceCombatantId: casterId,
     damage: {
       expr: {
-        ...input.invocation.damage.expr,
+        ...invocation.damage.expr,
         dice:
-          input.invocation.damage.expr.dice +
+          invocation.damage.expr.dice +
           (conditionalBonusApplies
-            ? input.invocation.conditionalBonusDamage.expr.dice
+            ? invocation.conditionalBonusDamage.expr.dice
             : 0),
       },
-      damageType: input.invocation.damage.damageType,
+      damageType: invocation.damage.damageType,
     },
   };
-  return completeAfterHitSpellDamageCast({
-    state: resourced.state,
-    frame: input.input.frame,
-    subject: input.input.subject,
-    casterId: input.input.subject.casterId,
-    invocation: input.invocation,
-    targetId: input.input.target.combatantId,
-    damageAddition,
-    ...optionalProperty(
-      "handledInterruptTrigger",
-      input.input.handledInterruptTrigger,
-    ),
-  });
 }
 
 function spendAfterHitDamageFreeCastResource(

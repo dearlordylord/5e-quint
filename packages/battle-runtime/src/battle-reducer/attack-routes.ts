@@ -7,7 +7,7 @@ import type {
   BattleResolutionResult,
   BattleState,
 } from "../battle-state-execution.ts";
-import { battleHasAfterHitAttackDamageAddition } from "./after-hit-spell-routes.ts";
+import { afterHitDamageSpellTaken } from "./after-hit-spell-routes.ts";
 import {
   attackActionOptionForSubject,
   weaponAttackUsesActiveSpellOverride,
@@ -159,7 +159,13 @@ export function weaponAttackRouteForResolution(
 
   const weaponDamageRoute = event(routeSubject, "battleHitPoint");
   const routeTail: BattleReducerRouteEvent[] = [];
-  if (battleHasAfterHitAttackDamageAddition(input.state)) {
+  if (
+    afterHitDamageSpellTaken(
+      input.state,
+      input.subject.actorId,
+      input.fills,
+    ) !== undefined
+  ) {
     routeTail.push(event("afterHitSpell", "battleHitPoint"));
   }
   routeTail.push(...charmSourceDamageBreakRouteForResolution(input, result));

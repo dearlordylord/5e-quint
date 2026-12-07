@@ -111,7 +111,6 @@ function resumedRouteOccurrence(
 ): ResumedRouteOccurrence {
   if (options.replayingInterruptedProcedure === true) {
     return options.pendingAttackDamageReductions === undefined &&
-      options.pendingAttackDamageAdditions === undefined &&
       options.spatialMeleeSpellAttackProxyCommitCheckpoint === undefined &&
       options.attackHitOrderProgress === undefined
       ? {

@@ -259,6 +259,12 @@ import {
   HIT_ORDER_WITHOUT_REACTION_WINDOWS,
   type AttackHitOrder,
 } from "./attack-hit-uses.ts";
+import {
+  attackHitDamageSpellCastAt,
+  attackHitDamageSpellInvocation,
+  attackHitDamageSpellUses,
+  type AttackHitDamageSpellCast,
+} from "./attack-hit-damage-spells.ts";
 import { ongoingFeatureProfileIsRecklessAttackForFrenzy } from "./barbarian-frenzy.ts";
 import {
   cunningStrikeDamageContinuation,
@@ -329,8 +335,10 @@ import type {
   BattleRolledDiceFill,
   BattleHoleId,
   BattleInterruptedProcedure,
+  BattleAttackHitOrderProgress,
   BattleResolutionResult,
   BattleShovePushOutcome,
+  BattleSpellCastReactionFact,
   SpellAttackDamageComponent,
   SpellMarkedDamageRider,
   BattleState,
@@ -1813,6 +1821,7 @@ const NO_HIT_DAMAGE_OFFERS: HitDamageOffers = {
   damageDieFloorChoices: [],
   spellWeaponDamageRiders: [],
   spellMarkedDamageRiders: [],
+  damageSpellUses: [],
 };
 
 /**
@@ -1914,17 +1923,34 @@ function hitDamageOffers<Attack extends BoundSupportedAttackActionOption>(
         attackRolledState.combatants.get(attackerId),
         target.combatantId,
       ),
+      damageSpellUses: attackHitDamageSpellUses({
+        state: attackRolledState,
+        subject: input.subject,
+        attackerId,
+        attackOutcomeFacts: attackOutcomeFactsForAttack(
+          attackRolledState,
+          attackerId,
+          attack,
+          CREATURE_ATTACK_TARGET,
+          grantedBy,
+        ),
+      }),
     },
   };
 }
 
-/** A hit's fixed damage, with the riders the hit took, before the target's adjustments. */
+/**
+ * A hit's fixed damage, with the riders the hit took, before the target's
+ * adjustments. A hit that offers a spell whose damage joins the attack's has
+ * none: the spell's dice would join the damage roll.
+ */
 function fixedHitDamageByType(
   state: BattleState,
   attackerId: CombatantId,
   attack: BoundSupportedAttackActionOption,
   hit: BattleAttackRollRecord,
 ): readonly DamageAmountByTypeEntry[] | null {
+  if (hit.damageSpellUses.length > 0) return null;
   return eligibleFixedHitDamage({
     baseDamage: fixedAttackDamageByTypeEntries(
       state,
@@ -2608,7 +2634,7 @@ function resolveSelectedAttackBeforeDamage<
     damageRiders: eligibleDamageRiders,
     weaponDamageDiceRollChoices: eligibleDamageDiceChoiceUnitIds,
     damageDieFloorChoices: eligibleDamageDieFloorChoiceUnitIds,
-    spellWeaponDamageRiders,
+    spellWeaponDamageRiders: settledSpellWeaponDamageRiders,
     spellMarkedDamageRiders,
   } = settled;
   if (
@@ -2646,7 +2672,7 @@ function resolveSelectedAttackBeforeDamage<
           critical,
           effectiveAttackRoll,
           eligibleDamageRiders,
-          spellWeaponDamageRiders,
+          settledSpellWeaponDamageRiders,
           spellMarkedDamageRiders,
         ),
         continuation: {
@@ -2679,6 +2705,7 @@ function resolveSelectedAttackBeforeDamage<
     fillSet,
     damageRiders: eligibleDamageRiders,
     weaponDamageDiceRollChoices: eligibleDamageDiceChoiceUnitIds,
+    damageSpellUses: settled.damageSpellUses,
     order: primaryAttackHitOrder({
       input,
       attack,
@@ -2695,6 +2722,28 @@ function resolveSelectedAttackBeforeDamage<
   if (hitUses.tag === "needsHoles") {
     return needsHolesResult(attackRolledState, input.subject, hitUses.holes);
   }
+  const shovePushes = hitOrderShovePushesSoFar(
+    input.attackHitOrderProgress,
+    hitUses.shovePushes,
+  );
+  const damageSpellCast = primaryAttackHitDamageSpellCast({
+    input,
+    state: hitUses.state,
+    attack,
+    attackerId,
+    target: requireCurrentAttackParticipant(hitUses.state, target),
+    settled,
+    damageSpellUse: hitUses.damageSpellUse,
+    shovePushes,
+    relocatedCreatureIds: [...hitUses.afterDamage.earlier.relocatedCreatureIds],
+    targetSpatialFacts: fillSet.targetSpatialFacts,
+    reactionFacts: fillSet.hitSpellCastReactionFacts,
+  });
+  if (damageSpellCast.tag === "result") return damageSpellCast.result;
+  const spellWeaponDamageRiders = spellWeaponDamageRidersWithHitSpell(
+    settledSpellWeaponDamageRiders,
+    damageSpellCast.damage,
+  );
   const hitWeaponDamageDiceRollChoices = hitUses.weaponDamageDiceRollChoices;
   const cunningStrikeOption = cunningStrikeOptionAtHit({
     fill: fillSet.cunningStrikeOption,
@@ -2711,12 +2760,7 @@ function resolveSelectedAttackBeforeDamage<
   const selectedCunningStrike = cunningStrikeOption.cunningStrike;
   /** The hit's damage riders, the Sneak Attack less any Cunning Strike cost. */
   const hitDamageRiders = cunningStrikeOption.attackDamageRiders;
-  /** The pushes of the hit's order so far, before a window it opened too. */
-  const shovePushes = [
-    ...(input.attackHitOrderProgress?.shovePushes ?? []),
-    ...hitUses.shovePushes,
-  ];
-  const weaponHitAppliedState = hitUses.state;
+  const weaponHitAppliedState = damageSpellCast.state;
   const hitAppliedState =
     hit && attack.kind === "statBlockAttack"
       ? applyStatBlockAttackHitConditionRiders({
@@ -3963,19 +4007,9 @@ function primaryAttackHitOrder(input: {
 }): AttackHitOrder<TriggeredUseReactionWindow> {
   // A miss has no hit's order to stop, only the uses at the miss.
   if (!input.hit) return HIT_ORDER_WITHOUT_REACTION_WINDOWS;
-  const hitRecord: BattleAttackHitRecord = { ...input.settled, hit: true };
   const progress = input.input.attackHitOrderProgress;
-  const reductions = input.input.pendingAttackDamageReductions;
   return {
-    resumedAfter:
-      progress === undefined
-        ? null
-        : {
-            useRef: progress.resumeAfter.useRef,
-            earlier: {
-              relocatedCreatureIds: new Set(progress.relocatedCreatureIds),
-            },
-          },
+    resumedAfter: attackHitOrderResumedAfter(progress),
     reactionWindows: (step) => {
       const result = maybeOpenInterruptWindow(
         stateWithThrownWeaponReleasedPendingContinuation({
@@ -3989,23 +4023,16 @@ function primaryAttackHitOrder(input: {
           trigger: step.reactionTrigger.trigger,
           targetId: step.reactionTrigger.targetId,
           sourceProcedureRef: step.useRef,
-          continuation: {
-            kind: "replay",
-            subject: input.input.subject,
-            fills: input.input.fills,
-            attackHitOrderProgress: {
-              hit: hitRecord,
-              resumeAfter: { kind: "triggeredUse", useRef: step.useRef },
-              shovePushes: [
-                ...(progress?.shovePushes ?? []),
-                ...step.shovePushes,
-              ],
-              relocatedCreatureIds: [...step.earlier.relocatedCreatureIds],
-            },
-            ...(reductions === undefined
-              ? {}
-              : { attackDamageReductions: reductions }),
-          },
+          continuation: attackHitOrderReplay({
+            input: input.input,
+            settled: input.settled,
+            resumeAfter: { kind: "triggeredUse", useRef: step.useRef },
+            shovePushes: [
+              ...(progress?.shovePushes ?? []),
+              ...step.shovePushes,
+            ],
+            relocatedCreatureIds: [...step.earlier.relocatedCreatureIds],
+          }),
         },
         // Each step's Reaction trigger is its own, even on the replay after
         // an earlier step's window.
@@ -4014,6 +4041,138 @@ function primaryAttackHitOrder(input: {
       return result === null ? null : { tag: "reactionWindow", result };
     },
   };
+}
+
+/** The pushes of the hit's order so far, before a window it opened too. */
+function hitOrderShovePushesSoFar(
+  progress: BattleAttackHitOrderProgress | undefined,
+  pushes: readonly BattleShovePushOutcome[],
+): readonly BattleShovePushOutcome[] {
+  return progress === undefined ? pushes : [...progress.shovePushes, ...pushes];
+}
+
+/** The spells' damage riders, with the spell the hit's damage took, if any. */
+function spellWeaponDamageRidersWithHitSpell(
+  riders: readonly SpellAttackDamageComponent[],
+  hitSpellDamage: AttackSpellDamageAddition | null,
+): readonly SpellAttackDamageComponent[] {
+  return hitSpellDamage === null ? riders : [...riders, hitSpellDamage];
+}
+
+/** Where the hit's order resumes, from the replay's progress through it. */
+function attackHitOrderResumedAfter(
+  progress: BattleAttackHitOrderProgress | undefined,
+): AttackHitOrder<TriggeredUseReactionWindow>["resumedAfter"] {
+  if (progress === undefined) return null;
+  const earlier = {
+    relocatedCreatureIds: new Set(progress.relocatedCreatureIds),
+  };
+  return Match.value(progress.resumeAfter).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      triggeredUse: ({ useRef }) => ({
+        kind: "triggeredUse" as const,
+        useRef,
+        earlier,
+      }),
+      spellCastUse: () => ({ kind: "attackDamageUses" as const, earlier }),
+    }),
+  );
+}
+
+/**
+ * The replay of the subject's attack from a step of its hit's order: it takes
+ * the hit from the roll as it settled, keeps what the steps so far did, and
+ * goes on after `resumeAfter`.
+ */
+function attackHitOrderReplay(input: {
+  readonly input: AttackProcedureResolutionInput;
+  readonly settled: BattleAttackRollRecord;
+  readonly resumeAfter: BattleAttackHitOrderProgress["resumeAfter"];
+  readonly shovePushes: readonly BattleShovePushOutcome[];
+  readonly relocatedCreatureIds: readonly CombatantId[];
+}): BattleInterruptedProcedure {
+  const reductions = input.input.pendingAttackDamageReductions;
+  return {
+    kind: "replay",
+    subject: input.input.subject,
+    fills: input.input.fills,
+    attackHitOrderProgress: {
+      hit: { ...input.settled, hit: true },
+      resumeAfter: input.resumeAfter,
+      shovePushes: input.shovePushes,
+      relocatedCreatureIds: input.relocatedCreatureIds,
+    },
+    ...(reductions === undefined ? {} : { attackDamageReductions: reductions }),
+  };
+}
+
+/**
+ * The spell a use that joins the hit's damage took (a smite), cast when the
+ * damage's turn comes, after the uses ordered before it: on the replay after
+ * a window on its casting, from the step that window closed at. Its damage
+ * then joins the attack's, unless it was countered.
+ */
+function primaryAttackHitDamageSpellCast(input: {
+  readonly input: AttackProcedureResolutionInput;
+  readonly state: BattleState;
+  readonly attack: BoundSupportedAttackActionOption;
+  readonly attackerId: CombatantId;
+  readonly target: BattleCreatureState;
+  readonly settled: BattleAttackRollRecord;
+  readonly damageSpellUse: BattleProcedureExecutionRef | null;
+  readonly shovePushes: readonly BattleShovePushOutcome[];
+  readonly relocatedCreatureIds: readonly CombatantId[];
+  readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
+  readonly reactionFacts: readonly BattleSpellCastReactionFact[] | undefined;
+}): AttackHitDamageSpellCast {
+  const useRef = input.damageSpellUse;
+  if (useRef === null) return { tag: "cast", state: input.state, damage: null };
+  const invocation = attackHitDamageSpellInvocation(
+    input.state,
+    input.attackerId,
+    useRef,
+  );
+  /* v8 ignore start -- @preserve -- The hit offered the use from the attacker's own spell invocations, which the hit's steps never take away. */
+  if (invocation === null) {
+    return {
+      tag: "result",
+      result: invalidResult(
+        input.input.state,
+        "staleSubject",
+        "The spell taken with the hit's damage is no longer the attacker's to cast.",
+      ),
+    };
+  }
+  /* v8 ignore stop -- @preserve */
+  const resumeAfter = input.input.attackHitOrderProgress?.resumeAfter;
+  return attackHitDamageSpellCastAt({
+    state: input.state,
+    subject: input.input.subject,
+    casterId: input.attackerId,
+    target: input.target,
+    invocation,
+    step:
+      resumeAfter?.kind === "spellCastUse" && resumeAfter.useRef === useRef
+        ? resumeAfter.step
+        : null,
+    reactionFacts: input.reactionFacts,
+    continuationAt: (step) =>
+      attackHitOrderReplay({
+        input: input.input,
+        settled: input.settled,
+        resumeAfter: { kind: "spellCastUse", useRef, step },
+        shovePushes: input.shovePushes,
+        relocatedCreatureIds: input.relocatedCreatureIds,
+      }),
+    stateForWindow: (state) =>
+      stateWithThrownWeaponReleasedPendingContinuation({
+        state,
+        attackerId: input.attackerId,
+        attack: input.attack,
+        facts: input.targetSpatialFacts,
+        subject: input.input.subject,
+      }),
+  });
 }
 
 /** The follow-up attacks a weapon attack's hit offers, by the use's kind. */
@@ -6365,8 +6524,11 @@ function resolveHordeBreakerHitUsesAndMiss(
     fills: input.fillSet.triggeredUseFills,
     followUpAttacks: [],
     damageRiders: stage.riders.eligible,
-    // A follow-up attack's damage takes no weapon damage dice roll choice.
+    // A follow-up attack's damage takes no weapon damage dice roll choice,
+    // and no spell: its hit is not the one the attacker's Bonus Action spell
+    // follows.
     weaponDamageDiceRollChoices: [],
+    damageSpellUses: [],
     // A follow-up attack's procedure opens no Reaction window at a step of
     // its hit's order yet.
     order: HIT_ORDER_WITHOUT_REACTION_WINDOWS,

@@ -84,6 +84,7 @@ import {
   battleAttackExecutionScopeRefBelongsToCombatant,
   type CombatantId,
   type BattleEffectExecutionRef,
+  type BattleProcedureExecutionRef,
   type BattleReplayStackDepth,
 } from "./identity.ts";
 import { CreatureRevealEmissionFactsSchema } from "./battle-reducer/domain-constants.ts";
@@ -95,6 +96,7 @@ import {
 import { spellEndTargetStateLethargyOwnershipIsValid } from "./battle-reducer/spell-end-target-state.ts";
 import { optionalProperty } from "./optional-property.ts";
 import { spellAttackSequencePartAttackRollHoleId } from "./battle-reducer/spells-damage-fills.ts";
+import { triggeredUseDecisionHoleId } from "./battle-reducer/triggered-use-stage.ts";
 import {
   currentInterruptCheckpoint,
   interruptDecisionFrontier,
@@ -1281,16 +1283,19 @@ type RetainedSequenceWindow = Extract<
 
 /**
  * Each saved hit's order progress belongs to the hit it resumes: the replay's
- * fills hold the attack roll it settled and an order listing the use it
- * resumes after before the attack's damage.
+ * fills hold the attack roll it settled and, for a use the order listed, an
+ * order listing it before the attack's damage; for a spell cast as the
+ * damage's turn came, the decision taking it at that hit.
  */
 function validateRetainedAttackHitOrderProgress(
   state: BattleRuntimeSessionContinuation["state"],
 ): Result.Result<void, string> {
-  for (const entry of state.interruptStack) {
-    const continuation = retainedReplayContinuation(entry);
-    const progress = continuation?.attackHitOrderProgress;
-    if (continuation === undefined || progress === undefined) continue;
+  const continuations = state.interruptStack.flatMap(
+    retainedReplayContinuations,
+  );
+  for (const continuation of continuations) {
+    const progress = continuation.attackHitOrderProgress;
+    if (progress === undefined) continue;
     if (!retainedAttackHitOrderProgressBelongsToFills(continuation, progress))
       return Result.fail(
         "Saved hit's order progress does not belong to its attack's fills.",
@@ -1299,40 +1304,66 @@ function validateRetainedAttackHitOrderProgress(
   return Result.succeed(undefined);
 }
 
-function retainedReplayContinuation(
+/** The replays a saved window goes on with: on a countered spell, too. */
+function retainedReplayContinuations(
   entry: BattleRuntimeSessionContinuation["state"]["interruptStack"][number],
-): Extract<BattleInterruptedProcedure, { kind: "replay" }> | undefined {
+): readonly Extract<BattleInterruptedProcedure, { kind: "replay" }>[] {
   if (entry.kind === "replayContinuation")
-    return entry.continuation.kind === "replay"
-      ? entry.continuation
+    return entry.continuation.kind === "replay" ? [entry.continuation] : [];
+  if (entry.kind !== "interruptCheckpoint") return [];
+  const countered =
+    entry.frame.trigger === "spellCast"
+      ? entry.frame.counteredContinuation
       : undefined;
-  if (entry.kind !== "interruptCheckpoint") return undefined;
-  return entry.frame.continuation.kind === "replay"
-    ? entry.frame.continuation
-    : undefined;
+  return [entry.frame.continuation, countered].flatMap((continuation) =>
+    continuation?.kind === "replay" ? [continuation] : [],
+  );
 }
 
 function retainedAttackHitOrderProgressBelongsToFills(
   continuation: Extract<BattleInterruptedProcedure, { kind: "replay" }>,
   progress: BattleAttackHitOrderProgress,
 ): boolean {
-  const { useRef } = progress.resumeAfter;
-  return (
-    continuation.fills.some((fill) => fill.kind === "attackRoll") &&
-    continuation.fills.some((fill) => {
-      if (fill.kind !== "simultaneousEffectOrder") return false;
-      const effects = fill.value.effects;
-      const index = effects.findIndex(
-        (effect) => effect.kind === "triggeredUse" && effect.useRef === useRef,
-      );
-      return (
-        index !== -1 &&
-        effects
-          .slice(index + 1)
-          .some((effect) => effect.kind === "attackDamage")
-      );
-    })
+  const attackRoll = continuation.fills.find(
+    (fill) => fill.kind === "attackRoll",
   );
+  if (attackRoll === undefined) return false;
+  const { resumeAfter } = progress;
+  return Match.value(resumeAfter).pipe(
+    Match.when({ kind: "triggeredUse" }, ({ useRef }) =>
+      retainedFillsOrderUseBeforeDamage(continuation.fills, useRef),
+    ),
+    Match.when({ kind: "spellCastUse" }, ({ useRef }) =>
+      continuation.fills.some(
+        (fill) =>
+          fill.kind === "triggeredUseDecision" &&
+          fill.value === "use" &&
+          fill.holeId ===
+            triggeredUseDecisionHoleId(
+              { attackRollHoleId: attackRoll.holeId, outcome: "attackHit" },
+              useRef,
+            ),
+      ),
+    ),
+    Match.exhaustive,
+  );
+}
+
+function retainedFillsOrderUseBeforeDamage(
+  fills: readonly BattleFill[],
+  useRef: BattleProcedureExecutionRef,
+): boolean {
+  return fills.some((fill) => {
+    if (fill.kind !== "simultaneousEffectOrder") return false;
+    const effects = fill.value.effects;
+    const index = effects.findIndex(
+      (effect) => effect.kind === "triggeredUse" && effect.useRef === useRef,
+    );
+    return (
+      index !== -1 &&
+      effects.slice(index + 1).some((effect) => effect.kind === "attackDamage")
+    );
+  });
 }
 
 function validateRetainedSpellAttackSequenceProgress(

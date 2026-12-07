@@ -2,6 +2,27 @@
 
 ## 0.2.0 — unreleased
 
+- Divine Smite, Searing Smite and Shining Smite (cast with a "Bonus Action,
+  which you take immediately after hitting a target", their damage "from the
+  attack") are now uses at a weapon attack's hit that join its damage, like
+  Sneak Attack (ASSUMPTIONS.md A88). They are offered as `triggeredUseDecision`
+  holes labelled "Use with this hit's damage roll" and decided when the
+  damage's turn comes; they are no longer `castAttackHitBonusActionSpell`
+  choices in the hit's `attackHit` Reaction window (Ensnaring Strike still
+  is). Taking one casts it there: when a creature could cast Counterspell, the
+  attack first asks the table's facts with the spell-cast Reaction facts hole
+  (`targetSpatialFacts`), then the `spellCast` window opens before the spell
+  takes effect, and a window for a spell Readied for a casting opens once it
+  is cast (ASSUMPTIONS.md A90). The hit's order resumes in that casting with a
+  new `spellCastUse` resume point on `attackHitOrderProgress`; a `spellCast`
+  frame can carry a `counteredContinuation`, the replay a countered spell
+  leaves. A countered smite wastes its Bonus Action, keeps its Spell Slot and
+  adds no damage. Two such spells taken at one hit are refused. The replay
+  continuation's `attackDamageAdditions` and the interrupt procedure's
+  `pendingAttackDamageAdditions` are gone, since the smite's damage is decided
+  with the attack's. Restoring a saved Battle refuses a `spellCastUse`
+  progress whose replay fills hold no decision taking that spell at the hit.
+
 - A creature failing the saving throw of a use at a weapon attack's hit
   (Stunning Strike, Topple, Open Hand Technique, Punch and Grab's grapple) now
   opens a `saveFailed` Reaction window right after that use, so a spell
