@@ -184,6 +184,7 @@ for name in [
     'unit-profile-matrix-plan-reconciliation.json',
     'unit-profile-parity-prd-reconciliation.json',
     'cleanroom-subgraph-refresh-reconciliation.json',
+    'restricted-invocation-research-reconciliation.json',
     'scenario-input-claim-inventory.json',
     'creation-readme-reconciliation.json',
     'battle-readme-reconciliation.json',

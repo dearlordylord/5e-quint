@@ -1,0 +1,402 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "path": "docs/research/stat-block-restricted-invocation-decomposition.md",
+  "bytes": 33167,
+  "sha256": "f2ef8dd880f4f05dd94671f3cdd4cde61c44950981aada07b474ff71e1faede0",
+  "sourcePassComplete": false,
+  "status": "Full original-byte inventory. Obsolete no-typed-projection runtime narrative and row/family cache removed; shared acceptance retained verbatim and semantic parents explicitly open.",
+  "claims": [
+    {
+      "sourceLines": [1, 1],
+      "sourceUtf8Span": [0, 55],
+      "sourceSha256": "3562958a9789ff6011f65d30ce2e62125855d925e070fd806ca27ea54a175dbe",
+      "classification": "irreducible-judgment",
+      "concept": "# Restricted Stat Block Spell Invocation Decomposition",
+      "owners": [],
+      "disposition": "Retire historical RAW-discovery/source-observation or architecture narrative to immutable original; no new RAW or current runtime claim."
+    },
+    {
+      "sourceLines": [3, 6],
+      "sourceUtf8Span": [56, 320],
+      "sourceSha256": "4c6f3cb057ab567ea59bcfdb46ea9983adcbdca946e1b1385f4769ac6678208c",
+      "classification": "irreducible-judgment",
+      "concept": "This note is the primary-source decomposition for [#424](https://github.com/dearlordylord/5e-quint/issues/424). GitHub owns the ticket, dependencies, and future status; this document owns only the durable sourc",
+      "owners": [],
+      "disposition": "Retire historical RAW-discovery/source-observation or architecture narrative to immutable original; no new RAW or current runtime claim."
+    },
+    {
+      "sourceLines": [8, 8],
+      "sourceUtf8Span": [321, 335],
+      "sourceSha256": "fea1d96883d578a2c6b31dde0e3851ad765687f64cdfbb74fb181d2d4eba4feb",
+      "classification": "irreducible-judgment",
+      "concept": "## Conclusion",
+      "owners": [],
+      "disposition": "Retire historical RAW-discovery/source-observation or architecture narrative to immutable original; no new RAW or current runtime claim."
+    },
+    {
+      "sourceLines": [10, 17],
+      "sourceUtf8Span": [336, 953],
+      "sourceSha256": "9e3d4483822414c46eca9115b7d953de785afda2e3c548633b8a7895cb2e75e0",
+      "classification": "irreducible-judgment",
+      "concept": "The 23-row `restrictionPresence: \"present\"` pressure group is not one Rule Capability Increment. It is an identity-free **presence** grouping that joins 11 different typed restriction families, including battle",
+      "owners": [],
+      "disposition": "Retire historical RAW-discovery/source-observation or architecture narrative to immutable original; no new RAW or current runtime claim."
+    },
+    {
+      "sourceLines": [19, 22],
+      "sourceUtf8Span": [954, 1240],
+      "sourceSha256": "21fd734afca8c5a4473c524b465204494ac6779bae3dd6f2c137c94533c263e7",
+      "classification": "irreducible-judgment",
+      "concept": "This distinction is required by RAW. A monster spell may change the referenced spell through a special rule or restriction, and the SRD defines `self only` as a semantic target restriction, not as a display ann",
+      "owners": [],
+      "disposition": "Retire historical RAW-discovery/source-observation or architecture narrative to immutable original; no new RAW or current runtime claim."
+    },
+    {
+      "sourceLines": [24, 28],
+      "sourceUtf8Span": [1241, 1602],
+      "sourceSha256": "9c5fcd2353f5b893df3f51c24dc28c55fbc87471ee03f3e30f3f3cde659b1ff4",
+      "classification": "irreducible-judgment",
+      "concept": "Therefore #424 should be retained as a **non-runnable decomposition parent**. Its runnable children should each own one typed restriction family and its actual execution boundary. A shared prerequisite may intr",
+      "owners": [],
+      "disposition": "Retire historical RAW-discovery/source-observation or architecture narrative to immutable original; no new RAW or current runtime claim."
+    },
+    {
+      "sourceLines": [30, 30],
+      "sourceUtf8Span": [1603, 1672],
+      "sourceSha256": "e62cfa699e428cd00648bd7090002d94a38cf7b25c25d630dd18e7ff44251580",
+      "classification": "irreducible-judgment",
+      "concept": "## Why the generated group is intentionally too coarse for execution",
+      "owners": [
+        "packages/surface/src/surface/schema-spell.ts:StatBlockSpellInvocationRestrictionSchema",
+        "packages/battle-runtime/src/procedure-admission/stat-block-spell-invocation-deltas.ts",
+        "scripts/stat-block-restricted-invocation-deltas.ts"
+      ],
+      "disposition": "Remove obsolete opaque-prose/no-typed-projection implementation restatement: current schema has authoredExpression plus typed nonempty unique-kind deltas. Existing typed admission and evidence checker own structure; no complete runtime support inferred."
+    },
+    {
+      "sourceLines": [32, 42],
+      "sourceUtf8Span": [1673, 2639],
+      "sourceSha256": "c62d9b423e34bb25943bf608ec83dccdbf56f54010022010edc35d889c05da06",
+      "classification": "restates-code",
+      "concept": "The current Surface schema retains `restriction` as optional exact prose beside the referenced spell; it has no typed semantic projection ([`packages/surface/src/surface/schema-spell.ts:5454-5471`](../../packag",
+      "owners": [
+        "packages/surface/src/surface/schema-spell.ts:StatBlockSpellInvocationRestrictionSchema",
+        "packages/battle-runtime/src/procedure-admission/stat-block-spell-invocation-deltas.ts",
+        "scripts/stat-block-restricted-invocation-deltas.ts"
+      ],
+      "disposition": "Remove obsolete opaque-prose/no-typed-projection implementation restatement: current schema has authoredExpression plus typed nonempty unique-kind deltas. Existing typed admission and evidence checker own structure; no complete runtime support inferred."
+    },
+    {
+      "sourceLines": [44, 53],
+      "sourceUtf8Span": [2640, 3459],
+      "sourceSha256": "7a57640b7c6f35e955277ef3a54df882476b864188b0e71673f82535f144fd46",
+      "classification": "restates-code",
+      "concept": "The production projection has the matching runtime-owner gap. Spellcasting procedures exhaustively return `missingSpellcastingProcedureOwner` ([`packages/battle-runtime/src/stat-block-authored-projection.ts:650",
+      "owners": [
+        "packages/surface/src/surface/schema-spell.ts:StatBlockSpellInvocationRestrictionSchema",
+        "packages/battle-runtime/src/procedure-admission/stat-block-spell-invocation-deltas.ts",
+        "scripts/stat-block-restricted-invocation-deltas.ts"
+      ],
+      "disposition": "Remove obsolete opaque-prose/no-typed-projection implementation restatement: current schema has authoredExpression plus typed nonempty unique-kind deltas. Existing typed admission and evidence checker own structure; no complete runtime support inferred."
+    },
+    {
+      "sourceLines": [55, 55],
+      "sourceUtf8Span": [3460, 3500],
+      "sourceSha256": "495b139e2e7bcc44812270f9779244fdb446fada8eb1d19981e3e7cd1090dc1b",
+      "classification": "irreducible-judgment",
+      "concept": "## Exact 11 families and row membership",
+      "owners": [],
+      "disposition": "Retire historical RAW-discovery/source-observation or architecture narrative to immutable original; no new RAW or current runtime claim."
+    },
+    {
+      "sourceLines": [57, 62],
+      "sourceUtf8Span": [3501, 3960],
+      "sourceSha256": "b835cef0f9e5e20bc156811120472519de87d5479b21516b0d42fa47d7850c9c",
+      "classification": "mechanically-enforceable",
+      "concept": "The family names below describe typed semantic contracts, not authored spell or Stat Block identities. The authored JSON anchors are evidence at the permitted catalog boundary; production admission and executio",
+      "owners": [],
+      "disposition": "Retain shared acceptance verbatim or concise owner/prerequisite requirement; execution, identity independence, RAW and complete owner routing remain open."
+    },
+    {
+      "sourceLines": [64, 64],
+      "sourceUtf8Span": [3961, 5788],
+      "sourceSha256": "2eeaa8eb4b6396e8ccfca4e81f8b0a5bb8c9a6909b5c2a6a85306b120e635cde",
+      "classification": "irreducible-judgment",
+      "concept": "| Typed restriction family | Count | Exact inventory rows | Primary-source witness |",
+      "owners": [],
+      "disposition": "Retire historical RAW-discovery/source-observation or architecture narrative to immutable original; no new RAW or current runtime claim."
+    },
+    {
+      "sourceLines": [65, 65],
+      "sourceUtf8Span": [5788, 7615],
+      "sourceSha256": "14b5655c050681229636b053fe65717de9ceb8b29d803ed16b1e8f4e1e34f38b",
+      "classification": "irreducible-judgment",
+      "concept": "| -------------------------------------------------------------------- | ----: | ---------------------------------------------------------------------------------------------------------------------------------",
+      "owners": [],
+      "disposition": "Retire historical RAW-discovery/source-observation or architecture narrative to immutable original; no new RAW or current runtime claim."
+    },
+    {
+      "sourceLines": [66, 66],
+      "sourceUtf8Span": [7615, 9442],
+      "sourceSha256": "4e85044f77435560c0051a37b8f0a92e9e11f3275fd12e51280130f5af815ce4",
+      "classification": "mechanically-enforceable",
+      "concept": "| Form-kind limit plus Temporary Hit Point and Concentration overrides | 12 | `stat-block-128:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":1,\"spellOrdinal\":4}`; `stat-block-1",
+      "owners": [
+        "packages/surface/src/surface/schema-spell.ts:StatBlockSpellInvocationRestrictionSchema",
+        "packages/battle-runtime/src/procedure-admission/stat-block-spell-invocation-deltas.ts",
+        "scripts/stat-block-restricted-invocation-deltas.ts"
+      ],
+      "disposition": "Replace historical row/family crosswalk with canonical typed schema/admission/evidence-checker links and immutable original. Structural evidence is qualified by existing self-test, not RAW accuracy or complete execution."
+    },
+    {
+      "sourceLines": [67, 67],
+      "sourceUtf8Span": [9442, 11269],
+      "sourceSha256": "e3ff3355ab2aa6b04ae7bb26957713bfa34eeba6403b3acfb077b3d1355e4a9b",
+      "classification": "mechanically-enforceable",
+      "concept": "| Illumination-triggered early termination | 1 | `stat-block-142:{\"kind\":\"spellReference\",\"section\":\"bonusActions\",\"procedureOrdinal\":2,\"groupOrdinal\":1,\"spellOrdinal\":1}` | [`Monsters-C-D.md:220-224`](../../.r",
+      "owners": [
+        "packages/surface/src/surface/schema-spell.ts:StatBlockSpellInvocationRestrictionSchema",
+        "packages/battle-runtime/src/procedure-admission/stat-block-spell-invocation-deltas.ts",
+        "scripts/stat-block-restricted-invocation-deltas.ts"
+      ],
+      "disposition": "Replace historical row/family crosswalk with canonical typed schema/admission/evidence-checker links and immutable original. Structural evidence is qualified by existing self-test, not RAW accuracy or complete execution."
+    },
+    {
+      "sourceLines": [68, 68],
+      "sourceUtf8Span": [11269, 13096],
+      "sourceSha256": "2b676ead4d2a139c653c962fdbb5505fc9a6949af5ee89e5ce71299ed3d01138",
+      "classification": "mechanically-enforceable",
+      "concept": "| Created-substance substitution | 1 | `stat-block-157:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":2,\"spellOrdinal\":1}` | [`Monsters-C-D.md:750-754`](../../.references/srd-5",
+      "owners": [
+        "packages/surface/src/surface/schema-spell.ts:StatBlockSpellInvocationRestrictionSchema",
+        "packages/battle-runtime/src/procedure-admission/stat-block-spell-invocation-deltas.ts",
+        "scripts/stat-block-restricted-invocation-deltas.ts"
+      ],
+      "disposition": "Replace historical row/family crosswalk with canonical typed schema/admission/evidence-checker links and immutable original. Structural evidence is qualified by existing self-test, not RAW accuracy or complete execution."
+    },
+    {
+      "sourceLines": [69, 69],
+      "sourceUtf8Span": [13096, 14923],
+      "sourceSha256": "75487ef0c390e96ca05f66a2f45540df888f925f724c5bf9c5fdb71f348f5f7f",
+      "classification": "mechanically-enforceable",
+      "concept": "| Duration override plus same-caster recast termination | 1 | `stat-block-163:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":2}` | [`Monsters-C-D.md:961-964`](",
+      "owners": [
+        "packages/surface/src/surface/schema-spell.ts:StatBlockSpellInvocationRestrictionSchema",
+        "packages/battle-runtime/src/procedure-admission/stat-block-spell-invocation-deltas.ts",
+        "scripts/stat-block-restricted-invocation-deltas.ts"
+      ],
+      "disposition": "Replace historical row/family crosswalk with canonical typed schema/admission/evidence-checker links and immutable original. Structural evidence is qualified by existing self-test, not RAW accuracy or complete execution."
+    },
+    {
+      "sourceLines": [70, 70],
+      "sourceUtf8Span": [14923, 16750],
+      "sourceSha256": "0b8dd4835837ef43b0dc8835b74626e4b9fb85905917433f8a10efc35cd1f385",
+      "classification": "mechanically-enforceable",
+      "concept": "| Duration override | 1 | `stat-block-197:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":3,\"groupOrdinal\":1,\"spellOrdinal\":2}` | [`Monsters-E-G.md:1230-1232`](../../.references/srd-5.2.1/monste",
+      "owners": [
+        "packages/surface/src/surface/schema-spell.ts:StatBlockSpellInvocationRestrictionSchema",
+        "packages/battle-runtime/src/procedure-admission/stat-block-spell-invocation-deltas.ts",
+        "scripts/stat-block-restricted-invocation-deltas.ts"
+      ],
+      "disposition": "Replace historical row/family crosswalk with canonical typed schema/admission/evidence-checker links and immutable original. Structural evidence is qualified by existing self-test, not RAW accuracy or complete execution."
+    },
+    {
+      "sourceLines": [71, 71],
+      "sourceUtf8Span": [16750, 18577],
+      "sourceSha256": "63148524dde131a5a2b8e8068b9c58e257ff24b582af26a1e1f6fba03427d355",
+      "classification": "mechanically-enforceable",
+      "concept": "| Self-target limit plus movement-trace suppression | 1 | `stat-block-197:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":3,\"groupOrdinal\":1,\"spellOrdinal\":3}` | [`Monsters-E-G.md:1230-1232`](..",
+      "owners": [
+        "packages/surface/src/surface/schema-spell.ts:StatBlockSpellInvocationRestrictionSchema",
+        "packages/battle-runtime/src/procedure-admission/stat-block-spell-invocation-deltas.ts",
+        "scripts/stat-block-restricted-invocation-deltas.ts"
+      ],
+      "disposition": "Replace historical row/family crosswalk with canonical typed schema/admission/evidence-checker links and immutable original. Structural evidence is qualified by existing self-test, not RAW accuracy or complete execution."
+    },
+    {
+      "sourceLines": [72, 72],
+      "sourceUtf8Span": [18577, 20404],
+      "sourceSha256": "8d52ab68db8fec9371e24f916ffeb75f5be31c462911ae581333f543b880b8d1",
+      "classification": "mechanically-enforceable",
+      "concept": "| Appearance size/form expansion | 1 | `stat-block-223:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":1}` | [`Monsters-H-L.md:666-669`](../../.references/srd-5",
+      "owners": [
+        "packages/surface/src/surface/schema-spell.ts:StatBlockSpellInvocationRestrictionSchema",
+        "packages/battle-runtime/src/procedure-admission/stat-block-spell-invocation-deltas.ts",
+        "scripts/stat-block-restricted-invocation-deltas.ts"
+      ],
+      "disposition": "Replace historical row/family crosswalk with canonical typed schema/admission/evidence-checker links and immutable original. Structural evidence is qualified by existing self-test, not RAW accuracy or complete execution."
+    },
+    {
+      "sourceLines": [73, 73],
+      "sourceUtf8Span": [20404, 22231],
+      "sourceSha256": "98da6f0ef1745438501a125349a0a0f693e08198a562101a55d1a45d91c0c605",
+      "classification": "mechanically-enforceable",
+      "concept": "| Already-applied Armor Class projection | 2 | `stat-block-226:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":3,\"groupOrdinal\":1,\"spellOrdinal\":3}`; `stat-block-227:{\"kind\":\"spellReference\",\"se",
+      "owners": [
+        "packages/surface/src/surface/schema-spell.ts:StatBlockSpellInvocationRestrictionSchema",
+        "packages/battle-runtime/src/procedure-admission/stat-block-spell-invocation-deltas.ts",
+        "scripts/stat-block-restricted-invocation-deltas.ts"
+      ],
+      "disposition": "Replace historical row/family crosswalk with canonical typed schema/admission/evidence-checker links and immutable original. Structural evidence is qualified by existing self-test, not RAW accuracy or complete execution."
+    },
+    {
+      "sourceLines": [74, 74],
+      "sourceUtf8Span": [22231, 24058],
+      "sourceSha256": "f4b7f038438990a1141eef794b9e420336c004c1e9976250503cb96d32654490",
+      "classification": "mechanically-enforceable",
+      "concept": "| Pre-combat application | 1 | `stat-block-227:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":3,\"groupOrdinal\":3,\"spellOrdinal\":2}` | [`Monsters-M-O.md:78-82`](../../.references/srd-5.2.1/monst",
+      "owners": [
+        "packages/surface/src/surface/schema-spell.ts:StatBlockSpellInvocationRestrictionSchema",
+        "packages/battle-runtime/src/procedure-admission/stat-block-spell-invocation-deltas.ts",
+        "scripts/stat-block-restricted-invocation-deltas.ts"
+      ],
+      "disposition": "Replace historical row/family crosswalk with canonical typed schema/admission/evidence-checker links and immutable original. Structural evidence is qualified by existing self-test, not RAW accuracy or complete execution."
+    },
+    {
+      "sourceLines": [75, 75],
+      "sourceUtf8Span": [24058, 25885],
+      "sourceSha256": "a379cd4eb8a5381923308e7741eb9c05fd637cf8b80a05f20bbffe09b29301bc",
+      "classification": "mechanically-enforceable",
+      "concept": "| Self-target limit for planar transition | 1 | `stat-block-243:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":2}` | [`Monsters-M-O.md:678-681`](../../.referen",
+      "owners": [
+        "packages/surface/src/surface/schema-spell.ts:StatBlockSpellInvocationRestrictionSchema",
+        "packages/battle-runtime/src/procedure-admission/stat-block-spell-invocation-deltas.ts",
+        "scripts/stat-block-restricted-invocation-deltas.ts"
+      ],
+      "disposition": "Replace historical row/family crosswalk with canonical typed schema/admission/evidence-checker links and immutable original. Structural evidence is qualified by existing self-test, not RAW accuracy or complete execution."
+    },
+    {
+      "sourceLines": [76, 76],
+      "sourceUtf8Span": [25885, 27712],
+      "sourceSha256": "a2820b07c8a222c43fcd5622beb2891ee7e7d22a944e748b9a541233c3505a8e",
+      "classification": "mechanically-enforceable",
+      "concept": "| Self-target limit for a condition spell | 1 | `stat-block-248:{\"kind\":\"spellReference\",\"section\":\"bonusActions\",\"procedureOrdinal\":1,\"groupOrdinal\":1,\"spellOrdinal\":1}` | [`Monsters-M-O.md:856-858`](../../.re",
+      "owners": [
+        "packages/surface/src/surface/schema-spell.ts:StatBlockSpellInvocationRestrictionSchema",
+        "packages/battle-runtime/src/procedure-admission/stat-block-spell-invocation-deltas.ts",
+        "scripts/stat-block-restricted-invocation-deltas.ts"
+      ],
+      "disposition": "Replace historical row/family crosswalk with canonical typed schema/admission/evidence-checker links and immutable original. Structural evidence is qualified by existing self-test, not RAW accuracy or complete execution."
+    },
+    {
+      "sourceLines": [78, 82],
+      "sourceUtf8Span": [27713, 28042],
+      "sourceSha256": "66cb78ba840a56c8a30f89a5055f0c9ed142a79f16067edb468b8445e23840f1",
+      "classification": "mechanically-enforceable",
+      "concept": "The counts sum to 23. The first, fourth, and sixth rows each contain multiple typed obligations within one authored restriction; therefore even an 11-variant prose-classification enum would be insufficient. The",
+      "owners": [],
+      "disposition": "Retain shared acceptance verbatim or concise owner/prerequisite requirement; execution, identity independence, RAW and complete owner routing remain open."
+    },
+    {
+      "sourceLines": [84, 84],
+      "sourceUtf8Span": [28043, 28070],
+      "sourceSha256": "d50ecd6d713e37f5422b99c8977886477427fe712a2c8f19ee4086598b7c4018",
+      "classification": "irreducible-judgment",
+      "concept": "## Ownership decomposition",
+      "owners": [],
+      "disposition": "Retire historical RAW-discovery/source-observation or architecture narrative to immutable original; no new RAW or current runtime claim."
+    },
+    {
+      "sourceLines": [86, 87],
+      "sourceUtf8Span": [28071, 28196],
+      "sourceSha256": "3623b58bd5a31bf279ccfdd85fc8a02417224b582b0b870710212fd6071816ca",
+      "classification": "irreducible-judgment",
+      "concept": "The following ownership is an architecture inference from the cited RAW, not a claim that the current runtime implements it:",
+      "owners": [],
+      "disposition": "Retire historical RAW-discovery/source-observation or architecture narrative to immutable original; no new RAW or current runtime claim."
+    },
+    {
+      "sourceLines": [89, 113],
+      "sourceUtf8Span": [28197, 30016],
+      "sourceSha256": "e8c102da111a1f3945beddd9a8981dc2bd67bfdffb047b6ff6364a97e16143d7",
+      "classification": "mechanically-enforceable",
+      "concept": "- **Battle execution and lifecycle:** form-kind/Temporary Hit Point/Concentration overrides; illumination-triggered termination; same-caster recast termination where the effect is present in battle; and the sel",
+      "owners": [],
+      "disposition": "Retain shared acceptance verbatim or concise owner/prerequisite requirement; execution, identity independence, RAW and complete owner routing remain open."
+    },
+    {
+      "sourceLines": [115, 118],
+      "sourceUtf8Span": [30017, 30277],
+      "sourceSha256": "2d924457f1965139c9aaa2b150b5053c0f46516a8c6f3a590b164bc6cd4a8e34",
+      "classification": "irreducible-judgment",
+      "concept": "The split restriction rows demonstrate why whole-row ownership is also too coarse: Green Hag Invisibility combines battle target admission with exploration trace suppression, and self-only planar transition com",
+      "owners": [],
+      "disposition": "Retire historical RAW-discovery/source-observation or architecture narrative to immutable original; no new RAW or current runtime claim."
+    },
+    {
+      "sourceLines": [120, 120],
+      "sourceUtf8Span": [30278, 30313],
+      "sourceSha256": "093bf43ad31770d054b5e9e077ffcdf5528ea013a8b9b9950560798bccf16ca6",
+      "classification": "irreducible-judgment",
+      "concept": "## #424 parent and leaf acceptance",
+      "owners": [],
+      "disposition": "Retain shared acceptance verbatim or concise owner/prerequisite requirement; execution, identity independence, RAW and complete owner routing remain open."
+    },
+    {
+      "sourceLines": [122, 129],
+      "sourceUtf8Span": [30314, 30894],
+      "sourceSha256": "d151cd3cd7c9a2a9822274c931222a80dac7d64b40b7af68677c066967b79fbd",
+      "classification": "irreducible-judgment",
+      "concept": "#424 is non-runnable until its decomposition is represented by bounded children and honest dependencies. In addition to its existing reconciliation dependency on [#351](https://github.com/dearlordylord/5e-quint",
+      "owners": [],
+      "disposition": "Retain shared acceptance verbatim or concise owner/prerequisite requirement; execution, identity independence, RAW and complete owner routing remain open."
+    },
+    {
+      "sourceLines": [131, 131],
+      "sourceUtf8Span": [30895, 30914],
+      "sourceSha256": "3e0be640ee5c7cd5fbbdf986de5b72b69479fe04b185c00d074a6d7f32f81183",
+      "classification": "mechanically-enforceable",
+      "concept": "Shared acceptance:",
+      "owners": [],
+      "disposition": "Retain shared acceptance verbatim or concise owner/prerequisite requirement; execution, identity independence, RAW and complete owner routing remain open."
+    },
+    {
+      "sourceLines": [133, 153],
+      "sourceUtf8Span": [30915, 32256],
+      "sourceSha256": "e992ba3fed044cd7614fd5dd815fc162b93b94ab83ebe20d1ce8037f8f7c7714",
+      "classification": "mechanically-enforceable",
+      "concept": "1. Replace opaque execution input with a closed typed restriction payload that can express multiple deltas for one reference, while retaining exact prose only at the authored/presentation boundary. 2. Project e",
+      "owners": [],
+      "disposition": "Retain shared acceptance verbatim or concise owner/prerequisite requirement; execution, identity independence, RAW and complete owner routing remain open."
+    },
+    {
+      "sourceLines": [155, 158],
+      "sourceUtf8Span": [32257, 32598],
+      "sourceSha256": "4eaff7031be9c1d629628201a941177aa6827da863e97dd1676e32ccccbbf85c",
+      "classification": "mechanically-enforceable",
+      "concept": "This keeps the repository's established boundary intact: authored Stat Blocks remain Surface data, generic facilities own mechanics, and runtime consumes typed procedure facts rather than authored identity ([`d",
+      "owners": [],
+      "disposition": "Retain shared acceptance verbatim or concise owner/prerequisite requirement; execution, identity independence, RAW and complete owner routing remain open."
+    },
+    {
+      "sourceLines": [160, 160],
+      "sourceUtf8Span": [32599, 32633],
+      "sourceSha256": "50d7b3eb10563364fd247e808e14c92142da2e41717b27f9f35e52dad9b87521",
+      "classification": "irreducible-judgment",
+      "concept": "## Evidence-discovery sufficiency",
+      "owners": [],
+      "disposition": "Retire historical RAW-discovery/source-observation or architecture narrative to immutable original; no new RAW or current runtime claim."
+    },
+    {
+      "sourceLines": [162, 168],
+      "sourceUtf8Span": [32634, 33167],
+      "sourceSha256": "ce964d559447b52c961a91c6462481b5917fd4a3329ef9ccbc11aef0a4c35b10",
+      "classification": "restates-code",
+      "concept": "The mandated bounded `rg -uu` search for the expected restriction phrases was run against `.references/srd-5.2.1/Monsters` in both the main checkout and this linked worktree, followed by direct reads of the mat",
+      "owners": [],
+      "disposition": "Retire historical RAW-discovery/source-observation or architecture narrative to immutable original; no new RAW or current runtime claim."
+    }
+  ],
+  "qualification": {
+    "existingCheck": {
+      "command": ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm check:stat-block-restricted-invocation-deltas:self-test",
+      "checkedRevision": "47cefdd0d",
+      "exit": 0,
+      "observedWallSeconds": 6.297,
+      "lockAdmissionMilliseconds": 24,
+      "result": "Restricted invocation delta evidence self-test passed."
+    },
+    "scope": "Existing schema represents authoredExpression plus nonempty unique-kind deltas; typed admission reports precise missing owners. Existing evidence self-test validates finite inventory/classification controls. No new test, stage or runtime code.",
+    "limits": "No whole-family support, current ticket readiness, RAW locator accuracy, complete delta routing, identity-independence theorem or game semantics claimed. Existing six shared acceptance items preserved byte-for-byte. Frozen cohorts unchanged."
+  }
+}

@@ -837,7 +837,8 @@
     {
       "path": "docs/research/stat-block-restricted-invocation-decomposition.md",
       "bytes": 33167,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "restricted-invocation-research-reconciliation.json"
     },
     {
       "path": "docs/research/typescript-type-level-seeded-dice.md",

@@ -462,3 +462,14 @@ and Source Readiness acceptance contracts. Existing migration-ledger validation
 passes in 0.986 s observed process duration. No issue state, Cleanroom execution,
 Oracle test, replay, runtime, proof or milestone was touched. No new permanent
 command or CI stage was introduced; this is not a paired performance result.
+
+Restricted Stat Block invocation research reconciliation removes 29,847 current
+UTF-8 bytes. Existing typed restriction/schema and delta admission owners replace
+the obsolete opaque-prose/no-typed-projection narrative and row/family cache;
+all six shared acceptance clauses remain byte-identical. The existing public
+evidence self-test passed once at revision47cefdd0d under the broad lock:
+6.297 s observed command wall,24 ms lock admission. The combined original-byte
+ledger test then passed in2.490 s process duration. No runtime code, MBT, proof,
+full suite or permanent check was added. Finite structural inventory evidence
+does not qualify all restricted invocation execution or RAW semantics. These
+unpaired observations do not establish a performance delta.
