@@ -106,13 +106,35 @@
       "sourceTextSha256": "06c6c821baf2139d2d05a181233340f6d3e5c926a9f31f94165baf1ad9133ed7",
       "qualification": "Normalized Markdown blockquote equals canonical first completeWorkflow.prompt exactly. Canonical inventory unchanged.",
       "qualificationLimit": "No evaluation task changed and no ablation rerun or skill-behavior benefit claimed."
+    },
+    {
+      "source": {
+        "path": "plugins/dnd-srd-oracle/README.md"
+      },
+      "classification": "mechanically-enforceable",
+      "concept": "Local tunnel profile setup, shared-checkout credentials, current-worktree stdio process and child failure propagation",
+      "owners": [
+        "scripts/plugin-local-tunnel.mjs",
+        "scripts/plugin-local-tunnel.test.mjs"
+      ],
+      "disposition": "Replace foreground shell recipe with launcher and add local subprocess/worktree checks to existing instruction-audit self-test. Managed-runtime recipe becomes upstream operator pointer; no background runtime launched.",
+      "removedBytes": 2675,
+      "sourceTextSha256": "edba8cca3f166ce848973cce833740b97728ed82fd6d7286bf53537c81b37d20",
+      "qualificationLimit": "Synthetic tunnel-client only; no installed binary or live tunnel in this environment. Does not qualify OAuth, connectivity, permissions, foreground readiness or managed-runtime health. Original source pass still open.",
+      "cost": "One existing-stage local test ~0.20s; two temporary Git checkouts and fake child processes; no new CI stage or live network calls.",
+      "officialSources": [
+        "https://developers.openai.com/api/docs/guides/secure-mcp-tunnels",
+        "https://github.com/openai/tunnel-client/blob/master/docs/onboarding.md",
+        "https://github.com/openai/tunnel-client/blob/master/docs/configuration.md"
+      ]
     }
   ],
   "limits": [
     "Remaining installation, delivery, capability and session claims are pending in the five-README batch.",
     "Original inventory source-pass count remains 156/240.",
     "Stable SDK/MCP package changes passed distribution qualification. Plugin source/publication README work remains open; no hosted-account or installed ChatGPT claims qualified.",
-    "Publication runbook partial pruning removes duplicate schemas and historical timings only. Remaining claims remain open; no source-pass count increment."
+    "Publication runbook partial pruning removes duplicate schemas and historical timings only. Remaining claims remain open; no source-pass count increment.",
+    "Launcher self-review caught a shared-profile source hazard: run and doctor now override MCP command with the current checkout rather than reusing the init checkout. Fake-client foreground command is executed to verify the linked-worktree source path."
   ],
   "checks": [
     {
@@ -144,6 +166,14 @@
       "skipped": 8,
       "logSha256": "cc381f020bb7320203aa3629ac01d6818a5f3065b3417dbbd96e2a53a11e348d",
       "scope": "Cross-surface artifact rejection; focused continuation because prior test-name selector did not select this case."
+    },
+    {
+      "command": "pnpm check:instruction-audit:self-test",
+      "exitCode": 0,
+      "passed": 83,
+      "durationMilliseconds": 719.825442,
+      "logSha256": "ca4c28f5ca16de0d2e6d81fbc95f93c95060354351fd74a7eee6c576cd2d5156",
+      "scope": "Existing complete instruction-audit self-test stage, including new fake-client checkout/worktree launcher test; no live client invocation."
     }
   ],
   "packedReadmes": [

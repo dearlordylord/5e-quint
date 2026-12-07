@@ -600,12 +600,14 @@
     {
       "path": "distribution/mcp/README.md",
       "bytes": 4295,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "package-readme-partial-reconciliation.json"
     },
     {
       "path": "distribution/sdk/README.md",
       "bytes": 886,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "package-readme-partial-reconciliation.json"
     },
     {
       "path": "docs/adr/0001-forest-of-qnt-slices.md",
@@ -1768,7 +1770,8 @@
     {
       "path": "plugins/dnd-srd-oracle/README.md",
       "bytes": 17938,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "package-readme-partial-reconciliation.json"
     },
     {
       "path": "plugins/dnd-srd-oracle/evals/LOCAL-AGENT-HANDOFF.md",
@@ -1784,7 +1787,8 @@
     {
       "path": "plugins/dnd-srd-oracle/publication/README.md",
       "bytes": 13235,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "package-readme-partial-reconciliation.json"
     },
     {
       "path": "plugins/dnd-srd-oracle/skills/dnd-srd-oracle/SKILL.md",

@@ -1646,6 +1646,30 @@
       "disposition": "Delete duplicate survey instruction only after real packed-consumer qualification passed.",
       "parentResidual": "Other channels, legal interpretation, provenance, publication and whole-corpus completion remain open.",
       "qualification": "attribution-survey-reconciliation.json"
+    },
+    {
+      "id": "local-tunnel-worktree-launch",
+      "classification": "mechanically-enforceable",
+      "requirement": "The foreground local tunnel launcher uses current-checkout MCP source, shared main-checkout dotenv credentials, no pnpm stdio banner, and propagates client failures.",
+      "sources": [
+        {
+          "path": "plugins/dnd-srd-oracle/README.md",
+          "clause": "Secure MCP Tunnel foreground shell recipe"
+        }
+      ],
+      "scope": "Local launcher behavior for ordinary checkout and linked worktree; no live tunnel connectivity, credentials validity, external permissions or managed-runtime readiness.",
+      "mechanism": [
+        "scripts/plugin-local-tunnel.mjs",
+        "scripts/plugin-local-tunnel.test.mjs"
+      ],
+      "negativeControls": [
+        "Old unquoted source command fails in paths with spaces and apostrophes; replacement invokes exact current-worktree source.",
+        "Missing credentials and invalid action fail before client invocation; child exit23 remains23; dotenv command substitution never executes."
+      ],
+      "ordinaryGate": "Existing pnpm check:instruction-audit:self-test, one local subprocess test; no new CI stage.",
+      "disposition": "Replace foreground shell recipe with executable launcher; retain external setup and upstream managed-runtime pointer.",
+      "parentResidual": "Complete source-claim reconciliation of plugin runbook remains open.",
+      "qualification": "package-readme-partial-reconciliation.json"
     }
   ],
   "stillRequired": [

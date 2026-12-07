@@ -140,70 +140,22 @@ owns current permissions, releases, networking, and command details.
    CONTROL_PLANE_TUNNEL_ID=<tunnel-id>
    ```
 
-4. Start the repository's stdio MCP server through a named tunnel profile. Run
-   these commands from a trusted checkout because sourcing `.env` executes its
-   shell syntax. The Git-derived paths keep the credential in the main checkout
-   while running the MCP server from the current main checkout or worktree:
+4. Run the repository launcher from the checkout or linked worktree whose MCP
+   code you want to test:
 
    ```sh
-   repository_root="$(git rev-parse --show-toplevel)"
-   git_common_dir="$(git rev-parse --path-format=absolute --git-common-dir)"
-   environment_file="$(dirname "$git_common_dir")/.env"
-   profile_dir="$git_common_dir/tunnel-client/profiles"
-   profile_name=dnd-srd-oracle-local
-   runtime_alias=dnd-srd-oracle-local
-   mcp_command="$repository_root/node_modules/.bin/tsx $repository_root/packages/mcp/src/index.ts"
-
-   set -a
-   . "$environment_file"
-   set +a
-
-   mkdir -p "$profile_dir"
-   # Initialize this profile once; reruns can start at doctor.
-   tunnel-client init \
-     --sample sample_mcp_stdio_local \
-     --profile "$profile_name" \
-     --profile-dir "$profile_dir" \
-     --tunnel-id "$CONTROL_PLANE_TUNNEL_ID" \
-     --mcp-command "$mcp_command"
-
-   tunnel-client doctor \
-     --profile "$profile_name" \
-     --profile-dir "$profile_dir" \
-     --explain
-   tunnel-client run --profile "$profile_name" --profile-dir "$profile_dir"
+   node scripts/plugin-local-tunnel.mjs init
+   node scripts/plugin-local-tunnel.mjs doctor
+   node scripts/plugin-local-tunnel.mjs run
    ```
 
-   Keep `tunnel-client run` running while ChatGPT discovers tools and executes
-   calls. Confirm the client is healthy and ready with its local health/admin
-   surfaces before creating the ChatGPT connection. If the profile forwards a
-   shell command with a separate working-directory option in the installed
-   client version, use that option to set `<repository-root>` rather than
-   relying on the caller's current directory.
-
-   Launch the `tsx` executable directly for this stdio boundary. Do not wrap it
-   in `pnpm --filter @dnd/mcp dev`: pnpm writes lifecycle banners to stdout,
-   while tunnel-client requires stdout to contain only newline-delimited MCP
-   JSON-RPC messages.
-
-   For a long-lived local runtime operated by Codex or another automation
-   agent, use the client's managed runtime instead of `nohup` or `disown`:
-
-   ```sh
-   tunnel-client runtimes connect \
-     --alias "$runtime_alias" \
-     --profile "$profile_name" \
-     --profile-dir "$profile_dir" \
-     --tunnel-id "$CONTROL_PLANE_TUNNEL_ID" \
-     --runtime-api-key env:CONTROL_PLANE_API_KEY \
-     --mcp-command "$mcp_command"
-
-   tunnel-client runtimes status "$runtime_alias" --json
-   ```
-
-   Treat the runtime as available only when the structured status reports the
-   process running, healthy, and ready. The status output also gives the local
-   admin UI and log locations for troubleshooting.
+   Run `init` once per profile, then use `doctor` and `run`. The launcher reads
+   literal dotenv values from the main checkout; shell expansion in `.env` is
+   not supported. Keep the foreground client running during discovery and calls.
+   For a managed background runtime, follow the upstream
+   [runtime onboarding](https://github.com/openai/tunnel-client/blob/master/docs/onboarding.md)
+   using the `dnd-srd-oracle-local` profile in the Git common directory's
+   `tunnel-client/profiles`. Confirm running, healthy, ready status before use.
 
 5. In ChatGPT Plugins, create a developer-mode connection, choose **Tunnel**,
    and select the associated tunnel or enter its `tunnel_id`. Review discovered
@@ -212,7 +164,7 @@ owns current permissions, releases, networking, and command details.
 The tunnel is transport only: it does not change the MCP protocol, runtime
 state ownership, or the installed-evidence record. If the tunnel is not listed,
 check workspace association and Tunnels **Read + Use**, then run
-`tunnel-client doctor --profile dnd-srd-oracle-local --explain` again.
+`node scripts/plugin-local-tunnel.mjs doctor` again.
 
 If ChatGPT reports that an `AppsSDKAppVersion` object exceeds the CosmosDB 2 MB
 limit, the tunnel has already completed discovery and schema validation. Run
