@@ -473,3 +473,27 @@ ledger test then passed in2.490 s process duration. No runtime code, MBT, proof,
 full suite or permanent check was added. Finite structural inventory evidence
 does not qualify all restricted invocation execution or RAW semantics. These
 unpaired observations do not establish a performance delta.
+
+The level-5 historical progression audit shrinks21,887→1,307 current UTF-8
+bytes, with51 original source groups classified. No new gameplay gate or task
+closure is inferred. Existing ledger validation passes in1.015 s observed
+process duration.
+
+A subsequent hosted-CI audit found four superseded Quality runs still active:
+47884155434,47883672367,47883043244 and47882178848. All four were confirmed
+cancelled. Quality lacked the same cancellation policy already present in QNT
+and Raw Swarm; it now cancels superseded runs per PR/ref. The new lightweight
+regression rejects the old configuration; all17 workflow tests pass in1.160 s.
+No required job or stage is removed. Frequent publication had incurred hosted
+work despite cheap local checks; this correction addresses that actual cost.
+
+The latest completed failure inspected was cleanroom-provenance:212 missing or
+unresolved evidence errors after the earlier HTML fix shifted source lines.
+Preserving blank source lines restores locators without changing any nonblank
+SRD text. The complete985-record provenance check and pinned-PDF verification
+pass, including336 ability tables and559 rectangular tables. Their complete
+wall timing was not retained; no speed or total-CI claim follows. Seven layout
+tests pass in0.050 s. Canonical SRD files are excluded from style formatting,
+with PDF/layout/provenance gates retaining authority over those source bytes.
+[Failure, repair and resource receipts](ci-resource-and-srd-provenance-repair.json)
+record limits; replacement hosted CI remains unqualified until it completes.

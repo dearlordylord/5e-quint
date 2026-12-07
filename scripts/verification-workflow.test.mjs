@@ -514,6 +514,29 @@ test("resumed artifacts and changed candidate cannot pass qualification", async 
   }
 });
 
+test("broad CI workflows cancel superseded runs within their own PR or ref", () => {
+  for (const [path, prefix] of [
+    [".github/workflows/quality.yml", "quality"],
+    [".github/workflows/qnt-proofs.yml", "qnt-proofs"],
+    [
+      ".github/workflows/raw-swarm-deterministic.yml",
+      "raw-swarm-deterministic",
+    ],
+  ]) {
+    const workflow = readFileSync(path, "utf8");
+    const concurrency = workflow.match(
+      /^concurrency:\n((?: .*(?:\n|$))*)/m,
+    )?.[1];
+    assert(concurrency, `${path} must avoid running superseded broad checks`);
+    assert.equal(
+      concurrency.match(/^ {2}group: (.+)$/m)?.[1],
+      `${prefix}-\${{ github.event.pull_request.number || github.ref }}`,
+      `${path} must isolate PRs and refs`,
+    );
+    assert.match(concurrency, /^ {2}cancel-in-progress: true$/m, path);
+  }
+});
+
 test("SRD CI entry runs for whole-PR inputs, skips unrelated changes and rejects bad bases", (t) => {
   const workflow = readFileSync(".github/workflows/quality.yml", "utf8");
   const section = workflow

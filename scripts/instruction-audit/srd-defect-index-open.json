@@ -1090,5 +1090,10 @@
       },
       "reuseLimit": "The full PDF verifier previously passed. Its text inputs remain equivalent and actual table evaluation returns the identical336/559valid tables; PDF/code/dependencies are unchanged. Byte-sensitive metadata was regenerated, not relabeled as an unaffected check."
     }
+  },
+  "provenanceLayoutRepair": {
+    "receipt": "ci-resource-and-srd-provenance-repair.json",
+    "currentClassesSha256": "960dee9f008dbcdc082f693c023a39d760259f3a016e75b6216547587496b9d7",
+    "limit": "Earlier checked-source hashes remain historical. Blank-line preservation restores numeric provenance positions while leaving all corrected nonblank SRD lines unchanged;985-record provenance and pinned-PDF/layout gates pass."
   }
 }

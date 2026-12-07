@@ -483,6 +483,7 @@ As a Bard, you gain the following class features when you reach the specified Ba
       <td>—</td>
       <td>—</td>
 
+
     </tr>
     <tr>
       <td>2</td>
@@ -500,6 +501,7 @@ As a Bard, you gain the following class features when you reach the specified Ba
       <td>—</td>
       <td>—</td>
       <td>—</td>
+
 
     </tr>
     <tr>
@@ -519,6 +521,7 @@ As a Bard, you gain the following class features when you reach the specified Ba
       <td>—</td>
       <td>—</td>
 
+
     </tr>
     <tr>
       <td>4</td>
@@ -536,6 +539,7 @@ As a Bard, you gain the following class features when you reach the specified Ba
       <td>—</td>
       <td>—</td>
       <td>—</td>
+
 
     </tr>
     <tr>
@@ -555,6 +559,7 @@ As a Bard, you gain the following class features when you reach the specified Ba
       <td>—</td>
       <td>—</td>
 
+
     </tr>
     <tr>
       <td>6</td>
@@ -572,6 +577,7 @@ As a Bard, you gain the following class features when you reach the specified Ba
       <td>—</td>
       <td>—</td>
       <td>—</td>
+
 
     </tr>
     <tr>
@@ -591,6 +597,7 @@ As a Bard, you gain the following class features when you reach the specified Ba
       <td>—</td>
       <td>—</td>
 
+
     </tr>
     <tr>
       <td>8</td>
@@ -608,6 +615,7 @@ As a Bard, you gain the following class features when you reach the specified Ba
       <td>—</td>
       <td>—</td>
       <td>—</td>
+
 
     </tr>
     <tr>
@@ -627,6 +635,7 @@ As a Bard, you gain the following class features when you reach the specified Ba
       <td>—</td>
       <td>—</td>
 
+
     </tr>
     <tr>
       <td>10</td>
@@ -644,6 +653,7 @@ As a Bard, you gain the following class features when you reach the specified Ba
       <td>—</td>
       <td>—</td>
       <td>—</td>
+
 
     </tr>
     <tr>
@@ -663,6 +673,7 @@ As a Bard, you gain the following class features when you reach the specified Ba
       <td>—</td>
       <td>—</td>
 
+
     </tr>
     <tr>
       <td>12</td>
@@ -680,6 +691,7 @@ As a Bard, you gain the following class features when you reach the specified Ba
       <td>—</td>
       <td>—</td>
       <td>—</td>
+
 
     </tr>
     <tr>
@@ -699,6 +711,7 @@ As a Bard, you gain the following class features when you reach the specified Ba
       <td>—</td>
       <td>—</td>
 
+
     </tr>
     <tr>
       <td>14</td>
@@ -716,6 +729,7 @@ As a Bard, you gain the following class features when you reach the specified Ba
       <td>1</td>
       <td>—</td>
       <td>—</td>
+
 
     </tr>
     <tr>
@@ -735,6 +749,7 @@ As a Bard, you gain the following class features when you reach the specified Ba
       <td>1</td>
       <td>—</td>
 
+
     </tr>
     <tr>
       <td>16</td>
@@ -752,6 +767,7 @@ As a Bard, you gain the following class features when you reach the specified Ba
       <td>1</td>
       <td>1</td>
       <td>—</td>
+
 
     </tr>
     <tr>
@@ -771,6 +787,7 @@ As a Bard, you gain the following class features when you reach the specified Ba
       <td>1</td>
       <td>1</td>
 
+
     </tr>
     <tr>
       <td>18</td>
@@ -788,6 +805,7 @@ As a Bard, you gain the following class features when you reach the specified Ba
       <td>1</td>
       <td>1</td>
       <td>1</td>
+
 
     </tr>
     <tr>
@@ -807,6 +825,7 @@ As a Bard, you gain the following class features when you reach the specified Ba
       <td>1</td>
       <td>1</td>
 
+
     </tr>
     <tr>
       <td>20</td>
@@ -825,8 +844,8 @@ As a Bard, you gain the following class features when you reach the specified Ba
       <td>1</td>
       <td>1</td>
 
-    </tr>
 
+    </tr>
   </tbody>
 </table>
 
@@ -3103,6 +3122,7 @@ As a Druid, you gain the following class features when you reach the specified D
       <td>—</td>
       <td>—</td>
 
+
     </tr>
     <tr>
       <td>2</td>
@@ -3120,6 +3140,7 @@ As a Druid, you gain the following class features when you reach the specified D
       <td>—</td>
       <td>—</td>
       <td>—</td>
+
 
     </tr>
     <tr>
@@ -3139,6 +3160,7 @@ As a Druid, you gain the following class features when you reach the specified D
       <td>—</td>
       <td>—</td>
 
+
     </tr>
     <tr>
       <td>4</td>
@@ -3156,6 +3178,7 @@ As a Druid, you gain the following class features when you reach the specified D
       <td>—</td>
       <td>—</td>
       <td>—</td>
+
 
     </tr>
     <tr>
@@ -3175,6 +3198,7 @@ As a Druid, you gain the following class features when you reach the specified D
       <td>—</td>
       <td>—</td>
 
+
     </tr>
     <tr>
       <td>6</td>
@@ -3192,6 +3216,7 @@ As a Druid, you gain the following class features when you reach the specified D
       <td>—</td>
       <td>—</td>
       <td>—</td>
+
 
     </tr>
     <tr>
@@ -3211,6 +3236,7 @@ As a Druid, you gain the following class features when you reach the specified D
       <td>—</td>
       <td>—</td>
 
+
     </tr>
     <tr>
       <td>8</td>
@@ -3228,6 +3254,7 @@ As a Druid, you gain the following class features when you reach the specified D
       <td>—</td>
       <td>—</td>
       <td>—</td>
+
 
     </tr>
     <tr>
@@ -3247,6 +3274,7 @@ As a Druid, you gain the following class features when you reach the specified D
       <td>—</td>
       <td>—</td>
 
+
     </tr>
     <tr>
       <td>10</td>
@@ -3264,6 +3292,7 @@ As a Druid, you gain the following class features when you reach the specified D
       <td>—</td>
       <td>—</td>
       <td>—</td>
+
 
     </tr>
     <tr>
@@ -3283,6 +3312,7 @@ As a Druid, you gain the following class features when you reach the specified D
       <td>—</td>
       <td>—</td>
 
+
     </tr>
     <tr>
       <td>12</td>
@@ -3300,6 +3330,7 @@ As a Druid, you gain the following class features when you reach the specified D
       <td>—</td>
       <td>—</td>
       <td>—</td>
+
 
     </tr>
     <tr>
@@ -3319,6 +3350,7 @@ As a Druid, you gain the following class features when you reach the specified D
       <td>—</td>
       <td>—</td>
 
+
     </tr>
     <tr>
       <td>14</td>
@@ -3336,6 +3368,7 @@ As a Druid, you gain the following class features when you reach the specified D
       <td>1</td>
       <td>—</td>
       <td>—</td>
+
 
     </tr>
     <tr>
@@ -3355,6 +3388,7 @@ As a Druid, you gain the following class features when you reach the specified D
       <td>1</td>
       <td>—</td>
 
+
     </tr>
     <tr>
       <td>16</td>
@@ -3372,6 +3406,7 @@ As a Druid, you gain the following class features when you reach the specified D
       <td>1</td>
       <td>1</td>
       <td>—</td>
+
 
     </tr>
     <tr>
@@ -3391,6 +3426,7 @@ As a Druid, you gain the following class features when you reach the specified D
       <td>1</td>
       <td>1</td>
 
+
     </tr>
     <tr>
       <td>18</td>
@@ -3408,6 +3444,7 @@ As a Druid, you gain the following class features when you reach the specified D
       <td>1</td>
       <td>1</td>
       <td>1</td>
+
 
     </tr>
     <tr>
@@ -3427,6 +3464,7 @@ As a Druid, you gain the following class features when you reach the specified D
       <td>1</td>
       <td>1</td>
 
+
     </tr>
     <tr>
       <td>20</td>
@@ -3445,8 +3483,8 @@ As a Druid, you gain the following class features when you reach the specified D
       <td>1</td>
       <td>1</td>
 
-    </tr>
 
+    </tr>
   </tbody>
 </table>
 

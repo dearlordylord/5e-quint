@@ -1398,7 +1398,8 @@
     {
       "path": "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
       "bytes": 21783,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "level5-progression-audit-reconciliation.json"
     },
     {
       "path": "plans/unit-profile-coverage/L5_ULTRA_GOLDEN_MCP_VERTICAL_DECISION.md",
