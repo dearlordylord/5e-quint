@@ -533,6 +533,178 @@ describe("scenario setup public-SDK boundary", () => {
     ]);
   });
 
+  test("executes both authored Prone probe attacks before the Wolf acts", async () => {
+    const setup = await evaluateScenarioSetup(
+      resolve(
+        repoRoot,
+        "scripts/raw-swarm/sdk-player/scenarios/prone-target-roll-mode-distance-probe.setup.ts",
+      ),
+      [],
+    );
+    expect(setup.tag).toBe("ready");
+    if (setup.tag !== "ready") throw new Error("Expected the authored setup.");
+    const wolfId = combatantId("wolf");
+    expect([...setup.session.battle.state.combatants.keys()].sort()).toEqual([
+      "melee-goblin-warrior",
+      "ranged-goblin-warrior",
+      "wolf",
+    ]);
+    expect(setup.session.battlefield.ambientIllumination).toBe("brightLight");
+    expect(setup.session.battlefield.objects).toEqual([]);
+    expect(setup.session.battlefield.environment).toEqual({
+      overhead: { kind: "open" },
+      barrierHeights: [],
+    });
+    for (const [actor, distance] of [
+      ["melee-goblin-warrior", 5],
+      ["ranged-goblin-warrior", 30],
+    ] as const) {
+      const relation = scenarioRelation({
+        session: setup.session,
+        sourceId: combatantId(actor),
+        targetId: wolfId,
+      });
+      expect(relation.tag).toBe("relation");
+      if (relation.tag !== "relation")
+        throw new Error("Expected authored geometry.");
+      expect(Number(relation.relation.distanceFeet)).toBe(distance);
+      expect(relation.relation.attackerCanSeeTarget).toBe(true);
+      expect(relation.relation.cover).toBe("none");
+      expect(relation.relation.traversal).toBe("open");
+    }
+    const spatial = setup.session.battlefield.spatial;
+    expect(spatial.kind).toBe("geometryDerived");
+    if (spatial.kind !== "geometryDerived")
+      throw new Error("Expected the authored arena.");
+    expect(Number(spatial.arena.cellSizeFeet)).toBe(5);
+    expect(spatial.arena.cells).toHaveLength(400);
+    expect(spatial.arena.boundaries).toEqual([]);
+    for (const id of ["melee-goblin-warrior", "ranged-goblin-warrior"]) {
+      const goblin = setup.session.battle.state.combatants.get(combatantId(id));
+      if (goblin === undefined)
+        throw new Error("Expected both hostile attackers.");
+      expect(Object.values(combatantConditions(goblin)).some(Boolean)).toBe(
+        false,
+      );
+    }
+    const resolvePrintedAttack = (
+      session: ScenarioSession,
+      actor: string,
+      weapon: string,
+      mode: "advantage" | "disadvantage",
+    ): ScenarioSession => {
+      const actorId = combatantId(actor);
+      const act = scenarioBattleActs(session).find(
+        ({ presentation, subject }) =>
+          subject.tag === "action" &&
+          subject.action === "attack" &&
+          subject.actorId === actorId &&
+          presentation.kind === "attack" &&
+          presentation.name === weapon,
+      );
+      expect(
+        act,
+        JSON.stringify(scenarioBattleActs(session).map(({ label }) => label)),
+      ).toBeDefined();
+      if (act === undefined) throw new Error("Expected printed attack.");
+      const target = act.initialHoles.find(
+        (hole) => hole.kind === "targetChoice",
+      );
+      if (target?.kind !== "targetChoice")
+        throw new Error("Expected target choice.");
+      const fills = scenarioAttackTargetFills({
+        session,
+        subject: act.subject,
+        fills: [
+          {
+            kind: "targetChoice",
+            holeId: target.holeId,
+            value: wolfId,
+            spatialFacts:
+              target.attack?.targetConstraint.kind === "rangedRange"
+                ? [
+                    {
+                      kind: "rangedAttackEnemyProximity",
+                      attackerId: actorId,
+                      procedureRef: target.attack.selection.procedureRef,
+                      enemies: [
+                        {
+                          enemyId: wolfId,
+                          distanceFeet: movementFeet(30),
+                          enemyCanSeeAttacker: true,
+                        },
+                      ],
+                    },
+                  ]
+                : [],
+          },
+        ],
+      });
+      if (Result.isFailure(fills)) throw new Error(JSON.stringify(fills));
+      const selected = resolveBattleRuntimeSubject({
+        session: session.battle,
+        subject: act.subject,
+        fills: fills.success,
+      });
+      if (selected.tag !== "needsHoles")
+        throw new Error("Expected attack roll.");
+      const roll = requireBattleHoles(selected).find(
+        (hole) => hole.kind === "attackRoll",
+      );
+      expect(roll).toMatchObject({ kind: "attackRoll", rollMode: mode });
+      if (roll?.kind !== "attackRoll") throw new Error("Expected attack roll.");
+      const resolved = resolveBattleRuntimeSubject({
+        session: session.battle,
+        subject: act.subject,
+        fills: [
+          ...fills.success,
+          {
+            kind: "attackRoll",
+            holeId: roll.holeId,
+            value: {
+              total: Number(roll.attackBonus) + 1,
+              d20TestRoll: {
+                tag: "multiple",
+                first: DieRollResult(1),
+                second: DieRollResult(1),
+                rollMode: mode,
+              },
+            },
+          },
+        ],
+      });
+      expect(resolved.tag).toBe("resolved");
+      if (resolved.tag !== "resolved")
+        throw new Error("Expected resolved miss.");
+      const successor = scenarioSessionWithBattleResult(session, resolved);
+      if (Result.isFailure(successor))
+        throw new Error(JSON.stringify(successor));
+      return successor.success;
+    };
+    const afterMelee = resolvePrintedAttack(
+      setup.session,
+      "melee-goblin-warrior",
+      "Scimitar",
+      "advantage",
+    );
+    const ended = endBattleRuntimeTurn({
+      session: afterMelee.battle,
+      actorId: combatantId("melee-goblin-warrior"),
+      fills: [],
+    });
+    if (ended.tag !== "resolved")
+      throw new Error("Expected next attacker's turn.");
+    const rangedTurn = scenarioSessionWithBattleResult(afterMelee, ended);
+    if (Result.isFailure(rangedTurn))
+      throw new Error(JSON.stringify(rangedTurn));
+    resolvePrintedAttack(
+      rangedTurn.success,
+      "ranged-goblin-warrior",
+      "Shortbow",
+      "disadvantage",
+    );
+  });
+
   test("reports every missing Watchfire stat block from partial and empty catalogs", async () => {
     const directory = mkdtempSync(resolve(tmpdir(), "dnd-watchfire-catalog-"));
     const watchfireSetupPath = resolve(

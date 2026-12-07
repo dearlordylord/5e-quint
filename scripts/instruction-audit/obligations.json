@@ -1824,6 +1824,27 @@
       "ordinaryGate": "Existing pressure self-test and ordinary pressure check stages, unchanged required commands.",
       "disposition": "Default Markdown removed; actual public writer does not restore it; explicit rendering matches original bytes.",
       "parentResidual": "Planning projections do not certify runtime execution, universal content completeness or capability admission."
+    },
+    {
+      "id": "prone-probe-two-attack-witness",
+      "classification": "mechanically-enforceable",
+      "requirement": "Preserve exact5/30-foot attack relations and execute both printed attacks against the initially Prone Wolf before its turn.",
+      "sources": [
+        {
+          "path": "scripts/raw-swarm/sdk-player/scenarios/prone-target-roll-mode-distance-probe.md",
+          "clause": "Initial5/30-foot placements, both printed attacks before Wolf turn, sole Prone roll influence."
+        }
+      ],
+      "scope": "Actual canonical setup and two misses executed through SDK. Capability/regression witness, not general live-controller completion enforcement.",
+      "mechanism": [
+        "scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts:executes both authored Prone probe attacks before the Wolf acts"
+      ],
+      "negativeControls": [
+        "prone-probe-execution-reconciliation.json:actual coordinate35feet rejected while old condition-only test passes"
+      ],
+      "ordinaryGate": "Existing deterministic Raw Swarm lane already includes this test module; no new stage/dependency/frequency or timeout.",
+      "disposition": "Executable witness added; task input retained until remaining predicates and live termination obligation are reconciled.",
+      "parentResidual": "Full arena/line scoring, no extra gear, controller strategy and premature live conclusions remain open."
     }
   ],
   "stillRequired": [
