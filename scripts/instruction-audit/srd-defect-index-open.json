@@ -4,7 +4,7 @@
   "bytes": 17466,
   "sha256": "7ca7420ff355853a5c41199345d3ef051c3db40410fbd250b52912d79cf3d8e8",
   "sourcePassComplete": false,
-  "status": "Full original-byte inventory; DX-001 local transcription child now has a conditional CI gate and its duplicated row is removed. Other historical assertions and table-structure parents remain OPEN.",
+  "status": "Full original-byte inventory. DX-001 text and DX-006/007 layout children are enforced; duplicate rows retired with exact historical evidence preserved. Remaining corrections/history are OPEN.",
   "claims": [
     {
       "sourceLines": [1, 1],
@@ -354,7 +354,7 @@
       "sourceSha256": "409253626afbf8d30ef86784bd05e90229826147a548d81c8a01d967505b96df",
       "classification": "irreducible-judgment",
       "concept": "## Additional confirmed presentation defect",
-      "dispositionRef": "scope-and-navigation",
+      "dispositionRef": "retired-layout-navigation",
       "sourceText": "## Additional confirmed presentation defect"
     },
     {
@@ -363,7 +363,7 @@
       "sourceSha256": "eb354ec5aa97a60fe63533819a766eac93828576e63e445d5073284d6b9dd2ac",
       "classification": "irreducible-judgment",
       "concept": "| ID | Kind and impact | Pinned upstream evidence | PDF oracle | Local status |",
-      "dispositionRef": "scope-and-navigation",
+      "dispositionRef": "retired-layout-navigation",
       "sourceText": "| ID     | Kind and impact                                                                                                                                                                                                                                                                                                                                        | Pinned upstream evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | PDF oracle                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Local status                                                                                                                                                                                                      |"
     },
     {
@@ -372,7 +372,7 @@
       "sourceSha256": "55d30ac8ed544e374e5f91608169db6543977cc7c296668e4a4ffb03ffe0dd16",
       "classification": "irreducible-judgment",
       "concept": "| ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
-      "dispositionRef": "scope-and-navigation",
+      "dispositionRef": "retired-layout-navigation",
       "sourceText": "| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |"
     },
     {
@@ -381,7 +381,7 @@
       "sourceSha256": "90a3aa82cb6cb9d81531dccd72efc7aebcd526754b2e29ae139f831f901dd7ee",
       "classification": "mechanically-enforceable",
       "concept": "| DX-006 | **Misaligned ability-table headers in five summoned/companion stat blocks.** The HTML header places `MOD` and `SAVE` over the wrong columns (for example, at columns 1–2 ",
-      "dispositionRef": "historical-comparison",
+      "dispositionRef": "layout-history",
       "sourceText": "| DX-006 | **Misaligned ability-table headers in five summoned/companion stat blocks.** The HTML header places `MOD` and `SAVE` over the wrong columns (for example, at columns 1–2 instead of 3–4). The six data triples remain present, so this is a table-rendering and structural-reading defect, not a demonstrated changed ability value.                   | [Animated Object, `spells.md:422`](https://github.com/downfallx/dnd-5e-srd-markdown/blob/1b4b99dcb786cdd1a2fb26f8acec1551191f1ca4/spells.md#L422), [Otherworldly Steed, `spells.md:2330`](https://github.com/downfallx/dnd-5e-srd-markdown/blob/1b4b99dcb786cdd1a2fb26f8acec1551191f1ca4/spells.md#L2330), [Giant Insect, `spells.md:2759`](https://github.com/downfallx/dnd-5e-srd-markdown/blob/1b4b99dcb786cdd1a2fb26f8acec1551191f1ca4/spells.md#L2759), [Draconic Spirit, `spells.md:5285`](https://github.com/downfallx/dnd-5e-srd-markdown/blob/1b4b99dcb786cdd1a2fb26f8acec1551191f1ca4/spells.md#L5285), and [Giant Fly, `magic-items.md:2114`](https://github.com/downfallx/dnd-5e-srd-markdown/blob/1b4b99dcb786cdd1a2fb26f8acec1551191f1ca4/magic-items.md#L2114). The affected header rows have twelve effective HTML columns but put their labels before the score columns. | The rendered ability tables place `MOD` and `SAVE` above each ability's modifier and save on [PDF pp. 109](../../.references/SRD_CC_v5.2.1.pdf#page=109), [131](../../.references/SRD_CC_v5.2.1.pdf#page=131), [136](../../.references/SRD_CC_v5.2.1.pdf#page=136), [166](../../.references/SRD_CC_v5.2.1.pdf#page=166), and [222](../../.references/SRD_CC_v5.2.1.pdf#page=222), respectively. These pages were rendered and visually inspected for this audit.             | Present in pinned upstream and the current corrected-Downfallx working corpus; not repaired locally. The PDF-generated candidate does not reproduce these HTML tables and has separate stat-block layout defects. |"
     },
     {
@@ -390,7 +390,7 @@
       "sourceSha256": "33a06dbd460982b1c2043a88a656c65ae4091a2760500235c136e08dbe193004",
       "classification": "irreducible-judgment",
       "concept": "DX-006 column 0: DX-006",
-      "dispositionRef": "scope-and-navigation",
+      "dispositionRef": "layout-history",
       "sourceText": "DX-006"
     },
     {
@@ -399,7 +399,7 @@
       "sourceSha256": "89d39aadd05ad22f14788a51d60da0b521f5958f4b491b2a20c90785cf74904b",
       "classification": "mechanically-enforceable",
       "concept": "DX-006 column 1: **Misaligned ability-table headers in five summoned/companion stat blocks.** The HTML header places `MOD` and `SAVE` over the wrong columns (for example, at columns 1–2 instead of 3–4). The six data triples remain present, so this is a table-rendering and structural-reading defect, not a demonstrated changed ability value.",
-      "dispositionRef": "historical-comparison",
+      "dispositionRef": "layout-history",
       "sourceText": "**Misaligned ability-table headers in five summoned/companion stat blocks.** The HTML header places `MOD` and `SAVE` over the wrong columns (for example, at columns 1–2 instead of 3–4). The six data triples remain present, so this is a table-rendering and structural-reading defect, not a demonstrated changed ability value."
     },
     {
@@ -408,7 +408,7 @@
       "sourceSha256": "d988c89ce6ab2aec39a32e99ec7fcd88178ace0124734255c5ad87cf64a14828",
       "classification": "mechanically-enforceable",
       "concept": "DX-006 column 2: [Animated Object, `spells.md:422`](https://github.com/downfallx/dnd-5e-srd-markdown/blob/1b4b99dcb786cdd1a2fb26f8acec1551191f1ca4/spells.md#L422), [Otherworldly Steed, `spells.md:2330`](https://github.com/downfallx/dnd-5e-srd-markdown/blob/1b4b99dcb786cdd1a2fb26f8acec1551191f1ca4/spells.md#L2330), [Giant Insect, `spells.md:2759`](https://github.com/downfallx/dnd-5e-srd-markdown/blob/1b4b99dcb786cdd1a2fb26f8acec1551191f1ca4/spells.md#L2759), [Draconic Spirit, `spells.md:5285`](https://github.com/downfallx/dnd-5e-srd-markdown/blob/1b4b99dcb786cdd1a2fb26f8acec1551191f1ca4/spells.md#L5285), and [Giant Fly, `magic-items.md:2114`](https://github.com/downfallx/dnd-5e-srd-markdown/blob/1b4b99dcb786cdd1a2fb26f8acec1551191f1ca4/magic-items.md#L2114). The affected header rows have twelve effective HTML columns but put their labels before the score columns.",
-      "dispositionRef": "historical-comparison",
+      "dispositionRef": "layout-history",
       "sourceText": "[Animated Object, `spells.md:422`](https://github.com/downfallx/dnd-5e-srd-markdown/blob/1b4b99dcb786cdd1a2fb26f8acec1551191f1ca4/spells.md#L422), [Otherworldly Steed, `spells.md:2330`](https://github.com/downfallx/dnd-5e-srd-markdown/blob/1b4b99dcb786cdd1a2fb26f8acec1551191f1ca4/spells.md#L2330), [Giant Insect, `spells.md:2759`](https://github.com/downfallx/dnd-5e-srd-markdown/blob/1b4b99dcb786cdd1a2fb26f8acec1551191f1ca4/spells.md#L2759), [Draconic Spirit, `spells.md:5285`](https://github.com/downfallx/dnd-5e-srd-markdown/blob/1b4b99dcb786cdd1a2fb26f8acec1551191f1ca4/spells.md#L5285), and [Giant Fly, `magic-items.md:2114`](https://github.com/downfallx/dnd-5e-srd-markdown/blob/1b4b99dcb786cdd1a2fb26f8acec1551191f1ca4/magic-items.md#L2114). The affected header rows have twelve effective HTML columns but put their labels before the score columns."
     },
     {
@@ -417,7 +417,7 @@
       "sourceSha256": "8af08da45eb475d07505c30e0bec8c216f50dc1b0bb3504acd4e61d77ff0eeda",
       "classification": "mechanically-enforceable",
       "concept": "DX-006 column 3: The rendered ability tables place `MOD` and `SAVE` above each ability's modifier and save on [PDF pp. 109](../../.references/SRD_CC_v5.2.1.pdf#page=109), [131](../../.references/SRD_CC_v5.2.1.pdf#page=131), [136](../../.references/SRD_CC_v5.2.1.pdf#page=136), [166](../../.references/SRD_CC_v5.2.1.pdf#page=166), and [222](../../.references/SRD_CC_v5.2.1.pdf#page=222), respectively. These pages were rendered and visually inspected for this audit.",
-      "dispositionRef": "historical-comparison",
+      "dispositionRef": "layout-history",
       "sourceText": "The rendered ability tables place `MOD` and `SAVE` above each ability's modifier and save on [PDF pp. 109](../../.references/SRD_CC_v5.2.1.pdf#page=109), [131](../../.references/SRD_CC_v5.2.1.pdf#page=131), [136](../../.references/SRD_CC_v5.2.1.pdf#page=136), [166](../../.references/SRD_CC_v5.2.1.pdf#page=166), and [222](../../.references/SRD_CC_v5.2.1.pdf#page=222), respectively. These pages were rendered and visually inspected for this audit."
     },
     {
@@ -426,7 +426,7 @@
       "sourceSha256": "41d0e74ee80aadcac659c116aacf6e6e315a236878b72b03f85b8b979886797a",
       "classification": "mechanically-enforceable",
       "concept": "DX-006 column 4: Present in pinned upstream and the current corrected-Downfallx working corpus; not repaired locally. The PDF-generated candidate does not reproduce these HTML tables and has separate stat-block layout defects.",
-      "dispositionRef": "historical-comparison",
+      "dispositionRef": "layout-history",
       "sourceText": "Present in pinned upstream and the current corrected-Downfallx working corpus; not repaired locally. The PDF-generated candidate does not reproduce these HTML tables and has separate stat-block layout defects."
     },
     {
@@ -435,7 +435,7 @@
       "sourceSha256": "de8397e3ed4bcc269b34a2818abc30119fb2f40cc16f84fdf96797488631cba7",
       "classification": "mechanically-enforceable",
       "concept": "| DX-007 | **Extra blank column in Bard and Druid progression tables.** Each of the 20 body rows has 16 HTML cells, while its two-level header defines 15 logical columns (six class",
-      "dispositionRef": "historical-comparison",
+      "dispositionRef": "layout-history",
       "sourceText": "| DX-007 | **Extra blank column in Bard and Druid progression tables.** Each of the 20 body rows has 16 HTML cells, while its two-level header defines 15 logical columns (six class fields plus nine spell-slot levels). The extra trailing cell has no rules value, so the identified defect is table structure/layout rather than changed progression numbers. | [Bard table, `classes.md:433`](https://github.com/downfallx/dnd-5e-srd-markdown/blob/1b4b99dcb786cdd1a2fb26f8acec1551191f1ca4/classes.md#L433) and [Druid table, `classes.md:3072`](https://github.com/downfallx/dnd-5e-srd-markdown/blob/1b4b99dcb786cdd1a2fb26f8acec1551191f1ca4/classes.md#L3072). Each has `colspan=\"9\"` for the slot group, nine level labels, and a final empty `<td>` in every level row.                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | The [Bard table on PDF p. 31](../../.references/SRD_CC_v5.2.1.pdf#page=31) and [Druid table on p. 41](../../.references/SRD_CC_v5.2.1.pdf#page=41) show nine slot columns after six other columns, with no trailing blank column. Both pages were rendered and visually inspected. A row-by-row native-text comparison found all 240 nonempty level-row cell strings in order across all twelve class progression tables; this does not prove every cell's visual alignment. | Present in pinned upstream and current corrected-Downfallx working corpus. The PDF-generated candidate has its own malformed spell-slot layout and is not a demonstrated correction.                              |"
     },
     {
@@ -444,7 +444,7 @@
       "sourceSha256": "8b94373df6956699e0e2fb510599f555c35f06679929bbc16ef35ffc162188a9",
       "classification": "irreducible-judgment",
       "concept": "DX-007 column 0: DX-007",
-      "dispositionRef": "scope-and-navigation",
+      "dispositionRef": "layout-history",
       "sourceText": "DX-007"
     },
     {
@@ -453,7 +453,7 @@
       "sourceSha256": "d7fdf976cfdb279e65786682567ee35bea4dbd483864e8c188650cb0339125b4",
       "classification": "mechanically-enforceable",
       "concept": "DX-007 column 1: **Extra blank column in Bard and Druid progression tables.** Each of the 20 body rows has 16 HTML cells, while its two-level header defines 15 logical columns (six class fields plus nine spell-slot levels). The extra trailing cell has no rules value, so the identified defect is table structure/layout rather than changed progression numbers.",
-      "dispositionRef": "historical-comparison",
+      "dispositionRef": "layout-history",
       "sourceText": "**Extra blank column in Bard and Druid progression tables.** Each of the 20 body rows has 16 HTML cells, while its two-level header defines 15 logical columns (six class fields plus nine spell-slot levels). The extra trailing cell has no rules value, so the identified defect is table structure/layout rather than changed progression numbers."
     },
     {
@@ -462,7 +462,7 @@
       "sourceSha256": "9395409e15b69b00c47155f6eb82da7b9ac7838154ea67a1ad0c61cca8e8b3b2",
       "classification": "mechanically-enforceable",
       "concept": "DX-007 column 2: [Bard table, `classes.md:433`](https://github.com/downfallx/dnd-5e-srd-markdown/blob/1b4b99dcb786cdd1a2fb26f8acec1551191f1ca4/classes.md#L433) and [Druid table, `classes.md:3072`](https://github.com/downfallx/dnd-5e-srd-markdown/blob/1b4b99dcb786cdd1a2fb26f8acec1551191f1ca4/classes.md#L3072). Each has `colspan=\"9\"` for the slot group, nine level labels, and a final empty `<td>` in every level row.",
-      "dispositionRef": "historical-comparison",
+      "dispositionRef": "layout-history",
       "sourceText": "[Bard table, `classes.md:433`](https://github.com/downfallx/dnd-5e-srd-markdown/blob/1b4b99dcb786cdd1a2fb26f8acec1551191f1ca4/classes.md#L433) and [Druid table, `classes.md:3072`](https://github.com/downfallx/dnd-5e-srd-markdown/blob/1b4b99dcb786cdd1a2fb26f8acec1551191f1ca4/classes.md#L3072). Each has `colspan=\"9\"` for the slot group, nine level labels, and a final empty `<td>` in every level row."
     },
     {
@@ -471,7 +471,7 @@
       "sourceSha256": "a6475394435fceaa8bf2fc3963dbe2048d349f9ac979bcb17458c9ad59b1bd9b",
       "classification": "mechanically-enforceable",
       "concept": "DX-007 column 3: The [Bard table on PDF p. 31](../../.references/SRD_CC_v5.2.1.pdf#page=31) and [Druid table on p. 41](../../.references/SRD_CC_v5.2.1.pdf#page=41) show nine slot columns after six other columns, with no trailing blank column. Both pages were rendered and visually inspected. A row-by-row native-text comparison found all 240 nonempty level-row cell strings in order across all twelve class progression tables; this does not prove every cell's visual alignment.",
-      "dispositionRef": "historical-comparison",
+      "dispositionRef": "layout-history",
       "sourceText": "The [Bard table on PDF p. 31](../../.references/SRD_CC_v5.2.1.pdf#page=31) and [Druid table on p. 41](../../.references/SRD_CC_v5.2.1.pdf#page=41) show nine slot columns after six other columns, with no trailing blank column. Both pages were rendered and visually inspected. A row-by-row native-text comparison found all 240 nonempty level-row cell strings in order across all twelve class progression tables; this does not prove every cell's visual alignment."
     },
     {
@@ -480,7 +480,7 @@
       "sourceSha256": "28fbf4bfb017eb3fc5e9d2d92068cdaafc575f3af46c07d024c79ba6e41bd185",
       "classification": "mechanically-enforceable",
       "concept": "DX-007 column 4: Present in pinned upstream and current corrected-Downfallx working corpus. The PDF-generated candidate has its own malformed spell-slot layout and is not a demonstrated correction.",
-      "dispositionRef": "historical-comparison",
+      "dispositionRef": "layout-history",
       "sourceText": "Present in pinned upstream and current corrected-Downfallx working corpus. The PDF-generated candidate has its own malformed spell-slot layout and is not a demonstrated correction."
     },
     {
@@ -612,7 +612,7 @@
   ],
   "dispositions": {
     "historical-comparison": {
-      "disposition": "Historical assertions retained in exact source spans and immutable archive; all other rows remain in the source pending reconciliation. Removing DX-001 does not authenticate its pinned-upstream claim or change the remaining obligations.",
+      "disposition": "DX-001/006/007 historical assertions are retained in exact source spans and immutable archive; remaining DX-002–005 rows stay pending in the current source. Historical upstream assertions are not newly authenticated.",
       "owners": [
         "scripts/srd521/verify.mjs",
         "packages/surface/src/surface/stat-block-scoped-fidelity.ts"
@@ -631,19 +631,22 @@
         "scripts/verification-workflow.test.mjs"
       ],
       "qualificationLimit": "One historical extra-text corruption fails through the actual CI shell body, restored corpus passes. Current local transcription only; no universal spell interpretation, upstream authenticity, table layout or runtime support claim."
+    },
+    "layout-history": {
+      "disposition": "Delete duplicate DX-006/007 prose after enforcing current source layout. Preserve all original upstream/PDF/candidate comparison statements in exact original spans and immutable archive.",
+      "owners": [
+        "scripts/srd521/table-layout.mjs",
+        "scripts/srd521/table-layout.test.mjs",
+        "scripts/srd521/verify.mjs",
+        ".github/workflows/quality.yml"
+      ],
+      "qualificationLimit": "Recognized three-group ability headers and all-th rectangular tables without rowspans only. Current corpus correction verified against seven pinned PDF pages; this does not authenticate old upstream/alternative-candidate snapshots, general HTML, all numeric RAW fidelity or runtime support."
+    },
+    "retired-layout-navigation": {
+      "disposition": "Delete headings and repeated table headings for retired DX-006/007 rows under the existing frozen C bundle selections. Exact original spans remain recorded; no individual-document efficacy or extra ablation cohort is inferred."
     }
   },
   "openParents": [
-    {
-      "id": "DX-006",
-      "requirement": "Five summoned/companion HTML ability headers align MOD and SAVE with their intended data columns.",
-      "status": "Historical report says unrepaired locally; current exact structure and parser consequences unqualified."
-    },
-    {
-      "id": "DX-007",
-      "requirement": "Bard and Druid progression body widths match the effective header columns.",
-      "status": "Historical report says unrepaired locally; current exact structure and downstream behavior unqualified."
-    },
     {
       "id": "DX-001-through-DX-005",
       "requirement": "Reconcile each exact local-correction claim and its existing finite acceptance owner, separately from pinned-upstream historical claims.",
@@ -728,6 +731,349 @@
       "scope": "Existing mandatory workspace-quality inventory/harness self-test, including the verification-workflow fixture and current Quality job acceptance contracts. No full milestone or hosted CI outcome claimed."
     }
   },
-  "afterBytes": 16678,
-  "afterSha256": "2b47507640937c20742e74a341e4f9ac6f21a1fbba1a898777a32404a51c6407"
+  "afterBytes": 9064,
+  "afterSha256": "e7a692b0452774605fc9a01831679b67c385beabb7f7dbd3a205585534c80326",
+  "resolvedLayoutParents": [
+    {
+      "id": "DX-006",
+      "requirement": "Five summoned/companion HTML ability headers align MOD and SAVE with their intended data columns.",
+      "status": "Current layout child enforced and duplicate row deleted; historical comparison archived, not reproduced."
+    },
+    {
+      "id": "DX-007",
+      "requirement": "Bard and Druid progression body widths match the effective header columns.",
+      "status": "Current layout child enforced and duplicate row deleted; historical comparison archived, not reproduced."
+    }
+  ],
+  "layoutFollowup": {
+    "supportedFailure": "Existing normalization and Surface HTML projection discard header positions/empty cells. New public verifier rejects original sources with5 ability-header and40 row-width issues.",
+    "sourceLayer": "Raw corpus verification owns inline spell/item and class table layout; standalone Surface parity explicitly excludes inline spell and magic-item stat blocks. No runtime or Unit facts are moved.",
+    "controls": [
+      {
+        "condition": "ability",
+        "exitCode": 1,
+        "issues": {
+          "ability-header": 5
+        },
+        "log": "/tmp/dnd-srd-table-ability-negative.log"
+      },
+      {
+        "condition": "progression",
+        "exitCode": 1,
+        "issues": {
+          "row-width": 40
+        },
+        "log": "/tmp/dnd-srd-table-progression-negative.log"
+      },
+      {
+        "condition": "restored",
+        "exitCode": 0,
+        "log": "/tmp/dnd-srd-table-layout-after.log"
+      }
+    ],
+    "originalSourceCommit": "1a1fb41eb9c687ff76c6321dbedd9c5bdf67e6c6",
+    "repairEvidence": [
+      {
+        "sourcePath": ".references/srd-5.2.1/spells.md",
+        "kind": "ability-header",
+        "oldSourceLine": 420,
+        "dataRowsUnchanged": true
+      },
+      {
+        "sourcePath": ".references/srd-5.2.1/spells.md",
+        "kind": "ability-header",
+        "oldSourceLine": 2328,
+        "dataRowsUnchanged": true
+      },
+      {
+        "sourcePath": ".references/srd-5.2.1/spells.md",
+        "kind": "ability-header",
+        "oldSourceLine": 2757,
+        "dataRowsUnchanged": true
+      },
+      {
+        "sourcePath": ".references/srd-5.2.1/spells.md",
+        "kind": "ability-header",
+        "oldSourceLine": 5283,
+        "dataRowsUnchanged": true
+      },
+      {
+        "sourcePath": ".references/srd-5.2.1/magic-items.md",
+        "kind": "ability-header",
+        "oldSourceLine": 2112,
+        "dataRowsUnchanged": true
+      },
+      {
+        "sourcePath": ".references/srd-5.2.1/classes.md",
+        "kind": "empty-trailing-cell",
+        "dataValuesUnchanged": true
+      },
+      {
+        "sourcePath": ".references/srd-5.2.1/classes.md",
+        "kind": "empty-trailing-cell",
+        "dataValuesUnchanged": true
+      },
+      {
+        "sourcePath": ".references/srd-5.2.1/classes.md",
+        "kind": "empty-trailing-cell",
+        "dataValuesUnchanged": true
+      },
+      {
+        "sourcePath": ".references/srd-5.2.1/classes.md",
+        "kind": "empty-trailing-cell",
+        "dataValuesUnchanged": true
+      },
+      {
+        "sourcePath": ".references/srd-5.2.1/classes.md",
+        "kind": "empty-trailing-cell",
+        "dataValuesUnchanged": true
+      },
+      {
+        "sourcePath": ".references/srd-5.2.1/classes.md",
+        "kind": "empty-trailing-cell",
+        "dataValuesUnchanged": true
+      },
+      {
+        "sourcePath": ".references/srd-5.2.1/classes.md",
+        "kind": "empty-trailing-cell",
+        "dataValuesUnchanged": true
+      },
+      {
+        "sourcePath": ".references/srd-5.2.1/classes.md",
+        "kind": "empty-trailing-cell",
+        "dataValuesUnchanged": true
+      },
+      {
+        "sourcePath": ".references/srd-5.2.1/classes.md",
+        "kind": "empty-trailing-cell",
+        "dataValuesUnchanged": true
+      },
+      {
+        "sourcePath": ".references/srd-5.2.1/classes.md",
+        "kind": "empty-trailing-cell",
+        "dataValuesUnchanged": true
+      },
+      {
+        "sourcePath": ".references/srd-5.2.1/classes.md",
+        "kind": "empty-trailing-cell",
+        "dataValuesUnchanged": true
+      },
+      {
+        "sourcePath": ".references/srd-5.2.1/classes.md",
+        "kind": "empty-trailing-cell",
+        "dataValuesUnchanged": true
+      },
+      {
+        "sourcePath": ".references/srd-5.2.1/classes.md",
+        "kind": "empty-trailing-cell",
+        "dataValuesUnchanged": true
+      },
+      {
+        "sourcePath": ".references/srd-5.2.1/classes.md",
+        "kind": "empty-trailing-cell",
+        "dataValuesUnchanged": true
+      },
+      {
+        "sourcePath": ".references/srd-5.2.1/classes.md",
+        "kind": "empty-trailing-cell",
+        "dataValuesUnchanged": true
+      },
+      {
+        "sourcePath": ".references/srd-5.2.1/classes.md",
+        "kind": "empty-trailing-cell",
+        "dataValuesUnchanged": true
+      },
+      {
+        "sourcePath": ".references/srd-5.2.1/classes.md",
+        "kind": "empty-trailing-cell",
+        "dataValuesUnchanged": true
+      },
+      {
+        "sourcePath": ".references/srd-5.2.1/classes.md",
+        "kind": "empty-trailing-cell",
+        "dataValuesUnchanged": true
+      },
+      {
+        "sourcePath": ".references/srd-5.2.1/classes.md",
+        "kind": "empty-trailing-cell",
+        "dataValuesUnchanged": true
+      },
+      {
+        "sourcePath": ".references/srd-5.2.1/classes.md",
+        "kind": "empty-trailing-cell",
+        "dataValuesUnchanged": true
+      },
+      {
+        "sourcePath": ".references/srd-5.2.1/classes.md",
+        "kind": "empty-trailing-cell",
+        "dataValuesUnchanged": true
+      },
+      {
+        "sourcePath": ".references/srd-5.2.1/classes.md",
+        "kind": "empty-trailing-cell",
+        "dataValuesUnchanged": true
+      },
+      {
+        "sourcePath": ".references/srd-5.2.1/classes.md",
+        "kind": "empty-trailing-cell",
+        "dataValuesUnchanged": true
+      },
+      {
+        "sourcePath": ".references/srd-5.2.1/classes.md",
+        "kind": "empty-trailing-cell",
+        "dataValuesUnchanged": true
+      },
+      {
+        "sourcePath": ".references/srd-5.2.1/classes.md",
+        "kind": "empty-trailing-cell",
+        "dataValuesUnchanged": true
+      },
+      {
+        "sourcePath": ".references/srd-5.2.1/classes.md",
+        "kind": "empty-trailing-cell",
+        "dataValuesUnchanged": true
+      },
+      {
+        "sourcePath": ".references/srd-5.2.1/classes.md",
+        "kind": "empty-trailing-cell",
+        "dataValuesUnchanged": true
+      },
+      {
+        "sourcePath": ".references/srd-5.2.1/classes.md",
+        "kind": "empty-trailing-cell",
+        "dataValuesUnchanged": true
+      },
+      {
+        "sourcePath": ".references/srd-5.2.1/classes.md",
+        "kind": "empty-trailing-cell",
+        "dataValuesUnchanged": true
+      },
+      {
+        "sourcePath": ".references/srd-5.2.1/classes.md",
+        "kind": "empty-trailing-cell",
+        "dataValuesUnchanged": true
+      },
+      {
+        "sourcePath": ".references/srd-5.2.1/classes.md",
+        "kind": "empty-trailing-cell",
+        "dataValuesUnchanged": true
+      },
+      {
+        "sourcePath": ".references/srd-5.2.1/classes.md",
+        "kind": "empty-trailing-cell",
+        "dataValuesUnchanged": true
+      },
+      {
+        "sourcePath": ".references/srd-5.2.1/classes.md",
+        "kind": "empty-trailing-cell",
+        "dataValuesUnchanged": true
+      },
+      {
+        "sourcePath": ".references/srd-5.2.1/classes.md",
+        "kind": "empty-trailing-cell",
+        "dataValuesUnchanged": true
+      },
+      {
+        "sourcePath": ".references/srd-5.2.1/classes.md",
+        "kind": "empty-trailing-cell",
+        "dataValuesUnchanged": true
+      },
+      {
+        "sourcePath": ".references/srd-5.2.1/classes.md",
+        "kind": "empty-trailing-cell",
+        "dataValuesUnchanged": true
+      },
+      {
+        "sourcePath": ".references/srd-5.2.1/classes.md",
+        "kind": "empty-trailing-cell",
+        "dataValuesUnchanged": true
+      },
+      {
+        "sourcePath": ".references/srd-5.2.1/classes.md",
+        "kind": "empty-trailing-cell",
+        "dataValuesUnchanged": true
+      },
+      {
+        "sourcePath": ".references/srd-5.2.1/classes.md",
+        "kind": "empty-trailing-cell",
+        "dataValuesUnchanged": true
+      },
+      {
+        "sourcePath": ".references/srd-5.2.1/classes.md",
+        "kind": "empty-trailing-cell",
+        "dataValuesUnchanged": true
+      }
+    ],
+    "pdfOracle": {
+      "sha256": "8974902d109d6e63672d7c490bde9ccf052410503d9cfa768237154fbc5e3d87",
+      "physicalPages": [31, 41, 109, 131, 136, 166, 222],
+      "inspection": "All seven pages rendered and visually inspected. Ability header wording is MOD / SAVE over modifier/save cells; progression headers show nine spell-slot columns after six class fields.",
+      "localRenders": "/tmp/dnd-srd-table-pdf-<physical-page>.png"
+    },
+    "scope": {
+      "abilityTables": 336,
+      "rectangularTables": 559,
+      "existingTextAssertions": 8,
+      "normalizedWords": 237134,
+      "fiveGramPdfCoverage": 0.942972
+    },
+    "dataPreservation": "Exactly five headers and40 trailing empty cells corrected. Nonempty table body values and normalized corpus text preserved. Original th cells retained after Astra92 caught accidental td substitution.",
+    "review": {
+      "astra": "Fresh advice-only Astra92 identified two th regressions; both restored. Added semantic-th/rowspan regression coverage; scope remains recognized ability and flat rectangular headers, not arbitrary HTML.",
+      "projection": "Owning unit-profile and SDK inventory writers regenerate source coordinates/hashes and trailing-empty detail projections. Exhaustive JSON comparison excludes only identified source metadata and empty trailing delimiters; unchanged IDs/support classifications are verified separately.",
+      "raw": "No game-rule interpretation or numeric value changes. PDF structure, not homebrew, determines offsets and logical widths."
+    },
+    "projectionComparison": {
+      "script": "compare-srd-layout-projections.py",
+      "report": "srd-layout-projection-comparison.json",
+      "negativeControl": "Changing an actual candidateUnitId makes the comparison exit1 at that field; exact original artifact restored.",
+      "negativeLog": "/tmp/dnd-srd-projection-identity-negative.json"
+    },
+    "gates": "Existing conditional srd:verify in Quality plus existing instruction-audit self-test, expanded only from passage.test.mjs to srd521/*.test.mjs. No new job/dependency/model/proof campaign.",
+    "qualificationLimit": "Not a complete corpus/PDF fidelity proof. DX-002–005 exact correction reconciliation remains OPEN; whole source pass remains false.",
+    "checkedSources": {
+      "scripts/srd521/table-layout.mjs": "27ed14ec0952817530a871cdfc65d62aed08a75329e2c982eb2c5b3e1218e992",
+      "scripts/srd521/table-layout.test.mjs": "31a7865738050d8ce0c31e46b250a170d6e34498a4a1139f6a476daf099c3821",
+      "scripts/srd521/verify.mjs": "1405ceea3556349865489fbefd64bedf8cbfe51419e9e136f735462e22bc9674",
+      "package.json": "38696e0665445de0242f3c050a712e8aa782bdbcf59bb934e44ae011563b4562",
+      ".references/srd-5.2.1/spells.md": "17b7e436a88ecc51d86ddf89c28e4669456d2f32b2e0894a11993897a6223312",
+      ".references/srd-5.2.1/classes.md": "efe1a4fa45665d4ba21ae4583090e3c03ac65eaa453aa6ca815750009f535ab9",
+      ".references/srd-5.2.1/magic-items.md": "432fad91c6565e92973bbf3b2567422fb8476145a9a4df216c3404dd2401c7c8"
+    },
+    "qualification": {
+      "audit": {
+        "command": "pnpm check:instruction-audit:self-test",
+        "passed": 90,
+        "log": "/tmp/dnd-srd-table-audit.log"
+      },
+      "links": {
+        "command": "pnpm check:markdown-links",
+        "trackedFiles": 105,
+        "log": "/tmp/dnd-srd-table-links.log"
+      },
+      "eslint": {
+        "command": "pnpm exec eslint scripts/srd521/table-layout.mjs scripts/srd521/table-layout.test.mjs scripts/srd521/verify.mjs",
+        "exitCode": 0,
+        "log": "/tmp/dnd-srd-table-eslint.log"
+      },
+      "unitProfileFreshness": {
+        "command": "node scripts/unit-profile-coverage-check.cjs",
+        "exitCode": 0,
+        "units": 498,
+        "profiles": 302,
+        "log": "/tmp/dnd-srd-table-unit-profile-check.log"
+      },
+      "sdkFreshness": {
+        "command": "pnpm sdk-raw-integration-inventory:check",
+        "exitCode": 0,
+        "log": "/tmp/dnd-srd-table-sdk-inventory-check.log"
+      },
+      "workspaceInventory": {
+        "command": "pnpm check:workspace-quality-inventory",
+        "exitCode": 0,
+        "log": "/tmp/dnd-srd-table-workspace-inventory.log"
+      },
+      "executionPolicy": "Owning writers/freshness and workspace commands ran under existing broad lock. No local full milestone, new model/proof campaign or hosted followup success claimed."
+    }
+  }
 }

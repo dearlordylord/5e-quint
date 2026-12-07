@@ -1976,6 +1976,54 @@
       "ordinaryGate": "Existing Quality job, conditionally on whole-PR relevant changes. Existing mandatory check:workspace-quality-inventory runs the workspace-quality-harness self-test, which owns verification-workflow.test.mjs; public check:verification-workflow is the focused entry.",
       "disposition": "Delete duplicate DX-001 row; retain exact original source/archive and broader pending index.",
       "parentResidual": "DX-002–007 exact corrections/HTML layout and pinned-upstream historical assertions remain OPEN. Hosted execution and cold tool-install cost remain unobserved."
+    },
+    {
+      "id": "srd-html-ability-header-positions",
+      "classification": "mechanically-enforceable",
+      "requirement": "Recognized raw SRD ability tables place MOD/SAVE at columns3/4,7/8,11/12 across12columns, without rowspans.",
+      "sources": [
+        {
+          "path": "docs/research/srd-5.2.1-downfallx-defect-index.md",
+          "clause": "Original DX-006/DX-007 table-layout and local-unrepaired claims."
+        }
+      ],
+      "scope": "Current336recognized ability tables, including five historical shifted headers; retains td/th semantics. Numeric values, all HTML forms and runtime execution remain separate.",
+      "mechanism": [
+        "scripts/srd521/table-layout.mjs",
+        "scripts/srd521/table-layout.test.mjs",
+        "scripts/srd521/verify.mjs",
+        ".github/workflows/quality.yml"
+      ],
+      "negativeControls": [
+        "srd-defect-index-open.json#layoutFollowup:actual pre-change source files fail separately with5 ability-header or40 row-width issues; corrected source passes; synthetic regressions retain identical visible text."
+      ],
+      "ordinaryGate": "Existing conditional srd:verify in existing Quality job; seven cheap fixture tests join existing check:instruction-audit:self-test via srd521/*.test.mjs.",
+      "disposition": "Delete duplicated DX-006/007 narrative rows and retain original historical evidence/archive.",
+      "parentResidual": "General HTML/rowspan handling, every numeric PDF fact, pinned-upstream authenticity and runtime support are not established. Remaining source correction/history claims stay OPEN."
+    },
+    {
+      "id": "srd-html-rectangular-row-width",
+      "classification": "mechanically-enforceable",
+      "requirement": "Raw SRD tables with all-th headers and no rowspans have consistent logical row widths, accounting for colspan.",
+      "sources": [
+        {
+          "path": "docs/research/srd-5.2.1-downfallx-defect-index.md",
+          "clause": "Original DX-006/DX-007 table-layout and local-unrepaired claims."
+        }
+      ],
+      "scope": "Current559rectangular tables; rejects40 historical trailing empty Bard/Druid cells. Tables with rowspans are outside this width rule.",
+      "mechanism": [
+        "scripts/srd521/table-layout.mjs",
+        "scripts/srd521/table-layout.test.mjs",
+        "scripts/srd521/verify.mjs",
+        ".github/workflows/quality.yml"
+      ],
+      "negativeControls": [
+        "srd-defect-index-open.json#layoutFollowup:actual pre-change source files fail separately with5 ability-header or40 row-width issues; corrected source passes; synthetic regressions retain identical visible text."
+      ],
+      "ordinaryGate": "Existing conditional srd:verify in existing Quality job; seven cheap fixture tests join existing check:instruction-audit:self-test via srd521/*.test.mjs.",
+      "disposition": "Delete duplicated DX-006/007 narrative rows and retain original historical evidence/archive.",
+      "parentResidual": "General HTML/rowspan handling, every numeric PDF fact, pinned-upstream authenticity and runtime support are not established. Remaining source correction/history claims stay OPEN."
     }
   ],
   "stillRequired": [

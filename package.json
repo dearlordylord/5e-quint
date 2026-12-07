@@ -121,7 +121,7 @@
     "srd:passage": "node scripts/srd521/passage.mjs",
     "wayfinder:frontier": "node scripts/wayfinder-frontier.mjs",
     "check:eslint-rules:self-test": "node --test scripts/eslint-rules/*.test.mjs",
-    "check:instruction-audit:self-test": "node --test scripts/instruction-audit/*.test.mjs scripts/srd521/passage.test.mjs operations/public-mcp/migrations/prepare.test.mjs scripts/plugin-local-tunnel.test.mjs",
+    "check:instruction-audit:self-test": "node --test scripts/instruction-audit/*.test.mjs scripts/srd521/*.test.mjs operations/public-mcp/migrations/prepare.test.mjs scripts/plugin-local-tunnel.test.mjs",
     "preinstall": "node scripts/package-manager-policy.mjs",
     "review:report": "node scripts/review-report.mjs"
   },

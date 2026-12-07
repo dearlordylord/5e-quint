@@ -38,8 +38,8 @@
           "levelBand": "spell-level-1",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 6508,
-            "lineStart": 6508,
+            "lineEnd": 6468,
+            "lineStart": 6468,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -54,8 +54,8 @@
           "levelBand": "spell-level-1",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 10391,
-            "lineStart": 10391,
+            "lineEnd": 10351,
+            "lineStart": 10351,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -91,8 +91,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 1147,
-            "lineStart": 1147,
+            "lineEnd": 1127,
+            "lineStart": 1127,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -107,8 +107,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 3833,
-            "lineStart": 3833,
+            "lineEnd": 3793,
+            "lineStart": 3793,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -123,8 +123,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 6592,
-            "lineStart": 6592,
+            "lineEnd": 6552,
+            "lineStart": 6552,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -165,8 +165,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 10565,
-            "lineStart": 10565,
+            "lineEnd": 10525,
+            "lineStart": 10525,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -202,8 +202,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 10570,
-            "lineStart": 10570,
+            "lineEnd": 10530,
+            "lineStart": 10530,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -239,8 +239,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 2425,
-            "lineStart": 2425,
+            "lineEnd": 2405,
+            "lineStart": 2405,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -255,8 +255,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 3838,
-            "lineStart": 3838,
+            "lineEnd": 3798,
+            "lineStart": 3798,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -271,8 +271,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 10575,
-            "lineStart": 10575,
+            "lineEnd": 10535,
+            "lineStart": 10535,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -308,8 +308,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 1157,
-            "lineStart": 1157,
+            "lineEnd": 1137,
+            "lineStart": 1137,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "profile-subset-supported"
@@ -324,8 +324,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 2435,
-            "lineStart": 2435,
+            "lineEnd": 2415,
+            "lineStart": 2415,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "profile-subset-supported"
@@ -361,8 +361,8 @@
           "levelBand": "spell-level-1",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 1023,
-            "lineStart": 1023,
+            "lineEnd": 1003,
+            "lineStart": 1003,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "profile-subset-supported"
@@ -377,8 +377,8 @@
           "levelBand": "spell-level-1",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 3729,
-            "lineStart": 3729,
+            "lineEnd": 3689,
+            "lineStart": 3689,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "profile-subset-supported"
@@ -393,8 +393,8 @@
           "levelBand": "spell-level-1",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 7907,
-            "lineStart": 7907,
+            "lineEnd": 7867,
+            "lineStart": 7867,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "profile-subset-supported"
@@ -409,8 +409,8 @@
           "levelBand": "spell-level-1",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 9304,
-            "lineStart": 9304,
+            "lineEnd": 9264,
+            "lineStart": 9264,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "profile-subset-supported"
@@ -425,8 +425,8 @@
           "levelBand": "spell-level-1",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 10401,
-            "lineStart": 10401,
+            "lineEnd": 10361,
+            "lineStart": 10361,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "profile-subset-supported"
@@ -467,8 +467,8 @@
           "levelBand": "spell-level-1",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 1038,
-            "lineStart": 1038,
+            "lineEnd": 1018,
+            "lineStart": 1018,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -483,8 +483,8 @@
           "levelBand": "spell-level-1",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 7922,
-            "lineStart": 7922,
+            "lineEnd": 7882,
+            "lineStart": 7882,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -499,8 +499,8 @@
           "levelBand": "spell-level-1",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 9309,
-            "lineStart": 9309,
+            "lineEnd": 9269,
+            "lineStart": 9269,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -515,8 +515,8 @@
           "levelBand": "spell-level-1",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 10416,
-            "lineStart": 10416,
+            "lineEnd": 10376,
+            "lineStart": 10376,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -553,8 +553,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 2440,
-            "lineStart": 2440,
+            "lineEnd": 2420,
+            "lineStart": 2420,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "profile-subset-supported"
@@ -569,8 +569,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 3848,
-            "lineStart": 3848,
+            "lineEnd": 3808,
+            "lineStart": 3808,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "profile-subset-supported"
@@ -585,8 +585,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 10590,
-            "lineStart": 10590,
+            "lineEnd": 10550,
+            "lineStart": 10550,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "profile-subset-supported"
@@ -622,8 +622,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 8036,
-            "lineStart": 8036,
+            "lineEnd": 7996,
+            "lineStart": 7996,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "profile-subset-supported"
@@ -638,8 +638,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 9373,
-            "lineStart": 9373,
+            "lineEnd": 9333,
+            "lineStart": 9333,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "profile-subset-supported"
@@ -654,8 +654,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 10595,
-            "lineStart": 10595,
+            "lineEnd": 10555,
+            "lineStart": 10555,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "profile-subset-supported"
@@ -691,8 +691,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 3853,
-            "lineStart": 3853,
+            "lineEnd": 3813,
+            "lineStart": 3813,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -707,8 +707,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 6602,
-            "lineStart": 6602,
+            "lineEnd": 6562,
+            "lineStart": 6562,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -723,8 +723,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 8041,
-            "lineStart": 8041,
+            "lineEnd": 8001,
+            "lineStart": 8001,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -739,8 +739,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 10600,
-            "lineStart": 10600,
+            "lineEnd": 10560,
+            "lineStart": 10560,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -776,8 +776,8 @@
           "levelBand": "spell-level-1",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 2356,
-            "lineStart": 2356,
+            "lineEnd": 2336,
+            "lineStart": 2336,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -792,8 +792,8 @@
           "levelBand": "spell-level-1",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 5758,
-            "lineStart": 5758,
+            "lineEnd": 5718,
+            "lineStart": 5718,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -829,8 +829,8 @@
           "levelBand": "spell-level-1",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 1048,
-            "lineStart": 1048,
+            "lineEnd": 1028,
+            "lineStart": 1028,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -845,8 +845,8 @@
           "levelBand": "spell-level-1",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 2361,
-            "lineStart": 2361,
+            "lineEnd": 2341,
+            "lineStart": 2341,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -861,8 +861,8 @@
           "levelBand": "spell-level-1",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 3744,
-            "lineStart": 3744,
+            "lineEnd": 3704,
+            "lineStart": 3704,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -877,8 +877,8 @@
           "levelBand": "spell-level-1",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 5763,
-            "lineStart": 5763,
+            "lineEnd": 5723,
+            "lineStart": 5723,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -893,8 +893,8 @@
           "levelBand": "spell-level-1",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 6523,
-            "lineStart": 6523,
+            "lineEnd": 6483,
+            "lineStart": 6483,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -909,8 +909,8 @@
           "levelBand": "spell-level-1",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 7927,
-            "lineStart": 7927,
+            "lineEnd": 7887,
+            "lineStart": 7887,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -925,8 +925,8 @@
           "levelBand": "spell-level-1",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 9314,
-            "lineStart": 9314,
+            "lineEnd": 9274,
+            "lineStart": 9274,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -941,8 +941,8 @@
           "levelBand": "spell-level-1",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 10421,
-            "lineStart": 10421,
+            "lineEnd": 10381,
+            "lineStart": 10381,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -978,8 +978,8 @@
           "levelBand": "spell-level-1",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 2366,
-            "lineStart": 2366,
+            "lineEnd": 2346,
+            "lineStart": 2346,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -994,8 +994,8 @@
           "levelBand": "spell-level-1",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 3749,
-            "lineStart": 3749,
+            "lineEnd": 3709,
+            "lineStart": 3709,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -1010,8 +1010,8 @@
           "levelBand": "spell-level-1",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 5768,
-            "lineStart": 5768,
+            "lineEnd": 5728,
+            "lineStart": 5728,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -1026,8 +1026,8 @@
           "levelBand": "spell-level-1",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 6528,
-            "lineStart": 6528,
+            "lineEnd": 6488,
+            "lineStart": 6488,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -1063,8 +1063,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 1162,
-            "lineStart": 1162,
+            "lineEnd": 1142,
+            "lineStart": 1142,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -1079,8 +1079,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 8046,
-            "lineStart": 8046,
+            "lineEnd": 8006,
+            "lineStart": 8006,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -1095,8 +1095,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 10605,
-            "lineStart": 10605,
+            "lineEnd": 10565,
+            "lineStart": 10565,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -1132,8 +1132,8 @@
           "levelBand": "spell-level-1",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 1053,
-            "lineStart": 1053,
+            "lineEnd": 1033,
+            "lineStart": 1033,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -1148,8 +1148,8 @@
           "levelBand": "spell-level-1",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 7932,
-            "lineStart": 7932,
+            "lineEnd": 7892,
+            "lineStart": 7892,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -1164,8 +1164,8 @@
           "levelBand": "spell-level-1",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 10426,
-            "lineStart": 10426,
+            "lineEnd": 10386,
+            "lineStart": 10386,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -1201,8 +1201,8 @@
           "levelBand": "level-1",
           "rowKind": "class-feature-grant",
           "source": {
-            "lineEnd": 3520,
-            "lineStart": 3515,
+            "lineEnd": 3480,
+            "lineStart": 3475,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -1238,8 +1238,8 @@
           "levelBand": "level-2",
           "rowKind": "class-feature-grant",
           "source": {
-            "lineEnd": 3591,
-            "lineStart": 3586,
+            "lineEnd": 3551,
+            "lineStart": 3546,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "profile-subset-supported"
@@ -1276,8 +1276,8 @@
           "levelBand": "level-2",
           "rowKind": "class-feature-grant",
           "source": {
-            "lineEnd": 3585,
-            "lineStart": 3529,
+            "lineEnd": 3545,
+            "lineStart": 3489,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "profile-subset-supported"
@@ -1313,8 +1313,8 @@
           "levelBand": "spell-level-0",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 3655,
-            "lineStart": 3655,
+            "lineEnd": 3615,
+            "lineStart": 3615,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -1350,8 +1350,8 @@
           "levelBand": "spell-level-0",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 3660,
-            "lineStart": 3660,
+            "lineEnd": 3620,
+            "lineStart": 3620,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -1366,8 +1366,8 @@
           "levelBand": "spell-level-0",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 7823,
-            "lineStart": 7823,
+            "lineEnd": 7783,
+            "lineStart": 7783,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -1382,8 +1382,8 @@
           "levelBand": "spell-level-0",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 10317,
-            "lineStart": 10317,
+            "lineEnd": 10277,
+            "lineStart": 10277,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -1419,8 +1419,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 1172,
-            "lineStart": 1172,
+            "lineEnd": 1152,
+            "lineStart": 1152,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "profile-subset-supported"
@@ -1435,8 +1435,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 3863,
-            "lineStart": 3863,
+            "lineEnd": 3823,
+            "lineStart": 3823,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "profile-subset-supported"
@@ -1451,8 +1451,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 8061,
-            "lineStart": 8061,
+            "lineEnd": 8021,
+            "lineStart": 8021,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "profile-subset-supported"
@@ -1467,8 +1467,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 10620,
-            "lineStart": 10620,
+            "lineEnd": 10580,
+            "lineStart": 10580,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "profile-subset-supported"
@@ -1504,8 +1504,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 1177,
-            "lineStart": 1177,
+            "lineEnd": 1157,
+            "lineStart": 1157,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "profile-subset-supported"
@@ -1520,8 +1520,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 9378,
-            "lineStart": 9378,
+            "lineEnd": 9338,
+            "lineStart": 9338,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "profile-subset-supported"
@@ -1562,8 +1562,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 5827,
-            "lineStart": 5827,
+            "lineEnd": 5787,
+            "lineStart": 5787,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -1599,8 +1599,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 2450,
-            "lineStart": 2450,
+            "lineEnd": 2430,
+            "lineStart": 2430,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -1615,8 +1615,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 3868,
-            "lineStart": 3868,
+            "lineEnd": 3828,
+            "lineStart": 3828,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -1631,8 +1631,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 6612,
-            "lineStart": 6612,
+            "lineEnd": 6572,
+            "lineStart": 6572,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -1673,8 +1673,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 2455,
-            "lineStart": 2455,
+            "lineEnd": 2435,
+            "lineStart": 2435,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -1689,8 +1689,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 5832,
-            "lineStart": 5832,
+            "lineEnd": 5792,
+            "lineStart": 5792,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -1705,8 +1705,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 10630,
-            "lineStart": 10630,
+            "lineEnd": 10590,
+            "lineStart": 10590,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -1742,8 +1742,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 3883,
-            "lineStart": 3883,
+            "lineEnd": 3843,
+            "lineStart": 3843,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "profile-subset-supported"
@@ -1758,8 +1758,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 6617,
-            "lineStart": 6617,
+            "lineEnd": 6577,
+            "lineStart": 6577,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "profile-subset-supported"
@@ -1774,8 +1774,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 8076,
-            "lineStart": 8076,
+            "lineEnd": 8036,
+            "lineStart": 8036,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "profile-subset-supported"
@@ -1790,8 +1790,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 10635,
-            "lineStart": 10635,
+            "lineEnd": 10595,
+            "lineStart": 10595,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "profile-subset-supported"
@@ -1827,8 +1827,8 @@
           "levelBand": "spell-level-1",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 1088,
-            "lineStart": 1088,
+            "lineEnd": 1068,
+            "lineStart": 1068,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -1843,8 +1843,8 @@
           "levelBand": "spell-level-1",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 10476,
-            "lineStart": 10476,
+            "lineEnd": 10436,
+            "lineStart": 10436,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -1880,8 +1880,8 @@
           "levelBand": "spell-level-1",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 1093,
-            "lineStart": 1093,
+            "lineEnd": 1073,
+            "lineStart": 1073,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -1896,8 +1896,8 @@
           "levelBand": "spell-level-1",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 9339,
-            "lineStart": 9339,
+            "lineEnd": 9299,
+            "lineStart": 9299,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -1912,8 +1912,8 @@
           "levelBand": "spell-level-1",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 10481,
-            "lineStart": 10481,
+            "lineEnd": 10441,
+            "lineStart": 10441,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -1949,8 +1949,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 1197,
-            "lineStart": 1197,
+            "lineEnd": 1177,
+            "lineStart": 1177,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -1965,8 +1965,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 8091,
-            "lineStart": 8091,
+            "lineEnd": 8051,
+            "lineStart": 8051,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -1981,8 +1981,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 10650,
-            "lineStart": 10650,
+            "lineEnd": 10610,
+            "lineStart": 10610,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -2018,8 +2018,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 8096,
-            "lineStart": 8096,
+            "lineEnd": 8056,
+            "lineStart": 8056,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "profile-subset-supported"
@@ -2034,8 +2034,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 10655,
-            "lineStart": 10655,
+            "lineEnd": 10615,
+            "lineStart": 10615,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "profile-subset-supported"
@@ -2071,8 +2071,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 1207,
-            "lineStart": 1207,
+            "lineEnd": 1187,
+            "lineStart": 1187,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -2087,8 +2087,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 3903,
-            "lineStart": 3903,
+            "lineEnd": 3863,
+            "lineStart": 3863,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -2103,8 +2103,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 6627,
-            "lineStart": 6627,
+            "lineEnd": 6587,
+            "lineStart": 6587,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -2140,8 +2140,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 1212,
-            "lineStart": 1212,
+            "lineEnd": 1192,
+            "lineStart": 1192,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -2156,8 +2156,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 2470,
-            "lineStart": 2470,
+            "lineEnd": 2450,
+            "lineStart": 2450,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -2172,8 +2172,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 3908,
-            "lineStart": 3908,
+            "lineEnd": 3868,
+            "lineStart": 3868,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -2188,8 +2188,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 5842,
-            "lineStart": 5842,
+            "lineEnd": 5802,
+            "lineStart": 5802,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -2204,8 +2204,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 6632,
-            "lineStart": 6632,
+            "lineEnd": 6592,
+            "lineStart": 6592,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -2220,8 +2220,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 10660,
-            "lineStart": 10660,
+            "lineEnd": 10620,
+            "lineStart": 10620,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -2257,8 +2257,8 @@
           "levelBand": "spell-level-0",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 959,
-            "lineStart": 959,
+            "lineEnd": 939,
+            "lineStart": 939,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -2273,8 +2273,8 @@
           "levelBand": "spell-level-0",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 7838,
-            "lineStart": 7838,
+            "lineEnd": 7798,
+            "lineStart": 7798,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -2289,8 +2289,8 @@
           "levelBand": "spell-level-0",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 9260,
-            "lineStart": 9260,
+            "lineEnd": 9220,
+            "lineStart": 9220,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -2305,8 +2305,8 @@
           "levelBand": "spell-level-0",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 10332,
-            "lineStart": 10332,
+            "lineEnd": 10292,
+            "lineStart": 10292,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -2342,8 +2342,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 1217,
-            "lineStart": 1217,
+            "lineEnd": 1197,
+            "lineStart": 1197,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -2358,8 +2358,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 10665,
-            "lineStart": 10665,
+            "lineEnd": 10625,
+            "lineStart": 10625,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -2395,8 +2395,8 @@
           "levelBand": "spell-level-0",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 964,
-            "lineStart": 964,
+            "lineEnd": 944,
+            "lineStart": 944,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -2411,8 +2411,8 @@
           "levelBand": "spell-level-0",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 2292,
-            "lineStart": 2292,
+            "lineEnd": 2272,
+            "lineStart": 2272,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -2427,8 +2427,8 @@
           "levelBand": "spell-level-0",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 3670,
-            "lineStart": 3670,
+            "lineEnd": 3630,
+            "lineStart": 3630,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -2443,8 +2443,8 @@
           "levelBand": "spell-level-0",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 7843,
-            "lineStart": 7843,
+            "lineEnd": 7803,
+            "lineStart": 7803,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -2459,8 +2459,8 @@
           "levelBand": "spell-level-0",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 10337,
-            "lineStart": 10337,
+            "lineEnd": 10297,
+            "lineStart": 10297,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -2496,8 +2496,8 @@
           "levelBand": "spell-level-0",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 969,
-            "lineStart": 969,
+            "lineEnd": 949,
+            "lineStart": 949,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -2512,8 +2512,8 @@
           "levelBand": "spell-level-0",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 3675,
-            "lineStart": 3675,
+            "lineEnd": 3635,
+            "lineStart": 3635,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -2528,8 +2528,8 @@
           "levelBand": "spell-level-0",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 7848,
-            "lineStart": 7848,
+            "lineEnd": 7808,
+            "lineStart": 7808,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -2544,8 +2544,8 @@
           "levelBand": "spell-level-0",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 10342,
-            "lineStart": 10342,
+            "lineEnd": 10302,
+            "lineStart": 10302,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -2581,8 +2581,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 9393,
-            "lineStart": 9393,
+            "lineEnd": 9353,
+            "lineStart": 9353,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "profile-subset-supported"
@@ -2597,8 +2597,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 10675,
-            "lineStart": 10675,
+            "lineEnd": 10635,
+            "lineStart": 10635,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "profile-subset-supported"
@@ -2634,8 +2634,8 @@
           "levelBand": "spell-level-0",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 974,
-            "lineStart": 974,
+            "lineEnd": 954,
+            "lineStart": 954,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -2650,8 +2650,8 @@
           "levelBand": "spell-level-0",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 7853,
-            "lineStart": 7853,
+            "lineEnd": 7813,
+            "lineStart": 7813,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -2666,8 +2666,8 @@
           "levelBand": "spell-level-0",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 9265,
-            "lineStart": 9265,
+            "lineEnd": 9225,
+            "lineStart": 9225,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -2682,8 +2682,8 @@
           "levelBand": "spell-level-0",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 10347,
-            "lineStart": 10347,
+            "lineEnd": 10307,
+            "lineStart": 10307,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -2719,8 +2719,8 @@
           "levelBand": "level-2",
           "rowKind": "class-feature-grant",
           "source": {
-            "lineEnd": 5165,
-            "lineStart": 5149,
+            "lineEnd": 5125,
+            "lineStart": 5109,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "profile-subset-supported"
@@ -2756,8 +2756,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 3913,
-            "lineStart": 3913,
+            "lineEnd": 3873,
+            "lineStart": 3873,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "profile-subset-supported"
@@ -2793,8 +2793,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 3918,
-            "lineStart": 3918,
+            "lineEnd": 3878,
+            "lineStart": 3878,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "profile-subset-supported"
@@ -2809,8 +2809,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 6642,
-            "lineStart": 6642,
+            "lineEnd": 6602,
+            "lineStart": 6602,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "profile-subset-supported"
@@ -2846,8 +2846,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 4033,
-            "lineStart": 4033,
+            "lineEnd": 4032,
+            "lineStart": 4032,
             "path": ".references/srd-5.2.1/spells.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -2862,8 +2862,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 4033,
-            "lineStart": 4033,
+            "lineEnd": 4032,
+            "lineStart": 4032,
             "path": ".references/srd-5.2.1/spells.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -2878,8 +2878,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 4033,
-            "lineStart": 4033,
+            "lineEnd": 4032,
+            "lineStart": 4032,
             "path": ".references/srd-5.2.1/spells.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -2915,8 +2915,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 2475,
-            "lineStart": 2475,
+            "lineEnd": 2455,
+            "lineStart": 2455,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "profile-subset-supported"
@@ -2931,8 +2931,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 5852,
-            "lineStart": 5852,
+            "lineEnd": 5812,
+            "lineStart": 5812,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "profile-subset-supported"
@@ -2968,8 +2968,8 @@
           "levelBand": "spell-level-0",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 979,
-            "lineStart": 979,
+            "lineEnd": 959,
+            "lineStart": 959,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -2984,8 +2984,8 @@
           "levelBand": "spell-level-0",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 7863,
-            "lineStart": 7863,
+            "lineEnd": 7823,
+            "lineStart": 7823,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -3000,8 +3000,8 @@
           "levelBand": "spell-level-0",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 9275,
-            "lineStart": 9275,
+            "lineEnd": 9235,
+            "lineStart": 9235,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -3016,8 +3016,8 @@
           "levelBand": "spell-level-0",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 10357,
-            "lineStart": 10357,
+            "lineEnd": 10317,
+            "lineStart": 10317,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -3053,8 +3053,8 @@
           "levelBand": "level-1",
           "rowKind": "class-feature-grant",
           "source": {
-            "lineEnd": 6419,
-            "lineStart": 6414,
+            "lineEnd": 6379,
+            "lineStart": 6374,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "profile-subset-supported"
@@ -3091,8 +3091,8 @@
           "levelBand": "level-3",
           "rowKind": "subclass-feature-grant",
           "source": {
-            "lineEnd": 7142,
-            "lineStart": 7135,
+            "lineEnd": 7102,
+            "lineStart": 7095,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "profile-subset-supported"
@@ -3128,8 +3128,8 @@
           "levelBand": "level-1",
           "rowKind": "class-feature-grant",
           "source": {
-            "lineEnd": 7048,
-            "lineStart": 7045,
+            "lineEnd": 7008,
+            "lineStart": 7005,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -3165,8 +3165,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 10695,
-            "lineStart": 10695,
+            "lineEnd": 10655,
+            "lineStart": 10655,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -3202,8 +3202,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 1237,
-            "lineStart": 1237,
+            "lineEnd": 1217,
+            "lineStart": 1217,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -3218,8 +3218,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 2485,
-            "lineStart": 2485,
+            "lineEnd": 2465,
+            "lineStart": 2465,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -3234,8 +3234,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 6652,
-            "lineStart": 6652,
+            "lineEnd": 6612,
+            "lineStart": 6612,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -3276,8 +3276,8 @@
           "levelBand": "spell-level-1",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 1103,
-            "lineStart": 1103,
+            "lineEnd": 1083,
+            "lineStart": 1083,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -3292,8 +3292,8 @@
           "levelBand": "spell-level-1",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 7992,
-            "lineStart": 7992,
+            "lineEnd": 7952,
+            "lineStart": 7952,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -3308,8 +3308,8 @@
           "levelBand": "spell-level-1",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 10521,
-            "lineStart": 10521,
+            "lineEnd": 10481,
+            "lineStart": 10481,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -3345,8 +3345,8 @@
           "levelBand": "level-2",
           "rowKind": "class-feature-grant",
           "source": {
-            "lineEnd": 7687,
-            "lineStart": 7635,
+            "lineEnd": 7647,
+            "lineStart": 7595,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "profile-subset-supported"
@@ -3382,8 +3382,8 @@
           "levelBand": "level-2",
           "rowKind": "class-feature-grant",
           "source": {
-            "lineEnd": 7695,
-            "lineStart": 7688,
+            "lineEnd": 7655,
+            "lineStart": 7648,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "profile-subset-supported"
@@ -3419,8 +3419,8 @@
           "levelBand": "spell-level-1",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 1113,
-            "lineStart": 1113,
+            "lineEnd": 1093,
+            "lineStart": 1093,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -3435,8 +3435,8 @@
           "levelBand": "spell-level-1",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 3804,
-            "lineStart": 3804,
+            "lineEnd": 3764,
+            "lineStart": 3764,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -3451,8 +3451,8 @@
           "levelBand": "spell-level-1",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 6568,
-            "lineStart": 6568,
+            "lineEnd": 6528,
+            "lineStart": 6528,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -3467,8 +3467,8 @@
           "levelBand": "spell-level-1",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 9349,
-            "lineStart": 9349,
+            "lineEnd": 9309,
+            "lineStart": 9309,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -3504,8 +3504,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 3928,
-            "lineStart": 3928,
+            "lineEnd": 3888,
+            "lineStart": 3888,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "profile-subset-supported"
@@ -3520,8 +3520,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 6657,
-            "lineStart": 6657,
+            "lineEnd": 6617,
+            "lineStart": 6617,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "profile-subset-supported"
@@ -3557,8 +3557,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 1242,
-            "lineStart": 1242,
+            "lineEnd": 1222,
+            "lineStart": 1222,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -3573,8 +3573,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 8136,
-            "lineStart": 8136,
+            "lineEnd": 8096,
+            "lineStart": 8096,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -3589,8 +3589,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 9418,
-            "lineStart": 9418,
+            "lineEnd": 9378,
+            "lineStart": 9378,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -3605,8 +3605,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 10720,
-            "lineStart": 10720,
+            "lineEnd": 10680,
+            "lineStart": 10680,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -3642,8 +3642,8 @@
           "levelBand": "spell-level-0",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 2312,
-            "lineStart": 2312,
+            "lineEnd": 2292,
+            "lineStart": 2292,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "profile-subset-supported"
@@ -3679,8 +3679,8 @@
           "levelBand": "level-3",
           "rowKind": "subclass-feature-grant",
           "source": {
-            "lineEnd": 11527,
-            "lineStart": 11522,
+            "lineEnd": 11487,
+            "lineStart": 11482,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "profile-subset-supported"
@@ -3716,8 +3716,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 1247,
-            "lineStart": 1247,
+            "lineEnd": 1227,
+            "lineStart": 1227,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -3732,8 +3732,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 2500,
-            "lineStart": 2500,
+            "lineEnd": 2480,
+            "lineStart": 2480,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -3748,8 +3748,8 @@
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
           "source": {
-            "lineEnd": 5872,
-            "lineStart": 5872,
+            "lineEnd": 5832,
+            "lineStart": 5832,
             "path": ".references/srd-5.2.1/classes.md"
           },
           "unitProfileDisposition": "unsupported-profile"
@@ -4069,8 +4069,8 @@
             "levelBand": "spell-level-1",
             "rowKind": "spell-unit-pressure",
             "source": {
-              "lineEnd": 10446,
-              "lineStart": 10446,
+              "lineEnd": 10406,
+              "lineStart": 10406,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "profile-subset-supported"
@@ -4122,8 +4122,8 @@
             "levelBand": "spell-level-1",
             "rowKind": "spell-unit-pressure",
             "source": {
-              "lineEnd": 2346,
-              "lineStart": 2346,
+              "lineEnd": 2326,
+              "lineStart": 2326,
               "path": ".references/srd-5.2.1/classes.md"
             }
           },
@@ -4137,8 +4137,8 @@
             "levelBand": "spell-level-1",
             "rowKind": "spell-unit-pressure",
             "source": {
-              "lineEnd": 3734,
-              "lineStart": 3734,
+              "lineEnd": 3694,
+              "lineStart": 3694,
               "path": ".references/srd-5.2.1/classes.md"
             }
           }
@@ -4174,8 +4174,8 @@
             "levelBand": "spell-level-1",
             "rowKind": "spell-unit-pressure",
             "source": {
-              "lineEnd": 10451,
-              "lineStart": 10451,
+              "lineEnd": 10411,
+              "lineStart": 10411,
               "path": ".references/srd-5.2.1/classes.md"
             }
           }
@@ -4224,8 +4224,8 @@
             "levelBand": "spell-level-1",
             "rowKind": "spell-unit-pressure",
             "source": {
-              "lineEnd": 3769,
-              "lineStart": 3769,
+              "lineEnd": 3729,
+              "lineStart": 3729,
               "path": ".references/srd-5.2.1/classes.md"
             }
           },
@@ -4239,8 +4239,8 @@
             "levelBand": "spell-level-1",
             "rowKind": "spell-unit-pressure",
             "source": {
-              "lineEnd": 6548,
-              "lineStart": 6548,
+              "lineEnd": 6508,
+              "lineStart": 6508,
               "path": ".references/srd-5.2.1/classes.md"
             }
           }
@@ -4302,8 +4302,8 @@
             "levelBand": "spell-level-1",
             "rowKind": "spell-unit-pressure",
             "source": {
-              "lineEnd": 2391,
-              "lineStart": 2391,
+              "lineEnd": 2371,
+              "lineStart": 2371,
               "path": ".references/srd-5.2.1/classes.md"
             }
           },
@@ -4317,8 +4317,8 @@
             "levelBand": "spell-level-1",
             "rowKind": "spell-unit-pressure",
             "source": {
-              "lineEnd": 3799,
-              "lineStart": 3799,
+              "lineEnd": 3759,
+              "lineStart": 3759,
               "path": ".references/srd-5.2.1/classes.md"
             }
           },
@@ -4332,8 +4332,8 @@
             "levelBand": "spell-level-1",
             "rowKind": "spell-unit-pressure",
             "source": {
-              "lineEnd": 5793,
-              "lineStart": 5793,
+              "lineEnd": 5753,
+              "lineStart": 5753,
               "path": ".references/srd-5.2.1/classes.md"
             }
           }
@@ -4395,8 +4395,8 @@
             "levelBand": "spell-level-1",
             "rowKind": "spell-unit-pressure",
             "source": {
-              "lineEnd": 1123,
-              "lineStart": 1123,
+              "lineEnd": 1103,
+              "lineStart": 1103,
               "path": ".references/srd-5.2.1/classes.md"
             }
           },
@@ -4410,8 +4410,8 @@
             "levelBand": "spell-level-1",
             "rowKind": "spell-unit-pressure",
             "source": {
-              "lineEnd": 9354,
-              "lineStart": 9354,
+              "lineEnd": 9314,
+              "lineStart": 9314,
               "path": ".references/srd-5.2.1/classes.md"
             }
           },
@@ -4425,8 +4425,8 @@
             "levelBand": "spell-level-1",
             "rowKind": "spell-unit-pressure",
             "source": {
-              "lineEnd": 10536,
-              "lineStart": 10536,
+              "lineEnd": 10496,
+              "lineStart": 10496,
               "path": ".references/srd-5.2.1/classes.md"
             }
           }
@@ -4842,8 +4842,8 @@
             "levelBand": "level-1",
             "rowKind": "spell-access",
             "source": {
-              "lineEnd": 887,
-              "lineStart": 864,
+              "lineEnd": 867,
+              "lineStart": 844,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -4858,8 +4858,8 @@
             "levelBand": "level-2",
             "rowKind": "class-table-summary",
             "source": {
-              "lineEnd": 488,
-              "lineStart": 488,
+              "lineEnd": 487,
+              "lineStart": 487,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -4874,8 +4874,8 @@
             "levelBand": "level-3",
             "rowKind": "class-table-summary",
             "source": {
-              "lineEnd": 507,
-              "lineStart": 507,
+              "lineEnd": 505,
+              "lineStart": 505,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -4890,8 +4890,8 @@
             "levelBand": "level-3",
             "rowKind": "subclass-selection",
             "source": {
-              "lineEnd": 903,
-              "lineStart": 900,
+              "lineEnd": 883,
+              "lineStart": 880,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -4914,8 +4914,8 @@
             "levelBand": "level-1",
             "rowKind": "class-container",
             "source": {
-              "lineEnd": 1795,
-              "lineStart": 1749,
+              "lineEnd": 1775,
+              "lineStart": 1729,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -4930,8 +4930,8 @@
             "levelBand": "level-1",
             "rowKind": "class-table-summary",
             "source": {
-              "lineEnd": 1838,
-              "lineStart": 1838,
+              "lineEnd": 1818,
+              "lineStart": 1818,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -4946,8 +4946,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 1773,
-              "lineStart": 1773,
+              "lineEnd": 1753,
+              "lineStart": 1753,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -4962,8 +4962,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 1757,
-              "lineStart": 1757,
+              "lineEnd": 1737,
+              "lineStart": 1737,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -4978,8 +4978,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 1753,
-              "lineStart": 1753,
+              "lineEnd": 1733,
+              "lineStart": 1733,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -4994,8 +4994,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 1761,
-              "lineStart": 1761,
+              "lineEnd": 1741,
+              "lineStart": 1741,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5010,8 +5010,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 1765,
-              "lineStart": 1765,
+              "lineEnd": 1745,
+              "lineStart": 1745,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5026,8 +5026,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 1769,
-              "lineStart": 1769,
+              "lineEnd": 1749,
+              "lineStart": 1749,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5042,8 +5042,8 @@
             "levelBand": "level-1",
             "rowKind": "equipment-pressure",
             "source": {
-              "lineEnd": 1777,
-              "lineStart": 1777,
+              "lineEnd": 1757,
+              "lineStart": 1757,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5058,8 +5058,8 @@
             "levelBand": "level-1",
             "rowKind": "multiclass-entry",
             "source": {
-              "lineEnd": 1795,
-              "lineStart": 1791,
+              "lineEnd": 1775,
+              "lineStart": 1771,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5074,8 +5074,8 @@
             "levelBand": "level-1",
             "rowKind": "spell-access",
             "source": {
-              "lineEnd": 2204,
-              "lineStart": 2181,
+              "lineEnd": 2184,
+              "lineStart": 2161,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5090,8 +5090,8 @@
             "levelBand": "level-2",
             "rowKind": "class-table-summary",
             "source": {
-              "lineEnd": 1855,
-              "lineStart": 1855,
+              "lineEnd": 1835,
+              "lineStart": 1835,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5106,8 +5106,8 @@
             "levelBand": "level-3",
             "rowKind": "class-table-summary",
             "source": {
-              "lineEnd": 1872,
-              "lineStart": 1872,
+              "lineEnd": 1852,
+              "lineStart": 1852,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5122,8 +5122,8 @@
             "levelBand": "level-3",
             "rowKind": "subclass-selection",
             "source": {
-              "lineEnd": 2230,
-              "lineStart": 2227,
+              "lineEnd": 2210,
+              "lineStart": 2207,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5146,8 +5146,8 @@
             "levelBand": "level-1",
             "rowKind": "class-container",
             "source": {
-              "lineEnd": 3065,
-              "lineStart": 3015,
+              "lineEnd": 3045,
+              "lineStart": 2995,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5162,8 +5162,8 @@
             "levelBand": "level-1",
             "rowKind": "class-table-summary",
             "source": {
-              "lineEnd": 3108,
-              "lineStart": 3108,
+              "lineEnd": 3088,
+              "lineStart": 3088,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5178,8 +5178,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 3043,
-              "lineStart": 3043,
+              "lineEnd": 3023,
+              "lineStart": 3023,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5194,8 +5194,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 3023,
-              "lineStart": 3023,
+              "lineEnd": 3003,
+              "lineStart": 3003,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5210,8 +5210,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 3019,
-              "lineStart": 3019,
+              "lineEnd": 2999,
+              "lineStart": 2999,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5226,8 +5226,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 3027,
-              "lineStart": 3027,
+              "lineEnd": 3007,
+              "lineStart": 3007,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5242,8 +5242,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 3031,
-              "lineStart": 3031,
+              "lineEnd": 3011,
+              "lineStart": 3011,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5258,8 +5258,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 3039,
-              "lineStart": 3039,
+              "lineEnd": 3019,
+              "lineStart": 3019,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5274,8 +5274,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 3035,
-              "lineStart": 3035,
+              "lineEnd": 3015,
+              "lineStart": 3015,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5290,8 +5290,8 @@
             "levelBand": "level-1",
             "rowKind": "equipment-pressure",
             "source": {
-              "lineEnd": 3047,
-              "lineStart": 3047,
+              "lineEnd": 3027,
+              "lineStart": 3027,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5306,8 +5306,8 @@
             "levelBand": "level-1",
             "rowKind": "multiclass-entry",
             "source": {
-              "lineEnd": 3065,
-              "lineStart": 3061,
+              "lineEnd": 3045,
+              "lineStart": 3041,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5322,8 +5322,8 @@
             "levelBand": "level-1",
             "rowKind": "spell-access",
             "source": {
-              "lineEnd": 3514,
-              "lineStart": 3491,
+              "lineEnd": 3474,
+              "lineStart": 3451,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5338,8 +5338,8 @@
             "levelBand": "level-2",
             "rowKind": "class-table-summary",
             "source": {
-              "lineEnd": 3127,
-              "lineStart": 3127,
+              "lineEnd": 3106,
+              "lineStart": 3106,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5354,8 +5354,8 @@
             "levelBand": "level-3",
             "rowKind": "class-table-summary",
             "source": {
-              "lineEnd": 3146,
-              "lineStart": 3146,
+              "lineEnd": 3124,
+              "lineStart": 3124,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5370,8 +5370,8 @@
             "levelBand": "level-3",
             "rowKind": "subclass-selection",
             "source": {
-              "lineEnd": 3595,
-              "lineStart": 3592,
+              "lineEnd": 3555,
+              "lineStart": 3552,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5394,8 +5394,8 @@
             "levelBand": "level-1",
             "rowKind": "class-container",
             "source": {
-              "lineEnd": 4627,
-              "lineStart": 4581,
+              "lineEnd": 4587,
+              "lineStart": 4541,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5410,8 +5410,8 @@
             "levelBand": "level-1",
             "rowKind": "class-table-summary",
             "source": {
-              "lineEnd": 4645,
-              "lineStart": 4645,
+              "lineEnd": 4605,
+              "lineStart": 4605,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5426,8 +5426,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 4605,
-              "lineStart": 4605,
+              "lineEnd": 4565,
+              "lineStart": 4565,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5442,8 +5442,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 4589,
-              "lineStart": 4589,
+              "lineEnd": 4549,
+              "lineStart": 4549,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5458,8 +5458,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 4585,
-              "lineStart": 4585,
+              "lineEnd": 4545,
+              "lineStart": 4545,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5474,8 +5474,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 4593,
-              "lineStart": 4593,
+              "lineEnd": 4553,
+              "lineStart": 4553,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5490,8 +5490,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 4597,
-              "lineStart": 4597,
+              "lineEnd": 4557,
+              "lineStart": 4557,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5506,8 +5506,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 4601,
-              "lineStart": 4601,
+              "lineEnd": 4561,
+              "lineStart": 4561,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5522,8 +5522,8 @@
             "levelBand": "level-1",
             "rowKind": "equipment-pressure",
             "source": {
-              "lineEnd": 4609,
-              "lineStart": 4609,
+              "lineEnd": 4569,
+              "lineStart": 4569,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5538,8 +5538,8 @@
             "levelBand": "level-1",
             "rowKind": "multiclass-entry",
             "source": {
-              "lineEnd": 4627,
-              "lineStart": 4623,
+              "lineEnd": 4587,
+              "lineStart": 4583,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5554,8 +5554,8 @@
             "levelBand": "level-2",
             "rowKind": "class-table-summary",
             "source": {
-              "lineEnd": 4652,
-              "lineStart": 4652,
+              "lineEnd": 4612,
+              "lineStart": 4612,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5570,8 +5570,8 @@
             "levelBand": "level-3",
             "rowKind": "class-table-summary",
             "source": {
-              "lineEnd": 4659,
-              "lineStart": 4659,
+              "lineEnd": 4619,
+              "lineStart": 4619,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5586,8 +5586,8 @@
             "levelBand": "level-3",
             "rowKind": "subclass-selection",
             "source": {
-              "lineEnd": 4821,
-              "lineStart": 4818,
+              "lineEnd": 4781,
+              "lineStart": 4778,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5610,8 +5610,8 @@
             "levelBand": "level-1",
             "rowKind": "class-container",
             "source": {
-              "lineEnd": 4948,
-              "lineStart": 4898,
+              "lineEnd": 4908,
+              "lineStart": 4858,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5626,8 +5626,8 @@
             "levelBand": "level-1",
             "rowKind": "class-table-summary",
             "source": {
-              "lineEnd": 4967,
-              "lineStart": 4967,
+              "lineEnd": 4927,
+              "lineStart": 4927,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5642,8 +5642,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 4926,
-              "lineStart": 4926,
+              "lineEnd": 4886,
+              "lineStart": 4886,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5658,8 +5658,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 4906,
-              "lineStart": 4906,
+              "lineEnd": 4866,
+              "lineStart": 4866,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5674,8 +5674,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 4902,
-              "lineStart": 4902,
+              "lineEnd": 4862,
+              "lineStart": 4862,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5690,8 +5690,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 4910,
-              "lineStart": 4910,
+              "lineEnd": 4870,
+              "lineStart": 4870,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5706,8 +5706,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 4914,
-              "lineStart": 4914,
+              "lineEnd": 4874,
+              "lineStart": 4874,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5722,8 +5722,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 4922,
-              "lineStart": 4922,
+              "lineEnd": 4882,
+              "lineStart": 4882,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5738,8 +5738,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 4918,
-              "lineStart": 4918,
+              "lineEnd": 4878,
+              "lineStart": 4878,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5754,8 +5754,8 @@
             "levelBand": "level-1",
             "rowKind": "equipment-pressure",
             "source": {
-              "lineEnd": 4930,
-              "lineStart": 4930,
+              "lineEnd": 4890,
+              "lineStart": 4890,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5770,8 +5770,8 @@
             "levelBand": "level-1",
             "rowKind": "multiclass-entry",
             "source": {
-              "lineEnd": 4948,
-              "lineStart": 4944,
+              "lineEnd": 4908,
+              "lineStart": 4904,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5786,8 +5786,8 @@
             "levelBand": "level-2",
             "rowKind": "class-table-summary",
             "source": {
-              "lineEnd": 4975,
-              "lineStart": 4975,
+              "lineEnd": 4935,
+              "lineStart": 4935,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5802,8 +5802,8 @@
             "levelBand": "level-3",
             "rowKind": "class-table-summary",
             "source": {
-              "lineEnd": 4983,
-              "lineStart": 4983,
+              "lineEnd": 4943,
+              "lineStart": 4943,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5818,8 +5818,8 @@
             "levelBand": "level-3",
             "rowKind": "subclass-selection",
             "source": {
-              "lineEnd": 5185,
-              "lineStart": 5182,
+              "lineEnd": 5145,
+              "lineStart": 5142,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5842,8 +5842,8 @@
             "levelBand": "level-1",
             "rowKind": "class-container",
             "source": {
-              "lineEnd": 5340,
-              "lineStart": 5292,
+              "lineEnd": 5300,
+              "lineStart": 5252,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5858,8 +5858,8 @@
             "levelBand": "level-1",
             "rowKind": "class-table-summary",
             "source": {
-              "lineEnd": 5376,
-              "lineStart": 5376,
+              "lineEnd": 5336,
+              "lineStart": 5336,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5874,8 +5874,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 5316,
-              "lineStart": 5316,
+              "lineEnd": 5276,
+              "lineStart": 5276,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5890,8 +5890,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 5300,
-              "lineStart": 5300,
+              "lineEnd": 5260,
+              "lineStart": 5260,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5906,8 +5906,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 5296,
-              "lineStart": 5296,
+              "lineEnd": 5256,
+              "lineStart": 5256,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5922,8 +5922,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 5304,
-              "lineStart": 5304,
+              "lineEnd": 5264,
+              "lineStart": 5264,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5938,8 +5938,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 5308,
-              "lineStart": 5308,
+              "lineEnd": 5268,
+              "lineStart": 5268,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5954,8 +5954,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 5312,
-              "lineStart": 5312,
+              "lineEnd": 5272,
+              "lineStart": 5272,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5970,8 +5970,8 @@
             "levelBand": "level-1",
             "rowKind": "equipment-pressure",
             "source": {
-              "lineEnd": 5320,
-              "lineStart": 5320,
+              "lineEnd": 5280,
+              "lineStart": 5280,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -5986,8 +5986,8 @@
             "levelBand": "level-1",
             "rowKind": "multiclass-entry",
             "source": {
-              "lineEnd": 5340,
-              "lineStart": 5335,
+              "lineEnd": 5300,
+              "lineStart": 5295,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6002,8 +6002,8 @@
             "levelBand": "level-1",
             "rowKind": "spell-access",
             "source": {
-              "lineEnd": 5644,
-              "lineStart": 5627,
+              "lineEnd": 5604,
+              "lineStart": 5587,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6018,8 +6018,8 @@
             "levelBand": "level-2",
             "rowKind": "class-table-summary",
             "source": {
-              "lineEnd": 5388,
-              "lineStart": 5388,
+              "lineEnd": 5348,
+              "lineStart": 5348,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6034,8 +6034,8 @@
             "levelBand": "level-3",
             "rowKind": "class-table-summary",
             "source": {
-              "lineEnd": 5400,
-              "lineStart": 5400,
+              "lineEnd": 5360,
+              "lineStart": 5360,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6050,8 +6050,8 @@
             "levelBand": "level-3",
             "rowKind": "subclass-selection",
             "source": {
-              "lineEnd": 5681,
-              "lineStart": 5678,
+              "lineEnd": 5641,
+              "lineStart": 5638,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6074,8 +6074,8 @@
             "levelBand": "level-1",
             "rowKind": "class-container",
             "source": {
-              "lineEnd": 6117,
-              "lineStart": 6071,
+              "lineEnd": 6077,
+              "lineStart": 6031,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6090,8 +6090,8 @@
             "levelBand": "level-1",
             "rowKind": "class-table-summary",
             "source": {
-              "lineEnd": 6153,
-              "lineStart": 6153,
+              "lineEnd": 6113,
+              "lineStart": 6113,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6106,8 +6106,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 6095,
-              "lineStart": 6095,
+              "lineEnd": 6055,
+              "lineStart": 6055,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6122,8 +6122,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 6079,
-              "lineStart": 6079,
+              "lineEnd": 6039,
+              "lineStart": 6039,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6138,8 +6138,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 6075,
-              "lineStart": 6075,
+              "lineEnd": 6035,
+              "lineStart": 6035,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6154,8 +6154,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 6083,
-              "lineStart": 6083,
+              "lineEnd": 6043,
+              "lineStart": 6043,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6170,8 +6170,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 6087,
-              "lineStart": 6087,
+              "lineEnd": 6047,
+              "lineStart": 6047,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6186,8 +6186,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 6091,
-              "lineStart": 6091,
+              "lineEnd": 6051,
+              "lineStart": 6051,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6202,8 +6202,8 @@
             "levelBand": "level-1",
             "rowKind": "equipment-pressure",
             "source": {
-              "lineEnd": 6099,
-              "lineStart": 6099,
+              "lineEnd": 6059,
+              "lineStart": 6059,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6218,8 +6218,8 @@
             "levelBand": "level-1",
             "rowKind": "multiclass-entry",
             "source": {
-              "lineEnd": 6117,
-              "lineStart": 6113,
+              "lineEnd": 6077,
+              "lineStart": 6073,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6234,8 +6234,8 @@
             "levelBand": "level-1",
             "rowKind": "spell-access",
             "source": {
-              "lineEnd": 6413,
-              "lineStart": 6396,
+              "lineEnd": 6373,
+              "lineStart": 6356,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6250,8 +6250,8 @@
             "levelBand": "level-2",
             "rowKind": "class-table-summary",
             "source": {
-              "lineEnd": 6165,
-              "lineStart": 6165,
+              "lineEnd": 6125,
+              "lineStart": 6125,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6266,8 +6266,8 @@
             "levelBand": "level-3",
             "rowKind": "class-table-summary",
             "source": {
-              "lineEnd": 6177,
-              "lineStart": 6177,
+              "lineEnd": 6137,
+              "lineStart": 6137,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6282,8 +6282,8 @@
             "levelBand": "level-3",
             "rowKind": "subclass-selection",
             "source": {
-              "lineEnd": 6444,
-              "lineStart": 6441,
+              "lineEnd": 6404,
+              "lineStart": 6401,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6306,8 +6306,8 @@
             "levelBand": "level-1",
             "rowKind": "class-container",
             "source": {
-              "lineEnd": 6893,
-              "lineStart": 6843,
+              "lineEnd": 6853,
+              "lineStart": 6803,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6322,8 +6322,8 @@
             "levelBand": "level-1",
             "rowKind": "class-table-summary",
             "source": {
-              "lineEnd": 6910,
-              "lineStart": 6910,
+              "lineEnd": 6870,
+              "lineStart": 6870,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6338,8 +6338,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 6871,
-              "lineStart": 6871,
+              "lineEnd": 6831,
+              "lineStart": 6831,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6354,8 +6354,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 6851,
-              "lineStart": 6851,
+              "lineEnd": 6811,
+              "lineStart": 6811,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6370,8 +6370,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 6847,
-              "lineStart": 6847,
+              "lineEnd": 6807,
+              "lineStart": 6807,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6386,8 +6386,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 6855,
-              "lineStart": 6855,
+              "lineEnd": 6815,
+              "lineStart": 6815,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6402,8 +6402,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 6859,
-              "lineStart": 6859,
+              "lineEnd": 6819,
+              "lineStart": 6819,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6418,8 +6418,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 6867,
-              "lineStart": 6867,
+              "lineEnd": 6827,
+              "lineStart": 6827,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6434,8 +6434,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 6863,
-              "lineStart": 6863,
+              "lineEnd": 6823,
+              "lineStart": 6823,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6450,8 +6450,8 @@
             "levelBand": "level-1",
             "rowKind": "equipment-pressure",
             "source": {
-              "lineEnd": 6875,
-              "lineStart": 6875,
+              "lineEnd": 6835,
+              "lineStart": 6835,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6466,8 +6466,8 @@
             "levelBand": "level-1",
             "rowKind": "multiclass-entry",
             "source": {
-              "lineEnd": 6893,
-              "lineStart": 6889,
+              "lineEnd": 6853,
+              "lineStart": 6849,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6482,8 +6482,8 @@
             "levelBand": "level-2",
             "rowKind": "class-table-summary",
             "source": {
-              "lineEnd": 6916,
-              "lineStart": 6916,
+              "lineEnd": 6876,
+              "lineStart": 6876,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6498,8 +6498,8 @@
             "levelBand": "level-3",
             "rowKind": "class-table-summary",
             "source": {
-              "lineEnd": 6922,
-              "lineStart": 6922,
+              "lineEnd": 6882,
+              "lineStart": 6882,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6514,8 +6514,8 @@
             "levelBand": "level-3",
             "rowKind": "subclass-selection",
             "source": {
-              "lineEnd": 7062,
-              "lineStart": 7059,
+              "lineEnd": 7022,
+              "lineStart": 7019,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6538,8 +6538,8 @@
             "levelBand": "level-1",
             "rowKind": "class-container",
             "source": {
-              "lineEnd": 7219,
-              "lineStart": 7173,
+              "lineEnd": 7179,
+              "lineStart": 7133,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6554,8 +6554,8 @@
             "levelBand": "level-1",
             "rowKind": "class-table-summary",
             "source": {
-              "lineEnd": 7262,
-              "lineStart": 7262,
+              "lineEnd": 7222,
+              "lineStart": 7222,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6570,8 +6570,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 7197,
-              "lineStart": 7197,
+              "lineEnd": 7157,
+              "lineStart": 7157,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6586,8 +6586,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 7181,
-              "lineStart": 7181,
+              "lineEnd": 7141,
+              "lineStart": 7141,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6602,8 +6602,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 7177,
-              "lineStart": 7177,
+              "lineEnd": 7137,
+              "lineStart": 7137,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6618,8 +6618,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 7185,
-              "lineStart": 7185,
+              "lineEnd": 7145,
+              "lineStart": 7145,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6634,8 +6634,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 7189,
-              "lineStart": 7189,
+              "lineEnd": 7149,
+              "lineStart": 7149,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6650,8 +6650,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 7193,
-              "lineStart": 7193,
+              "lineEnd": 7153,
+              "lineStart": 7153,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6666,8 +6666,8 @@
             "levelBand": "level-1",
             "rowKind": "equipment-pressure",
             "source": {
-              "lineEnd": 7201,
-              "lineStart": 7201,
+              "lineEnd": 7161,
+              "lineStart": 7161,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6682,8 +6682,8 @@
             "levelBand": "level-1",
             "rowKind": "multiclass-entry",
             "source": {
-              "lineEnd": 7219,
-              "lineStart": 7215,
+              "lineEnd": 7179,
+              "lineStart": 7175,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6698,8 +6698,8 @@
             "levelBand": "level-1",
             "rowKind": "spell-access",
             "source": {
-              "lineEnd": 7626,
-              "lineStart": 7605,
+              "lineEnd": 7586,
+              "lineStart": 7565,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6714,8 +6714,8 @@
             "levelBand": "level-2",
             "rowKind": "class-table-summary",
             "source": {
-              "lineEnd": 7279,
-              "lineStart": 7279,
+              "lineEnd": 7239,
+              "lineStart": 7239,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6730,8 +6730,8 @@
             "levelBand": "level-3",
             "rowKind": "class-table-summary",
             "source": {
-              "lineEnd": 7296,
-              "lineStart": 7296,
+              "lineEnd": 7256,
+              "lineStart": 7256,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6746,8 +6746,8 @@
             "levelBand": "level-3",
             "rowKind": "subclass-selection",
             "source": {
-              "lineEnd": 7699,
-              "lineStart": 7696,
+              "lineEnd": 7659,
+              "lineStart": 7656,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6770,8 +6770,8 @@
             "levelBand": "level-1",
             "rowKind": "class-container",
             "source": {
-              "lineEnd": 8738,
-              "lineStart": 8692,
+              "lineEnd": 8698,
+              "lineStart": 8652,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6786,8 +6786,8 @@
             "levelBand": "level-1",
             "rowKind": "class-feature-grant",
             "source": {
-              "lineEnd": 8997,
-              "lineStart": 8974,
+              "lineEnd": 8957,
+              "lineStart": 8934,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6802,8 +6802,8 @@
             "levelBand": "level-1",
             "rowKind": "class-table-summary",
             "source": {
-              "lineEnd": 8759,
-              "lineStart": 8759,
+              "lineEnd": 8719,
+              "lineStart": 8719,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6818,8 +6818,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 8716,
-              "lineStart": 8716,
+              "lineEnd": 8676,
+              "lineStart": 8676,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6834,8 +6834,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 8700,
-              "lineStart": 8700,
+              "lineEnd": 8660,
+              "lineStart": 8660,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6850,8 +6850,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 8696,
-              "lineStart": 8696,
+              "lineEnd": 8656,
+              "lineStart": 8656,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6866,8 +6866,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 8704,
-              "lineStart": 8704,
+              "lineEnd": 8664,
+              "lineStart": 8664,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6882,8 +6882,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 8708,
-              "lineStart": 8708,
+              "lineEnd": 8668,
+              "lineStart": 8668,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6898,8 +6898,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 8712,
-              "lineStart": 8712,
+              "lineEnd": 8672,
+              "lineStart": 8672,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6914,8 +6914,8 @@
             "levelBand": "level-1",
             "rowKind": "equipment-pressure",
             "source": {
-              "lineEnd": 8720,
-              "lineStart": 8720,
+              "lineEnd": 8680,
+              "lineStart": 8680,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6930,8 +6930,8 @@
             "levelBand": "level-1",
             "rowKind": "multiclass-entry",
             "source": {
-              "lineEnd": 8738,
-              "lineStart": 8734,
+              "lineEnd": 8698,
+              "lineStart": 8694,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6946,8 +6946,8 @@
             "levelBand": "level-2",
             "rowKind": "class-table-summary",
             "source": {
-              "lineEnd": 8769,
-              "lineStart": 8769,
+              "lineEnd": 8729,
+              "lineStart": 8729,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6962,8 +6962,8 @@
             "levelBand": "level-3",
             "rowKind": "class-table-summary",
             "source": {
-              "lineEnd": 8779,
-              "lineStart": 8779,
+              "lineEnd": 8739,
+              "lineStart": 8739,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -6978,8 +6978,8 @@
             "levelBand": "level-3",
             "rowKind": "subclass-selection",
             "source": {
-              "lineEnd": 9005,
-              "lineStart": 9002,
+              "lineEnd": 8965,
+              "lineStart": 8962,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -7002,8 +7002,8 @@
             "levelBand": "level-1",
             "rowKind": "class-container",
             "source": {
-              "lineEnd": 9846,
-              "lineStart": 9800,
+              "lineEnd": 9806,
+              "lineStart": 9760,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -7018,8 +7018,8 @@
             "levelBand": "level-1",
             "rowKind": "class-table-summary",
             "source": {
-              "lineEnd": 9886,
-              "lineStart": 9886,
+              "lineEnd": 9846,
+              "lineStart": 9846,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -7034,8 +7034,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 9824,
-              "lineStart": 9824,
+              "lineEnd": 9784,
+              "lineStart": 9784,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -7050,8 +7050,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 9808,
-              "lineStart": 9808,
+              "lineEnd": 9768,
+              "lineStart": 9768,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -7066,8 +7066,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 9804,
-              "lineStart": 9804,
+              "lineEnd": 9764,
+              "lineStart": 9764,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -7082,8 +7082,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 9812,
-              "lineStart": 9812,
+              "lineEnd": 9772,
+              "lineStart": 9772,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -7098,8 +7098,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 9816,
-              "lineStart": 9816,
+              "lineEnd": 9776,
+              "lineStart": 9776,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -7114,8 +7114,8 @@
             "levelBand": "level-1",
             "rowKind": "core-trait",
             "source": {
-              "lineEnd": 9820,
-              "lineStart": 9820,
+              "lineEnd": 9780,
+              "lineStart": 9780,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -7130,8 +7130,8 @@
             "levelBand": "level-1",
             "rowKind": "equipment-pressure",
             "source": {
-              "lineEnd": 9828,
-              "lineStart": 9828,
+              "lineEnd": 9788,
+              "lineStart": 9788,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -7146,8 +7146,8 @@
             "levelBand": "level-1",
             "rowKind": "multiclass-entry",
             "source": {
-              "lineEnd": 9846,
-              "lineStart": 9842,
+              "lineEnd": 9806,
+              "lineStart": 9802,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -7162,8 +7162,8 @@
             "levelBand": "level-1",
             "rowKind": "spell-access",
             "source": {
-              "lineEnd": 10236,
-              "lineStart": 10209,
+              "lineEnd": 10196,
+              "lineStart": 10169,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -7178,8 +7178,8 @@
             "levelBand": "level-2",
             "rowKind": "class-table-summary",
             "source": {
-              "lineEnd": 9902,
-              "lineStart": 9902,
+              "lineEnd": 9862,
+              "lineStart": 9862,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -7194,8 +7194,8 @@
             "levelBand": "level-3",
             "rowKind": "class-table-summary",
             "source": {
-              "lineEnd": 9918,
-              "lineStart": 9918,
+              "lineEnd": 9878,
+              "lineStart": 9878,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"
@@ -7210,8 +7210,8 @@
             "levelBand": "level-3",
             "rowKind": "subclass-selection",
             "source": {
-              "lineEnd": 10264,
-              "lineStart": 10251,
+              "lineEnd": 10224,
+              "lineStart": 10211,
               "path": ".references/srd-5.2.1/classes.md"
             },
             "unitProfileDisposition": "unsupported-profile"

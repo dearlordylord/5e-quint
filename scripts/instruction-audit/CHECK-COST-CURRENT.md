@@ -46,6 +46,10 @@ cold Poppler installation, aggregate memory or final candidate timing is proved.
 [Raw six-command samples](check-cost-srd-ci-samples.json) retain exit codes,
 work counts, CPU/wall samples and output hashes. This adds no benchmark stage.
 
+The SRD samples above predate the HTML layout checks and belong to the
+recorded workflow/verifier inputs. They are not final-head timing after that
+change. Final combined-candidate cost qualification remains open.
+
 ## Earlier full-lint measurement
 
 Full public `pnpm lint` took a median **80.349 → 79.273 s** in three

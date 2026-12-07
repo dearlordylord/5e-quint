@@ -420,15 +420,15 @@ _Huge or Smaller Construct, Unaligned_
 <table>
   <tbody>
     <tr>
+      <td colspan="2"></td>
       <td>MOD</td>
       <td>SAVE</td>
-      <td></td>
+      <td colspan="2"></td>
       <td>MOD</td>
       <td>SAVE</td>
-      <td></td>
+      <td colspan="2"></td>
       <td>MOD</td>
       <td>SAVE</td>
-      <td colspan="4"></td>
     </tr>
     <tr>
       <td>STR</td>
@@ -2328,15 +2328,15 @@ _Large Celestial, Fey, or Fiend (Your Choice), Neutral_
 <table>
   <tbody>
     <tr>
+      <td colspan="2"></td>
       <td>MOD</td>
       <td>SAVE</td>
-      <td></td>
+      <td colspan="2"></td>
       <td>MOD</td>
       <td>SAVE</td>
-      <td></td>
+      <td colspan="2"></td>
       <td>MOD</td>
       <td>SAVE</td>
-      <td colspan="4"></td>
     </tr>
     <tr>
       <td>STR</td>
@@ -2757,16 +2757,15 @@ _Large Beast, Unaligned_
 <table>
   <thead>
     <tr>
-      <th></th>
+      <th colspan="2"></th>
       <th>MOD</th>
       <th>SAVE</th>
-      <th></th>
+      <th colspan="2"></th>
       <th>MOD</th>
       <th>SAVE</th>
-      <th></th>
+      <th colspan="2"></th>
       <th>MOD</th>
       <th>SAVE</th>
-      <th colspan="3"></th>
     </tr>
   </thead>
   <tbody>
@@ -5283,15 +5282,15 @@ _Large Dragon, Neutral_
 <table>
   <tbody>
     <tr>
+      <td colspan="2"></td>
       <td>MOD</td>
       <td>SAVE</td>
-      <td></td>
+      <td colspan="2"></td>
       <td>MOD</td>
       <td>SAVE</td>
-      <td></td>
+      <td colspan="2"></td>
       <td>MOD</td>
       <td>SAVE</td>
-      <td colspan="4"></td>
     </tr>
     <tr>
       <td>STR</td>
