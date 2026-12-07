@@ -1,0 +1,32 @@
+name: Hit-order MBT
+
+on:
+  pull_request:
+    paths:
+      - "packages/battle-runtime/**"
+      - ".github/workflows/hit-order-mbt.yml"
+      - "pnpm-lock.yaml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hit-order-mbt:
+    name: Hit-order continuation MBT
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GOMEMLIMIT: 3GiB
+      GOMAXPROCS: "2"
+      NODE_OPTIONS: --max-old-space-size=3072
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Set up the workspace
+        uses: ./.github/actions/setup-workspace
+      - name: Check after-hit damage riders
+        run: pnpm --filter @dnd/battle-runtime test:mbt:after-hit-damage-riders
+      - name: Check triggered-use stages
+        run: pnpm --filter @dnd/battle-runtime test:mbt:triggered-damage-use-stage
+      - name: Check hit-order suspension
+        run: pnpm --filter @dnd/battle-runtime test:mbt:hit-order-suspension
