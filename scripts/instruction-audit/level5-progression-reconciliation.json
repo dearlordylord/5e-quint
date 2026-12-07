@@ -1,0 +1,183 @@
+{
+  "source": {
+    "path": "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+    "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+    "bytes": 21783,
+    "sha256": "3999d3aea1bc0b4cf6aae8e8fc2c31d6b1909826bffe61cafb10fe7fbb89ae14"
+  },
+  "status": "partial-source-review-no-retirement-credit",
+  "scope": "Nine adjacent numeric/threshold facts only. Architecture directives and remaining paragraphs/class table claims still need final dispositions. No source-pass count change.",
+  "adjacentFacts": [
+    {
+      "id": "bardic-die",
+      "sourceLines": [59, 59],
+      "sourceSha256": "258390b943e10cf5952a94b9888e63b870f753f02c879043be8d50a53ce79c04",
+      "factClassification": "restates-code",
+      "destination": {
+        "path": "packages/surface/content/bard_bardic_inspiration.json",
+        "pointer": "/mechanics/phases/0/effects/0/die"
+      },
+      "unitId": "bard_bardic_inspiration",
+      "rawSource": {
+        "path": ".references/srd-5.2.1/classes.md",
+        "lines": [862]
+      },
+      "existingEvidencePath": "packages/battle-runtime/src/bardic-inspiration-selected-identity.mbt.test.ts",
+      "evidenceStatus": "source-inspected-not-rerun",
+      "limit": "Existing replay fixture uses Bard15; not direct level5 evidence."
+    },
+    {
+      "id": "second-wind-healing",
+      "sourceLines": [60, 60],
+      "sourceSha256": "636da8b02f553ff760175e4d381c03ca455d1491b28d7f20bb49d7c7a8e4f6a4",
+      "factClassification": "restates-code",
+      "destination": {
+        "path": "packages/surface/content/fighter_second_wind.json",
+        "pointer": "/mechanics/phases/0/effects/0/amount"
+      },
+      "unitId": "fighter_second_wind",
+      "rawSource": {
+        "path": ".references/srd-5.2.1/classes.md",
+        "lines": [4796]
+      },
+      "existingEvidencePath": "packages/battle-runtime/src/unit-profile-admission-class-roll-and-resource-features.test.ts",
+      "evidenceStatus": "source-inspected-not-rerun",
+      "limit": "Surface linear expression is inspected; no new runtime test run."
+    },
+    {
+      "id": "wild-shape-temporary-hp",
+      "sourceLines": [61, 61],
+      "sourceSha256": "c8f8c23ab92450057567998c97334a01c7860579447688cb6ac0adfad2131000",
+      "factClassification": "restates-code",
+      "destination": {
+        "path": "packages/surface/content/druid_wild_shape.json",
+        "pointer": "/mechanics/phases/0/effects/1/amount"
+      },
+      "unitId": "druid_wild_shape",
+      "rawSource": {
+        "path": ".references/srd-5.2.1/classes.md",
+        "lines": [3578]
+      },
+      "existingEvidencePath": "packages/battle-runtime/src/battle-reducer/druid-wild-shape.ts",
+      "evidenceStatus": "source-inspected-not-rerun",
+      "limit": "Runtime uses max(existing tempHp, profile.classLevel); no whole Wild Shape qualification."
+    },
+    {
+      "id": "slow-fall-reduction",
+      "sourceLines": [62, 62],
+      "sourceSha256": "5ef044e03b41253030d0c36097316271a2db576b29f7eb033a18ecb7d27551ee",
+      "factClassification": "restates-code",
+      "destination": {
+        "path": "packages/surface/content/monk_slow_fall.json",
+        "pointer": "/mechanics/modifiers/0/reduction"
+      },
+      "unitId": "monk_slow_fall",
+      "rawSource": {
+        "path": ".references/srd-5.2.1/classes.md",
+        "lines": [5192]
+      },
+      "existingEvidencePath": "packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts",
+      "evidenceStatus": "source-inspected-not-rerun",
+      "limit": "Existing test inspects level4 classLevelMultiplier5; no direct level5 runtime claim."
+    },
+    {
+      "id": "lay-on-hands-capacity",
+      "sourceLines": [63, 63],
+      "sourceSha256": "daa83e72e1f8b904f93feb3732e2981c3161540d8058e1d609e871ea5be1d931",
+      "factClassification": "restates-code",
+      "destination": {
+        "path": "packages/surface/content/paladin_lay_on_hands.json",
+        "pointer": "/mechanics/resource/cap"
+      },
+      "unitId": "paladin_lay_on_hands",
+      "rawSource": {
+        "path": ".references/srd-5.2.1/classes.md",
+        "lines": [5621]
+      },
+      "existingEvidencePath": "packages/character-sheet-runtime/src/healing-rest-benefit.test.ts",
+      "evidenceStatus": "source-inspected-not-rerun",
+      "limit": "Existing formula and identity evidence retained; no fresh runtime qualification."
+    },
+    {
+      "id": "font-created-slot",
+      "sourceLines": [64, 64],
+      "sourceSha256": "76af7f6fdf52f99f7e4d4ed551c038d5738503b92ac6f0f16a46f8143aab4096",
+      "factClassification": "restates-code",
+      "destination": {
+        "path": "packages/surface/content/sorcerer_font_of_magic.json",
+        "pointer": "/mechanics/operations/1/options/2"
+      },
+      "unitId": "sorcerer_font_of_magic",
+      "rawSource": {
+        "path": ".references/srd-5.2.1/classes.md",
+        "lines": [7649, 7671]
+      },
+      "existingEvidencePath": "packages/character-sheet-runtime/src/resources.test.ts",
+      "evidenceStatus": "source-inspected-not-rerun",
+      "limit": "Authored option holds minimumClassLevel5/pointCost5/spellSlotLevel3; test path is existing evidence, not a new run."
+    },
+    {
+      "id": "arcane-recovery-budget",
+      "sourceLines": [65, 65],
+      "sourceSha256": "68080c687991761e0312e5986cab44ed5209f9a06ddc87c6cdb3ce05055e73bd",
+      "factClassification": "restates-code",
+      "destination": {
+        "path": "packages/surface/content/wizard_arcane_recovery.json",
+        "pointer": "/mechanics/recoveredSlotLevelCap"
+      },
+      "unitId": "wizard_arcane_recovery",
+      "rawSource": {
+        "path": ".references/srd-5.2.1/classes.md",
+        "lines": [10243]
+      },
+      "existingEvidencePath": "packages/character-sheet-runtime/src/healing-rest-benefit.ts",
+      "evidenceStatus": "source-inspected-not-rerun",
+      "limit": "Existing runtime Math.ceil(classLevel/2) and refund cap inspected; existing rests budget test at1404; no fresh runtime run."
+    },
+    {
+      "id": "wizard-spellbook-gain",
+      "sourceLines": [66, 66],
+      "sourceSha256": "93bfc85bac3dab03a695f49d3e0afad8cfd0138520b2d5d31d56906cf7e2ef7d",
+      "factClassification": "restates-code",
+      "destination": {
+        "path": "packages/character-creation-runtime/src/wizard-spellcasting-advancement.ts"
+      },
+      "obligationId": "CREATION.WIZARD_SPELLBOOK_LEARNING.CHOICE_FINALIZATION",
+      "rawSource": {
+        "path": ".references/srd-5.2.1/classes.md",
+        "lines": [10221]
+      },
+      "existingEvidencePath": "packages/character-creation-runtime/src/wizard-spellcasting-advancement.test.ts",
+      "evidenceStatus": "source-inspected-not-rerun",
+      "limit": "Existing public route test begins Wizard4 and checks two additional book spells, preparation9 and level3 slots; source read, not rerun."
+    },
+    {
+      "id": "beast-shapes-no-level5-threshold",
+      "sourceLines": [67, 67],
+      "sourceSha256": "f29eaa91d55f6706ef10e1875303dfa81bb643c63403d3be371072a055190beb",
+      "factClassification": "restates-code",
+      "destination": {
+        "path": "packages/surface/content/druid_wild_shape.json",
+        "pointer": "/mechanics/phases/0/effects/0/newForm"
+      },
+      "unitId": "druid_wild_shape",
+      "rawSource": {
+        "path": ".references/srd-5.2.1/classes.md",
+        "lines": [3543, 3556, 3562, 3568]
+      },
+      "existingEvidencePath": "packages/character-creation-runtime/src/index.test.ts",
+      "evidenceStatus": "source-inspected-not-rerun",
+      "limit": "SRD table thresholds2/4/8 and authored known-form/eligibility thresholds inspected; no new level5 task inferred."
+    }
+  ],
+  "qualifiedChanges": {
+    "citationCommit": "45bfd1ebc",
+    "classClosureCommit": "f35deb259",
+    "tests": "Six focused Node tests passed; SDK inventory check and focused ESLint passed. Only citation identity and scoped owner-reference metadata qualified; not complete level5 runtime support."
+  },
+  "remaining": [
+    "Reconcile remaining progression paragraphs, owner decisions and class-table facts",
+    "Verify complete source dispositions before deleting either L5 document",
+    "Retire accounting document only after its distinct future/SDK obligations remain visible"
+  ]
+}
