@@ -176,6 +176,7 @@ for name in [
     'capability-context-report-retirement.json',
     'authored-prose-policy-retirement.json',
     'quantized-spatial-research-retirement.json',
+    'creation-readme-reconciliation.json',
     'srd-defect-index-open.json',
     'execution-reconciliation-report-open.json',
     'shared-algebras-readme-reconciliation.json',

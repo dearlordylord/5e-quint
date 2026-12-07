@@ -42,6 +42,24 @@ for (const code of [
   });
 }
 
+test("keeps Creation independent of Battle through typed, relative and runtime imports", () => {
+  for (const code of [
+    'import type { Battle } from "@dnd/battle-runtime";',
+    'export * from "@dnd/battle-runtime";',
+    'export * from "../../battle-runtime/src/index.ts";',
+    'const battle = import("@dnd/battle-runtime");',
+    'const battle = require("@dnd/battle-runtime");',
+    'type Battle = import("@dnd/battle-runtime");',
+  ]) {
+    const messages = lint(
+      code,
+      "packages/character-creation-runtime/src/index.ts",
+    );
+    assert.equal(messages.length, 1, JSON.stringify(messages));
+    assert.equal(messages[0].messageId, "direction");
+  }
+});
+
 test("allows foundational and own-package imports without applying runtime direction to integration tests", () => {
   assert.deepEqual(
     lint(

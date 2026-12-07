@@ -32,7 +32,7 @@ those facts as witnesses through the API.
 
 A required input is a **Hole**; its answer is a **Fill**. In Battle, callers
 discover **Acts**, select one, and answer the questions needed to resolve it.
-See the [creation workflow](packages/character-creation-runtime/README.md#runtime-flow)
+See the [creation reducer](packages/character-creation-runtime/src/fill-reducer.ts)
 and [Battle protocol](packages/battle-runtime/README.md#runtime-protocol).
 
 ## Use it

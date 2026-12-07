@@ -3,7 +3,7 @@
 Research date: 2026-09-13. Source revision: `743715d0b`. This is an
 implementation investigation, not a new rules or architecture contract. See
 [context ownership](../../CONTEXT-MAP.md) and the
-[creation equipment contract](../../packages/character-creation-runtime/README.md#equipment).
+[creation equipment owner](../../packages/character-creation-runtime/src/character-build-equipment.ts).
 
 The weapons exist, but catalog presence, starting inventory, mastery selection,
 and equipped battle weapons have different admission paths. The reported
