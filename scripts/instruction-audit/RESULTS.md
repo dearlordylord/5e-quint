@@ -17,7 +17,7 @@ These small, near-ceiling samples do not establish universal equivalence.
 
 [Current migration table](MIGRATIONS.csv) lists 346 original paths and 52
 supplementary formats/inline sources with file sizes and statuses, followed by
-5,846 recorded source dispositions and their receipt links. These are overlapping
+5,867 recorded source dispositions and their receipt links. These are overlapping
 source groups, not unique rules or proof of whole-corpus completion.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
@@ -41,10 +41,10 @@ The local Traits skill and three preference files are also removed after source
 reconciliation and both bundle retention decisions; live-provider effectiveness
 was not measured. The obsolete GH-328 local-agent handoff is retired: its API/installed evidence split is already typed and tested; actual host observations and independent issue completion remain open. A large byte reduction is not whole-corpus claim completion.
 
-[Corpus progress](corpus-progress.json) counts 148 completed authored source
+[Corpus progress](corpus-progress.json) counts 149 completed authored source
 passes, one partial root, 37 removed projections (34 source passes complete,
 3 bodies still semantically open), 69 preserved reference-data bodies
-and **92 authored files still pending**.
+and **91 authored files still pending**.
 [Two level-3 prechecks](l3-prechecks-reconciliation.json) replace stale report and
 profile-join snapshots with structured owners. Their shared band function now has
 one owner; existing controls reject a real off-by-one mutation. Broader support
@@ -779,3 +779,5 @@ The obsolete [inductive spike receipt](inductive-spike-reconciliation.json) maps
 [Four initial scenario contracts](scenario-initial-relations-reconciliation.json) now check authored actor identities and pair distances through the real setup API. All four passed; a controlled100→95-foot displacement failed. The23 scenario bodies are delivered task inputs with typed setups; their remaining claims and execution predicates are still open. No scenario bytes or frozen experiment results changed.
 
 The [literal witness receipt](witness-literal-reconciliation.json) records four independent QNT comparisons and a failing literal mutation. A shared closure parser omission for dotted/underscored imports is also fixed: its old growth self-test missed60dependencies. Budgets remain unchanged, and the actual new proof closure is5files630lines. These checks do not deliver a general extractor or qualify other witnesses.
+
+The witness literal-capture research note is retired after its named comparison was made executable. Its general AST extractor, generated sample pipeline and automatic multi-owner oracle choice remain unimplemented proposals; this retirement does not claim delivery of that program or synchronization of all witnesses.

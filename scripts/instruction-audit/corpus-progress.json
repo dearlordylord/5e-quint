@@ -3,12 +3,12 @@
   "scope": "Original tracked inventory only; alias is not a second body. Additional non-Markdown sources remain in source-format-supplement.json; private local supplement is not published. New audit evidence is not recursively claimed as original treatment text.",
   "counts": {
     "common-authoritative-or-historical-reference-data": 69,
-    "pending-source-claim-reconciliation": 92,
+    "pending-source-claim-reconciliation": 91,
     "projection-removed-semantic-subclaims-open": 3,
     "projection-removed-source-pass-complete": 32,
     "root-body-alias": 1,
     "root-partial": 1,
-    "source-pass-complete": 148
+    "source-pass-complete": 149
   },
   "limits": [
     "Source-pass completion counts reviewed files, not a universal engineering guarantee. Each linked report declares actual scope and open residuals.",
@@ -1083,7 +1083,8 @@
     {
       "path": "plans/RESEARCH_witness_literal_capture_gate.md",
       "bytes": 4643,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "witness-literal-reconciliation.json"
     },
     {
       "path": "plans/SURFACE_BATTLE_FUNCTIONAL_ARCHITECTURE_PHASE_1_SUPPORT_PARSING.md",

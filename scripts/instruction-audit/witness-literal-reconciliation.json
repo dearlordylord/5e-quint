@@ -6,7 +6,7 @@
     "sha256": "d8270ec390d69c940e2771ce8eedff8d2031f1e3425ba5f4166320d9186a7f2a",
     "lineCount": 86
   },
-  "status": "qualified-finite-proof-source-retirement-pending",
+  "status": "source-pass-complete-scoped-engineering-only",
   "claims": [
     {
       "sourceLines": [3, 3],
@@ -185,7 +185,7 @@
   "dispositions": {
     "history": {
       "owners": [],
-      "qualificationLimit": "Retired historical observations, estimates and timing attestations. They are not reused as current measurement or accepted engineering obligations. Frozen base already has230 battle-runtime MBT driver files versus the report106, so the old population is stale."
+      "qualificationLimit": "Retired dated historical observations, estimates and timing attestations. They are not reused as current measurement or accepted engineering obligations. The dated106-driver observation is stale for the later frozen audit baseline, which contains230; the later census does not establish that the original dated observation was wrong."
     },
     "proposal": {
       "owners": [],
@@ -256,7 +256,15 @@
     "negativeLogSha256": "96c4388645e1885c42e745a5cadf7ca80809c67d712a27ce65899c9903ee57e9",
     "excludedHarnessAttempt": "Long-name filter selected no cases (150skipped); it supplies no proof evidence. Corrected shorter unique filter executed one module.",
     "gates": "QNT inventory989/989reachable PASS; MBT driver/protocol/outcome storage closure PASS; proof closure/self-test PASS; focused CJS ESLint PASS.",
-    "limits": "Single observed durations, not paired performance comparisons. No TS production, MBT driver or rule-core input changed."
+    "limits": "Single observed durations, not paired performance comparisons. No TS production, MBT driver or rule-core input changed.",
+    "enforcementCommit": "35e55f26c",
+    "checkedSourcesSha256": {
+      "packages/battle-runtime/battle-runtime-death-saving-throw-witness-tests.qnt": "908302fbfaa07aff3db8d778fccffe70c43dc141a65e9fd35fa11766a0c03a00",
+      "packages/battle-runtime/battle-runtime-death-saving-throw.mbt.qnt": "b90c0e44fc96877b38646d4e2b2ada51b918d042716f114f6fa94079249b7d44",
+      "packages/shared-algebras/proofs/rule-core/zero-hit-point-lifecycle.qnt": "12e32193a80bfed26f5b71d4941baa53b054ab8a644ea00cc59ce0f8833ee375",
+      "scripts/qnt-import-closure.cjs": "d9a9566f8769bd7418dbde1b937affae5dba88c991509a04e7f163d8c968407a",
+      "scripts/check-qnt-proof-closure.cjs": "2657461477813b3b9231dff02a72ee32b9fe8e2a049e2ee688cea1d4f7a9db87"
+    }
   },
   "gateJustification": {
     "acceptedGoal": "Convert documented literal/oracle synchronization into an independent executable comparison.",
