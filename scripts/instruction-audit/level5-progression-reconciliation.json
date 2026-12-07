@@ -7,7 +7,7 @@
     "lineCount": 93
   },
   "status": "full-source-claim-classification-mechanical-candidates-open",
-  "scope": "Nine adjacent numeric/threshold facts only. Architecture directives and remaining paragraphs/class table claims still need final dispositions. No source-pass count change.",
+  "scope": "Full original source has candidate classifications; named finite pool paths are qualified, current owner statuses reconciled, dispatch enforcement mapped. Remaining mechanical claims are still open; no source-pass count change.",
   "adjacentFacts": [
     {
       "id": "bardic-die",
@@ -177,10 +177,10 @@
     "tests": "Six focused Node tests passed; SDK inventory check and focused ESLint passed. Only citation identity and scoped owner-reference metadata qualified; not complete level5 runtime support."
   },
   "remaining": [
-    "Qualify each mechanical candidate; classification is not enforcement",
-    "Resolve historical stale owner/support assertions against current canonical rows",
-    "Record final dispositions and retire document only after its obligations are preserved",
-    "Retire accounting document separately after distinct future/SDK obligations remain visible"
+    "Qualify remaining mechanical ownership candidates without expanding the audit into missing game-feature implementation",
+    "Reconcile class-table numeric facts against existing parser/typed authored progression owners",
+    "Preserve future Wild Resurgence/Faithful Steed contracts in canonical unsupported rows; do not claim implemented",
+    "Record final dispositions and retire progression source only after its obligations are preserved"
   ],
   "claims": [
     {
@@ -222,11 +222,11 @@
     {
       "sourceLines": [54, 55],
       "sourceSha256": "192ab6858c09d7318c608e613a1ab895be99a438c87629c9cd5c63f88d36f8c0",
-      "classification": "mechanically-enforceable",
+      "classification": "irreducible-judgment",
       "concept": "These facts are not all new class-table feature rows, but they change at level\n5 and must remain vis",
       "status": "classified-not-retired",
       "sourceUtf8Span": [15679, 15804],
-      "dispositionRef": "owner-5ff5e491b48d"
+      "dispositionRef": "source-visibility-judgment"
     },
     {
       "sourceLines": [71, 71],
@@ -294,11 +294,11 @@
     {
       "sourceLines": [91, 91],
       "sourceSha256": "05457ef3bcbd9dc0332f1062de02e2628a04499af689668590f63b63f0a97885",
-      "classification": "mechanically-enforceable",
+      "classification": "restates-code",
       "concept": "- Generated artifact discipline: no generated coverage artifact was hand-edited.",
       "status": "classified-not-retired",
       "sourceUtf8Span": [21574, 21654],
-      "dispositionRef": "owner-5ff5e491b48d"
+      "dispositionRef": "historical-artifact-attestation"
     },
     {
       "sourceLines": [92, 93],
@@ -593,7 +593,7 @@
       "sourceSha256": "342231ee5534e1253adc49f0644387ad2e622e6169d9315c1346c34334368b53",
       "classification": "mechanically-enforceable",
       "concept": "Bardic Die scaling is already part of `bard_bardic_inspiration` supported mechanics in `plans/unit-p",
-      "status": "classified-not-retired",
+      "status": "scoped-runtime-qualified-source-not-retired",
       "sourceUtf8Span": [9651, 9821],
       "dispositionRef": "owner-9234526f0527"
     },
@@ -1160,7 +1160,7 @@
       "sourceSha256": "145de328d165a0e17583bd30ff873e013a6ff88577e34f05b310bb4efe828d34",
       "classification": "mechanically-enforceable",
       "concept": "Already included in `bard_bardic_inspiration` supported mechanics and selected-identity evidence; Fo",
-      "status": "classified-not-retired",
+      "status": "scoped-runtime-qualified-source-not-retired",
       "sourceUtf8Span": [16920, 17094],
       "dispositionRef": "owner-6684af2a58d8"
     },
@@ -1187,7 +1187,7 @@
       "sourceSha256": "bbba2e8c19c3c803a85d458844dc910a782c0ef0579976bed936c126a6a0838a",
       "classification": "mechanically-enforceable",
       "concept": "Tactical Shift must consume the existing Second Wind activation instead of adding another pool.",
-      "status": "classified-not-retired",
+      "status": "scoped-runtime-qualified-source-not-retired",
       "sourceUtf8Span": [17448, 17543],
       "dispositionRef": "owner-6318f386dfd3"
     },
@@ -1343,12 +1343,21 @@
       "status": "classified-not-retired",
       "sourceUtf8Span": [20434, 20493],
       "dispositionRef": "owner-89933fd98bb3"
+    },
+    {
+      "sourceLines": [12, 13],
+      "sourceSha256": "c4dae7355b994dc2335a378a5063eccec214f6dd12bd64cf16cae9f796a4cc0f",
+      "classification": "mechanically-enforceable",
+      "concept": "Authored identity is not generic runtime dispatch",
+      "status": "existing-enforcement-source-inspected",
+      "sourceUtf8Span": [382, 462],
+      "dispositionRef": "authored-dispatch-boundary"
     }
   ],
   "claimCounts": {
-    "restates-code": 111,
-    "mechanically-enforceable": 10,
-    "irreducible-judgment": 8
+    "restates-code": 112,
+    "irreducible-judgment": 9,
+    "mechanically-enforceable": 9
   },
   "classificationMethod": "Source table cells/sentences and paragraph units were enumerated, then inspected. These remain candidate dispositions: compound source units may contain several facts sharing a category; no universal enforcement or completed-source-pass inference.",
   "dispositions": {
@@ -1416,9 +1425,10 @@
         "scripts/sdk-raw-integration-inventory.cjs",
         "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json",
         "plans/rules-kernel-coverage/obligations.jsonl",
-        "packages/surface/content/class_bard.json"
+        "packages/surface/content/class_bard.json",
+        "packages/character-battle-runtime/src/bard-feature-sdk.test.ts"
       ],
-      "qualificationLimit": "OPEN mechanical ownership candidate. Existing reference alone does not prove absence of duplicate pools/state. Keep source pending until an applicable type/check/test or explicit duplicate-contract disposition is established."
+      "qualificationLimit": "Qualified finite Bard SDK path: one Bardic Inspiration resource and no Font resource before/after exchange. Reuses the passed focused runtime/compiler qualification below. Does not establish absence of arbitrary future aliases."
     },
     "owner-7f5eddf2963d": {
       "owners": [
@@ -1533,9 +1543,10 @@
         "scripts/sdk-raw-integration-inventory.cjs",
         "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json",
         "plans/rules-kernel-coverage/obligations.jsonl",
-        "packages/surface/content/bard_bardic_inspiration.json"
+        "packages/surface/content/bard_bardic_inspiration.json",
+        "packages/character-battle-runtime/src/bard-feature-sdk.test.ts"
       ],
-      "qualificationLimit": "OPEN mechanical ownership candidate. Existing reference alone does not prove absence of duplicate pools/state. Keep source pending until an applicable type/check/test or explicit duplicate-contract disposition is established."
+      "qualificationLimit": "Qualified finite Bard SDK path: one Bardic Inspiration resource and no Font resource before/after exchange. Reuses the passed focused runtime/compiler qualification below. Does not establish absence of arbitrary future aliases."
     },
     "owner-ac332ab0e9de": {
       "owners": [
@@ -1551,9 +1562,10 @@
         "scripts/sdk-raw-integration-inventory.cjs",
         "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json",
         "plans/rules-kernel-coverage/obligations.jsonl",
-        "packages/surface/content/fighter_second_wind.json"
+        "packages/surface/content/fighter_second_wind.json",
+        "packages/character-battle-runtime/src/level5-sdk-tracer-bullets.test.ts"
       ],
-      "qualificationLimit": "OPEN mechanical ownership candidate. Existing reference alone does not prove absence of duplicate pools/state. Keep source pending until an applicable type/check/test or explicit duplicate-contract disposition is established."
+      "qualificationLimit": "Qualified admitted Fighter5 handoff has one Second Wind resource and no Tactical Shift resource. Existing later SDK scenario consumes that owner; only handoff assertion was selected in the focused run below. No universal pool uniqueness claim."
     },
     "owner-89933fd98bb3": {
       "owners": [
@@ -1644,6 +1656,18 @@
         "packages/surface/content/druid_wild_shape.json"
       ],
       "qualificationLimit": "Task-selection judgment candidate, not a compiler invariant. Evaluate retention under the existing frozen bundle prune decision; no new experiment."
+    },
+    "source-visibility-judgment": {
+      "owners": [],
+      "qualificationLimit": "Reviewer visibility is a presentation judgment, not a defined compiler invariant. Nine adjacent facts are indexed in adjacentFacts; retention follows the frozen bundle decision, without individual-document causal credit."
+    },
+    "historical-artifact-attestation": {
+      "owners": ["scripts/sdk-raw-integration-inventory.cjs"],
+      "qualificationLimit": "The original sentence reports a historical action, not a standing generated-file invariant. Current SDK inventory regeneration is checked by the public sdk-raw-integration-inventory:check command. No claim that a regeneration check proves how an old author edited a file."
+    },
+    "authored-dispatch-boundary": {
+      "owners": ["scripts/check-authored-id-dispatch-boundary.cjs"],
+      "qualificationLimit": "Existing AST check with explicit catalog/composition/support-admission exceptions. This is scoped dispatch enforcement, not a proof of every possible semantic identity encoding; no new check or stage added."
     }
   },
   "sourceLocatorMethod": "Half-open UTF-8 byte spans address the immutable original source. Each span hash verifies the exact claim text; sourceLines and concise concept are review locators. Shared dispositions avoid repeating owner lists and limits.",
@@ -1675,5 +1699,64 @@
       "packages/character-battle-runtime/src/bard-feature-sdk.test.ts": "bb0b4e7011cdf6de52fce56536800d4c55cb0c6ac34227ef4867ac3368b71066",
       "packages/character-battle-runtime/src/level5-sdk-tracer-bullets.test.ts": "8405e4d90213f24c82dbef7b51d6fc3a18cbc35576aac158018e75442e61c21e"
     }
-  }
+  },
+  "currentOwnerReconciliation": [
+    {
+      "rowId": "srd521:classes:level-5:class-feature-grant:bard_font_of_inspiration",
+      "candidateUnitId": "bard_font_of_inspiration",
+      "proposedOwnerBoundary": "character-sheet",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
+      "profileIds": ["character-sheet.use-count-resource-recovery"]
+    },
+    {
+      "rowId": "srd521:classes:level-5:class-feature-grant:druid_wild_resurgence",
+      "candidateUnitId": "druid_wild_resurgence",
+      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "profileIds": []
+    },
+    {
+      "rowId": "srd521:classes:level-5:class-feature-grant:paladin_faithful_steed",
+      "candidateUnitId": "paladin_faithful_steed",
+      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "profileIds": []
+    },
+    {
+      "rowId": "srd521:classes:level-5:class-feature-grant:wizard_memorize_spell",
+      "candidateUnitId": "wizard_memorize_spell",
+      "proposedOwnerBoundary": "character-sheet",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
+      "profileIds": ["character-sheet.prepared-spell-rest-replacement"]
+    }
+  ],
+  "sourceInspectedDerivations": [
+    {
+      "claim": "Proficiency Bonus derives from total character level in the sheet and battle weapon projection",
+      "owners": [
+        {
+          "path": "packages/character-sheet-runtime/src/ability-checks.ts",
+          "symbol": "characterSheetProficiencyBonusForCharacterLevel",
+          "sha256": "9ad14b8709f3dafecce16c2c75425fe632b0657ac32903fb8af876ffd3972557"
+        },
+        {
+          "path": "packages/character-battle-runtime/src/battle-character-build-projection.ts",
+          "symbol": "characterWeaponAttackAbilityChoice",
+          "sha256": "cb738ae446aaa1b797f75670f7f4d8e7826fee13853d888a7b7777385aff5a99"
+        }
+      ],
+      "qualificationLimit": "Direct source call-chain inspection. Does not prove absence of every duplicate field elsewhere."
+    },
+    {
+      "claim": "Arcane Recovery combined slot budget derives from class level at transition time",
+      "owners": [
+        {
+          "path": "packages/character-sheet-runtime/src/healing-rest-benefit.ts",
+          "symbol": "spellSlotRecoveryRefundCounts",
+          "sha256": "423453f0fcbd9ff19a158ecefea35aa2cf38d2ab6e9be21441d07960881bb536"
+        }
+      ],
+      "qualificationLimit": "Direct source inspection of Math.ceil(classLevel / 2). Existing selected budget rejection is not a direct Wizard4/Wizard5 boundary test."
+    }
+  ]
 }
