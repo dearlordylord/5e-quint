@@ -740,7 +740,8 @@
     {
       "path": "docs/research/chatgpt-plugin-submission-rejection-audit.md",
       "bytes": 35002,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "plugin-rejection-audit-open.json"
     },
     {
       "path": "docs/research/cleanroom-source-readiness-subgraph-refresh.md",

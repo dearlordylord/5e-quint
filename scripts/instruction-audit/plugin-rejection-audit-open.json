@@ -1,0 +1,1182 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "path": "docs/research/chatgpt-plugin-submission-rejection-audit.md",
+  "bytes": 35002,
+  "sha256": "9d97be33b83fd136237cfb2729a02f2be6433cf185e7db1980ea32156680f355",
+  "sourcePassComplete": false,
+  "status": "Full original-byte classification inventory. Historical evidence is separated from proposed public-contract controls; reconciliation and enforcement remain OPEN.",
+  "claims": [
+    {
+      "sourceLines": [1, 1],
+      "sourceUtf8Span": [0, 44],
+      "sourceSha256": "41463ea4aa9027fec2c9cf3775fca9d38eebf5f84c2ec925f11fcf1e3c86c1b7",
+      "classification": "irreducible-judgment",
+      "concept": "# ChatGPT Plugin submission rejection audit",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [3, 5],
+      "sourceUtf8Span": [45, 215],
+      "sourceSha256": "f530269739e051c5f9c1d35beea7cb5a81237bcbd397922266ff209192fc2b89",
+      "classification": "irreducible-judgment",
+      "concept": "> Research evidence, not architecture authority. Stable product and operational > decisions belong in the documents routed by > [`CONTEXT-MAP.md`](../../CONTEXT-MAP.md).",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [7, 10],
+      "sourceUtf8Span": [216, 399],
+      "sourceSha256": "626d338f0cbc2088972d7cbc9e14ad2ccbd43d4c63b29bb4c9698f5611069b95",
+      "classification": "restates-code",
+      "concept": "Research checked: 2026-09-19 Rejected submission: `asdk_app_6a8f28a11de481918efefc92418d3f00`, 5.5e SRD Oracle v1.0.0 Production endpoint: `https://dnd-oracle.apps.loskutoff.com/mcp`",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [12, 12],
+      "sourceUtf8Span": [400, 424],
+      "sourceSha256": "3192d205c49e39d91acd22653b68fed9bbd974f50f6828c0c1970eefac5c2038",
+      "classification": "irreducible-judgment",
+      "concept": "## Executive conclusion",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [14, 16],
+      "sourceUtf8Span": [425, 632],
+      "sourceSha256": "01762e059bd0a73b49a40ddf924a51d2be43e0e20a57296942c46eb755f9e014",
+      "classification": "irreducible-judgment",
+      "concept": "The submission should not be resubmitted unchanged. The rejection is supported by confirmed defects in the deployed release, even though OpenAI did not identify the exact tool and field behind every bullet:",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [18, 21],
+      "sourceUtf8Span": [633, 872],
+      "sourceSha256": "ef66d5b799d67b58cd35ffaed574f7f0c90dba9d44c4262126640a26a4e4b512",
+      "classification": "restates-code",
+      "concept": "1. The four-paragraph privacy notice does not disclose the required data categories, purposes, recipient categories, retention periods, and user controls. It also does not inventory the authorization database or operatio",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [22, 24],
+      "sourceUtf8Span": [872, 1091],
+      "sourceSha256": "3e1559a42af2650b209aa0d3b89b84f9455b416bb284e9d0eddf522ebf05ba5a",
+      "classification": "restates-code",
+      "concept": "2. The 27-tool surface exposes runtime phases and internal terminology rather than a focused set of user-goal actions. Several names and descriptions are difficult to select without repository-specific knowledge.",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [25, 27],
+      "sourceUtf8Span": [1091, 1296],
+      "sourceSha256": "7376e6e783d78239190a333c9f9f022acb993dba718172f5e4e6eb05b5769577",
+      "classification": "restates-code",
+      "concept": "3. `guestAccessGrant` is an authorization secret returned to the model and then accepted by most stateful tools. This is independently disallowed regardless of whether a privacy policy discloses it.",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [28, 30],
+      "sourceUtf8Span": [1296, 1506],
+      "sourceSha256": "ca5e8c240f246956675efefe892fb5228b44cad8a3981f85c4fe2f25f8150c5e",
+      "classification": "restates-code",
+      "concept": "4. `roll_dice` returns the caller's `requestId`, and its tests require that echo. OpenAI explicitly names request, trace, session, and diagnostic identifiers as fields to remove unless strictly required.",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [32, 38],
+      "sourceUtf8Span": [1507, 2076],
+      "sourceSha256": "c96f54898ca2cf96609adb22859b5b5a98620036bfb606542460e343f731eda8",
+      "classification": "irreducible-judgment",
+      "concept": "The sensitive-data allegation is not fully reconstructable from the rejection email. No input named for real medical, biometric, government-ID, or payment-card data was found. Game fields and descriptions use `currentHp`",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [40, 40],
+      "sourceUtf8Span": [2077, 2105],
+      "sourceSha256": "f0f440c6b9f69a8e0fe6b46cc72f8ab130d63ccdf47b1e5dc4702b4405306098",
+      "classification": "irreducible-judgment",
+      "concept": "Evidence labels used below:",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [42, 43],
+      "sourceUtf8Span": [2106, 2226],
+      "sourceSha256": "352246134983117a3af58c3e9297945104c9c82f6d9932f952af2980328afe98",
+      "classification": "irreducible-judgment",
+      "concept": "- **Confirmed defect**: the deployed contract or repository directly conflicts with current official review guidance.",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [44, 45],
+      "sourceUtf8Span": [2226, 2352],
+      "sourceSha256": "d3b4932e07ae79663d2978b4533e9d3e0748d3385d464539249af4df39267cee",
+      "classification": "irreducible-judgment",
+      "concept": "- **Plausible reviewer trigger**: the evidence can explain the rejection but the reviewer did not identify the exact field.",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [46, 46],
+      "sourceUtf8Span": [2352, 2420],
+      "sourceSha256": "5c70ea0e7ec10814ca0ee3ec4f030e792a2d6e19f743a549ef8fede8c5dbf81c",
+      "classification": "irreducible-judgment",
+      "concept": "- **Unresolved**: the available evidence cannot establish the fact.",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [48, 48],
+      "sourceUtf8Span": [2421, 2454],
+      "sourceSha256": "d7edd4b8b22b52c687ce26069fc7c67f37534dec18bf1d3ac93c5109c67031cf",
+      "classification": "irreducible-judgment",
+      "concept": "## Governing OpenAI requirements",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [50, 50],
+      "sourceUtf8Span": [2455, 2513],
+      "sourceSha256": "367152b6a228f5e22dab0a74eb7a63ffbaeea9708e2e5c165e305d2de3efb06f",
+      "classification": "restates-code",
+      "concept": "The current official requirements are unusually specific:",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [52, 57],
+      "sourceUtf8Span": [2514, 2965],
+      "sourceSha256": "d2e1af38fdc902f669ccabf214811782365a41f2feb52cb921e2803768474169",
+      "classification": "mechanically-enforceable",
+      "concept": "- A privacy policy must cover categories of personal data, purposes, recipient categories, retention timelines, and user controls. Tool input and response collection must be minimized, and diagnostic or internal identifi",
+      "dispositionRef": "mechanical"
+    },
+    {
+      "sourceLines": [58, 62],
+      "sourceUtf8Span": [2965, 3327],
+      "sourceSha256": "189868ce293bc71ebe4df38be116b931628f51653ad0a28ca03e71122d176d32",
+      "classification": "mechanically-enforceable",
+      "concept": "- Before submission, the developer must review actual MCP responses against the policy and remove unnecessary personal data, authentication secrets, debug payloads, internal identifiers, and undisclosed user-related fiel",
+      "dispositionRef": "mechanical"
+    },
+    {
+      "sourceLines": [63, 66],
+      "sourceUtf8Span": [3327, 3641],
+      "sourceSha256": "e7fdd7c7e9cb2800dc563d6b56da7ecbcc3cb1ac1b1f3d452a3276895fa6fe03",
+      "classification": "mechanically-enforceable",
+      "concept": "- Output testing must include nested and debug fields; personal data, internal identifiers, timestamps, account IDs, logs, and authentication secrets should be removed unless requested and necessary for the user goal. [M",
+      "dispositionRef": "mechanical"
+    },
+    {
+      "sourceLines": [67, 71],
+      "sourceUtf8Span": [3641, 4024],
+      "sourceSha256": "d7db038a2b021405e092cb2400fc518fc115368ee9e618769b9316045cc391dc",
+      "classification": "mechanically-enforceable",
+      "concept": "- Every tool should complete a user goal, not mirror an internal API. Names should be action-oriented, descriptions should state the user goal and trigger conditions, internal terminology should be avoided, and results m",
+      "dispositionRef": "mechanical"
+    },
+    {
+      "sourceLines": [72, 75],
+      "sourceUtf8Span": [4024, 4296],
+      "sourceSha256": "6d5e96fdf2c706036534fa18124414345c6a401a298f78fe217b30d293a7ed43",
+      "classification": "mechanically-enforceable",
+      "concept": "- Metadata should be evaluated with representative “golden” prompts. OpenAI's recommended description shape begins with “Use this when...” and explains selection boundaries. [Optimize metadata](https://developers.openai.",
+      "dispositionRef": "mechanical"
+    },
+    {
+      "sourceLines": [76, 78],
+      "sourceUtf8Span": [4296, 4522],
+      "sourceSha256": "fd2fe151adc62d6098af6f65c68fe4a1e6bb2e1767cd11cbbe55aa8c6f42f812",
+      "classification": "mechanically-enforceable",
+      "concept": "- Logs should avoid raw prompts and personal data, publish retention, use least privilege, and undergo a security review before launch. [Security and privacy](https://developers.openai.com/plugins/guides/security-privacy",
+      "dispositionRef": "mechanical"
+    },
+    {
+      "sourceLines": [80, 82],
+      "sourceUtf8Span": [4523, 4734],
+      "sourceSha256": "d2d1745b40d79d924b5d0626ccbedae86742a0b996d804c565ce297d029f4e9e",
+      "classification": "irreducible-judgment",
+      "concept": "These are current requirements as of the research date. They may not be identical to the wording in force for the first August implementation, which is why a freshness check is itself an acceptance requirement.",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [84, 84],
+      "sourceUtf8Span": [4735, 4762],
+      "sourceSha256": "c37eda3334b3cb025e87f262d127299e70b91258d6de66caf454bbd90e046b97",
+      "classification": "irreducible-judgment",
+      "concept": "## Exact deployed snapshot",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [86, 86],
+      "sourceUtf8Span": [4763, 4818],
+      "sourceSha256": "a686275efb8bc3b86061dbf1059e7f0232f09e7b4447ef93cebb2a25b74bfcf5",
+      "classification": "restates-code",
+      "concept": "Read-only production checks on 2026-09-19 established:",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [88, 90],
+      "sourceUtf8Span": [4819, 4945],
+      "sourceSha256": "0de0ae42861295bea834c9b7517a1ac552a33f7400c827700d380025bb972ed0",
+      "classification": "restates-code",
+      "concept": "- `/version` reports release `781379abf49e27fca3d506849140f2ad97220e29`, publisher `IGOR LOSKUTOV`, and storage format 3.",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [91, 92],
+      "sourceUtf8Span": [4945, 5090],
+      "sourceSha256": "d4bec442e4a0d9ab6791f47cf8322c515c6c4d9e541c13c92eda1bbecac98a10",
+      "classification": "restates-code",
+      "concept": "- `/privacy` serves the same four paragraphs encoded in [`public-publisher-site.ts`](../../packages/mcp/src/public-publisher-site.ts#L40-L45).",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [93, 95],
+      "sourceUtf8Span": [5090, 5313],
+      "sourceSha256": "113d464fd55a4336272fb430d628f7460200ed58c77e88608e38865397a9d919",
+      "classification": "restates-code",
+      "concept": "- `tools/list` returns 27 tools and 577,867 bytes for the normalized `tools` array, SHA-256 `d4fe545c1108571b1ab246c5fa026afdcee799d78b84348017415c2b47540de3`. Two consecutive fetches produced the same normalized hash.",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [96, 100],
+      "sourceUtf8Span": [5313, 5650],
+      "sourceSha256": "73061f381f4790f3302710a9e1825ee0c007a4efe56924917da3cda0c2e5eb0c",
+      "classification": "restates-code",
+      "concept": "- The deployed names include `describe_mcp_workflow`, `discover_creation_holes`, `fill_creation_holes`, `apply_character_session_operation`, `battle_lifecycle`, and `fill_battle_hole`. None of the 27 deployed description",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [101, 106],
+      "sourceUtf8Span": [5650, 6052],
+      "sourceSha256": "863d6a143cc6ce9ea4990117f9d6f141c5ad363f1d20dad7a29841d17cd135c4",
+      "classification": "restates-code",
+      "concept": "- The checked-in deployment attestation records the same release and an August 26 verification time ([attestation](../../.artifacts/dnd-srd-oracle/deployment-attestation.json#L1-L10)). The September investigation explici",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [108, 110],
+      "sourceUtf8Span": [6053, 6284],
+      "sourceSha256": "5be0a33b37db85f50b4105dfe2f092a43b5265429a5452777e471d39ef720dae",
+      "classification": "mechanically-enforceable",
+      "concept": "The current checkout has changed substantially since that release. Current-source improvements are not evidence about the submitted or deployed contract. A future review must bind a live response hash to the exact review",
+      "dispositionRef": "mechanical"
+    },
+    {
+      "sourceLines": [112, 112],
+      "sourceUtf8Span": [6285, 6335],
+      "sourceSha256": "3e7bdf3068aefca5502a21ab64b7a52f1e831a399eb762ee580d2e03b355ce3a",
+      "classification": "irreducible-judgment",
+      "concept": "## Rejection finding 1: incomplete privacy policy",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [114, 114],
+      "sourceUtf8Span": [6336, 6366],
+      "sourceSha256": "cc923e1162e2896261e389bb8369a59bebb377e6bf09239a560c2eed9dc2e64d",
+      "classification": "restates-code",
+      "concept": "**Status: confirmed defect.**",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [116, 121],
+      "sourceUtf8Span": [6367, 6774],
+      "sourceSha256": "16a525250047e027151074a66189a0343d58a6222bee94326d0d5ff3d40cb588",
+      "classification": "restates-code",
+      "concept": "The notice says only that session state is stored, content is not used for advertising, telemetry is “bounded and redacted,” guest sessions normally expire after seven inactive days, saved sessions after 90 inactive days",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [123, 124],
+      "sourceUtf8Span": [6775, 8465],
+      "sourceSha256": "a22d7981f36437687dc691833e4d7be4148fb5785466392c388c45409a8c26a9",
+      "classification": "restates-code",
+      "concept": "| Required class | What the implementation actually does | Gap | | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [125, 125],
+      "sourceUtf8Span": [8465, 9318],
+      "sourceSha256": "8a499377131fa624a3b2331244c64726809334bd3598b4d23a7c1ba2ddb68e95",
+      "classification": "restates-code",
+      "concept": "| Data categories | Stores play-session ID, dice seed and random-source profiles, serialized operations, tenure, a guest-grant digest or principal ID, activity time, and rate-limit keys/counts ([schema](../../packages/mc",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [126, 126],
+      "sourceUtf8Span": [9318, 10167],
+      "sourceSha256": "299ff337f41414382829e40fd68bd25237de4b823c39bee708166f419d753f76",
+      "classification": "restates-code",
+      "concept": "| Purposes | Data supports continuation, ownership, authorization, idempotency/replay, rate limiting, diagnostics, and capacity controls. | Only session continuation and “not advertising” are stated. A negative advertisi",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [127, 127],
+      "sourceUtf8Span": [10167, 11012],
+      "sourceSha256": "e5b1b2acac24c4864ded39f5027b9346753b7de33e31e217a57b3ebb098705ce",
+      "classification": "restates-code",
+      "concept": "| Recipients | ChatGPT/OpenAI receives model-visible tool results and synthetic OIDC claims. The service is hosted and ingress is handled by infrastructure that emits logs. | No recipient or processor category is named. ",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [128, 128],
+      "sourceUtf8Span": [11012, 11857],
+      "sourceSha256": "58b99271ae32490c8eba6c737bad2aec8ea11cc06f887fbfbf7ca8aa73b46d01",
+      "classification": "restates-code",
+      "concept": "| Retention | Play-session policy has 7-day guest, 24-hour pressure protection, and 90-day saved-session periods ([constants](../../packages/mcp/src/play-session-access.ts#L26-L35)). OAuth pruning deletes expired access/",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [129, 129],
+      "sourceUtf8Span": [11857, 12702],
+      "sourceSha256": "a2dd218590ceb7a486712e4094b1fec64de35e52e92c5a34ff2ebd98148cdc6b",
+      "classification": "restates-code",
+      "concept": "| User controls | A user can delete one saved Play Session. Losing a guest secret prevents access. | No access/export/correction mechanism, authorization-vault/account deletion, OAuth consent/client cleanup, telemetry co",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [131, 142],
+      "sourceUtf8Span": [12703, 13611],
+      "sourceSha256": "5ead6f3605501d4f69cd662ea341dd3e838c1499646f308fee2f5cf039c89f1d",
+      "classification": "restates-code",
+      "concept": "The authorization flow generates a synthetic email address containing a UUID ([generator](../../packages/mcp/src/saved-session-authorization/vault-identity.ts#L1-L8)), requests `openid` and `email` ([scopes](../../packag",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [144, 154],
+      "sourceUtf8Span": [13612, 14360],
+      "sourceSha256": "f6f406135ee919b69fb25782dbd12e121e94b3b7c7f4111cbc5f726ae806e75d",
+      "classification": "restates-code",
+      "concept": "Application telemetry writes a timestamp, generated trace/span IDs, HTTP method, route, status, outcome, duration, tool name, release, environment, and bounded diagnostic to stderr ([observation type and generator](../..",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [156, 156],
+      "sourceUtf8Span": [14361, 14386],
+      "sourceSha256": "186e75e8f11cb736564465593a787c768aad15c0dfc981b72948af5ceeee6c66",
+      "classification": "irreducible-judgment",
+      "concept": "### Required remediation",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [158, 164],
+      "sourceUtf8Span": [14387, 14929],
+      "sourceSha256": "810b322b7110fb7e5a06c1563a02ed338bbd529c1a9f25a518b93c38f634cf8b",
+      "classification": "mechanically-enforceable",
+      "concept": "Create a field-level data inventory first, then write the policy from it. The policy must explicitly cover collected and generated categories, each purpose, ChatGPT/OpenAI and hosting/logging recipient categories, retent",
+      "dispositionRef": "mechanical"
+    },
+    {
+      "sourceLines": [166, 166],
+      "sourceUtf8Span": [14930, 14990],
+      "sourceSha256": "0ed4b86019fe58ad916d29b6d0eb0d8982fba5ee10f82647f8d228475c218d80",
+      "classification": "irreducible-judgment",
+      "concept": "## Rejection finding 2: tool naming and description quality",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [168, 168],
+      "sourceUtf8Span": [14991, 15076],
+      "sourceSha256": "3f8e74a8e6d08f448b74183cceb8b847f7b2fa14f9a2038affeb999c062eb5d7",
+      "classification": "irreducible-judgment",
+      "concept": "**Status: confirmed architectural quality defect; exact rejected names unresolved.**",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [170, 172],
+      "sourceUtf8Span": [15077, 15301],
+      "sourceSha256": "8cf13176603008df1dedc0007f09c9bc27b227897fb9bd7296de01d454df88a8",
+      "classification": "irreducible-judgment",
+      "concept": "The names are unique, so uniqueness is not the problem found in this audit. No explicit competitor comparison was found, so the email's comparative/biased wording may state the rule rather than identify a particular phra",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [174, 174],
+      "sourceUtf8Span": [15302, 15382],
+      "sourceSha256": "537af16546dcaa6c2f63569612f8cff50ac6265007effe68b126e376faf35d1b",
+      "classification": "irreducible-judgment",
+      "concept": "The stronger defect is that the public surface mirrors internal runtime phases:",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [176, 177],
+      "sourceUtf8Span": [15383, 16107],
+      "sourceSha256": "d5b0ce7fee0fa599e0b83b954c67988084cb813147f15c4954dba691758a64dc",
+      "classification": "irreducible-judgment",
+      "concept": "| Deployed tool | Problem | User-goal direction | | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [178, 178],
+      "sourceUtf8Span": [16107, 16469],
+      "sourceSha256": "55899d3c0aa539d40ba77f0118e0bba1887c2ca108a92104bbb955d11a42f178",
+      "classification": "irreducible-judgment",
+      "concept": "| `describe_mcp_workflow` | Agent-facing MCP and result-path guidance is not a user goal; initialization instructions and the Plugin Skill already own workflow guidance. | Remove it from the public tool surface; keep nec",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [179, 179],
+      "sourceUtf8Span": [16469, 16835],
+      "sourceSha256": "7b96993ed8188c32cc3e4c6a8e8505d41af3e68769db4a382327f613c83ac67d",
+      "classification": "irreducible-judgment",
+      "concept": "| `discover_creation_holes` / `fill_creation_holes` | “Hole” is repository/runtime vocabulary, not a phrase a user would use. Read and write intent is obscured. | `get_character_creation_choices` and `choose_character_op",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [180, 180],
+      "sourceUtf8Span": [16835, 17197],
+      "sourceSha256": "28be74fd811c3de1c6667f9dc22db5ea0b0ee91fa69a144032a648f92726ea57",
+      "classification": "irreducible-judgment",
+      "concept": "| `apply_character_session_operation` | A generic dispatcher hides many materially different actions and selection conditions. | Split by coherent user action where permissions/side effects differ; otherwise give the bou",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [181, 181],
+      "sourceUtf8Span": [17197, 17559],
+      "sourceSha256": "a3bfc86c8badc9862e5838a31c3353708380a50ae25967cad70dc8b0d6758178",
+      "classification": "irreducible-judgment",
+      "concept": "| `battle_lifecycle` | Groups unrelated setup mutations behind implementation terminology. | Separate or rename around the actual goal: add/remove/swap/finalize participants as appropriate. |",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [182, 182],
+      "sourceUtf8Span": [17559, 17921],
+      "sourceSha256": "f2fa02e1ff02694e3d3cb0a40a1f952a84f92487231060eaad0762e53063d0a6",
+      "classification": "irreducible-judgment",
+      "concept": "| `fill_battle_hole` / `resolve_battle_act` | Exposes engine frontier/checkpoint mechanics and requires the model to understand internal phases. | Name tools for listing available game actions and submitting the user's s",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [184, 188],
+      "sourceUtf8Span": [17922, 18299],
+      "sourceSha256": "a93ed022ee8b10ea874043ea092020c72b1fc8bc7d2ce72840f837b52949d3d6",
+      "classification": "irreducible-judgment",
+      "concept": "OpenAI's tool-planning guidance says not to mirror an internal API, to group one coherent action, and to describe user intent rather than implementation. The current surface instead projects the engine's “holes,” lifecyc",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [190, 195],
+      "sourceUtf8Span": [18300, 18749],
+      "sourceSha256": "2a18f73d2748bafd75af84d96ef1b75286666df4be0031ce4bb8870e09a30f2f",
+      "classification": "irreducible-judgment",
+      "concept": "Every retained description should state, in plain user language, the user goal, when to use the tool, prerequisites, material side effects, how it differs from nearby tools, and when not to select it. Avoid claims such a",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [197, 197],
+      "sourceUtf8Span": [18750, 18798],
+      "sourceSha256": "d2cf87bad82416ab8f7f42cec068eb129ad4e2ead35997436043805ca82f03a9",
+      "classification": "irreducible-judgment",
+      "concept": "## Rejection finding 3: sensitive personal data",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [199, 199],
+      "sourceUtf8Span": [18799, 18839],
+      "sourceSha256": "da92fbc5085733d1d12dbca1fc55aa5da71e648d1b438cafc24f02770d6e1926",
+      "classification": "irreducible-judgment",
+      "concept": "### Model-visible authentication secret",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [201, 201],
+      "sourceUtf8Span": [18840, 18906],
+      "sourceSha256": "fba6dfa9b166cde770ccadea221be288cdd539a3454c6442e86fc6840df5902b",
+      "classification": "restates-code",
+      "concept": "**Status: confirmed defect and likely direct rejection trigger.**",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [203, 212],
+      "sourceUtf8Span": [18907, 19653],
+      "sourceSha256": "6f8597a7f41660dacd28f9eacd30a5801f080ad4eee55c93e84026144518e4fe",
+      "classification": "mechanically-enforceable",
+      "concept": "`GuestAccessGrantSchema` is a `guest-access:` bearer-style value followed by 64 hex characters, generated from 32 random bytes ([schema and generation](../../packages/mcp/src/play-session-access.ts#L38-L43), [generation]",
+      "dispositionRef": "mechanical"
+    },
+    {
+      "sourceLines": [214, 218],
+      "sourceUtf8Span": [19654, 19996],
+      "sourceSha256": "3e0f73708f2894f7e67e4a8d5fe9f768bc819652204d62aacc70d6a86b92aab7",
+      "classification": "mechanically-enforceable",
+      "concept": "Disclosure or consent does not cure this defect. Redesign guest authorization so the client/server transport holds the capability outside model-visible tool content. If the platform cannot supply a safe opaque credential",
+      "dispositionRef": "mechanical"
+    },
+    {
+      "sourceLines": [220, 220],
+      "sourceUtf8Span": [19997, 20024],
+      "sourceSha256": "587213021b4d40daac7fea452c6ee87aae130fdd4f80ec9ae6aa4afeb51f7aeb",
+      "classification": "irreducible-judgment",
+      "concept": "### Open-ended identifiers",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [222, 222],
+      "sourceUtf8Span": [20025, 20098],
+      "sourceSha256": "dd8314f735d99036e327e5c3c56542eb276b3e9aca332afa289d1334280994b9",
+      "classification": "restates-code",
+      "concept": "**Status: confirmed overbroad schemas; reviewer attribution plausible.**",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [224, 231],
+      "sourceUtf8Span": [20099, 20671],
+      "sourceSha256": "c0357061c5d0487d3c4c38512b7fc57198414b5e8529059983ced32606be7f52",
+      "classification": "mechanically-enforceable",
+      "concept": "`create_character_draft` accepts an arbitrary caller-provided `draftId` ([schema](../../packages/mcp/src/character-tool-input.ts#L59-L66)). Battle setup accepts caller-chosen nonempty strings for `combatantId` ([schema](",
+      "dispositionRef": "mechanical"
+    },
+    {
+      "sourceLines": [233, 235],
+      "sourceUtf8Span": [20672, 20910],
+      "sourceSha256": "eaf59adac8b295abb9c529aeb84244659e49646d96257a310605f272585a44cc",
+      "classification": "mechanically-enforceable",
+      "concept": "Generate new identifiers server-side. For references, use constrained opaque handles issued by a prior tool, with explicit length/pattern schemas and no free text. Do not solicit a caller-selected ID unless a user goal t",
+      "dispositionRef": "mechanical"
+    },
+    {
+      "sourceLines": [237, 237],
+      "sourceUtf8Span": [20911, 20939],
+      "sourceSha256": "46cd96720015f536ea2090912c00e3a3558a654799a3f90e22ff56c7c98cae7c",
+      "classification": "irreducible-judgment",
+      "concept": "### Game-health terminology",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [239, 239],
+      "sourceUtf8Span": [20940, 21022],
+      "sourceSha256": "a528f5f74a52bc7ac86efefcde839b8c1ef4116ee6790f7ad68996eae72ebe6b",
+      "classification": "irreducible-judgment",
+      "concept": "**Status: plausible automated-review trigger, not a confirmed policy violation.**",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [241, 246],
+      "sourceUtf8Span": [21023, 21442],
+      "sourceSha256": "b752cbd8d79ef2df01b41cf246932905ae39da979e07394dc14771e77cf91905",
+      "classification": "restates-code",
+      "concept": "The battle schema uses `currentHp`, `tempHp`, and “Temporary Hit Points” ([schema](../../packages/mcp/src/start-battle-tool-input.ts#L105-L118)); other descriptions mention healing and health. These are fictional game-st",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [248, 253],
+      "sourceUtf8Span": [21443, 21856],
+      "sourceSha256": "ac09307d9f1aeccef7cd7842cb3fb1892e0a83d1a37fc05d894432815d8b00d7",
+      "classification": "irreducible-judgment",
+      "concept": "After removing the real minimization and secret defects, ask OpenAI which exact tool/path triggered the sensitive-data result. If it was HP terminology, explain the fictional game semantics with the schema and representa",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [255, 255],
+      "sourceUtf8Span": [21857, 21927],
+      "sourceSha256": "97082ddbe191a2246102732a9136b58a045181470bcdaaa6364aa8b2d2362fca",
+      "classification": "irreducible-judgment",
+      "concept": "## Rejection finding 4: unnecessary personal identifier in a response",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [257, 257],
+      "sourceUtf8Span": [21928, 22012],
+      "sourceSha256": "e23732dead90d071e2b966482a9311a9c80210fb09a19c5065af767eb3f24d5e",
+      "classification": "restates-code",
+      "concept": "**Status: confirmed defect; additional candidate fields require necessity review.**",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [259, 268],
+      "sourceUtf8Span": [22013, 22669],
+      "sourceSha256": "b88600da3b72592abcb2e34ca91009abaeb4db3c56ae2284363375ea1808c376",
+      "classification": "mechanically-enforceable",
+      "concept": "`roll_dice` requires a caller-generated UUID v4 `requestId` ([input](../../packages/mcp/src/dice-tool-input.ts#L47-L68)) and returns the same identifier plus random-source implementation profiles ([output](../../packages",
+      "dispositionRef": "mechanical"
+    },
+    {
+      "sourceLines": [270, 274],
+      "sourceUtf8Span": [22670, 23049],
+      "sourceSha256": "370df4199edbaebb709ee64be0d4b316956f5c349ed2c05a678889c5f2cdb2a3",
+      "classification": "mechanically-enforceable",
+      "concept": "Remove `requestId` from model-visible output. Re-prove whether model-supplied idempotency is needed at all; if it is, place it in a transport mechanism or use a server-generated, non-model-visible idempotency record. The",
+      "dispositionRef": "mechanical"
+    },
+    {
+      "sourceLines": [276, 283],
+      "sourceUtf8Span": [23050, 23658],
+      "sourceSha256": "412627b9f6284dbb2068e8a2d68db85dae4779f555dc681c7af788f7529643ec",
+      "classification": "irreducible-judgment",
+      "concept": "Stateful envelopes also return `playSessionId`, draft/character/battle/combatant handles and exact inactivity timestamps. Some stable handles are necessary for follow-up calls, and OpenAI's tool guidance explicitly permi",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [285, 285],
+      "sourceUtf8Span": [23659, 23700],
+      "sourceSha256": "6aff1ba13f2d489958b1b2bbf0b1e6cc46529f4c965303101ff15b5d56ffbe0e",
+      "classification": "irreducible-judgment",
+      "concept": "## Why the prior work did not catch this",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [287, 287],
+      "sourceUtf8Span": [23701, 23714],
+      "sourceSha256": "35ba43971acdc81099f86894d90bead71c42304f46836275b3a603496acb8c34",
+      "classification": "irreducible-judgment",
+      "concept": "### Evidence",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [289, 294],
+      "sourceUtf8Span": [23715, 24151],
+      "sourceSha256": "3412b2a328aa26b8553664bf995585878cb6fbf94b7d197ca1a16601841584b8",
+      "classification": "restates-code",
+      "concept": "1. The initial research was explicitly scoped to a “ChatGPT developer-mode contract,” personal-marketplace testing, transport, identity, and continuity. It said public submission was a later concern. In commit `704d8233c",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [295, 299],
+      "sourceUtf8Span": [24151, 24519],
+      "sourceSha256": "c86f23acee9693a795f1ba01a6ef9cdf59bbfc912c265eca0372f8a8bcd1cff3",
+      "classification": "restates-code",
+      "concept": "2. That research recommended returning an explicit application `SessionId` in every stateful result (same historical file, lines 27–31, 151–175, and 202–209). The continuity concern was real, but the recommendation was n",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [300, 302],
+      "sourceUtf8Span": [24519, 24755],
+      "sourceSha256": "9f9f2c748b5cce3a1647c272bddc42f7c04f7c64b24f68c4c7f3f63ddfc94297",
+      "classification": "restates-code",
+      "concept": "3. Commit `b3263d705` (“prepare ChatGPT app submission”) added a 404-line portal submission artifact and per-tool test material, but no field-level privacy inventory. The artifact concentrated on annotations and portal c",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [303, 308],
+      "sourceUtf8Span": [24755, 25117],
+      "sourceSha256": "bbaf2918178f237171ff0c1d48c686e7ccf9d644ae3807ea946f8282f20ce6ae",
+      "classification": "restates-code",
+      "concept": "4. The privacy acceptance test only asserts six phrases: the three session timing statements, permanent deletion, one-account ownership, and bounded/redacted telemetry ([test](../../packages/mcp/src/public-http-boundary.",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [309, 310],
+      "sourceUtf8Span": [25117, 25279],
+      "sourceSha256": "3ca719069edf0a338e43e0e517148d1d375f799abee77702b788aaadaf523214",
+      "classification": "restates-code",
+      "concept": "5. Existing dice tests make `requestId` part of the expected contract rather than challenge its necessity. Passing tests therefore reinforced a policy defect.",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [311, 318],
+      "sourceUtf8Span": [25279, 25819],
+      "sourceSha256": "88d469c7f8184dc556d0e6fa5020e66f425316e10e8dab66d13dfa625cfa500f",
+      "classification": "restates-code",
+      "concept": "6. The September 8 investigation was scoped to OAuth connectivity and portal scopes. Its “no remaining reasonable findings” statement concerns canonical scope ownership and identity-scope separation, and it expressly say",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [319, 325],
+      "sourceUtf8Span": [25819, 26219],
+      "sourceSha256": "46f27a285b25b89a517d21c4fb5b5b81c433379c9f237b7a984b77a08223e121",
+      "classification": "restates-code",
+      "concept": "7. External monitoring checks health, discovery, OAuth metadata, `tools/list`, and one catalog call ([probe](../../operations/public-mcp/check-connectivity.mjs#L92-L199)); CI labels this “transport and catalog” ([workflo",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [326, 329],
+      "sourceUtf8Span": [26219, 26484],
+      "sourceSha256": "143dbccc326d3a6f2ca193d7a4e8e587f9f8fb7b9834f453f657d917445c90fb",
+      "classification": "restates-code",
+      "concept": "8. The privacy notice has not changed since public-package commit `e265abd56`, as `git log --follow -- packages/mcp/src/public-publisher-site.ts` shows. The deployed release and current checkout still use the same notice",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [331, 331],
+      "sourceUtf8Span": [26485, 26501],
+      "sourceSha256": "59bdf09ea557638cc259c804ad4a3b7f7f4f8c526d9e4a2d36def8d48cc408b3",
+      "classification": "irreducible-judgment",
+      "concept": "### Root causes",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [333, 335],
+      "sourceUtf8Span": [26502, 26725],
+      "sourceSha256": "f4dab2ae64ff6e448aafc49449f8ec799679003af6cb08aa0541c15801024cde",
+      "classification": "irreducible-judgment",
+      "concept": "- **Scope transition without a new threat/compliance model.** A developer-mode prototype was promoted to public submission work without re-baselining against public-directory privacy and data-minimization requirements.",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [336, 339],
+      "sourceUtf8Span": [26725, 26978],
+      "sourceSha256": "e33ce1972501867f3b3ec1b54c0c7d5cab6556fd41cc0bd2c68ca94407f1beb2",
+      "classification": "irreducible-judgment",
+      "concept": "- **Runtime-first tool design.** The public MCP contract was projected from engine phases and handles rather than designed from user goals. This created internal terminology, umbrella dispatchers, large schemas, and leak",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [340, 342],
+      "sourceUtf8Span": [26978, 27210],
+      "sourceSha256": "87e4b93cd711e40b76652c5b7fd834169810a649e8f9766a6ea64436a61c2c44",
+      "classification": "irreducible-judgment",
+      "concept": "- **Assertions checked consistency, not acceptability.** Tests proved that policy numbers match runtime constants and that identifiers round-trip. They did not ask whether the policy was complete or the identifier should",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [343, 344],
+      "sourceUtf8Span": [27210, 27371],
+      "sourceSha256": "f71bd4b7eef6795011bd461c9f871fb80d2dd99a91a1dd83d14d3812ea5b657b",
+      "classification": "irreducible-judgment",
+      "concept": "- **No single source of truth for data handling.** Schemas, database tables, telemetry, OAuth, policy prose, and portal attestations can evolve independently.",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [345, 346],
+      "sourceUtf8Span": [27371, 27533],
+      "sourceSha256": "a8982d418d74a2789054e3f21f493d66654e1046da09c49d5646a06026c12c48",
+      "classification": "irreducible-judgment",
+      "concept": "- **Review scope was not encoded.** Subsystem review language was easy to read as full-product review because findings were not labeled by explicit exclusions.",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [347, 349],
+      "sourceUtf8Span": [27533, 27704],
+      "sourceSha256": "7dfebd60aa43f48c72330f7d7b0d2a615f862c0ee9f7dbef41c4fe358739b88a",
+      "classification": "irreducible-judgment",
+      "concept": "- **Source/deployment drift.** The reviewed checkout, `master`, portal snapshot, and production release were not cryptographically bound into one submission artifact.",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [350, 352],
+      "sourceUtf8Span": [27704, 27900],
+      "sourceSha256": "ccbab2a7c6758ee83f94d7dfc8f8fb6bcf3c641101448a79ccd12f01e001cf2d",
+      "classification": "irreducible-judgment",
+      "concept": "- **Policy freshness was assumed.** The current OpenAI guidance is more explicit than the original narrow research, yet no gate requires an official-doc refresh immediately before submission.",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [354, 356],
+      "sourceUtf8Span": [27901, 28070],
+      "sourceSha256": "71122987e23cffa20d5cdaa302d6d3211d62205e59f6a69c5fd96ff9802930a6",
+      "classification": "irreducible-judgment",
+      "concept": "There is no evidence that one individual omission alone caused all four bullets. The systemic failure was the absence of an enforceable public-contract review boundary.",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [358, 358],
+      "sourceUtf8Span": [28071, 28108],
+      "sourceSha256": "a3f141f3ad5d24f4ec17ac47676de1309ecfea810c7d496313262ca409b5596f",
+      "classification": "irreducible-judgment",
+      "concept": "## Enforceable pre-resubmission gate",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [360, 361],
+      "sourceUtf8Span": [28109, 28242],
+      "sourceSha256": "d6ea044ee729372ce39883a26afe3fe073e883c568ffd0827a77697839e09cd5",
+      "classification": "mechanically-enforceable",
+      "concept": "A checklist-only assertion is insufficient. The gate should consume the exact deployed endpoint and fail mechanically when possible.",
+      "dispositionRef": "mechanical"
+    },
+    {
+      "sourceLines": [363, 363],
+      "sourceUtf8Span": [28243, 28281],
+      "sourceSha256": "6c11ccabfc046d77b2875e52b6570b5f61695dc7026ca83a28467e5603ded6d6",
+      "classification": "irreducible-judgment",
+      "concept": "### 1. Deployed-schema data inventory",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [365, 366],
+      "sourceUtf8Span": [28282, 28441],
+      "sourceSha256": "e5f496476362f160f94df35723148bf824ec4b98f1492471a23b3bc2f9e6bd5b",
+      "classification": "mechanically-enforceable",
+      "concept": "Fetch production `tools/list` after deployment and recursively enumerate every leaf in every input and output schema. Require a reviewed record for each leaf:",
+      "dispositionRef": "mechanical"
+    },
+    {
+      "sourceLines": [368, 369],
+      "sourceUtf8Span": [28442, 28533],
+      "sourceSha256": "cf76803fee2e9a9fdc6c07d25f67b7e080533a0e2a4507a261b442dda36f908d",
+      "classification": "mechanically-enforceable",
+      "concept": "- tool, JSON path, direction, type, constraints, and whether arbitrary text is accepted;",
+      "dispositionRef": "mechanical"
+    },
+    {
+      "sourceLines": [370, 370],
+      "sourceUtf8Span": [28533, 28591],
+      "sourceSha256": "81dce51e61765a3927b96c0126f859a1bd76752d9b48f9b41aba0a24a55d3cb4",
+      "classification": "mechanically-enforceable",
+      "concept": "- user-goal necessity and the prompt/flow that proves it;",
+      "dispositionRef": "mechanical"
+    },
+    {
+      "sourceLines": [371, 373],
+      "sourceUtf8Span": [28591, 28771],
+      "sourceSha256": "4fbe5dadb0d1faf5726016cb50668fbaf332a630e3c3d1061aa6d57b8224152e",
+      "classification": "mechanically-enforceable",
+      "concept": "- category: game state, stable follow-up handle, pseudonymous identifier, personal data, sensitive/restricted data, authentication secret, operational metadata, or diagnostic;",
+      "dispositionRef": "mechanical"
+    },
+    {
+      "sourceLines": [374, 375],
+      "sourceUtf8Span": [28771, 28869],
+      "sourceSha256": "9778e24cbb88217467b8d33103bbe812202c6dc0ec40c43d103187865d2b292f",
+      "classification": "mechanically-enforceable",
+      "concept": "- source/generator, persistence location, recipient categories, retention and deletion/control;",
+      "dispositionRef": "mechanical"
+    },
+    {
+      "sourceLines": [376, 376],
+      "sourceUtf8Span": [28869, 28912],
+      "sourceSha256": "3b29638aab85f17407bc2bccfa01f107b3625fd749cb2e30445e3bc0415992f2",
+      "classification": "mechanically-enforceable",
+      "concept": "- exact privacy-policy section anchor; and",
+      "dispositionRef": "mechanical"
+    },
+    {
+      "sourceLines": [377, 377],
+      "sourceUtf8Span": [28912, 28992],
+      "sourceSha256": "2d9306b93b9d6e766e7a9ab640cb0a22605ee007d943b06b0a417e2909129392",
+      "classification": "mechanically-enforceable",
+      "concept": "- disposition: allowed, removed, redacted, or moved outside model-visible data.",
+      "dispositionRef": "mechanical"
+    },
+    {
+      "sourceLines": [379, 381],
+      "sourceUtf8Span": [28993, 29203],
+      "sourceSha256": "c37a626d4a914f551baa6cc4e8831e4b9cb7096bba1b729dcfc171f2329dafe3",
+      "classification": "mechanically-enforceable",
+      "concept": "Fail on any unclassified leaf, secret output, unrestricted human string used as an ID, internal ID/timestamp without an approved necessity case, or retained category without a policy anchor and retention rule.",
+      "dispositionRef": "mechanical"
+    },
+    {
+      "sourceLines": [383, 383],
+      "sourceUtf8Span": [29204, 29234],
+      "sourceSha256": "7604117d2d2925f265f0a104477ef8206205132835e9b23854b59a46311adfeb",
+      "classification": "irreducible-judgment",
+      "concept": "### 2. Actual-output fixtures",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [385, 391],
+      "sourceUtf8Span": [29235, 29757],
+      "sourceSha256": "9d57c5a153f95eebd514036d9139407e0dec641e400bbe671643a0e8fb7d3d46",
+      "classification": "mechanically-enforceable",
+      "concept": "Exercise every deployed tool across success, invalid, unauthorized, guest, and authenticated paths. Recursively compare actual `structuredContent`, text content, errors, nested envelopes, and debug variants with an appro",
+      "dispositionRef": "mechanical"
+    },
+    {
+      "sourceLines": [393, 393],
+      "sourceUtf8Span": [29758, 29795],
+      "sourceSha256": "658a714db67481c692e5b762905600aee0cc22ee6b80b116de0ebe6c9e25847f",
+      "classification": "irreducible-judgment",
+      "concept": "### 3. User-goal and metadata review",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [395, 401],
+      "sourceUtf8Span": [29796, 30324],
+      "sourceSha256": "bd781ec25d26f8b1cd6351cdfa48ebb83e9e4b316b898afc1662d3aad24e6d93",
+      "classification": "mechanically-enforceable",
+      "concept": "Maintain an inventory of supported user goals before defining tools. For every deployed tool, require one goal and representative selection prompts. Automated lint should enforce unique action-oriented IDs, required desc",
+      "dispositionRef": "mechanical",
+      "owners": [
+        "packages/mcp/src/submission-surface-scanner.ts",
+        "packages/mcp/src/submission-surface-scanner.test.ts"
+      ],
+      "qualificationLimit": "Existing metadata validation covers uniqueness, nonempty title/description and a finite vocabulary pattern only. It does not establish action-oriented IDs, user-goal clarity, all prerequisite/non-use statements or precision/recall evaluation."
+    },
+    {
+      "sourceLines": [403, 403],
+      "sourceUtf8Span": [30325, 30369],
+      "sourceSha256": "5e4bd58622c761985cfd8810e72cf8009499c8a0f3ee413a57b06042be6d214e",
+      "classification": "irreducible-judgment",
+      "concept": "### 4. Policy generated from approved facts",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [405, 409],
+      "sourceUtf8Span": [30370, 30767],
+      "sourceSha256": "ff5f446d09773b9cf695101022453092cbdd66910b710e93399efb5f74c39dcf",
+      "classification": "mechanically-enforceable",
+      "concept": "Generate or validate the served policy against the approved inventory. The build must fail unless all five OpenAI disclosure classes are present and every persisted, logged, or returned user-related category maps to purp",
+      "dispositionRef": "mechanical"
+    },
+    {
+      "sourceLines": [411, 411],
+      "sourceUtf8Span": [30768, 30811],
+      "sourceSha256": "e3c1aa47aab28c09d8817d614a315fea1638be1a67bcb40e7a18ab93727b9ade",
+      "classification": "irreducible-judgment",
+      "concept": "### 5. Live release and portal attestation",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [413, 413],
+      "sourceUtf8Span": [30812, 30848],
+      "sourceSha256": "32577b61897301c0034d18916abe5c9e38a637fe64f80425f3f6ad2aa88ccce9",
+      "classification": "mechanically-enforceable",
+      "concept": "After deployment, capture and bind:",
+      "dispositionRef": "mechanical"
+    },
+    {
+      "sourceLines": [415, 415],
+      "sourceUtf8Span": [30849, 30895],
+      "sourceSha256": "ca0cae3bd90765f006a1c65e15c668cd1bc5da5f2b41f1d1c1b0fe618d0543c0",
+      "classification": "mechanically-enforceable",
+      "concept": "- `/version` release and reviewed Git commit;",
+      "dispositionRef": "mechanical"
+    },
+    {
+      "sourceLines": [416, 416],
+      "sourceUtf8Span": [30895, 30924],
+      "sourceSha256": "1ca37d2563ae5251cada20170a4b642ba4e77a5cdcce197cc24bbdb5d13328f3",
+      "classification": "mechanically-enforceable",
+      "concept": "- privacy-page content hash;",
+      "dispositionRef": "mechanical"
+    },
+    {
+      "sourceLines": [417, 417],
+      "sourceUtf8Span": [30924, 30998],
+      "sourceSha256": "2a276493770b584dac5782b7eeabc33929dae96eaad313065f5feb9233dcab72",
+      "classification": "mechanically-enforceable",
+      "concept": "- normalized `initialize` and `tools/list` hashes, tool count, and names;",
+      "dispositionRef": "mechanical"
+    },
+    {
+      "sourceLines": [418, 418],
+      "sourceUtf8Span": [30998, 31031],
+      "sourceSha256": "8828ed4fc60bb0a7be10cb5178201f7a0af4efc19ec7e81070b913da539bd825",
+      "classification": "mechanically-enforceable",
+      "concept": "- actual-output fixture results;",
+      "dispositionRef": "mechanical"
+    },
+    {
+      "sourceLines": [419, 419],
+      "sourceUtf8Span": [31031, 31090],
+      "sourceSha256": "f072ee843b56aa502c469db33df469289341415cb8d49840be47442740454d58",
+      "classification": "mechanically-enforceable",
+      "concept": "- authorization discovery and reviewer-access results; and",
+      "dispositionRef": "mechanical"
+    },
+    {
+      "sourceLines": [420, 420],
+      "sourceUtf8Span": [31090, 31140],
+      "sourceSha256": "93fd0f8d59808830933ee2cf85915db30cddf0c36a7f3f58247f7a8c19cc2db1",
+      "classification": "mechanically-enforceable",
+      "concept": "- the portal Scan Tools snapshot identifier/time.",
+      "dispositionRef": "mechanical"
+    },
+    {
+      "sourceLines": [422, 424],
+      "sourceUtf8Span": [31141, 31349],
+      "sourceSha256": "164a56b472ad85647543e01ea65781fdad6d1566152689d3ce1954a47b145cb1",
+      "classification": "mechanically-enforceable",
+      "concept": "The submission package must fail if production is old, any hash drifts, or Scan Tools ran before the final deployment. Re-run the scan after every schema, description, Skill, policy, or authorization change.",
+      "dispositionRef": "mechanical"
+    },
+    {
+      "sourceLines": [426, 426],
+      "sourceUtf8Span": [31350, 31404],
+      "sourceSha256": "b4090fa04bacaa7bfcfa13d58b761256555d89afc736532ca298cc7ce4191401",
+      "classification": "irreducible-judgment",
+      "concept": "### 6. Requirement freshness and independent sign-off",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [428, 433],
+      "sourceUtf8Span": [31405, 31825],
+      "sourceSha256": "59634dbb86c49a4c208eb0a6dd4605a70096f7507fa258928bf5fa6f5337c186",
+      "classification": "mechanically-enforceable",
+      "concept": "Within seven days of submission, re-read the official URLs cited above, record the review date and changed requirements, and update the requirement-to-test map. Require independent sign-off for (a) privacy/data minimizat",
+      "dispositionRef": "mechanical"
+    },
+    {
+      "sourceLines": [435, 440],
+      "sourceUtf8Span": [31826, 32243],
+      "sourceSha256": "c396c0c20ea938183581b34ac007bfed6f35e65fdd6cdceb937a556996c5b815",
+      "classification": "irreducible-judgment",
+      "concept": "The checked-in listing currently uses category `Lifestyle` ([source](../../plugins/dnd-srd-oracle/publication/submission-source.json#L1-L8)). The current public submission documentation does not enumerate that category. ",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [442, 442],
+      "sourceUtf8Span": [32244, 32294],
+      "sourceSha256": "c40dce9315787f161d5af76dbcfeda5df6a6969602136ecdd2756b80f4565c69",
+      "classification": "irreducible-judgment",
+      "concept": "## Prioritized remediation and resubmission order",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [444, 445],
+      "sourceUtf8Span": [32295, 32440],
+      "sourceSha256": "1d159a8f8c39d097af97f6863e4ad1614748371179e3aefa17792fd3dada71ab",
+      "classification": "mechanically-enforceable",
+      "concept": "1. **Stop model-visible guest secrets.** Redesign guest state authorization or remove anonymous stateful persistence from the public surface.",
+      "dispositionRef": "mechanical"
+    },
+    {
+      "sourceLines": [446, 448],
+      "sourceUtf8Span": [32440, 32638],
+      "sourceSha256": "ab60603dbf3715656aad03adedcdca50db52e9e1cd2bc20e9b9a85050607963b",
+      "classification": "mechanically-enforceable",
+      "concept": "2. **Minimize response and input data.** Remove the `requestId` echo and internal random-source metadata; remove/generate caller-chosen IDs; classify every remaining identifier and timestamp.",
+      "dispositionRef": "mechanical"
+    },
+    {
+      "sourceLines": [449, 451],
+      "sourceUtf8Span": [32638, 32835],
+      "sourceSha256": "7b118357ad44f40151f10dc845ebe1ba7f6317c6f6047a2551e869d08f0e5d9c",
+      "classification": "mechanically-enforceable",
+      "concept": "3. **Redesign the public tools from user goals.** Remove the meta-workflow tool, replace internal phase vocabulary, and split incoherent dispatchers where permissions or side effects differ.",
+      "dispositionRef": "mechanical"
+    },
+    {
+      "sourceLines": [452, 455],
+      "sourceUtf8Span": [32835, 33093],
+      "sourceSha256": "3a8c507d9ca2b3ab6082793adb43a8986dcd303b50bb48c9f222f781094c9ded",
+      "classification": "mechanically-enforceable",
+      "concept": "4. **Resolve actual retention and recipients.** Determine OAuth table lifetimes, Caddy/application-log fields and retention, infrastructure processors, and a complete deletion path. Change implementation where a defensib",
+      "dispositionRef": "mechanical"
+    },
+    {
+      "sourceLines": [456, 457],
+      "sourceUtf8Span": [33093, 33244],
+      "sourceSha256": "82c149693afc167742be2fb58a8a530622a1047a7fbaad44ddfbb1d4c076ba21",
+      "classification": "mechanically-enforceable",
+      "concept": "5. **Publish the complete privacy notice** from the approved data inventory, with the five required disclosure classes and usable controls/contact.",
+      "dispositionRef": "mechanical"
+    },
+    {
+      "sourceLines": [458, 459],
+      "sourceUtf8Span": [33244, 33351],
+      "sourceSha256": "259886ec130ed049bbf97816e91cf8421b0007d9f4f2ac4ad7e760db3eb243d2",
+      "classification": "mechanically-enforceable",
+      "concept": "6. **Implement the live gates above**, including actual responses rather than TypeScript schemas alone.",
+      "dispositionRef": "mechanical"
+    },
+    {
+      "sourceLines": [460, 461],
+      "sourceUtf8Span": [33351, 33515],
+      "sourceSha256": "879b0f4e48cb29c67e841b91767959af1a28430ef63b086f7dd58faecc8553ee",
+      "classification": "mechanically-enforceable",
+      "concept": "7. **Deploy the exact reviewed commit**, attest live hashes, run Scan Tools again, inspect the imported metadata, and run all reviewer cases against production.",
+      "dispositionRef": "mechanical"
+    },
+    {
+      "sourceLines": [462, 466],
+      "sourceUtf8Span": [33515, 33846],
+      "sourceSha256": "40eb5eee34b42cd7c70e7bf63087fe539579c789c95d172a8ae835ef30ceb5f6",
+      "classification": "mechanically-enforceable",
+      "concept": "8. **Reply to the rejection email** requesting the exact tool, input/output JSON paths, and sample call for the sensitive-data and unnecessary-identifier findings. Include the fictional Hit Point explanation only if Open",
+      "dispositionRef": "mechanical"
+    },
+    {
+      "sourceLines": [467, 468],
+      "sourceUtf8Span": [33846, 33968],
+      "sourceSha256": "0dfe7fb3d36fc395d992791839a3c4f4b820fa3b58c8d1c7f7bfadfad3ee4ce7",
+      "classification": "mechanically-enforceable",
+      "concept": "9. **Resubmit only after independent convergence** on privacy, tool UX, auth, runtime output, and deployment evidence.",
+      "dispositionRef": "mechanical"
+    },
+    {
+      "sourceLines": [470, 470],
+      "sourceUtf8Span": [33969, 34020],
+      "sourceSha256": "747fce51c44af2c96fbb32af630544c3e28e5c5be7dcbc00dea252caa9fbdb23",
+      "classification": "irreducible-judgment",
+      "concept": "## Unresolved questions for OpenAI or the operator",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [472, 472],
+      "sourceUtf8Span": [34021, 34094],
+      "sourceSha256": "19a145b6214bd08182be4d743c42fe0796e8c6582358f08b094f60f5b36ac537",
+      "classification": "irreducible-judgment",
+      "concept": "- Which exact tool and JSON path triggered each sensitive-data category?",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [473, 474],
+      "sourceUtf8Span": [34094, 34256],
+      "sourceSha256": "ff37bb1a49782641181bbdc9743b82c263ab2df0bc9388a7c9c8e6c60a08caea",
+      "classification": "irreducible-judgment",
+      "concept": "- Which app call and returned identifier produced the fourth bullet? `roll_dice` `requestId` is the strongest repository match, but only OpenAI can confirm it.",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [475, 476],
+      "sourceUtf8Span": [34256, 34382],
+      "sourceSha256": "ab1f1ad644298e26010df145f19898af07f7b81b11d9e6165cd3c0b8640617ef",
+      "classification": "irreducible-judgment",
+      "concept": "- Which exact names/descriptions were rejected, and was comparative-language feedback tied to a phrase or generic guidance?",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [477, 478],
+      "sourceUtf8Span": [34382, 34469],
+      "sourceSha256": "5454e4a95fcc84854fef74c7bdf25f6e3434e89f8274218803046b446fe06d3f",
+      "classification": "irreducible-judgment",
+      "concept": "- What fields and normal retention apply to production Caddy and host-platform logs?",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [479, 480],
+      "sourceUtf8Span": [34469, 34587],
+      "sourceSha256": "72870f3b5642f4dcbab044f4499995037ba50357fe8095de24f671374ed709fe",
+      "classification": "irreducible-judgment",
+      "concept": "- What are the deletion and retention rules for anonymous user, OAuth client, client resource, and consent records?",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [481, 482],
+      "sourceUtf8Span": [34587, 34748],
+      "sourceSha256": "03689d7648a33363f35333dfcbcadb4db538f93c70b0fce17e4cf4f5f04453b3",
+      "classification": "irreducible-judgment",
+      "concept": "- Is OIDC `email` required for this Plugin's intended availability, given the current synthetic, unverified email cannot support workspace domain restriction?",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [483, 484],
+      "sourceUtf8Span": [34748, 34897],
+      "sourceSha256": "8ef90a1f3716b3efa906133bb4c10fc55d46c78dd775f9d83aab1325cfecacfa",
+      "classification": "irreducible-judgment",
+      "concept": "- What exact production snapshot did the portal retain at submission time? Compare it with the live release and the portal's Scan Tools timestamp.",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [486, 487],
+      "sourceUtf8Span": [34898, 35002],
+      "sourceSha256": "567e7986257bd3282e3b4b85c7f942868a5f1b69df2ac2ca5cc5381265b4feff",
+      "classification": "irreducible-judgment",
+      "concept": "Until these are answered, they must remain recorded unknowns rather than assumptions in an attestation.",
+      "dispositionRef": "judgment"
+    }
+  ],
+  "dispositions": {
+    "navigation": {
+      "closed": false,
+      "qualification": "Document navigation only; pending final body disposition."
+    },
+    "history": {
+      "closed": false,
+      "qualification": "Dated source/schema/deployment/policy observations or external reference summaries. The restates-code bucket records snapshot repetition, not a fresh production or external-policy verification. No deletion or current correctness credit."
+    },
+    "judgment": {
+      "closed": false,
+      "qualification": "Interpretation, suspected reviewer causes, naming decisions, necessity decisions and remediation prioritization. Candidate for retirement under frozen C; not evidence of individual document benefit."
+    },
+    "mechanical": {
+      "closed": false,
+      "qualification": "Potential typed schema, output, inventory, policy mapping and deployment-attestation controls. Requirements are not satisfied by an inventory or a test name. Identify existing enforcement and accepted obligation ownership before deleting normative prose."
+    }
+  },
+  "limits": [
+    "No current external guidance or production endpoint was fetched. All dated statements remain historical evidence only.",
+    "Source classification does not deliver plugin remediation, approve resubmission, cancel independent requirements or change authorization.",
+    "Some paragraphs combine implementation observations with necessity judgments; classification names the primary contract and the judgment qualification remains open."
+  ],
+  "review": {
+    "raw": "No game-rule change or RAW interpretation.",
+    "domain": "Surface authored facts, Unit identity and runtime state remain unchanged.",
+    "architecture": "Research explicitly disclaims architecture authority; proposed gates must not silently become new mandatory CI stages.",
+    "codeQuality": "Uses existing inventory renderer and original-byte validator; no new process, recurring stage or dependency."
+  },
+  "existingOwnerDiscovery": {
+    "owners": [
+      "packages/mcp/src/submission-surface-scanner.ts",
+      "packages/mcp/src/submission-surface-scanner.test.ts",
+      "packages/mcp/src/submission-schema-risk.ts",
+      "packages/mcp/src/submission-gate-policy.ts"
+    ],
+    "observedScope": "Existing scanner rejects duplicate tool names/titles, missing metadata, selected unexplained vocabulary, named authorization-secret fields, unreviewed high-risk fields, open schema nodes and stale scope decisions. Tests include referenced/nested schema owners and rooted canonical ownership.",
+    "qualification": "Read-only owner discovery, not fresh test execution. This is not the proposed all-leaf necessity review, full actual-output allowlist, live deployment binding or external-policy freshness gate. Broad proposals remain OPEN."
+  }
+}
