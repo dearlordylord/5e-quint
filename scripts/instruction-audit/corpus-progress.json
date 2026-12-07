@@ -2,10 +2,10 @@
   "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
   "scope": "Original tracked inventory only; alias is not a second body. Additional non-Markdown sources remain in source-format-supplement.json; private local supplement is not published. New audit evidence is not recursively claimed as original treatment text.",
   "counts": {
-    "source-pass-complete": 172,
+    "source-pass-complete": 173,
     "common-authoritative-or-historical-reference-data": 69,
     "root-body-alias": 1,
-    "pending-source-claim-reconciliation": 68,
+    "pending-source-claim-reconciliation": 67,
     "root-partial": 1,
     "projection-removed-source-pass-complete": 32,
     "projection-removed-semantic-subclaims-open": 3
@@ -1149,7 +1149,8 @@
     {
       "path": "plans/WILD_SHAPE_STAT_BLOCK_ACTION_PLAN.md",
       "bytes": 7862,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "wild-shape-action-plan-retirement.json"
     },
     {
       "path": "plans/raw-coverage/README.md",

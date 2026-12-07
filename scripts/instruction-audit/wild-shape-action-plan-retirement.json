@@ -1,0 +1,584 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "path": "plans/WILD_SHAPE_STAT_BLOCK_ACTION_PLAN.md",
+  "bytes": 7862,
+  "sha256": "130283d2be12cfde67c03979206584d323bb7f8d00af1b00b6e64bf00353175f",
+  "sourcePassComplete": true,
+  "status": "Original body reviewed and retired. Completed availability/inventory contracts point to native owners and focused witnesses; explicitly deferred mechanics remain deferred. No new feature or universal support credit.",
+  "claims": [
+    {
+      "sourceLines": [1, 1],
+      "sourceUtf8Span": [0, 36],
+      "sourceSha256": "022687355f4bb40c4b6de5827c1fb7dfdaf4cc902464eb3f3a184594a56eb8ea",
+      "classification": "irreducible-judgment",
+      "concept": "Historical plan framing or execution coordination",
+      "dispositionRef": "workflow"
+    },
+    {
+      "sourceLines": [3, 5],
+      "sourceUtf8Span": [37, 168],
+      "sourceSha256": "63ef3233899fc506584805bfc32f839527c2fdd46c5a2ee18d89164aa35fee95",
+      "classification": "irreducible-judgment",
+      "concept": "Historical plan framing or execution coordination",
+      "dispositionRef": "workflow"
+    },
+    {
+      "sourceLines": [7, 7],
+      "sourceUtf8Span": [169, 223],
+      "sourceSha256": "05b834512c36303dc6d8fe05d853d052505a05bd7a39a2a991cdb530cf01dceb",
+      "classification": "irreducible-judgment",
+      "concept": "Historical plan framing or execution coordination",
+      "dispositionRef": "workflow"
+    },
+    {
+      "sourceLines": [9, 9],
+      "sourceUtf8Span": [224, 235],
+      "sourceSha256": "2d7087bc2ef662e5ca4e3f4f2cbbb7cf4d3513737ed9e3050990441a82b298f1",
+      "classification": "irreducible-judgment",
+      "concept": "Historical plan framing or execution coordination",
+      "dispositionRef": "workflow"
+    },
+    {
+      "sourceLines": [11, 13],
+      "sourceUtf8Span": [236, 462],
+      "sourceSha256": "901b7651167da3ca7930b58f17a39f70a0afed387ef514733f659303ba970844",
+      "classification": "irreducible-judgment",
+      "concept": "Historical plan framing or execution coordination",
+      "dispositionRef": "workflow"
+    },
+    {
+      "sourceLines": [15, 16],
+      "sourceUtf8Span": [463, 618],
+      "sourceSha256": "76e4b1d676df62523e8360d1cc11bbc7decb1b98bf7ab44622fbf732fcad9303",
+      "classification": "restates-code",
+      "concept": "Selected-form eligibility copied from the support profile",
+      "dispositionRef": "eligibility"
+    },
+    {
+      "sourceLines": [17, 19],
+      "sourceUtf8Span": [618, 787],
+      "sourceSha256": "82bbec24a818d17def6fccf71faf8c057fa513de38914b96f151ad1cf97316e0",
+      "classification": "mechanically-enforceable",
+      "concept": "Authored form identity is not execution dispatch",
+      "dispositionRef": "identity"
+    },
+    {
+      "sourceLines": [21, 24],
+      "sourceUtf8Span": [788, 1034],
+      "sourceSha256": "bc3fdc51cc614a2e9e904022cd314eb1dc26c86ee694afcfa62dc57830b53044",
+      "classification": "restates-code",
+      "concept": "Historical unsupported-shape snapshot",
+      "dispositionRef": "historical"
+    },
+    {
+      "sourceLines": [26, 29],
+      "sourceUtf8Span": [1035, 1273],
+      "sourceSha256": "bea812f2ae874d77bc93ce2793dd68c32eadde03eb8b72e7183a4e8dad1b3b40",
+      "classification": "restates-code",
+      "concept": "Historical unsupported-shape snapshot",
+      "dispositionRef": "historical"
+    },
+    {
+      "sourceLines": [31, 34],
+      "sourceUtf8Span": [1274, 1571],
+      "sourceSha256": "ec9039c5f48b1a936b729e9552a4fc8cf25db57393a003e8bcc1f8e94fc3d8c4",
+      "classification": "mechanically-enforceable",
+      "concept": "Unavailable forms remain distinct from malformed input; no fallback forms",
+      "dispositionRef": "availability"
+    },
+    {
+      "sourceLines": [35, 36],
+      "sourceUtf8Span": [1571, 1691],
+      "sourceSha256": "6673297e0e0453ad4fd3fc4a22c71ffc9c6ad72ea7b5df12201eaa597d128125",
+      "classification": "mechanically-enforceable",
+      "concept": "Other promoted consumer can spend the independent Wild Shape resource",
+      "dispositionRef": "other-consumer"
+    },
+    {
+      "sourceLines": [38, 38],
+      "sourceUtf8Span": [1692, 1711],
+      "sourceSha256": "eac44c21cad536046fc1252624c1ac1063199d6ed1de09cb011e9af709d8d71c",
+      "classification": "irreducible-judgment",
+      "concept": "Historical plan framing or execution coordination",
+      "dispositionRef": "workflow"
+    },
+    {
+      "sourceLines": [40, 40],
+      "sourceUtf8Span": [1712, 1764],
+      "sourceSha256": "ee731a7d3e1ded21db9389f33db3caeea3843aaa557d17c62905bd2df4bd1f7a",
+      "classification": "irreducible-judgment",
+      "concept": "Historical plan framing or execution coordination",
+      "dispositionRef": "workflow"
+    },
+    {
+      "sourceLines": [42, 43],
+      "sourceUtf8Span": [1765, 1909],
+      "sourceSha256": "38b558b7c4235762db411211274c29f336e7bfdec96f37a2d8a80c09c039c9a1",
+      "classification": "irreducible-judgment",
+      "concept": "Historical plan framing or execution coordination",
+      "dispositionRef": "workflow"
+    },
+    {
+      "sourceLines": [45, 48],
+      "sourceUtf8Span": [1910, 2157],
+      "sourceSha256": "83776df60103f2129cd287286fc4c7254c32f83fc02aed3d35426a0ff6cd2d08",
+      "classification": "restates-code",
+      "concept": "Resource, selected roster and Surface admission are distinct facts",
+      "dispositionRef": "ownership"
+    },
+    {
+      "sourceLines": [50, 53],
+      "sourceUtf8Span": [2158, 2420],
+      "sourceSha256": "6c15f91f1c723921b028d0863b6c2fd4e2c21826574a3539d4e6cabe230a0ca9",
+      "classification": "irreducible-judgment",
+      "concept": "Historical plan framing or execution coordination",
+      "dispositionRef": "workflow"
+    },
+    {
+      "sourceLines": [55, 55],
+      "sourceUtf8Span": [2421, 2453],
+      "sourceSha256": "2896dea12cdaf7a6d5e4fa959c0c3c0f8e8471a9879b7b4cfe07ae800a2045a8",
+      "classification": "irreducible-judgment",
+      "concept": "Historical plan framing or execution coordination",
+      "dispositionRef": "workflow"
+    },
+    {
+      "sourceLines": [57, 57],
+      "sourceUtf8Span": [2454, 2529],
+      "sourceSha256": "91d3da099c69951942ce55362b1921be3ede5bded7951bd8ca2abb351a07199a",
+      "classification": "irreducible-judgment",
+      "concept": "Historical plan framing or execution coordination",
+      "dispositionRef": "workflow"
+    },
+    {
+      "sourceLines": [59, 60],
+      "sourceUtf8Span": [2530, 2643],
+      "sourceSha256": "9503ef578e5ef4c9b7db0b2751e488ea70e5395632a259fbcd530ff4dbdb0f22",
+      "classification": "mechanically-enforceable",
+      "concept": "No-loaded-form battle admission without mechanics promotion",
+      "dispositionRef": "availability"
+    },
+    {
+      "sourceLines": [62, 62],
+      "sourceUtf8Span": [2644, 2651],
+      "sourceSha256": "d1f1639754a43ca83eed6b80f79a040e96cf1b24676bd14edd3834590662bb26",
+      "classification": "irreducible-judgment",
+      "concept": "Historical plan framing or execution coordination",
+      "dispositionRef": "workflow"
+    },
+    {
+      "sourceLines": [64, 67],
+      "sourceUtf8Span": [2652, 2923],
+      "sourceSha256": "eb44a68e20d7f389a83654379b0578a9d8cb14bc2f0d5dabcd3a3f802f1187ba",
+      "classification": "irreducible-judgment",
+      "concept": "Historical plan framing or execution coordination",
+      "dispositionRef": "workflow"
+    },
+    {
+      "sourceLines": [68, 70],
+      "sourceUtf8Span": [2923, 3103],
+      "sourceSha256": "1bedd74d06f3e2ab12dc82bd2c5c4f618f4bcf5fcd7c03a663e3e8c94f2c75c3",
+      "classification": "mechanically-enforceable",
+      "concept": "Explicit empty form subset admits battle with no assume-form acts",
+      "dispositionRef": "availability"
+    },
+    {
+      "sourceLines": [71, 77],
+      "sourceUtf8Span": [3103, 3530],
+      "sourceSha256": "75a0acb7d77fbb2d6544699bfbfdedfacc6ebdf6c22e552800b42812a9a18840",
+      "classification": "mechanically-enforceable",
+      "concept": "Invalid forms reject; supported forms produce acts",
+      "dispositionRef": "availability"
+    },
+    {
+      "sourceLines": [78, 79],
+      "sourceUtf8Span": [3530, 3614],
+      "sourceSha256": "2b8440ea1a6e5099709c35b21675f8753994360c47bde16aaa7d8d90a57b2104",
+      "classification": "mechanically-enforceable",
+      "concept": "Availability witnesses joined to existing evidence registries",
+      "dispositionRef": "evidence",
+      "sourceText": "6. Update unit-profile/rules-kernel evidence only for this availability\n   boundary."
+    },
+    {
+      "sourceLines": [79, 80],
+      "sourceUtf8Span": [3614, 3695],
+      "sourceSha256": "a462912b031b38a3987c651fa95d78d53fc5bb0288443432b22948fa3c00966f",
+      "classification": "irreducible-judgment",
+      "concept": "Choose formal qualification according to changed reducer behavior",
+      "dispositionRef": "workflow",
+      "sourceText": " No QNT/MBT is required unless reducer behavior beyond act\n   discovery changes.\n"
+    },
+    {
+      "sourceLines": [82, 82],
+      "sourceUtf8Span": [3696, 3708],
+      "sourceSha256": "b2f7d52244d32cb2bf9cff739ed401c2b33349cbf65a083413cdf4020cddc66e",
+      "classification": "irreducible-judgment",
+      "concept": "Historical plan framing or execution coordination",
+      "dispositionRef": "workflow"
+    },
+    {
+      "sourceLines": [84, 84],
+      "sourceUtf8Span": [3709, 3761],
+      "sourceSha256": "8171612ac0a41d62c7976dae11941300584532718f0a1ec6157fc25aa3b9967e",
+      "classification": "mechanically-enforceable",
+      "concept": "Authored identity is not runtime dispatch",
+      "dispositionRef": "identity"
+    },
+    {
+      "sourceLines": [85, 86],
+      "sourceUtf8Span": [3761, 3887],
+      "sourceSha256": "4ed826cf2ab5b7dbcc383aaeee28fedf18f464fc0b0d590b25ca0fcde95746e2",
+      "classification": "mechanically-enforceable",
+      "concept": "Missing versus invalid forms and no recommended fallback",
+      "dispositionRef": "availability"
+    },
+    {
+      "sourceLines": [87, 87],
+      "sourceUtf8Span": [3887, 3959],
+      "sourceSha256": "c9d2dcf649d031c2e75afe74e2e24d74416d44fb839bb4be243235e3afbef5fd",
+      "classification": "mechanically-enforceable",
+      "concept": "Other promoted consumer can spend the independent Wild Shape resource",
+      "dispositionRef": "other-consumer"
+    },
+    {
+      "sourceLines": [89, 89],
+      "sourceUtf8Span": [3960, 3978],
+      "sourceSha256": "b45c9405a902c4eb9db34659d2ada16f175659c71846e5421f98e731d27d4c2b",
+      "classification": "irreducible-judgment",
+      "concept": "Historical plan framing or execution coordination",
+      "dispositionRef": "workflow"
+    },
+    {
+      "sourceLines": [91, 99],
+      "sourceUtf8Span": [3979, 4594],
+      "sourceSha256": "a0d693f960daa266d469395f379459015007d03cacead55716f2f6ef760c787a",
+      "classification": "restates-code",
+      "concept": "Selected roster and battle subset already have typed owners",
+      "dispositionRef": "ownership"
+    },
+    {
+      "sourceLines": [100, 104],
+      "sourceUtf8Span": [4594, 4877],
+      "sourceSha256": "aed8e222505807aafb422806c7b5ad7251d413d2bf145369a478a6dd47ea17b0",
+      "classification": "mechanically-enforceable",
+      "concept": "Input rejection and unsupported-form filtering",
+      "dispositionRef": "availability"
+    },
+    {
+      "sourceLines": [106, 106],
+      "sourceUtf8Span": [4878, 4926],
+      "sourceSha256": "426b3bcd2346f57f3f0570711d119aed1c0e4b09bce57d7dbea3305bed3f9a50",
+      "classification": "irreducible-judgment",
+      "concept": "Historical plan framing or execution coordination",
+      "dispositionRef": "workflow"
+    },
+    {
+      "sourceLines": [108, 109],
+      "sourceUtf8Span": [4927, 5039],
+      "sourceSha256": "40732f9d0f5e54812646df37e977d174a82e790e9ce0bbf365df48d0631a1f6c",
+      "classification": "irreducible-judgment",
+      "concept": "Historical plan framing or execution coordination",
+      "dispositionRef": "workflow"
+    },
+    {
+      "sourceLines": [111, 111],
+      "sourceUtf8Span": [5040, 5105],
+      "sourceSha256": "1aafd5fa7043cee0f1fcb99b857cc2f13b33013d3ef35bfdc11bfbcc8e3bdca6",
+      "classification": "mechanically-enforceable",
+      "concept": "Inventory classifies Surface structure",
+      "dispositionRef": "inventory"
+    },
+    {
+      "sourceLines": [113, 113],
+      "sourceUtf8Span": [5106, 5113],
+      "sourceSha256": "d1f1639754a43ca83eed6b80f79a040e96cf1b24676bd14edd3834590662bb26",
+      "classification": "irreducible-judgment",
+      "concept": "Historical plan framing or execution coordination",
+      "dispositionRef": "workflow"
+    },
+    {
+      "sourceLines": [115, 124],
+      "sourceUtf8Span": [5114, 5643],
+      "sourceSha256": "8bb0738ef7960bd9817f403787974c7f85006e0f5389a2a1db2e92fda9c3a107",
+      "classification": "mechanically-enforceable",
+      "concept": "Regenerable shape categories separate from example identities",
+      "dispositionRef": "inventory"
+    },
+    {
+      "sourceLines": [125, 126],
+      "sourceUtf8Span": [5643, 5783],
+      "sourceSha256": "183890c575b438540c41ac469660dffcbd94cf181eb38d5a2077c8c2170e6716",
+      "classification": "irreducible-judgment",
+      "concept": "Historical plan framing or execution coordination",
+      "dispositionRef": "workflow"
+    },
+    {
+      "sourceLines": [128, 128],
+      "sourceUtf8Span": [5784, 5796],
+      "sourceSha256": "b2f7d52244d32cb2bf9cff739ed401c2b33349cbf65a083413cdf4020cddc66e",
+      "classification": "irreducible-judgment",
+      "concept": "Historical plan framing or execution coordination",
+      "dispositionRef": "workflow"
+    },
+    {
+      "sourceLines": [130, 132],
+      "sourceUtf8Span": [5797, 5993],
+      "sourceSha256": "2cde494076f9fa330be998b9d126f785e2c2a8cc7091f82b772caa3660ecdb0f",
+      "classification": "mechanically-enforceable",
+      "concept": "Regenerable categories distinguish examples and closed boundaries",
+      "dispositionRef": "inventory"
+    },
+    {
+      "sourceLines": [133, 133],
+      "sourceUtf8Span": [5993, 6034],
+      "sourceSha256": "82d628da2780eebbf13e4d966a49ef4ae3a8dd011739c0aade01b0a9a446e118",
+      "classification": "irreducible-judgment",
+      "concept": "Assess readiness for future vertical work",
+      "dispositionRef": "deferred"
+    },
+    {
+      "sourceLines": [135, 135],
+      "sourceUtf8Span": [6035, 6053],
+      "sourceSha256": "b45c9405a902c4eb9db34659d2ada16f175659c71846e5421f98e731d27d4c2b",
+      "classification": "irreducible-judgment",
+      "concept": "Historical plan framing or execution coordination",
+      "dispositionRef": "workflow"
+    },
+    {
+      "sourceLines": [137, 141],
+      "sourceUtf8Span": [6054, 6416],
+      "sourceSha256": "7602d30e8186a2f36552b3fea411f2a4d6f85f6dd76a9362d6e341c7d02827b0",
+      "classification": "restates-code",
+      "concept": "Inventory helper and shared eligibility predicate",
+      "dispositionRef": "inventory-code"
+    },
+    {
+      "sourceLines": [142, 147],
+      "sourceUtf8Span": [6416, 6792],
+      "sourceSha256": "0aabe6d2fca7fc4f2de86f9bf165be1907660f6e74809dd331fcb5390ac992d4",
+      "classification": "restates-code",
+      "concept": "Historical support snapshot superseded by typed admission",
+      "dispositionRef": "historical"
+    },
+    {
+      "sourceLines": [149, 149],
+      "sourceUtf8Span": [6793, 6825],
+      "sourceSha256": "7d6448581320473b99c1379c3b69e3153bc789a0fb89c3955f68502195ba0686",
+      "classification": "irreducible-judgment",
+      "concept": "Historical plan framing or execution coordination",
+      "dispositionRef": "workflow"
+    },
+    {
+      "sourceLines": [151, 151],
+      "sourceUtf8Span": [6826, 6844],
+      "sourceSha256": "50847dffa6b074e44e84130bd55e7c3654a88bb7cb861e49d101ed0080984695",
+      "classification": "irreducible-judgment",
+      "concept": "Historical plan framing or execution coordination",
+      "dispositionRef": "workflow"
+    },
+    {
+      "sourceLines": [153, 153],
+      "sourceUtf8Span": [6845, 6904],
+      "sourceSha256": "3c1b5248e3b19b0eeed831592e50f1f3e58bf1ed63076bfb68a90e7173cc55af",
+      "classification": "irreducible-judgment",
+      "concept": "Conditional qualification workflow for explicitly deferred work",
+      "dispositionRef": "deferred"
+    },
+    {
+      "sourceLines": [155, 158],
+      "sourceUtf8Span": [6905, 7094],
+      "sourceSha256": "96410c462d81dd4dd0f2feaddbbc729c0507d62d394be75fc93b9fd5eedc6a84",
+      "classification": "mechanically-enforceable",
+      "concept": "Deferred slice must connect Surface, formal and runtime/test owners",
+      "dispositionRef": "deferred-mechanical"
+    },
+    {
+      "sourceLines": [159, 160],
+      "sourceUtf8Span": [7094, 7186],
+      "sourceSha256": "9d49b51c617391684a50f324dfb69709cc8b352811def5a8b14623dd20a8ce58",
+      "classification": "irreducible-judgment",
+      "concept": "Choose MBT only when reducer parity changes",
+      "dispositionRef": "deferred"
+    },
+    {
+      "sourceLines": [161, 161],
+      "sourceUtf8Span": [7186, 7228],
+      "sourceSha256": "affefc94a23a57dc11c0707f52eeacac477364d95c1b854c6a7fee785c00b12f",
+      "classification": "mechanically-enforceable",
+      "concept": "Deferred slice updates the existing coverage evidence owners",
+      "dispositionRef": "deferred-mechanical"
+    },
+    {
+      "sourceLines": [163, 163],
+      "sourceUtf8Span": [7229, 7274],
+      "sourceSha256": "3cd74fb4e9db14d0c502c2b01279f81aa975bd3388fe050b0bdc314d468517df",
+      "classification": "irreducible-judgment",
+      "concept": "Candidate future slice selection, not an implementation obligation",
+      "dispositionRef": "deferred"
+    },
+    {
+      "sourceLines": [165, 167],
+      "sourceUtf8Span": [7275, 7414],
+      "sourceSha256": "9655b5e385f10cb634378a5744cfb7bfa6f87a562ec6b4f91e509087a7600524",
+      "classification": "irreducible-judgment",
+      "concept": "Candidate future slice selection, not an implementation obligation",
+      "dispositionRef": "deferred"
+    },
+    {
+      "sourceLines": [169, 169],
+      "sourceUtf8Span": [7415, 7445],
+      "sourceSha256": "1a652000295173499a924d309950ea4e7d731503d983bcac1deb607e5f1b5cb1",
+      "classification": "irreducible-judgment",
+      "concept": "Historical plan framing or execution coordination",
+      "dispositionRef": "workflow"
+    },
+    {
+      "sourceLines": [171, 174],
+      "sourceUtf8Span": [7446, 7688],
+      "sourceSha256": "6d14ada9e882e422bee3b3886d00565558523bc3f3e0cd58d08401af5c3d2760",
+      "classification": "irreducible-judgment",
+      "concept": "Historical plan framing or execution coordination",
+      "dispositionRef": "workflow"
+    },
+    {
+      "sourceLines": [176, 178],
+      "sourceUtf8Span": [7689, 7862],
+      "sourceSha256": "4f59831615b6b0d77b88dbd97602b70995c89a591fcc65a54385475444cf6d7e",
+      "classification": "irreducible-judgment",
+      "concept": "Historical plan framing or execution coordination",
+      "dispositionRef": "workflow"
+    }
+  ],
+  "dispositions": {
+    "workflow": {
+      "disposition": "Delete dated branch/worktree/status and coordination prose. Both frozen coding-bundle decisions choose C; no individual-file efficacy inferred."
+    },
+    "eligibility": {
+      "owners": [
+        "packages/battle-runtime/src/druid-wild-shape-form-eligibility.ts",
+        "packages/battle-runtime/src/druid-wild-shape-support-execution.ts"
+      ],
+      "disposition": "Delete copied numeric/profile description; the typed profile and shared eligibility predicate own the current values. No new RAW decision."
+    },
+    "identity": {
+      "owners": [
+        "packages/battle-runtime/src/druid-wild-shape-known-form-runtime.ts",
+        "packages/battle-runtime/src/inert-authored-identity-renaming-witness.test.ts"
+      ],
+      "disposition": "Delete duplicate execution-identity direction. Source-free mechanical runtime facts and the existing Wild Shape presentation-identity renaming witness own the finite contract. This is not proof against every future disguised identity branch."
+    },
+    "availability": {
+      "owners": [
+        "packages/battle-runtime/src/battle-reducer/druid-wild-shape.ts",
+        "packages/battle-runtime/src/druid-wild-shape-form-eligibility.ts",
+        "packages/battle-runtime/src/battle-runtime-druid-wild-shape.test.ts",
+        "packages/character-battle-runtime/src/index.test.ts"
+      ],
+      "disposition": "Delete task/acceptance duplicates. Existing tests distinguish omitted/empty/duplicate/ineligible/unsupported/supported subsets and missing catalog handoff. No new parser, fallback, admission adapter or Beast mechanic."
+    },
+    "ownership": {
+      "owners": [
+        "packages/character-sheet-runtime/src/index.ts",
+        "packages/character-battle-runtime/src/index.ts",
+        "packages/battle-runtime/src/druid-wild-shape-known-form-runtime.ts",
+        "packages/character-battle-runtime/src/index.test.ts"
+      ],
+      "disposition": "Delete descriptions of existing sheet selection, resource and execution subset ownership. Authored Surface records, Unit resource identity and runtime projection remain distinct. No whole-resource-consumer qualification."
+    },
+    "inventory": {
+      "owners": [
+        "packages/battle-runtime/src/statblock-action-support.ts",
+        "packages/battle-runtime/src/druid-wild-shape-form-eligibility.ts",
+        "packages/battle-runtime/src/battle-runtime-druid-wild-shape.test.ts"
+      ],
+      "disposition": "Delete duplicated inventory instructions. The native typed category union, classifier and closed-boundary record are the executable owner; the existing shape-inventory test exercises these records."
+    },
+    "inventory-code": {
+      "owners": [
+        "packages/battle-runtime/src/statblock-action-support.ts",
+        "packages/battle-runtime/src/druid-wild-shape-form-eligibility.ts"
+      ],
+      "disposition": "Delete copied helper/eligibility description; native code is canonical."
+    },
+    "historical": {
+      "owners": [
+        "packages/battle-runtime/src/statblock-action-support.ts",
+        "packages/battle-runtime/src/battle-runtime-druid-wild-shape.test.ts"
+      ],
+      "disposition": "Delete historical support snapshots rather than treating them as present admission policy. Current native code already admits some typed trait/rider/multiple-damage shapes; not every generic rider or action section. No new support claim or promised future work cancellation."
+    },
+    "deferred": {
+      "disposition": "Retire execution guidance and candidate sequencing for explicitly deferred Phase3. This audit does not implement, cancel or claim qualification of those mechanics. The immutable original records that historical plan; current support remains governed by native admission."
+    },
+    "deferred-mechanical": {
+      "disposition": "These are conditional acceptance requirements for explicitly deferred Phase3 slices, not a present claim that those slices are implemented. Retiring this plan does not waive them or promote any mechanic. Future delivered slices remain subject to existing formal/runtime/test and coverage acceptance owners. No new mandatory gate or speculative feature is added by this audit.",
+      "owners": [
+        "scripts/quality-milestone-plan.cjs",
+        "plans/unit-profile-coverage/profiles.jsonl",
+        "plans/rules-kernel-coverage/matrix.json"
+      ],
+      "limits": "Existing global checks are acceptance owners, not proof that every hypothetical future slice is mechanically admitted today."
+    },
+    "evidence": {
+      "owners": [
+        "plans/unit-profile-coverage/profiles.jsonl",
+        "plans/rules-kernel-coverage/matrix.json"
+      ],
+      "records": [
+        "unit-feature.druid-wild-shape-known-form",
+        "BATTLE.FEATURE.WILD_SHAPE_FORM_LIFECYCLE"
+      ],
+      "disposition": "Current native registry entries already join the availability-test module and Character Battle handoff module. The focused command executes those actual named availability witnesses. Historical fe06c6f12 did not edit these registry paths; no assertion that it completed an evidence edit. No new whole-profile coverage or proof claim."
+    },
+    "other-consumer": {
+      "owners": [
+        "packages/battle-runtime/src/find-familiar-lifecycle.test.ts",
+        "packages/character-sheet-runtime/src/companions.test.ts"
+      ],
+      "disposition": "Wild Companion is an actual independent resource consumer. Extend its existing runtime spend test to both a populated and an explicitly empty available-form subset. Existing sheet companion test covers use spending with its populated roster only. No claim that every future resource consumer or every absent/invalid input combination is covered."
+    }
+  },
+  "qualification": {
+    "readScope": "Entire178-line frozen original and pre-deletion working-tree body read; byte-identical. Native form inventory/type, eligibility, relevant admission tests and sheet handoff inspected. CONTEXT-MAP consulted.",
+    "sourceCoverage": "Every original non-whitespace byte has a classified hash/span record; source groups are not unique rules.",
+    "empirical": "Both frozen coding cohorts remain unchanged and choose C; this retirement does not establish per-file or functional encounter-input efficacy.",
+    "limits": [
+      "Source reconciliation is not full Wild Shape rules completeness.",
+      "Phase3 was explicitly deferred in the source; no new gameplay feature is required or claimed by retiring its execution plan.",
+      "No full compiler, proof, MBT or task-wide milestone result is claimed for this documentation delta.",
+      "The source retirement depends on these finite native contracts; future slice acceptance and whole SDK support are not awarded by these tests."
+    ],
+    "existingChecks": [
+      {
+        "logSha256": "22084fce43a8dfeb526c4ca0890831a3242c6188a02255692d63884dbefe91e3",
+        "passed": 9,
+        "scope": "dnd-wild-shape-plan-existing-tests.log"
+      },
+      {
+        "logSha256": "ad709907e15bef54b2bf55722d289ed1f7fe1b6682a6684e0a4b98a410656dff",
+        "passed": 3,
+        "scope": "dnd-wild-shape-handoff-existing-tests.log"
+      },
+      {
+        "logSha256": "09a4bb0dd9a78e65d1d1b60d410c95d2e1eeaddc60668993b1d5ada35ae9c80e",
+        "passed": 1,
+        "scope": "dnd-wild-shape-identity-existing-test.log"
+      },
+      {
+        "logSha256": "10c7b33558385785a82b4c729d07726b98ceae3863831e3dd1f8433c8a8b0a89",
+        "passed": 2,
+        "scope": "dnd-wild-shape-empty-roster-consumer-test.log"
+      }
+    ],
+    "newRegression": "The existing Wild Companion resource-spend test now runs against both populated and explicitly empty available forms. Both fixtures start a real battle and resolve the actual resource consumer; runtime behavior is unchanged.",
+    "compiler": "Public pnpm typecheck:affected --base f5fb38e70 running; no success claimed until its handle completes.",
+    "fullAffectedTestModule": {
+      "command": "pnpm --filter @dnd/battle-runtime exec vitest run src/find-familiar-lifecycle.test.ts",
+      "passed": 62,
+      "exitCode": 0,
+      "logSha256": "b308b734334497b574dd58b3d28383b0f387292b785da11152e5b337b7a6b4af",
+      "limit": "Whole modified test module only, not full workspace/proof coverage."
+    },
+    "testSourceSha256": "067e4cd2ba4addc0e01d4cfcbf3cd0c13cde362c45fef8335f2b93ab1fb0828c"
+  }
+}
