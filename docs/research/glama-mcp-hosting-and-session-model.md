@@ -5,4 +5,4 @@
 
 Local health aliases, one rejection-log redaction case, saved-owner isolation, and fail-closed hosted creation have existing passing tests. They do not qualify a Glama deployment.
 
-Before public adoption, the remaining provider conditions are same-origin MCP/OAuth/discovery routing, application bearer/challenge preservation, restart retention of both databases and the authorization secret, gateway payload redaction, and isolation between unrelated accounts. These conditions remain unqualified; this interim file has no completed-source or empirical promotion credit.
+Before public adoption, the remaining provider conditions are provider-reported healthy deployment through `/ping`, same-origin MCP/OAuth/discovery routing, application bearer/challenge preservation, restart retention of both databases and the authorization secret, gateway payload redaction, and concurrent isolation between unrelated accounts. These conditions remain unqualified; this interim file has no completed-source or empirical promotion credit.

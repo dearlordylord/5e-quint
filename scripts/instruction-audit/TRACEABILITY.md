@@ -1144,3 +1144,19 @@ The retired `INDUCTIVE_PROOF_SPIKE.md` has a complete [source receipt](inductive
 `authored-scenario-initial-relations` qualifies four initial actor/distance contracts in the existing Raw Swarm setup test file. Its [receipt](scenario-initial-relations-reconciliation.json) records the failing95-foot control, canonical source hashes, the23 task-input bodies, actual observed runtimes and limits. Setup correspondence does not prove later Dodge, range, Disengage or multi-turn execution outcomes.
 
 `death-saving-throw-witness-oracle-sync` compares four literal projections to QNT-computed results without copying expected outputs. `qnt-dotted-import-closure` repairs an actual path omission in the shared closure check, demonstrated by the existing over-budget self-test. The [retired research receipt](witness-literal-reconciliation.json) accounts for all86 original lines and preserves the broader unimplemented limits; checks landed in35e55f26c before prose deletion.
+
+## Historical research and open deployment contracts
+
+The [SRD comparison receipt](srd-comparison-reconciliation.json) records exact
+source spans for the retired extraction report. Its fourteen groups concern a
+historical experiment. The sibling defect index retains DX-006 and DX-007 as
+recorded unresolved presentation findings. No source correction is claimed.
+
+The [Incursion receipt](incursion-research-reconciliation.json) separates external
+implementation descriptions from local procedure, artifact, application, and
+trace requirements. Existing narrow obligations do not close those broad parents.
+The [Glama receipt](glama-research-reconciliation.json) maps local HTTP and owner
+checks to existing tests. The operations README retains the provider adoption
+conditions. The four selected local tests passed on 334a15561. They do not prove
+live provider privacy, routing, durability, or unrelated-account isolation.
+Both source files remain pending. The source-pass count is 152, with 88 pending.

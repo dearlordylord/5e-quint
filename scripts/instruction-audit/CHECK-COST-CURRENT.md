@@ -227,3 +227,12 @@ milestone. That repetition matters for aggregate work, but these local timings
 do not measure hosted latency, total CI wall time or final whole-candidate cost.
 [Samples, actual negative control and limits](rule-core-readme-reconciliation.json)
 keep this observation separate from the still-open paired integration comparison.
+
+### Research contract qualification
+
+On revision 334a15561, four selected existing HTTP and Play Session cases passed.
+The filter skipped twenty-one cases across two files. The public broad lock
+reported 32 milliseconds of queue time. Vitest reported 23.70 seconds total,
+21.31 seconds of imports, and 2.19 seconds of tests. The command and log digest
+are in [the Glama receipt](glama-research-reconciliation.json). This is one focused
+run, with no paired control or inferred speedup. No new test or CI stage was added.

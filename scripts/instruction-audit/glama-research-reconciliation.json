@@ -289,7 +289,8 @@
   "review": {
     "domain": "No game rule, Surface, Unit, runtime or narration changes.",
     "acceptance": "Canonical operations document already owns all retained provider adoption conditions. Its substantive text and service configuration are unchanged; source report pending until remaining mechanical claims resolved.",
-    "exposure": "No new experiment run; bundle-level C decision does not prove this individual report harmful."
+    "exposure": "No new experiment run; bundle-level C decision does not prove this individual report harmful.",
+    "adviceCorrection": "Fresh Astra71 found that the first retained summary omitted provider-reported healthy status through /ping and weakened concurrent two-account qualification. Both explicit conditions restored; local tests do not close them. No live provider run claimed."
   },
   "beforePruning": {
     "revision": "334a15561",
@@ -298,8 +299,8 @@
     "deltaFromFrozen": "Only three previously migrated ADR links and their labels differ; classification spans refer to frozen source, not rewritten links."
   },
   "retained": {
-    "bytes": 962,
-    "sha256": "d2477ea934a9d8710a4c34466922ea55a1eae0dc89a2fdcadf055001ee4aacbc",
+    "bytes": 1027,
+    "sha256": "5226139d401514171fafadd9f8c531f87f1f8c4775c6a6f23d2fbfe7205519b8",
     "status": "interim-open-mechanical-parents"
   }
 }

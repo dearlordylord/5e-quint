@@ -17,7 +17,7 @@ These small, near-ceiling samples do not establish universal equivalence.
 
 [Current migration table](MIGRATIONS.csv) lists 346 original paths and 52
 supplementary formats/inline sources with file sizes and statuses, followed by
-6,389 recorded source dispositions and their receipt links. These are overlapping
+6,460 recorded source dispositions and their receipt links. These are overlapping
 source groups, not unique rules or proof of whole-corpus completion.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
@@ -41,10 +41,26 @@ The local Traits skill and three preference files are also removed after source
 reconciliation and both bundle retention decisions; live-provider effectiveness
 was not measured. The obsolete GH-328 local-agent handoff is retired: its API/installed evidence split is already typed and tested; actual host observations and independent issue completion remain open. A large byte reduction is not whole-corpus claim completion.
 
-[Corpus progress](corpus-progress.json) counts 151 completed authored source
+[Corpus progress](corpus-progress.json) counts 152 completed authored source
 passes, one partial root, 37 removed projections (34 source passes complete,
 3 bodies still semantically open), 69 preserved reference-data bodies
-and **89 authored files still pending**.
+and **88 authored files still pending**.
+The [retired SRD comparison](srd-comparison-reconciliation.json) has fourteen
+source groups. The original Git report retains its historical measurements.
+The separate defect index remains in the checkout, including its two recorded
+unresolved presentation defects. No PDF extraction or visual audit was repeated.
+
+The [Incursion receipt](incursion-research-reconciliation.json) records thirty
+first-pass groups and a reduction from 17,864 to 1,155 bytes. The
+[Glama receipt](glama-research-reconciliation.json) records twenty-seven groups
+and a reduction from 16,378 to 1027 bytes. Both files remain pending.
+Their retained constraints are interim. Neither file has earned promotion under
+the frozen C decisions. Four existing local HTTP and Play Session cases passed
+with twenty-one cases skipped by the filter. These cases cover local health,
+one rejection-log redaction case, owner isolation, and fail-closed hosted
+creation. They do not qualify gateway routing, restart recovery, or two Glama
+accounts. No provider configuration, game behavior, dependency, or CI stage changed.
+
 [Two level-3 prechecks](l3-prechecks-reconciliation.json) replace stale report and
 profile-join snapshots with structured owners. Their shared band function now has
 one owner; existing controls reject a real off-by-one mutation. Broader support
