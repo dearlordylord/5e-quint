@@ -1204,3 +1204,11 @@ The direct import prohibition is already enforced by root ESLint; three concrete
 Character Sheet import forms were rejected before its sentence was removed.
 Universal capacity and semantic ownership requirements remain open; this
 file retains pending status rather than receiving completion credit.
+
+The [tactical-space README pass](tactical-space-readme-reconciliation.json)
+replaces kernel/API restatements and the uncompiled illustration with links to
+types, executable examples and the existing spatial-policy owner. All 53 current
+package tests passed in 0.8 s, including malformed inputs and forged/stale preview
+rejection. This does not qualify browser execution, networking or every geometry.
+Authored source passes are now 153/240; 87 remain pending. Broader architecture
+obligations are unchanged.

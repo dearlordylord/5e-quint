@@ -267,3 +267,8 @@ The Character/Battle README prune reused three selected existing negative
 settlement tests: 7.20 s total, 7.08 s import, 60 ms tests, 215 skipped.
 This is a single diagnostic, not a paired performance comparison. No recurring
 check or changed executable behavior was added.
+
+The Tactical Space README pass reused the whole existing package test file:
+53 passed in 0.800 s (0.563 s import, 0.171 s tests). A configured-ESLint negative
+import probe also passed. No new recurring check or behavior was introduced;
+this diagnostic is not a paired speed comparison or a browser/network benchmark.
