@@ -10,6 +10,8 @@ import {
   holeInstanceKey,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
 export {
+  ATTACK_HIT_SPELL_CAST_REACTION_FACTS_HOLE_ID,
+  ATTACK_HIT_SPELL_CAST_REACTION_FACTS_HOLE_INSTANCE,
   SPELL_CAST_REACTION_FACTS_HOLE_ID,
   SPELL_CAST_REACTION_FACTS_HOLE_INSTANCE,
 } from "../procedure-execution/spell-cast-reaction-protocol.ts";

@@ -1285,7 +1285,7 @@ type RetainedSequenceWindow = Extract<
  * Each saved hit's order progress belongs to the hit it resumes: the replay's
  * fills hold the attack roll it settled and, for a use the order listed, an
  * order listing it before the attack's damage; for a spell cast as the
- * damage's turn came, the decision taking it at that hit.
+ * damage's turn came, a spell the hit offered and the decision taking it.
  */
 function validateRetainedAttackHitOrderProgress(
   state: BattleRuntimeSessionContinuation["state"],
@@ -1304,20 +1304,20 @@ function validateRetainedAttackHitOrderProgress(
   return Result.succeed(undefined);
 }
 
-/** The replays a saved window goes on with: on a countered spell, too. */
+/** The replay a saved window goes on with, when it goes on with one. */
 function retainedReplayContinuations(
   entry: BattleRuntimeSessionContinuation["state"]["interruptStack"][number],
 ): readonly Extract<BattleInterruptedProcedure, { kind: "replay" }>[] {
-  if (entry.kind === "replayContinuation")
-    return entry.continuation.kind === "replay" ? [entry.continuation] : [];
-  if (entry.kind !== "interruptCheckpoint") return [];
-  const countered =
-    entry.frame.trigger === "spellCast"
-      ? entry.frame.counteredContinuation
-      : undefined;
-  return [entry.frame.continuation, countered].flatMap((continuation) =>
-    continuation?.kind === "replay" ? [continuation] : [],
-  );
+  if (
+    entry.kind !== "replayContinuation" &&
+    entry.kind !== "interruptCheckpoint"
+  )
+    return [];
+  const continuation =
+    entry.kind === "replayContinuation"
+      ? entry.continuation
+      : entry.frame.continuation;
+  return continuation.kind === "replay" ? [continuation] : [];
 }
 
 function retainedAttackHitOrderProgressBelongsToFills(
@@ -1333,17 +1333,20 @@ function retainedAttackHitOrderProgressBelongsToFills(
     Match.when({ kind: "triggeredUse" }, ({ useRef }) =>
       retainedFillsOrderUseBeforeDamage(continuation.fills, useRef),
     ),
-    Match.when({ kind: "spellCastUse" }, ({ useRef }) =>
-      continuation.fills.some(
-        (fill) =>
-          fill.kind === "triggeredUseDecision" &&
-          fill.value === "use" &&
-          fill.holeId ===
-            triggeredUseDecisionHoleId(
-              { attackRollHoleId: attackRoll.holeId, outcome: "attackHit" },
-              useRef,
-            ),
-      ),
+    Match.when(
+      { kind: "spellCastUse" },
+      ({ useRef }) =>
+        progress.hit.damageSpellUses.includes(useRef) &&
+        continuation.fills.some(
+          (fill) =>
+            fill.kind === "triggeredUseDecision" &&
+            fill.value === "use" &&
+            fill.holeId ===
+              triggeredUseDecisionHoleId(
+                { attackRollHoleId: attackRoll.holeId, outcome: "attackHit" },
+                useRef,
+              ),
+        ),
     ),
     Match.exhaustive,
   );

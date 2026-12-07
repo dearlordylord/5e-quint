@@ -173,7 +173,6 @@
       "module/binding:resumeInterruptedProcedure": 14
     },
     "packages/battle-runtime/src/battle-reducer/interrupt-execution.ts": {
-      "module/binding:attackHitBonusActionSpellReactionChoices": 10,
       "module/binding:retaliationReactionAttackChoices": 9,
       "module/binding:stateForOpeningInterruptCheckpoint": 9
     },

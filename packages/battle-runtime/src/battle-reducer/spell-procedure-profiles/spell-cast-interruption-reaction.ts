@@ -1,4 +1,5 @@
 import { interruptedProcedureSubject } from "../subject-continuation-phase.ts";
+import { attackHitSpellCastCounteredReplay } from "../attack-hit-spell-cast-countered.ts";
 import { NO_SAVE_METAMAGIC_SELECTIONS } from "../spells-damage-fills.ts";
 import { breakBattleConcentration } from "../damage-apply.ts";
 import { spendStatBlockSpellcastingPool } from "../../stat-block-execution-state.ts";
@@ -1005,7 +1006,10 @@ function counteredSpellCastContinuation(
   checkpoint: SpellCastInterruptCheckpoint,
 ): SpellCastInterruptCheckpoint["continuation"] {
   return (
-    checkpoint.counteredContinuation ?? {
+    attackHitSpellCastCounteredReplay(
+      checkpoint.continuation,
+      checkpoint.sourceProcedureRef,
+    ) ?? {
       kind: "resolved",
       subject: interruptedProcedureSubject(checkpoint.continuation),
     }

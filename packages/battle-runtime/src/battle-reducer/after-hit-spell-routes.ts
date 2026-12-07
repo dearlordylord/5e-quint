@@ -15,7 +15,10 @@ import type {
   BattleState,
 } from "../battle-state-execution.ts";
 import { interruptChoiceResponderId } from "../battle-state-execution.ts";
-import type { BattleInterruptSubject } from "../battle-subjects.ts";
+import type {
+  BattleInterruptSubject,
+  BattleSubject,
+} from "../battle-subjects.ts";
 import type { CombatantId } from "../identity.ts";
 import {
   attackHitDamageSpellInvocation,
@@ -533,8 +536,7 @@ export function afterHitDamageSpellUseRouteForResolution(
   result: BattleResolutionResult,
 ): BattleReducerRouteEvents | undefined {
   if (
-    input.subject.tag !== "action" ||
-    input.subject.action !== "attack" ||
+    !subjectMakesOwnTurnWeaponAttack(input.subject) ||
     result.tag === "invalid"
   ) {
     return undefined;
@@ -572,6 +574,18 @@ export function afterHitDamageSpellUseRouteForResolution(
     [...offered].map((owner) =>
       afterHitSpellDiscoverRoute(["triggeredUseDecision"], owner),
     ),
+  );
+}
+
+/**
+ * A subject whose weapon attack its actor makes with something other than a
+ * Bonus Action (an Attack action's, or a spell's like True Strike), the
+ * attacks a spell whose damage joins the attack's can be cast at.
+ */
+function subjectMakesOwnTurnWeaponAttack(subject: BattleSubject): boolean {
+  return (
+    (subject.tag === "action" && subject.action === "attack") ||
+    subject.tag === "actionSpell"
   );
 }
 

@@ -12,6 +12,8 @@ import type {
 import type { CharacterBattleMetamagicOptionFact } from "../character-battle-resource-execution.ts";
 import type { CombatantId } from "../identity.ts";
 import {
+  ATTACK_HIT_SPELL_CAST_REACTION_FACTS_HOLE_ID,
+  ATTACK_HIT_SPELL_CAST_REACTION_FACTS_HOLE_INSTANCE,
   SPELL_CAST_REACTION_FACTS_HOLE_ID,
   SPELL_CAST_REACTION_FACTS_HOLE_INSTANCE,
 } from "./battle-runtime-protocol.ts";
@@ -35,6 +37,22 @@ export function spellCastReactionFactsHole(input: {
       components: spellComponents(input.invocation),
     },
     requiresTableSpatialFact: true,
+  };
+}
+
+/**
+ * The table's facts for the Reaction window on a spell cast as an attack hits,
+ * asked under their own hole so that the facts for the casting that made the
+ * attack (True Strike's) never stand in for them.
+ */
+export function attackHitSpellCastReactionFactsHole(input: {
+  readonly casterId: CombatantId;
+  readonly invocation: BattleExecutableSpellInvocation;
+}): BattleSpellCastReactionFactsHole {
+  return {
+    ...spellCastReactionFactsHole(input),
+    holeId: ATTACK_HIT_SPELL_CAST_REACTION_FACTS_HOLE_ID,
+    holeInstanceKey: ATTACK_HIT_SPELL_CAST_REACTION_FACTS_HOLE_INSTANCE,
   };
 }
 

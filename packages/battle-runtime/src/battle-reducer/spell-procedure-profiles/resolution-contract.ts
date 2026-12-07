@@ -31,6 +31,7 @@ import type {
   CombatantId,
 } from "../../identity.ts";
 import type { ChainedSpellFillSet } from "../spells-resolve-chained.ts";
+import type { AttackHitDamageSpellProcedure } from "../spell-interrupt-procedure-kinds.ts";
 import type { SpellFillSet } from "../spells-resolve-fill-set.ts";
 import type { WeaponAttackOverrideFillInput } from "../weapon-attack-override-fill-input.ts";
 import type {
@@ -155,10 +156,7 @@ export type SpellProcedureResolutionInput<P extends BattleSpellProcedureKey> =
           | "triggeredArmorDefense"
           | "fallingCreatureMitigationReaction"
       ? TriggeredReactionSpellResolutionInput
-      : P extends
-            | "afterHitDamage"
-            | "afterHitDamageAndIllumination"
-            | "afterHitTimedDamageAndSave"
+      : P extends AttackHitDamageSpellProcedure
         ? AttackHitDamageSpellCastResolutionInput
         : P extends "afterHitSaveGatedCondition"
           ? AttackHitSaveGatedConditionResolutionInput
@@ -181,10 +179,7 @@ export type SpellProcedureResolutionInput<P extends BattleSpellProcedureKey> =
 export type SpellProcedureResolutionFillSet<P extends BattleSpellProcedureKey> =
   P extends "afterHitSaveGatedCondition"
     ? readonly BattleFill[]
-    : P extends
-          | "afterHitDamage"
-          | "afterHitDamageAndIllumination"
-          | "afterHitTimedDamageAndSave"
+    : P extends AttackHitDamageSpellProcedure
       ? null
       : P extends "weaponAttackOverride"
         ? WeaponAttackOverrideFillInput

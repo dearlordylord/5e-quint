@@ -10,18 +10,21 @@
   damage's turn comes; they are no longer `castAttackHitBonusActionSpell`
   choices in the hit's `attackHit` Reaction window (Ensnaring Strike still
   is). Taking one casts it there: when a creature could cast Counterspell, the
-  attack first asks the table's facts with the spell-cast Reaction facts hole
-  (`targetSpatialFacts`), then the `spellCast` window opens before the spell
-  takes effect, and a window for a spell Readied for a casting opens once it
-  is cast (ASSUMPTIONS.md A90). The hit's order resumes in that casting with a
-  new `spellCastUse` resume point on `attackHitOrderProgress`; a `spellCast`
-  frame can carry a `counteredContinuation`, the replay a countered spell
-  leaves. A countered smite wastes its Bonus Action, keeps its Spell Slot and
-  adds no damage. Two such spells taken at one hit are refused. The replay
+  attack first asks the table's facts with its own hole,
+  `ATTACK_HIT_SPELL_CAST_REACTION_FACTS_HOLE_ID` (`targetSpatialFacts`, apart
+  from the facts for the casting that made the attack, such as True
+  Strike's), then the `spellCast` window opens before the spell takes effect,
+  and a window for a spell Readied for a casting opens once it is cast
+  (ASSUMPTIONS.md A90). The hit's order resumes in that casting with a new
+  `spellCastUse` resume point on `attackHitOrderProgress`; a countered smite
+  leaves the attack to go on from that point without it, wasting its Bonus
+  Action, keeping its Spell Slot and adding no damage. Two such spells taken
+  at one hit are refused. A True Strike attack offers them too, and now takes
+  the uses at its hit and its own casting's Reaction facts. The replay
   continuation's `attackDamageAdditions` and the interrupt procedure's
   `pendingAttackDamageAdditions` are gone, since the smite's damage is decided
   with the attack's. Restoring a saved Battle refuses a `spellCastUse`
-  progress whose replay fills hold no decision taking that spell at the hit.
+  progress for a spell its hit did not offer or its replay fills did not take.
 
 - A creature failing the saving throw of a use at a weapon attack's hit
   (Stunning Strike, Topple, Open Hand Technique, Punch and Grab's grapple) now

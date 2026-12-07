@@ -27,7 +27,7 @@ import {
   ATTACK_ROLL_HOLE_ID,
   ATTACK_TARGET_HOLE_ID,
   FRENZY_DAMAGE_TYPE_HOLE_ID,
-  SPELL_CAST_REACTION_FACTS_HOLE_ID,
+  ATTACK_HIT_SPELL_CAST_REACTION_FACTS_HOLE_ID,
   type AttackFillSet,
   type SelectedAttackFillSet,
 } from "./battle-runtime-protocol.ts";
@@ -584,7 +584,7 @@ function processSelectedAttackSupportedFill(input: {
       processObjectTargetChoiceFill(value, context),
     ),
     Match.when({ kind: "targetSpatialFacts" }, (value) =>
-      value.holeId === SPELL_CAST_REACTION_FACTS_HOLE_ID
+      value.holeId === ATTACK_HIT_SPELL_CAST_REACTION_FACTS_HOLE_ID
         ? processHitSpellCastReactionFactsFill(value, context)
         : processTargetSpatialFactsFill(value, context),
     ),
@@ -951,7 +951,10 @@ function processHitSpellCastReactionFactsFill(
       "The Reaction facts for a spell cast at the hit were filled twice.",
     );
   }
-  const parsed = parseSpellCastReactionFactsFill(fill);
+  const parsed = parseSpellCastReactionFactsFill(
+    fill,
+    ATTACK_HIT_SPELL_CAST_REACTION_FACTS_HOLE_ID,
+  );
   return Match.value(parsed).pipe(
     Match.when({ tag: "ok" }, ({ facts }) => {
       context.hitSpellCastReactionFacts = facts;

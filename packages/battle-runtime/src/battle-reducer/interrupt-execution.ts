@@ -25,7 +25,6 @@ import {
   nonEmptyArrayProperty,
   optionalProperty,
 } from "../optional-property.ts";
-import { canSpendBonusAction } from "@dnd/shared-algebras/action-economy-algebra";
 import { Match, Option } from "effect";
 import { creatureSpellProcedure } from "../creature-spell-procedure.ts";
 import { longCastingCompletionResource } from "./long-casting-readiness.ts";
@@ -42,11 +41,7 @@ import {
   type BattleProcedureExecutionRef,
 } from "../identity.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
-import {
-  combatantCanTakeActions,
-  combatantCanTakeReactions,
-  isCharacterBattleCreatureState,
-} from "./creature-state-execution.ts";
+import { combatantCanTakeReactions } from "./creature-state-execution.ts";
 import { breakBattleConcentration } from "./damage-apply.ts";
 import {
   meleeWeaponOrUnarmedStrikeSelectionsForReactor,
@@ -56,7 +51,7 @@ import { reactionRollOrDamageReductionChoices } from "./reaction-modifiers.ts";
 import { triggeredReactionSpellChoices } from "./reaction-triggered-spells.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { battleStateAfterTargetActionEarlyEndForActor } from "./targeting-save-interdiction.ts";
-import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-action-interdiction.ts";
+import { attackHitBonusActionSpellCaster } from "./attack-hit-bonus-action-spell-caster.ts";
 import { afterHitSaveGatedConditionSavingThrowOutcomeHole } from "./after-hit-save-gated-condition-hole.ts";
 import {
   isAttackHitBonusActionSpellInvocation,
@@ -1042,27 +1037,15 @@ export function attackHitBonusActionSpellReactionChoices(
   state: BattleState,
   frame: BattleInterruptCheckpointInput,
 ): readonly BattleInterruptProcedureChoice[] {
-  if (
-    frame.trigger !== "attackHit" ||
-    interruptedProcedureSubject(frame.continuation).tag === "bonusAction" ||
-    frame.attackerId !== currentActorId(state)
-  ) {
-    return [];
-  }
-  const actor = state.combatants.get(frame.attackerId);
-  const target =
-    frame.trigger === "attackHit"
-      ? state.combatants.get(frame.targetId)
-      : undefined;
-  if (
-    !isCharacterBattleCreatureState(actor) ||
-    target === undefined ||
-    !combatantCanTakeActions(actor) ||
-    !canSpendBonusAction(state.currentTurnResources) ||
-    combatantInsideActiveMagicSuppressionEmanation(state, frame.attackerId)
-  ) {
-    return [];
-  }
+  if (frame.trigger !== "attackHit") return [];
+  const actor = attackHitBonusActionSpellCaster({
+    state,
+    attackerId: frame.attackerId,
+    attackMadeWithBonusAction:
+      interruptedProcedureSubject(frame.continuation).tag === "bonusAction",
+  });
+  const target = state.combatants.get(frame.targetId);
+  if (actor === null || target === undefined) return [];
   return executableSpellProceduresForActor(state, actor).flatMap(
     (invocation): readonly BattleInterruptProcedureChoice[] => {
       // A smite whose damage joins the attack's is a use at the hit's

@@ -19,10 +19,15 @@ import {
   retainBattleRuntimeContinuation,
   settleBattleRuntimeTransaction,
 } from "./battle-runtime-transaction.ts";
-import { SPELL_CAST_REACTION_FACTS_HOLE_ID } from "./index.ts";
+import {
+  ATTACK_HIT_SPELL_CAST_REACTION_FACTS_HOLE_ID,
+  SPELL_CAST_REACTION_FACTS_HOLE_ID,
+} from "./index.ts";
 import { characterAttackSubjectForTest } from "./battle-runtime.test-support.ts";
 import {
   divineSmiteUnitId,
+  searingSmiteUnitId,
+  shiningSmiteUnitId,
   monkMartialArtsUnitId,
   unitLibrary,
   rayOfFrostUnitId,
@@ -82,6 +87,7 @@ import {
   trueStrikeInput,
 } from "./unit-profile-admission.test-support.ts";
 import type { BattleFill } from "./unit-profile-admission.test-support.ts";
+import type { BattleAttackHitOrderProgress } from "./battle-state-execution.ts";
 
 describe("SRDINV31 deterministic True Strike and Divine Smite admission", () => {
   test("true_strike casts through its material weapon using spellcasting ability and cantrip Radiant scaling", () => {
@@ -762,7 +768,17 @@ describe("SRDINV31 deterministic True Strike and Divine Smite admission", () => 
       battle: casterTurn.state,
       weapon: "Longsword",
     });
-    const { afterSmite } = divineSmiteTaken(hit);
+    const { fills: smiteFills, afterSmite } = divineSmiteTaken(hit);
+    // The Readied spell's window, after the casting, saves and restores too.
+    expectSavedSmiteWindowRestore({
+      session: battleRuntimeSessionForTest({
+        ...initialState,
+        state: casterTurn.state,
+      }),
+      subject: hit.subject,
+      fills: smiteFills,
+      step: "cast",
+    });
 
     expect(afterSmite).toMatchObject({
       tag: "needsHoles",
@@ -837,31 +853,59 @@ describe("SRDINV31 deterministic True Strike and Divine Smite admission", () => 
       }),
     );
   });
+  /** The target's spellcasting: a wizard with Counterspell and its slot. */
+  function counterspellSpellcasting() {
+    return {
+      spellcastingSource: {
+        tag: "classSpellcasting",
+        className: "wizard",
+        abilityModifier: abilityModifier(3),
+      },
+      proficiencyBonus: proficiencyBonus(2),
+      canCastSpells: true,
+      cantrips: [],
+      preparedSpells: [spellRecord("counterspell")],
+      featurePreparedSpells: [],
+      spellAccesses: [],
+      spellbookRitualSpellAccesses: [],
+      invocationSpellAccesses: [],
+      spellSlots: [{ spellLevel: 3, count: 1 }],
+    } satisfies Parameters<typeof spellBattle>[0]["targetSpellcasting"];
+  }
+
+  /** The table's fact that the target sees the caster cast, for Counterspell. */
+  function counterspellSeesCaster(state: ReturnType<typeof spellBattle>) {
+    return {
+      kind: "spellCastInterruptionTriggerCasterVisibleWithinRange",
+      reactorId: spellTargetId,
+      casterId: spellCasterId,
+      sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
+        battleRuntimeSessionForTest(state),
+        spellTargetId,
+        spellSlotInvocationRef(
+          "counterspell",
+          3,
+          "spellCastInterruptionReaction",
+        ),
+      ),
+      rangeFeet: movementFeet(60),
+    } as const;
+  }
+
   /**
    * The Paladin's Longsword hit taking Divine Smite, with the target able to
    * cast Counterspell: the result the smite's decision gives, and the fills
    * with the table's facts that the Paladin is seen casting it.
    */
-  function counterspellableSmite() {
+  function counterspellableSmite(
+    spellId: string = divineSmiteUnitId,
+    spellLevel: 1 | 2 = 1,
+  ) {
     const state = spellBattle({
-      preparedSpells: [spellRecord(divineSmiteUnitId)],
+      preparedSpells: [spellRecord(spellId)],
+      spellSlots: [{ spellLevel, count: 1 }],
       attack: zeroAbilityWeaponAttack("weapon_longsword"),
-      targetSpellcasting: {
-        spellcastingSource: {
-          tag: "classSpellcasting",
-          className: "wizard",
-          abilityModifier: abilityModifier(3),
-        },
-        proficiencyBonus: proficiencyBonus(2),
-        canCastSpells: true,
-        cantrips: [],
-        preparedSpells: [spellRecord("counterspell")],
-        featurePreparedSpells: [],
-        spellAccesses: [],
-        spellbookRitualSpellAccesses: [],
-        invocationSpellAccesses: [],
-        spellSlots: [{ spellLevel: 3, count: 1 }],
-      },
+      targetSpellcasting: counterspellSpellcasting(),
     });
     const hit = smiteBattleHit({ state, weapon: "Longsword" });
     const smiteFills = [...hit.fills, attackDamageSpellUseFill(hit.afterHit)];
@@ -870,43 +914,123 @@ describe("SRDINV31 deterministic True Strike and Divine Smite admission", () => 
       subject: hit.subject,
       fills: smiteFills,
     });
-    const counterspellRef = requireCharacterSpellProcedureRefForTest(
-      battleRuntimeSessionForTest(state),
-      spellTargetId,
-      spellSlotInvocationRef(
-        "counterspell",
-        3,
-        "spellCastInterruptionReaction",
-      ),
-    );
     const windowFills: readonly BattleFill[] = [
       ...smiteFills,
       {
         kind: "targetSpatialFacts",
-        holeId: SPELL_CAST_REACTION_FACTS_HOLE_ID,
-        spatialFacts: [
-          {
-            kind: "spellCastInterruptionTriggerCasterVisibleWithinRange",
-            reactorId: spellTargetId,
-            casterId: spellCasterId,
-            sourceProcedureRef: counterspellRef,
-            rangeFeet: movementFeet(60),
-          },
-        ],
+        holeId: ATTACK_HIT_SPELL_CAST_REACTION_FACTS_HOLE_ID,
+        spatialFacts: [counterspellSeesCaster(state)],
       },
     ];
     return { state, hit, asksFacts, windowFills };
   }
 
-  test("restoring a saved window on divine_smite's casting refuses hit order progress for a spell its attack's fills did not take", () => {
-    const { state, hit, windowFills } = counterspellableSmite();
+  /** The window on the smite's casting, with Counterspell in it. */
+  function smiteCastWindow(input: {
+    readonly hit: ReturnType<typeof smiteBattleHit>;
+    readonly windowFills: readonly BattleFill[];
+  }) {
+    const castWindow = resolveBattleSubject({
+      state: input.hit.battle,
+      subject: input.hit.subject,
+      fills: input.windowFills,
+    });
+    expect(castWindow).toMatchObject({
+      tag: "needsHoles",
+      frontier: { kind: "interruptDecision", trigger: "spellCast" },
+      snapshot: { turn: { bonusActionQuotaAvailable: true } },
+    });
+    if (castWindow.tag !== "needsHoles") {
+      throw new Error("Expected the window on the smite's casting.");
+    }
+    const window = battleFrontierInterruptDecisionForState(castWindow.state);
+    if (window === null) throw new Error("Expected the window's decision.");
+    return { castWindow, window };
+  }
+
+  /**
+   * The target casts Counterspell, and the smite's caster fails its save:
+   * the smite's Bonus Action is wasted, its Spell Slot isn't expended, and
+   * the attack's damage goes on without it (spells.md Counterspell).
+   */
+  function smiteCountered(input: ReturnType<typeof smiteCastWindow>) {
+    const choice = input.window.choices.find(
+      (candidate) =>
+        candidate.kind === "nestedProcedure" &&
+        candidate.subject.command === "castTriggeredReactionSpell" &&
+        candidate.subject.reactorId === spellTargetId,
+    );
+    if (
+      choice?.kind !== "nestedProcedure" ||
+      choice.subject.command !== "castTriggeredReactionSpell"
+    ) {
+      throw new Error("Expected Counterspell in the window.");
+    }
+    const countered = resolveBattleInterrupt({
+      state: input.castWindow.state,
+      fill: interruptDecisionFill(input.window.decisionHole, {
+        kind: "resolve",
+        responderId: spellTargetId,
+        choice: {
+          kind: "castTriggeredReactionSpell",
+          procedureRef: choice.subject.procedureRef,
+          fills: [
+            savingThrowOutcomeFill(
+              requireHole(choice.initialHoles, "savingThrowOutcome"),
+              [
+                {
+                  targetId: spellCasterId,
+                  succeeded: false,
+                  withoutRoll: true,
+                },
+              ],
+            ),
+          ],
+        },
+      }),
+    });
+    expect(countered).toMatchObject({
+      tag: "needsHoles",
+      frontier: { kind: "holes", holes: [{ kind: "rolledDice" }] },
+      snapshot: { turn: { bonusActionQuotaAvailable: false } },
+    });
+    if (countered.tag !== "needsHoles") {
+      throw new Error("Expected the attack's damage after the counter.");
+    }
+    const caster = requireCombatant(countered.state, spellCasterId);
+    if (
+      caster.origin.kind !== "character" ||
+      caster.origin.spellcasting === undefined
+    ) {
+      throw new Error("Expected the spellcasting caster.");
+    }
+    expect(
+      caster.origin.spellcasting.spellSlots.map((slot) => slot.expended),
+    ).toEqual([0]);
+    expect(
+      requireHole(battleResolutionHolesForTest(countered), "rolledDice"),
+    ).not.toHaveProperty("spellWeaponDamageRiders");
+    return countered;
+  }
+
+  /**
+   * The window a smite's casting opened at `step` of its hit's order, saved
+   * and restored: a saved replay restores, and one naming a spell its attack's
+   * fills did not take, or one its hit never offered, is refused.
+   */
+  function expectSavedSmiteWindowRestore(input: {
+    readonly session: ReturnType<typeof battleRuntimeSessionForTest>;
+    readonly subject: ReturnType<typeof smiteBattleHit>["subject"];
+    readonly fills: readonly BattleFill[];
+    readonly step: "castWindowClosed" | "cast";
+  }): void {
     const window = settleBattleRuntimeTransaction({
-      session: battleRuntimeSessionForTest(state),
+      session: input.session,
       transaction: null,
       operation: {
         kind: "ordinarySubject",
-        subject: hit.subject,
-        fills: windowFills,
+        subject: input.subject,
+        fills: input.fills,
       },
     });
     if (window.tag !== "needsHoles") {
@@ -923,10 +1047,13 @@ describe("SRDINV31 deterministic True Strike and Divine Smite admission", () => 
       ),
     ).toBe(true);
 
-    for (const continuation of [
-      "continuation",
-      "counteredContinuation",
-    ] as const) {
+    const corruptions = [
+      (progress: BattleAttackHitOrderProgress) =>
+        Reflect.set(progress.resumeAfter, "useRef", "not-a-spell-it-took"),
+      (progress: BattleAttackHitOrderProgress) =>
+        Reflect.set(progress.hit, "damageSpellUses", []),
+    ];
+    for (const corrupt of corruptions) {
       const corrupted = structuredClone(saved.success);
       const frame = corrupted.sessions
         .flatMap(({ state: saved }) => saved.interruptStack)
@@ -936,22 +1063,32 @@ describe("SRDINV31 deterministic True Strike and Divine Smite admission", () => 
             ? [entry.frame]
             : [],
         )[0];
-      const replay = frame?.[continuation];
+      const replay = frame?.continuation;
       const progress =
         replay?.kind === "replay" ? replay.attackHitOrderProgress : undefined;
       expect(progress).toMatchObject({
-        resumeAfter: { kind: "spellCastUse" },
+        resumeAfter: { kind: "spellCastUse", step: input.step },
       });
       if (progress === undefined) {
         throw new Error("Expected the saved hit's order progress.");
       }
-      Reflect.set(progress.resumeAfter, "useRef", "not-a-spell-it-took");
+      corrupt(progress);
       expect(restoreBattleRuntimeContinuation(corrupted)).toEqual(
         Result.fail(
           "Saved hit's order progress does not belong to its attack's fills.",
         ),
       );
     }
+  }
+
+  test("restoring a saved window on divine_smite's casting refuses hit order progress for a spell its attack did not offer and take", () => {
+    const { state, hit, windowFills } = counterspellableSmite();
+    expectSavedSmiteWindowRestore({
+      session: battleRuntimeSessionForTest(state),
+      subject: hit.subject,
+      fills: windowFills,
+      step: "castWindowClosed",
+    });
   });
 
   test("divine_smite's casting at the hit asks the table's facts and opens Counterspell's window, and a countered smite wastes its Bonus Action, keeps its Spell Slot and adds no damage", () => {
@@ -965,41 +1102,14 @@ describe("SRDINV31 deterministic True Strike and Divine Smite admission", () => 
         holes: [
           {
             kind: "targetSpatialFacts",
-            holeId: SPELL_CAST_REACTION_FACTS_HOLE_ID,
+            holeId: ATTACK_HIT_SPELL_CAST_REACTION_FACTS_HOLE_ID,
             spellBeingCast: { casterId: spellCasterId },
           },
         ],
       },
       snapshot: { turn: { bonusActionQuotaAvailable: true } },
     });
-    const castWindow = resolveBattleSubject({
-      state: hit.battle,
-      subject: hit.subject,
-      fills: windowFills,
-    });
-    expect(castWindow).toMatchObject({
-      tag: "needsHoles",
-      frontier: { kind: "interruptDecision", trigger: "spellCast" },
-      snapshot: { turn: { bonusActionQuotaAvailable: true } },
-    });
-    if (castWindow.tag !== "needsHoles") {
-      throw new Error("Expected the window on Divine Smite's casting.");
-    }
-    const window = battleFrontierInterruptDecisionForState(castWindow.state);
-    const choice = window?.choices.find(
-      (candidate) =>
-        candidate.kind === "nestedProcedure" &&
-        candidate.subject.command === "castTriggeredReactionSpell" &&
-        candidate.subject.reactorId === spellTargetId,
-    );
-    if (
-      window === null ||
-      window === undefined ||
-      choice?.kind !== "nestedProcedure" ||
-      choice.subject.command !== "castTriggeredReactionSpell"
-    ) {
-      throw new Error("Expected Counterspell in the window.");
-    }
+    const { castWindow, window } = smiteCastWindow({ hit, windowFills });
     const declined = resolveBattleInterrupt({
       state: castWindow.state,
       fill: interruptDecisionFill(window.decisionHole, {
@@ -1035,56 +1145,173 @@ describe("SRDINV31 deterministic True Strike and Divine Smite admission", () => 
         ],
       }),
     );
-    const countered = resolveBattleInterrupt({
-      state: castWindow.state,
-      fill: interruptDecisionFill(window.decisionHole, {
-        kind: "resolve",
-        responderId: spellTargetId,
-        choice: {
-          kind: "castTriggeredReactionSpell",
-          procedureRef: choice.subject.procedureRef,
-          fills: [
-            savingThrowOutcomeFill(
-              requireHole(choice.initialHoles, "savingThrowOutcome"),
-              [
-                {
-                  targetId: spellCasterId,
-                  succeeded: false,
-                  withoutRoll: true,
-                },
-              ],
-            ),
-          ],
-        },
+    smiteCountered({ castWindow, window });
+  });
+
+  test.each([
+    { spellId: searingSmiteUnitId, spellLevel: 1 },
+    { spellId: shiningSmiteUnitId, spellLevel: 2 },
+  ] as const)(
+    "a countered $spellId leaves no effect on its target or caster, keeps its Spell Slot and adds no damage",
+    ({ spellId, spellLevel }) => {
+      const { hit, windowFills } = counterspellableSmite(spellId, spellLevel);
+      const countered = smiteCountered(smiteCastWindow({ hit, windowFills }));
+
+      // spells.md Counterspell: the spell "dissipates with no effect", so
+      // no burning, no light, and no Concentration.
+      expect(
+        requireCombatant(countered.state, spellTargetId).activeEffects,
+      ).toEqual(requireCombatant(hit.battle, spellTargetId).activeEffects);
+      expect(
+        requireCombatant(countered.state, spellCasterId).concentration,
+      ).toBeNull();
+      expect(countered.state.lightEmitters).toEqual(hit.battle.lightEmitters);
+    },
+  );
+
+  test("divine_smite on a True Strike hit asks the Reaction facts for its own casting under the hit's own hole", () => {
+    const trueStrike = decodeUnitRecordSync(trueStrikeInput);
+    if (trueStrike.kind !== "spell") throw new Error("Expected True Strike.");
+    const state = spellBattle({
+      cantrips: [trueStrike],
+      preparedSpells: [spellRecord(divineSmiteUnitId)],
+      attack: zeroAbilityWeaponAttack("weapon_longsword"),
+      casterWeaponProficiencies: [
+        { kind: "weapon_category", category: "martial" },
+      ],
+      targetSpellcasting: counterspellSpellcasting(),
+    });
+    const act = spellAct({ session: state, spellId: trueStrikeUnitId });
+    const damageType = requireHole(act.initialHoles, "damageTypeChoice");
+    // True Strike's own casting asks its facts under the ordinary casting's
+    // hole, and the table says no one sees it cast. That says nothing about
+    // the smite cast as its attack hits, which asks under the hit's own hole.
+    const trueStrikeFacts = requireHole(act.initialHoles, "targetSpatialFacts");
+    expect(trueStrikeFacts.holeId).toBe(SPELL_CAST_REACTION_FACTS_HOLE_ID);
+    const damageTypeFill: BattleFill = {
+      kind: "damageTypeChoice",
+      holeId: damageType.holeId,
+      value: "radiant",
+    };
+    const trueStrikeFills: readonly BattleFill[] = [
+      damageTypeFill,
+      attackTargetFill(
+        requireResultHole(
+          resolveBattleSubject({
+            state: state.state,
+            subject: act.subject,
+            fills: [damageTypeFill],
+          }),
+          "targetChoice",
+        ),
+        spellCasterId,
+        spellTargetId,
+      ),
+      {
+        kind: "targetSpatialFacts",
+        holeId: trueStrikeFacts.holeId,
+        spatialFacts: [],
+      },
+    ];
+    const roll = requireResultHole(
+      resolveBattleSubject({
+        state: state.state,
+        subject: act.subject,
+        fills: trueStrikeFills,
       }),
+      "attackRoll",
+    );
+    const hitFills = [
+      ...trueStrikeFills,
+      attackRollFill(roll, { total: 15, naturalD20: 10 }),
+    ];
+    const afterHit = resolveBattleSubject({
+      state: state.state,
+      subject: act.subject,
+      fills: hitFills,
+    });
+    const smiteFills = [...hitFills, attackDamageSpellUseFill(afterHit)];
+    expect(
+      resolveBattleSubject({
+        state: state.state,
+        subject: act.subject,
+        fills: smiteFills,
+      }),
+    ).toMatchObject({
+      tag: "needsHoles",
+      frontier: {
+        kind: "holes",
+        holes: [
+          {
+            kind: "targetSpatialFacts",
+            holeId: ATTACK_HIT_SPELL_CAST_REACTION_FACTS_HOLE_ID,
+            spellBeingCast: { casterId: spellCasterId },
+          },
+        ],
+      },
     });
 
-    // spells.md Counterspell: the countered spell's Bonus Action is wasted
-    // and its Spell Slot isn't expended; the attack's damage goes on alone.
-    expect(countered).toMatchObject({
-      tag: "needsHoles",
-      frontier: { kind: "holes", holes: [{ kind: "rolledDice" }] },
-      snapshot: { turn: { bonusActionQuotaAvailable: false } },
+    const castWindow = resolveBattleSubject({
+      state: state.state,
+      subject: act.subject,
+      fills: [
+        ...smiteFills,
+        {
+          kind: "targetSpatialFacts",
+          holeId: ATTACK_HIT_SPELL_CAST_REACTION_FACTS_HOLE_ID,
+          spatialFacts: [counterspellSeesCaster(state)],
+        },
+      ],
     });
-    if (countered.tag !== "needsHoles") {
-      throw new Error("Expected the attack's damage after the counter.");
+    if (castWindow.tag !== "needsHoles") {
+      throw new Error("Expected the window on Divine Smite's casting.");
     }
-    const caster = requireCombatant(countered.state, spellCasterId);
-    if (
-      caster.origin.kind !== "character" ||
-      caster.origin.spellcasting === undefined
-    ) {
-      throw new Error("Expected the spellcasting Paladin.");
+    const window = battleFrontierInterruptDecisionForState(castWindow.state);
+    expect(window).toMatchObject({ trigger: "spellCast" });
+    if (window === null) throw new Error("Expected Counterspell's window.");
+    const declined = resolveBattleInterrupt({
+      state: castWindow.state,
+      fill: interruptDecisionFill(window.decisionHole, {
+        kind: "decline",
+        responderId: spellTargetId,
+      }),
+    });
+    if (declined.tag !== "needsHoles") {
+      throw new Error("Expected True Strike's damage after the window.");
     }
+    // The replay asks the spell's damage type again, as every replay of a
+    // spell's weapon attack does; the attack goes on to its damage.
+    expect(declined).toMatchObject({
+      frontier: { kind: "holes", holes: [{ kind: "damageTypeChoice" }] },
+    });
+    const damage = resolveBattleSubject({
+      state: declined.state,
+      subject: act.subject,
+      fills: [damageTypeFill],
+    });
+    if (damage.tag !== "needsHoles") {
+      throw new Error("Expected True Strike's damage roll.");
+    }
+    // True Strike's Radiant weapon damage takes the smite's dice.
     expect(
-      caster.origin.spellcasting.spellSlots.map((slot) => slot.expended),
-    ).toEqual([0]);
-    const damage = requireHole(
-      battleResolutionHolesForTest(countered),
-      "rolledDice",
+      requireHole(battleResolutionHolesForTest(damage), "rolledDice"),
+    ).toEqual(
+      expect.objectContaining({
+        attack: expect.objectContaining({
+          weapon: expect.objectContaining({
+            damage: expect.objectContaining({ damageType: "radiant" }),
+          }),
+        }),
+        spellWeaponDamageRiders: [
+          expect.objectContaining({
+            sourceProcedure: "afterHitDamage",
+            damage: { expr: { dice: 2, dieSize: 8 }, damageType: "radiant" },
+          }),
+        ],
+      }),
     );
-    expect(damage).not.toHaveProperty("spellWeaponDamageRiders");
   });
+
   test("divine_smite scales by slot level and doubles smite dice on critical hits", () => {
     const state = spellBattle({
       preparedSpells: [spellRecord(divineSmiteUnitId)],

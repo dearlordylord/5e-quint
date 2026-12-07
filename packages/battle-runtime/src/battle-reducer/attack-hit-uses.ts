@@ -1,6 +1,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.remarkable-athlete
 import { damageAmount } from "@dnd/shared/types";
+import { Match } from "effect";
 import type {
   AttackDamageRider,
   BattleAttackHitAfterDamage,
@@ -299,13 +300,20 @@ function resolveAttackHitOrderFrom<Window extends TriggeredUseReactionWindow>(
 ): ReturnType<typeof resolveTriggeredUsesBeforeAttackDamage<Window>> {
   if (resumedAfter === null)
     return resolveTriggeredUsesBeforeAttackDamage(stage);
-  return resumedAfter.kind === "triggeredUse"
-    ? resolveTriggeredUsesBeforeAttackDamageAfterUse(
+  // The use the order resumes after, or none when it resumes at the damage.
+  const afterUse = Match.value(resumedAfter).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      triggeredUse: ({ useRef }) => useRef,
+      attackDamageUses: () => null,
+    }),
+  );
+  return afterUse === null
+    ? resolveTriggeredUsesAtAttackDamage(stage, resumedAfter.earlier)
+    : resolveTriggeredUsesBeforeAttackDamageAfterUse(
         stage,
         resumedAfter.earlier,
-        resumedAfter.useRef,
-      )
-    : resolveTriggeredUsesAtAttackDamage(stage, resumedAfter.earlier);
+        afterUse,
+      );
 }
 
 /**

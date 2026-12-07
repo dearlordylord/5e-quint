@@ -58,7 +58,10 @@ import {
   type AttackGrant,
 } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 
-import { damageAmount as toDamageAmount } from "@dnd/shared/types";
+import {
+  damageAmount as toDamageAmount,
+  type ReadonlyNonEmptyArray,
+} from "@dnd/shared/types";
 
 import {
   attackActionOptionForSubject,
@@ -405,6 +408,11 @@ type AttackProcedureResolutionInput = Omit<
   "subject"
 > & {
   readonly subject: BattleAttackHostSubject;
+  /**
+   * The damage the spell that makes this attack adds to its hit (True
+   * Strike's Radiant dice), for a spell's weapon attack.
+   */
+  readonly hostedSpellDamageAdditions?: ReadonlyNonEmptyArray<AttackSpellDamageAddition>;
 };
 
 type SpendAttackProcedure<
@@ -1839,7 +1847,7 @@ function hitDamageOffers<Attack extends BoundSupportedAttackActionOption>(
     grantedBy,
     brutalStrikeSelected,
     brutalStrikeSupportSelection,
-    pendingAttackDamageAdditions,
+    hostedSpellDamageAdditions,
   }: AttackRollStageInput<Attack>,
   { hit, effectiveAttackRoll }: SettledAttackRoll,
   attackRolledState: BattleState,
@@ -1917,7 +1925,7 @@ function hitDamageOffers<Attack extends BoundSupportedAttackActionOption>(
           CREATURE_ATTACK_TARGET,
           grantedBy,
         ),
-        ...pendingAttackDamageAdditions,
+        ...hostedSpellDamageAdditions,
       ],
       spellMarkedDamageRiders: activeMarkedDamageRiders(
         attackRolledState.combatants.get(attackerId),
@@ -2019,7 +2027,7 @@ type AttackRollStageInput<Attack extends BoundSupportedAttackActionOption> = {
     typeof brutalStrikeSelection
   >;
   readonly spendAttackProcedure: SpendAttackProcedure<Attack>;
-  readonly pendingAttackDamageAdditions: readonly AttackSpellDamageAddition[];
+  readonly hostedSpellDamageAdditions: readonly AttackSpellDamageAddition[];
 };
 
 /**
@@ -2097,7 +2105,7 @@ function resolveSelectedAttackBeforeDamage<
   let attack = selectedAttack;
   const pendingAttackDamageReductions =
     input.pendingAttackDamageReductions ?? [];
-  const pendingAttackDamageAdditions = input.pendingAttackDamageAdditions ?? [];
+  const hostedSpellDamageAdditions = input.hostedSpellDamageAdditions ?? [];
 
   const attackerId = battleAttackHostParticipantId(input.subject);
   const grantedBy = attackGrantForHostSubject(input.subject);
@@ -2609,7 +2617,7 @@ function resolveSelectedAttackBeforeDamage<
           brutalStrikePending,
           brutalStrikeSupportSelection,
           spendAttackProcedure,
-          pendingAttackDamageAdditions,
+          hostedSpellDamageAdditions,
         })
       : attackRollStageOfResumedHit({
           input,

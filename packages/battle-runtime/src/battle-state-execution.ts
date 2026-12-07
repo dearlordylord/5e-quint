@@ -1619,13 +1619,6 @@ export type BattleInterruptCheckpoint =
       readonly concentrationCommitment: BattleSpellCastConcentrationCommitment;
       readonly targetIds: readonly CombatantId[];
       readonly reactionSpellTargetFacts: readonly BattleSpellCastReactionFact[];
-      /**
-       * What the battle goes on with when the spell is countered, for a
-       * casting that is one step of a larger procedure (a smite cast at a
-       * weapon attack's hit, whose attack goes on without the spell). Without
-       * it, a countered spell's procedure ends.
-       */
-      readonly counteredContinuation?: BattleInterruptedProcedure;
     })
   | (BattleInterruptCheckpointWithContinuationBase & {
       readonly trigger: "saveFailed";
@@ -9306,7 +9299,6 @@ export type BattleInterruptConsumerOptions =
       readonly handledInterruptTrigger?: BattleInterruptTrigger;
       readonly replayParentPosition?: never;
       readonly pendingAttackDamageReductions?: never;
-      readonly pendingAttackDamageAdditions?: never;
       readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: never;
       readonly siphoningSpellCastCommitCheckpoint?: never;
       readonly spellAttackSequenceProgress?: never;
@@ -9317,7 +9309,6 @@ export type BattleInterruptConsumerOptions =
       readonly handledInterruptTrigger: BattleInterruptTrigger;
       readonly replayParentPosition?: BattleStartTurnOccurrenceSequenceCheckpoint;
       readonly pendingAttackDamageReductions?: ReadonlyNonEmptyArray<BattlePendingAttackDamageReduction>;
-      readonly pendingAttackDamageAdditions?: ReadonlyNonEmptyArray<AttackSpellDamageAddition>;
       readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: BattleSpatialMeleeSpellAttackProxyCommitCheckpoint;
       readonly siphoningSpellCastCommitCheckpoint?: BattleSiphoningSpellCastCommitCheckpoint;
       readonly spellAttackSequenceProgress?: BattleSpellAttackSequenceProgress;
