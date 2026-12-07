@@ -1,0 +1,278 @@
+{
+  "sourceCommit": "98fb428e2",
+  "checkedAgainstCommit": "98fb428e2",
+  "status": "partial-workflow-guide-nine-typed-examples-and-two-protocol-corrections",
+  "files": [
+    {
+      "path": "packages/mcp/src/workflow-guide.ts",
+      "bytes": 19135,
+      "sha256": "e84bec02eac349c0697ac4e31012854e8ec0f67930a21613ef9820eb1f8cd31c",
+      "claims": [
+        {
+          "source": {
+            "path": "packages/mcp/src/workflow-guide.ts",
+            "sourceLines": [57, 58],
+            "sourceSha256": "d176d6f627b52a3da4c9c41d4b8076bb726a878268d82335874fb23d949083d3",
+            "checkedAgainstCommit": "98fb428e2"
+          },
+          "classification": "mechanically-enforceable",
+          "concept": "choiceFill: serialized wire example agrees with its canonical encoded type and boundary decoder",
+          "owners": [
+            "packages/mcp/src/workflow-input-examples.ts",
+            "packages/mcp/src/workflow-save-input.test.ts"
+          ],
+          "disposition": "Replace handwritten JSON-looking string with JSON.stringify of a value checked against the existing schema-derived encoded branch. Existing test file validates emitted JSON using actual decoders.",
+          "qualificationLimit": "This validates wire examples, not live ownership or applicability of illustrative identities to any arbitrary session. The Stat Block attack has one separate live-discovery substitution case."
+        },
+        {
+          "source": {
+            "path": "packages/mcp/src/workflow-guide.ts",
+            "sourceLines": [59, 60],
+            "sourceSha256": "66fa06aaf0996b4a2f2e0643420e51cf6f9d0ff85896e675b54162092fc67028",
+            "checkedAgainstCommit": "98fb428e2"
+          },
+          "classification": "mechanically-enforceable",
+          "concept": "progressionFill: serialized wire example agrees with its canonical encoded type and boundary decoder",
+          "owners": [
+            "packages/mcp/src/workflow-input-examples.ts",
+            "packages/mcp/src/workflow-save-input.test.ts"
+          ],
+          "disposition": "Replace handwritten JSON-looking string with JSON.stringify of a value checked against the existing schema-derived encoded branch. Existing test file validates emitted JSON using actual decoders.",
+          "qualificationLimit": "This validates wire examples, not live ownership or applicability of illustrative identities to any arbitrary session. The Stat Block attack has one separate live-discovery substitution case."
+        },
+        {
+          "source": {
+            "path": "packages/mcp/src/workflow-guide.ts",
+            "sourceLines": [61, 62],
+            "sourceSha256": "4fd6d9f49e27c251c8783c3d3669eb0c7d21f46f3abf196a98cb184cded3e5f8",
+            "checkedAgainstCommit": "98fb428e2"
+          },
+          "classification": "mechanically-enforceable",
+          "concept": "abilityScoresFill: serialized wire example agrees with its canonical encoded type and boundary decoder",
+          "owners": [
+            "packages/mcp/src/workflow-input-examples.ts",
+            "packages/mcp/src/workflow-save-input.test.ts"
+          ],
+          "disposition": "Replace handwritten JSON-looking string with JSON.stringify of a value checked against the existing schema-derived encoded branch. Existing test file validates emitted JSON using actual decoders.",
+          "qualificationLimit": "This validates wire examples, not live ownership or applicability of illustrative identities to any arbitrary session. The Stat Block attack has one separate live-discovery substitution case."
+        },
+        {
+          "source": {
+            "path": "packages/mcp/src/workflow-guide.ts",
+            "sourceLines": [65, 66],
+            "sourceSha256": "90092b87eecf4f53903d2d6d40c2e3f385542eb0ecaf5421feb18ebe3eb6a9c7",
+            "checkedAgainstCommit": "98fb428e2"
+          },
+          "classification": "mechanically-enforceable",
+          "concept": "characterAttackTargetChoiceFill: serialized wire example agrees with its canonical encoded type and boundary decoder",
+          "owners": [
+            "packages/mcp/src/workflow-input-examples.ts",
+            "packages/mcp/src/workflow-save-input.test.ts"
+          ],
+          "disposition": "Replace handwritten JSON-looking string with JSON.stringify of a value checked against the existing schema-derived encoded branch. Existing test file validates emitted JSON using actual decoders.",
+          "qualificationLimit": "This validates wire examples, not live ownership or applicability of illustrative identities to any arbitrary session. The Stat Block attack has one separate live-discovery substitution case."
+        },
+        {
+          "source": {
+            "path": "packages/mcp/src/workflow-guide.ts",
+            "sourceLines": [67, 68],
+            "sourceSha256": "e6d3d7daed9b815535b24160c13bfdf0d1b63f0df46b27ab72c389d41caafa4c",
+            "checkedAgainstCommit": "98fb428e2"
+          },
+          "classification": "mechanically-enforceable",
+          "concept": "statBlockAttackTargetChoiceFill: serialized wire example agrees with its canonical encoded type and boundary decoder",
+          "owners": [
+            "packages/mcp/src/workflow-input-examples.ts",
+            "packages/mcp/src/workflow-save-input.test.ts"
+          ],
+          "disposition": "Replace handwritten JSON-looking string with JSON.stringify of a value checked against the existing schema-derived encoded branch. Existing test file validates emitted JSON using actual decoders.",
+          "qualificationLimit": "This validates wire examples, not live ownership or applicability of illustrative identities to any arbitrary session. The Stat Block attack has one separate live-discovery substitution case."
+        },
+        {
+          "source": {
+            "path": "packages/mcp/src/workflow-guide.ts",
+            "sourceLines": [69, 70],
+            "sourceSha256": "555dfb600a9db859db63a06eb6b6d2ab87dbe87723e0444ff5c5c24530cf9b1e",
+            "checkedAgainstCommit": "98fb428e2"
+          },
+          "classification": "mechanically-enforceable",
+          "concept": "spellTargetAllocationFill: serialized wire example agrees with its canonical encoded type and boundary decoder",
+          "owners": [
+            "packages/mcp/src/workflow-input-examples.ts",
+            "packages/mcp/src/workflow-save-input.test.ts"
+          ],
+          "disposition": "Replace handwritten JSON-looking string with JSON.stringify of a value checked against the existing schema-derived encoded branch. Existing test file validates emitted JSON using actual decoders.",
+          "qualificationLimit": "This validates wire examples, not live ownership or applicability of illustrative identities to any arbitrary session. The Stat Block attack has one separate live-discovery substitution case."
+        },
+        {
+          "source": {
+            "path": "packages/mcp/src/workflow-guide.ts",
+            "sourceLines": [71, 72],
+            "sourceSha256": "79a1b825e6147adf4d0b36e396c37ebd94a918e3e45125fec0914559f2bbc127",
+            "checkedAgainstCommit": "98fb428e2"
+          },
+          "classification": "mechanically-enforceable",
+          "concept": "attackRollFill: serialized wire example agrees with its canonical encoded type and boundary decoder",
+          "owners": [
+            "packages/mcp/src/workflow-input-examples.ts",
+            "packages/mcp/src/workflow-save-input.test.ts"
+          ],
+          "disposition": "Replace handwritten JSON-looking string with JSON.stringify of a value checked against the existing schema-derived encoded branch. Existing test file validates emitted JSON using actual decoders.",
+          "qualificationLimit": "This validates wire examples, not live ownership or applicability of illustrative identities to any arbitrary session. The Stat Block attack has one separate live-discovery substitution case."
+        },
+        {
+          "source": {
+            "path": "packages/mcp/src/workflow-guide.ts",
+            "sourceLines": [73, 74],
+            "sourceSha256": "b6419953c7fe599cfa34c350425b5fef4f0edacde8a0863c6a2470c12bce1762",
+            "checkedAgainstCommit": "98fb428e2"
+          },
+          "classification": "mechanically-enforceable",
+          "concept": "savingThrowOutcomeFill: serialized wire example agrees with its canonical encoded type and boundary decoder",
+          "owners": [
+            "packages/mcp/src/workflow-input-examples.ts",
+            "packages/mcp/src/workflow-save-input.test.ts"
+          ],
+          "disposition": "Replace handwritten JSON-looking string with JSON.stringify of a value checked against the existing schema-derived encoded branch. Existing test file validates emitted JSON using actual decoders.",
+          "qualificationLimit": "This validates wire examples, not live ownership or applicability of illustrative identities to any arbitrary session. The Stat Block attack has one separate live-discovery substitution case."
+        },
+        {
+          "source": {
+            "path": "packages/mcp/src/workflow-guide.ts",
+            "sourceLines": [77, 78],
+            "sourceSha256": "620bc5088cec16e21fc63b6b869eba58948b0c5a57705866feb5c5682cc82f32",
+            "checkedAgainstCommit": "98fb428e2"
+          },
+          "classification": "mechanically-enforceable",
+          "concept": "rolledDiceFill: serialized wire example agrees with its canonical encoded type and boundary decoder",
+          "owners": [
+            "packages/mcp/src/workflow-input-examples.ts",
+            "packages/mcp/src/workflow-save-input.test.ts"
+          ],
+          "disposition": "Replace handwritten JSON-looking string with JSON.stringify of a value checked against the existing schema-derived encoded branch. Existing test file validates emitted JSON using actual decoders.",
+          "qualificationLimit": "This validates wire examples, not live ownership or applicability of illustrative identities to any arbitrary session. The Stat Block attack has one separate live-discovery substitution case."
+        },
+        {
+          "source": {
+            "path": "packages/mcp/src/workflow-guide.ts",
+            "sourceLines": [98, 98],
+            "sourceSha256": "7b45b860e4913d83a22e5c794e9534a65bd7ba9b5f30d5c780360083a969b9bc",
+            "checkedAgainstCommit": "98fb428e2"
+          },
+          "classification": "mechanically-enforceable",
+          "concept": "Regular continuation submits one current fill and the subject; the server retains accepted fills",
+          "owners": [
+            "packages/mcp/src/battle-tool-input.ts",
+            "packages/mcp/src/battle-tool-transaction.ts",
+            "packages/mcp/src/battle-tool-payloads.test.ts"
+          ],
+          "disposition": "Correct stale caller guidance against the existing typed public protocol. Runtime behavior and public output keys remain unchanged.",
+          "qualificationLimit": "No instruction-efficacy or whole-guide source-pass credit. Surface-specific sentence correctness was source reviewed; the existing live attack exercises regular continuation but does not constitute an end-to-end area workflow."
+        },
+        {
+          "source": {
+            "path": "packages/mcp/src/workflow-guide.ts",
+            "sourceLines": [76, 76],
+            "sourceSha256": "04c6ba3d122d89231f5b7d851e89e4e6c94a6bdb0c45fd3a8684b4b0fe8413ef",
+            "checkedAgainstCommit": "98fb428e2"
+          },
+          "classification": "mechanically-enforceable",
+          "concept": "Area-input discovery differs between ChatGPT operations and the regular frontier",
+          "owners": [
+            "packages/mcp/src/play-session-tool-schema.ts",
+            "packages/mcp/src/workflow-guide.ts"
+          ],
+          "disposition": "Correct stale caller guidance against the existing typed public protocol. Runtime behavior and public output keys remain unchanged.",
+          "qualificationLimit": "No instruction-efficacy or whole-guide source-pass credit. Surface-specific sentence correctness was source reviewed; the existing live attack exercises regular continuation but does not constitute an end-to-end area workflow."
+        }
+      ]
+    }
+  ],
+  "baseline": {
+    "command": "pnpm --filter @dnd/mcp exec vitest run src/workflow-save-input.test.ts",
+    "session": 56070,
+    "exitCode": 1,
+    "passed": 13,
+    "failed": 6,
+    "evidence": [
+      "Character and Stat Block attack examples contain trailing English after the JSON object (both surfaces).",
+      "Spell-allocation example has an invalid canonical procedure reference (both surfaces); its distance is also English text rather than a number."
+    ],
+    "limit": "The old strings were illustrative prose templates. The new contract deliberately strengthens all nine examples into parseable, schema-valid wire values; no claim that the old engine accepted these templates."
+  },
+  "implementationCorrections": [
+    {
+      "session": 13823,
+      "failure": "Stat Block specialized constructor is not exported at the package boundary; use the exported generic procedure constructor with the Stat Block execution scope."
+    },
+    {
+      "session": 24078,
+      "failure": "Character attack example needs an attackExecution scope, distinct from the characterExecution scope used for spells."
+    }
+  ],
+  "qualification": {
+    "focusedExamplesAndLiveStatBlockAttack": {
+      "session": 27307,
+      "exitCode": 0,
+      "passed": 20,
+      "skipped": 13,
+      "wallSeconds": 9.02,
+      "testSeconds": 2.12
+    },
+    "mcpProductionTypecheck": {
+      "session": 27722,
+      "exitCode": 0,
+      "command": "pnpm --filter @dnd/mcp typecheck",
+      "continuationCodecDescriptors": 10973,
+      "limit": "Not a whole-workspace typecheck or new SDK declaration emission."
+    },
+    "focusedRootEslint": {
+      "exitCode": 0,
+      "files": [
+        "packages/mcp/src/workflow-guide.ts",
+        "packages/mcp/src/workflow-input-examples.ts",
+        "packages/mcp/src/workflow-save-input.test.ts",
+        "packages/mcp/src/battle-tool-payloads.test.ts"
+      ]
+    },
+    "publicWorkflowContinuation": {
+      "session": 51620,
+      "exitCode": 0,
+      "passed": 21,
+      "skipped": 174,
+      "filesPassed": 3,
+      "filesSkipped": 1,
+      "wallSeconds": 10.76,
+      "testSeconds": 2.07,
+      "limit": "The ChatGPT tool-surface file had no matching test in this batch; its real protocol case is a separate continuation, not included in these21."
+    },
+    "chatGptLiveProtocol": {
+      "session": 50906,
+      "exitCode": 0,
+      "passed": 1,
+      "skipped": 16,
+      "wallSeconds": 8.87,
+      "testMilliseconds": 473,
+      "scope": "Existing client/server authorization and actual describe_mcp_workflow response; verifies hidden generic tools stay absent and unchanged tools/list snapshot."
+    }
+  },
+  "deliveryMeasurements": [
+    {
+      "surface": "regular",
+      "beforeBytes": 32178,
+      "afterBytes": 33562,
+      "beforeSha256": "12d9f4a22c44a8a30f8eec71207c2ec0e56b8999ed89e7c29bfa2920a52c607c",
+      "afterSha256": "ca21708a50346290aad0d26da00623054b48360c7ac514a2530a4643b27c1e08"
+    },
+    {
+      "surface": "chatgpt",
+      "beforeBytes": 33422,
+      "afterBytes": 34750,
+      "beforeSha256": "696e24495e2ccfed5d305ccc42bf4ca37f0313b5c08ace3332b7445f00f8d8e9",
+      "afterSha256": "20294ae99cd1bc2ea8cbf0fd3bbe5f65679728284164d93d38d1245d62e93f3b"
+    }
+  ],
+  "deliveryScope": "Exact UTF-8 JSON serialization of the actual handleContentToolCall result before/after for describe_mcp_workflow. Original content-tools and workflow-guide source were imported as temporary sibling files; current other dependencies were shared. This is the tool-result object, excluding JSON-RPC framing/transport headers. Both text and structured payload contributions are included as emitted. Not tools/list, tokens, latency, or model-quality evidence. Temporary source files removed in finally.",
+  "remaining": "Entire 19135-byte guide remains a partial source pass: other lifecycle, limits, recovery, policy and result-path clauses are unqualified. Preserve resultPaths because the actual acceptance client consumes them. This supplement was outside the varied Markdown A/B/C treatment: no frozen cohort is changed, no new cohort is introduced and no individual efficacy is inferred.",
+  "verificationCost": "Extend existing workflow-save-input.test.ts with 18 table-driven cases; reuse existing Battle payload test, existing MCP compiler and normal existing CI test discovery. No new recurring command, milestone stage, package, rule source, Surface identity, runtime mechanics or narration ownership."
+}

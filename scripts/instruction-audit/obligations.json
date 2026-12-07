@@ -1597,6 +1597,30 @@
       "disposition": "Actual registered definitions now own report descriptions; 21 plan placeholders deleted.",
       "parentResidual": "Remaining semantic tool guidance, actual agent behavior and broader source classification remain open.",
       "qualification": "mcp-guidance-batch-reconciliation.json"
+    },
+    {
+      "id": "workflow-serialized-example-contract",
+      "classification": "mechanically-enforceable",
+      "requirement": "The nine published creation/Battle JSON examples must serialize from schema-derived encoded branches and pass canonical input decoding.",
+      "sources": [
+        {
+          "path": "packages/mcp/src/workflow-guide.ts",
+          "clause": "Nine handwritten JSON-looking creation and Battle examples"
+        }
+      ],
+      "scope": "Examples retain their public names/string values. Illustrative identities require substitution from the current discovery response; this is not arbitrary live-session validity.",
+      "mechanism": [
+        "packages/mcp/src/workflow-input-examples.ts",
+        "packages/mcp/src/workflow-save-input.test.ts",
+        "packages/mcp/src/battle-tool-payloads.test.ts"
+      ],
+      "negativeControls": [
+        "Existing test file extended against unchanged98fb428e2 source:6failures/13passes, two non-JSON templates and one canonical-reference failure on each surface."
+      ],
+      "ordinaryGate": "Existing MCP typecheck and Vitest discovery; no new CI stage or command.",
+      "disposition": "Replace prose wire templates with typed serialized examples; use a decoded example in the existing real-discovery Stat Block target admission case.",
+      "parentResidual": "Other guide instructions and model-facing efficacy remain unqualified. The two stale protocol sentences have source-reviewed corrections with separate limits.",
+      "qualification": "workflow-guidance-reconciliation.json"
     }
   ],
   "stillRequired": [

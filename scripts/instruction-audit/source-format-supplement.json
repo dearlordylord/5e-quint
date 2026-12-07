@@ -1720,10 +1720,11 @@
       "bytes": 19135,
       "sha256": "e84bec02eac349c0697ac4e31012854e8ec0f67930a21613ef9820eb1f8cd31c",
       "role": "Returned lifecycle/workflow instruction arrays, selected by tool surface",
-      "status": "pending-delivered-guidance-claim-pass",
-      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "status": "partial-delivered-guidance-claim-pass",
+      "disposition": "partial: nine schema-derived serialized examples and two stale-protocol corrections; remaining workflow prose and efficacy remain open",
       "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
-      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit."
+      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
+      "receipt": "workflow-guidance-reconciliation.json"
     },
     {
       "path": "packages/mcp/src/character-finalization-input.ts",

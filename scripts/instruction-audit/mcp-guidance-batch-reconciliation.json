@@ -1,6 +1,6 @@
 {
   "checkedAgainstCommit": "4405ac5ab",
-  "status": "partial-five-producers-31-deletions-qualified-not-the-complete-29-producer-pass",
+  "status": "partial-five-producers-31-deletions-qualified-not-the-complete-31-producer-pass",
   "claims": [
     {
       "source": {
@@ -451,8 +451,12 @@
       "classification": "restates-code",
       "concept": "Schema-shaped instruction: Optional non-negative current HP override.",
       "removedExpression": "Optional non-negative current HP override.",
-      "owners": ["packages/mcp/src/start-battle-tool-input.ts"],
-      "disposition": "Remove annotation repeating literal discriminator, optional/numeric, array or required-field schema constraints.",
+      "owners": [
+        "packages/mcp/src/start-battle-tool-input.ts",
+        "packages/mcp/src/start-battle-roster-entry.ts",
+        "packages/battle-runtime/src/battle-init.ts"
+      ],
+      "disposition": "Remove optional/nonnegative shape restatement; forwarding and Battle initialization own the override semantics.",
       "limit": "Only the removed annotation/sentence is qualified. Other semantic guidance in the same producer remains open."
     },
     {
@@ -481,8 +485,12 @@
       "classification": "restates-code",
       "concept": "Schema-shaped instruction: Start a battle session from an initial combatant roster. Provide caller-supplied Initiative for every combatant.",
       "removedExpression": "Start a battle session from an initial combatant roster. Provide caller-supplied Initiative for every combatant.",
-      "owners": ["packages/mcp/src/start-battle-tool-input.ts"],
-      "disposition": "Remove annotation repeating literal discriminator, optional/numeric, array or required-field schema constraints.",
+      "owners": [
+        "packages/mcp/src/start-battle-tool-input.ts",
+        "packages/mcp/src/battle-tool-definitions.ts",
+        "packages/mcp/src/chatgpt/tool-surface.ts"
+      ],
+      "disposition": "Remove redundant schema annotation; retained registered tool descriptions independently state caller-supplied Initiative, while the roster schema requires each combatant Initiative.",
       "limit": "Only the removed annotation/sentence is qualified. Other semantic guidance in the same producer remains open."
     },
     {
@@ -770,5 +778,5 @@
   ],
   "wireComparisonLimit": "Regular raw reply matches exactly excluding descriptions. ChatGPT add_combatant additionally factors the identical nonnegative integer schema into local $defs/d3; the initial structural comparison correctly detected this. After resolving local JSON pointers, both complete raw replies match excluding descriptions and definition storage. Normalizer rejects cycles, external refs, $id and $dynamicRef. Hosted complete replies were measured by existing wire tests, but not independently normalized from persisted full payloads.",
   "normalizerSha256": "e6bc26393a235a5b37c91602889029d8714028d44789e7477fe0ec162a6ae6cb",
-  "scope": "Twenty-one unused tools/list descriptor placeholders removed and the report owner repaired; seven redundant schema annotations and three shape sentences removed. Source status remains partial for these five producers. Remaining24 of the 29 producers, dynamic guidance helper strings, workflow guide and field-level semantics remain open. No A/B/C cohort, rule, score, game implementation, Surface/Unit/runtime/narration owner or recurring CI stage changed."
+  "scope": "Twenty-one unused tools/list descriptor placeholders removed and the report owner repaired; seven redundant schema annotations and three shape sentences removed. Source status remains partial for these five producers. The inventory contains31 producers:2 earlier dice partial passes plus these5 partial passes leave24 untouched producers. Those24 producers,, dynamic guidance helper strings, workflow guide and field-level semantics remain open. No A/B/C cohort, rule, score, game implementation, Surface/Unit/runtime/narration owner or recurring CI stage changed."
 }

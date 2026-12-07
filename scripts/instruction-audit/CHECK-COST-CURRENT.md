@@ -282,3 +282,12 @@ serialized payload deltas, not token, latency or model-quality measurements.
 Two small regressions extend the existing accounting node-test file; no new
 recurring stage or timeout was added. Final paired whole-candidate costs remain
 open, and these single diagnostics must not be added as an overall CI estimate.
+
+Workflow-example batch: existing test file gains18 table-driven cases, with no
+new recurring command or CI stage. Initial production-source control:6failures,
+13passes,5.98seconds wall/1.20seconds tests. Qualified example/live-target batch:
+20passes/13skips,9.02seconds wall/2.12seconds tests; broader workflow continuation:
+21passes/174skips,10.76seconds wall/2.07seconds tests. These are different scopes,
+not a paired speed comparison. Existing MCP typecheck passes; no new SDK
+emission or full milestone. Actual content-tool results grow1,384bytes regular
+and1,328bytes ChatGPT; no model-quality, token or latency benefit is claimed.

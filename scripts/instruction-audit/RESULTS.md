@@ -17,11 +17,11 @@ These small, near-ceiling samples do not establish universal equivalence.
 
 [Current migration table](MIGRATIONS.csv) lists 346 original paths and 52
 supplementary formats/inline sources with file sizes and statuses, followed by
-6,549 recorded source dispositions and their receipt links. These are overlapping
+6,560 recorded source dispositions and their receipt links. These are overlapping
 source groups, not unique rules or proof of whole-corpus completion.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
-There are fifty-six scoped obligations, a complete creation-diagram source pass,
+There are fifty-seven scoped obligations, a complete creation-diagram source pass,
 a complete rule-README source pass, an obsolete 116 KB refactor-map source pass,
 and 37 generated reports retired. The latest two SRD reports retain historical
 JSON and optional renderers; their receipt records stale locator differences. The root index records 96 judgment clauses removed and four
@@ -894,3 +894,21 @@ ChatGPT additionally shares one unchanged integer schema. The unchanged
 422-file declaration closure passed from cache. Five producer passes remain
 partial, and all semantic guidance and other producers remain open. There are
 now 56 scoped obligations; source progress remains 153/240 with87 pending.
+
+The [workflow-guide receipt](workflow-guidance-reconciliation.json) replaces nine
+handwritten wire examples with serialized objects checked against canonical
+encoded types. The existing test file first failed six cases on unchanged
+production source: two non-JSON templates and one canonical-reference failure
+on each surface. All nine examples now pass their boundary checks on both
+surfaces. The existing live Stat Block attack case substitutes discovered
+identities and table facts into the emitted example before submitting it.
+Regular continuation guidance now reflects server-owned accepted fills; area
+input guidance selects the proper surface. These are bounded protocol repairs,
+not a complete guide pass or an instruction-efficacy result.
+
+The actual content-tool result grows from32,178 to33,562 bytes for regular and
+33,422 to34,750 for ChatGPT. These are UTF-8 serialized tool-result bytes,
+including emitted content fields but excluding JSON-RPC framing; they are not
+catalog savings or a token/latency measurement. Existing output keys and
+result-path strings remain. Remaining guide clauses stay open, and no frozen
+ablation cohort changes.

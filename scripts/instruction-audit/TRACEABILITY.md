@@ -1227,3 +1227,13 @@ ChatGPT additionally shares one unchanged integer schema. The unchanged
 422-file declaration closure passed from cache. Five producer passes remain
 partial, and all semantic guidance and other producers remain open. There are
 now 56 scoped obligations; source progress remains 153/240 with87 pending.
+
+The nine JSON example contracts in `workflow-guide.ts` now belong to
+[`workflow-input-examples.ts`](../../packages/mcp/src/workflow-input-examples.ts):
+existing encoded schema types check their shape and existing workflow tests
+parse/decode both surfaces. The live Stat Block target test consumes the example
+after discovery substitution. The [receipt](workflow-guidance-reconciliation.json)
+records six original-example failures, two development corrections, protocol
+sentence repairs and the increased tool-result bytes. Canonical procedure
+references use production constructors; they are illustrative identities, not
+provenance for a live session. The rest of the guide remains a partial pass.

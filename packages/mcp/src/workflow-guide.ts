@@ -1,3 +1,4 @@
+import { workflowInputExamples } from "./workflow-input-examples.ts";
 import { Match } from "effect";
 import type { McpToolSurface } from "./mcp-tool-surface.ts";
 
@@ -54,28 +55,21 @@ export function workflowGuide(toolSurface: McpToolSurface) {
       calendarTimeRecoveryHoles: "result.holes",
     },
     acceptedInputs: {
-      choiceFill:
-        '{"kind":"choice","holeId":"copy from holes[].holeId","optionIds":["copy from holes[].options[].optionId"]}',
-      progressionFill:
-        '{"kind":"progression","holeId":"cc:draft:draft.progression.initial","classPath":["class_fighter","class_fighter"]}',
-      abilityScoresFill:
-        '{"kind":"abilityScores","holeId":"copy from holes[].holeId","method":"standardArray","value":{"str":15,"dex":14,"con":13,"int":8,"wis":10,"cha":12}}',
+      choiceFill: workflowInputExamples.choiceFill,
+      progressionFill: workflowInputExamples.progressionFill,
+      abilityScoresFill: workflowInputExamples.abilityScoresFill,
       targetChoiceFill:
-        "Copy the current target hole's holeId and use the spatial-fact kind requested by that hole. Attack target branches are documented separately below; spellTarget and other target facts must use only their returned branch fields. When spellTargetSpatialFactRequest.requiresExactDistance is true, include distanceFeet with the exact caster-to-target distance. When the table rules that a target has cover from the attacker or caster, add cover: half, threeQuarters or total to that attack or spell target fact; total refuses the target, and a fact without cover gets no cover. A chained Spell Attack leap hole requires both that exact spellTarget fact and the spellLeapTargetWithinRange fact named by spellLeapTargetSpatialFactRequest; the leap's cover goes on that spellLeapTargetWithinRange fact, from the previous target, and cover on its spellTarget fact is ignored. When requiresEnemyProximityQualification is true, or an attack hole's attack.targetConstraint.kind is rangedRange, include one rangedAttackEnemyProximity fact with attackerId (the caster or attack.actorId), procedureRef (sourceProcedureRef or attack.selection.procedureRef), and enemies containing enemyId, distanceFeet, and enemyCanSeeAttacker for each contextual enemy. Check independently of the selected target, including object targets and each sequence part. Use enemies: [] only after checking no enemies qualify; omission is rejected. The engine checks Incapacitated.",
+        "Copy the current target hole's holeId and use the spatial-fact kind requested by that hole. Examples use illustrative identities and table values; copy the complete current selection from discovery and substitute actual table facts. Character attack facts omit statBlockDamageSelection; Stat Block attack facts omit attackAbility and attackDamageType. Attack target branches are documented separately below; spellTarget and other target facts must use only their returned branch fields. When spellTargetSpatialFactRequest.requiresExactDistance is true, include distanceFeet with the exact caster-to-target distance. When the table rules that a target has cover from the attacker or caster, add cover: half, threeQuarters or total to that attack or spell target fact; total refuses the target, and a fact without cover gets no cover. A chained Spell Attack leap hole requires both that exact spellTarget fact and the spellLeapTargetWithinRange fact named by spellLeapTargetSpatialFactRequest; the leap's cover goes on that spellLeapTargetWithinRange fact, from the previous target, and cover on its spellTarget fact is ignored. When requiresEnemyProximityQualification is true, or an attack hole's attack.targetConstraint.kind is rangedRange, include one rangedAttackEnemyProximity fact with attackerId (the caster or attack.actorId), procedureRef (sourceProcedureRef or attack.selection.procedureRef), and enemies containing enemyId, distanceFeet, and enemyCanSeeAttacker for each contextual enemy. Check independently of the selected target, including object targets and each sequence part. Use enemies: [] only after checking no enemies qualify; omission is rejected. The engine checks Incapacitated.",
       characterAttackTargetChoiceFill:
-        '{"kind":"targetChoice","holeId":"copy from the current target hole","value":"target combatantId","spatialFacts":[{"kind":"attackTargetDistance","actorId":"copy from current target hole attack.actorId","targetId":"same target combatantId","procedureRef":"copy from current target hole attack.selection.procedureRef","attackAbility":"copy from current target hole attack.selection.attackAbility","attackDamageType":"copy from current target hole attack.selection.attackDamageType","distanceFeet":5}]} Character branch: omit statBlockDamageSelection.',
+        workflowInputExamples.characterAttackTargetChoiceFill,
       statBlockAttackTargetChoiceFill:
-        '{"kind":"targetChoice","holeId":"copy from the current target hole","value":"target combatantId","spatialFacts":[{"kind":"attackTargetDistance","actorId":"copy from current target hole attack.actorId","targetId":"same target combatantId","procedureRef":"copy from current target hole attack.selection.procedureRef","statBlockDamageSelection":"copy the complete array from current target hole attack.selection.statBlockDamageSelection","distanceFeet":5}]} Stat Block branch: omit attackAbility and attackDamageType.',
+        workflowInputExamples.statBlockAttackTargetChoiceFill,
       spellTargetAllocationFill:
-        '{"kind":"spellTargetAllocation","holeId":"copy from envelope.frontier.holes[] or envelope.frontier.acts[].initialHoles[]","value":{"allocations":[{"targetId":"target combatantId","count":3}]},"spatialFacts":[{"kind":"spellTarget","casterId":"caster combatantId","targetId":"same target combatantId","sourceProcedureRef":"copy from the target hole sourceProcedureRef","distanceFeet":"include the exact caster-to-target distance when the hole requests requiresExactDistance"}]}',
-      attackRollFill:
-        '{"kind":"attackRoll","holeId":"copy from envelope.frontier.holes[] or envelope.frontier.acts[].initialHoles[]","value":{"total":16,"d20TestRoll":{"tag":"single","naturalD20":14}}}',
-      savingThrowOutcomeFill:
-        '{"kind":"savingThrowOutcome","holeId":"copy from envelope.frontier.holes[] or envelope.frontier.acts[].initialHoles[]","value":{"area":{"originAnchorId":"table-supplied origin combatantId","affectedTargetIds":["table-supplied affected combatantId"]},"outcomes":[{"targetId":"same affected combatantId","succeeded":false,"d20TestRoll":{"tag":"single","naturalD20":6}}]}}',
-      savingThrowAreaFacts:
-        "Read chatGptBattleOperations.inputs for the complete fillSchema for each current input. The savingThrowOutcomeFill example includes a rolled save and shows ordinary area membership only. Follow the current hole's areaInput requirement for specialized areas. Copy the required area kind and provide its object, push, or persistent-area facts. Use an empty requested collection only when the table confirms there are no facts to report.",
-      rolledDiceFill:
-        '{"kind":"rolledDice","holeId":"copy exact damage-result hole id","value":[{"results":[5]}]}',
+        workflowInputExamples.spellTargetAllocationFill,
+      attackRollFill: workflowInputExamples.attackRollFill,
+      savingThrowOutcomeFill: workflowInputExamples.savingThrowOutcomeFill,
+      savingThrowAreaFacts: `Read ${toolSurface === "chatgpt" ? "chatGptBattleOperations.inputs" : "envelope.frontier.holes and their areaInput requirements"} for the current input. The savingThrowOutcomeFill example includes a rolled save and shows ordinary area membership only. Follow the current hole's areaInput requirement for specialized areas. Copy the required area kind and provide its object, push, or persistent-area facts. Use an empty requested collection only when the table confirms there are no facts to report.`,
+      rolledDiceFill: workflowInputExamples.rolledDiceFill,
       characterSessionOperations: `${characterMutation} accepts atomic completeShortRest, interruptShortRest, completeLongRest, composed interruptLongRest histories with strictly increasing cumulativeRestedTicks boundaries and a final cumulative resumed segment, and passCalendarTime operations.`,
       setEquipmentLoadoutOperation: `Use ${characterMutation} with {"kind":"setEquipmentLoadout","loadout":{"armor":"owned armor reference or null","shield":"owned shield reference or null","weapon":{"itemId":"owned main weapon reference","grip":"one_handed or two_handed"},"offHandWeapon":{"itemId":"owned weapon reference"},"heldItem":{"instanceId":"owned physical instance ID","hand":"left or right"}}}; omit slots to retain them. Use heldItem: null to clear the held reference. The chosen hand must be free. A Two-Handed weapon can be held with one hand but needs the two_handed grip to attack. A two_handed grip leaves no hand for a shield or an off-hand weapon. Standard finalization stores weapon refs as main:<unitId>; when moving one to offHandWeapon, pass that main:<unitId> ref and the adapter rekeys it to off:<unitId>. Only main/off weapon aliases are accepted; armor and shield refs must keep their own slots. Battle admission remains authoritative for executable weapon mechanics.`,
     },
@@ -95,7 +89,7 @@ export function workflowGuide(toolSurface: McpToolSurface) {
       `On BATTLE_ACT_REQUIRES_HOLES, use ${fillOperation} instead of ${resolveOperation}.`,
       toolSurface === "chatgpt"
         ? "On any ordinary pending-fill response, preserve the returned holes and supply one current fact through provide_battle_input with fill and no subject. Select a Reaction through its named tool with an interruptDecision fill and no subject. A reactionRollOrDamageReduction choice includes its requested rolledDice fill in choice.fills, or [] when no roll is requested. Other Reaction choices use choice.fills: []; answer their returned ordinary holes through provide_battle_input."
-        : "On any ordinary pending-fill response, preserve envelope.frontier.pendingProcedure with the replaySubject and holes while resubmitting the complete accepted Fill prefix.",
+        : "On any ordinary pending-fill response, copy envelope.frontier.replaySubject as subject and send one current fill to fill_battle_hole. MCP retains the accepted Fill prefix.",
       toolSurface === "chatgpt"
         ? "On pending-fill errors, rediscover the current hole and retry provide_battle_input with fill and no subject; the retained transaction owns the subject."
         : `On pending-fill errors, copy envelope.frontier.replaySubject into the next ${fillOperation} request as its subject, then continue filling it until the result resolves.`,
