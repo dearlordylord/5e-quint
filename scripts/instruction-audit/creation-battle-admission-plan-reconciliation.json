@@ -1,0 +1,362 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "path": "plans/CREATION_BATTLE_ADMISSION_REACHABILITY_PLAN.md",
+  "bytes": 19476,
+  "sha256": "73cc9fbecb504cddbee85866f5c3d6f4f8ab60eb12b6255e288ab68a98099fc6",
+  "sourcePassComplete": false,
+  "status": "Full original-byte inventory; historical implementation/failure census retired. Existing executable owners linked; typed disposition, machine-readable claim join and initialization matrix remain open.",
+  "claims": [
+    {
+      "sourceLines": [1, 1],
+      "sourceUtf8Span": [0, 50],
+      "sourceSha256": "40f74596b53b55acd898d88490e947238757401000cbf371753bc4b3a6093472",
+      "classification": "irreducible-judgment",
+      "concept": "# Creation \u2192 Battle Admission Reachability Plan",
+      "owners": [
+        "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+        "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+      ],
+      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+    },
+    {
+      "sourceLines": [3, 7],
+      "sourceUtf8Span": [51, 348],
+      "sourceSha256": "5dc23f510799933277afcd530c9d2289d75158df339de3e3cb095d8e65880a81",
+      "classification": "restates-code",
+      "concept": "Ticket: #528. Status: Steps 1\u20132 implemented and verified \u2014 see the 2026-09-14 Step 2 and 2026-09-15 verification entries below. Persisted from the 2026-09-14 investigation into how automated unit admission is. Reviewed against the",
+      "owners": [
+        "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+        "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+      ],
+      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+    },
+    {
+      "sourceLines": [9, 9],
+      "sourceUtf8Span": [349, 365],
+      "sourceSha256": "81fdc2b154c47fc0c9d0d6559813a886f1d66ffc5d6e78ef19044194a81105c0",
+      "classification": "irreducible-judgment",
+      "concept": "## Progress log",
+      "owners": [
+        "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+        "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+      ],
+      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+    },
+    {
+      "sourceLines": [11, 24],
+      "sourceUtf8Span": [366, 1338],
+      "sourceSha256": "ab2d1e885b41d372b5f9a0f4fe3a8a14d3902bb0da46edb9d5dc6fac60ea68cb",
+      "classification": "restates-code",
+      "concept": "- **2026-09-15 \u2014 Independent review round 2 fixes.** A second reviewer pass on the converged Step 2 state closed test-support nits in `packages/character-creation-runtime/src/supported-progression-fill.test-support.ts`: `choiceFil",
+      "owners": [
+        "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+        "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+      ],
+      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+    },
+    {
+      "sourceLines": [26, 33],
+      "sourceUtf8Span": [1339, 1912],
+      "sourceSha256": "cf0728a9e357896cee6caf2280cea5e796d5ea56c41038be01bd81f0d27b6ea8",
+      "classification": "restates-code",
+      "concept": "- **2026-09-15 \u2014 Step 2 reviewer loop and integration verification complete.** Luna Reserve reviewers read `.claude/review-rules.md` and found no unresolved RAW, domain, architecture, or behavioral issues after the final fixes. Th",
+      "owners": [
+        "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+        "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+      ],
+      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+    },
+    {
+      "sourceLines": [35, 99],
+      "sourceUtf8Span": [1913, 6481],
+      "sourceSha256": "4d2e872dc09faa0554070d1b5b4244533612a2f3bd280912e88b0398ba8bdef8",
+      "classification": "irreducible-judgment",
+      "concept": "- **2026-09-14 \u2014 Step 2 join landed** (partial work committed as `407fc6045`; remainder in the working tree at this writing). What landed: `SRD_CHARACTER_ADMISSION_SPECIES_UNIT_IDS` re-exported through the creation-runtime index (",
+      "owners": [
+        "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+        "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+      ],
+      "disposition": "Retain concise open disposition/artifact/smoke-matrix requirements and scope limitations; not newly enforced or completed."
+    },
+    {
+      "sourceLines": [101, 101],
+      "sourceUtf8Span": [6482, 6493],
+      "sourceSha256": "2d7087bc2ef662e5ca4e3f4f2cbbb7cf4d3513737ed9e3050990441a82b298f1",
+      "classification": "irreducible-judgment",
+      "concept": "## Problem",
+      "owners": [
+        "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+        "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+      ],
+      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+    },
+    {
+      "sourceLines": [103, 113],
+      "sourceUtf8Span": [6494, 7259],
+      "sourceSha256": "a7221ab112d7d06e55a0fa25105969cc8a469d4dfec7638fc9ae5e18186597de",
+      "classification": "restates-code",
+      "concept": "Character creation and battle initialization each have admission machinery, but nothing joins them. Concrete witness: creation admits Gnome (`SRD_CHARACTER_ADMISSION_SPECIES_UNIT_IDS`, `packages/character-creation-runtime/src/phas",
+      "owners": [
+        "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+        "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+      ],
+      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+    },
+    {
+      "sourceLines": [115, 115],
+      "sourceUtf8Span": [7260, 7284],
+      "sourceSha256": "a6b62bc16a0f8467bcbcf0154df41cde86d10d6b1351681b3fd1a7c2703ad5eb",
+      "classification": "mechanically-enforceable",
+      "concept": "Structural holes found:",
+      "owners": [
+        "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+        "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+      ],
+      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+    },
+    {
+      "sourceLines": [117, 129],
+      "sourceUtf8Span": [7285, 8248],
+      "sourceSha256": "ce456c6b7d3ff023e10401c721595b7d819f6231963c96cd13522a2ae333c229",
+      "classification": "mechanically-enforceable",
+      "concept": "1. The coverage ledger (`plans/unit-profile-coverage/`) is hand-written claims; its checker (`scripts/unit-profile-coverage-validation.cjs`) validates claim format, catalog completeness, and marker\u2194evidence joins, but never execut",
+      "owners": [
+        "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+        "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+      ],
+      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+    },
+    {
+      "sourceLines": [131, 134],
+      "sourceUtf8Span": [8249, 8512],
+      "sourceSha256": "fd54d50707f3a69e0945b5199eec9209bc0caa45187d63e361406909e0fa6520",
+      "classification": "mechanically-enforceable",
+      "concept": "Key admission semantics: a unit matching no detector is silently ignored (admission succeeds). Failure requires gate-match + parser-null. The detected-but-unparseable set is currently unknown; Gnomish Cunning is the only known mem",
+      "owners": [
+        "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+        "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+      ],
+      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+    },
+    {
+      "sourceLines": [136, 136],
+      "sourceUtf8Span": [8513, 8526],
+      "sourceSha256": "2c5f65c20722cd7040a3245ec9424ef961ed290f2b4d9846db22071b70056b0f",
+      "classification": "irreducible-judgment",
+      "concept": "## Main cart",
+      "owners": [
+        "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+        "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+      ],
+      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+    },
+    {
+      "sourceLines": [138, 140],
+      "sourceUtf8Span": [8527, 8729],
+      "sourceSha256": "355da9d59683c01b714dec2354383e964c6171ee898a1467522884421a252b4c",
+      "classification": "mechanically-enforceable",
+      "concept": "Two extensions of existing gates. Deliberately no new gate, no new package dependency, no hotfix of the Gnomish Cunning parser (the census may spawn that as a follow-up task; this plan does not do it).",
+      "owners": [
+        "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+        "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+      ],
+      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+    },
+    {
+      "sourceLines": [142, 142],
+      "sourceUtf8Span": [8730, 8771],
+      "sourceSha256": "be9ded7df8ddbc7cd21e5d82f61a1902ee347889b8f272fbceb81953c78127c1",
+      "classification": "irreducible-judgment",
+      "concept": "### Step 1 \u2014 Admission census (Tier 1)",
+      "owners": [
+        "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+        "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+      ],
+      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+    },
+    {
+      "sourceLines": [144, 147],
+      "sourceUtf8Span": [8772, 9041],
+      "sourceSha256": "26fe5768b5dfc7a6e04b25f34c05240a7e35b4c2839d584c4a300c8d733c5d5f",
+      "classification": "mechanically-enforceable",
+      "concept": "Extend the asserted-known-failures idiom that `character-execution-profile-projection.test.ts` already uses for projection (`SHARED_EMPTY_CONTEXT_PROJECTION_FAILURES`, :98-131, asserted via `expect(...).toEqual(...)` at :240, :276",
+      "owners": [
+        "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+        "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+      ],
+      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+    },
+    {
+      "sourceLines": [149, 186],
+      "sourceUtf8Span": [9042, 11784],
+      "sourceSha256": "377dd15984238b6be0a9bf6d612a0a318c1d30c17c9770d4605a3cab4076ebd5",
+      "classification": "irreducible-judgment",
+      "concept": "- New sibling test file in `packages/battle-runtime/src/` (same vitest lane, same gate \u2014 e.g. `unit-support-admission-census.test.ts`), iterating `catalog.listUnits()` through the seam that production admission actually invokes: `",
+      "owners": [
+        "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+        "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+      ],
+      "disposition": "Retain concise open disposition/artifact/smoke-matrix requirements and scope limitations; not newly enforced or completed."
+    },
+    {
+      "sourceLines": [188, 188],
+      "sourceUtf8Span": [11785, 11827],
+      "sourceSha256": "96b27fe371f9e72f2039fad727ec9ea71dc3136fb43c364075f24804a52b640c",
+      "classification": "irreducible-judgment",
+      "concept": "### Step 2 \u2014 Reachability join (Tier 2)",
+      "owners": [
+        "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+        "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+      ],
+      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+    },
+    {
+      "sourceLines": [190, 196],
+      "sourceUtf8Span": [11828, 12334],
+      "sourceSha256": "9ff26b379b88f5ff0c5a48e71973533e308c29d56d58fdecead925894f58a7f9",
+      "classification": "mechanically-enforceable",
+      "concept": "A new test file in `packages/character-battle-runtime/src/` \u2014 the package that already owns the production join (`battle-support-profiles.ts:114`, `battle-creature-init.ts:267`) and already depends on both creation-runtime and bat",
+      "owners": [
+        "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+        "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+      ],
+      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+    },
+    {
+      "sourceLines": [198, 247],
+      "sourceUtf8Span": [12335, 15725],
+      "sourceSha256": "5978422e5092ab009524bd7585bbdbd6d637a4e9bf5a9cadf92536961b556988",
+      "classification": "mechanically-enforceable",
+      "concept": "- Enumerate the species axis from `SRD_CHARACTER_ADMISSION_SPECIES_UNIT_IDS` itself (not a parallel list), so manifest additions auto-extend coverage. **Required boundary change:** the constant is exported from `phase1-manifest.ts",
+      "owners": [
+        "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+        "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+      ],
+      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+    },
+    {
+      "sourceLines": [249, 249],
+      "sourceUtf8Span": [15726, 15799],
+      "sourceSha256": "42a8cede76119ee4805ebccffb858c72d39702fef4f226c83563fe9ac6658e78",
+      "classification": "irreducible-judgment",
+      "concept": "## Sidecart A \u2014 typed admission disposition (parked, agreed direction)",
+      "owners": [
+        "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+        "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+      ],
+      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+    },
+    {
+      "sourceLines": [251, 253],
+      "sourceUtf8Span": [15800, 15994],
+      "sourceSha256": "19ca7056aa9aea0aebe890c3993ee4898207799ce1864ac6cb60ee7c0ad6efb1",
+      "classification": "mechanically-enforceable",
+      "concept": "Battle admission currently has two outcomes for undetected/unparseable mechanics: silently ignored, or whole-build rejection. Agreed direction: make the disposition explicit and typed per unit:",
+      "owners": [
+        "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+        "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+      ],
+      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+    },
+    {
+      "sourceLines": [255, 263],
+      "sourceUtf8Span": [15995, 16542],
+      "sourceSha256": "0985749291c94d2a0f4664eec76fa10080ed13cbdc620f2000254210ccb97d54",
+      "classification": "irreducible-judgment",
+      "concept": "- `supported` \u2014 modeled, contributes profiles. - `noop` \u2014 admitted without effect; battle does not model this mechanic and the character must not be refused for it (social/knowledge/exploration mechanics). Naming: `noop`, not `noo",
+      "owners": [
+        "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+        "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+      ],
+      "disposition": "Retain concise open disposition/artifact/smoke-matrix requirements and scope limitations; not newly enforced or completed."
+    },
+    {
+      "sourceLines": [265, 269],
+      "sourceUtf8Span": [16543, 16896],
+      "sourceSha256": "f64656ee85aba581b44eaf9827e5990d9c46cfe39e0d3222eaa408dc610b6666",
+      "classification": "mechanically-enforceable",
+      "concept": "This also fixes today's conflation where \"no detector matched\" means both \"out of scope\" and \"nobody wrote a detector\" (e.g. darkvision is silently ignored). When picked up: the disposition flows into the claims ledger so the chec",
+      "owners": [
+        "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+        "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+      ],
+      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+    },
+    {
+      "sourceLines": [271, 271],
+      "sourceUtf8Span": [16897, 16941],
+      "sourceSha256": "853a93f3b39730be6648c200739bc02e960e75cffa0c2fa231488d10881ca7a8",
+      "classification": "irreducible-judgment",
+      "concept": "## Parked (explicitly out of scope for now)",
+      "owners": [
+        "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+        "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+      ],
+      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+    },
+    {
+      "sourceLines": [273, 280],
+      "sourceUtf8Span": [16942, 17495],
+      "sourceSha256": "ea104d06e9ae6121f96f877ed0174c5f8797146dbbcd47e2cf5f2e4fbb2a8b4b",
+      "classification": "irreducible-judgment",
+      "concept": "- Tier 3: coverage checker consumes a machine-readable admission artifact (precedent: `character-creation-owner-evidence.json`) and joins claim truth, deriving blocking-vs-inert from the census rather than from a declared closure ",
+      "owners": [
+        "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+        "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+      ],
+      "disposition": "Retain concise open disposition/artifact/smoke-matrix requirements and scope limitations; not newly enforced or completed."
+    },
+    {
+      "sourceLines": [282, 282],
+      "sourceUtf8Span": [17496, 17524],
+      "sourceSha256": "20b92635a2416721908b66d57c5207bf1ce6fafd30c308fb027fca6710f128da",
+      "classification": "irreducible-judgment",
+      "concept": "## Verification and process",
+      "owners": [
+        "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+        "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+      ],
+      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+    },
+    {
+      "sourceLines": [284, 305],
+      "sourceUtf8Span": [17525, 18947],
+      "sourceSha256": "104e47861c067d8c93556c2c3d06c42233da943260707c0bbbc6851b49a20c60",
+      "classification": "mechanically-enforceable",
+      "concept": "- Focused runs during implementation: `pnpm --filter @dnd/battle-runtime test` and the character-battle-runtime equivalent (vitest lane; no MBT lock needed \u2014 no `*.mbt.test.ts` touched, including leaving the MBT fill-loop copy alo",
+      "owners": [
+        "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+        "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+      ],
+      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+    },
+    {
+      "sourceLines": [307, 307],
+      "sourceUtf8Span": [18948, 18962],
+      "sourceSha256": "98dcfdcc964afe0850416c4818b828edafc40d9cf9ffc426965469733ef43c6f",
+      "classification": "irreducible-judgment",
+      "concept": "## Done state",
+      "owners": [
+        "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+        "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+      ],
+      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+    },
+    {
+      "sourceLines": [309, 317],
+      "sourceUtf8Span": [18963, 19476],
+      "sourceSha256": "af524506da32d12632e5bdb490832125377ea588f4958884a7611dd3de6a82cf",
+      "classification": "mechanically-enforceable",
+      "concept": "- Step 1 census test green over the true admission seam, with an asserted, claim-cited allowlist; the detected-but-unparseable set is enumerated and every member triaged. - Step 2 join test green over all manifest species; a newly",
+      "owners": [
+        "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+        "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+      ],
+      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+    }
+  ],
+  "qualification": {
+    "method": "Read entire plan and inspect current census allowlist and species join assertions. Historical four-failure/gnome narrative contradicts current expected assertions; replace snapshot with owner links.",
+    "limits": "No gameplay test, RAW fidelity, provenance citation join, missing-context behavior or initialization path newly qualified. No new stage or runtime change."
+  }
+}

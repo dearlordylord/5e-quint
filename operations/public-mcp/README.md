@@ -210,26 +210,17 @@ zero-downtime overlap only for the staging and production Oracle web processes,
 and clears legacy application-Dockerfile overrides so Dokku can release the
 already-built image. It does not stop unrelated applications.
 
-The commands trigger `.github/workflows/public-mcp-image.yml` for the exact
-release, wait for its production-only OCI image artifact, and stream that
-already-built image into the dedicated Dokku application. Hetzner never runs
-dependency resolution, TypeScript checks, or the workspace Docker build. The
-commands refuse to deploy unless the host has at least 512 MiB available RAM,
-1 GiB free swap, and Dokku is configured to stop the old Oracle web process
-before starting the replacement. This intentionally trades a brief maintenance
-gap for bounded memory on the current 4 GiB host; zero-downtime overlap is not a
-supported deployment mode there.
+[Dokku deployment](deploy-dokku.sh) owns release selection, clean-master and
+published-release checks, host memory admission, image delivery, publication
+preconditions and post-release smoke. Consult its diagnostics for the exact
+thresholds and required configuration. The bounded-memory host deliberately
+accepts a brief maintenance gap instead of overlapping Oracle web processes.
 
-After release, the commands require live HTTPS health, release and publisher
-pages, anonymous catalog discovery, and hosted stateful denial to pass. They ignore untracked
-files but refuse uncommitted tracked changes or a branch other than `master`.
-Production may deploy with publication mode disabled so the portal can scan and
-connect to the real origin before identity and domain verification are complete.
-When publication mode is enabled, deployment additionally refuses to proceed
-until the publisher is no longer the development placeholder and the OpenAI
-domain challenge is configured. The operator needs GitHub CLI access to trigger and download workflow artifacts,
-`dokku` SSH access for application operations, and `root` SSH access only for
-the memory preflight and immutable rollback image lookup.
+The operator needs GitHub CLI access for workflow artifacts, `dokku` SSH access
+for application operations, and `root` SSH access for memory preflight and
+immutable rollback image lookup. Production may run with publication mode
+disabled while portal identity/domain verification is being prepared; that is
+not evidence of publication readiness.
 
 After a production deployment, create the non-secret live-deployment evidence
 consumed by the plugin package builder:
@@ -283,25 +274,20 @@ client's user-info request fails.
 
 ## External connectivity monitoring
 
-`.github/workflows/public-mcp-connectivity.yml` runs the dependency-free Node
-probe every 15 minutes from a GitHub-hosted runner and supports manual dispatch.
-GitHub activates scheduled runs once the workflow is on the default branch;
-schedules may be delayed. Failed runs appear in Actions and use the operator's
-GitHub Actions notification preferences. No separate email credentials are
-required. It is not an uptime guarantee or an automatically staffed alert.
+The [connectivity workflow](../../.github/workflows/public-mcp-connectivity.yml)
+owns the scheduled probe and manual dispatch. GitHub activates schedules on the
+default branch; runs may be delayed. Failures use the operator's Actions
+notification preferences, not an uptime guarantee or a staffed alert.
 
 ```sh
 node operations/public-mcp/check-connectivity.mjs https://dnd-oracle.apps.loskutoff.com
 node --test operations/public-mcp/check-connectivity.test.mjs
 ```
 
-The probe verifies HTTPS health/release, protected-resource metadata, both
-authorization and OIDC discovery including required identity scopes, JWKS,
-MCP initialization, tool discovery, and one read-only catalog call. It rejects
-redirects, non-JSON responses, JSON-RPC and tool errors inside HTTP 200, and
-responses over 2 MB. Requests time out after 15 seconds. Evidence contains
-only the public origin, release, check names, and time; failures never print
-response bodies. It creates no clients, vaults, or Play Sessions.
+[Probe implementation](check-connectivity.mjs) and its
+[failure-detection tests](check-connectivity.test.mjs) own the request matrix,
+response validation, timeouts and size limits. The probe performs read-only
+catalog operations and creates no clients, vaults or Play Sessions.
 
 The scheduled probe does not sign in or inspect portal configuration. Use the
 review connection witness above for token exchange and saved-session behavior,

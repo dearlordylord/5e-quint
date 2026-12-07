@@ -868,7 +868,8 @@
     {
       "path": "operations/public-mcp/README.md",
       "bytes": 20588,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "public-mcp-operations-partial-reconciliation.json"
     },
     {
       "path": "operations/public-mcp/migrations/README.md",
@@ -1070,7 +1071,8 @@
     {
       "path": "plans/CREATION_BATTLE_ADMISSION_REACHABILITY_PLAN.md",
       "bytes": 19476,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "creation-battle-admission-plan-reconciliation.json"
     },
     {
       "path": "plans/DESIGN_C4a_spawned_companion.md",

@@ -497,3 +497,18 @@ tests pass in0.050 s. Canonical SRD files are excluded from style formatting,
 with PDF/layout/provenance gates retaining authority over those source bytes.
 [Failure, repair and resource receipts](ci-resource-and-srd-provenance-repair.json)
 record limits; replacement hosted CI remains unqualified until it completes.
+
+The creation-to-battle admission plan cleanup replaces historical failure counts,
+implementation instructions and repeated verification notes with existing test
+owners and explicit open requirements. It adds no runtime check or CI stage.
+The existing migration-ledger test validates all29 original source groups in
+0.957 s total Node-test wall time; this is one unpaired diagnostic, not an
+incremental performance measurement. Gameplay tests are not repeated for this
+prose-only change. The change is held locally for a combined publication batch.
+
+The public-MCP operations partial cleanup removes1140 bytes of deployment and
+connectivity implementation repetition without changing executables or adding
+a check. Four original source groups have owner/disposition receipts; the
+remaining operations claims stay open. The combined migration-ledger check
+passed in0.931 s after regenerating its stale summary. No deployment, network
+smoke or gameplay suite was run for this text-only delta.

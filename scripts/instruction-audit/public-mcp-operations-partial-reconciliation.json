@@ -1,0 +1,56 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "path": "operations/public-mcp/README.md",
+  "bytes": 20588,
+  "sha256": "2e6496b81e94ed1263d48d4cc8697ea65122d922f7680729ceab55b548a30f98",
+  "sourcePassComplete": false,
+  "status": "Partial: four executable-description groups reconciled; remaining operator, hosting, privacy, rollback and publication requirements not yet classified claim by claim.",
+  "claims": [
+    {
+      "sourceLines": [198, 206],
+      "sourceUtf8Span": [10445, 11096],
+      "sourceSha256": "392d82120a753127dbcfda3f317f557ec1f06ae827123f927c25d8fd2bb70368",
+      "classification": "restates-code",
+      "concept": "The commands trigger",
+      "owners": ["operations/public-mcp/deploy-dokku.sh"],
+      "disposition": "Replace executable threshold/workflow/request matrix repetition with canonical implementation links. Retain operator credentials, publication readiness distinction and bounded-memory maintenance tradeoff. No new enforcement or live deployment qualification."
+    },
+    {
+      "sourceLines": [208, 217],
+      "sourceUtf8Span": [11097, 11909],
+      "sourceSha256": "aec40adcd5bf49cb8af6bc5396feb49120b18e6c39b847ab7c76a7a2a7c7b13d",
+      "classification": "restates-code",
+      "concept": "After release, the commands",
+      "owners": [
+        "operations/public-mcp/deploy-dokku.sh",
+        "operations/public-mcp/smoke-origin.sh"
+      ],
+      "disposition": "Replace executable threshold/workflow/request matrix repetition with canonical implementation links. Retain operator credentials, publication readiness distinction and bounded-memory maintenance tradeoff. No new enforcement or live deployment qualification."
+    },
+    {
+      "sourceLines": [271, 276],
+      "sourceUtf8Span": [14461, 14925],
+      "sourceSha256": "222eaba5a423a2d3421b2f4837c2473ec0c86ff77880f7c839ae59383992b97a",
+      "classification": "restates-code",
+      "concept": "`.github/workflows/public-mcp-connectivity.yml` runs",
+      "owners": [".github/workflows/public-mcp-connectivity.yml"],
+      "disposition": "Replace executable threshold/workflow/request matrix repetition with canonical implementation links. Retain operator credentials, publication readiness distinction and bounded-memory maintenance tradeoff. No new enforcement or live deployment qualification."
+    },
+    {
+      "sourceLines": [283, 289],
+      "sourceUtf8Span": [15087, 15611],
+      "sourceSha256": "1619db96336deaebc4260a44194f75dd181360a124706a002a7b0b468e400330",
+      "classification": "restates-code",
+      "concept": "The probe verifies HTTPS",
+      "owners": [
+        "operations/public-mcp/check-connectivity.mjs",
+        "operations/public-mcp/check-connectivity.test.mjs"
+      ],
+      "disposition": "Replace executable threshold/workflow/request matrix repetition with canonical implementation links. Retain operator credentials, publication readiness distinction and bounded-memory maintenance tradeoff. No new enforcement or live deployment qualification."
+    }
+  ],
+  "qualification": {
+    "method": "Inspect deployment clean-master/release/publication and resource checks, smoke-origin, connectivity schedule and request validator. No executable changes.",
+    "limits": "Does not qualify deployment, gateway behavior, telemetry privacy, persistence, storage conversion or publication. Not a full original-byte inventory or empirical per-document efficacy result."
+  }
+}
