@@ -174,6 +174,7 @@ for name in [
     'shove-grapple-scenario-open.json',
     'dash-scenario-execution-open.json',
     'capability-context-report-retirement.json',
+    'srd-defect-index-open.json',
     'execution-reconciliation-report-open.json',
     'shared-algebras-readme-reconciliation.json',
 ]:

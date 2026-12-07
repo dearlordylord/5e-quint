@@ -815,7 +815,8 @@
     {
       "path": "docs/research/srd-5.2.1-downfallx-defect-index.md",
       "bytes": 17466,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "srd-defect-index-open.json"
     },
     {
       "path": "docs/research/srd-5.2.1-monster-stat-block-parity.md",
