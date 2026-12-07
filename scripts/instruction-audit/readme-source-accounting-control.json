@@ -60,5 +60,17 @@
     "tests": 83,
     "logSha256": "c343150d895d0691dd3f6fe35d678782573f965142ba2d12da585198d18c8dee",
     "limit": "No source completion or semantic obligation added."
+  },
+  "subLineNegativeControls": {
+    "problem": "The four whole-file controls mutate the first claim, so they did not exercise the new explicit sub-line path.",
+    "controls": [
+      "Keep byte span and hash but alter quoted sourceText",
+      "Keep exact text, bytes and hash but attribute the claim to an unrelated line"
+    ],
+    "scope": "Every sourceText-bearing claim in the ten selected receipts.",
+    "command": "pnpm check:instruction-audit:self-test",
+    "exitCode": 0,
+    "tests": 83,
+    "logSha256": "e22478aba55f32b1fe166b6f4a08b4f87fc819cf414e25af85f1681d3d5d6fd0"
   }
 }

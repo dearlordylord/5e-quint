@@ -101,6 +101,21 @@ for name in [
             pass
         else:
             raise AssertionError((name, mutation, 'accepted incomplete source mapping'))
+    for index, claim in enumerate(document['claims']):
+        if 'sourceText' not in claim:
+            continue
+        for mutation in ['wrong-text', 'wrong-containing-lines']:
+            broken = copy.deepcopy(document)
+            if mutation == 'wrong-text':
+                broken['claims'][index]['sourceText'] += ' changed'
+            else:
+                broken['claims'][index]['sourceLines'] = [1, 1]
+            try:
+                validate_receipt_source(broken, original_bytes)
+            except AssertionError:
+                pass
+            else:
+                raise AssertionError((name, index, mutation, 'accepted false sub-line attribution'))
 `,
     ],
     {
