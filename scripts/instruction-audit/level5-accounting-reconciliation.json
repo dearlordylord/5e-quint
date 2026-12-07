@@ -1,0 +1,1649 @@
+{
+  "source": {
+    "path": "plans/unit-profile-coverage/L5_FULL_SRD_REACHABLE_UNIT_ACCOUNTING.md",
+    "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+    "bytes": 47795,
+    "sha256": "a5b5b96ad13a585581b5636cec4d9344f0e59921793428a805cb59434f021b38",
+    "lineCount": 293,
+    "candidateBeforeDeletionSha256": "f98d009d5cda2875c09d359b6cec916616825eb165c28e952446ab740066881c"
+  },
+  "status": "source-pass-complete-scoped-engineering-only",
+  "sourceLocatorMethod": "Half-open UTF8spans and hashes address immutable original text; row claims can contain multiple projected fields of one category. Counts are source groups, not unique enforced rules. Structural headings/blank/table-header lines carry no independent claims.",
+  "claims": [
+    {
+      "sourceLines": [3, 5],
+      "sourceUtf8Span": [46, 245],
+      "sourceSha256": "2e50a5b3897e5d2d77b456685006ecab2eabd69974a1e8ad03660f106c2d0e28",
+      "classification": "restates-code",
+      "concept": "This is the final accounting snapshot for the character-level-5 SRD frontier. It summarizes generated local ar",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [9, 9],
+      "sourceUtf8Span": [257, 318],
+      "sourceSha256": "c2be081a90d57bf159e972e678e58561e47651d6dd58657cc44a19a824059dbc",
+      "classification": "restates-code",
+      "concept": "Full means SRD 5.2.1 only. PHB+ content remains out of scope.",
+      "dispositionRef": "scope"
+    },
+    {
+      "sourceLines": [11, 11],
+      "sourceUtf8Span": [320, 356],
+      "sourceSha256": "f82a21b128a38643957d48f7c64270a448c5712a54c9d0e2f5daee3aa5421646",
+      "classification": "restates-code",
+      "concept": "The level-5 frontier is row-grained:",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [13, 17],
+      "sourceUtf8Span": [358, 597],
+      "sourceSha256": "e15ad76e1ea332aeddf104c43b8577047282b130c2193c82d73146da3d2112d0",
+      "classification": "mechanically-enforceable",
+      "concept": "- 28 character-level rows from the level-5 class table and level-5 feature   anchors. - 110 spell-level-3 clas",
+      "dispositionRef": "denominator"
+    },
+    {
+      "sourceLines": [19, 21],
+      "sourceUtf8Span": [599, 829],
+      "sourceSha256": "889cc52d7309ad0d39945e61d4a96ba7b5c741226898ca834a3909b7ceb6b234",
+      "classification": "mechanically-enforceable",
+      "concept": "The 110 spell rows deduplicate to 42 unique spell identities. Class-list rows remain denominator rows because ",
+      "dispositionRef": "denominator"
+    },
+    {
+      "sourceLines": [25, 26],
+      "sourceUtf8Span": [848, 938],
+      "sourceSha256": "51aa664213b052e1f3ba03ee0c19dbee25e33e3e424259d401069868cb11e5e7",
+      "classification": "restates-code",
+      "concept": "- RAW corpus: `.references/srd-5.2.1/Classes/*.md`,   `.references/srd-5.2.1/Spells/*.md`.",
+      "dispositionRef": "scope"
+    },
+    {
+      "sourceLines": [27, 28],
+      "sourceUtf8Span": [939, 1028],
+      "sourceSha256": "cac42bb7381681ac835a14cca34d7c4f4191ce904b35221d8375ebb0dd8969ab",
+      "classification": "restates-code",
+      "concept": "- Progression delta audit:   `plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md`.",
+      "dispositionRef": "progression"
+    },
+    {
+      "sourceLines": [29, 31],
+      "sourceUtf8Span": [1029, 1201],
+      "sourceSha256": "7efbc010c383cb5c2a9c2e517fa778d6c9c06c36d2916594b5083bbbbcd954c8",
+      "classification": "irreducible-judgment",
+      "concept": "- Ubiquitous language: `UBIQUITOUS_LANGUAGE.md`, especially Magic Action,   Table Decision, Companion Control,",
+      "dispositionRef": "pruned-judgment"
+    },
+    {
+      "sourceLines": [32, 37],
+      "sourceUtf8Span": [1202, 1485],
+      "sourceSha256": "e5facd94f5f51687ee4f4e193aa03839066294b34726819b34d02367b3424380",
+      "classification": "restates-code",
+      "concept": "- Mining snapshot:   `plans/unit-profile-coverage/level1-7-mining-audit.json` and   `plans/unit-profile-covera",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [38, 39],
+      "sourceUtf8Span": [1486, 1632],
+      "sourceSha256": "cf881ea993691532877e7a95041ce31f08585ed4f90e784e35bbf26b9b4a2825",
+      "classification": "restates-code",
+      "concept": "- Superseded L5 Ralph lane files were removed from the active tree after this   audit; use git history for tho",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [43, 46],
+      "sourceUtf8Span": [1656, 1948],
+      "sourceSha256": "8e02112c848689f5ff448d45f4f0522b69d5559989a0c743ef87cd28cfb8307e",
+      "classification": "mechanically-enforceable",
+      "concept": "The local SRD class tables show level 5 grants third-level spell access for Bard, Cleric, Druid, Sorcerer, War",
+      "dispositionRef": "denominator"
+    },
+    {
+      "sourceLines": [66, 67],
+      "sourceUtf8Span": [2925, 3014],
+      "sourceSha256": "88f7d09a60a37e7d1dedbe0a9425ccd3004077430efb1e8dfc292884692622d9",
+      "classification": "restates-code",
+      "concept": "From `level1-5-sdk-raw-inventory.json`, the 138 level-5 completion rows split as follows.",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [76, 76],
+      "sourceUtf8Span": [3917, 3939],
+      "sourceSha256": "05cbeb283a66de065bb252df9cbca6f68caa20a75910c88abf0bc4b653d6c9fd",
+      "classification": "restates-code",
+      "concept": "Owner-boundary status:",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [84, 87],
+      "sourceUtf8Span": [4071, 4348],
+      "sourceSha256": "98e0f38e86ee5a1459afc98f07236de582281abd26270a6bf40f821b3db07606",
+      "classification": "restates-code",
+      "concept": "Level 5 changes more than the visible 28 feature/table rows: every class also crosses the Proficiency Bonus `+",
+      "dispositionRef": "progression"
+    },
+    {
+      "sourceLines": [89, 91],
+      "sourceUtf8Span": [4350, 4542],
+      "sourceSha256": "5e77527da793ac19e9294ad1281cffa29ebf0eac8044b23849b484a36b3e470f",
+      "classification": "irreducible-judgment",
+      "concept": "Those deltas are fully accounted in `plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md`. The key closu",
+      "dispositionRef": "pruned-judgment"
+    },
+    {
+      "sourceLines": [93, 101],
+      "sourceUtf8Span": [4544, 5120],
+      "sourceSha256": "4abeab55fe5cf0f908ba9ad3b4a5e2972019cd7adce11b03cc5b1a8eac4b50fd",
+      "classification": "restates-code",
+      "concept": "- Proficiency Bonus is owned by Character Sheet proficiency-bonus derivation   and character-battle handoff pr",
+      "dispositionRef": "progression"
+    },
+    {
+      "sourceLines": [102, 103],
+      "sourceUtf8Span": [5121, 5270],
+      "sourceSha256": "206e5991ea94988df2a23b0ce311c1cf9782fd54a232c6ed55e45c2efabc3a9c",
+      "classification": "mechanically-enforceable",
+      "concept": "- Paladin and Ranger level-5 tables grant level-2 Spell Slots, not level-3   spell pressure; they remain exclu",
+      "dispositionRef": "denominator"
+    },
+    {
+      "sourceLines": [105, 108],
+      "sourceUtf8Span": [5272, 5514],
+      "sourceSha256": "c203a976c3e8dd9968b890ad313d7ac172e63c21ef43eca4836968d2f78fee95",
+      "classification": "irreducible-judgment",
+      "concept": "Therefore this audit does not add a separate \"finish level-5 progression\" runtime task. The completed Ralph qu",
+      "dispositionRef": "pruned-judgment"
+    },
+    {
+      "sourceLines": [112, 115],
+      "sourceUtf8Span": [5553, 5848],
+      "sourceSha256": "9166a60cafb21c670ea5eb61df0e04084bef3648c6af5d85e472fab69dd91b4e",
+      "classification": "restates-code",
+      "concept": "Generated artifacts agree on the 138-row denominator, SDK bucket counts, and owner-boundary status. Tactical S",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [122, 123],
+      "sourceUtf8Span": [7651, 7799],
+      "sourceSha256": "7e4ce8f181a36a37f3873dc9730dc0cae5b4fad168f05e111e7bc415a7da0300",
+      "classification": "restates-code",
+      "concept": "These four rows remain inside the 63-row `future-owner-before-sdk` bucket. All level-5 completion rows now hav",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [160, 161],
+      "sourceUtf8Span": [18785, 18909],
+      "sourceSha256": "019ad41379ec5a8aa0cdc8c8083d41c3f930c4c78aac74cb02d726bcdec08c94",
+      "classification": "restates-code",
+      "concept": "This table groups the 110 class-list rows into their 42 spell identities. The `Rows` column is the denominator",
+      "dispositionRef": "denominator"
+    },
+    {
+      "sourceLines": [210, 211],
+      "sourceUtf8Span": [42608, 42692],
+      "sourceSha256": "33ce1b4c222748983119b88bc30129ebbf5e93a12d2bd959f58bddef08cdc729",
+      "classification": "restates-code",
+      "concept": "Each row maps to the generated coverage registries and tracker-owned follow-up work.",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [222, 223],
+      "sourceUtf8Span": [43625, 43731],
+      "sourceSha256": "528d2861abebaf5bcf922449c255c7150852127a28fb914b1ecef73f6fa9b9e1",
+      "classification": "mechanically-enforceable",
+      "concept": "Every spell task must pair its class-list access anchors with the matching spell description anchor below.",
+      "dispositionRef": "descriptions"
+    },
+    {
+      "sourceLines": [272, 275],
+      "sourceUtf8Span": [46753, 47016],
+      "sourceSha256": "bcacf4f1ffa1426127f836113e629cf8a34a772f6fc5034db34336988f100d39",
+      "classification": "irreducible-judgment",
+      "concept": "The L4 planning precedent included a separate progression-delta audit. L5 now has the same accounting layer at",
+      "dispositionRef": "pruned-judgment"
+    },
+    {
+      "sourceLines": [279, 281],
+      "sourceUtf8Span": [47040, 47262],
+      "sourceSha256": "39001be9dd30f671669f32ef30a7c5833137423dc8a85441947f58bf79ed7b49",
+      "classification": "irreducible-judgment",
+      "concept": "- RAW and ubiquitous-language check: before any later task changes behavior,   reread the listed local SRD anc",
+      "dispositionRef": "pruned-judgment"
+    },
+    {
+      "sourceLines": [282, 284],
+      "sourceUtf8Span": [47263, 47431],
+      "sourceSha256": "0f7f04c038ddb8faefe109ebc7b6d3b900b4fdf887b276267a711856db0ec08f",
+      "classification": "irreducible-judgment",
+      "concept": "- Reviewer-loop convergence: run RAW traceability, ubiquitous-language/domain,   architecture/connascence, and",
+      "dispositionRef": "pruned-judgment"
+    },
+    {
+      "sourceLines": [285, 292],
+      "sourceUtf8Span": [47432, 47748],
+      "sourceSha256": "895b6db90d26dab3b9c30f2b41635771899c156f2824e570288a4996171c9a7e",
+      "classification": "irreducible-judgment",
+      "concept": "- Read-only or plan-only commands:   `pnpm unit-profile-coverage:check:self-test`,   `pnpm unit-profile-covera",
+      "dispositionRef": "pruned-judgment"
+    },
+    {
+      "sourceLines": [293, 293],
+      "sourceUtf8Span": [47749, 47794],
+      "sourceSha256": "791fa25113dd75a730cf34dce302109d04f5416deea714c751e85a8259278ec1",
+      "classification": "irreducible-judgment",
+      "concept": "- Do not run MBT for this accounting refresh.",
+      "dispositionRef": "pruned-judgment"
+    },
+    {
+      "sourceLines": [50, 50],
+      "sourceUtf8Span": [2076, 2138],
+      "sourceSha256": "ae133285dc90a63ea1c578d7672998ac67074c5a63ad63219ae1207507453982",
+      "classification": "restates-code",
+      "concept": "| Barbarian |            3 |                  0 |          3 |",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [51, 51],
+      "sourceUtf8Span": [2139, 2201],
+      "sourceSha256": "4d9a494f51f2f514bc7dd512c2f8676604a4bebe78af65f520274f1a2a92e7fd",
+      "classification": "restates-code",
+      "concept": "| Bard      |            2 |                 17 |         19 |",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [52, 52],
+      "sourceUtf8Span": [2202, 2264],
+      "sourceSha256": "abcc67af1f7b7b1235fe5d91b01323ef790e60c83702489b4792e690800dc150",
+      "classification": "restates-code",
+      "concept": "| Cleric    |            2 |                 19 |         21 |",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [53, 53],
+      "sourceUtf8Span": [2265, 2327],
+      "sourceSha256": "1c40bcd47076e9ac45471ae983bb2b916d249cffd0dd83633dd5d212956eb7ca",
+      "classification": "restates-code",
+      "concept": "| Druid     |            2 |                 13 |         15 |",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [54, 54],
+      "sourceUtf8Span": [2328, 2390],
+      "sourceSha256": "bf79a418e708a6fbe54b869f0b9ce7a5f84302ebf9061fd8431191f2c0d95fc0",
+      "classification": "restates-code",
+      "concept": "| Fighter   |            3 |                  0 |          3 |",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [55, 55],
+      "sourceUtf8Span": [2391, 2453],
+      "sourceSha256": "0cc7b2bec5b259123bd066634ee3df960c559fb3b731598d69512e6731c12958",
+      "classification": "restates-code",
+      "concept": "| Monk      |            3 |                  0 |          3 |",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [56, 56],
+      "sourceUtf8Span": [2454, 2516],
+      "sourceSha256": "e4eec7ff852bca98f2786992efa06e4ebeea7d968014dcc30e517eef620e1091",
+      "classification": "restates-code",
+      "concept": "| Paladin   |            3 |                  0 |          3 |",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [57, 57],
+      "sourceUtf8Span": [2517, 2579],
+      "sourceSha256": "b397c160a05f3629858e40db03c239d064e447390a485d53cac667cf988a1a8e",
+      "classification": "restates-code",
+      "concept": "| Ranger    |            2 |                  0 |          2 |",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [58, 58],
+      "sourceUtf8Span": [2580, 2642],
+      "sourceSha256": "8e14a0c915da7b223207556f90721b22822db3ad92dadd5751239e2ed2694b83",
+      "classification": "restates-code",
+      "concept": "| Rogue     |            3 |                  0 |          3 |",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [59, 59],
+      "sourceUtf8Span": [2643, 2705],
+      "sourceSha256": "d793c844842f4960b778dc4c09f0cc369de48554af7897cd61912532a4ab78c8",
+      "classification": "restates-code",
+      "concept": "| Sorcerer  |            2 |                 21 |         23 |",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [60, 60],
+      "sourceUtf8Span": [2706, 2768],
+      "sourceSha256": "ce754145232876d7ae5c241cdfe9a17314b56c768489fbbdf36114aefaa5d7fa",
+      "classification": "restates-code",
+      "concept": "| Warlock   |            1 |                 11 |         12 |",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [61, 61],
+      "sourceUtf8Span": [2769, 2831],
+      "sourceSha256": "4ec52ed82fb81969099b8b33ae5c3428608c501ddc8d50d3c2a133837fc99526",
+      "classification": "restates-code",
+      "concept": "| Wizard    |            2 |                 29 |         31 |",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [62, 62],
+      "sourceUtf8Span": [2832, 2894],
+      "sourceSha256": "c92525b49dd4b5acd838a26c77c3ab9a8b898091952f5f035596d53666783d07",
+      "classification": "restates-code",
+      "concept": "| Total     |           28 |                110 |        138 |",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [71, 71],
+      "sourceUtf8Span": [3316, 3465],
+      "sourceSha256": "ac6d415afd6e448ec0385f76526306f7265c1745d31bf97321abd5b7e5c2e960",
+      "classification": "restates-code",
+      "concept": "| `explicit-closure-recorded` |   12 | Class-table summary rows have recorded SDK-scope table-only closure thr",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [72, 72],
+      "sourceUtf8Span": [3466, 3615],
+      "sourceSha256": "04c7b87c2b5f9f472db5ce365ca4224a5bd5db0f6e6134d09190ff2d86d271b3",
+      "classification": "restates-code",
+      "concept": "| `future-owner-before-sdk`   |   63 | Row is closed from current runtime/SDK scope until a future durable own",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [73, 73],
+      "sourceUtf8Span": [3616, 3765],
+      "sourceSha256": "e9cc572f2538f7d2ed047e76830429d6e1ca2ab54d3a60393fbf038ccdfca158",
+      "classification": "restates-code",
+      "concept": "| `seed-scenario-present`     |   48 | Existing SDK tracer bullets cover these row paths; preserve their evide",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [74, 74],
+      "sourceUtf8Span": [3766, 3915],
+      "sourceSha256": "776cf493d736f3cb6cffbc518e434daef89b17f3d3c9964fcd19144ffa9ef16e",
+      "classification": "restates-code",
+      "concept": "| `table-only-closure-needed` |   15 | Explicit table-only closure evidence is recorded, but no SDK runtime sc",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [80, 80],
+      "sourceUtf8Span": [4007, 4039],
+      "sourceSha256": "43bc3cb0f790805fb23c490a92c28427c82db523ef1349a373aedb2411a69e33",
+      "classification": "restates-code",
+      "concept": "| resolved              |  138 |",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [119, 119],
+      "sourceUtf8Span": [6752, 6766],
+      "sourceSha256": "d1cccc836c62f57916bb2110302e209bd6bfd5d3719844e9afc3c83083a696cb",
+      "classification": "restates-code",
+      "concept": "`gaseous_form`",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [119, 119],
+      "sourceUtf8Span": [6773, 6774],
+      "sourceSha256": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
+      "classification": "restates-code",
+      "concept": "3",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [119, 119],
+      "sourceUtf8Span": [6777, 6952],
+      "sourceSha256": "30c85206b7a24089b13351b2b0cebd62196efcbba42c0b64ef3ebdf086fd590d",
+      "classification": "restates-code",
+      "concept": "`catalog-only/dead-for-now`; accepted-no-battle-effect; closure `table-spatial-derivation: future battle-runti",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [119, 119],
+      "sourceUtf8Span": [6955, 6980],
+      "sourceSha256": "17202de9d3b0582077c3506e513d30396e86411750e4db43c2049a2c2d12aafd",
+      "classification": "restates-code",
+      "concept": "`future-owner-before-sdk`",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [119, 119],
+      "sourceUtf8Span": [6983, 7165],
+      "sourceSha256": "01f9e38b40048c2a9eb0933520ae920d1917bb470b5d339d6f2bedcb2c42e347",
+      "classification": "mechanically-enforceable",
+      "concept": "Explicit future-owner closure is now recorded; keep out of SDK scenarios until the typed mist-cloud effect own",
+      "dispositionRef": "seed-owner"
+    },
+    {
+      "sourceLines": [119, 119],
+      "sourceUtf8Span": [7168, 7196],
+      "sourceSha256": "e485d4f963b349d69974a76f5d42f098d1a0a331a3b709b8fb71bef88a36ab54",
+      "classification": "restates-code",
+      "concept": "`L5FULL-FUT-11-GASEOUS-FORM`",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [120, 120],
+      "sourceUtf8Span": [7202, 7217],
+      "sourceSha256": "c7492b63aff1ecc753f5a474e2085a41193327855bfb71e7b2d188a17a21f763",
+      "classification": "restates-code",
+      "concept": "`phantom_steed`",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [120, 120],
+      "sourceUtf8Span": [7223, 7224],
+      "sourceSha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+      "classification": "restates-code",
+      "concept": "1",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [120, 120],
+      "sourceUtf8Span": [7227, 7385],
+      "sourceSha256": "6cc30ce220d720373fe8733b6f98a74f7a278c3db8e35e0424b9bc1f2fbf9b13",
+      "classification": "restates-code",
+      "concept": "`catalog-only/dead-for-now`; accepted-no-battle-effect; explicit split owner boundary for mount lifecycle/cont",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [120, 120],
+      "sourceUtf8Span": [7405, 7430],
+      "sourceSha256": "17202de9d3b0582077c3506e513d30396e86411750e4db43c2049a2c2d12aafd",
+      "classification": "restates-code",
+      "concept": "`future-owner-before-sdk`",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [120, 120],
+      "sourceUtf8Span": [7433, 7565],
+      "sourceSha256": "2db06fbe0026ef8c7997de9616e6413d58f578fd23cf051a503d2883801a7125",
+      "classification": "mechanically-enforceable",
+      "concept": "Explicit future-owner closure is now recorded; keep out of SDK scenarios until the split mount/equipment/trave",
+      "dispositionRef": "seed-owner"
+    },
+    {
+      "sourceLines": [120, 120],
+      "sourceUtf8Span": [7618, 7647],
+      "sourceSha256": "5843d08f8609592ae69d4530b4b2ae87839d9367d2a1016eea764128a068c4cf",
+      "classification": "restates-code",
+      "concept": "`L5FULL-FUT-15-PHANTOM-STEED`",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [129, 129],
+      "sourceUtf8Span": [8556, 8919],
+      "sourceSha256": "131b0a6c70d7d7f7c3831bafc09967a66c17f17da15616da0cf499dcc09248e4",
+      "classification": "restates-code",
+      "concept": "| `barbarian_extra_attack`         | Barbarian Extra Attack              | class-feature-grant | .references/s",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [130, 130],
+      "sourceUtf8Span": [8920, 9283],
+      "sourceSha256": "d8390cbce9fb01445c0138d6fe53529b0d6d0b221f3a3d84d1fbe02f547bf959",
+      "classification": "restates-code",
+      "concept": "| `barbarian_fast_movement`        | Barbarian Fast Movement             | class-feature-grant | .references/s",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [131, 131],
+      "sourceUtf8Span": [9284, 9647],
+      "sourceSha256": "523f701783240bd8e318c626108c5f4ef15719e90094232dd336a0d92a0cce92",
+      "classification": "restates-code",
+      "concept": "| `class_barbarian`                | Barbarian level 5 feature table row | class-table-summary | .references/s",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [132, 132],
+      "sourceUtf8Span": [9648, 10011],
+      "sourceSha256": "0a8c504f3ab26b5d57134f4b62e26a1a5eef2144e4bddd37263ffe1e8341021d",
+      "classification": "restates-code",
+      "concept": "| `bard_font_of_inspiration`       | Bard Font of Inspiration            | class-feature-grant | .references/s",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [133, 133],
+      "sourceUtf8Span": [10012, 10375],
+      "sourceSha256": "9b1c58bb11c8e3719e8b632cfaa03c7773f3d891c5d31d7dfd89cab7a7c5796c",
+      "classification": "restates-code",
+      "concept": "| `class_bard`                     | Bard level 5 feature table row      | class-table-summary | .references/s",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [134, 134],
+      "sourceUtf8Span": [10376, 10739],
+      "sourceSha256": "7bf3bf14e0775d4ab631018bcacde9207dc59bad9d072d8cebfd48e38b6900bb",
+      "classification": "restates-code",
+      "concept": "| `cleric_sear_undead`             | Cleric Sear Undead                  | class-feature-grant | .references/s",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [135, 135],
+      "sourceUtf8Span": [10740, 11103],
+      "sourceSha256": "17d21bac841fc9ba425156bfebdd4e2bc80204618bec4c70c04259e95e844c85",
+      "classification": "restates-code",
+      "concept": "| `class_cleric`                   | Cleric level 5 feature table row    | class-table-summary | .references/s",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [136, 136],
+      "sourceUtf8Span": [11104, 11467],
+      "sourceSha256": "cf98c4bcac94f8623d2ef451a10d76b912e1fc54fc87215093b35fe0ac923301",
+      "classification": "restates-code",
+      "concept": "| `druid_wild_resurgence`          | Druid Wild Resurgence               | class-feature-grant | .references/s",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [137, 137],
+      "sourceUtf8Span": [11468, 11831],
+      "sourceSha256": "0e5765f4eee626fafcf9e998d1bac4342ac9bb252c2fef7b644d2f650105c2c1",
+      "classification": "restates-code",
+      "concept": "| `class_druid`                    | Druid level 5 feature table row     | class-table-summary | .references/s",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [138, 138],
+      "sourceUtf8Span": [11832, 12195],
+      "sourceSha256": "e7e362e047837d3b0767e65603b7637d66b55a88689ff5678015fdfa7d7301f4",
+      "classification": "restates-code",
+      "concept": "| `fighter_extra_attack`           | Fighter Extra Attack                | class-feature-grant | .references/s",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [139, 139],
+      "sourceUtf8Span": [12196, 12559],
+      "sourceSha256": "575d4e0531b255144e665ff38c564751a0acdaaf828d53f9e9588b0c5bebe68e",
+      "classification": "restates-code",
+      "concept": "| `fighter_tactical_shift`         | Fighter Tactical Shift              | class-feature-grant | .references/s",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [140, 140],
+      "sourceUtf8Span": [12560, 12923],
+      "sourceSha256": "4af685eaa71557e0e4f6e49b9e3db2c871dd85f780d27114cadd70375d56d42f",
+      "classification": "restates-code",
+      "concept": "| `class_fighter`                  | Fighter level 5 feature table row   | class-table-summary | .references/s",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [141, 141],
+      "sourceUtf8Span": [12924, 13287],
+      "sourceSha256": "f15aa790948498347260f690989abc9e825f45a7f6255375b102aec426bed912",
+      "classification": "restates-code",
+      "concept": "| `monk_extra_attack`              | Monk Extra Attack                   | class-feature-grant | .references/s",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [142, 142],
+      "sourceUtf8Span": [13288, 13651],
+      "sourceSha256": "005d94980187222cc5c5d202cc2da4e650a46ccac3b076ca736c199eb59c0a1a",
+      "classification": "restates-code",
+      "concept": "| `monk_stunning_strike`           | Monk Stunning Strike                | class-feature-grant | .references/s",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [143, 143],
+      "sourceUtf8Span": [13652, 14015],
+      "sourceSha256": "f4e44ce75238ea1ad8264189732dad86df59231209eb4fe8b46c42f0f1836cad",
+      "classification": "restates-code",
+      "concept": "| `class_monk`                     | Monk level 5 feature table row      | class-table-summary | .references/s",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [144, 144],
+      "sourceUtf8Span": [14016, 14379],
+      "sourceSha256": "4a879ef38cdef6a77dff3e21ef5c41aaa564ae63dda8c38f635b66744da66e32",
+      "classification": "restates-code",
+      "concept": "| `paladin_extra_attack`           | Paladin Extra Attack                | class-feature-grant | .references/s",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [145, 145],
+      "sourceUtf8Span": [14380, 14743],
+      "sourceSha256": "7c6d21b5385de0ad9e6232259693ae31ceb491b0650cf0039c305f13bfe9db96",
+      "classification": "restates-code",
+      "concept": "| `paladin_faithful_steed`         | Paladin Faithful Steed              | class-feature-grant | .references/s",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [146, 146],
+      "sourceUtf8Span": [14744, 15107],
+      "sourceSha256": "6cdfaa6353dc3c96f345fc327fa65bebfd9dfa77545db0b119dc892d79bafc7d",
+      "classification": "restates-code",
+      "concept": "| `class_paladin`                  | Paladin level 5 feature table row   | class-table-summary | .references/s",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [147, 147],
+      "sourceUtf8Span": [15108, 15471],
+      "sourceSha256": "e11aaa7e1f3219f6261d7c0db79e4745868d1cb644080470ca2d308c047cc166",
+      "classification": "restates-code",
+      "concept": "| `ranger_extra_attack`            | Ranger Extra Attack                 | class-feature-grant | .references/s",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [148, 148],
+      "sourceUtf8Span": [15472, 15835],
+      "sourceSha256": "4f6c91890d77ee1c8d2167cf9f4ac5f83aa83600e148a8c17e2ed2338ed8a6eb",
+      "classification": "restates-code",
+      "concept": "| `class_ranger`                   | Ranger level 5 feature table row    | class-table-summary | .references/s",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [149, 149],
+      "sourceUtf8Span": [15836, 16199],
+      "sourceSha256": "229ed047c5a93f366d02f9ffa09d5be35c1c7d599dc7312441c21d584dad550e",
+      "classification": "restates-code",
+      "concept": "| `rogue_cunning_strike`           | Rogue Cunning Strike                | class-feature-grant | .references/s",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [150, 150],
+      "sourceUtf8Span": [16200, 16563],
+      "sourceSha256": "7002a7a4f96b866913ba256a1c6e2c20a63c400f1729a396adfa833282710a86",
+      "classification": "restates-code",
+      "concept": "| `rogue_uncanny_dodge`            | Rogue Uncanny Dodge                 | class-feature-grant | .references/s",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [151, 151],
+      "sourceUtf8Span": [16564, 16927],
+      "sourceSha256": "de0d15a55b221c7ba73455e48ab340f47fed4a7d4bfe1da62b30fb87a66fee6f",
+      "classification": "restates-code",
+      "concept": "| `class_rogue`                    | Rogue level 5 feature table row     | class-table-summary | .references/s",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [152, 152],
+      "sourceUtf8Span": [16928, 17291],
+      "sourceSha256": "6eba6c323d6dbbceb8cd9ee8df3c54112760d253a675fd40305aae22b24a09d5",
+      "classification": "restates-code",
+      "concept": "| `sorcerer_sorcerous_restoration` | Sorcerer Sorcerous Restoration      | class-feature-grant | .references/s",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [153, 153],
+      "sourceUtf8Span": [17292, 17655],
+      "sourceSha256": "01b9152a5ed44d64b97db72f00e96a1a3e97007a4d6dd483933cb84266f5f257",
+      "classification": "restates-code",
+      "concept": "| `class_sorcerer`                 | Sorcerer level 5 feature table row  | class-table-summary | .references/s",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [154, 154],
+      "sourceUtf8Span": [17656, 18019],
+      "sourceSha256": "8b21dc7de301f1d5a6239239ea5a812a115a1044c456e9a083bfa19c5f1ae5cd",
+      "classification": "restates-code",
+      "concept": "| `class_warlock`                  | Warlock level 5 feature table row   | class-table-summary | .references/s",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [155, 155],
+      "sourceUtf8Span": [18020, 18383],
+      "sourceSha256": "5996002e732fe6bc6a634cf382962873a3f8cf3737b557fccc7cd0c907236414",
+      "classification": "restates-code",
+      "concept": "| `wizard_memorize_spell`          | Wizard Memorize Spell               | class-feature-grant | .references/s",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [156, 156],
+      "sourceUtf8Span": [18384, 18747],
+      "sourceSha256": "e5d03cb1675a430358999549c63d124e02442051a68c9ab3a9ad4b1b968d0605",
+      "classification": "restates-code",
+      "concept": "| `class_wizard`                   | Wizard level 5 feature table row    | class-table-summary | .references/s",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [165, 165],
+      "sourceUtf8Span": [19987, 20524],
+      "sourceSha256": "3b4903183a7a41ed4acf615a0c5c0f6ebb245f1e957d50d0da045a14ba7cba98",
+      "classification": "restates-code",
+      "concept": "| `animate_dead`           | Animate Dead           | Cleric, Wizard                                 |    2 | ",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [166, 166],
+      "sourceUtf8Span": [20525, 21062],
+      "sourceSha256": "98ef80d32a53fddfcacb1547e22b5165e1ec3fcc097a7419de2d02a02964c30f",
+      "classification": "restates-code",
+      "concept": "| `beacon_of_hope`         | Beacon of Hope         | Cleric                                         |    1 | ",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [167, 167],
+      "sourceUtf8Span": [21063, 21600],
+      "sourceSha256": "cc2a973f016cae233ad86eb4144e25834316becc53ec3b4f45e0871478aede2a",
+      "classification": "restates-code",
+      "concept": "| `bestow_curse`           | Bestow Curse           | Bard, Cleric, Wizard                           |    3 | ",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [168, 168],
+      "sourceUtf8Span": [21601, 22138],
+      "sourceSha256": "5a5610876c5297f194c3861bc1c38799a2a410ed81fa6d39fcfe082fab87cec0",
+      "classification": "restates-code",
+      "concept": "| `blink`                  | Blink                  | Sorcerer, Wizard                               |    2 | ",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [169, 169],
+      "sourceUtf8Span": [22139, 22676],
+      "sourceSha256": "8a73e91d32a4a2befa66878445cfdf6ad8093f97523886ed61d148fec207eea4",
+      "classification": "restates-code",
+      "concept": "| `call_lightning`         | Call Lightning         | Druid                                          |    1 | ",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [170, 170],
+      "sourceUtf8Span": [22677, 23214],
+      "sourceSha256": "bdb3da73d35ff60385ff888f5649961e90878528cb4d4f44c05391f19c88612e",
+      "classification": "restates-code",
+      "concept": "| `clairvoyance`           | Clairvoyance           | Bard, Cleric, Sorcerer, Wizard                 |    4 | ",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [171, 171],
+      "sourceUtf8Span": [23215, 23752],
+      "sourceSha256": "87cd33b6bc13b3287bce7d2dbf7c5c01d6a114e09eedc038dabb813c53a9dd69",
+      "classification": "restates-code",
+      "concept": "| `conjure_animals`        | Conjure Animals        | Druid                                          |    1 | ",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [172, 172],
+      "sourceUtf8Span": [23753, 24290],
+      "sourceSha256": "28217677217aec80101df804118de80824bfeb151746fbe90487c7ab889862a7",
+      "classification": "restates-code",
+      "concept": "| `counterspell`           | Counterspell           | Sorcerer, Warlock, Wizard                      |    3 | ",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [173, 173],
+      "sourceUtf8Span": [24291, 24828],
+      "sourceSha256": "05f4300fe56577be4f24415e39a91912e9153ac3c6c0b3db0ca6056bfe917463",
+      "classification": "restates-code",
+      "concept": "| `create_food_and_water`  | Create Food and Water  | Cleric                                         |    1 | ",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [174, 174],
+      "sourceUtf8Span": [24829, 25366],
+      "sourceSha256": "3d4db062e7c37b20a8394ca43ce2326a97caa19d8751ae3d01d60eefc6762315",
+      "classification": "restates-code",
+      "concept": "| `daylight`               | Daylight               | Cleric, Druid, Sorcerer                        |    3 | ",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [175, 175],
+      "sourceUtf8Span": [25367, 25904],
+      "sourceSha256": "fa9f89be35cb33cd9c7131e1c40db084d88df6dd38f1a7c67f19961a28246578",
+      "classification": "restates-code",
+      "concept": "| `dispel_magic`           | Dispel Magic           | Bard, Cleric, Druid, Sorcerer, Warlock, Wizard |    6 | ",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [176, 176],
+      "sourceUtf8Span": [25905, 26442],
+      "sourceSha256": "7adfe350f9db6983e1d5ef71ef3f27b37d95522dee4fd2781d5b57b14f3e970e",
+      "classification": "restates-code",
+      "concept": "| `fear`                   | Fear                   | Bard, Sorcerer, Warlock, Wizard                |    4 | ",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [177, 177],
+      "sourceUtf8Span": [26443, 26980],
+      "sourceSha256": "339134288fa54930334b94d7cf0b6921623248d415404f095f89f750142e408a",
+      "classification": "restates-code",
+      "concept": "| `fireball`               | Fireball               | Sorcerer, Wizard                               |    2 | ",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [178, 178],
+      "sourceUtf8Span": [26981, 27518],
+      "sourceSha256": "d3a9613134c9136d55b6331a8381fd10116ba832463886ec964c9d1b9016fd94",
+      "classification": "restates-code",
+      "concept": "| `fly`                    | Fly                    | Sorcerer, Warlock, Wizard                      |    3 | ",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [179, 179],
+      "sourceUtf8Span": [27519, 28056],
+      "sourceSha256": "95860f1756d2d9e32d110c9523389e3b2f4e7fbf9ca8aa0518696f2de42e9cd6",
+      "classification": "restates-code",
+      "concept": "| `gaseous_form`           | Gaseous Form           | Sorcerer, Warlock, Wizard                      |    3 | ",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [180, 180],
+      "sourceUtf8Span": [28057, 28594],
+      "sourceSha256": "648bd426b690f5c5f38e58b20258e74bf347ac79bd84851057a0b814845be8f5",
+      "classification": "restates-code",
+      "concept": "| `glyph_of_warding`       | Glyph of Warding       | Bard, Cleric, Wizard                           |    3 | ",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [181, 181],
+      "sourceUtf8Span": [28595, 29132],
+      "sourceSha256": "0a00482d24c3b0c454219752063191a836346df8a68d56ead01eb5a1566be315",
+      "classification": "restates-code",
+      "concept": "| `haste`                  | Haste                  | Sorcerer, Wizard                               |    2 | ",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [182, 182],
+      "sourceUtf8Span": [29133, 29670],
+      "sourceSha256": "03a2f278dcff2b04bda07144b1be9ba6be200674615b6afab418f1ae9d1a82aa",
+      "classification": "restates-code",
+      "concept": "| `hypnotic_pattern`       | Hypnotic Pattern       | Bard, Sorcerer, Warlock, Wizard                |    4 | ",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [183, 183],
+      "sourceUtf8Span": [29671, 30208],
+      "sourceSha256": "3e24da6a64395c6ea6d3df09a0515802edbcefb86610fb56f98f0568a826d4bf",
+      "classification": "restates-code",
+      "concept": "| `lightning_bolt`         | Lightning Bolt         | Sorcerer, Wizard                               |    2 | ",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [184, 184],
+      "sourceUtf8Span": [30209, 30746],
+      "sourceSha256": "e3f0871761fa035be5752a28942de74d32a280281dc682cf356000ef89bcaa65",
+      "classification": "restates-code",
+      "concept": "| `magic_circle`           | Magic Circle           | Cleric, Warlock, Wizard                        |    3 | ",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [185, 185],
+      "sourceUtf8Span": [30747, 31284],
+      "sourceSha256": "38e7c4f27ac03d7995d4478cd1ead8d84b7d9b225786c7a6bb2ca87580acc4dd",
+      "classification": "restates-code",
+      "concept": "| `major_image`            | Major Image            | Bard, Sorcerer, Warlock, Wizard                |    4 | ",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [186, 186],
+      "sourceUtf8Span": [31285, 31822],
+      "sourceSha256": "ee93275d2990f1186863a634d5007f13aad67687d54aca88a78f85bc1860bed7",
+      "classification": "restates-code",
+      "concept": "| `mass_healing_word`      | Mass Healing Word      | Bard, Cleric                                   |    2 | ",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [187, 187],
+      "sourceUtf8Span": [31823, 32360],
+      "sourceSha256": "b06b7abae4ade66a7aaf2b84717bf11599e8c208ebfbd37d134cebfd88e70b2a",
+      "classification": "restates-code",
+      "concept": "| `meld_into_stone`        | Meld into Stone        | Cleric, Druid                                  |    2 | ",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [188, 188],
+      "sourceUtf8Span": [32361, 32898],
+      "sourceSha256": "dcab58e5e4ebdcf3279280b30d7f98aad2f849a2d4193e12d592d2e12c5e5ad2",
+      "classification": "restates-code",
+      "concept": "| `nondetection`           | Nondetection           | Bard, Wizard                                   |    2 | ",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [189, 189],
+      "sourceUtf8Span": [32899, 33436],
+      "sourceSha256": "4e131ae3b6b6d23430bed5e171bc8754bae92baa5c26b7dc5aa6041ea7709677",
+      "classification": "restates-code",
+      "concept": "| `phantom_steed`          | Phantom Steed          | Wizard                                         |    1 | ",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [190, 190],
+      "sourceUtf8Span": [33437, 33974],
+      "sourceSha256": "4a417c58001f6ec00b2a350cf3b2f38f8dba2fa6797f9094546903be1eed6faf",
+      "classification": "restates-code",
+      "concept": "| `plant_growth`           | Plant Growth           | Bard, Druid                                    |    2 | ",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [191, 191],
+      "sourceUtf8Span": [33975, 34512],
+      "sourceSha256": "0bf9998f1d78d7fc2d6d6b83c262c60c34b8b39812666c1dd4ea00434f9a5b41",
+      "classification": "restates-code",
+      "concept": "| `protection_from_energy` | Protection from Energy | Cleric, Druid, Sorcerer, Wizard                |    4 | ",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [192, 192],
+      "sourceUtf8Span": [34513, 35050],
+      "sourceSha256": "8c4eca7db6fa7ea7f760e8047b4e20e90903463d0b0e0efaa78db27efd1a4295",
+      "classification": "restates-code",
+      "concept": "| `remove_curse`           | Remove Curse           | Cleric, Warlock, Wizard                        |    3 | ",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [193, 193],
+      "sourceUtf8Span": [35051, 35588],
+      "sourceSha256": "e8235e258c52b05167c047e16097c567fc00c40508c6cf3c0ad8aeca754f73b7",
+      "classification": "restates-code",
+      "concept": "| `revivify`               | Revivify               | Cleric, Druid                                  |    2 | ",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [194, 194],
+      "sourceUtf8Span": [35589, 36126],
+      "sourceSha256": "b69a219d732ac57cdffba0deb0f02bf4d3ad445e91c08abf7f9b1444e537d4ce",
+      "classification": "restates-code",
+      "concept": "| `sending`                | Sending                | Bard, Cleric, Wizard                           |    3 | ",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [195, 195],
+      "sourceUtf8Span": [36127, 36664],
+      "sourceSha256": "80100e498a12fdc7a3852fe489c34273c15ec6563f2395847ecc2b391ad99556",
+      "classification": "restates-code",
+      "concept": "| `sleet_storm`            | Sleet Storm            | Druid, Sorcerer, Wizard                        |    3 | ",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [196, 196],
+      "sourceUtf8Span": [36665, 37202],
+      "sourceSha256": "fc993b00f57c9d3b1ea1d88c62fd2da133700f6f3dd05156b1c74bf91d2b1580",
+      "classification": "restates-code",
+      "concept": "| `slow`                   | Slow                   | Bard, Sorcerer, Wizard                         |    3 | ",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [197, 197],
+      "sourceUtf8Span": [37203, 37740],
+      "sourceSha256": "168fe050a8bc6b4e962246a330df9b719d1cd00b2fc9eeddeb1ca8681011f9b8",
+      "classification": "restates-code",
+      "concept": "| `speak_with_dead`        | Speak with Dead        | Bard, Cleric, Wizard                           |    3 | ",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [198, 198],
+      "sourceUtf8Span": [37741, 38278],
+      "sourceSha256": "176636cc979586ead176dd8360892d3bf81a264d9fe64c9196168bf00b923f17",
+      "classification": "restates-code",
+      "concept": "| `speak_with_plants`      | Speak with Plants      | Bard, Druid                                    |    2 | ",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [199, 199],
+      "sourceUtf8Span": [38279, 38816],
+      "sourceSha256": "d1f27e6e29fb85cd576699f90ac517f5fa2f10e0f6e12b2075ab18afc6ea6b25",
+      "classification": "restates-code",
+      "concept": "| `spirit_guardians`       | Spirit Guardians       | Cleric                                         |    1 | ",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [200, 200],
+      "sourceUtf8Span": [38817, 39354],
+      "sourceSha256": "ea6c642084df0075592a8aa2a57305599f164ee39a5549de225a8b201a4239a1",
+      "classification": "restates-code",
+      "concept": "| `stinking_cloud`         | Stinking Cloud         | Bard, Sorcerer, Wizard                         |    3 | ",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [201, 201],
+      "sourceUtf8Span": [39355, 39892],
+      "sourceSha256": "d4ee461b0b43de532490f401b646c9434ef4486bc0cabedefe3579a0f12c29b9",
+      "classification": "restates-code",
+      "concept": "| `tiny_hut`               | Tiny Hut               | Bard, Wizard                                   |    2 | ",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [202, 202],
+      "sourceUtf8Span": [39893, 40430],
+      "sourceSha256": "f51eaa116de8fd07368dbf72c9ca2ca5b4d65bee6cd85dd2d7529342745288cd",
+      "classification": "restates-code",
+      "concept": "| `tongues`                | Tongues                | Bard, Cleric, Sorcerer, Warlock, Wizard        |    5 | ",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [203, 203],
+      "sourceUtf8Span": [40431, 40968],
+      "sourceSha256": "3abf89646e2fff76af7dc524b218e41e8ce78b6ba22be4edc8f2c308882e8873",
+      "classification": "restates-code",
+      "concept": "| `vampiric_touch`         | Vampiric Touch         | Sorcerer, Warlock, Wizard                      |    3 | ",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [204, 204],
+      "sourceUtf8Span": [40969, 41506],
+      "sourceSha256": "e48bc00ac7824688e4e2f617008ac78177d5f0b2b8280ba1c534c53681d567d7",
+      "classification": "restates-code",
+      "concept": "| `water_breathing`        | Water Breathing        | Druid, Sorcerer, Wizard                        |    3 | ",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [205, 205],
+      "sourceUtf8Span": [41507, 42044],
+      "sourceSha256": "9042c2f7f087374de26f76cde8937d408f9dc16e7f5f2ccd0bafc878114c0f1f",
+      "classification": "restates-code",
+      "concept": "| `water_walk`             | Water Walk             | Cleric, Druid, Sorcerer                        |    3 | ",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [206, 206],
+      "sourceUtf8Span": [42045, 42582],
+      "sourceSha256": "d3aeedb9578e535f20e860f35606f4d05255142e32b87c949df6c774720a2f15",
+      "classification": "restates-code",
+      "concept": "| `wind_wall`              | Wind Wall              | Druid                                          |    1 | ",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [215, 215],
+      "sourceUtf8Span": [42996, 43014],
+      "sourceSha256": "d94ff3e65e8c2e1f1d6e9915eb15b99b190f5ee5db4452d7ae849c2934939daf",
+      "classification": "restates-code",
+      "concept": "Existing SDK seeds",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [215, 215],
+      "sourceUtf8Span": [43029, 43031],
+      "sourceSha256": "31489056e0916d59fe3add79e63f095af3ffb81604691f21cad442a85c7be617",
+      "classification": "restates-code",
+      "concept": "47",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [215, 215],
+      "sourceUtf8Span": [43034, 43112],
+      "sourceSha256": "e875371a44393b88298bec74ddad5ba37ec74c589b179ad27c85a30737789fab",
+      "classification": "mechanically-enforceable",
+      "concept": "Preserve existing level-5 tracer bullets and keep their evidence discoverable.",
+      "dispositionRef": "seed-evidence"
+    },
+    {
+      "sourceLines": [216, 216],
+      "sourceUtf8Span": [43146, 43174],
+      "sourceSha256": "7a28b32d728f72cf85d51ae66f91d8116a26275052b2b040a0ae07484f466d4b",
+      "classification": "restates-code",
+      "concept": "Explicit class-table closure",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [216, 216],
+      "sourceUtf8Span": [43179, 43181],
+      "sourceSha256": "6b51d431df5d7f141cbececcf79edf3dd861c3b4069f0b11661a3eefacbba918",
+      "classification": "restates-code",
+      "concept": "12",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [216, 216],
+      "sourceUtf8Span": [43184, 43272],
+      "sourceSha256": "6f03366cbc6026073ddd53af5bd783493387fe18501c67f291c0f355e59324c9",
+      "classification": "mechanically-enforceable",
+      "concept": "Preserve the recorded SDK-scope table-only closure for the twelve class-table summaries.",
+      "dispositionRef": "preserve-data"
+    },
+    {
+      "sourceLines": [217, 217],
+      "sourceUtf8Span": [43296, 43319],
+      "sourceSha256": "6b4e38ed009a45b29aa03d1ed3fc5b0ae9d8bb2c3fe5c2f49c33093a3f47ba40",
+      "classification": "restates-code",
+      "concept": "Future owner before SDK",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [217, 217],
+      "sourceUtf8Span": [43329, 43331],
+      "sourceSha256": "a68b412c4282555f15546cf6e1fc42893b7e07f271557ceb021821098dd66c1b",
+      "classification": "restates-code",
+      "concept": "64",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [217, 217],
+      "sourceUtf8Span": [43334, 43433],
+      "sourceSha256": "0ef31f3b7d8a869eb46857363421e1666b1f58d20bdaac58f24d6dee86b2c283",
+      "classification": "mechanically-enforceable",
+      "concept": "Preserve current runtime-detached closure; do not add SDK scenarios until the durable owner exists.",
+      "dispositionRef": "seed-owner"
+    },
+    {
+      "sourceLines": [218, 218],
+      "sourceUtf8Span": [43446, 43470],
+      "sourceSha256": "5d03006c7d93a87df1791774f568ed2c27047d73c4e8d0ac7a2cb807e7783c32",
+      "classification": "restates-code",
+      "concept": "Table-only spell closure",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [218, 218],
+      "sourceUtf8Span": [43479, 43481],
+      "sourceSha256": "e629fa6598d732768f7c726b4b621285f9c3b85303900aa912017db7617d8bdb",
+      "classification": "restates-code",
+      "concept": "15",
+      "dispositionRef": "generated"
+    },
+    {
+      "sourceLines": [218, 218],
+      "sourceUtf8Span": [43484, 43591],
+      "sourceSha256": "92cc83dea75031bd2c92737e2eadb85ce1e38d8af3232c200a30c29206c671b7",
+      "classification": "mechanically-enforceable",
+      "concept": "Preserve explicit table-only closure evidence for Clairvoyance, Sending, Speak with Dead, and Tongues rows.",
+      "dispositionRef": "preserve-data"
+    },
+    {
+      "sourceLines": [227, 227],
+      "sourceUtf8Span": [43869, 43936],
+      "sourceSha256": "f8c0fc256f8317d9c418b3815fd0782c70db4529ed6547f72ceccd4f9b6ec561",
+      "classification": "restates-code",
+      "concept": "| `animate_dead`           | .references/srd-5.2.1/spells.md:377  |",
+      "dispositionRef": "descriptions"
+    },
+    {
+      "sourceLines": [228, 228],
+      "sourceUtf8Span": [43937, 44004],
+      "sourceSha256": "57f491fef0d1af55c207e8a62944ff6816779dfd1ee3b216e37b498f3b69e789",
+      "classification": "restates-code",
+      "concept": "| `beacon_of_hope`         | .references/srd-5.2.1/spells.md:728  |",
+      "dispositionRef": "descriptions"
+    },
+    {
+      "sourceLines": [229, 229],
+      "sourceUtf8Span": [44005, 44072],
+      "sourceSha256": "d9d2f717d5c8bc2d727c936764fb8c017905998d6abf13132574b47711833d4b",
+      "classification": "restates-code",
+      "concept": "| `bestow_curse`           | .references/srd-5.2.1/spells.md:754  |",
+      "dispositionRef": "descriptions"
+    },
+    {
+      "sourceLines": [230, 230],
+      "sourceUtf8Span": [44073, 44140],
+      "sourceSha256": "4b1adf3c3a5da092e0526f530b6ddf2a207dd6fa1102961820c575edc264ddbc",
+      "classification": "restates-code",
+      "concept": "| `blink`                  | .references/srd-5.2.1/spells.md:2850 |",
+      "dispositionRef": "descriptions"
+    },
+    {
+      "sourceLines": [231, 231],
+      "sourceUtf8Span": [44141, 44208],
+      "sourceSha256": "f18cc5ff6d6bd697ef2ff75e19d9061a5eb090854dde3637c307d4c0f95d075b",
+      "classification": "restates-code",
+      "concept": "| `call_lightning`         | .references/srd-5.2.1/spells.md:882  |",
+      "dispositionRef": "descriptions"
+    },
+    {
+      "sourceLines": [232, 232],
+      "sourceUtf8Span": [44209, 44276],
+      "sourceSha256": "ae8a3b15f423d5ba35df358a9aa98859b1dada9754b5b6470458117722188f11",
+      "classification": "restates-code",
+      "concept": "| `clairvoyance`           | .references/srd-5.2.1/spells.md:996  |",
+      "dispositionRef": "descriptions"
+    },
+    {
+      "sourceLines": [233, 233],
+      "sourceUtf8Span": [44277, 44344],
+      "sourceSha256": "0bc5e668bc5b7b44b10decaa640b736772ea7861cb77e8626e63fdaf1c0ece88",
+      "classification": "restates-code",
+      "concept": "| `conjure_animals`        | .references/srd-5.2.1/spells.md:1190 |",
+      "dispositionRef": "descriptions"
+    },
+    {
+      "sourceLines": [234, 234],
+      "sourceUtf8Span": [44345, 44412],
+      "sourceSha256": "359bdf4ebec902f03e685571960dc7c4efdc39b64d2373fb2571814a836a7217",
+      "classification": "restates-code",
+      "concept": "| `counterspell`           | .references/srd-5.2.1/spells.md:1488 |",
+      "dispositionRef": "descriptions"
+    },
+    {
+      "sourceLines": [235, 235],
+      "sourceUtf8Span": [44413, 44480],
+      "sourceSha256": "71778252a9ba15a4b740d1fea7dcb6595c554724561cf70f832fbdf999b058b1",
+      "classification": "restates-code",
+      "concept": "| `create_food_and_water`  | .references/srd-5.2.1/spells.md:1499 |",
+      "dispositionRef": "descriptions"
+    },
+    {
+      "sourceLines": [236, 236],
+      "sourceUtf8Span": [44481, 44548],
+      "sourceSha256": "ea0a26355a6f00d1eaec5558b959a943f13e1a4ef1eda2c6a1b80342e1f100af",
+      "classification": "restates-code",
+      "concept": "| `daylight`               | .references/srd-5.2.1/spells.md:1643 |",
+      "dispositionRef": "descriptions"
+    },
+    {
+      "sourceLines": [237, 237],
+      "sourceUtf8Span": [44549, 44616],
+      "sourceSha256": "29f46134ce2ba0a44d299ff5cfdb77cbc5644937386abb2391e49f1ff04af164",
+      "classification": "restates-code",
+      "concept": "| `dispel_magic`           | .references/srd-5.2.1/spells.md:1823 |",
+      "dispositionRef": "descriptions"
+    },
+    {
+      "sourceLines": [238, 238],
+      "sourceUtf8Span": [44617, 44684],
+      "sourceSha256": "334dadf1b4df13b07fb859779e534442a2b8678f3d337b46ce5599a1390e69a0",
+      "classification": "restates-code",
+      "concept": "| `fear`                   | .references/srd-5.2.1/spells.md:2256 |",
+      "dispositionRef": "descriptions"
+    },
+    {
+      "sourceLines": [239, 239],
+      "sourceUtf8Span": [44685, 44752],
+      "sourceSha256": "86f120cc9726eb20c2745a9c1cebe9ec34cab09460debc74defb23b4400007a6",
+      "classification": "restates-code",
+      "concept": "| `fireball`               | .references/srd-5.2.1/spells.md:2431 |",
+      "dispositionRef": "descriptions"
+    },
+    {
+      "sourceLines": [240, 240],
+      "sourceUtf8Span": [44753, 44820],
+      "sourceSha256": "c9a45cbdc87bcfb2d8f07d1f0d4f6bf8b89af14412f8515e69e730e8833c38df",
+      "classification": "restates-code",
+      "concept": "| `fly`                    | .references/srd-5.2.1/spells.md:2564 |",
+      "dispositionRef": "descriptions"
+    },
+    {
+      "sourceLines": [241, 241],
+      "sourceUtf8Span": [44821, 44888],
+      "sourceSha256": "a412a3a332635ce0ad69b2df065b3be34e7ec0dd0d21e4029a0e93fad308a208",
+      "classification": "restates-code",
+      "concept": "| `gaseous_form`           | .references/srd-5.2.1/spells.md:2669 |",
+      "dispositionRef": "descriptions"
+    },
+    {
+      "sourceLines": [242, 242],
+      "sourceUtf8Span": [44889, 44956],
+      "sourceSha256": "634a5d7796078c681249e063498b7757e2f852e45cce20de4f0174e61f861cbd",
+      "classification": "restates-code",
+      "concept": "| `glyph_of_warding`       | .references/srd-5.2.1/spells.md:842  |",
+      "dispositionRef": "descriptions"
+    },
+    {
+      "sourceLines": [243, 243],
+      "sourceUtf8Span": [44957, 45024],
+      "sourceSha256": "ba6e214d51059197a28efbead9a763b02d348a13b547ccfff94f1ad5b2d50ed7",
+      "classification": "restates-code",
+      "concept": "| `haste`                  | .references/srd-5.2.1/spells.md:3072 |",
+      "dispositionRef": "descriptions"
+    },
+    {
+      "sourceLines": [244, 244],
+      "sourceUtf8Span": [45025, 45092],
+      "sourceSha256": "dfce1a38a5ae8ed3485c424a9b3729c450b261ac636399987cd4088e35cc6826",
+      "classification": "restates-code",
+      "concept": "| `hypnotic_pattern`       | .references/srd-5.2.1/spells.md:3246 |",
+      "dispositionRef": "descriptions"
+    },
+    {
+      "sourceLines": [245, 245],
+      "sourceUtf8Span": [45093, 45160],
+      "sourceSha256": "39fb63ab77aeb1e75a3d80e6f277d936aba1bd17e4e7b5feb1419962f8df24d7",
+      "classification": "restates-code",
+      "concept": "| `lightning_bolt`         | .references/srd-5.2.1/spells.md:3507 |",
+      "dispositionRef": "descriptions"
+    },
+    {
+      "sourceLines": [246, 246],
+      "sourceUtf8Span": [45161, 45228],
+      "sourceSha256": "d936c3100b29b532e0391bd8710bfb85edd087ca6176e822c07600cf3612ccb8",
+      "classification": "restates-code",
+      "concept": "| `magic_circle`           | .references/srd-5.2.1/spells.md:3602 |",
+      "dispositionRef": "descriptions"
+    },
+    {
+      "sourceLines": [247, 247],
+      "sourceUtf8Span": [45229, 45296],
+      "sourceSha256": "c19f2063a22c5e081febb7fed5cbc8890b91431ba2b5d4d143fc3ab830642683",
+      "classification": "restates-code",
+      "concept": "| `major_image`            | .references/srd-5.2.1/spells.md:3706 |",
+      "dispositionRef": "descriptions"
+    },
+    {
+      "sourceLines": [248, 248],
+      "sourceUtf8Span": [45297, 45364],
+      "sourceSha256": "6b20a10baaefc43e4b02e6480c6447c99348e7b401209cdbc040eceb41fdf5a1",
+      "classification": "restates-code",
+      "concept": "| `mass_healing_word`      | .references/srd-5.2.1/spells.md:3747 |",
+      "dispositionRef": "descriptions"
+    },
+    {
+      "sourceLines": [249, 249],
+      "sourceUtf8Span": [45365, 45432],
+      "sourceSha256": "7ae51a393b393d662e349bb88fc629e015e04be84f9fc95325faebd65e781de7",
+      "classification": "restates-code",
+      "concept": "| `meld_into_stone`        | .references/srd-5.2.1/spells.md:3790 |",
+      "dispositionRef": "descriptions"
+    },
+    {
+      "sourceLines": [250, 250],
+      "sourceUtf8Span": [45433, 45500],
+      "sourceSha256": "e32f282198b7dbe77dcb75a7cd6e30fc60d16e99da225c02bb8abd9c9a982a0f",
+      "classification": "restates-code",
+      "concept": "| `nondetection`           | .references/srd-5.2.1/spells.md:3997 |",
+      "dispositionRef": "descriptions"
+    },
+    {
+      "sourceLines": [251, 251],
+      "sourceUtf8Span": [45501, 45568],
+      "sourceSha256": "4417f298d907cd36f4261b93577b88adf57c3196a30314962a4ff981ee88aa4e",
+      "classification": "restates-code",
+      "concept": "| `phantom_steed`          | .references/srd-5.2.1/spells.md:4065 |",
+      "dispositionRef": "descriptions"
+    },
+    {
+      "sourceLines": [252, 252],
+      "sourceUtf8Span": [45569, 45636],
+      "sourceSha256": "a22623cb021d99f18696597f8ca30f46d2b7726e12a4a4115689f9412d998649",
+      "classification": "restates-code",
+      "concept": "| `plant_growth`           | .references/srd-5.2.1/spells.md:4124 |",
+      "dispositionRef": "descriptions"
+    },
+    {
+      "sourceLines": [253, 253],
+      "sourceUtf8Span": [45637, 45704],
+      "sourceSha256": "73b43751ff9eec57d8dc0f0e3142d36f79d77a153d6aba3d1b796006744385c8",
+      "classification": "restates-code",
+      "concept": "| `protection_from_energy` | .references/srd-5.2.1/spells.md:4425 |",
+      "dispositionRef": "descriptions"
+    },
+    {
+      "sourceLines": [254, 254],
+      "sourceUtf8Span": [45705, 45772],
+      "sourceSha256": "308a5d666032c781271c6415c84824f237ea0513645ccdf2a0c1d1c7844e8210",
+      "classification": "restates-code",
+      "concept": "| `remove_curse`           | .references/srd-5.2.1/spells.md:4594 |",
+      "dispositionRef": "descriptions"
+    },
+    {
+      "sourceLines": [255, 255],
+      "sourceUtf8Span": [45773, 45840],
+      "sourceSha256": "91bad9a7366b4e9222b561d446141aa375a43888a65d3cdb3a4343f05304c626",
+      "classification": "restates-code",
+      "concept": "| `revivify`               | .references/srd-5.2.1/spells.md:4663 |",
+      "dispositionRef": "descriptions"
+    },
+    {
+      "sourceLines": [256, 256],
+      "sourceUtf8Span": [45841, 45908],
+      "sourceSha256": "fa0481694334bc8163568999e08780810e8b56567a7c6107769870b90174a377",
+      "classification": "restates-code",
+      "concept": "| `sending`                | .references/srd-5.2.1/spells.md:4843 |",
+      "dispositionRef": "descriptions"
+    },
+    {
+      "sourceLines": [257, 257],
+      "sourceUtf8Span": [45909, 45976],
+      "sourceSha256": "2629013273c0c852daf23cce7af47654e088e1f8a34d408638c11e4255d01429",
+      "classification": "restates-code",
+      "concept": "| `sleet_storm`            | .references/srd-5.2.1/spells.md:5024 |",
+      "dispositionRef": "descriptions"
+    },
+    {
+      "sourceLines": [258, 258],
+      "sourceUtf8Span": [45977, 46044],
+      "sourceSha256": "5a9073775a28ed1f76441042370356dfb03651581823a4f3010612d5cb37481f",
+      "classification": "restates-code",
+      "concept": "| `slow`                   | .references/srd-5.2.1/spells.md:5037 |",
+      "dispositionRef": "descriptions"
+    },
+    {
+      "sourceLines": [259, 259],
+      "sourceUtf8Span": [46045, 46112],
+      "sourceSha256": "c0b7efbc2d4ec456ab852b3e66d6419c821fb49a8552a3d6c52a17d580aab87a",
+      "classification": "restates-code",
+      "concept": "| `speak_with_dead`        | .references/srd-5.2.1/spells.md:5093 |",
+      "dispositionRef": "descriptions"
+    },
+    {
+      "sourceLines": [260, 260],
+      "sourceUtf8Span": [46113, 46180],
+      "sourceSha256": "37a9094e226082109c16a45b99a2b655f918433e3cc00a089843b00d72acf17f",
+      "classification": "restates-code",
+      "concept": "| `speak_with_plants`      | .references/srd-5.2.1/spells.md:5106 |",
+      "dispositionRef": "descriptions"
+    },
+    {
+      "sourceLines": [261, 261],
+      "sourceUtf8Span": [46181, 46248],
+      "sourceSha256": "b69297f8ed3fee63b89afd60b6f27c85198a00add9282f909e58170e44de8ccf",
+      "classification": "restates-code",
+      "concept": "| `spirit_guardians`       | .references/srd-5.2.1/spells.md:5149 |",
+      "dispositionRef": "descriptions"
+    },
+    {
+      "sourceLines": [262, 262],
+      "sourceUtf8Span": [46249, 46316],
+      "sourceSha256": "6a007cfee715e84776b04fa55d225adc12968f8ef0ba6bf74779fd28814b831a",
+      "classification": "restates-code",
+      "concept": "| `stinking_cloud`         | .references/srd-5.2.1/spells.md:5192 |",
+      "dispositionRef": "descriptions"
+    },
+    {
+      "sourceLines": [263, 263],
+      "sourceUtf8Span": [46317, 46384],
+      "sourceSha256": "1f1f6471144de6e49e8a8e6f0e69e449a472736e0a743eca8298d758f0ffa944",
+      "classification": "restates-code",
+      "concept": "| `tiny_hut`               | .references/srd-5.2.1/spells.md:5594 |",
+      "dispositionRef": "descriptions"
+    },
+    {
+      "sourceLines": [264, 264],
+      "sourceUtf8Span": [46385, 46452],
+      "sourceSha256": "a45f6e303e387cb3124f1f2f135e1e7b7cc6a36e4299355afb9b8b71b43b9fd1",
+      "classification": "restates-code",
+      "concept": "| `tongues`                | .references/srd-5.2.1/spells.md:5611 |",
+      "dispositionRef": "descriptions"
+    },
+    {
+      "sourceLines": [265, 265],
+      "sourceUtf8Span": [46453, 46520],
+      "sourceSha256": "212efdf285212ad3df37463a74c7e0a81904c952f1960568c1d2c194f5696a1f",
+      "classification": "restates-code",
+      "concept": "| `vampiric_touch`         | .references/srd-5.2.1/spells.md:5744 |",
+      "dispositionRef": "descriptions"
+    },
+    {
+      "sourceLines": [266, 266],
+      "sourceUtf8Span": [46521, 46588],
+      "sourceSha256": "7ed7033ec1577f149f9f47e09ac8c1f0e289e9ab317ae9dd7def74e58b09a88b",
+      "classification": "restates-code",
+      "concept": "| `water_breathing`        | .references/srd-5.2.1/spells.md:5884 |",
+      "dispositionRef": "descriptions"
+    },
+    {
+      "sourceLines": [267, 267],
+      "sourceUtf8Span": [46589, 46656],
+      "sourceSha256": "e630d3d449a0c8ad5dc3ad05b54ae7c99a93d62501910488bb760ea8a3ba2b98",
+      "classification": "restates-code",
+      "concept": "| `water_walk`             | .references/srd-5.2.1/spells.md:5895 |",
+      "dispositionRef": "descriptions"
+    },
+    {
+      "sourceLines": [268, 268],
+      "sourceUtf8Span": [46657, 46724],
+      "sourceSha256": "de1966081f559036127b64b75be2f89853c19e190a64f17e83d39ca28bde5164",
+      "classification": "restates-code",
+      "concept": "| `wind_wall`              | .references/srd-5.2.1/spells.md:5953 |",
+      "dispositionRef": "descriptions"
+    }
+  ],
+  "dispositions": {
+    "generated": {
+      "owners": [
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json",
+        "plans/unit-profile-coverage/level1-7-mining-audit.json",
+        "plans/unit-profile-coverage/unit-claims.jsonl",
+        "plans/unit-profile-coverage/unit-evidence.jsonl"
+      ],
+      "proseDisposition": "Delete obsolete duplicate projection; current generated rows remain authoritative.",
+      "qualificationLimit": "Old snapshot bucket assertions are not current truth. Current138rows:48seeded,58future,5SDKneeded,15table-only,12explicit. No execution support inferred."
+    },
+    "scope": {
+      "owners": [
+        "scripts/srd-unit-inventory.cjs",
+        ".references/srd-5.2.1/classes.md",
+        ".references/srd-5.2.1/spells.md"
+      ],
+      "proseDisposition": "Delete duplicated source/scope locators, including stale uppercase corpus paths.",
+      "qualificationLimit": "Fixed SRD input provenance; no new PHB+ contents or alternate RAW authority."
+    },
+    "progression": {
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs:levelFiveClassTableSummaryRecordedClosureEvidence",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "scripts/instruction-audit/level5-progression-reconciliation.json"
+      ],
+      "proseDisposition": "Delete duplicate ownership overview;12class-specific closure records point to actual sources and existing obligations.",
+      "qualificationLimit": "Nine adjacent facts have exact Surface/code references in the partial progression receipt; complete progression source retirement remains separate. Generic owner existence is not level5 runtime qualification."
+    },
+    "denominator": {
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs:assertLevelFiveSpellAccessPaths",
+        "scripts/sdk-raw-integration-inventory.cjs:assertLevelFiveCharacterRows",
+        "scripts/instruction-audit/level5-spell-access-paths.test.mjs",
+        "scripts/instruction-audit/level5-character-accounting.test.mjs"
+      ],
+      "proseDisposition": "Executable exact-source accounting replaces hand-maintained counts and class/path lists.",
+      "qualificationLimit": "28characterrows+110spellpaths; no42-spell execution guarantee. Missing/duplicate mutations reject while old aggregate counts or seed set survive."
+    },
+    "descriptions": {
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs:spellDescriptionSource",
+        "scripts/instruction-audit/spell-description-citations.test.mjs"
+      ],
+      "proseDisposition": "Derive description anchors by actual SRD headings and merge them into scenario RAW sources.",
+      "qualificationLimit": "Original Blink/Glyph anchors are swapped. Exact matching headings and missing/ambiguous rejection tested; this is citation identity, not full RAW semantic traceability."
+    },
+    "seed-owner": {
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs:assertSeedOwnerBoundaries",
+        "scripts/instruction-audit/level5-character-accounting.test.mjs",
+        "plans/unit-profile-coverage/unit-claims.jsonl"
+      ],
+      "proseDisposition": "Existing inventory gate now rejects attaching seeds to a future-owner row before promotion.",
+      "qualificationLimit": "Retains future contracts, including Gaseous Form and Phantom Steed canonical followUpTasks. No new feature implementation or cancellation."
+    },
+    "seed-evidence": {
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs:assertSeedScenarios",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ],
+      "proseDisposition": "Existing seed source/title/needle checks retain discoverable evidence.",
+      "qualificationLimit": "These source checks do not prove every scenario semantic assertion; actual runtime witnesses retain their existing gates."
+    },
+    "preserve-data": {
+      "owners": [
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json",
+        "plans/unit-profile-coverage/level1-7-mining-audit.json",
+        "plans/unit-profile-coverage/unit-claims.jsonl",
+        "plans/unit-profile-coverage/unit-evidence.jsonl"
+      ],
+      "proseDisposition": "Canonical closure and follow-up data preserved exactly during this source-only retirement.",
+      "qualificationLimit": "Operation-scoped data retention, verified with canonical hashes and no diff; legitimate later owner promotions remain governed by existing acceptance contracts. No frozen perpetual status counts."
+    },
+    "history": {
+      "owners": [
+        "git:825f142319b5972375807c3b5f3657555c2f3432:plans/unit-profile-coverage/L5_FULL_SRD_REACHABLE_UNIT_ACCOUNTING.md"
+      ],
+      "proseDisposition": "Delete completed-lane navigation; original record remains in immutable history.",
+      "qualificationLimit": "Historical queue labels are not new active task IDs; current unit claims retain their canonical followUpTasks."
+    },
+    "pruned-judgment": {
+      "owners": ["scripts/instruction-audit/RESULTS.md"],
+      "proseDisposition": "Delete duplicate judgment/workflow instructions under both completed frozen bundle decisions selectingC.",
+      "qualificationLimit": "No individual-document causal efficacy claim, no new experiment, and no removal of independently active acceptance obligations."
+    }
+  },
+  "structuralLines": [
+    1, 2, 6, 7, 8, 10, 12, 18, 22, 23, 24, 40, 41, 42, 47, 48, 49, 63, 64, 65,
+    68, 69, 70, 75, 77, 78, 79, 81, 82, 83, 88, 92, 104, 109, 110, 111, 116,
+    117, 118, 121, 124, 125, 126, 127, 128, 157, 158, 159, 162, 163, 164, 207,
+    208, 209, 212, 213, 214, 219, 220, 221, 224, 225, 226, 269, 270, 271, 276,
+    277, 278
+  ],
+  "sourceCoverage": {
+    "allLinesAccountedFor": true,
+    "claimGroups": 182,
+    "classifications": {
+      "restates-code": 163,
+      "mechanically-enforceable": 11,
+      "irreducible-judgment": 8
+    }
+  },
+  "canonicalDataSha256": {
+    "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json": "986b41cdfa35582b688f923e94b3da5f0b883fb61a5759725b770591ef78bb0c",
+    "plans/unit-profile-coverage/level1-7-mining-audit.json": "f83010396e72b7566df0346a210ad9d0e4251f037527becf0fdc4919d08bfd31",
+    "plans/unit-profile-coverage/unit-claims.jsonl": "0617fb158f2d58f1a45964cca63f654e5dabbacd064846a1102d60692d5ffb03",
+    "plans/unit-profile-coverage/unit-evidence.jsonl": "5ffcefa082ba50722ce20b7716bdba4e336c600d435cd3c86f05b45e2a2fb74a"
+  },
+  "preservedOpenWork": {
+    "sdkScenariosNeeded": [
+      {
+        "rowId": "srd521:classes:level-5:class-feature-grant:bard_font_of_inspiration",
+        "className": "Bard",
+        "candidateUnitId": "bard_font_of_inspiration",
+        "proposedOwnerBoundary": "character-sheet"
+      },
+      {
+        "rowId": "srd521:classes:level-5:class-feature-grant:wizard_memorize_spell",
+        "className": "Wizard",
+        "candidateUnitId": "wizard_memorize_spell",
+        "proposedOwnerBoundary": "character-sheet"
+      },
+      {
+        "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_vampiric_touch",
+        "className": "Sorcerer",
+        "candidateUnitId": "vampiric_touch",
+        "proposedOwnerBoundary": "character-battle-to-battle"
+      },
+      {
+        "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:warlock_spell_list_vampiric_touch",
+        "className": "Warlock",
+        "candidateUnitId": "vampiric_touch",
+        "proposedOwnerBoundary": "character-battle-to-battle"
+      },
+      {
+        "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_vampiric_touch",
+        "className": "Wizard",
+        "candidateUnitId": "vampiric_touch",
+        "proposedOwnerBoundary": "character-battle-to-battle"
+      }
+    ],
+    "futureOwnerRows": 58,
+    "limits": "These are current typed inventory obligations. Named pool witnesses do not cancel missing SDK paths or implement future owners."
+  },
+  "verification": {
+    "focusedNode": "14PASS0skipped,165.459ms observed across four suites",
+    "normalSdkInventoryCheck": "PASS after new source/owner gates",
+    "focusedEslint": "PASS",
+    "compiler": "Reuse completed unaffected scope; noTypeScript/generated compiler inputs change in this source metadata retirement",
+    "limits": "No full milestone, new proof lane, broad runtime guarantee or final audit completion."
+  },
+  "review": {
+    "raw": "Existing local SRD parsers reused; no new rule interpretation. Source cardinalities and class access keys checked directly.",
+    "domain": "Surface facts, Unit identity, runtime support, future-owner state and Table narration remain separate.",
+    "architecture": "Canonical inventory/claims retain source facts and future contracts; no parallel runtime state or parser.",
+    "quality": "Missing/duplicate/source-absence and premature-seed controls pass. Shared denominator set comparison replaces duplicate checking code."
+  },
+  "historicalDescriptionControl": {
+    "rows": 42,
+    "correct": 40,
+    "mismatches": [
+      {
+        "unitId": "blink",
+        "oldLine": 2850,
+        "oldHeading": "Glyph of Warding",
+        "expectedLine": 842,
+        "expectedHeading": "Blink"
+      },
+      {
+        "unitId": "glyph_of_warding",
+        "oldLine": 842,
+        "oldHeading": "Blink",
+        "expectedLine": 2850,
+        "expectedHeading": "Glyph of Warding"
+      }
+    ],
+    "scope": "Locator identity errors in the immutable old table; not a semantic game-rule or instruction-bundle causal claim."
+  }
+}

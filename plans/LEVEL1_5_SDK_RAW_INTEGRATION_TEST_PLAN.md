@@ -88,7 +88,6 @@ the control surface for progress.
 - `plans/raw-coverage/*.jsonl`
 - `scripts/sdk-raw-integration-inventory.cjs`
 - `plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json`
-- `plans/unit-profile-coverage/L5_FULL_SRD_REACHABLE_UNIT_ACCOUNTING.md`
 - `plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md`
 - package READMEs and focused tests in `packages/character-creation-runtime/`,
   `packages/character-sheet-runtime/`,

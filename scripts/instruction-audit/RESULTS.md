@@ -17,11 +17,11 @@ These small, near-ceiling samples do not establish universal equivalence.
 
 [Current migration table](MIGRATIONS.csv) lists 346 original paths and 52
 supplementary formats/inline sources with file sizes and statuses, followed by
-5,591 recorded source dispositions and their receipt links. These are overlapping
+5,773 recorded source dispositions and their receipt links. These are overlapping
 source groups, not unique rules or proof of whole-corpus completion.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
-There are forty-seven scoped obligations, a complete creation-diagram source pass,
+There are forty-nine scoped obligations, a complete creation-diagram source pass,
 a complete rule-README source pass, an obsolete 116 KB refactor-map source pass,
 and 37 generated reports retired. The latest two SRD reports retain historical
 JSON and optional renderers; their receipt records stale locator differences. The root index records 96 judgment clauses removed and four
@@ -41,10 +41,10 @@ The local Traits skill and three preference files are also removed after source
 reconciliation and both bundle retention decisions; live-provider effectiveness
 was not measured. The obsolete GH-328 local-agent handoff is retired: its API/installed evidence split is already typed and tested; actual host observations and independent issue completion remain open. A large byte reduction is not whole-corpus claim completion.
 
-[Corpus progress](corpus-progress.json) counts 146 completed authored source
+[Corpus progress](corpus-progress.json) counts 147 completed authored source
 passes, one partial root, 37 removed projections (34 source passes complete,
 3 bodies still semantically open), 69 preserved reference-data bodies
-and **94 authored files still pending**.
+and **93 authored files still pending**.
 [Two level-3 prechecks](l3-prechecks-reconciliation.json) replace stale report and
 profile-join snapshots with structured owners. Their shared band function now has
 one owner; existing controls reject a real off-by-one mutation. Broader support
@@ -766,3 +766,10 @@ and five exact named reach questions. It passes alongside the tracer regression
 separate tactical judgment from finite actions and explicitly leave possession,
 free-hand evidence, complete four-turn execution and later fingerprint persistence
 open. No original scenario bytes, RAW review or source-pass count changes.
+
+The L5 accounting snapshot (47,795 original bytes) is retired after exact
+28-character-row and110-class-spell-path checks, derived spell-description
+citations, and future-owner SDK admission checks. The [receipt](level5-accounting-reconciliation.json)
+maps all293 original lines into182 overlapping source groups and preserves
+current canonical data unchanged. Five SDK scenario paths and58 future-owner
+rows remain open; the separate progression document remains pending.

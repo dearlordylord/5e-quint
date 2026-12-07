@@ -1126,3 +1126,15 @@ times out on base825. The public CLI completes with all14live records and the
 corrected tracer metadata. No timeout is raised or full-green claim made.
 The [receipt](scenario-source-setup-drift.json) records43rd scoped obligation
 and all failed/passed evidence; scenario source-pass counts stay136/104.
+
+## Level-five accounting snapshot
+
+The [source receipt](level5-accounting-reconciliation.json) maps all293 original
+lines into182 groups; it records original47,795 bytes and immutable source spans.
+The [check receipt](level5-spell-access-completeness.json) identifies two scoped
+obligations: exact source denominators and SDK seed owner admission. Missing or
+duplicate class paths fail even when110 rows and42 spell identities remain; a
+missing unseeded feature fails even when all28 rows and existing seeds survive.
+Fourteen focused Node cases and the normal inventory gate pass. No new CI stage,
+parser, runtime state, or spell support was added. Canonical data and five missing
+SDK paths remain unchanged; progression source reconciliation is separate.

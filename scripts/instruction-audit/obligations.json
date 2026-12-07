@@ -1389,7 +1389,7 @@
         "scripts/instruction-audit/level5-spell-access-completeness.json"
       ],
       "ordinaryGate": "pnpm sdk-raw-integration-inventory:check; existing pnpm check:instruction-audit:self-test wildcard",
-      "disposition": "Exact source accounting enforced before retiring stale L5 snapshot prose. Source retirement remains pending.",
+      "disposition": "Exact source accounting enforced before retiring the L5 accounting snapshot; scoped source pass recorded in level5-accounting-reconciliation.json. Whole progression document remains pending.",
       "parentResidual": "Five SDK scenario paths,58 future-owner rows and whole-game execution support are distinct existing obligations; no completion or cancellation inferred."
     },
     {
@@ -1433,6 +1433,12 @@
       "report": "lt4-choice-closure-reconciliation.json",
       "scope": "All54 original source lines mapped,26 overlapping groups; selection ownership child independently repaired.",
       "disposition": "Default Markdown removed; same shared digest gate/on-demand renderer; v2 selection ownership has its own scoped controls."
+    },
+    {
+      "source": "plans/unit-profile-coverage/L5_FULL_SRD_REACHABLE_UNIT_ACCOUNTING.md",
+      "report": "level5-accounting-reconciliation.json",
+      "scope": "All293 original lines;182 source groups, including exact28+110 denominator, matched description citations, future-owner SDK admission and unchanged canonical follow-up data.",
+      "disposition": "Delete stale duplicate snapshot under frozenC decisions; current5missingSDKpaths and58future-owner rows remain open."
     }
   ]
 }
