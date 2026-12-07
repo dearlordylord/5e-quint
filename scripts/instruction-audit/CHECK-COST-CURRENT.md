@@ -431,3 +431,14 @@ passes in 0.862 s observed process duration after the combined edits. Semantic
 source-readiness, oracle-selection, witness-scope and production-parity contracts
 remain open. No runtime checker, generator, proof or MBT was repeated; no
 permanent stage was introduced. This is not a paired timing measurement.
+
+The scenario-source inventory batch qualifies 23 existing task inputs, 48,657
+original bytes and 406 claim/syntax spans using the existing source validator.
+It repairs missing byte spans and containing-line hashes in the crank receipt;
+all other 22 existing claim/span hashes matched their original sources. The
+expanded existing migration-ledger test passed in 3.142 s observed process
+duration, including its corruption controls for each source. No scenario,
+authority record, setup, runtime behavior or standing instruction was changed.
+No gameplay replay, proof or MBT was run. This establishes complete inventory
+coverage for those inputs, not compliance with their execution requirements or
+an instruction-efficacy result. Timing is unpaired diagnostic data.

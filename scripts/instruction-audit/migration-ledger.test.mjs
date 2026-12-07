@@ -181,6 +181,7 @@ for name in [
     'equipment-research-reconciliation.json',
     'unit-profile-readme-reconciliation.json',
     'kernel-readme-reconciliation.json',
+    'scenario-input-claim-inventory.json',
     'creation-readme-reconciliation.json',
     'battle-readme-reconciliation.json',
     'srd-defect-index-open.json',
@@ -188,49 +189,50 @@ for name in [
     'shared-algebras-readme-reconciliation.json',
 ]:
     receipt = json.loads((root / name).read_text())
-    document = receipt['files'][0] | {'sourceCommit': receipt['sourceCommit']} if name in {'linux-runner-readme-reconciliation.json', 'glama-research-reconciliation.json', 'incursion-research-reconciliation.json', 'shared-algebras-readme-reconciliation.json'} else receipt
-    original_bytes = subprocess.check_output(['git', 'show', document['sourceCommit'] + ':' + document['path']])
-    validate_receipt_source(document, original_bytes)
-    for mutation in ['missing-claims', 'missing-classification', 'wrong-span', 'wrong-hash']:
-        broken = copy.deepcopy(document)
-        if mutation == 'missing-claims':
-            broken['claims'] = []
-        elif mutation == 'missing-classification':
-            del broken['claims'][0]['classification']
-        elif mutation == 'wrong-span':
-            broken['claims'][0]['sourceUtf8Span'][1] -= 1
-        else:
-            broken['claims'][0]['sourceSha256'] = '0' * 64
-        try:
-            validate_receipt_source(broken, original_bytes)
-        except AssertionError:
-            pass
-        else:
-            raise AssertionError((name, mutation, 'accepted incomplete source mapping'))
-    if document.get('dispositionAuthorityRequired'):
-        broken = copy.deepcopy(document)
-        broken['claims'][0]['authority'] = 'accepted-existing-contract'
-        try:
-            validate_receipt_source(broken, original_bytes)
-        except AssertionError:
-            pass
-        else:
-            raise AssertionError((name, 'accepted inconsistent claim/disposition authority'))
-    for index, claim in enumerate(document['claims']):
-        if 'sourceText' not in claim:
-            continue
-        for mutation in ['wrong-text', 'wrong-containing-lines']:
+    documents = [file | {'sourceCommit': receipt['sourceCommit']} for file in receipt['files']] if name == 'scenario-input-claim-inventory.json' else [receipt['files'][0] | {'sourceCommit': receipt['sourceCommit']} if name in {'linux-runner-readme-reconciliation.json', 'glama-research-reconciliation.json', 'incursion-research-reconciliation.json', 'shared-algebras-readme-reconciliation.json'} else receipt]
+    for document in documents:
+        original_bytes = subprocess.check_output(['git', 'show', document['sourceCommit'] + ':' + document['path']])
+        validate_receipt_source(document, original_bytes)
+        for mutation in ['missing-claims', 'missing-classification', 'wrong-span', 'wrong-hash']:
             broken = copy.deepcopy(document)
-            if mutation == 'wrong-text':
-                broken['claims'][index]['sourceText'] += ' changed'
+            if mutation == 'missing-claims':
+                broken['claims'] = []
+            elif mutation == 'missing-classification':
+                del broken['claims'][0]['classification']
+            elif mutation == 'wrong-span':
+                broken['claims'][0]['sourceUtf8Span'][1] -= 1
             else:
-                broken['claims'][index]['sourceLines'] = [line + 1 for line in claim['sourceLines']]
+                broken['claims'][0]['sourceSha256'] = '0' * 64
             try:
                 validate_receipt_source(broken, original_bytes)
             except AssertionError:
                 pass
             else:
-                raise AssertionError((name, index, mutation, 'accepted false sub-line attribution'))
+                raise AssertionError((name, mutation, 'accepted incomplete source mapping'))
+        if document.get('dispositionAuthorityRequired'):
+            broken = copy.deepcopy(document)
+            broken['claims'][0]['authority'] = 'accepted-existing-contract'
+            try:
+                validate_receipt_source(broken, original_bytes)
+            except AssertionError:
+                pass
+            else:
+                raise AssertionError((name, 'accepted inconsistent claim/disposition authority'))
+        for index, claim in enumerate(document['claims']):
+            if 'sourceText' not in claim:
+                continue
+            for mutation in ['wrong-text', 'wrong-containing-lines']:
+                broken = copy.deepcopy(document)
+                if mutation == 'wrong-text':
+                    broken['claims'][index]['sourceText'] += ' changed'
+                else:
+                    broken['claims'][index]['sourceLines'] = [line + 1 for line in claim['sourceLines']]
+                try:
+                    validate_receipt_source(broken, original_bytes)
+                except AssertionError:
+                    pass
+                else:
+                    raise AssertionError((name, index, mutation, 'accepted false sub-line attribution'))
 `,
     ],
     {
