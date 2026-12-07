@@ -907,18 +907,7 @@ function battleSubjectObligationAdmissionResult(
       "Pending Stat Block Multiattack dispatches must be resolved, Movement or Drop Prone may be taken between attacks, or the turn must end before other battle subjects.",
     );
   }
-  if (paidSpellCastCheckpointMatchesSubject(input, options)) {
-    return null;
-  }
-  // The replay continues an established hit, rather than starting its action
-  // again. New spell uses within the hit check their own live eligibility.
-  if (
-    options.settledAttackHitContinuation !== undefined &&
-    sameBattleSubject(
-      input.subject,
-      options.settledAttackHitContinuation.input.subject,
-    )
-  ) {
+  if (committedBattleSubjectContinuationMatchesSubject(input, options)) {
     return null;
   }
   if (
@@ -942,7 +931,20 @@ function battleSubjectObligationAdmissionResult(
     : invalidResult(input.state, "staleSubject", actionEligibilityIssue);
 }
 
-function paidSpellCastCheckpointMatchesSubject(
+function settledAttackHitContinuationMatchesSubject(
+  input: AdmittedBattleResolutionInput,
+  options: ResolveBattleSubjectInternalOptions,
+): boolean {
+  return (
+    options.settledAttackHitContinuation !== undefined &&
+    sameBattleSubject(
+      input.subject,
+      options.settledAttackHitContinuation.input.subject,
+    )
+  );
+}
+
+function committedBattleSubjectContinuationMatchesSubject(
   input: AdmittedBattleResolutionInput,
   options: ResolveBattleSubjectInternalOptions,
 ): boolean {
@@ -950,7 +952,9 @@ function paidSpellCastCheckpointMatchesSubject(
     spatialMeleeSpellAttackProxyCommitCheckpointMatchesSubject(
       input,
       options,
-    ) || siphoningSpellCastCommitCheckpointMatchesSubject(input, options)
+    ) ||
+    siphoningSpellCastCommitCheckpointMatchesSubject(input, options) ||
+    settledAttackHitContinuationMatchesSubject(input, options)
   );
 }
 
