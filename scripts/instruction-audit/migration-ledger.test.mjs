@@ -118,9 +118,10 @@ for name in [
     'ralph-archive-reconciliation.json',
     'linux-runner-readme-reconciliation.json',
     'glama-research-reconciliation.json',
+    'incursion-research-reconciliation.json',
 ]:
     receipt = json.loads((root / name).read_text())
-    document = receipt['files'][0] | {'sourceCommit': receipt['sourceCommit']} if name in {'linux-runner-readme-reconciliation.json', 'glama-research-reconciliation.json'} else receipt
+    document = receipt['files'][0] | {'sourceCommit': receipt['sourceCommit']} if name in {'linux-runner-readme-reconciliation.json', 'glama-research-reconciliation.json', 'incursion-research-reconciliation.json'} else receipt
     original_bytes = subprocess.check_output(['git', 'show', document['sourceCommit'] + ':' + document['path']])
     validate_receipt_source(document, original_bytes)
     for mutation in ['missing-claims', 'missing-classification', 'wrong-span', 'wrong-hash']:

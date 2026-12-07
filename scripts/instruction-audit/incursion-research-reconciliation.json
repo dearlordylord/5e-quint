@@ -1,6 +1,6 @@
 {
   "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
-  "status": "partial-prose-pruning-mechanical-parents-open",
+  "status": "source-pass-complete; broader independent architecture/runtime parents remain open",
   "files": [
     {
       "path": "docs/research/incursion-ruleset-architecture.md",
@@ -90,11 +90,48 @@
         },
         {
           "sourceLines": [46, 46],
-          "sourceUtf8Span": [6387, 7012],
-          "sourceSha256": "1a87a90c645658768b35f8b683dfa7592b1c86be2474fb32ae7dfdb05c53e171",
+          "sourceUtf8Span": [6387, 6524],
+          "sourceText": "The build script explicitly distinguishes ABI compatibility from content freshness: a matching layout digest cannot detect stale scripts.",
+          "sourceSha256": "4d2d39c178d8e4823ffbc20375e77a8fe31dff793e5bee281e429acf63c1ee1d",
+          "classification": "restates-code",
+          "concept": "Derived execution artifacts account for both source and compiler inputs; identity/persistence recommendations \u2014 sentence 1",
+          "dispositionRef": "external"
+        },
+        {
+          "sourceLines": [46, 46],
+          "sourceUtf8Span": [6525, 6647],
+          "sourceText": "Ordinary developer builds therefore recompile the module every time; instrumented and cross builds follow different paths.",
+          "sourceSha256": "b11694868e5bfe89bd56086d9f375446b74fbe01949aec5533d6f55822987bc2",
+          "classification": "restates-code",
+          "concept": "Derived execution artifacts account for both source and compiler inputs; identity/persistence recommendations \u2014 sentence 2",
+          "dispositionRef": "external"
+        },
+        {
+          "sourceLines": [46, 46],
+          "sourceUtf8Span": [6648, 6785],
+          "sourceText": "**Transferable lesson:** any derived execution artifact must account for changes to both input content and the compiler/projection logic.",
+          "sourceSha256": "2311500d2b3df49d9b61ed006e674775c89de6fcf2ef9969da88615c096589e5",
           "classification": "mechanically-enforceable",
-          "concept": "Derived execution artifacts account for both source and compiler inputs; identity/persistence recommendations",
+          "concept": "Derived execution artifacts account for both source and compiler inputs; identity/persistence recommendations \u2014 sentence 3",
           "dispositionRef": "freshness"
+        },
+        {
+          "sourceLines": [46, 46],
+          "sourceUtf8Span": [6786, 6869],
+          "sourceText": "**Do not transfer:** positional resource identity or raw object-layout persistence.",
+          "sourceSha256": "da56eafec5a91c317939854801734a820854bd5651dbcd0f9ba4014318c2a7c2",
+          "classification": "irreducible-judgment",
+          "concept": "Derived execution artifacts account for both source and compiler inputs; identity/persistence recommendations \u2014 sentence 4",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [46, 46],
+          "sourceUtf8Span": [6870, 7011],
+          "sourceText": "[Build policy](https://github.com/networkingguru/incursion-roguelike/blob/e24fb8526c9e238ccc8d50e0c5ea073c906ee5c7/build_macos.sh#L334-L362).",
+          "sourceSha256": "2bf05b12be3c6c6e58a91667cbc584634240f98da6b6ff8e50ae994663f217e1",
+          "classification": "restates-code",
+          "concept": "Derived execution artifacts account for both source and compiler inputs; identity/persistence recommendations \u2014 sentence 5",
+          "dispositionRef": "external"
         },
         {
           "sourceLines": [50, 50],
@@ -114,10 +151,38 @@
         },
         {
           "sourceLines": [54, 54],
-          "sourceUtf8Span": [8328, 8748],
-          "sourceSha256": "69296594564e70a5a930655d69e73647dff9f6b9aaa2b461e364c6947bfcf72a",
+          "sourceUtf8Span": [8328, 8447],
+          "sourceText": "For our project, the corresponding direction is to sharpen existing parsed Surface shapes and typed procedure families.",
+          "sourceSha256": "b9578011028ee21a4ba8bf340ae0bc67304054d47a47b792e55d10ec44f6a0d4",
+          "classification": "irreducible-judgment",
+          "concept": "Operation-specific payload correlation and applicability evidence; avoid a parallel execution language \u2014 sentence 1",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [54, 54],
+          "sourceUtf8Span": [8448, 8561],
+          "sourceText": "Represent operation-specific payloads as discriminated branches; do not reproduce `xval`/`yval` slot conventions.",
+          "sourceSha256": "3486db189c2420f7438f4d0a1a563667f8fb9e1c7f1bf5bb0b41559c61f3f103",
           "classification": "mechanically-enforceable",
-          "concept": "Operation-specific payload correlation and applicability evidence; avoid a parallel execution language",
+          "concept": "Operation-specific payload correlation and applicability evidence; avoid a parallel execution language \u2014 sentence 2",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [54, 54],
+          "sourceUtf8Span": [8562, 8648],
+          "sourceText": "A support profile should retain evidence that a procedure applies to the parsed shape.",
+          "sourceSha256": "7d89a59d8f61a9ae8e4ec24fd0ad193afb859583dc27825d547fedf19ef8adbe",
+          "classification": "mechanically-enforceable",
+          "concept": "Operation-specific payload correlation and applicability evidence; avoid a parallel execution language \u2014 sentence 3",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [54, 54],
+          "sourceUtf8Span": [8649, 8747],
+          "sourceText": "It should not become a second executable language alongside the existing runtime and Quint owners.",
+          "sourceSha256": "0e09de92c7f6b2a81f6fd3e55df56d8218c25f8a7a1a9f6f9a2fad006d6dc731",
+          "classification": "mechanically-enforceable",
+          "concept": "Operation-specific payload correlation and applicability evidence; avoid a parallel execution language \u2014 sentence 4",
           "dispositionRef": "procedure"
         },
         {
@@ -146,11 +211,39 @@
         },
         {
           "sourceLines": [70, 70],
-          "sourceUtf8Span": [10571, 11123],
-          "sourceSha256": "a4bbac275f3346bc28b4b4d423a7fc6ea96e8aa30757ea21d96bc95fe39dc991",
+          "sourceUtf8Span": [10571, 10692],
+          "sourceText": "**Inference for our design:** make ordering, cancellation, completion and nested results explicit in procedure contracts.",
+          "sourceSha256": "6e2248b3cf1d17e4723910fa28744e8f947f64fac5380271952ddff5a15354c1",
           "classification": "mechanically-enforceable",
-          "concept": "Ordered cancellation/completion/nested-result contracts and narrow continuation payloads",
+          "concept": "Ordered cancellation/completion/nested-result contracts and narrow continuation payloads \u2014 sentence 1",
           "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [70, 70],
+          "sourceUtf8Span": [10693, 10851],
+          "sourceText": "Incursion's universal mutable `EventInfo` makes unrelated facts travel together; its copy routine even depends on memory layout and contiguous string members.",
+          "sourceSha256": "78f30123f2241750684d26704a53eecf4dbabccc38f79f029aa0c756237d3aa4",
+          "classification": "restates-code",
+          "concept": "Ordered cancellation/completion/nested-result contracts and narrow continuation payloads \u2014 sentence 2",
+          "dispositionRef": "external"
+        },
+        {
+          "sourceLines": [70, 70],
+          "sourceUtf8Span": [10852, 10979],
+          "sourceText": "Our battle holes, fills and continuations need narrow payloads and declared state transitions instead of this shared event bag.",
+          "sourceSha256": "53827b3229ebc715fdcd948f1de32569ebc49efe7418507117b6353596dd29ce",
+          "classification": "mechanically-enforceable",
+          "concept": "Ordered cancellation/completion/nested-result contracts and narrow continuation payloads \u2014 sentence 3",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [70, 70],
+          "sourceUtf8Span": [10980, 11122],
+          "sourceText": "[Context copying](https://github.com/networkingguru/incursion-roguelike/blob/e24fb8526c9e238ccc8d50e0c5ea073c906ee5c7/inc/Events.h#L132-L165).",
+          "sourceSha256": "f64e26843235afa5e0dc57662c1b2887ac5c0021088331a59676b4d8df6e1a64",
+          "classification": "restates-code",
+          "concept": "Ordered cancellation/completion/nested-result contracts and narrow continuation payloads \u2014 sentence 4",
+          "dispositionRef": "external"
         },
         {
           "sourceLines": [74, 74],
@@ -186,10 +279,29 @@
         },
         {
           "sourceLines": [92, 92],
-          "sourceUtf8Span": [14460, 14794],
-          "sourceSha256": "d3cd03e86596763c18e68dec0220cb0385dbcd233cf6899c6420b1c858e5f77c",
+          "sourceUtf8Span": [14460, 14575],
+          "sourceText": "The important transferable invariant is that an effect definition and an application instance are different things.",
+          "sourceSha256": "d0238a9e41010e30cd02a3485b1c0e19a5091670cb41633706bd57eae596e347",
           "classification": "mechanically-enforceable",
-          "concept": "Definition versus application identity and contributor-owned removal; canonical state ownership",
+          "concept": "Definition versus application identity and contributor-owned removal; canonical state ownership \u2014 sentence 1",
+          "dispositionRef": "application"
+        },
+        {
+          "sourceLines": [92, 92],
+          "sourceUtf8Span": [14576, 14650],
+          "sourceText": "Removal, expiry and overlap must track the actual contributor/application.",
+          "sourceSha256": "ae52227ca58ca83eb4f5d4d4cf0c0e42d4591913253867a02640ce5396be0a11",
+          "classification": "mechanically-enforceable",
+          "concept": "Definition versus application identity and contributor-owned removal; canonical state ownership \u2014 sentence 2",
+          "dispositionRef": "application"
+        },
+        {
+          "sourceLines": [92, 92],
+          "sourceUtf8Span": [14651, 14793],
+          "sourceText": "Before introducing state locally, search and thread the canonical application owner already present; do not create a parallel status registry.",
+          "sourceSha256": "99d3d11727159f6f518abec2b13d5657e706f8c97fa7b4604567d9779fe4110c",
+          "classification": "mechanically-enforceable",
+          "concept": "Definition versus application identity and contributor-owned removal; canonical state ownership \u2014 sentence 3",
           "dispositionRef": "application"
         },
         {
@@ -228,8 +340,8 @@
           "sourceLines": [104, 104],
           "sourceUtf8Span": [17171, 17362],
           "sourceSha256": "3d2e4ccb66816188583f6c379793f0ec4d9622f021c67c43e4d50ce7e1add423",
-          "classification": "mechanically-enforceable",
-          "concept": "Procedure/gate/application/continuation trace derived from canonical facts",
+          "classification": "irreducible-judgment",
+          "concept": "Optional universal trace instrumentation proposal; no new capability accepted",
           "dispositionRef": "trace"
         },
         {
@@ -247,8 +359,81 @@
           "classification": "irreducible-judgment",
           "concept": "Optional inspiration and rejection of foreign execution stack",
           "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [1, 1],
+          "sourceUtf8Span": [0, 57],
+          "sourceSha256": "ae4e9b70a43ee49d6952255a10294a3e39a369208356064b2b0027606e5f7c69",
+          "classification": "restates-code",
+          "concept": "Historical report heading; no independent runtime contract",
+          "dispositionRef": "navigation"
+        },
+        {
+          "sourceLines": [9, 9],
+          "sourceUtf8Span": [1576, 1603],
+          "sourceSha256": "9623b1d195155afe4c4bf04edaa05e3cb24915363756e693208d18d6c98e3d71",
+          "classification": "restates-code",
+          "concept": "Historical report heading; no independent runtime contract",
+          "dispositionRef": "navigation"
+        },
+        {
+          "sourceLines": [38, 38],
+          "sourceUtf8Span": [4027, 4074],
+          "sourceSha256": "c7820e5f64c8441803f6400e47434326acdcc7a6182b32c210ad4efcc62299f4",
+          "classification": "restates-code",
+          "concept": "Historical report heading; no independent runtime contract",
+          "dispositionRef": "navigation"
+        },
+        {
+          "sourceLines": [48, 48],
+          "sourceUtf8Span": [7013, 7069],
+          "sourceSha256": "c46825940378e739e3f76064f24d25cf1247f66f55e6e8d6bc52dc983ae03d1f",
+          "classification": "restates-code",
+          "concept": "Historical report heading; no independent runtime contract",
+          "dispositionRef": "navigation"
+        },
+        {
+          "sourceLines": [56, 56],
+          "sourceUtf8Span": [8749, 8792],
+          "sourceSha256": "26221d69df51b4594caabc0987db829643c5b13ab17fff32e18766096b71f9e6",
+          "classification": "restates-code",
+          "concept": "Historical report heading; no independent runtime contract",
+          "dispositionRef": "navigation"
+        },
+        {
+          "sourceLines": [72, 72],
+          "sourceUtf8Span": [11124, 11180],
+          "sourceSha256": "9b76e3bebded5c63bda5d9c47e134c51a9ce4c54283b1f221a58e786164ad976",
+          "classification": "restates-code",
+          "concept": "Historical report heading; no independent runtime contract",
+          "dispositionRef": "navigation"
+        },
+        {
+          "sourceLines": [78, 78],
+          "sourceUtf8Span": [12293, 12348],
+          "sourceSha256": "96802c79ae78bb7b6db8d8a850365abc92fc967050e7f503d9607d84facff960",
+          "classification": "restates-code",
+          "concept": "Historical report heading; no independent runtime contract",
+          "dispositionRef": "navigation"
+        },
+        {
+          "sourceLines": [94, 94],
+          "sourceUtf8Span": [14795, 14832],
+          "sourceSha256": "3514a397ee6f49e777426d13a9b863fa7524ccf5a19c1cb7b9b2bd889753c0ad",
+          "classification": "restates-code",
+          "concept": "Historical report heading; no independent runtime contract",
+          "dispositionRef": "navigation"
+        },
+        {
+          "sourceLines": [100, 100],
+          "sourceUtf8Span": [16745, 16797],
+          "sourceSha256": "07d4e95d1e4fdcd2097a86755278a590ed401289cc01b08774e567d3ab6d1a81",
+          "classification": "restates-code",
+          "concept": "Historical report heading; no independent runtime contract",
+          "dispositionRef": "navigation"
         }
-      ]
+      ],
+      "sourcePassComplete": true
     }
   ],
   "dispositions": {
@@ -261,46 +446,91 @@
       "qualification": "This is external implementation restatement, not proof that this repository implements or should adopt those mechanics."
     },
     "freshness": {
-      "proseDisposition": "Retain concise interim requirement; mechanical qualification OPEN.",
+      "proseDisposition": "Delete duplicated general freshness recommendation. Existing declaration-cache input/compiler/policy ownership has bounded passing mutation cases; independent other artifact owners and open cache contracts are unchanged.",
       "owners": [
-        "scripts/distribution/build.mjs",
-        "scripts/raw-swarm/consumer-distribution.ts"
+        "scripts/raw-swarm/sdk-player/consumer-distribution.ts:declarationImplementationPaths and declarationPolicyPaths",
+        "scripts/raw-swarm/sdk-player/declaration-cache.ts:discover and verifyLoadedImplementation",
+        "scripts/raw-swarm/sdk-player/declaration-cache.test.ts",
+        "scripts/distribution/build.mjs"
       ],
-      "qualification": "Candidate owners only. No universal cache-key/freshness audit or negative probe completed. No new gate or cache mechanism introduced."
+      "qualification": "Four existing cases pass: transitive source edits, copy/admission-policy edits, native launcher mapping/implementation edits, and loaded implementation drift. They qualify this declaration cache only; no universal build freshness guarantee."
     },
     "procedure": {
-      "proseDisposition": "Retain concise interim requirement; broad payload/ordering/applicability qualification OPEN.",
+      "proseDisposition": "Retire research design recommendation. Independently accepted typed support/procedure dispatch and canonical runtime ownership remain at ARCHITECTURE.md and battle runtime README; existing narrow-constructor obligation is retained.",
       "owners": [
         "packages/battle-runtime/src/battle-state-execution.ts",
         "packages/battle-runtime/src/stat-block-execution-state.ts"
       ],
       "obligationIds": ["pending-procedure-constructor-precision"],
-      "qualification": "Existing constructor obligation covers narrow return branches only, not all lifecycle, cancellation, nesting, or support facts."
+      "qualification": "Existing constructor probe qualifies produced pending branches only. Ordering/cancellation/nesting/applicability and lifecycle parents remain open in their independent runtime/domain source receipts; no VM/protocol feature delivered."
     },
     "application": {
-      "proseDisposition": "Retain concise interim requirement; contributor/application ownership and overlap qualification OPEN.",
-      "qualification": "No new effect application store, runtime feature or proof claim. Existing owner must be identified before any implementation."
+      "proseDisposition": "Delete duplicated template/occurrence distinction after identifying canonical active-effect owners and existing boundary tests. General contributor-removal/overlap proposals are historical suggestions, not authorization for a new store or universal lifecycle feature.",
+      "owners": [
+        "packages/battle-runtime/src/active-effect/types.ts:BattleEffectOccurrenceTemplate and BattleSpellActiveEffectTemplate",
+        "packages/battle-runtime/src/active-effect/source.ts:BattleActiveEffectSource",
+        "packages/battle-runtime/src/active-effect/template-codec.ts",
+        "packages/battle-runtime/src/active-effect/template-codec.test.ts",
+        "packages/battle-runtime/src/active-effect/lifecycle.ts"
+      ],
+      "qualification": "Eight existing template-codec cases accept legitimate templates and reject injected durable effectRef. No universal contributor-scoped removal, expiry, overlap, application-store or whole-game support guarantee; independent canonical runtime/domain contracts and their unresolved parents remain."
     },
     "identity": {
-      "proseDisposition": "Retain scoped owner reference with open procedure parent; existing selector enforcement is limited.",
+      "proseDisposition": "Delete duplicated recommendation; independent authored identity/execution boundary remains in ARCHITECTURE.md and existing scoped selector obligation.",
       "obligationIds": ["authored-identity-dispatch-selector"],
       "owners": ["scripts/check-authored-id-dispatch-boundary.cjs"],
       "qualification": "Known literal/AST roles only; not universal semantic data-flow enforcement or complete procedure applicability."
     },
     "trace": {
-      "proseDisposition": "Retain concise interim requirement; canonical trace derivation qualification OPEN.",
-      "qualification": "No claim that all results currently carry a complete procedure/gate/application/continuation trace."
+      "proseDisposition": "Drop optional universal result-trace design proposal under both frozen C decisions. The research labels final priorities suggested; no new mandatory trace schema/capability is accepted.",
+      "qualification": "Independent canonical-fact ownership remains at ARCHITECTURE.md and owning runtime. No duplicate explanatory state or cancellation of existing trace/evidence contracts; no universal trace feature implemented."
+    },
+    "navigation": {
+      "proseDisposition": "Retire report navigation with duplicate research body; original Git object retains the source structure."
     }
   },
   "review": {
     "domain": "No production code, source data, RAW, Surface/Unit contracts or runtime/narration change.",
-    "acceptance": "Historical inspiration does not authorize implementing a new VM, imperative DSL or rules feature. Mechanical prescriptions are not silently discarded or claimed closed.",
-    "cost": "No added check, dependency, probe or performance claim.",
-    "sourcePass": "File remains pending; paragraph groups containing several mechanical clauses require further decomposition and qualification."
+    "acceptance": "Original priorities explicitly suggested. Independent ARCHITECTURE authored facts/typed dispatch/canonical runtime owners and battle runtime/domain contracts remain unchanged. Historical optional tracing/contributor-lifecycle/VM proposals do not authorize new features; broader independently accepted parents remain open.",
+    "cost": "Two existing focused checks,4cache+8template cases; no new gates, dependencies, frequency, tests or performance claim.",
+    "sourcePass": "All106original lines located with exact UTF8spans/hashes and complete non-whitespace byte coverage. Source classification/reconciliation complete; no whole architecture/runtime implementation claim.",
+    "decomposition": "Original local-transfer paragraphs46,54,70,92 now have separate exact quoted sentence dispositions, distinguishing external code facts, optional architecture choices, bounded existing enforcement and open independent runtime parents. Suggestions102\u2013106 retain their explicit suggested status; universal tracing is design judgment, not a newly adopted feature."
   },
   "retained": {
-    "bytes": 1155,
-    "sha256": "638c8c3c483d32e85fc82a9a6dc51ae63ea47feb21b4e88bb386dd5484051da6",
-    "mechanicalStatus": "OPEN; no source-pass credit"
-  }
+    "bytes": 0,
+    "status": "Retired historical inspiration report under both frozen C decisions; independent canonical architecture/runtime owners unchanged."
+  },
+  "qualification": {
+    "checkedRevision": "e29a51eff",
+    "cache": {
+      "command": ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm exec vitest run scripts/raw-swarm/sdk-player/declaration-cache.test.ts -t 'a transitive source edit|copy and admission-policy input edits|native launcher mapping and implementation changes|a loaded cache implementation cannot'",
+      "passed": 4,
+      "skipped": 28,
+      "exitCode": 0,
+      "durationSeconds": 6.07,
+      "logSha256": "eebec05b15c7c4d8ab0bec566a2d9cc6538867e5daadb9b292e93850b89a6ec1"
+    },
+    "templates": {
+      "command": ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm exec vitest run packages/battle-runtime/src/active-effect/template-codec.test.ts",
+      "passed": 8,
+      "exitCode": 0,
+      "durationSeconds": 2.11,
+      "logSha256": "bf62e2abf510b04d2fdcb490d4bf2ad688f2d528e4e3dc18be29d934a7d94c75"
+    },
+    "limits": "Existing focused tests, no new stage/dependency/test/game change; no timing comparison, external upstream run or universal architecture certification."
+  },
+  "independentLocalContracts": [
+    {
+      "owner": "ARCHITECTURE.md:Authored Content and Runtime Boundaries",
+      "contract": "Canonical Surface authored facts, typed support/procedure dispatch, state in owning runtime; unchanged."
+    },
+    {
+      "owner": "battle/DOMAIN.md and battle-domain-glossary-reconciliation.json",
+      "contract": "Independent effect/application/link ownership, expiry/propagation parent remains open; unchanged. Historical proposal retirement does not implement or waive it."
+    },
+    {
+      "owner": "packages/battle-runtime/README.md",
+      "contract": "Existing interrupt/frontier/continuation and RAW/parity responsibilities remain unchanged."
+    }
+  ]
 }
