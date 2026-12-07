@@ -192,6 +192,7 @@ for name in [
     'battle-requirements-reconciliation.json',
     'cleanroom-readiness-ledger-reconciliation.json',
     'distribution-changelog-reconciliation.json',
+    'ubiquitous-language-reconciliation.json',
     'scenario-input-claim-inventory.json',
     'creation-readme-reconciliation.json',
     'battle-readme-reconciliation.json',

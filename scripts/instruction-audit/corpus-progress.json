@@ -575,7 +575,8 @@
     {
       "path": "UBIQUITOUS_LANGUAGE.md",
       "bytes": 99856,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "ubiquitous-language-reconciliation.json"
     },
     {
       "path": "battle/DOMAIN.md",

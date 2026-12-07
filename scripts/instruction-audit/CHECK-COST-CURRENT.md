@@ -567,3 +567,11 @@ bytes while leaving release notes unchanged as human-facing migration/history
 data. Existing byte/disposition validation passes in0.975 s. No package content,
 version, packed consumer, publication, runtime or type input changes; no
 additional distribution or gameplay gate is launched for this metadata pass.
+
+The ubiquitous-language pass inventories511 overlapping naming/mechanical groups
+across99856 original bytes. It removes4249 current bytes of trigger-contract
+repetition, teaching dialogue and a non-SRD identity taxonomy row while retaining
+the local source index. Existing byte/disposition validation passes in1.345 s;
+no fresh RAW claim, gameplay check, typecheck or CI stage is introduced. All
+pending authored source paths now have a receipt, but receipt presence does not
+prove complete classification, enforcement or final retention for each path.

@@ -53,7 +53,11 @@ It points to the applicable SRD passages without duplicating their text here.
 - **Rider** is project vocabulary, not SRD vocabulary, for a secondary rules payload attached to a specific host procedure, trigger, or outcome. A rider is not a standalone action unless RAW makes it one.
 - An **Attack Damage Rider** is a rider whose host is an attack-roll hit or attack damage step, and whose payload adds, replaces, or modifies attack damage. It is optional only when the source rule gives the player a choice.
 - Prefer domain-specific names at implementation boundaries, such as `attackDamageRider`, `saveDamageReplacement`, or `reactionDamageReduction`, rather than using `rider` alone when the host procedure matters.
-- An **Attack Outcome Trigger** is project vocabulary for when a feature that fires during an attack fires: an event of the attack (it is made, it hits, it is a Critical Hit, it misses, or it deals damage) and a filter of the attacks it fires for. The filter is a list of alternatives; each names facets of the attack (what it is made with, whether its attack roll is melee or ranged, whether it is made against a creature or an object, the ability its attack roll uses, whether it is made on the attacker's turn, whether its weapon has a mastery property the attacker can use, the category, usage and properties of the weapon it is made with, and the act that granted it) that must all hold, and a facet it leaves out doesn't constrain the attack. It is read from the feature's own text, such as Cleave's "If you hit a creature with a melee attack roll using this weapon", Savage Attacker's "when you hit a target with a weapon", Brutal Strike's "one Strength-based attack roll of your choice on your turn" or Stunning Strike's "when you hit a creature with a Monk weapon or an Unarmed Strike", where a Monk weapon is a Simple Melee weapon or a Martial Melee weapon with the Light property, or Open Hand Technique's "whenever you hit a creature with an attack granted by your Flurry of Blows". Spells name them too, such as a smite's "immediately after hitting a target with a Melee weapon or an Unarmed Strike", Divine Favor's "your attacks with weapons" or Hunter's Mark's "whenever you hit it with an attack roll". The act that granted an attack is the act whose rule lets the attacker make it: the Attack action, a Bonus Action attack, Flurry of Blows, an Opportunity Attack or other Reaction attack, a readied attack, a spell, a companion's attack, or another attack with the same weapon that an earlier attack grants (Cleave, Horde Breaker). Only an attack made with a weapon has a weapon, so an Unarmed Strike matches no weapon facet and has no mastery property to use. An attack from a stat block (such as a Wild Shape form's) is made with neither, so it matches no source facet and no weapon category, usage or properties facet, and has no mastery property to use; an alternative that names none of those matches it, as Frenzy's "the first target you hit on your turn with a Strength-based attack" does. A spell attack, such as Fire Bolt's, is made with neither too. A weapon's usage is its own: a thrown dagger is still a melee weapon, though its attack roll is ranged. A trigger with no filter fires for every attack at its event; a feature that acts on any attack, a spell attack too, such as Remarkable Athlete, needs such a trigger.
+- An **Attack Outcome Trigger** identifies an attack event and the attacks a feature applies to.
+  The [authored schema](./packages/surface/src/surface/schema-attack-outcome.ts)
+  owns its shape; the [shared algebra](./packages/shared-algebras/src/attack-outcome-trigger-algebra.ts)
+  and [examples](./packages/shared-algebras/src/attack-outcome-trigger-algebra.test.ts)
+  own event/facet matching.
 - An **Outcome Point** is project vocabulary for one event of one attack at which features fire: the attack's roll and an Attack Outcome Trigger event (it hits, it misses, it deals damage). Each attack, an Opportunity Attack or other Reaction attack too, has its own Outcome Points.
 - A **Triggered Use** is project vocabulary for a feature whose Attack Outcome Trigger fires at an Outcome Point, and whose effect then happens at that point. A use whose text says its owner "can" use it (Remarkable Athlete's move, Stunning Strike, Grappler's Punch and Grab, Push, Topple, Slow, Graze) is offered with a decision, use or decline, or one of its effects or decline (Open Hand Technique, Brutal Strike's effect); a use that just happens (Sap) is not asked. A decision for a use its trigger did not offer at that point is invalid, and so is a fill for a step (such as Topple's saving throw) that no chosen use asked for. Two or more uses offered at one Outcome Point happen at the same time, so the creature whose turn it is orders them first (Simultaneous Effects), also when another creature makes the attack on that turn; each use is then decided when its turn in that order comes, after the uses before it have run.
 
@@ -309,7 +313,6 @@ Avoid these as domain-language terms because the SRD does not define them:
   | **Duration** | How long a spell's effect persists: Instantaneous (one-time effect), Concentration (up to a stated maximum), or fixed (specific time without concentration) | — |
   | **Area of Effect** | The geometric shape of a spell's impact zone; six standard shapes: Cone, Cube, Cylinder, Emanation, Line, and Sphere | AoE (acceptable shorthand) |
   | **School of Magic** | One of eight categories of spells: Abjuration (protection), Conjuration (transport/summon), Divination (information), Enchantment (mind control), Evocation (energy manipulation), Illusion (deception), Necromancy (life/death), Transmutation (transformation) | — |
-  | **Caster Type** | Classification for multiclass spell slot calculation: Full Caster (bard, cleric, druid, sorcerer, wizard), Half Caster (paladin, ranger), Third Caster (Eldritch Knight, Arcane Trickster) | — |
 
 ## Resting
 
@@ -407,24 +410,6 @@ Avoid these as domain-language terms because the SRD does not define them:
   [character-creation runtime types](./packages/character-creation-runtime/src/types.ts).
   Battle initialization and battle-state terms live in
   [packages/battle-runtime/README.md](./packages/battle-runtime/README.md).
-
-## Example dialogue
-
-> **Dev:** "The creature is Poisoned. Does that give disadvantage on passive Perception?"
-> **Domain expert:** "**Poisoned** imposes **Disadvantage** on **Ability Checks**. Perception is an ability check. For **Passive Perception**, that disadvantage lowers the score by 5."
-> **Dev:** "What if the creature also has advantage from another source?"
-> **Domain expert:** "They cancel. **Passive Perception** uses +0 — neither +5 nor -5."
-
-> **Dev:** "A creature at 0 HP takes 5 damage from a critical hit. What happens?"
-> **Domain expert:** "Damage at 0 HP causes **Death Saving Throw** failures — normally 1, but a **Critical Hit** causes 2. If the total failures reach 3, the creature dies. Separately, if 5 >= the creature's **Hit Point Maximum**, it's **Instant Death**."
-
-> **Dev:** "The fighter wants to grapple the ogre. Is that an **Attack Roll**?"
-> **Domain expert:** "No. **Grapple** is an **Unarmed Strike** option that uses the target's choice of Strength or Dexterity **Saving Throw** against the attacker's grapple DC. No **Attack Roll** is made."
-
-> **Dev:** "Should we use Stat Block as the shared type for both PCs and monsters?"
-> **Domain expert:** "No. **Stat Block** is the SRD's term specifically for monsters. PCs have a **Character Sheet**. But both produce the same creature-level combat stats — AC, HP, Speed, damage modifiers. Combat rules are written against **creature** properties, not stat blocks or character sheets. So the shared abstraction is **creature**, not stat block."
-> **Dev:** "Can a PC have Legendary Actions?"
-> **Domain expert:** "No. **Legendary Actions** are a **Stat Block**-only concept. PCs gain extra actions through class features like **Action Surge** — a different mechanic with different rules."
 
 ## Flagged ambiguities
 
