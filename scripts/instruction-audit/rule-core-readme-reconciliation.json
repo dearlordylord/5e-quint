@@ -137,7 +137,7 @@
         "packages/shared-algebras/proofs/rule-core/unit-feature-zero-hit-point-core.qnt"
       ],
       "proseDisposition": "Retain caller precondition pending an enforceable admitted-input or total-result contract.",
-      "qualificationLimit": "Owned damage proof guards calls, but zero-HP replacement computes the pure result before admission. No invalid runtime transition is established by that ordering alone.",
+      "qualificationLimit": "damage-precondition-rejected-candidate.json: assertion-only conversion rejected. Three primitive valid cases and a guarded inductive proof pass, but a composed zero-HP caller returns admitted:false on baseline and QNT508 on candidate. Original QNT restored byte-for-byte; caller contract remains OPEN.",
       "closed": false
     },
     {
@@ -4103,5 +4103,6 @@
     "receipt": "production-damage-driver-qualification.json",
     "scope": "Existing positive-HP damage witness only; broader source and production-call parents remain OPEN.",
     "advice": "Fresh Astra95 advice-only at approximately16:46UTC; next fresh advice due17:16UTC."
-  }
+  },
+  "preconditionCandidate": "damage-precondition-rejected-candidate.json"
 }

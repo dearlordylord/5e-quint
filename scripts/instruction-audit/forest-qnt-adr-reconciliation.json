@@ -15,7 +15,7 @@
           "classification": "irreducible-judgment",
           "concept": "Reusable QNT rule cores and bounded slice strategy",
           "dispositionRef": "decision",
-          "proseDisposition": "condensed-open"
+          "proseDisposition": "deleted-judgment-guidance-under-frozen-C"
         },
         {
           "sourceLines": [3, 3],
@@ -79,7 +79,7 @@
           "classification": "irreducible-judgment",
           "concept": "Calibration distinguishes source, adapter and target defects",
           "dispositionRef": "decision",
-          "proseDisposition": "condensed-open"
+          "proseDisposition": "deleted-judgment-guidance-under-frozen-C"
         },
         {
           "sourceLines": [31, 37],
@@ -87,7 +87,7 @@
           "classification": "irreducible-judgment",
           "concept": "Semantic tiers versus proof/vocabulary roles and bounded integration coverage",
           "dispositionRef": "decision",
-          "proseDisposition": "condensed-open"
+          "proseDisposition": "deleted-judgment-guidance-under-frozen-C"
         },
         {
           "sourceLines": [41, 43],
@@ -95,7 +95,7 @@
           "classification": "irreducible-judgment",
           "concept": "Reject whole-battle state-space model",
           "dispositionRef": "decision",
-          "proseDisposition": "condensed-open"
+          "proseDisposition": "deleted-judgment-guidance-under-frozen-C"
         },
         {
           "sourceLines": [44, 44],
@@ -111,7 +111,7 @@
           "classification": "irreducible-judgment",
           "concept": "Coverage interpretation is tiered and bounded",
           "dispositionRef": "decision",
-          "proseDisposition": "condensed-open"
+          "proseDisposition": "deleted-judgment-guidance-under-frozen-C"
         },
         {
           "sourceLines": [49, 51],
@@ -183,7 +183,7 @@
           "classification": "irreducible-judgment",
           "concept": "Literal witnesses versus computed-oracle boundary",
           "dispositionRef": "witness",
-          "proseDisposition": "condensed-open"
+          "proseDisposition": "deleted-judgment-guidance-under-frozen-C"
         },
         {
           "sourceLines": [69, 69],
@@ -207,15 +207,16 @@
           "classification": "irreducible-judgment",
           "concept": "Input sampling picks versus procedure-path actions",
           "dispositionRef": "witness",
-          "proseDisposition": "condensed-open"
+          "proseDisposition": "deleted-judgment-guidance-under-frozen-C"
         },
         {
           "sourceLines": [76, 76],
           "sourceSha256": "8669b6339f7bfb2f7d97dd90bd20fa622f761c6a30d4da9cc284e884a8a1557c",
-          "classification": "irreducible-judgment",
+          "classification": "mechanically-enforceable",
           "concept": "Conditional literals and avoiding duplicated rule algorithms",
           "dispositionRef": "witness",
-          "proseDisposition": "condensed-open"
+          "proseDisposition": "Retain duplicate-algorithm prohibition; remove conditional literal preference.",
+          "qualificationLimit": "Mixed original line includes an independent mechanical algorithm-duplication clause. Existing structural import/closure gates do not qualify semantic duplication."
         },
         {
           "sourceLines": [78, 78],
@@ -239,7 +240,7 @@
   "dispositions": {
     "decision": {
       "closed": false,
-      "qualification": "Architecture judgment condensed. No per-file or retained-body empirical benefit established; broad completeness claims removed."
+      "qualification": "Judgment-only strategy and interpretive guidance retired under frozen C selection. Original composition/calibration/target constraints remain independently OPEN; no architecture implementation or individual-document efficacy is inferred."
     },
     "calibration": {
       "closed": false,
@@ -276,7 +277,7 @@
     },
     "witness": {
       "closed": false,
-      "qualification": "Literal/computed and pick/action distinctions remain judgment-sensitive; no semantic duplicate-algorithm detector or empirical retention qualification claimed."
+      "qualification": "Literal/computed-oracle choice and pick/action policy retired under frozen C. Independent duplicate-rule-algorithm prohibition remains concise and OPEN; no semantic clone detector or all-driver production-call enforcement is inferred."
     }
   },
   "existingChecks": [
@@ -290,8 +291,12 @@
       "result": "exit0; closure/protocol/scenario gates pass;7grandfathered drivers remain"
     }
   ],
-  "afterBytes": 1816,
-  "afterSha256": "44c35b87f959f2e84d65da954ea69d44c4b3153018a60b38abdc7dd8b354795b",
+  "afterBytes": 1523,
+  "afterSha256": "6f94ac1b7c0843024e6fee7cda7615ece68e9bdb2b0d4614bf985f47c49fd395",
   "ablationLimit": "Frozen cohort scores unchanged. This condensed active ADR is not the exact C treatment and has no independently qualified benefit. Historical source absence from reads is not individual causal evidence.",
-  "citationRepair": "Research retrospective line-fragment citations pin the original825f git object rather than silently citing changed lines or rewriting the frozen historical measurement."
+  "citationRepair": "Research retrospective line-fragment citations pin the original825f git object rather than silently citing changed lines or rewriting the frozen historical measurement.",
+  "pruningFollowup": {
+    "scope": "Retire unearned witness-selection and slice-strategy judgment; retain mechanical parents. No proof, runtime or gate input changed.",
+    "qualification": "No new accepted game behavior or completed-source credit."
+  }
 }

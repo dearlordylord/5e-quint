@@ -2,9 +2,9 @@
 
 ## Decision
 
-Use reusable rule cores and focused QNT slices. Compose behavior in the production
-reducer and test cross-slice sequencing in a bounded fixture world. That fixture
-is not generator input or proof of exhaustive whole-battle coverage.
+Compose behavior in the production reducer and test cross-slice sequencing in a
+bounded fixture world. That fixture is not generator input or proof of exhaustive
+whole-battle coverage.
 
 Each language target owns its independent parity harness against the same QNT
 source. Keep harnesses independent so adding a target does not couple existing
@@ -22,10 +22,7 @@ Proof-only, vocabulary and witness-protocol leaves have distinct roles.
 
 ## Witness design
 
-Prefer literal outcomes for deterministic witnesses. Use a computed oracle when
-mutable state requires the rule reducer; do not duplicate its algorithm to avoid
-an import. Use picks for sampled input forwarded to production, and separate
-actions for discovery, fill, rejection, interrupt and resume paths.
+Do not duplicate rule reducer algorithms to avoid an import.
 
 Keep procedure facts local and protocol state in the
 [typed witness protocol](../../packages/battle-runtime/battle-runtime-witness-protocol.qnt).
