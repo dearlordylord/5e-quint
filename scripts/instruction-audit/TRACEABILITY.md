@@ -1254,3 +1254,13 @@ both archives. [Source dispositions](attribution-survey-reconciliation.json)
 keep19 overlapping groups separate from that single obligation. Comparative
 notices and legal interpretations receive no enforcement credit. Canonical
 legal data, the shipped notice and accepted authoring/release contracts remain.
+
+`docs/research/workflow-churn-audit.md` is retired with its
+[scoped reconciliation](workflow-churn-reconciliation.json). The canonical
+milestone plan and workspace harness own coverage execution, test-script
+ownership and proof opt-outs; the comparator implementation and its existing
+oracle tests own the finite Unicode examples. The old report's proposed full
+mutation-equality validation was not performed by this retirement. Historical
+collector behavior and retired receipt-lane proposals have separate dispositions.
+Original measurements and the unresolved historical profiler settlement failure
+remain structured history, without current speedup or verification credit.

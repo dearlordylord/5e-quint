@@ -1,0 +1,933 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "checkedAgainstCommit": "18f46c1c2",
+  "status": "source-pass-complete-historical-workflow-report-retired-existing-mechanical-children-scoped",
+  "files": [
+    {
+      "path": "docs/research/workflow-churn-audit.md",
+      "bytes": 29773,
+      "sha256": "191ff24076992a02a5eab647a574967c0867dac76b450d9d3f27e48c6f4f4915",
+      "lineCount": 475,
+      "currentBytesBeforeRemoval": 29855,
+      "currentSha256BeforeRemoval": "4671503c353d5aaabacaed53b23f86e9b6c69d06cd920d053bdedb341bb2ed52",
+      "priorDelta": "Only the retired root-instruction link was pinned to its baseline Git blob; all other body bytes match the original inventory.",
+      "claims": [
+        {
+          "sourceLines": [3, 4],
+          "sourceUtf8Span": [46, 138],
+          "sourceSha256": "30a64b0302c2961f0cb1576e9e55bb65606c6327e3b3ce53c55e64820a431721",
+          "classification": "mechanically-enforceable",
+          "concept": "Investigation: 2026-09-06. Repository snapshot: `dd1350f81b72111d4a58fd8b8d28dbf4346db4ea`.",
+          "dispositionRef": "historical-evidence",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [6, 11],
+          "sourceUtf8Span": [139, 585],
+          "sourceSha256": "c9c5f0f471edcab1e20611c804fbe7b328e23bfa827bc8fa8b9160b0c7c39106",
+          "classification": "irreducible-judgment",
+          "concept": "This is a research report, not new agent instructions or an implementation. The receipt-only lane and fixed stage count described in this historical report were retired; the current workflow always runs the can",
+          "dispositionRef": "proposed-or-judgment",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [15, 15],
+          "sourceUtf8Span": [608, 676],
+          "sourceSha256": "13e9ad7719adef209add02cd4f7393c2d6369f4203983923414afe75feb2edd5",
+          "classification": "mechanically-enforceable",
+          "concept": "Two successful hosted Quality jobs provide completed stage timings:",
+          "dispositionRef": "historical-evidence",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [19, 19],
+          "sourceUtf8Span": [855, 944],
+          "sourceSha256": "40e6d36dd9b72c93b8247b04ee29909ac08b4d132453e17d9b4164f6a5891926",
+          "classification": "mechanically-enforceable",
+          "concept": "| Ordinary tests | 1,265.728 s / 21.10 min | 1,254.451 s / 20.91 min |",
+          "dispositionRef": "historical-evidence",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [20, 20],
+          "sourceUtf8Span": [944, 1033],
+          "sourceSha256": "f3f39abc210d0eccdd533d5afed1ac80c98bd0f61657f11a1be8232357fd2986",
+          "classification": "mechanically-enforceable",
+          "concept": "| Coverage tests | 1,911.368 s / 31.86 min | 1,874.808 s / 31.25 min |",
+          "dispositionRef": "historical-evidence",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [21, 21],
+          "sourceUtf8Span": [1033, 1122],
+          "sourceSha256": "c83218e637187d39f05072575e84e58741ae9a7a1224a6fb66761bf09fd9053e",
+          "classification": "mechanically-enforceable",
+          "concept": "| Deployment lifecycle | 635.342 s / 10.59 min | 615.631 s / 10.26 min |",
+          "dispositionRef": "historical-evidence",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [22, 22],
+          "sourceUtf8Span": [1122, 1211],
+          "sourceSha256": "589f2fefa67c0895ba485ce15861534d244eb0c6fb9455f3724efc963fc2fa4d",
+          "classification": "mechanically-enforceable",
+          "concept": "| Typecheck | 107.383 s | 97.954 s |",
+          "dispositionRef": "historical-evidence",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [23, 23],
+          "sourceUtf8Span": [1211, 1300],
+          "sourceSha256": "ded081c31baf913f24d2a431af16bf514520f23b9721c539b18daaa1fb6d34c7",
+          "classification": "mechanically-enforceable",
+          "concept": "| Lint | 87.883 s | 85.095 s |",
+          "dispositionRef": "historical-evidence",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [24, 24],
+          "sourceUtf8Span": [1300, 1389],
+          "sourceSha256": "ade892b4accca8ddc5de43ec579f93338561241788be7ca281f1ed68d4afb9b2",
+          "classification": "mechanically-enforceable",
+          "concept": "| All 49 stages | **4,528.035 s / 75.47 min** | **4,431.921 s / 73.87 min** |",
+          "dispositionRef": "historical-evidence",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [26, 30],
+          "sourceUtf8Span": [1390, 1861],
+          "sourceSha256": "d1047005ac351b75db213791cbbaf3d692c675dd098523ad67ad4098b3d3d134",
+          "classification": "mechanically-enforceable",
+          "concept": "Sources: [current-snapshot job](https://github.com/dearlordylord/5e-quint/actions/runs/33707350146/job/100499236130) at `dd1350f81`, and [receipt-revision job](https://github.com/dearlordylord/5e-quint/actions/",
+          "dispositionRef": "historical-evidence",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [32, 37],
+          "sourceUtf8Span": [1862, 2286],
+          "sourceSha256": "f86c36a0bc8a3fb67d4002df8a055875a2e01f67b13660379e6b196a1ea1c5e0",
+          "classification": "mechanically-enforceable",
+          "concept": "The three largest stages consume **84.20%** of the current stage total. Stage totals exclude runner provisioning and queue time. The current job's start-to-completion duration is 76 min 11 s; the receipt job's ",
+          "dispositionRef": "historical-evidence",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [43, 51],
+          "sourceUtf8Span": [2381, 3042],
+          "sourceSha256": "69c52a7023ea2e6f1dcf10639ba4000b4af9ab4b90e88ad0d2f91b39b81c201b",
+          "classification": "mechanically-enforceable",
+          "concept": "**Evidence:** the [milestone plan](../../scripts/quality-milestone-plan.cjs#L114) runs ordinary workspace tests and then coverage. The [coverage owner](../../scripts/workspace-quality-harness.mjs#L593) starts V",
+          "dispositionRef": "historical-evidence",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [53, 58],
+          "sourceUtf8Span": [3043, 3510],
+          "sourceSha256": "dbc5c20c8b72509e0ec3b2f4dc5be5f6b969dffb8ca04f9de98f598936af1989",
+          "classification": "mechanically-enforceable",
+          "concept": "**Change:** make coverage the milestone's production-test execution. Keep the ordinary `pnpm test` command for focused development. Derive the milestone's test ownership from existing package policy and manifes",
+          "dispositionRef": "mechanical-reconciliation",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [60, 66],
+          "sourceUtf8Span": [3511, 4069],
+          "sourceSha256": "9243a4a1d6c6a1ffca8ef3f5b657c2fddcf35f9ba648d2d2de5a85cf2b0b4b8b",
+          "classification": "irreducible-judgment",
+          "concept": "**Size of opportunity:** the repeated ordinary stage costs **20.91\u201321.10 minutes** in these runs. Removing it would subtract about **28%** of measured stage time; simple subtraction puts the current total near ",
+          "dispositionRef": "proposed-or-judgment",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [68, 73],
+          "sourceUtf8Span": [4070, 4520],
+          "sourceSha256": "c36a0bd5842463ca5aa3d53ff54ed14e79ed38b19f8c94f740032fe3cbe18681",
+          "classification": "mechanically-enforceable",
+          "concept": "**Validation:** compare inventories, run the affected coverage lanes, exercise the inventory guard with an uncovered package/test, then run one stable complete milestone. The coverage owner presently stops afte",
+          "dispositionRef": "mechanical-reconciliation",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [77, 81],
+          "sourceUtf8Span": [4590, 4963],
+          "sourceSha256": "fd57ef343e52dba6e49db4f50f87f5d01f64e193d18e5a49a878ed21943aaef1",
+          "classification": "mechanically-enforceable",
+          "concept": "**Evidence:** [Quality](../../.github/workflows/quality.yml#L3) runs on every master push and PR update, with cancellation of earlier work on the same branch/PR. Between certified implementation `b1afacf0a` and",
+          "dispositionRef": "historical-evidence",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [83, 87],
+          "sourceUtf8Span": [4964, 5090],
+          "sourceSha256": "dc3a1459f6a097c25dbaccce19a0c6612ce09f823787abd81c90b69071e1e9cf",
+          "classification": "mechanically-enforceable",
+          "concept": "```sh git log --oneline b1afacf0a..539a2e185 git diff --stat b1afacf0a 539a2e185 git diff --name-only b1afacf0a 539a2e185 ```",
+          "dispositionRef": "historical-evidence",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [89, 101],
+          "sourceUtf8Span": [5091, 6093],
+          "sourceSha256": "1e6fe3817d0f60c77b88de78becc7f8806fef02b0943a1c4dabbcdd387175291",
+          "classification": "mechanically-enforceable",
+          "concept": "The [implementation's hosted job](https://github.com/dearlordylord/5e-quint/actions/runs/33671882663) started at 19:13:02 UTC and ended cancelled at 20:09:36: **56 min 34 s** occupied job time. Its log retains ",
+          "dispositionRef": "historical-evidence",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [103, 110],
+          "sourceUtf8Span": [6094, 6721],
+          "sourceSha256": "77164e48e96ecf8e7fbe9555a490278b644d31db69857f7678e03fce2e0bc401",
+          "classification": "irreducible-judgment",
+          "concept": "**Change:** initially batch receipt corrections before pushing; this needs no new CI classification machinery. Then add a narrowly defined receipt-only classification within the existing Quality workflow: run r",
+          "dispositionRef": "proposed-or-judgment",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [112, 115],
+          "sourceUtf8Span": [6722, 7040],
+          "sourceSha256": "3baee1fe425cdbb211936a3c9ebd74462ced9385c39155a1e6b8a097f71471f6",
+          "classification": "irreducible-judgment",
+          "concept": "**Size of opportunity:** avoid replaying a roughly **74\u201375-minute gate** for a qualified receipt-only update and avoid cancellations of useful qualification. This is larger per event than launcher optimisation.",
+          "dispositionRef": "proposed-or-judgment",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [117, 120],
+          "sourceUtf8Span": [7041, 7355],
+          "sourceSha256": "bfb7e234467639ccb74465488f3a0b41e521b8709971bdeb15ba634d9eaad047",
+          "classification": "irreducible-judgment",
+          "concept": "**Validation:** test exact receipt-only changes, mixed changes, certificate changes, renames/deletions, and unknown paths; verify required-check behavior and preserve the implementation SHA in the receipt. This",
+          "dispositionRef": "proposed-or-judgment",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [124, 133],
+          "sourceUtf8Span": [7436, 8247],
+          "sourceSha256": "f2894fc01947db3a123f656159cc284793bc18de30f4886209c9fa871a066884",
+          "classification": "mechanically-enforceable",
+          "concept": "**Evidence:** current CI's [`publication-delta-verifier.test.ts`](../../packages/surface/src/surface/publication-delta-verifier.test.ts) executes 48 tests in **474.961 seconds ordinarily** and **733.568 seconds",
+          "dispositionRef": "historical-evidence",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [135, 143],
+          "sourceUtf8Span": [8248, 8941],
+          "sourceSha256": "dffef0804f58ad397f60dc4e755fb612407a9ac7d3918cb35a9de23262f19f53",
+          "classification": "mechanically-enforceable",
+          "concept": "**Change:** the supplementary profile below points first to graph comparison and its allocating string comparator. Optimise that local operation before adding schema caches. For subsequent preparation reuse, re",
+          "dispositionRef": "mechanical-reconciliation",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [145, 149],
+          "sourceUtf8Span": [8942, 9291],
+          "sourceSha256": "ae94718844a6742373fe53979f79fbdbaa760cd9fe2d07de8139ff3b0b569e92",
+          "classification": "irreducible-judgment",
+          "concept": "**Size of opportunity:** **12.23 minutes remains in coverage after win 1**. That is the suite's cost ceiling, not a promise that all of it is avoidable. Compilation is a source-confirmed repeated operation; the",
+          "dispositionRef": "proposed-or-judgment",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [151, 154],
+          "sourceUtf8Span": [9292, 9560],
+          "sourceSha256": "74821db260da55232eefe9d1d501966052e542a84214db0983b38e01dcbcf030",
+          "classification": "mechanically-enforceable",
+          "concept": "**Validation:** alternating baseline/candidate runs with identical suite inventory, changed bytes at a reused path, baseline/candidate mutations, unreadable history, invalid certificates, and unchanged rejectio",
+          "dispositionRef": "unperformed-validation-proposal",
+          "qualificationLimit": "Alternating before/after runs, full mutation/rejection equality and fresh-process verifier qualification were proposed here, not performed by this retirement or proved by the finite comparator test."
+        },
+        {
+          "sourceLines": [158, 164],
+          "sourceUtf8Span": [9623, 10185],
+          "sourceSha256": "cc78c111c65bdd303b0d50cafa57e8ef7b6e6627e897ae71bda760bad8e3a7d3",
+          "classification": "mechanically-enforceable",
+          "concept": "**Evidence:** the [standing instructions](../../CLAUDE.md#L148) require repeated RAW/domain/architecture/code review until no reasonable findings remain. The [immutable #386 receipt](https://github.com/dearlord",
+          "dispositionRef": "historical-evidence",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [166, 172],
+          "sourceUtf8Span": [10186, 10717],
+          "sourceSha256": "4eeadce2cad50e750a0727f7c756da47e3c9d71f5ed37fafc2187d30f78e5339",
+          "classification": "mechanically-enforceable",
+          "concept": "The [Cleanroom landing loop](../../plans/CLEANROOM_SOURCE_READINESS_LEDGER.md#L201) also places integration, composite review, gates, ticket evidence, and a ledger-only follow-up on each landing unit's critical",
+          "dispositionRef": "historical-evidence",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [174, 182],
+          "sourceUtf8Span": [10718, 11410],
+          "sourceSha256": "89986f5cbf1f863db6861875712be1ea8a1c2188629f19c7a402514a3d03fcff",
+          "classification": "irreducible-judgment",
+          "concept": "**Change:** retain one complete review of a stable landing candidate and review repairs against affected behavior and invariants. Reopen a settled axis on a demonstrated defect or changed input, rather than bec",
+          "dispositionRef": "proposed-or-judgment",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [184, 188],
+          "sourceUtf8Span": [11411, 11760],
+          "sourceSha256": "6b586ecb54649b552c91358448a394a3a057f8449fb3f06abffa4a5cd0a1ff19",
+          "classification": "mechanically-enforceable",
+          "concept": "**Size of opportunity:** repeated full review demonstrably occurred; no reliable review-time saving is available. The earlier Dalph sidecar's session counts are historical context, not a fresh transcript census",
+          "dispositionRef": "historical-evidence",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [190, 193],
+          "sourceUtf8Span": [11761, 12083],
+          "sourceSha256": "1a655be095f73b62be9262e3873d60e3f7cda1ab6e23a874b130f4b0834f2ef0",
+          "classification": "irreducible-judgment",
+          "concept": "**Validation:** on the next bounded milestone, record review reopenings and their invalidating facts in its existing ticket. A documentation correction should receive evidence review; a runtime repair must stil",
+          "dispositionRef": "proposed-or-judgment",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [197, 202],
+          "sourceUtf8Span": [12141, 12538],
+          "sourceSha256": "6d5df5191b9b7f70c862c9331231f349abf63dda5bbe17ded5bbb4349081b829",
+          "classification": "mechanically-enforceable",
+          "concept": "- **Deployment-lifecycle phase timing:** it costs 10.59 minutes, but [child output is captured](../../scripts/deployment-lifecycle-smoke.ts#L85) and the current log does not explain that total. Instrument its e",
+          "dispositionRef": "historical-evidence",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [203, 208],
+          "sourceUtf8Span": [12538, 13004],
+          "sourceSha256": "10f251975cd684ef9e5842366bed72e9d86f767a79e5e9507df4e783ea023b32",
+          "classification": "mechanically-enforceable",
+          "concept": "- **Compiler/cache work:** CI caches pnpm dependencies but does not configure persistent Turbo task-cache restoration. Both sampled runs have zero cached test/typecheck/build tasks. Dependency installation cach",
+          "dispositionRef": "historical-evidence",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [209, 211],
+          "sourceUtf8Span": [13004, 13249],
+          "sourceSha256": "eb4feee18e4377974ff1fc6d0943a6b476de0fd3ff10208e2f56a320219dfeac",
+          "classification": "mechanically-enforceable",
+          "concept": "- **Quint launcher overhead:** the proof harness still launches `pnpm exec quint`; direct pinned-CLI launch is worth a bounded paired experiment, but its time fraction is unmeasured here. Do not import Dalph's ",
+          "dispositionRef": "historical-evidence",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [212, 215],
+          "sourceUtf8Span": [13249, 13560],
+          "sourceSha256": "001ae9402343c5ac6f9031b4282094a0a17c5aec0a5ab176b5b074cd93d544a2",
+          "classification": "mechanically-enforceable",
+          "concept": "- **Failure collection already shipped:** the milestone collector runs independent stages after ordinary failures and blocks dependent ones; it stops scheduling after exit 137/SIGKILL. Recommending a new top-le",
+          "dispositionRef": "historical-evidence",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [216, 221],
+          "sourceUtf8Span": [13560, 14032],
+          "sourceSha256": "523e771710d11c57660fe2c1db72134a27b8ed572085e33e843f6434d5b1b677",
+          "classification": "mechanically-enforceable",
+          "concept": "- **Heavy lanes already separated:** [QNT proofs](../../.github/workflows/qnt-proofs.yml#L36) use four battle shards plus shared-algebra and character-creation lanes. [Raw Swarm](../../scripts/raw-swarm/README.",
+          "dispositionRef": "historical-evidence",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [225, 225],
+          "sourceUtf8Span": [14065, 14147],
+          "sourceSha256": "8066012b21b92a1fc19b973884d1f55d8434087aec99b16432357ea8b1813e2b",
+          "classification": "irreducible-judgment",
+          "concept": "1. Consolidate milestone tests into coverage with inventory equivalence enforced.",
+          "dispositionRef": "proposed-or-judgment",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [226, 227],
+          "sourceUtf8Span": [14147, 14301],
+          "sourceSha256": "c85ba0c691dae15be3e83b043de8507258ffe8bfc4f03af495abc997def13c0d",
+          "classification": "irreducible-judgment",
+          "concept": "2. Batch receipt pushes immediately; implement narrow receipt classification as a separate policy change with explicit input and required-check tests.",
+          "dispositionRef": "proposed-or-judgment",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [228, 229],
+          "sourceUtf8Span": [14301, 14451],
+          "sourceSha256": "0974c63455397c4c1071193eb9390577e7fe697579fc50b9a18f2da98e5f1ba5",
+          "classification": "irreducible-judgment",
+          "concept": "3. Optimise the publication verifier's allocating comparator, then assess remaining graph/preparation costs using the supplementary profile below.",
+          "dispositionRef": "proposed-or-judgment",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [230, 230],
+          "sourceUtf8Span": [14451, 14525],
+          "sourceSha256": "88c460daf120ae3280f52b0290625bca5d398c246bdfe1eb3f7ee310f1732d92",
+          "classification": "irreducible-judgment",
+          "concept": "4. Narrow repeat-review invalidation in the existing owning instructions.",
+          "dispositionRef": "proposed-or-judgment",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [232, 237],
+          "sourceUtf8Span": [14526, 14972],
+          "sourceSha256": "841ecbc18a84d3b5a568a6d859303c7a896225c3e9b5788d119508b16fa31bb3",
+          "classification": "irreducible-judgment",
+          "concept": "For each implementation, review the affected harness, domain/authority boundary, and acceptance evidence; fix reasonable findings and review the affected delta until converged. Run the final expensive gate only",
+          "dispositionRef": "proposed-or-judgment",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [241, 245],
+          "sourceUtf8Span": [15001, 15346],
+          "sourceSha256": "a654e9575933450c40d7a5a1c69386b90c06cce731d915d48f93865c4b62cfd8",
+          "classification": "mechanically-enforceable",
+          "concept": "Only research documentation was written. No runtime/harness policy, tests, coverage thresholds, or instructions were modified; no full local gate or live model campaign was launched. A supplementary single-call",
+          "dispositionRef": "historical-evidence",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [247, 257],
+          "sourceUtf8Span": [15347, 16083],
+          "sourceSha256": "d9e9002d5892f696baeb5f802ef31adc2c79f2a1e76852c3f1309d56483e6c93",
+          "classification": "mechanically-enforceable",
+          "concept": "Primary evidence is local source/Git plus read-only GitHub job metadata and log archives. `gh run view --log` returned empty output despite exit zero; the audit instead downloaded archives through `gh api .../a",
+          "dispositionRef": "historical-evidence",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [259, 262],
+          "sourceUtf8Span": [16084, 16364],
+          "sourceSha256": "d62d86ce7314e6dff7fddefab936a8d9bc429ac53aaf0c4938f54c3061b48b16",
+          "classification": "mechanically-enforceable",
+          "concept": "To reproduce stage accounting, extract matches of `\\bPASS ([\\d.]+)s ([a-z0-9-]+)` and retain one duration per stage ID. Confirm 49 successful stages before summing. Use job start/completion timestamps separatel",
+          "dispositionRef": "historical-evidence",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [264, 269],
+          "sourceUtf8Span": [16365, 16792],
+          "sourceSha256": "7a702426ef464c06601c8e80f5dcc836004401137c9031b28cee5ea3aab7ae48",
+          "classification": "mechanically-enforceable",
+          "concept": "The supplied reference was `/workspace/typescript/dalph-worktrees/workflow-churn-audit/research/workflow-churn-audit.md`, including its sibling `workflow-churn-dnd-comparison.md`. This report independently chec",
+          "dispositionRef": "historical-evidence",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [271, 274],
+          "sourceUtf8Span": [16793, 17071],
+          "sourceSha256": "90ea62f29dd81a7fc30665fd6678fa8950203a7859b43d03f55541df2ee88ec1",
+          "classification": "mechanically-enforceable",
+          "concept": "Validation: independent evidence review completed; its arithmetic correction and Turbo failure-continuation correction were incorporated. Report formatting and all 19 local link targets were checked. No runtime",
+          "dispositionRef": "historical-evidence",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [278, 280],
+          "sourceUtf8Span": [17117, 17301],
+          "sourceSha256": "9e7ac6652ea16511553ef53a4fcf2c936da7e50da44da4352368b99bf8c5977b",
+          "classification": "mechanically-enforceable",
+          "concept": "The user requested further analysis before implementation. This follow-up keeps the same source revision and narrows the outstanding design work. No optimisation has been implemented.",
+          "dispositionRef": "historical-evidence",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [284, 288],
+          "sourceUtf8Span": [17370, 17722],
+          "sourceSha256": "71ac55f6cb4ad69c2745872cb4530b3f87277814340cf0911576687c6d7b2681",
+          "classification": "mechanically-enforceable",
+          "concept": "The successful current CI log contains **550 package-qualified test-file rows** in each lane. Every sorted file identity and declared per-file test count matches exactly. This is stronger evidence than matching",
+          "dispositionRef": "historical-evidence",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [290, 294],
+          "sourceUtf8Span": [17723, 18086],
+          "sourceSha256": "cfff67c5971a664d5a54bd13936fa30bf9a76d52262470b5cacfe88409d0c996",
+          "classification": "mechanically-enforceable",
+          "concept": "Source inspection found the same package configurations, plugins, worker counts, isolation settings and environments in both lanes; no pretest/posttest hooks; and no tracked source branches on the searched cove",
+          "dispositionRef": "historical-evidence",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [296, 306],
+          "sourceUtf8Span": [18087, 18868],
+          "sourceSha256": "d6ec1c21c67646aec60438800db7982ef5475b01a6ff560ef2bea1f3febcd290",
+          "classification": "mechanically-enforceable",
+          "concept": "- **Timeouts:** the coverage owner supplies the shared 300,000 ms timeout to ten libraries. Ordinary execution gets that value from the App and MCP configurations only; nine other packages retain runner default",
+          "dispositionRef": "mechanical-reconciliation",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [307, 312],
+          "sourceUtf8Span": [18868, 19328],
+          "sourceSha256": "057cc6c469fc7c9231cf6102f205487a5ec5bbbd5783217d062ce3cdee64332c",
+          "classification": "mechanically-enforceable",
+          "concept": "- **Environment:** ordinary tests go through Turbo, whereas direct coverage inherits its parent environment. Proof tests read `RUN_QNT_PROOFS` and `RUN_QNT_INDUCTIVE_PROOFS`; do not let an inherited opt-in turn",
+          "dispositionRef": "mechanical-reconciliation",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [313, 318],
+          "sourceUtf8Span": [19328, 19807],
+          "sourceSha256": "abf322cd267be6eb36e5c54de2aa53aaeebd873b5ad959f92bc715a4cc87d199",
+          "classification": "mechanically-enforceable",
+          "concept": "- **Ownership:** extend the [existing inventory](../../scripts/workspace-quality-harness.mjs#L211) to catch custom test commands, filters/config selectors, hooks, and future prototype tests. Invoking the canoni",
+          "dispositionRef": "mechanical-reconciliation",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [320, 321],
+          "sourceUtf8Span": [19808, 19962],
+          "sourceSha256": "1731aefe22980ac080234d2e56602f12a43ee86ad66c465d977e5edd0d0f06f3",
+          "classification": "irreducible-judgment",
+          "concept": "The ~21-minute opportunity remains supported. The patch can be small, but it needs these explicit contracts rather than deleting one array entry blindly.",
+          "dispositionRef": "proposed-or-judgment",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [325, 331],
+          "sourceUtf8Span": [20036, 20549],
+          "sourceSha256": "67493d70438d594b2729777217de6a9d69a1c12cf8a1790748e9ee06df5a1e88",
+          "classification": "mechanically-enforceable",
+          "concept": "A temporary driver imported the unchanged verifier, started the Node inspector profiler after module import, and invoked production verification once. The call returned `verified`, zero issues, after **35.323 s",
+          "dispositionRef": "historical-evidence",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [335, 335],
+          "sourceUtf8Span": [20726, 20814],
+          "sourceSha256": "852da1e80e54daaf2a44c2af7b2d709dea79863cc6020a772abb91c960ae8743",
+          "classification": "mechanically-enforceable",
+          "concept": "| Schema graph comparison | 17.833 s | 50.24% |",
+          "dispositionRef": "historical-evidence",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [336, 336],
+          "sourceUtf8Span": [20814, 20902],
+          "sourceSha256": "a1fd84611f933208afaa6757e8967d399d40316706a73b322156f644d0a3214c",
+          "classification": "mechanically-enforceable",
+          "concept": "| Schema compilation | 5.315 s | 14.97% |",
+          "dispositionRef": "historical-evidence",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [337, 337],
+          "sourceUtf8Span": [20902, 20990],
+          "sourceSha256": "3d8b63b3f09fc6cc0d9178a8d9f048b6734773eb7a66847675f90fb688e11fe7",
+          "classification": "mechanically-enforceable",
+          "concept": "| Aggregate cross-validation | 4.783 s | 13.47% |",
+          "dispositionRef": "historical-evidence",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [338, 338],
+          "sourceUtf8Span": [20990, 21078],
+          "sourceSha256": "c71035911b848aa15573bb8db2d838139b07d3ae842113fa07ab67d88a6105f7",
+          "classification": "mechanically-enforceable",
+          "concept": "| Aggregate snapshot comparison | 0.791 s | 2.23% |",
+          "dispositionRef": "historical-evidence",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [339, 339],
+          "sourceUtf8Span": [21078, 21166],
+          "sourceSha256": "8428070741e8c03e5d0d1abd86d502ffdf659a0f077dd810a316908939c448fa",
+          "classification": "mechanically-enforceable",
+          "concept": "| Baseline artifact reads | 0.245 s | 0.69% |",
+          "dispositionRef": "historical-evidence",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [340, 340],
+          "sourceUtf8Span": [21166, 21254],
+          "sourceSha256": "337323fff3dbd2d6e279d96e23e50e0d2e619ee20d3c8818a0440a4bdc60b467",
+          "classification": "mechanically-enforceable",
+          "concept": "| Other frames, GC, native work, and remaining phases | 6.531 s | 18.40% |",
+          "dispositionRef": "historical-evidence",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [342, 349],
+          "sourceUtf8Span": [21255, 21814],
+          "sourceSha256": "56cf4c7580e1f46b8d598082636441140be0046515e4b2c24bdd36c8c82ed19d",
+          "classification": "mechanically-enforceable",
+          "concept": "Within those categories, `compareCodePointStrings` accounts inclusively for 10.327 sample-weighted seconds (**29.09%** of the window); this overlaps the table and must not be added to it. The [comparator](../..",
+          "dispositionRef": "historical-evidence",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [351, 360],
+          "sourceUtf8Span": [21815, 22609],
+          "sourceSha256": "a80178c759138b9d2107bca5816cf3306b8d47b4e5936b8389618375e813b0c2",
+          "classification": "mechanically-enforceable",
+          "concept": "**Implementation direction:** first replace eager array allocation with a local comparison that walks code points only until they differ, optionally taking an equal-string fast path. Preserve Unicode code-point",
+          "dispositionRef": "mechanical-reconciliation",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [362, 368],
+          "sourceUtf8Span": [22610, 23131],
+          "sourceSha256": "2d531ea6bf11ca602f35b2cfa6ed3a437005c1e119f8389dc70e10b63f64829e",
+          "classification": "mechanically-enforceable",
+          "concept": "Profile evidence: `/tmp/dnd-publication-verifier.cpuprofile`, SHA-256 `0425f4d0e0b11280df25d8781e3f2408305e5dfbbfc3236802abd296bcfd9299`. Aggregate by following each sampled node's parent chain and weighting by",
+          "dispositionRef": "historical-evidence",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [370, 372],
+          "sourceUtf8Span": [23132, 23369],
+          "sourceSha256": "202895aebced4f5cfc9a3f2fdd86d7ea97899daa475c2ef593aab89290549606",
+          "classification": "mechanically-enforceable",
+          "concept": "**Unsuccessful process-lifecycle outcome:** despite the returned result, the public lock-wrapped command exited **137**, after the supervisor reported that it could not prove the owned process tree had settled.",
+          "dispositionRef": "historical-evidence",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [374, 379],
+          "sourceUtf8Span": [23370, 23596],
+          "sourceSha256": "fd3e41ea31513c88e5f23f32aafc9dcf45b734f499aa981c88d57103c3bc3f9c",
+          "classification": "mechanically-enforceable",
+          "concept": "```sh . scripts/resource-lock-owner.sh && \\ with_resource_lock_owner scripts/with-broad-workspace-lock.sh \\ node --import /workspace/typescript/dnd/node_modules/tsx/dist/loader.mjs \\ /tmp/dnd-publication-profil",
+          "dispositionRef": "historical-evidence",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [381, 392],
+          "sourceUtf8Span": [23597, 24542],
+          "sourceSha256": "2a659fd9867e3475b4b9d02fa1fda6af3f748261012bf2b6f6e9fcf15eba5bf8",
+          "classification": "mechanically-enforceable",
+          "concept": "Verification stopped; no repeat run was launched. Recorded process IDs were Node `1179670` and its supervisor parent `1179662`. Both were absent during the emergency inspection; the process scan found no surviv",
+          "dispositionRef": "historical-evidence",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [396, 396],
+          "sourceUtf8Span": [24604, 24666],
+          "sourceSha256": "80c28eaa9d730054a76cc6e268353febe63ab70cb97f6793c430edae98256931",
+          "classification": "irreducible-judgment",
+          "concept": "The proposed light path needs more than a filename allowlist:",
+          "dispositionRef": "proposed-or-judgment",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [398, 406],
+          "sourceUtf8Span": [24667, 25295],
+          "sourceSha256": "6827776dfdfd981dbf81ead3e090886c76f9353558a827c4c4e51b12cb01af6d",
+          "classification": "mechanically-enforceable",
+          "concept": "1. **Keep actual Markdown consumers.** Both [kernel coverage](../../scripts/rules-kernel-coverage-claim-scan.cjs) and [unit-profile coverage](../../scripts/unit-profile-coverage-claim-scan.cjs) scan Markdown re",
+          "dispositionRef": "unperformed-validation-proposal",
+          "qualificationLimit": "These receipt-lane requirements belong to a retired hypothetical lane; no current child implements or qualifies that lane."
+        },
+        {
+          "sourceLines": [407, 410],
+          "sourceUtf8Span": [25295, 25617],
+          "sourceSha256": "b10b4a6a27cdeb2aedf88365ea940fcf2a45fce594322b1f8f6ae879c272521d",
+          "classification": "irreducible-judgment",
+          "concept": "2. **Change cancellation ownership.** Current workflow-level concurrency cancels previous work before in-job classification runs. Place classification outside the heavy job's cancellation scope and manage heavy",
+          "dispositionRef": "proposed-or-judgment",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [411, 416],
+          "sourceUtf8Span": [25617, 26087],
+          "sourceSha256": "275daa763b06341226e0a590535e0e91a01ab43c65cc13771fe4ecc019b13a80",
+          "classification": "mechanically-enforceable",
+          "concept": "3. **Require qualified source evidence.** A receipt-only last commit can follow a failed or cancelled source run. Classify the complete delta from a known successful full-quality ancestor, including workflow/to",
+          "dispositionRef": "mechanical-reconciliation",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [417, 421],
+          "sourceUtf8Span": [26087, 26450],
+          "sourceSha256": "7153769cac49c458dc99bd6f672335c1ae1c8f2fefb8c54d838c943ba9393a7b",
+          "classification": "mechanically-enforceable",
+          "concept": "4. **Do not exempt the whole readiness ledger.** It contains review/gate policy as well as receipts. Start with explicitly bounded evidence updates; route changes to operational rules, certificates, generated d",
+          "dispositionRef": "mechanical-reconciliation",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [423, 429],
+          "sourceUtf8Span": [26451, 26997],
+          "sourceSha256": "fb2eef8cec1a79bfdf913b780e8bc3ae6f39619f7b16729bf28648621fa1da5e",
+          "classification": "mechanically-enforceable",
+          "concept": "Read-only hosted settings inspection found no classic required-status-check protection (`Branch not protected`, HTTP 404). The visible active repository [ruleset](https://github.com/dearlordylord/5e-quint/rules",
+          "dispositionRef": "historical-evidence",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [431, 435],
+          "sourceUtf8Span": [26998, 27390],
+          "sourceSha256": "c2d5123bf712898b186ee0290ee6bd668faa8dd445673fed6bb21aac572fbc4c",
+          "classification": "irreducible-judgment",
+          "concept": "Remaining policy choices are whether local-only qualification can authorize a hosted light lane, how pending qualification is handled, and the admitted ledger sections. Conservative first implementation: requir",
+          "dispositionRef": "proposed-or-judgment",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [439, 443],
+          "sourceUtf8Span": [27467, 27850],
+          "sourceSha256": "f4546e544c429a0fdbf847f9d8725474d19275233e412289241cac8062dd256c",
+          "classification": "mechanically-enforceable",
+          "concept": "At the historical snapshot, source tracing expanded the 635-second stage into MCP deployment/HTTP lifecycle checks, separate SIGINT and SIGTERM probes, application build/copy/lifecycle checks, and a nested Vite",
+          "dispositionRef": "historical-evidence",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [445, 452],
+          "sourceUtf8Span": [27851, 28493],
+          "sourceSha256": "519a4c978556fe9a120aab0cc0698b45e2232fa488a1b4b1ebbddb2327707353",
+          "classification": "mechanically-enforceable",
+          "concept": "The [consumer-distribution suite](../../scripts/raw-swarm/sdk-player/consumer-distribution.test.ts) constructs five distributions: one direct call and four CLI calls. Each [builder invocation](../../scripts/raw",
+          "dispositionRef": "historical-evidence",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [454, 458],
+          "sourceUtf8Span": [28494, 28814],
+          "sourceSha256": "fa1e9791dee06527e10e909c952b3ad4ccba4c9e2fe53f93eb35b6299eeb736e",
+          "classification": "mechanically-enforceable",
+          "concept": "No unconditional multi-minute sleep explains the historical stage; observed timers are readiness polling and failure deadlines. Continue measuring deploy, HTTP readiness, signal probes, app copy, and cleanup se",
+          "dispositionRef": "historical-evidence",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [462, 464],
+          "sourceUtf8Span": [28850, 29024],
+          "sourceSha256": "915537021bd177606120e576fb63a9d5c59f89b26069d1dd4c04208a9d54b352",
+          "classification": "irreducible-judgment",
+          "concept": "- **Test consolidation:** ready for a bounded implementation after explicitly handling timeout and environment contracts; evidence supports ~21 minutes of repeated work.",
+          "dispositionRef": "proposed-or-judgment",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [465, 467],
+          "sourceUtf8Span": [29024, 29255],
+          "sourceSha256": "090dba42360b4edad7e38db6887f1f6957a3cc81bfcfdffe11e4bd08506459fc",
+          "classification": "irreducible-judgment",
+          "concept": "- **Verifier comparator:** ready for a narrow correctness-preserving experiment; profiling now supports choosing it before a schema cache. Resolve the failed profiling process lifecycle before repeating that pa",
+          "dispositionRef": "proposed-or-judgment",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [468, 469],
+          "sourceUtf8Span": [29255, 29415],
+          "sourceSha256": "e740f5c663b9693035de38646d513867252bfb07bc729f5251764f2610a72d40",
+          "classification": "irreducible-judgment",
+          "concept": "- **Receipt CI:** reader analysis is complete enough to design the patch, but source-qualification, cancellation and ledger-policy decisions remain material.",
+          "dispositionRef": "proposed-or-judgment",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [470, 471],
+          "sourceUtf8Span": [29415, 29563],
+          "sourceSha256": "5e314e70cd9e3795b47d430ab9ac9ee63f287443733818140a03bc3eea3e52e1",
+          "classification": "irreducible-judgment",
+          "concept": "- **Consumer fixture reuse:** source-confirmed repeated preparation, still missing phase measurements. Instrument before restructuring the suite.",
+          "dispositionRef": "proposed-or-judgment",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [473, 475],
+          "sourceUtf8Span": [29564, 29773],
+          "sourceSha256": "3234bd590a73784699aa50ed01e5f2a5e7d1372d6918470ccb2aae29e2665cd9",
+          "classification": "mechanically-enforceable",
+          "concept": "All supplementary research notes were reviewed against source and existing logs. The profile is deliberately qualified by its unsuccessful command exit; no new passing runtime or full-gate receipt is claimed.",
+          "dispositionRef": "historical-evidence",
+          "qualificationLimit": "Source groups may mix historical evidence with recommendations. Every group has a terminal prose disposition; this does not turn its broader claims into independently enforced laws."
+        },
+        {
+          "sourceLines": [53, 58],
+          "sourceSha256": "dbc5c20c8b72509e0ec3b2f4dc5be5f6b969dffb8ca04f9de98f598936af1989",
+          "classification": "mechanically-enforceable",
+          "concept": "Milestone uses production coverage as its test execution and retains standalone ordinary tests",
+          "owners": [
+            "scripts/quality-milestone-plan.cjs",
+            "scripts/workspace-quality-harness.mjs"
+          ],
+          "disposition": "Delete duplicate proposal/restatement; existing code and bounded test owners qualify only this child.",
+          "qualificationLimit": "No new implementation or performance claim. Package-command inventory is not universal test-identity equivalence; finite comparator cases are not a formal proof; timing instrumentation is not a deployment qualification."
+        },
+        {
+          "sourceLines": [296, 306],
+          "sourceSha256": "d6ec1c21c67646aec60438800db7982ef5475b01a6ff560ef2bea1f3febcd290",
+          "classification": "mechanically-enforceable",
+          "concept": "Coverage uses the shared timeout policy; removal of the stricter ordinary-timeout rejection is an explicit behavior difference",
+          "owners": [
+            "scripts/shared-host-test-policy.mjs",
+            "scripts/workspace-quality-harness.mjs"
+          ],
+          "disposition": "Delete duplicate proposal/restatement; existing code and bounded test owners qualify only this child.",
+          "qualificationLimit": "No new implementation or performance claim. Package-command inventory is not universal test-identity equivalence; finite comparator cases are not a formal proof; timing instrumentation is not a deployment qualification."
+        },
+        {
+          "sourceLines": [307, 312],
+          "sourceSha256": "057cc6c469fc7c9231cf6102f205487a5ec5bbbd5783217d062ce3cdee64332c",
+          "classification": "mechanically-enforceable",
+          "concept": "Coverage invocation forces both heavy proof opt-ins to0",
+          "owners": ["scripts/workspace-quality-harness.mjs"],
+          "disposition": "Delete duplicate proposal/restatement; existing code and bounded test owners qualify only this child.",
+          "qualificationLimit": "No new implementation or performance claim. Package-command inventory is not universal test-identity equivalence; finite comparator cases are not a formal proof; timing instrumentation is not a deployment qualification."
+        },
+        {
+          "sourceLines": [313, 318],
+          "sourceSha256": "abf322cd267be6eb36e5c54de2aa53aaeebd873b5ad959f92bc715a4cc87d199",
+          "classification": "mechanically-enforceable",
+          "concept": "Manifest test-command ownership rejects unsupported commands, hooks and unowned prototype test scripts",
+          "owners": ["scripts/workspace-quality-harness.mjs"],
+          "disposition": "Delete duplicate proposal/restatement; existing code and bounded test owners qualify only this child.",
+          "qualificationLimit": "No new implementation or performance claim. Package-command inventory is not universal test-identity equivalence; finite comparator cases are not a formal proof; timing instrumentation is not a deployment qualification."
+        },
+        {
+          "sourceLines": [351, 360],
+          "sourceSha256": "a80178c759138b9d2107bca5816cf3306b8d47b4e5936b8389618375e813b0c2",
+          "classification": "mechanically-enforceable",
+          "concept": "Unicode code-point comparator preserves exact prior comparator results for the existing generated/edge-case corpus",
+          "owners": [
+            "packages/surface/src/surface/publication-delta-verifier-core.ts",
+            "packages/surface/src/surface/publication-delta-verifier-comparator.test.ts"
+          ],
+          "disposition": "Delete duplicate proposal/restatement; existing code and bounded test owners qualify only this child.",
+          "qualificationLimit": "No new implementation or performance claim. Package-command inventory is not universal test-identity equivalence; finite comparator cases are not a formal proof; timing instrumentation is not a deployment qualification."
+        },
+        {
+          "sourceLines": [197, 202],
+          "sourceSha256": "6d5df5191b9b7f70c862c9331231f349abf63dda5bbe17ded5bbb4349081b829",
+          "classification": "mechanically-enforceable",
+          "concept": "Deployment lifecycle has named phase timing and its own prerequisite build contract",
+          "owners": [
+            "scripts/deployment-lifecycle-smoke.ts",
+            "scripts/quality-milestone-plan.cjs"
+          ],
+          "disposition": "Delete duplicate proposal/restatement; existing code and bounded test owners qualify only this child.",
+          "qualificationLimit": "No new implementation or performance claim. Package-command inventory is not universal test-identity equivalence; finite comparator cases are not a formal proof; timing instrumentation is not a deployment qualification."
+        },
+        {
+          "sourceLines": [398, 406],
+          "sourceUtf8Span": [24667, 25295],
+          "sourceSha256": "6827776dfdfd981dbf81ead3e090886c76f9353558a827c4c4e51b12cb01af6d",
+          "classification": "mechanically-enforceable",
+          "concept": "Historical observation that kernel/unit-profile/test-lane scanners consume Markdown",
+          "dispositionRef": "historical-evidence",
+          "qualificationLimit": "Reader existence was a dated source observation, not proof that any light lane retains the correct consumers."
+        }
+      ]
+    }
+  ],
+  "dispositions": {
+    "historical-evidence": {
+      "disposition": "Retire dated measurements, source observations, run history and reproduction notes as a historical research snapshot. Exact original content remains at sourceCommit/path/span.",
+      "scope": "These mechanically observable historical predicates are not active runtime instructions and receive no fresh verification or enforcement credit. No hosted log, profiler or old process is rerun."
+    },
+    "proposed-or-judgment": {
+      "disposition": "Discard forecasting, optional optimization order, review-process recommendations and unadopted light-lane/cache proposals under the two frozen C bundle decisions. Existing accepted qualification and policy owners remain.",
+      "scope": "This does not implement or cancel accepted independent requirements. The retired receipt-only lane and fixed49stage count are not reintroduced. Broader semantic/integration/resource obligations remain open."
+    },
+    "mechanical-reconciliation": {
+      "disposition": "Remove the mixed proposal paragraph; qualify only the separately recorded current mechanical children. Historical or broader subclaims receive no automatic enforcement credit.",
+      "scope": "Current canonical plan, test-command/coverage ownership, proof environment opt-outs and bounded comparator tests replace their exact duplicate reminders. No universal test/configuration equivalence, cache correctness, live deployment or source-qualification policy is claimed."
+    },
+    "unperformed-validation-proposal": {
+      "disposition": "Retire optional historical validation plans without execution or current mechanical-qualification credit. Preserve exact source ranges for audit.",
+      "scope": "Existing named comparator tests do not prove all mutation/rejection outcomes or alternating-run equality. Existing fingerprint/receipt code does not implement a hosted receipt-only lane. Accepted independent gates and active task requirements remain unchanged."
+    }
+  },
+  "existingQualification": {
+    "sourceIdentity": [
+      {
+        "path": "scripts/quality-milestone-plan.cjs",
+        "sha256": "abc654d44a94d24a431c3e2151a6f1b8b55efea5b3469d227bf87c438f6fd61a",
+        "unchangedFromPublishedCI": "98fb428e2"
+      },
+      {
+        "path": "scripts/workspace-quality-harness.mjs",
+        "sha256": "f55e41be37d4bf5e4ee37652963fc305a36d6712fea8426f3e43aa03314d464c",
+        "unchangedFromPublishedCI": "98fb428e2"
+      },
+      {
+        "path": "scripts/verification-workflow.test.mjs",
+        "sha256": "d267a4aea40432a9355ed47c9977b43db5005cef1e2c1c35384f9839ffd9e85d",
+        "unchangedFromPublishedCI": "98fb428e2"
+      },
+      {
+        "path": "packages/surface/src/surface/publication-delta-verifier-core.ts",
+        "sha256": "b10f298b49c017ef4fe47a662d5eebf823f6798044d6f3e0645eeb9869c1042d",
+        "unchangedFromPublishedCI": "98fb428e2"
+      },
+      {
+        "path": "packages/surface/src/surface/publication-delta-verifier-comparator.test.ts",
+        "sha256": "bbdd86fa00ef06ff48caf1df4b981e6dc521ecd9bd68a119bd6d63994db177b0",
+        "unchangedFromPublishedCI": "98fb428e2"
+      },
+      {
+        "path": "packages/surface/vitest.config.ts",
+        "sha256": "11335fb95074bec76bf6931ab4833b89ab9072124bac0c407c228c90377a87da",
+        "unchangedFromPublishedCI": "98fb428e2"
+      },
+      {
+        "path": "scripts/deployment-lifecycle-smoke.ts",
+        "sha256": "ab8ce313ec4d26f7ced419901ddff2e856177bbd0648f8326cb7e03279ca5b7b",
+        "unchangedFromPublishedCI": "98fb428e2"
+      },
+      {
+        "path": ".github/workflows/quality.yml",
+        "sha256": "057438e7adee360883df393f5b7565bcef83f3e302f0ac148819eb1e6d304f61",
+        "unchangedFromPublishedCI": "98fb428e2"
+      }
+    ],
+    "qualityJob": {
+      "url": "https://github.com/dearlordylord/5e-quint/actions/runs/47761791831/job/146437711907",
+      "observedStatus": "pass",
+      "sourceCommit": "98fb428e2",
+      "scope": "Existing Quality stage passed; named harness/plan owners above are byte-identical. This is reuse, not a new full milestone on18f46c1c2."
+    },
+    "surfaceCoverageJob": {
+      "url": "https://github.com/dearlordylord/5e-quint/actions/runs/47761791831/job/146437844732",
+      "observedStatus": "pass",
+      "sourceCommit": "98fb428e2",
+      "scope": "Existing Surface coverage passed; comparator implementation/test/configuration above are unchanged. No new isolated comparator run or mutation is claimed."
+    },
+    "inspectedExistingControls": [
+      "testExecutionIssues rejects custom/absent production test commands, filters/config selectors, proof-enabled commands, pre/post hooks and an unowned prototype test.",
+      "Coverage fixture asserts proof opt-ins forced to0 even when inherited environment values are1; an unimported production file remains in the coverage report.",
+      "Existing comparator test defines1000 generated UTF-16 string pairs and12 edge cases compared with the previous array algorithm. This is finite sampled equality, not proof for all strings.",
+      "Verification receipt tests reject changed command/scope/mode/source, unstable inputs and failed outcomes; this does not establish an adopted hosted receipt-only lane."
+    ],
+    "limits": [
+      "No expensive test, historical profiling driver, deployment or hosted-settings query was launched for this document-only change.",
+      "Byte identity is recorded for named owners, not a new full transitive-input fingerprint or task-wide acceptance.",
+      "Current full PR CI still awaits remaining QNT lanes at this checkpoint; passing individual jobs is not an overall passing gate."
+    ]
+  },
+  "historicalMeasurements": {
+    "scope": "Values transcribed from dated source, not revalidated or current benchmark results. Different revisions, no controlled comparison.",
+    "successfulStageTotalsSeconds": [4528.035, 4431.921],
+    "ordinaryTestStageSeconds": [1265.728, 1254.451],
+    "coverageStageSeconds": [1911.368, 1874.808],
+    "deploymentStageSeconds": [635.342, 615.631],
+    "typecheckStageSeconds": [107.383, 97.954],
+    "lintStageSeconds": [87.883, 85.095],
+    "stageCountAtThoseRuns": 49,
+    "profile": {
+      "productionCallSeconds": 35.323,
+      "windowSeconds": 35.498,
+      "samples": 13538,
+      "commandExit": 137,
+      "successfulVerification": false,
+      "cause": "Unresolved process-settlement failure; cumulative cgroup kills could not be attributed without pre-run sample.",
+      "profileSha256": "0425f4d0e0b11280df25d8781e3f2408305e5dfbbfc3236802abd296bcfd9299",
+      "limit": "No retry of that diagnostic driver or present performance inference."
+    }
+  },
+  "unresolved": [
+    "General independent test/configuration equivalence exceeds the manifest-inventory guard.",
+    "Immutable preparation reuse/cache safety remains an optional unimplemented optimization unless separately accepted.",
+    "The historical profiler supervisor-settlement cause is unresolved; no new incident or permission to repeat that driver is inferred.",
+    "Full initiative/domain/RAW/reviewer convergence and final paired whole-candidate costs remain governed by the active audit goal and accepted contracts."
+  ],
+  "cost": "Document/receipt/ledger-only retirement. Zero new recurring stages, test executions, cache, classifier, dependency or runtime feature. No historical opportunity figures are added to current audit speedups.",
+  "sourceCoverage": "All nonblank body lines covered by named ranges; only headings/table presentation omitted. This is accounting, not semantic proof.",
+  "exposureEvidence": {
+    "task1": "ablation-v2/task-1-exposure.csv",
+    "task2": "ablation-consumer/task-2-exposure.csv",
+    "observed": "All six A rows have directReadRequested/bodyWitnessReturned/rootInjected false.",
+    "limit": "Verified from frozen CSVs; no individual-file efficacy, no new cohort or changed treatment."
+  },
+  "adviceReview": "Fresh advice-only Astra75 identified collector-history, unperformed verifier-validation and hypothetical receipt-lane distinctions. These are recorded separately; no default failure-continuation or implemented light-lane credit."
+}

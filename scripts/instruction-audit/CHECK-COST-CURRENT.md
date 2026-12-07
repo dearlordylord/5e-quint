@@ -307,3 +307,10 @@ small legal-source reads per two-package qualification. Frequency is unchanged:
 the existing Quality packed-consumer step and existing release qualifier own it.
 No new CI stage, external probe or full-milestone restart was introduced. Final
 paired whole-candidate timing remains open.
+
+Workflow-churn report retirement adds no recurring work. Existing Quality and
+Surface coverage results are reused for named byte-identical source owners;
+there is no new whole-input fingerprint or complete current-candidate acceptance.
+The source's49-stage totals,75-minute jobs,21-minute opportunity estimate and
+failed137 profiler are historical observations, not this audit's measured costs
+or savings. No old diagnostic driver or expensive test was repeated for prose.
