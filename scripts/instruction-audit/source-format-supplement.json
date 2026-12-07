@@ -1863,40 +1863,48 @@
       "bytes": 1518,
       "sha256": "46a2a297e9d4f90181d9fa80c5ccc3de605d71d8222b5e7227c5f2281671f564",
       "role": "Plugin listing/skill-discovery descriptions and starter invocation prompts",
-      "status": "pending-delivered-guidance-claim-pass",
-      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "status": "metadata-claim-pass-complete-generated-history-retained",
+      "disposition": "Generated historical plugin metadata, owned by canonical plugin source and prepare-package.mjs. Preserve digest-pinned copies as historical package evidence; no separate active instruction owner or measured benefit established.",
       "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
-      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit."
+      "limit": "Listing text and starter prompts classified; not a fresh plugin capability, installation, automatic injection, model exposure or retained-context efficacy claim. Current generator requires fresh attestations and cannot recreate old guest prompt history.",
+      "receipt": "artifact-metadata-reconciliation.json",
+      "receiptPointer": "#/files"
     },
     {
       "path": ".artifacts/dnd-srd-oracle-public.8e6b3e0fda2701ebb45200340b277b37d4da3414/.codex-plugin/plugin.json",
       "bytes": 1505,
       "sha256": "7652b2d51e7539248f0190d280f7662eef0c1f48fc0c480fc52cffe2c49a34c0",
       "role": "Plugin listing/skill-discovery descriptions and starter invocation prompts",
-      "status": "pending-delivered-guidance-claim-pass",
-      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "status": "metadata-claim-pass-complete-generated-history-retained",
+      "disposition": "Generated historical plugin metadata, owned by canonical plugin source and prepare-package.mjs. Preserve digest-pinned copies as historical package evidence; no separate active instruction owner or measured benefit established.",
       "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
-      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit."
+      "limit": "Listing text and starter prompts classified; not a fresh plugin capability, installation, automatic injection, model exposure or retained-context efficacy claim. Current generator requires fresh attestations and cannot recreate old guest prompt history.",
+      "receipt": "artifact-metadata-reconciliation.json",
+      "receiptPointer": "#/files"
     },
     {
       "path": ".artifacts/dnd-srd-oracle-public/skills/dnd-srd-oracle/agents/openai.yaml",
       "bytes": 203,
       "sha256": "4b3f01721daf65b3268a741ada420fc1309db2e3436b1ef66d59dde8c25dfe04",
       "role": "Plugin listing/skill-discovery descriptions and starter invocation prompts",
-      "status": "pending-delivered-guidance-claim-pass",
-      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "status": "metadata-claim-pass-complete-generated-history-retained",
+      "disposition": "Generated historical plugin metadata, owned by canonical plugin source and prepare-package.mjs. Preserve digest-pinned copies as historical package evidence; no separate active instruction owner or measured benefit established.",
       "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
-      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit."
+      "limit": "Listing text and starter prompts classified; not a fresh plugin capability, installation, automatic injection, model exposure or retained-context efficacy claim. Current generator requires fresh attestations and cannot recreate old guest prompt history.",
+      "receipt": "artifact-metadata-reconciliation.json",
+      "receiptPointer": "#/files"
     },
     {
       "path": ".artifacts/dnd-srd-oracle-public.8e6b3e0fda2701ebb45200340b277b37d4da3414/skills/dnd-srd-oracle/agents/openai.yaml",
       "bytes": 203,
       "sha256": "4b3f01721daf65b3268a741ada420fc1309db2e3436b1ef66d59dde8c25dfe04",
       "role": "Plugin listing/skill-discovery descriptions and starter invocation prompts",
-      "status": "pending-delivered-guidance-claim-pass",
-      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "status": "metadata-claim-pass-complete-generated-history-retained",
+      "disposition": "Generated historical plugin metadata, owned by canonical plugin source and prepare-package.mjs. Preserve digest-pinned copies as historical package evidence; no separate active instruction owner or measured benefit established.",
       "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
-      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit."
+      "limit": "Listing text and starter prompts classified; not a fresh plugin capability, installation, automatic injection, model exposure or retained-context efficacy claim. Current generator requires fresh attestations and cannot recreate old guest prompt history.",
+      "receipt": "artifact-metadata-reconciliation.json",
+      "receiptPointer": "#/files"
     }
   ],
   "ablationLimit": "The registered comparison varied Markdown instruction/skill bundles, not every natural-language configuration value. C means minimal root with zero discovered skills and no extra Markdown treatment docs; it does not mean no other natural-language strings exist. Actual injection and direct/tool-return exposure are audited separately. No retrospective change to conditions, score or prune rule.",
