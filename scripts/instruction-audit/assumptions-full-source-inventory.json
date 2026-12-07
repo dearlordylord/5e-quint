@@ -1,14 +1,14 @@
 {
   "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
-  "status": "Complete original paragraph/heading inventory only; all mechanical parents OPEN. No source-pass-complete, semantics, implementation or retained-context benefit claim.",
+  "status": "Original claim inventory plus bounded source-disposition follow-ups. Remaining semantic/owner reconciliation OPEN; no whole-source completion or universal enforcement claim.",
   "files": [
     {
       "path": "ASSUMPTIONS.md",
       "bytes": 59613,
       "sha256": "1d2656320f7fb0fd4eae30bfd9b4afd2be9af1bc193f60e769228d6050796bbd",
       "lineCount": 984,
-      "currentBytes": 55385,
-      "currentSha256": "aa3d36c8220c502af225bebf1f0cef051986f09cf8144641c0c78be7fb214101",
+      "currentBytes": 53834,
+      "currentSha256": "397e388dd5716a53df8d0478e64c1b1c9bdf0ec386301aa94fa52ce04a894948",
       "claims": [
         {
           "sourceLines": [1, 1],
@@ -1052,7 +1052,12 @@
           "classification": "mechanically-enforceable",
           "claimRole": "behavioral-contract-or-example",
           "concept": "Attack-scoped weapon-change windows, equipment slots and readied release / behavioral-contract-or-example",
-          "disposition": "OPEN: all clauses/examples in this source paragraph require owning formal/runtime assertions or typed admission; source inventory is not implementation evidence. No new approval to change the existing choice."
+          "disposition": "Bounded source follow-up: repeated procedure/owner lookup or feature quotation removed/consolidated; original approved choice and RAW gap remain in this assumption. Native owners inspected, no fresh enforcement test or full semantic-parent qualification. See remainingSourceFollowup.edits for exact changed subspan.",
+          "owners": [
+            "packages/battle-runtime/src/battle-reducer/owned-weapon-custody.ts#admittedEquipPlan",
+            "packages/battle-runtime/src/battle-reducer/attack-weapon-change.ts",
+            "packages/battle-runtime/src/battle-reducer/readied-attack-weapon-change.ts"
+          ]
         },
         {
           "sourceLines": [382, 398],
@@ -1808,7 +1813,11 @@
           "classification": "irreducible-judgment",
           "claimRole": "existing-source-gap-rationale",
           "concept": "Size-setting feature and relative spell-size ordering / existing-source-gap-rationale",
-          "disposition": "Candidate rationale for the existing interpretation. Local citations are recorded, not revalidated. This classification applies to choosing/explaining a reading, not to executable behavior claimed by the same paragraph."
+          "disposition": "Bounded source follow-up: repeated procedure/owner lookup or feature quotation removed/consolidated; original approved choice and RAW gap remain in this assumption. Native owners inspected, no fresh enforcement test or full semantic-parent qualification. See remainingSourceFollowup.edits for exact changed subspan.",
+          "owners": [
+            "packages/battle-runtime/src/battle-reducer/druid-wild-shape.ts#combatantSizeWithSizeSetting",
+            "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core.qnt#effectiveSize"
+          ]
         },
         {
           "sourceLines": [698, 709],
@@ -1820,7 +1829,11 @@
           "classification": "mechanically-enforceable",
           "claimRole": "behavioral-consequences-within-rationale",
           "concept": "Size-setting feature and relative spell-size ordering / behavioral consequences in rationale",
-          "disposition": "OPEN: concrete consequence/order/eligibility statements embedded in this rationale remain mechanical parent obligations. No blanket retained-judgment disposition and no full behavior qualification."
+          "disposition": "Bounded source follow-up: repeated procedure/owner lookup or feature quotation removed/consolidated; original approved choice and RAW gap remain in this assumption. Native owners inspected, no fresh enforcement test or full semantic-parent qualification. See remainingSourceFollowup.edits for exact changed subspan.",
+          "owners": [
+            "packages/battle-runtime/src/battle-reducer/druid-wild-shape.ts#combatantSizeWithSizeSetting",
+            "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core.qnt#effectiveSize"
+          ]
         },
         {
           "sourceLines": [711, 711],
@@ -1856,7 +1869,10 @@
           "classification": "irreducible-judgment",
           "claimRole": "existing-source-gap-rationale",
           "concept": "Species ongoing feature lifecycle across form changes / existing-source-gap-rationale",
-          "disposition": "Candidate rationale for the existing interpretation. Local citations are recorded, not revalidated. This classification applies to choosing/explaining a reading, not to executable behavior claimed by the same paragraph."
+          "disposition": "Bounded source follow-up: repeated procedure/owner lookup or feature quotation removed/consolidated; original approved choice and RAW gap remain in this assumption. Native owners inspected, no fresh enforcement test or full semantic-parent qualification. See remainingSourceFollowup.edits for exact changed subspan.",
+          "owners": [
+            "packages/battle-runtime/src/battle-reducer/creature-state-queries.ts#ongoingFeatureSetAsideByWildShape"
+          ]
         },
         {
           "sourceLines": [719, 729],
@@ -1868,7 +1884,10 @@
           "classification": "mechanically-enforceable",
           "claimRole": "behavioral-consequences-within-rationale",
           "concept": "Species ongoing feature lifecycle across form changes / behavioral consequences in rationale",
-          "disposition": "OPEN: concrete consequence/order/eligibility statements embedded in this rationale remain mechanical parent obligations. No blanket retained-judgment disposition and no full behavior qualification."
+          "disposition": "Bounded source follow-up: repeated procedure/owner lookup or feature quotation removed/consolidated; original approved choice and RAW gap remain in this assumption. Native owners inspected, no fresh enforcement test or full semantic-parent qualification. See remainingSourceFollowup.edits for exact changed subspan.",
+          "owners": [
+            "packages/battle-runtime/src/battle-reducer/creature-state-queries.ts#ongoingFeatureSetAsideByWildShape"
+          ]
         },
         {
           "sourceLines": [731, 731],
@@ -3093,5 +3112,87 @@
       "currentInputComparison": "All six files byte-identical to checked57f9dc078.",
       "limits": "Positive assertion qualification only. Previous negative-control harness remains cancelled143 and all production mutations restored; no completed negative-control proof or whole-parent/gameplay qualification."
     }
+  },
+  "sourcePassComplete": false,
+  "remainingSourceFollowup": {
+    "method": "Read all50 current assumption sections, prior movement/handoff/dice/damage/spell decision receipts, and native weapon-change/custody/triggered-use owners. No checks, tests, model calls or new interpretation. Prior317 positive assertions and cancelled143 controls retain their exact existing limits.",
+    "beforeBytes": 55385,
+    "afterBytes": 53834,
+    "removedBytes": 1551,
+    "edits": [
+      {
+        "assumptionIds": ["A63"],
+        "owners": [
+          "packages/battle-runtime/src/battle-reducer/owned-weapon-custody.ts#admittedEquipPlan",
+          "packages/battle-runtime/src/battle-reducer/attack-weapon-change.ts",
+          "packages/battle-runtime/src/battle-reducer/readied-attack-weapon-change.ts"
+        ],
+        "classification": "restates-code",
+        "currentBeforeTextSha256": "5a8718c687be515ad2a63ca24ec7f10539d56d02d18f048ed3df667c632b6d1c",
+        "currentBeforeBytes": 1007,
+        "currentAfterBytes": 399,
+        "sourceUtf8Span": [21078, 22085],
+        "sourceLines": [367, 382],
+        "sourceSha256": "5a8718c687be515ad2a63ca24ec7f10539d56d02d18f048ed3df667c632b6d1c"
+      },
+      {
+        "assumptionIds": ["A76"],
+        "owners": [
+          "packages/battle-runtime/src/battle-reducer/druid-wild-shape.ts#combatantSizeWithSizeSetting",
+          "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core.qnt#effectiveSize"
+        ],
+        "classification": "restates-code",
+        "currentBeforeTextSha256": "587d2d5381b736ffd7ec271e5094d637847d4aacfd286bd5a56f46369a4c9695",
+        "currentBeforeBytes": 229,
+        "currentAfterBytes": 203,
+        "sourceUtf8Span": [42417, 42646],
+        "sourceLines": [706, 709],
+        "sourceSha256": "587d2d5381b736ffd7ec271e5094d637847d4aacfd286bd5a56f46369a4c9695"
+      },
+      {
+        "assumptionIds": ["A77"],
+        "owners": [
+          "packages/battle-runtime/src/battle-reducer/creature-state-queries.ts#ongoingFeatureSetAsideByWildShape"
+        ],
+        "classification": "restates-code",
+        "currentBeforeTextSha256": "f655323291e9415eeac7d3558f106f948ad73bcdf35b47fe3e27cd2dbf4495b2",
+        "currentBeforeBytes": 153,
+        "currentAfterBytes": 126,
+        "sourceUtf8Span": [43707, 43860],
+        "sourceLines": [727, 729],
+        "sourceSha256": "f655323291e9415eeac7d3558f106f948ad73bcdf35b47fe3e27cd2dbf4495b2"
+      },
+      {
+        "assumptionIds": ["A88"],
+        "owners": [
+          "packages/battle-runtime/src/battle-reducer/triggered-use-stage.ts",
+          "packages/battle-runtime/src/battle-reducer/attack-hit-uses.ts",
+          "packages/battle-runtime/src/battle-runtime-triggered-use-order.test.ts"
+        ],
+        "classification": "irreducible-judgment",
+        "currentBeforeTextSha256": "a7682265815ce7bb119037ce5f720625008ae9143f186086335dd31045fd3bd1",
+        "currentBeforeBytes": 2497,
+        "currentAfterBytes": 1589,
+        "sourceBinding": "Current expression includes prior audit edits; original section spans remain in files[].claims. This edit is bound to currentBeforeTextSha256, not falsely claimed byte-identical to base.",
+        "disposition": "Retain all original accepted ordering/rationale choices in concise form; repeated feature-mechanics quotations delegated to local RAW and linked native owners. No semantic correctness or enforcement credit."
+      }
+    ],
+    "retainedChoices": "All existing assumptions, RAW gaps, reach/table roles and accepted ordering choices preserved. A88 repeated feature quotations shortened without changing chosen order/death/damage-roll semantics.",
+    "sourceGaps": [
+      {
+        "id": "A63",
+        "status": "OPEN source-versus-implementation conflict; no policy silently changed",
+        "source": "Existing statement says the Grapple or Shove Ready holds carries no weapon change. Native readiedUnarmedStrikeWeaponChanges offers before/after changes.",
+        "owner": "packages/battle-runtime/src/battle-reducer/readied-attack-weapon-change.ts#readiedUnarmedStrikeWeaponChanges",
+        "requiredDisposition": "Resolve approved policy/evolution evidence before pruning either meaning or qualifying enforcement."
+      },
+      {
+        "id": "A87",
+        "status": "OPEN mechanical owner not established by prior bounded spell audit; retained existing interpretation is the current acceptance owner",
+        "owner": "ASSUMPTIONS.md#A87"
+      }
+    ],
+    "qualification": "Inspection only. Existing positive CI checks are not mutated-control qualification. No new test proposal needed for the removed pure procedure/quotation cache; broader semantic parents remain open.",
+    "linksCorrected": "Formal size owner is packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core.qnt; no stale battle-runtime root locator introduced."
   }
 }

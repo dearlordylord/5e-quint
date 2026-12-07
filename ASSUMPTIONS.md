@@ -354,20 +354,10 @@ preselected equip after it; a resisted Grapple leaves that hand free. Where a we
 dropped after the attack lands is asked when the attack is released. Preparing Ready grants no change, and no other Reaction attack, such
 as an Opportunity Attack, carries one.
 
-Equipping draws a carried weapon, or picks up one lying on the ground, into
-one hand slot of the character's loadout: the main hand or the off hand. The
-slot's own weapon prefers its loadout grip, using one hand if the other hand is occupied. Another weapon takes the
-slot once the slot's weapon, if any, is out of hand; that weapon then leaves
-the loadout, still carried or lying where it fell. In the main hand a
-Two-Handed weapon takes a two-handed grip when both hands are free, otherwise
-it is held in one hand. Any other weapon takes a one-handed grip. A65's grip
-change can then change this holding grip; attacking with a Two-Handed weapon
-still requires two hands. The hands the slot gives the
-weapon must be empty. Unequipping either sheathes or stows a
-held weapon, which Battle treats the same, or drops it. A dropped weapon lands
-where the table places it, and stays on the ground for its owner to pick up
-again. As with A60, whether the creature can reach a fallen weapon is the
-table's call.
+[Weapon custody and slot/grip admission](packages/battle-runtime/src/battle-reducer/owned-weapon-custody.ts)
+implements equipment changes; [attack change windows](packages/battle-runtime/src/battle-reducer/attack-weapon-change.ts)
+and [readied release](packages/battle-runtime/src/battle-reducer/readied-attack-weapon-change.ts)
+own their sequencing. A60 retains the table's reachability decision.
 
 **Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md`, "Attack
 [Action]," Equipping and Unequipping Weapons, says "You can either equip or
@@ -650,10 +640,9 @@ example", and "The target's size decreases by one category—from Medium to
 Small, for example." Large Form names a size; Enlarge/Reduce changes the size
 the target has. The SRD doesn't say which applies first when both are active.
 Reading the spell as a change to whatever size the creature has keeps both
-effects: applying Large Form last would cancel the spell. The runtime owner is
-`combatantSizeWithSizeSetting` in `druid-wild-shape.ts`, which both the size
-the table is asked about and the size applied come from, and the QNT owner is
-`ongoing-feature-size-change-core.qnt:effectiveSize`.
+effects: applying Large Form last would cancel the spell. [Runtime size composition](packages/battle-runtime/src/battle-reducer/druid-wild-shape.ts)
+and [formal size composition](packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core.qnt)
+own this projection.
 
 ## A77: A Wild Shape form ends a species trait's ongoing feature
 
@@ -671,9 +660,8 @@ traits aren't on that list, so the form doesn't have them. The SRD doesn't say
 what happens to a trait's effect that is already running when the form is
 taken. Reading it as ended, rather than paused, means the effect doesn't come
 back when the form ends, since the creature no longer had the trait while the
-effect would have run. The runtime owner is `ongoingFeatureSetAsideByWildShape`
-in `creature-state-queries.ts`, read through the ongoing feature profile's
-`wildShapeRetention`.
+effect would have run. [Ongoing-feature retention](packages/battle-runtime/src/battle-reducer/creature-state-queries.ts)
+owns the runtime projection.
 
 ## A78: A feature die on any ability check or saving throw is asked with the other added dice
 
@@ -853,40 +841,28 @@ order. An extra attack whose owner is dead by its turn is skipped; the
 creature it attacks is chosen when its turn comes. Slow, whose trigger needs
 the damage dealt, comes after the whole set.
 
-**Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md`,
-"Simultaneous Effects": "If two or more things happen at the same time on a
-turn, the person at the game table—player or GM—whose turn it is decides the
-order in which those things happen." The rule doesn't say whether the owners
-of optional uses commit to them before the order is played out or as each
-comes up. The model asks each when its turn comes, so a player chooses with
-what they know at that moment. The hit's effects ("If you hit a creature
-... you can push the creature") and the attack's damage both happen when the
-attack hits, and the rule doesn't say whether the damage is among the things
-ordered. The model orders it with them, and adds Brutal Strike's extra die
-("the target takes an extra 1d10 damage of the same type dealt by the
-weapon", `.references/srd-5.2.1/classes.md`, "Level 9: Brutal Strike") to the
-damage roll rather than ordering it apart. Sneak Attack ("you can deal an extra
-1d6 damage to one creature you hit", `.references/srd-5.2.1/classes.md`,
-"Level 1: Sneak Attack") and Savage Attacker ("you can roll the weapon's damage
-dice twice and use either roll against the target", `.references/srd-5.2.1/feats.md`,
-"Savage Attacker") change the damage roll itself, so the model takes them as
-part of the damage too, each a choice its owner makes when the damage's turn
-comes. Cleave ("If you hit a creature
-with a melee attack roll using this weapon, you can make a melee attack roll
-with the weapon against a second creature", `.references/srd-5.2.1/equipment.md`,
-"Cleave") and Horde Breaker ("when you make an attack with a weapon, you can
-make another attack with the same weapon against a different creature",
-`.references/srd-5.2.1/classes.md`, "Horde Breaker") give another attack,
-Cleave when the first attack hits and Horde Breaker when it is made, and
-neither says where that attack falls among the hit's other effects, so it is
-ordered with them. Simultaneous Effects would also let the table put it
-before the damage; the model doesn't. The first attack's damage is dealt
-before another attack is made, so an order putting the extra attack before the
-damage is refused. The rules don't say what becomes
-of a use ordered after the damage when the damage kills its target or owner.
-A dead creature "has no Hit Points" (`.references/srd-5.2.1/rules-glossary.md`,
-"Dead"), and a dead owner can't choose, so the model skips the use rather than
-offering a choice that acts on a corpse.
+**Rules basis / gap:** [Simultaneous Effects](.references/srd-5.2.1/rules-glossary.md#simultaneous-effects)
+lets the person whose turn it is order things happening at the same time.
+It does not say when optional uses are committed, whether the attack's damage
+joins the order, or where Cleave and Horde Breaker's extra attacks fall. This
+model asks each owner when its use comes up and orders damage with hit effects.
+Brutal Strike, Sneak Attack, Colossus Slayer and Savage Attacker modify that
+damage roll rather than becoming separate ordered things.
+
+[Cleave](.references/srd-5.2.1/equipment.md#mastery-properties) and
+[Horde Breaker](.references/srd-5.2.1/classes.md#level-3-hunters-prey)
+grant another attack. Although Simultaneous Effects would allow ordering one
+before the first attack's damage, this model requires the first damage before
+another attack. The SRD does not settle a pending use whose target or owner
+dies. [Dead](.references/srd-5.2.1/rules-glossary.md#dead) says the creature has
+no Hit Points; this model skips such uses rather than offering a corpse choice.
+The quoted feature mechanics are owned by local `classes.md` (Brutal Strike,
+Sneak Attack, Colossus Slayer, Horde Breaker), `feats.md` (Savage Attacker),
+and `equipment.md` (Cleave); their effects remain unchanged here.
+
+[Triggered-use sequencing](packages/battle-runtime/src/battle-reducer/triggered-use-stage.ts) ·
+[Damage-roll uses](packages/battle-runtime/src/battle-reducer/attack-hit-uses.ts) ·
+[Existing order witnesses](packages/battle-runtime/src/battle-runtime-triggered-use-order.test.ts).
 
 ## A89: Punch and Grab out of reach after an earlier use's move is spent without a grapple
 

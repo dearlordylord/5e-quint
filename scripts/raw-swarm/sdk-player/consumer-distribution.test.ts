@@ -710,8 +710,8 @@ export const composeScenarioCharacters: ScenarioCharacters = () => ({
           .filter((path) => path.endsWith(".ts") && !path.endsWith(".d.ts"))
           .map((path) => path.slice(destination.length + 1)),
       ).toEqual(["attempt.ts"]);
-      expect(readFileSync(join(destination, "SCENARIO.md"), "utf8")).toContain(
-        "External Fighter",
+      expect(readFileSync(join(destination, "SCENARIO.md"))).toEqual(
+        readFileSync(CANONICAL_PLAYER_SCENARIO_PATH),
       );
       const capabilityContext = readFileSync(
         join(destination, "CAPABILITY_CONTEXT.md"),

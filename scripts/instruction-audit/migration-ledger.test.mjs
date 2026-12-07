@@ -149,6 +149,8 @@ for name in [
     'historical-player-example-reconciliation.json',
     'opaque-oracle-readme-reconciliation.json',
     'character-sheet-readme-reconciliation.json',
+    'character-battle-readme-reconciliation.json',
+    'public-mcp-operations-partial-reconciliation.json',
     'iroh-research-reconciliation.json',
     'root-readme-reconciliation.json',
     'oauth-provider-research-reconciliation.json',
@@ -202,7 +204,7 @@ for name in [
     'shared-algebras-readme-reconciliation.json',
 ]:
     receipt = json.loads((root / name).read_text())
-    documents = [file | {'sourceCommit': receipt['sourceCommit']} for file in receipt['files']] if name == 'scenario-input-claim-inventory.json' else [receipt['files'][0] | {'sourceCommit': receipt['sourceCommit']} if name in {'linux-runner-readme-reconciliation.json', 'glama-research-reconciliation.json', 'incursion-research-reconciliation.json', 'shared-algebras-readme-reconciliation.json', 'assumptions-full-source-inventory.json'} else receipt]
+    documents = [file | {'sourceCommit': receipt['sourceCommit']} for file in receipt['files']] if name == 'scenario-input-claim-inventory.json' else [receipt['files'][0] | {'sourceCommit': receipt['sourceCommit']} if name in {'linux-runner-readme-reconciliation.json', 'glama-research-reconciliation.json', 'incursion-research-reconciliation.json', 'shared-algebras-readme-reconciliation.json', 'character-battle-readme-reconciliation.json', 'assumptions-full-source-inventory.json'} else receipt]
     for document in documents:
         original_bytes = subprocess.check_output(['git', 'show', document['sourceCommit'] + ':' + document['path']])
         validate_receipt_source(document, original_bytes)

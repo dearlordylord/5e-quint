@@ -1,7 +1,7 @@
 {
   "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
   "checkedAgainstCommit": "ec76d03ea",
-  "status": "full-source-expression-inventory-partial-pruning-broad-parents-open",
+  "status": "Complete original source dispositions. Code/API/sequence duplication is deleted; distinct retained architecture and product acceptance constraints remain concise in the owning README. Product correctness and final retention are not declared complete.",
   "files": [
     {
       "path": "packages/character-battle-runtime/README.md",
@@ -17,7 +17,9 @@
           "concept": "Composition package for Character Sheet and battle-runtime integration.",
           "owners": ["packages/character-battle-runtime/src/index.ts"],
           "disposition": "Retained pending broader boundary, capacity and semantic-admission qualification.",
-          "limit": "Only the three named existing negative settlement cases were freshly executed. Function/branch ownership review is not proof of every summarized behavior."
+          "limit": "Only the three named existing negative settlement cases were freshly executed. Function/branch ownership review is not proof of every summarized behavior.",
+          "terminalProseDisposition": "Delete duplicate package-description sentence; current typed exports and concise owner navigation identify the composition package.",
+          "sourceText": "Composition package for Character Sheet and battle-runtime integration."
         },
         {
           "sourceLines": [5, 7],
@@ -27,7 +29,9 @@
           "concept": "This package owns Character Sheet to battle creature initialization and battle",
           "owners": ["packages/character-battle-runtime/src/index.ts"],
           "disposition": "Retained pending broader boundary, capacity and semantic-admission qualification.",
-          "limit": "Only the three named existing negative settlement cases were freshly executed. Function/branch ownership review is not proof of every summarized behavior."
+          "limit": "Only the three named existing negative settlement cases were freshly executed. Function/branch ownership review is not proof of every summarized behavior.",
+          "terminalProseDisposition": "Delete package-role/dependency narration. Current owner navigation identifies composition and the separately qualified direct-import rule preserves the lower-layer boundary; no-parallel-projection acceptance remains in this README.",
+          "sourceText": "This package owns Character Sheet to battle creature initialization and battle\nhandoff settlement back onto an existing Character Sheet. `@dnd/battle-runtime`\nmust not import Character Sheet types directly."
         },
         {
           "sourceLines": [9, 14],
@@ -37,7 +41,9 @@
           "concept": "Character Sheet inputs to this package are stored sheet state: mutable play",
           "owners": ["packages/character-battle-runtime/src/index.ts"],
           "disposition": "Retained pending broader boundary, capacity and semantic-admission qualification.",
-          "limit": "Only the three named existing negative settlement cases were freshly executed. Function/branch ownership review is not proof of every summarized behavior."
+          "limit": "Only the three named existing negative settlement cases were freshly executed. Function/branch ownership review is not proof of every summarized behavior.",
+          "terminalProseDisposition": "Retain the concise stored-state versus Build/Unit-derived-capacity acceptance paragraph in the owning README; universal capacity correctness remains an independent OPEN product obligation.",
+          "sourceText": "Character Sheet inputs to this package are stored sheet state: mutable play\nstate and selected identities. Battle initialization and settlement may observe\ncapacity-rich snapshots, but Hit Point Maximum, Hit Dice capacity, ordinary\nSpell Slot capacity, Pact Slot level/count, and class-feature resource capacity\nmust be derived from Character Build and Unit facts or checked against those\nprojections before any sheet state is written."
         },
         {
           "sourceLines": [16, 16],
@@ -47,7 +53,9 @@
           "concept": "Owned boundary functions:",
           "owners": ["packages/character-battle-runtime/src/index.ts"],
           "disposition": "API/sequence prose removed; implementation and typed exports remain the owning representation.",
-          "limit": "Only the three named existing negative settlement cases were freshly executed. Function/branch ownership review is not proof of every summarized behavior."
+          "limit": "Only the three named existing negative settlement cases were freshly executed. Function/branch ownership review is not proof of every summarized behavior.",
+          "terminalProseDisposition": "API/sequence prose removed; implementation and typed exports remain the owning representation.",
+          "sourceText": "Owned boundary functions:"
         },
         {
           "sourceLines": [18, 26],
@@ -64,7 +72,9 @@
             "packages/character-battle-runtime/src/battle-creature-init.ts"
           ],
           "disposition": "API/sequence prose removed; implementation and typed exports remain the owning representation.",
-          "limit": "Only the three named existing negative settlement cases were freshly executed. Function/branch ownership review is not proof of every summarized behavior."
+          "limit": "Only the three named existing negative settlement cases were freshly executed. Function/branch ownership review is not proof of every summarized behavior.",
+          "terminalProseDisposition": "API/sequence prose removed; implementation and typed exports remain the owning representation.",
+          "sourceText": "- `composeBattleRoster` admits a non-empty arbitrary roster in caller order,\n  retaining whether each successful entry originated from a Character Sheet or\n  Stat Block and accumulating identity, source, and projection issues without\n  exposing partial battle state. `startBattleWithCompanionRoster` performs the\n  dependent companion admissions from `BattleStartInput` and opens the first\n  turn only after the complete roster establishes Initiative. It returns no\n  partial session on failure. A running session cannot be supplied as an initial\n  roster. Individual companion admission during battle preserves the current\n  actor, round and turn resources through the canonical Initiative insertion."
         },
         {
           "sourceLines": [27, 31],
@@ -81,7 +91,9 @@
             "packages/character-battle-runtime/src/battle-creature-init.ts"
           ],
           "disposition": "API/sequence prose removed; implementation and typed exports remain the owning representation.",
-          "limit": "Only the three named existing negative settlement cases were freshly executed. Function/branch ownership review is not proof of every summarized behavior."
+          "limit": "Only the three named existing negative settlement cases were freshly executed. Function/branch ownership review is not proof of every summarized behavior.",
+          "terminalProseDisposition": "API/sequence prose removed; implementation and typed exports remain the owning representation.",
+          "sourceText": "- `characterSheetBattleInit` projects an existing Character Sheet plus caller\n  battle facts into battle-runtime creature initialization. Canonical\n  class-spell-list selections without an installed Spell Definition remain on\n  the Character Sheet but are omitted from the battle spellcasting projection;\n  unknown identities outside that source spell list are rejected."
         },
         {
           "sourceLines": [32, 34],
@@ -98,7 +110,9 @@
             "packages/character-battle-runtime/src/battle-creature-init.ts"
           ],
           "disposition": "API/sequence prose removed; implementation and typed exports remain the owning representation.",
-          "limit": "Only the three named existing negative settlement cases were freshly executed. Function/branch ownership review is not proof of every summarized behavior."
+          "limit": "Only the three named existing negative settlement cases were freshly executed. Function/branch ownership review is not proof of every summarized behavior.",
+          "terminalProseDisposition": "API/sequence prose removed; implementation and typed exports remain the owning representation.",
+          "sourceText": "- Callers inspect the `composeBattleRoster` admissions and issues, then pass the\n  admitted combatants to Battle. Initial companion composition owns completing\n  that roster before Battle starts its opening turn; no session registry is kept."
         },
         {
           "sourceLines": [35, 37],
@@ -115,7 +129,9 @@
             "packages/character-battle-runtime/src/battle-creature-init.ts"
           ],
           "disposition": "API/sequence prose removed; implementation and typed exports remain the owning representation.",
-          "limit": "Only the three named existing negative settlement cases were freshly executed. Function/branch ownership review is not proof of every summarized behavior."
+          "limit": "Only the three named existing negative settlement cases were freshly executed. Function/branch ownership review is not proof of every summarized behavior.",
+          "terminalProseDisposition": "API/sequence prose removed; implementation and typed exports remain the owning representation.",
+          "sourceText": "- `battleCreatureInitFromCharacterBuild` accepts an `armorClassBaseChoice` when\n  the build has multiple available class-feature AC formulas; the choice is\n  forwarded to Character Sheet AC projection before battle state is created."
         },
         {
           "sourceLines": [38, 41],
@@ -132,7 +148,9 @@
             "packages/character-battle-runtime/src/battle-creature-init.ts"
           ],
           "disposition": "API/sequence prose removed; implementation and typed exports remain the owning representation.",
-          "limit": "Only the three named existing negative settlement cases were freshly executed. Function/branch ownership review is not proof of every summarized behavior."
+          "limit": "Only the three named existing negative settlement cases were freshly executed. Function/branch ownership review is not proof of every summarized behavior.",
+          "terminalProseDisposition": "API/sequence prose removed; implementation and typed exports remain the owning representation.",
+          "sourceText": "- `characterBattleLoadoutFromBuild` requires the Unit catalog and derives the\n  selected armor's Strength requirement from its definition. Battle initialization\n  uses this same projection; callers cannot supply or omit a separate requirement.\n  Unknown selected armor returns a typed initialization issue."
         },
         {
           "sourceLines": [42, 44],
@@ -149,7 +167,9 @@
             "packages/character-battle-runtime/src/battle-creature-init.ts"
           ],
           "disposition": "API/sequence prose removed; implementation and typed exports remain the owning representation.",
-          "limit": "Only the three named existing negative settlement cases were freshly executed. Function/branch ownership review is not proof of every summarized behavior."
+          "limit": "Only the three named existing negative settlement cases were freshly executed. Function/branch ownership review is not proof of every summarized behavior.",
+          "terminalProseDisposition": "API/sequence prose removed; implementation and typed exports remain the owning representation.",
+          "sourceText": "- `characterSpellcasting` projects selected Armor of Shadows invocation\n  ownership into `armorOfShadowsMageArmor` Spell Access for battle-runtime,\n  without adding Mage Armor to ordinary prepared-spell slot access."
         },
         {
           "sourceLines": [45, 47],
@@ -166,7 +186,9 @@
             "packages/character-battle-runtime/src/battle-creature-init.ts"
           ],
           "disposition": "API/sequence prose removed; implementation and typed exports remain the owning representation.",
-          "limit": "Only the three named existing negative settlement cases were freshly executed. Function/branch ownership review is not proof of every summarized behavior."
+          "limit": "Only the three named existing negative settlement cases were freshly executed. Function/branch ownership review is not proof of every summarized behavior.",
+          "terminalProseDisposition": "API/sequence prose removed; implementation and typed exports remain the owning representation.",
+          "sourceText": "- `battleCreatureInitFromCharacterBuild` projects selected Eldritch Mind\n  invocation ownership into the `eldritchMind` battle invocation feature, which\n  battle-runtime uses only for Concentration maintenance Saving Throws."
         },
         {
           "sourceLines": [48, 53],
@@ -183,7 +205,9 @@
             "packages/character-battle-runtime/src/battle-creature-init.ts"
           ],
           "disposition": "API/sequence prose removed; implementation and typed exports remain the owning representation.",
-          "limit": "Only the three named existing negative settlement cases were freshly executed. Function/branch ownership review is not proof of every summarized behavior."
+          "limit": "Only the three named existing negative settlement cases were freshly executed. Function/branch ownership review is not proof of every summarized behavior.",
+          "terminalProseDisposition": "API/sequence prose removed; implementation and typed exports remain the owning representation.",
+          "sourceText": "- `settleCharacterSheetFromBattle` settles battle-owned HP, Temporary Hit\n  Points, non-Unconscious conditions, ordinary Spell Slot expenditure, pure Pact\n  Slot expenditure, and supported feature-resource expenditure back onto the\n  same Character Sheet identity, then settles retained companion outcome from\n  the same Battle State. Mixed ordinary Spell Slot plus Pact Slot state is\n  rejected until battle Spell Slots carry source-distinct slot identity."
         },
         {
           "sourceLines": [54, 59],
@@ -200,7 +224,9 @@
             "packages/character-battle-runtime/src/battle-creature-init.ts"
           ],
           "disposition": "API/sequence prose removed; implementation and typed exports remain the owning representation.",
-          "limit": "Only the three named existing negative settlement cases were freshly executed. Function/branch ownership review is not proof of every summarized behavior."
+          "limit": "Only the three named existing negative settlement cases were freshly executed. Function/branch ownership review is not proof of every summarized behavior.",
+          "terminalProseDisposition": "API/sequence prose removed; implementation and typed exports remain the owning representation.",
+          "sourceText": "- Character Sheet capacities are not stored by this package. Hit Point Maximum,\n  Hit Dice capacity, ordinary Spell Slot capacity, Pact Slot level/count, and\n  feature-resource capacity are derived from `CharacterBuild` and Surface Units;\n  battle handoff writes only current HP, Temporary Hit Points, maximum\n  reduction, conditions, spent Hit Dice, slot expenditures, resource\n  expenditures, rest-use state, and companion state."
         },
         {
           "sourceLines": [61, 61],
@@ -210,7 +236,9 @@
           "concept": "Battle handoff settlement has a fixed order:",
           "owners": ["packages/character-battle-runtime/src/index.ts"],
           "disposition": "API/sequence prose removed; implementation and typed exports remain the owning representation.",
-          "limit": "Only the three named existing negative settlement cases were freshly executed. Function/branch ownership review is not proof of every summarized behavior."
+          "limit": "Only the three named existing negative settlement cases were freshly executed. Function/branch ownership review is not proof of every summarized behavior.",
+          "terminalProseDisposition": "API/sequence prose removed; implementation and typed exports remain the owning representation.",
+          "sourceText": "Battle handoff settlement has a fixed order:"
         },
         {
           "sourceLines": [63, 66],
@@ -220,7 +248,9 @@
           "concept": "1. Reject non-character combatants, character-identity mismatch, max-HP drift,",
           "owners": ["packages/character-battle-runtime/src/index.ts"],
           "disposition": "API/sequence prose removed; implementation and typed exports remain the owning representation.",
-          "limit": "Only the three named existing negative settlement cases were freshly executed. Function/branch ownership review is not proof of every summarized behavior."
+          "limit": "Only the three named existing negative settlement cases were freshly executed. Function/branch ownership review is not proof of every summarized behavior.",
+          "terminalProseDisposition": "API/sequence prose removed; implementation and typed exports remain the owning representation.",
+          "sourceText": "1. Reject non-character combatants, character-identity mismatch, max-HP drift,\n   over-maximum HP, active Wild Shape forms, active battle effects,\n   Concentration, and active ongoing feature occurrences before writing sheet\n   state."
         },
         {
           "sourceLines": [67, 67],
@@ -230,7 +260,9 @@
           "concept": "2. Derive zero-HP lifecycle and Knock Out state from the combatant.",
           "owners": ["packages/character-battle-runtime/src/index.ts"],
           "disposition": "API/sequence prose removed; implementation and typed exports remain the owning representation.",
-          "limit": "Only the three named existing negative settlement cases were freshly executed. Function/branch ownership review is not proof of every summarized behavior."
+          "limit": "Only the three named existing negative settlement cases were freshly executed. Function/branch ownership review is not proof of every summarized behavior.",
+          "terminalProseDisposition": "API/sequence prose removed; implementation and typed exports remain the owning representation.",
+          "sourceText": "2. Derive zero-HP lifecycle and Knock Out state from the combatant."
         },
         {
           "sourceLines": [68, 71],
@@ -240,7 +272,9 @@
           "concept": "3. Derive battle-owned resource, ordinary Spell Slot, and pure Pact Slot deltas,",
           "owners": ["packages/character-battle-runtime/src/index.ts"],
           "disposition": "API/sequence prose removed; implementation and typed exports remain the owning representation.",
-          "limit": "Only the three named existing negative settlement cases were freshly executed. Function/branch ownership review is not proof of every summarized behavior."
+          "limit": "Only the three named existing negative settlement cases were freshly executed. Function/branch ownership review is not proof of every summarized behavior.",
+          "terminalProseDisposition": "API/sequence prose removed; implementation and typed exports remain the owning representation.",
+          "sourceText": "3. Derive battle-owned resource, ordinary Spell Slot, and pure Pact Slot deltas,\n   rejecting slot-capacity drift, lower-than-sheet expenditure,\n   over-expenditure, mixed ordinary-plus-Pact slot pools, and source-ambiguous\n   ordinary-vs-created Spell Slot spends."
         },
         {
           "sourceLines": [72, 74],
@@ -250,7 +284,9 @@
           "concept": "Obsolete implementation restatement: recreate the Character Sheet before slot settlement",
           "owners": [],
           "disposition": "Removed stale implementation description; current code constructs typed fields directly. No matching fresh-parse mechanism or enforcement credit.",
-          "limit": "Historical documentation is evidence of the removed claim, not evidence that the described behavior ever existed or remains required."
+          "limit": "Historical documentation is evidence of the removed claim, not evidence that the described behavior ever existed or remains required.",
+          "terminalProseDisposition": "Removed stale implementation description; current code constructs typed fields directly. No matching fresh-parse mechanism or enforcement credit.",
+          "sourceText": "4. Recreate the Character Sheet from durable sheet/build facts plus battle-owned\n   HP, Temporary Hit Points, non-Unconscious conditions, and resource\n   expenditures."
         },
         {
           "sourceLines": [75, 76],
@@ -260,7 +296,9 @@
           "concept": "Current slot-source replacement after constructing typed settled sheet fields",
           "owners": ["packages/character-battle-runtime/src/index.ts"],
           "disposition": "Current implementation owns conditional slot-source replacement; the removed fresh-parse condition is separately recorded as stale.",
-          "limit": "Source span contains both the slot-replacement operation and a stale parse prerequisite. Only the former maps to current code; selected negative tests do not prove all ordering invariants."
+          "limit": "Source span contains both the slot-replacement operation and a stale parse prerequisite. Only the former maps to current code; selected negative tests do not prove all ordering invariants.",
+          "terminalProseDisposition": "Current implementation owns conditional slot-source replacement; the removed fresh-parse condition is separately recorded as stale.",
+          "sourceText": "5. Replace Spell Slot source state only after the fresh sheet parse succeeds, so\n   ordinary and created Spell Slot accounting stays a Character Sheet concern."
         },
         {
           "sourceLines": [77, 78],
@@ -270,7 +308,9 @@
           "concept": "6. Settle retained companion state from `BattleState.companions`; battle-only",
           "owners": ["packages/character-battle-runtime/src/index.ts"],
           "disposition": "API/sequence prose removed; implementation and typed exports remain the owning representation.",
-          "limit": "Only the three named existing negative settlement cases were freshly executed. Function/branch ownership review is not proof of every summarized behavior."
+          "limit": "Only the three named existing negative settlement cases were freshly executed. Function/branch ownership review is not proof of every summarized behavior.",
+          "terminalProseDisposition": "API/sequence prose removed; implementation and typed exports remain the owning representation.",
+          "sourceText": "6. Settle retained companion state from `BattleState.companions`; battle-only\n   companions remain battle-local and leave the Character Sheet unchanged."
         },
         {
           "sourceLines": [80, 83],
@@ -280,7 +320,9 @@
           "concept": "Runtime encounter state such as combatant ids, initiative, turns, reactions,",
           "owners": ["packages/character-battle-runtime/src/index.ts"],
           "disposition": "Retain encounter-state exclusion pending broad qualification. Delete the stale claim that settlement preserves Build and writes only sheet play state: settleHeldItemFromBattle validates and updates build.equipment. No new enforcement credit.",
-          "limit": "Existing source inspection: src/index.ts settleHeldItemFromBattle calls validateRetainedCharacterEquipment before rebuilding sheet.build.equipment; src/index.test.ts lines 631-651 assert changed inventory/loadout and save/restore equality. These tests were not rerun for this prose-only correction. This does not close the encounter-state exclusion parent."
+          "limit": "Existing source inspection: src/index.ts settleHeldItemFromBattle calls validateRetainedCharacterEquipment before rebuilding sheet.build.equipment; src/index.test.ts lines 631-651 assert changed inventory/loadout and save/restore equality. These tests were not rerun for this prose-only correction. This does not close the encounter-state exclusion parent.",
+          "terminalProseDisposition": "Retain the encounter-state exclusion sentence in the owning README. Delete the independently stale promise that all Build state is preserved, as already reconciled against equipment settlement.",
+          "sourceText": "Runtime encounter state such as combatant ids, initiative, turns, reactions,\nactive effects, and battle-local resources is not written to `CharacterBuild`;\nsettlement preserves the durable build output and writes only Character Sheet\nplay-state fields."
         },
         {
           "sourceLines": [85, 86],
@@ -290,7 +332,9 @@
           "concept": "MCP and app code should call this package instead of owning parallel",
           "owners": ["packages/character-battle-runtime/src/index.ts"],
           "disposition": "Retained pending broader boundary, capacity and semantic-admission qualification.",
-          "limit": "Only the three named existing negative settlement cases were freshly executed. Function/branch ownership review is not proof of every summarized behavior."
+          "limit": "Only the three named existing negative settlement cases were freshly executed. Function/branch ownership review is not proof of every summarized behavior.",
+          "terminalProseDisposition": "Retain the concise no-parallel-application-projection architecture contract in the owning README; a package owner link does not mechanically prohibit every future duplicate implementation.",
+          "sourceText": "MCP and app code should call this package instead of owning parallel\nCharacter Sheet/battle projection logic."
         },
         {
           "sourceLines": [88, 92],
@@ -302,7 +346,9 @@
             "packages/character-battle-runtime/src/source-free-construction.ts"
           ],
           "disposition": "API/sequence prose removed; implementation and typed exports remain the owning representation.",
-          "limit": "Only the three named existing negative settlement cases were freshly executed. Function/branch ownership review is not proof of every summarized behavior."
+          "limit": "Only the three named existing negative settlement cases were freshly executed. Function/branch ownership review is not proof of every summarized behavior.",
+          "terminalProseDisposition": "API/sequence prose removed; implementation and typed exports remain the owning representation.",
+          "sourceText": "Source-free construction and Oracle consumers import roster composition from\n`@dnd/character-battle-runtime/source-free-construction`. That subpath owns the\nCharacter Sheet battle initialization and roster admission algorithms without\ntraversing this package's settlement surface or either runtime package root.\nThe package root re-exports the same owners for existing integration callers."
         },
         {
           "sourceLines": [94, 97],
@@ -312,10 +358,12 @@
           "concept": "Rules-kernel coverage for battle/sheet composition semantics is tracked in",
           "owners": ["packages/character-battle-runtime/src/index.ts"],
           "disposition": "Retained pending broader boundary, capacity and semantic-admission qualification.",
-          "limit": "Only the three named existing negative settlement cases were freshly executed. Function/branch ownership review is not proof of every summarized behavior."
+          "limit": "Only the three named existing negative settlement cases were freshly executed. Function/branch ownership review is not proof of every summarized behavior.",
+          "terminalProseDisposition": "Retain the concise semantic-obligation and QNT/production-TS evidence acceptance contract in the owning README; complete semantic-change admission remains independently OPEN.",
+          "sourceText": "Rules-kernel coverage for battle/sheet composition semantics is tracked in\n`plans/rules-kernel-coverage/`. New handoff or battle-initialization reducer\nbehavior should add or extend a semantic obligation and connect QNT ownership to\nproduction TS through MBT or deterministic QNT replay."
         },
         {
-          "sourceLines": [5, 7],
+          "sourceLines": [7, 7],
           "classification": "mechanically-enforceable",
           "concept": "Battle runtime must not import Character Sheet types directly",
           "owners": [
@@ -323,7 +371,11 @@
             "scripts/eslint-rules/workspace-import-direction-policy.json"
           ],
           "disposition": "Existing configured root ESLint rejects three concrete forbidden import forms before deleting this sentence.",
-          "limit": "Direct statically spelled package, relative re-export and TypeScript import-type references in production Battle runtime. Existing .test/.spec exemptions, computed module names and semantic/transitive coupling are outside this proof. No new check or dependency edge added."
+          "limit": "Direct statically spelled package, relative re-export and TypeScript import-type references in production Battle runtime. Existing .test/.spec exemptions, computed module names and semantic/transitive coupling are outside this proof. No new check or dependency edge added.",
+          "terminalProseDisposition": "Existing configured root ESLint rejects three concrete forbidden import forms before deleting this sentence.",
+          "sourceUtf8Span": [265, 312],
+          "sourceSha256": "ee18e49b25d9948339b4ffbf80d459312553ce0ca26485cfe8890a448d15af29",
+          "sourceText": "must not import Character Sheet types directly."
         },
         {
           "sourceLines": [75, 76],
@@ -333,12 +385,26 @@
           "concept": "Obsolete implementation restatement: fresh-sheet parse must succeed before slot replacement",
           "owners": [],
           "disposition": "Removed stale parse/order condition with no enforcement credit; it does not describe the current control flow.",
-          "limit": "No new parsing stage or transaction-order invariant is introduced to reproduce obsolete prose."
+          "limit": "No new parsing stage or transaction-order invariant is introduced to reproduce obsolete prose.",
+          "terminalProseDisposition": "Removed stale parse/order condition with no enforcement credit; it does not describe the current control flow.",
+          "sourceText": "5. Replace Spell Slot source state only after the fresh sheet parse succeeds, so\n   ordinary and created Spell Slot accounting stays a Character Sheet concern."
+        },
+        {
+          "sourceLines": [1, 1],
+          "sourceUtf8Span": [0, 32],
+          "sourceSha256": "d46aa53869373c09b689086bd518b95eb798a0d82a11be3d10e727c18b60a9f7",
+          "sourceText": "# @dnd/character-battle-runtime\n",
+          "classification": "restates-code",
+          "concept": "Package-name heading @dnd/character-battle-runtime",
+          "owners": ["packages/character-battle-runtime/package.json"],
+          "disposition": "Retain as concise document identity/navigation; the package name is mechanically owned by package.json, not an independent behavioral instruction.",
+          "terminalProseDisposition": "Retain document title for navigation only; no enforcement or context-efficacy credit."
         }
-      ]
+      ],
+      "sourcePassComplete": true
     }
   ],
-  "currentBytes": 1525,
+  "currentBytes": 1314,
   "qualification": {
     "existingTests": {
       "passed": 3,
@@ -416,5 +482,52 @@
     "astra73": "Split stale recreation/parse claims from current slot-source replacement. Removed stale claims receive no enforcement credit.",
     "staleBuildPreservation": "The original lines 80-83 combine an open encounter-state exclusion with obsolete whole-Build preservation. Existing equipment settlement mutates validated build.equipment; remove only the obsolete conjunct, with no new check or semantic implementation."
   },
-  "remaining": "Universal capacity derivation, no parallel application projections and QNT/TS semantic admission remain retained/open. Removing API prose does not close these parents. Source status stays pending and the two frozen experiments are unchanged."
+  "remaining": "Independent capacity, no-parallel-projection and semantic-admission product/architecture obligations remain OPEN and preserved in the concise README. All original claims now have terminal source dispositions; no feature implementation, new enforcement, final text-retention or frozen experiment change is claimed.",
+  "sourcePassComplete": true,
+  "currentDocument": {
+    "path": "packages/character-battle-runtime/README.md",
+    "bytes": 1314,
+    "sha256": "dfb793d0e71e43692efb342b492e5a70a733cdbe572e994a3c67cb612d25da76"
+  },
+  "independentProductObligations": [
+    {
+      "requirement": "Derive or validate every capacity from Character Build/Unit facts before writing sheet state.",
+      "status": "OPEN beyond the existing finite drift controls",
+      "preservedOwner": "packages/character-battle-runtime/README.md",
+      "codeOwners": [
+        "packages/character-battle-runtime/src/battle-character-build-projection.ts",
+        "packages/character-battle-runtime/src/character-sheet-battle-init.ts",
+        "packages/character-battle-runtime/src/index.ts"
+      ]
+    },
+    {
+      "requirement": "Keep encounter state out of CharacterBuild and prevent parallel MCP/app handoff projections.",
+      "status": "OPEN as a universal architecture property; existing direct-import lint is narrower",
+      "preservedOwner": "packages/character-battle-runtime/README.md",
+      "codeOwners": [
+        "packages/character-battle-runtime/src/index.ts",
+        "scripts/eslint-rules/workspace-import-direction-policy.json"
+      ]
+    },
+    {
+      "requirement": "Connect changed handoff/init semantics to semantic obligations and QNT/production-TS evidence.",
+      "status": "OPEN for complete semantic admission",
+      "preservedOwner": "packages/character-battle-runtime/README.md",
+      "codeOwners": [
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "scripts/rules-kernel-coverage-check.cjs"
+      ]
+    }
+  ],
+  "sourceDispositionFollowup": {
+    "method": "Read all original claim records and current README; inspect live settlement identity/maximum validation, owner exports, runtime-hole types, retained-sheet support-profile input and existing quality-plan ownership. Original source coordinates/hashes remain unchanged.",
+    "commandsRun": [],
+    "limits": "Source reconciliation only. Historical finite test/lint receipts are unchanged; no new runtime, rule, test, gate or qualification run.",
+    "observedAgainstCommit": "8ddb75496ebc36bd875ae4e1f62e7ba1aa7e2893",
+    "statusPrecedence": "This followup supersedes earlier source-pass-pending wording only. Earlier test/control qualification and all independent product/architecture limits remain unchanged."
+  },
+  "sourceBindingFollowup": {
+    "scope": "Original rows, source hashes and historical qualifications preserved. Exact sourceText now binds existing subline spans; the direct-import subclaim is bound to its precise original sentence, and the previously unmapped title has a classified navigation disposition.",
+    "execution": "No checks or behavioral execution performed for this receipt-only binding repair."
+  }
 }

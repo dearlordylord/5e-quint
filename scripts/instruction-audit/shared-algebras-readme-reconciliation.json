@@ -1,7 +1,7 @@
 {
   "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
   "candidateBefore": "24e6cda0e7e70c9512a6a93f6fbd9bd9a22a8be9",
-  "status": "Full original byte/claim inventory with scoped pure imports and constructor-brand separation. Replay, occurrence, ownership and broader coverage parents remain OPEN; not a completed source pass.",
+  "status": "Complete original source dispositions with explicitly preserved open acceptance. Code/type/proof inventories are deleted; module/adapter/runtime ownership, HoleId replay pairing, HoleInstanceKey occurrence semantics and production-replay/parity requirements remain concise in the owning README. No universal enforcement or final retention claim.",
   "files": [
     {
       "path": "packages/shared-algebras/README.md",
@@ -17,7 +17,8 @@
           "dispositionRef": "ownership",
           "proseDisposition": "condensed-open",
           "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
-          "sourceUtf8Span": [19, 374]
+          "sourceUtf8Span": [19, 374],
+          "terminalProseDisposition": "Retain the concise owning-README module/runtime ownership acceptance contract; broader semantic enforcement remains independently OPEN."
         },
         {
           "sourceLines": [13, 13],
@@ -27,7 +28,8 @@
           "dispositionRef": "boundary",
           "proseDisposition": "condensed-open",
           "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
-          "sourceUtf8Span": [405, 564]
+          "sourceUtf8Span": [405, 564],
+          "terminalProseDisposition": "Retain the concise owning-README explicit Surface adapter boundary acceptance contract; broader semantic enforcement remains independently OPEN."
         },
         {
           "sourceLines": [15, 15],
@@ -37,7 +39,8 @@
           "dispositionRef": "boundary",
           "proseDisposition": "condensed-open",
           "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
-          "sourceUtf8Span": [565, 572]
+          "sourceUtf8Span": [565, 572],
+          "terminalProseDisposition": "Retain the concise owning-README explicit Surface adapter boundary acceptance contract; broader semantic enforcement remains independently OPEN."
         },
         {
           "sourceLines": [17, 17],
@@ -47,7 +50,8 @@
           "dispositionRef": "pure",
           "proseDisposition": "deleted",
           "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
-          "sourceUtf8Span": [573, 714]
+          "sourceUtf8Span": [573, 714],
+          "terminalProseDisposition": "deleted"
         },
         {
           "sourceLines": [18, 19],
@@ -57,7 +61,8 @@
           "dispositionRef": "boundary",
           "proseDisposition": "condensed-open",
           "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
-          "sourceUtf8Span": [714, 1000]
+          "sourceUtf8Span": [714, 1000],
+          "terminalProseDisposition": "Retain the concise owning-README explicit Surface adapter boundary acceptance contract; broader semantic enforcement remains independently OPEN."
         },
         {
           "sourceLines": [20, 20],
@@ -67,7 +72,8 @@
           "dispositionRef": "imports",
           "proseDisposition": "deleted",
           "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
-          "sourceUtf8Span": [1000, 1169]
+          "sourceUtf8Span": [1000, 1169],
+          "terminalProseDisposition": "deleted"
         },
         {
           "sourceLines": [22, 23],
@@ -77,7 +83,8 @@
           "dispositionRef": "ownership",
           "proseDisposition": "condensed-open",
           "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
-          "sourceUtf8Span": [1170, 1281]
+          "sourceUtf8Span": [1170, 1281],
+          "terminalProseDisposition": "Retain the concise owning-README module/runtime ownership acceptance contract; broader semantic enforcement remains independently OPEN."
         },
         {
           "sourceLines": [27, 30],
@@ -87,7 +94,8 @@
           "dispositionRef": "exports",
           "proseDisposition": "deleted",
           "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
-          "sourceUtf8Span": [1304, 1564]
+          "sourceUtf8Span": [1304, 1564],
+          "terminalProseDisposition": "deleted"
         },
         {
           "sourceLines": [31, 31],
@@ -97,7 +105,8 @@
           "dispositionRef": "exports",
           "proseDisposition": "deleted",
           "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
-          "sourceUtf8Span": [1564, 1642]
+          "sourceUtf8Span": [1564, 1642],
+          "terminalProseDisposition": "deleted"
         },
         {
           "sourceLines": [32, 32],
@@ -107,7 +116,8 @@
           "dispositionRef": "exports",
           "proseDisposition": "deleted",
           "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
-          "sourceUtf8Span": [1642, 1721]
+          "sourceUtf8Span": [1642, 1721],
+          "terminalProseDisposition": "deleted"
         },
         {
           "sourceLines": [33, 33],
@@ -117,7 +127,8 @@
           "dispositionRef": "exports",
           "proseDisposition": "deleted",
           "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
-          "sourceUtf8Span": [1721, 1781]
+          "sourceUtf8Span": [1721, 1781],
+          "terminalProseDisposition": "deleted"
         },
         {
           "sourceLines": [34, 34],
@@ -127,7 +138,8 @@
           "dispositionRef": "exports",
           "proseDisposition": "deleted",
           "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
-          "sourceUtf8Span": [1781, 1874]
+          "sourceUtf8Span": [1781, 1874],
+          "terminalProseDisposition": "deleted"
         },
         {
           "sourceLines": [35, 35],
@@ -137,7 +149,8 @@
           "dispositionRef": "exports",
           "proseDisposition": "deleted",
           "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
-          "sourceUtf8Span": [1874, 1925]
+          "sourceUtf8Span": [1874, 1925],
+          "terminalProseDisposition": "deleted"
         },
         {
           "sourceLines": [36, 36],
@@ -147,7 +160,8 @@
           "dispositionRef": "exports",
           "proseDisposition": "deleted",
           "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
-          "sourceUtf8Span": [1925, 1977]
+          "sourceUtf8Span": [1925, 1977],
+          "terminalProseDisposition": "deleted"
         },
         {
           "sourceLines": [37, 37],
@@ -157,7 +171,8 @@
           "dispositionRef": "exports",
           "proseDisposition": "deleted",
           "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
-          "sourceUtf8Span": [1977, 2041]
+          "sourceUtf8Span": [1977, 2041],
+          "terminalProseDisposition": "deleted"
         },
         {
           "sourceLines": [38, 43],
@@ -167,7 +182,8 @@
           "dispositionRef": "multiclass",
           "proseDisposition": "deleted-code-inventory-or-historical-scope",
           "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
-          "sourceUtf8Span": [2041, 2488]
+          "sourceUtf8Span": [2041, 2488],
+          "terminalProseDisposition": "deleted-code-inventory-or-historical-scope"
         },
         {
           "sourceLines": [44, 44],
@@ -177,7 +193,8 @@
           "dispositionRef": "exports",
           "proseDisposition": "deleted",
           "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
-          "sourceUtf8Span": [2488, 2552]
+          "sourceUtf8Span": [2488, 2552],
+          "terminalProseDisposition": "deleted"
         },
         {
           "sourceLines": [45, 45],
@@ -187,7 +204,8 @@
           "dispositionRef": "holes",
           "proseDisposition": "deleted",
           "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
-          "sourceUtf8Span": [2552, 2619]
+          "sourceUtf8Span": [2552, 2619],
+          "terminalProseDisposition": "deleted"
         },
         {
           "sourceLines": [46, 48],
@@ -197,7 +215,8 @@
           "dispositionRef": "proofs",
           "proseDisposition": "deleted-code-inventory-or-historical-scope",
           "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
-          "sourceUtf8Span": [2619, 2796]
+          "sourceUtf8Span": [2619, 2796],
+          "terminalProseDisposition": "deleted-code-inventory-or-historical-scope"
         },
         {
           "sourceLines": [52, 53],
@@ -206,7 +225,8 @@
           "classification": "restates-code",
           "concept": "Runtime hole module owns exported identity/fill vocabulary",
           "dispositionRef": "holes",
-          "qualificationLimit": "Export ownership only; no replay semantics proved."
+          "qualificationLimit": "Export ownership only; no replay semantics proved.",
+          "terminalProseDisposition": "Delete duplicated shape vocabulary; canonical runtime-hole types own the represented identity/value branches."
         },
         {
           "sourceLines": [55, 55],
@@ -215,7 +235,8 @@
           "classification": "mechanically-enforceable",
           "concept": "Stable HoleId pairs holes and fills across replay",
           "dispositionRef": "hole-replay-parent",
-          "qualificationLimit": "OPEN: static brand separation does not establish replay stability or correlation."
+          "qualificationLimit": "OPEN: static brand separation does not establish replay stability or correlation.",
+          "terminalProseDisposition": "Preserve the across-replay pairing requirement in one concise HoleId/HoleInstanceKey sentence in the owning README. Nominal brand tests do not establish replay stability."
         },
         {
           "sourceLines": [56, 56],
@@ -224,7 +245,8 @@
           "classification": "mechanically-enforceable",
           "concept": "HoleInstanceKey identifies one occurrence in a replay path",
           "dispositionRef": "hole-occurrence-parent",
-          "qualificationLimit": "OPEN: brands do not establish unique or correctly derived occurrences."
+          "qualificationLimit": "OPEN: brands do not establish unique or correctly derived occurrences.",
+          "terminalProseDisposition": "Preserve the replay-path occurrence requirement in the same concise identity sentence. Runtime occurrence uniqueness remains independently OPEN; no static-brand proof promotion."
         },
         {
           "sourceLines": [57, 59],
@@ -233,7 +255,8 @@
           "classification": "restates-code",
           "concept": "RuntimeHole variants and FilledHoleValue shapes",
           "dispositionRef": "holes",
-          "qualificationLimit": "Shapes and exported vocabulary only; consumer executable discovery remains open."
+          "qualificationLimit": "Shapes and exported vocabulary only; consumer executable discovery remains open.",
+          "terminalProseDisposition": "Delete duplicated shape vocabulary; canonical runtime-hole types own the represented identity/value branches."
         },
         {
           "sourceLines": [61, 65],
@@ -243,7 +266,8 @@
           "dispositionRef": "ownership",
           "proseDisposition": "condensed-open",
           "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
-          "sourceUtf8Span": [3269, 3587]
+          "sourceUtf8Span": [3269, 3587],
+          "terminalProseDisposition": "Retain the concise owning-README module/runtime ownership acceptance contract; broader semantic enforcement remains independently OPEN."
         },
         {
           "sourceLines": [69, 74],
@@ -253,7 +277,8 @@
           "dispositionRef": "verification",
           "proseDisposition": "deleted-under-frozen-C-prune-rule",
           "qualificationLimit": "Verification-scope advice retired under the completed bundle-level C selection. No individual-claim causal benefit, product coverage or new enforcement is inferred. Separate mechanical production-replay and transition-test obligations remain OPEN.",
-          "sourceUtf8Span": [3605, 4008]
+          "sourceUtf8Span": [3605, 4008],
+          "terminalProseDisposition": "deleted-under-frozen-C-prune-rule"
         },
         {
           "sourceLines": [76, 84],
@@ -263,7 +288,8 @@
           "dispositionRef": "verification",
           "proseDisposition": "deleted-under-frozen-C-prune-rule",
           "qualificationLimit": "Verification-scope advice retired under the completed bundle-level C selection. No individual-claim causal benefit, product coverage or new enforcement is inferred. Separate mechanical production-replay and transition-test obligations remain OPEN.",
-          "sourceUtf8Span": [4009, 4556]
+          "sourceUtf8Span": [4009, 4556],
+          "terminalProseDisposition": "deleted-under-frozen-C-prune-rule"
         },
         {
           "sourceLines": [88, 92],
@@ -273,7 +299,8 @@
           "dispositionRef": "verification",
           "proseDisposition": "condensed-open",
           "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
-          "sourceUtf8Span": [4587, 4893]
+          "sourceUtf8Span": [4587, 4893],
+          "terminalProseDisposition": "Retain the concise owning-README production-replay and transition/parity evidence acceptance contract; broader semantic enforcement remains independently OPEN."
         },
         {
           "sourceLines": [109, 112],
@@ -283,7 +310,8 @@
           "dispositionRef": "verification",
           "proseDisposition": "deleted-under-frozen-C-prune-rule",
           "qualificationLimit": "Verification-scope advice retired under the completed bundle-level C selection. No individual-claim causal benefit, product coverage or new enforcement is inferred. Separate mechanical production-replay and transition-test obligations remain OPEN.",
-          "sourceUtf8Span": [8857, 9116]
+          "sourceUtf8Span": [8857, 9116],
+          "terminalProseDisposition": "deleted-under-frozen-C-prune-rule"
         },
         {
           "sourceLines": [116, 116],
@@ -293,7 +321,8 @@
           "dispositionRef": "proofs",
           "proseDisposition": "deleted-code-inventory-or-historical-scope",
           "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
-          "sourceUtf8Span": [9137, 9181]
+          "sourceUtf8Span": [9137, 9181],
+          "terminalProseDisposition": "deleted-code-inventory-or-historical-scope"
         },
         {
           "sourceLines": [118, 124],
@@ -303,7 +332,8 @@
           "dispositionRef": "proofs",
           "proseDisposition": "deleted-code-inventory-or-historical-scope",
           "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
-          "sourceUtf8Span": [9182, 9516]
+          "sourceUtf8Span": [9182, 9516],
+          "terminalProseDisposition": "deleted-code-inventory-or-historical-scope"
         },
         {
           "sourceLines": [126, 131],
@@ -313,7 +343,8 @@
           "dispositionRef": "proofs",
           "proseDisposition": "deleted-code-inventory-or-historical-scope",
           "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
-          "sourceUtf8Span": [9517, 9931]
+          "sourceUtf8Span": [9517, 9931],
+          "terminalProseDisposition": "deleted-code-inventory-or-historical-scope"
         },
         {
           "sourceLines": [133, 136],
@@ -323,7 +354,8 @@
           "dispositionRef": "proofs",
           "proseDisposition": "deleted-code-inventory-or-historical-scope",
           "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
-          "sourceUtf8Span": [9932, 10160]
+          "sourceUtf8Span": [9932, 10160],
+          "terminalProseDisposition": "deleted-code-inventory-or-historical-scope"
         },
         {
           "sourceLines": [140, 142],
@@ -333,7 +365,8 @@
           "dispositionRef": "verification",
           "proseDisposition": "condensed-open",
           "qualificationLimit": "Scoped production-damage-driver-qualification.json: one deterministic driver fails when applyScenario bypasses production applyBattleHitPointDamage and passes after byte-identical restoration. No all-driver invocation, duplicate-logic exclusion, full state-space or shared-algebra-wide coverage claim; parent remains OPEN.",
-          "sourceUtf8Span": [10178, 10413]
+          "sourceUtf8Span": [10178, 10413],
+          "terminalProseDisposition": "Retain the concise owning-README production-replay and transition/parity evidence acceptance contract; broader semantic enforcement remains independently OPEN."
         },
         {
           "sourceLines": [144, 151],
@@ -343,7 +376,8 @@
           "dispositionRef": "exports",
           "proseDisposition": "deleted",
           "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
-          "sourceUtf8Span": [10414, 10656]
+          "sourceUtf8Span": [10414, 10656],
+          "terminalProseDisposition": "deleted"
         },
         {
           "sourceLines": [94, 94],
@@ -353,7 +387,8 @@
           "dispositionRef": "proofs",
           "proseDisposition": "deleted-code-inventory-or-historical-scope",
           "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
-          "sourceUtf8Span": [4894, 5177]
+          "sourceUtf8Span": [4894, 5177],
+          "terminalProseDisposition": "deleted-code-inventory-or-historical-scope"
         },
         {
           "sourceLines": [95, 95],
@@ -363,7 +398,8 @@
           "dispositionRef": "proofs",
           "proseDisposition": "deleted-code-inventory-or-historical-scope",
           "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
-          "sourceUtf8Span": [5177, 5460]
+          "sourceUtf8Span": [5177, 5460],
+          "terminalProseDisposition": "deleted-code-inventory-or-historical-scope"
         },
         {
           "sourceLines": [96, 96],
@@ -373,7 +409,8 @@
           "dispositionRef": "proofs",
           "proseDisposition": "deleted-code-inventory-or-historical-scope",
           "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
-          "sourceUtf8Span": [5460, 5743]
+          "sourceUtf8Span": [5460, 5743],
+          "terminalProseDisposition": "deleted-code-inventory-or-historical-scope"
         },
         {
           "sourceLines": [97, 97],
@@ -383,7 +420,8 @@
           "dispositionRef": "proofs",
           "proseDisposition": "deleted-code-inventory-or-historical-scope",
           "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
-          "sourceUtf8Span": [5743, 6026]
+          "sourceUtf8Span": [5743, 6026],
+          "terminalProseDisposition": "deleted-code-inventory-or-historical-scope"
         },
         {
           "sourceLines": [98, 98],
@@ -393,7 +431,8 @@
           "dispositionRef": "proofs",
           "proseDisposition": "deleted-code-inventory-or-historical-scope",
           "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
-          "sourceUtf8Span": [6026, 6309]
+          "sourceUtf8Span": [6026, 6309],
+          "terminalProseDisposition": "deleted-code-inventory-or-historical-scope"
         },
         {
           "sourceLines": [99, 99],
@@ -403,7 +442,8 @@
           "dispositionRef": "proofs",
           "proseDisposition": "deleted-code-inventory-or-historical-scope",
           "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
-          "sourceUtf8Span": [6309, 6592]
+          "sourceUtf8Span": [6309, 6592],
+          "terminalProseDisposition": "deleted-code-inventory-or-historical-scope"
         },
         {
           "sourceLines": [100, 100],
@@ -413,7 +453,8 @@
           "dispositionRef": "proofs",
           "proseDisposition": "deleted-code-inventory-or-historical-scope",
           "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
-          "sourceUtf8Span": [6592, 6875]
+          "sourceUtf8Span": [6592, 6875],
+          "terminalProseDisposition": "deleted-code-inventory-or-historical-scope"
         },
         {
           "sourceLines": [101, 101],
@@ -423,7 +464,8 @@
           "dispositionRef": "proofs",
           "proseDisposition": "deleted-code-inventory-or-historical-scope",
           "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
-          "sourceUtf8Span": [6875, 7158]
+          "sourceUtf8Span": [6875, 7158],
+          "terminalProseDisposition": "deleted-code-inventory-or-historical-scope"
         },
         {
           "sourceLines": [102, 102],
@@ -433,7 +475,8 @@
           "dispositionRef": "proofs",
           "proseDisposition": "deleted-code-inventory-or-historical-scope",
           "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
-          "sourceUtf8Span": [7158, 7441]
+          "sourceUtf8Span": [7158, 7441],
+          "terminalProseDisposition": "deleted-code-inventory-or-historical-scope"
         },
         {
           "sourceLines": [103, 103],
@@ -443,7 +486,8 @@
           "dispositionRef": "proofs",
           "proseDisposition": "deleted-code-inventory-or-historical-scope",
           "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
-          "sourceUtf8Span": [7441, 7724]
+          "sourceUtf8Span": [7441, 7724],
+          "terminalProseDisposition": "deleted-code-inventory-or-historical-scope"
         },
         {
           "sourceLines": [104, 104],
@@ -453,7 +497,8 @@
           "dispositionRef": "proofs",
           "proseDisposition": "deleted-code-inventory-or-historical-scope",
           "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
-          "sourceUtf8Span": [7724, 8007]
+          "sourceUtf8Span": [7724, 8007],
+          "terminalProseDisposition": "deleted-code-inventory-or-historical-scope"
         },
         {
           "sourceLines": [105, 105],
@@ -463,7 +508,8 @@
           "dispositionRef": "proofs",
           "proseDisposition": "deleted-code-inventory-or-historical-scope",
           "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
-          "sourceUtf8Span": [8007, 8290]
+          "sourceUtf8Span": [8007, 8290],
+          "terminalProseDisposition": "deleted-code-inventory-or-historical-scope"
         },
         {
           "sourceLines": [106, 106],
@@ -473,7 +519,8 @@
           "dispositionRef": "proofs",
           "proseDisposition": "deleted-code-inventory-or-historical-scope",
           "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
-          "sourceUtf8Span": [8290, 8573]
+          "sourceUtf8Span": [8290, 8573],
+          "terminalProseDisposition": "deleted-code-inventory-or-historical-scope"
         },
         {
           "sourceLines": [107, 107],
@@ -483,7 +530,8 @@
           "dispositionRef": "proofs",
           "proseDisposition": "deleted-code-inventory-or-historical-scope",
           "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
-          "sourceUtf8Span": [8573, 8856]
+          "sourceUtf8Span": [8573, 8856],
+          "terminalProseDisposition": "deleted-code-inventory-or-historical-scope"
         },
         {
           "sourceLines": [55, 56],
@@ -492,7 +540,8 @@
           "classification": "mechanically-enforceable",
           "concept": "Reusable pairing identity and occurrence identity retain distinct nominal types",
           "dispositionRef": "hole-identity-brands",
-          "qualificationLimit": "CLOSED static child only: all four existing constructor return types reject plain strings and each other. Runtime uniqueness, derivation, replay correlation and consumer variant completeness remain OPEN."
+          "qualificationLimit": "CLOSED static child only: all four existing constructor return types reject plain strings and each other. Runtime uniqueness, derivation, replay correlation and consumer variant completeness remain OPEN.",
+          "terminalProseDisposition": "Delete duplicated shape vocabulary; canonical runtime-hole types own the represented identity/value branches."
         },
         {
           "sourceLines": [1, 1],
@@ -501,7 +550,8 @@
           "classification": "irreducible-judgment",
           "concept": "Navigation heading: # Shared Algebras",
           "dispositionRef": "navigation",
-          "qualificationLimit": "Presentation/navigation only; no semantic delivery credit."
+          "qualificationLimit": "Presentation/navigation only; no semantic delivery credit.",
+          "terminalProseDisposition": "Delete duplicated shape vocabulary; canonical runtime-hole types own the represented identity/value branches."
         },
         {
           "sourceLines": [11, 11],
@@ -510,7 +560,8 @@
           "classification": "irreducible-judgment",
           "concept": "Navigation heading: ## Surface Dependency Policy",
           "dispositionRef": "navigation",
-          "qualificationLimit": "Presentation/navigation only; no semantic delivery credit."
+          "qualificationLimit": "Presentation/navigation only; no semantic delivery credit.",
+          "terminalProseDisposition": "Delete duplicated shape vocabulary; canonical runtime-hole types own the represented identity/value branches."
         },
         {
           "sourceLines": [25, 25],
@@ -519,7 +570,8 @@
           "classification": "irreducible-judgment",
           "concept": "Navigation heading: ## Algebra Inventory",
           "dispositionRef": "navigation",
-          "qualificationLimit": "Presentation/navigation only; no semantic delivery credit."
+          "qualificationLimit": "Presentation/navigation only; no semantic delivery credit.",
+          "terminalProseDisposition": "Delete duplicated shape vocabulary; canonical runtime-hole types own the represented identity/value branches."
         },
         {
           "sourceLines": [50, 50],
@@ -528,7 +580,8 @@
           "classification": "irreducible-judgment",
           "concept": "Navigation heading: ## Runtime Hole Algebra",
           "dispositionRef": "navigation",
-          "qualificationLimit": "Presentation/navigation only; no semantic delivery credit."
+          "qualificationLimit": "Presentation/navigation only; no semantic delivery credit.",
+          "terminalProseDisposition": "Delete duplicated shape vocabulary; canonical runtime-hole types own the represented identity/value branches."
         },
         {
           "sourceLines": [67, 67],
@@ -537,7 +590,8 @@
           "classification": "irreducible-judgment",
           "concept": "Navigation heading: ## MBT Boundary",
           "dispositionRef": "navigation",
-          "qualificationLimit": "Presentation/navigation only; no semantic delivery credit."
+          "qualificationLimit": "Presentation/navigation only; no semantic delivery credit.",
+          "terminalProseDisposition": "Delete duplicated shape vocabulary; canonical runtime-hole types own the represented identity/value branches."
         },
         {
           "sourceLines": [86, 86],
@@ -546,7 +600,8 @@
           "classification": "irreducible-judgment",
           "concept": "Navigation heading: ## Proof Ownership Inventory",
           "dispositionRef": "navigation",
-          "qualificationLimit": "Presentation/navigation only; no semantic delivery credit."
+          "qualificationLimit": "Presentation/navigation only; no semantic delivery credit.",
+          "terminalProseDisposition": "Delete duplicated shape vocabulary; canonical runtime-hole types own the represented identity/value branches."
         },
         {
           "sourceLines": [114, 114],
@@ -555,7 +610,8 @@
           "classification": "irreducible-judgment",
           "concept": "Navigation heading: ## Quint Rule Core",
           "dispositionRef": "navigation",
-          "qualificationLimit": "Presentation/navigation only; no semantic delivery credit."
+          "qualificationLimit": "Presentation/navigation only; no semantic delivery credit.",
+          "terminalProseDisposition": "Delete duplicated shape vocabulary; canonical runtime-hole types own the represented identity/value branches."
         },
         {
           "sourceLines": [138, 138],
@@ -564,10 +620,11 @@
           "classification": "irreducible-judgment",
           "concept": "Navigation heading: ## Verification",
           "dispositionRef": "navigation",
-          "qualificationLimit": "Presentation/navigation only; no semantic delivery credit."
+          "qualificationLimit": "Presentation/navigation only; no semantic delivery credit.",
+          "terminalProseDisposition": "Delete duplicated shape vocabulary; canonical runtime-hole types own the represented identity/value branches."
         }
       ],
-      "sourcePassComplete": false
+      "sourcePassComplete": true
     }
   ],
   "dispositions": {
@@ -1170,8 +1227,8 @@
       "result": "Passed final focused lint after the StandardActionKind type import repair."
     }
   ],
-  "afterBytes": 707,
-  "afterSha256": "ef779ede137aaf887987cf5c9d903031ce399f9e1fad2d192fbd4d37cd1d827a",
+  "afterBytes": 828,
+  "afterSha256": "5b8224e4fa28885d9142b8368ca060de8ed7cb40403f80c5660cacea234dfe8f",
   "resourceScope": "Existing AST rule and stage reused. Extra four-file/Surface-target branch plus O(1) path set; no new filesystem scan, process, dependency or stage. Four named paths are explicit maintenance scope. Unpaired test timings are not combined-cost claims.",
   "ablationLimit": "Retained concise ownership and verification policy remains unqualified. Frozen cohorts/scores unchanged; no individual README benefit inferred.",
   "qualifiedSourceHashes": {
@@ -1242,5 +1299,44 @@
     "receipt": "production-damage-driver-qualification.json",
     "scope": "Existing positive-HP damage witness only; broader source and production-call parents remain OPEN.",
     "advice": "Fresh Astra95 advice-only at approximately16:46UTC; next fresh advice due17:16UTC."
+  },
+  "sourcePassComplete": true,
+  "independentProductObligations": [
+    {
+      "requirement": "Reusable module, Surface adapter and consuming-runtime ownership across all future implementations.",
+      "status": "OPEN beyond named direct-import controls",
+      "preservedOwner": "packages/shared-algebras/README.md",
+      "codeOwners": [
+        "scripts/eslint-rules/workspace-import-direction.mjs",
+        "packages/shared-algebras/src/runtime-hole-algebra.ts"
+      ]
+    },
+    {
+      "requirement": "Stable HoleId pairing across replay and distinct HoleInstanceKey occurrence identity within replay paths.",
+      "status": "OPEN; constructor-brand separation does not prove runtime stability or uniqueness",
+      "preservedOwner": "packages/shared-algebras/README.md",
+      "codeOwners": [
+        "packages/shared-algebras/src/runtime-hole-algebra.ts",
+        "packages/battle-runtime/src/battle-session-execution.ts"
+      ]
+    },
+    {
+      "requirement": "Every relevant transition owner has production reducer replay and a parity proof lane.",
+      "status": "OPEN beyond the scoped existing production-damage-driver witness",
+      "preservedOwner": "packages/shared-algebras/README.md",
+      "codeOwners": [
+        "packages/shared-algebras/package.json",
+        "plans/rules-kernel-coverage/obligations.jsonl"
+      ],
+      "scopedEvidence": "scripts/instruction-audit/production-damage-driver-qualification.json"
+    }
+  ],
+  "sourceDispositionFollowup": {
+    "finding": "Original across-replay and occurrence semantics had no remaining prose owner in the short README; nominal brands are insufficient enforcement.",
+    "repair": "Restore both distinct existing acceptance constraints in one concise sentence; do not invent a new invariant or claim implementation.",
+    "commandsRun": [],
+    "limits": "No code, model, test, gate, frozen experiment or historical qualification changed. Source-pass completion is independent of these preserved OPEN product/architecture obligations.",
+    "observedAgainstCommit": "8ddb75496ebc36bd875ae4e1f62e7ba1aa7e2893",
+    "statusPrecedence": "This followup supersedes earlier source-pass-pending wording only. Earlier test/control qualification and all independent product/architecture limits remain unchanged."
   }
 }

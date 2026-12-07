@@ -1,6 +1,7 @@
 # Level 1-5 SDK RAW Integration Test Plan
 
-Status: in progress
+Product acceptance remains open. This plan owns the requirements below; source
+cleanup does not establish coverage or cancel missing SDK/runtime work.
 
 This plan covers the large follow-up from the initial level-5 SDK tracer bullets:
 build the rest of the character-level 1 through 5 SDK integration tests against
@@ -8,11 +9,12 @@ local RAW. The intent is broad confidence through the real repo SDK path, not a
 new orchestration lane and not a replacement for focused runtime, QNT, or MBT
 parity.
 
-The current seed files are
-`packages/character-battle-runtime/src/level5-sdk-tracer-bullets.test.ts` and
-`packages/character-battle-runtime/src/level1-sdk-raw-integration.test.ts`. They
-prove the first representative SDK paths for level-5 tracer bullets and the
-level-1 battle-feature baseline.
+Executable owners: [inventory generator](../scripts/sdk-raw-integration-inventory.cjs),
+[canonical inventory](sdk-raw-integration/level1-5-sdk-raw-inventory.json),
+[package-local harness](../packages/character-battle-runtime/src/sdk-integration.test-support.ts),
+[level-1 suite](../packages/character-battle-runtime/src/level1-sdk-raw-integration.test.ts),
+and [level-5 tracers](../packages/character-battle-runtime/src/level5-sdk-tracer-bullets.test.ts).
+These links identify existing code, not completed coverage.
 
 ## Scope
 
@@ -63,42 +65,13 @@ the control surface for progress.
   are allowed when needed to stimulate SRD mechanics. They must be visibly
   synthetic and must not claim SRD provenance.
 
-## Source Artifacts
-
-- `.references/srd-5.2.1/character-creation.md`
-- `.references/srd-5.2.1/character-origins.md`
-- `.references/srd-5.2.1/classes.md`
-- `.references/srd-5.2.1/equipment.md`
-- `.references/srd-5.2.1/feats.md`
-- `.references/srd-5.2.1/playing-the-game.md`
-- `.references/srd-5.2.1/rules-glossary.md`
-- `.references/srd-5.2.1/spells.md`
-- `UBIQUITOUS_LANGUAGE.md`
-- `ASSUMPTIONS.md`
-- `plans/unit-profile-coverage/level1-full-support.json`
-- `plans/unit-profile-coverage/level1-2-full-support.json`
-- `plans/unit-profile-coverage/level1-3-full-support.json`
-- `plans/unit-profile-coverage/level1-4-full-support.json`
-- `plans/unit-profile-coverage/level1-7-mining-audit.json`
-- `plans/unit-profile-coverage/unit-claims.jsonl`
-- `plans/unit-profile-coverage/unit-evidence.jsonl`
-- `plans/unit-profile-coverage/character-creation-owner-evidence.json`
-- `plans/unit-profile-coverage/character-sheet-owner-evidence.json`
-- `plans/raw-coverage/matrix.json`
-- `plans/raw-coverage/*.jsonl`
-- `scripts/sdk-raw-integration-inventory.cjs`
-- `plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json`
-- `plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md`
-- package READMEs and focused tests in `packages/character-creation-runtime/`,
-  `packages/character-sheet-runtime/`,
-  `packages/character-battle-runtime/`, and `packages/battle-runtime/`
-
 ## Inventory evidence
 
 [Canonical inventory](sdk-raw-integration/level1-5-sdk-raw-inventory.json) and
 [generator](../scripts/sdk-raw-integration-inventory.cjs) own schema, row counts,
 scenario groups, seed dispositions, owner boundaries and unresolved-review
-buckets. Their records distinguish lower-owner evidence from SDK scenario
+buckets. Read the generator's input paths rather than maintaining a second
+source-artifact list here. Their records distinguish lower-owner evidence from SDK scenario
 coverage; a planning group is not an executable witness.
 
 [Historical findings](https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/plans/LEVEL1_5_SDK_RAW_INTEGRATION_TEST_PLAN.md#current-inventory-findings)
@@ -126,29 +99,22 @@ RAW fidelity or the task acceptance requirements below.
 - If a task is split into parallel worktrees later, include the declared-base
   ancestry check in every spawned task prompt.
 
-## DAG / Queue Order
+## Task dependencies
 
-|   # | Task                                                                      | Status | Depends on    | Notes                                                                                                                              |
-| --: | ------------------------------------------------------------------------- | ------ | ------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-|   1 | L15-SDK-RAW-01 - Build the level 1-5 SDK RAW inventory                    | active | none          | Full row-grained artifact and scenario groups exist; next work is typed owner/closure evidence for the 144 unresolved-review rows. |
-|   2 | L15-SDK-RAW-02 - Harden the shared SDK scenario harness                   | done   | 1             | Package-local character-battle SDK harness exists; scenario-specific ordered fills remain file-local.                              |
-|   3 | L15-SDK-RAW-03 - Level 1 baseline integration suite                       | active | 1, 2          | Character creation, starting equipment, basic attacks, cantrips, level-1 spell access, and first resource projections.             |
-|   4 | L15-SDK-RAW-04 - Level 2 resource and rest integration suite              | todo   | 3             | Short-rest/long-rest resource owners, early class features, pact/slot recovery, and battle projection.                             |
-|   5 | L15-SDK-RAW-05 - Level 3 subclass and spell-level-2 integration suite     | todo   | 4             | Subclass choice/projection, expanded class features, metamagic/frontier rules, and level-2 spells available at character level 3.  |
-|   6 | L15-SDK-RAW-06 - Level 4 ASI/feat/progression integration suite           | todo   | 5             | Ability score improvement, feat selection, feature-choice closure, and no-new-spell-level regression coverage.                     |
-|   7 | L15-SDK-RAW-07 - Level 5 class feature and spell-level-3 completion suite | todo   | 6             | Extend the existing tracer bullets to all remaining level-5 SDK obligations that should be executable or explicitly closed.        |
-|   8 | L15-SDK-RAW-08 - Matrix-backed generated gate and CI wiring               | todo   | 3, 4, 5, 6, 7 | Turn the inventory into a reviewer/checker-used gate so coverage cannot silently drift.                                            |
-|   9 | L15-SDK-RAW-09 - Final convergence and split-backlog audit                | todo   | 8             | Run reviewer loops, document deliberate exclusions, and split any remaining runtime support gaps into owner tasks.                 |
+Task numbers below retain the original `L15-SDK-RAW-01` through `-09` identities.
+The dependency order is 1 → 2; 3 depends on both; 4 → 5 → 6 → 7 follow 3;
+8 depends on 3 through 7; 9 depends on 8. This is an implementation queue, not
+current completion evidence. Merge small vertical slices: inventory/harness,
+then each level, then the gate and final convergence; adjust the split after
+inventory without creating cross-lane generated-artifact conflicts.
 
 ## Task Details
 
 ### Task 1 - L15-SDK-RAW-01 - Build the level 1-5 SDK RAW inventory
 
-Status: `active`
-
 Input:
 
-- Generated unit-profile and raw-coverage reports listed above.
+- Generated unit-profile and RAW-coverage inputs named by the linked generator.
 - Current level-5 tracer test file.
 - Local SRD 5.2.1 class, spell, equipment, feat, origin, glossary, and playing
   rules.
@@ -184,41 +150,14 @@ Acceptance:
 - The inventory does not duplicate generated coverage facts unless it is going
   to be used by a checker or reviewer workflow.
 
-Verification:
-
-- RAW/ubiquitous-language check over all inventory sections touched.
-- Reviewer-loop convergence over classification, owner boundaries, and
-  generated report interpretation.
-- `git diff --check`
-
 ### Task 2 - L15-SDK-RAW-02 - Harden the shared SDK scenario harness
-
-Status: `done`
-
-Depends on:
-
-- Task 1
 
 Output:
 
-- Minimal reusable test support for:
-  - SRD catalog construction;
-  - character build and sheet fixtures;
-  - character sheet to battle projection;
-  - common battle target, attack roll, saving throw, and damage fills;
-  - synthetic stat-block stimuli with non-SRD fixture provenance;
-  - assertion helpers for typed `Either` and battle resolution results.
+- Use the linked package-local harness for catalog/build/sheet projection and
+  typed fill/assertion helpers. Synthetic stimuli remain visibly non-SRD.
 - Keep helpers in the owning package test support only when multiple suites use
   them. Otherwise keep them file-local.
-- Current implementation:
-  - `packages/character-battle-runtime/src/sdk-integration-test-support.ts`
-    holds package-local SRD catalog setup, sheet-to-battle fixtures,
-    level-five build fixtures, primitive target/roll/save/damage fill builders,
-    ordinary attack-damage fill choreography, spell/attack act lookup, and
-    typed assertion helpers.
-  - The level-5 tracer imports those helpers and keeps Protection from Energy
-    synthetic stat-block setup, the Protection from Energy damage-type fill, the
-    Extra Attack miss helper file-local.
 
 Acceptance:
 
@@ -228,26 +167,7 @@ Acceptance:
 - Existing level-5 tracer bullets either continue to pass unchanged or migrate
   to the shared helpers with no behavior change.
 
-Verification:
-
-- `pnpm --filter @dnd/character-battle-runtime exec vitest run src/level5-sdk-tracer-bullets.test.ts` (passed)
-- `pnpm --filter @dnd/character-battle-runtime typecheck` (passed)
-- `pnpm exec prettier --check packages/character-battle-runtime/src/level5-sdk-tracer-bullets.test.ts packages/character-battle-runtime/src/sdk-integration-test-support.ts` (passed)
-- `git diff --check` (passed)
-- Focused typechecks/tests for any package where helper code lands.
-- Reviewer-loop convergence, including connascence review for shared literals,
-  fill order, and helper sequencing. Findings resolved by narrowing shared
-  helper exports and promoting the repeated ordinary attack-damage choreography
-  into package-local SDK test support.
-
 ### Task 3 - L15-SDK-RAW-03 - Level 1 baseline integration suite
-
-Status: `active`
-
-Depends on:
-
-- Task 1
-- Task 2
 
 Output:
 
@@ -269,17 +189,6 @@ Acceptance:
 - RAW-facing assertions cover effects, resources, slots, action availability,
   damage, conditions, movement, AC, or derived sheet facts as applicable.
 
-Verification:
-
-- RAW and ubiquitous-language check for each touched level-1 rule row.
-- Focused level-1 SDK integration test command.
-- `node scripts/sdk-raw-integration-inventory.cjs` after inventory generator
-  or generated artifact changes.
-- Relevant package typechecks.
-- `pnpm unit-profile-coverage:check` and `pnpm rules-kernel-coverage:check`
-  only if coverage/evidence artifacts are changed.
-- Reviewer-loop convergence.
-
 First implementation slice:
 
 - Add a package-local level-1 battle-feature SDK suite for Fighter Second Wind,
@@ -300,17 +209,7 @@ First implementation slice:
 - Keep Warlock Dark One's Blessing in the level-3 task; its SRD feature anchor
   is Warlock level 3, not character level 1.
 
-Current seed:
-
-- `packages/character-battle-runtime/src/level1-sdk-raw-integration.test.ts`
-
 ### Task 4 - L15-SDK-RAW-04 - Level 2 resource and rest integration suite
-
-Status: `todo`
-
-Depends on:
-
-- Task 3
 
 Output:
 
@@ -330,19 +229,7 @@ Acceptance:
 - Any unsupported runtime behavior is split into owner tasks rather than hidden
   behind skipped SDK tests.
 
-Verification:
-
-- Focused level-2 SDK integration test command.
-- Relevant sheet/battle package typechecks.
-- Reviewer-loop convergence with explicit rest/resource connascence review.
-
 ### Task 5 - L15-SDK-RAW-05 - Level 3 subclass and spell-level-2 integration suite
-
-Status: `todo`
-
-Depends on:
-
-- Task 4
 
 Output:
 
@@ -362,22 +249,7 @@ Acceptance:
 - Any spell or subclass row that needs deeper runtime work is split into a
   precise owner backlog item with RAW anchor and expected SDK assertion.
 
-Verification:
-
-- Focused level-3 SDK integration test command.
-- Relevant package typechecks.
-- Focused battle-runtime tests only for touched runtime behavior.
-- MBT only after runtime/spec changes and only for the focused changed
-  behavior.
-- Reviewer-loop convergence.
-
 ### Task 6 - L15-SDK-RAW-06 - Level 4 ASI/feat/progression integration suite
-
-Status: `todo`
-
-Depends on:
-
-- Task 5
 
 Output:
 
@@ -396,25 +268,7 @@ Acceptance:
 - No inert support status is added for rows whose behavior is already owned by
   build or sheet projection.
 
-Verification:
-
-- Focused level-4 SDK integration test command.
-- `pnpm --filter @dnd/character-creation-runtime typecheck`
-- `pnpm --filter @dnd/character-sheet-runtime typecheck`
-- Character-battle typecheck if battle projection assertions are added.
-- Reviewer-loop convergence.
-
 ### Task 7 - L15-SDK-RAW-07 - Level 5 class feature and spell-level-3 completion suite
-
-Status: `todo`
-
-Depends on:
-
-- Task 6
-
-Current seed:
-
-- `packages/character-battle-runtime/src/level5-sdk-tracer-bullets.test.ts`
 
 Output:
 
@@ -436,23 +290,7 @@ Acceptance:
 - Every remaining level-5 inventory row has an executable scenario, lower-owner
   focused coverage, or explicit non-runtime closure.
 
-Verification:
-
-- `pnpm --filter @dnd/character-battle-runtime exec vitest run src/level5-sdk-tracer-bullets.test.ts`
-- Focused level-5 SDK integration test command if split into additional files.
-- `pnpm --filter @dnd/character-battle-runtime typecheck`
-- Focused battle-runtime tests only for touched runtime behavior.
-- MBT only after runtime/spec changes and only for the focused changed
-  behavior.
-- Reviewer-loop convergence.
-
 ### Task 8 - L15-SDK-RAW-08 - Matrix-backed generated gate and CI wiring
-
-Status: `todo`
-
-Depends on:
-
-- Tasks 3 through 7
 
 Output:
 
@@ -471,21 +309,7 @@ Acceptance:
   generated output.
 - The gate does not require battle MBT or QNT proof lanes.
 
-Verification:
-
-- New focused gate command.
-- `pnpm unit-profile-coverage:check` if unit-profile evidence changes.
-- `pnpm rules-kernel-coverage:check` if rules-kernel evidence changes.
-- Package typechecks touched by gate implementation.
-- Reviewer-loop convergence.
-
 ### Task 9 - L15-SDK-RAW-09 - Final convergence and split-backlog audit
-
-Status: `todo`
-
-Depends on:
-
-- Task 8
 
 Output:
 
@@ -504,14 +328,6 @@ Acceptance:
 - The final work can be split into reviewable PRs without cross-lane generated
   artifact conflicts.
 
-Verification:
-
-- Run all focused level 1-5 SDK integration suites.
-- Run relevant package typechecks.
-- Run coverage gates that were added or touched.
-- `git diff --check`
-- Reviewer-loop convergence.
-
 ## Shared Verification Requirements
 
 Every implementation task in this plan must include:
@@ -525,38 +341,21 @@ Every implementation task in this plan must include:
   passes. Fix every reasonable finding, reject only with a concrete reason, and
   repeat until no reasonable findings remain.
 
-Recommended command families:
+For every task, run focused SDK tests for its touched level and retain the
+existing level-5 tracer regression. Typecheck packages whose implementation or
+fixtures change: creation for builds, sheet for rests/state, character-battle
+for handoff/SDK tests, and battle-runtime for changed battle behavior. Run the
+inventory generator's existing check after generator/artifact changes; run
+`pnpm unit-profile-coverage:check` or `pnpm rules-kernel-coverage:check` only when
+the corresponding artifacts/evidence change. Include formatting and
+`git diff --check`. Package manifests own executable test/typecheck commands.
 
-- focused SDK integration tests for the level being changed;
-- `pnpm --filter @dnd/character-creation-runtime typecheck` when build logic or
-  fixtures change;
-- `pnpm --filter @dnd/character-sheet-runtime typecheck` when sheet/rest logic
-  or fixtures change;
-- `pnpm --filter @dnd/character-battle-runtime typecheck` when battle handoff
-  or SDK battle tests change;
-- focused battle-runtime tests when battle behavior changes;
-- `pnpm unit-profile-coverage:check` if unit-profile coverage artifacts or
-  evidence comments change;
-- `pnpm rules-kernel-coverage:check` if rules-kernel artifacts or evidence
-  comments change;
-- `git diff --check`.
+Harness review includes shared literals, fill order, helper sequencing and
+export scope; level-2 review explicitly includes rest/resource connascence.
+Task 8 must qualify its focused gate command. Task 9 runs all level 1-5 suites,
+relevant typechecks and added/touched gates. Historical successful runs do not
+qualify a new candidate.
 
-Battle MBT is not a normal verification lane for this plan. Run it only after
-actual runtime/spec behavior changes, using the focused changed behavior and the
-MBT scarcity protocol in `AGENTS.md`.
-
-## Expected Split
-
-This should be planned as multiple PRs or isolated task worktrees:
-
-1. inventory plus harness;
-2. level 1;
-3. level 2;
-4. level 3;
-5. level 4;
-6. level 5 completion;
-7. generated gate and final convergence.
-
-The final split may change after Task 1 inventory, but the work should remain
-vertical: each merged slice should prove real SDK behavior against RAW rather
-than only adding scaffolding.
+Battle MBT is not an inventory/exploration or normal plan gate. Run it only
+after actual runtime/spec behavior changes, focused on the changed behavior
+under the shared verification resource policy. This plan adds no QNT/MBT lane.

@@ -3,7 +3,7 @@
   "path": "packages/character-sheet-runtime/README.md",
   "bytes": 8582,
   "sha256": "0fdd528114ff576450458e3da8fb9efc666b7ba192c9693cbf634d9770123a2f",
-  "status": "All original source groups located/classified; source pass remains pending because four retained mechanical parents are not fully qualified.",
+  "status": "Complete original source dispositions. Duplicate API/state walkthroughs are deleted; concise capacity, profile-restoration, projection-ownership and semantic-evidence acceptance requirements remain in the owning README. No universal product enforcement or final retention claim.",
   "claims": [
     {
       "sourceLines": [1, 1],
@@ -12,7 +12,8 @@
       "classification": "irreducible-judgment",
       "concept": "Package identity",
       "owners": [],
-      "disposition": "Keep package caption/navigation only; no agent-instruction efficacy claim."
+      "disposition": "Keep package caption/navigation only; no agent-instruction efficacy claim.",
+      "terminalProseDisposition": "Keep package caption/navigation only; no agent-instruction efficacy claim."
     },
     {
       "sourceLines": [3, 8],
@@ -24,7 +25,8 @@
         "packages/character-sheet-runtime/src/sheet-types.ts",
         "scripts/eslint-rules/workspace-import-direction-policy.json"
       ],
-      "disposition": "Delete dependency paraphrase already owned by package-direction lint; retain concise mutable-state/capacity ownership pending broad semantic qualification. Named direct-import enforcement is not all transitive ownership."
+      "disposition": "Delete dependency paraphrase already owned by package-direction lint; retain concise mutable-state/capacity ownership pending broad semantic qualification. Named direct-import enforcement is not all transitive ownership.",
+      "terminalProseDisposition": "Delete dependency paraphrase already owned by package-direction lint; retain concise mutable-state/capacity ownership pending broad semantic qualification. Named direct-import enforcement is not all transitive ownership."
     },
     {
       "sourceLines": [10, 15],
@@ -33,7 +35,8 @@
       "classification": "irreducible-judgment",
       "concept": "Entry-point table heading and wrapper",
       "owners": [],
-      "disposition": "Remove navigation wrapper; package manifest is the executable entry-point inventory."
+      "disposition": "Remove navigation wrapper; package manifest is the executable entry-point inventory.",
+      "terminalProseDisposition": "Remove navigation wrapper; package manifest is the executable entry-point inventory."
     },
     {
       "sourceLines": [16, 16],
@@ -45,7 +48,8 @@
         "packages/character-sheet-runtime/src/index.ts",
         "packages/character-sheet-runtime/package.json"
       ],
-      "disposition": "Remove duplicate implementation/type/API walkthrough; actual owner remains. Finite existing tests and code inspection are not universal semantic or full-game qualification."
+      "disposition": "Remove duplicate implementation/type/API walkthrough; actual owner remains. Finite existing tests and code inspection are not universal semantic or full-game qualification.",
+      "terminalProseDisposition": "Remove duplicate implementation/type/API walkthrough; actual owner remains. Finite existing tests and code inspection are not universal semantic or full-game qualification."
     },
     {
       "sourceLines": [17, 17],
@@ -57,7 +61,8 @@
         "packages/character-sheet-runtime/src/consumer-protocol.ts",
         "packages/character-sheet-runtime/package.json"
       ],
-      "disposition": "Remove duplicate implementation/type/API walkthrough; actual owner remains. Finite existing tests and code inspection are not universal semantic or full-game qualification."
+      "disposition": "Remove duplicate implementation/type/API walkthrough; actual owner remains. Finite existing tests and code inspection are not universal semantic or full-game qualification.",
+      "terminalProseDisposition": "Remove duplicate implementation/type/API walkthrough; actual owner remains. Finite existing tests and code inspection are not universal semantic or full-game qualification."
     },
     {
       "sourceLines": [18, 18],
@@ -69,7 +74,8 @@
         "packages/character-sheet-runtime/src/fresh-character-sheet-schema.ts",
         "packages/character-sheet-runtime/package.json"
       ],
-      "disposition": "Remove duplicate implementation/type/API walkthrough; actual owner remains. Finite existing tests and code inspection are not universal semantic or full-game qualification."
+      "disposition": "Remove duplicate implementation/type/API walkthrough; actual owner remains. Finite existing tests and code inspection are not universal semantic or full-game qualification.",
+      "terminalProseDisposition": "Remove duplicate implementation/type/API walkthrough; actual owner remains. Finite existing tests and code inspection are not universal semantic or full-game qualification."
     },
     {
       "sourceLines": [19, 19],
@@ -81,7 +87,8 @@
         "packages/character-sheet-runtime/src/source-free-construction.ts",
         "packages/character-sheet-runtime/package.json"
       ],
-      "disposition": "Remove duplicate implementation/type/API walkthrough; actual owner remains. Finite existing tests and code inspection are not universal semantic or full-game qualification."
+      "disposition": "Remove duplicate implementation/type/API walkthrough; actual owner remains. Finite existing tests and code inspection are not universal semantic or full-game qualification.",
+      "terminalProseDisposition": "Remove duplicate implementation/type/API walkthrough; actual owner remains. Finite existing tests and code inspection are not universal semantic or full-game qualification."
     },
     {
       "sourceLines": [20, 20],
@@ -93,7 +100,8 @@
         "packages/character-sheet-runtime/src/battle-init-protocol.ts",
         "packages/character-sheet-runtime/package.json"
       ],
-      "disposition": "Remove duplicate implementation/type/API walkthrough; actual owner remains. Finite existing tests and code inspection are not universal semantic or full-game qualification."
+      "disposition": "Remove duplicate implementation/type/API walkthrough; actual owner remains. Finite existing tests and code inspection are not universal semantic or full-game qualification.",
+      "terminalProseDisposition": "Remove duplicate implementation/type/API walkthrough; actual owner remains. Finite existing tests and code inspection are not universal semantic or full-game qualification."
     },
     {
       "sourceLines": [22, 22],
@@ -102,7 +110,8 @@
       "classification": "irreducible-judgment",
       "concept": "State-contract heading",
       "owners": [],
-      "disposition": "Remove heading with pruned walkthrough."
+      "disposition": "Remove heading with pruned walkthrough.",
+      "terminalProseDisposition": "Remove heading with pruned walkthrough."
     },
     {
       "sourceLines": [24, 28],
@@ -114,7 +123,8 @@
         "packages/character-sheet-runtime/src/sheet-types.ts",
         "packages/character-sheet-runtime/src/fresh-character-sheet-construction-core.ts"
       ],
-      "disposition": "Retain concise derivation contract. Scoped existing construction/capacity tests are not proof of all projections and callers; broader parent remains open."
+      "disposition": "Retain concise derivation contract. Scoped existing construction/capacity tests are not proof of all projections and callers; broader parent remains open.",
+      "terminalProseDisposition": "Retain concise derivation contract. Scoped existing construction/capacity tests are not proof of all projections and callers; broader parent remains open."
     },
     {
       "sourceLines": [29, 32],
@@ -127,7 +137,8 @@
         "packages/character-sheet-runtime/src/sheet-lifecycle.test.ts:rejects current HP above sheet maximum HP",
         "packages/character-sheet-runtime/src/hit-points.ts"
       ],
-      "disposition": "Remove duplicate implementation/type/API walkthrough; actual owner remains. Finite existing tests and code inspection are not universal semantic or full-game qualification."
+      "disposition": "Remove duplicate implementation/type/API walkthrough; actual owner remains. Finite existing tests and code inspection are not universal semantic or full-game qualification.",
+      "terminalProseDisposition": "Remove duplicate implementation/type/API walkthrough; actual owner remains. Finite existing tests and code inspection are not universal semantic or full-game qualification."
     },
     {
       "sourceLines": [33, 40],
@@ -140,7 +151,8 @@
         "packages/character-sheet-runtime/src/stored-character-sheet.ts",
         "packages/character-sheet-runtime/src/stored-sheet-parser.ts"
       ],
-      "disposition": "Remove duplicate implementation/type/API walkthrough; actual owner remains. Finite existing tests and code inspection are not universal semantic or full-game qualification."
+      "disposition": "Remove duplicate implementation/type/API walkthrough; actual owner remains. Finite existing tests and code inspection are not universal semantic or full-game qualification.",
+      "terminalProseDisposition": "Remove duplicate implementation/type/API walkthrough; actual owner remains. Finite existing tests and code inspection are not universal semantic or full-game qualification."
     },
     {
       "sourceLines": [41, 42],
@@ -149,7 +161,8 @@
       "classification": "mechanically-enforceable",
       "concept": "Restore using the Creation support profile",
       "owners": ["packages/character-sheet-runtime/src/sheet-lifecycle.ts"],
-      "disposition": "Retain concise caller protocol. Parser accepts a profile but does not prove it is the original creation profile; no typed profile-binding mechanism or complete enforcement claimed."
+      "disposition": "Retain concise caller protocol. Parser accepts a profile but does not prove it is the original creation profile; no typed profile-binding mechanism or complete enforcement claimed.",
+      "terminalProseDisposition": "Retain concise caller protocol. Parser accepts a profile but does not prove it is the original creation profile; no typed profile-binding mechanism or complete enforcement claimed."
     },
     {
       "sourceLines": [43, 44],
@@ -161,7 +174,8 @@
         "packages/character-sheet-runtime/src/fresh-character-sheet-construction-core.ts",
         "packages/character-sheet-runtime/src/fresh-character-sheet-construction.test.ts:accumulates independent HP, Spell Slot, Pact Slot, and feature-input issues"
       ],
-      "disposition": "Remove duplicate implementation/type/API walkthrough; actual owner remains. Finite existing tests and code inspection are not universal semantic or full-game qualification."
+      "disposition": "Remove duplicate implementation/type/API walkthrough; actual owner remains. Finite existing tests and code inspection are not universal semantic or full-game qualification.",
+      "terminalProseDisposition": "Remove duplicate implementation/type/API walkthrough; actual owner remains. Finite existing tests and code inspection are not universal semantic or full-game qualification."
     },
     {
       "sourceLines": [45, 49],
@@ -174,7 +188,8 @@
         "packages/character-sheet-runtime/src/fresh-character-sheet-construction-core.ts",
         "packages/character-sheet-runtime/src/spell-slots.ts"
       ],
-      "disposition": "Remove duplicate implementation/type/API walkthrough; actual owner remains. Finite existing tests and code inspection are not universal semantic or full-game qualification."
+      "disposition": "Remove duplicate implementation/type/API walkthrough; actual owner remains. Finite existing tests and code inspection are not universal semantic or full-game qualification.",
+      "terminalProseDisposition": "Remove duplicate implementation/type/API walkthrough; actual owner remains. Finite existing tests and code inspection are not universal semantic or full-game qualification."
     },
     {
       "sourceLines": [50, 50],
@@ -190,7 +205,8 @@
       ],
       "disposition": "Delete duplicated sparse-storage sentence after real versioned save parse/retain/JSON restore controls and three independent normalizer mutations. Other README claims remain pending.",
       "obligationIds": ["sparse-sheet-save-expenditures"],
-      "qualificationLimit": "One admitted point-pool resource through the common resource filter, ordinary slots and Pact expenditure on retained Sorcerer/Warlock builds. Not universal class/resource support, arbitrary forged sheets or a new migration policy."
+      "qualificationLimit": "One admitted point-pool resource through the common resource filter, ordinary slots and Pact expenditure on retained Sorcerer/Warlock builds. Not universal class/resource support, arbitrary forged sheets or a new migration policy.",
+      "terminalProseDisposition": "Delete duplicated sparse-storage sentence after real versioned save parse/retain/JSON restore controls and three independent normalizer mutations. Other README claims remain pending."
     },
     {
       "sourceLines": [50, 52],
@@ -202,7 +218,8 @@
         "packages/character-sheet-runtime/src/resources.ts",
         "packages/character-sheet-runtime/src/sheet-types.ts"
       ],
-      "disposition": "Remove resource-shape/admission paraphrase; sparse storage clause has its separate tested child below. No universal authored-feature support claim."
+      "disposition": "Remove resource-shape/admission paraphrase; sparse storage clause has its separate tested child below. No universal authored-feature support claim.",
+      "terminalProseDisposition": "Remove resource-shape/admission paraphrase; sparse storage clause has its separate tested child below. No universal authored-feature support claim."
     },
     {
       "sourceLines": [53, 55],
@@ -215,7 +232,8 @@
         "packages/character-sheet-runtime/src/character-feature-projection.ts",
         "scripts/quality-milestone-plan.cjs:authored-id-dispatch"
       ],
-      "disposition": "Retain concise static-fact ownership contract. Existing named projection/schema tests and dispatch lint remain; no universal semantic identity-purity theorem claimed."
+      "disposition": "Retain concise static-fact ownership contract. Existing named projection/schema tests and dispatch lint remain; no universal semantic identity-purity theorem claimed.",
+      "terminalProseDisposition": "Retain concise static-fact ownership contract. Existing named projection/schema tests and dispatch lint remain; no universal semantic identity-purity theorem claimed."
     },
     {
       "sourceLines": [57, 59],
@@ -224,7 +242,8 @@
       "classification": "irreducible-judgment",
       "concept": "Read owner and adjacent tests before changing behavior",
       "owners": [],
-      "disposition": "Drop unmeasured reading procedure under both frozen C bundle decisions. Actual owners/tests remain; no individual-reading efficacy claim."
+      "disposition": "Drop unmeasured reading procedure under both frozen C bundle decisions. Actual owners/tests remain; no individual-reading efficacy claim.",
+      "terminalProseDisposition": "Drop unmeasured reading procedure under both frozen C bundle decisions. Actual owners/tests remain; no individual-reading efficacy claim."
     },
     {
       "sourceLines": [61, 64],
@@ -238,7 +257,8 @@
         "packages/character-sheet-runtime/src/stored-sheet-parser.ts",
         "packages/character-sheet-runtime/src/sheet-types.ts"
       ],
-      "disposition": "Remove duplicate implementation/type/API walkthrough; actual owner remains. Finite existing tests and code inspection are not universal semantic or full-game qualification."
+      "disposition": "Remove duplicate implementation/type/API walkthrough; actual owner remains. Finite existing tests and code inspection are not universal semantic or full-game qualification.",
+      "terminalProseDisposition": "Remove duplicate implementation/type/API walkthrough; actual owner remains. Finite existing tests and code inspection are not universal semantic or full-game qualification."
     },
     {
       "sourceLines": [65, 67],
@@ -250,7 +270,8 @@
         "packages/character-sheet-runtime/src/hit-points.ts",
         "packages/character-sheet-runtime/src/healing-rest-benefit.ts"
       ],
-      "disposition": "Remove duplicate implementation/type/API walkthrough; actual owner remains. Finite existing tests and code inspection are not universal semantic or full-game qualification."
+      "disposition": "Remove duplicate implementation/type/API walkthrough; actual owner remains. Finite existing tests and code inspection are not universal semantic or full-game qualification.",
+      "terminalProseDisposition": "Remove duplicate implementation/type/API walkthrough; actual owner remains. Finite existing tests and code inspection are not universal semantic or full-game qualification."
     },
     {
       "sourceLines": [68, 73],
@@ -264,7 +285,8 @@
         "packages/character-sheet-runtime/src/resources.ts",
         "packages/character-sheet-runtime/src/spell-slots.ts"
       ],
-      "disposition": "Remove duplicate implementation/type/API walkthrough; actual owner remains. Finite existing tests and code inspection are not universal semantic or full-game qualification."
+      "disposition": "Remove duplicate implementation/type/API walkthrough; actual owner remains. Finite existing tests and code inspection are not universal semantic or full-game qualification.",
+      "terminalProseDisposition": "Remove duplicate implementation/type/API walkthrough; actual owner remains. Finite existing tests and code inspection are not universal semantic or full-game qualification."
     },
     {
       "sourceLines": [74, 77],
@@ -276,7 +298,8 @@
         "packages/character-sheet-runtime/src/healing-rest-benefit.ts",
         "packages/character-sheet-runtime/src/spell-rest-benefit-application.mbt.test.ts"
       ],
-      "disposition": "Remove duplicate implementation/type/API walkthrough; actual owner remains. Finite existing tests and code inspection are not universal semantic or full-game qualification."
+      "disposition": "Remove duplicate implementation/type/API walkthrough; actual owner remains. Finite existing tests and code inspection are not universal semantic or full-game qualification.",
+      "terminalProseDisposition": "Remove duplicate implementation/type/API walkthrough; actual owner remains. Finite existing tests and code inspection are not universal semantic or full-game qualification."
     },
     {
       "sourceLines": [78, 78],
@@ -287,7 +310,8 @@
       "owners": [
         "packages/character-sheet-runtime/src/healing-rest-benefit.ts"
       ],
-      "disposition": "Drop duplicated caller-role explanation; existing completed-cast witness input remains. Truth of external supplied facts is not established by local parser/tests, and no automatic tracking is introduced."
+      "disposition": "Drop duplicated caller-role explanation; existing completed-cast witness input remains. Truth of external supplied facts is not established by local parser/tests, and no automatic tracking is introduced.",
+      "terminalProseDisposition": "Drop duplicated caller-role explanation; existing completed-cast witness input remains. Truth of external supplied facts is not established by local parser/tests, and no automatic tracking is introduced."
     },
     {
       "sourceLines": [79, 81],
@@ -300,7 +324,8 @@
         "packages/character-sheet-runtime/src/spell-slots.ts",
         "packages/character-sheet-runtime/src/sheet-types.ts"
       ],
-      "disposition": "Remove duplicate implementation/type/API walkthrough; actual owner remains. Finite existing tests and code inspection are not universal semantic or full-game qualification."
+      "disposition": "Remove duplicate implementation/type/API walkthrough; actual owner remains. Finite existing tests and code inspection are not universal semantic or full-game qualification.",
+      "terminalProseDisposition": "Remove duplicate implementation/type/API walkthrough; actual owner remains. Finite existing tests and code inspection are not universal semantic or full-game qualification."
     },
     {
       "sourceLines": [82, 89],
@@ -313,7 +338,8 @@
         "packages/character-sheet-runtime/src/prepared-spell-access.ts",
         "packages/character-sheet-runtime/src/spell-invocation.ts"
       ],
-      "disposition": "Remove duplicate implementation/type/API walkthrough; actual owner remains. Finite existing tests and code inspection are not universal semantic or full-game qualification."
+      "disposition": "Remove duplicate implementation/type/API walkthrough; actual owner remains. Finite existing tests and code inspection are not universal semantic or full-game qualification.",
+      "terminalProseDisposition": "Remove duplicate implementation/type/API walkthrough; actual owner remains. Finite existing tests and code inspection are not universal semantic or full-game qualification."
     },
     {
       "sourceLines": [90, 94],
@@ -325,7 +351,8 @@
         "packages/character-sheet-runtime/src/armor-class.ts",
         "packages/character-sheet-runtime/src/equipment-loadout.ts"
       ],
-      "disposition": "Remove duplicate implementation/type/API walkthrough; actual owner remains. Finite existing tests and code inspection are not universal semantic or full-game qualification."
+      "disposition": "Remove duplicate implementation/type/API walkthrough; actual owner remains. Finite existing tests and code inspection are not universal semantic or full-game qualification.",
+      "terminalProseDisposition": "Remove duplicate implementation/type/API walkthrough; actual owner remains. Finite existing tests and code inspection are not universal semantic or full-game qualification."
     },
     {
       "sourceLines": [95, 103],
@@ -338,7 +365,8 @@
         "packages/character-sheet-runtime/src/character-feature-projection.ts",
         "packages/character-sheet-runtime/src/equipment-definition-projection.ts"
       ],
-      "disposition": "Remove duplicated concrete parser/evidence descriptions but retain generic static-versus-mutable ownership contract with original53\u201355. Existing strict projection types and finite test cases are not general full-corpus completeness evidence."
+      "disposition": "Remove duplicated concrete parser/evidence descriptions but retain generic static-versus-mutable ownership contract with original53–55. Existing strict projection types and finite test cases are not general full-corpus completeness evidence.",
+      "terminalProseDisposition": "Remove duplicated concrete parser/evidence descriptions but retain generic static-versus-mutable ownership contract with original53–55. Existing strict projection types and finite test cases are not general full-corpus completeness evidence."
     },
     {
       "sourceLines": [105, 105],
@@ -347,7 +375,8 @@
       "classification": "irreducible-judgment",
       "concept": "Installed-feature section heading",
       "owners": [],
-      "disposition": "Drop section heading with removed feature-summary cache."
+      "disposition": "Drop section heading with removed feature-summary cache.",
+      "terminalProseDisposition": "Drop section heading with removed feature-summary cache."
     },
     {
       "sourceLines": [107, 114],
@@ -361,7 +390,8 @@
         "packages/character-sheet-runtime/src/rests.ts",
         "packages/character-sheet-runtime/src/stored-feature-sources.ts"
       ],
-      "disposition": "Delete feature summary in favor of actual reducer/access/save owners; no new rule audit or whole-class support claim. Existing installed capability subset remains unchanged."
+      "disposition": "Delete feature summary in favor of actual reducer/access/save owners; no new rule audit or whole-class support claim. Existing installed capability subset remains unchanged.",
+      "terminalProseDisposition": "Delete feature summary in favor of actual reducer/access/save owners; no new rule audit or whole-class support claim. Existing installed capability subset remains unchanged."
     },
     {
       "sourceLines": [116, 120],
@@ -373,7 +403,8 @@
         "scripts/audit-character-sheet-runtime-split.mjs",
         "packages/character-sheet-runtime/package.json"
       ],
-      "disposition": "Delete command/test-location recipe; existing public gate and package script owners remain. No broad verification rerun for prose-only pruning."
+      "disposition": "Delete command/test-location recipe; existing public gate and package script owners remain. No broad verification rerun for prose-only pruning.",
+      "terminalProseDisposition": "Delete command/test-location recipe; existing public gate and package script owners remain. No broad verification rerun for prose-only pruning."
     },
     {
       "sourceLines": [122, 127],
@@ -382,7 +413,8 @@
       "classification": "mechanically-enforceable",
       "concept": "Changed reducer semantics require semantic obligation and QNT/TS evidence",
       "owners": ["plans/rules-kernel-coverage", "docs/agents/QNT-MBT.md"],
-      "disposition": "Retain concise acceptance contract and canonical reference. General semantic-change detection and complete replay/proof ownership are not established by this source pass; existing gates remain unchanged."
+      "disposition": "Retain concise acceptance contract and canonical reference. General semantic-change detection and complete replay/proof ownership are not established by this source pass; existing gates remain unchanged.",
+      "terminalProseDisposition": "Retain concise acceptance contract and canonical reference. General semantic-change detection and complete replay/proof ownership are not established by this source pass; existing gates remain unchanged."
     }
   ],
   "qualification": {
@@ -399,8 +431,60 @@
   ],
   "limits": [
     "Original sentence/clause groups overlap; not a unique atomic-law count.",
-    "Source-pass completion count does not increase. Retained policy remains provisional under final text-retention decisions.",
+    "Source disposition is complete independently of the four preserved OPEN product/architecture parents. Retained policy remains provisional under final text-retention decisions.",
     "Removing code/type walkthroughs does not close retained parents or independently qualify an entire class, corpus or runtime.",
     "No new tests, lints, dependency, gate, schema or public API from this editorial pass. Frozen cohorts unchanged."
-  ]
+  ],
+  "sourcePassComplete": true,
+  "currentDocument": {
+    "path": "packages/character-sheet-runtime/README.md",
+    "bytes": 770,
+    "sha256": "b4426b045f4f002a09ddb3664063f0ad7a58d96a3e233499f29c18b4f00a0c0b"
+  },
+  "independentProductObligations": [
+    {
+      "requirement": "Mutable-state versus Build/Unit capacity derivation across all callers",
+      "status": "OPEN beyond scoped existing controls",
+      "preservedOwner": "packages/character-sheet-runtime/README.md",
+      "codeOwners": [
+        "packages/character-sheet-runtime/src/sheet-types.ts",
+        "packages/character-sheet-runtime/src/fresh-character-sheet-construction-core.ts"
+      ]
+    },
+    {
+      "requirement": "Creation-profile identity binding during restoration",
+      "status": "OPEN beyond scoped existing controls",
+      "preservedOwner": "packages/character-sheet-runtime/README.md",
+      "codeOwners": [
+        "packages/character-sheet-runtime/src/stored-character-sheet.ts",
+        "packages/character-sheet-runtime/src/sheet-lifecycle.ts"
+      ]
+    },
+    {
+      "requirement": "Static projection/runtime ownership and semantic authored-identity purity",
+      "status": "OPEN beyond scoped existing controls",
+      "preservedOwner": "packages/character-sheet-runtime/README.md",
+      "codeOwners": [
+        "packages/character-sheet-runtime/src/character-spell-projection.ts",
+        "packages/character-sheet-runtime/src/character-feature-projection.ts",
+        "scripts/quality-milestone-plan.cjs"
+      ]
+    },
+    {
+      "requirement": "Complete changed-reducer semantic obligation and QNT/production-TS evidence admission",
+      "status": "OPEN beyond scoped existing controls",
+      "preservedOwner": "packages/character-sheet-runtime/README.md",
+      "codeOwners": [
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "scripts/rules-kernel-coverage-check.cjs"
+      ]
+    }
+  ],
+  "sourceDispositionFollowup": {
+    "method": "Read every original claim outcome and confirm the four independent acceptance requirements remain in the concise README; inspect the current optional restoration supportProfile and named construction/projection owners.",
+    "commandsRun": [],
+    "limits": "No tests, code, public API or feature behavior changed. Existing positive/negative sparse-save qualification is reused at its stated scope.",
+    "observedAgainstCommit": "8ddb75496ebc36bd875ae4e1f62e7ba1aa7e2893",
+    "statusPrecedence": "This followup supersedes earlier source-pass-pending wording only. Earlier test/control qualification and all independent product/architecture limits remain unchanged."
+  }
 }

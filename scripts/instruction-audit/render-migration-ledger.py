@@ -50,7 +50,7 @@ def recorded_rows(value, context, pointer, dispositions):
             key: value[key] for key in [
                 "owners", "owner", "ownerOrDisposition", "code", "tests",
                 "structuredOwners", "disposition", "proseDisposition",
-                "obligationDisposition", "obligationIds", "status",
+                "obligationDisposition", "obligationIds", "sourceRole", "status",
             ] if key in value
         }
         if "terminalProseDisposition" in value:
@@ -71,7 +71,7 @@ def recorded_rows(value, context, pointer, dispositions):
             "destination_or_disposition": compact(destination),
             "scope_or_limit": compact({
                 key: value[key] for key in [
-                    "qualification", "qualificationLimit", "limits", "closed"
+                    "qualification", "qualificationLimit", "executionQualification", "limits", "closed"
                 ] if key in value
             }),
             "source_status": local["source_status"],

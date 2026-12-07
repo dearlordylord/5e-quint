@@ -2,10 +2,10 @@
   "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
   "scope": "Original tracked inventory only; alias is not a second body. Additional non-Markdown sources remain in source-format-supplement.json; private local supplement is not published. New audit evidence is not recursively claimed as original treatment text.",
   "counts": {
-    "source-pass-complete": 188,
+    "source-pass-complete": 217,
     "common-authoritative-or-historical-reference-data": 69,
     "root-body-alias": 1,
-    "pending-source-claim-reconciliation": 52,
+    "pending-source-claim-reconciliation": 23,
     "root-partial": 1,
     "projection-removed-source-pass-complete": 32,
     "projection-removed-semantic-subclaims-open": 3
@@ -576,7 +576,7 @@
     {
       "path": "UBIQUITOUS_LANGUAGE.md",
       "bytes": 99856,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "ubiquitous-language-reconciliation.json"
     },
     {
@@ -880,9 +880,10 @@
     {
       "path": "operations/public-mcp/README.md",
       "bytes": 20588,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "public-mcp-operations-partial-reconciliation.json",
-      "followupReceipts": ["mcp-docs-followup-reconciliation.json"]
+      "followupReceipts": ["mcp-docs-followup-reconciliation.json"],
+      "reconciliationState": "Original claims have terminal current-text dispositions. Canonical task data or concise acceptance/judgment remains explicitly owned; independent product/execution qualification and final instruction-retention limits are not declared complete."
     },
     {
       "path": "operations/public-mcp/migrations/README.md",
@@ -924,9 +925,10 @@
     {
       "path": "packages/character-battle-runtime/README.md",
       "bytes": 6106,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "character-battle-readme-reconciliation.json",
-      "followupReceipts": ["package-runtime-followup-reconciliation.json"]
+      "followupReceipts": ["package-runtime-followup-reconciliation.json"],
+      "reconciliationState": "Original claims have terminal current-text dispositions. Canonical task data or concise acceptance/judgment remains explicitly owned; independent product/execution qualification and final instruction-retention limits are not declared complete."
     },
     {
       "path": "packages/character-creation-runtime/ARCHITECTURE_GRAPH.md",
@@ -955,9 +957,10 @@
     {
       "path": "packages/character-sheet-runtime/README.md",
       "bytes": 8582,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "character-sheet-readme-reconciliation.json",
-      "followupReceipts": ["package-runtime-followup-reconciliation.json"]
+      "followupReceipts": ["package-runtime-followup-reconciliation.json"],
+      "reconciliationState": "Original claims have terminal current-text dispositions. Canonical task data or concise acceptance/judgment remains explicitly owned; independent product/execution qualification and final instruction-retention limits are not declared complete."
     },
     {
       "path": "packages/mcp/README.md",
@@ -988,9 +991,10 @@
     {
       "path": "packages/shared-algebras/README.md",
       "bytes": 10656,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "shared-algebras-readme-reconciliation.json",
-      "followupReceipts": ["package-runtime-followup-reconciliation.json"]
+      "followupReceipts": ["package-runtime-followup-reconciliation.json"],
+      "reconciliationState": "Original claims have terminal current-text dispositions. Canonical task data or concise acceptance/judgment remains explicitly owned; independent product/execution qualification and final instruction-retention limits are not declared complete."
     },
     {
       "path": "packages/shared-algebras/proofs/INDUCTIVE_PROOF_SPIKE.md",
@@ -1106,8 +1110,9 @@
     {
       "path": "plans/LEVEL1_5_SDK_RAW_INTEGRATION_TEST_PLAN.md",
       "bytes": 47624,
-      "status": "pending-source-claim-reconciliation",
-      "receipt": "sdk-raw-integration-plan-reconciliation.json"
+      "status": "source-pass-complete",
+      "receipt": "sdk-raw-integration-plan-reconciliation.json",
+      "reconciliationState": "Original claims have terminal current-text dispositions. Canonical task data or concise acceptance/judgment remains explicitly owned; independent product/execution qualification and final instruction-retention limits are not declared complete."
     },
     {
       "path": "plans/PLAY_SESSION_MIGRATION_SPEC.md",
@@ -1978,139 +1983,140 @@
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/four-way-crank-control-cycle.md",
       "bytes": 3006,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "scenario-input-claim-inventory.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/goblin-warrior-skeleton-tracer.md",
       "bytes": 1204,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "scenario-source-setup-drift.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/lantern-intercept-pairwise-control.md",
       "bytes": 1473,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "scenario-input-claim-inventory.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/mounted-dispatch-through-flooded-orchard.md",
       "bytes": 4310,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "scenario-input-claim-inventory.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/open-grid-wolf-skeleton-pursuit.md",
       "bytes": 1631,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "scenario-input-claim-inventory.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/orc-fighter-rogue-close-interception.md",
       "bytes": 4809,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "scenario-input-claim-inventory.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/prone-target-roll-mode-distance-probe.md",
       "bytes": 1644,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "scenario-input-claim-inventory.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-dash-extended-route-001.md",
       "bytes": 1131,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "dash-scenario-execution-open.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-disengage-crossing-001.md",
       "bytes": 1272,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "scenario-initial-relations-reconciliation.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-disengage-multiple-reactors-001.md",
       "bytes": 1330,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "scenario-initial-relations-reconciliation.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-dodge-defense-lifetime-retry-002.md",
       "bytes": 1731,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "scenario-initial-relations-reconciliation.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-help-attack-held-advantage-retry-002.md",
       "bytes": 1932,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "scenario-input-claim-inventory.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-large-footprint-route-001.md",
       "bytes": 2633,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "scenario-input-claim-inventory.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-shortbow-long-range-disadvantage-retry-002.md",
       "bytes": 1671,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "scenario-initial-relations-reconciliation.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-total-cover-transition-001.md",
       "bytes": 1435,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "scenario-input-claim-inventory.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-watchfire-rotation-retry-001.md",
       "bytes": 2594,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "scenario-input-claim-inventory.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-wolf-bite-prone-prefix-001.md",
       "bytes": 1270,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "scenario-input-claim-inventory.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/sand-band-four-skeleton-skirmish.md",
       "bytes": 1871,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "scenario-input-claim-inventory.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/synthetic-beacon-eight-round-defense.md",
       "bytes": 3472,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "scenario-input-claim-inventory.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/table-authored-shove-then-grapple.md",
       "bytes": 1965,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "shove-grapple-scenario-open.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/table-authored-three-shove-cycle.md",
       "bytes": 2049,
-      "status": "pending-source-claim-reconciliation",
-      "receipt": "scenario-input-claim-inventory.json"
+      "status": "source-pass-complete",
+      "receipt": "scenario-input-claim-inventory.json",
+      "reconciliationState": "Original claims have terminal current-text dispositions. Canonical task data or concise acceptance/judgment remains explicitly owned; independent product/execution qualification and final instruction-retention limits are not declared complete."
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/table-d20-circumstance-advantage-probe-repair-retry.md",
       "bytes": 1921,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "scenario-input-claim-inventory.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/two-goblins-pursue-skeleton.md",
       "bytes": 2303,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "scenario-input-claim-inventory.json"
     },
     {
