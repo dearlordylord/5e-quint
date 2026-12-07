@@ -274,6 +274,8 @@ describe("armor class collector: one rule on every route", () => {
     expectEveryRouteAgrees(state, 17);
     expect(longswordHits(state, 18, "half")).toBe(false);
     expect(longswordHits(state, 19, "half")).toBe(true);
+    expect(longswordHits(state, 21, "threeQuarters")).toBe(false);
+    expect(longswordHits(state, 22, "threeQuarters")).toBe(true);
     expect(
       armorClassContributions(state, requireCombatant(state, goblinId), "half"),
     ).toEqual([

@@ -1,0 +1,1143 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "status": "Seven-file Battle guidance source pass; six redundant format/validation fragments removed. Functional purpose, discovery pointers, Table ownership, dice integrity and semantic timing remain unqualified candidates. No runtime behavior/schema-field change.",
+  "scope": "Original long natural-language schema descriptions, tool-purpose descriptions, input instructions and emitted rejection/guard diagnostics in these seven owners. Imported guidance/definitions and dynamically projected act summaries remain owned elsewhere; executable identifiers, discriminants, titles derived from tool names and error codes are not additional prose claims. Original prior-changed guidance is not credited as a new deletion or efficacy result. Composite source strings are not claimed as fully mechanically reconciled atomic subclaims.",
+  "sourcePassComplete": false,
+  "files": [
+    {
+      "path": "packages/mcp/src/chatgpt/battle-act-selection.ts",
+      "bytes": 1561,
+      "sha256": "7d2903fbb5c309d1bc45744e56219d29fa2364ce466ad0ff9932082eb1392c5b",
+      "currentBytes": 1561,
+      "currentSha256": "7d2903fbb5c309d1bc45744e56219d29fa2364ce466ad0ff9932082eb1392c5b",
+      "claims": [
+        {
+          "sourceLines": [14, 14],
+          "sourceUtf8Span": [574, 710],
+          "sourceSha256": "47f748fdc8ec8fb96df4fbb4d0c379fba6b4c16a225361e73249bb8c434d374a",
+          "role": "emitted-schema-or-input-guidance",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        }
+      ],
+      "removedSubclaims": [],
+      "nonproseCompositionExpressions": [
+        {
+          "sourceLines": [37, 37],
+          "sourceUtf8Span": [1441, 1543],
+          "role": "Executable key derivation or description composition; delegates prose to canonical fields, not an additional authored instruction."
+        }
+      ],
+      "claimsCount": 1
+    },
+    {
+      "path": "packages/mcp/src/chatgpt/battle-execution-schema.ts",
+      "bytes": 10806,
+      "sha256": "e927f7cf97ea899513b5b8f6d408386c807794044d8a07cd117e2de70156e3f8",
+      "currentBytes": 10411,
+      "currentSha256": "5f7add6095d4e8fb6a0df8cd58d741bb350e3053d5738f246a45d416381006f4",
+      "claims": [
+        {
+          "sourceLines": [89, 89],
+          "sourceUtf8Span": [2817, 2916],
+          "sourceSha256": "02ec43cceed52ef8994930544b27c7531a150609218d14c283833292fa7752fb",
+          "role": "validation-diagnostic",
+          "classification": "restates-code",
+          "dispositionRef": "d2",
+          "qualificationLimitRef": "l2"
+        },
+        {
+          "sourceLines": [107, 107],
+          "sourceUtf8Span": [3571, 3793],
+          "sourceSha256": "bef48c4d0fd7d9eac87c4c919ccab75578290b13995542ba0f9040160ab6bb83",
+          "role": "validation-diagnostic",
+          "classification": "restates-code",
+          "dispositionRef": "d2",
+          "qualificationLimitRef": "l2"
+        },
+        {
+          "sourceLines": [140, 140],
+          "sourceUtf8Span": [4688, 4784],
+          "sourceSha256": "bcf64656e15796343180ecd02331fe6fe081ec93be993e995c2fb7d0a9230994",
+          "role": "validation-diagnostic",
+          "classification": "restates-code",
+          "dispositionRef": "d2",
+          "qualificationLimitRef": "l2"
+        },
+        {
+          "sourceLines": [166, 166],
+          "sourceUtf8Span": [5581, 5646],
+          "sourceSha256": "2990289343d26fa6e415484e62a7ea4fa77531c9cd8829a3580a1f5185fbb42c",
+          "role": "guard-diagnostic",
+          "classification": "restates-code",
+          "dispositionRef": "d2",
+          "qualificationLimitRef": "l3"
+        },
+        {
+          "sourceLines": [204, 204],
+          "sourceUtf8Span": [7188, 7244],
+          "sourceSha256": "dde423c352bbc402bf70f12a98fbf54f3958676da95d1122c5685b46e722d370",
+          "role": "emitted-schema-or-input-guidance",
+          "classification": "restates-code",
+          "dispositionRef": "d3",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [206, 206],
+          "sourceUtf8Span": [7287, 7320],
+          "sourceSha256": "f70e90f12c385d51fb7fe7c4bfc4951bdeacb7e9bdf5e3ae6cfed13ac0cc347d",
+          "role": "emitted-schema-or-input-guidance",
+          "classification": "restates-code",
+          "dispositionRef": "d3",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [207, 207],
+          "sourceUtf8Span": [7331, 7401],
+          "sourceSha256": "3f8c5a6f0cdb8aa1bad72c7e467d7804f1a741ee14b5c3a946a8fd1c09851c5d",
+          "role": "emitted-schema-or-input-guidance",
+          "classification": "restates-code",
+          "dispositionRef": "d3",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [214, 214],
+          "sourceUtf8Span": [7555, 7773],
+          "sourceSha256": "de08f324e8d69667eea7a6c4e97158ba832dd403e124291a650d1bbec99b7e42",
+          "role": "emitted-schema-or-input-guidance",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d4",
+          "qualificationLimitRef": "l4"
+        },
+        {
+          "sourceLines": [288, 288],
+          "sourceUtf8Span": [9727, 10006],
+          "sourceSha256": "a1173f66a42fd737c3edccd2c4bac7d31d96de289cb305a842a82372bd4c7dd2",
+          "role": "emitted-schema-or-input-guidance",
+          "classification": "mechanically-enforceable",
+          "dispositionRef": "d5",
+          "qualificationLimitRef": "l1"
+        }
+      ],
+      "removedSubclaims": [
+        {
+          "sourceLines": [204, 204],
+          "sourceUtf8Span": [7189, 7243],
+          "sourceSha256": "ffcf5b96be36daa79e993f6f4c49fec3478daa69b89191abbe124ec99f87b7b8",
+          "classification": "restates-code",
+          "sourceText": "Accepts the current Reaction's interruptDecision fill.",
+          "disposition": "deleted-format-or-validation-restatement",
+          "owner": "packages/mcp/src/chatgpt/battle-execution-schema.ts canonical argument codecs and generated input schema; packages/mcp/src/chatgpt/battle-hole-tool.ts strict decode plus pending transaction admission"
+        },
+        {
+          "sourceLines": [206, 206],
+          "sourceUtf8Span": [7288, 7319],
+          "sourceSha256": "33dc83694b60b20f2c23fa1b915ba55651e8cc1573bff414a2ba918aaf7af119",
+          "classification": "restates-code",
+          "sourceText": "Accepts a current Act's actKey.",
+          "disposition": "deleted-format-or-validation-restatement",
+          "owner": "packages/mcp/src/chatgpt/battle-execution-schema.ts canonical argument codecs and generated input schema; packages/mcp/src/chatgpt/battle-hole-tool.ts strict decode plus pending transaction admission"
+        },
+        {
+          "sourceLines": [207, 207],
+          "sourceUtf8Span": [7332, 7400],
+          "sourceSha256": "06e85b90c9edf76e2e9de0a1e576174d72469d919caad5ce38de96bcdfea8c94",
+          "classification": "restates-code",
+          "sourceText": "Accepts a current Act's actKey or Reaction's interruptDecision fill.",
+          "disposition": "deleted-format-or-validation-restatement",
+          "owner": "packages/mcp/src/chatgpt/battle-execution-schema.ts canonical argument codecs and generated input schema; packages/mcp/src/chatgpt/battle-hole-tool.ts strict decode plus pending transaction admission"
+        },
+        {
+          "sourceLines": [288, 288],
+          "sourceUtf8Span": [9890, 10005],
+          "sourceSha256": "80a71ed514b0632ac0840d9f14865d3e828de10ce4ef07fcd3c46f650b38d598",
+          "classification": "restates-code",
+          "sourceText": "The engine validates typed fields against the pending request; this envelope does not admit arbitrary Battle facts.",
+          "disposition": "deleted-format-or-validation-restatement",
+          "owner": "packages/mcp/src/chatgpt/battle-execution-schema.ts canonical argument codecs and generated input schema; packages/mcp/src/chatgpt/battle-hole-tool.ts strict decode plus pending transaction admission"
+        }
+      ],
+      "nonproseCompositionExpressions": [],
+      "claimsCount": 9
+    },
+    {
+      "path": "packages/mcp/src/chatgpt/battle-execution-tools.ts",
+      "bytes": 4693,
+      "sha256": "419232454ec9e138fd6739237ddd3bd2a12450e9b5d204a11101823bb5bda2a5",
+      "currentBytes": 4693,
+      "currentSha256": "419232454ec9e138fd6739237ddd3bd2a12450e9b5d204a11101823bb5bda2a5",
+      "claims": [
+        {
+          "sourceLines": [69, 69],
+          "sourceUtf8Span": [2303, 2346],
+          "sourceSha256": "b2be55fe3462a38d8520a25bc12987f777f547a55932d1401dc32dd0d0e91224",
+          "role": "tool-rejection-diagnostic",
+          "classification": "restates-code",
+          "dispositionRef": "d2",
+          "qualificationLimitRef": "l3"
+        },
+        {
+          "sourceLines": [101, 101],
+          "sourceUtf8Span": [3324, 3385],
+          "sourceSha256": "e447860d8fe5d99b775082a71f3ce1e51c7274d85a14b5d7287fbb01208fcf44",
+          "role": "tool-rejection-diagnostic",
+          "classification": "restates-code",
+          "dispositionRef": "d2",
+          "qualificationLimitRef": "l3"
+        },
+        {
+          "sourceLines": [107, 107],
+          "sourceUtf8Span": [3584, 3649],
+          "sourceSha256": "79ce21d49b109150cd0817beb8e8f680a8d0d8494460351f9a05c2b811cf331c",
+          "role": "tool-rejection-diagnostic",
+          "classification": "restates-code",
+          "dispositionRef": "d2",
+          "qualificationLimitRef": "l3"
+        },
+        {
+          "sourceLines": [112, 112],
+          "sourceUtf8Span": [3808, 3870],
+          "sourceSha256": "ce9a7bff8b0681c3e3f4a48d40aa4e2c3208d612f7758d104c7174c06caf68c3",
+          "role": "tool-rejection-diagnostic",
+          "classification": "restates-code",
+          "dispositionRef": "d2",
+          "qualificationLimitRef": "l3"
+        },
+        {
+          "sourceLines": [133, 133],
+          "sourceUtf8Span": [4507, 4570],
+          "sourceSha256": "b279d29af76620492da004396dcc516f28c5431021c57ff9525d84e09a2cb854",
+          "role": "tool-rejection-diagnostic",
+          "classification": "restates-code",
+          "dispositionRef": "d2",
+          "qualificationLimitRef": "l3"
+        }
+      ],
+      "removedSubclaims": [],
+      "nonproseCompositionExpressions": [
+        {
+          "sourceLines": [45, 45],
+          "sourceUtf8Span": [1574, 1628],
+          "role": "Executable key derivation or description composition; delegates prose to canonical fields, not an additional authored instruction."
+        }
+      ],
+      "claimsCount": 5
+    },
+    {
+      "path": "packages/mcp/src/chatgpt/battle-guidance.ts",
+      "bytes": 8986,
+      "sha256": "4f704943cbc2a21dbceff09fd311ee63ad827cbe70e23cc4ac46cdc6e9589d6d",
+      "currentBytes": 8986,
+      "currentSha256": "4f704943cbc2a21dbceff09fd311ee63ad827cbe70e23cc4ac46cdc6e9589d6d",
+      "claims": [
+        {
+          "sourceLines": [105, 105],
+          "sourceUtf8Span": [3360, 3545],
+          "sourceSha256": "1e9ea302af9474336503977142a3ce2fa32a51e6c64de00ce66a2bfb97216c49",
+          "role": "emitted-schema-or-input-guidance",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [106, 106],
+          "sourceUtf8Span": [3555, 3861],
+          "sourceSha256": "33bde10cabe970e102148036b5dcf65d3accaf95e2bf20da0dde61413df0bcca",
+          "role": "emitted-schema-or-input-guidance",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [135, 135],
+          "sourceUtf8Span": [4873, 4934],
+          "sourceSha256": "2973fe62c0af3122292c9ed10fcd1475b90d31224d4f90b1ec967a09119d2d69",
+          "role": "guard-diagnostic",
+          "classification": "restates-code",
+          "dispositionRef": "d2",
+          "qualificationLimitRef": "l3"
+        },
+        {
+          "sourceLines": [190, 190],
+          "sourceUtf8Span": [6753, 6827],
+          "sourceSha256": "e983a42eb5a171910ecf085da5e45e0dfb827e533d20c63d4ae1d307e3849f1b",
+          "role": "tool-rejection-diagnostic",
+          "classification": "restates-code",
+          "dispositionRef": "d2",
+          "qualificationLimitRef": "l3"
+        }
+      ],
+      "removedSubclaims": [],
+      "nonproseCompositionExpressions": [],
+      "claimsCount": 4
+    },
+    {
+      "path": "packages/mcp/src/chatgpt/battle-input-guidance.ts",
+      "bytes": 16417,
+      "sha256": "15af3122c496f19ce33e9879b36a72b21d90c9e49d361136b99efcc6e75d2ed5",
+      "currentBytes": 14527,
+      "currentSha256": "9ded27c63044b6f1276ecaa4c7850d49aa476117cad0b8b8e1cf3bad18f9c6e9",
+      "claims": [
+        {
+          "sourceLines": [84, 84],
+          "sourceUtf8Span": [2823, 2881],
+          "sourceSha256": "9b3f1607849d95b43003fa1e5f959a8877fe0ac5bfc245c60f8aadff80dce8ba",
+          "role": "guard-diagnostic",
+          "classification": "restates-code",
+          "dispositionRef": "d2",
+          "qualificationLimitRef": "l3"
+        },
+        {
+          "sourceLines": [105, 105],
+          "sourceUtf8Span": [3455, 3519],
+          "sourceSha256": "a76d1b3664bbd2737a44e3b7a0a1d21f8b57644bb994c117ab418dd93a73b12a",
+          "role": "guard-diagnostic",
+          "classification": "restates-code",
+          "dispositionRef": "d2",
+          "qualificationLimitRef": "l3"
+        },
+        {
+          "sourceLines": [119, 119],
+          "sourceUtf8Span": [3843, 3890],
+          "sourceSha256": "3af081228dc70bc02aa05c85e232f40549aa6c22ba33a3055b93baad9830822e",
+          "role": "emitted-schema-or-input-guidance",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [126, 126],
+          "sourceUtf8Span": [4062, 4340],
+          "sourceSha256": "20dd9e7986e38306b1d64a82a5eab4427720ebbc8cbf6d3c7f2b1f971ebd310a",
+          "role": "emitted-schema-or-input-guidance",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [133, 133],
+          "sourceUtf8Span": [4584, 4843],
+          "sourceSha256": "c96ccf99f00b4c9ef6544594b328cc28c8ed5d8c085193de742b386ee2973bb5",
+          "role": "emitted-schema-or-input-guidance",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d4",
+          "qualificationLimitRef": "l4"
+        },
+        {
+          "sourceLines": [134, 134],
+          "sourceUtf8Span": [4851, 5044],
+          "sourceSha256": "01ca15da84d26d75aecb21ce5393c8f32dd9e0357c011de9a49c9a28b24f7b19",
+          "role": "emitted-schema-or-input-guidance",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [137, 137],
+          "sourceUtf8Span": [5115, 5402],
+          "sourceSha256": "9b9b0b3f9a7acfd40b70de75586dc89b3f112a1d02bc946db519b6cd334242fe",
+          "role": "emitted-schema-or-input-guidance",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d4",
+          "qualificationLimitRef": "l4"
+        },
+        {
+          "sourceLines": [150, 150],
+          "sourceUtf8Span": [5713, 6001],
+          "sourceSha256": "930e0400fbf9f652262d1e1f724ce7abc9df92f6e987d96c4b34eb6ede7a1472",
+          "role": "emitted-schema-or-input-guidance",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d4",
+          "qualificationLimitRef": "l4"
+        },
+        {
+          "sourceLines": [160, 160],
+          "sourceUtf8Span": [6190, 6374],
+          "sourceSha256": "994252369f11dec955ced611e868f3d23889f325a0971d690b1ffb69d1c67867",
+          "role": "emitted-schema-or-input-guidance",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [165, 165],
+          "sourceUtf8Span": [6481, 6598],
+          "sourceSha256": "386b2fa418dfe9e385bb353b89816a1234a0711f01e1f3dc6b4deb9e1319e669",
+          "role": "emitted-schema-or-input-guidance",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [182, 182],
+          "sourceUtf8Span": [6954, 7169],
+          "sourceSha256": "5057b16707956595ceb0dfbb422d7f0e61a7cbc62b4c115bcfaa140e1ae43e7f",
+          "role": "emitted-schema-or-input-guidance",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [188, 188],
+          "sourceUtf8Span": [7248, 7491],
+          "sourceSha256": "44d392668ef1e02922111891ad6e8c9a0db82d0f0063d9dbe795e56bcaef6f1d",
+          "role": "emitted-schema-or-input-guidance",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [193, 193],
+          "sourceUtf8Span": [7566, 7639],
+          "sourceSha256": "3898680194dbd805678de18d879417c92389b1213bef5ba63a016a15c84b14b0",
+          "role": "emitted-schema-or-input-guidance",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [198, 198],
+          "sourceUtf8Span": [7765, 7874],
+          "sourceSha256": "1c252ef238f2e782cc48870cc40f7dc26797b7a69d4f3c9493f3baf248ffb899",
+          "role": "emitted-schema-or-input-guidance",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [203, 203],
+          "sourceUtf8Span": [7971, 8201],
+          "sourceSha256": "c2304e3501a400934b2760c86356a99213c5b8dd35185ef1ff2f0c1ee7331c34",
+          "role": "emitted-schema-or-input-guidance",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [208, 208],
+          "sourceUtf8Span": [8289, 8546],
+          "sourceSha256": "0b5216e3eba8e07e30d07cdebe9c2a5d796beb32848e94bf131245c7f8dfcf52",
+          "role": "emitted-schema-or-input-guidance",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [213, 213],
+          "sourceUtf8Span": [8636, 8932],
+          "sourceSha256": "332c148d6fde2188da5a02b1ca08feb9ae6828211457fcee1af780533c752d67",
+          "role": "emitted-schema-or-input-guidance",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [239, 239],
+          "sourceUtf8Span": [9676, 9737],
+          "sourceSha256": "c687eedd5d42fbd02b7575e7f9f683e5b33618c07ba2426edd432157f40378b6",
+          "role": "guard-diagnostic",
+          "classification": "restates-code",
+          "dispositionRef": "d2",
+          "qualificationLimitRef": "l3"
+        },
+        {
+          "sourceLines": [267, 267],
+          "sourceUtf8Span": [10359, 10618],
+          "sourceSha256": "a6f43cb6c6743b82b604c32b6cdb28fa8714084197e6739039641b4346b44175",
+          "role": "emitted-schema-or-input-guidance",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [271, 271],
+          "sourceUtf8Span": [10686, 10881],
+          "sourceSha256": "1894eeb32417eda59cb9d26d57b1fc46b50c841a8311d9e2f04aba6df34f523c",
+          "role": "emitted-schema-or-input-guidance",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [278, 278],
+          "sourceUtf8Span": [11010, 11162],
+          "sourceSha256": "b35b06da01d0ded30332d4657a9dd7ed4fd8308220eb53cf4ad0c1526c3067fa",
+          "role": "emitted-schema-or-input-guidance",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [294, 294],
+          "sourceUtf8Span": [11535, 11704],
+          "sourceSha256": "4ec833595d8ed3a3fa62459e33a5728811fb45ac4231da955944ad919e8b369e",
+          "role": "emitted-schema-or-input-guidance",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [298, 298],
+          "sourceUtf8Span": [11777, 11929],
+          "sourceSha256": "07f22c08f1724adc1f5f110bc9922a7256ba6bf47b213790179f3bd3326002cc",
+          "role": "emitted-schema-or-input-guidance",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [385, 385],
+          "sourceUtf8Span": [14457, 14515],
+          "sourceSha256": "5dd826e8aad8d1f44e6b6d9e8ef8633bc1e7ecb6bb268eec54eaf0801cdb999c",
+          "role": "guard-diagnostic",
+          "classification": "restates-code",
+          "dispositionRef": "d2",
+          "qualificationLimitRef": "l3"
+        },
+        {
+          "sourceLines": [409, 409],
+          "sourceUtf8Span": [15415, 15609],
+          "sourceSha256": "ee0e73d8796ebf7f2eebf8bdea8099dfbccb381fb1972822fd1d3b267b078be3",
+          "role": "emitted-schema-or-input-guidance",
+          "classification": "mechanically-enforceable",
+          "dispositionRef": "d5",
+          "qualificationLimitRef": "l1"
+        }
+      ],
+      "removedSubclaims": [
+        {
+          "sourceLines": [409, 409],
+          "sourceUtf8Span": [15486, 15515],
+          "sourceSha256": "141d64e3403b774840449f5d60bb5aa57ee0556258805eea9920cc58ac53795a",
+          "classification": "restates-code",
+          "sourceText": "Preserve its kind and holeId.",
+          "disposition": "deleted-format-or-validation-restatement",
+          "owner": "packages/mcp/src/chatgpt/battle-execution-schema.ts canonical argument codecs and generated input schema; packages/mcp/src/chatgpt/battle-hole-tool.ts strict decode plus pending transaction admission"
+        }
+      ],
+      "nonproseCompositionExpressions": [],
+      "claimsCount": 25
+    },
+    {
+      "path": "packages/mcp/src/chatgpt/battle-tool-plans.ts",
+      "bytes": 11050,
+      "sha256": "c991a7a48b85380889c8a84a3d0cdafad35b93527e9a2ecffdf7fd4560fd21cc",
+      "currentBytes": 10638,
+      "currentSha256": "a309a2b95a1063e007ec1364046ed052e5f8dfb1ccb8f9abccd3069953b1c932",
+      "claims": [
+        {
+          "sourceLines": [5, 5],
+          "sourceUtf8Span": [111, 225],
+          "sourceSha256": "89c0231c93b6232049885b162b78daa66f438d4d3adeb6e75fccecb684093865",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [10, 10],
+          "sourceUtf8Span": [313, 458],
+          "sourceSha256": "f15a290789a082768cd915fa8cc11e5ad892533df6f6536fc3a9a7e7fc8b400d",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [15, 15],
+          "sourceUtf8Span": [547, 697],
+          "sourceSha256": "5f4467556b400130146b709fec738ed0490366d19feea03cc591177987de0785",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [20, 20],
+          "sourceUtf8Span": [768, 950],
+          "sourceSha256": "fac652b4e2c4f8bf03118bc99fda598dd369d39f176db221ea6f84994e21a30b",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [25, 25],
+          "sourceUtf8Span": [1027, 1194],
+          "sourceSha256": "654adc02d37de80945d678b1f3e7315bbd1cd55dc79a62780448cd049e608f46",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [30, 30],
+          "sourceUtf8Span": [1277, 1498],
+          "sourceSha256": "f8142e0a3e8ac6d51b88f9bbb3fa73a527938d0f2df365890bfa98be28222be6",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [35, 35],
+          "sourceUtf8Span": [1577, 1718],
+          "sourceSha256": "7bc46d57358bd90be5e3bb7b11d931478ab8513f31b06479cd1a4fb1055a14b8",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [40, 40],
+          "sourceUtf8Span": [1799, 1927],
+          "sourceSha256": "1c5047f0f657916feae1a1c2f5e946abc352b9d7133a828a1f5d9a8b5ea3627d",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [45, 45],
+          "sourceUtf8Span": [1996, 2099],
+          "sourceSha256": "49f6d327d841b5cfa7c27a86128855d0e2bc4b43790c9fb804c7d52a13f7a2e3",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [50, 50],
+          "sourceUtf8Span": [2176, 2322],
+          "sourceSha256": "d3a051b8c42bd7b8773e1ef9c385d5402ccc018c156e90979f701936ed66fa85",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [55, 55],
+          "sourceUtf8Span": [2405, 2485],
+          "sourceSha256": "7af4770ca439a33b62c4b140cff0294564bb614504b7652d2dd8073382acfb8e",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [59, 59],
+          "sourceUtf8Span": [2553, 2598],
+          "sourceSha256": "fbf3eebf012e10a7b82e03ccf3c8585310650c5d82ccf5b6cffb047d9ae7ef4a",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [64, 64],
+          "sourceUtf8Span": [2675, 2822],
+          "sourceSha256": "f23becebcf0288a4976f972b5e4fb5a727fd90f852120ed0523aa71f2effc44f",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [68, 68],
+          "sourceUtf8Span": [2886, 2927],
+          "sourceSha256": "8bc5975f1a076a0401ac28c9b9c76965c8a57109a5316721cd8f06200631999b",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [73, 73],
+          "sourceUtf8Span": [3002, 3134],
+          "sourceSha256": "ca39f1348b1da2008f436971a4471ba2e821bcda515bd63a26e63f95f193d3a0",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [78, 78],
+          "sourceUtf8Span": [3211, 3285],
+          "sourceSha256": "3132a2cb279e439cf4ab399dba16368641b1a665412d104258dba80dae94872d",
+          "role": "unused-plan-placeholder",
+          "classification": "restates-code",
+          "dispositionRef": "d6",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [83, 83],
+          "sourceUtf8Span": [3358, 3523],
+          "sourceSha256": "20276581006e4df43a48dee54f2f34892efdfb8191e6ab66556e1aa6675750ed",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [87, 87],
+          "sourceUtf8Span": [3596, 3636],
+          "sourceSha256": "018f8aeb56f7dad449965e25e0878fdf6fed9119e6d595a0cadfd798072c32c4",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [91, 91],
+          "sourceUtf8Span": [3717, 3765],
+          "sourceSha256": "01a22215b9c7055275dbe694b65d7f3b8d73cc8c686f9f7fa79a10453a672ce9",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [96, 96],
+          "sourceUtf8Span": [3865, 3985],
+          "sourceSha256": "516fa0f179cf54b9d5ce859c54d481a1d24e23f031899f35078456c48f62dfc6",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [101, 101],
+          "sourceUtf8Span": [4074, 4224],
+          "sourceSha256": "67b3d785e5bd0b44e575d3f9e7e5b3bd2b563a541f989a688935d49372cc976d",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [106, 106],
+          "sourceUtf8Span": [4314, 4466],
+          "sourceSha256": "eeae18a09c48e084b9ebdac1a8b6fe99564bc9bb5e7b846b31169a8d0f8f5a4b",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [110, 110],
+          "sourceUtf8Span": [4532, 4564],
+          "sourceSha256": "b38874eb8f87cc5cc447311aa47b0dc12c8ac8e96f9d0bcaae76d204042e01ae",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [115, 115],
+          "sourceUtf8Span": [4647, 4739],
+          "sourceSha256": "af925ac78d1d3a89fd15145c8e2a6fb5826e7854a1cdec5574bec635e5d800c0",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [119, 119],
+          "sourceUtf8Span": [4809, 4868],
+          "sourceSha256": "840ae4df3dbb4b1206d9c407969c7582c9f0485097a11a3ac714db2bc10e593a",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [124, 124],
+          "sourceUtf8Span": [4937, 5003],
+          "sourceSha256": "60122e79c11187b19421c78d329b31a0acde9ed01466d6b20d6fbb8b3946c5a2",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [129, 129],
+          "sourceUtf8Span": [5091, 5318],
+          "sourceSha256": "d134124ba537c1d827c9a3e719ff0ae7c63f27c75e012c1cd7651f9e37a1932b",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [134, 134],
+          "sourceUtf8Span": [5403, 5684],
+          "sourceSha256": "56dbe8cec9f9b15117c56ec0f9f9639fc921c6bdc8f8ad3f6697362cb152b357",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [139, 139],
+          "sourceUtf8Span": [5753, 5907],
+          "sourceSha256": "61e4c33fe52bd5de747afb0468966d710475b4b7b34edb19896526b6b901405d",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [144, 144],
+          "sourceUtf8Span": [5983, 6150],
+          "sourceSha256": "906093032cf3bc389426930b71aaf868e46b1175111256180804a954a6421e14",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [149, 149],
+          "sourceUtf8Span": [6230, 6311],
+          "sourceSha256": "b4eb8edb061af30f18576d9c062236c41b9a72c25eebe9fbda1db6791478a813",
+          "role": "unused-plan-placeholder",
+          "classification": "restates-code",
+          "dispositionRef": "d6",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [154, 154],
+          "sourceUtf8Span": [6388, 6571],
+          "sourceSha256": "a396e186e2052be17730f8c7fe18efc7714ae9241ad1b91838adc3836778cfa1",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [159, 159],
+          "sourceUtf8Span": [6652, 6729],
+          "sourceSha256": "bdcfbefce2d8ebc4aa788246dbdd42eff1ae13a5d38103b956d8b9f802820291",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [164, 164],
+          "sourceUtf8Span": [6810, 6894],
+          "sourceSha256": "edfc82592b7a6e0cc69f6fdfbe6ec3a0aaafe96b993f26dffcc3bef2154c40dd",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [169, 169],
+          "sourceUtf8Span": [6973, 7048],
+          "sourceSha256": "7277796a423f77c43eb5614a31bba98ece2475928f76b253766ceb3750f9a9fb",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [174, 174],
+          "sourceUtf8Span": [7127, 7202],
+          "sourceSha256": "d0c65ed04964bb6daa0698f397afec019f6167cd686ce9031058af5728cccac9",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [179, 179],
+          "sourceUtf8Span": [7281, 7356],
+          "sourceSha256": "8d8d7c3b7dc6dfcadd8c7bdfee9081345a79de191329319073713aefae07c8d9",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [184, 184],
+          "sourceUtf8Span": [7436, 7556],
+          "sourceSha256": "94e1063f73afd0b932aaa0fe05cd355b56ec15dcb53ef64a97d8ca91cace1c71",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [189, 189],
+          "sourceUtf8Span": [7639, 7770],
+          "sourceSha256": "d762d3a809b7eb03b180a276136d3c53a6fd77d0a565cf60bfd640c6c6d322ee",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [194, 194],
+          "sourceUtf8Span": [7849, 8000],
+          "sourceSha256": "136074ae31cba4c4b90c61457c2c86e71e318d5d7e511c6e16f248a87c1f80d4",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [199, 199],
+          "sourceUtf8Span": [8077, 8203],
+          "sourceSha256": "61d892037bb58ea014ada712e31685de1ca1063f392cacbb360d68508a713fcb",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [204, 204],
+          "sourceUtf8Span": [8285, 8449],
+          "sourceSha256": "ca4c1408458859c4446499d86e097d91f179c9634745ddda220b188ce641c7ce",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [209, 209],
+          "sourceUtf8Span": [8534, 8679],
+          "sourceSha256": "dc0df466a68cce746bae76264e6f42f0d3fc59b186040f5ad06684df00ce201a",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [214, 214],
+          "sourceUtf8Span": [8763, 8899],
+          "sourceSha256": "c6547213c85f563ac88734b19535d322d47c114d4fbf7608f972ac2c2e0bda87",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [219, 219],
+          "sourceUtf8Span": [8977, 9174],
+          "sourceSha256": "6a345d6d30d5b22345362343647d24bedc583cd276db04c3af6ff00a392fedd4",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [224, 224],
+          "sourceUtf8Span": [9264, 9411],
+          "sourceSha256": "36f864675878fbbd619955bbeb8b071798faac8f547704a7955a237c37a9628a",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [229, 229],
+          "sourceUtf8Span": [9494, 9653],
+          "sourceSha256": "9ce7d0a73bacb529c109394b2370b99477bf868f1c49a149964e89cb5ff98222",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [234, 234],
+          "sourceUtf8Span": [9731, 9863],
+          "sourceSha256": "e7fae9277a8e9b5aecd3b0887ffe8e2dfd2f833773e9484a9ff8fb0b2f0d9e22",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [238, 238],
+          "sourceUtf8Span": [9928, 9963],
+          "sourceSha256": "294db15a56cf8fcd58e7e4855e2b678f73bf7c9e4677b993bb74fe88d14cbc3c",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [243, 243],
+          "sourceUtf8Span": [10047, 10128],
+          "sourceSha256": "1a365d12c0140b0690765ac43bc3c4e3eb4943f76b4bc3eeeae4e5c651a5e44b",
+          "role": "unused-plan-placeholder",
+          "classification": "restates-code",
+          "dispositionRef": "d6",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [248, 248],
+          "sourceUtf8Span": [10204, 10298],
+          "sourceSha256": "326a75027a0c13eafad5462390bfe9eb0a131a8b9148e1fb8ee2a574d73bf5cb",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [252, 252],
+          "sourceUtf8Span": [10362, 10392],
+          "sourceSha256": "efb03b23b820120327b3c36464884ca9a3715f0344375924317cb8da49d22105",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [257, 257],
+          "sourceUtf8Span": [10465, 10595],
+          "sourceSha256": "f0da061ad19c365692649d273dab94359e3956e2dc9b30183ce493e8dd24b148",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [262, 262],
+          "sourceUtf8Span": [10674, 10750],
+          "sourceSha256": "9cc8d45404cacf9856f73e16d590fda209bf7449d3e1319197ad089689931362",
+          "role": "unused-plan-placeholder",
+          "classification": "restates-code",
+          "dispositionRef": "d6",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [267, 267],
+          "sourceUtf8Span": [10825, 11031],
+          "sourceSha256": "42e31be7ecf59f646eec409a33dad81e6f48fe56d2e454e2e99e1f1ad0bebd38",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        }
+      ],
+      "removedSubclaims": [],
+      "nonproseCompositionExpressions": [],
+      "claimsCount": 55
+    },
+    {
+      "path": "packages/mcp/src/chatgpt/tool-surface.ts",
+      "bytes": 7277,
+      "sha256": "054b0ac93cca0edc3612217c44d82aaded467db7574d996a3eec0985022d2730",
+      "currentBytes": 7067,
+      "currentSha256": "4c7092e771cc41d656d0a0c5e4eea66f97a7505013557907eb8be300b8c43b17",
+      "claims": [
+        {
+          "sourceLines": [63, 63],
+          "sourceUtf8Span": [2870, 3180],
+          "sourceSha256": "265705f2bdb8f1806cd172c84535a7718c44d3b46189de0cc7d57370c0d73ea9",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [67, 67],
+          "sourceUtf8Span": [3267, 3554],
+          "sourceSha256": "cb02d1d382e1a934333099c8615058349efbf39468c459c7f296079363d91cf9",
+          "role": "functional-tool-description",
+          "classification": "irreducible-judgment",
+          "dispositionRef": "d1",
+          "qualificationLimitRef": "l1"
+        },
+        {
+          "sourceLines": [81, 81],
+          "sourceUtf8Span": [4004, 4698],
+          "sourceSha256": "e751c2cbc83427b447eee9aca377092c999121472d88cf8b782719c68576d0a4",
+          "role": "functional-tool-description",
+          "classification": "mechanically-enforceable",
+          "dispositionRef": "d5",
+          "qualificationLimitRef": "l1"
+        }
+      ],
+      "removedSubclaims": [
+        {
+          "sourceLines": [81, 81],
+          "sourceUtf8Span": [4425, 4636],
+          "sourceSha256": "99faee2310a506f8f6db24105b549ad9bc0449bf14bed9cd5ed1ebbc7ecb1aad",
+          "classification": "restates-code",
+          "sourceText": " and interruptDecision fill, without a subject. A reactionRollOrDamageReduction choice includes its requested reduction roll in choice.fills; other choices use choice.fills: [] and request later ordinary inputs.",
+          "disposition": "deleted-format-or-validation-restatement",
+          "owner": "packages/mcp/src/chatgpt/battle-execution-schema.ts canonical argument codecs and generated input schema; packages/mcp/src/chatgpt/battle-hole-tool.ts strict decode plus pending transaction admission"
+        }
+      ],
+      "nonproseCompositionExpressions": [],
+      "claimsCount": 3
+    }
+  ],
+  "enforcementEvidence": [
+    {
+      "owner": "packages/mcp/src/chatgpt/battle-execution-schema.ts",
+      "contract": "Initial/Reaction codec union, refined Reaction choice.fills shape, ordinary-only hole codec and generated per-tool actKey/fill branches enforce the removed argument-shape facts."
+    },
+    {
+      "owner": "packages/mcp/src/chatgpt/battle-execution-tools.ts",
+      "contract": "decodeToolArgs before route selection; active battle/pending interrupt frontier and named tool routing are checked independently of prose."
+    },
+    {
+      "owner": "packages/mcp/src/chatgpt/battle-hole-tool.ts",
+      "contract": "decodeToolArgs(ChatGptBattleHoleArgsSchema), valid pending transaction, ordinary frontier, then handleFillBattleHoleToolCall; removed field-preservation reminder does not create or weaken an API gate."
+    },
+    {
+      "owner": "packages/mcp/src/chatgpt/battle-input-guidance.ts#narrowRequestedFill",
+      "contract": "Returned fillSchema fixes kind and holeId and narrows requested fields. It is discovery data, not by itself proof of all runtime semantic rejection."
+    }
+  ],
+  "retainedOpen": [
+    "Table-confirmed spatial/relationship facts, recipients and eligible reactions cannot be inferred from a type alone.",
+    "Actual natural dice faces, no reroll after rejected input and temporal commitments are not proven by field shape.",
+    "Tool-purpose/selection descriptions remain functional inputs; tool-name matching is not a demonstration that every description is redundant.",
+    "Remaining semantic instruction benefit was not independently varied in frozen Markdown ABC cohorts.",
+    "Product rejection diagnostics are retained as API feedback rather than treating every error string as an agent instruction."
+  ],
+  "qualification": {
+    "performed": "Source inspection only; no checks, model runs, stages or dependencies added. Parent owns combined formatting, affected typecheck and focused qualification.",
+    "recommendedExistingTests": [
+      "packages/mcp/src/chatgpt/tool-surface.test.ts",
+      "packages/mcp/src/chatgpt/battle-act-ready-calls.test.ts",
+      "packages/mcp/src/chatgpt/battle-guidance-schema.test.ts"
+    ],
+    "limits": "No test result, universal MCP quality, live tool-selection score or whole-goal completion inferred."
+  },
+  "resourceCost": "Removes repeated per-tool invocation prose and two generic fill reminders; no recurring check added. Rendered catalog byte savings are not measured here.",
+  "originalSourceExpressionCount": 102,
+  "removedFormatFragmentCount": 6,
+  "dispositions": {
+    "d1": {
+      "proseDisposition": "functional-semantic-guidance-retained-context-benefit-open"
+    },
+    "d2": {
+      "proseDisposition": "retained-product-diagnostic-not-standing-agent-instruction"
+    },
+    "d3": {
+      "proseDisposition": "deleted-redundant-input-shape-preamble"
+    },
+    "d4": {
+      "proseDisposition": "prior-rewritten-or-relocated-guidance-semantic-disposition-open"
+    },
+    "d5": {
+      "proseDisposition": "partial-format-restatement-pruned-semantic-remainder-retained"
+    },
+    "d6": {
+      "proseDisposition": "already-absent-from-current-plan-no-new-deletion-credit"
+    }
+  },
+  "qualificationLimits": {
+    "l1": "Composite source expression; schema shape does not prove semantic correctness or per-instruction efficacy.",
+    "l2": "Canonical argument-refinement diagnostic; not new context steering.",
+    "l3": "Executable rejection/guard diagnostic, not new context steering.",
+    "l4": "Original expression already changed before this batch. No new deletion, enforcement or empirical credit; destination/semantic reconciliation remains open."
+  },
+  "parentQualification": "Formatting and bounded source review only. Current combined runtime control was cancelled143 for resource coordination; no new tests, model evaluation or distribution qualification claimed. Existing mandatory CI remains required."
+}

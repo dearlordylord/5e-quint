@@ -57,8 +57,7 @@ export const playSessionToolDefinitionsByName = {
   [playSessionToolNames.read]: {
     name: playSessionToolNames.read,
     title: "Read Play Session",
-    description:
-      "Resume an accessible Play Session and return its persistence status, current projection, unresolved inputs, and relevant next operations.",
+    description: "Resume an accessible Play Session.",
     inputSchema: playSessionInputSchema,
     annotations: READ_ONLY_CLOSED_WORLD_TOOL_ANNOTATIONS,
     outputSchema: playSessionLifecycleOutputSchema(

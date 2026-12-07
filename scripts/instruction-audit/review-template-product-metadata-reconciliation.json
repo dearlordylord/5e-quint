@@ -1,0 +1,370 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "status": "Supplementary prompt/product-metadata claim pass. Retired one dead historical review prompt, deleted operator-only extraction recipe and duplicate output-format sentence from live reviewer. Retained functional product metadata and all unresolved semantic review duties.",
+  "files": [
+    {
+      "path": "scripts/raw-swarm/reviews/sdk-player.prompt.txt",
+      "bytes": 4991,
+      "sha256": "eef49e1d1502c556e231d5671a4de754f7243dd870648f6773d03b1f5bf78059",
+      "currentBytes": 4321,
+      "currentSha256": "842c6bb7cd89d71d19f03e1df24780fc811f5fcc33bb979d0b0635338f2b6293",
+      "claims": [
+        {
+          "sourceLines": [1, 11],
+          "sourceUtf8Span": [0, 815],
+          "sourceSha256": "a39b4487b0750522b4f1e138cd21a3dd5d36fdfaddfbfa5546046a3c91e38e98",
+          "classification": "irreducible-judgment",
+          "concept": "Adversarially review the direct-SDK player evidence whose immutable transcript is {{TRANSCRIPT_PATH}} ({{TRANSCRIPT_BYTES}} bytes, SHA-256 {",
+          "disposition": "Retain functional review target, authority, semantic classification or independent assessment duty; schema/hash guards do not prove faithful judgment. Not separately varied by frozen Markdown A/B/C.",
+          "sourceText": "Adversarially review the direct-SDK player evidence whose immutable transcript\nis {{TRANSCRIPT_PATH}} ({{TRANSCRIPT_BYTES}} bytes, SHA-256\n{{TRANSCRIPT_SHA256}}). Use the versioned derived audit at {{AUDIT_PATH}} as\nthe default all-call evidence. A deterministic review evidence packet at\n{{PACKET_PATH}} ({{PACKET_BYTES}} bytes, SHA-256 {{PACKET_SHA256}}) is included\nverbatim after these instructions. It contains that audit, retained header\nevidence without the initial session, current-turn projections, the\nreviewable execution artifacts, the domain authorities, and the scenario-relevant\nlocal SRD rules plus scenario-selected catalog passages with stable source line\nnumbers and per-passage hashes. Catalog passages are selected only when their\nauthored heading is present in the retained scenario artifacts."
+        },
+        {
+          "sourceLines": [13, 14],
+          "sourceUtf8Span": [817, 940],
+          "sourceSha256": "798ddd176caf0c958ecfe1248efbf175d39a5915570cdcc7e28b8138807b3ec0",
+          "classification": "mechanically-enforceable",
+          "concept": "Review the supplied packet directly and return the required JSON in this one model turn. {{POST_PLAY_REVIEW_ACCESS_POLICY}}",
+          "disposition": "PARTIAL: review-invocation-policy validates observed tool access for inline versus exact-path document context. Retain access-policy placeholder as functional task interface; first-party telemetry is not preventive sandbox confinement.",
+          "sourceText": "Review the supplied packet directly and return the required JSON in this one\nmodel turn. {{POST_PLAY_REVIEW_ACCESS_POLICY}}"
+        },
+        {
+          "sourceLines": [16, 26],
+          "sourceUtf8Span": [942, 1689],
+          "sourceSha256": "98b9d3816b79f80a713a378ee01af3fccd5969cc95610f7930a9d9f50eefcf93",
+          "classification": "irreducible-judgment",
+          "concept": "Use the packet copies of SCENARIO.md, SCENARIO_REVIEW.json, evidence/characters.ts, and retained header evidence. If character composition i",
+          "disposition": "Retain functional review target, authority, semantic classification or independent assessment duty; schema/hash guards do not prove faithful judgment. Not separately varied by frozen Markdown A/B/C.",
+          "sourceText": "Use the packet copies of SCENARIO.md, SCENARIO_REVIEW.json,\nevidence/characters.ts, and retained header evidence. If\ncharacter composition is ready, also read evidence/setup.ts and check that the\ncontroller-owned fresh Character Sheets satisfy the prose without leaking\nInitiative, placement, or tactics into composition. If setup is ready, also use\nthe packet copies of the retained program, final outcome, and agent summary. Do\nnot read the full transcript or historical arbitrary observations by default. If\ncharacter composition or setup is obstructed, later player artifacts\nintentionally do not exist: review whether the responsible boundary faithfully\nidentified a real scenario/SDK obstruction without inventing or dropping\nscenario facts."
+        },
+        {
+          "sourceLines": [28, 32],
+          "sourceUtf8Span": [1691, 2080],
+          "sourceSha256": "b5dc7ddf075520b213d1c88d2c66fd2661353fd07c65a51054aac91ef34135d7",
+          "classification": "irreducible-judgment",
+          "concept": "`SCENARIO_REVIEW.json.gitSha` is the source revision at which that immutable scenario review was authored and admitted. It is not the execut",
+          "disposition": "Retain functional review target, authority, semantic classification or independent assessment duty; schema/hash guards do not prove faithful judgment. Not separately varied by frozen Markdown A/B/C.",
+          "sourceText": "`SCENARIO_REVIEW.json.gitSha` is the source revision at which that immutable\nscenario review was authored and admitted. It is not the execution revision and\nis expected to differ after later implementation-only commits. Bind the current\nexecution to the transcript header and the post-play output `gitSha`; do not\nclassify a difference from the scenario-review source revision as a defect."
+        },
+        {
+          "sourceLines": [34, 38],
+          "sourceUtf8Span": [2082, 2393],
+          "sourceSha256": "82ae306c4662466cd4a78f2fddca61fdbd91dbcef131e93c7bbe20ffc6151ce2",
+          "classification": "irreducible-judgment",
+          "concept": "Treat recorded canonical SDK calls and results, not a player's prose summary, as execution authority. Try to falsify setup, Initiative, turn",
+          "disposition": "Retain functional review target, authority, semantic classification or independent assessment duty; schema/hash guards do not prove faithful judgment. Not separately varied by frozen Markdown A/B/C.",
+          "sourceText": "Treat recorded canonical SDK calls and results, not a player's prose summary,\nas execution authority. Try to falsify setup, Initiative, turn ownership,\naction economy, targeting, range and spatial claims, attack and damage\narithmetic, Hit Points, zero-HP handling, completion claims, and any stated\nobstruction."
+        },
+        {
+          "sourceLines": [40, 48],
+          "sourceUtf8Span": [2395, 2988],
+          "sourceSha256": "ec831ed12e5f0d12b4479512049c3b91b1b2da373c799e019c7701932b0c6256",
+          "classification": "irreducible-judgment",
+          "concept": "Use only .references/srd-5.2.1/ as RAW authority and consult ASSUMPTIONS.md for registered ambiguity decisions. Follow the Battle vocabulary",
+          "disposition": "Retain functional review target, authority, semantic classification or independent assessment duty; schema/hash guards do not prove faithful judgment. Not separately varied by frozen Markdown A/B/C.",
+          "sourceText": "Use only .references/srd-5.2.1/ as RAW authority and consult ASSUMPTIONS.md for\nregistered ambiguity decisions. Follow the Battle vocabulary in\nUBIQUITOUS_LANGUAGE.md: do not infer encounter-wide sides and do not describe\nan outcome as a victory, winner, or winning side. Report concrete combatant,\nobject, procedure, resource, and Table-decision facts instead. Do not browse\nexternal D&D sources.\nDistinguish an SDK/runtime bug from a direct-SDK adapter defect, invalid player\ncontinuation, invalid scenario, unsupported capability, corpus ambiguity,\nassumption divergence, or reviewer error."
+        },
+        {
+          "sourceLines": [50, 53],
+          "sourceUtf8Span": [2990, 3286],
+          "sourceSha256": "d3b9858d2e9ccfd55036368808439828054e973bc56ccb57e017780330d99e09",
+          "classification": "restates-code",
+          "concept": "The hash-checking exact-sequence extractor remains available to an operator for a separately retained drill-down after this review. It is no",
+          "disposition": "Delete operator-only future extraction recipe and command from one-turn model context. sdk-audit-cli extract and validateSdkAudit own exact hash/sequence/provenance behavior; retain explicit inability to reconstruct omitted results. No new proof of extractor correctness.",
+          "sourceText": "The hash-checking exact-sequence extractor remains available to an operator for\na separately retained drill-down after this review. It is not a command for\nthis one-turn review invocation. A later review that consumes extracted records is a\nseparate measured invocation. The extractor command is:"
+        },
+        {
+          "sourceLines": [55, 55],
+          "sourceUtf8Span": [3288, 3307],
+          "sourceSha256": "21ac36b75179c3767c47e6c2a89a76ce81c4c46f29162aaed21ca1492d912900",
+          "classification": "restates-code",
+          "concept": "{{EXTRACT_COMMAND}}",
+          "disposition": "Delete operator-only future extraction recipe and command from one-turn model context. sdk-audit-cli extract and validateSdkAudit own exact hash/sequence/provenance behavior; retain explicit inability to reconstruct omitted results. No new proof of extractor correctness.",
+          "sourceText": "{{EXTRACT_COMMAND}}"
+        },
+        {
+          "sourceLines": [57, 61],
+          "sourceUtf8Span": [3309, 3660],
+          "sourceSha256": "a7f5f694cd705eb18961fac76410e54e6fd11a82ea989b3e3ef765f76bd78e56",
+          "classification": "restates-code",
+          "concept": "The operator chooses fresh output and provenance paths for each extraction. The extractor revalidates transcript path, byte size, SHA-256, s",
+          "disposition": "Delete operator-only future extraction recipe and command from one-turn model context. sdk-audit-cli extract and validateSdkAudit own exact hash/sequence/provenance behavior; retain explicit inability to reconstruct omitted results. No new proof of extractor correctness.",
+          "sourceText": "The operator chooses fresh output and provenance paths for each extraction. The extractor\nrevalidates transcript path, byte size, SHA-256, schema, sequence, lineage, and\ncall correspondence without reexecuting the SDK. Cite every extracted\nsequence and preserve its provenance file. Do not claim that the derived\naudit can reconstruct omitted results."
+        },
+        {
+          "sourceLines": [63, 63],
+          "sourceUtf8Span": [3662, 3702],
+          "sourceSha256": "787c8f3ecae8bdecc026445c948765162c9773ab95204c619a990a3fb902f2ac",
+          "classification": "irreducible-judgment",
+          "concept": "{{POST_PLAY_REVIEW_CONTEXT_DESCRIPTION}}",
+          "disposition": "Retain functional review target, authority, semantic classification or independent assessment duty; schema/hash guards do not prove faithful judgment. Not separately varied by frozen Markdown A/B/C.",
+          "sourceText": "{{POST_PLAY_REVIEW_CONTEXT_DESCRIPTION}}"
+        },
+        {
+          "sourceLines": [65, 68],
+          "sourceUtf8Span": [3704, 4008],
+          "sourceSha256": "ca8f2fea25fac5f8dc962ce2d08d87cd434e9f3280cb995061cfb7461c1796f3",
+          "classification": "irreducible-judgment",
+          "concept": "A scenario that selects a canonical record absent from the supplied setup catalog is scenario-invalid unless its prose explicitly identifies",
+          "disposition": "Retain functional review target, authority, semantic classification or independent assessment duty; schema/hash guards do not prove faithful judgment. Not separately varied by frozen Markdown A/B/C.",
+          "sourceText": "A scenario that selects a canonical record absent from the supplied setup\ncatalog is scenario-invalid unless its prose explicitly identifies content\navailability as the deliberate probe. The resulting setup may be obstructed,\nbut that does not by itself make the absent record an upstream capability gap."
+        },
+        {
+          "sourceLines": [70, 73],
+          "sourceUtf8Span": [4010, 4306],
+          "sourceSha256": "68f67f9d71a9bf84a86a97da102b77abc7a12aea176351e8f7368d8599502a76",
+          "classification": "mechanically-enforceable",
+          "concept": "Copy scenarioId and gitSha exactly from the first transcript line. Set transcriptSha256 to the lowercase SHA-256 of the exact transcript fil",
+          "disposition": "PARTIAL: validateReviewOutput rejects identity mismatches against verified audit; input source-selection and player-invalid/scenario-invalid semantic distinctions remain model duties. Retain functional value-discovery input; no broad enforcement claim.",
+          "sourceText": "Copy scenarioId and gitSha exactly from the first transcript line. Set\ntranscriptSha256 to the lowercase SHA-256 of the exact transcript file bytes.\nClassify invalid or implausible player-authored decisions as player-invalid;\nreserve scenario-invalid for a defect in the authored scenario itself."
+        },
+        {
+          "sourceLines": [75, 84],
+          "sourceUtf8Span": [4308, 4991],
+          "sourceSha256": "60ebeb3d17a3ae3fab6df77883f97ccc24575f9095428e8e95b31ddec2d483ae",
+          "classification": "mechanically-enforceable",
+          "concept": "Return only the JSON object required by the provided output schema. Every verdict needs a concise claim and concrete evidence naming SDK cal",
+          "disposition": "Delete duplicate JSON-only/schema formatting sentence: launcher passes generated review schema and validates decoded output. Preserve concise claim/evidence/pass semantic duties. Exact repeated SDK sequence marker instruction remains under-enforced because reviewEvidenceIsExact also permits sequence lists.",
+          "sourceText": "Return only the JSON object required by the provided output schema. Every\nverdict needs a concise claim and concrete evidence naming SDK call sequences\nor setup evidence, artifact facts, and local RAW citations. Include passes for\nmaterial claims that survive review, not merely failures.\nEvery verdict evidence string must contain at least one literal exact marker of\nthe form `SDK sequence N`, `setup.ts:N`, `characters.ts:N`, or `transcript\nheader`. Other artifact and RAW citations remain required where relevant but\ndo not replace that exact execution/setup citation.\nRepeat `SDK sequence N` for each call being cited; do not abbreviate several\ncitations as a bare number list.\n"
+        }
+      ]
+    },
+    {
+      "path": "scripts/raw-swarm/reviews/freeplay-001-goblin-warrior-vs-skeleton.prompt.txt",
+      "bytes": 1507,
+      "sha256": "1fd866f8450fa839b37edba3507bc45c4ace6b5cb606677a969445f3e9562975",
+      "currentBytes": 0,
+      "currentSha256": null,
+      "claims": [
+        {
+          "sourceLines": [1, 1],
+          "sourceUtf8Span": [0, 321],
+          "sourceSha256": "55dcea84f58c51a03a11ad21f52700ca2067e75fc21f827ecb924f6a6c4352a8",
+          "classification": "irreducible-judgment",
+          "concept": "Adversarially review the completed player transcript at scripts/raw-swarm/out/freeplay-001-goblin-warrior-vs-skeleton-transcript.jsonl and a",
+          "disposition": "Retire historical one-run prompt to immutable original Git. No live code or documentation caller found outside audit inventory; current public reviewer consumes SDK audit/packet and separate controlled-access policy. Historical semantic claims are not newly qualified.",
+          "sourceText": "Adversarially review the completed player transcript at scripts/raw-swarm/out/freeplay-001-goblin-warrior-vs-skeleton-transcript.jsonl and agent log at scripts/raw-swarm/out/freeplay-001-goblin-warrior-vs-skeleton-agent.log. Reconstruct all MCP tool calls and try to falsify RAW faithfulness and the agent's final claims."
+        },
+        {
+          "sourceLines": [3, 3],
+          "sourceUtf8Span": [323, 1189],
+          "sourceSha256": "684bce4c87a9d7e5c231135270bab70a2c80db6c449d3bb76bfe14cb2bac2e7a",
+          "classification": "mechanically-enforceable",
+          "concept": "Use only the local SRD 5.2.1 corpus under .references/srd-5.2.1 as rules authority. Consult ASSUMPTIONS.md for registered ambiguity choices ",
+          "disposition": "Retire historical one-run prompt to immutable original Git. No live code or documentation caller found outside audit inventory; current public reviewer consumes SDK audit/packet and separate controlled-access policy. Historical semantic claims are not newly qualified.",
+          "sourceText": "Use only the local SRD 5.2.1 corpus under .references/srd-5.2.1 as rules authority. Consult ASSUMPTIONS.md for registered ambiguity choices and .references/srd-5.2.1-conversion only to detect older-rule leakage. Do not browse. Verify stat-block facts, initiative, attacks versus AC, damage and HP, action economy, turns and rounds, zero-HP handling, knockout disposition, rejected calls, and session-closure position. Copy `scenarioId` and `gitSha` exactly from the transcript header. Set `transcriptSha256` to the lowercase SHA-256 of the exact transcript file bytes. Classify findings as bug, adapter-defect, unsupported-capability, assumption-divergence, corpus-ambiguity, scenario-invalid, player-invalid, reviewer-error, or pass. Cite transcript sequence numbers and local corpus file headings in every evidence field. Use reviewer id \"codex-raw-player-review\"."
+        },
+        {
+          "sourceLines": [5, 9],
+          "sourceUtf8Span": [1191, 1507],
+          "sourceSha256": "b72a118de9ba4e2064a185cb38ec9ec34099e9d9fecc56c90fb6382c6ebd750f",
+          "classification": "mechanically-enforceable",
+          "concept": "This is a read-only review. The launcher grants unsandboxed filesystem access because nested Codex read-only sandbox initialization is unava",
+          "disposition": "Retire historical one-run prompt to immutable original Git. No live code or documentation caller found outside audit inventory; current public reviewer consumes SDK audit/packet and separate controlled-access policy. Historical semantic claims are not newly qualified.",
+          "sourceText": "This is a read-only review. The launcher grants unsandboxed filesystem access\nbecause nested Codex read-only sandbox initialization is unavailable in the\nworker environment. Use that access only to read the named evidence, local RAW,\nand assumptions. Do not modify files or run commands that change workspace\nstate.\n"
+        }
+      ]
+    },
+    {
+      "path": "plugins/dnd-srd-oracle/skills/dnd-srd-oracle/agents/openai.yaml",
+      "bytes": 203,
+      "sha256": "4b3f01721daf65b3268a741ada420fc1309db2e3436b1ef66d59dde8c25dfe04",
+      "currentBytes": 203,
+      "currentSha256": "4b3f01721daf65b3268a741ada420fc1309db2e3436b1ef66d59dde8c25dfe04",
+      "claims": [
+        {
+          "sourceLines": [2, 2],
+          "sourceUtf8Span": [11, 44],
+          "sourceSha256": "dd31383296ba3deb5573cc07b808c568e1fc6e2555ebdfe9544d759e56c65e62",
+          "classification": "irreducible-judgment",
+          "concept": "display_name: 5.5e SRD Oracle",
+          "disposition": "Retain required live product discovery/default invocation metadata. Publication copies skills including agents metadata, and submission-candidate-static includes these exact bytes. Product UI data is not orphan development activation; no causal context-benefit claim.",
+          "sourceText": "  display_name: \"5.5e SRD Oracle\""
+        },
+        {
+          "sourceLines": [3, 3],
+          "sourceUtf8Span": [45, 130],
+          "sourceSha256": "43117cc94045d8971e9daaa76323adb91781ee452545bdb747d3806d66654acc",
+          "classification": "irreducible-judgment",
+          "concept": "short_description: Create 5.5e SRD characters and simulate rule-faithful battles.",
+          "disposition": "Retain required live product discovery/default invocation metadata. Publication copies skills including agents metadata, and submission-candidate-static includes these exact bytes. Product UI data is not orphan development activation; no causal context-benefit claim.",
+          "sourceText": "  short_description: \"Create 5.5e SRD characters and simulate rule-faithful battles.\""
+        },
+        {
+          "sourceLines": [4, 4],
+          "sourceUtf8Span": [131, 202],
+          "sourceSha256": "b138e33b7538f1a027efa2ae58ba4d41975e2c92da8d8e363e20764e6e9a0714",
+          "classification": "irreducible-judgment",
+          "concept": "default_prompt: Help me create an SRD character and start a battle.",
+          "disposition": "Retain required live product discovery/default invocation metadata. Publication copies skills including agents metadata, and submission-candidate-static includes these exact bytes. Product UI data is not orphan development activation; no causal context-benefit claim.",
+          "sourceText": "  default_prompt: \"Help me create an SRD character and start a battle.\""
+        }
+      ]
+    },
+    {
+      "path": "plugins/dnd-srd-oracle/.codex-plugin/plugin.json",
+      "bytes": 1366,
+      "sha256": "adc67744f2b9091e2d22ebb1638417ab4736ace3c7c150e486da9410f5a2c065",
+      "currentBytes": 1366,
+      "currentSha256": "adc67744f2b9091e2d22ebb1638417ab4736ace3c7c150e486da9410f5a2c065",
+      "claims": [
+        {
+          "sourceLines": [2, 2],
+          "sourceUtf8Span": [12, 28],
+          "sourceSha256": "bf8b114fab47908d4d707d8eb07fca22d78658e2da9e54d2817d567f2ab4ab0e",
+          "classification": "irreducible-judgment",
+          "concept": "name: dnd-srd-oracle",
+          "disposition": "Retain structured product identity, attribution, listing, discovery or starter-prompt data consumed by decodePluginManifest and prepare-package; this is live product configuration, not a development rule. No claim that prose validates runtime capability or measured model benefit.",
+          "sourceText": "\"dnd-srd-oracle\""
+        },
+        {
+          "sourceLines": [4, 4],
+          "sourceUtf8Span": [90, 178],
+          "sourceSha256": "cd00fb5a30096f676dbb2b2d80a0b2eec42b04b2acf6242d3f69ac7d7452af69",
+          "classification": "irreducible-judgment",
+          "concept": "description: Create 5.5e SRD characters and simulate rule-faithful battles through the SRD runtime.",
+          "disposition": "Retain structured product identity, attribution, listing, discovery or starter-prompt data consumed by decodePluginManifest and prepare-package; this is live product configuration, not a development rule. No claim that prose validates runtime capability or measured model benefit.",
+          "sourceText": "\"Create 5.5e SRD characters and simulate rule-faithful battles through the SRD runtime.\""
+        },
+        {
+          "sourceLines": [6, 6],
+          "sourceUtf8Span": [206, 227],
+          "sourceSha256": "293b8f46107a30040f6e108ed1109a249ce3d98a4c087ffba43ef04a4beeaf38",
+          "classification": "irreducible-judgment",
+          "concept": "author/name: 5e Quint developers",
+          "disposition": "Retain structured product identity, attribution, listing, discovery or starter-prompt data consumed by decodePluginManifest and prepare-package; this is live product configuration, not a development rule. No claim that prose validates runtime capability or measured model benefit.",
+          "sourceText": "\"5e Quint developers\""
+        },
+        {
+          "sourceLines": [18, 18],
+          "sourceUtf8Span": [922, 943],
+          "sourceSha256": "293b8f46107a30040f6e108ed1109a249ce3d98a4c087ffba43ef04a4beeaf38",
+          "classification": "irreducible-judgment",
+          "concept": "author/name: 5e Quint developers",
+          "disposition": "Retain structured product identity, attribution, listing, discovery or starter-prompt data consumed by decodePluginManifest and prepare-package; this is live product configuration, not a development rule. No claim that prose validates runtime capability or measured model benefit.",
+          "sourceText": "\"5e Quint developers\""
+        },
+        {
+          "sourceLines": [12, 12],
+          "sourceUtf8Span": [486, 492],
+          "sourceSha256": "dcbf5d65fcec34c3d772a276424a3780debf9bf5572900956cae0086b0fbe7b0",
+          "classification": "irreducible-judgment",
+          "concept": "keywords/0: 5.5e",
+          "disposition": "Retain structured product identity, attribution, listing, discovery or starter-prompt data consumed by decodePluginManifest and prepare-package; this is live product configuration, not a development rule. No claim that prose validates runtime capability or measured model benefit.",
+          "sourceText": "\"5.5e\""
+        },
+        {
+          "sourceLines": [12, 12],
+          "sourceUtf8Span": [494, 499],
+          "sourceSha256": "188a89fe9f0e00b6cf2362077181a1e491303e086ea7e17aacca4dc68662d2d7",
+          "classification": "irreducible-judgment",
+          "concept": "keywords/1: SRD",
+          "disposition": "Retain structured product identity, attribution, listing, discovery or starter-prompt data consumed by decodePluginManifest and prepare-package; this is live product configuration, not a development rule. No claim that prose validates runtime capability or measured model benefit.",
+          "sourceText": "\"SRD\""
+        },
+        {
+          "sourceLines": [12, 12],
+          "sourceUtf8Span": [501, 521],
+          "sourceSha256": "ced24deaa7a1282728c294c2d24585ea626709df2013c67d37cf59b4d4587bc9",
+          "classification": "irreducible-judgment",
+          "concept": "keywords/2: character creation",
+          "disposition": "Retain structured product identity, attribution, listing, discovery or starter-prompt data consumed by decodePluginManifest and prepare-package; this is live product configuration, not a development rule. No claim that prose validates runtime capability or measured model benefit.",
+          "sourceText": "\"character creation\""
+        },
+        {
+          "sourceLines": [12, 12],
+          "sourceUtf8Span": [523, 531],
+          "sourceSha256": "36dc16023343813cfa3ee6ce26d3ea64c7631350591f434e5ef99975271e0543",
+          "classification": "irreducible-judgment",
+          "concept": "keywords/3: battle",
+          "disposition": "Retain structured product identity, attribution, listing, discovery or starter-prompt data consumed by decodePluginManifest and prepare-package; this is live product configuration, not a development rule. No claim that prose validates runtime capability or measured model benefit.",
+          "sourceText": "\"battle\""
+        },
+        {
+          "sourceLines": [15, 15],
+          "sourceUtf8Span": [595, 612],
+          "sourceSha256": "025078f663a659328c6d279427fd39fe331b9ee3d9ed37db4722d02a3036bf8c",
+          "classification": "irreducible-judgment",
+          "concept": "interface/displayName: 5.5e SRD Oracle",
+          "disposition": "Retain structured product identity, attribution, listing, discovery or starter-prompt data consumed by decodePluginManifest and prepare-package; this is live product configuration, not a development rule. No claim that prose validates runtime capability or measured model benefit.",
+          "sourceText": "\"5.5e SRD Oracle\""
+        },
+        {
+          "sourceLines": [16, 16],
+          "sourceUtf8Span": [638, 702],
+          "sourceSha256": "6c312ce592dbae4fd467c4d05032174c9dde8adde44a4a20c29ce0c75c18449a",
+          "classification": "irreducible-judgment",
+          "concept": "interface/shortDescription: Create 5.5e SRD characters and simulate rule-faithful battles.",
+          "disposition": "Retain structured product identity, attribution, listing, discovery or starter-prompt data consumed by decodePluginManifest and prepare-package; this is live product configuration, not a development rule. No claim that prose validates runtime capability or measured model benefit.",
+          "sourceText": "\"Create 5.5e SRD characters and simulate rule-faithful battles.\""
+        },
+        {
+          "sourceLines": [17, 17],
+          "sourceUtf8Span": [727, 899],
+          "sourceSha256": "ee76eb53113cf8e7c752a23089c25b822d03dbfa049d2e7dc34fb60d8bdcec81",
+          "classification": "irreducible-judgment",
+          "concept": "interface/longDescription: Provides one focused conversation Skill for the existing SRD MCP runtime, covering redistributable catalog exploration, character creation, and rule-faithful battle play.",
+          "disposition": "Retain structured product identity, attribution, listing, discovery or starter-prompt data consumed by decodePluginManifest and prepare-package; this is live product configuration, not a development rule. No claim that prose validates runtime capability or measured model benefit.",
+          "sourceText": "\"Provides one focused conversation Skill for the existing SRD MCP runtime, covering redistributable catalog exploration, character creation, and rule-faithful battle play.\""
+        },
+        {
+          "sourceLines": [19, 19],
+          "sourceUtf8Span": [961, 972],
+          "sourceSha256": "4b9004b14cbd0f40da853bfa17e11af77294481f8d10858903ba1f947a265599",
+          "classification": "irreducible-judgment",
+          "concept": "interface/category: Lifestyle",
+          "disposition": "Retain structured product identity, attribution, listing, discovery or starter-prompt data consumed by decodePluginManifest and prepare-package; this is live product configuration, not a development rule. No claim that prose validates runtime capability or measured model benefit.",
+          "sourceText": "\"Lifestyle\""
+        },
+        {
+          "sourceLines": [22, 22],
+          "sourceUtf8Span": [1040, 1086],
+          "sourceSha256": "3ef75526c952b38dde1df5b988944976abb504a6b3eabe517fedd2698d366423",
+          "classification": "irreducible-judgment",
+          "concept": "interface/defaultPrompt/0: Show me the SRD character options I can use.",
+          "disposition": "Retain structured product identity, attribution, listing, discovery or starter-prompt data consumed by decodePluginManifest and prepare-package; this is live product configuration, not a development rule. No claim that prose validates runtime capability or measured model benefit.",
+          "sourceText": "\"Show me the SRD character options I can use.\""
+        },
+        {
+          "sourceLines": [23, 23],
+          "sourceUtf8Span": [1094, 1152],
+          "sourceSha256": "1dbfeb82678641ebc6d0dd6e708dcba9cb548426a00d4042e8c237a48fb9956a",
+          "classification": "irreducible-judgment",
+          "concept": "interface/defaultPrompt/1: Help me create an SRD character in a saved Play Session.",
+          "disposition": "Retain structured product identity, attribution, listing, discovery or starter-prompt data consumed by decodePluginManifest and prepare-package; this is live product configuration, not a development rule. No claim that prose validates runtime capability or measured model benefit.",
+          "sourceText": "\"Help me create an SRD character in a saved Play Session.\""
+        },
+        {
+          "sourceLines": [24, 24],
+          "sourceUtf8Span": [1160, 1208],
+          "sourceSha256": "cb042ee1a0305da9dcf23f3de24a9d26542c7aca9f58821a5cad06750a287b56",
+          "classification": "irreducible-judgment",
+          "concept": "interface/defaultPrompt/2: Start a rules-backed battle with my character.",
+          "disposition": "Retain structured product identity, attribution, listing, discovery or starter-prompt data consumed by decodePluginManifest and prepare-package; this is live product configuration, not a development rule. No claim that prose validates runtime capability or measured model benefit.",
+          "sourceText": "\"Start a rules-backed battle with my character.\""
+        }
+      ]
+    }
+  ],
+  "owners": {
+    "liveReviewDelivery": "scripts/raw-swarm/run-raw-review.sh:50,135-176,195-230",
+    "structuredOutputAndIdentity": "scripts/raw-swarm/review-output-validation.ts:215-255; review-output-validation.test.ts:33-94",
+    "evidenceReferenceAdmission": "scripts/raw-swarm/review-evidence.ts:8-57",
+    "operatorExtraction": "scripts/raw-swarm/sdk-player/sdk-audit-cli.ts extract",
+    "productPublication": "plugins/dnd-srd-oracle/publication/prepare-package.mjs:58-60,84-93,110-126,661-740",
+    "productSourceFingerprint": "packages/mcp/src/submission-candidate-static.ts:92-102"
+  },
+  "limits": [
+    "No live review invocation, prompt quality comparison, new evaluation cohort or attribution to frozen Markdown treatments.",
+    "Exact repeated literal citation-marker requirement remains OPEN: current parser permits sequence lists and variant spellings; transcript reference existence is narrower than wording enforcement.",
+    "Retained reviewer semantics (faithfulness, authority reconciliation, defect category, obstruction interpretation) are not mechanically proved by JSON shape or valid reference pointers.",
+    "Product metadata is required live discovery/listing/defaultPrompt configuration; it is not classified as useful by the two frozen coding-task evaluations.",
+    "Historical freeplay prompt has no current caller found in bounded scripts/plugins/packages/plans/docs search, excluding audit/generated evidence; generic user-provided prompt-file capability is not a named dependency."
+  ],
+  "verification": {
+    "commandsRun": [],
+    "newTests": 0,
+    "newStages": 0,
+    "pending": "Parent combined metadata/hash check; existing runner-boundaries template assertions if selected. No changed validator/runtime or product metadata input requires an extra live model/publication run."
+  },
+  "parentQualification": "Formatting and bounded source review only. Current combined runtime control was cancelled143 for resource coordination; no new tests, model evaluation or distribution qualification claimed. Existing mandatory CI remains required."
+}

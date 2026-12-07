@@ -199,19 +199,14 @@ export function chatGptBattleExecutionInputSchema(
           modifierKinds,
           declineAllowed: tool === "decline_reaction",
         });
-  const invocation =
-    initialSchema === null
-      ? "Accepts the current Reaction's interruptDecision fill."
-      : reactionSchema === null
-        ? "Accepts a current Act's actKey."
-        : "Accepts a current Act's actKey or Reaction's interruptDecision fill.";
   return {
     ...battleSelectionInputSchema(
       initialSchema,
       reactionSchema,
       tool === "report_creature_fall",
     ),
-    description: `${invocation} Copy returned readyCalls arguments when present; otherwise use the current choice or tableFactsRequired arguments and requested facts. Add playSessionId; supply later facts through provide_battle_input.`,
+    description:
+      "Copy returned readyCalls arguments when present; otherwise use the current choice or tableFactsRequired arguments and requested facts. Add playSessionId; supply later facts through provide_battle_input.",
   };
 }
 
@@ -285,7 +280,7 @@ export function chatGptRequestedBattleInputSchema(): McpObjectInputSchema {
       fill: {
         type: "object",
         description:
-          "Construct the complete fill object from the fillSchema returned for the current pending Battle input. Copy its kind and holeId, then supply its requested fields. The engine validates typed fields against the pending request; this envelope does not admit arbitrary Battle facts.",
+          "Construct the complete fill object from the fillSchema returned for the current pending Battle input. Copy its kind and holeId, then supply its requested fields.",
         properties: {
           kind: battleFillKindInputSchema(chatGptBattleHoleInputSchema()),
           holeId: { type: "string" },

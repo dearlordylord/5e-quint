@@ -50,9 +50,13 @@
       "sha256": "4b3f01721daf65b3268a741ada420fc1309db2e3436b1ef66d59dde8c25dfe04",
       "availabilityInRegisteredArms": "Unchanged common non-Markdown configuration in A/B/C; not part of the Markdown treatment manifest.",
       "role": "Skill UI discovery metadata and invocation prompt",
-      "disposition": "pending",
+      "disposition": "Original delivered description/template expressions classified; code/schema duplicates pruned. Functional judgments and unsupported caller-protocol enforcement remain open. No whole source-code string inventory or per-string efficacy claim.",
       "classification": "Irreducible judgment call",
-      "limit": "Metadata is not itself a discovered skill without SKILL.md. Actual initial messages show no skill catalog in B/C; this does not establish file absence."
+      "limit": "Metadata is not itself a discovered skill without SKILL.md. Actual initial messages show no skill catalog in B/C; this does not establish file absence.",
+      "receipt": "review-template-product-metadata-reconciliation.json",
+      "receiptPointer": "#/files",
+      "status": "delivered-description-pass-complete-semantic-retention-open",
+      "currentSha256": "4b3f01721daf65b3268a741ada420fc1309db2e3436b1ef66d59dde8c25dfe04"
     },
     {
       "path": "scripts/qa/classify.py",
@@ -189,38 +193,38 @@
     {
       "path": "scripts/raw-swarm/reviews/sdk-player.prompt.txt",
       "role": "Current direct-SDK one-turn review template",
-      "status": "pending-template-instruction-claim-pass",
+      "status": "delivered-description-pass-complete-semantic-retention-open",
       "bytes": 4991,
       "sha256": "eef49e1d1502c556e231d5671a4de754f7243dd870648f6773d03b1f5bf78059",
-      "currentSha256": "eef49e1d1502c556e231d5671a4de754f7243dd870648f6773d03b1f5bf78059",
+      "currentSha256": "842c6bb7cd89d71d19f03e1df24780fc811f5fcc33bb979d0b0635338f2b6293",
       "locator": "whole natural-language template",
       "qualification": "Source template bytes, not actual substituted request size or proof of invocation. Inventory discovery, not claim reconciliation.",
       "availabilityInRegisteredArms": "Not separately varied by the frozen Markdown treatment manifests; no model activation/exposure inferred.",
-      "disposition": "pending: classify/qualify delivered template claims without treating prompt strings as enforcement",
-      "receipt": "evidence-review-reconciliation.json",
-      "receiptPointer": "#/deliverySources"
+      "disposition": "Original delivered description/template expressions classified; code/schema duplicates pruned. Functional judgments and unsupported caller-protocol enforcement remain open. No whole source-code string inventory or per-string efficacy claim.",
+      "receipt": "review-template-product-metadata-reconciliation.json",
+      "receiptPointer": "#/files"
     },
     {
       "path": "scripts/raw-swarm/reviews/freeplay-001-goblin-warrior-vs-skeleton.prompt.txt",
       "role": "Named historical freeplay review task template",
-      "status": "pending-template-instruction-claim-pass",
+      "status": "delivered-description-pass-complete-semantic-retention-open",
       "bytes": 1507,
       "sha256": "1fd866f8450fa839b37edba3507bc45c4ace6b5cb606677a969445f3e9562975",
       "currentSha256": "1fd866f8450fa839b37edba3507bc45c4ace6b5cb606677a969445f3e9562975",
       "locator": "whole natural-language template",
       "qualification": "Source template bytes, not actual substituted request size or proof of invocation. Inventory discovery, not claim reconciliation.",
       "availabilityInRegisteredArms": "Not separately varied by the frozen Markdown treatment manifests; no model activation/exposure inferred.",
-      "disposition": "pending: classify/qualify delivered template claims without treating prompt strings as enforcement",
-      "receipt": "evidence-review-reconciliation.json",
-      "receiptPointer": "#/deliverySources"
+      "disposition": "Original delivered description/template expressions classified; code/schema duplicates pruned. Functional judgments and unsupported caller-protocol enforcement remain open. No whole source-code string inventory or per-string efficacy claim.",
+      "receipt": "review-template-product-metadata-reconciliation.json",
+      "receiptPointer": "#/files"
     },
     {
       "path": "packages/mcp/src/battle-lifecycle-tool-input.ts",
       "bytes": 4580,
       "sha256": "cefbeb2ccf16106f2791a154f194826a275426db7a469a0597eada2a9d9b7f01",
       "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
-      "status": "pending-delivered-guidance-claim-pass",
-      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "status": "delivered-description-pass-complete-semantic-retention-open",
+      "disposition": "Original delivered description/template expressions classified; code/schema duplicates pruned. Functional judgments and unsupported caller-protocol enforcement remain open. No whole source-code string inventory or per-string efficacy claim.",
       "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
       "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
       "sourceExpressions": [
@@ -234,15 +238,18 @@
           "sourceLines": [39, 40],
           "sourceSha256": "c0cea78a4b74bd2af4634d4fec21134fc59b0d85ceaf724ca712bd0a544e2d9b"
         }
-      ]
+      ],
+      "receipt": "mcp-battle-guidance-reconciliation.json",
+      "receiptPointer": "#/files",
+      "currentSha256": "65f77f60924b14479f0430bb46bcecd1696e90e43a1c142b521989406d868932"
     },
     {
       "path": "packages/mcp/src/battle-tool-definitions.ts",
       "bytes": 8098,
       "sha256": "fea2a4686c60724e746c1bd9984c19934016556d206792f9172d7f5f28c54be0",
       "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
-      "status": "pending-delivered-guidance-claim-pass",
-      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "status": "delivered-description-pass-complete-semantic-retention-open",
+      "disposition": "Original delivered description/template expressions classified; code/schema duplicates pruned. Functional judgments and unsupported caller-protocol enforcement remain open. No whole source-code string inventory or per-string efficacy claim.",
       "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
       "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
       "sourceExpressions": [
@@ -296,15 +303,18 @@
           "sourceLines": [147, 148],
           "sourceSha256": "5a654c0c2a8bcc31a91a6617dbf7a1247a61811dd9ac2385914830c1804c4d8f"
         }
-      ]
+      ],
+      "receipt": "mcp-battle-guidance-reconciliation.json",
+      "receiptPointer": "#/files",
+      "currentSha256": "fa023dd80104dd212e9ed131244db4149ec8b80ba7b9ad3139ef1c9a362ed046"
     },
     {
       "path": "packages/mcp/src/battle-tool-input.ts",
       "bytes": 15150,
       "sha256": "d1976f6fb8f26db4db592298bd257a33037b647e65545f8af445cec1577ca731",
       "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
-      "status": "pending-delivered-guidance-claim-pass",
-      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "status": "delivered-description-pass-complete-semantic-retention-open",
+      "disposition": "Original delivered description/template expressions classified; code/schema duplicates pruned. Functional judgments and unsupported caller-protocol enforcement remain open. No whole source-code string inventory or per-string efficacy claim.",
       "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
       "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
       "sourceExpressions": [
@@ -328,15 +338,18 @@
           "sourceLines": [67, 68],
           "sourceSha256": "c96552287de13d7aba0cd5f3fcfc0af637b838701c45b0d4687d15597d360094"
         }
-      ]
+      ],
+      "receipt": "mcp-battle-guidance-reconciliation.json",
+      "receiptPointer": "#/files",
+      "currentSha256": "cdbc5121af4dec8d7d776ccc998bd78270228f5993b208c67c05d0d87e7527ab"
     },
     {
       "path": "packages/mcp/src/catalog-unit-tool.ts",
       "bytes": 3970,
       "sha256": "25b6e2296e0c22f87d53682f3844235e3f4842ef9896b1dda012bd4bb7ebe9da",
       "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
-      "status": "pending-delivered-guidance-claim-pass",
-      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "status": "delivered-description-pass-complete-semantic-retention-open",
+      "disposition": "Original delivered description/template expressions classified; code/schema duplicates pruned. Functional judgments and unsupported caller-protocol enforcement remain open. No whole source-code string inventory or per-string efficacy claim.",
       "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
       "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
       "sourceExpressions": [
@@ -350,15 +363,18 @@
           "sourceLines": [75, 76],
           "sourceSha256": "fcff80e6f9c45204ba25f9604808aaeef6fd5b5c3ea7f215906ca5027a6733a5"
         }
-      ]
+      ],
+      "receipt": "mcp-context-guidance-reconciliation.json",
+      "receiptPointer": "#/files",
+      "currentSha256": "25b6e2296e0c22f87d53682f3844235e3f4842ef9896b1dda012bd4bb7ebe9da"
     },
     {
       "path": "packages/mcp/src/character-creation-fill-tool-input.ts",
       "bytes": 10201,
       "sha256": "4355ceb51b572e4e77ccdb926277599620fccc717a66b9fe7e54216c6e810dc4",
       "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
-      "status": "pending-delivered-guidance-claim-pass",
-      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "status": "delivered-description-pass-complete-semantic-retention-open",
+      "disposition": "Original delivered description/template expressions classified; code/schema duplicates pruned. Functional judgments and unsupported caller-protocol enforcement remain open. No whole source-code string inventory or per-string efficacy claim.",
       "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
       "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
       "sourceExpressions": [
@@ -402,15 +418,18 @@
           "sourceLines": [207, 208],
           "sourceSha256": "79e454d3999d5b3645706ad2b7fc4e45b3239f828ec5da4184391dc74046ef55"
         }
-      ]
+      ],
+      "receipt": "mcp-character-guidance-reconciliation.json",
+      "receiptPointer": "#/files",
+      "currentSha256": "96de1efeab98f9295bea1fdb56cb161b819f90a1141bd4364db2295d408d8200"
     },
     {
       "path": "packages/mcp/src/character-session-operation-tool-input.ts",
       "bytes": 13732,
       "sha256": "3c4fd04f7d0c2bcba314d79cc7a805147658ce172c2da9b206670e6cf563cd73",
       "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
-      "status": "partial-delivered-guidance-claim-pass",
-      "disposition": "31 scoped descriptor/shape deletions across five producers qualified; semantic and other expressions remain open.",
+      "status": "delivered-description-pass-complete-semantic-retention-open",
+      "disposition": "Original delivered description/template expressions classified; code/schema duplicates pruned. Functional judgments and unsupported caller-protocol enforcement remain open. No whole source-code string inventory or per-string efficacy claim.",
       "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
       "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
       "sourceExpressions": [
@@ -430,15 +449,17 @@
           "sourceSha256": "ae486b353baa5ed106363ea24342b2d744f0d6f7b22a48ace965319b3500d32c"
         }
       ],
-      "receipt": "mcp-guidance-batch-reconciliation.json"
+      "receipt": "mcp-character-guidance-reconciliation.json",
+      "receiptPointer": "#/files",
+      "currentSha256": "324b18d2fa048b5c80283a83a2e51a083f5671afe280c9dc187e8bb6a1dc25bd"
     },
     {
       "path": "packages/mcp/src/character-session-query-tool-input.ts",
       "bytes": 4752,
       "sha256": "b8a71f092bd79de4f9af1ad090d404cb8e3fc6666cb36e18f50c69e62777eca7",
       "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
-      "status": "partial-delivered-guidance-claim-pass",
-      "disposition": "31 scoped descriptor/shape deletions across five producers qualified; semantic and other expressions remain open.",
+      "status": "delivered-description-pass-complete-semantic-retention-open",
+      "disposition": "Original delivered description/template expressions classified; code/schema duplicates pruned. Functional judgments and unsupported caller-protocol enforcement remain open. No whole source-code string inventory or per-string efficacy claim.",
       "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
       "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
       "sourceExpressions": [
@@ -458,15 +479,17 @@
           "sourceSha256": "b95ccc94876cf6cbad7170de4c8b7cc3eea795eeea4a2f06a04c6723c189318e"
         }
       ],
-      "receipt": "mcp-guidance-batch-reconciliation.json"
+      "receipt": "mcp-character-guidance-reconciliation.json",
+      "receiptPointer": "#/files",
+      "currentSha256": "5427bcdaf9d43f4ac87d86260bb3554a56c0667b70d90f08a55f40afbe78d743"
     },
     {
       "path": "packages/mcp/src/character-tool-definitions.ts",
       "bytes": 7096,
       "sha256": "42a843e8f8af51e0f4c3e45c79a94869917f2e8230d00809758cf433fc91bd21",
       "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
-      "status": "pending-delivered-guidance-claim-pass",
-      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "status": "delivered-description-pass-complete-semantic-retention-open",
+      "disposition": "Original delivered description/template expressions classified; code/schema duplicates pruned. Functional judgments and unsupported caller-protocol enforcement remain open. No whole source-code string inventory or per-string efficacy claim.",
       "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
       "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
       "sourceExpressions": [
@@ -510,15 +533,18 @@
           "sourceLines": [97, 98],
           "sourceSha256": "28d10d7e12bb661cb66de97f0dab8478534e7ac709b5596e4e918c0acde0c761"
         }
-      ]
+      ],
+      "receipt": "mcp-character-guidance-reconciliation.json",
+      "receiptPointer": "#/files",
+      "currentSha256": "1280283ec6bb7a22de7e10fac1bf39dc573d4c8f4eb89a6a0fa62db722c06d0e"
     },
     {
       "path": "packages/mcp/src/character-tool-input.ts",
       "bytes": 10026,
       "sha256": "72d4d93037894056e7c27b78b18c591a55c09a38dc04eefabe5066755dceedda",
       "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
-      "status": "pending-delivered-guidance-claim-pass",
-      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "status": "delivered-description-pass-complete-semantic-retention-open",
+      "disposition": "Original delivered description/template expressions classified; code/schema duplicates pruned. Functional judgments and unsupported caller-protocol enforcement remain open. No whole source-code string inventory or per-string efficacy claim.",
       "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
       "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
       "sourceExpressions": [
@@ -552,15 +578,18 @@
           "sourceLines": [71, 72],
           "sourceSha256": "336a48e1c4c78e19275143dc025c2e0a7337ec2e969e5f94ae6c484ee31ede05"
         }
-      ]
+      ],
+      "receipt": "mcp-character-guidance-reconciliation.json",
+      "receiptPointer": "#/files",
+      "currentSha256": "f06bdf9a994c94913207cf4d49533ef785fb6436e0869be9f8acc9d22e1d66d5"
     },
     {
       "path": "packages/mcp/src/chatgpt/battle-act-selection.ts",
       "bytes": 1561,
       "sha256": "7d2903fbb5c309d1bc45744e56219d29fa2364ce466ad0ff9932082eb1392c5b",
       "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
-      "status": "pending-delivered-guidance-claim-pass",
-      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "status": "delivered-description-pass-complete-semantic-retention-open",
+      "disposition": "Original delivered description/template expressions classified; code/schema duplicates pruned. Functional judgments and unsupported caller-protocol enforcement remain open. No whole source-code string inventory or per-string efficacy claim.",
       "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
       "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
       "sourceExpressions": [
@@ -569,15 +598,18 @@
           "sourceLines": [13, 14],
           "sourceSha256": "535f84ff75f0dba2b3149796e1e2e82b5f546e929d45ce00a4e043096b844573"
         }
-      ]
+      ],
+      "receipt": "mcp-chatgpt-battle-guidance-reconciliation.json",
+      "receiptPointer": "#/files",
+      "currentSha256": "7d2903fbb5c309d1bc45744e56219d29fa2364ce466ad0ff9932082eb1392c5b"
     },
     {
       "path": "packages/mcp/src/chatgpt/battle-execution-schema.ts",
       "bytes": 10806,
       "sha256": "e927f7cf97ea899513b5b8f6d408386c807794044d8a07cd117e2de70156e3f8",
       "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
-      "status": "pending-delivered-guidance-claim-pass",
-      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "status": "delivered-description-pass-complete-semantic-retention-open",
+      "disposition": "Original delivered description/template expressions classified; code/schema duplicates pruned. Functional judgments and unsupported caller-protocol enforcement remain open. No whole source-code string inventory or per-string efficacy claim.",
       "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
       "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
       "sourceExpressions": [
@@ -591,15 +623,18 @@
           "sourceLines": [287, 288],
           "sourceSha256": "df68c8100239cdbb9277f139f42ceb8d2c5c614f6d3e601bce05f0b3393325ab"
         }
-      ]
+      ],
+      "receipt": "mcp-chatgpt-battle-guidance-reconciliation.json",
+      "receiptPointer": "#/files",
+      "currentSha256": "5f7add6095d4e8fb6a0df8cd58d741bb350e3053d5738f246a45d416381006f4"
     },
     {
       "path": "packages/mcp/src/chatgpt/battle-execution-tools.ts",
       "bytes": 4693,
       "sha256": "419232454ec9e138fd6739237ddd3bd2a12450e9b5d204a11101823bb5bda2a5",
       "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
-      "status": "pending-delivered-guidance-claim-pass",
-      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "status": "delivered-description-pass-complete-semantic-retention-open",
+      "disposition": "Original delivered description/template expressions classified; code/schema duplicates pruned. Functional judgments and unsupported caller-protocol enforcement remain open. No whole source-code string inventory or per-string efficacy claim.",
       "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
       "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
       "sourceExpressions": [
@@ -608,15 +643,18 @@
           "sourceLines": [45, 45],
           "sourceSha256": "3ebe04c43142d15669c657a2df449c3afa67901854069b09d1a0671fd053e3ae"
         }
-      ]
+      ],
+      "receipt": "mcp-chatgpt-battle-guidance-reconciliation.json",
+      "receiptPointer": "#/files",
+      "currentSha256": "419232454ec9e138fd6739237ddd3bd2a12450e9b5d204a11101823bb5bda2a5"
     },
     {
       "path": "packages/mcp/src/chatgpt/battle-guidance.ts",
       "bytes": 8986,
       "sha256": "4f704943cbc2a21dbceff09fd311ee63ad827cbe70e23cc4ac46cdc6e9589d6d",
       "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
-      "status": "pending-delivered-guidance-claim-pass",
-      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "status": "delivered-description-pass-complete-semantic-retention-open",
+      "disposition": "Original delivered description/template expressions classified; code/schema duplicates pruned. Functional judgments and unsupported caller-protocol enforcement remain open. No whole source-code string inventory or per-string efficacy claim.",
       "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
       "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
       "sourceExpressions": [
@@ -625,15 +663,18 @@
           "sourceLines": [104, 107],
           "sourceSha256": "3a96c05df36ecf3ee6d4bc75bc26a9a4e74930ee43b91c511c97e67a42b58d98"
         }
-      ]
+      ],
+      "receipt": "mcp-chatgpt-battle-guidance-reconciliation.json",
+      "receiptPointer": "#/files",
+      "currentSha256": "4f704943cbc2a21dbceff09fd311ee63ad827cbe70e23cc4ac46cdc6e9589d6d"
     },
     {
       "path": "packages/mcp/src/chatgpt/battle-input-guidance.ts",
       "bytes": 16417,
       "sha256": "15af3122c496f19ce33e9879b36a72b21d90c9e49d361136b99efcc6e75d2ed5",
       "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
-      "status": "pending-delivered-guidance-claim-pass",
-      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "status": "delivered-description-pass-complete-semantic-retention-open",
+      "disposition": "Original delivered description/template expressions classified; code/schema duplicates pruned. Functional judgments and unsupported caller-protocol enforcement remain open. No whole source-code string inventory or per-string efficacy claim.",
       "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
       "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
       "sourceExpressions": [
@@ -642,15 +683,18 @@
           "sourceLines": [408, 421],
           "sourceSha256": "5b863b607c7303aa7140392fd8aaaad2e69e10fcfa5e93430c187b36df421f7d"
         }
-      ]
+      ],
+      "receipt": "mcp-chatgpt-battle-guidance-reconciliation.json",
+      "receiptPointer": "#/files",
+      "currentSha256": "9ded27c63044b6f1276ecaa4c7850d49aa476117cad0b8b8e1cf3bad18f9c6e9"
     },
     {
       "path": "packages/mcp/src/chatgpt/battle-tool-plans.ts",
       "bytes": 11050,
       "sha256": "c991a7a48b85380889c8a84a3d0cdafad35b93527e9a2ecffdf7fd4560fd21cc",
       "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
-      "status": "partial-delivered-guidance-claim-pass",
-      "disposition": "31 scoped descriptor/shape deletions across five producers qualified; semantic and other expressions remain open.",
+      "status": "delivered-description-pass-complete-semantic-retention-open",
+      "disposition": "Original delivered description/template expressions classified; code/schema duplicates pruned. Functional judgments and unsupported caller-protocol enforcement remain open. No whole source-code string inventory or per-string efficacy claim.",
       "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
       "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
       "sourceExpressions": [
@@ -930,15 +974,17 @@
           "sourceSha256": "9ecb2a906ab766ca015d13e9ba5645a071109ed9a8c4729568e99681b05fe808"
         }
       ],
-      "receipt": "mcp-guidance-batch-reconciliation.json"
+      "receipt": "mcp-chatgpt-battle-guidance-reconciliation.json",
+      "receiptPointer": "#/files",
+      "currentSha256": "a309a2b95a1063e007ec1364046ed052e5f8dfb1ccb8f9abccd3069953b1c932"
     },
     {
       "path": "packages/mcp/src/chatgpt/character-tool-plans.ts",
       "bytes": 5526,
       "sha256": "82a82c3e1b5e3000ef6daba8a0de69df155eb0a6c89cda330ed0dd9431178f1f",
       "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
-      "status": "pending-delivered-guidance-claim-pass",
-      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "status": "delivered-description-pass-complete-semantic-retention-open",
+      "disposition": "Original delivered description/template expressions classified; code/schema duplicates pruned. Functional judgments and unsupported caller-protocol enforcement remain open. No whole source-code string inventory or per-string efficacy claim.",
       "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
       "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
       "sourceExpressions": [
@@ -1077,15 +1123,18 @@
           "sourceLines": [134, 135],
           "sourceSha256": "338abcc97e1bd6da4435a2972508db6f60559b9f36363284b31dc2f07637d914"
         }
-      ]
+      ],
+      "receipt": "mcp-context-guidance-reconciliation.json",
+      "receiptPointer": "#/files",
+      "currentSha256": "82a82c3e1b5e3000ef6daba8a0de69df155eb0a6c89cda330ed0dd9431178f1f"
     },
     {
       "path": "packages/mcp/src/chatgpt/context-tool-plans.ts",
       "bytes": 3406,
       "sha256": "c3fef0750e175e39606698516446084b2dd559850921f4a525fbecd64c1e8aba",
       "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
-      "status": "partial-delivered-guidance-claim-pass",
-      "disposition": "31 scoped descriptor/shape deletions across five producers qualified; semantic and other expressions remain open.",
+      "status": "delivered-description-pass-complete-semantic-retention-open",
+      "disposition": "Original delivered description/template expressions classified; code/schema duplicates pruned. Functional judgments and unsupported caller-protocol enforcement remain open. No whole source-code string inventory or per-string efficacy claim.",
       "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
       "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
       "sourceExpressions": [
@@ -1180,15 +1229,17 @@
           "sourceSha256": "1ac85e7ae8b97c0ec36a36761bde906a64f3e9ebfbc6dcd2feb6064fc66c2dc6"
         }
       ],
-      "receipt": "mcp-guidance-batch-reconciliation.json"
+      "receipt": "mcp-context-guidance-reconciliation.json",
+      "receiptPointer": "#/files",
+      "currentSha256": "16879acdd4008a00cd11ac8fe65e0d409eeec27611138d841691907122898f84"
     },
     {
       "path": "packages/mcp/src/chatgpt/magic-tool-plans.ts",
       "bytes": 9335,
       "sha256": "d859061bc6b7c75c1985127a6aaf58d53b7c82c9440640fef968f1bc0e75bdfc",
       "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
-      "status": "pending-delivered-guidance-claim-pass",
-      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "status": "delivered-description-pass-complete-semantic-retention-open",
+      "disposition": "Original delivered description/template expressions classified; code/schema duplicates pruned. Functional judgments and unsupported caller-protocol enforcement remain open. No whole source-code string inventory or per-string efficacy claim.",
       "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
       "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
       "sourceExpressions": [
@@ -1392,15 +1443,18 @@
           "sourceLines": [199, 200],
           "sourceSha256": "7398135659c562fd2f12ae09353249a329e37147411fca911ecbb5306123b57c"
         }
-      ]
+      ],
+      "receipt": "mcp-context-guidance-reconciliation.json",
+      "receiptPointer": "#/files",
+      "currentSha256": "d859061bc6b7c75c1985127a6aaf58d53b7c82c9440640fef968f1bc0e75bdfc"
     },
     {
       "path": "packages/mcp/src/content-tools.ts",
       "bytes": 12454,
       "sha256": "260d048286112bf82ce66a2cb5f6ef772b7d5379bff125aef180525dce03b097",
       "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
-      "status": "pending-delivered-guidance-claim-pass",
-      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "status": "delivered-description-pass-complete-semantic-retention-open",
+      "disposition": "Original delivered description/template expressions classified; code/schema duplicates pruned. Functional judgments and unsupported caller-protocol enforcement remain open. No whole source-code string inventory or per-string efficacy claim.",
       "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
       "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
       "sourceExpressions": [
@@ -1419,15 +1473,18 @@
           "sourceLines": [169, 170],
           "sourceSha256": "4e9a7a5b3cdb903da1f32c546642fa10ea9d7b3ef22f41b37d5693c0fd6cee24"
         }
-      ]
+      ],
+      "receipt": "mcp-context-guidance-reconciliation.json",
+      "receiptPointer": "#/files",
+      "currentSha256": "30037f8d9cab5cb77b840b918d79d5301bd0e33c635c8da785214d3fc9791592"
     },
     {
       "path": "packages/mcp/src/dice-tool-definitions.ts",
       "bytes": 1551,
       "sha256": "cc6c39a637efa5ad8f6be89579687ce47fb5051d61d676894b736da61f7ecf09",
       "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
-      "status": "pending-delivered-guidance-claim-pass",
-      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "status": "delivered-description-pass-complete-semantic-retention-open",
+      "disposition": "Original delivered description/template expressions classified; code/schema duplicates pruned. Functional judgments and unsupported caller-protocol enforcement remain open. No whole source-code string inventory or per-string efficacy claim.",
       "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
       "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
       "sourceExpressions": [
@@ -1436,15 +1493,18 @@
           "sourceLines": [18, 19],
           "sourceSha256": "3efcd46a6b2363cc0a296e7aaebe8e6ec791f09ca3d467514a769fb1a36f813b"
         }
-      ]
+      ],
+      "receipt": "mcp-context-guidance-reconciliation.json",
+      "receiptPointer": "#/files",
+      "currentSha256": "cc6c39a637efa5ad8f6be89579687ce47fb5051d61d676894b736da61f7ecf09"
     },
     {
       "path": "packages/mcp/src/dice-tool-input.ts",
       "bytes": 3671,
       "sha256": "fdacdb70d02348bbebc0f2aef6698ce2b0028e87150fae856fceb9177fdb5f82",
       "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
-      "status": "partial-delivered-guidance-claim-pass",
-      "disposition": "Five duplicate annotations removed across the two dice schema owners; three expressions remain pending. Existing constraints and negative tests retained.",
+      "status": "delivered-description-pass-complete-semantic-retention-open",
+      "disposition": "Original delivered description/template expressions classified; code/schema duplicates pruned. Functional judgments and unsupported caller-protocol enforcement remain open. No whole source-code string inventory or per-string efficacy claim.",
       "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
       "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
       "sourceExpressions": [
@@ -1469,15 +1529,17 @@
           "sourceSha256": "82e285fcdc4db258bf33aca4450e05452db0c00e1adb4282ccbdaed526f043eb"
         }
       ],
-      "receipt": "dice-guidance-reconciliation.json"
+      "receipt": "mcp-context-guidance-reconciliation.json",
+      "receiptPointer": "#/files",
+      "currentSha256": "1a8842f1ea0ab182e231233c3d38b25e5c917350605ad45e6598be43e1bf0792"
     },
     {
       "path": "packages/mcp/src/dice-tool-output.ts",
       "bytes": 2064,
       "sha256": "8b97fb388250026c190564db07e1afcc3b2559d407f8c665dc714b987e3b1e57",
       "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
-      "status": "partial-delivered-guidance-claim-pass",
-      "disposition": "Five duplicate annotations removed across the two dice schema owners; three expressions remain pending. Existing constraints and negative tests retained.",
+      "status": "delivered-description-pass-complete-semantic-retention-open",
+      "disposition": "Original delivered description/template expressions classified; code/schema duplicates pruned. Functional judgments and unsupported caller-protocol enforcement remain open. No whole source-code string inventory or per-string efficacy claim.",
       "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
       "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
       "sourceExpressions": [
@@ -1502,15 +1564,17 @@
           "sourceSha256": "e71a49b4b1cc9ebbcdf5de1ab56fe5fe02aa71b5b630fef9431f11551c81ba57"
         }
       ],
-      "receipt": "dice-guidance-reconciliation.json"
+      "receipt": "mcp-context-guidance-reconciliation.json",
+      "receiptPointer": "#/files",
+      "currentSha256": "6775cf296586baf8a922773c242e311e2c358a35a2d468ddfb51677fb3bedf79"
     },
     {
       "path": "packages/mcp/src/play-session-model-facing-schema.ts",
       "bytes": 1161,
       "sha256": "580eaaab2f3b4557fdbc288f8f598ee38cf05fdeb8b9c47f853aad13ee3b42c6",
       "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
-      "status": "pending-delivered-guidance-claim-pass",
-      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "status": "delivered-description-pass-complete-semantic-retention-open",
+      "disposition": "Original delivered description/template expressions classified; code/schema duplicates pruned. Functional judgments and unsupported caller-protocol enforcement remain open. No whole source-code string inventory or per-string efficacy claim.",
       "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
       "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
       "sourceExpressions": [
@@ -1519,15 +1583,18 @@
           "sourceLines": [6, 7],
           "sourceSha256": "f4692cd1d41d6d57e0a890e4e20f7ac00ecd5e4933890a963ccc883099ae3bbb"
         }
-      ]
+      ],
+      "receipt": "mcp-battle-guidance-reconciliation.json",
+      "receiptPointer": "#/files",
+      "currentSha256": "580eaaab2f3b4557fdbc288f8f598ee38cf05fdeb8b9c47f853aad13ee3b42c6"
     },
     {
       "path": "packages/mcp/src/play-session-tool-contract.ts",
       "bytes": 6019,
       "sha256": "11c51fab9386bb33ae222b7dd5dbcf50d90a8135029c92616a0eab5dd74de452",
       "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
-      "status": "pending-delivered-guidance-claim-pass",
-      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "status": "delivered-description-pass-complete-semantic-retention-open",
+      "disposition": "Original delivered description/template expressions classified; code/schema duplicates pruned. Functional judgments and unsupported caller-protocol enforcement remain open. No whole source-code string inventory or per-string efficacy claim.",
       "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
       "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
       "sourceExpressions": [
@@ -1551,15 +1618,18 @@
           "sourceLines": [90, 91],
           "sourceSha256": "7cf42c2174ca271090a61aff37a63dd9791a227d57ac6264d572362d85a031ed"
         }
-      ]
+      ],
+      "receipt": "mcp-battle-guidance-reconciliation.json",
+      "receiptPointer": "#/files",
+      "currentSha256": "5cd4ed6f75736851903c0cdc0543e06421eb419838e61535f78572a01f039bc7"
     },
     {
       "path": "packages/mcp/src/play-session.ts",
       "bytes": 13580,
       "sha256": "759c7abf761e48e415528e6d19dbfa5c1c437f3273ae69f6b4460b1ae69dbc45",
       "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
-      "status": "pending-delivered-guidance-claim-pass",
-      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "status": "delivered-description-pass-complete-semantic-retention-open",
+      "disposition": "Original delivered description/template expressions classified; code/schema duplicates pruned. Functional judgments and unsupported caller-protocol enforcement remain open. No whole source-code string inventory or per-string efficacy claim.",
       "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
       "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
       "sourceExpressions": [
@@ -1568,15 +1638,18 @@
           "sourceLines": [35, 36],
           "sourceSha256": "d936938af59da3dc21132bbda05d7e9d7ad82a14bba9bfd15df8106d0c6bed5c"
         }
-      ]
+      ],
+      "receipt": "mcp-battle-guidance-reconciliation.json",
+      "receiptPointer": "#/files",
+      "currentSha256": "759c7abf761e48e415528e6d19dbfa5c1c437f3273ae69f6b4460b1ae69dbc45"
     },
     {
       "path": "packages/mcp/src/protocol-server.ts",
       "bytes": 12949,
       "sha256": "7d3d088d1213dcceb290b465319ff76e243c90d8b13ad53b35b55ddd539e56fd",
       "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
-      "status": "pending-delivered-guidance-claim-pass",
-      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "status": "delivered-description-pass-complete-semantic-retention-open",
+      "disposition": "Original delivered description/template expressions classified; code/schema duplicates pruned. Functional judgments and unsupported caller-protocol enforcement remain open. No whole source-code string inventory or per-string efficacy claim.",
       "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
       "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
       "sourceExpressions": [
@@ -1585,15 +1658,18 @@
           "sourceLines": [222, 222],
           "sourceSha256": "24e217f7e562549b1949d1da408a4880c7d677cd8bd70d82c2318b00cf2cf32e"
         }
-      ]
+      ],
+      "receipt": "mcp-context-guidance-reconciliation.json",
+      "receiptPointer": "#/files",
+      "currentSha256": "7d3d088d1213dcceb290b465319ff76e243c90d8b13ad53b35b55ddd539e56fd"
     },
     {
       "path": "packages/mcp/src/start-battle-tool-input.ts",
       "bytes": 10497,
       "sha256": "caa3ae33c4505b869f58b3903068dc6a2a7285e9f9871ff89fdaba258364560a",
       "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
-      "status": "partial-delivered-guidance-claim-pass",
-      "disposition": "31 scoped descriptor/shape deletions across five producers qualified; semantic and other expressions remain open.",
+      "status": "delivered-description-pass-complete-semantic-retention-open",
+      "disposition": "Original delivered description/template expressions classified; code/schema duplicates pruned. Functional judgments and unsupported caller-protocol enforcement remain open. No whole source-code string inventory or per-string efficacy claim.",
       "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
       "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
       "sourceExpressions": [
@@ -1713,58 +1789,74 @@
           "sourceSha256": "d797c1bf2ba915ede94844613162a9e3ecfa25d43ece20e7e00d2ed9c39445e7"
         }
       ],
-      "receipt": "mcp-guidance-batch-reconciliation.json"
+      "receipt": "mcp-battle-guidance-reconciliation.json",
+      "receiptPointer": "#/files",
+      "currentSha256": "4a8ed39d6b450d759d3d9cf903e841a97a036f64411c135832d48c063fee39ce"
     },
     {
       "path": "packages/mcp/src/workflow-guide.ts",
       "bytes": 19135,
       "sha256": "e84bec02eac349c0697ac4e31012854e8ec0f67930a21613ef9820eb1f8cd31c",
       "role": "Returned lifecycle/workflow instruction arrays, selected by tool surface",
-      "status": "partial-delivered-guidance-claim-pass",
-      "disposition": "partial: nine schema-derived serialized examples and two stale-protocol corrections; remaining workflow prose and efficacy remain open",
+      "status": "delivered-description-pass-complete-semantic-retention-open",
+      "disposition": "Original delivered description/template expressions classified; code/schema duplicates pruned. Functional judgments and unsupported caller-protocol enforcement remain open. No whole source-code string inventory or per-string efficacy claim.",
       "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
       "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
-      "receipt": "workflow-guidance-reconciliation.json"
+      "receipt": "mcp-context-guidance-reconciliation.json",
+      "receiptPointer": "#/files",
+      "currentSha256": "2d0cd8e84a0a1973aea4ed149d29fa36059953cb3b795fd43b3568705a0829cc"
     },
     {
       "path": "packages/mcp/src/character-finalization-input.ts",
       "bytes": 10008,
       "sha256": "a08f91b00324898e6f70f684e9d47dc15a57457465bc92b2c80a0555218c8815",
       "role": "Returned finalization instruction arrays built in a local variable",
-      "status": "pending-delivered-guidance-claim-pass",
-      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "status": "delivered-description-pass-complete-semantic-retention-open",
+      "disposition": "Original delivered description/template expressions classified; code/schema duplicates pruned. Functional judgments and unsupported caller-protocol enforcement remain open. No whole source-code string inventory or per-string efficacy claim.",
       "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
-      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit."
+      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
+      "receipt": "mcp-character-guidance-reconciliation.json",
+      "receiptPointer": "#/files",
+      "currentSha256": "a08f91b00324898e6f70f684e9d47dc15a57457465bc92b2c80a0555218c8815"
     },
     {
       "path": "packages/mcp/src/equipped-weapon-battle-blockers.ts",
       "bytes": 2617,
       "sha256": "d466b0055e96311f082015e47317bd584d938eb0715322aedf127fd0c0888814",
       "role": "Returned next-step instructions held in named literal constants",
-      "status": "pending-delivered-guidance-claim-pass",
-      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "status": "delivered-description-pass-complete-semantic-retention-open",
+      "disposition": "Original delivered description/template expressions classified; code/schema duplicates pruned. Functional judgments and unsupported caller-protocol enforcement remain open. No whole source-code string inventory or per-string efficacy claim.",
       "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
-      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit."
+      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
+      "receipt": "mcp-character-guidance-reconciliation.json",
+      "receiptPointer": "#/files",
+      "currentSha256": "d466b0055e96311f082015e47317bd584d938eb0715322aedf127fd0c0888814"
     },
     {
       "path": "packages/mcp/src/chatgpt/tool-surface.ts",
       "bytes": 7277,
       "sha256": "054b0ac93cca0edc3612217c44d82aaded467db7574d996a3eec0985022d2730",
       "role": "ChatGPT tool-description overrides supplied positionally to retainedTool",
-      "status": "pending-delivered-guidance-claim-pass",
-      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "status": "delivered-description-pass-complete-semantic-retention-open",
+      "disposition": "Original delivered description/template expressions classified; code/schema duplicates pruned. Functional judgments and unsupported caller-protocol enforcement remain open. No whole source-code string inventory or per-string efficacy claim.",
       "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
-      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit."
+      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
+      "receipt": "mcp-chatgpt-battle-guidance-reconciliation.json",
+      "receiptPointer": "#/files",
+      "currentSha256": "4c7092e771cc41d656d0a0c5e4eea66f97a7505013557907eb8be300b8c43b17"
     },
     {
       "path": "plugins/dnd-srd-oracle/.codex-plugin/plugin.json",
       "bytes": 1366,
       "sha256": "adc67744f2b9091e2d22ebb1638417ab4736ace3c7c150e486da9410f5a2c065",
       "role": "Plugin listing/skill-discovery descriptions and starter invocation prompts",
-      "status": "pending-delivered-guidance-claim-pass",
-      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "status": "delivered-description-pass-complete-semantic-retention-open",
+      "disposition": "Original delivered description/template expressions classified; code/schema duplicates pruned. Functional judgments and unsupported caller-protocol enforcement remain open. No whole source-code string inventory or per-string efficacy claim.",
       "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
-      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit."
+      "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
+      "receipt": "review-template-product-metadata-reconciliation.json",
+      "receiptPointer": "#/files",
+      "currentSha256": "adc67744f2b9091e2d22ebb1638417ab4736ace3c7c150e486da9410f5a2c065"
     },
     {
       "path": ".artifacts/dnd-srd-oracle-public/.codex-plugin/plugin.json",

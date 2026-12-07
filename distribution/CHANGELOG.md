@@ -2,6 +2,10 @@
 
 ## 0.2.0 — unreleased
 
+- MCP tool guidance omits repeated schema and validation instructions while
+  retaining task, ownership and discovery guidance. Accepted arguments and
+  runtime behavior remain unchanged.
+
 - SDK package documentation derives installation requirements, exports and import
   examples from the package manifest and executable packed-consumer example.
   MCP client setup derives its package argument and Node requirement from the

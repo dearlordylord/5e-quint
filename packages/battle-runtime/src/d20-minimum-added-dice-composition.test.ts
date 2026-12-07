@@ -261,6 +261,10 @@ describe("one minimum decision through rerolls and added dice", () => {
         subject: search,
         fills: [targetSelection, changed],
       }),
-    ).toMatchObject({ tag: "invalid" });
+    ).toMatchObject({
+      tag: "invalid",
+      message:
+        "Heroic Inspiration replacement roll must keep the original roll's modifiers; only the d20 changes.",
+    });
   });
 });

@@ -7,8 +7,8 @@
       "bytes": 59613,
       "sha256": "1d2656320f7fb0fd4eae30bfd9b4afd2be9af1bc193f60e769228d6050796bbd",
       "lineCount": 984,
-      "currentBytes": 59452,
-      "currentSha256": "d3db2ba48433464c82f7adcb94031cab3fd078aaf6eb1b6cdf565922f4f88bc7",
+      "currentBytes": 55385,
+      "currentSha256": "aa3d36c8220c502af225bebf1f0cef051986f09cf8144641c0c78be7fb214101",
       "claims": [
         {
           "sourceLines": [1, 1],
@@ -3012,5 +3012,46 @@
   "verification": {
     "executed": [],
     "reason": "User asks maximal batching/deferred verification; parent can integrate this receipt with its existing inventory validator. No game behavior change requiring runtime/QNT qualification."
+  },
+  "followup": {
+    "baseRevision": "07250e842",
+    "removedCurrentBytes": 4067,
+    "scope": "Remove implementation/arithmetic/owner-lookup restatements; preserve actual interpretation choices and local RAW gaps. Existing assertion extensions are reviewable, not yet qualified.",
+    "assertionOwners": [
+      "packages/battle-runtime/src/battle-runtime-movement-grapple-hide.test.ts",
+      "packages/battle-runtime/src/battle-runtime-armor-class-collector.test.ts",
+      "packages/battle-runtime/src/d20-minimum-added-dice-composition.test.ts",
+      "packages/battle-runtime/src/ability-check-cutting-words.test.ts",
+      "packages/character-battle-runtime/src/index.test.ts",
+      "packages/character-battle-runtime/src/character-sheet-battle-init-conditions.test.ts"
+    ],
+    "control": {
+      "exit": 143,
+      "reason": "Resource coordinator cancellation/defer request; not a completed qualification.",
+      "productionRestored": [
+        {
+          "path": "packages/character-sheet-runtime/src/companions.ts",
+          "wasMutated": true,
+          "restoredSha256": "fa5376017014cb99bab139478548d01ca53653c1d72b4ee5ae781eea40e39a5f"
+        },
+        {
+          "path": "packages/battle-runtime/src/active-effect/condition-ledger.ts",
+          "wasMutated": true,
+          "restoredSha256": "7f5506dc59d6bb4ac91a438a9adb5d529974d5722a37a64e48bc5aa212467353"
+        },
+        {
+          "path": "packages/battle-runtime/src/battle-reducer/spell-condition-effects-helpers.ts",
+          "wasMutated": true,
+          "restoredSha256": "fef084c29d315b1f41dcd5e214145c582d200a4c5d3d015ef850afa80ece56f8"
+        },
+        {
+          "path": "packages/battle-runtime/src/battle-reducer/stand-from-prone-policy.ts",
+          "wasMutated": true,
+          "restoredSha256": "fa827fbfeae66f1fd97cde4b60f6605a0456dbcd391bd832dfffe048d0785c61"
+        }
+      ]
+    },
+    "queueMilliseconds": 1409026,
+    "limits": "Cancelled control is not a failing/passing qualification. No mechanical parent or whole source-pass promotion; broad repeats deferred per resource coordinator. Later checks need explicit3GiB Go limit/2Go processors/3072MiB Node heap/nice10 until shared defaults integrated."
   }
 }

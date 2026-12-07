@@ -1,0 +1,1969 @@
+{
+  "scope": "Only delivered description, recovery, workflow, and server-instruction strings in the ten owned MCP files. Runtime labels, error messages, schema keys, and aliases are not treated as instructions. No schema or runtime behavior changed.",
+  "qualification": "SOURCE REVIEW ONLY. Three canonical classifications applied expression by expression. Mechanically-enforceable caller duties remain OPEN unless a removed subclaim names its inspected schema owner. Tool-routing meaning is not inferred from parser tests. No checks/models executed.",
+  "files": [
+    {
+      "path": "packages/mcp/src/catalog-unit-tool.ts",
+      "resultBytes": 3970,
+      "bytes": 3970,
+      "sha256": "25b6e2296e0c22f87d53682f3844235e3f4842ef9896b1dda012bd4bb7ebe9da",
+      "claims": [
+        {
+          "sourceLines": [35, 35],
+          "sourceUtf8Span": [1026, 1382],
+          "sourceSha256": "11b1f62f667ffee8c2cf99818b73b1f76e2bef924dfc2d19f040609198818091",
+          "sourceText": "\"Return the canonical installed redistributable SRD Unit record as unitRecordJson for one Unit id from list_catalog_units. Stat Blocks are a separate catalog: use inspect_stat_block with a statBlockId from list_stat_blocks. Parse that JSON for the complete authored detail; catalog detail is not a claim of source executability in any particular workflow.\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Surface Unit/Stat Block catalog ownership versus workflow admission",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/catalog-unit-tool.ts"]
+        },
+        {
+          "sourceLines": [61, 61],
+          "sourceUtf8Span": [2230, 2292],
+          "sourceSha256": "606c8405defdb296bce3df9a54f4baaeef000880e262950d5f93fb3fcc68bc5c",
+          "sourceText": "\"Call list_catalog_units and retry with one returned Unit id.\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/catalog-unit-tool.ts"]
+        },
+        {
+          "sourceLines": [76, 76],
+          "sourceUtf8Span": [2721, 3007],
+          "sourceSha256": "794ff62ceb655457a6f392167d4c2a2292b21735fabc308ed892e7cfca3380cc",
+          "sourceText": "\"Read the complete canonical installed SRD Stat Block as statBlockRecordJson without selecting it or changing a Play Session. Use a statBlockId from list_stat_blocks. Unit ids from list_catalog_units belong to inspect_catalog_unit. Catalog detail does not imply workflow executability.\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Surface Unit/Stat Block catalog ownership versus workflow admission",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/catalog-unit-tool.ts"]
+        },
+        {
+          "sourceLines": [97, 97],
+          "sourceUtf8Span": [3851, 3956],
+          "sourceSha256": "52fd5fac557a33f5822c3d62b9c0b2000fe34f27e7f7fb530d3befa84a0ca10a",
+          "sourceText": "\"Call list_stat_blocks and retry with one returned statBlockId. Unit ids belong to inspect_catalog_unit.\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/catalog-unit-tool.ts"]
+        }
+      ],
+      "currentSha256": "25b6e2296e0c22f87d53682f3844235e3f4842ef9896b1dda012bd4bb7ebe9da",
+      "currentBytes": 3970
+    },
+    {
+      "path": "packages/mcp/src/content-tools.ts",
+      "resultBytes": 12372,
+      "bytes": 12454,
+      "sha256": "260d048286112bf82ce66a2cb5f6ef772b7d5379bff125aef180525dce03b097",
+      "claims": [
+        {
+          "sourceLines": [152, 152],
+          "sourceUtf8Span": [5048, 5184],
+          "sourceSha256": "57e5acd5aa422c2de013a7be7c5b74d2f1842ade3e7d16b9cb7114bab0fdd6ad",
+          "sourceText": "\"Return the agent-facing workflow guide, accepted fill shapes, result paths, supported intent aliases, and recovery rules for this MCP.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Workflow tool discovery purpose",
+          "disposition": "Retain tool-selection meaning candidate for ablation.",
+          "owners": ["packages/mcp/src/content-tools.ts"]
+        },
+        {
+          "sourceLines": [161, 161],
+          "sourceUtf8Span": [5465, 5981],
+          "sourceSha256": "718cd89b11790f9b36cdd4e56893002b011f2cf9e531210ba57393e8a794e14a",
+          "sourceText": "\"Find installed redistributable SRD Stat Blocks by an optional case-insensitive name or id substring. Returns encounter selection facts including Challenge Rating, Size, AC, HP, and Initiative, with at most 20 entries by default or 50 with limit. Follow nextOffset with the same query to read another page; null means complete. Call inspect_stat_block with a returned statBlockId for attacks, procedures, defenses, and other detail. Catalog presence does not imply that every source is executable in every workflow.\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/content-tools.ts"],
+          "currentStatus": "Original expression changed/removed across accumulated work; no claim this batch performed that earlier change."
+        },
+        {
+          "sourceLines": [170, 170],
+          "sourceUtf8Span": [6299, 6500],
+          "sourceSha256": "249887e2afa32bde126e7057ac2374e4a9520d503698152b66b9406c2c914d45",
+          "sourceText": "\"List every installed redistributable SRD Unit id grouped by kind. This reports catalog presence only; legal and executable sources still come from the consuming workflow's canonical discovery result.\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/content-tools.ts"]
+        },
+        {
+          "sourceLines": [301, 301],
+          "sourceUtf8Span": [10797, 11037],
+          "sourceSha256": "f89f61432bb11333dff4cabdf4e8dd5fddd9f71841c911da0d3a2666ef233a04",
+          "sourceText": "\"Use a returned statBlockId in start_battle, or call inspect_stat_block to read its complete combat details. Follow nextOffset with the same query while it is non-null. For alternative Sizes, pass one returned option as the combatant size.\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/content-tools.ts"]
+        },
+        {
+          "sourceLines": [308, 308],
+          "sourceUtf8Span": [11293, 11465],
+          "sourceSha256": "249b71448a0bcd03950a153dcf21391fcb95ec96354275bae674549a87841721",
+          "sourceText": "\"Map user wording to returned Unit names and ids only when the intent is unambiguous. If a user says 'warrior', ask whether they mean Fighter before filling class_fighter.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Ambiguous wording mapped to canonical Unit identity",
+          "disposition": "Retain candidate clarification policy; a parser cannot establish intended meaning of warrior. Ablation remains required.",
+          "owners": ["packages/mcp/src/content-tools.ts"]
+        },
+        {
+          "sourceLines": [309, 309],
+          "sourceUtf8Span": [11481, 11631],
+          "sourceSha256": "6bb9e852dba42769e3f1a0cd1018b25adc2d358b8b1544467f6489208a7d979e",
+          "sourceText": "\"Use create_character_draft and get_character_creation_choices for the authoritative holeId, optionId, and cardinality values before filling a draft.\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/content-tools.ts"]
+        },
+        {
+          "sourceLines": [161, 161],
+          "sourceUtf8Span": [5567, 5711],
+          "sourceSha256": "6561276ada01ae5f2c52b0d1b9c90a0fbeac24492179084c54a6f2c747b48ff0",
+          "sourceText": "Returns encounter selection facts including Challenge Rating, Size, AC, HP, and Initiative, with at most 20 entries by default or 50 with limit.",
+          "classification": "restates-code",
+          "concept": "Schema grammar/field duplication",
+          "disposition": "Removed by this batch; replacement preserves routing and semantic requirements. Parent qualification pending.",
+          "replacement": "Returns encounter selection facts, with 20 entries by default.",
+          "owners": [
+            "packages/mcp/src/content-tools.ts:ListStatBlocksOutputSchema and ListStatBlocksInputSchema limit bounds"
+          ]
+        }
+      ],
+      "currentSha256": "30037f8d9cab5cb77b840b918d79d5301bd0e33c635c8da785214d3fc9791592",
+      "currentBytes": 12372
+    },
+    {
+      "path": "packages/mcp/src/dice-tool-definitions.ts",
+      "resultBytes": 1551,
+      "bytes": 1551,
+      "sha256": "cc6c39a637efa5ad8f6be89579687ce47fb5051d61d676894b736da61f7ecf09",
+      "claims": [
+        {
+          "sourceLines": [19, 19],
+          "sourceUtf8Span": [538, 1159],
+          "sourceSha256": "371d8eefc27feb1c9f2bca4a0fdba1dcd3ee4cf5aef16a89c8a2fa000c6d79c8",
+          "sourceText": "\"Sample an ordered, non-empty batch of structured dice groups with deterministic non-cryptographic DRDice and return visible raw faces. Every successful call is a new draw advancing the Play Session's dice sequence; another call does not inspect, retry, or replace an earlier draw. Preserve returned face order for the declared test instead of drawing again; reroll only when the applicable game rule calls for it. This independent sampler never reads Battle Holes, derives modifiers or outcomes, or fills a Hole; copy its faces into an ordinary typed fill only when the current runtime Hole supplies the required facts.\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Independent raw dice, sequence continuity and rules-authorized rerolls",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/dice-tool-definitions.ts"]
+        }
+      ],
+      "currentSha256": "cc6c39a637efa5ad8f6be89579687ce47fb5051d61d676894b736da61f7ecf09",
+      "currentBytes": 1551
+    },
+    {
+      "path": "packages/mcp/src/dice-tool-input.ts",
+      "resultBytes": 3167,
+      "bytes": 3671,
+      "sha256": "fdacdb70d02348bbebc0f2aef6698ce2b0028e87150fae856fceb9177fdb5f82",
+      "claims": [
+        {
+          "sourceLines": [25, 25],
+          "sourceUtf8Span": [820, 924],
+          "sourceSha256": "c66a73c57aac77e25ec6ffec0795359861af9cf0343ae1b7adfddc7234c94ec0",
+          "sourceText": "\"Number of dice in this group; it must be a positive integer no greater than 1000 (an MCP work budget).\"",
+          "classification": "restates-code",
+          "concept": "Dice group shape/bounds and ordering",
+          "disposition": "Original numeric-bound description duplicates local integer/range schemas; already absent in current source, not removed by this batch.",
+          "owners": ["packages/mcp/src/dice-tool-input.ts#DiceRollGroupSchema"],
+          "currentStatus": "Original expression changed/removed across accumulated work; no claim this batch performed that earlier change."
+        },
+        {
+          "sourceLines": [33, 33],
+          "sourceUtf8Span": [1094, 1175],
+          "sourceSha256": "862cd9ce729719ca233c3780df663665b0547c05aea7dc6fef9e7b28505e3b09",
+          "sourceText": "\"Number of faces on each die; it must be a positive integer no greater than 100.\"",
+          "classification": "restates-code",
+          "concept": "Dice group shape/bounds and ordering",
+          "disposition": "Original numeric-bound description duplicates local integer/range schemas; already absent in current source, not removed by this batch.",
+          "owners": ["packages/mcp/src/dice-tool-input.ts#DiceRollGroupSchema"],
+          "currentStatus": "Original expression changed/removed across accumulated work; no claim this batch performed that earlier change."
+        },
+        {
+          "sourceLines": [43, 43],
+          "sourceUtf8Span": [1341, 1410],
+          "sourceSha256": "59f9102f686336234a9c6e6e9a5a6a3966af2bfd56bb951d76846e8984c174e3",
+          "sourceText": "\"One structured dice group. Groups are rolled in the order supplied.\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Dice group shape/bounds and ordering",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/dice-tool-input.ts#DiceRollGroupSchema"],
+          "currentStatus": "Original expression changed/removed across accumulated work; no claim this batch performed that earlier change."
+        },
+        {
+          "sourceLines": [53, 53],
+          "sourceUtf8Span": [1645, 1766],
+          "sourceSha256": "eac2e1fa9840c4cd22ba58a0583d871b9efa31d268f5b0132dabdbc38474bbcb",
+          "sourceText": "`An ordered, non-empty list of independent structured dice groups (at most ${MAX_DICE_GROUPS_PER_CALL} groups per call).`",
+          "classification": "mechanically-enforceable",
+          "concept": "Dice group shape/bounds and ordering",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/dice-tool-input.ts#DiceRollGroupSchema"],
+          "currentStatus": "Original expression changed/removed across accumulated work; no claim this batch performed that earlier change."
+        },
+        {
+          "sourceLines": [43, 43],
+          "sourceUtf8Span": [1342, 1409],
+          "sourceSha256": "f63ff7ad68acafa73e37f2d46f2ecd2e03ce38da44ab00c3609a3011572368a6",
+          "sourceText": "One structured dice group. Groups are rolled in the order supplied.",
+          "classification": "restates-code",
+          "concept": "Schema grammar/field duplication",
+          "disposition": "Removed by this batch; replacement preserves routing and semantic requirements. Parent qualification pending.",
+          "replacement": "Groups are rolled in the order supplied.",
+          "owners": ["packages/mcp/src/dice-tool-input.ts:DiceRollGroupSchema"]
+        }
+      ],
+      "currentSha256": "1a8842f1ea0ab182e231233c3d38b25e5c917350605ad45e6598be43e1bf0792",
+      "currentBytes": 3161
+    },
+    {
+      "path": "packages/mcp/src/dice-tool-output.ts",
+      "resultBytes": 1798,
+      "bytes": 2064,
+      "sha256": "8b97fb388250026c190564db07e1afcc3b2559d407f8c665dc714b987e3b1e57",
+      "claims": [
+        {
+          "sourceLines": [13, 13],
+          "sourceUtf8Span": [401, 456],
+          "sourceSha256": "5eb1374b3987d949a0c547c889266d42cab7542e46dd35883a8307894bfe066a",
+          "sourceText": "\"A visible raw face in the inclusive range 1..dieSize.\"",
+          "classification": "restates-code",
+          "concept": "Dice output shape/range versus interpretation ownership",
+          "disposition": "Shape/range description duplicates local output schemas/refinement; retain diagnostic wording where used by validation. This batch does not change runtime diagnostics.",
+          "owners": ["packages/mcp/src/dice-tool-output.ts"],
+          "currentStatus": "Original expression changed/removed across accumulated work; no claim this batch performed that earlier change."
+        },
+        {
+          "sourceLines": [48, 48],
+          "sourceUtf8Span": [1316, 1383],
+          "sourceSha256": "549ea78b875eeb58d4b927f062f7adb8f78b520dfcf5d65789e19d4568f7c55b",
+          "sourceText": "\"an ordered non-empty group whose visible faces are within dieSize\"",
+          "classification": "restates-code",
+          "concept": "Dice output shape/range versus interpretation ownership",
+          "disposition": "Shape/range description duplicates local output schemas/refinement; retain diagnostic wording where used by validation. This batch does not change runtime diagnostics.",
+          "owners": ["packages/mcp/src/dice-tool-output.ts"]
+        },
+        {
+          "sourceLines": [55, 55],
+          "sourceUtf8Span": [1496, 1641],
+          "sourceSha256": "8f8bfbb8fe953f88adf680e4a0ae256ecfe006cf9f27e7948283572e285534ef",
+          "sourceText": "\"One ordered dice group and its visible raw faces. The result count is the number of returned faces, so no duplicate count can disagree with it.\"",
+          "classification": "restates-code",
+          "concept": "Dice output shape/range versus interpretation ownership",
+          "disposition": "Shape/range description duplicates local output schemas/refinement; retain diagnostic wording where used by validation. This batch does not change runtime diagnostics.",
+          "owners": ["packages/mcp/src/dice-tool-output.ts"],
+          "currentStatus": "Original expression changed/removed across accumulated work; no claim this batch performed that earlier change."
+        },
+        {
+          "sourceLines": [62, 62],
+          "sourceUtf8Span": [1792, 1906],
+          "sourceSha256": "4483294060fcf4a5000fd8366b86fed00e619ede24180aea2355012d70a8857b",
+          "sourceText": "\"Raw faces for each requested group in input order. The roller performs no rule interpretation or automatic fill.\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Dice output shape/range versus interpretation ownership",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/dice-tool-output.ts"]
+        }
+      ],
+      "currentSha256": "6775cf296586baf8a922773c242e311e2c358a35a2d468ddfb51677fb3bedf79",
+      "currentBytes": 1798
+    },
+    {
+      "path": "packages/mcp/src/protocol-server.ts",
+      "resultBytes": 12949,
+      "bytes": 12949,
+      "sha256": "7d3d088d1213dcceb290b465319ff76e243c90d8b13ad53b35b55ddd539e56fd",
+      "claims": [
+        {
+          "sourceLines": [209, 209],
+          "sourceUtf8Span": [7104, 7388],
+          "sourceSha256": "116dedd798adb3f1b4579d9a8c7f6f18be79eff2f24252ee03a734239015625a",
+          "sourceText": "\"Copy returned readyCalls arguments when present; otherwise use the current choice or tableFactsRequired arguments and requested facts. Add playSessionId. An Act uses actKey; a Reaction uses its interruptDecision fill. Construct ordinary inputs from the current request's fillSchema.\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/protocol-server.ts"]
+        },
+        {
+          "sourceLines": [214, 214],
+          "sourceUtf8Span": [7450, 7553],
+          "sourceSha256": "e735da61ac1ca4dedab8597c82f5436d1fbf4ccc630d5a2e29ab37ecb8775cd2",
+          "sourceText": "\"Copy the complete current subject, including its damage selection, and answer the current typed hole.\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/protocol-server.ts"]
+        },
+        {
+          "sourceLines": [222, 222],
+          "sourceUtf8Span": [7734, 8266],
+          "sourceSha256": "a682136c25ed06977eae6b3fd1abbe3f0350f62487b612760e7765ae5f822f81",
+          "sourceText": "`Use Oracle for mechanics and saved state. Create or select a Play Session and pass playSessionId to stateful calls. ${selectionInstructions} Finish pending inputs before another Act. Preserve returned dice faces in order; reroll only under an applicable rule. After rejected or stale Battle calls, read_battle_state; do not automatically retry or decline. Report only checkpoint outcomes and label table-supplied geometry separately. Call describe_mcp_workflow for invocation, Reaction-roll, cancellation, and restoration details.`",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/protocol-server.ts"]
+        }
+      ],
+      "currentSha256": "7d3d088d1213dcceb290b465319ff76e243c90d8b13ad53b35b55ddd539e56fd",
+      "currentBytes": 12949
+    },
+    {
+      "path": "packages/mcp/src/workflow-guide.ts",
+      "resultBytes": 17003,
+      "bytes": 19135,
+      "sha256": "e84bec02eac349c0697ac4e31012854e8ec0f67930a21613ef9820eb1f8cd31c",
+      "claims": [
+        {
+          "sourceLines": [14, 14],
+          "sourceUtf8Span": [332, 565],
+          "sourceSha256": "d67859003c69f10125b91edcddf14949202a0d90fc81bfc1f938c4a4976a3671",
+          "sourceText": "\"Call list_catalog_units for Unit ids (inspect_catalog_unit reads Unit details), list_stat_blocks for Stat Block ids (inspect_stat_block reads combat details), or create_character_draft to discover currently legal character choices.\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"]
+        },
+        {
+          "sourceLines": [15, 15],
+          "sourceUtf8Span": [573, 845],
+          "sourceSha256": "33a0822305db391e823afa2cf1ebc65f0cbbe837fadd33dd5f8981f82cd30a74",
+          "sourceText": "\"Call create_character_draft, then follow creationInputs[].fillSchema and preserve kind and holeId. For progression, copy class Unit ids from the hole's classes in level order, starting at level 1. For choice, select optionIds. For abilityScores, supply method and value.\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"],
+          "currentStatus": "Original expression changed/removed across accumulated work; no claim this batch performed that earlier change."
+        },
+        {
+          "sourceLines": [16, 16],
+          "sourceUtf8Span": [853, 982],
+          "sourceSha256": "5268db28ef1bc13ce7546bf1f206825f77bd6fb3f29d1d1e1fd41a6f1d5bf060",
+          "sourceText": "\"After every accepted apply_character_creation_choices call, use the returned storedDraft.revision as the next expectedRevision.\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Creation revision continuity",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"]
+        },
+        {
+          "sourceLines": [17, 17],
+          "sourceUtf8Span": [990, 1080],
+          "sourceSha256": "ce94d0846f19730042deab99ddb7b4ff4b02be14d92182d1d7190502235a97e6",
+          "sourceText": "\"Call finalize_character only when finalization.tag is ready or after holes are complete.\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"]
+        },
+        {
+          "sourceLines": [18, 18],
+          "sourceUtf8Span": [1088, 1624],
+          "sourceSha256": "739c9d433e2bbc1d0dd0386fa86ab293e3d6e6c8e81c4a6b1072a0b97b98e206",
+          "sourceText": "`After finalization, call ${characterMutation} with setEquipmentLoadout to select or clear owned armor, shield, or weapon references before start_battle; pass references from finalization.build.equipment.owned, omit a slot to retain it, and use null to clear it. Standard finalization stores weapon references in the main slot; passing that main:<unitId> reference as offHandWeapon is the canonical off-hand workflow, and the adapter rekeys it to off:<unitId> before validation. Armor and shield references must retain their own slots.`",
+          "classification": "mechanically-enforceable",
+          "concept": "Owned equipment references, slot semantics and Battle admission",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"]
+        },
+        {
+          "sourceLines": [19, 19],
+          "sourceUtf8Span": [1632, 1867],
+          "sourceSha256": "26436790561ade5bec1ce102868d2b6d75cc736ba33ac024fcd0718315a82f44",
+          "sourceText": "\"Call list_stat_blocks for Stat Block ids and inspect each summary's fixed or alternative Size. inspect_stat_block reads complete details without changing a Play Session; start_battle Stat Block combatants carry their own statBlockId.\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"]
+        },
+        {
+          "sourceLines": [20, 20],
+          "sourceUtf8Span": [1875, 2122],
+          "sourceSha256": "7227f935a4ca3aa0fd40cd0484901e42c44ad992a23cf94ab820c7173de813a4",
+          "sourceText": "\"Call start_battle with a non-empty initialCombatants roster. Character-session combatants use characterId from list_characters; Stat Block combatants use statBlockId from list_stat_blocks and must pass size when the summary exposes alternatives.\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"],
+          "currentStatus": "Original expression changed/removed across accumulated work; no claim this batch performed that earlier change."
+        },
+        {
+          "sourceLines": [21, 21],
+          "sourceUtf8Span": [2130, 2489],
+          "sourceSha256": "ee6503c2c4ad428775f2ea92ae1cf96dbe6e718df0f94629f37bab0e9efa99b5",
+          "sourceText": "`Use ${lifecycle} with applyInitiativeSwap or finalizeInitialInitiativeSetup during initial setup; while a Battle is active, use addCombatant or removeCombatant to change the roster. Add only an available Character Session or an installed Stat Block projection, and retry typed recovery with battleAndCharacterSessionsUnchanged when a transition is rejected.`",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"]
+        },
+        {
+          "sourceLines": [23, 23],
+          "sourceUtf8Span": [2533, 2801],
+          "sourceSha256": "1f29c6f66fc46a68fe1a27e8ff49857bf954c3be6274b03c4b760b1f1f7a7739",
+          "sourceText": "\"Call discover_battle_acts and select a labeled chatGptBattleOperations.acts readyCalls entry. Copy its arguments unchanged and add only the selected playSessionId. A tableFactsRequired Act instead identifies the additional requiredArguments to supply from the table.\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"]
+        },
+        {
+          "sourceLines": [24, 24],
+          "sourceUtf8Span": [2812, 3077],
+          "sourceSha256": "2bb252192153908ee5c1b4001ed6e2d2b56889b9a83c25d9e42ed5b858a8c41c",
+          "sourceText": "\"Call discover_battle_acts and copy a returned subject exactly. For an attack presentation, use presentation.name and the returned damage selection to distinguish attacks with the same generic label; retain the complete subject, including statBlockDamageSelection.\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"]
+        },
+        {
+          "sourceLines": [25, 25],
+          "sourceUtf8Span": [3085, 3450],
+          "sourceSha256": "23fda4083b633b29102c9cf61d00d6ec60e6ecb094ea366498765332cd7f7aed",
+          "sourceText": "\"For every ordinary Holes frontier, read envelope.frontier.pendingProcedure as the canonical procedure awaiting the returned holes. A subjectResolution procedure is replay-root work; a turnBoundary procedure identifies the ending actor, incoming source turn, and either outgoing End Turn, start-turn occurrence ordering, or the exact start-turn occurrence request.\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"]
+        },
+        {
+          "sourceLines": [27, 27],
+          "sourceUtf8Span": [3494, 3872],
+          "sourceSha256": "d81fcf0524cc1d838573e3b47b269f021855ca74b6f8044cf0a09ce056ba28f8",
+          "sourceText": "\"Select an Act through its readyCalls entry with copied arguments, even when it has initialHoles. The returned pending transaction owns that operation; supply one ordinary fact at a time through provide_battle_input with fill and no subject. For an attack target hole, copy actorId and the complete branch-specific selection from hole.attack into the attackTargetDistance fact.\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"]
+        },
+        {
+          "sourceLines": [28, 28],
+          "sourceUtf8Span": [3883, 4218],
+          "sourceSha256": "498591ecb13b7bdff18f55a478d4f8893e0268b668872eb1b1842accc2cf1aee",
+          "sourceText": "`If an act has initialHoles, call ${fillOperation} with the typed subject and one typed fill at a time, reusing the same subject until result.tag is resolved. For an attack target hole, copy actorId from hole.attack.actorId and copy the complete branch-specific selection from hole.attack.selection into the attackTargetDistance fact.`",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"]
+        },
+        {
+          "sourceLines": [29, 29],
+          "sourceUtf8Span": [4226, 5030],
+          "sourceSha256": "ecf7d2e7329bd30feacbf48f78d30964f3b9ca118cfe2921a9ea9349b96cd04f",
+          "sourceText": "\"Ranged Spell Attacks use one canonical spell range, not separate normal/long bands: provide the exact caster-to-target distance and keep it at or below the returned rangeFeet. When requiresEnemyProximityQualification is true, supply one rangedAttackEnemyProximity fact with attackerId set to casterId and procedureRef set to sourceProcedureRef. A ranged weapon or Stat Block attack, whose hole.attack.targetConstraint.kind is rangedRange, needs the same fact with attackerId and procedureRef copied from hole.attack.actorId and hole.attack.selection.procedureRef. Its enemies array records each contextual enemy with enemyId, exact distanceFeet, and enemyCanSeeAttacker, independently of the selected target; the engine checks Incapacitated. Use enemies: [] only after checking that no enemies qualify.\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Table-fact completeness and provenance",
+          "disposition": "OPEN: structural fields may be checked, but actual geometry, contextual enemies, completeness, and empty-versus-unobserved truth are not established by schema validation. Retain source-use duty pending qualification.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"]
+        },
+        {
+          "sourceLines": [30, 30],
+          "sourceUtf8Span": [5038, 5311],
+          "sourceSha256": "079354487824deb8a3b7f4e215bbaa41d1f4e54b6f3524db7bcb49539c09631a",
+          "sourceText": "\"For a saving-throw area request, use its returned areaInput requirement to choose the value.area branch. Supply every requested table fact. An explicitly empty object-facts array answers that no objects are being reported in the area; an omitted array is not that answer.\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Table-fact completeness and provenance",
+          "disposition": "OPEN: structural fields may be checked, but actual geometry, contextual enemies, completeness, and empty-versus-unobserved truth are not established by schema validation. Retain source-use duty pending qualification.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"]
+        },
+        {
+          "sourceLines": [32, 32],
+          "sourceUtf8Span": [5355, 5450],
+          "sourceSha256": "c22937d1da35dd97a391df861cb15049d7a9a0d486cd03db3477f655f7d2b744",
+          "sourceText": "\"An Act ready call also selects an offered Act with no holes; the engine resolves it directly.\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"]
+        },
+        {
+          "sourceLines": [33, 33],
+          "sourceUtf8Span": [5461, 5535],
+          "sourceSha256": "67d669f9783aea508f6d04d3c8e08f2693e4dd279c39d58089f041f51d1fd8f5",
+          "sourceText": "`If an act has no holes, call ${resolveOperation} with the typed subject.`",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"]
+        },
+        {
+          "sourceLines": [34, 34],
+          "sourceUtf8Span": [5543, 5611],
+          "sourceSha256": "631fc04f2da02060ecb238bb35b99febd21ff33cadf201ce0b87a0d66370d195",
+          "sourceText": "\"Call end_turn only when no Battle continuation inputs are pending.\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"]
+        },
+        {
+          "sourceLines": [36, 36],
+          "sourceUtf8Span": [5655, 5804],
+          "sourceSha256": "a0ae28c69fe42f35598739787aa0118f2aba1a0bcaae2c4a1733efef90ac2345",
+          "sourceText": "\"If end_turn asks for a Death Saving Throw hole, answer it through provide_battle_input with fill and no subject before taking other Battle actions.\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"]
+        },
+        {
+          "sourceLines": [37, 37],
+          "sourceUtf8Span": [5815, 6028],
+          "sourceSha256": "515b1e49b8eb5a80f2ccde9a8ca81e41ffb388ded86f90acc9a7a1d895099e36",
+          "sourceText": "`If end_turn asks for a Death Saving Throw hole, copy envelope.frontier.replaySubject into the next ${fillOperation} request as its subject and fill that pending replay subject before taking other battle actions.`",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"]
+        },
+        {
+          "sourceLines": [38, 38],
+          "sourceUtf8Span": [6036, 6186],
+          "sourceSha256": "5a162ef031eaaa9a687b5ac11e36b63e938bc2ab14c45d3f2342e625883c255f",
+          "sourceText": "\"Call end_battle only when no Battle continuation inputs are pending, then list_characters for durable HP, zero-HP lifecycle, and Spell Slot handoff.\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"]
+        },
+        {
+          "sourceLines": [39, 39],
+          "sourceUtf8Span": [6194, 6552],
+          "sourceSha256": "093cb59f963cce3eb9313d820245b508cf8bac62107e91593b3be5d229948caf",
+          "sourceText": "`For Wizard spellbook Find Familiar, inspect_character_session returns findFamiliarRitual. Copy its generation to start, then its progress for each continuous casting interval, completion or interruption using ${toolSurface === \"chatgpt\" ? \"cast_find_familiar_ritual\" : \"apply_character_session_operation\"}. Calendar time alone supplies no casting activity.`",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"]
+        },
+        {
+          "sourceLines": [40, 40],
+          "sourceUtf8Span": [6560, 6825],
+          "sourceSha256": "c268e5e8523698b8369982f11f6be40a917e2916f6675ac25d875767dfbe7da3",
+          "sourceText": "`Call ${characterQuery} with one returned characterId and a discriminated query variant to inspect existing Character Sheet projections; it returns typed rejection while that character is in Battle and admits only ritual Spell Invocation inspection outside Battle.`",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"]
+        },
+        {
+          "sourceLines": [44, 44],
+          "sourceUtf8Span": [6904, 6944],
+          "sourceSha256": "069cd9cb79835018339e9a7dcba35b3f2e1b5fe843274ef3a2537a419fd599a6",
+          "sourceText": "\"draft.revision or storedDraft.revision\"",
+          "classification": "restates-code",
+          "concept": "Protocol path/example or surface alias data",
+          "disposition": "Retain protocol/example data where still present; not counted as independent agent instruction. This receipt does not authorize deleting response fields or example fixtures.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"]
+        },
+        {
+          "sourceLines": [50, 50],
+          "sourceUtf8Span": [7189, 7225],
+          "sourceSha256": "210654676281eb34dce3c7bfff89849b945604988478fa796cbe34ec1d9f6219",
+          "sourceText": "\"envelope.frontier.pendingProcedure\"",
+          "classification": "restates-code",
+          "concept": "Protocol path/example or surface alias data",
+          "disposition": "Retain protocol/example data where still present; not counted as independent agent instruction. This receipt does not authorize deleting response fields or example fixtures.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"]
+        },
+        {
+          "sourceLines": [58, 58],
+          "sourceUtf8Span": [7535, 7573],
+          "sourceSha256": "c335a8553dc08c7307ba2acdba8c539da32edc792d2509352bb5d1ea5c9a5273",
+          "sourceText": "\"copy from holes[].options[].optionId\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"],
+          "currentStatus": "Original expression changed/removed across accumulated work; no claim this batch performed that earlier change."
+        },
+        {
+          "sourceLines": [60, 60],
+          "sourceUtf8Span": [7641, 7677],
+          "sourceSha256": "08d5e408f66541db0dc93e911d8091b55035feca24ccd4ce858dc8af2a6588b1",
+          "sourceText": "\"cc:draft:draft.progression.initial\"",
+          "classification": "restates-code",
+          "concept": "Protocol path/example or surface alias data",
+          "disposition": "Retain protocol/example data where still present; not counted as independent agent instruction. This receipt does not authorize deleting response fields or example fixtures.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"],
+          "currentStatus": "Original expression changed/removed across accumulated work; no claim this batch performed that earlier change."
+        },
+        {
+          "sourceLines": [64, 64],
+          "sourceUtf8Span": [7944, 9388],
+          "sourceSha256": "dc42c26e60dc3ac99585247abf1e7d06d9945759a6cc7ced11368f6c6e20e428",
+          "sourceText": "\"Copy the current target hole's holeId and use the spatial-fact kind requested by that hole. Attack target branches are documented separately below; spellTarget and other target facts must use only their returned branch fields. When spellTargetSpatialFactRequest.requiresExactDistance is true, include distanceFeet with the exact caster-to-target distance. When the table rules that a target has cover from the attacker or caster, add cover: half, threeQuarters or total to that attack or spell target fact; total refuses the target, and a fact without cover gets no cover. A chained Spell Attack leap hole requires both that exact spellTarget fact and the spellLeapTargetWithinRange fact named by spellLeapTargetSpatialFactRequest; the leap's cover goes on that spellLeapTargetWithinRange fact, from the previous target, and cover on its spellTarget fact is ignored. When requiresEnemyProximityQualification is true, or an attack hole's attack.targetConstraint.kind is rangedRange, include one rangedAttackEnemyProximity fact with attackerId (the caster or attack.actorId), procedureRef (sourceProcedureRef or attack.selection.procedureRef), and enemies containing enemyId, distanceFeet, and enemyCanSeeAttacker for each contextual enemy. Check independently of the selected target, including object targets and each sequence part. Use enemies: [] only after checking no enemies qualify; omission is rejected. The engine checks Incapacitated.\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Table-fact completeness and provenance",
+          "disposition": "OPEN: structural fields may be checked, but actual geometry, contextual enemies, completeness, and empty-versus-unobserved truth are not established by schema validation. Retain source-use duty pending qualification.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"],
+          "currentStatus": "Original expression changed/removed across accumulated work; no claim this batch performed that earlier change."
+        },
+        {
+          "sourceLines": [66, 66],
+          "sourceUtf8Span": [9592, 9638],
+          "sourceSha256": "9b9d48d1feb65571fce11e477a3c8adcc3d87903af4cbf12d4ca2b8a9e3bc238",
+          "sourceText": "\"copy from current target hole attack.actorId\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"],
+          "currentStatus": "Original expression changed/removed across accumulated work; no claim this batch performed that earlier change."
+        },
+        {
+          "sourceLines": [66, 66],
+          "sourceUtf8Span": [9691, 9752],
+          "sourceSha256": "8ffb2b6708ab90a1c1b61c4901bf1998c1f6ca08b98425d3b9f62e861d269640",
+          "sourceText": "\"copy from current target hole attack.selection.procedureRef\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"],
+          "currentStatus": "Original expression changed/removed across accumulated work; no claim this batch performed that earlier change."
+        },
+        {
+          "sourceLines": [66, 66],
+          "sourceUtf8Span": [9769, 9831],
+          "sourceSha256": "1ab1d316e7e02207a1793f3f0f3575a508cae4d2cf5a13cdad649553ec1550d9",
+          "sourceText": "\"copy from current target hole attack.selection.attackAbility\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"],
+          "currentStatus": "Original expression changed/removed across accumulated work; no claim this batch performed that earlier change."
+        },
+        {
+          "sourceLines": [66, 66],
+          "sourceUtf8Span": [9851, 9916],
+          "sourceSha256": "a2147da7fcc1f22db51f8cb38b301337f33f87f5bba65d03960bbb3d72a55b73",
+          "sourceText": "\"copy from current target hole attack.selection.attackDamageType\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"],
+          "currentStatus": "Original expression changed/removed across accumulated work; no claim this batch performed that earlier change."
+        },
+        {
+          "sourceLines": [68, 68],
+          "sourceUtf8Span": [10190, 10236],
+          "sourceSha256": "9b9d48d1feb65571fce11e477a3c8adcc3d87903af4cbf12d4ca2b8a9e3bc238",
+          "sourceText": "\"copy from current target hole attack.actorId\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"],
+          "currentStatus": "Original expression changed/removed across accumulated work; no claim this batch performed that earlier change."
+        },
+        {
+          "sourceLines": [68, 68],
+          "sourceUtf8Span": [10289, 10350],
+          "sourceSha256": "8ffb2b6708ab90a1c1b61c4901bf1998c1f6ca08b98425d3b9f62e861d269640",
+          "sourceText": "\"copy from current target hole attack.selection.procedureRef\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"],
+          "currentStatus": "Original expression changed/removed across accumulated work; no claim this batch performed that earlier change."
+        },
+        {
+          "sourceLines": [68, 68],
+          "sourceUtf8Span": [10378, 10470],
+          "sourceSha256": "221f6b22168fc80e9435e2ce3c688d62b2bc0e7129d1cf1a602f6c99d2918b63",
+          "sourceText": "\"copy the complete array from current target hole attack.selection.statBlockDamageSelection\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"],
+          "currentStatus": "Original expression changed/removed across accumulated work; no claim this batch performed that earlier change."
+        },
+        {
+          "sourceLines": [70, 70],
+          "sourceUtf8Span": [10636, 10716],
+          "sourceSha256": "c3450ba4f0878ca963fb1345ec1a2b3bdb64dafce0a78cbf581b99e3259ca98e",
+          "sourceText": "\"copy from envelope.frontier.holes[] or envelope.frontier.acts[].initialHoles[]\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"],
+          "currentStatus": "Original expression changed/removed across accumulated work; no claim this batch performed that earlier change."
+        },
+        {
+          "sourceLines": [70, 70],
+          "sourceUtf8Span": [10915, 10961],
+          "sourceSha256": "af14ff9f45d11471c6769c1e2a31fd404217112db7a24d8b4fcfaaa2159f5d64",
+          "sourceText": "\"copy from the target hole sourceProcedureRef\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"],
+          "currentStatus": "Original expression changed/removed across accumulated work; no claim this batch performed that earlier change."
+        },
+        {
+          "sourceLines": [70, 70],
+          "sourceUtf8Span": [10977, 11067],
+          "sourceSha256": "7d4a4bff24bc145d38950209038239bcbe1d58d46c3ff3269cba1203e0dfe569",
+          "sourceText": "\"include the exact caster-to-target distance when the hole requests requiresExactDistance\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Table-fact completeness and provenance",
+          "disposition": "OPEN: structural fields may be checked, but actual geometry, contextual enemies, completeness, and empty-versus-unobserved truth are not established by schema validation. Retain source-use duty pending qualification.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"],
+          "currentStatus": "Original expression changed/removed across accumulated work; no claim this batch performed that earlier change."
+        },
+        {
+          "sourceLines": [72, 72],
+          "sourceUtf8Span": [11134, 11214],
+          "sourceSha256": "c3450ba4f0878ca963fb1345ec1a2b3bdb64dafce0a78cbf581b99e3259ca98e",
+          "sourceText": "\"copy from envelope.frontier.holes[] or envelope.frontier.acts[].initialHoles[]\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"],
+          "currentStatus": "Original expression changed/removed across accumulated work; no claim this batch performed that earlier change."
+        },
+        {
+          "sourceLines": [74, 74],
+          "sourceUtf8Span": [11363, 11443],
+          "sourceSha256": "c3450ba4f0878ca963fb1345ec1a2b3bdb64dafce0a78cbf581b99e3259ca98e",
+          "sourceText": "\"copy from envelope.frontier.holes[] or envelope.frontier.acts[].initialHoles[]\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"],
+          "currentStatus": "Original expression changed/removed across accumulated work; no claim this batch performed that earlier change."
+        },
+        {
+          "sourceLines": [74, 74],
+          "sourceUtf8Span": [11535, 11572],
+          "sourceSha256": "134b427a23b1a5e191dbb199bb0df54a6d6afd4b7367cf304a8c45f5dc70c8ae",
+          "sourceText": "\"table-supplied affected combatantId\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Table-fact completeness and provenance",
+          "disposition": "OPEN: structural fields may be checked, but actual geometry, contextual enemies, completeness, and empty-versus-unobserved truth are not established by schema validation. Retain source-use duty pending qualification.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"],
+          "currentStatus": "Original expression changed/removed across accumulated work; no claim this batch performed that earlier change."
+        },
+        {
+          "sourceLines": [76, 76],
+          "sourceUtf8Span": [11733, 12169],
+          "sourceSha256": "18de5752f8948769024c7f95dc7f8ffe0ff0abb82845a329a0e18ef872dc7eac",
+          "sourceText": "\"Read chatGptBattleOperations.inputs for the complete fillSchema for each current input. The savingThrowOutcomeFill example includes a rolled save and shows ordinary area membership only. Follow the current hole's areaInput requirement for specialized areas. Copy the required area kind and provide its object, push, or persistent-area facts. Use an empty requested collection only when the table confirms there are no facts to report.\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Table-fact completeness and provenance",
+          "disposition": "OPEN: structural fields may be checked, but actual geometry, contextual enemies, completeness, and empty-versus-unobserved truth are not established by schema validation. Retain source-use duty pending qualification.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"],
+          "currentStatus": "Original expression changed/removed across accumulated work; no claim this batch performed that earlier change."
+        },
+        {
+          "sourceLines": [79, 79],
+          "sourceUtf8Span": [12330, 12592],
+          "sourceSha256": "2b5bbdf2c2d4e7868b61b25af0b0199f3b1e9acb979bb77b6ee8f91c7d302fbe",
+          "sourceText": "`${characterMutation} accepts atomic completeShortRest, interruptShortRest, completeLongRest, composed interruptLongRest histories with strictly increasing cumulativeRestedTicks boundaries and a final cumulative resumed segment, and passCalendarTime operations.`",
+          "classification": "mechanically-enforceable",
+          "concept": "Rest timing/order and continuation protocol",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"]
+        },
+        {
+          "sourceLines": [80, 80],
+          "sourceUtf8Span": [12630, 13590],
+          "sourceSha256": "d27cebcdafa423788247204158bb760ba02429e872c6dc9702c9d9a6922d09a2",
+          "sourceText": "`Use ${characterMutation} with {\"kind\":\"setEquipmentLoadout\",\"loadout\":{\"armor\":\"owned armor reference or null\",\"shield\":\"owned shield reference or null\",\"weapon\":{\"itemId\":\"owned main weapon reference\",\"grip\":\"one_handed or two_handed\"},\"offHandWeapon\":{\"itemId\":\"owned weapon reference\"},\"heldItem\":{\"instanceId\":\"owned physical instance ID\",\"hand\":\"left or right\"}}}; omit slots to retain them. Use heldItem: null to clear the held reference. The chosen hand must be free. A Two-Handed weapon can be held with one hand but needs the two_handed grip to attack. A two_handed grip leaves no hand for a shield or an off-hand weapon. Standard finalization stores weapon refs as main:<unitId>; when moving one to offHandWeapon, pass that main:<unitId> ref and the adapter rekeys it to off:<unitId>. Only main/off weapon aliases are accepted; armor and shield refs must keep their own slots. Battle admission remains authoritative for executable weapon mechanics.`",
+          "classification": "mechanically-enforceable",
+          "concept": "Owned equipment references, slot semantics and Battle admission",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"],
+          "currentStatus": "Original expression changed/removed across accumulated work; no claim this batch performed that earlier change."
+        },
+        {
+          "sourceLines": [84, 84],
+          "sourceUtf8Span": [13660, 14110],
+          "sourceSha256": "4296ee2f1b41e2fd75cd1755f4136104ccf2840bf84614b3f1916ff0b483db9c",
+          "sourceText": "\"For a Finesse weapon, Battle considers the character's Strength and Dexterity modifiers, selects the stronger modifier as the default attack ability, and returns both attack variants when the modifiers tie. This is a product selection policy over both rules-legal abilities; it does not claim that the SRD requires automatic selection. Separately granted ability choices, such as Pact of the Blade, remain available through their feature contracts.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Finesse product policy versus rules authority",
+          "disposition": "Retain concise semantic ownership/interpretation candidate; parser acceptance does not establish this judgment. Ablation remains required.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"]
+        },
+        {
+          "sourceLines": [87, 87],
+          "sourceUtf8Span": [14152, 14366],
+          "sourceSha256": "2732c6f87550cd5a3d75bdfe49dbe7ba3d4914f58e250b6508a33c612cafe35c",
+          "sourceText": "\"MCP does not own synonym lists for character options. Use returned Unit names/ids and current creation holes as the source of truth; ask a clarification for terms such as 'warrior' before selecting class_fighter.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Ambiguous user intent and Unit ownership",
+          "disposition": "Retain concise semantic ownership/interpretation candidate; parser acceptance does not establish this judgment. Ablation remains required.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"]
+        },
+        {
+          "sourceLines": [89, 89],
+          "sourceUtf8Span": [14390, 14477],
+          "sourceSha256": "33903507b244e4f0429d754e2bcaaddad6268684c622023c08a6fbf6843c5c23",
+          "sourceText": "\"On UNKNOWN_* errors, rediscover current sessions, holes, Stat Blocks, or battle acts.\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"]
+        },
+        {
+          "sourceLines": [90, 90],
+          "sourceUtf8Span": [14485, 14569],
+          "sourceSha256": "1eb8b5ff7128e3d8a31885d0792fc9bf9d63ca3a4e69fcff11ecb3c9ec019c79",
+          "sourceText": "\"On revision errors, read storedDraft.revision and retry against the current draft.\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Creation revision continuity",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"]
+        },
+        {
+          "sourceLines": [92, 92],
+          "sourceUtf8Span": [14613, 14708],
+          "sourceSha256": "666be04802ab589d04dc47f9ce85c7ff1271a476eece56011aa550565ee489bb",
+          "sourceText": "\"On BATTLE_ACT_NOT_AVAILABLE, call discover_battle_acts and choose a current readyCalls entry.\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"]
+        },
+        {
+          "sourceLines": [93, 93],
+          "sourceUtf8Span": [14719, 14802],
+          "sourceSha256": "772b5ed51f1aaacf4aa16c62a45e18f0825be9d5fd8d1335cc15690b431125af",
+          "sourceText": "\"On BATTLE_ACT_NOT_AVAILABLE, call discover_battle_acts and use a current subject.\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"]
+        },
+        {
+          "sourceLines": [94, 94],
+          "sourceUtf8Span": [14810, 15238],
+          "sourceSha256": "60704f03eb6e0e665276080040e13280e4db662baa60ebb6397a8c42d62c2c0d",
+          "sourceText": "\"Use cancel_battle_action to withdraw a selected, unanswered player Act when actionCancellation or chatGptBattleOperations.cancellation allows it. Copy its arguments, including expectedSelectionId, so a delayed call cannot cancel a later selection. Cancellation preserves the checkpoint and cannot undo accepted inputs, Reactions, event reports, or turn-boundary work. If cancellation is refused, continue the retained request.\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"]
+        },
+        {
+          "sourceLines": [95, 95],
+          "sourceUtf8Span": [15246, 15330],
+          "sourceSha256": "9c482221ab2a8c29ea8601ef2f6715cbc079171e75ceb7d821db9c9a77020104",
+          "sourceText": "`On BATTLE_ACT_REQUIRES_HOLES, use ${fillOperation} instead of ${resolveOperation}.`",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"]
+        },
+        {
+          "sourceLines": [97, 97],
+          "sourceUtf8Span": [15374, 15853],
+          "sourceSha256": "8fd9308deabf2a71325760fae981f96c0e713818b7f8bdc4fb834115aaf5bbed",
+          "sourceText": "\"On any ordinary pending-fill response, preserve the returned holes and supply one current fact through provide_battle_input with fill and no subject. Select a Reaction through its named tool with an interruptDecision fill and no subject. A reactionRollOrDamageReduction choice includes its requested rolledDice fill in choice.fills, or [] when no roll is requested. Other Reaction choices use choice.fills: []; answer their returned ordinary holes through provide_battle_input.\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"]
+        },
+        {
+          "sourceLines": [98, 98],
+          "sourceUtf8Span": [15864, 16035],
+          "sourceSha256": "9a8fc015a7336509b5755d5226b6c451473ee6be63055c1205d0ed50a86e8a9a",
+          "sourceText": "\"On any ordinary pending-fill response, preserve envelope.frontier.pendingProcedure with the replaySubject and holes while resubmitting the complete accepted Fill prefix.\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"],
+          "currentStatus": "Original expression changed/removed across accumulated work; no claim this batch performed that earlier change."
+        },
+        {
+          "sourceLines": [100, 100],
+          "sourceUtf8Span": [16079, 16232],
+          "sourceSha256": "8a678f1a6a87a3dca0c194391f1f40cc999e5bcd3edda4a1528a45456ee2db96",
+          "sourceText": "\"On pending-fill errors, rediscover the current hole and retry provide_battle_input with fill and no subject; the retained transaction owns the subject.\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"]
+        },
+        {
+          "sourceLines": [101, 101],
+          "sourceUtf8Span": [16243, 16412],
+          "sourceSha256": "82a7df00ef4788cc759dc4c71d2e994f4d36e6fe1395d6d03a08fdaf76247406",
+          "sourceText": "`On pending-fill errors, copy envelope.frontier.replaySubject into the next ${fillOperation} request as its subject, then continue filling it until the result resolves.`",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"]
+        },
+        {
+          "sourceLines": [102, 102],
+          "sourceUtf8Span": [16420, 16768],
+          "sourceSha256": "71175d03c3f916a77afb7cdd2d3471c421490057b02b94b09ca86bc2f189e374",
+          "sourceText": "`Short Rest, composed Long Rest interruption/resumption, and calendar-time Stable recovery are supported through ${characterMutation}; unresolved calendar recovery returns result.holes for a subsequent call, while a resumed Long Rest must supply strictly increasing cumulativeRestedTicks segments and its final cumulative segment in the same call.`",
+          "classification": "mechanically-enforceable",
+          "concept": "Rest timing/order and continuation protocol",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"]
+        },
+        {
+          "sourceLines": [105, 105],
+          "sourceUtf8Span": [16797, 17003],
+          "sourceSha256": "093079942e013e6edb4a85c80416463ca925de0831ff40ad0d2f744c62dd1752",
+          "sourceText": "`Use get_character_creation_choices, list_characters, inspect_character_session, ${characterQuery}, list_stat_blocks, and discover_battle_acts for the currently executable workflows, projections, and acts.`",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"]
+        },
+        {
+          "sourceLines": [106, 106],
+          "sourceUtf8Span": [17011, 17266],
+          "sourceSha256": "811d426ebbf5737a360d4676f675885fcc7a26f90e635d3b4d6b37e57079f62a",
+          "sourceText": "\"The progression hole lists singleClassLevelFrontiers and firstMulticlassLevelGains. Follow those capabilities to build classPath. For each level after 1, use a class Unit id for fixed HP or supply its rolled Hit Die result in the advertised fill schema.\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"]
+        },
+        {
+          "sourceLines": [107, 107],
+          "sourceUtf8Span": [17274, 17608],
+          "sourceSha256": "2fe7151e0855c546e3826add499f64050ab10a58ebaca11c306e1e312e335f8f",
+          "sourceText": "\"roll_dice is an optional independent raw-face sampler: it returns bounded groups from the declared DRDice semantic profiles, and each call advances the Play Session's dice sequence. It does not derive modifiers or outcomes, inspect or auto-fill Battle holes, or retain Battle history; calculations must use canonical returned facts.\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Independent dice sampling versus Battle state ownership",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"]
+        },
+        {
+          "sourceLines": [108, 108],
+          "sourceUtf8Span": [17616, 17919],
+          "sourceSha256": "8c837372508865a6a2a67a7a874e6134e57a2c46d66bb5ae7c119b7f1b6cbe83",
+          "sourceText": "\"Treat the returned Battle checkpoint as the source of applied HP, resources, and effects. A pending request is not proof that its proposed outcome occurred. Build map status from that checkpoint and keep table-supplied positions distinct. External narration or raw dice do not update the saved Battle.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Applied checkpoint versus table geometry and narration",
+          "disposition": "Retain concise semantic ownership/interpretation candidate; parser acceptance does not establish this judgment. Ablation remains required.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"]
+        },
+        {
+          "sourceLines": [109, 109],
+          "sourceUtf8Span": [17927, 18118],
+          "sourceSha256": "5b410135c878b2f546ab5e94a24aca22a82777f27f1cdf0550c4033bce0a862e",
+          "sourceText": "\"Character Session queries do not persist derived facts, expose generic out-of-Battle casting, maintain a spell ledger, or add search, pagination, indexing, or recommendation infrastructure.\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"]
+        },
+        {
+          "sourceLines": [110, 110],
+          "sourceUtf8Span": [18126, 18209],
+          "sourceSha256": "b3a994ff27fe64c76568454ca3f9222bd2d1614c6a32d3e74e03a24daeda0c39",
+          "sourceText": "\"Revival workflows beyond the typed zero-HP character closeout remain unsupported.\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"]
+        },
+        {
+          "sourceLines": [119, 119],
+          "sourceUtf8Span": [18380, 18443],
+          "sourceSha256": "5a02d99ec2dc768477b2482ea3482530f543ce64063998c007064bf18b16e50b",
+          "sourceText": "\"the named character operation (such as set_equipment_loadout)\"",
+          "classification": "restates-code",
+          "concept": "Protocol path/example or surface alias data",
+          "disposition": "Retain protocol/example data where still present; not counted as independent agent instruction. This receipt does not authorize deleting response fields or example fixtures.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"]
+        },
+        {
+          "sourceLines": [120, 120],
+          "sourceUtf8Span": [18467, 18518],
+          "sourceSha256": "f2bcd2cc95542817eca915ccda153b85d891dfae180ec493e45a9db481cefbe0",
+          "sourceText": "\"the named query tool (such as query_spell_access)\"",
+          "classification": "restates-code",
+          "concept": "Protocol path/example or surface alias data",
+          "disposition": "Retain protocol/example data where still present; not counted as independent agent instruction. This receipt does not authorize deleting response fields or example fixtures.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"]
+        },
+        {
+          "sourceLines": [122, 122],
+          "sourceUtf8Span": [18545, 18639],
+          "sourceSha256": "40c85502680486cecd894e4c4f2371cecf94a5c805c4141314c01451f6ac8b89",
+          "sourceText": "\"apply_initiative_swap, finalize_initial_initiative_setup, add_combatant, or remove_combatant\"",
+          "classification": "restates-code",
+          "concept": "Protocol path/example or surface alias data",
+          "disposition": "Retain protocol/example data where still present; not counted as independent agent instruction. This receipt does not authorize deleting response fields or example fixtures.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"]
+        },
+        {
+          "sourceLines": [123, 123],
+          "sourceUtf8Span": [18662, 18715],
+          "sourceSha256": "7f4954038ac6cd6d3501c4dc9af164eca813e8b7bcb397d4ea35f99f1981a5bb",
+          "sourceText": "\"provide_battle_input, with fill and without subject\"",
+          "classification": "restates-code",
+          "concept": "Protocol path/example or surface alias data",
+          "disposition": "Retain protocol/example data where still present; not counted as independent agent instruction. This receipt does not authorize deleting response fields or example fixtures.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"]
+        },
+        {
+          "sourceLines": [125, 125],
+          "sourceUtf8Span": [18749, 18816],
+          "sourceSha256": "06751ad97422c629a456bdb2b4607972582132c435775d6791bffc58b3e636d2",
+          "sourceText": "\"the owning named tool from chatGptBattleOperations, omitting fill\"",
+          "classification": "restates-code",
+          "concept": "Protocol path/example or surface alias data",
+          "disposition": "Retain protocol/example data where still present; not counted as independent agent instruction. This receipt does not authorize deleting response fields or example fixtures.",
+          "owners": ["packages/mcp/src/workflow-guide.ts"]
+        },
+        {
+          "sourceLines": [15, 15],
+          "sourceUtf8Span": [770, 844],
+          "sourceSha256": "f076a6474a7b35d7b71072fd806524aa8354597f31e4ccaa59eb8bcba01fafb5",
+          "sourceText": " For choice, select optionIds. For abilityScores, supply method and value.",
+          "classification": "restates-code",
+          "concept": "Schema grammar/field duplication",
+          "disposition": "Removed by this batch; replacement preserves routing and semantic requirements. Parent qualification pending.",
+          "replacement": "",
+          "owners": [
+            "packages/mcp/src/character-creation-fill-tool-input.ts:ChoiceCreationFillArgsSchema and AbilityScoreCreationFillArgsSchema"
+          ]
+        },
+        {
+          "sourceLines": [20, 20],
+          "sourceUtf8Span": [1894, 1935],
+          "sourceSha256": "b709edb6b1325d776362dbf90159bab28d2da6027db5631b1ed3d7ae317714a9",
+          "sourceText": "with a non-empty initialCombatants roster",
+          "classification": "restates-code",
+          "concept": "Schema grammar/field duplication",
+          "disposition": "Removed by this batch; replacement preserves routing and semantic requirements. Parent qualification pending.",
+          "replacement": "with an initialCombatants roster",
+          "owners": [
+            "packages/mcp/src/start-battle-tool-input.ts:StartBattleToolArgsSchema initialCombatants NonEmptyArray"
+          ]
+        },
+        {
+          "sourceLines": [80, 80],
+          "sourceUtf8Span": [12656, 13027],
+          "sourceSha256": "2c9906d7b0522e26cf509311eb496421d019f9468acbafd226b7e0bec68d758b",
+          "sourceText": "with {\"kind\":\"setEquipmentLoadout\",\"loadout\":{\"armor\":\"owned armor reference or null\",\"shield\":\"owned shield reference or null\",\"weapon\":{\"itemId\":\"owned main weapon reference\",\"grip\":\"one_handed or two_handed\"},\"offHandWeapon\":{\"itemId\":\"owned weapon reference\"},\"heldItem\":{\"instanceId\":\"owned physical instance ID\",\"hand\":\"left or right\"}}}; omit slots to retain them.",
+          "classification": "restates-code",
+          "concept": "Schema grammar/field duplication",
+          "disposition": "Removed by this batch; replacement preserves routing and semantic requirements. Parent qualification pending.",
+          "replacement": "with setEquipmentLoadout and its advertised loadout schema; omit slots to retain them.",
+          "owners": [
+            "packages/mcp/src/character-session-operation-tool-input.ts:EquipmentLoadoutPatchSchema and SetEquipmentLoadoutOperationArgsSchema"
+          ]
+        }
+      ],
+      "currentSha256": "2d0cd8e84a0a1973aea4ed149d29fa36059953cb3b795fd43b3568705a0829cc",
+      "currentBytes": 17003
+    },
+    {
+      "path": "packages/mcp/src/chatgpt/character-tool-plans.ts",
+      "resultBytes": 5526,
+      "bytes": 5526,
+      "sha256": "82a82c3e1b5e3000ef6daba8a0de69df155eb0a6c89cda330ed0dd9431178f1f",
+      "claims": [
+        {
+          "sourceLines": [5, 5],
+          "sourceUtf8Span": [123, 222],
+          "sourceSha256": "e7770f9f030776221e62db8a89abd9e0d052dc729f20a218aa05fa2529e4a379",
+          "sourceText": "\"Advance one class level using the admitted level-gain choices for an available Character Session.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/character-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [10, 10],
+          "sourceUtf8Span": [310, 450],
+          "sourceSha256": "435ffa0d193e54774415abdd68ad1b6fec1d0e6c7b2b2fcfe1c1890e89df8ad4",
+          "sourceText": "\"Spend the source character\u2019s admitted healing pool to restore a selected character\u2019s HP and optionally remove Poisoned outside Battle.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/character-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [15, 15],
+          "sourceUtf8Span": [544, 678],
+          "sourceSha256": "3bf3163815fc4e90fbbda4c8a024f01f9c331363041fb28b278890d0c6e55359",
+          "sourceText": "\"Apply an admitted recovery spell\u2019s rest benefit to its eligible recipients, including supplied healing rolls and recovery choices.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/character-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [20, 20],
+          "sourceUtf8Span": [766, 880],
+          "sourceSha256": "a63796f168914a7b780bb99de9dbd5b821e4081d0086999bb79b6d86f51afcbe",
+          "sourceText": "\"Complete a Long Rest with table-supplied timing and the character\u2019s admitted recovery and replacement choices.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/character-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [25, 25],
+          "sourceUtf8Span": [969, 1066],
+          "sourceSha256": "fc65b0caaaa0292a4d6bd17d3309f5b193753ec57af03105a5d4caaacb394ed2",
+          "sourceText": "\"Complete a Short Rest with supplied elapsed time, Hit Die rolls, and admitted recovery choices.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/character-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [30, 30],
+          "sourceUtf8Span": [1186, 1278],
+          "sourceSha256": "a0ce23e9de2020175e4c332f330471b337002601a425f9a88cca0aa68ef150c5",
+          "sourceText": "\"Spend admitted Sorcery Points to create a spell slot of the selected level outside Battle.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/character-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [35, 35],
+          "sourceUtf8Span": [1398, 1505],
+          "sourceSha256": "c9f18c3a753d2e9fec6ae9ba8fa4f94ebdce0b0e59668d3c620933a59803953b",
+          "sourceText": "\"Spend an available spell slot from the selected source to recover admitted Sorcery Points outside Battle.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/character-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [40, 40],
+          "sourceUtf8Span": [1594, 1735],
+          "sourceSha256": "4a464e4c3c81b62f507965141b7bdd4b7b84099c425279c717ba7cbef67fe6e7",
+          "sourceText": "\"Apply the ordered interruption segments and final completion of a Long Rest together, with supplied cumulative timing and recovery choices.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/character-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [45, 45],
+          "sourceUtf8Span": [1825, 1914],
+          "sourceSha256": "477b17dc949981ec8ad21bafa7400d07888974dfcc238894871699c1c94d9ae9",
+          "sourceText": "\"Apply a table-reported interruption to a Short Rest for an available Character Session.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/character-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [50, 50],
+          "sourceUtf8Span": [2002, 2127],
+          "sourceSha256": "dfe03ee73eedd61e71689186b5a77f3bd19ad224f5ac608292a252ee9051e669",
+          "sourceText": "\"Advance table-supplied calendar time and resolve the resulting admitted recovery inputs for an available Character Session.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/character-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [55, 55],
+          "sourceUtf8Span": [2222, 2347],
+          "sourceSha256": "99821ebac8a7b6b9a5eb9396ad9ddd7bd6e64bea22909ace3565863da72d7564",
+          "sourceText": "\"Read the ability used for a selected skill check under the character\u2019s admitted active features; does not roll the check.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/character-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [60, 60],
+          "sourceUtf8Span": [2452, 2574],
+          "sourceSha256": "f28e9940844d75044e4530dc8551ae87d6bcc9339e4e2c5f4fdc794303a2c2f2",
+          "sourceText": "\"Read the character\u2019s applicable proficiency contribution for a skill check and the supplied other-proficiency witness.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/character-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [65, 65],
+          "sourceUtf8Span": [2659, 2763],
+          "sourceSha256": "8dc28c286ba4263901875772a06f0ba4b6ef4ec9067cb51d37b38a6fdc1b0267",
+          "sourceText": "\"Read Armor Class for the selected admitted base and the character\u2019s retained equipment and features.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/character-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [70, 70],
+          "sourceUtf8Span": [2858, 2951],
+          "sourceSha256": "e918c50c7314d13f481a2af4f7348ac9d0f3b467f1e1b192b3bbd100f428345e",
+          "sourceText": "\"Read the ability used to determine the character\u2019s jump distance under admitted features.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/character-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [75, 75],
+          "sourceUtf8Span": [3036, 3102],
+          "sourceSha256": "a938e3d517d80a97da2c0a524b66528a04f899a7c3fa0e09ea1d983aa9935093",
+          "sourceText": "\"Read the character\u2019s retained, admitted Beast-form selections.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/character-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [80, 80],
+          "sourceUtf8Span": [3195, 3273],
+          "sourceSha256": "0d55c865cc0708aade3fb815d3a55eb9a745e4e5261e88e1d1653b8a9ff2f5b2",
+          "sourceText": "\"Read movement-speed grants derived from the character\u2019s admitted features.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/character-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [85, 85],
+          "sourceUtf8Span": [3359, 3466],
+          "sourceSha256": "eb97de05153b6a3eb1ac7609ec24bcc8f2266cf908c9102bca1873b5fbc7d696",
+          "sourceText": "\"Read the character\u2019s admitted spell-access routes and available resources; does not cast or spend them.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/character-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [90, 90],
+          "sourceUtf8Span": [3556, 3670],
+          "sourceSha256": "e0691ced97b63b9d5ffaa40b5dea2a703690cf9d6f7ed4c861ceda6ec972d296",
+          "sourceText": "\"Read admission of the selected spell\u2019s ritual invocation for an available Character Session; does not cast it.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/character-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [95, 95],
+          "sourceUtf8Span": [3767, 3851],
+          "sourceSha256": "83711de6df4a3af58696b136428638c6e7513ad38ce2881b73256503607ae307",
+          "sourceText": "\"Read ritual access for one selected spell in the character\u2019s retained spellbook.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/character-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [100, 100],
+          "sourceUtf8Span": [3950, 4028],
+          "sourceSha256": "528e51661eae08ae813a833de2be4798017360e29e779034bf1b518bb5114381",
+          "sourceText": "\"Read all ritual-access projections for the character\u2019s retained spellbook.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/character-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [105, 105],
+          "sourceUtf8Span": [4127, 4205],
+          "sourceSha256": "e0f54c77d9a7d668ca57cfb621d59ca954b8a1048fdd51bc2279def109091737",
+          "sourceText": "\"Read the retained weapon selections for one admitted weapon-mastery feature.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/character-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [110, 110],
+          "sourceUtf8Span": [4310, 4407],
+          "sourceSha256": "47d9a6e8c3600e6e47df28ea221b0fba3b6a87eefe8c10fb8db4b57c5e018210",
+          "sourceText": "\"Replace one retained known Beast form with an admitted form for an available Character Session.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/character-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [115, 115],
+          "sourceUtf8Span": [4502, 4675],
+          "sourceSha256": "383046749017d69e291d6b4553c9e5f1dcc9f9662ec9c94621e8c0ea6b593773",
+          "sourceText": "\"Start, continue, complete, or interrupt the available Wizard\u2019s spellbook casting of Find Familiar. Copy the generation or progress from the character\u2019s current Ritual.\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Current Ritual identity continuity",
+          "disposition": "OPEN: caller/current-procedure relation may be enforced by the operation owner, but full enforcement has not been qualified in this source-only batch. Retain semantic routing pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/chatgpt/character-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [120, 120],
+          "sourceUtf8Span": [4775, 4912],
+          "sourceSha256": "980b7952bb6537785e7eb0c0f59b5fe94bd209c2de427b48ddd0fc4e6c4f6da0",
+          "sourceText": "\"Retain an admitted companion\u2019s selected form and casting source outside Battle, replacing the source\u2019s previous retained companion.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/character-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [125, 125],
+          "sourceUtf8Span": [5003, 5100],
+          "sourceSha256": "dc23b60085071099fbf12337a6124f4b4b1f30881e476676d89d7dc519193de7",
+          "sourceText": "\"Apply the selected armor, shield, and weapon loadout changes to an available Character Session.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/character-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [130, 130],
+          "sourceUtf8Span": [5198, 5284],
+          "sourceSha256": "a6013d1cd31c6ef591d9f6d565451306369b22d7dd37511334a3e030899f9536",
+          "sourceText": "\"Spend one admitted free-cast use for the selected spell-access route outside Battle.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/character-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [135, 135],
+          "sourceUtf8Span": [5405, 5507],
+          "sourceSha256": "6d9ba792b4bb002eb4d07790bbb27e242d7e44310e3aab3e7dfe70fafe554de8",
+          "sourceText": "\"Apply the admitted recovery feature when Initiative is rolled, using the supplied Martial Arts roll.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/character-tool-plans.ts"]
+        }
+      ],
+      "currentSha256": "82a82c3e1b5e3000ef6daba8a0de69df155eb0a6c89cda330ed0dd9431178f1f",
+      "currentBytes": 5526
+    },
+    {
+      "path": "packages/mcp/src/chatgpt/context-tool-plans.ts",
+      "resultBytes": 1355,
+      "bytes": 3406,
+      "sha256": "c3fef0750e175e39606698516446084b2dd559850921f4a525fbecd64c1e8aba",
+      "claims": [
+        {
+          "sourceLines": [5, 5],
+          "sourceUtf8Span": [115, 392],
+          "sourceSha256": "6a8b772e3ee0e54d4799111d8f574e956aba926f4cdcf71dd44bfc851c1f661b",
+          "sourceText": "\"Cancel a selected, unanswered Battle action before input or checkpoint progress is committed. The Battle checkpoint and turn stay unchanged. On success, call read_battle_state for available actions. If cancellation is unavailable, complete the returned current input request.\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/chatgpt/context-tool-plans.ts"],
+          "currentStatus": "Original expression changed/removed across accumulated work; no claim this batch performed that earlier change."
+        },
+        {
+          "sourceLines": [10, 10],
+          "sourceUtf8Span": [475, 746],
+          "sourceSha256": "d36718119f83f84d7ff26df79a19961d424fb33484316c948a28fdf35af77671",
+          "sourceText": "\"Use when the battle is waiting for a player choice, target fact, or dice result after an action has started. Copy the requested holeId and submit one matching fill. Return the updated battle or its next input request. Choose offered Reactions through their named tools.\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Caller protocol and current runtime capability",
+          "disposition": "OPEN: candidate protocol/API constraint; source inspection does not prove complete enforcement or correct caller behavior. Retain pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/chatgpt/context-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [15, 15],
+          "sourceUtf8Span": [828, 914],
+          "sourceSha256": "684d2e8d594b6486c444f06949651f9470675a581cb0ccfd61497773421da4e8",
+          "sourceText": "\"Retain the existing create_character_draft operation and its current input contract.\"",
+          "classification": "restates-code",
+          "concept": "Existing operation identity/contract",
+          "disposition": "Source inventory only: legacy operation-description duplication; not a new semantic requirement. Prior edits may already remove it. This batch makes no additional source change.",
+          "owners": ["packages/mcp/src/chatgpt/context-tool-plans.ts"],
+          "currentStatus": "Original expression changed/removed across accumulated work; no claim this batch performed that earlier change."
+        },
+        {
+          "sourceLines": [20, 20],
+          "sourceUtf8Span": [993, 1076],
+          "sourceSha256": "b05bfa00fd625191922a174613b452be7eabed899694fcb1a13bc8711d846e62",
+          "sourceText": "\"Retain the existing create_play_session operation and its current input contract.\"",
+          "classification": "restates-code",
+          "concept": "Existing operation identity/contract",
+          "disposition": "Source inventory only: legacy operation-description duplication; not a new semantic requirement. Prior edits may already remove it. This batch makes no additional source change.",
+          "owners": ["packages/mcp/src/chatgpt/context-tool-plans.ts"],
+          "currentStatus": "Original expression changed/removed across accumulated work; no claim this batch performed that earlier change."
+        },
+        {
+          "sourceLines": [25, 25],
+          "sourceUtf8Span": [1161, 1250],
+          "sourceSha256": "eb805f848e53cd10a11917f9423fb8180992acd200bc072521cd693ff2e9381e",
+          "sourceText": "\"Retain the existing delete_saved_play_session operation and its current input contract.\"",
+          "classification": "restates-code",
+          "concept": "Existing operation identity/contract",
+          "disposition": "Source inventory only: legacy operation-description duplication; not a new semantic requirement. Prior edits may already remove it. This batch makes no additional source change.",
+          "owners": ["packages/mcp/src/chatgpt/context-tool-plans.ts"],
+          "currentStatus": "Original expression changed/removed across accumulated work; no claim this batch performed that earlier change."
+        },
+        {
+          "sourceLines": [30, 30],
+          "sourceUtf8Span": [1330, 1415],
+          "sourceSha256": "f6dedbd8e6376db8561116e96bc38ebca529ae9d7ce59ae29673b1015c06bcac",
+          "sourceText": "\"Retain the existing describe_mcp_workflow operation and its current input contract.\"",
+          "classification": "restates-code",
+          "concept": "Existing operation identity/contract",
+          "disposition": "Source inventory only: legacy operation-description duplication; not a new semantic requirement. Prior edits may already remove it. This batch makes no additional source change.",
+          "owners": ["packages/mcp/src/chatgpt/context-tool-plans.ts"],
+          "currentStatus": "Original expression changed/removed across accumulated work; no claim this batch performed that earlier change."
+        },
+        {
+          "sourceLines": [35, 35],
+          "sourceUtf8Span": [1505, 1599],
+          "sourceSha256": "042b43eb2e0bc6e333ae1922b0ce8051ef2180e943e72abd90e3e951a91eb050",
+          "sourceText": "\"Retain the existing get_character_creation_choices operation and its current input contract.\"",
+          "classification": "restates-code",
+          "concept": "Existing operation identity/contract",
+          "disposition": "Source inventory only: legacy operation-description duplication; not a new semantic requirement. Prior edits may already remove it. This batch makes no additional source change.",
+          "owners": ["packages/mcp/src/chatgpt/context-tool-plans.ts"],
+          "currentStatus": "Original expression changed/removed across accumulated work; no claim this batch performed that earlier change."
+        },
+        {
+          "sourceLines": [40, 40],
+          "sourceUtf8Span": [1691, 1787],
+          "sourceSha256": "9221264093dd75f0ff0e6baaf3cab819f386a5830728457d958ea6e021446e95",
+          "sourceText": "\"Retain the existing apply_character_creation_choices operation and its current input contract.\"",
+          "classification": "restates-code",
+          "concept": "Existing operation identity/contract",
+          "disposition": "Source inventory only: legacy operation-description duplication; not a new semantic requirement. Prior edits may already remove it. This batch makes no additional source change.",
+          "owners": ["packages/mcp/src/chatgpt/context-tool-plans.ts"],
+          "currentStatus": "Original expression changed/removed across accumulated work; no claim this batch performed that earlier change."
+        },
+        {
+          "sourceLines": [45, 45],
+          "sourceUtf8Span": [1865, 1947],
+          "sourceSha256": "f01fdf70eb6c5fa986e9b6ee7d6020ef03eceb4ac39967688640f6d30ea89421",
+          "sourceText": "\"Retain the existing finalize_character operation and its current input contract.\"",
+          "classification": "restates-code",
+          "concept": "Existing operation identity/contract",
+          "disposition": "Source inventory only: legacy operation-description duplication; not a new semantic requirement. Prior edits may already remove it. This batch makes no additional source change.",
+          "owners": ["packages/mcp/src/chatgpt/context-tool-plans.ts"],
+          "currentStatus": "Original expression changed/removed across accumulated work; no claim this batch performed that earlier change."
+        },
+        {
+          "sourceLines": [50, 50],
+          "sourceUtf8Span": [2024, 2102],
+          "sourceSha256": "02a7db171ce411f94a3dc893e80f70c5511ab41c6db605190613f92f1e821022",
+          "sourceText": "\"Read the canonical installed SRD Stat Block without changing a Play Session.\"",
+          "classification": "restates-code",
+          "concept": "Existing operation identity/contract",
+          "disposition": "Source inventory only: legacy operation-description duplication; not a new semantic requirement. Prior edits may already remove it. This batch makes no additional source change.",
+          "owners": ["packages/mcp/src/chatgpt/context-tool-plans.ts"],
+          "currentStatus": "Original expression changed/removed across accumulated work; no claim this batch performed that earlier change."
+        },
+        {
+          "sourceLines": [55, 55],
+          "sourceUtf8Span": [2181, 2265],
+          "sourceSha256": "a655ce79ef273e02968deb667239aa83c1b4400d4423abc001681bf28085d1a1",
+          "sourceText": "\"Retain the existing inspect_catalog_unit operation and its current input contract.\"",
+          "classification": "restates-code",
+          "concept": "Existing operation identity/contract",
+          "disposition": "Source inventory only: legacy operation-description duplication; not a new semantic requirement. Prior edits may already remove it. This batch makes no additional source change.",
+          "owners": ["packages/mcp/src/chatgpt/context-tool-plans.ts"],
+          "currentStatus": "Original expression changed/removed across accumulated work; no claim this batch performed that earlier change."
+        },
+        {
+          "sourceLines": [60, 60],
+          "sourceUtf8Span": [2356, 2445],
+          "sourceSha256": "2a8c194a558a047ebddb840eedbee33f8bee8b07320437ef24106f07c9672df4",
+          "sourceText": "\"Retain the existing inspect_character_session operation and its current input contract.\"",
+          "classification": "restates-code",
+          "concept": "Existing operation identity/contract",
+          "disposition": "Source inventory only: legacy operation-description duplication; not a new semantic requirement. Prior edits may already remove it. This batch makes no additional source change.",
+          "owners": ["packages/mcp/src/chatgpt/context-tool-plans.ts"],
+          "currentStatus": "Original expression changed/removed across accumulated work; no claim this batch performed that earlier change."
+        },
+        {
+          "sourceLines": [65, 65],
+          "sourceUtf8Span": [2522, 2604],
+          "sourceSha256": "ff198c2a6e3f7a37c83f0e644f01494113524aa7691b44569d265681c63a69e9",
+          "sourceText": "\"Retain the existing list_catalog_units operation and its current input contract.\"",
+          "classification": "restates-code",
+          "concept": "Existing operation identity/contract",
+          "disposition": "Source inventory only: legacy operation-description duplication; not a new semantic requirement. Prior edits may already remove it. This batch makes no additional source change.",
+          "owners": ["packages/mcp/src/chatgpt/context-tool-plans.ts"],
+          "currentStatus": "Original expression changed/removed across accumulated work; no claim this batch performed that earlier change."
+        },
+        {
+          "sourceLines": [70, 70],
+          "sourceUtf8Span": [2685, 2764],
+          "sourceSha256": "9769b36a94d93d21ec91dc5bba3afa43559b6695f1319777533ac408834f6a9c",
+          "sourceText": "\"Retain the existing list_characters operation and its current input contract.\"",
+          "classification": "restates-code",
+          "concept": "Existing operation identity/contract",
+          "disposition": "Source inventory only: legacy operation-description duplication; not a new semantic requirement. Prior edits may already remove it. This batch makes no additional source change.",
+          "owners": ["packages/mcp/src/chatgpt/context-tool-plans.ts"],
+          "currentStatus": "Original expression changed/removed across accumulated work; no claim this batch performed that earlier change."
+        },
+        {
+          "sourceLines": [75, 75],
+          "sourceUtf8Span": [2848, 2936],
+          "sourceSha256": "9f59548d109e6877f2daa383fd6e5b40f50aad7984ab5cdbb5ec493a89903a70",
+          "sourceText": "\"Retain the existing list_saved_play_sessions operation and its current input contract.\"",
+          "classification": "restates-code",
+          "concept": "Existing operation identity/contract",
+          "disposition": "Source inventory only: legacy operation-description duplication; not a new semantic requirement. Prior edits may already remove it. This batch makes no additional source change.",
+          "owners": ["packages/mcp/src/chatgpt/context-tool-plans.ts"],
+          "currentStatus": "Original expression changed/removed across accumulated work; no claim this batch performed that earlier change."
+        },
+        {
+          "sourceLines": [80, 80],
+          "sourceUtf8Span": [3011, 3091],
+          "sourceSha256": "9145f3970780e63a94171ff91204585a34cba611ff1aca6ad3313e28bf6359a4",
+          "sourceText": "\"Retain the existing list_stat_blocks operation and its current input contract.\"",
+          "classification": "restates-code",
+          "concept": "Existing operation identity/contract",
+          "disposition": "Source inventory only: legacy operation-description duplication; not a new semantic requirement. Prior edits may already remove it. This batch makes no additional source change.",
+          "owners": ["packages/mcp/src/chatgpt/context-tool-plans.ts"],
+          "currentStatus": "Original expression changed/removed across accumulated work; no claim this batch performed that earlier change."
+        },
+        {
+          "sourceLines": [85, 85],
+          "sourceUtf8Span": [3168, 3249],
+          "sourceSha256": "8335a5dff293d05d4a07f996ffdbf5f931fd80974e4953eec9e1c834b6dacb98",
+          "sourceText": "\"Retain the existing read_play_session operation and its current input contract.\"",
+          "classification": "restates-code",
+          "concept": "Existing operation identity/contract",
+          "disposition": "Source inventory only: legacy operation-description duplication; not a new semantic requirement. Prior edits may already remove it. This batch makes no additional source change.",
+          "owners": ["packages/mcp/src/chatgpt/context-tool-plans.ts"],
+          "currentStatus": "Original expression changed/removed across accumulated work; no claim this batch performed that earlier change."
+        },
+        {
+          "sourceLines": [90, 90],
+          "sourceUtf8Span": [3314, 3387],
+          "sourceSha256": "84a829d434c3467a33e4ed3085b6c70fbfa16d28f826ef59c77e65a22145413d",
+          "sourceText": "\"Retain the existing roll_dice operation and its current input contract.\"",
+          "classification": "restates-code",
+          "concept": "Existing operation identity/contract",
+          "disposition": "Source inventory only: legacy operation-description duplication; not a new semantic requirement. Prior edits may already remove it. This batch makes no additional source change.",
+          "owners": ["packages/mcp/src/chatgpt/context-tool-plans.ts"],
+          "currentStatus": "Original expression changed/removed across accumulated work; no claim this batch performed that earlier change."
+        }
+      ],
+      "currentSha256": "16879acdd4008a00cd11ac8fe65e0d409eeec27611138d841691907122898f84",
+      "currentBytes": 1355
+    },
+    {
+      "path": "packages/mcp/src/chatgpt/magic-tool-plans.ts",
+      "resultBytes": 9335,
+      "bytes": 9335,
+      "sha256": "d859061bc6b7c75c1985127a6aaf58d53b7c82c9440640fef968f1bc0e75bdfc",
+      "claims": [
+        {
+          "sourceLines": [5, 5],
+          "sourceUtf8Span": [109, 269],
+          "sourceSha256": "da3ad00a8b2660aa93dc3fe576a4322b7da349f9f398a0d8ee6b7b741d5fcc6c",
+          "sourceText": "\"Use when a creature changes height through an existing spell effect that permits vertical movement. Start the altitude change currently offered by the battle.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/magic-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [10, 10],
+          "sourceUtf8Span": [356, 521],
+          "sourceSha256": "face5bb9ff0251084c638053528490c4278e59752effbb19b1c4597bfa50a1da",
+          "sourceText": "\"Use when an existing spell effect offers another application of damage. Start that application and request its allocation, target facts, or dice results as needed.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/magic-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [15, 15],
+          "sourceUtf8Span": [610, 778],
+          "sourceSha256": "e5633b41f939abc0c608c49a2afd4587a393e0333cccb6850bc9303df1126c98",
+          "sourceText": "\"Use when a combatant activates its available feature that damages or heals creatures in an area. Start that feature and request the affected targets and roll results.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/magic-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [20, 20],
+          "sourceUtf8Span": [861, 1022],
+          "sourceSha256": "1cc50271c8682c45ca9158dad6b191964ef8ab468d394fb3f96e9206dc56d4ae",
+          "sourceText": "\"Use when a combatant activates an available feature that can impose a condition after a Saving Throw. Start the feature and request the target and save result.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/magic-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [25, 25],
+          "sourceUtf8Span": [1101, 1247],
+          "sourceSha256": "59e63ceb9d3517f0033027035f4e6d00bcf5bed8555210c1024ca1d998970500",
+          "sourceText": "\"Use when a combatant transforms into an available known Beast form. Start the offered transformation and request its form and equipment choices.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/magic-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [30, 30],
+          "sourceUtf8Span": [1315, 1475],
+          "sourceSha256": "448f240d0e47aee453c5c3c22a33dcb627ee4162e1f9df6c951d36fef0e2bddd",
+          "sourceText": "\"Cast a supported spell with the admitted action, Bonus Action, or Reaction timing; the bound procedure must be a fresh cast, not an existing-effect follow-up.\"",
+          "classification": "mechanically-enforceable",
+          "concept": "Fresh cast versus existing-effect follow-up admission",
+          "disposition": "OPEN: caller/current-procedure relation may be enforced by the operation owner, but full enforcement has not been qualified in this source-only batch. Retain semantic routing pending targeted qualification and ablation.",
+          "owners": ["packages/mcp/src/chatgpt/magic-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [35, 35],
+          "sourceUtf8Span": [1565, 1737],
+          "sourceSha256": "d7a0d093fd6b6f71771c1b8d8aa5fab3099a4f808e482c3b72d5760b4a519714",
+          "sourceText": "\"Use when a combatant casts an available touch spell through its existing companion. Start that companion-delivered casting and request the required target and roll facts.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/magic-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [40, 40],
+          "sourceUtf8Span": [1816, 1972],
+          "sourceSha256": "ed80a0e101fcc73190ee5d1753deae5ed897cdc14f420c9bd116a6b264ae2608",
+          "sourceText": "\"Use when a combatant changes an option of its already active transformation spell. Select one of the transformation modes currently offered by the battle.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/magic-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [45, 45],
+          "sourceUtf8Span": [2051, 2186],
+          "sourceSha256": "b12e07f5adf8e2fef8e194392f47ed48199b4201b6e523247aebf626f1cbfc8d",
+          "sourceText": "\"Use when a combatant permanently dismisses its existing summoned companion. Start the offered dismissal and update the battle roster.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/magic-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [50, 50],
+          "sourceUtf8Span": [2270, 2408],
+          "sourceSha256": "1c49b4e8e28630a9e2557c89aa753115652b6c9f51921ee1b612f9396d128847",
+          "sourceText": "\"Use when a combatant ends the magical enhancement currently applied to its held weapon. Start the offered dismissal of that enhancement.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/magic-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [55, 55],
+          "sourceUtf8Span": [2483, 2603],
+          "sourceSha256": "cc85188b2ab12d5aed3b6e72fec96bb25161a6ae2c9629ab0cf97447a5dd81a6",
+          "sourceText": "\"Use when a combatant voluntarily stops concentrating. End its Concentration and update game effects that depend on it.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/magic-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [60, 60],
+          "sourceUtf8Span": [2682, 2830],
+          "sourceSha256": "9e06f981a0b0961afbed8d948883368385b9cd8382a0297de1c2cbd8227416ab",
+          "sourceText": "\"Use when a combatant voluntarily ends one of its own active features that it may end at any time. End that feature and resolve any fall it causes.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/magic-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [65, 65],
+          "sourceUtf8Span": [2905, 3038],
+          "sourceSha256": "e2f0fde233ba8556e06df85f59973ff937eb172d574bfd27b1f952b3bf87a85c",
+          "sourceText": "\"Use when a combatant voluntarily ends an existing spell effect that permits dismissal. Start the dismissal offered for that effect.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/magic-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [70, 70],
+          "sourceUtf8Span": [3115, 3272],
+          "sourceSha256": "cb50a48b5eff926f6c900de935578f287abf1f619f5107576f57074732568910",
+          "sourceText": "\"Use when a combatant activates an available feature that grants an extra action. Start that activation and apply its resource cost and action restrictions.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/magic-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [75, 75],
+          "sourceUtf8Span": [3353, 3511],
+          "sourceSha256": "02b50326faf017b6142b4f1422b92529f235123164d71f72b2844263f01d5ed1",
+          "sourceText": "\"Use when a combatant grants an inspiration die through an available feature. Start the feature and request the eligible ally and any other required choices.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/magic-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [80, 80],
+          "sourceUtf8Span": [3594, 3752],
+          "sourceSha256": "73504ce98354293eaa187090b899ba504ea16e418b3b5697ac07e1880e9d39a5",
+          "sourceText": "\"Use when a combatant heals a creature using its available healing pool. Start that healing feature and request the target and amount required by the battle.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/magic-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [85, 85],
+          "sourceUtf8Span": [3821, 3978],
+          "sourceSha256": "8107907273a1013eada39a54e156a574365affdcff80dd95f2c8075e4c138eff",
+          "sourceText": "\"Use when a combatant chooses its available self-healing Bonus Action. Start that action and request any healing dice results or follow-up movement choices.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/magic-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [90, 90],
+          "sourceUtf8Span": [4052, 4190],
+          "sourceSha256": "638945a0455fc56535462853a8c23ac5c8d0860c59f4105f1c051f5cace40eef",
+          "sourceText": "\"Use when a combatant throws a light created by an already active spell. Start the offered throw and request its target and roll results.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/magic-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [95, 95],
+          "sourceUtf8Span": [4267, 4425],
+          "sourceSha256": "4b2e60132ff27a951d7860920a223f9977d3190f9480916c44cf1613c2f185b6",
+          "sourceText": "\"Use when a combatant activates an available feature that magically enhances its held weapon. Start that weapon enhancement and request any required choices.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/magic-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [100, 100],
+          "sourceUtf8Span": [4515, 4683],
+          "sourceSha256": "be1420c5cc5f8a5940232b200befa4e6cfdd39840d34eca7404aab3dd683a123",
+          "sourceText": "\"Use when an existing spell manifestation can move and make a melee spell attack. Start its offered movement-and-attack action and request the target and roll results.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/magic-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [105, 105],
+          "sourceUtf8Span": [4758, 4894],
+          "sourceSha256": "3a2ede3f7390224d955bcdd6d74c37360e1fe72d7dd42bf1aa3c8580f0d9a6a9",
+          "sourceText": "\"Use when a combatant repositions lights created by an existing spell. Start the light-movement option currently offered by the battle.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/magic-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [110, 110],
+          "sourceUtf8Span": [4967, 5106],
+          "sourceSha256": "d2c27f58e69cd635d945dce4c371a9fbfbf2ee243bb2c108276efe2d59d5f395",
+          "sourceText": "\"Use when a combatant repositions an existing movable spell area. Start its offered movement without choosing the separate ramming action.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/magic-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [115, 115],
+          "sourceUtf8Span": [5183, 5339],
+          "sourceSha256": "ee4a3e5ae03f37e340a09753d758fe57d00497a8b52a10b42d0758d802d34d8c",
+          "sourceText": "\"Use when a combatant drives an existing movable spell area into a target. Start its offered ramming action and request the required target and save facts.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/magic-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [120, 120],
+          "sourceUtf8Span": [5418, 5565],
+          "sourceSha256": "f8a3e9164a2a7bfc0dfc1ef1d49f31fe2c03f60854cbb9546c0a85c9d3523f6c",
+          "sourceText": "\"Use when a combatant brings back a spell weapon created by an effect that is still active. Start the reappearance option offered for that weapon.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/magic-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [125, 125],
+          "sourceUtf8Span": [5634, 5794],
+          "sourceSha256": "52145660a61bd67890d80b5c065793cee4f30d26dbcd73018fedbf36db7fcd27",
+          "sourceText": "\"Use when a combatant casts and holds an available Action spell for a future trigger. Start the Ready spell option and request the trigger and casting choices.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/magic-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [130, 130],
+          "sourceUtf8Span": [5871, 6009],
+          "sourceSha256": "619e8d5e8f3c167d32c7402c2154f8e1c5ed2c1379d243f7972af6245d46a0a1",
+          "sourceText": "\"Use when a combatant changes the direction of an existing spell area. Start the direction-change option currently offered for that area.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/magic-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [135, 135],
+          "sourceUtf8Span": [6088, 6246],
+          "sourceSha256": "b5fd8b70124932f765637e67ecff71f9dabcef6dcfb2c2442ad1da4003d3307e",
+          "sourceText": "\"Use when a combatant releases a spell it already cast and held for a trigger. Select the offered Reaction and request any remaining targeting or roll facts.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/magic-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [140, 140],
+          "sourceUtf8Span": [6324, 6466],
+          "sourceSha256": "6496b8d2cd09de118a3c10a1d0608d4516c47c390251d264e984524d33c6b91b",
+          "sourceText": "\"Use when a combatant lets go of an object held through an existing spell effect. Start the release option currently offered for that object.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/magic-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [145, 145],
+          "sourceUtf8Span": [6549, 6676],
+          "sourceSha256": "164320df759e55d0117d2b36e1edea25a443cfa1ffdda9b995091512f29a0a8d",
+          "sourceText": "\"Use when an active spell offers another melee spell attack. Start the offered attack and request its target and roll results.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/magic-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [150, 150],
+          "sourceUtf8Span": [6761, 6928],
+          "sourceSha256": "df2109d07f8331077453e41e17b337af5c2f96a04e81511312f4ec8784b54efe",
+          "sourceText": "\"Use when an existing spell on an object offers another application of contact damage. Start that repeat-damage option and request any required target and dice facts.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/magic-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [155, 155],
+          "sourceUtf8Span": [7019, 7181],
+          "sourceSha256": "b2bf825118ebc2dec672877be920ca6edc885a418fba5a4f88ec0a67816283bc",
+          "sourceText": "\"Use when a combatant replaces an attack with an available area-damage feature. Start the replacement and request its targets, Saving Throws, and damage results.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/magic-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [160, 160],
+          "sourceUtf8Span": [7257, 7447],
+          "sourceSha256": "a228535db4301d82a1e631c1bfdb8e9469e354fd37854c8b6dd9cea9c2731d37",
+          "sourceText": "\"Use when an existing spell effect requires a Saving Throw, including a save to escape its condition. Start the save currently offered for the affected creature and request the dice result.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/magic-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [165, 165],
+          "sourceUtf8Span": [7525, 7671],
+          "sourceSha256": "b9aabd96d29737cc04ae619936b1d0b749047466168dcf40778bedfaf02739cd",
+          "sourceText": "\"Use when a combatant brings back its temporarily dismissed companion. Start the offered return and request its placement and Initiative details.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/magic-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [170, 170],
+          "sourceUtf8Span": [7750, 7891],
+          "sourceSha256": "c43124a54fe3ad9ee8ebb208aba3f0668ab0ade0892421d54d370106b82baaed",
+          "sourceText": "\"Use when a combatant voluntarily ends its active Beast transformation. Start the return to its underlying form and update the saved battle.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/magic-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [175, 175],
+          "sourceUtf8Span": [7975, 8132],
+          "sourceSha256": "2ff2aad58254456a2f83a5c59ab0c22bf07d6d8d0ee969ac83d8655bf52e11c8",
+          "sourceText": "\"Use when a combatant perceives through the senses of its existing summoned companion. Start the senses-sharing option currently offered for that companion.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/magic-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [180, 180],
+          "sourceUtf8Span": [8202, 8342],
+          "sourceSha256": "4cb44073df20c84da0ebb38e413448ffe8c77d2ce2450a0f3c0e4764278080c7",
+          "sourceText": "\"Use when a combatant chooses its available Steady Aim Bonus Action. Apply its aiming benefit and movement restriction in the saved battle.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/magic-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [185, 185],
+          "sourceUtf8Span": [8425, 8595],
+          "sourceSha256": "e126f465b98739354727e383f34c134229a8b652d59d263b8d6956f1e9fb6274",
+          "sourceText": "\"Use when a combatant activates or extends an available ongoing feature. Start the offered activation or extension and apply its resource and Concentration requirements.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/magic-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [190, 190],
+          "sourceUtf8Span": [8686, 8840],
+          "sourceSha256": "e8a5931bf019df6f27378dda881ad17a6187fc1f2aec1b3c8a9b91cb074b7b16",
+          "sourceText": "\"Use when a combatant sends its existing summoned companion away temporarily. Start that dismissal while keeping the companion available to return later.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/magic-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [195, 195],
+          "sourceUtf8Span": [8917, 9067],
+          "sourceSha256": "1c30b7c21e56d077cdf7da3dbf9d52694f7675f9a886350b9d6fa34df0f9dc7b",
+          "sourceText": "\"Use when a combatant moves an existing spell mark to another eligible creature. Start the transfer offered by the battle and request the new target.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/magic-tool-plans.ts"]
+        },
+        {
+          "sourceLines": [200, 200],
+          "sourceUtf8Span": [9155, 9316],
+          "sourceSha256": "376859871593a1fd65ebefb7996b06c283f5bbbd505acd10fcbca521974f1790",
+          "sourceText": "\"Use when an already active spell grants a repeatable area-damage action. Start that offered action and request the affected targets, saves, and damage results.\"",
+          "classification": "irreducible-judgment",
+          "concept": "Natural-language task routing to admitted operation",
+          "disposition": "Retain candidate task meaning for ablation; typed admission does not establish correct interpretation of user intent. Runtime-effect sentences describe the operation, not proof of caller compliance.",
+          "owners": ["packages/mcp/src/chatgpt/magic-tool-plans.ts"]
+        }
+      ],
+      "currentSha256": "d859061bc6b7c75c1985127a6aaf58d53b7c82c9440640fef968f1bc0e75bdfc",
+      "currentBytes": 9335
+    }
+  ],
+  "remaining": "Retain Surface catalog presence versus workflow admission, Unit/Stat Block separation, runtime checkpoint versus narration, table-fact provenance, ordered dice/new-draw/reroll policy, current request identity, and task routing. No semantic recognition or enforcement claim follows from these descriptions.",
+  "thisBatchRemovedBytes": 477,
+  "measurement": "resultBytes compares current checkout to original base and includes prior batches; thisBatchRemovedBytes measures only these five literal substitutions.",
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "parentQualification": "Formatting and bounded source review only. Current combined runtime control was cancelled143 for resource coordination; no new tests, model evaluation or distribution qualification claimed. Existing mandatory CI remains required."
+}

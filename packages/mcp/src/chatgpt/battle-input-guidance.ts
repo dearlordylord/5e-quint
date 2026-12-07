@@ -353,7 +353,7 @@ export function battleInputGuidance(hole: BattleHole) {
         $defs: definitions,
       }),
       instructions: [
-        "Submit one complete fill matching fillSchema to provide_battle_input. Preserve its kind and holeId. Supply only fields admitted by this request; do not copy optional facts from another action.",
+        "Submit one complete fill matching fillSchema to provide_battle_input. Supply only fields admitted by this request; do not copy optional facts from another action.",
         ...contextualInputInstructions(hole, {
           distanceFirst,
           requestedRelationship,

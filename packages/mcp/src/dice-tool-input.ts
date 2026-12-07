@@ -29,8 +29,7 @@ export const DiceRollGroupSchema = Schema.Struct({
   dieSize: DieSizeSchema,
 }).pipe(
   Schema.annotate({
-    description:
-      "One structured dice group. Groups are rolled in the order supplied.",
+    description: "Groups are rolled in the order supplied.",
   }),
 );
 
