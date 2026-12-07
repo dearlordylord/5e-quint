@@ -188,6 +188,10 @@ describe("public plugin publication package", () => {
     const manifest = JSON.parse(
       await readFile(join(output, ".codex-plugin/plugin.json"), "utf8"),
     );
+    const packagedReadme = await readFile(join(output, "README.md"), "utf8");
+    expect(packagedReadme).toContain(`# ${manifest.interface.displayName}`);
+    expect(packagedReadme).toContain(manifest.description);
+    expect(packagedReadme).toContain(manifest.interface.websiteURL);
     expect(manifest.author.name).toBe("Verified Publisher");
     expect(manifest.mcpServers).toBeUndefined();
     expect(manifest.apps).toBeUndefined();
@@ -220,6 +224,7 @@ describe("public plugin publication package", () => {
     expect(submission.listing.supportURL).toBe(
       "https://oracle.publisher.dev/support",
     );
+    expect(packagedReadme).toContain(submission.listing.supportURL);
     expect(submission.mcp.serverURL).toBe("https://oracle.publisher.dev/mcp");
     expect(submission.mcp.oauthScopes).toBe("openid email play-sessions");
     expect(submission.mcp.contentSecurityPolicy).toEqual({

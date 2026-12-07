@@ -135,7 +135,8 @@
     "Stable SDK/MCP package changes passed distribution qualification. Plugin source/publication README work remains open; no hosted-account or installed ChatGPT claims qualified.",
     "Publication runbook partial pruning removes duplicate schemas and historical timings only. Remaining claims remain open; no source-pass count increment.",
     "Launcher self-review caught a shared-profile source hazard: run and doctor now override MCP command with the current checkout rather than reusing the init checkout. Fake-client foreground command is executed to verify the linked-worktree source path.",
-    "SDK and MCP npm README source passes are now complete in their separate receipts. Three plugin/publication README source passes remain open. Current source count158/240."
+    "SDK and MCP npm README source passes are now complete in their separate receipts. Three plugin/publication README source passes remain open. Current source count158/240.",
+    "Packaged plugin README source pass now complete in plugin-package-readme-reconciliation.json. Two developer/publication runbooks remain pending. Current source count159/240."
   ],
   "checks": [
     {
@@ -209,6 +210,7 @@
   },
   "completedSourceReceipts": [
     "sdk-package-readme-reconciliation.json",
-    "mcp-package-readme-reconciliation.json"
+    "mcp-package-readme-reconciliation.json",
+    "plugin-package-readme-reconciliation.json"
   ]
 }

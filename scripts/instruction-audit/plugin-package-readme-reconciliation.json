@@ -1,0 +1,83 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "path": "plugins/dnd-srd-oracle/publication/PACKAGE-README.md",
+  "bytes": 687,
+  "sha256": "fc72ba9317508500e8395889b43f5532637355c17ab9ee93a07c67642acfedc4",
+  "status": "source-pass-complete; consumer package metadata generated and implementation prose removed",
+  "claims": [
+    {
+      "sourceLines": [1, 1],
+      "sourceUtf8Span": [0, 18],
+      "sourceSha256": "7c619b3ca282534146df59833fe70f8441885cad88ae4e9e5869375d8625dfba",
+      "classification": "restates-code",
+      "concept": "Plugin display name",
+      "disposition": "Generate title from decoded manifest.interface.displayName."
+    },
+    {
+      "sourceLines": [3, 6],
+      "sourceUtf8Span": [19, 280],
+      "sourceSha256": "feec8fc7e4a923575baadd075b8addc94fc5e272a95a6ea80d1b9d3f56b6bbd5",
+      "classification": "restates-code",
+      "concept": "Catalog/creation/battle purpose and anonymous-versus-OAuth saved-session description",
+      "disposition": "Generate public description from manifest; remove duplicated hosted capability/auth/persistence summary. Protocol definitions and public HTTP/session boundaries own local implementation. Existing verified-bearer boundary test asserts saved tenure; no live account proof."
+    },
+    {
+      "sourceLines": [8, 10],
+      "sourceUtf8Span": [281, 444],
+      "sourceSha256": "a7d909b60dc688fca88da858c64486c2a17c5acca8476ce2641e54626aa22efe",
+      "classification": "irreducible-judgment",
+      "concept": "Client-managed authorization and avoiding conversation secrets",
+      "disposition": "Keep concise end-user sign-in/credential-handling advice. This is packaged consumer interaction copy, not a restored root instruction or agent skill. No measured individual-document efficacy claim."
+    },
+    {
+      "sourceLines": [12, 13],
+      "sourceUtf8Span": [445, 600],
+      "sourceSha256": "b41b091c329b225ffdb20f543f7d57e33ce202351e39d13927a338f2d2654d9e",
+      "classification": "restates-code",
+      "concept": "Skill package contents and publisher HTTPS MCP endpoint",
+      "disposition": "Remove implementation cache; builder copies actual skills and derives verified endpoint/manifest from decoded deployment facts. Generate website/support links from that same endpoint owner."
+    },
+    {
+      "sourceLines": [13, 15],
+      "sourceUtf8Span": [522, 687],
+      "sourceSha256": "1b73ef0483706979a1397bd1ce4eb3d7fdc83673fafc00343e75cfe42dec03b1",
+      "classification": "restates-code",
+      "concept": "Redistributable/synthetic corpus and exclusion of closed-license content",
+      "disposition": "Delete broad capability/licensing paraphrase. Keep canonical content admission/authoring owners and acceptance gates unchanged. This source disposition does not newly establish entire-corpus provenance, licensing or execution support."
+    }
+  ],
+  "owners": [
+    "plugins/dnd-srd-oracle/.codex-plugin/plugin.json",
+    "plugins/dnd-srd-oracle/publication/prepare-package.mjs",
+    "packages/mcp/src/public-http-boundary.test.ts#publishes OAuth metadata and creates saved sessions for a verified bearer",
+    "packages/mcp/src/protocol-server.ts",
+    "docs/mushroom-playbook/AUTHORING.md"
+  ],
+  "checks": [
+    {
+      "command": "pnpm --filter @dnd/mcp exec vitest run src/plugin-publication-package.test.ts -t 'prepares a production-connected package' --pool=threads --maxWorkers=1",
+      "exitCode": 1,
+      "result": "Expected red: old copied README does not follow manifest description; test stops at first failed assertion.",
+      "logSha256": "6b431f84b77c8ad49a8d5a47dfa0b94ab6eedb16bcd93385743c455167ae2836"
+    },
+    {
+      "command": "pnpm --filter @dnd/mcp exec vitest run src/plugin-publication-package.test.ts --pool=threads --maxWorkers=1",
+      "exitCode": 0,
+      "tests": 8,
+      "durationMilliseconds": 660,
+      "logSha256": "827fc8844fb5551b2eac996e72b016e7cc3eeabc03f55357fe341e57d9e47842",
+      "scope": "Actual package builder with isolated synthetic release/attestation inputs, generated README/manifest/listing equality, package digest and existing negative cases."
+    },
+    {
+      "command": "pnpm exec eslint plugins/dnd-srd-oracle/publication/prepare-package.mjs packages/mcp/src/plugin-publication-package.test.ts",
+      "exitCode": 0
+    }
+  ],
+  "cost": "Four equality assertions in an existing package-preparation test; no new stage, network call or dependency. Single observed full-file run660ms is not a paired performance comparison.",
+  "limits": [
+    "No live publisher identity, domain, OAuth, saved-account persistence, portal upload or installed ChatGPT activation was observed.",
+    "Synthetic package test rejects placeholder origin; that is not independent proof that real external attestations are true.",
+    "Content/provenance and whole-game acceptance remain scoped to their existing owners; no broad compliance guarantee.",
+    "Frozen ABC task inputs and cohorts unchanged."
+  ]
+}
