@@ -514,6 +514,7 @@ function renderLevelOneSevenMiningAudit(report) {
 }
 
 module.exports = {
+  spellNameFromPressureRow,
   buildMiningAuditForFrontier,
   miningAuditFrontiersWithBands,
   renderLevelOneSevenMiningAudit,

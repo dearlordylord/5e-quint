@@ -12,6 +12,11 @@ const {
 } = require("./unit-profile-coverage-config.cjs");
 const { stable } = require("./unit-profile-coverage-report.cjs");
 
+const { parseMarkdownSpells } = require("./srd521-spell-markdown-audit.cjs");
+const {
+  spellNameFromPressureRow,
+} = require("./level1-7-mining-audit-report.cjs");
+
 const root = process.env.SDK_RAW_INTEGRATION_ROOT ?? process.cwd();
 const write = process.argv.includes("--write");
 
@@ -5541,6 +5546,9 @@ function buildScenarioGroups(rows) {
         rawSources: uniqueSorted(
           groupRows.flatMap((row) => [
             sourceRef(row.source),
+            ...(row.spellDescriptionSource === undefined
+              ? []
+              : [sourceRef(row.spellDescriptionSource)]),
             ...(row.existingSdkScenario?.rawSources ?? []),
           ]),
         ),
@@ -5551,6 +5559,9 @@ function buildScenarioGroups(rows) {
           concept: row.concept,
           candidateUnitId: row.candidateUnitId,
           source: row.source,
+          ...(row.spellDescriptionSource === undefined
+            ? {}
+            : { spellDescriptionSource: row.spellDescriptionSource }),
           sdkInventoryDisposition: row.sdkInventoryDisposition,
           proposedOwnerBoundary: row.proposedOwnerBoundary,
           ownerBoundaryStatus: row.ownerBoundaryStatus,
@@ -5849,7 +5860,7 @@ function sdkInventoryDisposition(row, proposedOwnerBoundary) {
   return "inventory-review-needed";
 }
 
-function projectMiningRow(row, ownerEvidence) {
+function projectMiningRow(row, ownerEvidence, spellDescriptions) {
   const seedScenario = seededSdkScenarioByRowId.get(row.rowId);
   const ownerBoundary = normalizeOwnerBoundaryResult(
     ownerBoundaryForMiningRow(row, ownerEvidence),
@@ -5872,6 +5883,14 @@ function projectMiningRow(row, ownerEvidence) {
     concept: row.concept,
     candidateUnitId: row.candidateUnitId,
     source: row.source,
+    ...(row.rowKind === "spell-unit-pressure"
+      ? {
+          spellDescriptionSource: spellDescriptionSource(
+            row,
+            spellDescriptions,
+          ),
+        }
+      : {}),
     supportSnapshot: row.supportSnapshot,
     finalDisposition: row.supportSnapshot.finalDisposition,
     proposedOwnerBoundary,
@@ -5893,7 +5912,22 @@ function projectMiningRow(row, ownerEvidence) {
   };
 }
 
+function spellDescriptionSource(row, descriptions) {
+  const name = spellNameFromPressureRow(row);
+  const matches = descriptions.filter((spell) => spell.name === name);
+  if (matches.length !== 1) {
+    throw new Error(
+      `${row.rowId}: expected one SRD spell heading for ${name}; found ${matches.length}`,
+    );
+  }
+  const spell = matches[0];
+  return { path: spell.file, lineStart: spell.line, lineEnd: spell.line };
+}
+
 function buildInventory() {
+  const spellDescriptions = parseMarkdownSpells(
+    path.join(root, ".references/srd-5.2.1/spells.md"),
+  );
   const levelReports = levelReportInputs.map(levelReportSummary);
   const miningAudit = readJson(paths.miningAudit);
   const ownerEvidence = {
@@ -5914,7 +5948,7 @@ function buildInventory() {
   );
   const miningRows = miningAudit.rows
     .filter((row) => levelOneFiveBands.has(row.levelBand))
-    .map((row) => projectMiningRow(row, ownerEvidence))
+    .map((row) => projectMiningRow(row, ownerEvidence, spellDescriptions))
     .sort((left, right) => left.rowId.localeCompare(right.rowId));
   assertLocalRawSources(miningRows);
   assertSeedScenarios(seedScenarioSources, miningRows);
@@ -6236,7 +6270,11 @@ async function checkOrWriteGeneratedArtifacts() {
   if (reportIssues.length > 0) throw new Error(reportIssues.join("\n"));
 }
 
-checkOrWriteGeneratedArtifacts().catch((error) => {
-  console.error(error);
-  process.exitCode = 1;
-});
+if (require.main === module) {
+  checkOrWriteGeneratedArtifacts().catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  });
+}
+
+module.exports = { spellDescriptionSource };

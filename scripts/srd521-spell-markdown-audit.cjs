@@ -207,8 +207,8 @@ function extraCandidateWords(reference, candidate) {
     .slice(0, 24);
 }
 
-function parseMarkdownSpells() {
-  const files = [markdownPath];
+function parseMarkdownSpells(sourcePath = markdownPath) {
+  const files = [sourcePath];
   const spells = [];
 
   for (const sourcePath of files) {
@@ -630,4 +630,4 @@ if (require.main === module) {
   );
 }
 
-module.exports = { buildAudit, renderMarkdownReport };
+module.exports = { buildAudit, parseMarkdownSpells, renderMarkdownReport };
