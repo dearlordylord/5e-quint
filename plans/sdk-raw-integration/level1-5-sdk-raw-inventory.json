@@ -1057,9 +1057,21 @@
       "finalDisposition": "non-runtime",
       "levelBand": "level-5",
       "ownerBoundaryEvidence": {
-        "audit": "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+        "className": "Barbarian",
         "closureKind": "sdk-scope-table-only-closure",
-        "reason": "The level-5 class table row is a table summary. The progression delta audit maps Proficiency Bonus, Spell Access, Spell Slot, Pact Slot, Weapon Mastery, and feature-resource deltas to existing generic owners, while feature grants and spell pressure remain separate source rows.",
+        "obligationIds": [
+          "CHARACTER.BATTLE.HANDOFF.IDENTITY_CONFLICTS",
+          "CHARACTER.BATTLE.HANDOFF.INIT_PROJECTION",
+          "CHARACTER.BATTLE.HANDOFF.SETTLEMENT",
+          "CREATION.CLASS_FEATURE_RESOURCE.PROJECTION",
+          "CREATION.WEAPON_MASTERY.CHOICE_FINALIZATION",
+          "CREATION.WEAPON_MASTERY.CLASS_LEVEL_ADVANCEMENT",
+          "SHEET.ABILITY_CHECK.PROFICIENCY_BONUS",
+          "SHEET.FEATURE_RESOURCES.TRANSITIONS",
+          "SHEET.WEAPON_MASTERY.CLASS_LEVEL_RESELECTION",
+          "SHEET.WEAPON_MASTERY.RESELECTION"
+        ],
+        "rawSources": [".references/srd-5.2.1/classes.md:103"],
         "source": "sdk-class-table-summary-closure",
         "taskId": "L5FULL-CLOSE-01-LEVEL5-CLASS-TABLES"
       },
@@ -1106,9 +1118,20 @@
       "finalDisposition": "non-runtime",
       "levelBand": "level-5",
       "ownerBoundaryEvidence": {
-        "audit": "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+        "className": "Bard",
         "closureKind": "sdk-scope-table-only-closure",
-        "reason": "The level-5 class table row is a table summary. The progression delta audit maps Proficiency Bonus, Spell Access, Spell Slot, Pact Slot, Weapon Mastery, and feature-resource deltas to existing generic owners, while feature grants and spell pressure remain separate source rows.",
+        "obligationIds": [
+          "CHARACTER.BATTLE.HANDOFF.IDENTITY_CONFLICTS",
+          "CHARACTER.BATTLE.HANDOFF.INIT_PROJECTION",
+          "CHARACTER.BATTLE.HANDOFF.SETTLEMENT",
+          "CREATION.CLASS_FEATURE_RESOURCE.PROJECTION",
+          "SHEET.ABILITY_CHECK.PROFICIENCY_BONUS",
+          "SHEET.FEATURE_RESOURCES.TRANSITIONS",
+          "SHEET.SPELL_ACCESS.CLASS_FEATURE_PREPARED_PROJECTION",
+          "SHEET.SPELL_SLOTS.TABLE_DERIVATION",
+          "SHEET.SPELL_SLOTS_PACT_SLOTS.TRANSITIONS"
+        ],
+        "rawSources": [".references/srd-5.2.1/classes.md:545"],
         "source": "sdk-class-table-summary-closure",
         "taskId": "L5FULL-CLOSE-01-LEVEL5-CLASS-TABLES"
       },
@@ -1155,9 +1178,20 @@
       "finalDisposition": "non-runtime",
       "levelBand": "level-5",
       "ownerBoundaryEvidence": {
-        "audit": "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+        "className": "Cleric",
         "closureKind": "sdk-scope-table-only-closure",
-        "reason": "The level-5 class table row is a table summary. The progression delta audit maps Proficiency Bonus, Spell Access, Spell Slot, Pact Slot, Weapon Mastery, and feature-resource deltas to existing generic owners, while feature grants and spell pressure remain separate source rows.",
+        "obligationIds": [
+          "CHARACTER.BATTLE.HANDOFF.IDENTITY_CONFLICTS",
+          "CHARACTER.BATTLE.HANDOFF.INIT_PROJECTION",
+          "CHARACTER.BATTLE.HANDOFF.SETTLEMENT",
+          "CREATION.CLASS_FEATURE_RESOURCE.PROJECTION",
+          "SHEET.ABILITY_CHECK.PROFICIENCY_BONUS",
+          "SHEET.FEATURE_RESOURCES.TRANSITIONS",
+          "SHEET.SPELL_ACCESS.CLASS_FEATURE_PREPARED_PROJECTION",
+          "SHEET.SPELL_SLOTS.TABLE_DERIVATION",
+          "SHEET.SPELL_SLOTS_PACT_SLOTS.TRANSITIONS"
+        ],
+        "rawSources": [".references/srd-5.2.1/classes.md:1906"],
         "source": "sdk-class-table-summary-closure",
         "taskId": "L5FULL-CLOSE-01-LEVEL5-CLASS-TABLES"
       },
@@ -1204,9 +1238,20 @@
       "finalDisposition": "non-runtime",
       "levelBand": "level-5",
       "ownerBoundaryEvidence": {
-        "audit": "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+        "className": "Druid",
         "closureKind": "sdk-scope-table-only-closure",
-        "reason": "The level-5 class table row is a table summary. The progression delta audit maps Proficiency Bonus, Spell Access, Spell Slot, Pact Slot, Weapon Mastery, and feature-resource deltas to existing generic owners, while feature grants and spell pressure remain separate source rows.",
+        "obligationIds": [
+          "CHARACTER.BATTLE.HANDOFF.IDENTITY_CONFLICTS",
+          "CHARACTER.BATTLE.HANDOFF.INIT_PROJECTION",
+          "CHARACTER.BATTLE.HANDOFF.SETTLEMENT",
+          "CREATION.CLASS_FEATURE_RESOURCE.PROJECTION",
+          "SHEET.ABILITY_CHECK.PROFICIENCY_BONUS",
+          "SHEET.FEATURE_RESOURCES.TRANSITIONS",
+          "SHEET.SPELL_ACCESS.CLASS_FEATURE_PREPARED_PROJECTION",
+          "SHEET.SPELL_SLOTS.TABLE_DERIVATION",
+          "SHEET.SPELL_SLOTS_PACT_SLOTS.TRANSITIONS"
+        ],
+        "rawSources": [".references/srd-5.2.1/classes.md:3184"],
         "source": "sdk-class-table-summary-closure",
         "taskId": "L5FULL-CLOSE-01-LEVEL5-CLASS-TABLES"
       },
@@ -1253,9 +1298,21 @@
       "finalDisposition": "non-runtime",
       "levelBand": "level-5",
       "ownerBoundaryEvidence": {
-        "audit": "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+        "className": "Fighter",
         "closureKind": "sdk-scope-table-only-closure",
-        "reason": "The level-5 class table row is a table summary. The progression delta audit maps Proficiency Bonus, Spell Access, Spell Slot, Pact Slot, Weapon Mastery, and feature-resource deltas to existing generic owners, while feature grants and spell pressure remain separate source rows.",
+        "obligationIds": [
+          "CHARACTER.BATTLE.HANDOFF.IDENTITY_CONFLICTS",
+          "CHARACTER.BATTLE.HANDOFF.INIT_PROJECTION",
+          "CHARACTER.BATTLE.HANDOFF.SETTLEMENT",
+          "CREATION.CLASS_FEATURE_RESOURCE.PROJECTION",
+          "CREATION.WEAPON_MASTERY.CHOICE_FINALIZATION",
+          "CREATION.WEAPON_MASTERY.CLASS_LEVEL_ADVANCEMENT",
+          "SHEET.ABILITY_CHECK.PROFICIENCY_BONUS",
+          "SHEET.FEATURE_RESOURCES.TRANSITIONS",
+          "SHEET.WEAPON_MASTERY.CLASS_LEVEL_RESELECTION",
+          "SHEET.WEAPON_MASTERY.RESELECTION"
+        ],
+        "rawSources": [".references/srd-5.2.1/classes.md:4673"],
         "source": "sdk-class-table-summary-closure",
         "taskId": "L5FULL-CLOSE-01-LEVEL5-CLASS-TABLES"
       },
@@ -1302,9 +1359,17 @@
       "finalDisposition": "non-runtime",
       "levelBand": "level-5",
       "ownerBoundaryEvidence": {
-        "audit": "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+        "className": "Monk",
         "closureKind": "sdk-scope-table-only-closure",
-        "reason": "The level-5 class table row is a table summary. The progression delta audit maps Proficiency Bonus, Spell Access, Spell Slot, Pact Slot, Weapon Mastery, and feature-resource deltas to existing generic owners, while feature grants and spell pressure remain separate source rows.",
+        "obligationIds": [
+          "CHARACTER.BATTLE.HANDOFF.IDENTITY_CONFLICTS",
+          "CHARACTER.BATTLE.HANDOFF.INIT_PROJECTION",
+          "CHARACTER.BATTLE.HANDOFF.SETTLEMENT",
+          "CREATION.CLASS_FEATURE_RESOURCE.PROJECTION",
+          "SHEET.ABILITY_CHECK.PROFICIENCY_BONUS",
+          "SHEET.FEATURE_RESOURCES.TRANSITIONS"
+        ],
+        "rawSources": [".references/srd-5.2.1/classes.md:4999"],
         "source": "sdk-class-table-summary-closure",
         "taskId": "L5FULL-CLOSE-01-LEVEL5-CLASS-TABLES"
       },
@@ -1351,9 +1416,24 @@
       "finalDisposition": "non-runtime",
       "levelBand": "level-5",
       "ownerBoundaryEvidence": {
-        "audit": "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+        "className": "Paladin",
         "closureKind": "sdk-scope-table-only-closure",
-        "reason": "The level-5 class table row is a table summary. The progression delta audit maps Proficiency Bonus, Spell Access, Spell Slot, Pact Slot, Weapon Mastery, and feature-resource deltas to existing generic owners, while feature grants and spell pressure remain separate source rows.",
+        "obligationIds": [
+          "CHARACTER.BATTLE.HANDOFF.IDENTITY_CONFLICTS",
+          "CHARACTER.BATTLE.HANDOFF.INIT_PROJECTION",
+          "CHARACTER.BATTLE.HANDOFF.SETTLEMENT",
+          "CREATION.CLASS_FEATURE_RESOURCE.PROJECTION",
+          "CREATION.WEAPON_MASTERY.CHOICE_FINALIZATION",
+          "CREATION.WEAPON_MASTERY.CLASS_LEVEL_ADVANCEMENT",
+          "SHEET.ABILITY_CHECK.PROFICIENCY_BONUS",
+          "SHEET.FEATURE_RESOURCES.TRANSITIONS",
+          "SHEET.SPELL_ACCESS.CLASS_FEATURE_PREPARED_PROJECTION",
+          "SHEET.SPELL_SLOTS.TABLE_DERIVATION",
+          "SHEET.SPELL_SLOTS_PACT_SLOTS.TRANSITIONS",
+          "SHEET.WEAPON_MASTERY.CLASS_LEVEL_RESELECTION",
+          "SHEET.WEAPON_MASTERY.RESELECTION"
+        ],
+        "rawSources": [".references/srd-5.2.1/classes.md:5424"],
         "source": "sdk-class-table-summary-closure",
         "taskId": "L5FULL-CLOSE-01-LEVEL5-CLASS-TABLES"
       },
@@ -1400,9 +1480,24 @@
       "finalDisposition": "non-runtime",
       "levelBand": "level-5",
       "ownerBoundaryEvidence": {
-        "audit": "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+        "className": "Ranger",
         "closureKind": "sdk-scope-table-only-closure",
-        "reason": "The level-5 class table row is a table summary. The progression delta audit maps Proficiency Bonus, Spell Access, Spell Slot, Pact Slot, Weapon Mastery, and feature-resource deltas to existing generic owners, while feature grants and spell pressure remain separate source rows.",
+        "obligationIds": [
+          "CHARACTER.BATTLE.HANDOFF.IDENTITY_CONFLICTS",
+          "CHARACTER.BATTLE.HANDOFF.INIT_PROJECTION",
+          "CHARACTER.BATTLE.HANDOFF.SETTLEMENT",
+          "CREATION.CLASS_FEATURE_RESOURCE.PROJECTION",
+          "CREATION.WEAPON_MASTERY.CHOICE_FINALIZATION",
+          "CREATION.WEAPON_MASTERY.CLASS_LEVEL_ADVANCEMENT",
+          "SHEET.ABILITY_CHECK.PROFICIENCY_BONUS",
+          "SHEET.FEATURE_RESOURCES.TRANSITIONS",
+          "SHEET.SPELL_ACCESS.CLASS_FEATURE_PREPARED_PROJECTION",
+          "SHEET.SPELL_SLOTS.TABLE_DERIVATION",
+          "SHEET.SPELL_SLOTS_PACT_SLOTS.TRANSITIONS",
+          "SHEET.WEAPON_MASTERY.CLASS_LEVEL_RESELECTION",
+          "SHEET.WEAPON_MASTERY.RESELECTION"
+        ],
+        "rawSources": [".references/srd-5.2.1/classes.md:6201"],
         "source": "sdk-class-table-summary-closure",
         "taskId": "L5FULL-CLOSE-01-LEVEL5-CLASS-TABLES"
       },
@@ -1449,9 +1544,19 @@
       "finalDisposition": "non-runtime",
       "levelBand": "level-5",
       "ownerBoundaryEvidence": {
-        "audit": "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+        "className": "Rogue",
         "closureKind": "sdk-scope-table-only-closure",
-        "reason": "The level-5 class table row is a table summary. The progression delta audit maps Proficiency Bonus, Spell Access, Spell Slot, Pact Slot, Weapon Mastery, and feature-resource deltas to existing generic owners, while feature grants and spell pressure remain separate source rows.",
+        "obligationIds": [
+          "CHARACTER.BATTLE.HANDOFF.IDENTITY_CONFLICTS",
+          "CHARACTER.BATTLE.HANDOFF.INIT_PROJECTION",
+          "CHARACTER.BATTLE.HANDOFF.SETTLEMENT",
+          "CREATION.WEAPON_MASTERY.CHOICE_FINALIZATION",
+          "CREATION.WEAPON_MASTERY.CLASS_LEVEL_ADVANCEMENT",
+          "SHEET.ABILITY_CHECK.PROFICIENCY_BONUS",
+          "SHEET.WEAPON_MASTERY.CLASS_LEVEL_RESELECTION",
+          "SHEET.WEAPON_MASTERY.RESELECTION"
+        ],
+        "rawSources": [".references/srd-5.2.1/classes.md:6934"],
         "source": "sdk-class-table-summary-closure",
         "taskId": "L5FULL-CLOSE-01-LEVEL5-CLASS-TABLES"
       },
@@ -1498,9 +1603,20 @@
       "finalDisposition": "non-runtime",
       "levelBand": "level-5",
       "ownerBoundaryEvidence": {
-        "audit": "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+        "className": "Sorcerer",
         "closureKind": "sdk-scope-table-only-closure",
-        "reason": "The level-5 class table row is a table summary. The progression delta audit maps Proficiency Bonus, Spell Access, Spell Slot, Pact Slot, Weapon Mastery, and feature-resource deltas to existing generic owners, while feature grants and spell pressure remain separate source rows.",
+        "obligationIds": [
+          "CHARACTER.BATTLE.HANDOFF.IDENTITY_CONFLICTS",
+          "CHARACTER.BATTLE.HANDOFF.INIT_PROJECTION",
+          "CHARACTER.BATTLE.HANDOFF.SETTLEMENT",
+          "CREATION.CLASS_FEATURE_RESOURCE.PROJECTION",
+          "SHEET.ABILITY_CHECK.PROFICIENCY_BONUS",
+          "SHEET.FEATURE_RESOURCES.TRANSITIONS",
+          "SHEET.SPELL_ACCESS.CLASS_FEATURE_PREPARED_PROJECTION",
+          "SHEET.SPELL_SLOTS.TABLE_DERIVATION",
+          "SHEET.SPELL_SLOTS_PACT_SLOTS.TRANSITIONS"
+        ],
+        "rawSources": [".references/srd-5.2.1/classes.md:7330"],
         "source": "sdk-class-table-summary-closure",
         "taskId": "L5FULL-CLOSE-01-LEVEL5-CLASS-TABLES"
       },
@@ -1547,9 +1663,17 @@
       "finalDisposition": "non-runtime",
       "levelBand": "level-5",
       "ownerBoundaryEvidence": {
-        "audit": "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+        "className": "Warlock",
         "closureKind": "sdk-scope-table-only-closure",
-        "reason": "The level-5 class table row is a table summary. The progression delta audit maps Proficiency Bonus, Spell Access, Spell Slot, Pact Slot, Weapon Mastery, and feature-resource deltas to existing generic owners, while feature grants and spell pressure remain separate source rows.",
+        "obligationIds": [
+          "CHARACTER.BATTLE.HANDOFF.IDENTITY_CONFLICTS",
+          "CHARACTER.BATTLE.HANDOFF.INIT_PROJECTION",
+          "CHARACTER.BATTLE.HANDOFF.SETTLEMENT",
+          "CREATION.ELDRITCH_INVOCATION.CHOICE_LIFECYCLE",
+          "CREATION.SPELL_ACCESS.PACT_MAGIC_PROGRESSION",
+          "SHEET.ABILITY_CHECK.PROFICIENCY_BONUS"
+        ],
+        "rawSources": [".references/srd-5.2.1/classes.md:8799"],
         "source": "sdk-class-table-summary-closure",
         "taskId": "L5FULL-CLOSE-01-LEVEL5-CLASS-TABLES"
       },
@@ -1596,9 +1720,19 @@
       "finalDisposition": "non-runtime",
       "levelBand": "level-5",
       "ownerBoundaryEvidence": {
-        "audit": "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+        "className": "Wizard",
         "closureKind": "sdk-scope-table-only-closure",
-        "reason": "The level-5 class table row is a table summary. The progression delta audit maps Proficiency Bonus, Spell Access, Spell Slot, Pact Slot, Weapon Mastery, and feature-resource deltas to existing generic owners, while feature grants and spell pressure remain separate source rows.",
+        "obligationIds": [
+          "CHARACTER.BATTLE.HANDOFF.IDENTITY_CONFLICTS",
+          "CHARACTER.BATTLE.HANDOFF.INIT_PROJECTION",
+          "CHARACTER.BATTLE.HANDOFF.SETTLEMENT",
+          "CREATION.WIZARD_SPELLBOOK_LEARNING.CHOICE_FINALIZATION",
+          "SHEET.ABILITY_CHECK.PROFICIENCY_BONUS",
+          "SHEET.SPELL_ACCESS.CLASS_FEATURE_PREPARED_PROJECTION",
+          "SHEET.SPELL_SLOTS.TABLE_DERIVATION",
+          "SHEET.SPELL_SLOTS_PACT_SLOTS.TRANSITIONS"
+        ],
+        "rawSources": [".references/srd-5.2.1/classes.md:9950"],
         "source": "sdk-class-table-summary-closure",
         "taskId": "L5FULL-CLOSE-01-LEVEL5-CLASS-TABLES"
       },
@@ -26182,9 +26316,21 @@
       "finalDisposition": "non-runtime",
       "levelBand": "level-5",
       "ownerBoundaryEvidence": {
-        "audit": "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+        "className": "Barbarian",
         "closureKind": "sdk-scope-table-only-closure",
-        "reason": "The level-5 class table row is a table summary. The progression delta audit maps Proficiency Bonus, Spell Access, Spell Slot, Pact Slot, Weapon Mastery, and feature-resource deltas to existing generic owners, while feature grants and spell pressure remain separate source rows.",
+        "obligationIds": [
+          "CHARACTER.BATTLE.HANDOFF.IDENTITY_CONFLICTS",
+          "CHARACTER.BATTLE.HANDOFF.INIT_PROJECTION",
+          "CHARACTER.BATTLE.HANDOFF.SETTLEMENT",
+          "CREATION.CLASS_FEATURE_RESOURCE.PROJECTION",
+          "CREATION.WEAPON_MASTERY.CHOICE_FINALIZATION",
+          "CREATION.WEAPON_MASTERY.CLASS_LEVEL_ADVANCEMENT",
+          "SHEET.ABILITY_CHECK.PROFICIENCY_BONUS",
+          "SHEET.FEATURE_RESOURCES.TRANSITIONS",
+          "SHEET.WEAPON_MASTERY.CLASS_LEVEL_RESELECTION",
+          "SHEET.WEAPON_MASTERY.RESELECTION"
+        ],
+        "rawSources": [".references/srd-5.2.1/classes.md:103"],
         "source": "sdk-class-table-summary-closure",
         "taskId": "L5FULL-CLOSE-01-LEVEL5-CLASS-TABLES"
       },
@@ -26231,9 +26377,20 @@
       "finalDisposition": "non-runtime",
       "levelBand": "level-5",
       "ownerBoundaryEvidence": {
-        "audit": "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+        "className": "Bard",
         "closureKind": "sdk-scope-table-only-closure",
-        "reason": "The level-5 class table row is a table summary. The progression delta audit maps Proficiency Bonus, Spell Access, Spell Slot, Pact Slot, Weapon Mastery, and feature-resource deltas to existing generic owners, while feature grants and spell pressure remain separate source rows.",
+        "obligationIds": [
+          "CHARACTER.BATTLE.HANDOFF.IDENTITY_CONFLICTS",
+          "CHARACTER.BATTLE.HANDOFF.INIT_PROJECTION",
+          "CHARACTER.BATTLE.HANDOFF.SETTLEMENT",
+          "CREATION.CLASS_FEATURE_RESOURCE.PROJECTION",
+          "SHEET.ABILITY_CHECK.PROFICIENCY_BONUS",
+          "SHEET.FEATURE_RESOURCES.TRANSITIONS",
+          "SHEET.SPELL_ACCESS.CLASS_FEATURE_PREPARED_PROJECTION",
+          "SHEET.SPELL_SLOTS.TABLE_DERIVATION",
+          "SHEET.SPELL_SLOTS_PACT_SLOTS.TRANSITIONS"
+        ],
+        "rawSources": [".references/srd-5.2.1/classes.md:545"],
         "source": "sdk-class-table-summary-closure",
         "taskId": "L5FULL-CLOSE-01-LEVEL5-CLASS-TABLES"
       },
@@ -26280,9 +26437,20 @@
       "finalDisposition": "non-runtime",
       "levelBand": "level-5",
       "ownerBoundaryEvidence": {
-        "audit": "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+        "className": "Cleric",
         "closureKind": "sdk-scope-table-only-closure",
-        "reason": "The level-5 class table row is a table summary. The progression delta audit maps Proficiency Bonus, Spell Access, Spell Slot, Pact Slot, Weapon Mastery, and feature-resource deltas to existing generic owners, while feature grants and spell pressure remain separate source rows.",
+        "obligationIds": [
+          "CHARACTER.BATTLE.HANDOFF.IDENTITY_CONFLICTS",
+          "CHARACTER.BATTLE.HANDOFF.INIT_PROJECTION",
+          "CHARACTER.BATTLE.HANDOFF.SETTLEMENT",
+          "CREATION.CLASS_FEATURE_RESOURCE.PROJECTION",
+          "SHEET.ABILITY_CHECK.PROFICIENCY_BONUS",
+          "SHEET.FEATURE_RESOURCES.TRANSITIONS",
+          "SHEET.SPELL_ACCESS.CLASS_FEATURE_PREPARED_PROJECTION",
+          "SHEET.SPELL_SLOTS.TABLE_DERIVATION",
+          "SHEET.SPELL_SLOTS_PACT_SLOTS.TRANSITIONS"
+        ],
+        "rawSources": [".references/srd-5.2.1/classes.md:1906"],
         "source": "sdk-class-table-summary-closure",
         "taskId": "L5FULL-CLOSE-01-LEVEL5-CLASS-TABLES"
       },
@@ -26329,9 +26497,20 @@
       "finalDisposition": "non-runtime",
       "levelBand": "level-5",
       "ownerBoundaryEvidence": {
-        "audit": "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+        "className": "Druid",
         "closureKind": "sdk-scope-table-only-closure",
-        "reason": "The level-5 class table row is a table summary. The progression delta audit maps Proficiency Bonus, Spell Access, Spell Slot, Pact Slot, Weapon Mastery, and feature-resource deltas to existing generic owners, while feature grants and spell pressure remain separate source rows.",
+        "obligationIds": [
+          "CHARACTER.BATTLE.HANDOFF.IDENTITY_CONFLICTS",
+          "CHARACTER.BATTLE.HANDOFF.INIT_PROJECTION",
+          "CHARACTER.BATTLE.HANDOFF.SETTLEMENT",
+          "CREATION.CLASS_FEATURE_RESOURCE.PROJECTION",
+          "SHEET.ABILITY_CHECK.PROFICIENCY_BONUS",
+          "SHEET.FEATURE_RESOURCES.TRANSITIONS",
+          "SHEET.SPELL_ACCESS.CLASS_FEATURE_PREPARED_PROJECTION",
+          "SHEET.SPELL_SLOTS.TABLE_DERIVATION",
+          "SHEET.SPELL_SLOTS_PACT_SLOTS.TRANSITIONS"
+        ],
+        "rawSources": [".references/srd-5.2.1/classes.md:3184"],
         "source": "sdk-class-table-summary-closure",
         "taskId": "L5FULL-CLOSE-01-LEVEL5-CLASS-TABLES"
       },
@@ -26378,9 +26557,21 @@
       "finalDisposition": "non-runtime",
       "levelBand": "level-5",
       "ownerBoundaryEvidence": {
-        "audit": "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+        "className": "Fighter",
         "closureKind": "sdk-scope-table-only-closure",
-        "reason": "The level-5 class table row is a table summary. The progression delta audit maps Proficiency Bonus, Spell Access, Spell Slot, Pact Slot, Weapon Mastery, and feature-resource deltas to existing generic owners, while feature grants and spell pressure remain separate source rows.",
+        "obligationIds": [
+          "CHARACTER.BATTLE.HANDOFF.IDENTITY_CONFLICTS",
+          "CHARACTER.BATTLE.HANDOFF.INIT_PROJECTION",
+          "CHARACTER.BATTLE.HANDOFF.SETTLEMENT",
+          "CREATION.CLASS_FEATURE_RESOURCE.PROJECTION",
+          "CREATION.WEAPON_MASTERY.CHOICE_FINALIZATION",
+          "CREATION.WEAPON_MASTERY.CLASS_LEVEL_ADVANCEMENT",
+          "SHEET.ABILITY_CHECK.PROFICIENCY_BONUS",
+          "SHEET.FEATURE_RESOURCES.TRANSITIONS",
+          "SHEET.WEAPON_MASTERY.CLASS_LEVEL_RESELECTION",
+          "SHEET.WEAPON_MASTERY.RESELECTION"
+        ],
+        "rawSources": [".references/srd-5.2.1/classes.md:4673"],
         "source": "sdk-class-table-summary-closure",
         "taskId": "L5FULL-CLOSE-01-LEVEL5-CLASS-TABLES"
       },
@@ -26427,9 +26618,17 @@
       "finalDisposition": "non-runtime",
       "levelBand": "level-5",
       "ownerBoundaryEvidence": {
-        "audit": "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+        "className": "Monk",
         "closureKind": "sdk-scope-table-only-closure",
-        "reason": "The level-5 class table row is a table summary. The progression delta audit maps Proficiency Bonus, Spell Access, Spell Slot, Pact Slot, Weapon Mastery, and feature-resource deltas to existing generic owners, while feature grants and spell pressure remain separate source rows.",
+        "obligationIds": [
+          "CHARACTER.BATTLE.HANDOFF.IDENTITY_CONFLICTS",
+          "CHARACTER.BATTLE.HANDOFF.INIT_PROJECTION",
+          "CHARACTER.BATTLE.HANDOFF.SETTLEMENT",
+          "CREATION.CLASS_FEATURE_RESOURCE.PROJECTION",
+          "SHEET.ABILITY_CHECK.PROFICIENCY_BONUS",
+          "SHEET.FEATURE_RESOURCES.TRANSITIONS"
+        ],
+        "rawSources": [".references/srd-5.2.1/classes.md:4999"],
         "source": "sdk-class-table-summary-closure",
         "taskId": "L5FULL-CLOSE-01-LEVEL5-CLASS-TABLES"
       },
@@ -26476,9 +26675,24 @@
       "finalDisposition": "non-runtime",
       "levelBand": "level-5",
       "ownerBoundaryEvidence": {
-        "audit": "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+        "className": "Paladin",
         "closureKind": "sdk-scope-table-only-closure",
-        "reason": "The level-5 class table row is a table summary. The progression delta audit maps Proficiency Bonus, Spell Access, Spell Slot, Pact Slot, Weapon Mastery, and feature-resource deltas to existing generic owners, while feature grants and spell pressure remain separate source rows.",
+        "obligationIds": [
+          "CHARACTER.BATTLE.HANDOFF.IDENTITY_CONFLICTS",
+          "CHARACTER.BATTLE.HANDOFF.INIT_PROJECTION",
+          "CHARACTER.BATTLE.HANDOFF.SETTLEMENT",
+          "CREATION.CLASS_FEATURE_RESOURCE.PROJECTION",
+          "CREATION.WEAPON_MASTERY.CHOICE_FINALIZATION",
+          "CREATION.WEAPON_MASTERY.CLASS_LEVEL_ADVANCEMENT",
+          "SHEET.ABILITY_CHECK.PROFICIENCY_BONUS",
+          "SHEET.FEATURE_RESOURCES.TRANSITIONS",
+          "SHEET.SPELL_ACCESS.CLASS_FEATURE_PREPARED_PROJECTION",
+          "SHEET.SPELL_SLOTS.TABLE_DERIVATION",
+          "SHEET.SPELL_SLOTS_PACT_SLOTS.TRANSITIONS",
+          "SHEET.WEAPON_MASTERY.CLASS_LEVEL_RESELECTION",
+          "SHEET.WEAPON_MASTERY.RESELECTION"
+        ],
+        "rawSources": [".references/srd-5.2.1/classes.md:5424"],
         "source": "sdk-class-table-summary-closure",
         "taskId": "L5FULL-CLOSE-01-LEVEL5-CLASS-TABLES"
       },
@@ -26525,9 +26739,24 @@
       "finalDisposition": "non-runtime",
       "levelBand": "level-5",
       "ownerBoundaryEvidence": {
-        "audit": "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+        "className": "Ranger",
         "closureKind": "sdk-scope-table-only-closure",
-        "reason": "The level-5 class table row is a table summary. The progression delta audit maps Proficiency Bonus, Spell Access, Spell Slot, Pact Slot, Weapon Mastery, and feature-resource deltas to existing generic owners, while feature grants and spell pressure remain separate source rows.",
+        "obligationIds": [
+          "CHARACTER.BATTLE.HANDOFF.IDENTITY_CONFLICTS",
+          "CHARACTER.BATTLE.HANDOFF.INIT_PROJECTION",
+          "CHARACTER.BATTLE.HANDOFF.SETTLEMENT",
+          "CREATION.CLASS_FEATURE_RESOURCE.PROJECTION",
+          "CREATION.WEAPON_MASTERY.CHOICE_FINALIZATION",
+          "CREATION.WEAPON_MASTERY.CLASS_LEVEL_ADVANCEMENT",
+          "SHEET.ABILITY_CHECK.PROFICIENCY_BONUS",
+          "SHEET.FEATURE_RESOURCES.TRANSITIONS",
+          "SHEET.SPELL_ACCESS.CLASS_FEATURE_PREPARED_PROJECTION",
+          "SHEET.SPELL_SLOTS.TABLE_DERIVATION",
+          "SHEET.SPELL_SLOTS_PACT_SLOTS.TRANSITIONS",
+          "SHEET.WEAPON_MASTERY.CLASS_LEVEL_RESELECTION",
+          "SHEET.WEAPON_MASTERY.RESELECTION"
+        ],
+        "rawSources": [".references/srd-5.2.1/classes.md:6201"],
         "source": "sdk-class-table-summary-closure",
         "taskId": "L5FULL-CLOSE-01-LEVEL5-CLASS-TABLES"
       },
@@ -26574,9 +26803,19 @@
       "finalDisposition": "non-runtime",
       "levelBand": "level-5",
       "ownerBoundaryEvidence": {
-        "audit": "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+        "className": "Rogue",
         "closureKind": "sdk-scope-table-only-closure",
-        "reason": "The level-5 class table row is a table summary. The progression delta audit maps Proficiency Bonus, Spell Access, Spell Slot, Pact Slot, Weapon Mastery, and feature-resource deltas to existing generic owners, while feature grants and spell pressure remain separate source rows.",
+        "obligationIds": [
+          "CHARACTER.BATTLE.HANDOFF.IDENTITY_CONFLICTS",
+          "CHARACTER.BATTLE.HANDOFF.INIT_PROJECTION",
+          "CHARACTER.BATTLE.HANDOFF.SETTLEMENT",
+          "CREATION.WEAPON_MASTERY.CHOICE_FINALIZATION",
+          "CREATION.WEAPON_MASTERY.CLASS_LEVEL_ADVANCEMENT",
+          "SHEET.ABILITY_CHECK.PROFICIENCY_BONUS",
+          "SHEET.WEAPON_MASTERY.CLASS_LEVEL_RESELECTION",
+          "SHEET.WEAPON_MASTERY.RESELECTION"
+        ],
+        "rawSources": [".references/srd-5.2.1/classes.md:6934"],
         "source": "sdk-class-table-summary-closure",
         "taskId": "L5FULL-CLOSE-01-LEVEL5-CLASS-TABLES"
       },
@@ -26623,9 +26862,20 @@
       "finalDisposition": "non-runtime",
       "levelBand": "level-5",
       "ownerBoundaryEvidence": {
-        "audit": "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+        "className": "Sorcerer",
         "closureKind": "sdk-scope-table-only-closure",
-        "reason": "The level-5 class table row is a table summary. The progression delta audit maps Proficiency Bonus, Spell Access, Spell Slot, Pact Slot, Weapon Mastery, and feature-resource deltas to existing generic owners, while feature grants and spell pressure remain separate source rows.",
+        "obligationIds": [
+          "CHARACTER.BATTLE.HANDOFF.IDENTITY_CONFLICTS",
+          "CHARACTER.BATTLE.HANDOFF.INIT_PROJECTION",
+          "CHARACTER.BATTLE.HANDOFF.SETTLEMENT",
+          "CREATION.CLASS_FEATURE_RESOURCE.PROJECTION",
+          "SHEET.ABILITY_CHECK.PROFICIENCY_BONUS",
+          "SHEET.FEATURE_RESOURCES.TRANSITIONS",
+          "SHEET.SPELL_ACCESS.CLASS_FEATURE_PREPARED_PROJECTION",
+          "SHEET.SPELL_SLOTS.TABLE_DERIVATION",
+          "SHEET.SPELL_SLOTS_PACT_SLOTS.TRANSITIONS"
+        ],
+        "rawSources": [".references/srd-5.2.1/classes.md:7330"],
         "source": "sdk-class-table-summary-closure",
         "taskId": "L5FULL-CLOSE-01-LEVEL5-CLASS-TABLES"
       },
@@ -26672,9 +26922,17 @@
       "finalDisposition": "non-runtime",
       "levelBand": "level-5",
       "ownerBoundaryEvidence": {
-        "audit": "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+        "className": "Warlock",
         "closureKind": "sdk-scope-table-only-closure",
-        "reason": "The level-5 class table row is a table summary. The progression delta audit maps Proficiency Bonus, Spell Access, Spell Slot, Pact Slot, Weapon Mastery, and feature-resource deltas to existing generic owners, while feature grants and spell pressure remain separate source rows.",
+        "obligationIds": [
+          "CHARACTER.BATTLE.HANDOFF.IDENTITY_CONFLICTS",
+          "CHARACTER.BATTLE.HANDOFF.INIT_PROJECTION",
+          "CHARACTER.BATTLE.HANDOFF.SETTLEMENT",
+          "CREATION.ELDRITCH_INVOCATION.CHOICE_LIFECYCLE",
+          "CREATION.SPELL_ACCESS.PACT_MAGIC_PROGRESSION",
+          "SHEET.ABILITY_CHECK.PROFICIENCY_BONUS"
+        ],
+        "rawSources": [".references/srd-5.2.1/classes.md:8799"],
         "source": "sdk-class-table-summary-closure",
         "taskId": "L5FULL-CLOSE-01-LEVEL5-CLASS-TABLES"
       },
@@ -26721,9 +26979,19 @@
       "finalDisposition": "non-runtime",
       "levelBand": "level-5",
       "ownerBoundaryEvidence": {
-        "audit": "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+        "className": "Wizard",
         "closureKind": "sdk-scope-table-only-closure",
-        "reason": "The level-5 class table row is a table summary. The progression delta audit maps Proficiency Bonus, Spell Access, Spell Slot, Pact Slot, Weapon Mastery, and feature-resource deltas to existing generic owners, while feature grants and spell pressure remain separate source rows.",
+        "obligationIds": [
+          "CHARACTER.BATTLE.HANDOFF.IDENTITY_CONFLICTS",
+          "CHARACTER.BATTLE.HANDOFF.INIT_PROJECTION",
+          "CHARACTER.BATTLE.HANDOFF.SETTLEMENT",
+          "CREATION.WIZARD_SPELLBOOK_LEARNING.CHOICE_FINALIZATION",
+          "SHEET.ABILITY_CHECK.PROFICIENCY_BONUS",
+          "SHEET.SPELL_ACCESS.CLASS_FEATURE_PREPARED_PROJECTION",
+          "SHEET.SPELL_SLOTS.TABLE_DERIVATION",
+          "SHEET.SPELL_SLOTS_PACT_SLOTS.TRANSITIONS"
+        ],
+        "rawSources": [".references/srd-5.2.1/classes.md:9950"],
         "source": "sdk-class-table-summary-closure",
         "taskId": "L5FULL-CLOSE-01-LEVEL5-CLASS-TABLES"
       },

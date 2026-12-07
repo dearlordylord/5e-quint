@@ -150,9 +150,6 @@ const levelFiveClassTableSummaryClosure = Object.freeze({
   source: "sdk-class-table-summary-closure",
   taskId: "L5FULL-CLOSE-01-LEVEL5-CLASS-TABLES",
   closureKind: "sdk-scope-table-only-closure",
-  audit: "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
-  reason:
-    "The level-5 class table row is a table summary. The progression delta audit maps Proficiency Bonus, Spell Access, Spell Slot, Pact Slot, Weapon Mastery, and feature-resource deltas to existing generic owners, while feature grants and spell pressure remain separate source rows.",
 });
 
 const seededSdkScenarioRows = [
@@ -5051,7 +5048,52 @@ function isLevelFiveClassTableSummaryRow(row) {
   return row.levelBand === "level-5" && row.rowKind === "class-table-summary";
 }
 
-function levelFiveClassTableSummaryRecordedClosureEvidence(row, disposition) {
+const levelFiveProgressionObligationGroups = {
+  proficiency: ["SHEET.ABILITY_CHECK.PROFICIENCY_BONUS"],
+  handoff: [
+    "CHARACTER.BATTLE.HANDOFF.INIT_PROJECTION",
+    "CHARACTER.BATTLE.HANDOFF.SETTLEMENT",
+    "CHARACTER.BATTLE.HANDOFF.IDENTITY_CONFLICTS",
+  ],
+  spellcasting: [
+    "SHEET.SPELL_SLOTS.TABLE_DERIVATION",
+    "SHEET.SPELL_SLOTS_PACT_SLOTS.TRANSITIONS",
+    "SHEET.SPELL_ACCESS.CLASS_FEATURE_PREPARED_PROJECTION",
+  ],
+  invocations: ["CREATION.ELDRITCH_INVOCATION.CHOICE_LIFECYCLE"],
+  pactMagic: ["CREATION.SPELL_ACCESS.PACT_MAGIC_PROGRESSION"],
+  weaponMastery: [
+    "CREATION.WEAPON_MASTERY.CHOICE_FINALIZATION",
+    "CREATION.WEAPON_MASTERY.CLASS_LEVEL_ADVANCEMENT",
+    "SHEET.WEAPON_MASTERY.RESELECTION",
+    "SHEET.WEAPON_MASTERY.CLASS_LEVEL_RESELECTION",
+  ],
+  featureResources: [
+    "CREATION.CLASS_FEATURE_RESOURCE.PROJECTION",
+    "SHEET.FEATURE_RESOURCES.TRANSITIONS",
+  ],
+  spellbook: ["CREATION.WIZARD_SPELLBOOK_LEARNING.CHOICE_FINALIZATION"],
+};
+const levelFiveClassProgressionGroups = {
+  Barbarian: ["weaponMastery", "featureResources"],
+  Bard: ["spellcasting", "featureResources"],
+  Cleric: ["spellcasting", "featureResources"],
+  Druid: ["spellcasting", "featureResources"],
+  Fighter: ["weaponMastery", "featureResources"],
+  Monk: ["featureResources"],
+  Paladin: ["spellcasting", "weaponMastery", "featureResources"],
+  Ranger: ["spellcasting", "weaponMastery", "featureResources"],
+  Rogue: ["weaponMastery"],
+  Sorcerer: ["spellcasting", "featureResources"],
+  Warlock: ["invocations", "pactMagic"],
+  Wizard: ["spellcasting", "spellbook"],
+};
+
+function levelFiveClassTableSummaryRecordedClosureEvidence(
+  row,
+  disposition,
+  progressionObligations,
+) {
   if (disposition !== explicitClosureRecordedDisposition) return undefined;
   if (
     !isLevelFiveClassTableSummaryRow(row) ||
@@ -5061,7 +5103,26 @@ function levelFiveClassTableSummaryRecordedClosureEvidence(row, disposition) {
       `Internal invariant failed: ${explicitClosureRecordedDisposition} must be restricted to non-runtime level-5 class-table summary rows.`,
     );
   }
-  return levelFiveClassTableSummaryClosure;
+  const groups = levelFiveClassProgressionGroups[row.className];
+  if (groups === undefined)
+    throw new Error(
+      `Missing level-5 progression owner mapping: ${row.className}`,
+    );
+  const obligationIds = uniqueSorted(
+    ["proficiency", "handoff", ...groups].flatMap(
+      (group) => levelFiveProgressionObligationGroups[group],
+    ),
+  );
+  for (const id of obligationIds) {
+    if (!progressionObligations.has(id))
+      throw new Error(`Missing progression obligation: ${id}`);
+  }
+  return {
+    ...levelFiveClassTableSummaryClosure,
+    className: row.className,
+    rawSources: [sourceRef(row.source)],
+    obligationIds,
+  };
 }
 
 function profileOwnerBoundary(profileId) {
@@ -5860,7 +5921,10 @@ function sdkInventoryDisposition(row, proposedOwnerBoundary) {
   return "inventory-review-needed";
 }
 
-function projectMiningRow(row, ownerEvidence, spellDescriptions) {
+function projectMiningRow(
+  row,
+  { ownerEvidence, spellDescriptions, progressionObligations },
+) {
   const seedScenario = seededSdkScenarioByRowId.get(row.rowId);
   const ownerBoundary = normalizeOwnerBoundaryResult(
     ownerBoundaryForMiningRow(row, ownerEvidence),
@@ -5870,6 +5934,7 @@ function projectMiningRow(row, ownerEvidence, spellDescriptions) {
   const recordedClosure = levelFiveClassTableSummaryRecordedClosureEvidence(
     row,
     disposition,
+    progressionObligations,
   );
   const ownerBoundaryEvidence =
     recordedClosure ?? ownerBoundary.ownerBoundaryEvidence;
@@ -5928,6 +5993,11 @@ function buildInventory() {
   const spellDescriptions = parseMarkdownSpells(
     path.join(root, ".references/srd-5.2.1/spells.md"),
   );
+  const progressionObligations = new Set(
+    readJsonl(
+      path.join(root, "plans/rules-kernel-coverage/obligations.jsonl"),
+    ).map((entry) => entry.id),
+  );
   const levelReports = levelReportInputs.map(levelReportSummary);
   const miningAudit = readJson(paths.miningAudit);
   const ownerEvidence = {
@@ -5948,7 +6018,13 @@ function buildInventory() {
   );
   const miningRows = miningAudit.rows
     .filter((row) => levelOneFiveBands.has(row.levelBand))
-    .map((row) => projectMiningRow(row, ownerEvidence, spellDescriptions))
+    .map((row) =>
+      projectMiningRow(row, {
+        ownerEvidence,
+        spellDescriptions,
+        progressionObligations,
+      }),
+    )
     .sort((left, right) => left.rowId.localeCompare(right.rowId));
   assertLocalRawSources(miningRows);
   assertSeedScenarios(seedScenarioSources, miningRows);
@@ -6277,4 +6353,7 @@ if (require.main === module) {
   });
 }
 
-module.exports = { spellDescriptionSource };
+module.exports = {
+  spellDescriptionSource,
+  levelFiveClassTableSummaryRecordedClosureEvidence,
+};
