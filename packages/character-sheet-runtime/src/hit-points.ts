@@ -309,14 +309,13 @@ export function recoverCharacterSheetHitPoints<
     Math.min(Number(hitPointMaximum.success), Number(recoveredHp)),
   );
   if (nextHp === currentHp) return Result.succeed(input.sheet);
-  const hitPoints = characterSheetHitPoints({
-    currentHp: nextHp,
-    tempHp: characterSheetTempHp(input.sheet),
-  });
-  /* v8 ignore start -- @preserve -- The recovery calculation above produces a nonnegative canonical HP state. */
-  if (Result.isFailure(hitPoints)) return Result.fail(hitPoints.failure);
-  /* v8 ignore stop -- @preserve */
-  return Result.succeed({ ...input.sheet, hitPoints: hitPoints.success });
+  return Result.map(
+    characterSheetHitPoints({
+      currentHp: nextHp,
+      tempHp: characterSheetTempHp(input.sheet),
+    }),
+    (hitPoints) => ({ ...input.sheet, hitPoints }),
+  );
 }
 
 export function passStableRecoveryTime<

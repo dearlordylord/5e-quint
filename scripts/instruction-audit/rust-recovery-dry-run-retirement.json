@@ -1033,5 +1033,30 @@
       "packages/character-sheet-runtime/src/hit-points.ts": "0d5fdfac8c6e139f078f8536f869e45d57d7cf6b0ab17d76c55e75024690fb5b",
       "packages/character-sheet-runtime/src/sheet-lifecycle.test.ts": "464cfabc69e8522e812e25d823805ebb3d6db024fc3150e70d24831ff26a7bde"
     }
+  },
+  "complexityFollowup": {
+    "trigger": "Exact ef2892c03 CI milestone rejects recoverCharacterSheetHitPoints complexity9; threshold8 and baseline unchanged.",
+    "repair": "Use existing Result.map on canonical HP parser instead of local success/failure branching. Preserve zero-gain identity, overflow rejection, capped HP and dead handling. No helper extraction or acceptance relaxation.",
+    "checkedSource": {
+      "path": "packages/character-sheet-runtime/src/hit-points.ts",
+      "sha256": "dee4061026f6bf01956652ecefef260aef3225f3e288ff9c591da6ac978074bb"
+    },
+    "tests": {
+      "command": "pnpm --filter @dnd/character-sheet-runtime exec vitest run src/sheet-lifecycle.test.ts src/rests.test.ts src/healing-rest-benefit.test.ts src/resources.test.ts",
+      "passed": 113,
+      "log": "/tmp/dnd-healing-complexity-tests.log"
+    },
+    "complexity": {
+      "command": ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm check:complexity",
+      "exitCode": 0,
+      "log": "/tmp/dnd-healing-complexity-check.log",
+      "result": "Exact492 existing violations across211 files; new production maximum8. Baseline unchanged."
+    },
+    "compiler": {
+      "command": ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh env GOMEMLIMIT=3GiB GOMAXPROCS=2 pnpm --filter @dnd/character-sheet-runtime typecheck",
+      "exitCode": 0,
+      "log": "/tmp/dnd-healing-complexity-typecheck.log"
+    },
+    "limits": "Scoped current repair qualification; historical6ea source hashes and old-code regression logs remain historical. No fresh full milestone or exact-head CI pass."
   }
 }
