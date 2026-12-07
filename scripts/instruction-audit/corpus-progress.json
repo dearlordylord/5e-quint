@@ -2044,7 +2044,7 @@
       "path": "scripts/raw-swarm/sdk-player/scenarios/table-authored-shove-then-grapple.md",
       "bytes": 1965,
       "status": "pending-source-claim-reconciliation",
-      "receipt": "scenario-input-claim-inventory.json"
+      "receipt": "shove-grapple-scenario-open.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/table-authored-three-shove-cycle.md",

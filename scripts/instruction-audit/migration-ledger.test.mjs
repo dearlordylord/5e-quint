@@ -171,6 +171,7 @@ for name in [
     'rust-recovery-dry-run-retirement.json',
     'generator-backlog-retirement.json',
     'kernel-bc-prd-open.json',
+    'shove-grapple-scenario-open.json',
 ]:
     receipt = json.loads((root / name).read_text())
     document = receipt['files'][0] | {'sourceCommit': receipt['sourceCommit']} if name in {'linux-runner-readme-reconciliation.json', 'glama-research-reconciliation.json', 'incursion-research-reconciliation.json'} else receipt
@@ -209,7 +210,7 @@ for name in [
             if mutation == 'wrong-text':
                 broken['claims'][index]['sourceText'] += ' changed'
             else:
-                broken['claims'][index]['sourceLines'] = [1, 1]
+                broken['claims'][index]['sourceLines'] = [line + 1 for line in claim['sourceLines']]
             try:
                 validate_receipt_source(broken, original_bytes)
             except AssertionError:

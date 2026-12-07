@@ -1,0 +1,165 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "path": "scripts/raw-swarm/sdk-player/scenarios/table-authored-shove-then-grapple.md",
+  "bytes": 1965,
+  "sha256": "5629ee1ef8adb5764d63602be806c8295ac235c7f09f94f12a715d98d0a63a84",
+  "sourcePassComplete": false,
+  "status": "Original sentence inventory complete; executable scenario conversion and retention reconciliation OPEN. Source retained unchanged.",
+  "claims": [
+    {
+      "sourceLines": [1, 1],
+      "sourceUtf8Span": [0, 153],
+      "sourceText": "A Skeleton is trying to keep control of a closed iron dispatch case while a Goblin Warrior attempts to immobilize it long enough to contest that control.",
+      "sourceSha256": "4df10748ff012164352d01807ba0966e816c3828072b81c1d64756c1b9cdbdbc",
+      "classification": "irreducible-judgment",
+      "concept": "A Skeleton is trying to keep control of a closed iron dispatch case while a Goblin Warrior attempts to immobilize it long enough to contest that control.",
+      "dispositionRef": "authored-objective"
+    },
+    {
+      "sourceLines": [1, 1],
+      "sourceUtf8Span": [154, 185],
+      "sourceText": "They are hostile to each other.",
+      "sourceSha256": "efa3eab510bb9bddc55b342abcb8d5d456fe596a44d02129627e134471a3bcae",
+      "classification": "mechanically-enforceable",
+      "concept": "They are hostile to each other.",
+      "dispositionRef": "requested-execution"
+    },
+    {
+      "sourceLines": [1, 1],
+      "sourceUtf8Span": [186, 329],
+      "sourceText": "The Skeleton’s immediate objective is to knock the Goblin Warrior prone so the Goblin cannot maintain an effective challenge beside the case.",
+      "sourceSha256": "d0e026451bbfd8813fd3fea23242968d5c3d34b550a3f560406d8c62c24d98fc",
+      "classification": "irreducible-judgment",
+      "concept": "The Skeleton’s immediate objective is to knock the Goblin Warrior prone so the Goblin cannot maintain an effective challenge beside the case.",
+      "dispositionRef": "authored-objective"
+    },
+    {
+      "sourceLines": [1, 1],
+      "sourceUtf8Span": [330, 426],
+      "sourceText": "The Goblin Warrior’s immediate objective is to Grapple the Skeleton and reduce its Speed to 0.",
+      "sourceSha256": "f2073d80ef9116a987bed4409885deaf2efb5b420870e51eb47c04c4219b1355",
+      "classification": "irreducible-judgment",
+      "concept": "The Goblin Warrior’s immediate objective is to Grapple the Skeleton and reduce its Speed to 0.",
+      "dispositionRef": "authored-objective"
+    },
+    {
+      "sourceLines": [1, 1],
+      "sourceUtf8Span": [427, 580],
+      "sourceText": "Initialize the canonical Skeleton and Goblin Warrior stat blocks and the closed dispatch case as an object, under dim light with no environmental effect.",
+      "sourceSha256": "6768b1e1d98d80d1f7ad9b89c69333dd20e373f5f31f78a2e507dfc6a57e3909",
+      "classification": "mechanically-enforceable",
+      "concept": "Initialize the canonical Skeleton and Goblin Warrior stat blocks and the closed dispatch case as an object, under dim light with no environmental effect.",
+      "dispositionRef": "requested-execution"
+    },
+    {
+      "sourceLines": [1, 1],
+      "sourceUtf8Span": [581, 715],
+      "sourceText": "Use the fully table-authored spatial boundary, with no arena, placements, coordinates, geometry-derived questions, or movement routes.",
+      "sourceSha256": "c098ac8c7d230566c072e60c6c867171628c167d70270d32c6848fcc1d9f1fe4",
+      "classification": "mechanically-enforceable",
+      "concept": "Use the fully table-authored spatial boundary, with no arena, placements, coordinates, geometry-derived questions, or movement routes.",
+      "dispositionRef": "requested-execution"
+    },
+    {
+      "sourceLines": [1, 1],
+      "sourceUtf8Span": [716, 871],
+      "sourceText": "For the initial scenario-session fingerprint, the Table decides that the Skeleton is adjacent to and within the reach required to Shove the Goblin Warrior.",
+      "sourceSha256": "d9384c884dd114905d3a9354eb0e7f4bc2e54b2eae3ef95b0b20da13975d36d6",
+      "classification": "mechanically-enforceable",
+      "concept": "For the initial scenario-session fingerprint, the Table decides that the Skeleton is adjacent to and within the reach required to Shove the Goblin Warrior.",
+      "dispositionRef": "lineage"
+    },
+    {
+      "sourceLines": [1, 1],
+      "sourceUtf8Span": [872, 1062],
+      "sourceText": "The Skeleton acts first, discovers the ordinary Shove act, targets the Goblin Warrior, selects only the knock-prone option, resolves the surfaced procedure, and ends its turn without moving.",
+      "sourceSha256": "cca2805c98bad0395d50d0e30a4c88bfb8e7b652dea7c03b05851f1836d31382",
+      "classification": "mechanically-enforceable",
+      "concept": "The Skeleton acts first, discovers the ordinary Shove act, targets the Goblin Warrior, selects only the knock-prone option, resolves the surfaced procedure, and ends its turn without moving.",
+      "dispositionRef": "requested-execution"
+    },
+    {
+      "sourceLines": [1, 1],
+      "sourceUtf8Span": [1063, 1210],
+      "sourceText": "Author two possible post-turn fingerprints: one in which the Goblin Warrior is prone following the resolved Shove and one in which it is not prone.",
+      "sourceSha256": "773d2cd025da94da5c98c2fc17921f87531e5709071721b4234c69801e46ea92",
+      "classification": "mechanically-enforceable",
+      "concept": "Author two possible post-turn fingerprints: one in which the Goblin Warrior is prone following the resolved Shove and one in which it is not prone.",
+      "dispositionRef": "lineage"
+    },
+    {
+      "sourceLines": [1, 1],
+      "sourceUtf8Span": [1211, 1371],
+      "sourceText": "For each of those exact fingerprints separately, the Table decides that the Goblin Warrior is adjacent to and within the reach required to Grapple the Skeleton.",
+      "sourceSha256": "67f163481b7d6e4bd85af9df8ff1969837b25cf18f7cceb6eea5d0104c5ab15b",
+      "classification": "mechanically-enforceable",
+      "concept": "For each of those exact fingerprints separately, the Table decides that the Goblin Warrior is adjacent to and within the reach required to Grapple the Skeleton.",
+      "dispositionRef": "lineage"
+    },
+    {
+      "sourceLines": [1, 1],
+      "sourceUtf8Span": [1372, 1562],
+      "sourceText": "On the second turn, the Goblin Warrior seriously pursues its different objective by discovering the ordinary Grapple act and targeting the Skeleton; it does not substitute Shove or movement.",
+      "sourceSha256": "66d958c424fba45520e53e96145cf95a56a293ecb0343379b279306f922587a7",
+      "classification": "mechanically-enforceable",
+      "concept": "On the second turn, the Goblin Warrior seriously pursues its different objective by discovering the ordinary Grapple act and targeting the Skeleton; it does not substitute Shove or movement.",
+      "dispositionRef": "requested-execution"
+    },
+    {
+      "sourceLines": [1, 1],
+      "sourceUtf8Span": [1563, 1698],
+      "sourceText": "Resolve all surfaced targets, rolls or saves, damage if surfaced, interrupts, and End Turn continuations through the public player SDK.",
+      "sourceSha256": "774ac02dc12e7e0cf2f1033360f1baf8b714b78e2bb97fd7e9db24785bfeb304",
+      "classification": "mechanically-enforceable",
+      "concept": "Resolve all surfaced targets, rolls or saves, damage if surfaced, interrupts, and End Turn continuations through the public player SDK.",
+      "dispositionRef": "requested-execution"
+    },
+    {
+      "sourceLines": [1, 1],
+      "sourceUtf8Span": [1699, 1853],
+      "sourceText": "Every stated reach answer is a finite fingerprint-bound decision concerning the named combatants, not a reusable rule about the case or surrounding space.",
+      "sourceSha256": "b9dadf9dda0e2e3465cb232bdedb18513df616b37c8b92ea72d3333eebcf334a",
+      "classification": "mechanically-enforceable",
+      "concept": "Every stated reach answer is a finite fingerprint-bound decision concerning the named combatants, not a reusable rule about the case or surrounding space.",
+      "dispositionRef": "lineage"
+    },
+    {
+      "sourceLines": [1, 1],
+      "sourceUtf8Span": [1854, 1964],
+      "sourceText": "Do not prescribe the result of either hostile act or carry a spatial answer from one fingerprint into another.",
+      "sourceSha256": "060d4376192264bb34fec76030b8a496d27655b0e8e60b1fcf44cc55da2f8f82",
+      "classification": "mechanically-enforceable",
+      "concept": "Do not prescribe the result of either hostile act or carry a spatial answer from one fingerprint into another.",
+      "dispositionRef": "lineage"
+    }
+  ],
+  "dispositions": {
+    "authored-objective": {
+      "disposition": "Retain as authored scenario task input, not optional coding guidance. Choice of objectives is scenario design judgment; no ablation-based individual efficacy claim.",
+      "owners": [
+        "scripts/raw-swarm/sdk-player/scenarios/table-authored-shove-then-grapple.md"
+      ]
+    },
+    "requested-execution": {
+      "disposition": "OPEN: requested scenario predicates are not delivered by the current obstructed setup. No claim that prose, metadata or an obstruction establishes execution of either branch.",
+      "owners": [
+        "scripts/raw-swarm/sdk-player/scenarios/table-authored-shove-then-grapple.setup.ts",
+        "scripts/raw-swarm/sdk-player/scenarios/table-authored-shove-then-grapple.md.stage-facts.json"
+      ],
+      "qualificationLimit": "Setup explicitly returns obstructed before battle play. Actors, object, lighting, first action, continuation and branch outcomes remain requested input; no fresh runtime qualification."
+    },
+    "lineage": {
+      "disposition": "Existing runtime lineage ownership and stale-decision rejection cover a narrower invariant; registration and execution of the two future branch fingerprints remain OPEN. Keep scenario input while consumers require its exact bytes.",
+      "owners": [
+        "scripts/raw-swarm/sdk-player/scenario-session.ts",
+        "scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts",
+        "scripts/raw-swarm/sdk-player-execution.ts"
+      ],
+      "qualificationLimit": "Read-only inspection of existing stale-spatial-decision and spatial-decision-lineage-conflict assertions; no fresh test run and no proof of branch-specific future decision admission."
+    }
+  },
+  "limits": [
+    "Surface authored facts, Unit identity, runtime support and player narration remain distinct.",
+    "Both frozen ABC experiments remain unchanged. Their optional instruction-bundle result does not establish that runtime scenario inputs may be deleted."
+  ]
+}
