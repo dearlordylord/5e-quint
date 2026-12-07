@@ -344,3 +344,5 @@ there is no new whole-input fingerprint or complete current-candidate acceptance
 The source's49-stage totals,75-minute jobs,21-minute opportunity estimate and
 failed137 profiler are historical observations, not this audit's measured costs
 or savings. No old diagnostic driver or expensive test was repeated for prose.
+
+The [Linux emergency-check samples](linux-emergency-check-cost-samples.json) are inconclusive about timing: three alternating pairs of the public verification-workflow command expand21to22passing tests. Before wall median0.565s (range0.543–0.653); after0.548s (0.541–0.563), with overlapping ranges. Child CPU medians are0.758s and0.799s. All six commands pass and the new regression executes in all three after runs. This is below the five-run checklist threshold, without profiler attribution; no speedup, regression, full-CI or memory conclusion follows.

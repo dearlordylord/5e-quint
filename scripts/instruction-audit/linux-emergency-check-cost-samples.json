@@ -1,0 +1,116 @@
+{
+  "scope": "Public pnpm check:verification-workflow expanded workload,21 to22 tests",
+  "before": "60bae765e669111184f78cdadcdc8986db70b55c",
+  "after": "bafcb963cf5dc6ee8474336da8e446b2af36ecbb",
+  "order": ["before", "after", "after", "before", "before", "after"],
+  "replicatesPerCondition": 3,
+  "claimLimit": "Local wall and child CPU only; caches not flushed, host load uncontrolled, no aggregate memory or full CI inference. No assertion of equivalently sized workloads.",
+  "decision": "Report medians of all six successful runs; do not drop samples. Failed command makes comparison unqualified.",
+  "runtime": "v24.20.0",
+  "platform": "Linux aarch64",
+  "startLoadUncontrolled": true,
+  "samples": [
+    {
+      "condition": "before",
+      "wallSeconds": 0.5651016558986157,
+      "childCpuSeconds": 0.757812,
+      "exitCode": 0,
+      "logSha256": "0e65c04c4fc852193def988b94ffdd10066ea04f35e5bee232d251137e5fb9e5",
+      "log": "/tmp/dnd-linux-emergency-cost-1-before.log",
+      "tests": 21,
+      "passed": 21,
+      "failed": 0,
+      "emergencyRegressionExecuted": false
+    },
+    {
+      "condition": "after",
+      "wallSeconds": 0.5626574011985213,
+      "childCpuSeconds": 0.8319940000000001,
+      "exitCode": 0,
+      "logSha256": "89771ef5d37857acc7605c386039bd5b44f64de3b2ded87fcd86d00ba94988b2",
+      "log": "/tmp/dnd-linux-emergency-cost-2-after.log",
+      "tests": 22,
+      "passed": 22,
+      "failed": 0,
+      "emergencyRegressionExecuted": true
+    },
+    {
+      "condition": "after",
+      "wallSeconds": 0.5412771010305732,
+      "childCpuSeconds": 0.7991460000000004,
+      "exitCode": 0,
+      "logSha256": "e7bf5b36609944d301b0bc0e65aedbfb19192daaf14d424b33159527afdfcd99",
+      "log": "/tmp/dnd-linux-emergency-cost-3-after.log",
+      "tests": 22,
+      "passed": 22,
+      "failed": 0,
+      "emergencyRegressionExecuted": true
+    },
+    {
+      "condition": "before",
+      "wallSeconds": 0.5431333549786359,
+      "childCpuSeconds": 0.7345080000000002,
+      "exitCode": 0,
+      "logSha256": "798bffcd293a6a32d05f6276c5439d8d877c3146f8be7ef18beb5d8e5ba28ff7",
+      "log": "/tmp/dnd-linux-emergency-cost-4-before.log",
+      "tests": 21,
+      "passed": 21,
+      "failed": 0,
+      "emergencyRegressionExecuted": false
+    },
+    {
+      "condition": "before",
+      "wallSeconds": 0.652563403127715,
+      "childCpuSeconds": 0.862379,
+      "exitCode": 0,
+      "logSha256": "cfd1870993b2971825c9d5c665e8192afccdc1effed679b8cd27439a89db614a",
+      "log": "/tmp/dnd-linux-emergency-cost-5-before.log",
+      "tests": 21,
+      "passed": 21,
+      "failed": 0,
+      "emergencyRegressionExecuted": false
+    },
+    {
+      "condition": "after",
+      "wallSeconds": 0.5482245751190931,
+      "childCpuSeconds": 0.793177,
+      "exitCode": 0,
+      "logSha256": "b9d8321f2008e34316b6c0d2f412f6711fda3539c0a45dca22428e58c09cb1c3",
+      "log": "/tmp/dnd-linux-emergency-cost-6-after.log",
+      "tests": 22,
+      "passed": 22,
+      "failed": 0,
+      "emergencyRegressionExecuted": true
+    }
+  ],
+  "medians": {
+    "before": {
+      "wallSeconds": 0.5651016558986157,
+      "childCpuSeconds": 0.757812
+    },
+    "after": {
+      "wallSeconds": 0.5482245751190931,
+      "childCpuSeconds": 0.7991460000000004
+    }
+  },
+  "allCommandsSucceeded": true,
+  "verdict": "Inconclusive timing difference; ranges overlap. Not a demonstrated speedup or regression.",
+  "measurementScope": "Public command on Git-archived scripts and unchanged root pnpm metadata; no install, dependency change or real Docker. Archive setup and lock queue are outside timing.",
+  "limits": [
+    "Only three samples per condition; below five-run benchmark checklist threshold.",
+    "No profiler/limiter attribution; cannot claim a causal performance difference.",
+    "Host load uncontrolled; no aggregate RSS or full-CI measurement.",
+    "The workload intentionally expands21 to22 tests; no equal-work implementation comparison."
+  ],
+  "ranges": {
+    "before": {
+      "wallSeconds": [0.5431333549786359, 0.652563403127715],
+      "childCpuSeconds": [0.7345080000000002, 0.862379]
+    },
+    "after": {
+      "wallSeconds": [0.5412771010305732, 0.5626574011985213],
+      "childCpuSeconds": [0.793177, 0.8319940000000001]
+    }
+  },
+  "setupFailure": "First setup attempt stopped before any timed command: local Python tarfile lacks extractall(filter=...). Trusted scoped Git archives extracted with this older API; no timed sample discarded."
+}
