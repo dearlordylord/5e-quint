@@ -7,30 +7,33 @@
   "claims": [
     {
       "sourceLines": [44, 44],
-      "sourceUtf8Span": [2365, 2441],
-      "sourceSha256": "30de13d1a1f6e888c9b8543a56e1fa2753468eb7a106b1afb3524969c35cc56d",
+      "sourceUtf8Span": [2400, 2408],
+      "sourceSha256": "7370d1524624f2e86af2c665f30638a20802555b47a95a5457faff39bbda23c3",
       "classification": "mechanically-enforceable",
       "concept": "OAuth tokens have a mandatory expiration claim and reject elapsed expiry",
       "disposition": "Remove only repeated expiry wording; actual verifier requires exp and jose validates its NumericDate and elapsed value. Other issuer/audience/subject/scope and provider claims remain unchanged/open.",
-      "obligationIds": ["oauth-required-token-expiration"]
+      "obligationIds": ["oauth-required-token-expiration"],
+      "sourceText": "expiry, "
     },
     {
       "sourceLines": [72, 72],
-      "sourceUtf8Span": [3968, 4049],
-      "sourceSha256": "9abf8477a7ccfde43cadcdff987f922d4ac038961215a6ad01705b21349c9506",
+      "sourceUtf8Span": [4005, 4013],
+      "sourceSha256": "7370d1524624f2e86af2c665f30638a20802555b47a95a5457faff39bbda23c3",
       "classification": "mechanically-enforceable",
       "concept": "OAuth tokens have a mandatory expiration claim and reject elapsed expiry",
       "disposition": "Remove only repeated expiry wording; actual verifier requires exp and jose validates its NumericDate and elapsed value. Other issuer/audience/subject/scope and provider claims remain unchanged/open.",
-      "obligationIds": ["oauth-required-token-expiration"]
+      "obligationIds": ["oauth-required-token-expiration"],
+      "sourceText": "expiry, "
     },
     {
       "sourceLines": [300, 300],
-      "sourceUtf8Span": [22703, 22785],
-      "sourceSha256": "d2b21517dbe77f0cad2e2f4b00f74f29db84fc4102569c1a158d45ae7b6a0872",
+      "sourceUtf8Span": [22740, 22748],
+      "sourceSha256": "7370d1524624f2e86af2c665f30638a20802555b47a95a5457faff39bbda23c3",
       "classification": "mechanically-enforceable",
       "concept": "OAuth tokens have a mandatory expiration claim and reject elapsed expiry",
       "disposition": "Remove only repeated expiry wording; actual verifier requires exp and jose validates its NumericDate and elapsed value. Other issuer/audience/subject/scope and provider claims remain unchanged/open.",
-      "obligationIds": ["oauth-required-token-expiration"]
+      "obligationIds": ["oauth-required-token-expiration"],
+      "sourceText": "expiry, "
     }
   ],
   "mechanism": "packages/mcp/src/public-oauth.ts:jwtVerify requiredClaims exp. Existing jose validates value and temporal validity. No dependency, token format adapter or new state.",
@@ -76,5 +79,70 @@
     "architecture": "Require exp at the existing JWT verification boundary; reuse jose validation and existing precise invalidToken failure. No parallel validator or identity state.",
     "quality": "One verification option and one real RSA/JWKS missing-exp regression within existing test; valid and expired controls remain. No reasonable findings in this bounded delta.",
     "limit": "No universal security audit or live provider qualification."
+  },
+  "advice80Correction": "Exact migrated expiry words only, not the adjacent issuer/audience/subject/scope claims. Full provider-source inventory remains incomplete.",
+  "retiredHistoricalGuidance": [
+    {
+      "sourceLines": [5, 29],
+      "sourceUtf8Span": [88, 1604],
+      "sourceSha256": "e5980ae9a2a2222b0361fa7d2fe3565cef1b673b40929f0e74e9ea7bdaa75da5",
+      "classification": "irreducible-judgment",
+      "concept": "Provider shortlist recommendation before implementation",
+      "disposition": "Retire superseded research recommendation; current package manifest, saved-session authorization service, hosted access contract/tests and operations owner remain unchanged. This is not qualification or cancellation of independently accepted live compatibility or operational contracts."
+    },
+    {
+      "sourceLines": [31, 55],
+      "sourceUtf8Span": [1605, 3128],
+      "sourceSha256": "78f834baedd056b622be28432f1e741a4101dfdbf395d98276c4d6975b952f74",
+      "classification": "irreducible-judgment",
+      "concept": "Obsolete anonymous hosted creation and proposed auth-library placement",
+      "disposition": "Retire superseded research recommendation; current package manifest, saved-session authorization service, hosted access contract/tests and operations owner remain unchanged. This is not qualification or cancellation of independently accepted live compatibility or operational contracts."
+    },
+    {
+      "sourceLines": [57, 84],
+      "sourceUtf8Span": [3129, 4762],
+      "sourceSha256": "493934f3600eb017cad1ace6f70a749038a5c55226ed9db3d3e32d9f183ab372",
+      "classification": "irreducible-judgment",
+      "concept": "Dated protocol and already-corrected DCR-only-verifier proposal",
+      "disposition": "Retire superseded research recommendation; current package manifest, saved-session authorization service, hosted access contract/tests and operations owner remain unchanged. This is not qualification or cancellation of independently accepted live compatibility or operational contracts."
+    },
+    {
+      "sourceLines": [270, 282],
+      "sourceUtf8Span": [21215, 21848],
+      "sourceSha256": "34cec2be874e3de0acfc0105ca4fcd301a8ec710f2dad3e8d6c6de58839cbd6a",
+      "classification": "irreducible-judgment",
+      "concept": "Historical ranked provider shortlist",
+      "disposition": "Retire superseded research recommendation; current package manifest, saved-session authorization service, hosted access contract/tests and operations owner remain unchanged. This is not qualification or cancellation of independently accepted live compatibility or operational contracts."
+    },
+    {
+      "sourceLines": [284, 330],
+      "sourceUtf8Span": [21849, 24641],
+      "sourceSha256": "44352a47c481463e24ea989c4c2907e9dfc11e6805834a260b3ddbf6e2e34912",
+      "classification": "irreducible-judgment",
+      "concept": "Historical spike and selection/operations decision checklist",
+      "disposition": "Retire superseded research recommendation; current package manifest, saved-session authorization service, hosted access contract/tests and operations owner remain unchanged. This is not qualification or cancellation of independently accepted live compatibility or operational contracts."
+    },
+    {
+      "sourceLines": [255, 268],
+      "sourceUtf8Span": [20542, 21214],
+      "sourceSha256": "5401f1d863a2f6e97b52651ea42f85d8220e92cee873c7fe1f7e7849259448f7",
+      "classification": "irreducible-judgment",
+      "concept": "Historical proposed Effect adapter recipe",
+      "disposition": "Retire implementation-strategy recommendation. Current authorization service/public OAuth and architecture own the existing boundary; no claim of universal domain-dependency isolation or cancellation of that independent contract."
+    }
+  ],
+  "currentOwners": [
+    "packages/mcp/package.json",
+    "packages/mcp/src/saved-session-authorization/service.ts",
+    "packages/mcp/src/hosted-protocol-host-factory.test.ts",
+    "packages/mcp/README.md",
+    "operations/public-mcp/verify-dokku-publication.sh",
+    "operations/public-mcp/README.md"
+  ],
+  "advice80Checks": {
+    "auditSelfTest": "83/83 pass",
+    "markdownLinks": "pass",
+    "eslint": "pass",
+    "scope": "Prose and bookkeeping only after the qualified TypeScript child; no expensive compiler repeat."
   }
 }
