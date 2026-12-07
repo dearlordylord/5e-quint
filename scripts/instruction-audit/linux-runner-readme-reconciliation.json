@@ -105,7 +105,9 @@
             "scripts/verification-workflow.test.mjs"
           ],
           "dispositionRef": "restates-code",
-          "sourceUtf8Span": [4223, 4519]
+          "sourceUtf8Span": [4223, 4519],
+          "obligationIds": ["linux-image-build-emergency-status"],
+          "qualification": "linux-image-emergency-reconciliation.json: actual image-build137 propagation repaired; retry admission remains open."
         },
         {
           "sourceLines": [72, 77],

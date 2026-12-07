@@ -1050,3 +1050,5 @@ The historical glossary corrections trace to exact local RAW:
 These passages supersede the conflicting historical availability, speed and initiative components. Remaining applicability and link predicates retain their open parents; runtime behavior is unchanged.
 
 The Linux runner README now joins these original-byte and corruption controls (18 selected inventories total). Its existing retry-policy child remains open: recording exit 137 does not prevent an unchanged retry. This source remains pending; no new enforcement obligation or completed source is claimed.
+
+The [Linux image emergency repair](linux-image-emergency-reconciliation.json) fixes an actual exception to the original exit-137 contract: a failed image build previously became ordinary exit1 before any container existed. The old runner fails with `1 !== 137`; explicit137 and SIGKILL now propagate137 and retain emergency result evidence. The existing portable verification-workflow gate passes22tests. No Docker execution or retry-remediation proof is claimed; source counts remain168/240 with72pending, and scoped obligations increase to64.

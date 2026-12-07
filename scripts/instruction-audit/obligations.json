@@ -1760,6 +1760,27 @@
       "ordinaryGate": "Existing MCP production tests and coverage shard.",
       "disposition": "Remove three duplicated expiry mentions after old-code rejection control and current acceptance/expired/missing-exp controls; later full source accounting is separately recorded in oauth-provider-research-reconciliation.json.",
       "parentResidual": "Live provider registration, ChatGPT flow, operational/security review remain open; historical source inventory completion gives them no additional qualification."
+    },
+    {
+      "id": "linux-image-build-emergency-status",
+      "classification": "mechanically-enforceable",
+      "requirement": "Image construction emergency exit137 must reach the runner caller and result.json before any payload container exists.",
+      "sources": [
+        {
+          "path": "scripts/linux-verification/README.md",
+          "clause": "Exit codes are preserved, including 137."
+        }
+      ],
+      "scope": "Docker image build branch of runContainerVerification only.",
+      "mechanism": [
+        "scripts/linux-verification/run.mjs:build failure exitCode"
+      ],
+      "negativeControls": [
+        "Actual old runner returns1 for exit137; linux-image-emergency-reconciliation.json"
+      ],
+      "ordinaryGate": "Existing pnpm check:verification-workflow; two portable emergency terminations, no Docker daemon.",
+      "disposition": "Repair existing propagation and retain executable regression; duplicate explanation already pruned.",
+      "parentResidual": "Unchanged-retry admission and whole platform qualification remain open."
     }
   ],
   "stillRequired": [
@@ -1773,7 +1794,7 @@
     {
       "source": "packages/character-creation-runtime/EXPLANATORY_TIME_DIAGRAM.md",
       "report": "creation-runtime-reconciliation.json",
-      "scope": "All 652 source lines, including diagrams, tables and code examples. 28 reviewed concepts; boundary/extension judgments were already present in the owning README and remain candidates for fresh ablation.",
+      "scope": "All 652 source lines, including diagrams, tables and code examples. 28 reviewed concepts; boundary/extension judgments were already present in the owning README and have terminal text dispositions under both completed frozen C decisions; no further cohort is proposed.",
       "disposition": "Deleted after enforcement and Task 1 ablation selected C. All 28 concept dispositions remain in the linked report."
     },
     {

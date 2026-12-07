@@ -1,0 +1,40 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "path": "scripts/linux-verification/README.md",
+  "status": "Scoped emergency propagation repair; Linux source pass and unchanged-retry admission remain open.",
+  "claims": [
+    {
+      "sourceLines": [67, 67],
+      "sourceUtf8Span": [4223, 4263],
+      "sourceText": "Exit codes are preserved, including 137.",
+      "sourceSha256": "4a40ea6565e910cf48cdfefe9b9659300b14d61ab81c74a833db448aca951847",
+      "classification": "mechanically-enforceable",
+      "concept": "Preserve emergency status 137 during verification image construction",
+      "owners": [
+        "scripts/linux-verification/run.mjs:runContainerVerification image-build failure",
+        "scripts/linux-verification/runner.test.mjs:image build preserves emergency exit 137 before a container exists"
+      ],
+      "disposition": "Carry image-build exit code into the existing emergency catch; no new retry policy or CI stage."
+    }
+  ],
+  "failure": {
+    "oldCode": "Actual runner returns1 after Docker build exits137.",
+    "redLog": "/tmp/dnd-image-build-137-red.log",
+    "redLogSha256": "b596fec650834723e3fa67c6a7f45f995cb13958f61212f45c1d58b28546cdba",
+    "assertion": "1 !== 137"
+  },
+  "qualification": {
+    "regression": "Both explicit exit137 and actual SIGKILL of the fake Docker build process return137 and record137 in result.json. No Docker daemon or container is invoked.",
+    "publicCommand": "pnpm check:verification-workflow",
+    "tests": 22,
+    "exitCode": 0,
+    "logSha256": "c6c39f72c0bc7e23e1fa861daf41ac4e4a2b29579b08953ade082980f73cce78"
+  },
+  "limits": [
+    "No claim that a SIGKILL always means OOM.",
+    "Host/container resource remediation and retry admission remain open.",
+    "No macOS/Docker end-to-end qualification; only existing portable runner boundary.",
+    "No change to Surface, Unit identity, runtime mechanics or narration."
+  ],
+  "cost": "One portable existing-gate test with two short-lived fake CLI build invocations; no stage, dependency, Docker requirement or new check frequency. Unpaired run is not a timing comparison."
+}
