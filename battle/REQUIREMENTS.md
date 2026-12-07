@@ -411,22 +411,15 @@ Many spells create a **link** between caster and one or more targets:
 - Target(s) have an active effect (buff, debuff, condition) from that spell
 - When the caster's concentration breaks, ALL linked effects end on ALL targets
 
-Current single-creature spec tracks:
+The current [effect-source contract](../packages/battle-runtime/src/active-effect/source.ts)
+and [active-effect types](../packages/battle-runtime/src/active-effect/types.ts)
+own source combatant and procedure identity. Consult those owners rather than
+adding another caster field or link registry from a historical state sketch.
 
-- `concentrationSpellId`: which spell THIS creature concentrates on
-- `activeEffects`: which effects are on THIS creature (with spellId and duration)
-
-For multi-creature, the missing information is **who cast the effect**. When caster A's concentration breaks, the battle machine must find all creatures whose `activeEffects` include an effect with `spellId == A's concentrationSpellId` and remove those effects.
-
-Examples of concentration links:
-| Spell | Caster Effect | Target Effect | Link |
-|-------|---------------|---------------|------|
-| Hold Person | concentrationSpellId = "hold_person" | APPLY_CONDITION(paralyzed) + activeEffect | Break conc → remove paralyzed from target |
-| Bless | concentrationSpellId = "bless" | +1d4 to attacks/saves (up to 3 targets) | Break conc → all 3 targets lose bonus |
-| Haste | concentrationSpellId = "haste" | extra action, +2 AC, adv DEX saves | Break conc → target incapacitated + speed 0 for 1 turn |
-| Spirit Guardians | concentrationSpellId = "spirit_guardians" | damage to enemies in aura each turn | Break conc → aura ends |
-
-This implies `ActiveEffect` needs a `casterId` field in multi-creature context, or the battle state needs a separate link registry.
+The original single-creature sketch and illustrative spell-link table remain
+in the [historical requirements](https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/battle/REQUIREMENTS.md#r33-concentration-links-cross-creature-effect-tracking).
+Their retirement does not establish complete cross-creature cleanup, source
+isolation or RAW fidelity; the linked-effect requirement above remains active.
 
 ## R34: Help Action as Transaction
 

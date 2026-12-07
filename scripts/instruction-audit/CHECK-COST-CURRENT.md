@@ -546,3 +546,11 @@ The glossary is unchanged and its unresolved admission/conformance contracts
 remain open. Existing source-byte/migration validation passes in0.960 s. No
 Oracle, target, connector, typecheck or new gate is run for this inventory-only
 delta; prior passing production/type inputs are unchanged.
+
+Battle requirements now have236 original-byte disposition groups. A stale
+single-creature state sketch and proposed extra caster/link-registry copy are
+replaced by existing active-effect source/type links and immutable history;
+the cross-creature cleanup contract remains active and unqualified. The
+original-byte validator passes in0.947 s before the final disposition wording
+clarification; unchanged source spans and generated metadata are reused. No
+RAW rule, runtime, QNT, MBT or typecheck is rerun for this prose-only change.

@@ -1,0 +1,2150 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "path": "battle/REQUIREMENTS.md",
+  "bytes": 34483,
+  "sha256": "1bd49ddd31c1f12aedeaceb5be2246172e610e972f1a48b146b8bba47d3702f7",
+  "sourcePassComplete": false,
+  "status": "Full original-byte inventory. Obsolete single-creature concentration implementation sketch retired; all game-rule and transaction contracts retained and explicitly unqualified.",
+  "claims": [
+    {
+      "sourceLines": [1, 1],
+      "sourceUtf8Span": [0, 46],
+      "sourceSha256": "9fd7f952d2cd27737cdc75d0d6d779ec83d6734aa234ceabe91851451080e528",
+      "classification": "irreducible-judgment",
+      "concept": "# Battle State \u2014 Requirements (SRD-Derived)",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [3, 5],
+      "sourceUtf8Span": [47, 229],
+      "sourceSha256": "8f90409b2959498715f3054f98977c11953a8eeebd1de5fd8b7da406ccc8754e",
+      "classification": "mechanically-enforceable",
+      "concept": "Everything in this file is derived from SRD 5.2.1 text. Each requirement references its source. Accepted design boundaries live in [`ARCHITECTURE.md`](../ARCHITECTURE.md), not here.",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [7, 7],
+      "sourceUtf8Span": [230, 234],
+      "sourceSha256": "f52d711103d50a437830c6fbcd04fb4bab49a0f82f6d26d1c791c6e8488dd090",
+      "classification": "irreducible-judgment",
+      "concept": "---",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [9, 9],
+      "sourceUtf8Span": [235, 257],
+      "sourceSha256": "c7af2e4e84efc55c9be6cecc8b59308e6ef97e2ce40d81a1a8c679556012fb2b",
+      "classification": "irreducible-judgment",
+      "concept": "## R1: Turn Structure",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [11, 11],
+      "sourceUtf8Span": [258, 329],
+      "sourceSha256": "d9e335e440d3af73a3b8e42723513f9ae5f0d7a8fdab8ac58521a0978c86922f",
+      "classification": "irreducible-judgment",
+      "concept": "**Source:** playing-the-game.md, \"Combat Step by Step\" (lines 483-487)",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [13, 13],
+      "sourceUtf8Span": [330, 376],
+      "sourceSha256": "36c391d68917f17328363c940f47ee55bc02a20ef432c027ed0db69ae3a0080f",
+      "classification": "mechanically-enforceable",
+      "concept": "Combat is strictly sequential and turn-based:",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [15, 18],
+      "sourceUtf8Span": [377, 561],
+      "sourceSha256": "c985098965c1769180293177245dfa0c64dee5fa30e6ccc7a5adf5f7e0a1b2b5",
+      "classification": "mechanically-enforceable",
+      "concept": "1. Determine initiative (DEX check, ties broken by DM) 2. Each participant takes a turn in initiative order 3. When everyone has had a turn, the round ends 4. Repeat until combat ends",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [20, 20],
+      "sourceUtf8Span": [562, 655],
+      "sourceSha256": "a57adf94c3c96992b7b39c56f102f82030a0da373865ae4c82b9309d8b6c20c7",
+      "classification": "mechanically-enforceable",
+      "concept": "**\"On your turn, you can move a distance up to your Speed and take one action.\"** (line 501)",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [22, 22],
+      "sourceUtf8Span": [656, 758],
+      "sourceSha256": "46061feb9da0d504524b90ef444a81aec80ac805277cae30ea93bc49e906c0d6",
+      "classification": "mechanically-enforceable",
+      "concept": "There is no simultaneous declaration, no \"collect actions then resolve.\" One creature acts at a time.",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [24, 24],
+      "sourceUtf8Span": [759, 785],
+      "sourceSha256": "118390d0a12a0c2888d37ba076d02f187e539d5b6627cb78c7a3caa4726388fa",
+      "classification": "irreducible-judgment",
+      "concept": "## R1.1: Initiative Order",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [26, 26],
+      "sourceUtf8Span": [786, 854],
+      "sourceSha256": "c0a12f822eafaf6dc0584b9f61520efaf4d601e714c486598d1e766c49d1fbdc",
+      "classification": "irreducible-judgment",
+      "concept": "**Source:** playing-the-game.md, \"Initiative Order\" (lines 495-497)",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [28, 28],
+      "sourceUtf8Span": [855, 1124],
+      "sourceSha256": "2ac539f7d70edd6aa248ef18ddbff45a8f5d567af8a3f4f015f4b0a19783d45b",
+      "classification": "mechanically-enforceable",
+      "concept": "\"A combatant's check total is called their Initiative count, or Initiative for short. The GM ranks the combatants, from highest to lowest Initiative. This is the order in which they act during each round. **The Initiative order re",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [30, 30],
+      "sourceUtf8Span": [1125, 1218],
+      "sourceSha256": "de7a9cb287309015ef6c28d16c8de42d271dcb2377a4afba239012e5ab5092a2",
+      "classification": "mechanically-enforceable",
+      "concept": "Initiative is determined once and does not change during combat (with two exceptions below).",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [32, 32],
+      "sourceUtf8Span": [1219, 1245],
+      "sourceSha256": "849acd307cdac94ca8ac03270de3d3ab6f2bf2f348427ff26be385172d10338d",
+      "classification": "irreducible-judgment",
+      "concept": "### R1.2: Initiative Ties",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [34, 34],
+      "sourceUtf8Span": [1246, 1297],
+      "sourceSha256": "500e802cc40b62fc18eb8c35c8832b988fa73859340fb6bb364bc65542b2265e",
+      "classification": "irreducible-judgment",
+      "concept": "**Source:** playing-the-game.md, \"Ties\" (line 497)",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [36, 36],
+      "sourceUtf8Span": [1298, 1500],
+      "sourceSha256": "9f6fe8d2cfeb5dd7bb0946d18cde025fee8137fbbbd304ccc2e1c9c723734f32",
+      "classification": "mechanically-enforceable",
+      "concept": "\"If a tie occurs, the GM decides the order among tied monsters, and the players decide the order among tied characters. The GM decides the order if the tie is between a monster and a player character.\"",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [38, 38],
+      "sourceUtf8Span": [1501, 1576],
+      "sourceSha256": "d34e8afe26a3f97faa262ccb5ffe3c9cb1eec9c62849a438dff0c2b5d584eeff",
+      "classification": "mechanically-enforceable",
+      "concept": "Tie resolution is decided once at combat start, not re-decided each round.",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [40, 40],
+      "sourceUtf8Span": [1577, 1609],
+      "sourceSha256": "7c22d10905b8799a785f0e1ca1d781fa1e3cc5c0ee2419f06ad4a353ef0de50b",
+      "classification": "irreducible-judgment",
+      "concept": "### R1.3: Initiative Exceptions",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [42, 42],
+      "sourceUtf8Span": [1610, 1707],
+      "sourceSha256": "3f534225b0bdde5669c1b5e2dce74115568ede538d9f9cb1948b4c02cb82111d",
+      "classification": "mechanically-enforceable",
+      "concept": "Two features modify the initiative order. Both are one-time adjustments, not ongoing reordering.",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [44, 46],
+      "sourceUtf8Span": [1708, 1981],
+      "sourceSha256": "f0455e72beb1ca3b46d0effaeb556f08e5210958b3738e7bb4aa7a87de02d19c",
+      "classification": "mechanically-enforceable",
+      "concept": "**Alert feat \u2014 Initiative Swap** Source: feats.md (lines 29-31) \"Immediately after you roll Initiative, you can swap your Initiative with the Initiative of one willing ally in the same combat. You can't make this swap if you or th",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [48, 51],
+      "sourceUtf8Span": [1982, 2300],
+      "sourceSha256": "38df9a913f09d66a76ab84ccf1461047253239d511528e54f42eee616432f3d5",
+      "classification": "mechanically-enforceable",
+      "concept": "**Thief's Reflexes (Rogue L17)** Source: classes.md (line 193) \"You can take two turns during the first round of any combat. You take your first turn at your normal Initiative and your second turn at your Initiative minus 10.\" Thi",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [53, 53],
+      "sourceUtf8Span": [2301, 2329],
+      "sourceSha256": "5eb1fe9f72fb22e6ece01df8e4e5b62916d3744843365c5be181c220e0bba50e",
+      "classification": "irreducible-judgment",
+      "concept": "### R1.4: No Delay Mechanic",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [55, 55],
+      "sourceUtf8Span": [2330, 2508],
+      "sourceSha256": "013c5588c5af78be6e2dae1d3f173f00fdd16b282d98a01fd415fa0d9f2c5153",
+      "classification": "mechanically-enforceable",
+      "concept": "The SRD has no \"delay turn\" rule. The only way to act later is the Ready action (R6), which uses your turn to prepare a reaction \u2014 it does not change your initiative position.",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [57, 57],
+      "sourceUtf8Span": [2509, 2548],
+      "sourceSha256": "2cecabe20375faa8a6860521bf5649dace4f885edd154f70496424bf6f388289",
+      "classification": "irreducible-judgment",
+      "concept": "### R1.5: Initiative-Adjacent Triggers",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [59, 59],
+      "sourceUtf8Span": [2549, 2636],
+      "sourceSha256": "5b2bded594a285f22503f01bab509a3cd77bdf43c8011e22591394b1a36c4d96",
+      "classification": "mechanically-enforceable",
+      "concept": "Several class features trigger \"when you roll Initiative\" but do not change the order:",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [61, 61],
+      "sourceUtf8Span": [2637, 2732],
+      "sourceSha256": "ffc0731457f7915aed0e6ad9e36df6beb362a78b1278cb53bdf948c347086dce",
+      "classification": "mechanically-enforceable",
+      "concept": "| Feature | Source | Effect |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [62, 62],
+      "sourceUtf8Span": [2732, 2827],
+      "sourceSha256": "e383d264de61e48bcc011d5201c9f59ed9a2ed62c421df0bfc8edb49a3c5a01e",
+      "classification": "irreducible-judgment",
+      "concept": "| ------------------------------- | -------------------- | --------------------------------- |",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [63, 63],
+      "sourceUtf8Span": [2827, 2922],
+      "sourceSha256": "199ce1e1a66eaa1d61da984061265c87195dbd54efa1b49e4c58fecf32514637",
+      "classification": "mechanically-enforceable",
+      "concept": "| Barbarian Persistent Rage (L15) | classes.md:329 | Regain all expended Rage uses |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [64, 64],
+      "sourceUtf8Span": [2922, 3017],
+      "sourceSha256": "a677561868dcd15d9b95cfe5b59887938085b4140897c69a15ba55d3d2041e3c",
+      "classification": "mechanically-enforceable",
+      "concept": "| Bard Superior Inspiration (L20) | classes.md:924 | Regain Bardic Inspiration up to 2 |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [65, 65],
+      "sourceUtf8Span": [3017, 3112],
+      "sourceSha256": "331299d1d2dcf331fe59d690d19af437f431b23c0813cf7703d88287271dd97c",
+      "classification": "mechanically-enforceable",
+      "concept": "| Monk Uncanny Metabolism | classes.md:5172-5174 | Regain Focus Points + heal (1/LR) |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [66, 66],
+      "sourceUtf8Span": [3112, 3207],
+      "sourceSha256": "7ea34262ca5cf69b92b610132de0ebd2018f96604eef088e728ced0e0608b8fb",
+      "classification": "mechanically-enforceable",
+      "concept": "| Druid Evergreen Wild Shape | classes.md:3634 | Regain 1 Wild Shape if at 0 |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [67, 67],
+      "sourceUtf8Span": [3207, 3302],
+      "sourceSha256": "19dbed051632f351dc395cf7fe7c708e6b0a85c8cd7c9f8ee83cc5de7fe4f4b7",
+      "classification": "mechanically-enforceable",
+      "concept": "| Fighter Tactical Master (L9) | classes.md:4872 | Advantage on Initiative rolls |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [68, 68],
+      "sourceUtf8Span": [3302, 3397],
+      "sourceSha256": "9af35932fc8d9a006c6b6a335bcbbc3b36e1bba054349332df00aac847cd1183",
+      "classification": "mechanically-enforceable",
+      "concept": "| Barbarian Feral Instinct (L7) | classes.md:300 | Advantage on Initiative rolls |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [70, 70],
+      "sourceUtf8Span": [3398, 3417],
+      "sourceSha256": "4740d64f992485fa54ebffb35ca32eb0e5d7a87c762763fa7c0eaaafd72e8c60",
+      "classification": "irreducible-judgment",
+      "concept": "### R1.6: Surprise",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [72, 72],
+      "sourceUtf8Span": [3418, 3498],
+      "sourceSha256": "18ba7897ec004abbbeeb09d44db6a5fe4c4d07bd906c0e030ab0926b1f990586",
+      "classification": "irreducible-judgment",
+      "concept": "**Source:** playing-the-game.md (line 493), rules-glossary.md (lines 1008-1010)",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [74, 74],
+      "sourceUtf8Span": [3499, 3607],
+      "sourceSha256": "9f89902aba1a8bcc5229046f16592c28d61caad15f8905de4f0d98af652a0adb",
+      "classification": "mechanically-enforceable",
+      "concept": "\"If a combatant is surprised by combat starting, that combatant has Disadvantage on their Initiative roll.\"",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [76, 76],
+      "sourceUtf8Span": [3608, 3756],
+      "sourceSha256": "131548c7a083e2af0113c25a3bf3e5da97306871466ca47bf4d9c0b6dba39754",
+      "classification": "mechanically-enforceable",
+      "concept": "Surprise does NOT skip a turn or change position \u2014 it only applies disadvantage to the initiative roll, which typically results in a lower count.",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [78, 78],
+      "sourceUtf8Span": [3757, 3792],
+      "sourceSha256": "35b68db7bb4a754e500089a14775ca8f5ccf085b9c30f15065cda9da5837ce6e",
+      "classification": "irreducible-judgment",
+      "concept": "## R2: Reactions \u2014 General Rules",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [80, 80],
+      "sourceUtf8Span": [3793, 3854],
+      "sourceSha256": "14cdbf19e729ef1d5566669e5e2dd3fe4a5fbffb765adcf29cb06ce3f9ea41c6",
+      "classification": "irreducible-judgment",
+      "concept": "**Source:** playing-the-game.md, \"Reactions\" (lines 326-332)",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [82, 82],
+      "sourceUtf8Span": [3855, 3918],
+      "sourceSha256": "e2e52d1b7099a5b2c58595503d3d0b80616bbcb7a549a1e9e337a1dcc78af05c",
+      "classification": "mechanically-enforceable",
+      "concept": "Reactions are the sole mechanism for acting outside your turn:",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [84, 87],
+      "sourceUtf8Span": [3919, 4329],
+      "sourceSha256": "055810abf4533d28d801bd4e2985026068ea493f245508bab1f678db7019ad82",
+      "classification": "mechanically-enforceable",
+      "concept": "- **One per round:** \"you can't take another one until the start of your next turn\" - **Trigger-based:** each reaction specifies its trigger condition - **Default timing:** \"a Reaction takes place immediately after its trigger unl",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [89, 89],
+      "sourceUtf8Span": [4330, 4354],
+      "sourceSha256": "3889313373e942a7fb95b402803fee128c4ac9d186ef09f989a12d04f8510265",
+      "classification": "irreducible-judgment",
+      "concept": "## R3: Reaction Nesting",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [91, 91],
+      "sourceUtf8Span": [4355, 4418],
+      "sourceSha256": "d062c43a2c4ddec221624a1029c36bba198edf00451a32a8f3de882d3f8898b2",
+      "classification": "irreducible-judgment",
+      "concept": "**Source:** Implicit from R2 \u2014 no rule limits nesting depth.",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [93, 93],
+      "sourceUtf8Span": [4419, 4545],
+      "sourceSha256": "b6cc461ed81691e5e182efd943108d994a8baa85ded34316c0b7790621f1707d",
+      "classification": "mechanically-enforceable",
+      "concept": "Reactions can trigger other reactions. The only constraint is that each creature can react at most once per round. Therefore:",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [95, 97],
+      "sourceUtf8Span": [4546, 4946],
+      "sourceSha256": "e457ca69a33a923e0925196703f86feab8474119f63158e453b49b433cf993ee",
+      "classification": "mechanically-enforceable",
+      "concept": "- Nesting depth is bounded by the number of creatures with unused reactions and a valid reaction for the current trigger - Example: Mage A casts spell \u2192 Mage B Counterspells \u2192 Mage C Counterspells B's Counterspell \u2192 Mage D Counter",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [99, 99],
+      "sourceUtf8Span": [4947, 4975],
+      "sourceSha256": "ac7cfebb36ea70d11d19970a5de0a0fe8a5dbda1387569c7eec8b5f94fd6035a",
+      "classification": "irreducible-judgment",
+      "concept": "## R4: Simultaneous Effects",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [101, 101],
+      "sourceUtf8Span": [4976, 5045],
+      "sourceSha256": "b5e179c68c46aae0a800fa15e714a2e1f308520589af2cf84df0447d51cfc863",
+      "classification": "irreducible-judgment",
+      "concept": "**Source:** rules-glossary.md, \"Simultaneous Effects\" (line 892-894)",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [103, 103],
+      "sourceUtf8Span": [5046, 5220],
+      "sourceSha256": "ff0d890bde16811b374714d77f62b8e2b2981ee19d65dcc5cad7050108586e43",
+      "classification": "mechanically-enforceable",
+      "concept": "\"If two or more things happen at the same time on a turn, the person at the game table \u2014 player or GM \u2014 whose turn it is decides the order in which those things happen.\"",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [105, 105],
+      "sourceUtf8Span": [5221, 5312],
+      "sourceSha256": "be7aa8c3e6c9b5dbb3a953914dad22fdb8c6a0c290b19d7190148014664ead4d",
+      "classification": "mechanically-enforceable",
+      "concept": "This applies to multiple effects on the SAME turn, not to creatures acting simultaneously.",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [107, 107],
+      "sourceUtf8Span": [5313, 5339],
+      "sourceSha256": "bf3b42c750dd56308ac0cb072648a75c107d2734f3e1c3b728021e0f19c02c66",
+      "classification": "irreducible-judgment",
+      "concept": "## R5: Opportunity Attack",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [109, 109],
+      "sourceUtf8Span": [5340, 5395],
+      "sourceSha256": "36b555eae4e000af145eb64841cba846116d467a557fb1d99b8a3940a0e33e93",
+      "classification": "irreducible-judgment",
+      "concept": "**Source:** playing-the-game.md, \"Opportunity Attacks\"",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [111, 114],
+      "sourceUtf8Span": [5396, 5677],
+      "sourceSha256": "2c66e898eccff175324885e471a553950a3c0eadbe1071d10942958097cb157c",
+      "classification": "mechanically-enforceable",
+      "concept": "- Trigger: \"when a creature that you can see leaves your reach\" - Cost: one reaction - Timing: **\"The attack occurs right before it leaves your reach\"** \u2014 fires BEFORE movement completes (overrides R2 default timing) - Attack type",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [116, 116],
+      "sourceUtf8Span": [5678, 5698],
+      "sourceSha256": "4557e793177e50f2834483bd51d06511d8a4b021e888dee3b1a124faef6894a1",
+      "classification": "irreducible-judgment",
+      "concept": "## R6: Ready Action",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [118, 118],
+      "sourceUtf8Span": [5699, 5763],
+      "sourceSha256": "7e7c1e21c079b44d9cd462a5d13aa2a69f8eb8f516a6a3d0aec5f2cace3eee24",
+      "classification": "irreducible-judgment",
+      "concept": "**Source:** rules-glossary.md, \"Ready [Action]\" (lines 818-826)",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [120, 123],
+      "sourceUtf8Span": [5764, 6177],
+      "sourceSha256": "446c165eb5cd0548e1205d1dc2c43a258c6f7bf18e5d535bd7e8635f677c29a3",
+      "classification": "mechanically-enforceable",
+      "concept": "- Uses your action on your turn to prepare a reaction - You specify: a perceivable trigger + an action (or movement) to take - \"When the trigger occurs, you can either take your Reaction right after the trigger finishes or ignore ",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [125, 125],
+      "sourceUtf8Span": [6178, 6203],
+      "sourceSha256": "c55c3d4eddc62c4d3b4ed2d18f9ecc9dd810a4c66bc487e1b5809bf2eca648b6",
+      "classification": "irreducible-judgment",
+      "concept": "## R7: Legendary Actions",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [127, 127],
+      "sourceUtf8Span": [6204, 6255],
+      "sourceSha256": "0916630b2c88f980b32adfe05d061c44c261cebed288dfbdd3a340b2d0cfa934",
+      "classification": "irreducible-judgment",
+      "concept": "**Source:** rules-glossary.md, \"Legendary Actions\"",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [129, 132],
+      "sourceUtf8Span": [6256, 6522],
+      "sourceSha256": "f2ad8d14213475835fe13d52c7401c12702acdf0c03edd4c5e1c005043d33922",
+      "classification": "mechanically-enforceable",
+      "concept": "- Only certain monsters have them - Taken **at the end of another creature's turn** - Limited number per round (restored at start of monster's turn) - Not reactions \u2014 a separate mechanic. A monster can use a legendary action AND s",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [134, 134],
+      "sourceUtf8Span": [6523, 6527],
+      "sourceSha256": "f52d711103d50a437830c6fbcd04fb4bab49a0f82f6d26d1c791c6e8488dd090",
+      "classification": "irreducible-judgment",
+      "concept": "---",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [136, 136],
+      "sourceUtf8Span": [6528, 6574],
+      "sourceSha256": "95bdd750db5f57ceca5cdcc58f63ac33e196e1c7d78a3401b9fca73b0eaff080",
+      "classification": "irreducible-judgment",
+      "concept": "## R10: Complete Reaction Catalog (SRD 5.2.1)",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [138, 138],
+      "sourceUtf8Span": [6575, 6631],
+      "sourceSha256": "19c894b43b1d99e0eb81526fd71254960e877c190ce6d6250a36dcfce4c416de",
+      "classification": "mechanically-enforceable",
+      "concept": "Every reaction in the SRD, organized by trigger timing.",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [140, 140],
+      "sourceUtf8Span": [6632, 6677],
+      "sourceSha256": "f637d0fc58eccea1b0b40b7ed1f93231248aeccdb899fb32a9a97d975f5ee9dd",
+      "classification": "irreducible-judgment",
+      "concept": "### R10.1: Reactions with RETROACTIVE timing",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [142, 142],
+      "sourceUtf8Span": [6678, 6842],
+      "sourceSha256": "3a0d4f63b5d550fdd2eb350dc14d076d6a9336ca7e2ebe524a12506280525f51",
+      "classification": "mechanically-enforceable",
+      "concept": "Trigger says \"hit\" or \"succeeds\" \u2014 but the reaction can turn the hit into a miss or the success into a failure. The roll already happened; the threshold changes.",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [144, 144],
+      "sourceUtf8Span": [6843, 7032],
+      "sourceSha256": "3aa99c186eb4c4d7596c43ad4ad0d2006a28b221abdf852eafe7994ad077c4da",
+      "classification": "mechanically-enforceable",
+      "concept": "| Reaction | Source | Trigger | Effect |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [145, 145],
+      "sourceUtf8Span": [7032, 7221],
+      "sourceSha256": "e087583af31cd0b81287afc39db2c2692d9210be322d75b937702551413525d0",
+      "classification": "irreducible-judgment",
+      "concept": "| ---------------------------- | ------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------ |",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [146, 146],
+      "sourceUtf8Span": [7221, 7410],
+      "sourceSha256": "f1b4aa24f64e6518748bd8c5ae58c9fcead50d67cff006c7bf2ceea1f8070494",
+      "classification": "mechanically-enforceable",
+      "concept": "| Shield (spell) | spells.md:219 | \"when you are hit by an attack roll or targeted by Magic Missile\" | +5 AC incl. triggering attack, no Magic Missile damage |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [147, 147],
+      "sourceUtf8Span": [7410, 7599],
+      "sourceSha256": "d47a553ad46d281ad6b38b8af14e33334aad559a0ebf5a2fdebd9cd707496f9a",
+      "classification": "mechanically-enforceable",
+      "concept": "| Cutting Words (Bard/Lore L3) | classes.md:1735 | \"creature makes a damage roll or succeeds on ability check or attack roll\" | subtract Bardic Inspiration die from roll |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [148, 148],
+      "sourceUtf8Span": [7599, 7788],
+      "sourceSha256": "f761c30013d2aad9a50548021176ff05d020f4522feee1b86efb486fee0ecf10",
+      "classification": "mechanically-enforceable",
+      "concept": "| Erinyes Parry | monsters-A-Z.md:119 | \"hit by melee attack roll while holding weapon\" | +4 AC against that attack |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [149, 149],
+      "sourceUtf8Span": [7788, 7977],
+      "sourceSha256": "ac9bf9c1eb1b5d82a34e45fa10ed3d1cb68267d41bd2dfef9cda534aba8d85f3",
+      "classification": "mechanically-enforceable",
+      "concept": "| Gladiator Parry | monsters-A-Z.md:656 | \"hit by melee attack roll while holding weapon\" | +3 AC against that attack |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [150, 150],
+      "sourceUtf8Span": [7977, 8166],
+      "sourceSha256": "588241ed41e3791173a91cdcf943aaa5c1071e881f5983356e0bbc9cd21f2ea2",
+      "classification": "mechanically-enforceable",
+      "concept": "| Knight Parry | monsters-A-Z.md:558 | \"hit by melee attack roll while holding weapon\" | +2 AC against that attack |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [151, 151],
+      "sourceUtf8Span": [8166, 8355],
+      "sourceSha256": "9a2f0fa9696696882a4d04ee3156e9701457ee45a02ff40d035632689a565307",
+      "classification": "mechanically-enforceable",
+      "concept": "| Marilith Parry | monsters-A-Z.md:199 | \"hit by melee attack roll while holding weapon\" | +5 AC against that attack |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [152, 152],
+      "sourceUtf8Span": [8355, 8544],
+      "sourceSha256": "90915882ff50a7093ca9945b12cdfdded66adbb55ff9c3a5b90baba7a7597174",
+      "classification": "mechanically-enforceable",
+      "concept": "| Shield Guardian Protection | monsters-A-Z.md:986 | \"attack hits amulet wearer within 5ft\" | +5 AC incl. triggering attack |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [153, 153],
+      "sourceUtf8Span": [8544, 8733],
+      "sourceSha256": "41d44724709c733fd9b0ae1433d4d26b40842e11c8f2d21af1732f7855feee04",
+      "classification": "mechanically-enforceable",
+      "concept": "| Mummy Whirlwind of Sand | monsters-A-Z.md:577 | \"hit by attack roll\" | +2 AC against attack + teleport 60ft |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [155, 155],
+      "sourceUtf8Span": [8734, 8774],
+      "sourceSha256": "8c86dc2cedbc7aacdcb75795d77e90224998b78caaa55d6605877306f75a206f",
+      "classification": "irreducible-judgment",
+      "concept": "### R10.2: Reactions with BEFORE timing",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [157, 157],
+      "sourceUtf8Span": [8775, 8871],
+      "sourceSha256": "7f79ec661c1457c90eea996f81bdd0141cbde39a90f026c93f6d095cb0fa42aa",
+      "classification": "mechanically-enforceable",
+      "concept": "Trigger is an action in progress. Reaction fires before it completes, potentially canceling it.",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [159, 159],
+      "sourceUtf8Span": [8872, 9028],
+      "sourceSha256": "1a75ecd0068e78075d59322ad7271443fdb14f3305bca4b2e5d9492868689a37",
+      "classification": "mechanically-enforceable",
+      "concept": "| Reaction | Source | Trigger | Effect |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [160, 160],
+      "sourceUtf8Span": [9028, 9184],
+      "sourceSha256": "e66cfede4064cd1f09e0fe74184ba9771d492cccf44ac90dbf35e39daaca85d6",
+      "classification": "irreducible-judgment",
+      "concept": "| ------------------------- | ------------------- | ----------------------------------------------------- | --------------------------------------------- |",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [161, 161],
+      "sourceUtf8Span": [9184, 9340],
+      "sourceSha256": "be259c5b006a32afa070ebdd16244c37b093b0d6e902864b0d8a97df4c5c05c5",
+      "classification": "mechanically-enforceable",
+      "concept": "| Counterspell (spell) | spells.md:1189 | \"see creature within 60ft casting a spell with V/S/M\" | target CON save; fail = spell dissipates |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [162, 162],
+      "sourceUtf8Span": [9340, 9496],
+      "sourceSha256": "6a9a04a4d4af43e48e2b2eed62b9e36f538fd5066241e33d7503ec07a7fb9ac7",
+      "classification": "mechanically-enforceable",
+      "concept": "| Opportunity Attack (rule) | playing-the-game.md | \"creature you can see leaves your reach\" | one melee attack \"right before\" leaving reach |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [163, 163],
+      "sourceUtf8Span": [9496, 9652],
+      "sourceSha256": "da0e766224d74678f2bcec133ee681cd488a2a7a2de28ee1d07ca98d1a8ed7cd",
+      "classification": "mechanically-enforceable",
+      "concept": "| Feather Fall (spell) | spells.md:287 | \"you or creature within 60ft falls\" | descent slows to 60ft/round, no fall damage |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [165, 165],
+      "sourceUtf8Span": [9653, 9703],
+      "sourceSha256": "f0f009a53d6eba7779490dfbdc36a070ce2b21ee93b61c83c03e194e8594682c",
+      "classification": "irreducible-judgment",
+      "concept": "### R10.3: Reactions with DAMAGE REDUCTION timing",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [167, 167],
+      "sourceUtf8Span": [9704, 9775],
+      "sourceSha256": "98d6763a93347e7ffcf6621eb044e391bff27b05e18060a9579686e10fbbe4ce",
+      "classification": "mechanically-enforceable",
+      "concept": "Attack hit is confirmed. Reaction modifies the incoming damage amount.",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [169, 169],
+      "sourceUtf8Span": [9776, 9968],
+      "sourceSha256": "f95f5b3e1c96f552a5a47f591dc3dff346c1f76978da0465619955bad7d0c170",
+      "classification": "mechanically-enforceable",
+      "concept": "| Reaction | Source | Trigger | Effect |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [170, 170],
+      "sourceUtf8Span": [9968, 10160],
+      "sourceSha256": "c5ea111ae0e8b0087897d8906ada9fd4045b0853257d73039cf630b82eb2a349",
+      "classification": "irreducible-judgment",
+      "concept": "| -------------------------------------- | ----------------------- | ------------------------------------------------ | --------------------------------------------------------------------- |",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [171, 171],
+      "sourceUtf8Span": [10160, 10352],
+      "sourceSha256": "e95b88e3bff88020e46b680c763dc73b60dcc7fbfac12b2fc64fd91e1d79f909",
+      "classification": "mechanically-enforceable",
+      "concept": "| Uncanny Dodge (Rogue L5) | classes.md:7087 | \"attacker you can see hits you with attack roll\" | halve the attack's damage |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [172, 172],
+      "sourceUtf8Span": [10352, 10544],
+      "sourceSha256": "e7360576622485eaa02496131266f944e55e62bdf5d85938e9735075a3ef87b3",
+      "classification": "mechanically-enforceable",
+      "concept": "| Deflect Attacks (Monk L3) | classes.md:5178 | \"attack roll hits you, damage includes B/P/S\" | reduce by 1d10+DEX+level; if 0, spend 1 FP to redirect |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [173, 173],
+      "sourceUtf8Span": [10544, 10736],
+      "sourceSha256": "3335f49b9fa1f09729b15bfc87b0d1e0767c52d003ff07a72fe086b5cf93d59d",
+      "classification": "mechanically-enforceable",
+      "concept": "| Slow Fall (Monk L4) | classes.md:5192 | \"when you fall\" | reduce fall damage by 5x monk level |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [174, 174],
+      "sourceUtf8Span": [10736, 10928],
+      "sourceSha256": "8d32d6e79fe5d887d04302020d79e3f2b26dcd1d82456c5de9490a20de32db72",
+      "classification": "mechanically-enforceable",
+      "concept": "| Superior Hunter's Defense (Ranger L15) | classes.md:6839 | \"when you take damage\" | resistance to that damage type until end of turn |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [175, 175],
+      "sourceUtf8Span": [10928, 11120],
+      "sourceSha256": "5866caac3285d13986cc26b61c2ba6c35605e46c258e8bb7342374b56e68b69e",
+      "classification": "mechanically-enforceable",
+      "concept": "| Storm Giant Deflect Missile | monsters-A-Z.md, T-Z.md | \"hit by ranged attack, B/P/S damage\" | reduce by 1d10+6; if 0, redirect 1d10+6 force to creature within 60ft |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [176, 176],
+      "sourceUtf8Span": [11120, 11312],
+      "sourceSha256": "f1a4f425afb3d1ae69da04da1df94d4bfc237d9a428f65aa7c2fa4a550f8572a",
+      "classification": "mechanically-enforceable",
+      "concept": "| Warlock Familiar Resistance | classes.md:9133 | \"familiar takes damage\" | grant familiar resistance to that damage |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [178, 178],
+      "sourceUtf8Span": [11313, 11352],
+      "sourceSha256": "1d4ce3d6c0d1728ab32008699942a520becfecff77fe3b84bc348700d04e0cbe",
+      "classification": "irreducible-judgment",
+      "concept": "### R10.4: Reactions with AFTER timing",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [180, 180],
+      "sourceUtf8Span": [11353, 11423],
+      "sourceSha256": "43eb82b5d06279c618a5668d178c8527b2c27adb8d4dc18040dc18e5503c4555",
+      "classification": "mechanically-enforceable",
+      "concept": "Trigger fully resolves. Reaction is a separate, independent response.",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [182, 182],
+      "sourceUtf8Span": [11424, 11598],
+      "sourceSha256": "55de37446ba96afba96b49bdc5cb20762fb3283b0030ff440622d6321dd20ac7",
+      "classification": "mechanically-enforceable",
+      "concept": "| Reaction | Source | Trigger | Effect |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [183, 183],
+      "sourceUtf8Span": [11598, 11772],
+      "sourceSha256": "4bce27e6e7781fea92b17c05563c59f14081a4bf92307c96619afd022aaf9223",
+      "classification": "irreducible-judgment",
+      "concept": "| ------------------------------- | ------------------- | -------------------------------------------------------------- | ------------------------------------------------ |",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [184, 184],
+      "sourceUtf8Span": [11772, 11946],
+      "sourceSha256": "a629583fcd172b624a03715279d13e6569ff20bbb0cba6c0679fe840cace1b38",
+      "classification": "mechanically-enforceable",
+      "concept": "| Hellish Rebuke (spell) | spells.md:1157 | \"taking damage from creature you can see within 60ft\" | 2d10 fire damage to attacker (DEX save for half) |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [185, 185],
+      "sourceUtf8Span": [11946, 12120],
+      "sourceSha256": "a4c30a6d71dc8a6e5844997b1af4d1721ea8bd6610754ec394675dfdccabf04d",
+      "classification": "mechanically-enforceable",
+      "concept": "| Retaliation (Barbarian L10) | classes.md:365 | \"take damage from creature within 5ft\" | one melee attack against that creature |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [186, 186],
+      "sourceUtf8Span": [12120, 12294],
+      "sourceSha256": "6c96d48fa63749d2e101a1e38add56f5405e3a75633db8a543ee3655b62bd216",
+      "classification": "mechanically-enforceable",
+      "concept": "| Countercharm (Bard L7) | classes.md:916 | \"you or creature within 30ft fails save vs charmed/frightened\" | reroll save with advantage |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [187, 187],
+      "sourceUtf8Span": [12294, 12468],
+      "sourceSha256": "28ea7366a6628b0d809e76a658e9ef9eb9350880f0dbf0bf923f89d2fef9e8e2",
+      "classification": "mechanically-enforceable",
+      "concept": "| Nalfeshnee Pursuit | monsters-A-Z.md:632 | \"creature ends move within 120ft\" | teleport within 10ft of that creature |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [188, 188],
+      "sourceUtf8Span": [12468, 12642],
+      "sourceSha256": "47c49f2b333c0dfd48976e43a5385f6a029f15c519a942d8b4394f2bff2201ac",
+      "classification": "mechanically-enforceable",
+      "concept": "| Rust Monster Reflexive Antennae | monsters-A-Z.md:717 | \"attack roll hits rust monster\" | use Antennae on attacker's metal item |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [189, 189],
+      "sourceUtf8Span": [12642, 12816],
+      "sourceSha256": "89fda5e8877edc6fd06eb7a3fdcb156168d83b51983fd3725fe3dc94b40ae516",
+      "classification": "mechanically-enforceable",
+      "concept": "| Black Pudding Split | monsters-A-Z.md:864 | \"becomes bloodied or takes lightning/slashing\" | splits into two smaller puddings |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [190, 190],
+      "sourceUtf8Span": [12816, 12990],
+      "sourceSha256": "19f1e1a0600c3dac5392a970a73513414b6603e556d7e4b0c2409f20002f0d81",
+      "classification": "mechanically-enforceable",
+      "concept": "| Ochre Jelly Split | monsters-A-Z.md:785 | \"becomes bloodied or takes lightning/slashing\" | splits into two smaller jellies |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [192, 192],
+      "sourceUtf8Span": [12991, 13031],
+      "sourceSha256": "0cbb82a2c1163251c96881027cc11cf744f2687f21b1078d7d113107f3d1944e",
+      "classification": "irreducible-judgment",
+      "concept": "### R10.5: Reactions that grant actions",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [194, 194],
+      "sourceUtf8Span": [13032, 13122],
+      "sourceSha256": "170fa718fbd9a27d15b9e84c6db85e4140897a11996b244c73a8ba8a9f4112c4",
+      "classification": "mechanically-enforceable",
+      "concept": "Reaction triggers an action for self or ally, rather than directly modifying the trigger.",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [196, 196],
+      "sourceUtf8Span": [13123, 13258],
+      "sourceSha256": "26d4a9a34988e73390615233c76ed34e46a3b55793a7e64a60d42009d0185812",
+      "classification": "mechanically-enforceable",
+      "concept": "| Reaction | Source | Trigger | Effect |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [197, 197],
+      "sourceUtf8Span": [13258, 13393],
+      "sourceSha256": "998e9ff8b9a798a0ec90f651e8e58dbb659c4b0bb5ce16efdfcb44345cc351b9",
+      "classification": "irreducible-judgment",
+      "concept": "| ------------------------- | ------------------- | ------------------------------------------ | ----------------------------------- |",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [198, 198],
+      "sourceUtf8Span": [13393, 13528],
+      "sourceSha256": "af70dea62cf7ffc34dba06296789f39ccf97dd6e571e7512d18b629703196297",
+      "classification": "mechanically-enforceable",
+      "concept": "| Warlock Familiar Attack | classes.md:9193 | \"you take Attack action, forgo one attack\" | familiar attacks with its reaction |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [199, 199],
+      "sourceUtf8Span": [13528, 13663],
+      "sourceSha256": "ee4c3fc3a562e2c6395fcd9ef375afcf2b3418d3a216ccae5c9ea7cdbe35eb88",
+      "classification": "mechanically-enforceable",
+      "concept": "| Lich Protective Magic | monsters-A-Z.md:747 | spell trigger (Shield or Counterspell) | cast Shield or Counterspell |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [200, 200],
+      "sourceUtf8Span": [13663, 13798],
+      "sourceSha256": "1e86a284edea0d8f67045f63f121eb42bae9402b898f91b6e9d90551c91a6bbd",
+      "classification": "mechanically-enforceable",
+      "concept": "| Mage Protective Magic | monsters-A-Z.md:42 | spell trigger (Shield or Counterspell) | cast Shield or Counterspell (3/day) |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [201, 201],
+      "sourceUtf8Span": [13798, 13933],
+      "sourceSha256": "077117e48ade03c1ee3e3bb2dcbf60ec6b3c834ba337f741800d073d961c31b1",
+      "classification": "mechanically-enforceable",
+      "concept": "| Archmage Protective Magic | monsters-A-Z.md:90 | spell trigger (Shield or Counterspell) | cast Shield or Counterspell (3/day) |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [203, 203],
+      "sourceUtf8Span": [13934, 13976],
+      "sourceSha256": "0cdd1e0245657231385b8b368ad0f4ac83fe6832dbca772a8d4430a5767506eb",
+      "classification": "irreducible-judgment",
+      "concept": "### R10.6: Special trigger \u2014 turn start",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [205, 205],
+      "sourceUtf8Span": [13977, 14129],
+      "sourceSha256": "457852a744fb8b8533f3677aa3bbb01353502330f9d26955299c6b4fee051392",
+      "classification": "mechanically-enforceable",
+      "concept": "| Reaction | Source | Trigger | Effect |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [206, 206],
+      "sourceUtf8Span": [14129, 14281],
+      "sourceSha256": "66dec133c71576d12b53423908e3cc11b17e6bcc8108f9a06319bd7bc43e346e",
+      "classification": "irreducible-judgment",
+      "concept": "| ---------------------- | ------------------ | ---------------------------------------------------- | ---------------------------------------------- |",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [207, 207],
+      "sourceUtf8Span": [14281, 14433],
+      "sourceSha256": "074635904b008bacbec10235ec23ee8aaf526305b2c20fca8ced6f35fecd7fd5",
+      "classification": "mechanically-enforceable",
+      "concept": "| Cambion Unnerving Gaze | monsters-A-Z.md:75 | \"creature starts turn within 30ft and can see devil\" | WIS save DC 15 or frightened until end of turn |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [209, 209],
+      "sourceUtf8Span": [14434, 14438],
+      "sourceSha256": "f52d711103d50a437830c6fbcd04fb4bab49a0f82f6d26d1c791c6e8488dd090",
+      "classification": "irreducible-judgment",
+      "concept": "---",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [211, 211],
+      "sourceUtf8Span": [14439, 14482],
+      "sourceSha256": "b3984975e96b20834ff213f6be625b1a7ad770e5b6720b0a1be40aec5f005773",
+      "classification": "irreducible-judgment",
+      "concept": "## R20: Attack Resolution Interrupt Points",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [213, 213],
+      "sourceUtf8Span": [14483, 14573],
+      "sourceSha256": "a0d3e2d09605b2d591383676505005cde3998513bd3340d2d31d659360e9081a",
+      "classification": "mechanically-enforceable",
+      "concept": "An attack resolves in phases. Each phase has an interrupt point where reactions can fire.",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [215, 215],
+      "sourceUtf8Span": [14574, 14754],
+      "sourceSha256": "bf836396311e19a55b1eaf80156d7a36479f730e5a80681e7e84a93a2c5d61e6",
+      "classification": "irreducible-judgment",
+      "concept": "**Source:** Derived from R10 catalog \u2014 these are not stated as \"phases\" in the SRD, but the reaction triggers define implicit interrupt points in the attack resolution sequence.",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [217, 239],
+      "sourceUtf8Span": [14755, 15725],
+      "sourceSha256": "4703dd8fc5bdb62c86ec90a84700d79c11a19eaf30452aa7b40c4c4751a381c0",
+      "classification": "mechanically-enforceable",
+      "concept": "``` Phase 1: Roll Attacker rolls d20 + modifiers. No interrupt point here \u2014 no reactions trigger on \"an attack is declared.\" Phase 2: Hit determination Compare roll to target AC. \u2500\u2500 INTERRUPT POINT A: \"when hit\" / \"when succeeds\" ",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [241, 241],
+      "sourceUtf8Span": [15726, 15761],
+      "sourceSha256": "fd29104926bab8fe3c4def682a6e137693b19aa45cd230d4987e06bd7a410f7f",
+      "classification": "irreducible-judgment",
+      "concept": "## R21: Spell Cast Interrupt Point",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [243, 243],
+      "sourceUtf8Span": [15762, 15812],
+      "sourceSha256": "55a1e82e753c9d373b20b621c84f3b7049e69e3d15e149813074200c7a9989be",
+      "classification": "irreducible-judgment",
+      "concept": "**Source:** Counterspell trigger (spells.md:1189)",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [245, 253],
+      "sourceUtf8Span": [15813, 16178],
+      "sourceSha256": "7d3e9d85a161772cf7e3c158c95722644ae8ef074276368acbc3a2da9d0c251a",
+      "classification": "mechanically-enforceable",
+      "concept": "``` Phase 1: Declare spell, expend slot/action \u2500\u2500 INTERRUPT POINT: \"see creature casting a spell with V/S/M\" \u2500\u2500 Reactions: Counterspell Counterspell is itself a spell \u2192 can trigger another Counterspell (see R3: nesting) Phase 2: S",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [255, 255],
+      "sourceUtf8Span": [16179, 16212],
+      "sourceSha256": "9a40fb51bdffe094e874f673d6cab1cf5cf2b47b9e20bd3e58c20f7ce24bd54a",
+      "classification": "irreducible-judgment",
+      "concept": "## R22: Movement Interrupt Point",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [257, 257],
+      "sourceUtf8Span": [16213, 16256],
+      "sourceSha256": "fde6cebd90572fa8e703d39434e4ec574272b96e5591a117f003fb484b540971",
+      "classification": "irreducible-judgment",
+      "concept": "**Source:** OA rules (playing-the-game.md)",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [259, 268],
+      "sourceUtf8Span": [16257, 16661],
+      "sourceSha256": "cd656f655fc75a203e02ae07e42e7b157b90cf6c7b339fe3a46c26478015254c",
+      "classification": "mechanically-enforceable",
+      "concept": "``` Phase 1: Creature declares movement, spends feet \u2500\u2500 INTERRUPT POINT: \"leaves your reach\" \u2500\u2500 Reactions: Opportunity Attack (fires \"right before\" leaving reach) OA is an attack \u2192 feeds into R20 attack resolution with its own int",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [270, 270],
+      "sourceUtf8Span": [16662, 16691],
+      "sourceSha256": "1b0b1bc1625e11d388d3d6316f3cbf9f7980753e0851d2b57515c160f4110375",
+      "classification": "irreducible-judgment",
+      "concept": "## R23: Other Trigger Points",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [272, 272],
+      "sourceUtf8Span": [16692, 16794],
+      "sourceSha256": "3e6a20708f0f16f8121e43c4dd900d0e5faa13cf8f2eab9a445b1423f8f9a1ad",
+      "classification": "mechanically-enforceable",
+      "concept": "| Trigger | When | Source |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [273, 273],
+      "sourceUtf8Span": [16794, 16896],
+      "sourceSha256": "eec71b73197b5dc92298a3eefa1e2d470b3bcff4074fef0f14ca8796508dcde1",
+      "classification": "irreducible-judgment",
+      "concept": "| ---------------------- | ------------------------------- | -------------------------------------- |",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [274, 274],
+      "sourceUtf8Span": [16896, 16998],
+      "sourceSha256": "0e30d0c74535d2260e0bb7d7863d5ea26e409dc7c86f61ea71796b2b308b5bfc",
+      "classification": "mechanically-enforceable",
+      "concept": "| Fall | creature begins falling | Feather Fall, Slow Fall triggers |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [275, 275],
+      "sourceUtf8Span": [16998, 17100],
+      "sourceSha256": "6fe2f9f77ae7fdb5cd52d80f8e41bd9add210560a96f2f958190a3b03c12f29d",
+      "classification": "mechanically-enforceable",
+      "concept": "| Save failed | creature fails saving throw | Countercharm trigger |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [276, 276],
+      "sourceUtf8Span": [17100, 17202],
+      "sourceSha256": "5f731c4748a2f5d17a029670bbda401a1477198dc200ecd816822bbdb7a20489",
+      "classification": "mechanically-enforceable",
+      "concept": "| Creature turn starts | start of a creature's turn | Cambion Unnerving Gaze |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [277, 277],
+      "sourceUtf8Span": [17202, 17306],
+      "sourceSha256": "c9ae9d55262aeeac3bb5a7ce6c80e7caf0f4f2453c741ac2dda7710179318ff2",
+      "classification": "mechanically-enforceable",
+      "concept": "| End of creature's turn | after active creature ends turn | Legendary Actions (R7 \u2014 not reactions) |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [279, 279],
+      "sourceUtf8Span": [17307, 17311],
+      "sourceSha256": "f52d711103d50a437830c6fbcd04fb4bab49a0f82f6d26d1c791c6e8488dd090",
+      "classification": "irreducible-judgment",
+      "concept": "---",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [281, 281],
+      "sourceUtf8Span": [17312, 17344],
+      "sourceSha256": "6bb12ed48dc8e1d0c3a536293bd273036c9596b784605099f773e585ce718cae",
+      "classification": "irreducible-judgment",
+      "concept": "## R25: Creature Roster Changes",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [283, 283],
+      "sourceUtf8Span": [17345, 17407],
+      "sourceSha256": "ba7b48efcab10b2dc8b306add44dc62513b2cd6675b6815178e568bc9e0e9fbf",
+      "classification": "irreducible-judgment",
+      "concept": "**Source:** Not explicitly in RAW \u2014 see ASSUMPTIONS.md A33.",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [285, 285],
+      "sourceUtf8Span": [17408, 17606],
+      "sourceSha256": "886ba2d266030db76ea02f5f40f5ef8a967ad7ce13a4e9b20534b81f13cb5b0a",
+      "classification": "mechanically-enforceable",
+      "concept": "The SRD defines combat start (\"Everyone involved rolls Initiative\") and combat end (\"one side is defeated, surrendered, or fled\"). It does NOT define rules for mid-combat creature entry or removal.",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [287, 287],
+      "sourceUtf8Span": [17607, 17620],
+      "sourceSha256": "ebefad9476e5ff795d4854f2cd422212f8aeaa11d398b228b6ce7a6e68cc7afe",
+      "classification": "mechanically-enforceable",
+      "concept": "In practice:",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [289, 292],
+      "sourceUtf8Span": [17621, 18110],
+      "sourceSha256": "d23a19cb65587b1872b70e4c412f53ee0a6f6bff6aaa7fefd117f4d987d276df",
+      "classification": "mechanically-enforceable",
+      "concept": "- **Reinforcements:** DM introduces new creatures mid-battle (caller provides initiative count) - **Summons:** Varies by spell \u2014 some roll own initiative (Find Familiar), some share caster's (Find Steed, Summon Dragon), some have ",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [294, 294],
+      "sourceUtf8Span": [18111, 18206],
+      "sourceSha256": "fd76fa14235c1a13f9a3f405c868560604c6ac24a10837ca5c0fa573a81c5d7c",
+      "classification": "mechanically-enforceable",
+      "concept": "The battle state's creature set and initiative list must support insert and remove operations.",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [296, 296],
+      "sourceUtf8Span": [18207, 18211],
+      "sourceSha256": "f52d711103d50a437830c6fbcd04fb4bab49a0f82f6d26d1c791c6e8488dd090",
+      "classification": "irreducible-judgment",
+      "concept": "---",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [298, 298],
+      "sourceUtf8Span": [18212, 18254],
+      "sourceSha256": "8d2e3fb750ace4a0909056cb471dec626fb8a001f10ffdf9a0448f543ba25444",
+      "classification": "irreducible-judgment",
+      "concept": "## R30: Cross-Creature State Dependencies",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [300, 300],
+      "sourceUtf8Span": [18255, 18331],
+      "sourceSha256": "f67aaac2a82eab6a9b7e8de502a6b4f63740ce2e8ea72265cddeda47fe8b4211",
+      "classification": "mechanically-enforceable",
+      "concept": "Rules where one creature's state affects another creature's state or rolls.",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [302, 302],
+      "sourceUtf8Span": [18332, 18376],
+      "sourceSha256": "cdd5b97dab0649901370e495c63dadec4996dcaa2ab43dfda016005ef11d42cf",
+      "classification": "irreducible-judgment",
+      "concept": "**Source:** Various class features, spells.",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [304, 304],
+      "sourceUtf8Span": [18377, 18601],
+      "sourceSha256": "180beaaa5472bde7ba9fa71d082d10d380a9fda1c1ec6018ae49660d6ecf3935",
+      "classification": "mechanically-enforceable",
+      "concept": "| Dependency | Source | Description |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [305, 305],
+      "sourceUtf8Span": [18601, 18825],
+      "sourceSha256": "52f7593f74f5500a5d1e79e1fa46b44c2e0944af173c478879917cac684b6206",
+      "classification": "irreducible-judgment",
+      "concept": "| ------------------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [306, 306],
+      "sourceUtf8Span": [18825, 19049],
+      "sourceSha256": "8d0a7b494b1f70cc8afd5e83f982a914f0586059f8c2773694a60438d86b332d",
+      "classification": "mechanically-enforceable",
+      "concept": "| Paladin Aura of Protection | classes.md | Paladin + allies within 10ft (L18: 30ft) add Paladin's CHA mod to saving throws. Requires paladin to not be incapacitated. |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [307, 307],
+      "sourceUtf8Span": [19049, 19273],
+      "sourceSha256": "432ba74c36f3ec1d5c13399a5f8d557c03be53bb2c3568f3a7dfab5f8fc56845",
+      "classification": "mechanically-enforceable",
+      "concept": "| Paladin Aura of Courage | classes.md | Paladin + allies within 10ft (L18: 30ft) can't be frightened while paladin is conscious. |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [308, 308],
+      "sourceUtf8Span": [19273, 19497],
+      "sourceSha256": "093c9d5e6b1889e545e50cb8582b4819b704f147b4b1f48a3db586122f3e2eda",
+      "classification": "mechanically-enforceable",
+      "concept": "| Bard Bardic Inspiration | classes.md | Bard gives die to ally within 60ft. Ally adds to one attack/check/save within 10 min. Cross-creature grant. |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [309, 309],
+      "sourceUtf8Span": [19497, 19721],
+      "sourceSha256": "a947b958a7d7edcb5f2bc5a7b013ccc52cc80af89853af5c2b55384cb670f401",
+      "classification": "mechanically-enforceable",
+      "concept": "| Pack Tactics (monsters) | Various monster stat blocks | Advantage on attack if ally within 5ft of target and ally isn't incapacitated. |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [310, 310],
+      "sourceUtf8Span": [19721, 19945],
+      "sourceSha256": "8171eb963d6b59efdbf1db8c4915bbb46ed25a266d13f32ec8d5f628c727e2ad",
+      "classification": "mechanically-enforceable",
+      "concept": "| Flanking (optional) | NOT in SRD 5.2.1 | Not modeled. |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [311, 311],
+      "sourceUtf8Span": [19945, 20169],
+      "sourceSha256": "2e9401b471403ed9152bbd52159ef8aa1d0856ce07d7a825ecb088dbec264103",
+      "classification": "mechanically-enforceable",
+      "concept": "| Help action | rules-glossary.md | Give advantage to ally's next attack or check against a target. |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [312, 312],
+      "sourceUtf8Span": [20169, 20393],
+      "sourceSha256": "9a2bf396befe3e66f3aef361f0e041498f8bbe33bc0ba192ff8677d9c1bc691e",
+      "classification": "mechanically-enforceable",
+      "concept": "| Dodge action | rules-glossary.md | Attacks against you have disadvantage (attacker's state reads target's state). |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [313, 313],
+      "sourceUtf8Span": [20393, 20621],
+      "sourceSha256": "86688da27e15f71af9e004495b97ea4e1aaee1fc9398bba18d14a3036f189031",
+      "classification": "mechanically-enforceable",
+      "concept": "| Concentration break propagation | playing-the-game.md | Creature's concentration breaks (damage/incapacitation/death/new spell) \u2192 concentrated spell ends \u2192 conditions/effects removed from ALL affected creatures. |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [314, 314],
+      "sourceUtf8Span": [20621, 20845],
+      "sourceSha256": "ccd9d2e4430aaa41b220d86b5ab4ba48b8fc9ea25fc0501d668fefb1d0711c96",
+      "classification": "mechanically-enforceable",
+      "concept": "| Healing an unconscious ally | playing-the-game.md | Any healing on a creature at 0 HP restores them to consciousness. Cross-creature transaction. |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [315, 315],
+      "sourceUtf8Span": [20845, 21071],
+      "sourceSha256": "84433a42d2bc6d0bde5909a5a51c6d71e1102f1ce1a3019ea6309bd9dd00b21d",
+      "classification": "mechanically-enforceable",
+      "concept": "| Grapple | playing-the-game.md | Grappler and target are linked \u2014 grappler's speed affects target's ability to move. Grapple ends if either is incapacitated or moved out of reach. |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [317, 317],
+      "sourceUtf8Span": [21072, 21123],
+      "sourceSha256": "f40a1fe0e155acd0dfaab18bbf48a2709848b41c0493922c2f9912d349a6dd4d",
+      "classification": "irreducible-judgment",
+      "concept": "## R30.1: Multiple Reactors at One Interrupt Point",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [319, 319],
+      "sourceUtf8Span": [21124, 21208],
+      "sourceSha256": "7927affd0562ab70db1963a6ee18a1faac76cc7cc555f4948ee2117843b38bc9",
+      "classification": "irreducible-judgment",
+      "concept": "**Source:** Implicit from R2 \u2014 each creature has its own reaction, independently.",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [321, 321],
+      "sourceUtf8Span": [21209, 21456],
+      "sourceSha256": "ac10a2edd4df2f76ac9111dcd34bae3489762a38d9f8b022d1d6c545944c2821",
+      "classification": "mechanically-enforceable",
+      "concept": "At any interrupt point, multiple creatures may be eligible to react \u2014 not just the target. Each creature that reacts spends its own reaction. Multiple reactions to the same trigger are legal as long as each reactor has their react",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [323, 323],
+      "sourceUtf8Span": [21457, 21467],
+      "sourceSha256": "1a3fe43e01bbc96bae7d24b55f4423d080ebcd44fddf576ae28bd051d57b6339",
+      "classification": "mechanically-enforceable",
+      "concept": "Examples:",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [325, 326],
+      "sourceUtf8Span": [21468, 21745],
+      "sourceSha256": "6004b452ec73c035e47f910f74496ddc3398bdd102f2dc221c82e12570ef61c0",
+      "classification": "mechanically-enforceable",
+      "concept": "- Attack hits B \u2192 B can Shield, AND Paladin P (within 5ft of B) can use Protection, AND Bard (within 60ft) can use Cutting Words. Each spends their own reaction. - Creature moves away from A and B \u2192 both A and B can take Opportuni",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [328, 328],
+      "sourceUtf8Span": [21746, 21986],
+      "sourceSha256": "1e8fa24be1b60c4389a327791abf5d79a8dd35e6db573e187469fba7204da152",
+      "classification": "mechanically-enforceable",
+      "concept": "**Who decides order?** Per R4 (Simultaneous Effects): \"the person whose turn it is decides the order.\" So if it's creature A's turn and A's attack triggers reactions from B, C, and D \u2014 A's player decides the order in which B, C, D",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [330, 330],
+      "sourceUtf8Span": [21987, 22259],
+      "sourceSha256": "df41e9dbec78341294af6c2c6366f832d24678f1776412ba283f3555ed856df1",
+      "classification": "mechanically-enforceable",
+      "concept": "**Interaction with nesting:** If Paladin reacts with Protection (adding AC), that may turn the hit into a miss. If it's still a hit, the target can still react with their own Shield or Uncanny Dodge. Reactions at the same interrup",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [332, 332],
+      "sourceUtf8Span": [22260, 22264],
+      "sourceSha256": "f52d711103d50a437830c6fbcd04fb4bab49a0f82f6d26d1c791c6e8488dd090",
+      "classification": "irreducible-judgment",
+      "concept": "---",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [334, 334],
+      "sourceUtf8Span": [22265, 22299],
+      "sourceSha256": "c19d4e98c461068902a4e1218f77cca963a597526bed30a9409237104ce46358",
+      "classification": "irreducible-judgment",
+      "concept": "## R31: Saving Throw Transactions",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [336, 336],
+      "sourceUtf8Span": [22300, 22396],
+      "sourceSha256": "203955fad151efa5cbfcf891cb773ae989e8f172ba9bff9d9256c1f9be197f3f",
+      "classification": "irreducible-judgment",
+      "concept": "**Source:** playing-the-game.md (Spellcasting), rules-glossary.md (Saving Throw), spell entries",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [338, 338],
+      "sourceUtf8Span": [22397, 22609],
+      "sourceSha256": "6de831ab8dd8db482569a8076d1f23e1f3c0b0b77632379869338e783b84184e",
+      "classification": "mechanically-enforceable",
+      "concept": "Most offensive spells don't use attack rolls \u2014 they force saving throws. The caster's spell save DC depends on the caster's stats (8 + proficiency + spellcasting ability modifier). The target rolls against it.",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [340, 340],
+      "sourceUtf8Span": [22610, 22670],
+      "sourceSha256": "71bb5c070ffa813ff6e5a7d3d2edc78597c3e8027d4e073effbcb6e5b34582b5",
+      "classification": "mechanically-enforceable",
+      "concept": "This is a cross-creature transaction distinct from attacks:",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [342, 348],
+      "sourceUtf8Span": [22671, 22878],
+      "sourceSha256": "b1541ed8a5e278b1bc0e44fa11c4316b2b470f695d6102ab23136ba3b6343081",
+      "classification": "mechanically-enforceable",
+      "concept": "``` Caster A casts Hold Person on Target B: A: USE_ACTION, EXPEND_SLOT, START_CONCENTRATION B: rolls WIS save vs A's spell save DC fail \u2192 APPLY_CONDITION(paralyzed) succeed \u2192 no effect ```",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [350, 350],
+      "sourceUtf8Span": [22879, 22921],
+      "sourceSha256": "675c7d80d31d6965499c8665f1f3f06d9c4d0e89b810c2a416445d9db23df368",
+      "classification": "mechanically-enforceable",
+      "concept": "Key differences from attack transactions:",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [352, 356],
+      "sourceUtf8Span": [22922, 23303],
+      "sourceSha256": "9f6ad392b48560b0b6eedb3ba07ce388490ec311c90324063293bf96b728e99f",
+      "classification": "mechanically-enforceable",
+      "concept": "- No attack roll \u2014 the target rolls (save), not the caster - The DC comes from the caster's state, not caller-provided AC - No hit/miss interrupt point \u2014 reactions like Shield don't apply to saves - Save-specific reactions exist: ",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [358, 358],
+      "sourceUtf8Span": [23304, 23344],
+      "sourceSha256": "99abacaae5f6c815b6864105f332c9f4335ae618b1bd830a0454e5edecf5ce89",
+      "classification": "mechanically-enforceable",
+      "concept": "Interrupt points for save transactions:",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [360, 367],
+      "sourceUtf8Span": [23345, 23704],
+      "sourceSha256": "cc12a9e23b1edd8b5541dc00deec55fbeda2e335f903723378222252003baf04",
+      "classification": "mechanically-enforceable",
+      "concept": "``` Phase 1: Caster declares spell \u2500\u2500 INTERRUPT: SPELL_BEING_CAST (Counterspell) \u2500\u2500 Phase 2: Targets make saving throws \u2500\u2500 INTERRUPT: SAVE_FAILED (Countercharm, Legendary Resistance) \u2500\u2500 Phase 3: Apply effects (damage, conditions) ",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [369, 369],
+      "sourceUtf8Span": [23705, 23753],
+      "sourceSha256": "a8b73236d34b86f71c57588f43b2c542b4b27c81c3b119ea0431e07a84d44147",
+      "classification": "irreducible-judgment",
+      "concept": "## R32: Area of Effect (1-to-Many Transactions)",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [371, 371],
+      "sourceUtf8Span": [23754, 23838],
+      "sourceSha256": "72f9aa6c259093d4d1062406fe89894c83b2598e73f6cd0ae3aee9ec07f88ba0",
+      "classification": "irreducible-judgment",
+      "concept": "**Source:** playing-the-game.md (Areas of Effect), rules-glossary.md, spell entries",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [373, 373],
+      "sourceUtf8Span": [23839, 23960],
+      "sourceSha256": "92dd319e7ccac7edf82f4f6d43741a587315ff5977fc6eebcbe12fd91a16d775",
+      "classification": "mechanically-enforceable",
+      "concept": "AoE spells affect multiple creatures simultaneously. The caster takes one action; each target is affected independently.",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [375, 382],
+      "sourceUtf8Span": [23961, 24197],
+      "sourceSha256": "14e10f6d70a33ddc5e64b7598e867ccbc88ac473213d45bff909694ea2bac53a",
+      "classification": "mechanically-enforceable",
+      "concept": "``` Caster A casts Fireball (20ft radius): A: USE_ACTION, EXPEND_SLOT For each target in area {B, C, D}: target: DEX save vs A's spell save DC fail \u2192 full damage (TAKE_DAMAGE) succeed \u2192 half damage (TAKE_DAMAGE) ```",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [384, 384],
+      "sourceUtf8Span": [24198, 24250],
+      "sourceSha256": "70d7275a7dc678c69827a7203a2536ff1bed8537bd057a778bfdcef4c6e6899a",
+      "classification": "mechanically-enforceable",
+      "concept": "AoE shapes (SRD, Rules Glossary \"Areas of Effect\"):",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [386, 391],
+      "sourceUtf8Span": [24251, 24550],
+      "sourceSha256": "065411002ef12dcf065852cdfd904cda69e0e31aa4390df3eb628a5f2385a904",
+      "classification": "mechanically-enforceable",
+      "concept": "- **Cone**: origin at caster, width at distance - **Cube**: origin at a point, extends in all directions - **Cylinder**: origin at a point, radius + height - **Emanation**: origin centered on a point (often the caster) - **Line**:",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [393, 395],
+      "sourceUtf8Span": [24551, 24769],
+      "sourceSha256": "975bc0e72dcf93e2d999a505a35e74211823591932616a0d4f94b9b1a79d08b4",
+      "classification": "mechanically-enforceable",
+      "concept": "Which creatures are \"in the area\" is a spatial/distance question. Per the [spatial ownership boundary](../ARCHITECTURE.md#spatial-modeling-frontier), the battle machine receives the set of affected creatures as input.",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [397, 397],
+      "sourceUtf8Span": [24770, 24786],
+      "sourceSha256": "202ce48d5dec0b169d21a4af3953c827b296c71fe12696fc67cd1c329b87451b",
+      "classification": "mechanically-enforceable",
+      "concept": "Key properties:",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [399, 402],
+      "sourceUtf8Span": [24787, 25060],
+      "sourceSha256": "fff28b2965e60c135556e5f8cda7655b9a1a04f105f71ca0056cfb8bdbb537a7",
+      "classification": "mechanically-enforceable",
+      "concept": "- Each target saves/takes damage independently - Each target's damage may trigger independent reactions - The caster spends resources once, not per-target - Friendly fire: AoE can hit allies unless the spell says otherwise (Evocat",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [404, 404],
+      "sourceUtf8Span": [25061, 25122],
+      "sourceSha256": "cf515b49ecdf9592ffeb9f1b351f3dd1797ecfa79c7c281bf06d64fbb08f0cb0",
+      "classification": "irreducible-judgment",
+      "concept": "## R33: Concentration Links (Cross-Creature Effect Tracking)",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [406, 406],
+      "sourceUtf8Span": [25123, 25190],
+      "sourceSha256": "2b6eaeb1c7a1aac3be792ad36d7a36a19dce2f09a2f9c6e971b8b436655d07ec",
+      "classification": "irreducible-judgment",
+      "concept": "**Source:** playing-the-game.md (Concentration), rules-glossary.md",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [408, 408],
+      "sourceUtf8Span": [25191, 25261],
+      "sourceSha256": "42787dab27777015a4083310da92e57fac01c332f8ebb64246ec611c7817dc0b",
+      "classification": "mechanically-enforceable",
+      "concept": "Many spells create a **link** between caster and one or more targets:",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [410, 412],
+      "sourceUtf8Span": [25262, 25453],
+      "sourceSha256": "c1ab042d3f2d2c482499db8c7a0ac6af9ed39e30f48f79801f1c439116ba917d",
+      "classification": "mechanically-enforceable",
+      "concept": "- Caster concentrates on the spell - Target(s) have an active effect (buff, debuff, condition) from that spell - When the caster's concentration breaks, ALL linked effects end on ALL targets",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [414, 414],
+      "sourceUtf8Span": [25454, 25491],
+      "sourceSha256": "a7f14c63be96dfdc3dcdc0c39da6384ebb86577030b2cae2160a07b40f3a8de7",
+      "classification": "restates-code",
+      "concept": "Current single-creature spec tracks:",
+      "disposition": "Replace obsolete single-creature state sketch and proposed caster-field/link-registry prescription with canonical active-effect source/types owner links. No new behavioral enforcement credit.",
+      "owners": [
+        "packages/battle-runtime/src/active-effect/source.ts",
+        "packages/battle-runtime/src/active-effect/types.ts"
+      ]
+    },
+    {
+      "sourceLines": [416, 417],
+      "sourceUtf8Span": [25492, 25642],
+      "sourceSha256": "da422ef15dab2c91dc5c8d979024eafe54f154a6e128b63a4099264ab2eabf07",
+      "classification": "restates-code",
+      "concept": "- `concentrationSpellId`: which spell THIS creature concentrates on - `activeEffects`: which effects are on THIS creature (with spellId and duration)",
+      "disposition": "Replace obsolete single-creature state sketch and proposed caster-field/link-registry prescription with canonical active-effect source/types owner links. No new behavioral enforcement credit.",
+      "owners": [
+        "packages/battle-runtime/src/active-effect/source.ts",
+        "packages/battle-runtime/src/active-effect/types.ts"
+      ]
+    },
+    {
+      "sourceLines": [419, 419],
+      "sourceUtf8Span": [25643, 25905],
+      "sourceSha256": "1564bf734e13e75cc1756d8456161721b4ad21e98d6271a9062f19cbc4552f33",
+      "classification": "restates-code",
+      "concept": "For multi-creature, the missing information is **who cast the effect**. When caster A's concentration breaks, the battle machine must find all creatures whose `activeEffects` include an effect with `spellId == A's concentrationSpe",
+      "disposition": "Replace obsolete single-creature state sketch and proposed caster-field/link-registry prescription with canonical active-effect source/types owner links. No new behavioral enforcement credit.",
+      "owners": [
+        "packages/battle-runtime/src/active-effect/source.ts",
+        "packages/battle-runtime/src/active-effect/types.ts"
+      ]
+    },
+    {
+      "sourceLines": [421, 421],
+      "sourceUtf8Span": [25906, 25939],
+      "sourceSha256": "4f9037a5d31c5b138b90b44f7aef763b0cf7a791a8af8e36c83f7fc3de81be97",
+      "classification": "mechanically-enforceable",
+      "concept": "Examples of concentration links:",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [422, 422],
+      "sourceUtf8Span": [25939, 25988],
+      "sourceSha256": "747e5d443fd5c2cd2c4c35071735e3fe36cc0baa882ec1d67587bbc375c622e0",
+      "classification": "mechanically-enforceable",
+      "concept": "| Spell | Caster Effect | Target Effect | Link |",
+      "disposition": "Archive illustrative spell-link table with exact original; retain active cross-creature teardown requirement. No spelling, RAW formula, source isolation or spell-specific cleanup newly qualified.",
+      "owners": []
+    },
+    {
+      "sourceLines": [423, 423],
+      "sourceUtf8Span": [25988, 26037],
+      "sourceSha256": "2b709cf92ebe6b871e3345e9e9f72f804086cd66d39cab7c2b3c91237fb75c53",
+      "classification": "irreducible-judgment",
+      "concept": "|-------|---------------|---------------|------|",
+      "disposition": "Archive illustrative spell-link table with exact original; retain active cross-creature teardown requirement. No spelling, RAW formula, source isolation or spell-specific cleanup newly qualified.",
+      "owners": []
+    },
+    {
+      "sourceLines": [424, 424],
+      "sourceUtf8Span": [26037, 26182],
+      "sourceSha256": "76fe95a58dcfc843bb72784f818adde70c230f8702e10ff0f0fcc18a254b7f7a",
+      "classification": "mechanically-enforceable",
+      "concept": "| Hold Person | concentrationSpellId = \"hold_person\" | APPLY_CONDITION(paralyzed) + activeEffect | Break conc \u2192 remove paralyzed from target |",
+      "disposition": "Archive illustrative spell-link table with exact original; retain active cross-creature teardown requirement. No spelling, RAW formula, source isolation or spell-specific cleanup newly qualified.",
+      "owners": []
+    },
+    {
+      "sourceLines": [425, 425],
+      "sourceUtf8Span": [26182, 26309],
+      "sourceSha256": "d1607808a3d72309cb89f7c3ecddd413f77be30b365e5e82b95fccef93c1a27c",
+      "classification": "mechanically-enforceable",
+      "concept": "| Bless | concentrationSpellId = \"bless\" | +1d4 to attacks/saves (up to 3 targets) | Break conc \u2192 all 3 targets lose bonus |",
+      "disposition": "Archive illustrative spell-link table with exact original; retain active cross-creature teardown requirement. No spelling, RAW formula, source isolation or spell-specific cleanup newly qualified.",
+      "owners": []
+    },
+    {
+      "sourceLines": [426, 426],
+      "sourceUtf8Span": [26309, 26448],
+      "sourceSha256": "341d6b400f2ffbdff0b879a1016f696ef4cb93044826107adee12b268a202335",
+      "classification": "mechanically-enforceable",
+      "concept": "| Haste | concentrationSpellId = \"haste\" | extra action, +2 AC, adv DEX saves | Break conc \u2192 target incapacitated + speed 0 for 1 turn |",
+      "disposition": "Archive illustrative spell-link table with exact original; retain active cross-creature teardown requirement. No spelling, RAW formula, source isolation or spell-specific cleanup newly qualified.",
+      "owners": []
+    },
+    {
+      "sourceLines": [427, 427],
+      "sourceUtf8Span": [26448, 26578],
+      "sourceSha256": "ea639b4767156b4fa96c66d95463ad64708b264076a52531877957344c0ee767",
+      "classification": "mechanically-enforceable",
+      "concept": "| Spirit Guardians | concentrationSpellId = \"spirit_guardians\" | damage to enemies in aura each turn | Break conc \u2192 aura ends |",
+      "disposition": "Archive illustrative spell-link table with exact original; retain active cross-creature teardown requirement. No spelling, RAW formula, source isolation or spell-specific cleanup newly qualified.",
+      "owners": []
+    },
+    {
+      "sourceLines": [429, 429],
+      "sourceUtf8Span": [26579, 26711],
+      "sourceSha256": "cfe73689f08b5e4e992da483267297b8cc447a3226b2d9e8d16f72e1da6bf8a9",
+      "classification": "restates-code",
+      "concept": "This implies `ActiveEffect` needs a `casterId` field in multi-creature context, or the battle state needs a separate link registry.",
+      "disposition": "Replace obsolete single-creature state sketch and proposed caster-field/link-registry prescription with canonical active-effect source/types owner links. No new behavioral enforcement credit.",
+      "owners": [
+        "packages/battle-runtime/src/active-effect/source.ts",
+        "packages/battle-runtime/src/active-effect/types.ts"
+      ]
+    },
+    {
+      "sourceLines": [431, 431],
+      "sourceUtf8Span": [26712, 26747],
+      "sourceSha256": "f2544a1e507e87209a9463022860eb2db193b91abae46171de4a771bc4d4d321",
+      "classification": "irreducible-judgment",
+      "concept": "## R34: Help Action as Transaction",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [433, 433],
+      "sourceUtf8Span": [26748, 26795],
+      "sourceSha256": "bbfd5e99cb91e1aae1385c91b8d3140081187fd67eebeee7071278b9d1342473",
+      "classification": "irreducible-judgment",
+      "concept": "**Source:** rules-glossary.md, \"Help [Action]\"",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [435, 435],
+      "sourceUtf8Span": [26796, 26892],
+      "sourceSha256": "55fff2c0ec6956da8e76184ee19f510dd7ebed3c1b0081932cd5150f3a2dd07c",
+      "classification": "mechanically-enforceable",
+      "concept": "The Help action is a cross-creature transaction with no resource cost beyond the action itself:",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [437, 439],
+      "sourceUtf8Span": [26893, 27109],
+      "sourceSha256": "256eb179556c28fd15c9d393cccf72422c5e3969057805c184300035cc389ce6",
+      "classification": "mechanically-enforceable",
+      "concept": "- Helper uses their action - Ally gains advantage on next attack roll or ability check against a specific target - Requires: helper can see both the ally and the target, helper within 5ft of target (for attack help)",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [441, 441],
+      "sourceUtf8Span": [27110, 27296],
+      "sourceSha256": "35feb9750ebb679b053b9267208f128ef3a665e7426ed38dd1101b2f0b92b991",
+      "classification": "mechanically-enforceable",
+      "concept": "Already listed in R30 but not described as a transaction shape. It creates a temporary cross-creature link (helper \u2192 beneficiary) that expires on the beneficiary's next relevant roll.",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [443, 443],
+      "sourceUtf8Span": [27297, 27301],
+      "sourceSha256": "f52d711103d50a437830c6fbcd04fb4bab49a0f82f6d26d1c791c6e8488dd090",
+      "classification": "irreducible-judgment",
+      "concept": "---",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [445, 445],
+      "sourceUtf8Span": [27302, 27338],
+      "sourceSha256": "605113a0e1baf8afd003e91bdf964e36c1fb52081dd1b3e432d94fa66b5397e0",
+      "classification": "irreducible-judgment",
+      "concept": "## R40: Distances and Spatial Rules",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [447, 447],
+      "sourceUtf8Span": [27339, 27421],
+      "sourceSha256": "8bf3af0485fec1fb1f5fd7d5eeb11fab1ce25d0e99fa85e9670931f9a307905c",
+      "classification": "irreducible-judgment",
+      "concept": "**Source:** playing-the-game.md (Combat), rules-glossary.md, weapon/spell entries",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [449, 449],
+      "sourceUtf8Span": [27422, 27546],
+      "sourceSha256": "8dfe2cc3f5f923ef41d2ad140c12150d5db1a03157903c7596752bbabe2abde3",
+      "classification": "mechanically-enforceable",
+      "concept": "All SRD distances are in **feet** (5ft increments on grid, approximate in theatre of mind). There is no zone system in RAW.",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [451, 451],
+      "sourceUtf8Span": [27547, 27665],
+      "sourceSha256": "c3b092eab796f517e15bc9c4de6bdbd8b639f29a0b96dd02fc55d29ec70892dd",
+      "classification": "mechanically-enforceable",
+      "concept": "| Rule | Distance | Source |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [452, 452],
+      "sourceUtf8Span": [27665, 27783],
+      "sourceSha256": "fec90a31f012fbe40b39f3c5fe84075ee0cafc8e33e03c9b8aaaa43b9b060a37",
+      "classification": "irreducible-judgment",
+      "concept": "| --------------------------- | -------------------------------------------------------- | ------------------------ |",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [453, 453],
+      "sourceUtf8Span": [27783, 27901],
+      "sourceSha256": "7da96609bdf9d25e7b0646033d32f35ea0be7857d8e92d0c44dd01a7a2e82d6a",
+      "classification": "mechanically-enforceable",
+      "concept": "| Melee weapon reach | 5ft (most), 10ft (glaive, halberd, etc.) | Equipment, weapon tables |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [454, 454],
+      "sourceUtf8Span": [27901, 28019],
+      "sourceSha256": "81fa7d80aeb83dad68b1e2a10c8d0f625c13615325260a846ecabb2673fec518",
+      "classification": "mechanically-enforceable",
+      "concept": "| Ranged weapon normal/long | weapon-specific (e.g., shortbow 80/320, longbow 150/600) | Equipment |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [455, 455],
+      "sourceUtf8Span": [28019, 28137],
+      "sourceSha256": "59167e2ce815d3822d2e08198dc3673d16a890d6485f3a7e8797526ac621764a",
+      "classification": "mechanically-enforceable",
+      "concept": "| Opportunity attack | \"leaves your reach\" (5ft or 10ft) | playing-the-game.md |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [456, 456],
+      "sourceUtf8Span": [28137, 28255],
+      "sourceSha256": "58d4c78f2cf2b3e549d247769aaa8632a8f296819d5bdf967fc424e4f4012722",
+      "classification": "mechanically-enforceable",
+      "concept": "| Spell range | Touch, Self, 30/60/90/120/150/300ft, etc. | Per-spell entry |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [457, 457],
+      "sourceUtf8Span": [28255, 28375],
+      "sourceSha256": "23addab40fa83a7ab752ccc4f99e50714e697936455379b0785f3c1f43211d05",
+      "classification": "mechanically-enforceable",
+      "concept": "| Spell area | radius, cone, line, cube, sphere \u2014 in feet | Per-spell entry |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [458, 458],
+      "sourceUtf8Span": [28375, 28493],
+      "sourceSha256": "bf74c771b81203e0dd872c0eac14d77d98ecf21ef760d3f85903131a121c65c8",
+      "classification": "mechanically-enforceable",
+      "concept": "| Paladin auras | 10ft (L18: 30ft) | classes.md |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [459, 459],
+      "sourceUtf8Span": [28493, 28611],
+      "sourceSha256": "2297320d2a0eb39fd32e9585017e4ef7f6a06f1ae8fff44a11e93b6402edff44",
+      "classification": "mechanically-enforceable",
+      "concept": "| Spirit Guardians | 15ft radius | Spells |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [460, 460],
+      "sourceUtf8Span": [28611, 28729],
+      "sourceSha256": "7446eb4a836a7d0c3658925216b4ed4596851b2195fe97a71b45c3815afe2188",
+      "classification": "mechanically-enforceable",
+      "concept": "| Pack Tactics | ally within 5ft of target | Monster stat blocks |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [461, 461],
+      "sourceUtf8Span": [28729, 28847],
+      "sourceSha256": "8530b658db0edbe0cad0f38b1f09938741b66d98cdd178a9b219c37831e96c4c",
+      "classification": "mechanically-enforceable",
+      "concept": "| Cover | DM ruling based on obstacles between attacker and target | playing-the-game.md |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [462, 462],
+      "sourceUtf8Span": [28847, 28965],
+      "sourceSha256": "dc8ef8ce714cb6e9354015cc5ff8d47920dc4c0006218ee7f25ed4147c49b4ad",
+      "classification": "mechanically-enforceable",
+      "concept": "| Difficult terrain | each foot costs 2 feet of movement | playing-the-game.md |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [463, 463],
+      "sourceUtf8Span": [28965, 29083],
+      "sourceSha256": "a43b1a24ce51a16157ca198613b2da9b2c7cd67305db09419d49efe6078f2457",
+      "classification": "mechanically-enforceable",
+      "concept": "| Forced movement (push/pull) | in feet (e.g., shove 5ft) | Various features |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [465, 465],
+      "sourceUtf8Span": [29084, 29272],
+      "sourceSha256": "7e152c32729d856b3b207ac92d59e2ad3a2781a174cfc48167428a6b87c285bb",
+      "classification": "mechanically-enforceable",
+      "concept": "**Theatre of mind:** The SRD does not define an alternative system. TotM is a play style where the DM estimates feet. The rules are the same \u2014 only the precision of measurement differs.",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [467, 467],
+      "sourceUtf8Span": [29273, 29277],
+      "sourceSha256": "f52d711103d50a437830c6fbcd04fb4bab49a0f82f6d26d1c791c6e8488dd090",
+      "classification": "irreducible-judgment",
+      "concept": "---",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [469, 469],
+      "sourceUtf8Span": [29278, 29303],
+      "sourceSha256": "6363454331f8c8c9126420b8caf8cb713908d159404376aad747792cb5aa43f5",
+      "classification": "irreducible-judgment",
+      "concept": "## R50: Trigger Taxonomy",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [471, 471],
+      "sourceUtf8Span": [29304, 29595],
+      "sourceSha256": "9d68e2a4c1b3cb08be28569a4658ffc981246a0bdba72bd4fc4797d4466c67c2",
+      "classification": "irreducible-judgment",
+      "concept": "**Source:** Derived from the R10 reaction catalog. The active executable trigger vocabulary is owned by `packages/battle-runtime/battle-runtime-reaction-kinds.qnt` and `packages/battle-runtime/src/battle-interrupt-triggers.ts`; th",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [473, 473],
+      "sourceUtf8Span": [29596, 29935],
+      "sourceSha256": "35638a7a3895620081478eb0b764661b7645d4d0f1fa6597679ee34fa1a06f02",
+      "classification": "mechanically-enforceable",
+      "concept": "| Trigger | Game moment | SRD trigger phrases (from R10) | Reactions at this point |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [474, 474],
+      "sourceUtf8Span": [29935, 30274],
+      "sourceSha256": "dd7390be22619c76eeae4a04952b5253807e2c0289943edd0c02f1a4a1dcc7d2",
+      "classification": "irreducible-judgment",
+      "concept": "| ------------------------ | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------",
+      "disposition": "Retain source locator/navigation as candidate judgment; original claimed RAW derivation is not freshly validated.",
+      "owners": []
+    },
+    {
+      "sourceLines": [475, 475],
+      "sourceUtf8Span": [30274, 30614],
+      "sourceSha256": "b1760a56675646585135adc46eae5ef61f2573a3a73716794306a75b444ce762",
+      "classification": "mechanically-enforceable",
+      "concept": "| ATTACK_HITS | Attack roll compared to AC, result is a hit | \"when you are hit by an attack roll\", \"hit by melee attack roll\" | Shield, Parry (\u00d74), Shield Guardian, Cutting Words, Mummy Whirlwind |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [476, 476],
+      "sourceUtf8Span": [30614, 30953],
+      "sourceSha256": "01e2d7f5295153494ec9b93c408da77f7e6fa9374a2c1289680e78f7aaa607a4",
+      "classification": "mechanically-enforceable",
+      "concept": "| ATTACK_DAMAGES | Hit confirmed, damage about to be applied | \"attacker you can see hits you with attack roll\", \"attack roll hits you, damage includes B/P/S\", \"when you take damage\" | Uncanny Dodge, Deflect Attacks, Superior Hunt",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [477, 477],
+      "sourceUtf8Span": [30953, 31293],
+      "sourceSha256": "c6d4c11b10b9143390743e2480b6f1aea89639b999d3d0be4d7b1464d5b29bba",
+      "classification": "mechanically-enforceable",
+      "concept": "| DAMAGE_TAKEN | Damage fully applied to creature | \"taking damage from creature\", \"take damage from creature within 5ft\", \"becomes bloodied or takes lightning/slashing\", \"attack roll hits\" (Rust Monster) | Hellish Rebuke, Retalia",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [478, 478],
+      "sourceUtf8Span": [31293, 31632],
+      "sourceSha256": "7dbebcc5380e16f2298f282a57ed193f9b756a8af44be9368aa933df24d95c47",
+      "classification": "mechanically-enforceable",
+      "concept": "| SPELL_BEING_CAST | Creature is in the process of casting a spell | \"see creature within 60ft casting a spell with V/S/M\" | Counterspell, Lich/Mage/Archmage Protective Magic |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [479, 479],
+      "sourceUtf8Span": [31632, 31971],
+      "sourceSha256": "53709dedf79a1a4a7ac99babe7f078ceebd9b2e36c27ab5199467d7ff270e681",
+      "classification": "mechanically-enforceable",
+      "concept": "| LEAVES_REACH | Creature's movement exits another creature's reach | \"creature that you can see leaves your reach\" | Opportunity Attack |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [480, 480],
+      "sourceUtf8Span": [31971, 32310],
+      "sourceSha256": "ff72a24142909d846b929a3dceca1350b698e4d05845764ab295a2ebbfa3e703",
+      "classification": "mechanically-enforceable",
+      "concept": "| FALLS | Creature begins falling | \"you or creature within 60ft falls\", \"when you fall\" | Feather Fall, Slow Fall |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [481, 481],
+      "sourceUtf8Span": [32310, 32649],
+      "sourceSha256": "e5469a092fa56fb5a253fc0c340e919def8cdb7f30013330324af2cfd68fd0eb",
+      "classification": "mechanically-enforceable",
+      "concept": "| SAVE_FAILED | Creature fails a saving throw | \"you or creature within 30ft fails save vs charmed/frightened\" | Countercharm |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [482, 482],
+      "sourceUtf8Span": [32649, 32988],
+      "sourceSha256": "d5aeb4e332784ffe05ffc6f6d7483316d37042d80417512dddeffc8d5cc33169",
+      "classification": "mechanically-enforceable",
+      "concept": "| TURN_STARTS | A creature's turn begins | \"creature starts turn within 30ft and can see\" | Cambion Unnerving Gaze |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [483, 483],
+      "sourceUtf8Span": [32988, 33329],
+      "sourceSha256": "5fe2c211305c6d012d5efe33324d16ea7a722786dbd2e2928485e10663c2a82f",
+      "classification": "mechanically-enforceable",
+      "concept": "| TURN_ENDS | A creature's turn ends | (not a reaction trigger \u2014 Legendary Actions use this, but LA is a separate mechanic per R7) | Legendary Actions |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [484, 484],
+      "sourceUtf8Span": [33329, 33668],
+      "sourceSha256": "8758e0e93158a798cad58b69bb8a1a98003510c3f1cac05d976839490f659c0f",
+      "classification": "mechanically-enforceable",
+      "concept": "| MOVE_ENDS | A creature finishes its movement | \"creature ends move within 120ft\" | Nalfeshnee Pursuit |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [485, 485],
+      "sourceUtf8Span": [33668, 34007],
+      "sourceSha256": "896a4374e4d9f881903157d0d2cc12c7f8dfbfd08b2b7a8c7543d46b63475b4b",
+      "classification": "mechanically-enforceable",
+      "concept": "| ALLY_TAKES_ATTACK_ACTION | An ally takes the Attack action | \"you take Attack action, forgo one attack\" | Warlock Familiar Attack |",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [487, 487],
+      "sourceUtf8Span": [34008, 34252],
+      "sourceSha256": "d50a7d1bb7640596640d7e079669330ec2269b872e05cb54477de75d97db3fe4",
+      "classification": "mechanically-enforceable",
+      "concept": "Caller-owned implication for the battle engine: a movement step must distinguish \"leaves reach and can provoke\" from \"leaves reach but does not provoke\" when the mover is displaced without using its movement, action, Bonus Action,",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    },
+    {
+      "sourceLines": [489, 489],
+      "sourceUtf8Span": [34253, 34483],
+      "sourceSha256": "236ff1e7ad200398b8c5200b8a05e4a1a03991dbaf0dbaf1565c65282cd59bc6",
+      "classification": "mechanically-enforceable",
+      "concept": "**Note:** ATTACK_HITS, ATTACK_DAMAGES, and DAMAGE_TAKEN are three distinct interrupt points within the same attack resolution (R20). They are sequential, not alternative. A single attack may trigger reactions at all three points.",
+      "disposition": "OPEN: original game-rule/transaction requirement retained. No inferred RAW fidelity, production support or complete reaction catalog; implementing this instruction audit does not silently ship or cancel it.",
+      "owners": []
+    }
+  ],
+  "qualification": {
+    "method": "Read complete requirements including all reaction/trigger/distance tables and transaction sketches. Inspect mandatory sourceCombatantId/sourceProcedureRef in BattleActiveEffectSource and existing effect types/cleanup owner.",
+    "limits": "No local RAW passage newly adjudicated, no claim of correct/complete reaction catalog or phase ordering, no runtime/Quint change or fresh gameplay test. Shape inspection is not cross-creature behavior qualification."
+  }
+}

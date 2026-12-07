@@ -189,6 +189,7 @@ for name in [
     'creation-battle-admission-plan-reconciliation.json',
     'sdk-raw-integration-plan-reconciliation.json',
     'cleanroom-context-reconciliation.json',
+    'battle-requirements-reconciliation.json',
     'scenario-input-claim-inventory.json',
     'creation-readme-reconciliation.json',
     'battle-readme-reconciliation.json',

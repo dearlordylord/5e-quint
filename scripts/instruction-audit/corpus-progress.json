@@ -592,7 +592,8 @@
     {
       "path": "battle/REQUIREMENTS.md",
       "bytes": 34483,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "battle-requirements-reconciliation.json"
     },
     {
       "path": "distribution/CHANGELOG.md",
