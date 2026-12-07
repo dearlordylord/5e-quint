@@ -18,6 +18,13 @@ import { sameMultisetBy } from "../mechanical-equality.ts";
 import { d20TestRollsEqual } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { opportunityAttackThreatEqual } from "./opportunity-attack-equality.ts";
 
+/**
+ * The fill kinds a continuation can compare with a resubmitted answer
+ * ({@link battleContinuationFillEquals}): a replay keeps one of each answer it
+ * already recorded, and a completed start-turn prefix may hold only these.
+ * Every kind a replayed procedure takes before a Reaction window belongs here,
+ * since a host sends only its new answers after the window.
+ */
 export const BATTLE_CONTINUATION_COMPARABLE_FILL_KINDS = [
   "targetChoice",
   "targetSpatialFacts",
@@ -213,8 +220,13 @@ export function battleContinuationFillEquals(
         b.kind === "grappleOutcome" &&
         left.holeId === b.holeId &&
         left.value.succeeded === b.value.succeeded &&
-        canonicalStructuralKey(left.relationshipFacts ?? []) ===
-          canonicalStructuralKey(b.relationshipFacts ?? []),
+        sameMultisetBy(
+          left.relationshipFacts ?? [],
+          b.relationshipFacts ?? [],
+          (leftFact, rightFact) =>
+            canonicalStructuralKey(leftFact) ===
+            canonicalStructuralKey(rightFact),
+        ),
       statBlockRechargeRoll: (left) =>
         b.kind === "statBlockRechargeRoll" &&
         left.holeId === b.holeId &&

@@ -147,5 +147,32 @@ describe("battle fill equality focused boundary", () => {
         { ...grapple, value: { succeeded: true } },
       ]),
     ).toEqual([...recorded, { ...grapple, value: { succeeded: true } }]);
+
+    // A grapple's relationship facts are kept as a set, in any order.
+    const fact = (target: string, targetIsEnemy: boolean) =>
+      ({
+        kind: "savingThrowTargetIsEnemy",
+        actorId: reactorId,
+        targetId: combatantId(target),
+        targetIsEnemy,
+      }) as const;
+    const withFacts: BattleContinuationComparableFill = {
+      kind: "grappleOutcome",
+      holeId: holeId("grapple"),
+      value: { succeeded: false },
+      relationshipFacts: [fact("first", true), fact("second", false)],
+    };
+    expect(
+      battleContinuationFillEquals(withFacts, {
+        ...withFacts,
+        relationshipFacts: [fact("second", false), fact("first", true)],
+      }),
+    ).toBe(true);
+    expect(
+      battleContinuationFillEquals(withFacts, {
+        ...withFacts,
+        relationshipFacts: [fact("second", true), fact("first", true)],
+      }),
+    ).toBe(false);
   });
 });

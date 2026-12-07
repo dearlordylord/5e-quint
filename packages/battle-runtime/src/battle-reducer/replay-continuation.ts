@@ -368,8 +368,12 @@ export function resolveReplayContinuationFromState(
       checkpointBoundary: DURABLE_CONTINUATION_CHECKPOINT_BOUNDARY,
     };
   }
-  const continuation = replayContinuationAfterSequencePart(input, result);
   const questionState = replayQuestionState(input, replayState, result);
+  // The frame's evidence comes from the battle the question waits on.
+  const continuation = replayContinuationAfterSequencePart(input, {
+    ...result,
+    state: questionState,
+  });
   const pendingState = {
     ...questionState,
     interruptStack: [
