@@ -184,6 +184,7 @@ export const CHATGPT_OPERATION_EXPOSURE = {
     turnStartHeroicInspirationChoice: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     triggeredUseDecision: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     simultaneousEffectOrder: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
+    cunningStrikeOption: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     toolPossessionFacts: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     turnConstraintSomaticSpellFailureOutcome:
       CHATGPT_ORDINARY_BATTLE_CONTINUATION,

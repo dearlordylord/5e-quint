@@ -1232,10 +1232,22 @@ describe("level 5 SDK tracer bullets", () => {
       "attackRoll",
     );
     const attackRoll = attackRollFill(roll, { total: 18, naturalD20: 13 });
-    const { use, decisions, damage } = takenAttackDamageUse({
+    const { use, cunningStrikeQuestion, fills, damage } = takenAttackDamageUse({
       state,
       subject,
       prefixFills: [targetSelection, attackRoll],
+      cunningStrikeOption: (question) => {
+        const trip = question.options.find(
+          (option) => option.optionId === "trip",
+        );
+        if (trip === undefined) {
+          throw new Error("Expected the Cunning Strike Trip option.");
+        }
+        return {
+          kind: "use",
+          option: { procedureRef: trip.procedureRef, optionId: "trip" },
+        };
+      },
     });
     expect(use).toMatchObject({
       actorId: rogueId,
@@ -1243,41 +1255,31 @@ describe("level 5 SDK tracer bullets", () => {
     });
     const sneakAttackProcedureRef = use.useRef;
 
-    expect(damage).toMatchObject({
-      attackDamageRiders: expect.arrayContaining([
-        expect.objectContaining({
-          damage: { dice: 3, dieSize: 6, damageType: "piercing" },
-        }),
-      ]),
-      cunningStrikeOptions: expect.arrayContaining([
+    expect(cunningStrikeQuestion).toMatchObject({
+      actorId: rogueId,
+      options: expect.arrayContaining([
         expect.objectContaining({
           optionId: "trip",
+          sourceDamageRiderProcedureRef: sneakAttackProcedureRef,
           dieCost: { dice: 1, dieSize: 6 },
         }),
       ]),
     });
-    if (!("attackDamageRiders" in damage)) {
-      throw new Error("Expected an attack damage roll hole.");
-    }
-    const tripOption = damage.cunningStrikeOptions?.find(
-      (option) => option.optionId === "trip",
-    );
-    if (tripOption === undefined) {
-      throw new Error(
-        "Expected Cunning Strike mechanical procedure references.",
-      );
-    }
+    // Trip's die is removed before the damage roll: 3d6 Sneak Attack rolls 2d6.
+    expect(damage).toMatchObject({
+      attackDamageRiders: expect.arrayContaining([
+        expect.objectContaining({
+          damage: { dice: 2, dieSize: 6, damageType: "piercing" },
+        }),
+      ]),
+    });
 
     const damageFills = ordinaryAttackDamageFills({
       state,
       subject,
-      prefixFills: [targetSelection, attackRoll, ...decisions],
+      prefixFills: fills,
       damage,
       damageDice: [[4], [6, 5]],
-      cunningStrikeOption: {
-        procedureRef: tripOption.procedureRef,
-        optionId: "trip",
-      },
     });
     const save = requireHole(
       resolveBattleSubject({ state, subject, fills: damageFills }),

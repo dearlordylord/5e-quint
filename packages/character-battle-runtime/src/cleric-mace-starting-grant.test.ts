@@ -130,7 +130,7 @@ test("the Cleric's starting Mace can be equipped on the Sheet and used in Battle
     prefixFills: [target, attackRollFill(roll, hit)],
   });
   expect(damage).toMatchObject({
-    damageDice: { kind: "fixed", groups: [{ dice: 1, dieSize: 6 }] },
+    damageDice: { groups: [{ dice: 1, dieSize: 6 }] },
   });
   const damageRoll = 3;
   const resolved = requireResolved(

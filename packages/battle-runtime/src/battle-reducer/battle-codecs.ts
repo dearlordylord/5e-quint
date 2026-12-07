@@ -2624,6 +2624,16 @@ const BattleAttackOutcomePointSchema = Schema.Struct({
   outcome: Schema.Literals(ATTACK_OUTCOME_POINT_EVENTS),
 });
 
+const BattleCunningStrikeOptionSchema = Schema.Struct({
+  procedureRef: BattleProcedureExecutionRef,
+  optionId: Schema.Literals(BATTLE_CUNNING_STRIKE_OPTION_SELECTION_IDS),
+  sourceDamageRiderProcedureRef: BattleProcedureExecutionRef,
+  dieCost: Schema.Struct({
+    dice: Schema.Literal(1),
+    dieSize: Schema.Literal(6),
+  }),
+});
+
 const BattleSimultaneousEffectOrderOptionSchema = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("triggeredUse"),
@@ -2848,6 +2858,14 @@ const AdditionalStructuralHolePayloadMembers = [
       ),
     }),
   },
+  pairedBattleHoleSchemaFromLabeled(
+    Schema.Struct({
+      ...BattleHoleBaseSchema,
+      kind: Schema.Literal("cunningStrikeOption"),
+      actorId: CombatantId,
+      options: Schema.NonEmptyArray(BattleCunningStrikeOptionSchema),
+    }),
+  ),
   pairedBattleHoleSchemaFromLabeled(EndTurnOccurrenceOrderHoleSchema),
   pairedBattleHoleSchemaFromLabeled(SelfRestorationChoiceHoleSchema),
   pairedBattleHoleSchemaFromLabeled(ConsumableHealingRecipientHoleSchema),
@@ -3325,18 +3343,14 @@ const BattleHolePayloadMembers = [
       kind: Schema.Literal("rolledDice"),
       attack: SupportedAttackActionOptionSchema,
       critical: Schema.Boolean,
-      damageDice: Schema.Union([
-        Schema.Struct({
-          kind: Schema.Literal("fixed"),
-          groups: Schema.Array(
-            Schema.Struct({
-              dice: DiceExprSchema.fields.dice,
-              dieSize: DiceExprSchema.fields.dieSize,
-            }),
-          ),
-        }),
-        Schema.Struct({ kind: Schema.Literal("selectionDependent") }),
-      ]),
+      damageDice: Schema.Struct({
+        groups: Schema.Array(
+          Schema.Struct({
+            dice: DiceExprSchema.fields.dice,
+            dieSize: DiceExprSchema.fields.dieSize,
+          }),
+        ),
+      }),
       attackDamageRiders: Schema.optionalKey(
         Schema.Array(
           Schema.Struct({
@@ -3356,21 +3370,6 @@ const BattleHolePayloadMembers = [
       ),
       spellMarkedDamageRiders: Schema.optionalKey(
         Schema.Array(SpellMarkedDamageRiderSchema),
-      ),
-      cunningStrikeOptions: Schema.optionalKey(
-        Schema.Array(
-          Schema.Struct({
-            procedureRef: BattleProcedureExecutionRef,
-            optionId: Schema.Literals(
-              BATTLE_CUNNING_STRIKE_OPTION_SELECTION_IDS,
-            ),
-            sourceDamageRiderProcedureRef: BattleProcedureExecutionRef,
-            dieCost: Schema.Struct({
-              dice: Schema.Literal(1),
-              dieSize: Schema.Literal(6),
-            }),
-          }),
-        ),
       ),
       weaponDamageDiceRollChoiceProcedureRefs: Schema.optionalKey(
         Schema.Array(BattleProcedureExecutionRef),
@@ -5362,6 +5361,19 @@ type BattleFillEncoded =
       };
     }
   | {
+      readonly kind: "cunningStrikeOption";
+      readonly holeId: string;
+      readonly value:
+        | { readonly kind: "decline" }
+        | {
+            readonly kind: "use";
+            readonly option: {
+              readonly procedureRef: string;
+              readonly optionId: (typeof BATTLE_CUNNING_STRIKE_OPTION_SELECTION_IDS)[number];
+            };
+          };
+    }
+  | {
       readonly kind: "persistentAreaSourceTurnTranslation";
       readonly holeId: string;
       readonly value: {
@@ -5679,10 +5691,6 @@ type BattleFillEncoded =
   | {
       readonly kind: "rolledDice";
       readonly holeId: string;
-      readonly cunningStrikeOption?: {
-        readonly procedureRef: string;
-        readonly optionId: (typeof BATTLE_CUNNING_STRIKE_OPTION_SELECTION_IDS)[number];
-      };
       readonly weaponDamageDiceRollChoice?: WeaponDamageDiceRollChoiceFillEncoded;
       readonly attackDamageDieFloorChoice?: AttackDamageDieFloorChoiceFillEncoded;
       readonly attackDamageAbilityModifierChoice?: AttackDamageAbilityModifierChoiceFillEncoded;
@@ -6748,6 +6756,22 @@ export const BattleFillSchema: Schema.Codec<
       value: Schema.Literals(TRIGGERED_USE_CHOICES),
     }),
     Schema.Struct({
+      kind: Schema.Literal("cunningStrikeOption"),
+      holeId: BattleHoleIdSchema,
+      value: Schema.Union([
+        Schema.Struct({ kind: Schema.Literal("decline") }),
+        Schema.Struct({
+          kind: Schema.Literal("use"),
+          option: Schema.Struct({
+            procedureRef: BattleProcedureExecutionRef,
+            optionId: Schema.Literals(
+              BATTLE_CUNNING_STRIKE_OPTION_SELECTION_IDS,
+            ),
+          }),
+        }),
+      ]),
+    }),
+    Schema.Struct({
       kind: Schema.Literal("persistentAreaSourceTurnTranslation"),
       holeId: BattleHoleIdSchema,
       value: Schema.Struct({
@@ -6945,12 +6969,6 @@ export const BattleFillSchema: Schema.Codec<
     Schema.Struct({
       kind: Schema.Literal("rolledDice"),
       holeId: BattleHoleIdSchema,
-      cunningStrikeOption: Schema.optionalKey(
-        Schema.Struct({
-          procedureRef: BattleProcedureExecutionRef,
-          optionId: Schema.Literals(BATTLE_CUNNING_STRIKE_OPTION_SELECTION_IDS),
-        }),
-      ),
       weaponDamageDiceRollChoice: Schema.optionalKey(
         Schema.Struct({
           procedureRef: BattleProcedureExecutionRef,
@@ -9656,10 +9674,6 @@ function serializedBattleHoleExecutionReferences(
           hole.spellMarkedDamageRiders,
           "spellMarkedDamageRider",
         ),
-        ...(hole.cunningStrikeOptions ?? []).flatMap((option) => [
-          bound(option.procedureRef),
-          bound(option.sourceDamageRiderProcedureRef),
-        ]),
         ...(hole.weaponDamageDiceRollChoiceProcedureRefs ?? []).map((ref) =>
           bound(ref),
         ),
@@ -9921,6 +9935,11 @@ function serializedBattleHoleExecutionReferences(
         source(value.sourceProcedureRef, value.sourceTurn.actorId),
       ],
       triggeredUseDecision: (value) => [source(value.useRef, value.actorId)],
+      cunningStrikeOption: (value) =>
+        value.options.flatMap((option) => [
+          owned(option.procedureRef, value.actorId),
+          owned(option.sourceDamageRiderProcedureRef, value.actorId),
+        ]),
       simultaneousEffectOrder: (value) =>
         value.effects.flatMap((effect) =>
           Match.value(effect).pipe(

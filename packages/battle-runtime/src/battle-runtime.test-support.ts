@@ -2268,13 +2268,9 @@ function battleHoleHasKind<Kind extends BattleHole["kind"]>(kind: Kind) {
   ): hole is Extract<BattleHole, { readonly kind: Kind }> => hole.kind === kind;
 }
 
-export function requireFixedAttackDamageDice(hole: BattleHole) {
-  if (
-    hole.kind !== "rolledDice" ||
-    !("damageDice" in hole) ||
-    hole.damageDice.kind !== "fixed"
-  ) {
-    throw new Error("Expected a weapon attack with fixed damage dice.");
+export function requireAttackDamageDice(hole: BattleHole) {
+  if (hole.kind !== "rolledDice" || !("damageDice" in hole)) {
+    throw new Error("Expected a weapon attack damage roll.");
   }
   return hole.damageDice.groups;
 }
@@ -4183,10 +4179,6 @@ export function damageRollFillWithGroups(
     BattleFill,
     { readonly kind: "rolledDice" }
   >["attackDamageAbilityModifierChoice"],
-  cunningStrikeOption?: Extract<
-    BattleFill,
-    { readonly kind: "rolledDice" }
-  >["cunningStrikeOption"],
 ): Extract<BattleFill, { readonly kind: "rolledDice" }> {
   if (hole.kind !== "rolledDice") {
     throw new Error("Expected rolledDice hole.");
@@ -4197,7 +4189,6 @@ export function damageRollFillWithGroups(
     ...(attackDamageAbilityModifierChoice === undefined
       ? {}
       : { attackDamageAbilityModifierChoice }),
-    ...(cunningStrikeOption === undefined ? {} : { cunningStrikeOption }),
     value: rolledDiceGroups(groups),
   };
 }

@@ -27,14 +27,14 @@
     "qntRegistry[]": "Derived from packages/**/*.qnt excluding .mbt.qnt drivers and *-tests.qnt files, qnt-owner-roles.jsonl, and checker-owned qntRegistryExemptions."
   },
   "battleHoleFrontierSummary": {
-    "total": 228,
+    "total": 230,
     "bySubject": {
-      "battle-hole-family": 112,
-      "battle-fill-kind": 71,
+      "battle-hole-family": 113,
+      "battle-fill-kind": 72,
       "battle-subject-kind": 45
     },
     "byClassification": {
-      "semantic-frontier": 169,
+      "semantic-frontier": 171,
       "deterministic-boundary-projection": 0,
       "table-owned-fact": 59,
       "unsupported-dead-branch": 0
@@ -8309,6 +8309,15 @@
       "subject": "battle-fill-kind"
     },
     {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "followUpTaskIds": [],
+      "holeKind": "cunningStrikeOption",
+      "id": "BattleCunningStrikeOptionHole",
+      "reason": "When a creature deals Sneak Attack damage it can add one Cunning Strike effect, whose die cost is removed before rolling, so a hit whose Sneak Attack is taken asks its creature for the effect, or none, before the damage roll. It offers only the effects the target and the Sneak Attack's dice allow; the damage roll then asks for the Sneak Attack dice left.",
+      "subject": "battle-hole-family"
+    },
+    {
       "classification": "table-owned-fact",
       "coveredByObligationIds": [
         "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
@@ -8319,6 +8328,15 @@
       "id": "BattleCunningStrikeEndTurnCoverFactsHole",
       "reason": "Cunning Strike end-turn cover facts are caller/table spatial evidence used by Supreme Sneak to decide whether the Hide Invisible condition persists after the Rogue's turn. Cover degree and witness derivation remain table-owned while the feature procedure owns dice cost, Invisible source lifecycle, and cleanup semantics.",
       "subject": "battle-hole-family"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "fillKind": "cunningStrikeOption",
+      "followUpTaskIds": [],
+      "id": "cunningStrikeOption",
+      "reason": "The Cunning Strike effect added to a hit's taken Sneak Attack, or none. An effect the hit did not offer, or a fill at a hit that offers no effect, is invalid; the chosen effect's die cost comes off the Sneak Attack before the damage roll and the effect happens right after the attack's damage.",
+      "subject": "battle-fill-kind"
     },
     {
       "classification": "table-owned-fact",

@@ -128,7 +128,6 @@ describe("battle runtime: Sneak Attack", () => {
     expect(damage).toMatchObject({
       kind: "rolledDice",
       damageDice: {
-        kind: "fixed",
         groups: [
           { dice: 1, dieSize: 4 },
           { dice: 1, dieSize: 6 },

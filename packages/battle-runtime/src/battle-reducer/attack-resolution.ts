@@ -115,10 +115,6 @@ import {
   applyTemporaryHitPoints,
   breakBattleConcentration,
 } from "./damage-apply.ts";
-import {
-  validateCunningStrikeDamageRollSelection,
-  type CunningStrikeContext,
-} from "./cunning-strike.ts";
 import { abilityCheckValueThatStands } from "./d20-test-rolls-that-stand.ts";
 import { abilityCheckValueAfterAcceptedReductions } from "./reaction-lowered-rolls.ts";
 
@@ -2147,8 +2143,6 @@ export function shoveFillSet(fills: readonly BattleFill[]): ShoveFillSet {
 
 type ResolvedAttackDamageSelection = {
   readonly abilityModifierChoice: ResolvedAttackDamageAbilityModifierChoice;
-  readonly attackDamageRiders: readonly AttackDamageRider[];
-  readonly cunningStrike: CunningStrikeContext | null;
   readonly weaponDamageDiceRollChoice: WeaponDamageDiceRollChoiceFill | null;
 };
 
@@ -2157,24 +2151,15 @@ export function validateAttackDamageFill(
   attack: SupportedAttackActionOption,
   critical: boolean,
   attackRoll: AttackRollResult,
-  hitDamageRiders: readonly AttackDamageRider[],
+  /** The hit's damage riders, less any Cunning Strike effect's die cost. */
+  attackDamageRiders: readonly AttackDamageRider[],
   spellWeaponDamageRiders: readonly SpellAttackDamageComponent[] = [],
   spellMarkedDamageRiders: readonly SpellMarkedDamageRider[] = [],
   ongoingDamageModifier = 0,
   /** The weapon damage dice roll choices (Savage Attacker's) taken at the hit. */
   takenWeaponDamageDiceRollChoiceProcedureRefs: readonly BattleProcedureExecutionRef[] = [],
   eligibleAttackDamageDieFloorChoiceProcedureRefs: readonly BattleProcedureExecutionRef[] = [],
-  eligibleCunningStrikeContexts: readonly CunningStrikeContext[] = [],
 ): Result.Result<ResolvedAttackDamageSelection, string> {
-  const cunningStrikeSelection = validateCunningStrikeDamageRollSelection({
-    fill,
-    hitDamageRiders,
-    contexts: eligibleCunningStrikeContexts,
-  });
-  if (Result.isFailure(cunningStrikeSelection)) {
-    return Result.fail(cunningStrikeSelection.failure);
-  }
-  const { cunningStrike, attackDamageRiders } = cunningStrikeSelection.success;
   if (
     fill.holeId !==
     attackDamageHoleId(
@@ -2238,8 +2223,6 @@ export function validateAttackDamageFill(
     return diceIssue === null
       ? Result.succeed({
           abilityModifierChoice: choice,
-          attackDamageRiders,
-          cunningStrike,
           weaponDamageDiceRollChoice,
         })
       : Result.fail(diceIssue);

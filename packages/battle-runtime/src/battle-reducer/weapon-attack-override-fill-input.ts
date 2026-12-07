@@ -103,6 +103,7 @@ function classifyWeaponAttackOverrideFill(
       turnStartHeroicInspirationChoice: ordinaryFillIsInvalid,
       triggeredUseDecision: ordinaryFillIsInvalid,
       simultaneousEffectOrder: ordinaryFillIsInvalid,
+      cunningStrikeOption: ordinaryFillIsInvalid,
       teleportDestination: ordinaryFillIsInvalid,
       spatialMeleeSpellAttackProxyPosition: ordinaryFillIsInvalid,
       spellTargetAllocation: ordinaryFillIsInvalid,

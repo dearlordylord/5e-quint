@@ -222,6 +222,7 @@ const PLAYER_HOLE_ADMISSION = {
   turnStartHeroicInspirationChoice: true,
   triggeredUseDecision: true,
   simultaneousEffectOrder: true,
+  cunningStrikeOption: true,
 } as const satisfies Record<BattleHole["kind"], true>;
 
 const CharacterResourceStateSchema = Schema.Struct({

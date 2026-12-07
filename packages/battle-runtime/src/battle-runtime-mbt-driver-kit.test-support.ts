@@ -18960,11 +18960,15 @@ function projectHole(hole: BattleHole): readonly MbtHole[] {
             "Generic battle runtime MBT leaves Help ability check decisions to the focused Help witness.",
           );
         }),
-        Match.when({ kind: "cunningStrikeEndTurnCoverFacts" }, () => {
-          throw new Error(
-            "Battle runtime MBT does not model Cunning Strike end-turn cover fact holes.",
-          );
-        }),
+        Match.whenOr(
+          { kind: "cunningStrikeOption" },
+          { kind: "cunningStrikeEndTurnCoverFacts" },
+          () => {
+            throw new Error(
+              "Generic battle runtime MBT leaves Cunning Strike options and end-turn cover facts to the focused Cunning Strike witness.",
+            );
+          },
+        ),
         Match.when({ kind: "fallDamageLanding" }, () => {
           throw new Error(
             "Generic battle runtime MBT does not model fall landings.",

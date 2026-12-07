@@ -2,6 +2,18 @@
 
 ## 0.2.0 — unreleased
 
+- Cunning Strike ("you can add one of the following Cunning Strike effects
+  ... You remove the die before rolling") is now its own question: once a
+  hit's Sneak Attack is taken, a new `cunningStrikeOption` hole asks the rogue
+  for one of the effects it offers, or none, before the damage roll. Answer it
+  with a `cunningStrikeOption` fill whose `value` is `{ kind: "decline" }` or
+  `{ kind: "use", option: { procedureRef, optionId } }`. The damage hole then
+  lists the Sneak Attack less the chosen effect's dice, so its `damageDice`
+  are always fixed: `damageDice` loses `kind` (it is just `groups`), the
+  damage hole loses `cunningStrikeOptions`, and the damage roll fill loses
+  `cunningStrikeOption`. Saved battles and continuations that chose the
+  effect in the damage roll fill must be migrated by hand.
+
 - Great Weapon Fighting ("you can treat any 1 or 2 on a damage die as a 3")
   is now chosen die by die. `attackDamageDieFloorChoice` replaces its one
   `selection` with `dice`: one "apply" or "decline" for each rolled die, group
@@ -26,9 +38,8 @@
   fill when the damage's turn comes in the hit's order, and the taken riders'
   dice join the damage roll; mandatory riders still apply on their own. The
   damage roll fill loses `selectedAttackDamageRiderProcedureRefs`, the damage
-  hole lists only the riders the hit gets (so its dice are fixed unless
-  Cunning Strike is offered), Cunning Strike is offered only when the hit's
-  Sneak Attack is taken, and a hit's after-damage continuation carries the
+  hole lists only the riders the hit gets, Cunning Strike is offered only
+  when the hit's Sneak Attack is taken, and a hit's after-damage continuation carries the
   offered uses in `damageUseRefs`. Saved battles and continuations that store
   the old fill field must be migrated by hand.
 
