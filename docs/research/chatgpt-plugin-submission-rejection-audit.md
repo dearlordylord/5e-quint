@@ -103,7 +103,7 @@ Read-only production checks on 2026-09-19 established:
   ([attestation](../../.artifacts/dnd-srd-oracle/deployment-attestation.json#L1-L10)).
   The September investigation explicitly says the server remained on that release
   even after newer safeguards reached `master`
-  ([investigation](../../.artifacts/mcp-review-connection-2026-09-08.md#L97-L105)).
+  ([investigation](https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/.artifacts/mcp-review-connection-2026-09-08.md#L97-L105)).
 
 The current checkout has changed substantially since that release. Current-source
 improvements are not evidence about the submitted or deployed contract. A future
@@ -312,8 +312,8 @@ merely because the runtime computes them
    scopes. Its “no remaining reasonable findings” statement concerns canonical
    scope ownership and identity-scope separation, and it expressly says the
    production server was unchanged
-   ([scope](../../.artifacts/mcp-review-connection-2026-09-08.md#L51-L78),
-   [deployment](../../.artifacts/mcp-review-connection-2026-09-08.md#L97-L105)).
+   ([scope](https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/.artifacts/mcp-review-connection-2026-09-08.md#L51-L78),
+   [deployment](https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/.artifacts/mcp-review-connection-2026-09-08.md#L97-L105)).
    The wording was broader than the actual review scope and could be mistaken for
    whole-submission assurance.
 7. External monitoring checks health, discovery, OAuth metadata, `tools/list`, and

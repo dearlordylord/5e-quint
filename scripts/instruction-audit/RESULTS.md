@@ -17,7 +17,7 @@ These small, near-ceiling samples do not establish universal equivalence.
 
 [Current migration table](MIGRATIONS.csv) lists 346 original paths and 52
 supplementary formats/inline sources with file sizes and statuses, followed by
-6,152 recorded source dispositions and their receipt links. These are overlapping
+6,187 recorded source dispositions and their receipt links. These are overlapping
 source groups, not unique rules or proof of whole-corpus completion.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
@@ -41,10 +41,10 @@ The local Traits skill and three preference files are also removed after source
 reconciliation and both bundle retention decisions; live-provider effectiveness
 was not measured. The obsolete GH-328 local-agent handoff is retired: its API/installed evidence split is already typed and tested; actual host observations and independent issue completion remain open. A large byte reduction is not whole-corpus claim completion.
 
-[Corpus progress](corpus-progress.json) counts 149 completed authored source
+[Corpus progress](corpus-progress.json) counts 151 completed authored source
 passes, one partial root, 37 removed projections (34 source passes complete,
 3 bodies still semantically open), 69 preserved reference-data bodies
-and **91 authored files still pending**.
+and **89 authored files still pending**.
 [Two level-3 prechecks](l3-prechecks-reconciliation.json) replace stale report and
 profile-join snapshots with structured owners. Their shared band function now has
 one owner; existing controls reject a real off-by-one mutation. Broader support
@@ -62,6 +62,13 @@ judgments and launcher duplicates are removed. The existing guide receipt record
 the superseding residual decisions and a real consumer build with byte-identical
 pruned player input and unchanged scenario input. Only accepted-fill recovery
 remains as an unresolved caller protocol; delivery is not a live-play efficacy eval.
+
+[Two dated artifact notes](historical-artifact-notes-reconciliation.json) are
+retired with35 source groups. The demo media bytes remain unchanged; its digest
+was checked, while codec/duration/audio were not reverified without ffprobe.
+OAuth scope/fixture/monitoring statements point to existing executable owners;
+incident observations survive in immutable Git history. No current production,
+portal setting, review outcome or privacy guarantee is inferred.
 The [historical package identity receipt](historical-plugin-package-identity.json)
 records unchanged bytes for both exported packages, their actual package digests
 and zero direct/body reads across both frozen A cohorts. Its twelve README claim

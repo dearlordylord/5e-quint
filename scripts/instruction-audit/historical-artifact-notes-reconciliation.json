@@ -1,0 +1,395 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "status": "two-source-passes-complete-historical-observations-not-requalified",
+  "files": [
+    {
+      "path": ".artifacts/creation-battle-demo/README.md",
+      "bytes": 953,
+      "sha256": "f876aac6fde1361fee2d950bc2fb5554090ccdde56ca89d83d4913b402a46020",
+      "lineCount": 21,
+      "claims": [
+        {
+          "sourceLines": [3, 5],
+          "sourceUtf8Span": [26, 243],
+          "sourceSha256": "f9ffc538a9f9ca8694034057157029566f95b7d3f82082a3648b02222499b77a",
+          "classification": "irreducible-judgment",
+          "concept": "Historical demo capture/presentation provenance",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [7, 10],
+          "sourceUtf8Span": [244, 543],
+          "sourceSha256": "e8ae233dd4de87d8cb5893fc78ffe8a011d2e5d52a5e524b1118b681ce7b0101",
+          "classification": "irreducible-judgment",
+          "concept": "Historical character-to-battle run and HP checkpoint",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [12, 14],
+          "sourceUtf8Span": [544, 774],
+          "sourceSha256": "10e9264b3dc83036c63b231512961dbbecb31b6607d8497911f55b9dfb9ce176",
+          "classification": "irreducible-judgment",
+          "concept": "Historical absence of credentials/account data and limited integration claim",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [18, 18],
+          "sourceUtf8Span": [790, 832],
+          "sourceSha256": "61f4dca9476d3b052f97d139df15d7bd8705ea13301723bc8dc505f7d7c189b7",
+          "classification": "irreducible-judgment",
+          "concept": "Recorded codec/pixel format/resolution/frame-rate observation",
+          "dispositionRef": "media"
+        },
+        {
+          "sourceLines": [19, 19],
+          "sourceUtf8Span": [832, 858],
+          "sourceSha256": "548910829c774b4d7aeec92202873c1918c7d4be0da65bdcb31fd0e9d90083fc",
+          "classification": "irreducible-judgment",
+          "concept": "Recorded46.44-second duration observation",
+          "dispositionRef": "media"
+        },
+        {
+          "sourceLines": [20, 20],
+          "sourceUtf8Span": [858, 875],
+          "sourceSha256": "573f5c1d3b1421c2663718dc6fa93cbcc0931f078e78d003b2b315842634fe46",
+          "classification": "irreducible-judgment",
+          "concept": "Recorded absent-audio observation",
+          "dispositionRef": "media"
+        },
+        {
+          "sourceLines": [21, 21],
+          "sourceUtf8Span": [875, 953],
+          "sourceSha256": "bade633471603c65c8cd9544280e8dadb951160f5a63fd32f1382e81b3187b85",
+          "classification": "mechanically-enforceable",
+          "concept": "Exact retained video digest",
+          "dispositionRef": "digest"
+        }
+      ]
+    },
+    {
+      "path": ".artifacts/mcp-review-connection-2026-09-08.md",
+      "bytes": 5855,
+      "sha256": "8dfcdde757396c95f0ae5acf7692ea407e1c7ac61e22bb0e910880226c87edbf",
+      "lineCount": 107,
+      "claims": [
+        {
+          "sourceLines": [3, 3],
+          "sourceUtf8Span": [39, 79],
+          "sourceSha256": "ba4f066a86d3eb2b4dafc04156bded48850f9796540bfed2f42330e0029d0222",
+          "classification": "irreducible-judgment",
+          "concept": "Dated investigation observation interval",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [5, 6],
+          "sourceUtf8Span": [80, 207],
+          "sourceSha256": "f0d20fbd04af7bc8a8c3a326c1097685bb726fdab879c2315e59ce0c662f60d0",
+          "classification": "irreducible-judgment",
+          "concept": "Historical endpoint and deployed release identity",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [7, 8],
+          "sourceUtf8Span": [207, 364],
+          "sourceSha256": "b366c1b5a97b7106d7075d08f852f76511857bbb5f1fdfd8418d87263ce7fdd0",
+          "classification": "irreducible-judgment",
+          "concept": "Historical diagnostic revision and dirty candidate scope",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [12, 12],
+          "sourceUtf8Span": [378, 416],
+          "sourceSha256": "667ad7c8f1d7c1210886ce451bdb5daffd41ffb27b4f4029a6d95cb834770d3a",
+          "classification": "irreducible-judgment",
+          "concept": "Recorded health/version200",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [13, 13],
+          "sourceUtf8Span": [416, 472],
+          "sourceSha256": "ba567fb21869864e03278f71389b024bcd4af2def8d10804d13d839534ecfdc1",
+          "classification": "irreducible-judgment",
+          "concept": "Recorded initialize200 and single latency",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [14, 14],
+          "sourceUtf8Span": [472, 543],
+          "sourceSha256": "c42fc7d9eb1e1bee18006113a8e8343f66e64135560bdaeaca83ecdc64eb1d27",
+          "classification": "irreducible-judgment",
+          "concept": "Recorded tools/list200 size and single latency",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [15, 17],
+          "sourceUtf8Span": [543, 747],
+          "sourceSha256": "bea9bdbd36f748d1c1b966ab24a4885e002e2806b392e9fd5522089afc17f2cf",
+          "classification": "irreducible-judgment",
+          "concept": "Recorded healthy-container snapshot and historical-availability limit",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [18, 21],
+          "sourceUtf8Span": [747, 1019],
+          "sourceSha256": "0dfefe04418d44ea4c5acaab43161574bd399866deca0101984de744ea6ef70a",
+          "classification": "irreducible-judgment",
+          "concept": "Recorded resource-only authorization and user-info400 sequence",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [22, 23],
+          "sourceUtf8Span": [1019, 1166],
+          "sourceSha256": "18f1dae23f871788c6b2bbdf8c7a2fe81cb4e06848a23cd1e018fe62462ea62b",
+          "classification": "irreducible-judgment",
+          "concept": "Recorded missing-identity-scope reproduction",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [24, 27],
+          "sourceUtf8Span": [1166, 1433],
+          "sourceSha256": "22fcfbd8b6f249e802583698df7defe6fa2890a4251b50688f2ea87d6eb3ca53",
+          "classification": "irreducible-judgment",
+          "concept": "Recorded full-scope sign-in/vault/isolation/refresh smoke",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [28, 28],
+          "sourceUtf8Span": [1433, 1503],
+          "sourceSha256": "b6705910512823d1a51976d65125a358a467ec783bbc89818a26331dde8f767d",
+          "classification": "irreducible-judgment",
+          "concept": "Recorded pre-change staging smoke",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [29, 29],
+          "sourceUtf8Span": [1503, 1575],
+          "sourceSha256": "7e97aa206a8c52d880dbcaa0817b08d8423d9c4d30eaaa395bd6cfae7b4fbb06",
+          "classification": "irreducible-judgment",
+          "concept": "Recorded12 focused tests",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [30, 30],
+          "sourceUtf8Span": [1575, 1624],
+          "sourceSha256": "74a4aededb28153dc9615b7cae3abe09a6068812fa061568601d69b9b77ad360",
+          "classification": "irreducible-judgment",
+          "concept": "Recorded lint/diff result",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [31, 31],
+          "sourceUtf8Span": [1624, 1670],
+          "sourceSha256": "846ffa7e34438a29691fe6b8e6ce10889c1a47debdbf4ee6c72ca36ad9b717b4",
+          "classification": "irreducible-judgment",
+          "concept": "Recorded MCP typecheck result",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [32, 35],
+          "sourceUtf8Span": [1670, 1964],
+          "sourceSha256": "c09d2e3efb20efc7889a0c77e0a8741a15e7659e5be3a4ca7b82593a553c0856",
+          "classification": "irreducible-judgment",
+          "concept": "Scoped review conclusion and unchanged-domain claim",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [37, 45],
+          "sourceUtf8Span": [1965, 2261],
+          "sourceSha256": "54f3f063b2d943bd94e803a5a006bb463b12871a4eba0630a3424ec9ebae3621",
+          "classification": "restates-code",
+          "concept": "Saved-session smoke and focused test entry points",
+          "dispositionRef": "commands"
+        },
+        {
+          "sourceLines": [47, 49],
+          "sourceUtf8Span": [2262, 2468],
+          "sourceSha256": "3d3c54accc850754c7b3ae7816ad5bb738c91329a1d7ace26fb2574c1b7fd0e5",
+          "classification": "irreducible-judgment",
+          "concept": "Historical smoke synthetic identities/deletion and side-effect limits",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [53, 57],
+          "sourceUtf8Span": [2497, 2846],
+          "sourceSha256": "d94619e7ce7adb4d7dc76e4709e919090af83a99a8a515e2a8496c63ebf09408",
+          "classification": "irreducible-judgment",
+          "concept": "Historical OAuth mismatch/root-cause and prior handoff omission",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [59, 62],
+          "sourceUtf8Span": [2847, 3148],
+          "sourceSha256": "abe4c6e8f34305b40bbb351e820a5d5269408fb920cead4d26963c72a19fa562",
+          "classification": "restates-code",
+          "concept": "Canonical portal scopes and exact attestation validation",
+          "dispositionRef": "scopes"
+        },
+        {
+          "sourceLines": [62, 64],
+          "sourceUtf8Span": [3072, 3262],
+          "sourceSha256": "ef452224c57e3deab539c05ed65b696d5087e96155a3aca018b58a3e74595f9b",
+          "classification": "restates-code",
+          "concept": "Isolated committed publication fixture",
+          "dispositionRef": "fixture"
+        },
+        {
+          "sourceLines": [66, 72],
+          "sourceUtf8Span": [3263, 3783],
+          "sourceSha256": "aa1cb7ecad9353516cd872fce65982e5167dba7741638fee1a78c74c18ed20e8",
+          "classification": "irreducible-judgment",
+          "concept": "Observed portal controls, missing user selections and limited rejection attribution",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [74, 78],
+          "sourceUtf8Span": [3784, 4161],
+          "sourceSha256": "0baf874660e932f7ba4ae7a2c1076f817e43b3f0657e748b461c3f675da8c289",
+          "classification": "irreducible-judgment",
+          "concept": "Then-proposed portal/reconnect/resubmission actions and external-policy reference",
+          "dispositionRef": "portal"
+        },
+        {
+          "sourceLines": [82, 86],
+          "sourceUtf8Span": [4189, 4556],
+          "sourceSha256": "989082238903b5994fd05afea7d5d774b2ad2c7638dcd5282a5c3bc5a8052e6c",
+          "classification": "irreducible-judgment",
+          "concept": "Recorded resubmission authorization identity scopes and review-result limit",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [88, 91],
+          "sourceUtf8Span": [4557, 4873],
+          "sourceSha256": "dc5df449c779016b92d08123a60ad28abece07d7145fe4da67d5a59c58955add",
+          "classification": "irreducible-judgment",
+          "concept": "Recorded mixed scan statuses, unlogged-body limit and successful valid calls",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [93, 95],
+          "sourceUtf8Span": [4874, 5067],
+          "sourceSha256": "b28673b47498122b77dbf168895fdf74188bd327d5a959f7b27f3991f4b541ed",
+          "classification": "irreducible-judgment",
+          "concept": "Recorded health/certificate-expiry/video response observations",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [97, 100],
+          "sourceUtf8Span": [5068, 5403],
+          "sourceSha256": "bc6f6d8cc36fe1ac4f3b34c0f42b4c1419d9ac63330bdc7e3428fd7bf90c47b7",
+          "classification": "irreducible-judgment",
+          "concept": "Historical safeguard publication, unchanged deployment and first monitoring run",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [101, 102],
+          "sourceUtf8Span": [5403, 5559],
+          "sourceSha256": "c26cbe5a9d2dba41dcb68940e9d7c0d52bc2880efe912e6cb396be4417f60b43",
+          "classification": "restates-code",
+          "concept": "Quarter-hour monitoring schedule and ordinary notifications",
+          "dispositionRef": "monitor"
+        },
+        {
+          "sourceLines": [104, 107],
+          "sourceUtf8Span": [5560, 5855],
+          "sourceSha256": "85ef1b4700e2bc24ffb4d8ae964dc3d436461f0a2b0f4ac864325dce085fe260",
+          "classification": "irreducible-judgment",
+          "concept": "Recorded later validation and incomplete quality qualification",
+          "dispositionRef": "history"
+        }
+      ]
+    }
+  ],
+  "dispositions": {
+    "history": {
+      "proseDisposition": "Retire dated narrative from live checkout; immutable original Git source remains the historical evidence. No fresh service, game behavior, latency, privacy or review-completion claim.",
+      "qualification": "A recorded observation is not an ongoing acceptance rule. Existing active contracts are not cancelled by retiring an investigation narrative."
+    },
+    "media": {
+      "proseDisposition": "Remove historical presentation metadata narrative; retain video bytes unchanged.",
+      "qualification": "ffprobe unavailable in this checkout, so codec/frame-rate/duration/audio not independently reverified. No tool installed or mandatory media stage added solely for historical prose."
+    },
+    "digest": {
+      "proseDisposition": "Delete duplicate digest text after direct SHA256 comparison against unchanged retained media.",
+      "owners": [".artifacts/creation-battle-demo/creation-battle-demo.mp4"],
+      "qualification": "Direct sha256sum matches5f2a67b2aa0d17694f18b4a463fc3b00e16ffcc005c9674916d348db0780e9ee. Artifact identity only, not semantic replay or privacy proof."
+    },
+    "commands": {
+      "proseDisposition": "Remove command cache; package scripts and existing test paths own invocation.",
+      "owners": [
+        "packages/mcp/package.json",
+        "packages/mcp/src/plugin-publication-package.test.ts",
+        "packages/mcp/src/saved-session-authorization/oauth-smoke-support.test.ts"
+      ]
+    },
+    "scopes": {
+      "proseDisposition": "Remove implementation restatement; existing canonical constants, package generator and scope rejection tests remain unchanged.",
+      "owners": [
+        "packages/mcp/src/oauth-scopes.ts",
+        "plugins/dnd-srd-oracle/publication/prepare-package.mjs",
+        "packages/mcp/src/plugin-publication-package.test.ts"
+      ],
+      "qualification": "Source inspected: exact canonical three-scope set emitted and required at attestation boundary; existing four invalid-scope cases. No new test pass or current production configuration asserted."
+    },
+    "fixture": {
+      "proseDisposition": "Remove test-fixture restatement.",
+      "owners": ["packages/mcp/src/plugin-publication-package.test.ts"],
+      "qualification": "beforeAll commits an isolated repository fixture and cleanup removes it; unchanged source inspected."
+    },
+    "portal": {
+      "proseDisposition": "Remove stale then-next-step checklist. Same source later records user resubmission and identity-scope requests; no current portal task is inferred or cancelled.",
+      "qualification": "No external setting changed, message sent, live smoke run or current policy interpretation claimed."
+    },
+    "monitor": {
+      "proseDisposition": "Remove schedule cache; workflow owns actual cadence and probe invocation.",
+      "owners": [
+        ".github/workflows/public-mcp-connectivity.yml",
+        "operations/public-mcp/check-connectivity.mjs",
+        "operations/public-mcp/check-connectivity.test.mjs"
+      ],
+      "qualification": "Current cron7,22,37,52 and existing test-before-probe inspected. Scheduled delivery and actual production availability remain external observations."
+    }
+  },
+  "empirical": {
+    "decision": "Both immutable frozen task comparisons selected minimalC under preregistered+2 rule. Retire these extra historical narrative bodies; no individual-file causal benefit/harm inferred.",
+    "exposure": [
+      {
+        "source": ".artifacts/creation-battle-demo/README.md",
+        "cohort": "ablation-v2/task-1-exposure.csv",
+        "replicates": 3,
+        "directReads": 0,
+        "bodyWitnesses": 0,
+        "rootInjected": false
+      },
+      {
+        "source": ".artifacts/creation-battle-demo/README.md",
+        "cohort": "ablation-consumer/task-2-exposure.csv",
+        "replicates": 3,
+        "directReads": 0,
+        "bodyWitnesses": 0,
+        "rootInjected": false
+      },
+      {
+        "source": ".artifacts/mcp-review-connection-2026-09-08.md",
+        "cohort": "ablation-v2/task-1-exposure.csv",
+        "replicates": 3,
+        "directReads": 0,
+        "bodyWitnesses": 0,
+        "rootInjected": false
+      },
+      {
+        "source": ".artifacts/mcp-review-connection-2026-09-08.md",
+        "cohort": "ablation-consumer/task-2-exposure.csv",
+        "replicates": 3,
+        "directReads": 0,
+        "bodyWitnesses": 0,
+        "rootInjected": false
+      }
+    ]
+  },
+  "review": {
+    "domain": "No Surface/Unit/runtime/narration or RAW changes.",
+    "acceptance": "Historical result statements are not new feature obligations. Existing package/OAuth/monitor gates and media artifact remain.",
+    "links": "Three incoming research-report links move to byte-identical frozen Git source with exact line anchors. The research report itself remains pending independent reconciliation.",
+    "cost": "No added CI stage, dependency, test or network probe; no paired performance claim."
+  }
+}
