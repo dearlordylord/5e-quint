@@ -77,6 +77,35 @@
       "removedBytes": 1397,
       "sourceTextSha256": "2faca80d744e7ae1094be625025c289331b8a187d4e74c58234ba533789648b5",
       "qualificationLimit": "No fresh gate execution for this Markdown-only deletion. Names and relevant source sections inspected; existing checks retained without strengthening their scope to live external observations."
+    },
+    {
+      "source": {
+        "path": "plugins/dnd-srd-oracle/README.md"
+      },
+      "classification": "restates-code",
+      "concept": "API/installed evidence kind inventory, cross-surface rejection, observed conclusion matching and pending/blocked record shapes",
+      "owners": [
+        "packages/mcp/src/plugin-evaluation-artifacts.test.ts#unobservedCaseResultSchema",
+        "packages/mcp/src/plugin-evaluation-artifacts.test.ts#ToolSelectionCaseFields",
+        "packages/mcp/src/plugin-evaluation-artifacts.test.ts#toolSelectionMeetsInventoryExpectation"
+      ],
+      "disposition": "Delete duplicated contract table and prose; link actual executable checks and two historical artifacts. Preserve distinction between historical artifacts and current release evidence.",
+      "removedBytes": 2597,
+      "sourceTextSha256": "80d09ff5e4c03f8b123ba3ffceb4c077070c4b1d7f0e6a71fc809f08b1c123d8",
+      "qualificationLimit": "Existing test-local schemas own artifact validation, not production API types. Local schema checks cannot establish real installed ChatGPT observations. Remaining developer-runbook claims are open."
+    },
+    {
+      "source": {
+        "path": "plugins/dnd-srd-oracle/README.md"
+      },
+      "classification": "restates-code",
+      "concept": "Verbatim completeWorkflow evaluation prompt copied into runbook",
+      "owner": "plugins/dnd-srd-oracle/evals/evaluation-inventory.json#completeWorkflow",
+      "disposition": "Delete duplicate prompt; link unchanged canonical evaluation task input.",
+      "removedBytes": 770,
+      "sourceTextSha256": "06c6c821baf2139d2d05a181233340f6d3e5c926a9f31f94165baf1ad9133ed7",
+      "qualification": "Normalized Markdown blockquote equals canonical first completeWorkflow.prompt exactly. Canonical inventory unchanged.",
+      "qualificationLimit": "No evaluation task changed and no ablation rerun or skill-behavior benefit claimed."
     }
   ],
   "limits": [
@@ -98,6 +127,23 @@
       "exitCode": 0,
       "logSha256": "a59bad69496bc3ed18acb7dbc9ff5e1f0945a40f7fd15500d916ca0ddff3cd03",
       "scope": "Actual SDK/MCP build, packs, isolated SDK declaration/runtime consumer and MCP stdio smoke."
+    },
+    {
+      "command": "pnpm --filter @dnd/mcp exec vitest run src/plugin-evaluation-artifacts.test.ts -t 'records partial installed|keeps API MCP-selection|merg|accepts typed API tool-selection' --pool=threads --maxWorkers=1",
+      "exitCode": 0,
+      "passed": 3,
+      "skipped": 6,
+      "durationSeconds": 7.54,
+      "logSha256": "1fbf2bd7468549871c9af885cd0096aba4750ef6ea50307b1a8ae7dcd6256649",
+      "scope": "Historical observation-state and honest conclusion controls; no external calls."
+    },
+    {
+      "command": "pnpm --filter @dnd/mcp exec vitest run src/plugin-evaluation-artifacts.test.ts -t 'refuses API MCP-selection cases' --pool=threads --maxWorkers=1",
+      "exitCode": 0,
+      "passed": 1,
+      "skipped": 8,
+      "logSha256": "cc381f020bb7320203aa3629ac01d6818a5f3065b3417dbbd96e2a53a11e348d",
+      "scope": "Cross-surface artifact rejection; focused continuation because prior test-name selector did not select this case."
     }
   ],
   "packedReadmes": [

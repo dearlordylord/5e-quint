@@ -63,36 +63,16 @@ mode. Follow the current [OpenAI plugin connection guide](https://developers.ope
 
 ## Evidence artifacts and their owners
 
-Two external product surfaces produce two distinct typed artifacts. Each
-artifact owns disjoint evidence kinds, and each schema rejects the other
-surface's kinds:
+The API and installed-ChatGPT evidence contracts, inventory matching, and
+observation-state checks are executable in
+[`plugin-evaluation-artifacts.test.ts`](../../packages/mcp/src/plugin-evaluation-artifacts.test.ts).
+The historical observations are
+[`api-mcp-selection-evidence.json`](evals/api-mcp-selection-evidence.json) and
+[`installed-chatgpt-evidence.json`](evals/installed-chatgpt-evidence.json).
 
-| Artifact                                                                         | Surface                                         | Evidence kinds                                                                              | Inventory groups                                          |
-| -------------------------------------------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| [`evals/api-mcp-selection-evidence.json`](evals/api-mcp-selection-evidence.json) | OpenAI Responses API with the remote MCP server | `apiMcpToolSelection`                                                                       | `mcpToolSelection`                                        |
-| [`evals/installed-chatgpt-evidence.json`](evals/installed-chatgpt-evidence.json) | Installed ChatGPT plugin                        | `installedConnectionToolSelection`, `installedSkillActivation`, `installedCompleteWorkflow` | `mcpToolSelection`, `skillActivation`, `completeWorkflow` |
-
-These checked-in artifacts preserve historical observations. In particular,
-`installed-chatgpt-evidence.json` may remain `partiallyObserved`; it is not the
-release-candidate or portal-resubmission gate. Current installed-draft evidence
-for a release is recorded externally through the
-[publication handoff](publication/README.md) after that candidate is packaged
-and installed.
-
-The official OpenAI procedure draws the same line between raw MCP
-request/response testing and complete installed-plugin testing. The two
-artifacts may carry the same inventory prompts, because the same prompt behaves
-differently on each surface. What they may never do is borrow each other's
-identity: an API observation is never recorded under an installed ChatGPT
-identity, and an installed conversation never claims a Responses API fact.
-
-Every observed tool-selection case carries a `conclusion` of `metExpectation`
-or `missedExpectation`, and the schema rejects a conclusion that disagrees with
-the inventory's `expectedToolNames`. A run that selects the wrong tool is
-recorded as an observed miss, never as an absent observation.
-
-Each unobserved case is `pending` when it has simply not run yet, or `blocked`
-with a `blocker` naming the specific reason it cannot run in this environment.
+These historical files do not certify a release candidate. Record current
+installed-draft observations externally through the
+[publication handoff](publication/README.md) after packaging and installation.
 
 ## Observe MCP tool selection from the Responses API
 
@@ -320,17 +300,8 @@ workflow, retain the Play Session handle, use only returned Creation Hole
 options and Battle Acts/Holes, stop at meaningful choices, and record the
 final Character Session list.
 
-Use this copyable prompt for the complete journey; the Skill must pause for the
-operator's answers rather than choosing on the operator's behalf:
-
-> Use 5.5e SRD Oracle to inspect the installed SRD character options and help me
-> build a supported character using only choices returned by the current creation
-> holes. At each stop, group every currently returned independent meaningful
-> choice so I can answer them in one reply; keep dependent choices for later,
-> and apply forced single-option choices automatically. After finalization,
-> start a battle with that Character Session and an installed SRD Goblin
-> Warrior, follow only returned Battle Acts and Runtime Holes, end the battle
-> only when no fill is pending, and finish by listing my Character Sessions.
+Use the `completeWorkflow` prompts from the
+[canonical evaluation inventory](evals/evaluation-inventory.json).
 
 Record those observations in
 [`evals/installed-chatgpt-evidence.json`](evals/installed-chatgpt-evidence.json)
