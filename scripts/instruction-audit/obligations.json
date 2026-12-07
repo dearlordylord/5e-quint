@@ -1334,7 +1334,8 @@
       "validation": {
         "focused": "Native3818 PASS3 selected tests (new correlation plus Druid/Rogue restoration),180ms test time,2.94s command duration,26ms queue.",
         "harnessRepair": "Initial native71148 has2 passing restoration controls and a test-side TypeError from importing a non-exported finalizer. Corrected to the existing public consumer-protocol restoreCharacterDevelopment; did not widen exports or change runtime behavior. This initial harness error is not production RED evidence.",
-        "limits": "Native71689 focused lint passes. This is existing enforcement newly pinned by a concrete negative-input regression; no runtime defect, universal source ownership theorem or final whole-candidate CI qualification claimed."
+        "limits": "Native71689 focused lint passes. This is existing enforcement newly pinned by a concrete negative-input regression; no runtime defect, universal source ownership theorem or final whole-candidate CI qualification claimed.",
+        "typecheckRepair": "Native69235 mandatory affected typecheck, stable f7e inputs:9 packages pass, sheet test fails TS2375 because replacement UnitId lacked UnitChoiceSourceUnitId role brand. Repair uses existing public unitChoiceSourceUnitId + requireSuccess, no cast/API change. Native75404 rerun3 selected tests PASS139ms/5.24s plus focused ESLint PASS. New test SHA2563f70099af768db52ed3f3505d71468101cb1dc106ff3e6107df67fc136f96671. Remaining5-package compiler continuation pending."
       },
       "ordinaryGate": "Existing character-sheet-runtime production test/coverage suite; no added script, stage, dependency or timeout.",
       "disposition": "Keep source-key ownership in existing finalization and restoration APIs and qualify this one previously unestablished correlation with a real malformed input.",

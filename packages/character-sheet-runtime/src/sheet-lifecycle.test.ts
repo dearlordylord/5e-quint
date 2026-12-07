@@ -4,7 +4,10 @@ import {
   unitId as authoredUnitId,
 } from "@dnd/shared/game-facts";
 import { deathSaveCount } from "@dnd/shared/types";
-import { finalizeCharacterDraft } from "@dnd/character-creation-runtime";
+import {
+  finalizeCharacterDraft,
+  unitChoiceSourceUnitId,
+} from "@dnd/character-creation-runtime";
 import { restoreCharacterDevelopment } from "@dnd/character-creation-runtime/consumer-protocol";
 import { Option } from "effect";
 import { buildFor } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
@@ -554,7 +557,9 @@ describe("Character Sheet runtime / sheet lifecycle and stored parsing", () => {
     expect(parseCharacterSheet(saved, unitLibrary)).toMatchObject({
       _tag: "Success",
     });
-    const replacementSource = authoredUnitId("fighter_second_wind");
+    const replacementSource = requireSuccess(
+      unitChoiceSourceUnitId("fighter_second_wind"),
+    );
     expect(
       Option.getOrUndefined(unitLibrary.getUnit(replacementSource)),
     ).toMatchObject({ kind: "class_feature" });

@@ -74,6 +74,20 @@
       "emitMilliseconds": 231520.27005700002,
       "wallMilliseconds": 237924,
       "limits": "Single diagnostic observation, not paired performance evidence. Full task-wide qualification remains open."
+    },
+    "affectedTypecheck": {
+      "nativeSession": 69235,
+      "base": "c71f8b007599bf46c2189635589510deb2ed89e7",
+      "candidate": "f7e1d78037d0cb5d1b912d60f6686670fee08525",
+      "result": "FAIL: stable inputs;9 packages pass then own new sheet-test role brand TS2375.184559ms command,20ms queue.",
+      "repair": "Existing unitChoiceSourceUnitId constructor preserves protocol role. Focused3tests and lint native75404 PASS. Reuse9 unaffected package passes; continue5 remaining packages under public broad wrapper. No failed full run relabeled passing.",
+      "remaining": [
+        "@dnd/character-sheet-runtime",
+        "@dnd/character-battle-runtime",
+        "@dnd/opaque-oracle",
+        "@dnd/mcp",
+        "@dnd/app"
+      ]
     }
   },
   "initialUpstream": "7f75ba1de6e58097c7ed7ba10ed678b35ac65f9e",
