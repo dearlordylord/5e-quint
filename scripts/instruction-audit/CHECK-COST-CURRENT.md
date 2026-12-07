@@ -262,3 +262,8 @@ changed, with 329 bytes fewer per catalog. This is delivered-byte accounting,
 not measured token savings or a runtime speedup. No additional recurring check
 was introduced. A one-off schema comparison first failed on the content-derived
 output identifier; excluding only that root digest and descriptions passed.
+
+The Character/Battle README prune reused three selected existing negative
+settlement tests: 7.20 s total, 7.08 s import, 60 ms tests, 215 skipped.
+This is a single diagnostic, not a paired performance comparison. No recurring
+check or changed executable behavior was added.

@@ -888,7 +888,8 @@
     {
       "path": "packages/character-battle-runtime/README.md",
       "bytes": 6106,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "character-battle-readme-reconciliation.json"
     },
     {
       "path": "packages/character-creation-runtime/ARCHITECTURE_GRAPH.md",

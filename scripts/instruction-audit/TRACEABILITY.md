@@ -1194,3 +1194,13 @@ annotations were absent from those catalog entries and earn no delivered-byte
 savings. Validation schemas match after excluding descriptions and the root
 content-derived output identifier. Three other expressions and the remaining
 29 MCP producers remain open; this is outside the frozen Markdown treatment.
+
+The [Character/Battle README pass](character-battle-readme-reconciliation.json)
+replaces API enumeration and the stale fixed settlement sequence with links to
+code owners. Existing negative tests for Pact capacity drift, mixed slot-source
+state and a feature capacity mismatch passed (three selected cases). They use
+synthetic Battle context fixtures and do not prove full encounter trajectories.
+The direct import prohibition is already enforced by root ESLint; three concrete
+Character Sheet import forms were rejected before its sentence was removed.
+Universal capacity and semantic ownership requirements remain open; this
+file retains pending status rather than receiving completion credit.
