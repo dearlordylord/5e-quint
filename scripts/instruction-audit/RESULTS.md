@@ -41,10 +41,10 @@ The local Traits skill and three preference files are also removed after source
 reconciliation and both bundle retention decisions; live-provider effectiveness
 was not measured. The obsolete GH-328 local-agent handoff is retired: its API/installed evidence split is already typed and tested; actual host observations and independent issue completion remain open. A large byte reduction is not whole-corpus claim completion.
 
-[Corpus progress](corpus-progress.json) counts 164 completed authored source
+[Corpus progress](corpus-progress.json) counts 165 completed authored source
 passes, one partial root, 35 removed projections (32 source passes complete,
 3 bodies still semantically open), 69 preserved reference-data bodies
-and **76 authored files still pending**.
+and **75 authored files still pending**.
 The [retired SRD comparison](srd-comparison-reconciliation.json) has fourteen
 source groups. The original Git report retains its historical measurements.
 The separate defect index remains in the checkout, including its two recorded
@@ -1010,3 +1010,11 @@ capacity derivation, Creation-profile restoration, static projection ownership
 and new-reducer semantic evidence. These remain unqualified and provisional;
 the source stays pending and the completed-source count does not increase.
 The sparse-save child retains its independent executable qualification.
+
+The [Iroh research receipt](iroh-research-reconciliation.json) retires the
+21,856-byte non-authoritative research note. All 311 lines have dispositions
+separating dated external observations, unmeasured design inferences and eight
+proposed multiplayer interfaces. Those proposals receive no implementation
+credit; canonical architecture and independent accepted contracts remain. No
+networking dependency, spike or external-source refresh was added. Corpus
+progress is 165 of 240; 75 remain pending.

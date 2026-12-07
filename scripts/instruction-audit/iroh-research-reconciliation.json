@@ -1,0 +1,858 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "path": "docs/research/iroh-p2p-multiplayer-foundations.md",
+  "bytes": 21856,
+  "sha256": "45e680c4a0f125eb69ff32eb84ca459fd55c55769f571badb1bf3561c62ade30",
+  "status": "Source-pass complete; non-authoritative dated research retired; proposed mechanisms receive no implementation credit.",
+  "claims": [
+    {
+      "sourceLines": [1, 1],
+      "sourceUtf8Span": [0, 51],
+      "sourceSha256": "33a370be034c36db7cd805cb90e21635b30ef95558ba75009dcfa586010f3c6f",
+      "classification": "irreducible-judgment",
+      "concept": "Research framing/navigation: # Iroh and P2P foundations for coding-agent combat",
+      "owners": [],
+      "disposition": "Delete framing and unmeasured advice. Source explicitly disclaims architecture authority; canonical CONTEXT-MAP and ARCHITECTURE unchanged. No individual-document efficacy promotion."
+    },
+    {
+      "sourceLines": [3, 6],
+      "sourceUtf8Span": [52, 341],
+      "sourceSha256": "d716cf79c520fb3fd8b2ea1ab8c34673083ef6b8f8d7d4934d7388ba98535ec7",
+      "classification": "irreducible-judgment",
+      "concept": "Research framing/navigation: > **Research evidence, not architecture authority.** This note records primary-source",
+      "owners": [],
+      "disposition": "Delete framing and unmeasured advice. Source explicitly disclaims architecture authority; canonical CONTEXT-MAP and ARCHITECTURE unchanged. No individual-document efficacy promotion."
+    },
+    {
+      "sourceLines": [8, 8],
+      "sourceUtf8Span": [342, 372],
+      "sourceSha256": "333ed7ec432166a15e133c9b494ec5b56cbb3067fb702882abcee27fec700f03",
+      "classification": "irreducible-judgment",
+      "concept": "Research framing/navigation: Research checked: 2026-08-08.",
+      "owners": [],
+      "disposition": "Delete framing and unmeasured advice. Source explicitly disclaims architecture authority; canonical CONTEXT-MAP and ARCHITECTURE unchanged. No individual-document efficacy promotion."
+    },
+    {
+      "sourceLines": [10, 10],
+      "sourceUtf8Span": [373, 385],
+      "sourceSha256": "5fc0e9f1c54c2c173bd1edd10dfde6433c328fcab74b74eaebb91f03e7ceb381",
+      "classification": "irreducible-judgment",
+      "concept": "Research framing/navigation: ## Question",
+      "owners": [],
+      "disposition": "Delete framing and unmeasured advice. Source explicitly disclaims architecture authority; canonical CONTEXT-MAP and ARCHITECTURE unchanged. No individual-document efficacy promotion."
+    },
+    {
+      "sourceLines": [12, 14],
+      "sourceUtf8Span": [386, 579],
+      "sourceSha256": "a95d2bef5dd13ed24725883639ef053fdfd84862b47811053c85fae19740dbc4",
+      "classification": "irreducible-judgment",
+      "concept": "Research framing/navigation: Should the hosted, one-to-four-agent combat MVP build on peer-to-peer foundations",
+      "owners": [],
+      "disposition": "Delete framing and unmeasured advice. Source explicitly disclaims architecture authority; canonical CONTEXT-MAP and ARCHITECTURE unchanged. No individual-document efficacy promotion."
+    },
+    {
+      "sourceLines": [16, 16],
+      "sourceUtf8Span": [580, 652],
+      "sourceSha256": "2fc5d8cf104482663c919d442219de9f08ec66253a0d894518e6a8423b00329b",
+      "classification": "irreducible-judgment",
+      "concept": "Research framing/navigation: This note uses only the facts already established in design discussion:",
+      "owners": [],
+      "disposition": "Delete framing and unmeasured advice. Source explicitly disclaims architecture authority; canonical CONTEXT-MAP and ARCHITECTURE unchanged. No individual-document efficacy promotion."
+    },
+    {
+      "sourceLines": [18, 19],
+      "sourceUtf8Span": [653, 814],
+      "sourceSha256": "1a09a2c2c20fa8cfcff1764f29aa4770e9a296756f53ae9f0aa8ef43822d92a8",
+      "classification": "irreducible-judgment",
+      "concept": "Dated product premise: each coding Agent will use future player-facing software rather than networking",
+      "owners": [],
+      "disposition": "Retire discussion premise, not accepted architecture. Do not treat old MCP/debugging labels, player software, monster control, infinite pause or public-state assumptions as established current requirements."
+    },
+    {
+      "sourceLines": [20, 21],
+      "sourceUtf8Span": [814, 936],
+      "sourceSha256": "5d252566b505ecef8ed64a096c4a30ef595ddb6a4fd1353a45ed6059802fca7f",
+      "classification": "irreducible-judgment",
+      "concept": "Dated product premise: the existing `@dnd/mcp` package is an integration-test and debugging surface, not",
+      "owners": [],
+      "disposition": "Retire discussion premise, not accepted architecture. Do not treat old MCP/debugging labels, player software, monster control, infinite pause or public-state assumptions as established current requirements."
+    },
+    {
+      "sourceLines": [22, 22],
+      "sourceUtf8Span": [936, 1000],
+      "sourceSha256": "4b5464397b1727d8d03ed0137a9feaf345d3917e04222ffbb9617a82e63d80cb",
+      "classification": "irreducible-judgment",
+      "concept": "Dated product premise: one to four different users each control one player creature;",
+      "owners": [],
+      "disposition": "Retire discussion premise, not accepted architecture. Do not treat old MCP/debugging labels, player software, monster control, infinite pause or public-state assumptions as established current requirements."
+    },
+    {
+      "sourceLines": [23, 23],
+      "sourceUtf8Span": [1000, 1082],
+      "sourceSha256": "32a2500ea554c1d06a624fbb82262440d7a15e450256bf405464572e9e78b33a",
+      "classification": "mechanically-enforceable",
+      "concept": "Dated product premise: future player-facing programs exchange typed inputs, never free-form decisions;",
+      "owners": [],
+      "disposition": "Retire discussion premise, not accepted architecture. Do not treat old MCP/debugging labels, player software, monster control, infinite pause or public-state assumptions as established current requirements. No corresponding multiplayer feature implementation or admission proof is awarded; speculative feature delivery is not added to this audit."
+    },
+    {
+      "sourceLines": [24, 24],
+      "sourceUtf8Span": [1082, 1149],
+      "sourceSha256": "c50c74d96bd2d0fee42695ca7c07c666c4e6d454fcc161cf3605b27d659d3dc5",
+      "classification": "mechanically-enforceable",
+      "concept": "Dated product premise: predefined encounters start immediately when the lobby is ready;",
+      "owners": [],
+      "disposition": "Retire discussion premise, not accepted architecture. Do not treat old MCP/debugging labels, player software, monster control, infinite pause or public-state assumptions as established current requirements. No corresponding multiplayer feature implementation or admission proof is awarded; speculative feature delivery is not added to this audit."
+    },
+    {
+      "sourceLines": [25, 25],
+      "sourceUtf8Span": [1149, 1211],
+      "sourceSha256": "dd7ffdc17e4488882ff9baaa1bce7b4ccbbf6747dd20bb6edf3b8f85c27853b4",
+      "classification": "mechanically-enforceable",
+      "concept": "Dated product premise: server-side logic controls monsters without an LLM for MVP;",
+      "owners": [],
+      "disposition": "Retire discussion premise, not accepted architecture. Do not treat old MCP/debugging labels, player software, monster control, infinite pause or public-state assumptions as established current requirements. No corresponding multiplayer feature implementation or admission proof is awarded; speculative feature delivery is not added to this audit."
+    },
+    {
+      "sourceLines": [26, 26],
+      "sourceUtf8Span": [1211, 1277],
+      "sourceSha256": "b380589423a8498f1e3efa7bf02e8172f416e71d29431ed073962d5375e65bd1",
+      "classification": "mechanically-enforceable",
+      "concept": "Dated product premise: an encounter may pause indefinitely while waiting for an Agent;",
+      "owners": [],
+      "disposition": "Retire discussion premise, not accepted architecture. Do not treat old MCP/debugging labels, player software, monster control, infinite pause or public-state assumptions as established current requirements. No corresponding multiplayer feature implementation or admission proof is awarded; speculative feature delivery is not added to this audit."
+    },
+    {
+      "sourceLines": [27, 27],
+      "sourceUtf8Span": [1277, 1331],
+      "sourceSha256": "036565bab032ed1a81cba2e9db9a583c643e347e5527394f8887a5f49859a3f7",
+      "classification": "mechanically-enforceable",
+      "concept": "Dated product premise: all mechanical state is public to all participants;",
+      "owners": [],
+      "disposition": "Retire discussion premise, not accepted architecture. Do not treat old MCP/debugging labels, player software, monster control, infinite pause or public-state assumptions as established current requirements. No corresponding multiplayer feature implementation or admission proof is awarded; speculative feature delivery is not added to this audit."
+    },
+    {
+      "sourceLines": [28, 28],
+      "sourceUtf8Span": [1331, 1385],
+      "sourceSha256": "1b54c58ce459c10d4126040315c89cf7af42c4b7efeb810af3eb8a7cbdfcd078",
+      "classification": "restates-code",
+      "concept": "Separate deterministic tactical-space package",
+      "owners": ["packages/tactical-space/package.json"],
+      "disposition": "Delete package-boundary restatement; actual package remains unchanged."
+    },
+    {
+      "sourceLines": [30, 30],
+      "sourceUtf8Span": [1386, 1407],
+      "sourceSha256": "480b66b24f68b92f51b13ff5052de65c4a9698dc9467489e4d5e953f7f2fec1d",
+      "classification": "irreducible-judgment",
+      "concept": "Research framing/navigation: ## Executive finding",
+      "owners": [],
+      "disposition": "Delete framing and unmeasured advice. Source explicitly disclaims architecture authority; canonical CONTEXT-MAP and ARCHITECTURE unchanged. No individual-document efficacy promotion."
+    },
+    {
+      "sourceLines": [32, 35],
+      "sourceUtf8Span": [1408, 1673],
+      "sourceSha256": "8e978234a331d2ceaaaad4767aee3fd5739503bfd51420aa1d2a63f7397b0e6b",
+      "classification": "irreducible-judgment",
+      "concept": "Research framing/navigation: **Recommendation:** use a central server to store and advance the encounter for the",
+      "owners": [],
+      "disposition": "Delete framing and unmeasured advice. Source explicitly disclaims architecture authority; canonical CONTEXT-MAP and ARCHITECTURE unchanged. No individual-document efficacy promotion."
+    },
+    {
+      "sourceLines": [37, 41],
+      "sourceUtf8Span": [1674, 2061],
+      "sourceSha256": "20b373193f3287455354976f4b819751a46b821da6f443c596033d5059f52b7f",
+      "classification": "irreducible-judgment",
+      "concept": "Research framing/navigation: Do **not** adopt Iroh or distributed replication merely as a \u201cfoundation.\u201d Iroh is a",
+      "owners": [],
+      "disposition": "Delete framing and unmeasured advice. Source explicitly disclaims architecture authority; canonical CONTEXT-MAP and ARCHITECTURE unchanged. No individual-document efficacy promotion."
+    },
+    {
+      "sourceLines": [43, 50],
+      "sourceUtf8Span": [2062, 2728],
+      "sourceSha256": "9ececfe7adf5e867329b9689923d8e191d953fb995dda44b962080fd8342ed0d",
+      "classification": "irreducible-judgment",
+      "concept": "Research framing/navigation: This need not be an irreversible centralized choice. If the Battle Runtime boundary,",
+      "owners": [],
+      "disposition": "Delete framing and unmeasured advice. Source explicitly disclaims architecture authority; canonical CONTEXT-MAP and ARCHITECTURE unchanged. No individual-document efficacy promotion."
+    },
+    {
+      "sourceLines": [52, 60],
+      "sourceUtf8Span": [2729, 3505],
+      "sourceSha256": "027b616011fd74efa87ba4ab592baf13bb8f7b3365fb00d48e0cd96d7436ead9",
+      "classification": "irreducible-judgment",
+      "concept": "Research framing/navigation: Choosing Iroh now could prepay some later connection work: authenticated endpoint",
+      "owners": [],
+      "disposition": "Delete framing and unmeasured advice. Source explicitly disclaims architecture authority; canonical CONTEXT-MAP and ARCHITECTURE unchanged. No individual-document efficacy promotion."
+    },
+    {
+      "sourceLines": [62, 62],
+      "sourceUtf8Span": [3506, 3524],
+      "sourceSha256": "3dd8bd526315494392374ff9ebd78dcb42357c64b8ce3dce70455dd7cdeaddaa",
+      "classification": "irreducible-judgment",
+      "concept": "Research framing/navigation: ## Verified facts",
+      "owners": [],
+      "disposition": "Delete framing and unmeasured advice. Source explicitly disclaims architecture authority; canonical CONTEXT-MAP and ARCHITECTURE unchanged. No individual-document efficacy promotion."
+    },
+    {
+      "sourceLines": [64, 64],
+      "sourceUtf8Span": [3525, 3558],
+      "sourceSha256": "addf2b5d1ba08894358d13bb4b1a000b6e8245af8b167858542d054414c7faa1",
+      "classification": "irreducible-judgment",
+      "concept": "Research framing/navigation: ### What Iroh currently provides",
+      "owners": [],
+      "disposition": "Delete framing and unmeasured advice. Source explicitly disclaims architecture authority; canonical CONTEXT-MAP and ARCHITECTURE unchanged. No individual-document efficacy promotion."
+    },
+    {
+      "sourceLines": [66, 72],
+      "sourceUtf8Span": [3559, 4096],
+      "sourceSha256": "eda9d3dea8406e9e49a6491bb3de01bc5fa4de066445917ca142a4f8a28467b4",
+      "classification": "irreducible-judgment",
+      "concept": "Historical third-party observation: The current Rust crate is Iroh 1.0.3. Iroh 1.0 was released on 2026-06-15 as",
+      "owners": [],
+      "disposition": "Retire dated versions, support/platform matrices, networking/distributed-systems observations and external citations into original Git history. No external source was reopened/refreshed and no current dependency or correctness claim is made."
+    },
+    {
+      "sourceLines": [73, 76],
+      "sourceUtf8Span": [4096, 4419],
+      "sourceSha256": "f0d841d83cf48a520350899727e0b650e56e28ff155a4943901cc7338c495c2c",
+      "classification": "irreducible-judgment",
+      "concept": "Historical third-party observation: Its API provides peer-to-peer QUIC connections",
+      "owners": [],
+      "disposition": "Retire dated versions, support/platform matrices, networking/distributed-systems observations and external citations into original Git history. No external source was reopened/refreshed and no current dependency or correctness claim is made."
+    },
+    {
+      "sourceLines": [77, 82],
+      "sourceUtf8Span": [4419, 4929],
+      "sourceSha256": "0ffd2665eb202e5cbddac211a3600dd371ef16b97d5512c8443edecaab33e410",
+      "classification": "irreducible-judgment",
+      "concept": "Historical third-party observation: By default, Iroh usually uses a relay to assist connection establishment, attempts a",
+      "owners": [],
+      "disposition": "Retire dated versions, support/platform matrices, networking/distributed-systems observations and external citations into original Git history. No external source was reopened/refreshed and no current dependency or correctness claim is made."
+    },
+    {
+      "sourceLines": [83, 85],
+      "sourceUtf8Span": [4929, 5176],
+      "sourceSha256": "a43ce1ed3d7facc60f3a7721094b4cc5f576aa4b0ab5480d24c32603f955ad86",
+      "classification": "irreducible-judgment",
+      "concept": "Historical third-party observation: Address lookup is a separate concern from identity. By default, signed addressing",
+      "owners": [],
+      "disposition": "Retire dated versions, support/platform matrices, networking/distributed-systems observations and external citations into original Git history. No external source was reopened/refreshed and no current dependency or correctness claim is made."
+    },
+    {
+      "sourceLines": [86, 90],
+      "sourceUtf8Span": [5176, 5562],
+      "sourceSha256": "06676b11de9699f06dfe70768e3fbf2ddb69e160e9909b6dd0628239831f6ac2",
+      "classification": "irreducible-judgment",
+      "concept": "Historical third-party observation: Iroh tickets can bootstrap short-lived sessions without a coordination server, but",
+      "owners": [],
+      "disposition": "Retire dated versions, support/platform matrices, networking/distributed-systems observations and external citations into original Git history. No external source was reopened/refreshed and no current dependency or correctness claim is made."
+    },
+    {
+      "sourceLines": [91, 98],
+      "sourceUtf8Span": [5562, 6245],
+      "sourceSha256": "74b444cea5d0f9d0586dc02b927861c57e9d6e08660583d57a6050d59c08bffb",
+      "classification": "irreducible-judgment",
+      "concept": "Historical third-party observation: Connections are end-to-end encrypted and authenticate the endpoint public keys. The",
+      "owners": [],
+      "disposition": "Retire dated versions, support/platform matrices, networking/distributed-systems observations and external citations into original Git history. No external source was reopened/refreshed and no current dependency or correctness claim is made."
+    },
+    {
+      "sourceLines": [99, 105],
+      "sourceUtf8Span": [6245, 6851],
+      "sourceSha256": "38a8ecba9f9ad5b367b92ee27189334a39c39086caab2244c84d524f91ce5fd3",
+      "classification": "irreducible-judgment",
+      "concept": "Historical third-party observation: Official FFI bindings now expose the stabilized 1.0 connection surface to Node.js,",
+      "owners": [],
+      "disposition": "Retire dated versions, support/platform matrices, networking/distributed-systems observations and external citations into original Git history. No external source was reopened/refreshed and no current dependency or correctness claim is made."
+    },
+    {
+      "sourceLines": [106, 109],
+      "sourceUtf8Span": [6851, 7159],
+      "sourceSha256": "f7ff0e75098e5ccaf1ce043cc414040c206e75b692b47bccd07f122d9e2c83b6",
+      "classification": "irreducible-judgment",
+      "concept": "Historical third-party observation: The first-party Node.js package distributes prebuilt native binaries and does not",
+      "owners": [],
+      "disposition": "Retire dated versions, support/platform matrices, networking/distributed-systems observations and external citations into original Git history. No external source was reopened/refreshed and no current dependency or correctness claim is made."
+    },
+    {
+      "sourceLines": [110, 116],
+      "sourceUtf8Span": [7159, 7707],
+      "sourceSha256": "ca414044e9dd61d88c3b932328666783cf068111fecca40b9b14363adc632657",
+      "classification": "irreducible-judgment",
+      "concept": "Historical third-party observation: The Rust implementation can target browser Wasm, but browsers cannot establish",
+      "owners": [],
+      "disposition": "Retire dated versions, support/platform matrices, networking/distributed-systems observations and external citations into original Git history. No external source was reopened/refreshed and no current dependency or correctness claim is made."
+    },
+    {
+      "sourceLines": [117, 119],
+      "sourceUtf8Span": [7707, 7993],
+      "sourceSha256": "2792242819489a4c08be095af3336dcb4efa5d3d5d04be16d70024f04b388911",
+      "classification": "irreducible-judgment",
+      "concept": "Historical third-party observation: Free public Iroh relays are for development and hobby use: no SLA, rate limits, and",
+      "owners": [],
+      "disposition": "Retire dated versions, support/platform matrices, networking/distributed-systems observations and external citations into original Git history. No external source was reopened/refreshed and no current dependency or correctness claim is made."
+    },
+    {
+      "sourceLines": [121, 121],
+      "sourceUtf8Span": [7994, 8037],
+      "sourceSha256": "29c5316dc78ead7276afecc48e04729d78bdc08d2134c9fa4eb8df48f1654e06",
+      "classification": "irreducible-judgment",
+      "concept": "Historical third-party observation: ### What P2P connectivity does not provide",
+      "owners": [],
+      "disposition": "Retire dated versions, support/platform matrices, networking/distributed-systems observations and external citations into original Git history. No external source was reopened/refreshed and no current dependency or correctness claim is made."
+    },
+    {
+      "sourceLines": [123, 129],
+      "sourceUtf8Span": [8038, 8594],
+      "sourceSha256": "6ee2361e9485ca8700f674545255476736f765f90ba53e6d734adf142d37a04e",
+      "classification": "irreducible-judgment",
+      "concept": "Historical third-party observation: In the replicated-state-machine design described by Raft, replicas apply the same",
+      "owners": [],
+      "disposition": "Retire dated versions, support/platform matrices, networking/distributed-systems observations and external citations into original Git history. No external source was reopened/refreshed and no current dependency or correctness claim is made."
+    },
+    {
+      "sourceLines": [130, 133],
+      "sourceUtf8Span": [8594, 8943],
+      "sourceSha256": "fc89e2fa072526efa15dc9c858838057f637629ca1f487f2a203dc24a906ed74",
+      "classification": "irreducible-judgment",
+      "concept": "Historical third-party observation: Raft's safety model explicitly covers non-Byzantine failures: servers stop and later",
+      "owners": [],
+      "disposition": "Retire dated versions, support/platform matrices, networking/distributed-systems observations and external citations into original Git history. No external source was reopened/refreshed and no current dependency or correctness claim is made."
+    },
+    {
+      "sourceLines": [134, 138],
+      "sourceUtf8Span": [8943, 9453],
+      "sourceSha256": "5d8b862880a65b543af533062ac0f21d1bf12d1daa76032711026b98f3b17b59",
+      "classification": "irreducible-judgment",
+      "concept": "Historical third-party observation: In mainstream multiplayer architecture, a server stores the accepted state, validates",
+      "owners": [],
+      "disposition": "Retire dated versions, support/platform matrices, networking/distributed-systems observations and external citations into original Git history. No external source was reopened/refreshed and no current dependency or correctness claim is made."
+    },
+    {
+      "sourceLines": [139, 141],
+      "sourceUtf8Span": [9453, 9721],
+      "sourceSha256": "edbae5e5c7bab0861b680c9c0e6fb7829bf0d077a2d31dc66da47fceb1de7110",
+      "classification": "irreducible-judgment",
+      "concept": "Historical third-party observation: Host election and state migration are separate problems. Unity's official host-",
+      "owners": [],
+      "disposition": "Retire dated versions, support/platform matrices, networking/distributed-systems observations and external citations into original Git history. No external source was reopened/refreshed and no current dependency or correctness claim is made."
+    },
+    {
+      "sourceLines": [143, 143],
+      "sourceUtf8Span": [9722, 9750],
+      "sourceSha256": "0c1c44ba53aa362d81f09f3e4f32fabaa2a67956a55c836d3b8aecf3ee82439d",
+      "classification": "irreducible-judgment",
+      "concept": "Research framing/navigation: ## Inferences for this game",
+      "owners": [],
+      "disposition": "Delete framing and unmeasured advice. Source explicitly disclaims architecture authority; canonical CONTEXT-MAP and ARCHITECTURE unchanged. No individual-document efficacy promotion."
+    },
+    {
+      "sourceLines": [145, 146],
+      "sourceUtf8Span": [9751, 9899],
+      "sourceSha256": "6fed834ae231fd9c02f53761529fcc8dbc0b1ae28155615bef8303b9a3b4aeb8",
+      "classification": "irreducible-judgment",
+      "concept": "Research framing/navigation: The following statements are reasoned consequences of the verified facts and the",
+      "owners": [],
+      "disposition": "Delete framing and unmeasured advice. Source explicitly disclaims architecture authority; canonical CONTEXT-MAP and ARCHITECTURE unchanged. No individual-document efficacy promotion."
+    },
+    {
+      "sourceLines": [148, 151],
+      "sourceUtf8Span": [9900, 10217],
+      "sourceSha256": "8630a270f0aa5937dd90b1064d78ed69b22ec5ce07c3194020742784eac5075f",
+      "classification": "irreducible-judgment",
+      "concept": "Design inference: 1. **Iroh is a transport candidate, not a multiplayer architecture.** An Iroh endpoint",
+      "owners": [],
+      "disposition": "Drop unmeasured proposal/tradeoff inference under both frozen C bundle decisions. No deployment cost, security, language or migration benefit was observed."
+    },
+    {
+      "sourceLines": [152, 156],
+      "sourceUtf8Span": [10217, 10635],
+      "sourceSha256": "8d9b9e3f15d358073919026799fea1a58d3fe84215cc67f45162c4bddfb52ff6",
+      "classification": "irreducible-judgment",
+      "concept": "Design inference: 2. **P2P does not require every participant's machine to advance the encounter.** One",
+      "owners": [],
+      "disposition": "Drop unmeasured proposal/tradeoff inference under both frozen C bundle decisions. No deployment cost, security, language or migration benefit was observed."
+    },
+    {
+      "sourceLines": [157, 161],
+      "sourceUtf8Span": [10635, 11002],
+      "sourceSha256": "83b9bbd86ac3c1ad1a83d89777570906f9fdcaa902fbe973c1c7177aa48f4013",
+      "classification": "irreducible-judgment",
+      "concept": "Design inference: 3. **Full public state makes verification easier, but does not decide which result to",
+      "owners": [],
+      "disposition": "Drop unmeasured proposal/tradeoff inference under both frozen C bundle decisions. No deployment cost, security, language or migration benefit was observed."
+    },
+    {
+      "sourceLines": [162, 166],
+      "sourceUtf8Span": [11002, 11355],
+      "sourceSha256": "0a0841bed1e3bf09fa6290474dd9345c18b178fbd0c8d219fa212fcb4e0d98ad",
+      "classification": "irreducible-judgment",
+      "concept": "Design inference: 4. **Indefinite pause raises persistence above live connectivity.** Iroh relays store no",
+      "owners": [],
+      "disposition": "Drop unmeasured proposal/tradeoff inference under both frozen C bundle decisions. No deployment cost, security, language or migration benefit was observed."
+    },
+    {
+      "sourceLines": [167, 171],
+      "sourceUtf8Span": [11355, 11723],
+      "sourceSha256": "23587158e115d6df67bf3d32e8bb5c960f8fb33276a74fe4796fab39574a3e9f",
+      "classification": "irreducible-judgment",
+      "concept": "Design inference: 5. **A central MVP appears cheap in the dimension Iroh optimizes.** The expected",
+      "owners": [],
+      "disposition": "Drop unmeasured proposal/tradeoff inference under both frozen C bundle decisions. No deployment cost, security, language or migration benefit was observed."
+    },
+    {
+      "sourceLines": [172, 175],
+      "sourceUtf8Span": [11723, 11999],
+      "sourceSha256": "e44b4d274b3967bea0a69e869439a2ce2419d02f5b7be8da8ccea2fea38118b6",
+      "classification": "irreducible-judgment",
+      "concept": "Design inference: 6. **Rust is not required to evaluate Iroh.** Node bindings permit a later spike from",
+      "owners": [],
+      "disposition": "Drop unmeasured proposal/tradeoff inference under both frozen C bundle decisions. No deployment cost, security, language or migration benefit was observed."
+    },
+    {
+      "sourceLines": [177, 177],
+      "sourceUtf8Span": [12000, 12031],
+      "sourceSha256": "dbbf8ea6bac20d6393f24527b8752ce62243ed49e7d8d48e6bdcc3725de8f623",
+      "classification": "irreducible-judgment",
+      "concept": "Research framing/navigation: ## Three different P2P designs",
+      "owners": [],
+      "disposition": "Delete framing and unmeasured advice. Source explicitly disclaims architecture authority; canonical CONTEXT-MAP and ARCHITECTURE unchanged. No individual-document efficacy promotion."
+    },
+    {
+      "sourceLines": [179, 179],
+      "sourceUtf8Span": [12032, 12075],
+      "sourceSha256": "92693e2a4da57f4dcc99ec1f1579760aa49d44e3b50c99ac6dbe07ac9c4b58ca",
+      "classification": "irreducible-judgment",
+      "concept": "Research framing/navigation: These must not be collapsed into one idea:",
+      "owners": [],
+      "disposition": "Delete framing and unmeasured advice. Source explicitly disclaims architecture authority; canonical CONTEXT-MAP and ARCHITECTURE unchanged. No individual-document efficacy promotion."
+    },
+    {
+      "sourceLines": [181, 184],
+      "sourceUtf8Span": [12076, 12402],
+      "sourceSha256": "ea638a16cb494a895177f8b0321ca4e11a027961aa8c12b3ce31ba6d4d1fb083",
+      "classification": "irreducible-judgment",
+      "concept": "P2P design alternative: 1. **Direct connections with one participant running the encounter.** Participant",
+      "owners": [],
+      "disposition": "Retire non-authoritative alternative. No participant-hosted encounter, replicated agreement, adversarial-host protocol or LLM negotiation is implemented/selected."
+    },
+    {
+      "sourceLines": [185, 194],
+      "sourceUtf8Span": [12402, 13231],
+      "sourceSha256": "3d8227903cd1b612ab67132e35830f19165a9f550483f008ff1f81dba4eeb09a",
+      "classification": "irreducible-judgment",
+      "concept": "P2P design alternative: 2. **Automatic agreement among participant programs.** The software running beside",
+      "owners": [],
+      "disposition": "Retire non-authoritative alternative. No participant-hosted encounter, replicated agreement, adversarial-host protocol or LLM negotiation is implemented/selected."
+    },
+    {
+      "sourceLines": [195, 199],
+      "sourceUtf8Span": [13231, 13643],
+      "sourceSha256": "d64e61397604fed7d8da32f16ccaa6b002aa673dc45ae8ec149afc9416791581",
+      "classification": "irreducible-judgment",
+      "concept": "P2P design alternative: 3. **LLM-agent negotiation.** Coding Agents could be resumed and asked to negotiate",
+      "owners": [],
+      "disposition": "Retire non-authoritative alternative. No participant-hosted encounter, replicated agreement, adversarial-host protocol or LLM negotiation is implemented/selected."
+    },
+    {
+      "sourceLines": [201, 202],
+      "sourceUtf8Span": [13644, 13814],
+      "sourceSha256": "9a1dae08ba61f7e4850a0f61a8df7e525575e11ddb37192cce1ce6c11021bff8",
+      "classification": "irreducible-judgment",
+      "concept": "P2P design alternative: The second design therefore answers one concern\u2014coordination does not inherently wake",
+      "owners": [],
+      "disposition": "Retire non-authoritative alternative. No participant-hosted encounter, replicated agreement, adversarial-host protocol or LLM negotiation is implemented/selected."
+    },
+    {
+      "sourceLines": [204, 204],
+      "sourceUtf8Span": [13815, 13834],
+      "sourceSha256": "b51c53303a3313edc0c6771090338771bc6d7c6ef6b68155dffdfec9aee833ce",
+      "classification": "irreducible-judgment",
+      "concept": "Research framing/navigation: ## Decision matrix",
+      "owners": [],
+      "disposition": "Delete framing and unmeasured advice. Source explicitly disclaims architecture authority; canonical CONTEXT-MAP and ARCHITECTURE unchanged. No individual-document efficacy promotion."
+    },
+    {
+      "sourceLines": [206, 207],
+      "sourceUtf8Span": [13835, 13978],
+      "sourceSha256": "de12e28cf7cab9f9da6e5365af91585edfd7dc3dba10fa5946e4bce009ae505a",
+      "classification": "irreducible-judgment",
+      "concept": "Estimated deployment/trust/cost decision matrix",
+      "owners": [],
+      "disposition": "Drop source-labelled unmeasured ratings. No workload/deployment benchmark or audit performance result follows."
+    },
+    {
+      "sourceLines": [209, 214],
+      "sourceUtf8Span": [13979, 16193],
+      "sourceSha256": "2d9108687427137891444a3eabcb7029b44b5a1e17fcb8cb9278b24323ef19c4",
+      "classification": "irreducible-judgment",
+      "concept": "Estimated deployment/trust/cost decision matrix",
+      "owners": [],
+      "disposition": "Drop source-labelled unmeasured ratings. No workload/deployment benchmark or audit performance result follows."
+    },
+    {
+      "sourceLines": [216, 217],
+      "sourceUtf8Span": [16194, 16364],
+      "sourceSha256": "9d0d05cef0940fecf5923b3dda3a5615fcf6d62c4c3c336cf51175962057fb14",
+      "classification": "irreducible-judgment",
+      "concept": "Estimated deployment/trust/cost decision matrix",
+      "owners": [],
+      "disposition": "Drop source-labelled unmeasured ratings. No workload/deployment benchmark or audit performance result follows."
+    },
+    {
+      "sourceLines": [219, 219],
+      "sourceUtf8Span": [16365, 16391],
+      "sourceSha256": "593ea1a803ba903fe2fcfe3e440939445d16dc2207c33ab17554a1bcac7a6afe",
+      "classification": "irreducible-judgment",
+      "concept": "Research framing/navigation: ## Foundations to lay now",
+      "owners": [],
+      "disposition": "Delete framing and unmeasured advice. Source explicitly disclaims architecture authority; canonical CONTEXT-MAP and ARCHITECTURE unchanged. No individual-document efficacy promotion."
+    },
+    {
+      "sourceLines": [221, 221],
+      "sourceUtf8Span": [16392, 16473],
+      "sourceSha256": "89da13c047665a5368b2eb39c7e22668c1b0672139fdf9977b7f727937ba53a4",
+      "classification": "irreducible-judgment",
+      "concept": "Research framing/navigation: These interfaces reduce migration cost without committing to P2P infrastructure:",
+      "owners": [],
+      "disposition": "Delete framing and unmeasured advice. Source explicitly disclaims architecture authority; canonical CONTEXT-MAP and ARCHITECTURE unchanged. No individual-document efficacy promotion."
+    },
+    {
+      "sourceLines": [223, 227],
+      "sourceUtf8Span": [16474, 16828],
+      "sourceSha256": "dcac405225be7ecbc075f5b225af646e41f216b68bc5132d0faf522dcc616e47",
+      "classification": "mechanically-enforceable",
+      "concept": "Transport-neutral request/fill input",
+      "owners": [],
+      "disposition": "Retire non-authoritative future design proposal, not an adopted implementation obligation. No proposed multiplayer transport, authorization, persistence, replay, compatibility or history-admission mechanism is delivered or qualified. Local SDK/session/identity mechanisms are not equivalent proof. No engineering completion credit."
+    },
+    {
+      "sourceLines": [228, 232],
+      "sourceUtf8Span": [16828, 17237],
+      "sourceSha256": "36026357c510c6083600981d9d5bcac637684ca213cf28c8cb9533154a0f57fd",
+      "classification": "mechanically-enforceable",
+      "concept": "One authenticated encounter-processing boundary",
+      "owners": [],
+      "disposition": "Retire non-authoritative future design proposal, not an adopted implementation obligation. No proposed multiplayer transport, authorization, persistence, replay, compatibility or history-admission mechanism is delivered or qualified. Local SDK/session/identity mechanisms are not equivalent proof. No engineering completion credit."
+    },
+    {
+      "sourceLines": [233, 236],
+      "sourceUtf8Span": [17237, 17524],
+      "sourceSha256": "bec632fb9d3e726da63a23b319760912dc55393c14caac4d601cb2ceaaac0d02",
+      "classification": "mechanically-enforceable",
+      "concept": "Account/participant/endpoint/combatant identity separation",
+      "owners": [],
+      "disposition": "Retire non-authoritative future design proposal, not an adopted implementation obligation. No proposed multiplayer transport, authorization, persistence, replay, compatibility or history-admission mechanism is delivered or qualified. Local SDK/session/identity mechanisms are not equivalent proof. No engineering completion credit."
+    },
+    {
+      "sourceLines": [237, 240],
+      "sourceUtf8Span": [17524, 17818],
+      "sourceSha256": "0a2ae3a7581013de05fcfc4866229c04132df2c88b68b9d353c298aaa14bbf9f",
+      "classification": "mechanically-enforceable",
+      "concept": "Stable request idempotency and expected-state identity",
+      "owners": [],
+      "disposition": "Retire non-authoritative future design proposal, not an adopted implementation obligation. No proposed multiplayer transport, authorization, persistence, replay, compatibility or history-admission mechanism is delivered or qualified. Local SDK/session/identity mechanisms are not equivalent proof. No engineering completion credit."
+    },
+    {
+      "sourceLines": [241, 244],
+      "sourceUtf8Span": [17818, 18113],
+      "sourceSha256": "a3d6f943b07ab194e616c3ce972c0ab9e15e5e70f9d20a55111a07d0d547f27d",
+      "classification": "mechanically-enforceable",
+      "concept": "Canonical snapshots and explicit deterministic transition inputs",
+      "owners": [],
+      "disposition": "Retire non-authoritative future design proposal, not an adopted implementation obligation. No proposed multiplayer transport, authorization, persistence, replay, compatibility or history-admission mechanism is delivered or qualified. Local SDK/session/identity mechanisms are not equivalent proof. No engineering completion credit."
+    },
+    {
+      "sourceLines": [245, 247],
+      "sourceUtf8Span": [18113, 18349],
+      "sourceSha256": "616927be2a52024cd9140e9853b617b555ba4a68c921f76727326db49f42c632",
+      "classification": "mechanically-enforceable",
+      "concept": "Compatible transport-independent snapshot import/export",
+      "owners": [],
+      "disposition": "Retire non-authoritative future design proposal, not an adopted implementation obligation. No proposed multiplayer transport, authorization, persistence, replay, compatibility or history-admission mechanism is delivered or qualified. Local SDK/session/identity mechanisms are not equivalent proof. No engineering completion credit."
+    },
+    {
+      "sourceLines": [248, 251],
+      "sourceUtf8Span": [18349, 18609],
+      "sourceSha256": "d91ed47e3be01f569a01b3cd2fe125bcf833022fe3ec231faea1e642d0068048",
+      "classification": "mechanically-enforceable",
+      "concept": "Compatible protocol/rules-build identity",
+      "owners": [],
+      "disposition": "Retire non-authoritative future design proposal, not an adopted implementation obligation. No proposed multiplayer transport, authorization, persistence, replay, compatibility or history-admission mechanism is delivered or qualified. Local SDK/session/identity mechanisms are not equivalent proof. No engineering completion credit."
+    },
+    {
+      "sourceLines": [252, 255],
+      "sourceUtf8Span": [18609, 18919],
+      "sourceSha256": "169ee63d152237dd36afdb3938bf5a7810964524a258ab810c15960334a53a28",
+      "classification": "mechanically-enforceable",
+      "concept": "Client copies versus one accepted server history",
+      "owners": [],
+      "disposition": "Retire non-authoritative future design proposal, not an adopted implementation obligation. No proposed multiplayer transport, authorization, persistence, replay, compatibility or history-admission mechanism is delivered or qualified. Local SDK/session/identity mechanisms are not equivalent proof. No engineering completion credit."
+    },
+    {
+      "sourceLines": [257, 258],
+      "sourceUtf8Span": [18920, 19084],
+      "sourceSha256": "2233b4bd93e317a62de204c5322dd0b50c1531de0e02af594eb972e6b6113ecf",
+      "classification": "irreducible-judgment",
+      "concept": "Research framing/navigation: These are application truths, not a request to build a generic networking abstraction.",
+      "owners": [],
+      "disposition": "Delete framing and unmeasured advice. Source explicitly disclaims architecture authority; canonical CONTEXT-MAP and ARCHITECTURE unchanged. No individual-document efficacy promotion."
+    },
+    {
+      "sourceLines": [260, 260],
+      "sourceUtf8Span": [19085, 19105],
+      "sourceSha256": "87e10e2ee184906dee4acb048974a7613d265d7acd5e9ac5db82396bac268f7d",
+      "classification": "irreducible-judgment",
+      "concept": "Research framing/navigation: ## Safe to postpone",
+      "owners": [],
+      "disposition": "Delete framing and unmeasured advice. Source explicitly disclaims architecture authority; canonical CONTEXT-MAP and ARCHITECTURE unchanged. No individual-document efficacy promotion."
+    },
+    {
+      "sourceLines": [262, 262],
+      "sourceUtf8Span": [19106, 19183],
+      "sourceSha256": "fca5e243fd17cc18cd4d47d0dd0f160d0642047b7a36cdffeaf1342725657a27",
+      "classification": "irreducible-judgment",
+      "concept": "Deferred networking feature list/MVP hypothesis: - choosing Iroh, WebRTC, WebSocket, SSE, long polling, or another transport;",
+      "owners": [],
+      "disposition": "Retire advisory deferral, not an accepted task or implementation claim. No library, relay, host election, replication, fairness, backups or bandwidth experiment added."
+    },
+    {
+      "sourceLines": [263, 263],
+      "sourceUtf8Span": [19183, 19228],
+      "sourceSha256": "2fb74022a09ffb5e941f73fffd1c41de940ee26fe8b448a9e8f85afb5675ff7c",
+      "classification": "irreducible-judgment",
+      "concept": "Deferred networking feature list/MVP hypothesis: - Rust services or native-library packaging;",
+      "owners": [],
+      "disposition": "Retire advisory deferral, not an accepted task or implementation claim. No library, relay, host election, replication, fairness, backups or bandwidth experiment added."
+    },
+    {
+      "sourceLines": [264, 264],
+      "sourceUtf8Span": [19228, 19298],
+      "sourceSha256": "2f0ae66e88185a285e9d29c6edafcbcfa3c9b324b00faf666cbcc46fe7d4d4b4",
+      "classification": "irreducible-judgment",
+      "concept": "Deferred networking feature list/MVP hypothesis: - endpoint discovery, tickets, relay selection, and relay operations;",
+      "owners": [],
+      "disposition": "Retire advisory deferral, not an accepted task or implementation claim. No library, relay, host election, replication, fairness, backups or bandwidth experiment added."
+    },
+    {
+      "sourceLines": [265, 265],
+      "sourceUtf8Span": [19298, 19340],
+      "sourceSha256": "24f2d6186d435b0353ff0204f7a7737763a995a2ee892c757b34acabe2159f3e",
+      "classification": "irreducible-judgment",
+      "concept": "Deferred networking feature list/MVP hypothesis: - peer-host selection and host migration;",
+      "owners": [],
+      "disposition": "Retire advisory deferral, not an accepted task or implementation claim. No library, relay, host election, replication, fairness, backups or bandwidth experiment added."
+    },
+    {
+      "sourceLines": [266, 266],
+      "sourceUtf8Span": [19340, 19415],
+      "sourceSha256": "c9348d33672498d218eaa9c43c32f417088287dab087d80530daa17e79a36f19",
+      "classification": "irreducible-judgment",
+      "concept": "Deferred networking feature list/MVP hypothesis: - replicated logs, quorum rules, leader election, CRDTs, or offline merge;",
+      "owners": [],
+      "disposition": "Retire advisory deferral, not an accepted task or implementation claim. No library, relay, host election, replication, fairness, backups or bandwidth experiment added."
+    },
+    {
+      "sourceLines": [267, 267],
+      "sourceUtf8Span": [19415, 19479],
+      "sourceSha256": "3e6023e819b9c5ad5184c1dacd4d0c9e68f487e3b0c1d946769254f7bc4ef827",
+      "classification": "irreducible-judgment",
+      "concept": "Deferred networking feature list/MVP hypothesis: - signed input chains and independent participant verification;",
+      "owners": [],
+      "disposition": "Retire advisory deferral, not an accepted task or implementation claim. No library, relay, host election, replication, fairness, backups or bandwidth experiment added."
+    },
+    {
+      "sourceLines": [268, 268],
+      "sourceUtf8Span": [19479, 19528],
+      "sourceSha256": "01da8e422f131bcd19c3a53699953357455da772f56205a6ddf59e920a31eaae",
+      "classification": "irreducible-judgment",
+      "concept": "Deferred networking feature list/MVP hypothesis: - resistance to a malicious host or participant;",
+      "owners": [],
+      "disposition": "Retire advisory deferral, not an accepted task or implementation claim. No library, relay, host election, replication, fairness, backups or bandwidth experiment added."
+    },
+    {
+      "sourceLines": [269, 269],
+      "sourceUtf8Span": [19528, 19565],
+      "sourceSha256": "35c0a46a43186cec223183f64d43e87b08313718b818dc5944fd150497e51d89",
+      "classification": "irreducible-judgment",
+      "concept": "Deferred networking feature list/MVP hypothesis: - distributed/verifiable randomness;",
+      "owners": [],
+      "disposition": "Retire advisory deferral, not an accepted task or implementation claim. No library, relay, host election, replication, fairness, backups or bandwidth experiment added."
+    },
+    {
+      "sourceLines": [270, 270],
+      "sourceUtf8Span": [19565, 19600],
+      "sourceSha256": "0bf55589af4f2d20c4e3fff07722272abbff9e67b05b26f3e7f3c85107516c67",
+      "classification": "irreducible-judgment",
+      "concept": "Deferred networking feature list/MVP hypothesis: - browser-to-browser connectivity;",
+      "owners": [],
+      "disposition": "Retire advisory deferral, not an accepted task or implementation claim. No library, relay, host election, replication, fairness, backups or bandwidth experiment added."
+    },
+    {
+      "sourceLines": [271, 271],
+      "sourceUtf8Span": [19600, 19670],
+      "sourceSha256": "0e134b7716530a72c8eae0b5688f2646657ca986b67a8582aa13f24f850a49f0",
+      "classification": "irreducible-judgment",
+      "concept": "Deferred networking feature list/MVP hypothesis: - peer-owned durable backups and recovery after all peers go offline;",
+      "owners": [],
+      "disposition": "Retire advisory deferral, not an accepted task or implementation claim. No library, relay, host election, replication, fairness, backups or bandwidth experiment added."
+    },
+    {
+      "sourceLines": [272, 272],
+      "sourceUtf8Span": [19670, 19745],
+      "sourceSha256": "d2cf7d955723d1758653e012ed19925ca8091883a2c7fcf99ad42b533e5d69c0",
+      "classification": "irreducible-judgment",
+      "concept": "Deferred networking feature list/MVP hypothesis: - bandwidth optimization, delta state synchronization, and gossip fan-out.",
+      "owners": [],
+      "disposition": "Retire advisory deferral, not an accepted task or implementation claim. No library, relay, host election, replication, fairness, backups or bandwidth experiment added."
+    },
+    {
+      "sourceLines": [274, 276],
+      "sourceUtf8Span": [19746, 19945],
+      "sourceSha256": "2faa602ddc737126dfd8847e9f640eae7764c58400144424cfe8731272fc639d",
+      "classification": "irreducible-judgment",
+      "concept": "Deferred networking feature list/MVP hypothesis: None of these is required to prove the current loop: future player-facing programs join,",
+      "owners": [],
+      "disposition": "Retire advisory deferral, not an accepted task or implementation claim. No library, relay, host election, replication, fairness, backups or bandwidth experiment added."
+    },
+    {
+      "sourceLines": [278, 278],
+      "sourceUtf8Span": [19946, 19978],
+      "sourceSha256": "4dfba38164f8bed101666b1d607d5adfd69ecda29dc794c2747e068bb7442866",
+      "classification": "irreducible-judgment",
+      "concept": "Research framing/navigation: ## How hard is migration later?",
+      "owners": [],
+      "disposition": "Delete framing and unmeasured advice. Source explicitly disclaims architecture authority; canonical CONTEXT-MAP and ARCHITECTURE unchanged. No individual-document efficacy promotion."
+    },
+    {
+      "sourceLines": [280, 280],
+      "sourceUtf8Span": [19979, 20026],
+      "sourceSha256": "5241ea49a35b6671f87793bdd5bebd7e6dedc33174aa18562440a752576ade69",
+      "classification": "irreducible-judgment",
+      "concept": "Research framing/navigation: There are two materially different migrations:",
+      "owners": [],
+      "disposition": "Delete framing and unmeasured advice. Source explicitly disclaims architecture authority; canonical CONTEXT-MAP and ARCHITECTURE unchanged. No individual-document efficacy promotion."
+    },
+    {
+      "sourceLines": [282, 282],
+      "sourceUtf8Span": [20027, 20104],
+      "sourceSha256": "a1e1d414f9afbc7e2229da038a9b7d50ca85f5bd731100f674aaa7f26b15eb6d",
+      "classification": "irreducible-judgment",
+      "concept": "Research framing/navigation: ### Central server to one participant-hosted process: cost not yet validated",
+      "owners": [],
+      "disposition": "Delete framing and unmeasured advice. Source explicitly disclaims architecture authority; canonical CONTEXT-MAP and ARCHITECTURE unchanged. No individual-document efficacy promotion."
+    },
+    {
+      "sourceLines": [284, 289],
+      "sourceUtf8Span": [20105, 20611],
+      "sourceSha256": "a870367c49a6f6659ce7d05335c562d99900ee9055cfaea61ad50ef464539016",
+      "classification": "irreducible-judgment",
+      "concept": "Unvalidated migration and correctness-model assessment",
+      "owners": [],
+      "disposition": "Drop conditional migration narrative. No central-to-host or replicated-P2P migration performed, measured or qualified."
+    },
+    {
+      "sourceLines": [291, 291],
+      "sourceUtf8Span": [20612, 20681],
+      "sourceSha256": "4f2c93e57574208e4c951d83271e9ddfae21d21a22447642197187b372b6b6ff",
+      "classification": "irreducible-judgment",
+      "concept": "Unvalidated migration and correctness-model assessment",
+      "owners": [],
+      "disposition": "Drop conditional migration narrative. No central-to-host or replicated-P2P migration performed, measured or qualified."
+    },
+    {
+      "sourceLines": [293, 297],
+      "sourceUtf8Span": [20682, 21052],
+      "sourceSha256": "5bf74952388e697c7cd2250fea3831f24f5791e4aaf927cce4edb04b05e95bd6",
+      "classification": "irreducible-judgment",
+      "concept": "Unvalidated migration and correctness-model assessment",
+      "owners": [],
+      "disposition": "Drop conditional migration narrative. No central-to-host or replicated-P2P migration performed, measured or qualified."
+    },
+    {
+      "sourceLines": [299, 299],
+      "sourceUtf8Span": [21053, 21093],
+      "sourceSha256": "88cd1018dc1247f0dfe9b26094bf1796fe0abafbda92704ab98ee0b39c9b9d8a",
+      "classification": "irreducible-judgment",
+      "concept": "Research framing/navigation: ## Recommended next Wayfinder treatment",
+      "owners": [],
+      "disposition": "Delete framing and unmeasured advice. Source explicitly disclaims architecture authority; canonical CONTEXT-MAP and ARCHITECTURE unchanged. No individual-document efficacy promotion."
+    },
+    {
+      "sourceLines": [301, 302],
+      "sourceUtf8Span": [21094, 21201],
+      "sourceSha256": "0580edfbebc4b8cfe75ae09b94c3dfc7aaffd23a04798eea295223b87065328f",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed later Wayfinder/spike procedure: - Preserve the **central-server MVP** as the working route, not yet as permanent",
+      "owners": [],
+      "disposition": "Drop non-authoritative next-step recommendation. Retiring research does not require a networking spike or new replica feature. Independent accepted architecture/issue owners unchanged."
+    },
+    {
+      "sourceLines": [303, 305],
+      "sourceUtf8Span": [21201, 21420],
+      "sourceSha256": "3d52876318860aab36abe1bc8ff5ca0b928031fbc7e70c858e1be221ad78147d",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed later Wayfinder/spike procedure: - Record **one participant hosts the encounter** and **participant programs replicate",
+      "owners": [],
+      "disposition": "Drop non-authoritative next-step recommendation. Retiring research does not require a networking spike or new replica feature. Independent accepted architecture/issue owners unchanged."
+    },
+    {
+      "sourceLines": [306, 309],
+      "sourceUtf8Span": [21420, 21692],
+      "sourceSha256": "81b5eb9af95ee9b79493ac5c3b7a7ebb56c5b32a3681c5a12393904b3e1e9400",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed later Wayfinder/spike procedure: - Before choosing Iroh, run a narrow later spike from future Node.js player-facing",
+      "owners": [],
+      "disposition": "Drop non-authoritative next-step recommendation. Retiring research does not require a networking spike or new replica feature. Independent accepted architecture/issue owners unchanged."
+    },
+    {
+      "sourceLines": [310, 311],
+      "sourceUtf8Span": [21692, 21856],
+      "sourceSha256": "5b527a2a10b02e303dfc902b11fcbbec131bd0f79099e9c0920c6600c0c4fec3",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed later Wayfinder/spike procedure: - Revisit replicated P2P only if reducing or eliminating trust in our hosted server",
+      "owners": [],
+      "disposition": "Drop non-authoritative next-step recommendation. Retiring research does not require a networking spike or new replica feature. Independent accepted architecture/issue owners unchanged."
+    }
+  ],
+  "qualification": {
+    "method": "All311source lines read in bounded untruncated commands; exact paragraph/list-item groups cover every non-whitespace byte. Initial grouping diagnostic rejected omitted independent foundation items before writing any receipt; fixed list boundaries.",
+    "references": "Bounded search found no non-audit repository reference to this report path, no iroh/EndpointId occurrence in searched packages/scripts/package-manifest/lock scope. Not a universal dependency/runtime audit.",
+    "authority": "Original note says research evidence, not architecture authority, and routes structure to CONTEXT-MAP/ARCHITECTURE. Both remain unchanged.",
+    "externalSources": "Original dated observations are historical only; no browsing/install/provider refresh or new recommendation.",
+    "dependencyInputs": {
+      "files": [
+        "package.json",
+        "pnpm-lock.yaml",
+        "packages/app/package.json",
+        "packages/battle-runtime/package.json",
+        "packages/character-battle-runtime/package.json",
+        "packages/character-creation-runtime/package.json",
+        "packages/character-sheet-runtime/package.json",
+        "packages/mcp/package.json",
+        "packages/opaque-oracle/package.json",
+        "packages/shared-algebras/package.json",
+        "packages/shared/package.json",
+        "packages/surface/package.json",
+        "packages/tactical-adjudicator-prototype/package.json",
+        "packages/tactical-space-cli-prototype/package.json",
+        "packages/tactical-space-prototype/package.json",
+        "packages/tactical-space/package.json"
+      ],
+      "method": "Read all listed manifest/lock bytes directly and case-insensitively search iroh/EndpointId; zero hits. Earlier package/script text search excluded JSON and is not used alone as dependency evidence."
+    }
+  },
+  "proposalAccounting": {
+    "count": 8,
+    "scope": "Eight named foundation interfaces are mechanically testable future proposals, not adopted implementation obligations established by this note. Each explicitly unimplemented/unqualified here.",
+    "limit": "No architecture, issue completion or current acceptance inferred from reference-search absence."
+  },
+  "cost": "Prose retirement and ledger only; no new gate, dependency, external service, network experiment or runtime work.",
+  "limits": [
+    "Frozen ABC cohorts unchanged; no individual-text benefit claim.",
+    "Historical facts/design ratings are not current recommendation, benchmark or correctness evidence.",
+    "Public MCP/SDK and Surface/Unit/runtime/narration ownership unchanged.",
+    "Whole audit incomplete; no multiplayer requirement silently claimed implemented."
+  ]
+}
