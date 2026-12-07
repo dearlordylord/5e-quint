@@ -172,6 +172,7 @@ for name in [
     'generator-backlog-retirement.json',
     'kernel-bc-prd-open.json',
     'shove-grapple-scenario-open.json',
+    'dash-scenario-execution-open.json',
 ]:
     receipt = json.loads((root / name).read_text())
     document = receipt['files'][0] | {'sourceCommit': receipt['sourceCommit']} if name in {'linux-runner-readme-reconciliation.json', 'glama-research-reconciliation.json', 'incursion-research-reconciliation.json'} else receipt

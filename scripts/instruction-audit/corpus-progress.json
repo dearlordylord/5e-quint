@@ -1972,7 +1972,7 @@
       "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-dash-extended-route-001.md",
       "bytes": 1131,
       "status": "pending-source-claim-reconciliation",
-      "receipt": "scenario-input-claim-inventory.json"
+      "receipt": "dash-scenario-execution-open.json"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-disengage-crossing-001.md",

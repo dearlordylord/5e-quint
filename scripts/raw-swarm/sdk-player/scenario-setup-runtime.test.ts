@@ -1051,6 +1051,135 @@ describe("scenario setup public-SDK boundary", () => {
     120_000,
   );
 
+  test("executes the authored 50-foot Dash route and retains 10 feet", async () => {
+    const setup = await evaluateScenarioSetup(
+      resolve(
+        repoRoot,
+        "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-dash-extended-route-001.setup.ts",
+      ),
+      [],
+    );
+    expect(setup.tag).toBe("ready");
+    if (setup.tag !== "ready") return;
+    const actorId = combatantId("skeleton");
+    const route = Array.from({ length: 10 }, (_, index) => ({
+      x: index + 3,
+      y: 12,
+    }));
+    const subject = {
+      tag: "runtimeCommand",
+      actorId,
+      command: "move",
+    } as const;
+    const beforeDash = planScenarioMovement({
+      session: setup.session,
+      subject,
+      route,
+      speedKind: "walk",
+      fills: [],
+    });
+    expect(Result.isSuccess(beforeDash)).toBe(true);
+    if (Result.isFailure(beforeDash)) return;
+    expect(
+      resolveBattleRuntimeSubject({
+        session: beforeDash.success.session.battle,
+        subject: beforeDash.success.subject,
+        fills: beforeDash.success.fills,
+      }).tag,
+    ).toBe("invalid");
+    const dash = scenarioBattleActs(setup.session).find(
+      ({ subject: candidate }) =>
+        candidate.tag === "action" &&
+        candidate.action === "dash" &&
+        candidate.actorId === actorId,
+    );
+    expect(dash).toBeDefined();
+    if (dash === undefined) return;
+    const dashed = resolveBattleRuntimeSubject({
+      session: setup.session.battle,
+      subject: dash.subject,
+      fills: [],
+    });
+    expect(dashed.tag).toBe("resolved");
+    if (dashed.tag !== "resolved") return;
+    const afterDash = scenarioSessionWithBattleResult(setup.session, dashed);
+    expect(Result.isSuccess(afterDash)).toBe(true);
+    if (Result.isFailure(afterDash)) return;
+    const overBudget = planScenarioMovement({
+      session: afterDash.success,
+      subject,
+      route: Array.from({ length: 13 }, (_, index) => ({
+        x: index + 3,
+        y: 12,
+      })),
+      speedKind: "walk",
+      fills: [],
+    });
+    expect(Result.isSuccess(overBudget)).toBe(true);
+    if (Result.isFailure(overBudget)) return;
+    expect(
+      resolveBattleRuntimeSubject({
+        session: overBudget.success.session.battle,
+        subject: overBudget.success.subject,
+        fills: overBudget.success.fills,
+      }).tag,
+    ).toBe("invalid");
+    const plan = planScenarioMovement({
+      session: afterDash.success,
+      subject,
+      route,
+      speedKind: "walk",
+      fills: [],
+    });
+    expect(Result.isSuccess(plan)).toBe(true);
+    if (Result.isFailure(plan)) return;
+    const moved = resolveBattleRuntimeSubject({
+      session: plan.success.session.battle,
+      subject: plan.success.subject,
+      fills: plan.success.fills,
+    });
+    expect(moved.tag).toBe("resolved");
+    if (moved.tag !== "resolved") return;
+    expect(moved.envelope.checkpoint.combatants).toContainEqual(
+      expect.objectContaining({
+        combatantId: actorId,
+        movement: expect.objectContaining({
+          speedFeet: 30,
+          spentFeet: 50,
+          remainingFeet: 10,
+        }),
+      }),
+    );
+    const committed = scenarioSessionWithBattleResult(
+      plan.success.session,
+      moved,
+    );
+    expect(Result.isSuccess(committed)).toBe(true);
+    if (Result.isFailure(committed)) return;
+    expect(committed.success.movementResolution.kind).toBe("idle");
+    expect(setup.observation).toMatchObject({
+      blockingPosition: { x: 12, y: 12 },
+      fixedDistanceFeet: 50,
+    });
+    expect(committed.success.battlefield.spatial).toMatchObject({
+      kind: "geometryDerived",
+      space: {
+        placements: expect.arrayContaining([
+          { token: actorId, coordinate: { x: 12, y: 12 } },
+        ]),
+      },
+    });
+    const relation = scenarioRelation({
+      session: committed.success,
+      sourceId: actorId,
+      targetId: combatantId("wolf"),
+    });
+    expect(relation).toMatchObject({
+      tag: "relation",
+      relation: { distanceFeet: 60 },
+    });
+  }, 120_000);
+
   test("retains the authored Dodge effect through End Turn into the Goblin attack frontier", async () => {
     const setup = await evaluateScenarioSetup(
       resolve(

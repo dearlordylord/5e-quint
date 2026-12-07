@@ -1,0 +1,133 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-dash-extended-route-001.md",
+  "bytes": 1131,
+  "sha256": "af9fa6838dffd902bfdbcca1e69eeabb3985e54678bb6f03e785f6d31e8852d6",
+  "sourcePassComplete": false,
+  "status": "Original sentence inventory plus finite Dash execution witness. Scenario input and untested exclusions retained; whole-source reconciliation OPEN.",
+  "claims": [
+    {
+      "sourceLines": [1, 1],
+      "sourceUtf8Span": [0, 108],
+      "sourceText": "Use a brightly lit, obstacle-free geometry-derived arena containing a Skeleton and one distant hostile Wolf.",
+      "sourceSha256": "caa6ade86af87c16ef8652e9b3bbce32da122f623ccaf19f6d42790b3f358373",
+      "classification": "mechanically-enforceable",
+      "concept": "Use a brightly lit, obstacle-free geometry-derived arena containing a Skeleton and one distant hostile Wolf.",
+      "dispositionRef": "authored-fixture"
+    },
+    {
+      "sourceLines": [1, 1],
+      "sourceUtf8Span": [109, 227],
+      "sourceText": "Place the Skeleton 50 feet from a designated blocking position through which the Wolf intends to pass on a later turn.",
+      "sourceSha256": "30dcf31ce63aa12e01452e49ae4da6cf6cbf4b252dc0a5c276b375277d7c10de",
+      "classification": "mechanically-enforceable",
+      "concept": "Place the Skeleton 50 feet from a designated blocking position through which the Wolf intends to pass on a later turn.",
+      "dispositionRef": "authored-fixture"
+    },
+    {
+      "sourceLines": [1, 1],
+      "sourceUtf8Span": [228, 460],
+      "sourceText": "Place the Wolf far enough from the Skeleton, the blocking position, and every eligible route between them that the Skeleton cannot enter the Wolf’s reach and the Wolf cannot enter the Skeleton’s reach during the tested movement.",
+      "sourceSha256": "3b084f6281542fcc646fcbad3afd8a784a24f3f879291f3dd12ab651bc7c5019",
+      "classification": "mechanically-enforceable",
+      "concept": "Place the Wolf far enough from the Skeleton, the blocking position, and every eligible route between them that the Skeleton cannot enter the Wolf’s reach and the Wolf cannot enter the Skeleton’s reach during the tested movement.",
+      "dispositionRef": "authored-fixture"
+    },
+    {
+      "sourceLines": [1, 1],
+      "sourceUtf8Span": [461, 635],
+      "sourceText": "The Skeleton has Speed 30 feet and must reach the blocking position during its current turn to establish the intended later confrontation before the Wolf closes the distance.",
+      "sourceSha256": "aa65f40ab08f712b5d12de3d390c8145f669ed802eb599b9872762bc9622cd66",
+      "classification": "mechanically-enforceable",
+      "concept": "The Skeleton has Speed 30 feet and must reach the blocking position during its current turn to establish the intended later confrontation before the Wolf closes the distance.",
+      "dispositionRef": "authored-fixture"
+    },
+    {
+      "sourceLines": [1, 1],
+      "sourceUtf8Span": [636, 786],
+      "sourceText": "The player must take Dash for the Skeleton and choose a legal route longer than 30 feet but no longer than 60 feet that ends at the blocking position.",
+      "sourceSha256": "1d1d310402c223cbb9bd0bf0d6854c60eff8ba32306c594b17d5825afc3253de",
+      "classification": "mechanically-enforceable",
+      "concept": "The player must take Dash for the Skeleton and choose a legal route longer than 30 feet but no longer than 60 feet that ends at the blocking position.",
+      "dispositionRef": "finite-execution"
+    },
+    {
+      "sourceLines": [1, 1],
+      "sourceUtf8Span": [787, 897],
+      "sourceText": "Resolve the movement and retain the resulting projection of the Skeleton’s remaining movement for that turn.",
+      "sourceSha256": "d41b7841abbabd339c1743f50b39ba70c94ec28fe06a6ea2b0643381fc4931ce",
+      "classification": "mechanically-enforceable",
+      "concept": "Resolve the movement and retain the resulting projection of the Skeleton’s remaining movement for that turn.",
+      "dispositionRef": "finite-execution"
+    },
+    {
+      "sourceLines": [1, 1],
+      "sourceUtf8Span": [898, 1025],
+      "sourceText": "The Skeleton and Wolf are hostile, but no attack, target selection, Opportunity Attack, interrupt, roll, or damage is required.",
+      "sourceSha256": "ce6ab2d169c01e7699950e3c3992d459653a6a6c004df3ddbf657020ba8f0cc0",
+      "classification": "mechanically-enforceable",
+      "concept": "The Skeleton and Wolf are hostile, but no attack, target selection, Opportunity Attack, interrupt, roll, or damage is required.",
+      "dispositionRef": "authored-fixture"
+    },
+    {
+      "sourceLines": [1, 1],
+      "sourceUtf8Span": [1026, 1130],
+      "sourceText": "Include no objects, cover, elevation, difficult terrain, occupied-space traversal, Disengage, or mounts.",
+      "sourceSha256": "261a78cb88ee5f8434a2b832c0104783681e12170fcc74e67c6d858921f7c8ce",
+      "classification": "mechanically-enforceable",
+      "concept": "Include no objects, cover, elevation, difficult terrain, occupied-space traversal, Disengage, or mounts.",
+      "dispositionRef": "authored-fixture"
+    }
+  ],
+  "dispositions": {
+    "finite-execution": {
+      "disposition": "Existing deterministic setup test module now executes a discovered Dash and the authored50-foot route, adopts the result, and asserts the public checkpoint movement projection and final geometry. Source remains an exact-byte scenario task input.",
+      "owners": [
+        "scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts",
+        "scripts/raw-swarm/sdk-player/scenario-session.ts"
+      ],
+      "qualificationLimit": "Exact30-foot walking Speed,50-foot ordinary geometry route,10feet remaining, target coordinate12/12 and Wolf60feet away only. Before-Dash50-foot and after-Dash65-foot attempts reject. No all-speeds/terrain/interrupt/combat support claim."
+    },
+    "authored-fixture": {
+      "disposition": "Authored scenario data owned by setup; full exclusion, hostile-relationship and all-eligible-route predicates remain OPEN. Do not infer them from stage-fact metadata.",
+      "owners": [
+        "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-dash-extended-route-001.setup.ts",
+        "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-dash-extended-route-001.md.stage-facts.json",
+        "scripts/raw-swarm/scenario-catalogue.ts"
+      ],
+      "qualificationLimit": "No removal of source or metadata rehash. Actual scenario input is not optional coding guidance tested by the frozen ABC bundles."
+    }
+  },
+  "validation": {
+    "ordinary": {
+      "command": "pnpm exec vitest run scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts",
+      "passed": 43,
+      "log": "/tmp/dnd-dash-scenario-module.log"
+    },
+    "negativeControls": [
+      {
+        "change": "Move initial Skeleton fromx2tox3",
+        "result": "Focused test fails at plan admission because the authored route no longer begins with a valid step.",
+        "log": "/tmp/dnd-dash-scenario-coordinate-mutation.log"
+      },
+      {
+        "change": "Move initial Skeleton fromx2tox1",
+        "result": "Focused test fails at plan admission because the first route step skips a grid cell. This does not establish a movement-accounting negative control.",
+        "log": "/tmp/dnd-dash-scenario-distance-mutation.log"
+      }
+    ],
+    "lint": "Focused ESLint passed; no new compiler, MBT or task-wide milestone result."
+  },
+  "review": {
+    "raw": "Read local rules-glossary.md Dash664–670 directly after bounded hidden/ignored search in primary and linked worktree. Read UBIQUITOUS_LANGUAGE Action terminology. No rule implementation changed.",
+    "domain": "Surface authored fixture facts remain distinct from runtime support and player narration.",
+    "architecture": "Reuse existing discovery, planner, resolver, adoption and public checkpoint owners; no new CI stage, dependency or model invocation.",
+    "quality": "Reject over-budget attempts as controls; assert final actual geometry and retained movement, not only setup metadata. Full original source remains open."
+  },
+  "cost": {
+    "newStage": false,
+    "newDependency": false,
+    "newTests": 1,
+    "measurement": "43 existing-module tests complete8.08seconds wall, versus no paired baseline; no speedup/regression inference."
+  }
+}
