@@ -571,7 +571,7 @@
       }
     ],
     "newRegression": "The existing Wild Companion resource-spend test now runs against both populated and explicitly empty available forms. Both fixtures start a real battle and resolve the actual resource consumer; runtime behavior is unchanged.",
-    "compiler": "Public pnpm typecheck:affected --base f5fb38e70 running; no success claimed until its handle completes.",
+    "compiler": "Public pnpm typecheck:affected --base f5fb38e70 FAILED:14 package compiler executions exited0 but inputsStable:false after audit documents/index/HEAD changed during the run. Not a successful wrapper qualification. Subsequent source change qualified separately on stable f924; final combined integration remains required.",
     "fullAffectedTestModule": {
       "command": "pnpm --filter @dnd/battle-runtime exec vitest run src/find-familiar-lifecycle.test.ts",
       "passed": 62,

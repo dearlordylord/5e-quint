@@ -1851,6 +1851,28 @@
       "ordinaryGate": "Existing deterministic Raw Swarm lane already includes this test module; no new stage/dependency/frequency or timeout.",
       "disposition": "Executable witness added; task input retained until remaining predicates and live termination obligation are reconciled.",
       "parentResidual": "Full arena/line scoring, no extra gear, controller strategy and premature live conclusions remain open."
+    },
+    {
+      "id": "wild-shape-passive-perception-merged-check",
+      "classification": "mechanically-enforceable",
+      "requirement": "Derive transformed character passive Perception from the existing merged Wisdom (Perception) check modifier.",
+      "sources": [
+        {
+          "path": "plans/WILD_SHAPE_SENSE_LANGUAGE_PROJECTION_PLAN.md",
+          "clause": "Lines66\u201368: character or active form passive Perception projection."
+        }
+      ],
+      "scope": "Explicit retained-Wisdom12 versus Beast10 regression, plus existing higher-Beast15 witness. Does not independently prove every proficiency or circumstantial modifier combination.",
+      "mechanism": [
+        "packages/battle-runtime/src/creature-perception-communication.ts:combatantPassivePerception",
+        "packages/battle-runtime/src/creature-perception-communication.test.ts:Wild Shape passive Perception retains a higher character check bonus"
+      ],
+      "negativeControls": [
+        "wild-shape-perception-plan-retirement.json:corrected controlled-before actual old-code failure10 versus12; baseline12 passes"
+      ],
+      "ordinaryGate": "Existing battle-runtime test module under ordinary package tests; no added stage, dependency or execution frequency.",
+      "disposition": "Remove active-form literal-score shortcut; reuse canonical merged check algorithm; delete duplicate plan after exact source reconciliation.",
+      "parentResidual": "Whole Wild Shape rules completeness, contextual Advantage/Disadvantage and persistence are not established."
     }
   ],
   "stillRequired": [

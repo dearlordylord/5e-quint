@@ -26,10 +26,10 @@
   },
   "sourceStates": {
     "source-unit-edited-or-removed": 1001,
-    "source-document-deleted": 2151,
+    "source-document-deleted": 2250,
     "private-source-not-published": 98,
-    "source-unit-retained-verbatim": 85,
-    "source-unit-retained-with-whitespace-changes": 196
+    "source-unit-retained-verbatim": 49,
+    "source-unit-retained-with-whitespace-changes": 133
   },
   "sourceStateMethod": "refresh-claim-ledger.py compares each published statement to the present source, exactly and with collapsed whitespace. Private withheld statements are not inferred. Source presence is not executable-enforcement evidence."
 }
