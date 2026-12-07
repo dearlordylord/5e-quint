@@ -14,7 +14,7 @@ function lint(code, file = "packages/battle-runtime/src/index.ts") {
     code,
     {
       files: ["**/*.ts"],
-      languageOptions: { parser },
+      languageOptions: { parser, parserOptions: { tsconfigRootDir: root } },
       plugins: { dnd: { rules: { direction: rule } } },
       rules: { "dnd/direction": "error" },
     },
@@ -143,6 +143,10 @@ test("ordinary root lint rejects the real package boundary violation", async () 
       "packages/battle-runtime/src/index.ts",
     ],
     [
+      'export const evidence = import("../../../plans/stat-block-procedure-pressure/inventory.json");',
+      "packages/battle-runtime/src/planning-probe.ts",
+    ],
+    [
       'export const probe = () => import("../../battle-runtime/src/index.ts");',
       "packages/surface/src/import-probe.ts",
     ],
@@ -169,4 +173,43 @@ test("ordinary root lint rejects the real package boundary violation", async () 
       code,
     );
   }
+});
+
+test("runtime packages reject static planning-artifact imports while tests may inspect evidence", () => {
+  const target = "../../../plans/stat-block-procedure-pressure/inventory.json";
+  for (const code of [
+    `import evidence from "${target}";`,
+    `export * from "${target}";`,
+    `const evidence = import("${target}");`,
+    `const evidence = require("${target}");`,
+    `type Evidence = import("${target}");`,
+    `import evidence = require("${target}");`,
+  ]) {
+    const messages = lint(code);
+    assert.equal(messages.length, 1, JSON.stringify(messages));
+    assert.equal(
+      messages[0].messageId,
+      "planningArtifact",
+      JSON.stringify(messages),
+    );
+    assert.deepEqual(
+      lint(code, "packages/battle-runtime/src/evidence.test.ts"),
+      [],
+    );
+    assert.equal(
+      lint(code, "packages/battle-runtime/src/evidence.test-support.ts")[0]
+        ?.messageId,
+      "planningArtifact",
+    );
+  }
+  assert.deepEqual(
+    lint(
+      'import evidence from "../../../plans/unit-profile-coverage/fixtures/value.json";',
+    ),
+    [],
+  );
+  assert.deepEqual(
+    lint('import evidence from "../../../plans-adapter/value.ts";'),
+    [],
+  );
 });

@@ -119,6 +119,7 @@ for name in [
     'linux-runner-readme-reconciliation.json',
     'glama-research-reconciliation.json',
     'incursion-research-reconciliation.json',
+    'stat-block-pressure-report-reconciliation.json',
 ]:
     receipt = json.loads((root / name).read_text())
     document = receipt['files'][0] | {'sourceCommit': receipt['sourceCommit']} if name in {'linux-runner-readme-reconciliation.json', 'glama-research-reconciliation.json', 'incursion-research-reconciliation.json'} else receipt

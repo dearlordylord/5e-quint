@@ -1781,6 +1781,49 @@
       "ordinaryGate": "Existing pnpm check:verification-workflow; two portable emergency terminations, no Docker daemon.",
       "disposition": "Repair existing propagation and retain executable regression; duplicate explanation already pruned.",
       "parentResidual": "Unchanged-retry admission and whole platform qualification remain open."
+    },
+    {
+      "id": "runtime-planning-import-boundary",
+      "classification": "mechanically-enforceable",
+      "requirement": "Workspace package code must not import Stat Block procedure pressure planning evidence as execution authority.",
+      "sources": [
+        {
+          "path": "plans/stat-block-procedure-pressure/REPORT.md",
+          "clause": "Runtime code must not import this directory."
+        }
+      ],
+      "scope": "Existing package-source ESLint visitor, recognized static relative/absolute paths under plans/stat-block-procedure-pressure; test/spec readers retain existing exemption. Test-support readers are checked. Other plans directories are outside this clause.",
+      "mechanism": ["scripts/eslint-rules/workspace-import-direction.mjs"],
+      "negativeControls": [
+        "stat-block-pressure-report-reconciliation.json:actual old root lint0findings; focused old fixture0!==1",
+        "scripts/eslint-rules/workspace-import-direction.test.mjs:static planning import forms and ordinary root lint"
+      ],
+      "ordinaryGate": "Existing pnpm check:eslint-rules:self-test and pnpm lint, no stage/frequency added.",
+      "disposition": "Delete generated reminder after enforcing boundary through existing ordinary lint.",
+      "parentResidual": "Aliases/computed paths/file URLs and universal runtime data provenance remain outside this finite control."
+    },
+    {
+      "id": "stat-block-pressure-artifact-consistency",
+      "classification": "mechanically-enforceable",
+      "requirement": "Retire default generated Markdown while retaining exact canonical JSON and formatted report consistency checks.",
+      "sources": [
+        {
+          "path": "plans/stat-block-procedure-pressure/REPORT.md",
+          "clause": "Generated planning evidence; regenerate with public command."
+        }
+      ],
+      "scope": "Existing pressure artifact writer/checker and explicit --render-report; same report/JSON content, digest storage representation.",
+      "mechanism": [
+        "scripts/stat-block-procedure-pressure.ts:artifactEntries, runSelfTest and main",
+        "plans/stat-block-procedure-pressure/REPORT.sha256"
+      ],
+      "negativeControls": [
+        "stat-block-pressure-report-reconciliation.json:old writer fails required digest/no-Markdown control",
+        "Existing self-test missing/stale accumulation and changed-presentation digest mismatch"
+      ],
+      "ordinaryGate": "Existing pressure self-test and ordinary pressure check stages, unchanged required commands.",
+      "disposition": "Default Markdown removed; actual public writer does not restore it; explicit rendering matches original bytes.",
+      "parentResidual": "Planning projections do not certify runtime execution, universal content completeness or capability admission."
     }
   ],
   "stillRequired": [

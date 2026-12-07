@@ -61,14 +61,16 @@ const issues = dependencyPolicyIssues(manifests);
 if (issues.length > 0)
   throw new Error(`Workspace dependency direction:\n${issues.join("\n")}`);
 
+function isWithinDirectory(directory, path) {
+  const inside = relative(directory, path);
+  return (
+    inside === "" ||
+    (!isAbsolute(inside) && inside !== ".." && !inside.startsWith(`..${sep}`))
+  );
+}
+
 function packageAt(path) {
-  return manifests.find((manifest) => {
-    const inside = relative(manifest.path, path);
-    return (
-      inside === "" ||
-      (!isAbsolute(inside) && inside !== ".." && !inside.startsWith(`..${sep}`))
-    );
-  });
+  return manifests.find((manifest) => isWithinDirectory(manifest.path, path));
 }
 
 function importedPackage(specifier, filename) {
@@ -100,6 +102,8 @@ export default {
     messages: {
       direction:
         "{{owner}} must not depend on {{target}}. Keep composition in its owning higher package and pass lower-layer facts through the owned API.",
+      planningArtifact:
+        "Runtime packages must not import Stat Block procedure planning artifacts. Derive execution facts from their owning runtime or Surface API.",
       surfaceFree:
         "This pure reducer algebra must not import Surface. Put shared reducer facts in @dnd/shared and keep Surface translation in its adapter.",
     },
@@ -111,6 +115,16 @@ export default {
     const inspect = (source) => {
       const specifier = staticModuleSpecifier(source);
       if (typeof specifier !== "string") return;
+      if (
+        (specifier.startsWith(".") || isAbsolute(specifier)) &&
+        isWithinDirectory(
+          join(root, "plans/stat-block-procedure-pressure"),
+          resolve(dirname(context.filename), specifier),
+        )
+      ) {
+        context.report({ node: source, messageId: "planningArtifact" });
+        return;
+      }
       const target = importedPackage(specifier, context.filename);
       if (
         owner.name === "@dnd/shared-algebras" &&

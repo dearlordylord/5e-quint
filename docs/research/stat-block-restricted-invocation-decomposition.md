@@ -13,8 +13,8 @@ Capability Increment. It is an identity-free **presence** grouping that joins
 initial-state projections, and table/exploration/world effects. The pressure
 report explicitly says its proposals are planning pressure rather than a
 support registry, and reports 23 occurrences across 21 records
-([`plans/stat-block-procedure-pressure/REPORT.md:3-5`](../../plans/stat-block-procedure-pressure/REPORT.md),
-[`REPORT.md:35-47`](../../plans/stat-block-procedure-pressure/REPORT.md)).
+([`plans/stat-block-procedure-pressure/REPORT.md:3-5`](https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/plans/stat-block-procedure-pressure/REPORT.md),
+[`REPORT.md:35-47`](https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/plans/stat-block-procedure-pressure/REPORT.md)).
 
 This distinction is required by RAW. A monster spell may change the referenced
 spell through a special rule or restriction, and the SRD defines `self only` as

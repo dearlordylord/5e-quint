@@ -1,14 +1,14 @@
 {
   "status": "Source-accounting control only; no additional completed source, enforcement obligation or text-retention promotion.",
   "problem": "The migration-ledger check validated record membership and categories but could accept missing README claims or corrupted source locators. Manual byte-coverage inspections were not a durable control.",
-  "mechanism": "Existing migration-ledger.test.mjs validates twenty source inventories (including the Linux runner README, Glama and Incursion research) against their recorded original Git objects: full file size/hash, exact line-to-byte ranges or explicitly quoted sub-line spans, per-claim hash, nonempty disposition and coverage of every non-whitespace source byte. Each claim must also carry one of the three accepted categories before its bytes count.",
+  "mechanism": "Existing migration-ledger.test.mjs validates twenty-one source inventories (including the Linux runner README, Glama and Incursion research and the generated pressure report) against their recorded original Git objects: full file size/hash, exact line-to-byte ranges or explicitly quoted sub-line spans, per-claim hash, nonempty disposition and coverage of every non-whitespace source byte. Each claim must also carry one of the three accepted categories before its bytes count.",
   "negativeControls": [
     "Drop all claims",
     "Shift one claimed byte boundary",
     "Replace one claim hash",
     "Remove a claim classification (Astra78: byte coverage alone previously accepted a claim omitted by the ledger renderer)"
   ],
-  "scope": "Twenty named source inventories only. Character Sheet source remains pending despite full byte accounting: its four mechanical parent contracts remain open. Overlapping groups remain allowed; semantic atomicity, correct classification, destination implementation and efficacy are not established by byte coverage.",
+  "scope": "Twenty-one named source inventories only. Character Sheet source remains pending despite full byte accounting: its four mechanical parent contracts remain open. Overlapping groups remain allowed; semantic atomicity, correct classification, destination implementation and efficacy are not established by byte coverage.",
   "checks": [
     {
       "command": "node --test scripts/instruction-audit/migration-ledger.test.mjs",
@@ -32,7 +32,7 @@
       "exitCode": 0
     }
   ],
-  "cost": "Extends the existing audit self-test; twenty local git-show reads and small in-memory source/mutation checks. No network, dependency, new stage or added verification frequency. One observed run is not a paired timing comparison.",
+  "cost": "Extends the existing audit self-test; twenty-one local git-show reads and small in-memory source/mutation checks. No network, dependency, new stage or added verification frequency. One observed run is not a paired timing comparison.",
   "inputs": "Original source Git objects must be available. Existing Quality checkout fetch-depth:0 supplies them; shallow standalone clones need those objects.",
   "remaining": "General receipt coverage, semantic source reconciliation and final audit completion remain open.",
   "expansion": {
@@ -145,5 +145,13 @@
     "tests": 83,
     "logSha256": "f83133b777e7b81dd02df6f3d66cf08f3c8e472586aef9aaea0e854d8ba5ea7d",
     "limit": "Complete original source accounting plus exact sentence subspans; actual cache/template qualifications are separately scoped in receipt. No universal runtime/lifecycle/trace implementation credit."
+  },
+  "pressureReportExpansion": {
+    "source": "stat-block-pressure-report-reconciliation.json",
+    "command": "pnpm check:instruction-audit:self-test",
+    "exitCode": 0,
+    "tests": 83,
+    "logSha256": "075f95a49b05bc92a2a71c9d63f1eea1e2e5b2c91be9a31698ac12ba0eded36e",
+    "limit": "Exact original-byte/category/disposition accounting. Runtime import and artifact controls are qualified separately; no universal semantic or transitive isolation claim."
   }
 }

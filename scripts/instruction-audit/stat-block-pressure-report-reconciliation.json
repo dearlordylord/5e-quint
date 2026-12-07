@@ -1,0 +1,664 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "path": "plans/stat-block-procedure-pressure/REPORT.md",
+  "bytes": 8392,
+  "sha256": "334ffe0e5d0695a135650f7296306c494273796099e2d62a9c1bb11861a261f0",
+  "sourcePassComplete": false,
+  "claims": [
+    {
+      "sourceLines": [1, 1],
+      "sourceUtf8Span": [0, 32],
+      "sourceSha256": "eec3eb01563b7ac469acdd8ffd91b2c404daa2a2aa1ee0d9396f02a6064f7699",
+      "classification": "restates-code",
+      "concept": "# Stat Block Procedure Pressure",
+      "owners": [
+        "scripts/stat-block-procedure-pressure.ts:buildStatBlockProcedurePressureArtifacts and renderer",
+        "packages/battle-runtime/src/stat-block-procedure-pressure.ts:analyzeStatBlockProcedurePressure"
+      ],
+      "disposition": "Delete checked-in Markdown projection; same generated JSON and exact report digest remain checked by ordinary public stage. Renderer remains explicit --render-report."
+    },
+    {
+      "sourceLines": [3, 3],
+      "sourceUtf8Span": [33, 63],
+      "sourceText": "> Generated planning evidence.",
+      "sourceSha256": "2b28082fae22b15cfbf5cf0c4f57f8f3b78d44ba2e853e67354fc2a134fef4ea",
+      "classification": "restates-code",
+      "concept": "Generated evidence role",
+      "owners": ["scripts/stat-block-procedure-pressure.ts"],
+      "disposition": "Default Markdown retired; bounded ordinary gates and explicit on-demand rendering retained."
+    },
+    {
+      "sourceLines": [3, 3],
+      "sourceUtf8Span": [64, 108],
+      "sourceText": "Runtime code must not import this directory.",
+      "sourceSha256": "91a30b9aa2115a820adc4976efb28f7e0abe655e0b1ddff77874a6a3afb95caa",
+      "classification": "mechanically-enforceable",
+      "concept": "Runtime packages cannot import planning evidence",
+      "owners": [
+        "scripts/eslint-rules/workspace-import-direction.mjs",
+        "scripts/eslint-rules/workspace-import-direction.test.mjs"
+      ],
+      "disposition": "Default Markdown retired; bounded ordinary gates and explicit on-demand rendering retained."
+    },
+    {
+      "sourceLines": [3, 3],
+      "sourceUtf8Span": [109, 171],
+      "sourceText": "Regenerate with `pnpm generate:stat-block-procedure-pressure`.",
+      "sourceSha256": "f723af1ef602dca97a7881f2989840054405eddaf8fd1eb618f4550fd7898d38",
+      "classification": "restates-code",
+      "concept": "Public artifact generation entrypoint",
+      "owners": [
+        "package.json:generate:stat-block-procedure-pressure",
+        "scripts/stat-block-procedure-pressure.ts:main"
+      ],
+      "disposition": "Default Markdown retired; bounded ordinary gates and explicit on-demand rendering retained."
+    },
+    {
+      "sourceLines": [5, 5],
+      "sourceUtf8Span": [173, 377],
+      "sourceSha256": "329e81d9277733a1ecb56e3ea91ab730987321fde90775ce7c29d3efaf914e0f",
+      "classification": "restates-code",
+      "concept": "The SRD catalog contributes **330 records** and **2601 procedure-bearing occurrences**. The proposed capability leaves are frequency-ranked planning pressure, not a support registry or completion ledger.",
+      "owners": [
+        "scripts/stat-block-procedure-pressure.ts:buildStatBlockProcedurePressureArtifacts and renderer",
+        "packages/battle-runtime/src/stat-block-procedure-pressure.ts:analyzeStatBlockProcedurePressure"
+      ],
+      "disposition": "Delete checked-in Markdown projection; same generated JSON and exact report digest remain checked by ordinary public stage. Renderer remains explicit --render-report."
+    },
+    {
+      "sourceLines": [7, 7],
+      "sourceUtf8Span": [378, 401],
+      "sourceSha256": "e198bde1204b18b37b79cb69d6087eed17ad30a2c78c6100a460b6792121e38f",
+      "classification": "restates-code",
+      "concept": "## Occurrence coverage",
+      "owners": [
+        "scripts/stat-block-procedure-pressure.ts:buildStatBlockProcedurePressureArtifacts and renderer",
+        "packages/battle-runtime/src/stat-block-procedure-pressure.ts:analyzeStatBlockProcedurePressure"
+      ],
+      "disposition": "Delete checked-in Markdown projection; same generated JSON and exact report digest remain checked by ordinary public stage. Renderer remains explicit --render-report."
+    },
+    {
+      "sourceLines": [9, 9],
+      "sourceUtf8Span": [402, 434],
+      "sourceSha256": "38d84049018cc6f0457cc860bd02e998516487f165ed5a0bec5e62b56b22ff35",
+      "classification": "restates-code",
+      "concept": "Derived table row: Occurrence kind",
+      "owners": [
+        "scripts/stat-block-procedure-pressure.ts:buildStatBlockProcedurePressureArtifacts and renderer",
+        "packages/battle-runtime/src/stat-block-procedure-pressure.ts:analyzeStatBlockProcedurePressure"
+      ],
+      "disposition": "Delete checked-in Markdown projection; same generated JSON and exact report digest remain checked by ordinary public stage. Renderer remains explicit --render-report."
+    },
+    {
+      "sourceLines": [10, 10],
+      "sourceUtf8Span": [434, 466],
+      "sourceSha256": "99357031be7246f6ba618f80274519bea72c579c7832f0b195e9b5f37857a572",
+      "classification": "restates-code",
+      "concept": "Derived table row: -------------------",
+      "owners": [
+        "scripts/stat-block-procedure-pressure.ts:buildStatBlockProcedurePressureArtifacts and renderer",
+        "packages/battle-runtime/src/stat-block-procedure-pressure.ts:analyzeStatBlockProcedurePressure"
+      ],
+      "disposition": "Delete checked-in Markdown projection; same generated JSON and exact report digest remain checked by ordinary public stage. Renderer remains explicit --render-report."
+    },
+    {
+      "sourceLines": [11, 11],
+      "sourceUtf8Span": [466, 498],
+      "sourceSha256": "aa7715e43d588c4cc6a8d856a8cb5992d74c41289db6e8820e38d0e4c5058a48",
+      "classification": "restates-code",
+      "concept": "Derived table row: section",
+      "owners": [
+        "scripts/stat-block-procedure-pressure.ts:buildStatBlockProcedurePressureArtifacts and renderer",
+        "packages/battle-runtime/src/stat-block-procedure-pressure.ts:analyzeStatBlockProcedurePressure"
+      ],
+      "disposition": "Delete checked-in Markdown projection; same generated JSON and exact report digest remain checked by ordinary public stage. Renderer remains explicit --render-report."
+    },
+    {
+      "sourceLines": [12, 12],
+      "sourceUtf8Span": [498, 530],
+      "sourceSha256": "e0d6cfbab1ddea469a36e6c4efe3ab9c3b490a016b41763d56e20a0a8c49141c",
+      "classification": "restates-code",
+      "concept": "Derived table row: procedure",
+      "owners": [
+        "scripts/stat-block-procedure-pressure.ts:buildStatBlockProcedurePressureArtifacts and renderer",
+        "packages/battle-runtime/src/stat-block-procedure-pressure.ts:analyzeStatBlockProcedurePressure"
+      ],
+      "disposition": "Delete checked-in Markdown projection; same generated JSON and exact report digest remain checked by ordinary public stage. Renderer remains explicit --render-report."
+    },
+    {
+      "sourceLines": [13, 13],
+      "sourceUtf8Span": [530, 562],
+      "sourceSha256": "104253c280b296e49b21392c479c4d3d072ed170c01849754ad4928f041b6f04",
+      "classification": "restates-code",
+      "concept": "Derived table row: trait",
+      "owners": [
+        "scripts/stat-block-procedure-pressure.ts:buildStatBlockProcedurePressureArtifacts and renderer",
+        "packages/battle-runtime/src/stat-block-procedure-pressure.ts:analyzeStatBlockProcedurePressure"
+      ],
+      "disposition": "Delete checked-in Markdown projection; same generated JSON and exact report digest remain checked by ordinary public stage. Renderer remains explicit --render-report."
+    },
+    {
+      "sourceLines": [14, 14],
+      "sourceUtf8Span": [562, 594],
+      "sourceSha256": "ff6bacf77518bf77e966f56937b7850ed53f572b278fd6f5a52e3135e60d68c6",
+      "classification": "restates-code",
+      "concept": "Derived table row: reactionTrigger",
+      "owners": [
+        "scripts/stat-block-procedure-pressure.ts:buildStatBlockProcedurePressureArtifacts and renderer",
+        "packages/battle-runtime/src/stat-block-procedure-pressure.ts:analyzeStatBlockProcedurePressure"
+      ],
+      "disposition": "Delete checked-in Markdown projection; same generated JSON and exact report digest remain checked by ordinary public stage. Renderer remains explicit --render-report."
+    },
+    {
+      "sourceLines": [15, 15],
+      "sourceUtf8Span": [594, 626],
+      "sourceSha256": "a39a4f98add1d32512665f2758b693a9b4604465c6085d198a456e2b8a29c64d",
+      "classification": "restates-code",
+      "concept": "Derived table row: spellcastingGroup",
+      "owners": [
+        "scripts/stat-block-procedure-pressure.ts:buildStatBlockProcedurePressureArtifacts and renderer",
+        "packages/battle-runtime/src/stat-block-procedure-pressure.ts:analyzeStatBlockProcedurePressure"
+      ],
+      "disposition": "Delete checked-in Markdown projection; same generated JSON and exact report digest remain checked by ordinary public stage. Renderer remains explicit --render-report."
+    },
+    {
+      "sourceLines": [16, 16],
+      "sourceUtf8Span": [626, 658],
+      "sourceSha256": "6b192ac844f5fc73c96bc7a741009727578f8e47269b5a1db52145decee56762",
+      "classification": "restates-code",
+      "concept": "Derived table row: spellReference",
+      "owners": [
+        "scripts/stat-block-procedure-pressure.ts:buildStatBlockProcedurePressureArtifacts and renderer",
+        "packages/battle-runtime/src/stat-block-procedure-pressure.ts:analyzeStatBlockProcedurePressure"
+      ],
+      "disposition": "Delete checked-in Markdown projection; same generated JSON and exact report digest remain checked by ordinary public stage. Renderer remains explicit --render-report."
+    },
+    {
+      "sourceLines": [17, 17],
+      "sourceUtf8Span": [658, 690],
+      "sourceSha256": "c5e2aad1889b311f750418dcd23a846600cc2ec81980e500267eee1dd45562a1",
+      "classification": "restates-code",
+      "concept": "Derived table row: resourceDeclaration",
+      "owners": [
+        "scripts/stat-block-procedure-pressure.ts:buildStatBlockProcedurePressureArtifacts and renderer",
+        "packages/battle-runtime/src/stat-block-procedure-pressure.ts:analyzeStatBlockProcedurePressure"
+      ],
+      "disposition": "Delete checked-in Markdown projection; same generated JSON and exact report digest remain checked by ordinary public stage. Renderer remains explicit --render-report."
+    },
+    {
+      "sourceLines": [18, 18],
+      "sourceUtf8Span": [690, 722],
+      "sourceSha256": "958e44cd80bbffbd8027fed66dd857b0e915096dc17a076ccc909456cb98001a",
+      "classification": "restates-code",
+      "concept": "Derived table row: resourceReference",
+      "owners": [
+        "scripts/stat-block-procedure-pressure.ts:buildStatBlockProcedurePressureArtifacts and renderer",
+        "packages/battle-runtime/src/stat-block-procedure-pressure.ts:analyzeStatBlockProcedurePressure"
+      ],
+      "disposition": "Delete checked-in Markdown projection; same generated JSON and exact report digest remain checked by ordinary public stage. Renderer remains explicit --render-report."
+    },
+    {
+      "sourceLines": [19, 19],
+      "sourceUtf8Span": [722, 754],
+      "sourceSha256": "94fa3c0b2ee438e681b11fdd0fc057ee86cf6b474cab833f65506592bb652819",
+      "classification": "restates-code",
+      "concept": "Derived table row: procedureReference",
+      "owners": [
+        "scripts/stat-block-procedure-pressure.ts:buildStatBlockProcedurePressureArtifacts and renderer",
+        "packages/battle-runtime/src/stat-block-procedure-pressure.ts:analyzeStatBlockProcedurePressure"
+      ],
+      "disposition": "Delete checked-in Markdown projection; same generated JSON and exact report digest remain checked by ordinary public stage. Renderer remains explicit --render-report."
+    },
+    {
+      "sourceLines": [21, 21],
+      "sourceUtf8Span": [755, 771],
+      "sourceSha256": "200b89e004f79743b95192f8353a1f38772ff9442a14dae8ae98f9351c23b698",
+      "classification": "restates-code",
+      "concept": "## Dispositions",
+      "owners": [
+        "scripts/stat-block-procedure-pressure.ts:buildStatBlockProcedurePressureArtifacts and renderer",
+        "packages/battle-runtime/src/stat-block-procedure-pressure.ts:analyzeStatBlockProcedurePressure"
+      ],
+      "disposition": "Delete checked-in Markdown projection; same generated JSON and exact report digest remain checked by ordinary public stage. Renderer remains explicit --render-report."
+    },
+    {
+      "sourceLines": [23, 23],
+      "sourceUtf8Span": [772, 807],
+      "sourceSha256": "4f8ac73c870ba6485f10c13a0aa51674e7f120ae3b9ecf401ffc8b61b8809b64",
+      "classification": "restates-code",
+      "concept": "Derived table row: Disposition",
+      "owners": [
+        "scripts/stat-block-procedure-pressure.ts:buildStatBlockProcedurePressureArtifacts and renderer",
+        "packages/battle-runtime/src/stat-block-procedure-pressure.ts:analyzeStatBlockProcedurePressure"
+      ],
+      "disposition": "Delete checked-in Markdown projection; same generated JSON and exact report digest remain checked by ordinary public stage. Renderer remains explicit --render-report."
+    },
+    {
+      "sourceLines": [24, 24],
+      "sourceUtf8Span": [807, 842],
+      "sourceSha256": "ffec7e44929e73b2bfc398910b56e044f184511c99fee8713d0eb15068d0209d",
+      "classification": "restates-code",
+      "concept": "Derived table row: ----------------------",
+      "owners": [
+        "scripts/stat-block-procedure-pressure.ts:buildStatBlockProcedurePressureArtifacts and renderer",
+        "packages/battle-runtime/src/stat-block-procedure-pressure.ts:analyzeStatBlockProcedurePressure"
+      ],
+      "disposition": "Delete checked-in Markdown projection; same generated JSON and exact report digest remain checked by ordinary public stage. Renderer remains explicit --render-report."
+    },
+    {
+      "sourceLines": [25, 25],
+      "sourceUtf8Span": [842, 877],
+      "sourceSha256": "b8ca9db6849f440664cce5e2d30abf03a209d394cbe6f3929bc0c7e5e90da384",
+      "classification": "restates-code",
+      "concept": "Derived table row: executable",
+      "owners": [
+        "scripts/stat-block-procedure-pressure.ts:buildStatBlockProcedurePressureArtifacts and renderer",
+        "packages/battle-runtime/src/stat-block-procedure-pressure.ts:analyzeStatBlockProcedurePressure"
+      ],
+      "disposition": "Delete checked-in Markdown projection; same generated JSON and exact report digest remain checked by ordinary public stage. Renderer remains explicit --render-report."
+    },
+    {
+      "sourceLines": [26, 26],
+      "sourceUtf8Span": [877, 912],
+      "sourceSha256": "8517e454a69f30863d49896b87fe8cd938e2e75e0684449feb9925af2f12ed30",
+      "classification": "restates-code",
+      "concept": "Derived table row: textOnly",
+      "owners": [
+        "scripts/stat-block-procedure-pressure.ts:buildStatBlockProcedurePressureArtifacts and renderer",
+        "packages/battle-runtime/src/stat-block-procedure-pressure.ts:analyzeStatBlockProcedurePressure"
+      ],
+      "disposition": "Delete checked-in Markdown projection; same generated JSON and exact report digest remain checked by ordinary public stage. Renderer remains explicit --render-report."
+    },
+    {
+      "sourceLines": [27, 27],
+      "sourceUtf8Span": [912, 947],
+      "sourceSha256": "e852a248ec4b1697913e90b0d1151cd6ac0689c708634d32c12e594e12c004b4",
+      "classification": "restates-code",
+      "concept": "Derived table row: tableOwned",
+      "owners": [
+        "scripts/stat-block-procedure-pressure.ts:buildStatBlockProcedurePressureArtifacts and renderer",
+        "packages/battle-runtime/src/stat-block-procedure-pressure.ts:analyzeStatBlockProcedurePressure"
+      ],
+      "disposition": "Delete checked-in Markdown projection; same generated JSON and exact report digest remain checked by ordinary public stage. Renderer remains explicit --render-report."
+    },
+    {
+      "sourceLines": [28, 28],
+      "sourceUtf8Span": [947, 982],
+      "sourceSha256": "656a8392bb80987a4007d3bb3ab161c3970383897867a8fd4eaf090a102577df",
+      "classification": "restates-code",
+      "concept": "Derived table row: initializationOwned",
+      "owners": [
+        "scripts/stat-block-procedure-pressure.ts:buildStatBlockProcedurePressureArtifacts and renderer",
+        "packages/battle-runtime/src/stat-block-procedure-pressure.ts:analyzeStatBlockProcedurePressure"
+      ],
+      "disposition": "Delete checked-in Markdown projection; same generated JSON and exact report digest remain checked by ordinary public stage. Renderer remains explicit --render-report."
+    },
+    {
+      "sourceLines": [29, 29],
+      "sourceUtf8Span": [982, 1017],
+      "sourceSha256": "47f419b0e1d255693a655f61c750e1bbbd80208a68bba7c93cfa7c4981ca3e98",
+      "classification": "restates-code",
+      "concept": "Derived table row: tableWorldContinuation",
+      "owners": [
+        "scripts/stat-block-procedure-pressure.ts:buildStatBlockProcedurePressureArtifacts and renderer",
+        "packages/battle-runtime/src/stat-block-procedure-pressure.ts:analyzeStatBlockProcedurePressure"
+      ],
+      "disposition": "Delete checked-in Markdown projection; same generated JSON and exact report digest remain checked by ordinary public stage. Renderer remains explicit --render-report."
+    },
+    {
+      "sourceLines": [30, 30],
+      "sourceUtf8Span": [1017, 1052],
+      "sourceSha256": "dd59f74fd481ae9f97af5d669e836fedc5c87db028a9e78ba192dc02b69cfb98",
+      "classification": "restates-code",
+      "concept": "Derived table row: missingOwner",
+      "owners": [
+        "scripts/stat-block-procedure-pressure.ts:buildStatBlockProcedurePressureArtifacts and renderer",
+        "packages/battle-runtime/src/stat-block-procedure-pressure.ts:analyzeStatBlockProcedurePressure"
+      ],
+      "disposition": "Delete checked-in Markdown projection; same generated JSON and exact report digest remain checked by ordinary public stage. Renderer remains explicit --render-report."
+    },
+    {
+      "sourceLines": [31, 31],
+      "sourceUtf8Span": [1052, 1087],
+      "sourceSha256": "c8646d500f9b97a83319b91ebda23633d14980dfd83c7e1fa026cd9902e8fa27",
+      "classification": "restates-code",
+      "concept": "Derived table row: malformed",
+      "owners": [
+        "scripts/stat-block-procedure-pressure.ts:buildStatBlockProcedurePressureArtifacts and renderer",
+        "packages/battle-runtime/src/stat-block-procedure-pressure.ts:analyzeStatBlockProcedurePressure"
+      ],
+      "disposition": "Delete checked-in Markdown projection; same generated JSON and exact report digest remain checked by ordinary public stage. Renderer remains explicit --render-report."
+    },
+    {
+      "sourceLines": [33, 33],
+      "sourceUtf8Span": [1088, 1135],
+      "sourceSha256": "f1ad2a5e167ea223e1ca23cb249f8d5bb2ee9f8066edce2474a532d76d3aefde",
+      "classification": "restates-code",
+      "concept": "## Unrestricted spell-reference classification",
+      "owners": [
+        "scripts/stat-block-procedure-pressure.ts:buildStatBlockProcedurePressureArtifacts and renderer",
+        "packages/battle-runtime/src/stat-block-procedure-pressure.ts:analyzeStatBlockProcedurePressure"
+      ],
+      "disposition": "Delete checked-in Markdown projection; same generated JSON and exact report digest remain checked by ordinary public stage. Renderer remains explicit --render-report."
+    },
+    {
+      "sourceLines": [35, 35],
+      "sourceUtf8Span": [1136, 1452],
+      "sourceSha256": "8f5513f3423505d118c07a3c17e0b854bddb37fdd981c844dbe9a9c1ccafa461",
+      "classification": "restates-code",
+      "concept": "The current catalog join is identity-free: each row carries only its structural row ID, definition/profile status, group kind, source section, cast-level presence, casting-time kind, and duration kind. Authored spell IDs, names, and provenance are consulted at the catalog boundary and are not emitted in this join.",
+      "owners": [
+        "scripts/stat-block-procedure-pressure.ts:buildStatBlockProcedurePressureArtifacts and renderer",
+        "packages/battle-runtime/src/stat-block-procedure-pressure.ts:analyzeStatBlockProcedurePressure"
+      ],
+      "disposition": "Delete checked-in Markdown projection; same generated JSON and exact report digest remain checked by ordinary public stage. Renderer remains explicit --render-report."
+    },
+    {
+      "sourceLines": [37, 37],
+      "sourceUtf8Span": [1453, 1603],
+      "sourceSha256": "eec07a035311c2b58ee27a441945cd67330cc429466319f91701e86f4274e0f9",
+      "classification": "restates-code",
+      "concept": "Derived table row: Join view",
+      "owners": [
+        "scripts/stat-block-procedure-pressure.ts:buildStatBlockProcedurePressureArtifacts and renderer",
+        "packages/battle-runtime/src/stat-block-procedure-pressure.ts:analyzeStatBlockProcedurePressure"
+      ],
+      "disposition": "Delete checked-in Markdown projection; same generated JSON and exact report digest remain checked by ordinary public stage. Renderer remains explicit --render-report."
+    },
+    {
+      "sourceLines": [38, 38],
+      "sourceUtf8Span": [1603, 1753],
+      "sourceSha256": "cd6114c0de15fac885a79a8cd92e0387d54bb7b1aebc0b1d29bf438083273e04",
+      "classification": "restates-code",
+      "concept": "Derived table row: -------------",
+      "owners": [
+        "scripts/stat-block-procedure-pressure.ts:buildStatBlockProcedurePressureArtifacts and renderer",
+        "packages/battle-runtime/src/stat-block-procedure-pressure.ts:analyzeStatBlockProcedurePressure"
+      ],
+      "disposition": "Delete checked-in Markdown projection; same generated JSON and exact report digest remain checked by ordinary public stage. Renderer remains explicit --render-report."
+    },
+    {
+      "sourceLines": [39, 39],
+      "sourceUtf8Span": [1753, 1903],
+      "sourceSha256": "e6ed2f2432f819782abebd6d5195dec5c482f3a2fb85bb984dc75dab306cf026",
+      "classification": "restates-code",
+      "concept": "Derived table row: current",
+      "owners": [
+        "scripts/stat-block-procedure-pressure.ts:buildStatBlockProcedurePressureArtifacts and renderer",
+        "packages/battle-runtime/src/stat-block-procedure-pressure.ts:analyzeStatBlockProcedurePressure"
+      ],
+      "disposition": "Delete checked-in Markdown projection; same generated JSON and exact report digest remain checked by ordinary public stage. Renderer remains explicit --render-report."
+    },
+    {
+      "sourceLines": [40, 40],
+      "sourceUtf8Span": [1903, 2053],
+      "sourceSha256": "03474a393e214dcd28b8500120c58c5d1cf3e84ae6f7c38342c89f5caabf429a",
+      "classification": "restates-code",
+      "concept": "Derived table row: preResolution",
+      "owners": [
+        "scripts/stat-block-procedure-pressure.ts:buildStatBlockProcedurePressureArtifacts and renderer",
+        "packages/battle-runtime/src/stat-block-procedure-pressure.ts:analyzeStatBlockProcedurePressure"
+      ],
+      "disposition": "Delete checked-in Markdown projection; same generated JSON and exact report digest remain checked by ordinary public stage. Renderer remains explicit --render-report."
+    },
+    {
+      "sourceLines": [42, 42],
+      "sourceUtf8Span": [2054, 2340],
+      "sourceSha256": "bbb77030434886ba23c42f1b7c0080195069332381a4b14cf27ed2076446dba0",
+      "classification": "restates-code",
+      "concept": "Pinned baseline partition",
+      "owners": [
+        "scripts/stat-block-procedure-pressure.ts:runSpellReferenceClassificationSelfTest"
+      ],
+      "disposition": "Delete checked-in Markdown projection; same generated JSON and exact report digest remain checked by ordinary public stage. Renderer remains explicit --render-report.",
+      "sourceText": "The pre-resolution view is the pinned SRD baseline in `plans/stat-block-procedure-pressure/pre-resolution-baseline.json`, used to prove the #418 partition: 286 = 104 shipped/profiled + 111 shipped/unprofiled + 71 unresolved, with 21 long-casting rows and 104 shipped Concentration rows."
+    },
+    {
+      "sourceLines": [42, 42],
+      "sourceUtf8Span": [2341, 2462],
+      "sourceSha256": "292fb9ce5e913e9eaf771aa59a87ce6094f6f17ecbd060854ab7cc6d10bada07",
+      "classification": "mechanically-enforceable",
+      "concept": "Typed execution admission distinct from catalog presence",
+      "owners": [
+        "scripts/instruction-audit/obligations.json:existing runtime admission parent contracts"
+      ],
+      "disposition": "OPEN semantic parent: report digest is presentation consistency, not universal execution admission proof. No completion credit for this source until typed admission owner coverage is reconciled.",
+      "sourceText": "The current view reflects the admitted SRD definitions; these rows remain non-executable until a typed owner admits them."
+    },
+    {
+      "sourceLines": [44, 44],
+      "sourceUtf8Span": [2464, 2504],
+      "sourceSha256": "91f0d7aa24b1f9800b263016831806db21bed3ecd51d2f8d674beba50558c744",
+      "classification": "restates-code",
+      "concept": "## Bounded generic capability proposals",
+      "owners": [
+        "scripts/stat-block-procedure-pressure.ts:buildStatBlockProcedurePressureArtifacts and renderer",
+        "packages/battle-runtime/src/stat-block-procedure-pressure.ts:analyzeStatBlockProcedurePressure"
+      ],
+      "disposition": "Delete checked-in Markdown projection; same generated JSON and exact report digest remain checked by ordinary public stage. Renderer remains explicit --render-report."
+    },
+    {
+      "sourceLines": [46, 46],
+      "sourceUtf8Span": [2505, 2606],
+      "sourceSha256": "07cf1d3d369bb560ec84581924dee5ee6ca05caa113bed4967f04f050fe0c6dd",
+      "classification": "restates-code",
+      "concept": "Pressure score is occurrence count plus distinct Stat Block count. At most 24 proposals are emitted.",
+      "owners": [
+        "scripts/stat-block-procedure-pressure.ts:buildStatBlockProcedurePressureArtifacts and renderer",
+        "packages/battle-runtime/src/stat-block-procedure-pressure.ts:analyzeStatBlockProcedurePressure"
+      ],
+      "disposition": "Delete checked-in Markdown projection; same generated JSON and exact report digest remain checked by ordinary public stage. Renderer remains explicit --render-report."
+    },
+    {
+      "sourceLines": [48, 48],
+      "sourceUtf8Span": [2607, 3023],
+      "sourceSha256": "ea69dcfe3bbce55adcc000b7140d8c81e39d343d72c75c3fa6daab1a526c7af9",
+      "classification": "restates-code",
+      "concept": "Derived table row: Rank",
+      "owners": [
+        "scripts/stat-block-procedure-pressure.ts:buildStatBlockProcedurePressureArtifacts and renderer",
+        "packages/battle-runtime/src/stat-block-procedure-pressure.ts:analyzeStatBlockProcedurePressure"
+      ],
+      "disposition": "Delete checked-in Markdown projection; same generated JSON and exact report digest remain checked by ordinary public stage. Renderer remains explicit --render-report."
+    },
+    {
+      "sourceLines": [49, 49],
+      "sourceUtf8Span": [3023, 3439],
+      "sourceSha256": "e2b2b70465f1b03ee763eeb229b20fa09e6f9cc37dd02e7f685e411f65a62eaa",
+      "classification": "restates-code",
+      "concept": "Derived table row: ---:",
+      "owners": [
+        "scripts/stat-block-procedure-pressure.ts:buildStatBlockProcedurePressureArtifacts and renderer",
+        "packages/battle-runtime/src/stat-block-procedure-pressure.ts:analyzeStatBlockProcedurePressure"
+      ],
+      "disposition": "Delete checked-in Markdown projection; same generated JSON and exact report digest remain checked by ordinary public stage. Renderer remains explicit --render-report."
+    },
+    {
+      "sourceLines": [50, 50],
+      "sourceUtf8Span": [3439, 3855],
+      "sourceSha256": "1895fe919db2efcb2cddfba803478799480cc90637cddc4c91a2b567363a22c4",
+      "classification": "restates-code",
+      "concept": "Derived table row: 1",
+      "owners": [
+        "scripts/stat-block-procedure-pressure.ts:buildStatBlockProcedurePressureArtifacts and renderer",
+        "packages/battle-runtime/src/stat-block-procedure-pressure.ts:analyzeStatBlockProcedurePressure"
+      ],
+      "disposition": "Delete checked-in Markdown projection; same generated JSON and exact report digest remain checked by ordinary public stage. Renderer remains explicit --render-report."
+    },
+    {
+      "sourceLines": [51, 51],
+      "sourceUtf8Span": [3855, 4271],
+      "sourceSha256": "62e916ca24101cbbb92a74111e13a8465f74fc9a4d797cc8baca880d4ef21d3f",
+      "classification": "restates-code",
+      "concept": "Derived table row: 2",
+      "owners": [
+        "scripts/stat-block-procedure-pressure.ts:buildStatBlockProcedurePressureArtifacts and renderer",
+        "packages/battle-runtime/src/stat-block-procedure-pressure.ts:analyzeStatBlockProcedurePressure"
+      ],
+      "disposition": "Delete checked-in Markdown projection; same generated JSON and exact report digest remain checked by ordinary public stage. Renderer remains explicit --render-report."
+    },
+    {
+      "sourceLines": [52, 52],
+      "sourceUtf8Span": [4271, 4687],
+      "sourceSha256": "3eddaf5ca787aba9c723467e4fdf7baa3f50bdd1ad4aae28b899a44108a127bc",
+      "classification": "restates-code",
+      "concept": "Derived table row: 3",
+      "owners": [
+        "scripts/stat-block-procedure-pressure.ts:buildStatBlockProcedurePressureArtifacts and renderer",
+        "packages/battle-runtime/src/stat-block-procedure-pressure.ts:analyzeStatBlockProcedurePressure"
+      ],
+      "disposition": "Delete checked-in Markdown projection; same generated JSON and exact report digest remain checked by ordinary public stage. Renderer remains explicit --render-report."
+    },
+    {
+      "sourceLines": [53, 53],
+      "sourceUtf8Span": [4687, 5103],
+      "sourceSha256": "ff50a8158b34ed802cdfc920754e6a3d9992dc24e24013b11f5e2444f4ec2c97",
+      "classification": "restates-code",
+      "concept": "Derived table row: 4",
+      "owners": [
+        "scripts/stat-block-procedure-pressure.ts:buildStatBlockProcedurePressureArtifacts and renderer",
+        "packages/battle-runtime/src/stat-block-procedure-pressure.ts:analyzeStatBlockProcedurePressure"
+      ],
+      "disposition": "Delete checked-in Markdown projection; same generated JSON and exact report digest remain checked by ordinary public stage. Renderer remains explicit --render-report."
+    },
+    {
+      "sourceLines": [54, 54],
+      "sourceUtf8Span": [5103, 5519],
+      "sourceSha256": "640da621833176cea6709a3b19e6ebea04676fe036310cf1ad9194b9d2e4d04e",
+      "classification": "restates-code",
+      "concept": "Derived table row: 5",
+      "owners": [
+        "scripts/stat-block-procedure-pressure.ts:buildStatBlockProcedurePressureArtifacts and renderer",
+        "packages/battle-runtime/src/stat-block-procedure-pressure.ts:analyzeStatBlockProcedurePressure"
+      ],
+      "disposition": "Delete checked-in Markdown projection; same generated JSON and exact report digest remain checked by ordinary public stage. Renderer remains explicit --render-report."
+    },
+    {
+      "sourceLines": [55, 55],
+      "sourceUtf8Span": [5519, 5935],
+      "sourceSha256": "15da2dfbb611f8b252b4fb68b93badf474bf43b6bb7efddd2ec693a21ba89e05",
+      "classification": "restates-code",
+      "concept": "Derived table row: 6",
+      "owners": [
+        "scripts/stat-block-procedure-pressure.ts:buildStatBlockProcedurePressureArtifacts and renderer",
+        "packages/battle-runtime/src/stat-block-procedure-pressure.ts:analyzeStatBlockProcedurePressure"
+      ],
+      "disposition": "Delete checked-in Markdown projection; same generated JSON and exact report digest remain checked by ordinary public stage. Renderer remains explicit --render-report."
+    },
+    {
+      "sourceLines": [56, 56],
+      "sourceUtf8Span": [5935, 6351],
+      "sourceSha256": "e37b45c42747f7d576abd4c248afaceb1d4573d02058d499a1f8ce3e4742b565",
+      "classification": "restates-code",
+      "concept": "Derived table row: 7",
+      "owners": [
+        "scripts/stat-block-procedure-pressure.ts:buildStatBlockProcedurePressureArtifacts and renderer",
+        "packages/battle-runtime/src/stat-block-procedure-pressure.ts:analyzeStatBlockProcedurePressure"
+      ],
+      "disposition": "Delete checked-in Markdown projection; same generated JSON and exact report digest remain checked by ordinary public stage. Renderer remains explicit --render-report."
+    },
+    {
+      "sourceLines": [57, 57],
+      "sourceUtf8Span": [6351, 6767],
+      "sourceSha256": "5ff672a169f43a8558fb10a16ff05668f0ce92d5df5a06e3352186a696fcfa61",
+      "classification": "restates-code",
+      "concept": "Derived table row: 8",
+      "owners": [
+        "scripts/stat-block-procedure-pressure.ts:buildStatBlockProcedurePressureArtifacts and renderer",
+        "packages/battle-runtime/src/stat-block-procedure-pressure.ts:analyzeStatBlockProcedurePressure"
+      ],
+      "disposition": "Delete checked-in Markdown projection; same generated JSON and exact report digest remain checked by ordinary public stage. Renderer remains explicit --render-report."
+    },
+    {
+      "sourceLines": [58, 58],
+      "sourceUtf8Span": [6767, 7183],
+      "sourceSha256": "7d86dc2332d2885d6e9bcee786b1020c5cde13a816ae2e8ad582bd3b334df2c2",
+      "classification": "restates-code",
+      "concept": "Derived table row: 9",
+      "owners": [
+        "scripts/stat-block-procedure-pressure.ts:buildStatBlockProcedurePressureArtifacts and renderer",
+        "packages/battle-runtime/src/stat-block-procedure-pressure.ts:analyzeStatBlockProcedurePressure"
+      ],
+      "disposition": "Delete checked-in Markdown projection; same generated JSON and exact report digest remain checked by ordinary public stage. Renderer remains explicit --render-report."
+    },
+    {
+      "sourceLines": [59, 59],
+      "sourceUtf8Span": [7183, 7599],
+      "sourceSha256": "8a1e4e436495661d066a0eeae51295caef601146bf87cfa61abe9cf009cc673e",
+      "classification": "restates-code",
+      "concept": "Derived table row: 10",
+      "owners": [
+        "scripts/stat-block-procedure-pressure.ts:buildStatBlockProcedurePressureArtifacts and renderer",
+        "packages/battle-runtime/src/stat-block-procedure-pressure.ts:analyzeStatBlockProcedurePressure"
+      ],
+      "disposition": "Delete checked-in Markdown projection; same generated JSON and exact report digest remain checked by ordinary public stage. Renderer remains explicit --render-report."
+    },
+    {
+      "sourceLines": [60, 60],
+      "sourceUtf8Span": [7599, 8015],
+      "sourceSha256": "0c307fe6533597cc547b16d8783319318f862696643f25243d1c79a143ec17d5",
+      "classification": "restates-code",
+      "concept": "Derived table row: 11",
+      "owners": [
+        "scripts/stat-block-procedure-pressure.ts:buildStatBlockProcedurePressureArtifacts and renderer",
+        "packages/battle-runtime/src/stat-block-procedure-pressure.ts:analyzeStatBlockProcedurePressure"
+      ],
+      "disposition": "Delete checked-in Markdown projection; same generated JSON and exact report digest remain checked by ordinary public stage. Renderer remains explicit --render-report."
+    },
+    {
+      "sourceLines": [62, 62],
+      "sourceUtf8Span": [8016, 8392],
+      "sourceSha256": "fb361bf3f38d594ff1d8a65615cc8e03027df41b900a8d8e3c32159e158a6b8f",
+      "classification": "restates-code",
+      "concept": "The JSON companion contains every occurrence with a stable structural row ID, its identity-free structural shape, closed disposition, source witness, structural frequency group, and the same bounded proposal ranking. Every group and proposal carries the complete member-row relationship; example witnesses remain a short presentation aid rather than the membership authority.",
+      "owners": [
+        "scripts/stat-block-procedure-pressure.ts:buildStatBlockProcedurePressureArtifacts and renderer",
+        "packages/battle-runtime/src/stat-block-procedure-pressure.ts:analyzeStatBlockProcedurePressure"
+      ],
+      "disposition": "Delete checked-in Markdown projection; same generated JSON and exact report digest remain checked by ordinary public stage. Renderer remains explicit --render-report."
+    }
+  ],
+  "sourceIdentity": "Current report before removal is byte-identical to frozen source; full62lines inspected in bounded commands.",
+  "mechanism": {
+    "storage": "Existing artifact entries now write/check canonical inventory.json plus SHA256 of the exact formatted report. --write no longer creates REPORT.md.",
+    "render": "Public check command --render-report explicitly emits the same Markdown; actual CLI output equals frozen/current original bytes.",
+    "canonicalCap": "Renderer imports the same MAX_CAPABILITY_PROPOSALS constant used by core ranking; removed duplicated literal24 without changing the value or output.",
+    "planningBoundary": "Existing workspace-import-direction lint rejects recognized static relative/absolute imports into plans/stat-block-procedure-pressure from packages, including test-support readers; ordinary test/spec readers retain their existing exemption. Other plans directories are outside this source clause."
+  },
+  "negativeControls": {
+    "planningOldRoot": "Actual ordinary root ESLint accepted the planning import:0 findings vs expected1. Focused old pure fixture also fails0!==1.",
+    "planningRedSha256": "3834a4b86ef9bb0646a493439b1633c18fe8d8baf4afeae4efaf3f2e4af812ad",
+    "writerOld": "Existing public self-test fails Expected JSON and exact report digest without a generated Markdown file.",
+    "writerRedSha256": "2c06bb25637e19e76a170a561776e7dfb5bf9e1504dfa9244c97330b0694656a",
+    "currentControls": "22direction tests pass, including real root lint; artifact self-test retains both accumulated missing/stale checks and additionally rejects changed presentation without changed digest."
+  },
+  "qualification": {
+    "directionTests": 22,
+    "directionLogSha256": "4f62e6048689ed58e0f28d3e1a7da73f210433b9cabee265903a4d1e676a0e03",
+    "selfTest": "pnpm check:stat-block-procedure-pressure:self-test PASS",
+    "ordinary": "pnpm check:stat-block-procedure-pressure PASS",
+    "writerRenderCheck": "Public --write, --render-report, cmp original rendered bytes, no default REPORT.md and final ordinary check PASS",
+    "writerLogSha256": "5449d3aa030c832ab2eee7537e77023f4cd9921a40f34f11cd657994e08857c8",
+    "inventoryJsonUnchanged": true,
+    "scopedFinal": {
+      "command": "pnpm check:eslint-rules:self-test; pnpm check:stat-block-procedure-pressure:self-test; pnpm check:stat-block-procedure-pressure",
+      "exitCode": 0,
+      "logSha256": "88ddb54bef0e39fcc3be60ca405643a3cafb4a0b157f756c2efb6e6f3a9f7367"
+    },
+    "workspaceLint": "pnpm lint passed preceding broader planning check with test-support exemption. Final delta narrows directory and removes exemption; focused root lint and complete ESLint-rule self-tests pass. Whole final-candidate lint/typecheck pending CI."
+  },
+  "limits": [
+    "Source completion is classification/reconciliation only; report pressure is not runtime support or capability completion.",
+    "Recognized static paths only; computed paths, aliases and file-URL imports are not universal data-flow enforcement.",
+    "No test-support exemption for the protected directory. Other planning directories and universal transitive/runtime provenance enforcement remain outside this finite control.",
+    "No new game-rule interpretation, SRD content, Surface/Unit/runtime/narration owner or distribution behavior.",
+    "No new CI stage/dependency/check frequency; existing lint and report self-test/default stages retained.",
+    "Original line42 typed execution admission parent remains OPEN: source remains pending despite complete byte accounting and removal of generated Markdown."
+  ],
+  "review": {
+    "raw": "No gameplay semantics changed. Original RAW witness links are retained in the unchanged JSON/on-demand report; two research citations pinned to historical Git source.",
+    "domain": "Authored identity, source content, runtime facts and narration ownership unchanged.",
+    "architecture": "Canonical JSON plus digest replaces default Markdown duplication; shared cap is one fact; existing import boundary owns planning prohibition. Astra83 boundary review: narrowed prohibition to original directory and removed test-support exception; present rendered files are checked for staleness.",
+    "quality": "Existing positive and adversarial checks retained; parser fixture now fixes tsconfigRootDir explicitly after actual root lint populates multiple parser roots."
+  }
+}

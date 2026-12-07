@@ -25,6 +25,7 @@ import type {
 } from "../packages/surface/src/surface/types.ts";
 import {
   analyzeStatBlockProcedurePressure,
+  MAX_CAPABILITY_PROPOSALS,
   classifyUnrestrictedStatBlockSpellReferences,
   countUnrestrictedStatBlockSpellReferenceDefinitions,
   STAT_BLOCK_PROCEDURE_PRESSURE_DISPOSITION_KINDS,
@@ -45,7 +46,7 @@ import {
 
 export const STAT_BLOCK_PROCEDURE_PRESSURE_ARTIFACT_PATHS = {
   json: "plans/stat-block-procedure-pressure/inventory.json",
-  markdown: "plans/stat-block-procedure-pressure/REPORT.md",
+  markdownDigest: "plans/stat-block-procedure-pressure/REPORT.sha256",
 } as const;
 
 export type StatBlockProcedurePressureArtifactIssue =
@@ -1010,6 +1011,16 @@ export function checkStatBlockProcedurePressureArtifacts(
       issues.push({ kind: "staleArtifact", path });
     }
   }
+  const renderedPath = join(
+    repoRoot,
+    "plans/stat-block-procedure-pressure/REPORT.md",
+  );
+  if (
+    existsSync(renderedPath) &&
+    readFileSync(renderedPath, "utf8") !== expected.markdown
+  ) {
+    issues.push({ kind: "staleArtifact", path: renderedPath });
+  }
   return issues;
 }
 
@@ -1035,9 +1046,9 @@ function artifactEntries(
     {
       path: join(
         repoRoot,
-        STAT_BLOCK_PROCEDURE_PRESSURE_ARTIFACT_PATHS.markdown,
+        STAT_BLOCK_PROCEDURE_PRESSURE_ARTIFACT_PATHS.markdownDigest,
       ),
-      contents: artifacts.markdown,
+      contents: `${createHash("sha256").update(artifacts.markdown).digest("hex")}\n`,
     },
   ];
 }
@@ -1083,7 +1094,7 @@ function renderStatBlockProcedurePressureMarkdown(
     "",
     "## Bounded generic capability proposals",
     "",
-    "Pressure score is occurrence count plus distinct Stat Block count. At most 24 proposals are emitted.",
+    `Pressure score is occurrence count plus distinct Stat Block count. At most ${MAX_CAPABILITY_PROPOSALS} proposals are emitted.`,
     "",
     "| Rank | Occurrence | Surface shape | Failed facts | Occurrences | Records | Pressure | Source examples |",
     "| ---: | --- | --- | --- | ---: | ---: | ---: | --- |",
@@ -1273,6 +1284,50 @@ function runSelfTest(): void {
       );
     }
     writeStatBlockProcedurePressureArtifacts(fixtureRoot, artifacts);
+    const reportDirectory = dirname(
+      join(fixtureRoot, STAT_BLOCK_PROCEDURE_PRESSURE_ARTIFACT_PATHS.json),
+    );
+    const digestPath = join(reportDirectory, "REPORT.sha256");
+    if (
+      !existsSync(digestPath) ||
+      existsSync(join(reportDirectory, "REPORT.md")) ||
+      readFileSync(digestPath, "utf8") !==
+        `${createHash("sha256").update(artifacts.markdown).digest("hex")}\n`
+    ) {
+      throw new Error(
+        "Expected JSON and exact report digest without a generated Markdown file.",
+      );
+    }
+    const renderedPath = join(reportDirectory, "REPORT.md");
+    writeFileSync(renderedPath, "stale report\n");
+    const staleRendered = checkStatBlockProcedurePressureArtifacts(
+      fixtureRoot,
+      artifacts,
+    );
+    if (staleRendered.length !== 1 || staleRendered[0]?.path !== renderedPath) {
+      throw new Error(
+        "A present rendered report must not silently become stale.",
+      );
+    }
+    writeFileSync(renderedPath, artifacts.markdown);
+    if (
+      checkStatBlockProcedurePressureArtifacts(fixtureRoot, artifacts)
+        .length !== 0
+    ) {
+      throw new Error("An exact optional rendered report must be accepted.");
+    }
+    rmSync(renderedPath);
+    const changedPresentation = checkStatBlockProcedurePressureArtifacts(
+      fixtureRoot,
+      { ...artifacts, markdown: artifacts.markdown + "changed\n" },
+    );
+    if (
+      changedPresentation.length !== 1 ||
+      changedPresentation[0]?.kind !== "staleArtifact" ||
+      changedPresentation[0]?.path !== digestPath
+    ) {
+      throw new Error("A changed report must invalidate its stored digest.");
+    }
     const clean = checkStatBlockProcedurePressureArtifacts(
       fixtureRoot,
       artifacts,
@@ -1305,7 +1360,11 @@ function runSelfTest(): void {
 }
 
 async function main(): Promise<void> {
-  const supportedArguments = new Set(["--self-test", "--write"]);
+  const supportedArguments = new Set([
+    "--self-test",
+    "--write",
+    "--render-report",
+  ]);
   const unsupported = process.argv
     .slice(2)
     .filter((argument) => !supportedArguments.has(argument));
@@ -1321,10 +1380,14 @@ async function main(): Promise<void> {
 
   const repoRoot = process.cwd();
   const artifacts = await buildStatBlockProcedurePressureArtifacts();
+  if (process.argv.includes("--render-report")) {
+    process.stdout.write(artifacts.markdown);
+    return;
+  }
   if (process.argv.includes("--write")) {
     writeStatBlockProcedurePressureArtifacts(repoRoot, artifacts);
     console.log(
-      `Wrote ${STAT_BLOCK_PROCEDURE_PRESSURE_ARTIFACT_PATHS.json} and ${STAT_BLOCK_PROCEDURE_PRESSURE_ARTIFACT_PATHS.markdown}.`,
+      `Wrote ${STAT_BLOCK_PROCEDURE_PRESSURE_ARTIFACT_PATHS.json} and ${STAT_BLOCK_PROCEDURE_PRESSURE_ARTIFACT_PATHS.markdownDigest}.`,
     );
     return;
   }

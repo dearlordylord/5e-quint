@@ -1218,7 +1218,8 @@
     {
       "path": "plans/stat-block-procedure-pressure/REPORT.md",
       "bytes": 8392,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "stat-block-pressure-report-reconciliation.json"
     },
     {
       "path": "plans/unit-profile-coverage/FEATURE_PROCEDURE_MBT_EVIDENCE_GATE.md",
