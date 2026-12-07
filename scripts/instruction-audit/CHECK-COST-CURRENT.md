@@ -575,3 +575,12 @@ the local source index. Existing byte/disposition validation passes in1.345 s;
 no fresh RAW claim, gameplay check, typecheck or CI stage is introduced. All
 pending authored source paths now have a receipt, but receipt presence does not
 prove complete classification, enforcement or final retention for each path.
+
+Two authoring launcher prompt passes classify12 delivered instruction strings
+and remove3 duplicate compiler/evaluation command requests. Launchers retain
+actual immutable-source compiler/evaluator calls. Existing five setup-authoring
+tests pass in0.530 s Vitest wall; bypassing the actual neutral typecheck fails
+the existing phase-order assertion, then production bytes are restored exactly.
+Focused ESLint and ledger validation (1.229 s) pass. No live model, new test file
+or CI stage is added. Required affected typecheck is deferred to the combined
+inline-source batch; these prompt edits are not yet declared integration-ready.

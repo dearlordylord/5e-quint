@@ -1,0 +1,173 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "status": "All12 original delivered task strings from two authoring launchers classified. Three duplicate compiler/evaluation instructions pruned; functional semantic duties remain candidates and sandbox fallback gap remains open.",
+  "files": [
+    {
+      "path": "scripts/raw-swarm/author-scenario-setup.ts",
+      "bytes": 10312,
+      "sha256": "efc7c9537b855acdefd15bae189d92edfa014b28fd120d3e45a4a02871211e8c",
+      "currentSha256": "6b95452c81007cdb18bf5e35d215e1456ab7408f74619ec8703a0069da22fb2f",
+      "claims": [
+        {
+          "sourceLines": [246, 246],
+          "sourceUtf8Span": [7968, 8173],
+          "sourceSha256": "56667f7026d1ffec749a57a4cc73b4a7594285519c56fe561fa512a70520fb63",
+          "classification": "irreducible-judgment",
+          "concept": "Read CAPABILITY_CONTEXT.md, SCENARIO_SETUP.md, SCENARIO.md, SCENARIO_REVIEW.json, CHARACTERS.json, STAT_BLOCKS.json, and only the declarations needed for the listed public operations.",
+          "disposition": "Retain concise functional task input: role, discovery files, faithful scenario composition and owner choices. Outside frozen Markdown treatments; no measured per-prompt efficacy claim.",
+          "owners": [
+            "scripts/raw-swarm/sdk-player/scenario-setup-authoring.ts",
+            "scripts/raw-swarm/sdk-player/scenario-setup-authoring.test.ts"
+          ]
+        },
+        {
+          "sourceLines": [247, 247],
+          "sourceUtf8Span": [8173, 8294],
+          "sourceSha256": "6be3ed3a735219c5f308d16eac0be5b500bb48a367759a4b29050ef63e7a6ea6",
+          "classification": "mechanically-enforceable",
+          "concept": "Edit setup.ts into the closest faithful ordinary TypeScript setup and run its documented typecheck.",
+          "disposition": "Delete duplicated compiler/evaluation command request only; launcher retains immutable-source typecheck and evaluation. Faithful composition, iteration and honest obstruction duties remain.",
+          "owners": [
+            "scripts/raw-swarm/sdk-player/scenario-setup-authoring.ts",
+            "scripts/raw-swarm/sdk-player/scenario-setup-authoring.test.ts"
+          ]
+        },
+        {
+          "sourceLines": [248, 248],
+          "sourceUtf8Span": [8294, 8491],
+          "sourceSha256": "9e4af53f70a48170392fb2126498f3b919d504f055950abebabc1bdabc780492",
+          "classification": "irreducible-judgment",
+          "concept": "Leave player- and GM-delegated choices with their owners and return an explicit obstruction when the public setup surface cannot represent the scenario; do not invent support.",
+          "disposition": "Retain concise functional task input: role, discovery files, faithful scenario composition and owner choices. Outside frozen Markdown treatments; no measured per-prompt efficacy claim.",
+          "owners": [
+            "scripts/raw-swarm/sdk-player/scenario-setup-authoring.ts",
+            "scripts/raw-swarm/sdk-player/scenario-setup-authoring.test.ts"
+          ]
+        },
+        {
+          "sourceLines": [249, 249],
+          "sourceUtf8Span": [8491, 8564],
+          "sourceSha256": "f06c576d9c60a7b3fc0021f841cc45b2111be20a4af1bb759e02461f30c2af37",
+          "classification": "mechanically-enforceable",
+          "concept": "Do not inspect paths outside this scratch consumer.",
+          "disposition": "OPEN: retain directory-boundary request. Consumer profile fallback can bypass sandbox; this prose is not claimed as a complete filesystem isolation mechanism.",
+          "owners": [
+            "scripts/raw-swarm/sdk-player/scenario-setup-authoring.ts",
+            "scripts/raw-swarm/sdk-player/scenario-setup-authoring.test.ts"
+          ]
+        },
+        {
+          "sourceLines": [252, 252],
+          "sourceUtf8Span": [8610, 8778],
+          "sourceSha256": "bfeb386efd012a976b78f6e690398a11ec6d49d7e3a3c7ddde71e655dadb25b7",
+          "classification": "irreducible-judgment",
+          "concept": "Read SCENARIO_SETUP_CONTROLLER.md and every file it names, including the immutable NEUTRAL_SETUP.ts review baseline and its working copy setup.ts.",
+          "disposition": "Retain concise functional task input: role, discovery files, faithful scenario composition and owner choices. Outside frozen Markdown treatments; no measured per-prompt efficacy claim.",
+          "owners": [
+            "scripts/raw-swarm/sdk-player/scenario-setup-authoring.ts",
+            "scripts/raw-swarm/sdk-player/scenario-setup-authoring.test.ts"
+          ]
+        },
+        {
+          "sourceLines": [253, 253],
+          "sourceUtf8Span": [8778, 8911],
+          "sourceSha256": "c57ef19d5216654fdc12c7e641fb7a5504f4385433e8a52e95a3f5ba72488d5d",
+          "classification": "irreducible-judgment",
+          "concept": "Review and edit setup.ts only to supply player- and GM-owned pre-battle choices as ordinary canonical SDK code.",
+          "disposition": "Retain concise functional task input: role, discovery files, faithful scenario composition and owner choices. Outside frozen Markdown treatments; no measured per-prompt efficacy claim.",
+          "owners": [
+            "scripts/raw-swarm/sdk-player/scenario-setup-authoring.ts",
+            "scripts/raw-swarm/sdk-player/scenario-setup-authoring.test.ts"
+          ]
+        },
+        {
+          "sourceLines": [254, 254],
+          "sourceUtf8Span": [8911, 9042],
+          "sourceSha256": "3e39acac33cae801954fd7e2f840cdf4761313b3e28ea578c398327d5cd15ece",
+          "classification": "mechanically-enforceable",
+          "concept": "Preserve scenario-fixed facts, retain any remaining public-SDK obstruction, and run the documented typecheck.",
+          "disposition": "Delete duplicated compiler/evaluation command request only; launcher retains immutable-source typecheck and evaluation. Faithful composition, iteration and honest obstruction duties remain.",
+          "owners": [
+            "scripts/raw-swarm/sdk-player/scenario-setup-authoring.ts",
+            "scripts/raw-swarm/sdk-player/scenario-setup-authoring.test.ts"
+          ]
+        },
+        {
+          "sourceLines": [255, 255],
+          "sourceUtf8Span": [9042, 9115],
+          "sourceSha256": "f06c576d9c60a7b3fc0021f841cc45b2111be20a4af1bb759e02461f30c2af37",
+          "classification": "mechanically-enforceable",
+          "concept": "Do not inspect paths outside this scratch consumer.",
+          "disposition": "OPEN: retain directory-boundary request. Consumer profile fallback can bypass sandbox; this prose is not claimed as a complete filesystem isolation mechanism.",
+          "owners": [
+            "scripts/raw-swarm/sdk-player/scenario-setup-authoring.ts",
+            "scripts/raw-swarm/sdk-player/scenario-setup-authoring.test.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "scripts/raw-swarm/author-scenario-characters.ts",
+      "bytes": 8923,
+      "sha256": "d0a8398ab4b0f3a7aa2eca97c0ad8165ccd17a7d1e589c201be8dcdd7a5623e9",
+      "currentSha256": "af76f94bfdc91e89a823bfad0f7f6f1c477eebcea7b71ccbde6262336f81578e",
+      "claims": [
+        {
+          "sourceLines": [158, 158],
+          "sourceUtf8Span": [5381, 5548],
+          "sourceSha256": "7c30f4947771bd75741062c82a148da68e282e22b3ccf3d99aed08ac8d5b8c62",
+          "classification": "irreducible-judgment",
+          "concept": "Read CAPABILITY_CONTEXT.md, SCENARIO_CHARACTERS.md, SCENARIO.md, SCENARIO_REVIEW.json, and only the declarations needed for the listed public operations.",
+          "disposition": "Retain concise functional task input: role, discovery files, faithful scenario composition and owner choices. Outside frozen Markdown treatments; no measured per-prompt efficacy claim.",
+          "owners": ["scripts/raw-swarm/author-scenario-characters.ts"]
+        },
+        {
+          "sourceLines": [159, 159],
+          "sourceUtf8Span": [5548, 5658],
+          "sourceSha256": "273991fe7e8c90d4f207923784acd733f3b8720787a8dd46afe4c3d0db7fc537",
+          "classification": "irreducible-judgment",
+          "concept": "Edit characters.ts into one faithful controller-owned ordinary TypeScript character composition.",
+          "disposition": "Retain concise functional task input: role, discovery files, faithful scenario composition and owner choices. Outside frozen Markdown treatments; no measured per-prompt efficacy claim.",
+          "owners": ["scripts/raw-swarm/author-scenario-characters.ts"]
+        },
+        {
+          "sourceLines": [160, 160],
+          "sourceUtf8Span": [5658, 5783],
+          "sourceSha256": "362c37ff27324757bac5a1fe5e65f72639269baa723e436f44260460207a3e2f",
+          "classification": "mechanically-enforceable",
+          "concept": "Run both documented commands and iterate until the module is ready or returns a precise public-SDK obstruction.",
+          "disposition": "Delete duplicated compiler/evaluation command request only; launcher retains immutable-source typecheck and evaluation. Faithful composition, iteration and honest obstruction duties remain.",
+          "owners": ["scripts/raw-swarm/author-scenario-characters.ts"]
+        },
+        {
+          "sourceLines": [161, 161],
+          "sourceUtf8Span": [5783, 5848],
+          "sourceSha256": "8b3f0ed88d8063167773ac9a108b47ee0719def12e7acd38e67d807f554c42a0",
+          "classification": "mechanically-enforceable",
+          "concept": "Do not inspect paths outside this scratch consumer.",
+          "disposition": "OPEN: retain directory-boundary request. Consumer profile fallback can bypass sandbox; this prose is not claimed as a complete filesystem isolation mechanism.",
+          "owners": ["scripts/raw-swarm/author-scenario-characters.ts"]
+        }
+      ]
+    }
+  ],
+  "qualification": {
+    "method": "Inspect both complete launcher paths: retained source admitted/snapshotted, then compiler and evaluation run by code regardless of model commands. Setup helper existing assertion requires neutral, retained, evaluate ordering.",
+    "positive": {
+      "command": "pnpm exec vitest run scripts/raw-swarm/sdk-player/scenario-setup-authoring.test.ts --pool=threads --maxWorkers=1",
+      "lock": "public broad-workspace wrapper",
+      "exit": 0,
+      "testsPassed": 5,
+      "vitestSeconds": 0.53,
+      "assertion": "expect(phases).toEqual([neutral, retained, evaluate])"
+    },
+    "negative": {
+      "change": "Temporarily bypass actual neutral typecheck call in production helper",
+      "sameFocusedCommand": true,
+      "exit": 1,
+      "failure": "Missing neutral phase at existing assertion line88",
+      "restoredSha256": "0e0dcc542d8a893b93447f5242738585997c60ee007baf5e929db43eef4bba24"
+    },
+    "limits": "No live model run, new CI stage, full filesystem isolation, semantic faithfulness, whole-file error-string inventory or empirical prompt-quality claim. Mandatory affected typecheck remains pending for combined inline-source batch; not declared ready."
+  }
+}
