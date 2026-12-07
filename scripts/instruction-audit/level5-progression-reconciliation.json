@@ -3,9 +3,10 @@
     "path": "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
     "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
     "bytes": 21783,
-    "sha256": "3999d3aea1bc0b4cf6aae8e8fc2c31d6b1909826bffe61cafb10fe7fbb89ae14"
+    "sha256": "3999d3aea1bc0b4cf6aae8e8fc2c31d6b1909826bffe61cafb10fe7fbb89ae14",
+    "lineCount": 93
   },
-  "status": "partial-source-review-no-retirement-credit",
+  "status": "full-source-claim-classification-mechanical-candidates-open",
   "scope": "Nine adjacent numeric/threshold facts only. Architecture directives and remaining paragraphs/class table claims still need final dispositions. No source-pass count change.",
   "adjacentFacts": [
     {
@@ -176,8 +177,1503 @@
     "tests": "Six focused Node tests passed; SDK inventory check and focused ESLint passed. Only citation identity and scoped owner-reference metadata qualified; not complete level5 runtime support."
   },
   "remaining": [
-    "Reconcile remaining progression paragraphs, owner decisions and class-table facts",
-    "Verify complete source dispositions before deleting either L5 document",
-    "Retire accounting document only after its distinct future/SDK obligations remain visible"
-  ]
+    "Qualify each mechanical candidate; classification is not enforcement",
+    "Resolve historical stale owner/support assertions against current canonical rows",
+    "Record final dispositions and retire document only after its obligations are preserved",
+    "Retire accounting document separately after distinct future/SDK obligations remain visible"
+  ],
+  "claims": [
+    {
+      "sourceLines": [3, 3],
+      "sourceSha256": "778c79f2ea2d295b0837422d080d7abc558001e72a626b9617397d776ed79eae",
+      "classification": "restates-code",
+      "concept": "Task: `L5FULL-ACCOUNTING-AUDIT`",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [30, 61],
+      "dispositionRef": "owner-5ff5e491b48d"
+    },
+    {
+      "sourceLines": [7, 10],
+      "sourceSha256": "deff2fe46c0a12214dcf5329d6acf4e6292bfb12c34704a9ff10e3a810fffeda",
+      "classification": "restates-code",
+      "concept": "This audit compares local SRD 5.2.1 class-table facts at class level 4 and\nclass level 5 for all 12 ",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [73, 349],
+      "dispositionRef": "owner-5ff5e491b48d"
+    },
+    {
+      "sourceLines": [12, 14],
+      "sourceSha256": "75c2c7dbb35988e45b8fd8cd3d8b2ec56796fd0cd0ec22f64373ed29028c32bf",
+      "classification": "irreducible-judgment",
+      "concept": "This audit is accounting only. It does not treat authored class, feature, or\nspell identity as runti",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [351, 576],
+      "dispositionRef": "owner-5ff5e491b48d"
+    },
+    {
+      "sourceLines": [16, 20],
+      "sourceSha256": "b80dd2d4b0b22388e8cc455d4991674dc908562f19d83d96ddaa97e779116b1b",
+      "classification": "irreducible-judgment",
+      "concept": "Source facts are local SRD provenance from `.references/srd-5.2.1/Classes/`.\nGenerated coverage repo",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [578, 908],
+      "dispositionRef": "owner-5ff5e491b48d"
+    },
+    {
+      "sourceLines": [54, 55],
+      "sourceSha256": "192ab6858c09d7318c608e613a1ab895be99a438c87629c9cd5c63f88d36f8c0",
+      "classification": "mechanically-enforceable",
+      "concept": "These facts are not all new class-table feature rows, but they change at level\n5 and must remain vis",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [15679, 15804],
+      "dispositionRef": "owner-5ff5e491b48d"
+    },
+    {
+      "sourceLines": [71, 71],
+      "sourceSha256": "eb804102fcbc2d61cc9f27cbdf3de00594efd170b4a92c8d558c0fa3549b4c89",
+      "classification": "irreducible-judgment",
+      "concept": "No new implementation task is required solely by this progression audit.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [20619, 20691],
+      "dispositionRef": "owner-5ff5e491b48d"
+    },
+    {
+      "sourceLines": [73, 74],
+      "sourceSha256": "11e18f5afe18ea28e8cf19057fbca28bdeefa6ec0f4c2f769578717e30b97259",
+      "classification": "restates-code",
+      "concept": "The required accounting/linkage follow-up is represented in the completed L5\nRalph queue:",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [20693, 20782],
+      "dispositionRef": "owner-5ff5e491b48d"
+    },
+    {
+      "sourceLines": [76, 77],
+      "sourceSha256": "93bf43afdac08f7a27bad9fe1020820ab0dc7e0f8c2c9a8a51b5b88892cea746",
+      "classification": "restates-code",
+      "concept": "- `L5FULL-CLOSE-01-LEVEL5-CLASS-TABLES` closed the twelve table summary rows\n  as SDK-scope table-on",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [20784, 20916],
+      "dispositionRef": "owner-5ff5e491b48d"
+    },
+    {
+      "sourceLines": [78, 79],
+      "sourceSha256": "4e5b47f0a244efe9adfe07d67716640a21f4de0fbddba7a9a6765a36afde4199",
+      "classification": "restates-code",
+      "concept": "- Supported feature rows now resolve through existing level-5 SDK tracer\n  bullets where covered by ",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [20917, 21041],
+      "dispositionRef": "owner-5ff5e491b48d"
+    },
+    {
+      "sourceLines": [80, 81],
+      "sourceSha256": "a3cfd3b5f1cb24675b0ac96c9a950277a2aeb5946edea0a74f1aa1ed7a589b9f",
+      "classification": "irreducible-judgment",
+      "concept": "- Future-owner and table-only rows remain split by their durable owner\n  boundaries; no broad \"finis",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [21042, 21188],
+      "dispositionRef": "owner-5ff5e491b48d"
+    },
+    {
+      "sourceLines": [85, 87],
+      "sourceSha256": "5221907f0de8e365be2e839ee0a3610c190e4a022adb525370b7d26f4166978f",
+      "classification": "irreducible-judgment",
+      "concept": "- RAW check: read the 12 local SRD class-table row pairs under\n  `.references/srd-5.2.1/Classes/` an",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [21213, 21358],
+      "dispositionRef": "owner-5ff5e491b48d"
+    },
+    {
+      "sourceLines": [88, 90],
+      "sourceSha256": "9b9b6718dbe43d61107c1931fde0d0600c1d11177403e0907cabcd29747fbc00",
+      "classification": "irreducible-judgment",
+      "concept": "- Ubiquitous-language check: read `UBIQUITOUS_LANGUAGE.md`; this audit uses\n  Character Sheet, Spell",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [21359, 21573],
+      "dispositionRef": "owner-5ff5e491b48d"
+    },
+    {
+      "sourceLines": [91, 91],
+      "sourceSha256": "05457ef3bcbd9dc0332f1062de02e2628a04499af689668590f63b63f0a97885",
+      "classification": "mechanically-enforceable",
+      "concept": "- Generated artifact discipline: no generated coverage artifact was hand-edited.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [21574, 21654],
+      "dispositionRef": "owner-5ff5e491b48d"
+    },
+    {
+      "sourceLines": [92, 93],
+      "sourceSha256": "2b6774f559a697c2c37de89ed57ed6817f6f63cd28794251c0029bf420c82c4b",
+      "classification": "restates-code",
+      "concept": "- Connascence review: level-derived facts are mapped to named generic owners\n  rather than copied in",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [21655, 21782],
+      "dispositionRef": "owner-5ff5e491b48d"
+    },
+    {
+      "sourceLines": [26, 26],
+      "sourceSha256": "e1c0c4f0ce81087448c6882731f180bbb244d7b37050eb86b78fb687ef8de31a",
+      "classification": "restates-code",
+      "concept": "Proficiency Bonus `+2 -> +3` for all classes",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [2250, 2294],
+      "dispositionRef": "owner-ff655394c467"
+    },
+    {
+      "sourceLines": [26, 26],
+      "sourceSha256": "b62ccd1430d04e14ce60ec4a52effe35c6180180e89d3ac32383b89afda86d74",
+      "classification": "restates-code",
+      "concept": "`SHEET.ABILITY_CHECK.PROFICIENCY_BONUS`, `CHARACTER.BATTLE.HANDOFF.INIT_PROJECTION`, `CHARACTER.BATT",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [2346, 2571],
+      "dispositionRef": "owner-ff655394c467"
+    },
+    {
+      "sourceLines": [26, 26],
+      "sourceSha256": "b7654b8296da45c9a648d3f166f151b3ba5565cbd90d577de0016e92818da558",
+      "classification": "mechanically-enforceable",
+      "concept": "No class-specific duplicate Proficiency Bonus state.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [2572, 2624],
+      "dispositionRef": "owner-c3e2595d20b0"
+    },
+    {
+      "sourceLines": [27, 27],
+      "sourceSha256": "caf8b587f974328f451c4b8efb832cf300e844c0d67743027888f19a6e6c2c91",
+      "classification": "restates-code",
+      "concept": "Full-caster cantrip totals, prepared-spell totals, and ordinary Spell Slot totals",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [2912, 2993],
+      "dispositionRef": "owner-ff655394c467"
+    },
+    {
+      "sourceLines": [27, 27],
+      "sourceSha256": "8287d1d2dce55c092a075a2d4990cfa62ffd57715855c230c7315978ef71b16b",
+      "classification": "restates-code",
+      "concept": "Character Creation class spellcasting support profiles in `plans/unit-profile-coverage/character-cre",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [3008, 3356],
+      "dispositionRef": "owner-ff655394c467"
+    },
+    {
+      "sourceLines": [28, 28],
+      "sourceSha256": "766dfea6af1ccd76783d3bd5b4b619d78ff71e5e62cbd079f202a8aa8c8d3807",
+      "classification": "restates-code",
+      "concept": "Paladin and Ranger prepared-spell totals and level-1/level-2 Spell Slot totals",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [3574, 3652],
+      "dispositionRef": "owner-ff655394c467"
+    },
+    {
+      "sourceLines": [28, 28],
+      "sourceSha256": "376197095b11d7619fea7bc8e6b3ef95bb1041724861f737b461ca737e2c2bf4",
+      "classification": "restates-code",
+      "concept": "Same Character Creation spellcasting and Character Sheet Spell Slot owners.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [3670, 3745],
+      "dispositionRef": "owner-ff655394c467"
+    },
+    {
+      "sourceLines": [28, 28],
+      "sourceSha256": "8ae273d8334d6d475e41ecbbb1ce4045151303e942cab5031d21de37a36b5195",
+      "classification": "restates-code",
+      "concept": "Level 5 does not create spell-level-3 pressure for these two half-caster tables.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [3746, 3826],
+      "dispositionRef": "owner-ff655394c467"
+    },
+    {
+      "sourceLines": [29, 29],
+      "sourceSha256": "8b30194a34c0fb2444591f324734b59a0c4c635165817acdffb2f11b244c8167",
+      "classification": "restates-code",
+      "concept": "Warlock Eldritch Invocation count, prepared-spell total, Pact Slot count, and Pact Slot level",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [4236, 4329],
+      "dispositionRef": "owner-ff655394c467"
+    },
+    {
+      "sourceLines": [29, 29],
+      "sourceSha256": "8b7400f4eacf0e33feedc86d287417f0162736b64c280515d0cf93c7f47d1ed6",
+      "classification": "restates-code",
+      "concept": "Invocation count is owned by `CREATION.ELDRITCH_INVOCATION.CHOICE_LIFECYCLE` in `plans/rules-kernel-",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [4332, 4561],
+      "dispositionRef": "owner-ff655394c467"
+    },
+    {
+      "sourceLines": [29, 29],
+      "sourceSha256": "3dbe9c0e113580e4567046bbac81e87bec5f1bc3a09a38fa49795303a43eee75",
+      "classification": "restates-code",
+      "concept": "Pact Magic prepared-spell, Pact Slot count, and Pact Slot level are owned by `CREATION.SPELL_ACCESS.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [4562, 4893],
+      "dispositionRef": "owner-ff655394c467"
+    },
+    {
+      "sourceLines": [30, 30],
+      "sourceSha256": "90d9e8a6462896609c8a5a51b914dcec8ef0911d112b0753a64414681437171e",
+      "classification": "restates-code",
+      "concept": "Weapon Mastery count changes and reselection",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [4898, 4942],
+      "dispositionRef": "owner-ff655394c467"
+    },
+    {
+      "sourceLines": [30, 30],
+      "sourceSha256": "545267933f2b08041902c63728bad12ae2c26f5c4bec6b8f547e422580cf4217",
+      "classification": "restates-code",
+      "concept": "`CREATION.WEAPON_MASTERY.CHOICE_FINALIZATION`, `CREATION.WEAPON_MASTERY.CLASS_LEVEL_ADVANCEMENT`, `S",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [4994, 5230],
+      "dispositionRef": "owner-ff655394c467"
+    },
+    {
+      "sourceLines": [31, 31],
+      "sourceSha256": "e4cb0bae93013c35a56062e5a802bb6eddea6df38af4c66f45ba77fd1af2b791",
+      "classification": "restates-code",
+      "concept": "Feature resource caps and use-state transitions",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [5560, 5607],
+      "dispositionRef": "owner-ff655394c467"
+    },
+    {
+      "sourceLines": [31, 31],
+      "sourceSha256": "a83189f5a50bdf127bc5864f2b13b4c72a152c876037e167c3b39638ef231a24",
+      "classification": "restates-code",
+      "concept": "`CREATION.CLASS_FEATURE_RESOURCE.PROJECTION` and `SHEET.FEATURE_RESOURCES.TRANSITIONS` in `plans/rul",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [5656, 5794],
+      "dispositionRef": "owner-ff655394c467"
+    },
+    {
+      "sourceLines": [31, 31],
+      "sourceSha256": "8d1479dc67ab4a0c62cf8d4f82c81d3664931fccb0d108f1a5369bc4a4f06fce",
+      "classification": "restates-code",
+      "concept": "Existing Unit claims/evidence own specific supported resources such as Bardic Inspiration, Font of M",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [5795, 5953],
+      "dispositionRef": "owner-ff655394c467"
+    },
+    {
+      "sourceLines": [32, 32],
+      "sourceSha256": "cbb944692d5bfb551d9e178a0a21ab6dbe555423441ab7018c44e5caeb171878",
+      "classification": "restates-code",
+      "concept": "Wizard spellbook learning on level gain",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [6222, 6261],
+      "dispositionRef": "owner-ff655394c467"
+    },
+    {
+      "sourceLines": [32, 32],
+      "sourceSha256": "1d09b47efcdb0b7a6d7879771be049b70e2b15053797547e2cfdc932dae14a8c",
+      "classification": "restates-code",
+      "concept": "`CREATION.WIZARD_SPELLBOOK_LEARNING.CHOICE_FINALIZATION` in `plans/rules-kernel-coverage/REPORT.md:1",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [6318, 6478],
+      "dispositionRef": "owner-ff655394c467"
+    },
+    {
+      "sourceLines": [33, 33],
+      "sourceSha256": "8bbf856331fa3d0d29be16e8a4a2368f0796cfaa1ad525e4fcdffe6e6f18b731",
+      "classification": "restates-code",
+      "concept": "Character-to-battle projection and settlement of finalized level-5 facts",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [6884, 6956],
+      "dispositionRef": "owner-ff655394c467"
+    },
+    {
+      "sourceLines": [33, 33],
+      "sourceSha256": "d340d526c2ff0d7a858023b88f00bf8c5e028413c2a3142adc223dfbda5a4911",
+      "classification": "restates-code",
+      "concept": "`CHARACTER.BATTLE.HANDOFF.INIT_PROJECTION`, `CHARACTER.BATTLE.HANDOFF.SETTLEMENT`, and `CHARACTER.BA",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [6980, 7164],
+      "dispositionRef": "owner-ff655394c467"
+    },
+    {
+      "sourceLines": [39, 39],
+      "sourceSha256": "7b354d7c684d6ffc6cc2bbb6b2df23dedbbe49ef7d15dd54c35d7238e0b0c88b",
+      "classification": "restates-code",
+      "concept": "Proficiency Bonus `+2 -> +3`.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [8775, 8804],
+      "dispositionRef": "owner-32afc1cbffb9"
+    },
+    {
+      "sourceLines": [39, 39],
+      "sourceSha256": "c6f512b726a27a9d7085daa4e2efc754a1e41d146186a3bd9f95ed66eead1649",
+      "classification": "restates-code",
+      "concept": "New level-5 feature grants: Extra Attack and Fast Movement.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [8805, 8864],
+      "dispositionRef": "owner-32afc1cbffb9"
+    },
+    {
+      "sourceLines": [39, 39],
+      "sourceSha256": "1e9b64bbbd2145c8102980918cfa367a0dbe7c5faf906def4d7b864839c73dc3",
+      "classification": "restates-code",
+      "concept": "Rages stay `3`; Rage Damage stays `+2`; Weapon Mastery stays `3`.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [8865, 8930],
+      "dispositionRef": "owner-32afc1cbffb9"
+    },
+    {
+      "sourceLines": [39, 39],
+      "sourceSha256": "21607ff17acbe93c74725252485cab71321322a2751d647bbe932ed5bf4bed58",
+      "classification": "restates-code",
+      "concept": "Extra Attack and Fast Movement are row-accounted in `L5_FULL_SRD_REACHABLE_UNIT_ACCOUNTING.md` and n",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [8991, 9127],
+      "dispositionRef": "owner-32afc1cbffb9"
+    },
+    {
+      "sourceLines": [39, 39],
+      "sourceSha256": "2ab945e7fa0d1a1752f83ce1fea9d8d4ba6d0fc5eaafd568bbbb2a93774aea8c",
+      "classification": "restates-code",
+      "concept": "Proficiency Bonus is generic.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [9128, 9157],
+      "dispositionRef": "owner-32afc1cbffb9"
+    },
+    {
+      "sourceLines": [39, 39],
+      "sourceSha256": "920eec97ec4441a41ce13324294baa363953e26da8f4e63214e2ec5d15f15ade",
+      "classification": "irreducible-judgment",
+      "concept": "No new Rage or Weapon Mastery task.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [9158, 9193],
+      "dispositionRef": "owner-311f67f8cd61"
+    },
+    {
+      "sourceLines": [40, 40],
+      "sourceSha256": "7b354d7c684d6ffc6cc2bbb6b2df23dedbbe49ef7d15dd54c35d7238e0b0c88b",
+      "classification": "restates-code",
+      "concept": "Proficiency Bonus `+2 -> +3`.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [9348, 9377],
+      "dispositionRef": "owner-4f23b1c7171d"
+    },
+    {
+      "sourceLines": [40, 40],
+      "sourceSha256": "7dcf3fa15c0bd7f1c464c0e93444814852c7311407b434e491e7a704ca8f7149",
+      "classification": "restates-code",
+      "concept": "New level-5 feature grant: Font of Inspiration.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [9378, 9425],
+      "dispositionRef": "owner-4f23b1c7171d"
+    },
+    {
+      "sourceLines": [40, 40],
+      "sourceSha256": "dd2ab7e87fffac29dbbb2fcda50cb6e6660e765af55f0094da3a36257e884f0a",
+      "classification": "restates-code",
+      "concept": "Bardic Die `D6 -> D8`; Prepared Spells `7 -> 9`; level-3 Spell Slots `0 -> 2`.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [9426, 9504],
+      "dispositionRef": "owner-4f23b1c7171d"
+    },
+    {
+      "sourceLines": [40, 40],
+      "sourceSha256": "bc84524ebee55755f7ab783f23a422d1f1c9a5dcdefe972d7a0ef4e1153c9e55",
+      "classification": "restates-code",
+      "concept": "Cantrips stay `3`; level-1/level-2 slots stay `4/3`.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [9505, 9557],
+      "dispositionRef": "owner-4f23b1c7171d"
+    },
+    {
+      "sourceLines": [40, 40],
+      "sourceSha256": "ca91b74eeb80832d5d2b3f4f7db057be3958cfee3f43e096f34f9c8d20d5fcdd",
+      "classification": "restates-code",
+      "concept": "Font of Inspiration remains future Character Sheet resource-recovery owner before SDK.",
+      "status": "historical-assertion-stale",
+      "sourceUtf8Span": [9564, 9650],
+      "dispositionRef": "owner-424c0e768d8f"
+    },
+    {
+      "sourceLines": [40, 40],
+      "sourceSha256": "342231ee5534e1253adc49f0644387ad2e622e6169d9315c1346c34334368b53",
+      "classification": "mechanically-enforceable",
+      "concept": "Bardic Die scaling is already part of `bard_bardic_inspiration` supported mechanics in `plans/unit-p",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [9651, 9821],
+      "dispositionRef": "owner-9234526f0527"
+    },
+    {
+      "sourceLines": [40, 40],
+      "sourceSha256": "595deb241087ff6452194cdc4079a08c3f08fd4ce32e57a907a849be5cf57bfa",
+      "classification": "restates-code",
+      "concept": "Spell Access and slots are generic.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [9822, 9857],
+      "dispositionRef": "owner-4f23b1c7171d"
+    },
+    {
+      "sourceLines": [41, 41],
+      "sourceSha256": "7b354d7c684d6ffc6cc2bbb6b2df23dedbbe49ef7d15dd54c35d7238e0b0c88b",
+      "classification": "restates-code",
+      "concept": "Proficiency Bonus `+2 -> +3`.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [9921, 9950],
+      "dispositionRef": "owner-7f5eddf2963d"
+    },
+    {
+      "sourceLines": [41, 41],
+      "sourceSha256": "19ebba979065981b2b503ae62bda96ae037f2b7846ea6b0bc41f44df47a46a46",
+      "classification": "restates-code",
+      "concept": "New level-5 feature grant: Sear Undead.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [9951, 9990],
+      "dispositionRef": "owner-7f5eddf2963d"
+    },
+    {
+      "sourceLines": [41, 41],
+      "sourceSha256": "7fd7d2366a7aa2f518ec5ef815c7c91f5e9ee2ff8968f688ec14088af70d75a8",
+      "classification": "restates-code",
+      "concept": "Prepared Spells `7 -> 9`; level-3 Spell Slots `0 -> 2`.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [9991, 10046],
+      "dispositionRef": "owner-7f5eddf2963d"
+    },
+    {
+      "sourceLines": [41, 41],
+      "sourceSha256": "5b9cda1862031931bd507602a6ee3b2804f68bf91e0a9e8bad0ce4d9f8bccb4e",
+      "classification": "restates-code",
+      "concept": "Channel Divinity stays `2`; Cantrips stay `4`; level-1/level-2 slots stay `4/3`.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [10047, 10127],
+      "dispositionRef": "owner-7f5eddf2963d"
+    },
+    {
+      "sourceLines": [41, 41],
+      "sourceSha256": "d92bac983f63989748026b952325b2a01580cbb6ab4fdc5a958dd963690a89ae",
+      "classification": "restates-code",
+      "concept": "Sear Undead is closed as future Turn Undead option-rider owner before SDK admission.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [10137, 10221],
+      "dispositionRef": "owner-7f5eddf2963d"
+    },
+    {
+      "sourceLines": [41, 41],
+      "sourceSha256": "decc9ee3abf5b1a0e366bab3d77e76b9ae2a1469d81b3076ee660a4cc403699f",
+      "classification": "restates-code",
+      "concept": "Channel Divinity and Spell Slot facts remain generic resource/spellcasting facts.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [10222, 10303],
+      "dispositionRef": "owner-7f5eddf2963d"
+    },
+    {
+      "sourceLines": [42, 42],
+      "sourceSha256": "7b354d7c684d6ffc6cc2bbb6b2df23dedbbe49ef7d15dd54c35d7238e0b0c88b",
+      "classification": "restates-code",
+      "concept": "Proficiency Bonus `+2 -> +3`.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [10494, 10523],
+      "dispositionRef": "owner-d29b71313d41"
+    },
+    {
+      "sourceLines": [42, 42],
+      "sourceSha256": "eadc33bee0349be23a29428bd555847cc771824604fa8f264611451a75cc4627",
+      "classification": "restates-code",
+      "concept": "New level-5 feature grant: Wild Resurgence.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [10524, 10567],
+      "dispositionRef": "owner-d29b71313d41"
+    },
+    {
+      "sourceLines": [42, 42],
+      "sourceSha256": "7fd7d2366a7aa2f518ec5ef815c7c91f5e9ee2ff8968f688ec14088af70d75a8",
+      "classification": "restates-code",
+      "concept": "Prepared Spells `7 -> 9`; level-3 Spell Slots `0 -> 2`.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [10568, 10623],
+      "dispositionRef": "owner-d29b71313d41"
+    },
+    {
+      "sourceLines": [42, 42],
+      "sourceSha256": "5058887bb25b6bfa7c5b040ad44e208d83c70caefd2f2d7f36e8b6ac559caf87",
+      "classification": "restates-code",
+      "concept": "Wild Shape uses stay `2`; Cantrips stay `3`; level-1/level-2 slots stay `4/3`.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [10624, 10702],
+      "dispositionRef": "owner-d29b71313d41"
+    },
+    {
+      "sourceLines": [42, 42],
+      "sourceSha256": "900af21963666acaea52b7d1d95bf99fb411ae7e0d99ba76dd6933888650c5fc",
+      "classification": "restates-code",
+      "concept": "Wild Resurgence remains future Character Sheet resource-exchange owner before SDK.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [10710, 10792],
+      "dispositionRef": "owner-d29b71313d41"
+    },
+    {
+      "sourceLines": [42, 42],
+      "sourceSha256": "595deb241087ff6452194cdc4079a08c3f08fd4ce32e57a907a849be5cf57bfa",
+      "classification": "restates-code",
+      "concept": "Spell Access and slots are generic.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [10793, 10828],
+      "dispositionRef": "owner-d29b71313d41"
+    },
+    {
+      "sourceLines": [42, 42],
+      "sourceSha256": "1cf01a4f60844ba75f75333aa50cec99be98efd15b82122331a749b72f5f7d99",
+      "classification": "restates-code",
+      "concept": "Wild Shape use count has no table delta.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [10829, 10869],
+      "dispositionRef": "owner-d29b71313d41"
+    },
+    {
+      "sourceLines": [43, 43],
+      "sourceSha256": "7b354d7c684d6ffc6cc2bbb6b2df23dedbbe49ef7d15dd54c35d7238e0b0c88b",
+      "classification": "restates-code",
+      "concept": "Proficiency Bonus `+2 -> +3`.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [11067, 11096],
+      "dispositionRef": "owner-96faa1594d09"
+    },
+    {
+      "sourceLines": [43, 43],
+      "sourceSha256": "d0d6736eb1422847abcdd28ceb2e82d91cd16f629c68026d47c6f14175884050",
+      "classification": "restates-code",
+      "concept": "New level-5 feature grants: Extra Attack and Tactical Shift.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [11097, 11157],
+      "dispositionRef": "owner-96faa1594d09"
+    },
+    {
+      "sourceLines": [43, 43],
+      "sourceSha256": "232ecb73beeb38d2ee53a37c4ea2e99a7c494b27fd86bd636c37fe61e24c2f43",
+      "classification": "restates-code",
+      "concept": "Second Wind uses stay `3`; Weapon Mastery stays `4`.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [11158, 11210],
+      "dispositionRef": "owner-96faa1594d09"
+    },
+    {
+      "sourceLines": [43, 43],
+      "sourceSha256": "13ff8620080079cb1826965d77f736a60ec68586fe2d1f3c1b76ecd287ef605b",
+      "classification": "restates-code",
+      "concept": "Extra Attack is row-accounted with level-5 SDK tracer evidence.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [11283, 11346],
+      "dispositionRef": "owner-96faa1594d09"
+    },
+    {
+      "sourceLines": [43, 43],
+      "sourceSha256": "081edd70c3713d7ab2de1d499767860d67149d468375a5c0e0c56d21171517e5",
+      "classification": "restates-code",
+      "concept": "Tactical Shift now has an admitted Second Wind activation rider and battle witness; level-5 SDK prog",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [11347, 11480],
+      "dispositionRef": "owner-96faa1594d09"
+    },
+    {
+      "sourceLines": [43, 43],
+      "sourceSha256": "1d43c197993779f0ccd9143b103dbbf7b588b6596f886ef95b45a1a679001b07",
+      "classification": "mechanically-enforceable",
+      "concept": "Second Wind healing magnitude is formula-derived from Fighter level; do not duplicate it in level-5 ",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [11481, 11587],
+      "dispositionRef": "owner-04533d62d881"
+    },
+    {
+      "sourceLines": [44, 44],
+      "sourceSha256": "7b354d7c684d6ffc6cc2bbb6b2df23dedbbe49ef7d15dd54c35d7238e0b0c88b",
+      "classification": "restates-code",
+      "concept": "Proficiency Bonus `+2 -> +3`.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [11690, 11719],
+      "dispositionRef": "owner-cfeb16593c93"
+    },
+    {
+      "sourceLines": [44, 44],
+      "sourceSha256": "519b2b50618fc09c90eee0e2ae5ee3804468a0ff5ad0d14ca72ffed4762e2f75",
+      "classification": "restates-code",
+      "concept": "New level-5 feature grants: Extra Attack and Stunning Strike.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [11720, 11781],
+      "dispositionRef": "owner-cfeb16593c93"
+    },
+    {
+      "sourceLines": [44, 44],
+      "sourceSha256": "2f748ceae2a7a9cdf1af5139974599bf7c29b70d7cd90371f64f458cb99d979f",
+      "classification": "restates-code",
+      "concept": "Martial Arts `1d6 -> 1d8`; Focus Points `4 -> 5`; Unarmored Movement stays `+10 ft.`",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [11782, 11866],
+      "dispositionRef": "owner-cfeb16593c93"
+    },
+    {
+      "sourceLines": [44, 44],
+      "sourceSha256": "b4d01a6d14b705165d20345725df04e24ab4d13630f4848b22c7144245cdfe28",
+      "classification": "restates-code",
+      "concept": "Extra Attack and Stunning Strike have existing SDK seed rows.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [11906, 11967],
+      "dispositionRef": "owner-cfeb16593c93"
+    },
+    {
+      "sourceLines": [44, 44],
+      "sourceSha256": "1206c465307b542af533da07491969c8f6d8250459e4ff50bb852261873a2fb4",
+      "classification": "restates-code",
+      "concept": "Focus Points and Martial Arts die are generic class-feature/resource projections; Slow Fall magnitud",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [11968, 12105],
+      "dispositionRef": "owner-cfeb16593c93"
+    },
+    {
+      "sourceLines": [45, 45],
+      "sourceSha256": "7b354d7c684d6ffc6cc2bbb6b2df23dedbbe49ef7d15dd54c35d7238e0b0c88b",
+      "classification": "restates-code",
+      "concept": "Proficiency Bonus `+2 -> +3`.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [12263, 12292],
+      "dispositionRef": "owner-76e094ef0bba"
+    },
+    {
+      "sourceLines": [45, 45],
+      "sourceSha256": "8a7b8012d9fbc880d09cd695e959d926487eecdb3b351efcb03aae988225e38b",
+      "classification": "restates-code",
+      "concept": "New level-5 feature grants: Extra Attack and Faithful Steed.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [12293, 12353],
+      "dispositionRef": "owner-76e094ef0bba"
+    },
+    {
+      "sourceLines": [45, 45],
+      "sourceSha256": "5d0041000f7ad35e431ee0a13d889da90759d395fef51c05e8f591a514b32f83",
+      "classification": "restates-code",
+      "concept": "Prepared Spells `5 -> 6`; level-1 slots `3 -> 4`; level-2 slots `0 -> 2`.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [12354, 12427],
+      "dispositionRef": "owner-76e094ef0bba"
+    },
+    {
+      "sourceLines": [45, 45],
+      "sourceSha256": "e6adfc1b94ec9b72d65f158fd8a93a9b256cf1f65a523dd1b6174089e8c530d4",
+      "classification": "restates-code",
+      "concept": "Channel Divinity stays `2`.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [12428, 12455],
+      "dispositionRef": "owner-76e094ef0bba"
+    },
+    {
+      "sourceLines": [45, 45],
+      "sourceSha256": "13ff8620080079cb1826965d77f736a60ec68586fe2d1f3c1b76ecd287ef605b",
+      "classification": "restates-code",
+      "concept": "Extra Attack is row-accounted with level-5 SDK tracer evidence.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [12479, 12542],
+      "dispositionRef": "owner-76e094ef0bba"
+    },
+    {
+      "sourceLines": [45, 45],
+      "sourceSha256": "565fb9985b9232c59d47dcd97763e7d4c1fecb6853367953b9628a8c19348275",
+      "classification": "restates-code",
+      "concept": "Faithful Steed remains split Spell Access plus future companion-control owner before SDK.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [12543, 12632],
+      "dispositionRef": "owner-76e094ef0bba"
+    },
+    {
+      "sourceLines": [45, 45],
+      "sourceSha256": "60709d47287ea2e894348c32daabf094417b3621c1ffa6d0eba05bd0e39e8116",
+      "classification": "restates-code",
+      "concept": "Spell Access and slots are generic; no level-3 spell pressure.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [12633, 12695],
+      "dispositionRef": "owner-76e094ef0bba"
+    },
+    {
+      "sourceLines": [46, 46],
+      "sourceSha256": "7b354d7c684d6ffc6cc2bbb6b2df23dedbbe49ef7d15dd54c35d7238e0b0c88b",
+      "classification": "restates-code",
+      "concept": "Proficiency Bonus `+2 -> +3`.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [12836, 12865],
+      "dispositionRef": "owner-c73be683e369"
+    },
+    {
+      "sourceLines": [46, 46],
+      "sourceSha256": "fd5065c64c86f1a4dd765c96074b6e86d256db6692abb3f19aebf77fae9c8f92",
+      "classification": "restates-code",
+      "concept": "New level-5 feature grant: Extra Attack.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [12866, 12906],
+      "dispositionRef": "owner-c73be683e369"
+    },
+    {
+      "sourceLines": [46, 46],
+      "sourceSha256": "f70244929276313d42a9e0fdd1e95add395de0c8e6afa6b0509825b606eaf756",
+      "classification": "restates-code",
+      "concept": "Favored Enemy free casts `2 -> 3`; Prepared Spells `5 -> 6`; level-1 slots `3 -> 4`; level-2 slots `",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [12907, 13015],
+      "dispositionRef": "owner-c73be683e369"
+    },
+    {
+      "sourceLines": [46, 46],
+      "sourceSha256": "13ff8620080079cb1826965d77f736a60ec68586fe2d1f3c1b76ecd287ef605b",
+      "classification": "restates-code",
+      "concept": "Extra Attack is row-accounted with level-5 SDK tracer evidence.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [13052, 13115],
+      "dispositionRef": "owner-c73be683e369"
+    },
+    {
+      "sourceLines": [46, 46],
+      "sourceSha256": "2cacb8a484aeec4c342fb1305e1a8016a179ac17241fd040c34d52ef7bdabf30",
+      "classification": "restates-code",
+      "concept": "Favored Enemy is a retained `Hunter's Mark` cast-count resource; Spell Access and slots are generic;",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [13116, 13243],
+      "dispositionRef": "owner-c73be683e369"
+    },
+    {
+      "sourceLines": [47, 47],
+      "sourceSha256": "7b354d7c684d6ffc6cc2bbb6b2df23dedbbe49ef7d15dd54c35d7238e0b0c88b",
+      "classification": "restates-code",
+      "concept": "Proficiency Bonus `+2 -> +3`.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [13409, 13438],
+      "dispositionRef": "owner-564b9835784d"
+    },
+    {
+      "sourceLines": [47, 47],
+      "sourceSha256": "3c95cc0b6829739bc859f149ec43c1430d1ef9d3e1c4066755753dd2ac23c500",
+      "classification": "restates-code",
+      "concept": "New level-5 feature grants: Cunning Strike and Uncanny Dodge.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [13439, 13500],
+      "dispositionRef": "owner-564b9835784d"
+    },
+    {
+      "sourceLines": [47, 47],
+      "sourceSha256": "4cb84c01a78e4f6ea71745958614231fe0550c301be276a0605f93b318806cfb",
+      "classification": "restates-code",
+      "concept": "Sneak Attack `2d6 -> 3d6`.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [13501, 13527],
+      "dispositionRef": "owner-564b9835784d"
+    },
+    {
+      "sourceLines": [47, 47],
+      "sourceSha256": "73e17ef538e2b21c328699d578f453b33fa3a3f2d3af6b3bc5c8d83e66aa062d",
+      "classification": "restates-code",
+      "concept": "Cunning Strike and Uncanny Dodge have level-5 SDK tracer evidence.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [13625, 13691],
+      "dispositionRef": "owner-564b9835784d"
+    },
+    {
+      "sourceLines": [47, 47],
+      "sourceSha256": "b76af055e9aa05b2d191f2346318b767b4006e451b4752b2a5b3d2f1a92e2197",
+      "classification": "restates-code",
+      "concept": "Sneak Attack damage scaling is the existing Sneak Attack owner, not new duplicate state.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [13692, 13780],
+      "dispositionRef": "owner-564b9835784d"
+    },
+    {
+      "sourceLines": [48, 48],
+      "sourceSha256": "7b354d7c684d6ffc6cc2bbb6b2df23dedbbe49ef7d15dd54c35d7238e0b0c88b",
+      "classification": "restates-code",
+      "concept": "Proficiency Bonus `+2 -> +3`.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [13982, 14011],
+      "dispositionRef": "owner-18196e6eb7f2"
+    },
+    {
+      "sourceLines": [48, 48],
+      "sourceSha256": "2d45f092bae943aa457e5f838691592240ba507c9db59fa3e63f626c153d12f8",
+      "classification": "restates-code",
+      "concept": "New level-5 feature grant: Sorcerous Restoration.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [14012, 14061],
+      "dispositionRef": "owner-18196e6eb7f2"
+    },
+    {
+      "sourceLines": [48, 48],
+      "sourceSha256": "3e690e3c21cd4c359fef0f548658b7f46c7e9774d8ab710e0af8fbc948f99451",
+      "classification": "restates-code",
+      "concept": "Sorcery Points `4 -> 5`; Prepared Spells `7 -> 9`; level-3 Spell Slots `0 -> 2`.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [14062, 14142],
+      "dispositionRef": "owner-18196e6eb7f2"
+    },
+    {
+      "sourceLines": [48, 48],
+      "sourceSha256": "a9a0eae73b044d4195ca62631366509b714f5748076d8b2bb79ffc8824d653df",
+      "classification": "restates-code",
+      "concept": "Cantrips stay `5`; level-1/level-2 slots stay `4/3`.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [14143, 14195],
+      "dispositionRef": "owner-18196e6eb7f2"
+    },
+    {
+      "sourceLines": [48, 48],
+      "sourceSha256": "9223308fde8a78ae335900e2d2c6ed48d5861c45bcf249eed73b950065bfa8d1",
+      "classification": "restates-code",
+      "concept": "Sorcerous Restoration has an existing SDK seed row.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [14198, 14249],
+      "dispositionRef": "owner-18196e6eb7f2"
+    },
+    {
+      "sourceLines": [48, 48],
+      "sourceSha256": "f23d7cd4f97ff4740548b2e24dd3996dfc59d06162901e4cfae916cfd18412c3",
+      "classification": "restates-code",
+      "concept": "Sorcery Point cap and created-slot conversion remain `sorcerer_font_of_magic`/Character Sheet resour",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [14250, 14359],
+      "dispositionRef": "owner-18196e6eb7f2"
+    },
+    {
+      "sourceLines": [48, 48],
+      "sourceSha256": "595deb241087ff6452194cdc4079a08c3f08fd4ce32e57a907a849be5cf57bfa",
+      "classification": "restates-code",
+      "concept": "Spell Access and slots are generic.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [14360, 14395],
+      "dispositionRef": "owner-18196e6eb7f2"
+    },
+    {
+      "sourceLines": [49, 49],
+      "sourceSha256": "7b354d7c684d6ffc6cc2bbb6b2df23dedbbe49ef7d15dd54c35d7238e0b0c88b",
+      "classification": "restates-code",
+      "concept": "Proficiency Bonus `+2 -> +3`.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [14555, 14584],
+      "dispositionRef": "owner-593bcf50a8d1"
+    },
+    {
+      "sourceLines": [49, 49],
+      "sourceSha256": "4ba2169cd1aaf07a1f24bf0db87267968a93bf620f3e336068c94f67d4b99799",
+      "classification": "restates-code",
+      "concept": "No new class-feature grant in the table.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [14585, 14625],
+      "dispositionRef": "owner-593bcf50a8d1"
+    },
+    {
+      "sourceLines": [49, 49],
+      "sourceSha256": "b4b05113f585ed14b1486e3cb373f6f8cd1abaa9ba63e6d3598f3c8efc50dd12",
+      "classification": "restates-code",
+      "concept": "Eldritch Invocations `3 -> 5`; Prepared Spells `5 -> 6`; Pact Slot Level `2 -> 3`.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [14626, 14708],
+      "dispositionRef": "owner-593bcf50a8d1"
+    },
+    {
+      "sourceLines": [49, 49],
+      "sourceSha256": "2e65c73dc44e8196d4f78597ed53dcfcddae0e947333daa5e96ebf4a2ea8e325",
+      "classification": "restates-code",
+      "concept": "Cantrips stay `3`; Pact Slots stay `2`.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [14709, 14748],
+      "dispositionRef": "owner-593bcf50a8d1"
+    },
+    {
+      "sourceLines": [49, 49],
+      "sourceSha256": "3075752ab1c6c0c58f8dbbd9183fdfcabe1a592b1be03ef52900b117467a3afe",
+      "classification": "restates-code",
+      "concept": "`warlock_eldritch_invocations` owns invocation count/progression. `warlock_pact_magic` owns prepared",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [14771, 14922],
+      "dispositionRef": "owner-593bcf50a8d1"
+    },
+    {
+      "sourceLines": [49, 49],
+      "sourceSha256": "a6f94dc67fe13046f1be786a2e169dcbff0591365f5b71025ddb98b19e315dc6",
+      "classification": "restates-code",
+      "concept": "Neither is battle/SDK behavior by itself.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [14923, 14964],
+      "dispositionRef": "owner-593bcf50a8d1"
+    },
+    {
+      "sourceLines": [50, 50],
+      "sourceSha256": "7b354d7c684d6ffc6cc2bbb6b2df23dedbbe49ef7d15dd54c35d7238e0b0c88b",
+      "classification": "restates-code",
+      "concept": "Proficiency Bonus `+2 -> +3`.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [15128, 15157],
+      "dispositionRef": "owner-b424ca8710b6"
+    },
+    {
+      "sourceLines": [50, 50],
+      "sourceSha256": "853518ad2baf8d8236cd005f1d500e67e06f348e9488387dd6d819303d417a64",
+      "classification": "restates-code",
+      "concept": "New level-5 feature grant: Memorize Spell.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [15158, 15200],
+      "dispositionRef": "owner-b424ca8710b6"
+    },
+    {
+      "sourceLines": [50, 50],
+      "sourceSha256": "7fd7d2366a7aa2f518ec5ef815c7c91f5e9ee2ff8968f688ec14088af70d75a8",
+      "classification": "restates-code",
+      "concept": "Prepared Spells `7 -> 9`; level-3 Spell Slots `0 -> 2`.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [15201, 15256],
+      "dispositionRef": "owner-b424ca8710b6"
+    },
+    {
+      "sourceLines": [50, 50],
+      "sourceSha256": "f19e4bd8b7b509caf02ba57310b42ff2158309513c28d195c23555a8356f08ac",
+      "classification": "restates-code",
+      "concept": "Cantrips stay `4`; level-1/level-2 slots stay `4/3`.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [15257, 15309],
+      "dispositionRef": "owner-b424ca8710b6"
+    },
+    {
+      "sourceLines": [50, 50],
+      "sourceSha256": "89453af80f2d66d71a6b1324f600f4a9b5738078f7ed1ddf2eab288f8592ead2",
+      "classification": "restates-code",
+      "concept": "Memorize Spell remains future Character Sheet prepared-spell replacement owner before SDK.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [15344, 15434],
+      "dispositionRef": "owner-b424ca8710b6"
+    },
+    {
+      "sourceLines": [50, 50],
+      "sourceSha256": "add11dc650535ad0a3ac8429744dcdad594baddb59a6431a36bf03d1243d9151",
+      "classification": "restates-code",
+      "concept": "Spellbook learning, Spell Access, and slots are generic owner facts.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [15435, 15503],
+      "dispositionRef": "owner-b424ca8710b6"
+    },
+    {
+      "sourceLines": [59, 59],
+      "sourceSha256": "731cf01bf4ccc62ab64a72ddc64fd48715863e8fc55efbc76db8066168862930",
+      "classification": "restates-code",
+      "concept": "Bardic Inspiration die becomes `d8` at Bard level 5.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [16678, 16730],
+      "dispositionRef": "owner-391537bfb181"
+    },
+    {
+      "sourceLines": [59, 59],
+      "sourceSha256": "145de328d165a0e17583bd30ff873e013a6ff88577e34f05b310bb4efe828d34",
+      "classification": "mechanically-enforceable",
+      "concept": "Already included in `bard_bardic_inspiration` supported mechanics and selected-identity evidence; Fo",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [16920, 17094],
+      "dispositionRef": "owner-6684af2a58d8"
+    },
+    {
+      "sourceLines": [60, 60],
+      "sourceSha256": "5bb41a7a1c6027bfd91bb419dd0e4ba9b5a127abc619ab490abf52b8714a36f1",
+      "classification": "restates-code",
+      "concept": "Fighter Second Wind healing uses `1d10 + Fighter level`, so level 5 changes the formula result from ",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [17113, 17238],
+      "dispositionRef": "owner-ac332ab0e9de"
+    },
+    {
+      "sourceLines": [60, 60],
+      "sourceSha256": "1ce35264d9d076b7a7f527171f87fd9f6007b5447e185a7dbfd0a109b01f88fa",
+      "classification": "restates-code",
+      "concept": "Existing `fighter_second_wind` owner derives this from Fighter level and the feature record.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [17355, 17447],
+      "dispositionRef": "owner-ac332ab0e9de"
+    },
+    {
+      "sourceLines": [60, 60],
+      "sourceSha256": "bbba2e8c19c3c803a85d458844dc910a782c0ef0579976bed936c126a6a0838a",
+      "classification": "mechanically-enforceable",
+      "concept": "Tactical Shift must consume the existing Second Wind activation instead of adding another pool.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [17448, 17543],
+      "dispositionRef": "owner-6318f386dfd3"
+    },
+    {
+      "sourceLines": [61, 61],
+      "sourceSha256": "62b7051949da899027ee7ce44f95ce976e349fa5232167811d7026de38b5a589",
+      "classification": "restates-code",
+      "concept": "Druid Wild Shape Temporary Hit Points equal Druid level, so level 5 changes `4 -> 5`.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [17548, 17633],
+      "dispositionRef": "owner-89933fd98bb3"
+    },
+    {
+      "sourceLines": [61, 61],
+      "sourceSha256": "c9bec05e4ffa42870ad31c3564bbdb5449be938a71f78a6d08ee97acea95be4f",
+      "classification": "restates-code",
+      "concept": "Existing `druid_wild_shape` projection owner derives this fact.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [17790, 17853],
+      "dispositionRef": "owner-89933fd98bb3"
+    },
+    {
+      "sourceLines": [61, 61],
+      "sourceSha256": "9de13635909d3a15aa3b6e3fd20b514482f177198791d69b55a062cba21b9564",
+      "classification": "mechanically-enforceable",
+      "concept": "Wild Resurgence must consume existing Wild Shape use-count and Spell Slot state.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [17854, 17934],
+      "dispositionRef": "owner-fba0fb20e373"
+    },
+    {
+      "sourceLines": [62, 62],
+      "sourceSha256": "977f7aa794affa999065a34a878ec87ed0f071781b3a1e059cb1566807280e14",
+      "classification": "restates-code",
+      "concept": "Monk Slow Fall reduces fall damage by five times Monk level, so level 5 changes `20 -> 25`.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [17983, 18074],
+      "dispositionRef": "owner-dfde3ed89a5f"
+    },
+    {
+      "sourceLines": [62, 62],
+      "sourceSha256": "41ec22330ca69de6ebf000e16810334d83c08a2ceda72917524485c1ea5debfc",
+      "classification": "restates-code",
+      "concept": "Existing `monk_slow_fall` supported owner derives the amount from Monk level.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [18225, 18302],
+      "dispositionRef": "owner-dfde3ed89a5f"
+    },
+    {
+      "sourceLines": [63, 63],
+      "sourceSha256": "1122cd9092c3ef5770ce33983b94898a7874ebafdd9062c875c910843abb8e07",
+      "classification": "restates-code",
+      "concept": "Paladin Lay On Hands pool equals five times Paladin level, so level 5 changes `20 -> 25`.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [18418, 18507],
+      "dispositionRef": "owner-918dfc4b0dce"
+    },
+    {
+      "sourceLines": [63, 63],
+      "sourceSha256": "34dfaeadacce29f5a2f5df396a4fe5c5f7bdf65fc3f8f4bd5efdcb77afbd6936",
+      "classification": "restates-code",
+      "concept": "Existing `paladin_lay_on_hands` Character Sheet healing-resource owner derives the pool.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [18660, 18748],
+      "dispositionRef": "owner-918dfc4b0dce"
+    },
+    {
+      "sourceLines": [63, 63],
+      "sourceSha256": "3dc672af86c547ab0c1fb6e777baffc732a3e82bdd8ea51908b92e1f29762f3e",
+      "classification": "mechanically-enforceable",
+      "concept": "Faithful Steed must not copy this resource state.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [18749, 18798],
+      "dispositionRef": "owner-825e7ad97246"
+    },
+    {
+      "sourceLines": [64, 64],
+      "sourceSha256": "ea1a6721cf09d95e12a6b710d94a181477655c9b725ad9e1bc5ba13c66da13f6",
+      "classification": "restates-code",
+      "concept": "Sorcerer Font of Magic can create level-3 Spell Slots starting at Sorcerer level 5, with cost `5`.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [18853, 18951],
+      "dispositionRef": "owner-fa6dc4af7203"
+    },
+    {
+      "sourceLines": [64, 64],
+      "sourceSha256": "c348fbbf9b5812ea93e32d7cdc50fc38a63873a4670d27fc3ff90f1eaf12ebc5",
+      "classification": "restates-code",
+      "concept": "Existing `sorcerer_font_of_magic` Character Sheet resource owner enforces cost, minimum Sorcerer lev",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [19095, 19229],
+      "dispositionRef": "owner-fa6dc4af7203"
+    },
+    {
+      "sourceLines": [65, 65],
+      "sourceSha256": "4354808ff7c325e5384190d636286fcfe2a4f8f762f5b4e2a949fba50ced5df2",
+      "classification": "restates-code",
+      "concept": "Wizard Arcane Recovery capacity is half Wizard level rounded up, so level 5 changes the recovery bud",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [19288, 19426],
+      "dispositionRef": "owner-b98c046b8aed"
+    },
+    {
+      "sourceLines": [65, 65],
+      "sourceSha256": "0270268453f55e76b38546ec9d86bd007add700060411059ba19ccd3f3bf697e",
+      "classification": "mechanically-enforceable",
+      "concept": "Character Sheet Spell Slot/resource transition owners should derive this from Wizard level; do not s",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [19530, 19659],
+      "dispositionRef": "owner-e55fca95441d"
+    },
+    {
+      "sourceLines": [66, 66],
+      "sourceSha256": "8ec43e22e9ad67a4a00957434e0b0d835cd0d2e56edf87ff09a0c3e607740bcd",
+      "classification": "restates-code",
+      "concept": "Wizard level gain adds two Wizard spells to the spellbook, each of a level for which the Wizard has ",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [19723, 19876],
+      "dispositionRef": "owner-2a723df249d2"
+    },
+    {
+      "sourceLines": [66, 66],
+      "sourceSha256": "474847957dc3c5521cc8333b115f67d97de7279a4d4ec7e5d5812c1ccb70397c",
+      "classification": "restates-code",
+      "concept": "`CREATION.WIZARD_SPELLBOOK_LEARNING.CHOICE_FINALIZATION` remains the owner.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [19965, 20040],
+      "dispositionRef": "owner-2a723df249d2"
+    },
+    {
+      "sourceLines": [67, 67],
+      "sourceSha256": "5af19934eb3fb57e4f46bf3e4cc7bf64eb146e5ce73ccedea7e4fc21a7950c2f",
+      "classification": "restates-code",
+      "concept": "Druid Beast Shapes has no level-5 threshold; the most recent threshold was level 4.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [20158, 20241],
+      "dispositionRef": "owner-89933fd98bb3"
+    },
+    {
+      "sourceLines": [67, 67],
+      "sourceSha256": "2424bb0f711d1bb95af233cc8cce530a5ddded6c6c81cd0957ea271138c65992",
+      "classification": "irreducible-judgment",
+      "concept": "No new level-5 Beast Shapes task.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [20400, 20433],
+      "dispositionRef": "owner-9a4c1a28eccf"
+    },
+    {
+      "sourceLines": [67, 67],
+      "sourceSha256": "0c1daed9231bc5697abfd6a51a718bc8d215f2fd290c2dd0508630c1cdae8ef9",
+      "classification": "restates-code",
+      "concept": "Existing Wild Shape known-form owners remain the authority.",
+      "status": "classified-not-retired",
+      "sourceUtf8Span": [20434, 20493],
+      "dispositionRef": "owner-89933fd98bb3"
+    }
+  ],
+  "claimCounts": {
+    "restates-code": 111,
+    "mechanically-enforceable": 10,
+    "irreducible-judgment": 8
+  },
+  "classificationMethod": "Source table cells/sentences and paragraph units were enumerated, then inspected. These remain candidate dispositions: compound source units may contain several facts sharing a category; no universal enforcement or completed-source-pass inference.",
+  "dispositions": {
+    "owner-5ff5e491b48d": {
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ],
+      "qualificationLimit": "Historical/scope/workflow classification only. Mechanical subclaims require applicable existing gate evidence; no new enforcement or source-pass credit from classification."
+    },
+    "owner-ff655394c467": {
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json",
+        "plans/rules-kernel-coverage/obligations.jsonl"
+      ],
+      "qualificationLimit": "Owner linkage or typed authored data, not proof of complete level5 runtime support. Historical support assertions may be stale; generated current disposition remains authoritative."
+    },
+    "owner-c3e2595d20b0": {
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json",
+        "plans/rules-kernel-coverage/obligations.jsonl"
+      ],
+      "qualificationLimit": "OPEN mechanical ownership candidate. Existing reference alone does not prove absence of duplicate pools/state. Keep source pending until an applicable type/check/test or explicit duplicate-contract disposition is established."
+    },
+    "owner-32afc1cbffb9": {
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "packages/surface/content/class_barbarian.json"
+      ],
+      "qualificationLimit": "Owner linkage or typed authored data, not proof of complete level5 runtime support. Historical support assertions may be stale; generated current disposition remains authoritative."
+    },
+    "owner-311f67f8cd61": {
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "packages/surface/content/class_barbarian.json"
+      ],
+      "qualificationLimit": "Task-selection judgment candidate, not a compiler invariant. Evaluate retention under the existing frozen bundle prune decision; no new experiment."
+    },
+    "owner-4f23b1c7171d": {
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "packages/surface/content/class_bard.json"
+      ],
+      "qualificationLimit": "Owner linkage or typed authored data, not proof of complete level5 runtime support. Historical support assertions may be stale; generated current disposition remains authoritative."
+    },
+    "owner-424c0e768d8f": {
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "packages/surface/content/class_bard.json"
+      ],
+      "qualificationLimit": "Current canonical SDK row has supported-profile and character-sheet.use-count-resource-recovery; old future-owner assertion is stale. Existing generated data wins; no new runtime qualification."
+    },
+    "owner-9234526f0527": {
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "packages/surface/content/class_bard.json"
+      ],
+      "qualificationLimit": "OPEN mechanical ownership candidate. Existing reference alone does not prove absence of duplicate pools/state. Keep source pending until an applicable type/check/test or explicit duplicate-contract disposition is established."
+    },
+    "owner-7f5eddf2963d": {
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "packages/surface/content/class_cleric.json"
+      ],
+      "qualificationLimit": "Owner linkage or typed authored data, not proof of complete level5 runtime support. Historical support assertions may be stale; generated current disposition remains authoritative."
+    },
+    "owner-d29b71313d41": {
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "packages/surface/content/class_druid.json"
+      ],
+      "qualificationLimit": "Owner linkage or typed authored data, not proof of complete level5 runtime support. Historical support assertions may be stale; generated current disposition remains authoritative."
+    },
+    "owner-96faa1594d09": {
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "packages/surface/content/class_fighter.json"
+      ],
+      "qualificationLimit": "Owner linkage or typed authored data, not proof of complete level5 runtime support. Historical support assertions may be stale; generated current disposition remains authoritative."
+    },
+    "owner-04533d62d881": {
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "packages/surface/content/class_fighter.json"
+      ],
+      "qualificationLimit": "OPEN mechanical ownership candidate. Existing reference alone does not prove absence of duplicate pools/state. Keep source pending until an applicable type/check/test or explicit duplicate-contract disposition is established."
+    },
+    "owner-cfeb16593c93": {
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "packages/surface/content/class_monk.json"
+      ],
+      "qualificationLimit": "Owner linkage or typed authored data, not proof of complete level5 runtime support. Historical support assertions may be stale; generated current disposition remains authoritative."
+    },
+    "owner-76e094ef0bba": {
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "packages/surface/content/class_paladin.json"
+      ],
+      "qualificationLimit": "Owner linkage or typed authored data, not proof of complete level5 runtime support. Historical support assertions may be stale; generated current disposition remains authoritative."
+    },
+    "owner-c73be683e369": {
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "packages/surface/content/class_ranger.json"
+      ],
+      "qualificationLimit": "Owner linkage or typed authored data, not proof of complete level5 runtime support. Historical support assertions may be stale; generated current disposition remains authoritative."
+    },
+    "owner-564b9835784d": {
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "packages/surface/content/class_rogue.json"
+      ],
+      "qualificationLimit": "Owner linkage or typed authored data, not proof of complete level5 runtime support. Historical support assertions may be stale; generated current disposition remains authoritative."
+    },
+    "owner-18196e6eb7f2": {
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "packages/surface/content/class_sorcerer.json"
+      ],
+      "qualificationLimit": "Owner linkage or typed authored data, not proof of complete level5 runtime support. Historical support assertions may be stale; generated current disposition remains authoritative."
+    },
+    "owner-593bcf50a8d1": {
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "packages/surface/content/class_warlock.json"
+      ],
+      "qualificationLimit": "Owner linkage or typed authored data, not proof of complete level5 runtime support. Historical support assertions may be stale; generated current disposition remains authoritative."
+    },
+    "owner-b424ca8710b6": {
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "packages/surface/content/class_wizard.json"
+      ],
+      "qualificationLimit": "Owner linkage or typed authored data, not proof of complete level5 runtime support. Historical support assertions may be stale; generated current disposition remains authoritative."
+    },
+    "owner-391537bfb181": {
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "packages/surface/content/bard_bardic_inspiration.json"
+      ],
+      "qualificationLimit": "Owner linkage or typed authored data, not proof of complete level5 runtime support. Historical support assertions may be stale; generated current disposition remains authoritative."
+    },
+    "owner-6684af2a58d8": {
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "packages/surface/content/bard_bardic_inspiration.json"
+      ],
+      "qualificationLimit": "OPEN mechanical ownership candidate. Existing reference alone does not prove absence of duplicate pools/state. Keep source pending until an applicable type/check/test or explicit duplicate-contract disposition is established."
+    },
+    "owner-ac332ab0e9de": {
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "packages/surface/content/fighter_second_wind.json"
+      ],
+      "qualificationLimit": "Owner linkage or typed authored data, not proof of complete level5 runtime support. Historical support assertions may be stale; generated current disposition remains authoritative."
+    },
+    "owner-6318f386dfd3": {
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "packages/surface/content/fighter_second_wind.json"
+      ],
+      "qualificationLimit": "OPEN mechanical ownership candidate. Existing reference alone does not prove absence of duplicate pools/state. Keep source pending until an applicable type/check/test or explicit duplicate-contract disposition is established."
+    },
+    "owner-89933fd98bb3": {
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "packages/surface/content/druid_wild_shape.json"
+      ],
+      "qualificationLimit": "Owner linkage or typed authored data, not proof of complete level5 runtime support. Historical support assertions may be stale; generated current disposition remains authoritative."
+    },
+    "owner-fba0fb20e373": {
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "packages/surface/content/druid_wild_shape.json"
+      ],
+      "qualificationLimit": "OPEN mechanical ownership candidate. Existing reference alone does not prove absence of duplicate pools/state. Keep source pending until an applicable type/check/test or explicit duplicate-contract disposition is established."
+    },
+    "owner-dfde3ed89a5f": {
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "packages/surface/content/monk_slow_fall.json"
+      ],
+      "qualificationLimit": "Owner linkage or typed authored data, not proof of complete level5 runtime support. Historical support assertions may be stale; generated current disposition remains authoritative."
+    },
+    "owner-918dfc4b0dce": {
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "packages/surface/content/paladin_lay_on_hands.json"
+      ],
+      "qualificationLimit": "Owner linkage or typed authored data, not proof of complete level5 runtime support. Historical support assertions may be stale; generated current disposition remains authoritative."
+    },
+    "owner-825e7ad97246": {
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "packages/surface/content/paladin_lay_on_hands.json"
+      ],
+      "qualificationLimit": "OPEN mechanical ownership candidate. Existing reference alone does not prove absence of duplicate pools/state. Keep source pending until an applicable type/check/test or explicit duplicate-contract disposition is established."
+    },
+    "owner-fa6dc4af7203": {
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "packages/surface/content/sorcerer_font_of_magic.json"
+      ],
+      "qualificationLimit": "Owner linkage or typed authored data, not proof of complete level5 runtime support. Historical support assertions may be stale; generated current disposition remains authoritative."
+    },
+    "owner-b98c046b8aed": {
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "packages/surface/content/wizard_arcane_recovery.json"
+      ],
+      "qualificationLimit": "Owner linkage or typed authored data, not proof of complete level5 runtime support. Historical support assertions may be stale; generated current disposition remains authoritative."
+    },
+    "owner-e55fca95441d": {
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "packages/surface/content/wizard_arcane_recovery.json"
+      ],
+      "qualificationLimit": "OPEN mechanical ownership candidate. Existing reference alone does not prove absence of duplicate pools/state. Keep source pending until an applicable type/check/test or explicit duplicate-contract disposition is established."
+    },
+    "owner-2a723df249d2": {
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "packages/character-creation-runtime/src/wizard-spellcasting-advancement.ts"
+      ],
+      "qualificationLimit": "Owner linkage or typed authored data, not proof of complete level5 runtime support. Historical support assertions may be stale; generated current disposition remains authoritative."
+    },
+    "owner-9a4c1a28eccf": {
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "packages/surface/content/druid_wild_shape.json"
+      ],
+      "qualificationLimit": "Task-selection judgment candidate, not a compiler invariant. Evaluate retention under the existing frozen bundle prune decision; no new experiment."
+    }
+  },
+  "sourceLocatorMethod": "Half-open UTF-8 byte spans address the immutable original source. Each span hash verifies the exact claim text; sourceLines and concise concept are review locators. Shared dispositions avoid repeating owner lists and limits.",
+  "qualificationContinuation": {
+    "focusedRuntime": "PASS after tag-guard repair: two selected real SDK scenarios,44 skipped;43.25s total including40.49s imports and1.25s tests. Single Bardic Inspiration pool/no Font pool before and after exchange; single Second Wind owner/no Tactical Shift owner on admitted Fighter5 handoff. This does not prove arbitrary aliases or future feature implementations.",
+    "compilerInitial": {
+      "command": "pnpm typecheck:affected --base 00f13bca4",
+      "status": "FAIL",
+      "error": "Own new test accessed unitId before narrowing CharacterSheetResourceState.tag; fixed with useCountResource guard.",
+      "durationMilliseconds": 617592,
+      "queueMilliseconds": 94,
+      "inputsStable": true,
+      "scope": "14 selected packages; ten prior package checks passed before character-battle-runtime failed."
+    },
+    "compilerContinuation": {
+      "command": ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm --filter @dnd/character-battle-runtime --filter @dnd/opaque-oracle --filter @dnd/mcp --filter @dnd/app --workspace-concurrency=1 -r typecheck",
+      "status": "PASS",
+      "queueMilliseconds": 26,
+      "wallObservation": "Approximately18minutes between start02:13:50Z and completed-handle collection02:31:38Z; observation is not a precise benchmark or paired regression estimate.",
+      "canonicalCodec": {
+        "descriptors": 10973,
+        "refinements": 64,
+        "bytes": 1729917
+      },
+      "reuse": "Ten successful unchanged package checks reused; failed initial run remains FAIL."
+    },
+    "limits": "No full milestone or wholelevel5 behavior claim. Root unowned audit JSON triggers existing conservative all-package typecheck selection; no gate change in this retirement work.",
+    "checkedTestSha256": {
+      "packages/character-battle-runtime/src/bard-feature-sdk.test.ts": "bb0b4e7011cdf6de52fce56536800d4c55cb0c6ac34227ef4867ac3368b71066",
+      "packages/character-battle-runtime/src/level5-sdk-tracer-bullets.test.ts": "8405e4d90213f24c82dbef7b51d6fc3a18cbc35576aac158018e75442e61c21e"
+    }
+  }
 }
