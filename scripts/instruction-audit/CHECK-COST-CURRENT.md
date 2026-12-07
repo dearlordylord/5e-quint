@@ -453,3 +453,12 @@ byte-identical. Two new source receipts classify 121 original groups. Existing
 migration-ledger validation passes in 1.657 s observed process duration after
 the combined edits. No runtime test, generator, proof or MBT was repeated, and
 no permanent stage added. No phase completion or new enforcement is inferred.
+
+Cleanroom subgraph research retirement removes 36,657 current UTF-8 bytes of
+dated branch/tracker/count and scheduling narrative. Its immutable original and
+118 classified source groups remain reviewable; a 2,044-byte residual retains
+unqualified Slice calibration, role separation, exact distribution, publication
+and Source Readiness acceptance contracts. Existing migration-ledger validation
+passes in 0.986 s observed process duration. No issue state, Cleanroom execution,
+Oracle test, replay, runtime, proof or milestone was touched. No new permanent
+command or CI stage was introduced; this is not a paired performance result.

@@ -746,7 +746,8 @@
     {
       "path": "docs/research/cleanroom-source-readiness-subgraph-refresh.md",
       "bytes": 38560,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "cleanroom-subgraph-refresh-reconciliation.json"
     },
     {
       "path": "docs/research/coding-agent-wait-resume-surfaces.md",
