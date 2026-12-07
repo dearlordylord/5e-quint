@@ -4,8 +4,9 @@
 
 - SDK package documentation derives installation requirements, exports and import
   examples from the package manifest and executable packed-consumer example.
-  MCP documentation links the executable encounter instead of duplicating its
-  numeric results in a dialogue.
+  MCP client setup derives its package argument and Node requirement from the
+  manifest; documentation links the executable encounter instead of duplicating
+  its numeric results in a dialogue.
 
 - MCP argument errors now report independent invalid fields and array entries
   together, including malformed creation fills. Error codes and accepted input

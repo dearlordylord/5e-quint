@@ -1,0 +1,173 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "path": "distribution/mcp/README.md",
+  "bytes": 4295,
+  "sha256": "1cafffe72051ae043d8cd1f0103667dc91b2052e8df6bd0a7d314175bfac583e",
+  "status": "source-pass-complete; generated consumer setup and canonical execution owners",
+  "claims": [
+    {
+      "sourceLines": [1, 1],
+      "sourceUtf8Span": [0, 10],
+      "sourceSha256": "754e1c93d4c04818580d514a9090fb70438796348249bc8bd11383714d673b76",
+      "classification": "irreducible-judgment",
+      "concept": "Consumer product heading",
+      "disposition": "Retain caption."
+    },
+    {
+      "sourceLines": [3, 6],
+      "sourceUtf8Span": [11, 311],
+      "sourceSha256": "3437e1214fdda8e546cc6ab9e761b4d6e1e1807d3b97dbfce29d7073181030b9",
+      "classification": "restates-code",
+      "concept": "Broad tool/server capability introduction",
+      "disposition": "Delete capability paraphrase; registered protocol definitions and public executable scenario own actual available behavior."
+    },
+    {
+      "sourceLines": [8, 9],
+      "sourceUtf8Span": [312, 464],
+      "sourceSha256": "692b4d8441d6ab7d49a1cb623d7bdbc4ad8316a08546008d8fc59cced574f9ec",
+      "classification": "irreducible-judgment",
+      "concept": "Human controls meaningful choices",
+      "disposition": "Retain short consumer interaction intent; remove engine implementation paraphrase."
+    },
+    {
+      "sourceLines": [11, 37],
+      "sourceUtf8Span": [465, 1380],
+      "sourceSha256": "01b5e6484df41ca0168f4c1a85f9159d83e23f7c3e89052f7eb27664eb6fe02e",
+      "classification": "restates-code",
+      "concept": "Handwritten tested encounter and numeric outcomes",
+      "disposition": "Delete dialogue and link verifyBaselineVertical. The original stated13HP; actual baseline fixture asserts12. No RAW interpretation or engine change."
+    },
+    {
+      "sourceLines": [39, 46],
+      "sourceUtf8Span": [1381, 1790],
+      "sourceSha256": "ffa23f69d2ab43e66d436ed0ad133278b9fbca6e59c0e77967aee63e2b3b4d41",
+      "classification": "restates-code",
+      "concept": "Manual capability list for creation, advancement, sheets, rests, battles and catalog",
+      "disposition": "Delete duplicate capability index; link supported scope, actual protocol definitions and executable scenario. This source disposition does not certify all advertised mechanics."
+    },
+    {
+      "sourceLines": [48, 49],
+      "sourceUtf8Span": [1791, 1933],
+      "sourceSha256": "aca5b6042b8f1362ecc0188629f070de8178ad73b3c844f1ccd2991152f6af89",
+      "classification": "irreducible-judgment",
+      "concept": "Navigation to support scope",
+      "disposition": "Retain compact support-scope link."
+    },
+    {
+      "sourceLines": [51, 55],
+      "sourceUtf8Span": [1934, 2142],
+      "sourceSha256": "46180da77e4ad8b7312775f1cd87309254c06907376f2dbb62943e6dfbb9ac17",
+      "classification": "restates-code",
+      "concept": "Node requirement and stdio launch prerequisites",
+      "disposition": "Generate Node engine from manifest; describe stdio client boundary beside generated setup. Existing source entrypoint and packed stdio smoke own transport."
+    },
+    {
+      "sourceLines": [57, 68],
+      "sourceUtf8Span": [2143, 2334],
+      "sourceSha256": "1e4692f1d498cf353af6d7a99d6139597546052d4f34ee19e6aa162955812412",
+      "classification": "restates-code",
+      "concept": "Manually copied client package argument",
+      "disposition": "Generate client configuration from manifest.name. Synthetic changed-manifest test decodes generated JSON and checks package argument."
+    },
+    {
+      "sourceLines": [70, 78],
+      "sourceUtf8Span": [2335, 2666],
+      "sourceSha256": "932960919f49cb2b91cc0d22a512bc06f0dff6bb303f0a2a97c45b7effd687c2",
+      "classification": "irreducible-judgment",
+      "concept": "Illustrative starting prompts and client interaction",
+      "disposition": "Keep one concise human prompt; remove redundant suggestions. No measured prompt-efficacy claim."
+    },
+    {
+      "sourceLines": [80, 84],
+      "sourceUtf8Span": [2667, 2741],
+      "sourceSha256": "b0353a8f4cd89eecd7016f31191f8068caf5587f1428fe9952599787a212d5a3",
+      "classification": "restates-code",
+      "concept": "Second copy of launch command",
+      "disposition": "Remove repeated direct launch snippet; generated client configuration owns pnpm invocation."
+    },
+    {
+      "sourceLines": [86, 87],
+      "sourceUtf8Span": [2742, 2899],
+      "sourceSha256": "785d6011af5a93810439762bdd535f41a10667d0c0dc476f9a0cac32269b48d8",
+      "classification": "restates-code",
+      "concept": "Server is stdio, not graphical chat",
+      "disposition": "Delete implementation paraphrase; generated setup says stdio and source entrypoint uses StdioServerTransport."
+    },
+    {
+      "sourceLines": [87, 92],
+      "sourceUtf8Span": [2822, 2994],
+      "sourceSha256": "4bde495380f2ce5f8565065c4f821ee62d9a7e470b21495287ddf43dbd6f2a4e",
+      "classification": "irreducible-judgment",
+      "concept": "Advice to pin a released version",
+      "disposition": "Retain short reproducibility recommendation; remove hard-coded0.1.1 example. No registry availability claimed."
+    },
+    {
+      "sourceLines": [94, 98],
+      "sourceUtf8Span": [2995, 3212],
+      "sourceSha256": "bb150a95be3af8c35793d93298df1b50cb85adfaba3f5647660b2ad298dd68f9",
+      "classification": "restates-code",
+      "concept": "Content scope and absent import tool",
+      "disposition": "Remove prose capability restatement; canonical catalog/registered protocol definitions and support-scope link own the implementation. No new whole-corpus provenance/compliance proof claimed."
+    },
+    {
+      "sourceLines": [99, 101],
+      "sourceUtf8Span": [3212, 3433],
+      "sourceSha256": "80ce2bcd276eedd4adba83a53d6adc4ff6d6170c1a13824e3003168c55b7fd96",
+      "classification": "restates-code",
+      "concept": "Table facts and optional raw dice sampling",
+      "disposition": "Delete duplicate workflow/dice contract. Typed workflow inputs and independent dice-tools owner remain."
+    },
+    {
+      "sourceLines": [102, 104],
+      "sourceUtf8Span": [3433, 3709],
+      "sourceSha256": "a9d951661acb999e798060cf834f6bc330b3b4dad488a0fc0fdc638e343408b1",
+      "classification": "restates-code",
+      "concept": "Local process-lifetime sessions versus persistent HTTP deployment",
+      "disposition": "Remove detailed implementation cache; protocol-server default options omit repository and use process registry. Retain concise separate-deployment navigation."
+    },
+    {
+      "sourceLines": [106, 111],
+      "sourceUtf8Span": [3710, 4130],
+      "sourceSha256": "083714dbb61511f5694a22fac44169dfdd32979ee0a582e936aaf8c20f06ead5",
+      "classification": "irreducible-judgment",
+      "concept": "Documentation, SDK and issue navigation",
+      "disposition": "Keep workflow/support/hosting/issue links; omit redundant SDK navigation already available from repository."
+    },
+    {
+      "sourceLines": [113, 116],
+      "sourceUtf8Span": [4131, 4295],
+      "sourceSha256": "452157226d13195379f06829df4ade8336a950487bc33f30935e477eb263a8b7",
+      "classification": "restates-code",
+      "concept": "Code/content license labels and dependency notice path",
+      "disposition": "Generate SPDX expression from manifest; existing LICENSE/NOTICE copies and build-mcp thirdPartyNotices generation own actual files. No broad legal-compliance interpretation."
+    }
+  ],
+  "owners": [
+    "distribution/mcp/package.json",
+    "scripts/distribution/build.mjs#renderMcpReadme",
+    "packages/mcp/src/index.ts",
+    "packages/mcp/src/protocol-server.ts#playSessionRegistry",
+    "packages/mcp/src/protocol-tool-definitions.ts",
+    "packages/mcp/src/dice-tools.ts",
+    "packages/mcp/test-support/mcp-acceptance-scenarios.ts#verifyBaselineVertical",
+    "scripts/distribution/build-mcp.mjs",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "limits": [
+    "No registry dlx download or publication is claimed: qualifier tests installed packed binary, not a registry release.",
+    "No universal game support, whole-corpus provenance/licensing, prompt efficacy or installed ChatGPT qualification.",
+    "Original dialogue is not a rules authority; deleting it does not change runtime rules.",
+    "Consumer help is packaged product output, not restored root instructions or a changed frozen ABC condition."
+  ],
+  "validation": {
+    "command": "pnpm check:distribution",
+    "exitCode": 0,
+    "logSha256": "e505c5eb2c2ec6465b0c84a779ff0be4ada6c5915ba0f11d28cd1923d4aa3fd6",
+    "scope": "Actual SDK/MCP build, packs, installed isolated SDK declaration/runtime consumer and MCP stdio protocol.",
+    "packedReadmeBytes": 1207,
+    "packedReadmeSha256": "2b4d66ddf559c3120880240b5b5a9c05965aad6e50ac3e3241dfab957a24503f",
+    "archiveSha256": "41824ee2e91fe42a160fa08f7422f61f66595ffed7d6151d69d2bdd78c922453",
+    "assertions": "Actual packed README equals generated output; decoded setup names manifest package, displays exact engine, and omits old version/dialogue."
+  }
+}

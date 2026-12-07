@@ -6,6 +6,7 @@ import { resolve } from "node:path";
 import ts from "typescript";
 import { root } from "./packages.mjs";
 import {
+  renderMcpReadme,
   renderSdkReadme,
   rewriteSdkOutput,
   sdkCompilerOptions,
@@ -139,4 +140,19 @@ test("SDK consumer documentation follows changed package contracts and executabl
   assert.match(readme, /Exports: `\.\/synthetic`, `\.\/not-imported`/);
   assert.match(readme, /Synthetic-License/);
   assert.doesNotMatch(readme, /node:assert|dnd-sdk|22\.19/);
+});
+
+test("MCP client setup derives the package argument and engine from the manifest", () => {
+  const readme = renderMcpReadme("Synthetic introduction", {
+    name: "@synthetic/mcp",
+    engines: { node: ">=99" },
+    license: "Synthetic-License",
+  });
+  const configuration = JSON.parse(readme.match(/```json\n([\s\S]*?)\n```/)[1]);
+  assert.deepEqual(configuration, {
+    mcpServers: { dnd: { command: "pnpm", args: ["dlx", "@synthetic/mcp"] } },
+  });
+  assert.match(readme, />=99/);
+  assert.match(readme, /Synthetic-License/);
+  assert.doesNotMatch(readme, /dnd-mcp@0\.1\.1|22\.19/);
 });

@@ -17,7 +17,7 @@ These small, near-ceiling samples do not establish universal equivalence.
 
 [Current migration table](MIGRATIONS.csv) lists 346 original paths and 52
 supplementary formats/inline sources with file sizes and statuses, followed by
-6,731 recorded source dispositions and their receipt links. These are overlapping
+6,748 recorded source dispositions and their receipt links. These are overlapping
 source groups, not unique rules or proof of whole-corpus completion.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
@@ -41,10 +41,10 @@ The local Traits skill and three preference files are also removed after source
 reconciliation and both bundle retention decisions; live-provider effectiveness
 was not measured. The obsolete GH-328 local-agent handoff is retired: its API/installed evidence split is already typed and tested; actual host observations and independent issue completion remain open. A large byte reduction is not whole-corpus claim completion.
 
-[Corpus progress](corpus-progress.json) counts 157 completed authored source
+[Corpus progress](corpus-progress.json) counts 158 completed authored source
 passes, one partial root, 35 removed projections (32 source passes complete,
 3 bodies still semantically open), 69 preserved reference-data bodies
-and **83 authored files still pending**.
+and **82 authored files still pending**.
 The [retired SRD comparison](srd-comparison-reconciliation.json) has fourteen
 source groups. The original Git report retains its historical measurements.
 The separate defect index remains in the checkout, including its two recorded

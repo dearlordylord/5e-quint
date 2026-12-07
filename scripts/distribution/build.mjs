@@ -56,6 +56,29 @@ License: ${manifest.license}. See LICENSE and NOTICE.
 `;
 }
 
+export function renderMcpReadme(introduction, manifest) {
+  const configuration = {
+    mcpServers: { dnd: { command: "pnpm", args: ["dlx", manifest.name] } },
+  };
+  return `${introduction.trim()}
+
+## Connect
+
+Node.js: \`${manifest.engines.node}\`. Use an MCP client that launches stdio servers.
+
+\`\`\`json
+${JSON.stringify(configuration, null, 2)}
+\`\`\`
+
+For reproducible configuration, select a released version in the package argument.
+
+## License
+
+${manifest.license}. See LICENSE and NOTICE. Bundled dependency notices are in
+\`dist/THIRD-PARTY-NOTICES.txt\`.
+`;
+}
+
 export const sdkCompilerOptions = {
   target: "ES2022",
   module: "ESNext",
@@ -326,7 +349,13 @@ export async function buildDistribution() {
         ),
       );
     } else {
-      cpSync(resolve(source, "README.md"), resolve(directory, "README.md"));
+      writeFileSync(
+        resolve(directory, "README.md"),
+        renderMcpReadme(
+          readFileSync(resolve(source, "README.md"), "utf8"),
+          manifest,
+        ),
+      );
     }
   }
   await buildMcpDistribution();
