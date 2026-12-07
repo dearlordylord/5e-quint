@@ -41,7 +41,7 @@ The relevant architecture is already narrow and provider-neutral:
   Dokku/Hetzner is a deployment adapter, not an application dependency
   ([container definition](../../operations/public-mcp/Dockerfile)).
 - `@dnd/mcp` already publishes RFC 9728 protected-resource metadata and verifies
-  JWT signature, issuer, audience, expiry, subject, and the `play-sessions`
+  JWT signature, issuer, audience, subject, and the `play-sessions`
   scope. It derives its opaque principal identity from `(issuer, subject)` and
   needs only authorization-server, issuer, and JWKS URLs
   ([MCP README](../../packages/mcp/README.md),
@@ -69,7 +69,7 @@ For this project, an authorization server should therefore provide:
 
 1. OAuth authorization code flow with PKCE S256 for a public client;
 2. OAuth/OIDC authorization-server discovery and JWKS;
-3. tokens whose `iss`, `aud`, `sub`, expiry, and `play-sessions` scope match the
+3. tokens whose `iss`, `aud`, `sub`, and `play-sessions` scope match the
    checks already implemented by `@dnd/mcp`;
 4. CIMD for the current protocol; and
 5. DCR temporarily, until exact ChatGPT production behavior is demonstrated or
@@ -297,7 +297,7 @@ The spike should be throwaway and answer only compatibility and burden:
 4. Exercise the real ChatGPT developer-mode flow: anonymous journey → invoke
    save → standard challenge → login/consent → token → atomically save the same
    session → list/resume it in a new conversation.
-5. Assert token `iss`, `aud`, `sub`, expiry, and exact scope against the existing
+5. Assert token `iss`, `aud`, `sub`, and exact scope against the existing
    verifier, plus rejected wrong-audience/wrong-scope/expired tokens.
 6. Test CIMD and DCR independently and record which registration path ChatGPT
    actually uses. Then update the publication verifier to accept the supported

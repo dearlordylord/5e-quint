@@ -1,0 +1,80 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "path": "docs/research/mcp-oauth-provider-alternatives.md",
+  "bytes": 24641,
+  "sha256": "e84544013dcaef1f9417014212074a4f06fbe781a0f786f5ef6f35817318bfe5",
+  "status": "partial-source-child-qualified; provider research and remaining parent obligations open",
+  "claims": [
+    {
+      "sourceLines": [44, 44],
+      "sourceUtf8Span": [2365, 2441],
+      "sourceSha256": "30de13d1a1f6e888c9b8543a56e1fa2753468eb7a106b1afb3524969c35cc56d",
+      "classification": "mechanically-enforceable",
+      "concept": "OAuth tokens have a mandatory expiration claim and reject elapsed expiry",
+      "disposition": "Remove only repeated expiry wording; actual verifier requires exp and jose validates its NumericDate and elapsed value. Other issuer/audience/subject/scope and provider claims remain unchanged/open.",
+      "obligationIds": ["oauth-required-token-expiration"]
+    },
+    {
+      "sourceLines": [72, 72],
+      "sourceUtf8Span": [3968, 4049],
+      "sourceSha256": "9abf8477a7ccfde43cadcdff987f922d4ac038961215a6ad01705b21349c9506",
+      "classification": "mechanically-enforceable",
+      "concept": "OAuth tokens have a mandatory expiration claim and reject elapsed expiry",
+      "disposition": "Remove only repeated expiry wording; actual verifier requires exp and jose validates its NumericDate and elapsed value. Other issuer/audience/subject/scope and provider claims remain unchanged/open.",
+      "obligationIds": ["oauth-required-token-expiration"]
+    },
+    {
+      "sourceLines": [300, 300],
+      "sourceUtf8Span": [22703, 22785],
+      "sourceSha256": "d2b21517dbe77f0cad2e2f4b00f74f29db84fc4102569c1a158d45ae7b6a0872",
+      "classification": "mechanically-enforceable",
+      "concept": "OAuth tokens have a mandatory expiration claim and reject elapsed expiry",
+      "disposition": "Remove only repeated expiry wording; actual verifier requires exp and jose validates its NumericDate and elapsed value. Other issuer/audience/subject/scope and provider claims remain unchanged/open.",
+      "obligationIds": ["oauth-required-token-expiration"]
+    }
+  ],
+  "mechanism": "packages/mcp/src/public-oauth.ts:jwtVerify requiredClaims exp. Existing jose validates value and temporal validity. No dependency, token format adapter or new state.",
+  "regression": {
+    "file": "packages/mcp/src/public-oauth.test.ts",
+    "case": "Real RSA-signed token, matching issuer/audience/subject/scope, fetched local JWKS, no exp; prior verifier returns Success. Existing expiring valid token remains accepted and elapsed token rejected.",
+    "red": {
+      "exitCode": 1,
+      "passed": 1,
+      "failed": 1,
+      "logSha256": "30b61660f76cc425f158328261450a599f8ac1e8fb72800dc1aaf293632abdc8"
+    },
+    "green": {
+      "exitCode": 0,
+      "tests": 2,
+      "durationSeconds": 0.309,
+      "logSha256": "8c9cd408a90927fec16a71ccb38d3bbae58a2b7d0e9acfff40857ce0c38e60c8"
+    },
+    "command": ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm exec vitest run packages/mcp/src/public-oauth.test.ts"
+  },
+  "cost": "One additional verification option and one negative assertion in an existing test/ordinary MCP test shard. No new CI stage/dependency. Red and green single runs are not a paired performance comparison.",
+  "limits": [
+    "No live OAuth provider or ChatGPT flow qualified.",
+    "No universal authorization, key rotation, recovery, concurrency, provider protocol or login UX guarantee.",
+    "Existing source recommendation and pricing not refreshed or endorsed; broader source pass remains pending.",
+    "Surface authored facts, Unit identity, game runtime and narration unchanged."
+  ],
+  "compiler": {
+    "command": ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm --filter @dnd/mcp typecheck",
+    "exitCode": 0,
+    "logSha256": "f819d97ce714a769bd521d969a313f586ed1893c92d3d5e0ed1a1644dd0a9e7d",
+    "scope": "Full MCP package compiler, same two changed TypeScript inputs; no repository-wide compiler claim."
+  },
+  "auditSelfTest": {
+    "command": "pnpm check:instruction-audit:self-test",
+    "exitCode": 0,
+    "tests": 83,
+    "logSha256": "5efc538105eb6f87a153b3577cf7df5d68c5539d24a118caa09c5d0960eedfb0"
+  },
+  "review": {
+    "raw": "No game-rule or local RAW interpretation changed.",
+    "domain": "Public authorization boundary only; Surface, Unit, runtime and narration unchanged.",
+    "architecture": "Require exp at the existing JWT verification boundary; reuse jose validation and existing precise invalidToken failure. No parallel validator or identity state.",
+    "quality": "One verification option and one real RSA/JWKS missing-exp regression within existing test; valid and expired controls remain. No reasonable findings in this bounded delta.",
+    "limit": "No universal security audit or live provider qualification."
+  }
+}

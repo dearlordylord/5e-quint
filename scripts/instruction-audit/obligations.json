@@ -1738,6 +1738,28 @@
       "qualification": "sparse-sheet-save-reconciliation.json",
       "disposition": "Delete sparse-expenditure storage sentence; retain remaining source policy pending its own reconciliation.",
       "parentResidual": "Other Character Sheet storage/admission/capacity/proof contracts remain open."
+    },
+    {
+      "id": "oauth-required-token-expiration",
+      "classification": "mechanically-enforceable",
+      "requirement": "Access tokens admitted by createPublicMcpOAuth must contain a valid unexpired exp claim.",
+      "sources": [
+        {
+          "path": "docs/research/mcp-oauth-provider-alternatives.md",
+          "clause": "JWT expiry checks; protocol compatibility and spike token-expiry requirements."
+        }
+      ],
+      "scope": "Existing provider-neutral verifier; does not qualify hosted provider or all OAuth validation.",
+      "mechanism": [
+        "packages/mcp/src/public-oauth.ts:jwtVerify requiredClaims"
+      ],
+      "negativeControls": [
+        "packages/mcp/src/public-oauth.test.ts:correctly signed token with no exp",
+        "oauth-token-expiration-enforcement.json:old verifier actual Success regression"
+      ],
+      "ordinaryGate": "Existing MCP production tests and coverage shard.",
+      "disposition": "Remove three duplicated expiry mentions after old-code rejection control and current acceptance/expired/missing-exp controls; full source still pending.",
+      "parentResidual": "Live provider registration, ChatGPT flow, operational/security review and complete research-source reconciliation remain open."
     }
   ],
   "stillRequired": [
