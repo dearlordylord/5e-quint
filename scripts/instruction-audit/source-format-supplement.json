@@ -123,12 +123,12 @@
       "currentSha256": "4d25da83501ccbe572b3f2d91de4f6996ef62d701501d63c9bd3f04a59ef1d20",
       "role": "delivered capability descriptions and caller boundaries",
       "locator": "capability records summary/boundary and capabilityContextForRole",
-      "status": "pending-inline-instruction-claim-pass",
+      "status": "composite-record-pass-complete-semantic-subclaims-open",
       "qualification": "Whole file byte size; only delivered natural-language expressions are additional agent text. No claim that the entire source file is instructions or has been reconciled.",
       "availabilityInRegisteredArms": "Not separately varied in the frozen Markdown treatments. Future qualification must inventory actual emitted launcher/capability messages rather than infer exposure from file existence.",
-      "disposition": "pending: inline functional instruction expressions need their own source pass",
-      "receipt": "sdk-player-guides-reconciliation.json",
-      "receiptPointer": "#/deliverySources"
+      "disposition": "All canonical delivered capability/boundary records classified as composite claims; semantic subclaim enforcement and retention remain open. No deletion or qualification inferred from schema validity.",
+      "receipt": "capability-projection-inline-reconciliation.json",
+      "receiptPointer": "#/claims"
     },
     {
       "path": "scripts/raw-swarm/sdk-player/continuation-contract.ts",

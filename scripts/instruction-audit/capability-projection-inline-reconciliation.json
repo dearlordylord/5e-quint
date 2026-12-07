@@ -1,0 +1,272 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "path": "scripts/raw-swarm/capability-projection.ts",
+  "bytes": 17340,
+  "sha256": "4d25da83501ccbe572b3f2d91de4f6996ef62d701501d63c9bd3f04a59ef1d20",
+  "currentSha256": "4d25da83501ccbe572b3f2d91de4f6996ef62d701501d63c9bd3f04a59ef1d20",
+  "status": "All canonical delivered capability/boundary records classified as composite claims; semantic subclaim enforcement and retention remain open. No deletion or qualification inferred from schema validity.",
+  "claims": [
+    {
+      "sourceLines": [144, 150],
+      "sourceUtf8Span": [5280, 5549],
+      "sourceSha256": "6e16475ad70f41c604172dc8b36c48fae8ac00973e76371268bb532cba2b5f13",
+      "classification": "irreducible-judgment",
+      "concept": "typed-stage-facts",
+      "disposition": "OPEN: functional task/boundary input, outside frozen Markdown treatments; no per-record efficacy established.",
+      "operation": null
+    },
+    {
+      "sourceLines": [151, 158],
+      "sourceUtf8Span": [5550, 5882],
+      "sourceSha256": "6dcaa2f15970b93a53c0960f32e19b5a582074fd2c2468f8ba4024a2fe05c3f5",
+      "classification": "irreducible-judgment",
+      "concept": "scenario-admission-review",
+      "disposition": "OPEN: functional task/boundary input, outside frozen Markdown treatments; no per-record efficacy established.",
+      "operation": null
+    },
+    {
+      "sourceLines": [159, 166],
+      "sourceUtf8Span": [5883, 6396],
+      "sourceSha256": "fc73c427aabc570591b48aa62637c8b49759545e28a807684a11b8c59b844c68",
+      "classification": "irreducible-judgment",
+      "concept": "scenario-setup-review-surface",
+      "disposition": "OPEN: functional task/boundary input, outside frozen Markdown treatments; no per-record efficacy established.",
+      "operation": null
+    },
+    {
+      "sourceLines": [167, 174],
+      "sourceUtf8Span": [6397, 6842],
+      "sourceSha256": "5dbf4175191ae04f31a571b7ad5923ef1c8aa0b02de6786df0fed9fff5f530ba",
+      "classification": "irreducible-judgment",
+      "concept": "battle-play-review-surface",
+      "disposition": "OPEN: functional task/boundary input, outside frozen Markdown treatments; no per-record efficacy established.",
+      "operation": null
+    },
+    {
+      "sourceLines": [175, 183],
+      "sourceUtf8Span": [6843, 7179],
+      "sourceSha256": "5ca9c3503f36fcb2a7c716eb7f8f83d046224ba0164f795baf6ad8cdf78cd554",
+      "classification": "mechanically-enforceable",
+      "concept": "character-draft",
+      "disposition": "OPEN: operation name/role is typed, but summary and caller-boundary semantics are separate claims; no whole-boundary enforcement or measured context benefit is established.",
+      "operation": "createCharacterDraft"
+    },
+    {
+      "sourceLines": [184, 191],
+      "sourceUtf8Span": [7180, 7485],
+      "sourceSha256": "9dc9df8ea1ce6bf7a9fc10cf65479be2d485166f831563f2f83b8e8dd1fceeef",
+      "classification": "mechanically-enforceable",
+      "concept": "character-holes",
+      "disposition": "OPEN: operation name/role is typed, but summary and caller-boundary semantics are separate claims; no whole-boundary enforcement or measured context benefit is established.",
+      "operation": "discoverCreationHoles"
+    },
+    {
+      "sourceLines": [192, 199],
+      "sourceUtf8Span": [7486, 7799],
+      "sourceSha256": "c711982b35a8438e4507c388971575d9c885679054bb72d2879ab7924e3de128",
+      "classification": "mechanically-enforceable",
+      "concept": "character-fill",
+      "disposition": "OPEN: operation name/role is typed, but summary and caller-boundary semantics are separate claims; no whole-boundary enforcement or measured context benefit is established.",
+      "operation": "fillCreationHoles"
+    },
+    {
+      "sourceLines": [200, 207],
+      "sourceUtf8Span": [7800, 8106],
+      "sourceSha256": "0bf2816de7b6226f7feec0123c63ec84ae0959a7b9caea47a8250f9d5b0a8629",
+      "classification": "mechanically-enforceable",
+      "concept": "character-finalize",
+      "disposition": "OPEN: operation name/role is typed, but summary and caller-boundary semantics are separate claims; no whole-boundary enforcement or measured context benefit is established.",
+      "operation": "finalizeCharacterDraft"
+    },
+    {
+      "sourceLines": [208, 216],
+      "sourceUtf8Span": [8107, 8434],
+      "sourceSha256": "48f111174b6aa7d062116ca8db811601e7427843df842fb701ec69dfd70d001c",
+      "classification": "mechanically-enforceable",
+      "concept": "fresh-character-sheet",
+      "disposition": "OPEN: operation name/role is typed, but summary and caller-boundary semantics are separate claims; no whole-boundary enforcement or measured context benefit is established.",
+      "operation": "createFreshCharacterSheet"
+    },
+    {
+      "sourceLines": [217, 224],
+      "sourceUtf8Span": [8435, 8950],
+      "sourceSha256": "21c2c66703b190d31dd531589dd3237ac56362ace4e149c02dc6fe4c2a9b9695",
+      "classification": "mechanically-enforceable",
+      "concept": "battle-setup",
+      "disposition": "OPEN: operation name/role is typed, but summary and caller-boundary semantics are separate claims; no whole-boundary enforcement or measured context benefit is established.",
+      "operation": "startBattle"
+    },
+    {
+      "sourceLines": [225, 233],
+      "sourceUtf8Span": [8951, 9311],
+      "sourceSha256": "49f810944991d6c2d28b0d0192a024b1fc7d0a45d6e73ba363e810d314928a6f",
+      "classification": "mechanically-enforceable",
+      "concept": "scenario-session",
+      "disposition": "OPEN: operation name/role is typed, but summary and caller-boundary semantics are separate claims; no whole-boundary enforcement or measured context benefit is established.",
+      "operation": "createScenarioSession"
+    },
+    {
+      "sourceLines": [234, 241],
+      "sourceUtf8Span": [9312, 9626],
+      "sourceSha256": "ab0ac6b8219e28c00a1a2ba2318bdff7a46595a990cd8e6963e288921b0e1d82",
+      "classification": "mechanically-enforceable",
+      "concept": "character-battle-init",
+      "disposition": "OPEN: operation name/role is typed, but summary and caller-boundary semantics are separate claims; no whole-boundary enforcement or measured context benefit is established.",
+      "operation": "characterSheetBattleInit"
+    },
+    {
+      "sourceLines": [242, 250],
+      "sourceUtf8Span": [9627, 9984],
+      "sourceSha256": "0a1b5c095811264666f546ce2889655ef55b3f1f2694cc7ad0599bf97baed3dd",
+      "classification": "mechanically-enforceable",
+      "concept": "table-spatial-decision",
+      "disposition": "OPEN: operation name/role is typed, but summary and caller-boundary semantics are separate claims; no whole-boundary enforcement or measured context benefit is established.",
+      "operation": "tableAuthoredSpatialDecision"
+    },
+    {
+      "sourceLines": [251, 258],
+      "sourceUtf8Span": [9985, 10284],
+      "sourceSha256": "6e92770eb99789f4ca9d89253f9739bf91b0d80c9e9990eed43ae5e94009edc6",
+      "classification": "mechanically-enforceable",
+      "concept": "discover-battle-acts",
+      "disposition": "OPEN: operation name/role is typed, but summary and caller-boundary semantics are separate claims; no whole-boundary enforcement or measured context benefit is established.",
+      "operation": "discoverBattleActs"
+    },
+    {
+      "sourceLines": [259, 267],
+      "sourceUtf8Span": [10285, 10618],
+      "sourceSha256": "ae527625ffec25e298df5d72840cd9e2615f8159f700b7f98509e656e8b7a70f",
+      "classification": "mechanically-enforceable",
+      "concept": "scenario-relation",
+      "disposition": "OPEN: operation name/role is typed, but summary and caller-boundary semantics are separate claims; no whole-boundary enforcement or measured context benefit is established.",
+      "operation": "scenarioRelation"
+    },
+    {
+      "sourceLines": [268, 275],
+      "sourceUtf8Span": [10619, 11010],
+      "sourceSha256": "d5700d37658039f942a00c02d6600bd7ab13aa8b4722c71a1d1e9bd7247e3a94",
+      "classification": "mechanically-enforceable",
+      "concept": "resolve-subject",
+      "disposition": "OPEN: operation name/role is typed, but summary and caller-boundary semantics are separate claims; no whole-boundary enforcement or measured context benefit is established.",
+      "operation": "resolveBattleRuntimeSubject"
+    },
+    {
+      "sourceLines": [276, 283],
+      "sourceUtf8Span": [11011, 11323],
+      "sourceSha256": "cd5304860cb9066f51cc8fd5f8a637a59eefa9ea81bedae7e83e9607138fb200",
+      "classification": "mechanically-enforceable",
+      "concept": "resolve-movement",
+      "disposition": "OPEN: operation name/role is typed, but summary and caller-boundary semantics are separate claims; no whole-boundary enforcement or measured context benefit is established.",
+      "operation": "resolveScenarioMovement"
+    },
+    {
+      "sourceLines": [284, 291],
+      "sourceUtf8Span": [11324, 11605],
+      "sourceSha256": "21e53fdda7b9c2dfed6303aac6e1a0e11f984d9c8d360bd0d4f7c61f0e177ff4",
+      "classification": "mechanically-enforceable",
+      "concept": "resolve-interrupt",
+      "disposition": "OPEN: operation name/role is typed, but summary and caller-boundary semantics are separate claims; no whole-boundary enforcement or measured context benefit is established.",
+      "operation": "resolveBattleRuntimeInterrupt"
+    },
+    {
+      "sourceLines": [292, 300],
+      "sourceUtf8Span": [11606, 11898],
+      "sourceSha256": "9748182c9367098c4588f7a2b8be3618404a240b934842c2e6ce5b9bb8d33320",
+      "classification": "mechanically-enforceable",
+      "concept": "end-turn",
+      "disposition": "OPEN: operation name/role is typed, but summary and caller-boundary semantics are separate claims; no whole-boundary enforcement or measured context benefit is established.",
+      "operation": "endBattleRuntimeTurn"
+    },
+    {
+      "sourceLines": [301, 307],
+      "sourceUtf8Span": [11899, 12180],
+      "sourceSha256": "1d8979206bcbe00ba24ff38862d0277e37e73198fe55ff685fde120c59603f1d",
+      "classification": "irreducible-judgment",
+      "concept": "post-play-evidence",
+      "disposition": "OPEN: functional task/boundary input, outside frozen Markdown treatments; no per-record efficacy established.",
+      "operation": null
+    },
+    {
+      "sourceLines": [311, 315],
+      "sourceUtf8Span": [12276, 12429],
+      "sourceSha256": "8b30463b9ccb72b52af850cfc3e31fff0efb58b9c8fbfcd96b63f493760c9e9c",
+      "classification": "irreducible-judgment",
+      "concept": "stat-block-initialization-boundary",
+      "disposition": "OPEN: functional task/boundary input, outside frozen Markdown treatments; no per-record efficacy established.",
+      "operation": null
+    },
+    {
+      "sourceLines": [316, 320],
+      "sourceUtf8Span": [12430, 12579],
+      "sourceSha256": "cc0ee3dfaa7ea5f6f314d79149e4a79402293ed8984c6b9685ed88eab66240cc",
+      "classification": "mechanically-enforceable",
+      "concept": "supported-only-capability-revision",
+      "disposition": "PARTIAL: sdkCapabilityDisposition rejects unsupported supportedOnly reviews; it does not detect absent operations in free prose or require scenarioQuality=needsRevision. Existing mocked rejection test does not prove semantic recognition. Do not retire this instruction as fully enforced.",
+      "operation": null
+    },
+    {
+      "sourceLines": [321, 325],
+      "sourceUtf8Span": [12580, 12729],
+      "sourceSha256": "25c21c7f2448699c268dfbef56838770babd8fe793f6c31c5bcdce1ab110d87a",
+      "classification": "irreducible-judgment",
+      "concept": "scenario-authority-reconciliation",
+      "disposition": "OPEN: functional task/boundary input, outside frozen Markdown treatments; no per-record efficacy established.",
+      "operation": null
+    },
+    {
+      "sourceLines": [326, 331],
+      "sourceUtf8Span": [12730, 12985],
+      "sourceSha256": "c3f3739ee2792acf6c323fc49dc1bf94b246232f45a90b7b9ea967ff6f5bda38",
+      "classification": "irreducible-judgment",
+      "concept": "geometry-auxiliary",
+      "disposition": "OPEN: functional task/boundary input, outside frozen Markdown treatments; no per-record efficacy established.",
+      "operation": null
+    },
+    {
+      "sourceLines": [332, 337],
+      "sourceUtf8Span": [12986, 13919],
+      "sourceSha256": "b1cd1e3d230179bdc604a89abcca3e03de59448e2dd65eb27ed142aabd52a1b8",
+      "classification": "mechanically-enforceable",
+      "concept": "table-witness-ownership",
+      "disposition": "OPEN: typed spatial ownership exists, but this long composite caller contract requires separate owner/probe reconciliation; prose substring assertions are not mechanical proof.",
+      "operation": null
+    },
+    {
+      "sourceLines": [338, 343],
+      "sourceUtf8Span": [13920, 14188],
+      "sourceSha256": "3ab12a5385b571484d3ef3f9ca79e46b8ab672e5bd4b59a74e40ed6d942930c5",
+      "classification": "irreducible-judgment",
+      "concept": "ordinary-typescript",
+      "disposition": "OPEN: functional task/boundary input, outside frozen Markdown treatments; no per-record efficacy established.",
+      "operation": null
+    },
+    {
+      "sourceLines": [344, 349],
+      "sourceUtf8Span": [14189, 14463],
+      "sourceSha256": "a419691347548776268a479ef17220c78cb7c1cbf1d230191006eaad842f4eb5",
+      "classification": "mechanically-enforceable",
+      "concept": "declarations-compile-support",
+      "disposition": "OPEN: requested read restriction is not fully enforced when consumer profile isolation fallback is enabled.",
+      "operation": null
+    },
+    {
+      "sourceLines": [350, 355],
+      "sourceUtf8Span": [14464, 14696],
+      "sourceSha256": "afc204ba115bee4531c15dafae4a9abea1a302366cabaf486d38ffe7352af3ff",
+      "classification": "mechanically-enforceable",
+      "concept": "review-independence",
+      "disposition": "OPEN: functional task/boundary input, outside frozen Markdown treatments; no per-record efficacy established.",
+      "operation": null
+    }
+  ],
+  "qualification": {
+    "inspection": [
+      "scripts/raw-swarm/capability-projection.test.ts",
+      "scripts/raw-swarm/scenario-campaign.ts#sdkCapabilityDisposition",
+      "scripts/raw-swarm/scenario-campaign.test.ts#feeds accidental unsupported SDK capability back and rejects it"
+    ],
+    "finding": "Existing tests separately prove role/schema shape, prompt substring delivery, and rejection after a mocked unsupported classification. None proves that arbitrary scenario prose requiring an absent operation is recognized, nor cross-authority numeric reconciliation.",
+    "newChecks": 0,
+    "limits": "No new model cohort, empirical quality claim, full string-literal inventory, or task-wide acceptance. Three exported boundary strings are referenced by the indexed canonical records."
+  }
+}
