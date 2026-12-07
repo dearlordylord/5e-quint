@@ -164,10 +164,20 @@
     "command": "pnpm check:distribution",
     "exitCode": 0,
     "logSha256": "e505c5eb2c2ec6465b0c84a779ff0be4ada6c5915ba0f11d28cd1923d4aa3fd6",
-    "scope": "Actual SDK/MCP build, packs, installed isolated SDK declaration/runtime consumer and MCP stdio protocol.",
+    "scope": "Actual SDK/MCP build, packs, installed isolated SDK declaration/runtime consumer and MCP stdio protocol."
+  },
+  "archiveInspection": {
     "packedReadmeBytes": 1207,
     "packedReadmeSha256": "2b4d66ddf559c3120880240b5b5a9c05965aad6e50ac3e3241dfab957a24503f",
     "archiveSha256": "41824ee2e91fe42a160fa08f7422f61f66595ffed7d6151d69d2bdd78c922453",
-    "assertions": "Actual packed README equals generated output; decoded setup names manifest package, displays exact engine, and omits old version/dialogue."
+    "assertions": "Actual packed README equals generated output; decoded setup names manifest package, displays exact engine, and omits old version/dialogue.",
+    "method": "Separate post-qualification Python tarfile inspection of actual archive; at that revision pnpm check:distribution did not enforce README presence or equality."
+  },
+  "packedReadmeGate": {
+    "command": "pnpm check:distribution",
+    "exitCode": 0,
+    "logSha256": "dea5e0154f7a31ac724fdd520c4f1280f65da164b3792b4f22ba1fe723460688",
+    "scope": "New existing-gate assertions now require README presence and exact built-text equality in both real SDK/MCP archives; same full packed-consumer qualification passed.",
+    "cost": "Two additional tar extractions per existing two-package qualification; no new CI stage."
   }
 }

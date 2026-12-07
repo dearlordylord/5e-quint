@@ -3,7 +3,7 @@
   "path": "plugins/dnd-srd-oracle/publication/README.md",
   "bytes": 13235,
   "sha256": "f22184a42c136348129a3ee652750a61ac141f1e6e58d660faeb36f489014bbd",
-  "currentBytes": 2473,
+  "currentBytes": 2620,
   "status": "source-pass-complete; concise external operator sequence retained provisionally, executable metadata and contract caches removed",
   "claims": [
     {
@@ -368,5 +368,6 @@
     "Original source-to-current difference includes previously retired ADR navigation; its contract now belongs to the existing runtime/operations owners.",
     "No gate removed, no accepted external acceptance contract cancelled, no live resource created, no cohort/task altered.",
     "No whole-corpus, legal-compliance, full SDK-support or actual deployment qualification."
-  ]
+  ],
+  "reviewCorrection": "Astra77 caught over-pruning of command arguments. Restored one complete candidate invocation with parent directory creation and required --output; deployment step links exact working operations section. CLI parser accepts one leading -- and refuses overwriting output (wx). No actual candidate/deployment command executed."
 }

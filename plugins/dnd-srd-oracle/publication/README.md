@@ -13,12 +13,20 @@ owns release, package and observation binding. Their
    Confirm the actual publisher identity, domain, reviewer access, availability
    and data-handling facts. Record truthful external attestations outside Git;
    keep credentials and user content out of them.
-2. From the reviewed release, run `pnpm check:plugin-submission-candidate`, then
-   `pnpm evidence:plugin-submission-candidate`. Use the configured production
-   facts from the [operations runbook](../../../operations/public-mcp/README.md).
+2. From the reviewed release, use the configured production facts from the
+   [operations runbook](../../../operations/public-mcp/README.md):
+
+   ```sh
+   pnpm check:plugin-submission-candidate
+   mkdir -p .artifacts/dnd-srd-oracle
+   pnpm evidence:plugin-submission-candidate -- \
+     --output .artifacts/dnd-srd-oracle/submission-candidate.json
+   ```
+
    The historical checked-in installed-chatgpt evidence does not certify this release.
-3. Deploy that candidate and generate its deployment attestation with
-   `pnpm verify:mcp:dokku-publication`. Prepare the upload directory using
+
+3. Deploy that candidate and follow the [deployment-attestation invocation](../../../operations/public-mcp/README.md#current-dokku-host).
+   Prepare the upload directory using
    [`prepare-package.mjs`](prepare-package.mjs) and the pre-upload publication
    attestation. Keep the generated directory unchanged.
 4. Install that directory in the portal draft. Configure OAuth using the generated

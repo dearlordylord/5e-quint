@@ -1,0 +1,360 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "path": "plugins/dnd-srd-oracle/README.md",
+  "bytes": 17938,
+  "sha256": "ab2712fbfb03f974a212718c2f61b1130e96307f385dfac7095dbaa39deaf820",
+  "currentBytes": 2318,
+  "status": "source-pass-complete; minimal operator pointers and local seam remain provisional for final retention",
+  "claims": [
+    {
+      "sourceLines": [1, 1],
+      "sourceUtf8Span": [0, 41],
+      "sourceSha256": "efd8fa8a21494cd745b5eb0f8465c1a276f0aff6ed95e8713745e59d20e23c75",
+      "classification": "irreducible-judgment",
+      "concept": "Development entry-point caption",
+      "disposition": "Retain concise navigation caption.",
+      "dispositionRef": "operator"
+    },
+    {
+      "sourceLines": [3, 6],
+      "sourceUtf8Span": [42, 293],
+      "sourceSha256": "e6ed16793025d21e5e592efa32d8093b64c4c6cc757a21456d21a57b9d9dea48",
+      "classification": "irreducible-judgment",
+      "concept": "Runtime and development procedure ownership",
+      "disposition": "Reduce to runtime/publication owner links.",
+      "dispositionRef": "operator"
+    },
+    {
+      "sourceLines": [8, 12],
+      "sourceUtf8Span": [294, 647],
+      "sourceSha256": "761f3e23e784508a0a212343cff8d75f3d8182135bd45c0d526d599fb237ca9a",
+      "classification": "restates-code",
+      "concept": "Development package versus verified production package",
+      "disposition": "Remove validator/manifest paraphrase; package preparation and local connection checks own the boundary.",
+      "dispositionRef": "package"
+    },
+    {
+      "sourceLines": [14, 29],
+      "sourceUtf8Span": [648, 1263],
+      "sourceSha256": "19db1e636c85e16444a3c0ec84138327fd04d80e2bb2fb705b3ca839373644da",
+      "classification": "restates-code",
+      "concept": "Local stdio fixture, test command and source-only descriptor",
+      "disposition": "Link actual descriptor/test and keep one runnable focused invocation. Existing test is the executable contract; it does not qualify installed ChatGPT.",
+      "dispositionRef": "local"
+    },
+    {
+      "sourceLines": [31, 37],
+      "sourceUtf8Span": [1264, 1605],
+      "sourceSha256": "ff0bf80e90761853544b33af788164ab95d8d3e9b522a19efbd7bc9366b3a63b",
+      "classification": "irreducible-judgment",
+      "concept": "Developer-mode access and UI setup",
+      "disposition": "Delete version-sensitive UI field recipe; retain current official guide pointer, without a current-account access claim.",
+      "dispositionRef": "operator"
+    },
+    {
+      "sourceLines": [38, 42],
+      "sourceUtf8Span": [1605, 1912],
+      "sourceSha256": "dc8c1c2a91ede06dbe49ac02f6ab377818a4d86b4d43bc5581c45c77b8330e97",
+      "classification": "restates-code",
+      "concept": "HTTP versus stdio server entrypoints",
+      "disposition": "Remove duplicate transport description; existing runtime and source descriptor own it.",
+      "dispositionRef": "local"
+    },
+    {
+      "sourceLines": [43, 53],
+      "sourceUtf8Span": [1912, 2711],
+      "sourceSha256": "bc93b33c61ab746dc3c0cbaa130ef41f8134c8fa937841d9dbcaa65ffdac843c",
+      "classification": "irreducible-judgment",
+      "concept": "Connection selection and authentication UI choices",
+      "disposition": "Remove UI branch instructions and literal field choices; link current guide. No configured external connection claimed.",
+      "dispositionRef": "operator"
+    },
+    {
+      "sourceLines": [46, 53],
+      "sourceUtf8Span": [2140, 2711],
+      "sourceSha256": "805e1d16aba00ed9acdfe82e26aed371ef98c531e1ac526ebed519de58e8ecca",
+      "classification": "restates-code",
+      "concept": "Process-local versus hosted saved-session/auth semantics",
+      "disposition": "Remove contract copy and former ADR pointer; current runtime/publication owners retain it. No live OAuth proof inferred.",
+      "dispositionRef": "local"
+    },
+    {
+      "sourceLines": [54, 62],
+      "sourceUtf8Span": [2711, 3323],
+      "sourceSha256": "44d84dec8e90f13137ca1d2961be232ec9c3e545be5c39a32bc2cdb55795bc6e",
+      "classification": "irreducible-judgment",
+      "concept": "Discover/resolve connection errors then run actual installed cases",
+      "disposition": "Keep concise actual-observation intent and canonical inventory pointer; remove field-recording copy.",
+      "dispositionRef": "operator"
+    },
+    {
+      "sourceLines": [64, 73],
+      "sourceUtf8Span": [3324, 4684],
+      "sourceSha256": "74d559335558f399bd569d466d154c4a4122fa614d1b9f6049d47c0f76380ec7",
+      "classification": "restates-code",
+      "concept": "Artifact/evidence-kind/inventory-group table",
+      "disposition": "Delete table; existing test-local artifact schemas and inventory checks own records.",
+      "dispositionRef": "evidence"
+    },
+    {
+      "sourceLines": [75, 80],
+      "sourceUtf8Span": [4685, 5063],
+      "sourceSha256": "991bfe18362e390b909934aeabe1dbe3fbe0606081611eaf6afdfbfd9b3408e4",
+      "classification": "irreducible-judgment",
+      "concept": "Historical installed evidence versus current release certification",
+      "disposition": "Remove repeated release caveat from development body; publication owner retains the current release contract.",
+      "dispositionRef": "operator"
+    },
+    {
+      "sourceLines": [82, 87],
+      "sourceUtf8Span": [5064, 5506],
+      "sourceSha256": "82f8ea57e07cdef1dd7dbb07d80eafc545ba7e35c753863832ef6603855e0c79",
+      "classification": "mechanically-enforceable",
+      "concept": "Reject API/installed evidence identity substitution",
+      "disposition": "Delete repeated prohibition; existing cross-surface negative schema test remains. Local record validation cannot prove real observations.",
+      "dispositionRef": "evidence"
+    },
+    {
+      "sourceLines": [89, 95],
+      "sourceUtf8Span": [5507, 5960],
+      "sourceSha256": "e2d26925e0e98c8417024e3da25016ab5116b55b8ac1d62659272ae7f72dc701",
+      "classification": "restates-code",
+      "concept": "Observed conclusions and pending/blocked record shapes",
+      "disposition": "Delete schema copy; conclusion expectation matching and required blocker field remain in executable checks. String typing does not prove blocker quality.",
+      "dispositionRef": "evidence"
+    },
+    {
+      "sourceLines": [97, 122],
+      "sourceUtf8Span": [5961, 6861],
+      "sourceSha256": "50ba4f8454f97a66259a98ca8fa260fce4706aed943720c319ac60f6c71a2729",
+      "classification": "irreducible-judgment",
+      "concept": "API credential/setup, fixed model and request example",
+      "disposition": "Retire copied API request and prompt; canonical inventory owns task input and current official tooling owns API setup. No API call or new fixed model choice.",
+      "dispositionRef": "operator"
+    },
+    {
+      "sourceLines": [124, 132],
+      "sourceUtf8Span": [6862, 7426],
+      "sourceSha256": "2a1f80710ae00a3c0ee49313a178e01910163d84cab69342869ff6177993d6f5",
+      "classification": "restates-code",
+      "concept": "API observation fields and unresolved-evidence states",
+      "disposition": "Delete record-shape copy; artifact test owns fields. Keep concise actual-case/redacted-evidence requirement.",
+      "dispositionRef": "evidence"
+    },
+    {
+      "sourceLines": [134, 156],
+      "sourceUtf8Span": [7427, 8942],
+      "sourceSha256": "62f1b3caf075cbb632299ab55a5e61c9e28770c58d442184bcbc8b63c8d3399f",
+      "classification": "irreducible-judgment",
+      "concept": "Tunnel service purpose, permissions, association and installation",
+      "disposition": "Replace detailed external prerequisites with current upstream guide. No real service permission, workspace association or installation qualified.",
+      "dispositionRef": "operator"
+    },
+    {
+      "sourceLines": [158, 161],
+      "sourceUtf8Span": [8943, 9045],
+      "sourceSha256": "79090f527f6e66777b1675236daf2257d5c71e75bb1880324e282e3fbdc9fe15",
+      "classification": "restates-code",
+      "concept": "Runtime credential/tunnel-id environment template",
+      "disposition": "Delete copied template; launcher validates the two required inputs and docs point to its environment/dotenv boundary.",
+      "dispositionRef": "tunnel"
+    },
+    {
+      "sourceLines": [163, 195],
+      "sourceUtf8Span": [9046, 10330],
+      "sourceSha256": "058ca5901e58a0b92d3917439a42642da0338f633a9e2648d5f2a4e176ad0d9b",
+      "classification": "mechanically-enforceable",
+      "concept": "Shared main environment, current-checkout command, profile initialization and run",
+      "disposition": "Replace handwritten shell protocol with launcher and regression test; preserve newline-only Git path handling, quoted argv, literal dotenv and failures.",
+      "dispositionRef": "tunnel"
+    },
+    {
+      "sourceLines": [197, 207],
+      "sourceUtf8Span": [10331, 11018],
+      "sourceSha256": "1f918763c6ee0604a80271fda27bb0947a0b6e86b5a0e16faaa63fa405e079ac",
+      "classification": "mechanically-enforceable",
+      "concept": "Foreground lifetime and direct TSX stdout boundary",
+      "disposition": "Launcher selects direct TSX rather than pnpm lifecycle command; local test verifies exact executable/arguments. Foreground health remains external observation.",
+      "dispositionRef": "tunnel"
+    },
+    {
+      "sourceLines": [209, 226],
+      "sourceUtf8Span": [11019, 11720],
+      "sourceSha256": "96b8fe64876d1505a81cbcc898b4f2bcb94ca2a1bf88208e5452ba1b15263806",
+      "classification": "irreducible-judgment",
+      "concept": "Managed runtime commands and readiness observation",
+      "disposition": "Remove duplicated managed CLI recipe; retain upstream onboarding and actual-health confirmation. No managed-runtime automation or observation delivered.",
+      "dispositionRef": "operator"
+    },
+    {
+      "sourceLines": [228, 235],
+      "sourceUtf8Span": [11721, 12219],
+      "sourceSha256": "3a697118d05d2a70ceead3ad353b1dccf80e94d3b2c35da1a8aff5cd3803b9c9",
+      "classification": "irreducible-judgment",
+      "concept": "Tunnel selection in ChatGPT and missing-tunnel troubleshooting",
+      "disposition": "Delete copied external UI procedure; current upstream connection guide owns it. Runtime/evidence contracts remain separate.",
+      "dispositionRef": "operator"
+    },
+    {
+      "sourceLines": [237, 245],
+      "sourceUtf8Span": [12220, 12610],
+      "sourceSha256": "001b6ac35c606f63d437828ce44b5aaa7210faddb67c522b27b8f7b0340a63cc",
+      "classification": "mechanically-enforceable",
+      "concept": "CosmosDB app-version diagnosis and catalog-size assertions",
+      "disposition": "Delete unqualified diagnosis and blanket test invocation. Existing tests serialize advertised tool catalogs only; they neither inspect hosted app records nor prove which discovery phases succeeded.",
+      "dispositionRef": "catalog"
+    },
+    {
+      "sourceLines": [247, 254],
+      "sourceUtf8Span": [12611, 13028],
+      "sourceSha256": "e4fe3d226430b8a383186a2e4568795a26522ecc844e51f0afe5bca94fbca127",
+      "classification": "restates-code",
+      "concept": "Skill-only source package and installed-cache MCP path separation",
+      "disposition": "Remove manifest/cache explanation; existing local-connection first test checks source package separation. No installed-client behavior proof.",
+      "dispositionRef": "local"
+    },
+    {
+      "sourceLines": [256, 269],
+      "sourceUtf8Span": [13029, 13713],
+      "sourceSha256": "aee0da22287a061915ea7c2e37a54c6fb4f993999ee884165cd2d1e5b52f0455",
+      "classification": "irreducible-judgment",
+      "concept": "Environment-specific plugin/Skill authoring validator commands",
+      "disposition": "Delete missing machine-specific creator-root recipe. Preserve pre-install validator intent with current platform tools; no new external validator success claimed.",
+      "dispositionRef": "operator"
+    },
+    {
+      "sourceLines": [271, 288],
+      "sourceUtf8Span": [13714, 14451],
+      "sourceSha256": "3a537314e036e9eb4be699fd5fba6c64c0946690fade80be48ad6dfc32eefc2d",
+      "classification": "irreducible-judgment",
+      "concept": "Register/install from stable checkout and marketplace-name lookup",
+      "disposition": "Delete copied global-install shell recipe; retain stable-checkout intent and actual installed codex plugin --help owner. Marketplace JSON owns names. No global installation performed.",
+      "dispositionRef": "operator"
+    },
+    {
+      "sourceLines": [290, 308],
+      "sourceUtf8Span": [14452, 15283],
+      "sourceSha256": "121e9500c349f3272bfe5eaf41555c07f0d5a3f51a426a022a73d293fe921447",
+      "classification": "irreducible-judgment",
+      "concept": "Local cache versus installed evidence and source-refresh procedure",
+      "disposition": "Remove duplicate cachebuster paths/commands. Retain refresh intent and local-cache evidence limit; no cache mutation or current package reload claim.",
+      "dispositionRef": "operator"
+    },
+    {
+      "sourceLines": [310, 312],
+      "sourceUtf8Span": [15284, 15519],
+      "sourceSha256": "88387066ec7bc6f6cc99e1af4d50cd9e2839c003b53e0a1678ceddcb7e71d7cd",
+      "classification": "irreducible-judgment",
+      "concept": "Unregister marketplace before removing checkout",
+      "disposition": "Retain concise lifecycle intent; actual external manager owns operations.",
+      "dispositionRef": "operator"
+    },
+    {
+      "sourceLines": [314, 321],
+      "sourceUtf8Span": [15520, 16090],
+      "sourceSha256": "40705ffeb0c2fc1920c55a4ba7b97731d82db54363fe1c439f9d9ba73a5d35b6",
+      "classification": "irreducible-judgment",
+      "concept": "Enable connection/Skill and observe combined journey",
+      "disposition": "Remove copied UI/engine sequencing; current guide/inventory/runtime owners remain. Retain actual installed-observation requirement.",
+      "dispositionRef": "operator"
+    },
+    {
+      "sourceLines": [323, 333],
+      "sourceUtf8Span": [16091, 16860],
+      "sourceSha256": "294c46d3f405dd53c006b9f1d97b802f3be30db27da4158828bd21b1a7f383e2",
+      "classification": "restates-code",
+      "concept": "Verbatim complete-workflow prompt",
+      "disposition": "Delete duplicate prompt; normalized old blockquote was separately checked equal to unchanged canonical completeWorkflow prompt. No frozen task/cohort change.",
+      "dispositionRef": "evidence"
+    },
+    {
+      "sourceLines": [335, 341],
+      "sourceUtf8Span": [16861, 17290],
+      "sourceSha256": "114665cce7c59b979ec900421745a7d25cb2ef0df96ae9766bd142391a9bd5e2",
+      "classification": "irreducible-judgment",
+      "concept": "Authorized observation versus inference from local/API/static tests",
+      "disposition": "Keep concise actual-observation and evidence-separation limit. Record schema validation does not establish honest provenance.",
+      "dispositionRef": "operator"
+    },
+    {
+      "sourceLines": [343, 346],
+      "sourceUtf8Span": [17291, 17558],
+      "sourceSha256": "339f44e8af6377d298efd74970c0648d815233c4d4bf16117a0f958ac8b10df9",
+      "classification": "irreducible-judgment",
+      "concept": "Account Skill-access gating and blocked cases",
+      "disposition": "Drop environment-specific current-plan assertion. Typed blocked record is available without asserting present platform eligibility.",
+      "dispositionRef": "operator"
+    },
+    {
+      "sourceLines": [348, 352],
+      "sourceUtf8Span": [17559, 17938],
+      "sourceSha256": "9472ac6dc6ee2a4290dade99e98da57362764ceec958b6e2f6f7559629ffae44",
+      "classification": "irreducible-judgment",
+      "concept": "Reviewable redacted case handoff versus conversation identifier",
+      "disposition": "Keep concise requirement for reviewable calls/results/times; no claim to have accessed external conversations.",
+      "dispositionRef": "operator"
+    }
+  ],
+  "dispositions": {
+    "operator": {
+      "disposition": "Remove detailed external UI/CLI recipes; retain concise actual-operation/evidence intent and current executable/upstream pointers.",
+      "limit": "Not an individual-document efficacy promotion. Retained development operator prose is provisional under final pruning. No account, portal, API, marketplace or global plugin operation performed."
+    },
+    "package": {
+      "owners": [
+        "plugins/dnd-srd-oracle/publication/prepare-package.mjs",
+        "packages/mcp/src/plugin-publication-package.test.ts"
+      ],
+      "limit": "Synthetic preparation evidence only; package and publisher truth are distinct."
+    },
+    "local": {
+      "owners": [
+        "packages/mcp/src/plugin-local-connection.test.ts",
+        "packages/mcp/test-support/dnd-srd-oracle-local-mcp.json",
+        "packages/mcp/src/index.ts",
+        "packages/mcp/src/protocol-server.ts"
+      ],
+      "limit": "No fresh local runtime workflow run for this Markdown change. Descriptor/test ownership inspected; historical successful qualification is not installed ChatGPT proof."
+    },
+    "evidence": {
+      "owners": [
+        "plugins/dnd-srd-oracle/evals/evaluation-inventory.json",
+        "packages/mcp/src/plugin-evaluation-artifacts.test.ts"
+      ],
+      "qualification": "package-readme-partial-reconciliation.json#checks",
+      "limit": "Existing four focused controls passed for record identity, observation states and conclusions. They do not prove real product observations."
+    },
+    "tunnel": {
+      "owners": [
+        "scripts/plugin-local-tunnel.mjs",
+        "scripts/plugin-local-tunnel.test.mjs"
+      ],
+      "qualification": "local-tunnel-upstream-probe.json",
+      "limit": "Persistent fake-client/worktree tests and separate real-client init/offline doctor; no live connection/readiness proof."
+    },
+    "catalog": {
+      "owners": [
+        "packages/mcp/src/server.test.ts",
+        "packages/mcp/src/chatgpt/tool-surface.test.ts"
+      ],
+      "limit": "Source inspected: tests measure JSON.stringify(advertisedDefinitions), not hosted CosmosDB records. Existing catalog budget preserved."
+    }
+  },
+  "checks": [
+    {
+      "command": "codex plugin --help",
+      "exitCode": 0,
+      "scope": "Read-only current installed command discovery; no global plugin/marketplace mutation."
+    },
+    {
+      "reuse": "package-readme-partial-reconciliation.json#checks",
+      "scope": "Unchanged artifact schema controls and launcher tests; no need to rerun unrelated engine/coverage stages for prose deletion."
+    }
+  ],
+  "limits": [
+    "All352 original source lines represented; groups overlap, and source completion is not whole-goal completion.",
+    "The previously inspected old creator-root directory is absent; no claim that all platform validators or installations are unavailable.",
+    "Current development text2318B remains provisional; no independent causal benefit or new cohort is claimed.",
+    "Surface/Unit/runtime/narration contracts and every existing acceptance gate are unchanged."
+  ]
+}

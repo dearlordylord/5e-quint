@@ -60,6 +60,17 @@ try {
         /(?:node_modules|test-support|\.test\.|\.mbt\.|\.qnt|\.dhall|\.map$)/,
       );
     }
+    assert(
+      files.includes("package/README.md"),
+      `${manifest.name}: packed README missing`,
+    );
+    assert.equal(
+      execFileSync("tar", ["-xOf", archive, "package/README.md"], {
+        encoding: "utf8",
+      }),
+      readFileSync(resolve(directory, "README.md"), "utf8"),
+      `${manifest.name}: packed README differs from build output`,
+    );
     for (const name of ["LICENSE", "NOTICE"])
       assert(files.includes(`package/${name}`));
     assertSrdAttribution({

@@ -71,13 +71,27 @@
     {
       "command": "pnpm exec eslint plugins/dnd-srd-oracle/publication/prepare-package.mjs packages/mcp/src/plugin-publication-package.test.ts",
       "exitCode": 0
+    },
+    {
+      "command": "pnpm --filter @dnd/mcp exec vitest run src/plugin-publication-package.test.ts --pool=threads --maxWorkers=1",
+      "exitCode": 0,
+      "tests": 8,
+      "durationMilliseconds": 672,
+      "logSha256": "b383024f0be67e2eab8c6c3186f2c2ec3d977521398de1d3600c97e0b78c0fb4",
+      "scope": "Website and Support assertions now include exact named Markdown destination, avoiding root-URL prefix false positives."
     }
   ],
-  "cost": "Four equality assertions in an existing package-preparation test; no new stage, network call or dependency. Single observed full-file run660ms is not a paired performance comparison.",
+  "cost": "Four content assertions (heading/description inclusion and exact named Markdown destinations) in an existing package-preparation test; no new stage, network call or dependency. Single observed full-file run660ms is not a paired performance comparison.",
   "limits": [
     "No live publisher identity, domain, OAuth, saved-account persistence, portal upload or installed ChatGPT activation was observed.",
     "Synthetic package test rejects placeholder origin; that is not independent proof that real external attestations are true.",
     "Content/provenance and whole-game acceptance remain scoped to their existing owners; no broad compliance guarantee.",
     "Frozen ABC task inputs and cohorts unchanged."
-  ]
+  ],
+  "negativeControl": {
+    "mutation": "Remove only Website link from real builder while retaining Support.",
+    "exitCode": 1,
+    "logSha256": "b000411372aa581b0834e0bac88e2193b2cf8e9c75e2eb454110b0acee710d35",
+    "scope": "One existing actual-package preparation case rejects mutation. Builder restored in finally; no external resource changed."
+  }
 }

@@ -1670,6 +1670,27 @@
       "disposition": "Replace foreground shell recipe with executable launcher; retain external setup and upstream managed-runtime pointer.",
       "parentResidual": "Complete source-claim reconciliation of plugin runbook remains open.",
       "qualification": "package-readme-partial-reconciliation.json"
+    },
+    {
+      "id": "packed-readme-delivery",
+      "classification": "mechanically-enforceable",
+      "requirement": "Each actual public SDK/MCP archive includes README.md exactly matching its generated build output.",
+      "sources": [
+        {
+          "path": "distribution/sdk/README.md",
+          "clause": "Consumer package documentation delivery"
+        },
+        {
+          "path": "distribution/mcp/README.md",
+          "clause": "Consumer package setup delivery"
+        }
+      ],
+      "scope": "Packed README presence and byte equality only; not semantic correctness, published registry availability or prompt efficacy.",
+      "mechanism": ["scripts/distribution/check.mjs"],
+      "ordinaryGate": "Existing pnpm check:distribution and existing packed-consumer CI/release qualification; two extra tar reads, no new stage.",
+      "qualification": "mcp-package-readme-reconciliation.json#packedReadmeGate",
+      "disposition": "Keep generated package metadata under an actual archive delivery assertion.",
+      "parentResidual": "Full source audit and final instruction promotion remain open."
     }
   ],
   "stillRequired": [

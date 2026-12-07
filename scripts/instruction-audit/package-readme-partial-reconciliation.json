@@ -1,6 +1,6 @@
 {
   "checkedAgainstCommit": "caf3e398bcc10da498de78f3e4124b23caadef99",
-  "status": "partial-source-pass-open",
+  "status": "five-source-passes-complete; incremental observations retained, wider engineering and final prose promotion open",
   "source": {
     "path": "distribution/mcp/README.md",
     "beforeBytes": 4295,
@@ -130,14 +130,10 @@
     }
   ],
   "limits": [
-    "Remaining installation, delivery, capability and session claims are pending in the five-README batch.",
-    "SDK source pass now complete in sdk-package-readme-reconciliation.json; original inventory source-pass count is 157/240.",
-    "Stable SDK/MCP package changes passed distribution qualification. Plugin source/publication README work remains open; no hosted-account or installed ChatGPT claims qualified.",
-    "Publication runbook partial pruning removes duplicate schemas and historical timings only. Remaining claims remain open; no source-pass count increment.",
-    "Launcher self-review caught a shared-profile source hazard: run and doctor now override MCP command with the current checkout rather than reusing the init checkout. Fake-client foreground command is executed to verify the linked-worktree source path.",
-    "SDK and MCP npm README source passes are now complete in their separate receipts. Three plugin/publication README source passes remain open. Current source count158/240.",
-    "Packaged plugin README source pass now complete in plugin-package-readme-reconciliation.json. Two developer/publication runbooks remain pending. Current source count159/240.",
-    "Publication runbook source pass complete with provisional concise external operator sequence; only developer runbook remains pending in this batch. Current source count160/240; final individual-text promotion is not established."
+    "All five original README sources now have full source-disposition receipts. Source-pass completion is not whole-engine qualification or empirical promotion of individual instructions.",
+    "SDK/MCP package delivery is checked through real distribution qualification; plugin builder uses synthetic deployment/portal inputs. No live external identity, OAuth, hosted/account persistence, installed ChatGPT or publication qualification.",
+    "Retained concise developer/publication operator procedures remain provisional under final whole-candidate pruning. Frozen ABC cohorts are unchanged.",
+    "This file retains incremental before/after observations. Current source totals are161/240 with79pending,60scoped obligations; individual named receipts own final source dispositions."
   ],
   "checks": [
     {
@@ -213,6 +209,7 @@
     "sdk-package-readme-reconciliation.json",
     "mcp-package-readme-reconciliation.json",
     "plugin-package-readme-reconciliation.json",
-    "plugin-publication-runbook-reconciliation.json"
+    "plugin-publication-runbook-reconciliation.json",
+    "plugin-developer-runbook-reconciliation.json"
   ]
 }
