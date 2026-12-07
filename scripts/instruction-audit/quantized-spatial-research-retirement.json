@@ -1,0 +1,1591 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "path": "plans/RESEARCH_quantized_spatial_models_for_llm_combat.md",
+  "bytes": 61658,
+  "sha256": "bf76f8114b50817a577f8365f838301a582ba0d8f01c4918c0d92ce829a8ead1",
+  "sourcePassComplete": true,
+  "status": "Unadopted spatial-model survey/prototype proposal retired; no alternative geometry or hosted-game authority model is implemented or claimed.",
+  "claims": [
+    {
+      "sourceLines": [1, 1],
+      "sourceUtf8Span": [0, 56],
+      "sourceSha256": "d12bec1f5f83ec91155ad468089ebd4e8878066be404c30dc078e94d5e92f25a",
+      "classification": "irreducible-judgment",
+      "concept": "# Quantized Spatial Models for Authoritative LLM Combat",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [3, 3],
+      "sourceUtf8Span": [57, 74],
+      "sourceSha256": "3b11c3ff180344874a749c64c1150736ca921822b43d4a6cee9929054b512b16",
+      "classification": "restates-code",
+      "concept": "Date: 2026-08-02",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [5, 5],
+      "sourceUtf8Span": [75, 87],
+      "sourceSha256": "5fc0e9f1c54c2c173bd1edd10dfde6433c328fcab74b74eaebb91f03e7ceb381",
+      "classification": "irreducible-judgment",
+      "concept": "## Question",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [7, 10],
+      "sourceUtf8Span": [88, 350],
+      "sourceSha256": "7bb7a0e337e0c265ce705409b9d0c0a2cdea62691953a3eb0757e0f525a09273",
+      "classification": "irreducible-judgment",
+      "concept": "Can an authoritative multiplayer RPG server expose spatial state in a form that LLM clients can read and reason about, while retaining mechanically meaningful distinctions such as ",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [12, 15],
+      "sourceUtf8Span": [351, 655],
+      "sourceSha256": "5b8c34eac83da072404d2a4c7865c07eaad51d6a04779b4669ca6df8a2788b55",
+      "classification": "restates-code",
+      "concept": "This is a tracked research note, not an architecture decision. In particular, the repository currently assigns spatial modeling to the table/caller. Changing that ownership for an ",
+      "dispositionRef": "existing-boundary"
+    },
+    {
+      "sourceLines": [17, 17],
+      "sourceUtf8Span": [656, 672],
+      "sourceSha256": "f36e5b340b43f71c2198fdba51d5d4b8f09e2ef40d53331ca5162cbc030b8156",
+      "classification": "irreducible-judgment",
+      "concept": "## Short answer",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [19, 20],
+      "sourceUtf8Span": [673, 755],
+      "sourceSha256": "d459d05acf2bee72617869b2e499d3c915ca3313b07388f1567a6d1ec8e71c49",
+      "classification": "irreducible-judgment",
+      "concept": "Yes, but the software survey changes the emphasis of the earlier tabletop survey.",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [22, 23],
+      "sourceUtf8Span": [756, 848],
+      "sourceSha256": "fc04ba96820c669589880685301c6ff96a7945d023647c799ca838a0ff57e075",
+      "classification": "irreducible-judgment",
+      "concept": "The strongest software pattern is **not** \u201cmake pairwise range bands the world.\u201d It is:",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [25, 30],
+      "sourceUtf8Span": [849, 1224],
+      "sourceSha256": "d51d3e13f92e627eb95a4c396a99888af94c8dd2dfdd6cd4e4f74c98e4be4572",
+      "classification": "mechanically-enforceable",
+      "concept": "1. keep one authoritative environment state owned by the server or simulator; 2. accept actions or intents, never client-authored consequences; 3. expose a task-relevant, often ego",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [32, 37],
+      "sourceUtf8Span": [1225, 1665],
+      "sourceSha256": "87c7f2612d8e5e6523ddcaac112147c379cfb18ab09aa17f462e1e92510e0690",
+      "classification": "restates-code",
+      "concept": "Mature spatial software usually keeps coordinates, cells, occupancy/cost grids, or waypoint/place graphs underneath that interface. LLM and text-agent systems then make those world",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [39, 45],
+      "sourceUtf8Span": [1666, 2183],
+      "sourceSha256": "0896252818de702c2c9689e0e155d185db2f5630db0ae6f9058111b1049d97b3",
+      "classification": "irreducible-judgment",
+      "concept": "That does not rule out genuinely quantized canonical geometry for this game. It means the defensible software-native version is a small finite **place/anchor graph** with one autho",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [47, 49],
+      "sourceUtf8Span": [2184, 2403],
+      "sourceSha256": "19b2b9a56d28de3f727233a08e0e73a89913965a96178a339d4561ab7ece3962",
+      "classification": "irreducible-judgment",
+      "concept": "\u201cRange bands,\u201d \u201cqualitative distance,\u201d \u201ctopological map,\u201d \u201cplace graph,\u201d and \u201cscene graph\u201d are all relevant terms. They refer to different layers and should not be collapsed into o",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [51, 51],
+      "sourceUtf8Span": [2404, 2433],
+      "sourceSha256": "63a132e056e3be9141cf00169cb09a21d3c3a0881d4aebaff5b5a5aad203e096",
+      "classification": "irreducible-judgment",
+      "concept": "## Software state of the art",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [53, 55],
+      "sourceUtf8Span": [2434, 2616],
+      "sourceSha256": "72f7821060ba21d5133d451f81160f56738973660e224300b82ab3c255f59c75",
+      "classification": "irreducible-judgment",
+      "concept": "This section is the primary answer for the proposed hosted game. The tabletop survey below is retained only as evidence about useful combat vocabularies and mechanical abstractions",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [57, 57],
+      "sourceUtf8Span": [2617, 2636],
+      "sourceSha256": "550c1170653f7d21bac4e90659bdfb71c1ff31d8409eb99f69fcb4e7fa66657d",
+      "classification": "irreducible-judgment",
+      "concept": "### Evidence tiers",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [59, 59],
+      "sourceUtf8Span": [2637, 2693],
+      "sourceSha256": "dbdd7b06c7a3c6613225901bbf4dc3c64007227b7a38c71a4b0e276ebb15ec4d",
+      "classification": "irreducible-judgment",
+      "concept": "The sources below fall into three different categories:",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [61, 70],
+      "sourceUtf8Span": [2694, 3346],
+      "sourceSha256": "362ce8cb1bb6d3d53dd033cfbf184857137d99b95dcb0e8280b72108f6006d67",
+      "classification": "restates-code",
+      "concept": "- **Production/industry infrastructure and games:** Colyseus, Unity Netcode,   Nakama, Evennia, Boston Dynamics GraphNav, ROS Nav2, and Darkest Dungeon.   These establish deployed ",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [72, 72],
+      "sourceUtf8Span": [3347, 3416],
+      "sourceSha256": "7265ddd634a30f4a5da43b2305953041e5e8ced6f137d790b3f9ec07eacd4537",
+      "classification": "irreducible-judgment",
+      "concept": "### Authoritative multiplayer software separates state from requests",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [74, 79],
+      "sourceUtf8Span": [3417, 3841],
+      "sourceSha256": "660b7cdcc3ce682c3132bcefaffe2511e92df93e36e540ad3e2af4260309356d",
+      "classification": "restates-code",
+      "concept": "Colyseus documents its room state as the game\u2019s continuous shared reality. The server mutates that state; clients send messages requesting changes and listen for synchronized updat",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [81, 84],
+      "sourceUtf8Span": [3842, 4220],
+      "sourceSha256": "60d20d11d9761b168e4da17295727fda4853f2eb86e29cf8a66dc070fcbf21a4",
+      "classification": "restates-code",
+      "concept": "Unity's Netcode for Entities is explicitly server-authoritative, with the server executing the fixed simulation timestep and clients using prediction around that authority. [Unity ",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [86, 88],
+      "sourceUtf8Span": [4221, 4493],
+      "sourceSha256": "88646d726972d7cad9855af1ee12e60c7b92d6dc1f0039d7131a7b91f44dd43b",
+      "classification": "restates-code",
+      "concept": "Nakama's authoritative match handler similarly gives server runtime code the match loop and state-transition responsibility. [Nakama authoritative match handler API](https://heroic",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [90, 94],
+      "sourceUtf8Span": [4494, 4884],
+      "sourceSha256": "fb2051dd3b6eec18e0904c30861f667d442076b9c3495b59666f00cdc391ac42",
+      "classification": "mechanically-enforceable",
+      "concept": "The direct implication is about trust, not geometry: an LLM client should send `approach enemy-2`, `move anchor-7`, or `attack enemy-2`. The match process must authenticate the sea",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [96, 96],
+      "sourceUtf8Span": [4885, 4958],
+      "sourceSha256": "44d947bf4b8c10923ee366855a47477b8229c7c87d0c25eccb3264b55711dd72",
+      "classification": "irreducible-judgment",
+      "concept": "### Text software uses topological containment, commands, and validation",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [98, 104],
+      "sourceUtf8Span": [4959, 5473],
+      "sourceSha256": "5314b149884829cbf4490ea423f0832b34eac75eaed692541e6eebe2d2f6f4c9",
+      "classification": "restates-code",
+      "concept": "Evennia, a framework for online text worlds/MUDs, represents rooms as locations and exits as directed objects with a source and destination. Traversal checks an access lock and pre",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [106, 109],
+      "sourceUtf8Span": [5474, 5767],
+      "sourceSha256": "b3d29e7d4e527d14b9f5be3361956c3debcd97a1f5f301a296b22d45cc85dc95",
+      "classification": "irreducible-judgment",
+      "concept": "This is strong software precedent for a canonical named-place graph that is human- and LLM-readable. It is also direct evidence that a room graph alone does not answer this problem",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [111, 115],
+      "sourceUtf8Span": [5768, 6193],
+      "sourceSha256": "ab265607ce4d9c925d3fcca0f96612b5e0d00aabe2e668999fa1d26faec85e48",
+      "classification": "restates-code",
+      "concept": "TextWorld keeps the current world as logical facts and rules. Its `State` can enumerate all rule instantiations applicable in that state, and the environment derives a sorted set o",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [117, 121],
+      "sourceUtf8Span": [6194, 6559],
+      "sourceSha256": "49945b33a688d4a4314e93a46811c7b1820eede14ff7847e7b1f61c68422a0f3",
+      "classification": "restates-code",
+      "concept": "ALFWorld aligns a high-level TextWorld environment with embodied AI2-THOR tasks; its official example reads `admissible_commands` from the environment and steps the chosen command.",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [123, 127],
+      "sourceUtf8Span": [6560, 6933],
+      "sourceSha256": "cbe7e40f967911fb7b59da3e7ac169c1cc7c3f76e3718b6c86b7c325df07a2aa",
+      "classification": "restates-code",
+      "concept": "ScienceWorld is another executable text simulator rather than free narration, and TextArena's multiplayer environment contract explicitly separates state, observations, `step`, val",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [129, 132],
+      "sourceUtf8Span": [6934, 7204],
+      "sourceSha256": "1c61a14968fc719784e996f7d5d25adefb5611c75a91a5a090e17c5166e49587",
+      "classification": "irreducible-judgment",
+      "concept": "These systems support a concrete interface lesson: readable prose is an observation, not the database. The environment owns facts and transitions and may expose legal commands. Thi",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [134, 134],
+      "sourceUtf8Span": [7205, 7266],
+      "sourceSha256": "c50647ef814681edc08e04c0bcd3c27778c6b473f3d44840fc43d69e3a387c16",
+      "classification": "irreducible-judgment",
+      "concept": "### Commercial formation combat makes quantization canonical",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [136, 144],
+      "sourceUtf8Span": [7267, 7909],
+      "sourceSha256": "deb6dc1c2050c91a52346b448ee5c6d4170b3c7908187a0341a21834cbec7094",
+      "classification": "restates-code",
+      "concept": "Darkest Dungeon is a useful software-native counterexample to the usual hidden grid or coordinate model. Each side is arranged into four ordered ranks. A combat skill declares the ",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [146, 152],
+      "sourceUtf8Span": [7910, 8441],
+      "sourceSha256": "7887b2cff1e1bd678b0f9273a45eac77540345b037b3ab84a7d627054c970dde",
+      "classification": "irreducible-judgment",
+      "concept": "This is not a distance model in feet, and it cannot reproduce arbitrary 2D movement. It is nevertheless strong commercial evidence for a **canonical tactical slot lattice**: the so",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [154, 154],
+      "sourceUtf8Span": [8442, 8512],
+      "sourceSha256": "8255604bd414ac44af39a07222d460ba8e5c24020f51a91353f9e75d182b85c9",
+      "classification": "irreducible-judgment",
+      "concept": "### Agent environments preserve exact worlds and vary the observation",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [156, 160],
+      "sourceUtf8Span": [8513, 8901],
+      "sourceSha256": "04403361ef1e4cbe891877754ecec8535f4567c79b4691d46fa9f5d6d13af40e",
+      "classification": "restates-code",
+      "concept": "MiniHack/NLE retains NetHack's cell map. It can expose a full or egocentric cropped grid as glyph IDs, terminal characters, pixels, or per-cell textual descriptions. The same world",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [162, 167],
+      "sourceUtf8Span": [8902, 9344],
+      "sourceSha256": "1182f782d07ca576ffc1c2170500f46de8c79d0b9386298c315bdbe47ce6bab8",
+      "classification": "restates-code",
+      "concept": "BALROG's MiniHack evaluation is sobering evidence about interface difficulty: its published language-model results show very low progress on corridor, combat, box-pushing, and ques",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [169, 179],
+      "sourceUtf8Span": [9345, 10191],
+      "sourceSha256": "8096dd61951fe8a0ccd5b3f6410c5b147a7b8e7fc1881b848f3382023b9d7b91",
+      "classification": "restates-code",
+      "concept": "Voyager is an especially useful software precedent. It leaves Minecraft's voxel world and coordinate-based execution intact, but its LLM-facing observation is lossy and task-orient",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [181, 183],
+      "sourceUtf8Span": [10192, 10432],
+      "sourceSha256": "c2392eb17a7d078187f2415653c67458ea0ac7740c3889c9b8697d1788046356",
+      "classification": "irreducible-judgment",
+      "concept": "Voyager therefore supports \u201cquantize for the LLM\u201d but not \u201cpairwise bands are canonical.\u201d Its abstraction is a projection over a more exact software world. It is a research prototy",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [185, 185],
+      "sourceUtf8Span": [10433, 10500],
+      "sourceSha256": "8d4762883db72f2f4795200f0ab25335f8e02bb54d0ed32f092c1b1fc38f3bd0",
+      "classification": "irreducible-judgment",
+      "concept": "### Robotics uses multiple spatial layers, not one universal graph",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [187, 194],
+      "sourceUtf8Span": [10501, 11065],
+      "sourceSha256": "62bd69da62c697dbaa48ffb705e7a15653570795859bb5249ac8b72c4e0c6482",
+      "classification": "restates-code",
+      "concept": "Production robotics makes the separation even clearer. ROS Nav2 calls a regular 2D costmap\u2014cells marked unknown, free, occupied, or inflated cost\u2014its current environmental represen",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [196, 203],
+      "sourceUtf8Span": [11066, 11721],
+      "sourceSha256": "5fe949bd806b4a6c654bc71819b368eaf36612307362aca2e45582a07d5b91e7",
+      "classification": "restates-code",
+      "concept": "Boston Dynamics GraphNav is a deployed place-based navigation service whose maps contain waypoints, edges, and sensor snapshots. The robot follows the graph but localizes its pose ",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [205, 207],
+      "sourceUtf8Span": [11722, 11911],
+      "sourceSha256": "a06d036b6c040116a7a63fb7885b2672c1dfbbce8a4f9ebef96ea31e3e2af551",
+      "classification": "irreducible-judgment",
+      "concept": "The mature pattern is hierarchical: a small topological graph expresses route choice while a metric/cell layer handles local feasibility. A graph is not evidence that geometry disa",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [209, 215],
+      "sourceUtf8Span": [11912, 12378],
+      "sourceSha256": "2dc50f42c4e325993ac664fd2abf1b516b1a615712ea01d78be07f41699ae27f",
+      "classification": "restates-code",
+      "concept": "Hydra constructs hierarchical 3D scene graphs in real time, with layers for objects, places, rooms, and other spatial concepts, while deriving its place topology from a Euclidean s",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [217, 222],
+      "sourceUtf8Span": [12379, 12812],
+      "sourceSha256": "41b2b35a9286d7cbd6e9f19f9f8b21fd9c974f43c79c69a0987ba5261f932053",
+      "classification": "restates-code",
+      "concept": "SayPlan is the closest match to the LLM-readability requirement. It gives an LLM a JSON representation of a hierarchical 3D scene graph, lets the LLM expand and contract nodes to f",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [224, 226],
+      "sourceUtf8Span": [12813, 13001],
+      "sourceSha256": "81e63aa3ab41f5597c5ae1084194811c10c7dc50de3ca9229ab0aeb02af87794",
+      "classification": "irreducible-judgment",
+      "concept": "These are academic systems. Their useful lesson is architectural: use semantic graphs as attention and planning interfaces, and retain a deterministic feasibility checker beneath t",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [228, 228],
+      "sourceUtf8Span": [13002, 13079],
+      "sourceSha256": "7c51c78baf632f7bc57887286d89b30d336601e222fa3e2e5190b5819140906a",
+      "classification": "irreducible-judgment",
+      "concept": "### Qualitative spatial reasoning exists as software, usually as abstraction",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [230, 234],
+      "sourceUtf8Span": [13080, 13434],
+      "sourceSha256": "6f87595fe2bf293db58c29813ecb675edd028954d51c60ded86821db25f52201",
+      "classification": "restates-code",
+      "concept": "QSRlib computes qualitative spatial relations and calculi from perceptual input and aggregates them for inference. Its documented use case begins with RGB-D, object recognition, an",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [236, 240],
+      "sourceUtf8Span": [13435, 13775],
+      "sourceSha256": "39f516337ae7fb9f21c9fc039fe3a7ec862e2e0a7b87f7199b9d12f795a7a7eb",
+      "classification": "restates-code",
+      "concept": "GQR is a solver for binary qualitative constraint networks such as RCC-5 and RCC-8. Such tools show that pairwise qualitative relations can be checked and reasoned over; they do no",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [242, 242],
+      "sourceUtf8Span": [13776, 13827],
+      "sourceSha256": "7ffa172a05e655faf7bb434a0d789a9506b99ce673a3efd1c64ed15546e3e418",
+      "classification": "irreducible-judgment",
+      "concept": "This distinction matters. A relation graph can be:",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [244, 246],
+      "sourceUtf8Span": [13828, 13978],
+      "sourceSha256": "edfa7da61b80f4e34eeebe06b4d7f93d97ad007900a5d7b01048cf0969c5db04",
+      "classification": "irreducible-judgment",
+      "concept": "- a derived description of an underlying metric world; - an uncertain belief/constraint network about a world; or - the world's canonical game state.",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [248, 249],
+      "sourceUtf8Span": [13979, 14112],
+      "sourceSha256": "ba45934fbbf4626a85b4207684cacab6e05a6b31bd3ebd384708e5a00b168486",
+      "classification": "irreducible-judgment",
+      "concept": "The first two are established research uses. The third is a game-design choice whose valid transitions must be specified explicitly.",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [251, 251],
+      "sourceUtf8Span": [14113, 14165],
+      "sourceSha256": "8322c26b4be4184ab1cda13ea87e04680d64918203f5d6ce1d971b02c30180fd",
+      "classification": "irreducible-judgment",
+      "concept": "### Are pairwise range bands canonical in software?",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [253, 255],
+      "sourceUtf8Span": [14166, 14335],
+      "sourceSha256": "a0e71524408048e375dc2272b664efd10b5c7883678f8d0c18ad8e118ef955fd",
+      "classification": "restates-code",
+      "concept": "No convincing example was found in the surveyed production multiplayer stacks, text worlds, agent benchmarks, robotics systems, or released LLM embodied-agent software.",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [257, 262],
+      "sourceUtf8Span": [14336, 14753],
+      "sourceSha256": "5e90555c04ca3346e54ef825db4ef48bd06f7d4bcb9a3d964fa9394982b9522a",
+      "classification": "restates-code",
+      "concept": "Software certainly uses _range bands_, but typically as thresholds derived from coordinate or cell distance\u2014for weapon falloff, sensor ranges, goal tolerances, or an LLM observatio",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [264, 267],
+      "sourceUtf8Span": [14754, 15022],
+      "sourceSha256": "f69648af8ce1504f1b164d868f1a119e0339f344cbbd182c01fdb7d73e0e4761",
+      "classification": "irreducible-judgment",
+      "concept": "This is a bounded survey result, not a proof that no such game exists. The lack of precedent is nonetheless a warning: independently storing `band(a,b)`, `band(a,c)`, and `band(b,c",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [269, 269],
+      "sourceUtf8Span": [15023, 15068],
+      "sourceSha256": "057bcb05b92c89790fbc99e5982e22253b2af2724ce5a0198ba20c5f73c598e5",
+      "classification": "irreducible-judgment",
+      "concept": "### Software-native candidates for this game",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [271, 272],
+      "sourceUtf8Span": [15069, 15194],
+      "sourceSha256": "eb90f0ec147a4d26a3b2769080eaabc967c5fc2e77b3c3ca5873b6ddf59a3b3f",
+      "classification": "mechanically-enforceable",
+      "concept": "For movement-rich encounters, the best-supported synthesis is a **finite tactical place graph**, not a creature-pair matrix:",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [274, 279],
+      "sourceUtf8Span": [15195, 15331],
+      "sourceSha256": "f19e74058a87c126b14b26f74d05fa323a9303610a22ee8c88b2f76997b5d6b8",
+      "classification": "mechanically-enforceable",
+      "concept": "```text NAVE   west-doorway -- center-aisle -- fallen-pew -- altar-step                          |                      side-chapel ```",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [281, 281],
+      "sourceUtf8Span": [15332, 15349],
+      "sourceSha256": "83ae1093292c67e841f3646d34934f40f1c5313173cd6552b5ad6bc669d3f9a4",
+      "classification": "mechanically-enforceable",
+      "concept": "Canonical facts:",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [283, 290],
+      "sourceUtf8Span": [15350, 15603],
+      "sourceSha256": "43b62c1bb0e36ebb390f16ba58d105d451bdbfa0afec1061bccabfa4a721122f",
+      "classification": "mechanically-enforceable",
+      "concept": "```text occupies(fighter-1, center-aisle) occupies(goblin-2, fallen-pew) moveEdge(center-aisle, fallen-pew, oneStep) separation(center-aisle, fallen-pew, Reach10) visibility(center",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [292, 296],
+      "sourceUtf8Span": [15604, 15941],
+      "sourceSha256": "c8c42e05f2e87e053271eb9156bb2c0b6d6cdf22fc776c8a1fad9eac370859cc",
+      "classification": "mechanically-enforceable",
+      "concept": "Only locations and environmental features mutate. Creature-to-creature reach, visibility, cover, opportunity exposure, and candidate area membership are derived from the occupied a",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [298, 302],
+      "sourceUtf8Span": [15942, 16313],
+      "sourceSha256": "d0b3362142d3bd52b3585672d74fbf124c249116e823403acb8cdf61b85c01b1",
+      "classification": "mechanically-enforceable",
+      "concept": "`separation` need not pretend to be Euclidean. It can be an authored relation between stable tactical anchors, or derived from graph cost where the game accepts path-distance seman",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [304, 304],
+      "sourceUtf8Span": [16314, 16365],
+      "sourceSha256": "7e7de626133cbb9144d981e18d13040d31db31ddf2f30cdd525949b5020e9a17",
+      "classification": "mechanically-enforceable",
+      "concept": "The LLM receives a smaller egocentric observation:",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [306, 307],
+      "sourceUtf8Span": [16366, 16399],
+      "sourceSha256": "7a1865c5bcd33fef3e651b470352491b264ff8c1f6ca73c39e5d67edbadc7d0f",
+      "classification": "mechanically-enforceable",
+      "concept": "```text You occupy CENTER AISLE.",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [309, 311],
+      "sourceUtf8Span": [16400, 16534],
+      "sourceSha256": "dddf86bba775f04d986d1452a2f48363d2cc3ec120bf5247cea5fcf61154f526",
+      "classification": "mechanically-enforceable",
+      "concept": "Enemies: - goblin-2 at FALLEN PEW: within 10 ft reach, visible, half cover - cultist-1 at ALTAR STEP: within 30 ft, visible, no cover",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [313, 316],
+      "sourceUtf8Span": [16535, 16639],
+      "sourceSha256": "8c21c2ce4a2c2ae8378be3e1dad2a8118829c3a65ffd4031105d04654a37e6b9",
+      "classification": "mechanically-enforceable",
+      "concept": "Legal movement: - WEST DOORWAY: 1 step - FALLEN PEW: 1 step, occupied by goblin-2 - SIDE CHAPEL: 1 step",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [318, 322],
+      "sourceUtf8Span": [16640, 16729],
+      "sourceSha256": "c51d55d72b9199db7e591c3292769f7ac90886c0bbfa911cfcb2546f33b4827a",
+      "classification": "mechanically-enforceable",
+      "concept": "Legal intents: - attack goblin-2 with glaive - approach cultist-1 - move side-chapel ```",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [324, 325],
+      "sourceUtf8Span": [16730, 16826],
+      "sourceSha256": "fbaa8fe4d933338989782d13c908cf18e6abc7eec9122859496f11571892a6ca",
+      "classification": "irreducible-judgment",
+      "concept": "This borrows four proven software ideas without pretending the combination is already standard:",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [327, 331],
+      "sourceUtf8Span": [16827, 17142],
+      "sourceSha256": "ba9e2ce8c1f5e13655555aead954627728f09b7cff4abee6ec15b1724ed86fa1",
+      "classification": "mechanically-enforceable",
+      "concept": "1. one server-owned state and request/transition protocol (multiplayer stacks); 2. one location plus directed exits/links (MUDs and route graphs); 3. task-relevant semantic project",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [333, 335],
+      "sourceUtf8Span": [17143, 17368],
+      "sourceSha256": "4e30a7cfe5bfea546d46f525bacfaa344bcb7a75493c5c1befee2f1e37a772f5",
+      "classification": "mechanically-enforceable",
+      "concept": "If preserving free movement matters less than maximum legibility, a second candidate is a **formation/slot battlefield** modeled after software such as Darkest Dungeon. It is more ",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [337, 339],
+      "sourceUtf8Span": [17369, 17521],
+      "sourceSha256": "9ba36b5f316730e1ec4989751c46bc3dbe4e549fe779908ae579a4105bfb87db",
+      "classification": "mechanically-enforceable",
+      "concept": "```text ALLIES:  [rear-2: wizard] [rear-1: cleric] [front-2: fighter] [front-1: rogue] ENEMIES: [front-1: orc] [front-2: ogre(size 2)] [rear-2: shaman]",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [341, 343],
+      "sourceUtf8Span": [17522, 17625],
+      "sourceSha256": "cbe8cd33bc735656218707b0d03c0a58ab6e22a610d353d414389fd193d18e96",
+      "classification": "mechanically-enforceable",
+      "concept": "glaive legal targets: enemy front-1, front-2 longbow legal targets: enemy front-1, front-2, rear-2 ```",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [345, 347],
+      "sourceUtf8Span": [17626, 17857],
+      "sourceSha256": "9b27bcacc9bec06ca542205a39cc9ffe11184d579ab447444ff9ebfcc1f634d4",
+      "classification": "mechanically-enforceable",
+      "concept": "Here \u201cwithin 5/10/15 feet\u201d is replaced by explicit rule-relevant launch and target sets. This is extremely readable and mechanically crisp, but it is a larger departure from D&D sp",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [349, 350],
+      "sourceUtf8Span": [17858, 17965],
+      "sourceSha256": "ff8357c1b3fc723c372fcdaac06017b9394346e3e7c0e462392e8230cb8c1a37",
+      "classification": "irreducible-judgment",
+      "concept": "The main design choice is therefore not \u201ccoordinates or prose.\u201d It is where to place the quantization:",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [352, 358],
+      "sourceUtf8Span": [17966, 18376],
+      "sourceSha256": "dcff1ed9ccfa50bbb3defc54cfb002e19e0729dc256f12c9a1ba3205e5bea6fd",
+      "classification": "irreducible-judgment",
+      "concept": "- quantizing only the **observation** is the established, lower-risk software   pattern; - quantizing the **canonical arena** is viable for a deliberately simplified   rules profil",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [360, 360],
+      "sourceUtf8Span": [18377, 18442],
+      "sourceSha256": "0e3c3d8f9b5af5dfc267d4aa01a1c237c358462e2b6cbba65867497d5b435d13",
+      "classification": "irreducible-judgment",
+      "concept": "## Discrete geometry kernels and LLM-facing spatial descriptions",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [362, 367],
+      "sourceUtf8Span": [18443, 18855],
+      "sourceSha256": "be995544a44ac718b18ba62f18416187031520a0417a7f9a60e72424f1214c76",
+      "classification": "irreducible-judgment",
+      "concept": "This follow-up asks a narrower software question: if the canonical arena uses cells plus semantic anchors, how much mature implementation can be reused, and what representation sho",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [369, 369],
+      "sourceUtf8Span": [18856, 18885],
+      "sourceSha256": "f6487cee94d1c4f396c3dd9a125888dceded736e131724c067e9ed3d440eb93b",
+      "classification": "irreducible-judgment",
+      "concept": "### What can be reused today",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [371, 375],
+      "sourceUtf8Span": [18886, 19274],
+      "sourceSha256": "da3a34cb70e26fe5eea8305642a96901bed64f6994707fc64a6ff20f794020c5",
+      "classification": "mechanically-enforceable",
+      "concept": "The reusable software falls into two different roles that should not be collapsed into one type. An editor/interchange format is **structured input**; the package parses it into it",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [377, 386],
+      "sourceUtf8Span": [19275, 20080],
+      "sourceSha256": "2b9fad7d76b1576298bd6ac75563067131f569f48612e19dce405e7a66b3301c",
+      "classification": "restates-code",
+      "concept": "For arena authoring, [Tiled's JSON map format](https://doc.mapeditor.org/en/latest/reference/json-map-format/) is the strongest mature interchange candidate. Tiled supports orthogo",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [388, 396],
+      "sourceUtf8Span": [20081, 24986],
+      "sourceSha256": "20c0b4e068ea3dd00bc9e7dffa661d7128245e75caed2939b32aa3adf800a5dc",
+      "classification": "restates-code",
+      "concept": "| Kernel                                                                                       | Evidence tier                                               | Useful capability    ",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [398, 404],
+      "sourceUtf8Span": [24987, 25500],
+      "sourceSha256": "22ab990a6548ed0f6ff521d971d23485c9816e2d115d31f6b48bc55243c9a542",
+      "classification": "restates-code",
+      "concept": "Red Blob Games is not a packaged engine, but its primary-author [hex-grid guide](https://www.redblobgames.com/grids/hexagons/) and [implementation guide](https://www.redblobgames.c",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [406, 406],
+      "sourceUtf8Span": [25501, 25551],
+      "sourceSha256": "56af9a2f07be1975f833c4fddab636ae4eba0ef6e89e6371fd19db791d1a316c",
+      "classification": "irreducible-judgment",
+      "concept": "The reusable conclusion is therefore conditional:",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [408, 421],
+      "sourceUtf8Span": [25552, 26526],
+      "sourceSha256": "19fd9549b0c298d1d96febfc7f6b35e9485a08789991ad6528bd99b3d51bd78a",
+      "classification": "mechanically-enforceable",
+      "concept": "- For **quantized authored combat space**, choose square or hex cells and reuse   a narrow coordinate/path/FOV kernel. `rot.js` is the closest JS implementation;   Honeycomb is the",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [423, 423],
+      "sourceUtf8Span": [26527, 26580],
+      "sourceSha256": "16e89a1a9efacbec450bc452d5a4358a3cfebb8ba7a3bf0f0ad39b7bf63d7da0",
+      "classification": "irreducible-judgment",
+      "concept": "### The hidden choices are semantic, not algorithmic",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [425, 429],
+      "sourceUtf8Span": [26581, 26994],
+      "sourceSha256": "07957001b9bed29dbb9c694b9021e759d2234a6348fcbf419df815a19fb0c973",
+      "classification": "restates-code",
+      "concept": "The libraries reveal why implementing even a small grid carelessly can bog down. Godot exposes Euclidean, Manhattan, octile, and Chebyshev heuristics and four diagonal modes. That ",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [431, 436],
+      "sourceUtf8Span": [26995, 27495],
+      "sourceSha256": "ffd5d19bae5071d8e4bac590c2de8993f3917a969354187b6ac93014fff77ad9",
+      "classification": "restates-code",
+      "concept": "Line of sight has the same issue. A thin rasterized line and a _supercover_ line touch different cell sets; a line through a cell corner can be allowed if either adjoining side is ",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [438, 438],
+      "sourceUtf8Span": [27496, 27530],
+      "sourceSha256": "6c8b2e4f57270146aa72c7353aa85db67dbf748ba8a21efa07526df686c11ca7",
+      "classification": "irreducible-judgment",
+      "concept": "Other easily hidden concerns are:",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [440, 465],
+      "sourceUtf8Span": [27531, 29318],
+      "sourceSha256": "33ee7a5aa5f108030ef7b2086a8090f6a87f6f858cbac0da46de8e421a9700ae",
+      "classification": "mechanically-enforceable",
+      "concept": "- **Distance is plural.** Straight-line range, rule-counted cell distance,   shortest traversable path cost, and vertical separation can all disagree. - **Footprints are sets of ce",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [467, 470],
+      "sourceUtf8Span": [29319, 29585],
+      "sourceSha256": "7d5e8e7c764e0fb3ea3b28aa18f6d2ada6230b1cb764441049706819dcdf6957",
+      "classification": "irreducible-judgment",
+      "concept": "These are reasons to keep the package small, not reasons to avoid it. A bounded integer lattice with explicit policies is substantially easier to specify and property-test than con",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [472, 472],
+      "sourceUtf8Span": [29586, 29636],
+      "sourceSha256": "b5133b17cf7f56478e6e3ba174b986c9eeab9e924315ec73b1bec6027523eb96",
+      "classification": "irreducible-judgment",
+      "concept": "### State of the art for LLM spatial observations",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [474, 481],
+      "sourceUtf8Span": [29637, 30224],
+      "sourceSha256": "cae04f5e1ebc8db615cb66b9079e4c8fa1c77f1e0b02edfb92ff6a7b4e7302f3",
+      "classification": "restates-code",
+      "concept": "Production simulators normally expose structured metric state rather than expecting an agent to reconstruct it from prose. AI2-THOR, for example, uses a configurable movement grid ",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [483, 486],
+      "sourceUtf8Span": [30225, 30596],
+      "sourceSha256": "4239063061b3e918bde0a27d69b9bbb3b89dda7d6f4e5f6994ecf7013445fc67",
+      "classification": "restates-code",
+      "concept": "Habitat uses the same separation even more directly: its PointGoal sensor can report a goal in the agent's frame as polar distance and bearing rather than requiring the policy to i",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [488, 494],
+      "sourceUtf8Span": [30597, 31117],
+      "sourceSha256": "1b4accee8ea3f32677c48cfbc463b7832b8da265ebc3a99c2a0c1d85397bc334",
+      "classification": "restates-code",
+      "concept": "There is also an established symbolic vocabulary for the coarser rendering. QSRlib implements cardinal-direction relations and user-defined qualitative distance thresholds. That co",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [496, 497],
+      "sourceUtf8Span": [31118, 31211],
+      "sourceSha256": "c1e7c3dfb7e4f42a8bb3051ff009e9ae6e493cb5322e32d730f33b9b566c36aa",
+      "classification": "irreducible-judgment",
+      "concept": "That example distinguishes two frames of reference that the proposed contract must not blur:",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [499, 501],
+      "sourceUtf8Span": [31212, 31401],
+      "sourceSha256": "e723daac7203235afc3acace7414ba17745ef7a2c9ee96e10e661e8cd02b6600",
+      "classification": "mechanically-enforceable",
+      "concept": "- `south`, `north-east`, or bearing `180\u00b0` is **arena-relative/allocentric**; - `ahead`, `rear-left`, or `5 o'clock` is **viewer-relative/egocentric** and   changes when the viewer",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [503, 507],
+      "sourceUtf8Span": [31402, 31798],
+      "sourceSha256": "9e1b02f039ed2ccba5b69047c4dc94c9d050d86ccdfa8dddeaa20f601c57998a",
+      "classification": "irreducible-judgment",
+      "concept": "Thus \u201cthis enemy is south of me, 90 ft\u201d is only egocentric in the loose sense that the viewer is the origin. `south` itself requires a stable arena north. If facing is not mechanic",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [509, 511],
+      "sourceUtf8Span": [31799, 31958],
+      "sourceSha256": "f7403519d5dcdb658cf5d6be335b8c1554966108d6ddd99ca960e593a1f84038",
+      "classification": "irreducible-judgment",
+      "concept": "Research evidence increasingly favors structured symbolic projections over visual maps or improvised prose, though it does not establish one universal format:",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [513, 538],
+      "sourceUtf8Span": [31959, 33777],
+      "sourceSha256": "b7daf7cacf3e75196c2fa36832636c08980b78f5b44bf930a98039b135af21a5",
+      "classification": "restates-code",
+      "concept": "- The ICLR 2026 paper _Do LLMs Build Spatial World Models?_ reports Gemini   accuracy of 80\u201386% on small 5x5\u20137x7 mazes using tokenized adjacency   representations versus 16\u201334% usi",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [540, 544],
+      "sourceUtf8Span": [33778, 34112],
+      "sourceSha256": "dd1819b12ece542b7b7ac7fb3f0a215ea388ec9b4851f48319636ae1063cee0c",
+      "classification": "irreducible-judgment",
+      "concept": "The empirical results are not contradictory. Cartesian/adjacency formats help when the LLM must reason about topology; selective semantic facts help avoid overloading it; determini",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [546, 546],
+      "sourceUtf8Span": [34113, 34145],
+      "sourceSha256": "1ee523341307e6078ea0adfe1c67d84853b4932362201f1f3ffc5b51b8c26c82",
+      "classification": "irreducible-judgment",
+      "concept": "### Recommended canonical model",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [548, 550],
+      "sourceUtf8Span": [34146, 34315],
+      "sourceSha256": "c9b5577d69c5456cdb28abdc9db6cf7970f00a4ddac330d0139d4cf47a599b02",
+      "classification": "mechanically-enforceable",
+      "concept": "For the isolated reusable spatial package, the strongest current hypothesis is a **bounded integer cell complex with semantic anchors**, not an all-pairs anchor matrix:",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [552, 560],
+      "sourceUtf8Span": [34316, 34737],
+      "sourceSha256": "bca0ee8a326288df1c48d98cb4285232564dfea0c6f0c2f23eb6fd6132e3bad8",
+      "classification": "mechanically-enforceable",
+      "concept": "```text ArenaDefinition   topology: square-8 | hex-6   quantum: authored physical length per horizontal step   cells: integer cell coordinates with terrain and elevation   boundari",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [562, 565],
+      "sourceUtf8Span": [34738, 34832],
+      "sourceSha256": "ef5ece522930c36e22c6ca563d7033a4f705be8c896d39c1416b1f8922f204d3",
+      "classification": "mechanically-enforceable",
+      "concept": "SpatialState<TokenId>   token placements/footprints   dynamic boundary and obstacle state ```",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [567, 571],
+      "sourceUtf8Span": [34833, 35205],
+      "sourceSha256": "ba933260bb421250aad5570c6ca3aa6fd07e8b83c014fe11a00fe05f52e905b8",
+      "classification": "mechanically-enforceable",
+      "concept": "`square-8` and `hex-6` should be distinct parsed arena variants, not optional fields on a universal coordinate record. An arena has one topology, quantum and policy set. Semantic a",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [573, 577],
+      "sourceUtf8Span": [35206, 35565],
+      "sourceSha256": "610e7bc66fd9a946f1cf319e7db9c8bfba7858c757a38aabac1096ef4e54b9fa",
+      "classification": "mechanically-enforceable",
+      "concept": "The first prototype should deliberately stop at 2.5D: integer horizontal cells, an elevation per cell, and explicit vertical transitions. That preserves exact 5/10/15-foot quantiza",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [579, 579],
+      "sourceUtf8Span": [35566, 35603],
+      "sourceSha256": "23e8314b4c831a5dd997788e0d0425f049a9eb51d88977038ea11774825094c0",
+      "classification": "irreducible-judgment",
+      "concept": "### Recommended observation contract",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [581, 583],
+      "sourceUtf8Span": [35604, 35810],
+      "sourceSha256": "b51dde475e241e9a92ab9f90aa5adaa844745f0a09af61ce16a91bebb26e7adb",
+      "classification": "mechanically-enforceable",
+      "concept": "Do not make the prose form the contract. Return versioned structured facts from which the adjudicator can relay JSON, terse text, or a diagram. A relation from one visible token to",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [585, 604],
+      "sourceUtf8Span": [35811, 36168],
+      "sourceSha256": "0021b4800d0149ed3794ad85e149270f2ffb551a0de09c6fd7d5dcb4a912a234",
+      "classification": "mechanically-enforceable",
+      "concept": "```json {   \"target\": \"enemy-7\",   \"from\": \"viewer-2\",   \"arenaDirection\": {     \"octant\": \"south\",     \"bearingDegrees\": 180   },   \"relativeDirection\": null,   \"range\": {     \"ru",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [606, 610],
+      "sourceUtf8Span": [36169, 36555],
+      "sourceSha256": "126b5cbcf1f48ecf5a73bccb886abb27bd70a9fa9bb3e9972f4e275a1f16a521",
+      "classification": "mechanically-enforceable",
+      "concept": "The values must be derived together from one arena snapshot. In particular, `ruleDistanceFeet`, geometric horizontal/vertical separation, and traversable path cost are deliberately",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [612, 612],
+      "sourceUtf8Span": [36556, 36603],
+      "sourceSha256": "6f6296b856acbba408d1db6e6416ef5fb51bc9ae324e56f4bd690d22ef7de67d",
+      "classification": "mechanically-enforceable",
+      "concept": "The default player observation should contain:",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [614, 619],
+      "sourceUtf8Span": [36604, 36987],
+      "sourceSha256": "a2521383ab9e168758639c2f14a1519cfd469a06ab5dea67d065eb9190c2433f",
+      "classification": "mechanically-enforceable",
+      "concept": "1. the viewer's own cell, anchor and arena orientation reference; 2. visible/revealed entities as structured relative facts, sorted stably; 3. locally relevant terrain, boundaries ",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [621, 626],
+      "sourceUtf8Span": [36988, 37391],
+      "sourceSha256": "65eb50941202578d4d7d284fa60c55f8091114a252a9aac2a9d895775425faff",
+      "classification": "mechanically-enforceable",
+      "concept": "It should not contain the entire cell array every turn. Provide a separate on-demand map projection\u2014adjacency JSON and optionally ASCII\u2014for planning or debugging. This combines the",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [628, 628],
+      "sourceUtf8Span": [37392, 37415],
+      "sourceSha256": "0c0d6c2d9cd751b41457aa8159b7118c3e0353b03387eef26022d601e5432172",
+      "classification": "irreducible-judgment",
+      "concept": "### Practical decision",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [630, 633],
+      "sourceUtf8Span": [37416, 37707],
+      "sourceSha256": "d46fa6449ae9434320658faeff9d7deb8d268aa0fadfd0e47a5330dd07bdaa60",
+      "classification": "irreducible-judgment",
+      "concept": "There is enough mature prior art that we should not build pathfinding, hex coordinate arithmetic, or FOV algorithms from intuition. There is not a drop-in library that defines the ",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [635, 635],
+      "sourceUtf8Span": [37708, 37734],
+      "sourceSha256": "a1a97ef828a21a1aaa23f1348795f4b8dd33214e195f0b146c0a2d4e5854bffd",
+      "classification": "irreducible-judgment",
+      "concept": "The lowest-risk route is:",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [637, 646],
+      "sourceUtf8Span": [37735, 38361],
+      "sourceSha256": "3cf4e3fbd7da3f040a38ba60db1d49528af4286f9c9ec86c35b078fbb93d852e",
+      "classification": "mechanically-enforceable",
+      "concept": "1. choose one topology for the prototype (square cells if compatibility with    familiar battle maps matters; hex cells if uniform neighbour distance    matters more); 2. adopt or ",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [648, 650],
+      "sourceUtf8Span": [38362, 38558],
+      "sourceSha256": "6466b6ee13ae306047cca918cb03b613e584158b7882373f2577348cc216d43a",
+      "classification": "irreducible-judgment",
+      "concept": "This is materially less novel than the earlier pairwise-anchor proposal. The novel part is the compact combat-domain and LLM observation contract, not the underlying discrete geome",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [652, 652],
+      "sourceUtf8Span": [38559, 38620],
+      "sourceSha256": "3c8a51dcccd520f878528051a6e5d4cd20ee8938bc22087dc6c9f888fcd634c2",
+      "classification": "irreducible-judgment",
+      "concept": "## Tabletop-derived combat vocabularies (secondary evidence)",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [654, 656],
+      "sourceUtf8Span": [38621, 38824],
+      "sourceSha256": "e123c8e89558e09f2193024cb1f355ae7e2a0dddb96fc2b45a15567e43294a01",
+      "classification": "irreducible-judgment",
+      "concept": "The following material predates the software survey. It is useful for choosing readable combat terms and deciding what detail to collapse, but it is not evidence about authoritativ",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [658, 658],
+      "sourceUtf8Span": [38825, 38858],
+      "sourceSha256": "6660721d2e6c31b7a9d9331569e752c2a78b62ab62c7d0c10466d6f10d4228d9",
+      "classification": "irreducible-judgment",
+      "concept": "### Three candidate state models",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [660, 661],
+      "sourceUtf8Span": [38859, 38966],
+      "sourceSha256": "27eab06d64e7afea3e181419cdaf4a27d8a15e46ac5b9dbb04ee5340046ef549",
+      "classification": "irreducible-judgment",
+      "concept": "These approaches should not be conflated merely because all three can render as short textual range facts:",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [663, 676],
+      "sourceUtf8Span": [38967, 40032],
+      "sourceSha256": "3867092aadadc01b524db5c5c9a2c8fd3263bce1893e5a49b6b9c62d914d6c98",
+      "classification": "mechanically-enforceable",
+      "concept": "1. **Pure pairwise range-band state** stores a band for each relevant pair of    creatures or objects. L5R shows its expressiveness and readability. It is the    weakest authoritat",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [678, 680],
+      "sourceUtf8Span": [40033, 40246],
+      "sourceSha256": "ec836324465ca11e8fb95fa88f085e02463b0ae9d95dbf0fcaeace6bfca31301",
+      "classification": "mechanically-enforceable",
+      "concept": "In every case, the LLM-facing facts and admissible commands are projections. They are not client-authored spatial truth. The server owns canonical position, barriers, revisions, le",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [682, 682],
+      "sourceUtf8Span": [40247, 40278],
+      "sourceSha256": "3af2a2b31d45d0168a791eb15512a85dd7bc019affcedc2bb4ad7930f2e3883f",
+      "classification": "irreducible-judgment",
+      "concept": "### Tabletop design precedents",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [684, 690],
+      "sourceUtf8Span": [40279, 44494],
+      "sourceSha256": "67bd41a11d92ed4e04f89687820577262de1a89805be7b6eb04b0926a80b24a3",
+      "classification": "restates-code",
+      "concept": "| System                        | Spatial representation                                                               | Movement and reach                                         ",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [692, 692],
+      "sourceUtf8Span": [44495, 44549],
+      "sourceSha256": "0ab9e186bc0a837adf7d25e24fa1e1c2b8f91c0bc7e12111556c81daab01cf41",
+      "classification": "irreducible-judgment",
+      "concept": "#### Year Zero Engine: the strongest hybrid precedent",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [694, 699],
+      "sourceUtf8Span": [44550, 45121],
+      "sourceSha256": "04153e0bd6d229b1e1024a895bb80e41e3f180415e3a7f20f125b0f0ec808717",
+      "classification": "restates-code",
+      "concept": "The official Year Zero Engine SRD says a zone is normally a room, corridor, or area of ground, ranging from a few steps to roughly 25 metres. It separately defines Engaged as \u201crigh",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [701, 706],
+      "sourceUtf8Span": [45122, 45618],
+      "sourceSha256": "6aaf6babb4c801b453580be0d93ffc95910360ff861ac58ca7d39be29550308c",
+      "classification": "restates-code",
+      "concept": "The operational rules make the abstraction executable: one fast action either crosses into a neighboring zone or changes between Short and Engaged inside a zone. Moving away from a",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [708, 714],
+      "sourceUtf8Span": [45619, 46143],
+      "sourceSha256": "16701a4aea20f67fb0c78ff063460f11318ae09057dc8930bdd2712e779108ba",
+      "classification": "restates-code",
+      "concept": "The same representation reaches beyond targeting. Borders are open or blocked and normally govern both passage and line of sight. Cover is something a character takes in their curr",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [716, 718],
+      "sourceUtf8Span": [46144, 46322],
+      "sourceSha256": "6d46a70546564fe61b75d75455edbb2122bd5dc185f3e8c4227a844d9094dca7",
+      "classification": "irreducible-judgment",
+      "concept": "This is important evidence against treating \u201czone\u201d as synonymous with \u201cone distance.\u201d The practical pattern is two-level: macro topology plus a finer local relationship.",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [720, 720],
+      "sourceUtf8Span": [46323, 46375],
+      "sourceSha256": "1af2ac4dd73c7b0337c36e1a147c15193c5ad74cae183865aa5f8689a7bfab32",
+      "classification": "irreducible-judgment",
+      "concept": "#### Legend of the Five Rings: semantic melee bands",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [722, 728],
+      "sourceUtf8Span": [46376, 46974],
+      "sourceSha256": "43d548d87518e04fd4870140d93c47bbde9cad00e245bb6e84907d04b829e8a7",
+      "classification": "restates-code",
+      "concept": "Fantasy Flight Games' official beta rules explicitly describe range bands as approximate spatial relationships used instead of discrete measured units. The first four are especiall",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [730, 734],
+      "sourceUtf8Span": [46975, 47294],
+      "sourceSha256": "d8c221f59cbcf36f0eee4071cdba88850f7a7583caefff1b5b03c1e51381c52a",
+      "classification": "irreducible-judgment",
+      "concept": "That is direct industry evidence that touch, ordinary melee, extended melee, and short ranged distance can be separate qualitative values rather than feet or squares. Weapons have ",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [736, 742],
+      "sourceUtf8Span": [47295, 47776],
+      "sourceSha256": "8ff303115b7b0560b1c995ecbbfe428a49b4958691649f0af32697d48845c61c",
+      "classification": "irreducible-judgment",
+      "concept": "The limitation is equally instructive. The book tells a human GM to track bands mentally, on paper, or with relative token placement to keep the picture consistent. That is adequat",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [744, 745],
+      "sourceUtf8Span": [47777, 47930],
+      "sourceSha256": "19cbbb0748f24b2561fe18f22cd10d24ec55589db33f2f1fe5439b5cf5a2f583",
+      "classification": "restates-code",
+      "concept": "This is an older beta rather than a claim about the exact current L5R rules. It is cited as a first-party shipped design precedent for semantic banding.",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [747, 747],
+      "sourceUtf8Span": [47931, 48001],
+      "sourceSha256": "56866e8d678f4f84ad6e23429657a4f412e18e65d6cc147f9d3497dac05244b1",
+      "classification": "irreducible-judgment",
+      "concept": "#### Daggerheart: current range bands across the whole combat surface",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [749, 754],
+      "sourceUtf8Span": [48002, 48471],
+      "sourceSha256": "332e7a2ad3818df76f61ee427c414e8dae3f5582d2c93d687f33ca583d7bf202",
+      "classification": "restates-code",
+      "concept": "Daggerheart's official SRD uses Melee, Very Close (about 5\u201310 feet), Close (about 10\u201330 feet), Far (about 30\u2013100 feet), Very Far (about 100\u2013300 feet), and Out of Range. These categ",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [756, 761],
+      "sourceUtf8Span": [48472, 48882],
+      "sourceSha256": "197466be1fe432116ab9ecf2d7ea75b2683ba834ff02289e17cbdcb6b6c3e508",
+      "classification": "restates-code",
+      "concept": "It defines a group effect as targets within Very Close of a single origin point inside the effect's range. Ranged attacks require line of sight; partial obstruction creates cover a",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [763, 763],
+      "sourceUtf8Span": [48883, 48926],
+      "sourceSha256": "1fc9ee860898c76350ccd21946b74dac14194aa1bb1b574cf93c02ac0433e97a",
+      "classification": "irreducible-judgment",
+      "concept": "#### 13th Age: whereabouts plus engagement",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [765, 770],
+      "sourceUtf8Span": [48927, 49374],
+      "sourceSha256": "fd8a3249c3cce271a9f72f955802af5067e67b8c31343ed4b8800bc17b1e255c",
+      "classification": "restates-code",
+      "concept": "The official 13th Age SRD says its combat system cares about position only in simple approximate terms, emphasizing \u201cwhere people are and who's fighting whom.\u201d It represents genera",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [772, 776],
+      "sourceUtf8Span": [49375, 49763],
+      "sourceSha256": "da484c5815d9ec11ea4835b849fe655222b2c9170388f7f7a0e91c7f5c348693",
+      "classification": "irreducible-judgment",
+      "concept": "This separation is valuable: engagement is a mechanically meaningful relation, not merely a synonym for sharing a broad place. The system also avoids geometric templates for many a",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [778, 778],
+      "sourceUtf8Span": [49764, 49822],
+      "sourceSha256": "93cdb47d6348550a80501957d3f11d311b9558c8b45d7a2651a2cd69f22aee61",
+      "classification": "irreducible-judgment",
+      "concept": "#### Fate: useful topology, insufficient local resolution",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [780, 783],
+      "sourceUtf8Span": [49823, 50165],
+      "sourceSha256": "78420c02da9014e1f8c5d4bd507bef1754ca4bc71ab946bb86e581082374aa78",
+      "classification": "restates-code",
+      "concept": "Fate Condensed recommends only two to four zones for most conflicts. Everyone in a zone can physically interact, movement normally reaches an adjacent zone, and ranged attacks depe",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [785, 788],
+      "sourceUtf8Span": [50166, 50418],
+      "sourceSha256": "3abd9417394d1577cb1bcb6d97225e483d27f7e088fb88892eb026634f9ee99a",
+      "classification": "irreducible-judgment",
+      "concept": "Fate is therefore a strong model for naming and serializing macro locations, but a poor complete answer to this question: it intentionally collapses all within-zone reach. Its valu",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [790, 794],
+      "sourceUtf8Span": [50419, 50784],
+      "sourceSha256": "bbcc029fbd775de10eb43a4375c2c10ce1c250f5eae8114eae4b5d19c1c900a3",
+      "classification": "restates-code",
+      "concept": "Fate's own Space Toolkit makes the spectrum explicit. It presents detailed vectors at one end and an eight-to-ten-band range-zone compromise at the other; same-band and band-count ",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [796, 796],
+      "sourceUtf8Span": [50785, 50820],
+      "sourceSha256": "85678026845270a5f3043c2c83eb8b8b6f434d9c7a5e6b8ba8829bcae252229e",
+      "classification": "irreducible-judgment",
+      "concept": "## Earlier text-agent observations",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [798, 799],
+      "sourceUtf8Span": [50821, 50970],
+      "sourceSha256": "cb8204a7dff36dacfa162bc13b506027c66fdcfa07aefb280028eff09780f0ef",
+      "classification": "irreducible-judgment",
+      "concept": "Text-agent research does not establish that any particular RPG distance model is best for LLMs, but it does establish two useful interface patterns.",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [801, 805],
+      "sourceUtf8Span": [50971, 51446],
+      "sourceSha256": "62b1a0294f35f47c98ebbe29263d5de1e6594a7d6cf26478014a89daaf53c934",
+      "classification": "restates-code",
+      "concept": "Microsoft's TextWorld keeps an authoritative logical game engine behind a text interface. The engine tracks state and uses inference to ensure that generated steps are valid, while",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [807, 812],
+      "sourceUtf8Span": [51447, 51869],
+      "sourceSha256": "fbeb4df19bcd7a3f2f5aec0a96a2d64c33253825a05d4b2f78b28186e6c7b66c",
+      "classification": "restates-code",
+      "concept": "ALFWorld goes further by aligning an abstract text environment with a visually embodied environment so an agent can learn high-level policies in text and execute them through lower",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [814, 817],
+      "sourceUtf8Span": [51870, 52170],
+      "sourceSha256": "d8de175393003420ac2bea2317aba0263cb7d9c5aa2b083bcb91f1d0febf1682",
+      "classification": "irreducible-judgment",
+      "concept": "The justified inference for this project is modest but useful: keep the canonical world and legality in the server, then project a compact symbolic observation and current admissib",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [819, 819],
+      "sourceUtf8Span": [52171, 52222],
+      "sourceSha256": "b5019bdaf5202e56b83579a93c608758af63e23dc9d9d188f10dc4d1533a07c4",
+      "classification": "irreducible-judgment",
+      "concept": "## Evaluation against the hosted-game requirements",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [821, 821],
+      "sourceUtf8Span": [52223, 52252],
+      "sourceSha256": "664d968c52c8bbcb53e85fab3dd4ff2da82539e78eddc0aaa91562de542a4482",
+      "classification": "irreducible-judgment",
+      "concept": "### Authority and anti-cheat",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [823, 826],
+      "sourceUtf8Span": [52253, 52554],
+      "sourceSha256": "c477ff5b78433315ac5ea8ae86b3fb7bf4562feac56d5535d5962740dcd09062",
+      "classification": "mechanically-enforceable",
+      "concept": "Range bands solve readability, not trust. A client must never submit `inRange`, `hasLineOfSight`, `hasCover`, affected targets, or a new set of pairwise distances. It submits inten",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [828, 830],
+      "sourceUtf8Span": [52555, 52737],
+      "sourceSha256": "8e2bf75b2c523af01dba17df9384c0f99424091a03e78565663953fbdaa7ed59",
+      "classification": "mechanically-enforceable",
+      "concept": "Revision checks are also required: an action should name the battle revision it was selected from, and stale actions should be rejected rather than applied to a changed battlefield",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [832, 832],
+      "sourceUtf8Span": [52738, 52754],
+      "sourceSha256": "5ddc4786c362242520803dbb04ac3e580feee942d84a800da60e43d20ff438c5",
+      "classification": "irreducible-judgment",
+      "concept": "### Consistency",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [834, 834],
+      "sourceUtf8Span": [52755, 52820],
+      "sourceSha256": "b2c9603a203f8eb686781ef866e6cda974db3d198b40500734a1fec70b3d5134",
+      "classification": "irreducible-judgment",
+      "concept": "A raw all-pairs matrix is attractive because it serializes well:",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [836, 840],
+      "sourceUtf8Span": [52821, 52911],
+      "sourceSha256": "e790e341b4cfebf70ee4a2a0369b22b44dab6ecac87e2894e001fe5ec292c820",
+      "classification": "mechanically-enforceable",
+      "concept": "```text fighter \u2194 goblin: Reach-1 fighter \u2194 ogre: Reach-2 wizard \u2194 goblin: Near ```",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [842, 846],
+      "sourceUtf8Span": [52912, 53224],
+      "sourceSha256": "fe3ef312505059fd53bc5d98cb4998709615e0cfbba16ad30c11b4326276ef59",
+      "classification": "irreducible-judgment",
+      "concept": "But it has no local movement rule. If the fighter approaches the ogre, the server still needs to determine the fighter's new relationship to the goblin, wizard, every area origin, ",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [848, 849],
+      "sourceUtf8Span": [53225, 53383],
+      "sourceSha256": "82ec82866bf5a997efe3a6f0613d4a791cbb2301092c0dde32ad609c9d265204",
+      "classification": "irreducible-judgment",
+      "concept": "Industry tabletop rules tolerate this because a human GM continuously repairs the fiction. An authoritative server needs a canonical location representation.",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [851, 851],
+      "sourceUtf8Span": [53384, 53397],
+      "sourceSha256": "5aea931d1c9ea08be967f57e508d666a43e4f1979b1f5635bfde0fb340de9ac6",
+      "classification": "irreducible-judgment",
+      "concept": "### Movement",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [853, 855],
+      "sourceUtf8Span": [53398, 53577],
+      "sourceSha256": "7c586094e16735ba8236600a13ca8937c5705573e1fed66936c96ecad811d7ec",
+      "classification": "mechanically-enforceable",
+      "concept": "Pure zone movement is deterministic but too coarse. Pure bands relative to creatures make multi-party movement ambiguous. A small graph of named anchors provides a useful middle:",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [857, 859],
+      "sourceUtf8Span": [53578, 53664],
+      "sourceSha256": "c5704d77c79e7d66620f2170f5d11fa0c79cadb48395bfed8e5dfb0bde74ccd4",
+      "classification": "mechanically-enforceable",
+      "concept": "```text West Hall   doorway -- one step -- overturned-table -- one step -- stair-foot",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [861, 863],
+      "sourceUtf8Span": [53665, 53718],
+      "sourceSha256": "7165b7ddf9dc56848b92238fef09cbb6d447c2a9b05037fec218ee8f59b3dfa3",
+      "classification": "mechanically-enforceable",
+      "concept": "North Dais   stair-top -- one step -- altar-left ```",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [865, 869],
+      "sourceUtf8Span": [53719, 54047],
+      "sourceSha256": "25ded417ba176ba5158a99c13e421000acbe0164d6177b6a39731b9dd47d7877",
+      "classification": "mechanically-enforceable",
+      "concept": "Each combatant occupies one anchor. Movement changes that single source fact; distance bands are derived from path cost. Door, terrain, and elevation facts belong to anchors or lin",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [871, 875],
+      "sourceUtf8Span": [54048, 54362],
+      "sourceSha256": "1e82447c766816f56b9682bbb8291a2385eb006517b4536cd5d09e0f3ef8fbdf",
+      "classification": "mechanically-enforceable",
+      "concept": "An even more abstract first version can use the Year Zero shape: one zone per creature plus a server-owned symmetric engagement graph inside a zone. That is sufficient only if one ",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [877, 877],
+      "sourceUtf8Span": [54363, 54384],
+      "sourceSha256": "ce4f48c7a369c6099316336bbe87a333bdecfb644bfda02c9d6bb69bdb80c29b",
+      "classification": "irreducible-judgment",
+      "concept": "### Reach thresholds",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [879, 883],
+      "sourceUtf8Span": [54385, 54771],
+      "sourceSha256": "2a4ae7f982a5ee703a1d956466f7b685bb250b03514fbefd2c36d979a019b1cd",
+      "classification": "mechanically-enforceable",
+      "concept": "Do not choose bands merely because 5, 10, 15, 30, and 60 are familiar numbers. Inventory the thresholds used by the supported rules corpus and partition distance into **mechanical ",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [885, 885],
+      "sourceUtf8Span": [54772, 54847],
+      "sourceSha256": "9a82b88d686465f4fc8b6c3b62504a4452779e5410a97866718f82af4982e547",
+      "classification": "mechanically-enforceable",
+      "concept": "The LLM-facing label can combine semantic meaning and the exact threshold:",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [887, 894],
+      "sourceUtf8Span": [54848, 54973],
+      "sourceSha256": "508c1493cca4386bbe51dad22bc3c5bb92b112994420c890ac3b9a88d454dd83",
+      "classification": "mechanically-enforceable",
+      "concept": "```text Touch Reach-1 (within 5 ft) Reach-2 (within 10 ft) Reach-3 (within 15 ft) Near (within 30 ft) Far (within 60 ft) ```",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [896, 898],
+      "sourceUtf8Span": [54974, 55161],
+      "sourceSha256": "5e0925541cdaf4a3f9b94ecd7c7f586918e97e4eda6fb1a343c7636b8802ded4",
+      "classification": "mechanically-enforceable",
+      "concept": "Those names are illustrative, not a proposed authoritative vocabulary. The actual bands must be derived from supported RAW mechanics rather than invented first and forced onto the ",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [900, 900],
+      "sourceUtf8Span": [55162, 55180],
+      "sourceSha256": "a67e4e3e61f2ef87d253b81320b2bd1368fc68ebd4559dbe360b7665eeaa2361",
+      "classification": "irreducible-judgment",
+      "concept": "### LOS and cover",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [902, 903],
+      "sourceUtf8Span": [55181, 55282],
+      "sourceSha256": "81d4adc9f1311960ef7662aa34b54526550330f386c4e1088d50bcc1e4bd96d7",
+      "classification": "irreducible-judgment",
+      "concept": "Distance is insufficient to derive visibility. The compact precedents treat these as separate facts:",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [905, 909],
+      "sourceUtf8Span": [55283, 55575],
+      "sourceSha256": "982e58ac2e58c9a83b2e9cd36b430e9bbaa752e5686bf78108fd4046d8862458",
+      "classification": "mechanically-enforceable",
+      "concept": "- zone/anchor links own open, blocked, door, and similar passage facts; - opaque boundaries block sight across them; - cover is an explicit feature or relation, not inferred from r",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [911, 914],
+      "sourceUtf8Span": [55576, 55825],
+      "sourceSha256": "4a6025836bd2999b0a49d6f4e28b14260f53268adf475a6b553540743eafaa77",
+      "classification": "mechanically-enforceable",
+      "concept": "This is intentionally less geometrically complete than ray casting. An authored arena can state that the west doorway gives half cover from the dais, or that the smoke-filled hall ",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [916, 916],
+      "sourceUtf8Span": [55826, 55843],
+      "sourceSha256": "a5749708b42d8fde6a6e1f6c051bb2aa2b8b88b4d04442111a6b46ee28f4a2c1",
+      "classification": "irreducible-judgment",
+      "concept": "### Area effects",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [918, 918],
+      "sourceUtf8Span": [55844, 55908],
+      "sourceSha256": "74c147a63df2a2567c882d26b6cabe8a4e793018e62d9feb544a908e436468f2",
+      "classification": "restates-code",
+      "concept": "Three quantized approaches already appear in published systems:",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [920, 923],
+      "sourceUtf8Span": [55909, 56146],
+      "sourceSha256": "76c7f6ff99292f29a7007af4626cf274101bf264fa0e4f5a23d7c7c6f1e05896",
+      "classification": "restates-code",
+      "concept": "1. same local band or same zone, with stronger effect at the inner band (Year    Zero); 2. every target within a band radius of a selected origin (L5R and Daggerheart); 3. a bounde",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [925, 928],
+      "sourceUtf8Span": [56147, 56390],
+      "sourceSha256": "86e8ae9945c3d68160daf5158b4385e255edb50cc4ffe317c7a6671b61ebea29",
+      "classification": "mechanically-enforceable",
+      "concept": "For LLM play, a server-generated list of legal origins and the targets each would affect is more robust than asking an agent to imagine a cone or circle. The canonical model can st",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [930, 930],
+      "sourceUtf8Span": [56391, 56412],
+      "sourceSha256": "b1a67731dbc974f28e02f161454610474e3d81a0104fa36e5c718ab6a785e101",
+      "classification": "irreducible-judgment",
+      "concept": "### Text readability",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [932, 933],
+      "sourceUtf8Span": [56413, 56531],
+      "sourceSha256": "db9d18f399f29e4b71b430c76ba356d829ae5304018e1ab8b4d2e35943eb334c",
+      "classification": "mechanically-enforceable",
+      "concept": "A useful client projection should be egocentric, stable, and redundant only in presentation\u2014not in canonical state:",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [935, 937],
+      "sourceUtf8Span": [56532, 56582],
+      "sourceSha256": "8a24c84d9e4440c06922950eb94066221b7c0b5cb129b182aad55cfe5ccb1ebf",
+      "classification": "mechanically-enforceable",
+      "concept": "```text YOU: fighter-1 PLACE: West Hall / doorway",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [939, 942],
+      "sourceUtf8Span": [56583, 56753],
+      "sourceSha256": "bfb543c9aa11866a685c552b7cdbbf8b1bea9c8a1718299f95454cb697e81fd4",
+      "classification": "mechanically-enforceable",
+      "concept": "THREATS - goblin-2: Reach-1 (5 ft), engaged, visible, no cover - ogre-1: Reach-2 (10 ft), visible, half cover - cultist-3: Near (30 ft), visible, three anchor steps away",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [944, 946],
+      "sourceUtf8Span": [56754, 56854],
+      "sourceSha256": "09f9bb5a4a13ac051deb59d32a783b54ef2ebefcf3e87764cd28d2300aa66c5d",
+      "classification": "mechanically-enforceable",
+      "concept": "LEGAL MOVES - overturned-table: 1 step / 5 ft of movement - stair-foot: 2 steps / 10 ft of movement",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [948, 951],
+      "sourceUtf8Span": [56855, 56923],
+      "sourceSha256": "a19fd3bd196449912e840eff27d0bfcbf8a8c89f8f08fe8099c73883454dc8ba",
+      "classification": "mechanically-enforceable",
+      "concept": "LEGAL TARGETS - longsword: goblin-2 - polearm: goblin-2, ogre-1 ```",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [953, 955],
+      "sourceUtf8Span": [56924, 57157],
+      "sourceSha256": "fd0d38eb8ac0f33143d1e111f1c86195664c1a639bf763e736f1f8228ba9097a",
+      "classification": "mechanically-enforceable",
+      "concept": "JSON with the same stable IDs can accompany the text. The text is a projection for comprehension; the structured values are the protocol. Legal options make the adversarial boundar",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [957, 957],
+      "sourceUtf8Span": [57158, 57184],
+      "sourceSha256": "5efa4e05611977bdca769d35703dc24b4634830991b3e1b3f22747994e46b7e7",
+      "classification": "irreducible-judgment",
+      "concept": "## Recommended experiment",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [959, 959],
+      "sourceUtf8Span": [57185, 57261],
+      "sourceSha256": "7223aa13fc4bbdd690ca70e26c21d902bc80059fd9a60171a10d06a17b83d7be",
+      "classification": "irreducible-judgment",
+      "concept": "The research supports a small prototype before any architecture commitment:",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [961, 973],
+      "sourceUtf8Span": [57262, 58062],
+      "sourceSha256": "5f4470226d96a4d3f36ac3e2735f86d8e9dea287985b1b8bd5d271b2268d4b57",
+      "classification": "mechanically-enforceable",
+      "concept": "1. Author two or three battlefields as named zone graphs with 3\u20136 anchors per    zone. 2. Give each creature exactly one authoritative anchor location. 3. Derive combat bands from ",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [975, 976],
+      "sourceUtf8Span": [58063, 58159],
+      "sourceSha256": "7f854d50731b165a67fce82e3d6a544aaac966573dff30115821ac8b8d951bea",
+      "classification": "irreducible-judgment",
+      "concept": "Compare three canonical models while keeping the LLM observation format as similar as possible:",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [978, 981],
+      "sourceUtf8Span": [58160, 58379],
+      "sourceSha256": "a9acc183e55f0d2242a3440bf525dd87d88ba8999a5821343e020f0e3351c900",
+      "classification": "mechanically-enforceable",
+      "concept": "1. a cell/grid world with a semantic egocentric projection; 2. a finite tactical-anchor graph with derived bands; 3. a formation/rank lattice with explicit launch and target masks;",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [983, 989],
+      "sourceUtf8Span": [58380, 58898],
+      "sourceSha256": "c7d91b184f1c893c3065729fc62c98a6a57af07b792937de39dbc3348270ff24",
+      "classification": "mechanically-enforceable",
+      "concept": "Also compare observation ablations: adjacency JSON, Cartesian entity table, local ASCII crop, semantic local facts, and semantic facts plus admissible intents. Measure prompt size,",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [991, 991],
+      "sourceUtf8Span": [58899, 58914],
+      "sourceSha256": "e2c027f9858a230e79f6843459c2f3784f857db8fd84050f1afb164a6e780cdc",
+      "classification": "irreducible-judgment",
+      "concept": "## Conclusions",
+      "dispositionRef": "judgment"
+    },
+    {
+      "sourceLines": [993, 1031],
+      "sourceUtf8Span": [58915, 61658],
+      "sourceSha256": "341b9216ec209d0bfc2ac370128bcfbec496515364bcf10602a5dd88780ee300",
+      "classification": "irreducible-judgment",
+      "concept": "- The user's \u201cquantized\u201d intuition is well supported, but software most often   quantizes the **agent observation**, not the authoritative world. - Production multiplayer practice ",
+      "dispositionRef": "judgment"
+    }
+  ],
+  "dispositions": {
+    "history": {
+      "disposition": "Archive copied descriptions of external software, games, research results and the survey date in the immutable original source. They are historical reference observations, not executable repository instructions.",
+      "owner": "https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/plans/RESEARCH_quantized_spatial_models_for_llm_combat.md",
+      "qualification": "Restates-code here includes historical descriptions of external implementations, not a claim of current equivalence to this repository. No external link, license, publication result, tool version, reported model score or absence-of-precedent claim was freshly verified; none becomes new evidence for this audit."
+    },
+    "proposal": {
+      "disposition": "Retire unadopted hypothetical schemas, transition predicates, observation examples, simplified mechanics and experiment plans. The source expressly says it is research, not an architecture decision. No future capability is promoted into an accepted requirement.",
+      "qualification": "No anchor/zone/rank lattice, hex topology, facing model, navmesh library, new observation format or hosted authority protocol is delivered. Existing acceptance obligations remain at their independent owners. A proposed executable condition is classified mechanically enforceable without being misrepresented as an accepted existing contract."
+    },
+    "judgment": {
+      "disposition": "Drop survey interpretation, design preference, selection advice, headings and prototype recommendation under both frozen C bundle decisions.",
+      "qualification": "No per-document efficacy result inferred. No replacement experiment or new cohort: this report proposed a different future study, outside the already frozen instruction ablation."
+    },
+    "existing-boundary": {
+      "disposition": "Delete duplicated warning that this research cannot change spatial ownership. Retain current Table/caller and geometry adapter APIs and their existing tests.",
+      "owners": [
+        "scripts/raw-swarm/sdk-player/scenario-setup-contract.ts",
+        "packages/tactical-space/src/index.ts",
+        "scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts"
+      ],
+      "qualification": "Existing API ownership inspected; no new whole-spatial-runtime or all-input correctness proof. Surface facts, authored Units and narration do not acquire geometry ownership from this deletion."
+    }
+  },
+  "sourceAccounting": "193 paragraph/code/table groups cover original non-whitespace bytes with line/span/hash binding. Mixed evidence/inference paragraphs are historical observations or recommendations, never adopted requirements. Original full text retains all qualifiers.",
+  "review": {
+    "raw": "No game-rule implementation or SRD interpretation changed. Other-game rules are archived source claims, not adopted RAW.",
+    "domain": "Preserve independent Surface/Unit/runtime/narration roles and existing caller/Table spatial boundary.",
+    "architecture": "No replacement geometry, package dependency, protocol, or duplicate state. Unadopted research does not override existing contracts.",
+    "quality": "Reuse existing source-inventory controls; no new stage, runtime tests or benchmark. Whole-audit completion remains open."
+  },
+  "empirical": "Both frozen instruction-bundle decisions select C; no individual-document effect claim. Historical external performance numbers are not new measurements.",
+  "cost": {
+    "newMandatoryStage": false,
+    "newRuntimeChecks": false,
+    "qualification": "Audit metadata control only; source deletion and ledger edits do not change runtime owners."
+  }
+}
