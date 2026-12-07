@@ -154,7 +154,7 @@
   ],
   "cacheReadContinuation": {
     "candidateBefore": "8df8928a4",
-    "requirement": "Apply the same canonical Classification contract to existing cache skip and rebuild readers; malformed cache must not replace the previous output.",
+    "requirement": "Apply the same canonical Classification contract to existing cache skip and rebuild readers; malformed cache must not replace the previous output. Bind cached hash to the filename and cached source/id to the corpus entry when available.",
     "mechanism": [
       "scripts/qa/classification.py:parse_json",
       "scripts/qa/classification.py:Classification.from_value",
@@ -166,13 +166,20 @@
       "originalResult": "14 tests run;3 failing assertions: invalid cached boolean accepted as completed, invalid cached enum rebuilt, duplicate JSON key rebuilt. Same new test file against unchanged original implementation.",
       "logSha256": "c13a57a5376231e81b737dc77eeefb3fac779170729ed3b65ecaa61e8f3e04c3"
     },
-    "candidateResult": "15 standard-library Python tests pass via the existing audit bridge;83 Node audit tests pass. Valid cached records keep identical output. Invalid records fail without a model call, cache modification, output replacement or leftover temporary file.",
+    "candidateResult": "16 standard-library Python tests pass via the existing audit bridge;83 Node audit tests pass. Valid cached records keep identical output. Invalid records fail without a model call, cache modification, output replacement or leftover temporary file.",
     "ordinaryGate": "Existing pnpm check:instruction-audit:self-test; no new stage, dependency or frequency.",
     "resourceUse": "Cache records are validated once per read, and rebuild streams to a temporary file in the destination directory before atomic replacement; no second in-memory corpus copy.",
     "limits": [
       "Synthetic temporary-directory fixtures only; real corpus/cache files were not accessed or migrated.",
-      "No model call, semantic accuracy, source/id/hash provenance validation or context-benefit evidence.",
-      "Original cache-read gap in the historical verification entry is resolved for these format readers; semantic prompt qualification remains open."
-    ]
+      "No model call, semantic accuracy, context-benefit evidence.",
+      "Original cache-read gap in the historical verification entry is resolved for these format readers; semantic prompt qualification remains open.",
+      "Cache-key consistency and available-entry source/id equality do not authenticate forum truth; unrelated cached records retain existing rebuild inclusion behavior. Individual new-cache writes remain direct, not an atomic-write claim."
+    ],
+    "identityNegativeControl": {
+      "candidateBefore": "e132fbb5b",
+      "originalResult": "Three valid-shape record mutations (hash, source, id) were accepted as completed; new test fails in all three cases before the repair.",
+      "logSha256": "59ccf4f551452b49b083ba8ce098d3fee269bc10519e7e00f352ddc89b9c0cc8",
+      "candidateResult": "All three rejected by both cached skip and aggregate rebuild, with cache/output unchanged and no model call."
+    }
   }
 }

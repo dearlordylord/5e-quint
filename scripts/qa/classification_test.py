@@ -95,6 +95,27 @@ class ClassificationBoundaryTest(unittest.TestCase):
                     self.assertEqual(output.read_text(), "previous-output\n")
                     self.assertEqual(sorted(p.name for p in Path(directory).iterdir()), ["cache", "classified.jsonl"])
 
+    def test_copied_cache_cannot_replace_another_entry_identity(self):
+        entry = {"id": "synthetic", "source": "test"}
+        h = classify.entry_hash(entry)
+        for changed in ({"hash": "another-entry"}, {"source": "another-source"}, {"id": "another-id"}):
+            with self.subTest(changed=changed), tempfile.TemporaryDirectory() as directory:
+                cache = Path(directory) / "cache"
+                cache.mkdir()
+                output = Path(directory) / "out.jsonl"
+                output.write_text("previous-output\n")
+                path = cache / f"{h}.json"
+                original = json.dumps({"source": "test", "id": "synthetic", "hash": h, **VALID, **changed})
+                path.write_text(original)
+                with patch.object(classify, "CACHE_DIR", str(cache)), patch.object(classify, "OUTPUT", str(output)), patch.object(classify.subprocess, "run") as model:
+                    with self.assertRaises(ValueError):
+                        classify.classify_one(entry)
+                    with self.assertRaises(ValueError):
+                        classify.rebuild_from_cache([entry])
+                    self.assertEqual(output.read_text(), "previous-output\n")
+                    self.assertEqual(path.read_text(), original)
+                    model.assert_not_called()
+
     def test_main_rejects_invalid_cached_entry_without_starting_model(self):
         entry = {"id": "synthetic", "source": "test"}
         h = classify.entry_hash(entry)

@@ -62,21 +62,27 @@ def format_prompt(entry):
     return "\n\n".join(parts)
 
 
-def load_cached_classification(path):
+def load_cached_classification(path, entry=None):
     with open(path) as source:
         record = parse_json(source.read())
     names = Classification.schema()["required"]
     if not isinstance(record, dict) or record.keys() != {*names, "source", "id", "hash"}:
         raise ValueError("cached classification must contain exactly its declared fields")
     Classification.from_value({name: record[name] for name in names})
+    if record["hash"] != os.path.splitext(os.path.basename(path))[0]:
+        raise ValueError("cached classification hash does not match its cache key")
+    if entry is not None:
+        for name in ("source", "id"):
+            if type(record[name]) is not type(entry.get(name)) or record[name] != entry.get(name):
+                raise ValueError(f"cached classification does not match entry {name}")
     return record
 
 
-def has_cached_classification(h):
+def has_cached_classification(h, entry):
     path = os.path.join(CACHE_DIR, f"{h}.json")
     if not os.path.exists(path):
         return False
-    load_cached_classification(path)
+    load_cached_classification(path, entry)
     return True
 
 
@@ -84,7 +90,7 @@ def classify_one(entry):
     """Classify a single entry via claude CLI. Returns (hash, result_dict) or (hash, None)."""
     h = entry_hash(entry)
     cache_file = os.path.join(CACHE_DIR, f"{h}.json")
-    if has_cached_classification(h):
+    if has_cached_classification(h, entry):
         return h, None, "cached"
 
     prompt = format_prompt(entry)
@@ -151,9 +157,9 @@ def rebuild_from_cache(entries):
             for fname in sorted(os.listdir(CACHE_DIR)):
                 if not fname.endswith(".json"):
                     continue
-                classification = load_cached_classification(os.path.join(CACHE_DIR, fname))
-                entry = entry_by_hash.get(fname[:-5], {})
-                fout.write(json.dumps({**entry, **classification}, ensure_ascii=False) + "\n")
+                entry = entry_by_hash.get(fname[:-5])
+                classification = load_cached_classification(os.path.join(CACHE_DIR, fname), entry)
+                fout.write(json.dumps({**(entry or {}), **classification}, ensure_ascii=False) + "\n")
                 count += 1
         os.replace(temporary_path, OUTPUT)
         temporary_path = None
@@ -181,7 +187,7 @@ def main():
         return
 
     # Filter to uncached
-    uncached = [e for e in entries if not has_cached_classification(entry_hash(e))]
+    uncached = [e for e in entries if not has_cached_classification(entry_hash(e), e)]
     cached_count = len(entries) - len(uncached)
     print(f"Cached: {cached_count}, Uncached: {len(uncached)}")
 

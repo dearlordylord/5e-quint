@@ -955,7 +955,7 @@
           "clause": "SYSTEM_PROMPT output object, field types, enum and empty not_mechanics summary."
         }
       ],
-      "scope": "Classification format on uncached model output, cached skip and rebuild; rebuild preserves previous output on malformed input. Semantic classification and cache identity/provenance remain open.",
+      "scope": "Classification format on uncached model output, cached skip and rebuild; cached hash equals its filename and source/id match available corpus entry. Rebuild preserves previous output on malformed input. Semantic classification and source authenticity remain open.",
       "mechanism": [
         "scripts/qa/classification.py:Classification",
         "scripts/qa/classify.py:classify_one",
@@ -969,7 +969,7 @@
         "qa-classification-enforcement.json:controls",
         "qa-classification-enforcement.json:cacheReadContinuation"
       ],
-      "ordinaryGate": "Existing pnpm check:instruction-audit:self-test invokes the15 standard-library Python tests through its existing Node bridge; no new stage or provider dependency.",
+      "ordinaryGate": "Existing pnpm check:instruction-audit:self-test invokes the16 standard-library Python tests through its existing Node bridge; no new stage or provider dependency.",
       "disposition": "Remove hand-maintained output-format prose; derive delivered JSON schema from the output dataclass and validate before writing. Remaining semantic prompt is concise and unqualified."
     },
     {
