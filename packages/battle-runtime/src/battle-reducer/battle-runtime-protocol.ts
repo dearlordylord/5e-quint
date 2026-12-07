@@ -273,6 +273,10 @@ export type AttackFillSet =
       readonly brutalStrikeDecision:
         | Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>
         | undefined;
+      /** The Cunning Strike effect added to the hit's Sneak Attack, or none. */
+      readonly cunningStrikeOption:
+        | Extract<BattleFill, { readonly kind: "cunningStrikeOption" }>
+        | undefined;
       readonly cunningStrikeSavingThrow:
         | Extract<BattleFill, { readonly kind: "savingThrowOutcome" }>
         | undefined;

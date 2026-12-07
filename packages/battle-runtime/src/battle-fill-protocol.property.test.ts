@@ -1882,15 +1882,6 @@ describe("battle fill protocol boundary owners", () => {
         selection: "apply" as const,
       },
     };
-    const unsupportedCunningStrike = {
-      ...fill,
-      cunningStrikeOption: {
-        procedureRef: battleProcedureExecutionRefForTest(
-          "boundary-unsupported-cunning-strike",
-        ),
-        optionId: "poison" as const,
-      },
-    };
     const unsupportedReroll: Extract<
       BattleFill,
       { readonly kind: "rolledDice" }
@@ -1959,14 +1950,6 @@ describe("battle fill protocol boundary owners", () => {
       }),
     ).toBe(
       "Attack damage ability modifier choices are not available for this damage-roll owner.",
-    );
-    expect(
-      validateRolledDiceFillForDiceExpr(unsupportedCunningStrike, {
-        dice: 3,
-        dieSize: 6,
-      }),
-    ).toBe(
-      "Cunning Strike options are not available for this damage-roll owner.",
     );
     expect(
       validatePreparedSlotSpellDamageGroups(tooFewGroups, allocation),

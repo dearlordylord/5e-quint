@@ -67,7 +67,7 @@ import {
   discoverBattleActs,
   rageResource,
   battleProcedureExecutionRefForSpellHoleForTest,
-  requireFixedAttackDamageDice,
+  requireAttackDamageDice,
   requireHole,
   targetFill,
   attackTargetFill,
@@ -478,7 +478,7 @@ describe("battle runtime: Weapon Mastery", () => {
         { total: 15, naturalD20: 10 },
         subject,
       );
-      expect(requireFixedAttackDamageDice(damageHole)).toEqual([
+      expect(requireAttackDamageDice(damageHole)).toEqual([
         { dice: 1, dieSize },
       ]);
 
@@ -600,9 +600,7 @@ describe("battle runtime: Weapon Mastery", () => {
         resolveBattleSubject({ state, subject, fills }),
         "rolledDice",
       );
-      expect(requireFixedAttackDamageDice(damage)).toEqual([
-        { dice: 1, dieSize },
-      ]);
+      expect(requireAttackDamageDice(damage)).toEqual([{ dice: 1, dieSize }]);
       const resolved = requireResolved(
         resolveBattleSubject({
           state,
@@ -679,9 +677,7 @@ describe("battle runtime: Weapon Mastery", () => {
         resolveBattleSubject({ state, subject, fills }),
         "rolledDice",
       );
-      expect(requireFixedAttackDamageDice(damage)).toEqual([
-        { dice: 1, dieSize },
-      ]);
+      expect(requireAttackDamageDice(damage)).toEqual([{ dice: 1, dieSize }]);
       const resolved = requireResolved(
         resolveBattleSubject({
           state,

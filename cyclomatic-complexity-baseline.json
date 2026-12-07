@@ -41,7 +41,7 @@
       "module/binding:battleInitializationLeafIssueFromStateIssue": 10
     },
     "packages/battle-runtime/src/battle-reducer/attack-damage-apply.ts": {
-      "module/binding:attackDamageHole": 12,
+      "module/binding:attackDamageHole": 11,
       "module/binding:martialArtsLoadoutEligible": 10,
       "module/binding:offHandAttackActionOptionsForActor": 12,
       "module/binding:weaponAttackWithActiveSacredWeapon": 13
@@ -70,7 +70,7 @@
       "module/binding:resolveShove": 13,
       "module/binding:spendAttackAction": 10,
       "module/binding:spendAttackTurnResources": 10,
-      "module/binding:validateAttackDamageFill": 13,
+      "module/binding:validateAttackDamageFill": 11,
       "module/binding:validateRolledDiceForWeaponAttack": 11
     },
     "packages/battle-runtime/src/battle-reducer/attack-roll-mode-collector.ts": {
@@ -209,7 +209,7 @@
       "module/binding:monkFocusResourceForActor": 11
     },
     "packages/battle-runtime/src/battle-reducer/monk-focus.ts": {
-      "module/binding:heightenedPatientDefenseTemporaryHitPointsRollRequest": 13,
+      "module/binding:heightenedPatientDefenseTemporaryHitPointsRollRequest": 12,
       "module/binding:heightenedStepOfTheWindCarryRequestForInput": 14,
       "module/binding:resolveMonkFocusOption": 11
     },

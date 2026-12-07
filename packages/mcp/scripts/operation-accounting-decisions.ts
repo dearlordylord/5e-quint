@@ -2016,6 +2016,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.battleContinuation,
     ),
+    cunningStrikeOption: account(
+      "continuation",
+      "cunningStrikeOption",
+      at(
+        "packages/battle-runtime/src/battle-reducer/cunning-strike.ts",
+        "cunningStrikeOptionAtHit",
+      ),
+      REASONS.unitDecision,
+    ),
     toolPossessionFacts: account(
       "continuation",
       "toolPossessionFacts",

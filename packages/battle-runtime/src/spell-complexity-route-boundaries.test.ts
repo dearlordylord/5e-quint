@@ -29,6 +29,7 @@ import {
 import {
   ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_TARGET_HOLE_ID,
   CUNNING_STRIKE_END_TURN_COVER_HOLE_ID,
+  CUNNING_STRIKE_OPTION_HOLE_ID,
   CUNNING_STRIKE_TOOL_POSSESSION_HOLE_ID,
   STAGED_CONDITION_DAMAGE_REPEAT_SAVE_HOLE_KEY_PREFIX,
   HUNTERS_PREY_HORDE_BREAKER_DAMAGE_DISPOSITION_HOLE_ID,
@@ -328,6 +329,19 @@ function malformedToolPossessionFill(
   };
 }
 
+function malformedCunningStrikeOptionFill(
+  holeId: Extract<
+    BattleFill,
+    { readonly kind: "cunningStrikeOption" }
+  >["holeId"],
+): Extract<BattleFill, { readonly kind: "cunningStrikeOption" }> {
+  return {
+    kind: "cunningStrikeOption",
+    holeId,
+    value: { kind: "decline" },
+  };
+}
+
 function malformedEndTurnCoverFill(
   holeId: Extract<
     BattleFill,
@@ -521,6 +535,10 @@ describe("battle replay and spell route frontiers", () => {
         "Cunning Strike end-turn cover facts use an unexpected Attack hole.",
       ],
       [
+        malformedCunningStrikeOptionFill(ATTACK_TARGET_HOLE_ID),
+        "Cunning Strike option fill uses an unexpected Attack hole.",
+      ],
+      [
         malformedGrappleOutcomeFill(ATTACK_TARGET_HOLE_ID),
         "Grapple outcome fill uses an unexpected Attack hole.",
       ],
@@ -589,6 +607,14 @@ describe("battle replay and spell route frontiers", () => {
     expect(attackFillSet([cover, cover], fighterId, state)).toEqual({
       tag: "invalid",
       message: "Cunning Strike end-turn cover facts were filled twice.",
+    });
+
+    const option = malformedCunningStrikeOptionFill(
+      CUNNING_STRIKE_OPTION_HOLE_ID,
+    );
+    expect(attackFillSet([option, option], fighterId, state)).toEqual({
+      tag: "invalid",
+      message: "Cunning Strike option was filled twice.",
     });
 
     // An attack asks for a grapple's outcome only as a use's follow-up.

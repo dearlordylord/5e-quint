@@ -16,18 +16,21 @@ import {
   type ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
 import type { Ability, Size } from "@dnd/surface/surface/types";
-import { Match, Result } from "effect";
+import { Match } from "effect";
 import { allocateBattleEffectOccurrenceForCreature } from "../effect-execution-ref.ts";
 
 import type {
   AttackDamageRider,
   BattleCunningStrikeDamageContinuation,
   BattleCunningStrikeOption,
+  BattleCunningStrikeOptionFill,
+  BattleCunningStrikeOptionHole,
   BattleCunningStrikeOptionSelection,
   BattleCunningStrikeSelectedOption,
   BattleFill,
   BattleCunningStrikeEndTurnCoverFactsHole,
   BattleMovementHole,
+  BattleResolutionResult,
   BattleState,
   BattleToolPossessionFactsHole,
   BattleUnitFeatureSavingThrowOutcomeHole,
@@ -59,6 +62,8 @@ import {
   CUNNING_STRIKE_MOVEMENT_HOLE_INSTANCE,
   CUNNING_STRIKE_END_TURN_COVER_HOLE_ID,
   CUNNING_STRIKE_END_TURN_COVER_HOLE_INSTANCE,
+  CUNNING_STRIKE_OPTION_HOLE_ID,
+  CUNNING_STRIKE_OPTION_HOLE_INSTANCE,
   CUNNING_STRIKE_SAVE_HOLE_ID,
   CUNNING_STRIKE_SAVE_HOLE_INSTANCE,
   CUNNING_STRIKE_TOOL_POSSESSION_HOLE_ID,
@@ -70,6 +75,10 @@ import {
 } from "./movement-speed.ts";
 import { applyBattleMovement } from "./battle-movement.ts";
 import { parseBattleMovement } from "./movement-procedures.ts";
+import { needsHolesResult } from "./needs-holes-result.ts";
+import { mapReadonlyNonEmptyArray } from "../readonly-non-empty-array.ts";
+import { invalidResult } from "./result-helpers.ts";
+import type { BattleSubject } from "../battle-subjects.ts";
 
 const byCunningStrikeEffectKind = Match.discriminator("kind");
 
@@ -197,10 +206,10 @@ export function eligibleCunningStrikeContexts(input: {
   });
 }
 
-export function cunningStrikeDamageRollOptions(
-  contexts: readonly CunningStrikeContext[],
-): readonly BattleCunningStrikeOption[] {
-  return contexts.map((context) => ({
+function cunningStrikeOptionOffered(
+  context: CunningStrikeContext,
+): BattleCunningStrikeOption {
+  return {
     procedureRef: context.procedureRef,
     optionId: context.option.selectionId,
     sourceDamageRiderProcedureRef: context.sourceDamageRiderProcedureRef,
@@ -208,16 +217,27 @@ export function cunningStrikeDamageRollOptions(
       dice: context.option.cost.dice,
       dieSize: context.option.cost.dieSize,
     },
-  }));
+  };
+}
+
+function cunningStrikeOptionHole(
+  actorId: CombatantId,
+  contexts: ReadonlyNonEmptyArray<CunningStrikeContext>,
+): BattleCunningStrikeOptionHole {
+  return {
+    kind: "cunningStrikeOption",
+    holeId: CUNNING_STRIKE_OPTION_HOLE_ID,
+    holeInstanceKey: CUNNING_STRIKE_OPTION_HOLE_INSTANCE,
+    label: "Add a Cunning Strike effect to this hit's Sneak Attack",
+    actorId,
+    options: mapReadonlyNonEmptyArray(contexts, cunningStrikeOptionOffered),
+  };
 }
 
 function selectedCunningStrikeContext(
   contexts: readonly CunningStrikeContext[],
-  selection: BattleCunningStrikeOptionSelection | undefined,
+  selection: BattleCunningStrikeOptionSelection,
 ): CunningStrikeContext | null {
-  if (selection === undefined) {
-    return null;
-  }
   return (
     contexts.find(
       (context) =>
@@ -233,63 +253,159 @@ export function cunningStrikeDamageContinuation(
   return selected === null ? undefined : { selected, fills: [] };
 }
 
-export function validateCunningStrikeDamageRollSelection(input: {
-  readonly fill: {
-    readonly cunningStrikeOption?: BattleCunningStrikeOptionSelection;
-  };
+/** The Cunning Strike effect a hit's Sneak Attack carries, once decided. */
+export type CunningStrikeOptionDecided = {
+  readonly tag: "decided";
+  /** The effect added, or `null` when none is. */
+  readonly cunningStrike: CunningStrikeContext | null;
+  /** The hit's damage riders, the Sneak Attack less the effect's die cost. */
+  readonly attackDamageRiders: readonly AttackDamageRider[];
+};
+
+/**
+ * Decides the Cunning Strike effect added to the Sneak Attack a hit took. The
+ * creature chooses before the damage roll, since the effect's dice are removed
+ * before rolling (SRD 5.2.1 "Level 5: Cunning Strike"). With no effect it can
+ * add, nothing is asked.
+ */
+function decideCunningStrikeOption(input: {
+  readonly actorId: CombatantId;
+  readonly fill: BattleCunningStrikeOptionFill | undefined;
   readonly hitDamageRiders: readonly AttackDamageRider[];
   readonly contexts: readonly CunningStrikeContext[];
-}): Result.Result<
-  {
-    readonly cunningStrike: CunningStrikeContext | null;
-    readonly attackDamageRiders: readonly AttackDamageRider[];
-  },
-  string
-> {
-  const selection = input.fill.cunningStrikeOption;
-  if (selection === undefined) {
-    return Result.succeed({
-      cunningStrike: null,
-      attackDamageRiders: input.hitDamageRiders,
-    });
+}):
+  | CunningStrikeOptionDecided
+  | { readonly tag: "needsHole"; readonly hole: BattleCunningStrikeOptionHole }
+  | { readonly tag: "invalid"; readonly message: string } {
+  const [firstContext, ...otherContexts] = input.contexts;
+  if (firstContext === undefined) {
+    return input.fill === undefined
+      ? {
+          tag: "decided",
+          cunningStrike: null,
+          attackDamageRiders: input.hitDamageRiders,
+        }
+      : {
+          tag: "invalid",
+          message: "This hit offers no Cunning Strike effect.",
+        };
   }
-  const context = selectedCunningStrikeContext(input.contexts, selection);
-  /* v8 ignore start -- @preserve -- Malformed Cunning Strike selection: discovery offers only eligible options. */
+  if (input.fill === undefined) {
+    return {
+      tag: "needsHole",
+      hole: cunningStrikeOptionHole(input.actorId, [
+        firstContext,
+        ...otherContexts,
+      ]),
+    };
+  }
+  return Match.value(input.fill.value).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      decline: (): CunningStrikeOptionDecided => ({
+        tag: "decided",
+        cunningStrike: null,
+        attackDamageRiders: input.hitDamageRiders,
+      }),
+      use: ({ option }) =>
+        cunningStrikeOptionUsed({
+          option,
+          contexts: input.contexts,
+          hitDamageRiders: input.hitDamageRiders,
+        }),
+    }),
+  );
+}
+
+/** The chosen Cunning Strike effect, with its die cost taken off the Sneak Attack. */
+function cunningStrikeOptionUsed(input: {
+  readonly option: BattleCunningStrikeOptionSelection;
+  readonly contexts: readonly CunningStrikeContext[];
+  readonly hitDamageRiders: readonly AttackDamageRider[];
+}):
+  | CunningStrikeOptionDecided
+  | { readonly tag: "invalid"; readonly message: string } {
+  const context = selectedCunningStrikeContext(input.contexts, input.option);
   if (context === null) {
-    return Result.fail(
-      "Selected Cunning Strike option is not eligible for this attack.",
-    );
+    return {
+      tag: "invalid",
+      message: "Selected Cunning Strike option is not offered at this hit.",
+    };
   }
-  /* v8 ignore stop -- @preserve */
   const sourceRider = input.hitDamageRiders.find(
     (rider) => rider.procedureRef === context.sourceDamageRiderProcedureRef,
   );
-  /* v8 ignore start -- @preserve -- Malformed Cunning Strike selection: the option requires its taken Sneak Attack. */
-  if (sourceRider === undefined) {
-    return Result.fail(
-      "Cunning Strike requires taking the Sneak Attack it spends.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-  const riderAfterCost = attackDamageRiderWithCunningStrikeCost(
-    sourceRider,
-    context,
-  );
-  /* v8 ignore start -- @preserve -- Malformed Cunning Strike selection: discovery requires enough Sneak Attack dice to pay the cost. */
+  const riderAfterCost =
+    sourceRider === undefined
+      ? null
+      : attackDamageRiderWithCunningStrikeCost(sourceRider, context);
+  /* v8 ignore start -- @preserve -- Internal invariant: an offered option's Sneak Attack is taken and has the dice to pay its cost. */
   if (riderAfterCost === null) {
-    return Result.fail(
-      "Cunning Strike requires enough Sneak Attack dice to pay the option cost.",
-    );
+    return {
+      tag: "invalid",
+      message:
+        "Cunning Strike requires enough dice of the Sneak Attack it spends.",
+    };
   }
   /* v8 ignore stop -- @preserve */
-  return Result.succeed({
+  return {
+    tag: "decided",
     cunningStrike: context,
     attackDamageRiders: input.hitDamageRiders.map((rider) =>
       rider.procedureRef === context.sourceDamageRiderProcedureRef
         ? riderAfterCost
         : rider,
     ),
+  };
+}
+
+/**
+ * The Cunning Strike question at a hit, for the attack and Opportunity Attack
+ * paths: the effect decided, or the result that asks it or refuses the fill.
+ * A miss offers no effect. Cleave and Horde Breaker follow-up attacks do not
+ * ask it yet: they take the Sneak Attack, if offered, without an effect.
+ */
+export function cunningStrikeOptionAtHit(input: {
+  readonly fill: BattleCunningStrikeOptionFill | undefined;
+  readonly attackerId: CombatantId;
+  readonly targetId: CombatantId;
+  readonly hit: boolean;
+  /** The damage riders the hit's damage gets, after its uses. */
+  readonly hitDamageRiders: readonly AttackDamageRider[];
+  readonly hiddenBeforeAttack: CunningStrikeContext["hiddenBeforeAttack"];
+  /** The state after the attack roll, which the question is asked in. */
+  readonly attackRolledState: BattleState;
+  /** The state a refused fill is reported against. */
+  readonly invalidState: BattleState;
+  readonly subject: BattleSubject;
+}):
+  | CunningStrikeOptionDecided
+  | { readonly tag: "result"; readonly result: BattleResolutionResult } {
+  const decided = decideCunningStrikeOption({
+    actorId: input.attackerId,
+    fill: input.fill,
+    hitDamageRiders: input.hitDamageRiders,
+    contexts: input.hit
+      ? eligibleCunningStrikeContexts({
+          state: input.attackRolledState,
+          attackerId: input.attackerId,
+          targetId: input.targetId,
+          hitDamageRiders: input.hitDamageRiders,
+          hiddenBeforeAttack: input.hiddenBeforeAttack,
+        })
+      : [],
   });
+  return Match.value(decided).pipe(
+    Match.when({ tag: "decided" }, (value) => value),
+    Match.when({ tag: "invalid" }, ({ message }) => ({
+      tag: "result" as const,
+      result: invalidResult(input.invalidState, "invalidFill", message),
+    })),
+    Match.when({ tag: "needsHole" }, ({ hole }) => ({
+      tag: "result" as const,
+      result: needsHolesResult(input.attackRolledState, input.subject, [hole]),
+    })),
+    Match.exhaustive,
+  );
 }
 
 export function resolveCunningStrikeAfterAttackDamage(input: {

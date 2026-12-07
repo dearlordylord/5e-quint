@@ -291,6 +291,8 @@ function projectMechanicalHole(hole: BattleHole): BattleMechanicalHole {
         projectHoleWithoutPresentationLabel(value),
       simultaneousEffectOrder: (value) =>
         projectMechanicalSimultaneousEffectOrderHole(value),
+      cunningStrikeOption: (value) =>
+        projectHoleWithoutPresentationLabel(value),
       turnStartHeroicInspirationChoice: (value) =>
         projectHoleWithoutPresentationLabel(value),
       toolPossessionFacts: (value) =>

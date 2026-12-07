@@ -133,14 +133,11 @@ describe("current Battle dice input", () => {
     } as const;
     const hole = attackDamageHole(action, true, criticalAdvantage);
     expect(hole.damageDice).toEqual({
-      kind: "fixed",
       groups: [
         { dice: 2, dieSize: 6 },
         { dice: 2, dieSize: 4 },
       ],
     });
-    if (hole.damageDice.kind !== "fixed")
-      throw new Error("Expected fixed groups");
     expect(
       Result.isSuccess(
         Schema.decodeUnknownResult(RollDiceArgsSchema)({
@@ -181,7 +178,6 @@ describe("current Battle dice input", () => {
     } as const;
     const hole = attackDamageHole(attack, true, hit, [rider]);
     expect(hole.damageDice).toEqual({
-      kind: "fixed",
       groups: [
         { dice: 2, dieSize: 6 },
         { dice: 2, dieSize: 6 },
