@@ -606,7 +606,9 @@
       "disposition": "Retain concise serious objective pursuit, resource-dominance judgment and fact-backed conclusion. No automated claim that a player chose optimal tactics or an appropriate ending.",
       "owners": ["scripts/raw-swarm/sdk-player/PLAYER.md"],
       "qualification": "Functional role candidate remains empirically unqualified.",
-      "closed": false
+      "closed": false,
+      "terminalProseDisposition": "Residual PLAYER.md guidance removed; see residualPruning in this receipt. Initial retained candidate is historical, not current retention.",
+      "supersededBy": "sdk-player-guides-reconciliation.json#/residualPruning"
     },
     "no-winner": {
       "disposition": "Retain concise Table-owned objective/ending boundary and no invented encounter partition.",
@@ -615,7 +617,9 @@
         "ARCHITECTURE.md#spatial-modeling-frontier"
       ],
       "qualification": "Arbitrary tacticalNote/conclusion text is not semantically proven by output schemas.",
-      "closed": false
+      "closed": false,
+      "terminalProseDisposition": "Residual PLAYER.md guidance removed; see residualPruning in this receipt. Initial retained candidate is historical, not current retention.",
+      "supersededBy": "sdk-player-guides-reconciliation.json#/residualPruning"
     },
     "fixed-facts": {
       "disposition": "Retain concise fixed-fact preservation, one setup-construction call, no substitute actors/tactics and no fabricated obstruction. Stage facts and immutable scenario bytes do not enforce these semantic obligations.",
@@ -851,5 +855,141 @@
     ],
     "scope": "Hosted deterministic lane on exact published head after inline protocol reminder removal and declaration-manifest change. The integration case asserts the actual public declaration bundle measure equals the committed reviewed measure and then runs typed consumers/freeze/replay.",
     "limits": "No worker instruction ablation or per-file benefit estimate. Hosted durations are unpaired and not a regression benchmark. Subsequent local edits only change audit docs and the level<4 diagnostic; no game/player declaration source changed. Original local timeout/137 remains a failed run; this is separate hosted evidence."
+  },
+  "residualPruning": {
+    "sourceCommit": "3316e5c790d6308973f1526df978013c053a87fb",
+    "source": {
+      "path": "scripts/raw-swarm/sdk-player/PLAYER.md",
+      "bytes": 1031,
+      "sha256": "22e237e46d49f993ad7978fd1f187ff0d46aea228871c98ecab5dfff17960aa6"
+    },
+    "scope": "Residual checkpoint after the original12618B guide reconciliation. Claims may overlap at shared source lines. Original guide receipt remains history; this is its current residual pruning decision.",
+    "claims": [
+      {
+        "sourceLines": [3, 3],
+        "sourceUtf8Span": [21, 100],
+        "sourceSha256": "26ae284df0b50ed8aa9ac70595943bef2a05a71df7b854f5ca0308594740241a",
+        "classification": "irreducible-judgment",
+        "concept": "Serious pursuit reminder",
+        "owners": [],
+        "proseDisposition": "Removed under both frozen minimal-C bundle decisions; scenario-specific task goals remain in unchanged scenario bodies. No individual sentence efficacy inferred.",
+        "closed": true,
+        "qualificationLimit": "Prose disposition only; broader semantic/atomic caller-protocol obligations remain open."
+      },
+      {
+        "sourceLines": [4, 5],
+        "sourceUtf8Span": [100, 255],
+        "sourceSha256": "85cdb9f16e36ee5c01c08e8da0febec2cd457b975077dc5cb38c6c4dd12ebbb3",
+        "classification": "irreducible-judgment",
+        "concept": "Prefer lower resource cost only under guaranteed equivalent outcome",
+        "owners": [],
+        "proseDisposition": "Removed unqualified tactical judgment. No new automated claim of strategic dominance or optimal resource use.",
+        "closed": true,
+        "qualificationLimit": "Prose disposition only; broader semantic/atomic caller-protocol obligations remain open."
+      },
+      {
+        "sourceLines": [7, 8],
+        "sourceUtf8Span": [256, 402],
+        "sourceSha256": "6e96bb43a4d58b62befa97a610d6b61bb6229c02bb95e6c6334195c7fb98cfd3",
+        "classification": "mechanically-enforceable",
+        "concept": "Recover accepted fill prefix from preceding attempt source",
+        "owners": [
+          "packages/battle-runtime/src/battle-fill-protocol.property.test.ts",
+          "scripts/raw-swarm/capability-projection.ts"
+        ],
+        "proseDisposition": "Retained temporarily as unresolved caller protocol; not grandfathered by this pruning. Existing reducer replay guards do not recover caller answers atomically.",
+        "closed": false,
+        "qualificationLimit": "Prose disposition only; broader semantic/atomic caller-protocol obligations remain open."
+      },
+      {
+        "sourceLines": [9, 10],
+        "sourceUtf8Span": [402, 537],
+        "sourceSha256": "0baef5897a2a7a197879fd9f02c0f8633ffd7865c0ea563fd7cac93a92ffc7b7",
+        "classification": "mechanically-enforceable",
+        "concept": "Use surfaced typed capabilities without invented support/spatial observations",
+        "owners": [
+          "scripts/raw-swarm/sdk-player/continuation-contract.ts",
+          "scripts/raw-swarm/sdk-player/supervisor-cli.ts"
+        ],
+        "proseDisposition": "Removed repeated caller guidance. Typed PlayerSdk and supervisor validate actual callable operations; truthful semantic assertions and fictional observations are not universally enforced.",
+        "closed": true,
+        "qualificationLimit": "Prose disposition only; broader semantic/atomic caller-protocol obligations remain open."
+      },
+      {
+        "sourceLines": [12, 13],
+        "sourceUtf8Span": [538, 689],
+        "sourceSha256": "b98ac09039e77ed0683327b6da1c86facd2ee754614fcf65dafd80dfd2dbd837",
+        "classification": "irreducible-judgment",
+        "concept": "Fact-backed conclusion and explanation",
+        "owners": ["scripts/raw-swarm/sdk-player/supervisor-cli.ts"],
+        "proseDisposition": "Removed unqualified judgment reminder. A nonempty conclusion is typed/admitted; its semantic adequacy remains independent review, not schema-proven.",
+        "closed": true,
+        "qualificationLimit": "Prose disposition only; broader semantic/atomic caller-protocol obligations remain open."
+      },
+      {
+        "sourceLines": [13, 15],
+        "sourceUtf8Span": [614, 842],
+        "sourceSha256": "5e238ae9ef0293740b1912ef816c4b5377144b32a4dfe0e6294c817fdabfc417",
+        "classification": "irreducible-judgment",
+        "concept": "Table objective/ending interpretation and no invented encounter partition",
+        "owners": [],
+        "proseDisposition": "Removed unqualified semantic guidance under frozen bundle decisions. This does not add winner/side runtime state or cancel existing domain acceptance contracts.",
+        "closed": true,
+        "qualificationLimit": "Prose disposition only; broader semantic/atomic caller-protocol obligations remain open."
+      },
+      {
+        "sourceLines": [17, 18],
+        "sourceUtf8Span": [843, 989],
+        "sourceSha256": "ba6bfecd9ac87bbdacfa9f49adbc15f6de00b70ff6bc5e11e0a95fd891029f6c",
+        "classification": "restates-code",
+        "concept": "Run player client and reread observation after each continuation",
+        "owners": ["scripts/raw-swarm/sdk-player-execution.ts"],
+        "proseDisposition": "Removed duplicate launcher command; existing player invocation already specifies the same two operations.",
+        "closed": true,
+        "qualificationLimit": "Prose disposition only; broader semantic/atomic caller-protocol obligations remain open."
+      },
+      {
+        "sourceLines": [18, 19],
+        "sourceUtf8Span": [909, 1031],
+        "sourceSha256": "d049669ff014152c3947281eeaee86c2ca4e83eff23134467c5d8703c283464d",
+        "classification": "irreducible-judgment",
+        "concept": "Preserve obstruction evidence rather than fabricate support",
+        "owners": ["scripts/raw-swarm/sdk-player-execution.ts"],
+        "proseDisposition": "Removed duplicate honesty reminder, also present in launcher. Existing terminal obstruction handling remains; arbitrary narrative truth is not mechanically established.",
+        "closed": true,
+        "qualificationLimit": "Prose disposition only; broader semantic/atomic caller-protocol obligations remain open."
+      }
+    ],
+    "empiricalDecision": {
+      "rule": "Both immutable preregistered task cohorts choose C; no additional cohort or post-hoc retention threshold introduced.",
+      "limit": "Bundle evidence on two development tasks; it does not establish that a specific player sentence harmed play or that a live player campaign is equivalent."
+    },
+    "current": {
+      "bytes": 167,
+      "sha256": "88efa044d9d9451e7b8685604890440e9baddce500613717e96beedebc0e53f4",
+      "remaining": "One unresolved accepted-fill recovery caller protocol. No claim that all player instructions now earn retention."
+    },
+    "qualification": {
+      "command": ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm exec vitest run scripts/raw-swarm/sdk-player/.player-delivery-probe.test.ts",
+      "status": "PASS",
+      "tests": 1,
+      "durationSeconds": 13.09,
+      "testSeconds": 12.26,
+      "importMilliseconds": 736,
+      "queueMilliseconds": 72,
+      "assertions": [
+        "Real buildConsumerDistribution delivers PLAYER.md byte-identical to pruned source",
+        "The same real distributor delivers SCENARIO.md byte-identical to unchanged tracer source"
+      ],
+      "logSha256": "eff837a5438050e871226da86b7f62961471639d0400ccbd5c1914d8a2eac466",
+      "probeDisposition": "Temporary one-off probe removed after completion; no new permanent CI stage/test for a reversible prose-only edit.",
+      "limits": "Delivery check, not fresh player task execution or a performance comparison. No production TypeScript changed."
+    },
+    "review": {
+      "raw": "No game-rule implementation changed; source scenario wording and canonical local RAW untouched.",
+      "domain": "No Surface, Unit identity, runtime support, winner or narration state introduced.",
+      "architecture": "Actual copy-based delivery and launcher duplication inspected; no adapter or parallel task state.",
+      "quality": "Unqualified judgment deleted; unresolved atomic recovery protocol remains explicit rather than claimed enforced."
+    }
   }
 }
