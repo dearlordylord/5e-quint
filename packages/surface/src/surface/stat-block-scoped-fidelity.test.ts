@@ -1018,6 +1018,17 @@ describe("whole-lane SRD Stat Block scoped fidelity", () => {
     );
     expect(canonical.tag).toBe("projected");
     if (canonical.tag !== "projected") return;
+    const expectedSavingThrowModifiers = [
+      { ability: "cha", modifier: -2 },
+      { ability: "con", modifier: 2 },
+      { ability: "dex", modifier: 2 },
+      { ability: "int", modifier: -2 },
+      { ability: "str", modifier: 3 },
+      { ability: "wis", modifier: 1 },
+    ];
+    expect(canonical.projection.generalFacts.savingThrowModifiers).toEqual(
+      expectedSavingThrowModifiers,
+    );
 
     const scoreRow = "| **Score** | 16 | 14 | 14 | 6 | 12 | 7 |";
     const saveRow = "| **Save** | +3 | +2 | +2 | −2 | +1 | −2 |";
@@ -1028,7 +1039,7 @@ describe("whole-lane SRD Stat Block scoped fidelity", () => {
       canonical.projection.generalFacts.abilityScores,
     );
     expect(labeled.projection.generalFacts.savingThrowModifiers).toEqual(
-      canonical.projection.generalFacts.savingThrowModifiers,
+      expectedSavingThrowModifiers,
     );
 
     const combined = project([
@@ -1042,7 +1053,7 @@ describe("whole-lane SRD Stat Block scoped fidelity", () => {
       canonical.projection.generalFacts.abilityScores,
     );
     expect(combined.projection.generalFacts.savingThrowModifiers).toEqual(
-      canonical.projection.generalFacts.savingThrowModifiers,
+      expectedSavingThrowModifiers,
     );
 
     const malformed = project([

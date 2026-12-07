@@ -1,14 +1,14 @@
 {
   "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
-  "status": "Original delivered description/guidance expressions classified across seven MCP character owners;12 duplicated schema/output/validation narratives shortened. Functional semantics retained provisionally. No new schema/parser/runtime behavior or prompt-quality qualification.",
+  "status": "Original delivered description/guidance expressions classified across seven MCP character owners;12 schema/output/validation narratives shortened, with classPath mixed-claim retention corrected to preserve per-level order and fixed-vs-rolled HP semantics. Functional semantics retained provisionally. No new schema/parser/runtime behavior or prompt-quality qualification.",
   "selection": "TypeScript AST string/template expressions containing whitespace, including schema/tool descriptions, human titles, finalization instructions and precise returned error phrases. Nonlinguistic field keys, module paths, tags and protocol ids are outside this text pass. Template interpolation is retained as source expression; bytes are not rendered-context measures.",
   "files": [
     {
       "path": "packages/mcp/src/character-creation-fill-tool-input.ts",
       "bytes": 10201,
       "sha256": "4355ceb51b572e4e77ccdb926277599620fccc717a66b9fe7e54216c6e810dc4",
-      "currentBytes": 9860,
-      "currentSha256": "96de1efeab98f9295bea1fdb56cb161b819f90a1141bd4364db2295d408d8200",
+      "currentBytes": 9996,
+      "currentSha256": "4569dded32702174564471fe80f548411ce2a17b82eb42558fa62d603b7e8b8a",
       "claims": [
         {
           "sourceLines": [36, 36],
@@ -47,14 +47,15 @@
           "sourceLines": [104, 104],
           "sourceUtf8Span": [2753, 3024],
           "sourceSha256": "44bd6aa9a4010730d697845b7aa6027e13f47ef75895289296c76416e64ab464",
-          "classification": "restates-code",
+          "classification": "irreducible-judgment",
           "concept": "One entry per character level. Level 1 is a class Unit id. For later levels, use a class Unit id for fixed HP or an object with classUnitId and hitPointRule (tag rolledHigherLevelGain and hitDieResult). Follow the hole's capabilities and the chosen class's hitPointDie.",
-          "disposition": "Tuple/union schema already specifies first class id and subsequent class-id/rolled-object structure. Keep semantic capability and hit-die source.",
-          "replacement": "Follow the hole's progression capabilities and the chosen class's hitPointDie.",
+          "disposition": "Mixed claim corrected after parent CI found the consumer description lost required classPath meaning. Tuple/union shape expresses accepted structural variants, but does not explain one entry per character level, level order, or that later class-id entries select fixed HP while rolled entries select rolled HP. Retain those concise invocation semantics plus the capability and hit-die source; remove only explicit rolled-object field/tag repetition.",
+          "replacement": "One entry per character level, in level order. Level 1 is a class Unit id; for later levels, use a class Unit id for fixed HP or a rolled HP entry. Follow the hole's capabilities and the chosen class's hitPointDie.",
           "owners": [
             "packages/character-creation-runtime/src/types.ts:CreationClassPathSchema",
             "packages/mcp/src/character-creation-fill-tool-input.ts:creationInputGuidance"
-          ]
+          ],
+          "qualification": "Parent reported CI57f9dc078 server assertion failure for removed classPath semantics; no child check run. Schema shape alone did not justify deleting consumer interpretation. Parent owns production description correction and final current-file digest refresh."
         },
         {
           "sourceLines": [109, 109],
@@ -152,7 +153,8 @@
           "replacement": null,
           "owners": ["packages/mcp/src/character-creation-fill-tool-input.ts"]
         }
-      ]
+      ],
+      "currentIdentityStatus": "Recorded currentBytes/currentSha256 precede parent classPath description correction; parent must refresh both after its final source edit."
     },
     {
       "path": "packages/mcp/src/character-session-operation-tool-input.ts",
@@ -673,5 +675,13 @@
     ]
   },
   "cost": "Source-text bytes only; no measured tools/list or model-quality speedup. Parent owns combined schema inventory measurement if required.",
-  "parentQualification": "Formatting and bounded source review only. Current combined runtime control was cancelled143 for resource coordination; no new tests, model evaluation or distribution qualification claimed. Existing mandatory CI remains required."
+  "parentQualification": "Formatting and bounded source review only. Current combined runtime control was cancelled143 for resource coordination; no new tests, model evaluation or distribution qualification claimed. Existing mandatory CI remains required.",
+  "ciCorrectionQualification": {
+    "baseline": "57f9dc078",
+    "failedTests": "4 context snapshots plus classPath caller-meaning assertion; package coverage thresholds themselves all exceeded.",
+    "focusedCommand": "pnpm --filter @dnd/mcp exec vitest run src/server.test.ts src/chatgpt/tool-surface.test.ts src/hosted-protocol-host-factory.test.ts src/http-stdio-parity.test.ts -t <five failing cases> --pool=threads --maxWorkers=1 --update",
+    "result": "5 passed, 162 skipped; four snapshots updated",
+    "vitestSeconds": 36.88,
+    "limits": "Focused repair result only, current combined CI remains required. The frozen ABC studies were not changed and provide no per-description causal efficacy estimate."
+  }
 }

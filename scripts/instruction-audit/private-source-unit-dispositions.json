@@ -2014,9 +2014,1368 @@
         "sha256": "9b24fd442e8d2c5015bed653359422dfc2aeeb39a01165a15719fc9857466666",
         "captureTracking": "untracked in the local capture; this is not a claim about Git tracking at another revision",
         "role": "private variant of the review skill",
-        "disposition": "The private variant adds integration/contributor communication guidance to the frozen public skill. Public-body source dispositions cover matching text only; added clauses need separate classification. No independent private-variant exposure/benefit evidence.",
-        "status": "variant-specific claim pass open",
-        "publicBodyReceipt": "prepare-pr-review-reconciliation.json"
+        "disposition": "Exact body reconstructed from captured paragraph lines and read locally; byte length and whole SHA256 match captured identity. Every nonwhitespace byte belongs to a classified span. Private originals unchanged; raw text not exported.",
+        "status": "complete captured-body terminal claim dispositions; no private-filesystem closure",
+        "publicBodyReceipt": "prepare-pr-review-reconciliation.json",
+        "claims": [
+          {
+            "sourceUtf8Span": [0, 203],
+            "sourceSha256": "444295bbf69cce328be209c4203a4e765d4656e89effeeade9a4c900563ad46c",
+            "sourceLines": [1, 4],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [0, 203],
+              "sourceSha256": "444295bbf69cce328be209c4203a4e765d4656e89effeeade9a4c900563ad46c"
+            }
+          },
+          {
+            "sourceUtf8Span": [204, 224],
+            "sourceSha256": "c7842d2bb1d3f3ceb2578fceff83c076ea06fef6b62b5c8ecd01462a1d22fddb",
+            "sourceLines": [6, 6],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [204, 224],
+              "sourceSha256": "c7842d2bb1d3f3ceb2578fceff83c076ea06fef6b62b5c8ecd01462a1d22fddb"
+            }
+          },
+          {
+            "sourceUtf8Span": [225, 328],
+            "sourceSha256": "5fdca4545d238e75f5fb19bd70cc9715891aab695cc70862a4717719275462ec",
+            "sourceLines": [8, 9],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [225, 328],
+              "sourceSha256": "5fdca4545d238e75f5fb19bd70cc9715891aab695cc70862a4717719275462ec"
+            }
+          },
+          {
+            "sourceUtf8Span": [328, 446],
+            "sourceSha256": "60a5806f5c4872308a0fe69525dab20b53f88e2eeadb11f4ea021a342e613e70",
+            "sourceLines": [9, 11],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [328, 446],
+              "sourceSha256": "60a5806f5c4872308a0fe69525dab20b53f88e2eeadb11f4ea021a342e613e70"
+            }
+          },
+          {
+            "sourceUtf8Span": [446, 500],
+            "sourceSha256": "c4c1614f721809f38bfbf652d6da4b28316a1ae717509950f2fcb0e130b8ac6e",
+            "sourceLines": [11, 11],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [446, 500],
+              "sourceSha256": "c4c1614f721809f38bfbf652d6da4b28316a1ae717509950f2fcb0e130b8ac6e"
+            }
+          },
+          {
+            "sourceUtf8Span": [501, 525],
+            "sourceSha256": "1a8cd3e4efc90139b42bace2c1be715f17bdd1ef6c12081ed3c7de2b2d0216e4",
+            "sourceLines": [13, 13],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [501, 525],
+              "sourceSha256": "1a8cd3e4efc90139b42bace2c1be715f17bdd1ef6c12081ed3c7de2b2d0216e4"
+            }
+          },
+          {
+            "sourceUtf8Span": [526, 634],
+            "sourceSha256": "c2bb56ba30dcb64cb9cea27c3127c07877aa72eaa1ca83516849b30c6bc6cd93",
+            "sourceLines": [15, 16],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [526, 634],
+              "sourceSha256": "c2bb56ba30dcb64cb9cea27c3127c07877aa72eaa1ca83516849b30c6bc6cd93"
+            }
+          },
+          {
+            "sourceUtf8Span": [634, 764],
+            "sourceSha256": "4ec199a1a2b4511254519cffe4985fea8c7130bf688e8804ac50e25d74993001",
+            "sourceLines": [16, 17],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [634, 764],
+              "sourceSha256": "4ec199a1a2b4511254519cffe4985fea8c7130bf688e8804ac50e25d74993001"
+            }
+          },
+          {
+            "sourceUtf8Span": [764, 847],
+            "sourceSha256": "f0f287dd26d48a51fedf116ccf080cd17a1c7305a5ddf3544b0c403b67cdb7e9",
+            "sourceLines": [18, 18],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [764, 847],
+              "sourceSha256": "f0f287dd26d48a51fedf116ccf080cd17a1c7305a5ddf3544b0c403b67cdb7e9"
+            }
+          },
+          {
+            "sourceUtf8Span": [848, 941],
+            "sourceSha256": "837fb6afe3622b718d9525f176bfaf4f4b89410148ff6cf220e3a1280ad8d25b",
+            "sourceLines": [20, 21],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [848, 941],
+              "sourceSha256": "837fb6afe3622b718d9525f176bfaf4f4b89410148ff6cf220e3a1280ad8d25b"
+            }
+          },
+          {
+            "sourceUtf8Span": [941, 1027],
+            "sourceSha256": "7a969d8b2658077f7327c8457ec31643360b3c10999d8f45dd0d65786623b502",
+            "sourceLines": [21, 22],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [941, 1027],
+              "sourceSha256": "7a969d8b2658077f7327c8457ec31643360b3c10999d8f45dd0d65786623b502"
+            }
+          },
+          {
+            "sourceUtf8Span": [1027, 1139],
+            "sourceSha256": "dfe76cd56fd667bc615e5a1d084ae88e71cd8c3f145f90faba7fd4d8b5d11c99",
+            "sourceLines": [22, 23],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [1027, 1139],
+              "sourceSha256": "dfe76cd56fd667bc615e5a1d084ae88e71cd8c3f145f90faba7fd4d8b5d11c99"
+            }
+          },
+          {
+            "sourceUtf8Span": [1139, 1242],
+            "sourceSha256": "912e18f5840a2585d91c067ad7ad475950a5e0b18adfc6b12520aa4f906c4537",
+            "sourceLines": [23, 24],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [1139, 1242],
+              "sourceSha256": "912e18f5840a2585d91c067ad7ad475950a5e0b18adfc6b12520aa4f906c4537"
+            }
+          },
+          {
+            "sourceUtf8Span": [1242, 1304],
+            "sourceSha256": "1fb1d79b4acd74685bd839d680c4d3f97f7c7630d60ca8ebd46ef9a81402d22e",
+            "sourceLines": [24, 25],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [1242, 1304],
+              "sourceSha256": "1fb1d79b4acd74685bd839d680c4d3f97f7c7630d60ca8ebd46ef9a81402d22e"
+            }
+          },
+          {
+            "sourceUtf8Span": [1305, 1425],
+            "sourceSha256": "972dd98df6d8f3e70cc3726c05c29e743866a3681d818e9079897d8424fb20a3",
+            "sourceLines": [27, 28],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [1305, 1425],
+              "sourceSha256": "972dd98df6d8f3e70cc3726c05c29e743866a3681d818e9079897d8424fb20a3"
+            }
+          },
+          {
+            "sourceUtf8Span": [1425, 1534],
+            "sourceSha256": "ff89596dc0ce94c328a58b925bfc7efc8b5ab9053602373d7bcf22bd79df5f27",
+            "sourceLines": [28, 29],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [1425, 1534],
+              "sourceSha256": "ff89596dc0ce94c328a58b925bfc7efc8b5ab9053602373d7bcf22bd79df5f27"
+            }
+          },
+          {
+            "sourceUtf8Span": [1535, 1560],
+            "sourceSha256": "dabdde4abbc8697924f6e93104efba4b69f0c57089dea708db43f2a674e325e2",
+            "sourceLines": [31, 31],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [1535, 1560],
+              "sourceSha256": "dabdde4abbc8697924f6e93104efba4b69f0c57089dea708db43f2a674e325e2"
+            }
+          },
+          {
+            "sourceUtf8Span": [1561, 1633],
+            "sourceSha256": "69e50bc83dcb3e269d3b52f37ebcd6c9f730a5415b55128260b6dea9ae40ff09",
+            "sourceLines": [33, 33],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [1561, 1633],
+              "sourceSha256": "69e50bc83dcb3e269d3b52f37ebcd6c9f730a5415b55128260b6dea9ae40ff09"
+            }
+          },
+          {
+            "sourceUtf8Span": [1633, 1775],
+            "sourceSha256": "dd30c80f85cafd0cc50758ab0e445353a1e785ad2e56982b85e1173d8c0e57e2",
+            "sourceLines": [33, 35],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [1633, 1775],
+              "sourceSha256": "dd30c80f85cafd0cc50758ab0e445353a1e785ad2e56982b85e1173d8c0e57e2"
+            }
+          },
+          {
+            "sourceUtf8Span": [1775, 1849],
+            "sourceSha256": "e92c13bb3f1301315f9a3f5a3a7fabc724e100fd238680385ec340b19fa3a265",
+            "sourceLines": [35, 36],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [1775, 1849],
+              "sourceSha256": "e92c13bb3f1301315f9a3f5a3a7fabc724e100fd238680385ec340b19fa3a265"
+            }
+          },
+          {
+            "sourceUtf8Span": [1849, 1958],
+            "sourceSha256": "f59aabcdf8e04a0235089d440f04be7244eb8fb3a76858d5e6afc5d5d2506474",
+            "sourceLines": [36, 38],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [1849, 1958],
+              "sourceSha256": "f59aabcdf8e04a0235089d440f04be7244eb8fb3a76858d5e6afc5d5d2506474"
+            }
+          },
+          {
+            "sourceUtf8Span": [1958, 2034],
+            "sourceSha256": "a93db168ff3baa7928ef20a9dbb0589322ccacd3c3cba39dbad9e8231311c030",
+            "sourceLines": [38, 39],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [1958, 2034],
+              "sourceSha256": "a93db168ff3baa7928ef20a9dbb0589322ccacd3c3cba39dbad9e8231311c030"
+            }
+          },
+          {
+            "sourceUtf8Span": [2034, 2094],
+            "sourceSha256": "33cf6f6b91876df7aca79dbf5c44bde6f2fec380ce33071c0cc57f57241878da",
+            "sourceLines": [39, 39],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [2034, 2094],
+              "sourceSha256": "33cf6f6b91876df7aca79dbf5c44bde6f2fec380ce33071c0cc57f57241878da"
+            }
+          },
+          {
+            "sourceUtf8Span": [2095, 2205],
+            "sourceSha256": "8753ab5fa56d143230136b6512acc704172bd5ea1d70e58db6f50aa5dc415ce2",
+            "sourceLines": [41, 42],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [2095, 2205],
+              "sourceSha256": "8753ab5fa56d143230136b6512acc704172bd5ea1d70e58db6f50aa5dc415ce2"
+            }
+          },
+          {
+            "sourceUtf8Span": [2205, 2326],
+            "sourceSha256": "b7b015e32f089da87c39ef46bbd9c04b28f8ed883f4b2fd2f0ce168ad7dd7733",
+            "sourceLines": [42, 44],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [2205, 2326],
+              "sourceSha256": "b7b015e32f089da87c39ef46bbd9c04b28f8ed883f4b2fd2f0ce168ad7dd7733"
+            }
+          },
+          {
+            "sourceUtf8Span": [2326, 2414],
+            "sourceSha256": "4baa12e25a74bd5a8e3ea7003405b6cfa7b52dd589b6faaf267c29a8ac15f80b",
+            "sourceLines": [44, 45],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [2326, 2414],
+              "sourceSha256": "4baa12e25a74bd5a8e3ea7003405b6cfa7b52dd589b6faaf267c29a8ac15f80b"
+            }
+          },
+          {
+            "sourceUtf8Span": [2415, 2526],
+            "sourceSha256": "bb4fe192bab14f3b3d66e38fd79f65253e7ed32ead380a61561bd342c3857094",
+            "sourceLines": [47, 48],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [2415, 2526],
+              "sourceSha256": "bb4fe192bab14f3b3d66e38fd79f65253e7ed32ead380a61561bd342c3857094"
+            }
+          },
+          {
+            "sourceUtf8Span": [2526, 2623],
+            "sourceSha256": "f4273e874a66eb29ccc0509baaffdec812965005efa4ee32dfb39bce54dea4eb",
+            "sourceLines": [48, 49],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [2526, 2623],
+              "sourceSha256": "f4273e874a66eb29ccc0509baaffdec812965005efa4ee32dfb39bce54dea4eb"
+            }
+          },
+          {
+            "sourceUtf8Span": [2623, 2692],
+            "sourceSha256": "46e7204c2be389818d4c86da612f41460c4228ca8fab2b8a57f7fae491a95807",
+            "sourceLines": [49, 49],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [2623, 2692],
+              "sourceSha256": "46e7204c2be389818d4c86da612f41460c4228ca8fab2b8a57f7fae491a95807"
+            }
+          },
+          {
+            "sourceUtf8Span": [2692, 2893],
+            "sourceSha256": "4007863870eeed42d5fbb61e1e7af656b9b80fb1c76db527894078016ab7c31e",
+            "sourceLines": [50, 52],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [2692, 2893],
+              "sourceSha256": "4007863870eeed42d5fbb61e1e7af656b9b80fb1c76db527894078016ab7c31e"
+            }
+          },
+          {
+            "sourceUtf8Span": [2893, 2933],
+            "sourceSha256": "92f01c75fe38c7f836e37aeaf48cafc6ef5d2185a8746fd6b3db6f7527ec3e56",
+            "sourceLines": [52, 52],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [2893, 2933],
+              "sourceSha256": "92f01c75fe38c7f836e37aeaf48cafc6ef5d2185a8746fd6b3db6f7527ec3e56"
+            }
+          },
+          {
+            "sourceUtf8Span": [2934, 2968],
+            "sourceSha256": "761d9084c960ed3c77467c89a582ffa7fbd9150815d8a2ee36e4ed679fc606d7",
+            "sourceLines": [54, 54],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [2934, 2968],
+              "sourceSha256": "761d9084c960ed3c77467c89a582ffa7fbd9150815d8a2ee36e4ed679fc606d7"
+            }
+          },
+          {
+            "sourceUtf8Span": [2968, 3110],
+            "sourceSha256": "3540db94870499768194553b752ad5744e1d7c242452ca96782ad6742df40c77",
+            "sourceLines": [54, 56],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [2968, 3110],
+              "sourceSha256": "3540db94870499768194553b752ad5744e1d7c242452ca96782ad6742df40c77"
+            }
+          },
+          {
+            "sourceUtf8Span": [3110, 3172],
+            "sourceSha256": "b9056535269f955ce79157dc7f4ab5f2f71da10f598426ad9495c3ec6f3e6253",
+            "sourceLines": [56, 56],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [3110, 3172],
+              "sourceSha256": "b9056535269f955ce79157dc7f4ab5f2f71da10f598426ad9495c3ec6f3e6253"
+            }
+          },
+          {
+            "sourceUtf8Span": [3172, 3296],
+            "sourceSha256": "40304908f27a7a1792bcfad766fb7611638e0428328d349b8da87304cc9ea0d5",
+            "sourceLines": [57, 58],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [3172, 3296],
+              "sourceSha256": "40304908f27a7a1792bcfad766fb7611638e0428328d349b8da87304cc9ea0d5"
+            }
+          },
+          {
+            "sourceUtf8Span": [3296, 3366],
+            "sourceSha256": "4fbc6433c4f8c8793d28ca8ffb16a0d33a69207c6504491af55bdf97b7993862",
+            "sourceLines": [58, 59],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [3296, 3366],
+              "sourceSha256": "4fbc6433c4f8c8793d28ca8ffb16a0d33a69207c6504491af55bdf97b7993862"
+            }
+          },
+          {
+            "sourceUtf8Span": [3367, 3490],
+            "sourceSha256": "ef72f877171f0dd846e84d6c1ddd25fe6388253798ae1977644155b7c6a57db9",
+            "sourceLines": [61, 62],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [3367, 3490],
+              "sourceSha256": "ef72f877171f0dd846e84d6c1ddd25fe6388253798ae1977644155b7c6a57db9"
+            }
+          },
+          {
+            "sourceUtf8Span": [3490, 3628],
+            "sourceSha256": "c6f0603470d2e67f1847273b349ea2cb6ceb4085d28e4f775b7cfbd131f433ed",
+            "sourceLines": [62, 64],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [3490, 3628],
+              "sourceSha256": "c6f0603470d2e67f1847273b349ea2cb6ceb4085d28e4f775b7cfbd131f433ed"
+            }
+          },
+          {
+            "sourceUtf8Span": [3628, 3692],
+            "sourceSha256": "3f23276e767eafa201daee3a4f2fbfc7ab8b65e983424ab7cc299a12cfe9b382",
+            "sourceLines": [64, 65],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [3628, 3692],
+              "sourceSha256": "3f23276e767eafa201daee3a4f2fbfc7ab8b65e983424ab7cc299a12cfe9b382"
+            }
+          },
+          {
+            "sourceUtf8Span": [3692, 3761],
+            "sourceSha256": "7a3f52c64e10aec6e9999122ae4178b65216f6259fbca3ddcb997d73ce60d9a3",
+            "sourceLines": [65, 65],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [3692, 3761],
+              "sourceSha256": "7a3f52c64e10aec6e9999122ae4178b65216f6259fbca3ddcb997d73ce60d9a3"
+            }
+          },
+          {
+            "sourceUtf8Span": [3762, 3799],
+            "sourceSha256": "52318fb7e2769b984e4b359eb70aff6af00199715e3dbcd7bee3f01598bc14b0",
+            "sourceLines": [67, 67],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [3762, 3799],
+              "sourceSha256": "52318fb7e2769b984e4b359eb70aff6af00199715e3dbcd7bee3f01598bc14b0"
+            }
+          },
+          {
+            "sourceUtf8Span": [3800, 3850],
+            "sourceSha256": "c142e3e1f204350492b378070613350dc716a7b9e398d699ae8dfd6aee9b7f81",
+            "sourceLines": [69, 69],
+            "classification": "mechanically-enforceable",
+            "disposition": "Retire duplicate finite report requirement; reuse existing report CLI qualification only for reports produced through that owner. Mixed explanation, navigation placement, rendering and review completeness remain manual judgment, not CLI guarantees.",
+            "authority": "accepted-existing-contract",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [3800, 3850],
+              "sourceSha256": "c142e3e1f204350492b378070613350dc716a7b9e398d699ae8dfd6aee9b7f81"
+            },
+            "owners": [
+              "scripts/review-report.mjs",
+              "scripts/instruction-audit/review-report.test.mjs"
+            ],
+            "receipt": "prepare-pr-review-reconciliation.json"
+          },
+          {
+            "sourceUtf8Span": [3851, 4103],
+            "sourceSha256": "69aa8038417665134a36df8a166e8cacb9006f2b72c845b524d3c657b85a4353",
+            "sourceLines": [71, 74],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [3851, 4103],
+              "sourceSha256": "69aa8038417665134a36df8a166e8cacb9006f2b72c845b524d3c657b85a4353"
+            }
+          },
+          {
+            "sourceUtf8Span": [4103, 4202],
+            "sourceSha256": "6fa27e78e57fff4fcf85a96736758b7cfbfa90cdb553835023b5e42a04af2ebd",
+            "sourceLines": [74, 75],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [4103, 4202],
+              "sourceSha256": "6fa27e78e57fff4fcf85a96736758b7cfbfa90cdb553835023b5e42a04af2ebd"
+            }
+          },
+          {
+            "sourceUtf8Span": [4202, 4291],
+            "sourceSha256": "361d556ae86b1058bd9dfc2672678071ef8081154eeb9cce1082e48058aa66cc",
+            "sourceLines": [75, 76],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [4202, 4291],
+              "sourceSha256": "361d556ae86b1058bd9dfc2672678071ef8081154eeb9cce1082e48058aa66cc"
+            }
+          },
+          {
+            "sourceUtf8Span": [4291, 4331],
+            "sourceSha256": "d4ae318d4d598073b1276eddc4e00f532c9627d576f2b2e6bc660ec84552f5c9",
+            "sourceLines": [76, 77],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [4291, 4331],
+              "sourceSha256": "d4ae318d4d598073b1276eddc4e00f532c9627d576f2b2e6bc660ec84552f5c9"
+            }
+          },
+          {
+            "sourceUtf8Span": [4331, 4374],
+            "sourceSha256": "f741ea93c45984dcc1eea77918a800a34d8fecd2f8ce6e89d92205c0da95e3e2",
+            "sourceLines": [77, 77],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [4331, 4374],
+              "sourceSha256": "f741ea93c45984dcc1eea77918a800a34d8fecd2f8ce6e89d92205c0da95e3e2"
+            }
+          },
+          {
+            "sourceUtf8Span": [4375, 4476],
+            "sourceSha256": "21c705d148d16d2b73144d0e25d7cab59bfc7d89df44abafe5103c2ae6080ac0",
+            "sourceLines": [79, 80],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [4375, 4476],
+              "sourceSha256": "21c705d148d16d2b73144d0e25d7cab59bfc7d89df44abafe5103c2ae6080ac0"
+            }
+          },
+          {
+            "sourceUtf8Span": [4476, 4678],
+            "sourceSha256": "8e45bb889b54b6b6201b8c0c85fc9c4a4a0929ce61fe34829012c902bf95ed99",
+            "sourceLines": [80, 82],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [4476, 4678],
+              "sourceSha256": "8e45bb889b54b6b6201b8c0c85fc9c4a4a0929ce61fe34829012c902bf95ed99"
+            }
+          },
+          {
+            "sourceUtf8Span": [4678, 4769],
+            "sourceSha256": "254c4309a4cddd50295bd25652bdd9d982e8e2c1303e3af958e4917259dfd52e",
+            "sourceLines": [82, 83],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [4678, 4769],
+              "sourceSha256": "254c4309a4cddd50295bd25652bdd9d982e8e2c1303e3af958e4917259dfd52e"
+            }
+          },
+          {
+            "sourceUtf8Span": [4769, 4818],
+            "sourceSha256": "a96c5c2df3600129c18f8eb8f640987a439ebf7006b7e59235489a62d0be1cab",
+            "sourceLines": [84, 84],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [4769, 4818],
+              "sourceSha256": "a96c5c2df3600129c18f8eb8f640987a439ebf7006b7e59235489a62d0be1cab"
+            }
+          },
+          {
+            "sourceUtf8Span": [4819, 4888],
+            "sourceSha256": "d4c831808d27e09ee33896744a5aab13d1f40cdc98e4c5cf78ead77984d7b04d",
+            "sourceLines": [86, 86],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [4819, 4888],
+              "sourceSha256": "d4c831808d27e09ee33896744a5aab13d1f40cdc98e4c5cf78ead77984d7b04d"
+            }
+          },
+          {
+            "sourceUtf8Span": [4888, 5001],
+            "sourceSha256": "84752560e02bcd27bfb1309a76d9374aaba41ce082f4667f0933dbd0e66d8181",
+            "sourceLines": [86, 88],
+            "classification": "mechanically-enforceable",
+            "disposition": "Retire duplicate finite report requirement; reuse existing report CLI qualification only for reports produced through that owner. Mixed explanation, navigation placement, rendering and review completeness remain manual judgment, not CLI guarantees.",
+            "authority": "accepted-existing-contract",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [4888, 5001],
+              "sourceSha256": "84752560e02bcd27bfb1309a76d9374aaba41ce082f4667f0933dbd0e66d8181"
+            },
+            "owners": [
+              "scripts/review-report.mjs",
+              "scripts/instruction-audit/review-report.test.mjs"
+            ],
+            "receipt": "prepare-pr-review-reconciliation.json"
+          },
+          {
+            "sourceUtf8Span": [5001, 5109],
+            "sourceSha256": "7f380ee955e4f96fbff825f30b9796c98d187ccb94c39b27d621777941e67806",
+            "sourceLines": [88, 89],
+            "classification": "mechanically-enforceable",
+            "disposition": "Retire duplicate finite report requirement; reuse existing report CLI qualification only for reports produced through that owner. Mixed explanation, navigation placement, rendering and review completeness remain manual judgment, not CLI guarantees.",
+            "authority": "accepted-existing-contract",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [5001, 5109],
+              "sourceSha256": "7f380ee955e4f96fbff825f30b9796c98d187ccb94c39b27d621777941e67806"
+            },
+            "owners": [
+              "scripts/review-report.mjs",
+              "scripts/instruction-audit/review-report.test.mjs"
+            ],
+            "receipt": "prepare-pr-review-reconciliation.json"
+          },
+          {
+            "sourceUtf8Span": [5109, 5217],
+            "sourceSha256": "a5b49c973c3c55da9ab0c10e52a2b36cdb11256b65d19a28e560de589714e69b",
+            "sourceLines": [89, 90],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [5109, 5217],
+              "sourceSha256": "a5b49c973c3c55da9ab0c10e52a2b36cdb11256b65d19a28e560de589714e69b"
+            }
+          },
+          {
+            "sourceUtf8Span": [5218, 5298],
+            "sourceSha256": "d66d2428bcb00754c76fbef3ea42f33380a59db60b6e995cb428bff081b942d2",
+            "sourceLines": [92, 92],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [5218, 5298],
+              "sourceSha256": "d66d2428bcb00754c76fbef3ea42f33380a59db60b6e995cb428bff081b942d2"
+            }
+          },
+          {
+            "sourceUtf8Span": [5298, 5366],
+            "sourceSha256": "643bbb6f0cbb04827cb29f77ba9f1c34dd8eea68e2ea116947e22ac91fee3cce",
+            "sourceLines": [93, 93],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [5298, 5366],
+              "sourceSha256": "643bbb6f0cbb04827cb29f77ba9f1c34dd8eea68e2ea116947e22ac91fee3cce"
+            }
+          },
+          {
+            "sourceUtf8Span": [5366, 5458],
+            "sourceSha256": "7adacb9bd2df174f176128fc1a3554d8499d29e0d13590aefbfb1d45075c520f",
+            "sourceLines": [93, 94],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [5366, 5458],
+              "sourceSha256": "7adacb9bd2df174f176128fc1a3554d8499d29e0d13590aefbfb1d45075c520f"
+            }
+          },
+          {
+            "sourceUtf8Span": [5458, 5606],
+            "sourceSha256": "3ba1ef8c6939c0bf615220c426d1c6af78a79d538eccc8984118d03db85b4d89",
+            "sourceLines": [95, 96],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [5458, 5606],
+              "sourceSha256": "3ba1ef8c6939c0bf615220c426d1c6af78a79d538eccc8984118d03db85b4d89"
+            }
+          },
+          {
+            "sourceUtf8Span": [5607, 5688],
+            "sourceSha256": "696b734dfa03e2149f7a5bf76a175e672f8ceae36ff051d28a2b52004134142d",
+            "sourceLines": [98, 98],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [5607, 5688],
+              "sourceSha256": "696b734dfa03e2149f7a5bf76a175e672f8ceae36ff051d28a2b52004134142d"
+            }
+          },
+          {
+            "sourceUtf8Span": [5688, 5781],
+            "sourceSha256": "953b16fd3e804d9b0ee74ea97f65a2c9e938f4d8a861e6a6eb7f86ce9c3bd73c",
+            "sourceLines": [99, 100],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [5688, 5781],
+              "sourceSha256": "953b16fd3e804d9b0ee74ea97f65a2c9e938f4d8a861e6a6eb7f86ce9c3bd73c"
+            }
+          },
+          {
+            "sourceUtf8Span": [5781, 5896],
+            "sourceSha256": "c2bf42deccefba34e0bc52b3fb315130e9c9d325cd284e55957fd14ab0ea70df",
+            "sourceLines": [100, 101],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [5781, 5896],
+              "sourceSha256": "c2bf42deccefba34e0bc52b3fb315130e9c9d325cd284e55957fd14ab0ea70df"
+            }
+          },
+          {
+            "sourceUtf8Span": [5896, 5984],
+            "sourceSha256": "73b3ff5f9091ce7b8f005646539a1f6d50f1369a4aabffbec32f216228e0a386",
+            "sourceLines": [101, 102],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [5896, 5984],
+              "sourceSha256": "73b3ff5f9091ce7b8f005646539a1f6d50f1369a4aabffbec32f216228e0a386"
+            }
+          },
+          {
+            "sourceUtf8Span": [5984, 6132],
+            "sourceSha256": "87b72e6468859ea5ddad1308ca1736213b61e5cd87ae5255dadb7f6296ee1a71",
+            "sourceLines": [102, 104],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [5984, 6132],
+              "sourceSha256": "87b72e6468859ea5ddad1308ca1736213b61e5cd87ae5255dadb7f6296ee1a71"
+            }
+          },
+          {
+            "sourceUtf8Span": [6132, 6212],
+            "sourceSha256": "7f81076d8a1ef1aa1ede6da9baa000e7b908a002b6719091d83a9a6aca9fe6d0",
+            "sourceLines": [104, 105],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [6132, 6212],
+              "sourceSha256": "7f81076d8a1ef1aa1ede6da9baa000e7b908a002b6719091d83a9a6aca9fe6d0"
+            }
+          },
+          {
+            "sourceUtf8Span": [6213, 6324],
+            "sourceSha256": "8888a65328623142a375c353b9f50cdf142f43deb87f596d226dd3c1ebc82817",
+            "sourceLines": [107, 108],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [6213, 6324],
+              "sourceSha256": "8888a65328623142a375c353b9f50cdf142f43deb87f596d226dd3c1ebc82817"
+            }
+          },
+          {
+            "sourceUtf8Span": [6324, 6454],
+            "sourceSha256": "d6b4544abcede1a77452f0f6b08b0fba7440941c6025dff1049a94acca52acb5",
+            "sourceLines": [108, 109],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [6324, 6454],
+              "sourceSha256": "d6b4544abcede1a77452f0f6b08b0fba7440941c6025dff1049a94acca52acb5"
+            }
+          },
+          {
+            "sourceUtf8Span": [6454, 6529],
+            "sourceSha256": "137cc86d8ecae6c01710c808a978f7127360d2d6d6f74dcd6845b0277e6fe3c6",
+            "sourceLines": [110, 110],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [6454, 6529],
+              "sourceSha256": "137cc86d8ecae6c01710c808a978f7127360d2d6d6f74dcd6845b0277e6fe3c6"
+            }
+          },
+          {
+            "sourceUtf8Span": [6530, 6578],
+            "sourceSha256": "35d3b3bb6c374074d97209d044faff2d145e692bf6442d76afc8982cc2685eef",
+            "sourceLines": [112, 112],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "private-variant clause separately classified"
+          },
+          {
+            "sourceUtf8Span": [6579, 6717],
+            "sourceSha256": "f56822968cc92b46ffacf5f9e7252ee65d676f641cdc544a89aa4af4b4d47d74",
+            "sourceLines": [114, 115],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "private-variant clause separately classified"
+          },
+          {
+            "sourceUtf8Span": [6718, 6782],
+            "sourceSha256": "6db1e9853095249af806d50f5194574e7e1a1726ecb95f78814903704855cfe2",
+            "sourceLines": [117, 117],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "private-variant clause separately classified"
+          },
+          {
+            "sourceUtf8Span": [6782, 6952],
+            "sourceSha256": "fa383bc41347bba5cdfc97d93bc1d0f051a01860aa78bb73b4272ee461074fd2",
+            "sourceLines": [118, 120],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "private-variant clause separately classified"
+          },
+          {
+            "sourceUtf8Span": [6952, 7108],
+            "sourceSha256": "32b7da63a6458002200478c9844e4f049e4e7ab7f92b4281f3fe283c343d792a",
+            "sourceLines": [121, 122],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "private-variant clause separately classified"
+          },
+          {
+            "sourceUtf8Span": [7109, 7267],
+            "sourceSha256": "ec8e3e45ec1474d5e741b6936f8da41f4badd29efa96f81d2c91a49d9378ac4e",
+            "sourceLines": [124, 125],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "private-variant clause separately classified"
+          },
+          {
+            "sourceUtf8Span": [7267, 7349],
+            "sourceSha256": "ba668f728ef7bf17c3a2310a44596be5548f540cb6e02ef30f418d589a5d57e3",
+            "sourceLines": [126, 126],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "private-variant clause separately classified"
+          },
+          {
+            "sourceUtf8Span": [7350, 7383],
+            "sourceSha256": "8cae1c36a7fbeee6648c3d4928485b5467ea3ed044d67464a7535ee610c4fccc",
+            "sourceLines": [128, 128],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "private-variant clause separately classified"
+          },
+          {
+            "sourceUtf8Span": [7384, 7528],
+            "sourceSha256": "4e1eee4cbf64d8c87cd5df3ab568dd05f0b7e58eb8ae114ea4a622314ef7e0fe",
+            "sourceLines": [130, 131],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "private-variant clause separately classified"
+          },
+          {
+            "sourceUtf8Span": [7528, 7584],
+            "sourceSha256": "4e1484bec18406b2fc8446603bfc363a89935778aa44129e974752c6a94399ca",
+            "sourceLines": [131, 132],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "private-variant clause separately classified"
+          },
+          {
+            "sourceUtf8Span": [7584, 7679],
+            "sourceSha256": "b20528258f313391d52d20ab3f1f365acbcb22e7b205c01b82ce7e293daff2c4",
+            "sourceLines": [132, 133],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "private-variant clause separately classified"
+          },
+          {
+            "sourceUtf8Span": [7679, 7704],
+            "sourceSha256": "2d5c4a812de714d943dc75dee60c3bc3c7e58f687946184d6848511b468144d7",
+            "sourceLines": [133, 134],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "private-variant clause separately classified"
+          },
+          {
+            "sourceUtf8Span": [7704, 7790],
+            "sourceSha256": "04f1643764847588194cbe40f33a4ea0df999b9a16d38816b268c7f5c0aef335",
+            "sourceLines": [134, 135],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "private-variant clause separately classified"
+          },
+          {
+            "sourceUtf8Span": [7790, 7843],
+            "sourceSha256": "8150c5ffdbb106e76a881b25344799fe451a017a42cd10cdec2374472b8e766a",
+            "sourceLines": [135, 135],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "private-variant clause separately classified"
+          },
+          {
+            "sourceUtf8Span": [7844, 7875],
+            "sourceSha256": "77e4e66829066b7dcfdbfd8a12ca32fbe55f9d51a94ddaf670f5740b5d8f06fc",
+            "sourceLines": [137, 137],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [6530, 6561],
+              "sourceSha256": "77e4e66829066b7dcfdbfd8a12ca32fbe55f9d51a94ddaf670f5740b5d8f06fc"
+            }
+          },
+          {
+            "sourceUtf8Span": [7876, 7968],
+            "sourceSha256": "cb0a9ab51bd0d0afe8b237fe2ca92b2d9b3cdd6d4e2b956c13c55c5acdea256b",
+            "sourceLines": [139, 140],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [6562, 6654],
+              "sourceSha256": "cb0a9ab51bd0d0afe8b237fe2ca92b2d9b3cdd6d4e2b956c13c55c5acdea256b"
+            }
+          },
+          {
+            "sourceUtf8Span": [7968, 8013],
+            "sourceSha256": "57cfffa24b91083560ec3f44c25c480f6f80eaf6454f3e59d1d51ff5029afc57",
+            "sourceLines": [140, 140],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [6654, 6699],
+              "sourceSha256": "57cfffa24b91083560ec3f44c25c480f6f80eaf6454f3e59d1d51ff5029afc57"
+            }
+          },
+          {
+            "sourceUtf8Span": [8013, 8158],
+            "sourceSha256": "17158357a441644505114244297d86f9e02b3627a23e87cefeae8cf93a488ce8",
+            "sourceLines": [140, 142],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [6699, 6844],
+              "sourceSha256": "17158357a441644505114244297d86f9e02b3627a23e87cefeae8cf93a488ce8"
+            }
+          },
+          {
+            "sourceUtf8Span": [8158, 8270],
+            "sourceSha256": "d8b78b93d337a86d3930dae7c65a85358648eabd9631d0f4a01b00763bb1f88a",
+            "sourceLines": [142, 143],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [6844, 6956],
+              "sourceSha256": "d8b78b93d337a86d3930dae7c65a85358648eabd9631d0f4a01b00763bb1f88a"
+            }
+          },
+          {
+            "sourceUtf8Span": [8271, 8421],
+            "sourceSha256": "fd1609b04c3e07d8383394e0b7846479291be2c3972b7c2fc01a9d11f64039d2",
+            "sourceLines": [145, 146],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [6957, 7107],
+              "sourceSha256": "fd1609b04c3e07d8383394e0b7846479291be2c3972b7c2fc01a9d11f64039d2"
+            }
+          },
+          {
+            "sourceUtf8Span": [8421, 8559],
+            "sourceSha256": "d2f66d9deddac18c4d325ac12051a3b1a3279d1d7637361c92e64e740364ce04",
+            "sourceLines": [147, 148],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [7107, 7245],
+              "sourceSha256": "d2f66d9deddac18c4d325ac12051a3b1a3279d1d7637361c92e64e740364ce04"
+            }
+          },
+          {
+            "sourceUtf8Span": [8559, 8644],
+            "sourceSha256": "b5e46c8f5f48f6563855cf52311db215b40c60125daa78135c9cea9743d4ab39",
+            "sourceLines": [148, 149],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [7245, 7330],
+              "sourceSha256": "b5e46c8f5f48f6563855cf52311db215b40c60125daa78135c9cea9743d4ab39"
+            }
+          },
+          {
+            "sourceUtf8Span": [8644, 8767],
+            "sourceSha256": "9185b3eff426db9267175292545b7c2f41cc12db6f9fd4ee366297f70fbafc4c",
+            "sourceLines": [149, 151],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [7330, 7453],
+              "sourceSha256": "9185b3eff426db9267175292545b7c2f41cc12db6f9fd4ee366297f70fbafc4c"
+            }
+          },
+          {
+            "sourceUtf8Span": [8768, 8955],
+            "sourceSha256": "2d53103c1504a33eb2b1c46d42013722483e4ce024eca1ebadaf9f1bd801d900",
+            "sourceLines": [153, 155],
+            "classification": "mechanically-enforceable",
+            "disposition": "Retire duplicate finite report requirement; reuse existing report CLI qualification only for reports produced through that owner. Mixed explanation, navigation placement, rendering and review completeness remain manual judgment, not CLI guarantees.",
+            "authority": "accepted-existing-contract",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [7454, 7641],
+              "sourceSha256": "2d53103c1504a33eb2b1c46d42013722483e4ce024eca1ebadaf9f1bd801d900"
+            },
+            "owners": [
+              "scripts/review-report.mjs",
+              "scripts/instruction-audit/review-report.test.mjs"
+            ],
+            "receipt": "prepare-pr-review-reconciliation.json"
+          },
+          {
+            "sourceUtf8Span": [8955, 9063],
+            "sourceSha256": "9ed099af0b847603d35281a41eadae7789a5f49522b7d844378ce60530c467dc",
+            "sourceLines": [155, 156],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [7641, 7749],
+              "sourceSha256": "9ed099af0b847603d35281a41eadae7789a5f49522b7d844378ce60530c467dc"
+            }
+          },
+          {
+            "sourceUtf8Span": [9063, 9293],
+            "sourceSha256": "5c213e4be4e9562ab3022ae4eeb0e0ef98116dba9772da4f6b4c9b29b4812506",
+            "sourceLines": [156, 159],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [7749, 7979],
+              "sourceSha256": "5c213e4be4e9562ab3022ae4eeb0e0ef98116dba9772da4f6b4c9b29b4812506"
+            }
+          },
+          {
+            "sourceUtf8Span": [9293, 9358],
+            "sourceSha256": "c8feaf5a80cc33bc2b186cd9c7538e265b9ffdea52ad11aaad3c3e48d8ce7be8",
+            "sourceLines": [159, 160],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [7979, 8044],
+              "sourceSha256": "c8feaf5a80cc33bc2b186cd9c7538e265b9ffdea52ad11aaad3c3e48d8ce7be8"
+            }
+          },
+          {
+            "sourceUtf8Span": [9358, 9419],
+            "sourceSha256": "788cd2d4b1b8a6d12f9f1d5529ba3d29e3a6703a2c9aceb352de5988423104e9",
+            "sourceLines": [160, 161],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [8044, 8105],
+              "sourceSha256": "788cd2d4b1b8a6d12f9f1d5529ba3d29e3a6703a2c9aceb352de5988423104e9"
+            }
+          },
+          {
+            "sourceUtf8Span": [9420, 9578],
+            "sourceSha256": "d754ce0ceea4864a1107da45d3062a29dfd4b25db6540c4c063f5521506dd489",
+            "sourceLines": [163, 164],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [8106, 8264],
+              "sourceSha256": "d754ce0ceea4864a1107da45d3062a29dfd4b25db6540c4c063f5521506dd489"
+            }
+          },
+          {
+            "sourceUtf8Span": [9578, 9630],
+            "sourceSha256": "b3c16cdb45c0cad4497c5a6e874bae41d1977f3816f0d0c99db019f4c66e8354",
+            "sourceLines": [165, 165],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [8264, 8316],
+              "sourceSha256": "b3c16cdb45c0cad4497c5a6e874bae41d1977f3816f0d0c99db019f4c66e8354"
+            }
+          },
+          {
+            "sourceUtf8Span": [9630, 9738],
+            "sourceSha256": "fd24a03d8a634f02c1d9e0a889edddfcc05b0d8dc318093b4063cfd02b2088ac",
+            "sourceLines": [165, 166],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [8316, 8424],
+              "sourceSha256": "fd24a03d8a634f02c1d9e0a889edddfcc05b0d8dc318093b4063cfd02b2088ac"
+            }
+          },
+          {
+            "sourceUtf8Span": [9738, 9868],
+            "sourceSha256": "b4aae77b7f8b7f05646a4e15254f62c160e6e7f1f48c5116c7aca06d65cd72e9",
+            "sourceLines": [167, 169],
+            "classification": "irreducible-judgment",
+            "disposition": "Retire optional review guidance under the frozen minimal-bundle decisions; no new enforcement or individual-clause efficacy claim.",
+            "authority": "retired-guidance",
+            "sourceRelation": "hash-bound public text reuse",
+            "publicSource": {
+              "receipt": "prepare-pr-review-reconciliation.json",
+              "sourceUtf8Span": [8424, 8554],
+              "sourceSha256": "b4aae77b7f8b7f05646a4e15254f62c160e6e7f1f48c5116c7aca06d65cd72e9"
+            }
+          }
+        ],
+        "reconstruction": {
+          "method": "Candidate start/end lines with blank intervening lines and terminal newline; exact expected whole bytes/SHA256 matched.",
+          "bodyBytes": 9868,
+          "bodySha256": "9b24fd442e8d2c5015bed653359422dfc2aeeb39a01165a15719fc9857466666",
+          "claims": 100,
+          "coverage": "All nonwhitespace source bytes; spans include full exact source whitespace where adjacent to claims."
+        }
       },
       {
         "path": ".agents/skills/state-machine-workflow/README.md",
@@ -2064,8 +3423,242 @@
         "sha256": "ca0daa191e4d5db03364328c8f3ea9c3dcb35c22cd08bcf7c7fe2d5267975df5",
         "captureTracking": "untracked in the local capture; this is not a claim about Git tracking at another revision",
         "role": "private local instruction body",
-        "disposition": "Hash/byte inventory only. The98-unit supplement does not replace full line-level classification of this distinct body. No private text published.",
-        "status": "whole-body claim pass open"
+        "disposition": "Exact body reconstructed from captured paragraph lines and read locally; byte length and whole SHA256 match captured identity. Every nonwhitespace byte belongs to a classified span. Private originals unchanged; raw text not exported.",
+        "status": "complete captured-body terminal claim dispositions; no private-filesystem closure",
+        "claims": [
+          {
+            "sourceUtf8Span": [0, 20],
+            "sourceSha256": "50dd7487e87cc917fafaa1800c64ab8d5961bb154d2bafc88ed52179c4cb953f",
+            "sourceLines": [1, 1],
+            "classification": "irreducible-judgment",
+            "authority": "retired-context",
+            "disposition": "Retire local heading/context; no independent executable or acceptance obligation.",
+            "owners": ["docs/mushroom-playbook/AUTHORING.md"],
+            "finiteEvidenceOwners": [
+              "scripts/check-cleanroom-provenance.cjs",
+              "scripts/check-cleanroom-provenance.test.cjs",
+              "packages/surface/src/mushroom-publication.ts",
+              "packages/surface/src/mushroom-publication.test.ts"
+            ]
+          },
+          {
+            "sourceUtf8Span": [21, 60],
+            "sourceSha256": "bb061570a41bc84e0d2120492865c440b7150a3e8d5fa1923eea583c6e4da7c6",
+            "sourceLines": [3, 3],
+            "classification": "irreducible-judgment",
+            "authority": "accepted-existing-publication-policy",
+            "disposition": "Preserve privacy boundary through metadata-only receipt; no original private text or identity correspondence published. No private file deletion or filesystem-wide claim.",
+            "owners": ["docs/mushroom-playbook/AUTHORING.md"],
+            "finiteEvidenceOwners": [
+              "scripts/check-cleanroom-provenance.cjs",
+              "scripts/check-cleanroom-provenance.test.cjs",
+              "packages/surface/src/mushroom-publication.ts",
+              "packages/surface/src/mushroom-publication.test.ts"
+            ]
+          },
+          {
+            "sourceUtf8Span": [60, 131],
+            "sourceSha256": "363ff0518ff79cc7a39c2a4c9cb8a34be55bf005b59a8449ca3cf5022f7b2443",
+            "sourceLines": [3, 4],
+            "classification": "irreducible-judgment",
+            "authority": "accepted-existing-publication-policy",
+            "disposition": "Preserve privacy boundary through metadata-only receipt; no original private text or identity correspondence published. No private file deletion or filesystem-wide claim.",
+            "owners": ["docs/mushroom-playbook/AUTHORING.md"],
+            "finiteEvidenceOwners": [
+              "scripts/check-cleanroom-provenance.cjs",
+              "scripts/check-cleanroom-provenance.test.cjs",
+              "packages/surface/src/mushroom-publication.ts",
+              "packages/surface/src/mushroom-publication.test.ts"
+            ]
+          },
+          {
+            "sourceUtf8Span": [132, 161],
+            "sourceSha256": "1c633af4ec72853f016bbb0d23955c3cdda8db305d50fc3232335169e5b9c94c",
+            "sourceLines": [6, 6],
+            "classification": "irreducible-judgment",
+            "authority": "retired-context",
+            "disposition": "Retire local heading/context; no independent executable or acceptance obligation.",
+            "owners": ["docs/mushroom-playbook/AUTHORING.md"],
+            "finiteEvidenceOwners": [
+              "scripts/check-cleanroom-provenance.cjs",
+              "scripts/check-cleanroom-provenance.test.cjs",
+              "packages/surface/src/mushroom-publication.ts",
+              "packages/surface/src/mushroom-publication.test.ts"
+            ]
+          },
+          {
+            "sourceUtf8Span": [162, 241],
+            "sourceSha256": "88a8c9b369b66fad29c4c1d0bcccc10662d121d2be11a91c0962c45a8438edea",
+            "sourceLines": [8, 8],
+            "classification": "irreducible-judgment",
+            "authority": "retired-context",
+            "disposition": "Retire local heading/context; no independent executable or acceptance obligation.",
+            "owners": ["docs/mushroom-playbook/AUTHORING.md"],
+            "finiteEvidenceOwners": [
+              "scripts/check-cleanroom-provenance.cjs",
+              "scripts/check-cleanroom-provenance.test.cjs",
+              "packages/surface/src/mushroom-publication.ts",
+              "packages/surface/src/mushroom-publication.test.ts"
+            ]
+          },
+          {
+            "sourceUtf8Span": [241, 273],
+            "sourceSha256": "034095536a02b344c8d7f0e33b54ebf2852050dffd5e79ee77969646c085b07b",
+            "sourceLines": [9, 9],
+            "classification": "irreducible-judgment",
+            "authority": "retired-context",
+            "disposition": "Retire local heading/context; no independent executable or acceptance obligation.",
+            "owners": ["docs/mushroom-playbook/AUTHORING.md"],
+            "finiteEvidenceOwners": [
+              "scripts/check-cleanroom-provenance.cjs",
+              "scripts/check-cleanroom-provenance.test.cjs",
+              "packages/surface/src/mushroom-publication.ts",
+              "packages/surface/src/mushroom-publication.test.ts"
+            ]
+          },
+          {
+            "sourceUtf8Span": [274, 339],
+            "sourceSha256": "a3494c5304d5610b10cbac8eae5228b7d0fb6a40dd210d6a6628e154c84f657d",
+            "sourceLines": [11, 11],
+            "classification": "irreducible-judgment",
+            "authority": "accepted-existing-publication-policy",
+            "disposition": "Retire duplicate private publication guidance in favor of current canonical public policy; existing owner governs publication. No permission or legal/completeness guarantee is inferred from finite checks.",
+            "owners": ["docs/mushroom-playbook/AUTHORING.md"],
+            "finiteEvidenceOwners": [
+              "scripts/check-cleanroom-provenance.cjs",
+              "scripts/check-cleanroom-provenance.test.cjs",
+              "packages/surface/src/mushroom-publication.ts",
+              "packages/surface/src/mushroom-publication.test.ts"
+            ]
+          },
+          {
+            "sourceUtf8Span": [339, 404],
+            "sourceSha256": "28d279dd998693aa9f7307f45c1e50c766e10443a45fabf5e55cbf29b7d51c7c",
+            "sourceLines": [12, 12],
+            "classification": "irreducible-judgment",
+            "authority": "accepted-existing-publication-policy",
+            "disposition": "Retire duplicate private publication guidance in favor of current canonical public policy; existing owner governs publication. No permission or legal/completeness guarantee is inferred from finite checks.",
+            "owners": ["docs/mushroom-playbook/AUTHORING.md"],
+            "finiteEvidenceOwners": [
+              "scripts/check-cleanroom-provenance.cjs",
+              "scripts/check-cleanroom-provenance.test.cjs",
+              "packages/surface/src/mushroom-publication.ts",
+              "packages/surface/src/mushroom-publication.test.ts"
+            ]
+          },
+          {
+            "sourceUtf8Span": [404, 549],
+            "sourceSha256": "1da1df2c6c8d02b46a952384d35f7899d0b74446a607ddc7421c6969cc2ef175",
+            "sourceLines": [13, 14],
+            "classification": "irreducible-judgment",
+            "authority": "accepted-existing-publication-policy",
+            "disposition": "Retire duplicate private publication guidance in favor of current canonical public policy; existing owner governs publication. No permission or legal/completeness guarantee is inferred from finite checks.",
+            "owners": ["docs/mushroom-playbook/AUTHORING.md"],
+            "finiteEvidenceOwners": [
+              "scripts/check-cleanroom-provenance.cjs",
+              "scripts/check-cleanroom-provenance.test.cjs",
+              "packages/surface/src/mushroom-publication.ts",
+              "packages/surface/src/mushroom-publication.test.ts"
+            ]
+          },
+          {
+            "sourceUtf8Span": [549, 625],
+            "sourceSha256": "0e221dd34276238e8f9f64df275bac5553014c177e2ba6ad21c33cb15029beb5",
+            "sourceLines": [15, 15],
+            "classification": "irreducible-judgment",
+            "authority": "accepted-existing-publication-policy",
+            "disposition": "Retire duplicate private publication guidance in favor of current canonical public policy; existing owner governs publication. No permission or legal/completeness guarantee is inferred from finite checks.",
+            "owners": ["docs/mushroom-playbook/AUTHORING.md"],
+            "finiteEvidenceOwners": [
+              "scripts/check-cleanroom-provenance.cjs",
+              "scripts/check-cleanroom-provenance.test.cjs",
+              "packages/surface/src/mushroom-publication.ts",
+              "packages/surface/src/mushroom-publication.test.ts"
+            ]
+          },
+          {
+            "sourceUtf8Span": [625, 840],
+            "sourceSha256": "6f02be8db6fe6269fdac8fe58734239e2c6d64d79fc86e09aae594ed0c6ac14a",
+            "sourceLines": [16, 18],
+            "classification": "irreducible-judgment",
+            "authority": "accepted-existing-publication-policy",
+            "disposition": "Retire duplicate private publication guidance in favor of current canonical public policy; existing owner governs publication. No permission or legal/completeness guarantee is inferred from finite checks.",
+            "owners": ["docs/mushroom-playbook/AUTHORING.md"],
+            "finiteEvidenceOwners": [
+              "scripts/check-cleanroom-provenance.cjs",
+              "scripts/check-cleanroom-provenance.test.cjs",
+              "packages/surface/src/mushroom-publication.ts",
+              "packages/surface/src/mushroom-publication.test.ts"
+            ]
+          },
+          {
+            "sourceUtf8Span": [840, 1063],
+            "sourceSha256": "874f009208609c3a67fca0ab2ae2d4d4d5aae49af780b622df47a0e3f13e518b",
+            "sourceLines": [19, 21],
+            "classification": "irreducible-judgment",
+            "authority": "accepted-existing-publication-policy",
+            "disposition": "Retire duplicate private publication guidance in favor of current canonical public policy; existing owner governs publication. No permission or legal/completeness guarantee is inferred from finite checks.",
+            "owners": ["docs/mushroom-playbook/AUTHORING.md"],
+            "finiteEvidenceOwners": [
+              "scripts/check-cleanroom-provenance.cjs",
+              "scripts/check-cleanroom-provenance.test.cjs",
+              "packages/surface/src/mushroom-publication.ts",
+              "packages/surface/src/mushroom-publication.test.ts"
+            ]
+          },
+          {
+            "sourceUtf8Span": [1064, 1265],
+            "sourceSha256": "270c213350ca519fba20a9b1e3d7f9ac57884685ee21c9f28752017ad4f0fd4a",
+            "sourceLines": [23, 25],
+            "classification": "irreducible-judgment",
+            "authority": "accepted-existing-publication-policy",
+            "disposition": "Retire duplicate private publication guidance in favor of current canonical public policy; existing owner governs publication. No permission or legal/completeness guarantee is inferred from finite checks.",
+            "owners": ["docs/mushroom-playbook/AUTHORING.md"],
+            "finiteEvidenceOwners": [
+              "scripts/check-cleanroom-provenance.cjs",
+              "scripts/check-cleanroom-provenance.test.cjs",
+              "packages/surface/src/mushroom-publication.ts",
+              "packages/surface/src/mushroom-publication.test.ts"
+            ]
+          },
+          {
+            "sourceUtf8Span": [1266, 1433],
+            "sourceSha256": "aaa15d54f30c9602e5e4c88d6307282333e4da069c69369faf6b6e375e07762b",
+            "sourceLines": [27, 29],
+            "classification": "irreducible-judgment",
+            "authority": "accepted-existing-publication-policy",
+            "disposition": "Retire duplicate workflow sentence; finite provenance/publication checks remain existing evidence only. Manual identity/expression review and publication-owner approval remain judgment under canonical policy; scans are not the complete boundary.",
+            "owners": ["docs/mushroom-playbook/AUTHORING.md"],
+            "finiteEvidenceOwners": [
+              "scripts/check-cleanroom-provenance.cjs",
+              "scripts/check-cleanroom-provenance.test.cjs",
+              "packages/surface/src/mushroom-publication.ts",
+              "packages/surface/src/mushroom-publication.test.ts"
+            ]
+          },
+          {
+            "sourceUtf8Span": [1433, 1531],
+            "sourceSha256": "c55fa0ccf7924a62908579e42d3915942a229e8e992972613005b47693ac5155",
+            "sourceLines": [29, 30],
+            "classification": "irreducible-judgment",
+            "authority": "accepted-existing-publication-policy",
+            "disposition": "Retire duplicate workflow sentence; finite provenance/publication checks remain existing evidence only. Manual identity/expression review and publication-owner approval remain judgment under canonical policy; scans are not the complete boundary.",
+            "owners": ["docs/mushroom-playbook/AUTHORING.md"],
+            "finiteEvidenceOwners": [
+              "scripts/check-cleanroom-provenance.cjs",
+              "scripts/check-cleanroom-provenance.test.cjs",
+              "packages/surface/src/mushroom-publication.ts",
+              "packages/surface/src/mushroom-publication.test.ts"
+            ]
+          }
+        ],
+        "reconstruction": {
+          "method": "Candidate start/end lines with blank intervening lines and terminal newline; exact expected whole bytes/SHA256 matched.",
+          "bodyBytes": 1531,
+          "bodySha256": "ca0daa191e4d5db03364328c8f3ea9c3dcb35c22cd08bcf7c7fe2d5267975df5",
+          "claims": 15,
+          "coverage": "All nonwhitespace source bytes; spans include full exact source whitespace where adjacent to claims."
+        }
       },
       {
         "path": "codex-session-01a22cb6-5838-7393-8f0b-938e43604f0e.md",
@@ -2087,6 +3680,6 @@
         "status": "hash-identical existing source dispositions"
       }
     ],
-    "qualification": "Five captured bodies are exact SHA256 matches to already inventoried public originals; three other bodies remain separately scoped. None adds a source-pass completion or experimental replicate. Original private files are not changed."
+    "qualification": "Five captured bodies reuse hash-identical public dispositions; two distinct captured instruction bodies now have exact whole-body reconstruction and terminal metadata-only claim dispositions. Historical conversation remains history-data role, not an active instruction pass. No private filesystem or discovery closure claimed; original private files unchanged."
   }
 }

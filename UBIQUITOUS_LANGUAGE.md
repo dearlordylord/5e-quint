@@ -19,23 +19,27 @@ It points to the applicable SRD passages without duplicating their text here.
 
 ## D20 Rolls
 
-| Term                   | Definition                                                                                                                                                                                                            | Aliases to avoid                                                                           |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| **D20 Test**           | One of the three main d20 rolls: an Ability Check, Saving Throw, or Attack Roll                                                                                                                                       | d20 roll (less precise)                                                                    |
-| **Ability Check**      | A D20 Test representing a creature using an ability or an associated skill to overcome a challenge                                                                                                                    | Skill check (imprecise — a skill modifies an ability check, it's not a separate roll type) |
-| **Saving Throw**       | A D20 Test representing an attempt to avoid or resist a threat                                                                                                                                                        | Save (acceptable shorthand)                                                                |
-| **Attack Roll**        | A D20 Test representing an attack with a weapon, Unarmed Strike, or spell; the result is compared with Armor Class                                                                                                    | Hit roll                                                                                   |
-| **Passive Perception** | A score used to determine whether a creature notices something without consciously making a Wisdom (Perception) check; `10 + Wisdom (Perception) check bonus`, with Advantage or Disadvantage changing the score by 5 | Passive check (not a general SRD 5.2.1 glossary term)                                      |
-| **Critical Hit**       | Natural 20 on an attack roll; automatic hit regardless of AC; all damage dice are doubled                                                                                                                             | Crit, natural 20 (natural 20 is the trigger, critical hit is the result)                   |
-| **Initiative**         | A Dexterity check made at the start of combat to determine turn order; order remains constant throughout the encounter                                                                                                | Init                                                                                       |
-| **Heroic Inspiration** | A player character has it or not (never more than one); they can expend it to reroll any die immediately after rolling it and use the new roll; with Advantage or Disadvantage it rerolls one chosen d20              | Inspiration (the 2014 name)                                                                |
+Mechanics: [D20 Tests](./.references/srd-5.2.1/playing-the-game.md#d20-tests), [Passive Perception](./.references/srd-5.2.1/rules-glossary.md#passive-perception).
+
+| Term                   | Definition                                                                                                         | Aliases to avoid                                                                           |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| **D20 Test**           | One of the three main d20 rolls: an Ability Check, Saving Throw, or Attack Roll                                    | d20 roll (less precise)                                                                    |
+| **Ability Check**      | A D20 Test representing a creature using an ability or an associated skill to overcome a challenge                 | Skill check (imprecise — a skill modifies an ability check, it's not a separate roll type) |
+| **Saving Throw**       | A D20 Test representing an attempt to avoid or resist a threat                                                     | Save (acceptable shorthand)                                                                |
+| **Attack Roll**        | A D20 Test representing an attack with a weapon, Unarmed Strike, or spell; the result is compared with Armor Class | Hit roll                                                                                   |
+| **Passive Perception** | Awareness score used without consciously making a Wisdom (Perception) check                                        | Passive check (not a general SRD 5.2.1 glossary term)                                      |
+| **Critical Hit**       | An attack result, distinct from the natural d20 that triggers it                                                   | Crit, natural 20 (natural 20 is the trigger, critical hit is the result)                   |
+| **Initiative**         | Determines combat turn order                                                                                       | Init                                                                                       |
+| **Heroic Inspiration** | A player-character resource for an immediate die reroll                                                            | Inspiration (the 2014 name)                                                                |
 
 ## Advantage and Disadvantage
 
-| Term             | Definition                                                                                                                       | Aliases to avoid             |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
-| **Advantage**    | A modifier on a D20 Test: roll two d20s, use the higher; binary (not stackable); on Passive Perception, increases the score by 5 | Bonus (different mechanic)   |
-| **Disadvantage** | A modifier on a D20 Test: roll two d20s, use the lower; binary (not stackable); on Passive Perception, decreases the score by 5  | Penalty (different mechanic) |
+Mechanics: [Advantage/Disadvantage](./.references/srd-5.2.1/playing-the-game.md#advantagedisadvantage).
+
+| Term             | Definition                                            | Aliases to avoid             |
+| ---------------- | ----------------------------------------------------- | ---------------------------- |
+| **Advantage**    | A D20 Test roll mode, distinct from a numeric bonus   | Bonus (different mechanic)   |
+| **Disadvantage** | A D20 Test roll mode, distinct from a numeric penalty | Penalty (different mechanic) |
 
 ## Action Lifecycle
 
@@ -76,42 +80,50 @@ It points to the applicable SRD passages without duplicating their text here.
 
 ## Proficiency
 
-| Term                  | Definition                                                                                                                                                                                                                                                                                     | Aliases to avoid                 |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| **Proficiency Bonus** | A bonus all creatures have: a character's bonus increases with level, a monster's is based on Challenge Rating, and the bonus ranges from +2 to +9; it is added to a D20 Test when proficient with the relevant skill, saving throw, or item, and is used for spell attacks and spell save DCs | Prof bonus, proficiency modifier |
-| **Expertise**         | A feature that doubles the Proficiency Bonus for an ability check using a skill proficiency in which the creature has Expertise, unless another feature already doubles the bonus                                                                                                              | Double proficiency               |
+Mechanics: [Proficiency](./.references/srd-5.2.1/playing-the-game.md#proficiency), [Expertise](./.references/srd-5.2.1/rules-glossary.md#expertise).
+
+| Term                  | Definition                                                | Aliases to avoid                 |
+| --------------------- | --------------------------------------------------------- | -------------------------------- |
+| **Proficiency Bonus** | The bonus representing training in a relevant proficiency | Prof bonus, proficiency modifier |
+| **Expertise**         | A feature enhancing a skill proficiency                   | Double proficiency               |
 
 ## Ability Scores
 
-| Term                 | Definition                                                                                                                                                                                                        | Aliases to avoid                                                            |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| **Ability Score**    | A number (1-30) defining the magnitude of one of six abilities                                                                                                                                                    | Stat, attribute                                                             |
-| **Ability Modifier** | A number derived from an ability score: `floor((score - 10) / 2)`                                                                                                                                                 | Stat modifier, ability bonus                                                |
-| **Ability**          | One of the six: Strength, Dexterity, Constitution, Intelligence, Wisdom, Charisma                                                                                                                                 | Stat, attribute                                                             |
-| **Skill**            | One of 18 named specializations of ability checks (e.g., Perception specializes Wisdom checks, Stealth specializes Dexterity checks); proficiency in a skill adds proficiency bonus to the relevant ability check | Skill check (a skill modifies an ability check; it's not its own roll type) |
+Mechanics: [Ability Scores](./.references/srd-5.2.1/playing-the-game.md#ability-scores), [Ability Modifiers](./.references/srd-5.2.1/playing-the-game.md#ability-modifiers).
+
+| Term                 | Definition                                                           | Aliases to avoid                                                            |
+| -------------------- | -------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| **Ability Score**    | The magnitude of an ability                                          | Stat, attribute                                                             |
+| **Ability Modifier** | A modifier derived from an Ability Score                             | Stat modifier, ability bonus                                                |
+| **Ability**          | Strength, Dexterity, Constitution, Intelligence, Wisdom, or Charisma | Stat, attribute                                                             |
+| **Skill**            | A named specialization of Ability Checks, not a separate roll type   | Skill check (a skill modifies an ability check; it's not its own roll type) |
 
 ## Hit Points and Death
 
-| Term                     | Definition                                                                                                                                                                                                                                              | Aliases to avoid                          |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| **Hit Points (HP)**      | Current health of a creature; ranges from 0 to the creature's hit point maximum                                                                                                                                                                         | Health, life                              |
-| **Hit Point Maximum**    | Upper bound on HP; derived from a creature's statistics and effects; some effects can reduce it, and a Long Rest restores a reduction unless the effect says otherwise                                                                                  | Max HP (acceptable shorthand), max health |
-| **Temporary Hit Points** | A damage buffer separate from HP; absorbed first; cannot be healed; do not stack; when a creature receives a new pool while one remains, it chooses whether to keep the existing pool or replace it with the granted pool; can exceed hit point maximum | Temp HP (acceptable shorthand), shield    |
-| **Hit Point Die**        | A die used to determine Hit Point maximum and, when spent during a Short Rest, to regain Hit Points; multiclass characters pool dice of the same type and track different die types separately, and monsters may also have Hit Dice                     | Recovery die                              |
-| **Death Saving Throw**   | A special d20 save at 0 HP with no ability modifier; 10+ = success, <10 = failure; nat 20 = regain 1 HP; nat 1 = two failures; three successes = **Stable**; three failures = death                                                                     | Death save (acceptable shorthand)         |
-| **Stable**               | A creature at 0 HP that is no longer making death saving throws; remains unconscious; regains 1 HP after 1d4 hours if not healed                                                                                                                        | Stabilized                                |
-| **Instant Death**        | When damage reduces a creature to 0 HP and the remaining damage equals or exceeds its hit point maximum                                                                                                                                                 | Overkill                                  |
+Mechanics: [Damage and Healing](./.references/srd-5.2.1/playing-the-game.md#damage-and-healing), [Hit Points and Hit Point Dice](./.references/srd-5.2.1/character-creation.md#hit-points-and-hit-point-dice).
+
+| Term                     | Definition                                                                                           | Aliases to avoid                          |
+| ------------------------ | ---------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| **Hit Points (HP)**      | Current durability, distinct from Hit Point Maximum and Temporary Hit Points                         | Health, life                              |
+| **Hit Point Maximum**    | The upper bound on Hit Points                                                                        | Max HP (acceptable shorthand), max health |
+| **Temporary Hit Points** | A damage buffer separate from Hit Points and healing                                                 | Temp HP (acceptable shorthand), shield    |
+| **Hit Point Die**        | A die used for Hit Point Maximum and Short Rest recovery; different die types are tracked separately | Recovery die                              |
+| **Death Saving Throw**   | The special saving throw associated with dying at zero Hit Points, without an ability modifier       | Death save (acceptable shorthand)         |
+| **Stable**               | At zero Hit Points without making Death Saving Throws; still Unconscious                             | Stabilized                                |
+| **Instant Death**        | Death from massive damage rather than entering the dying state                                       | Overkill                                  |
 
 ## Damage
 
+Mechanics: [Resistance and Vulnerability](./.references/srd-5.2.1/playing-the-game.md#resistance-and-vulnerability), [Immunity](./.references/srd-5.2.1/rules-glossary.md#immunity).
+
 | Term                    | Definition                                                                                                                                                                                                    | Aliases to avoid                                      |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| **Damage Type**         | One of 13 categories: Acid, Bludgeoning, Cold, Fire, Force, Lightning, Necrotic, Piercing, Poison, Psychic, Radiant, Slashing, Thunder                                                                        | Element (only partially overlaps)                     |
-| **Resistance**          | Halves incoming damage of a specific type; applied after all other modifiers; multiple instances of same type don't stack                                                                                     | Damage reduction (different concept in other systems) |
-| **Vulnerability**       | Doubles incoming damage of a specific type; applied after resistance                                                                                                                                          | Weakness                                              |
+| **Damage Type**         | A category of damage used by defenses and other rules                                                                                                                                                         | Element (only partially overlaps)                     |
+| **Resistance**          | A damage-type defense, distinct from a general damage reduction                                                                                                                                               | Damage reduction (different concept in other systems) |
+| **Vulnerability**       | A damage-type susceptibility                                                                                                                                                                                  | Weakness                                              |
 | **Immunity**            | A creature with Immunity to a damage type or condition isn't affected by that damage type or condition                                                                                                        | —                                                     |
 | **Condition Immunity**  | A creature immune to a condition is unaffected by it — the condition does not apply and neither do its implied side effects (e.g., Paralyzed immunity also prevents the Incapacitated that Paralyzed implies) | —                                                     |
-| **Exhaustion Immunity** | A creature immune to Exhaustion isn't affected by the Exhaustion condition and doesn't gain its levels; Exhaustion is itself one of the 14 Conditions and is the exception to the normal no-stacking rule     | —                                                     |
+| **Exhaustion Immunity** | Immunity to Exhaustion, including gaining its levels                                                                                                                                                          | —                                                     |
 | **Take Damage**         | Receive damage after applicable defenses, whether it is absorbed by Temporary Hit Points or subtracted from Hit Points; Temporary Hit Points are lost first, and only the remainder reduces Hit Points        | Lose non-temporary HP (a narrower consequence)        |
 
 ## Conditions
@@ -316,43 +328,53 @@ Avoid these as domain-language terms because the SRD does not define them:
 
 ## Resting
 
-| Term           | Definition                                                                                                                                                                                                                                                                                                                                         | Aliases to avoid          |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
-| **Short Rest** | A downtime period of 1 hour; creatures can spend Hit Point Dice to recover HP, and Pact Magic spell slots recover for a Warlock                                                                                                                                                                                                                    | —                         |
-| **Long Rest**  | A downtime period of at least 8 hours, including at least 6 hours of sleep and no more than 2 hours of light activity; restores lost HP and spent Hit Dice, restores reduced ability scores, removes one Exhaustion level, and recharges features whose rules specify a Long Rest; after finishing, wait at least 16 hours before starting another | Full rest, overnight rest |
+Mechanics: [Short Rest](./.references/srd-5.2.1/rules-glossary.md#short-rest), [Long Rest](./.references/srd-5.2.1/rules-glossary.md#long-rest), [Level 1: Pact Magic](./.references/srd-5.2.1/classes.md#level-1-pact-magic).
+
+| Term           | Definition                                                                | Aliases to avoid          |
+| -------------- | ------------------------------------------------------------------------- | ------------------------- |
+| **Short Rest** | A downtime rest with Hit Point Die recovery and feature-specific benefits | —                         |
+| **Long Rest**  | An extended downtime rest with recovery and feature-specific benefits     | Full rest, overnight rest |
 
 ## Vision and Light
 
-| Term             | Definition                                                                                                                                                                                       | Aliases to avoid                                                     |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
-| **Illumination** | One of three light levels: Bright (normal vision), Dim (lightly obscured), Darkness (heavily obscured)                                                                                           | Lighting                                                             |
-| **Obscurement**  | How much an area impairs vision: Lightly Obscured (disadvantage on sight-based Perception), Heavily Obscured (effectively Blinded)                                                               | Visibility (too vague)                                               |
-| **Darkvision**   | A special sense: treat dim light as bright, darkness as dim (lightly obscured); can't discern color in darkness                                                                                  | Night vision, low-light vision                                       |
-| **Blindsight**   | A special sense: perceive surroundings within a specific radius without relying on sight                                                                                                         | Echolocation (one possible in-fiction explanation, not the mechanic) |
-| **Truesight**    | A special sense: see in normal and magical darkness, see invisible creatures, detect visual illusions, perceive shapechangers' true forms, see into the Ethereal Plane; within a specific radius | True seeing                                                          |
+Mechanics: [Vision and Light](./.references/srd-5.2.1/playing-the-game.md#vision-and-light), [Truesight](./.references/srd-5.2.1/rules-glossary.md#truesight).
+
+| Term             | Definition                                                                    | Aliases to avoid                                                     |
+| ---------------- | ----------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| **Illumination** | The light level of an area                                                    | Lighting                                                             |
+| **Obscurement**  | How much an area impairs vision                                               | Visibility (too vague)                                               |
+| **Darkvision**   | A special sense for seeing in Dim Light and Darkness                          | Night vision, low-light vision                                       |
+| **Blindsight**   | A special sense that does not rely on physical sight                          | Echolocation (one possible in-fiction explanation, not the mechanic) |
+| **Truesight**    | A special sense that pierces specified visual concealment and transformations | True seeing                                                          |
 
 ## Environmental Hazards
 
-| Term             | Definition                                                                                                                                                                                                                                                                                                                              | Aliases to avoid                                          |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| **Falling**      | 1d6 Bludgeoning damage per 10 feet fallen (max 20d6); the creature lands Prone unless it avoids all fall damage                                                                                                                                                                                                                         | Fall damage (acceptable shorthand for the damage portion) |
-| **Suffocation**  | A creature can hold its breath for 1 + CON modifier minutes (min 30 sec); after that or while choking, gains 1 Exhaustion level at the end of each turn; suffocation-caused Exhaustion is removed when it can breathe again                                                                                                             | Drowning (drowning is one cause of suffocation)           |
-| **Malnutrition** | A creature needs food based on size; eating less than half the required amount requires a DC 10 Constitution saving throw or 1 Exhaustion level at day's end, while eating nothing for 5 days causes 1 level then 1 additional level per subsequent day; this Exhaustion can't be removed until the creature eats the full daily amount | Starvation, hunger                                        |
-| **Dehydration**  | A creature needs water based on size; drinking less than half the required amount causes 1 Exhaustion level at day's end, and this Exhaustion can't be removed until the creature drinks the full daily amount                                                                                                                          | Thirst                                                    |
+Mechanics: [Falling [Hazard]](./.references/srd-5.2.1/rules-glossary.md#falling-hazard), [Suffocation [Hazard]](./.references/srd-5.2.1/rules-glossary.md#suffocation-hazard), [Malnutrition [Hazard]](./.references/srd-5.2.1/rules-glossary.md#malnutrition-hazard), [Dehydration [Hazard]](./.references/srd-5.2.1/rules-glossary.md#dehydration-hazard).
+
+| Term             | Definition                                                              | Aliases to avoid                                          |
+| ---------------- | ----------------------------------------------------------------------- | --------------------------------------------------------- |
+| **Falling**      | The hazard of a creature falling; distinct from only its damage portion | Fall damage (acceptable shorthand for the damage portion) |
+| **Suffocation**  | The hazard of running out of breath or choking                          | Drowning (drowning is one cause of suffocation)           |
+| **Malnutrition** | The hazard of insufficient food                                         | Starvation, hunger                                        |
+| **Dehydration**  | The hazard of insufficient water                                        | Thirst                                                    |
 
 ## Travel
 
-| Term            | Definition                                                                                                                                                                                                                                                                                                                              | Aliases to avoid |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
-| **Travel Pace** | One of three overland speeds: Fast (400 ft/min, 4 mi/hr, 30 mi/day; Disadvantage on Wisdom (Perception or Survival) and Dexterity (Stealth) checks), Normal (300 ft/min, 3 mi/hr, 24 mi/day; Disadvantage on Dexterity (Stealth) checks), or Slow (200 ft/min, 2 mi/hr, 18 mi/day; Advantage on Wisdom (Perception or Survival) checks) | —                |
+Mechanics: [Travel Pace](./.references/srd-5.2.1/playing-the-game.md#travel-pace).
+
+| Term            | Definition                                 | Aliases to avoid |
+| --------------- | ------------------------------------------ | ---------------- |
+| **Travel Pace** | The pace of overland travel outside combat | —                |
 
 ## Mounted Combat
 
-| Term                     | Definition                                                                                                                             | Aliases to avoid |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
-| **Controlled Mount**     | A trained mount whose initiative matches the rider's; can only Dash, Disengage, or Dodge                                               | —                |
-| **Independent Mount**    | A mount that isn't controlled by its rider; it retains its own initiative and moves and acts as it likes                               | —                |
-| **Mounting/Dismounting** | During the rider's move, mounting or dismounting a creature within 5 feet costs movement equal to half the rider's Speed, rounded down | —                |
+Mechanics: [Mounted Combat](./.references/srd-5.2.1/playing-the-game.md#mounted-combat).
+
+| Term                     | Definition                                                   | Aliases to avoid |
+| ------------------------ | ------------------------------------------------------------ | ---------------- |
+| **Controlled Mount**     | A trained mount directed by its rider                        | —                |
+| **Independent Mount**    | A mount that retains control of its own movement and actions | —                |
+| **Mounting/Dismounting** | The rider getting onto or off a mount                        | —                |
 
 ## Creatures and Stat Blocks
 

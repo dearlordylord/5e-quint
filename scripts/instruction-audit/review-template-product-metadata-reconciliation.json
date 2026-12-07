@@ -391,5 +391,11 @@
     "focusedCommand": "pnpm exec vitest run scripts/raw-swarm/review-output-validation.test.ts --pool=threads --maxWorkers=1",
     "proposedRemovableProseAfterQualification": "Every verdict evidence string must contain at least one literal exact marker ... Repeat SDK sequence N for each call being cited; do not abbreviate several citations as a bare number list.",
     "remaining": "Semantic claim/evidence relevance, RAW authority correctness, defect classification, and recognition of arbitrary natural-language references remain outside this syntactic guard. No new CI stage."
+  },
+  "comparisonConsumerQualification": {
+    "change": "Comparison fixtures use canonical SDK sequence N markers; missing-catalog control remains canonical SDK sequence999 so it checks membership rather than alias syntax.",
+    "owner": "scripts/raw-swarm/review-comparison.test.ts",
+    "result": "Existing test passes;Vitest10.71s,testbody33ms.",
+    "limits": "Shared marker policy applies to review verdicts and comparison evidence; semantic relevance remains open."
   }
 }

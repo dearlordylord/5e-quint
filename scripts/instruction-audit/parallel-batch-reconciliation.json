@@ -191,5 +191,160 @@
     "logSha256": "5ecc2654792d4d7322b8b5df71cd2806430a511382095c728cf53b2cc44fe0c0",
     "lockAdmissionMilliseconds": 23,
     "measurementLimits": "Unpaired command observation. durationMilliseconds starts before package subprocess and includes final source fingerprint; initial source fingerprint/setup excluded. No causal performance regression, pure compiler duration, RAM or whole-CI claim."
+  },
+  "followupBatch": {
+    "sourceReview": "188/240 authored source passes;52 pending. Deleted report audit closure remains independent of open typed runtime admission product obligations.",
+    "prunes": {
+      "mcpReadmeBeforeThisPassBytes": 32679,
+      "mcpReadmeCurrentBytes": 5075,
+      "commandPlanBeforeThisPassBytes": 13811,
+      "commandPlanCurrentBytes": 6936,
+      "surfaceSchemaRestatementRemovedBytes": 70,
+      "markdownBytesRemovedThisBatch": 41659
+    },
+    "privateCapture": "2 distinct captured bodies reconstructed at exact whole-body SHA/bytes;115 hash-bound claims classified without source text export. Not a filesystem-wide completeness claim.",
+    "ciBaseline": {
+      "sha": "57f9dc078c78d0fbcf5cd1fd28bb5a1c75e5fd41",
+      "typecheck": "terminal success",
+      "coverageSurface": "terminal success",
+      "coverageRuntimesLibraries": "terminal success",
+      "coverageMcpOracle": "terminal failure:5 tests, not thresholds;all MCP coverage totals exceed configured thresholds",
+      "otherChecks": "Not inferred complete from these results."
+    },
+    "repairQualification": {
+      "result": "5 affected MCP cases pass,162skipped;4 context snapshots updated.36.88s Vitest.",
+      "consumerMeaning": "Restored classPath per-level ordering and fixed-versus-rolled HP meaning; shape alone is insufficient.",
+      "limits": "Current candidate needs its own affected CI qualification; no full local suite or broad typecheck repeated."
+    },
+    "contextArtifactMetrics": [
+      {
+        "path": "packages/mcp/test-support/tool-context/hosted-chatgpt.snap",
+        "deltaBytes": -5484,
+        "currentSha256": "ab5c8e3be9b66d77af6a54e36a7dfb641f0eaa8db88efb46d7efdce3671a46fd",
+        "beforeCommittedFixture": {
+          "toolCount": 140,
+          "totalBytes": 238105,
+          "definitionCount": 146,
+          "responseBytes": 238139
+        },
+        "afterFocusedCapture": {
+          "toolCount": 140,
+          "totalBytes": 232621,
+          "definitionCount": 144,
+          "responseBytes": 232655
+        }
+      },
+      {
+        "path": "packages/mcp/test-support/tool-context/hosted-regular.snap",
+        "deltaBytes": -3145,
+        "currentSha256": "f100ed33534eccf2b3101faa62e9a201ce73ff13a4413968fe0abe068af8517e",
+        "beforeCommittedFixture": {
+          "toolCount": 28,
+          "totalBytes": 78793,
+          "definitionCount": 35,
+          "responseBytes": 78827
+        },
+        "afterFocusedCapture": {
+          "toolCount": 28,
+          "totalBytes": 75648,
+          "definitionCount": 35,
+          "responseBytes": 75682
+        }
+      },
+      {
+        "path": "packages/mcp/test-support/tool-context/localProcess-chatgpt.snap",
+        "deltaBytes": -5484,
+        "currentSha256": "aea9fd9d19d7316adb6ec0bae36318b1ac5c608920db60c162e14a640fa5d5f8",
+        "beforeCommittedFixture": {
+          "toolCount": 138,
+          "totalBytes": 235957,
+          "definitionCount": 146,
+          "responseBytes": 235991
+        },
+        "afterFocusedCapture": {
+          "toolCount": 138,
+          "totalBytes": 230473,
+          "definitionCount": 144,
+          "responseBytes": 230507
+        }
+      },
+      {
+        "path": "packages/mcp/test-support/tool-context/localProcess-regular.snap",
+        "deltaBytes": -3145,
+        "currentSha256": "2fe42db0fea32641d9e9d4b35060030ab23bbec82761a573211c996c4469f638",
+        "beforeCommittedFixture": {
+          "toolCount": 26,
+          "totalBytes": 76375,
+          "definitionCount": 35,
+          "responseBytes": 76409
+        },
+        "afterFocusedCapture": {
+          "toolCount": 26,
+          "totalBytes": 73230,
+          "definitionCount": 35,
+          "responseBytes": 73264
+        }
+      }
+    ],
+    "contextMetricLimits": "Serialized tool inventory bytes, not token counts, task success, model exposure, latency or a causal per-description efficacy estimate. Both frozen ABC cohorts remain unchanged. Before values are the pre-pruning snapshot expectations still committed at57f9dc078, not a successful capture of that revision; its CI explicitly rejected those stale expectations. After values come from the focused updated captures.",
+    "focusedSaveAndScenarioQualification": {
+      "result": "2 pass,107 skipped",
+      "vitestSeconds": 10.51,
+      "testBodyMilliseconds": 127,
+      "limits": "Three concrete Ape table forms and initial three-Shove predicates only; no model or full game execution."
+    },
+    "assumptionsPositiveCiQualification": {
+      "sha": "57f9dc078c78d0fbcf5cd1fd28bb5a1c75e5fd41",
+      "job": "https://github.com/dearlordylord/5e-quint/actions/runs/47919701956/job/146979612555",
+      "result": "Coverage (runtimes-and-libraries) terminal success; all six changed modules passed317tests.",
+      "modules": [
+        {
+          "path": "packages/battle-runtime/src/battle-runtime-movement-grapple-hide.test.ts",
+          "testsPassed": 69,
+          "currentSha256": "7e3a100b0d42eb99baffcbb4534e5d39ba4424532aa0f92956590099befd10e9"
+        },
+        {
+          "path": "packages/battle-runtime/src/ability-check-cutting-words.test.ts",
+          "testsPassed": 11,
+          "currentSha256": "e70436717fd63c7b9ee60ef16011dc753c977cef575a943b3ec9e04fe2f17e2c"
+        },
+        {
+          "path": "packages/battle-runtime/src/battle-runtime-armor-class-collector.test.ts",
+          "testsPassed": 6,
+          "currentSha256": "34ee5e3c649c5d9c4aac2c37a2e003b79c8af62d7f836d51fe95f58f5b9cd14b"
+        },
+        {
+          "path": "packages/battle-runtime/src/d20-minimum-added-dice-composition.test.ts",
+          "testsPassed": 3,
+          "currentSha256": "fdd8d54f02be442e302245abe5e321a63e36f6c4de3cae8a06f2d5e75b3f33af"
+        },
+        {
+          "path": "packages/character-battle-runtime/src/index.test.ts",
+          "testsPassed": 219,
+          "currentSha256": "6bd05c53864d55c5973514e5475a9dba1ed6370542e0199730a6e5c81bad22d2"
+        },
+        {
+          "path": "packages/character-battle-runtime/src/character-sheet-battle-init-conditions.test.ts",
+          "testsPassed": 9,
+          "currentSha256": "6d42fd3803ff94ca6aa592b4f1e31f9aba4705e0415f50cca3e88e078377326d"
+        }
+      ],
+      "currentInputComparison": "All six files byte-identical to checked57f9dc078.",
+      "limits": "Positive assertion qualification only. Previous negative-control harness remains cancelled143 and all production mutations restored; no completed negative-control proof or whole-parent/gameplay qualification."
+    },
+    "glossaryPrune": {
+      "beforeBytes": 96212,
+      "currentBytes": 89102,
+      "definitionPayloadBytesRemoved": 3972,
+      "reconciledGroups": 123,
+      "outsidePassGroups": 388,
+      "limits": "11 sections,38 definitions; names/aliases and distinct constraints preserved, arithmetic/RAW mechanics delegated. Not whole-glossary completion or per-document efficacy evidence."
+    },
+    "metadataQualification": {
+      "command": "node --test scripts/instruction-audit/migration-ledger.test.mjs",
+      "result": "PASS",
+      "durationSeconds": 2.002,
+      "limits": "Source accounting/rendering validation, not behavior or context-efficacy proof."
+    }
   }
 }

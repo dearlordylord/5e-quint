@@ -38,11 +38,15 @@ describe("review comparison", () => {
     const directory = rawSwarmTestOutputDirectory("review-comparison-test-");
     temporaryDirectories.push(directory);
     const baseline = review(directory, "baseline.json", [
-      { class: "bug", claim: "old bug", evidence: "seq 3" },
+      { class: "bug", claim: "old bug", evidence: "SDK sequence 3" },
       { class: "pass", claim: "old pass", evidence: "setup.ts:10" },
     ]);
     const candidate = review(directory, "candidate.json", [
-      { class: "bug", claim: "same bug", evidence: "seq 3 and seq 4" },
+      {
+        class: "bug",
+        claim: "same bug",
+        evidence: "SDK sequence 3 and SDK sequence 4",
+      },
       { class: "pass", claim: "new pass", evidence: "characters.ts:12" },
     ]);
     const comparison = {
@@ -55,7 +59,7 @@ describe("review comparison", () => {
           disposition: "reproduced",
           candidateVerdicts: [1],
           claim: "The candidate review reproduced the bug.",
-          evidence: "SDK seq 3 carries the same transition.",
+          evidence: "SDK sequence 3 carries the same transition.",
         },
         {
           baselineVerdict: 2,
@@ -138,7 +142,9 @@ describe("review comparison", () => {
         comparison: {
           ...comparison,
           mappings: comparison.mappings.map((mapping, index) =>
-            index === 0 ? { ...mapping, evidence: "seq 999" } : mapping,
+            index === 0
+              ? { ...mapping, evidence: "SDK sequence 999" }
+              : mapping,
           ),
         },
         evidenceCatalog: {

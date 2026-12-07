@@ -21,8 +21,7 @@ code.
 
 Standalone Stat Block records preserve every Save modifier printed by their
 source in `savingThrowModifiers`, including values equal to the corresponding
-ability modifier. The field remains optional because a source may omit a Saves
-section; a source that prints a six-ability Save table must retain all six
+ability modifier. A source that prints a six-ability Save table must retain all six
 entries rather than treating the table as a derived shorthand.
 
 [Restriction types](src/surface/stat-block-types.ts) and

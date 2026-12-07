@@ -961,5 +961,41 @@
       ],
       "qualification": "Six A attempts never directly opened the original body. Both frozen bundle rules select C; this does not establish a per-paragraph effect or qualify the remaining10674-byte text. No new evaluation or outcome change."
     }
+  },
+  "printedSaveFollowup": {
+    "status": "focused-qualified-existing-owner",
+    "originalClaimRef": "files/0/claims/8",
+    "originalClaimHashUnchanged": "cd9f9d139ce847f02a0075c1ef3e2654455ce3d6168ff7681adbfb8c49240589",
+    "proseDeletion": {
+      "exactBefore": "The field remains optional because a source may omit a Saves\nsection; a source that prints a six-ability Save table must retain all six\nentries rather than treating the table as a derived shorthand.",
+      "exactAfter": "A source that prints a six-ability Save table must retain all six\nentries rather than treating the table as a derived shorthand.",
+      "removedBytes": 70,
+      "reason": "Remove optional-field schema restatement; retain printed-source completeness and equal-ability-modifier consumer contract."
+    },
+    "existingMechanisms": [
+      "schema-spell.ts:CreatureSavingThrowModifiersSchema and optionalExact field: absence or nonempty distinct abilities, maximum six",
+      "stat-block-raw-projection.ts:parseSavingThrowModifiers retains all printed entries; projectAuthoredGeneralFacts preserves authored saves",
+      "stat-block-scoped-fidelity-evaluation.ts:projectStatBlockScopedMechanics includes generalFacts; isDeepStrictEqual rejects RAW/authored mechanics divergence"
+    ],
+    "assertionChange": {
+      "path": "packages/surface/src/surface/stat-block-scoped-fidelity.test.ts",
+      "test": "projects equivalent Markdown ability tables and reports malformed cells at their owners",
+      "effect": "Canonical HTML, labeled Markdown and combined Markdown must each equal explicit six-entry Ape saves, all equal to corresponding ability modifiers; removes correlated parser-output oracle for these saves."
+    },
+    "qualification": {
+      "checksRun": [
+        {
+          "command": "pnpm exec vitest run packages/surface/src/surface/stat-block-scoped-fidelity.test.ts scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts -t <two affected cases> --pool=threads --maxWorkers=1",
+          "result": "2 passed,107 skipped",
+          "vitestSeconds": 10.51,
+          "testBodyMilliseconds": 127
+        }
+      ],
+      "limits": [
+        "Explicit six-entry expectations qualify these three Ape table formats; no arbitrary-source or whole-corpus universal fidelity claim.",
+        "Optional-field prose removal rests on the existing optional schema, not a new rule interpretation.",
+        "Sparse/absent schema tests unchanged; Surface/Unit/runtime/narrative boundaries preserved."
+      ]
+    }
   }
 }

@@ -234,11 +234,34 @@ describe("scenario setup public-SDK boundary", () => {
       [],
     );
     expect(setup.tag).toBe("ready");
-    if (
-      setup.tag !== "ready" ||
-      setup.session.battlefield.spatial.kind !== "tableAuthored"
-    ) {
-      return;
+    if (setup.tag !== "ready") return;
+    const initialSpatial = setup.session.battlefield.spatial;
+    expect(initialSpatial.kind).toBe("tableAuthored");
+    if (initialSpatial.kind !== "tableAuthored") return;
+    expect([...setup.session.battle.state.combatants.keys()].sort()).toEqual([
+      "goblin-warrior",
+      "skeleton",
+      "wolf",
+    ]);
+    expect(
+      initiativeEntries(setup.session.battle.state.initiative).map(
+        ({ creature }) => creature,
+      ),
+    ).toEqual(["wolf", "skeleton", "goblin-warrior"]);
+    expect(
+      initialSpatial.tableAuthoredDecisions.map(
+        ({ decision }) => decision.question,
+      ),
+    ).toEqual([
+      { kind: "shoveTarget", shoverId: "wolf", targetId: "skeleton" },
+      { kind: "shoveTarget", shoverId: "skeleton", targetId: "goblin-warrior" },
+      { kind: "shoveTarget", shoverId: "goblin-warrior", targetId: "wolf" },
+    ]);
+    for (const { decision, lineage } of initialSpatial.tableAuthoredDecisions) {
+      expect(decision.answer).toMatchObject({ distanceFeet: 5 });
+      expect(lineage.spatialFingerprint).toBe(
+        initialSpatial.spatialFingerprint,
+      );
     }
 
     const helperId = combatantId("wolf");

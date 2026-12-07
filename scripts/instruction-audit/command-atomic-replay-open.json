@@ -3,9 +3,9 @@
   "path": "plans/COMMAND_DELEGATED_END_TURN_ATOMIC_REPLAY_SPEC.md",
   "bytes": 14225,
   "sha256": "308347753bdfdb8cb6815951009e44ae32c831eb29929837611782ab66205703",
-  "currentSha256": "18bc23e6a212fbdd69b13549b07a5e7a2cf7078072539e17f22a0af707de4deb",
+  "currentSha256": "a66b476688b5d9955891d1f1ff524a313bc0172db2ac3623012acfc1b0d13027",
   "sourcePassComplete": false,
-  "status": "Full original claim inventory; engineering reconciliation OPEN. Source retained until the claimed pre-resolution boundary and required public interrupt/replay witnesses are established or their supersession is evidenced. No completion credit.",
+  "status": "Full original claim inventory preserved; repeated current prose consolidated into single owning acceptance clauses and qualified/native facts linked to executable owners. Engineering reconciliation remains OPEN; no complete-parent claim.",
   "claims": [
     {
       "sourceLines": [1, 1],
@@ -568,14 +568,14 @@
         "packages/battle-runtime/src/battle-reducer/compelled-behavior-procedures.ts",
         "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts"
       ],
-      "disposition": "Dated description of five repeated inline projections is not the current implementation. All current delegation sites call the shared typed End Turn owner. Historical diagnosis is not current bug proof."
+      "disposition": "Delete repeated diagnosis and prototype narrative; immutable original retains history. Current shared owners linked under Status and owners. No current defect or completion inferred from historical description."
     },
     "design": {
       "owners": [
         "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
         "packages/battle-runtime/src/battle-reducer/replay-continuation.ts"
       ],
-      "disposition": "Current runtime has shared replay ownership rather than a private Command-only projection. Current typed subject continuation and existing generic projection must not be reverted merely to match the old location sketch. Which original observable acceptance contracts remain outstanding is OPEN; design difference alone proves neither completion nor cancellation."
+      "disposition": "Replace repeated helper sketch and exhaustive real-result/snapshot construction prose with actual shared-owner links. Preserve canonical-facts/no-duplicate-state boundary and option-specific resolved-processing ownership under Scope and authority. Public atomic behavior remains OPEN."
     },
     "native": {
       "owners": [
@@ -592,7 +592,7 @@
         "packages/battle-runtime/src/battle-runtime-transaction.ts",
         "packages/battle-runtime/src/unit-profile-admission-command-control-options.test.ts"
       ],
-      "disposition": "Public Drop checkpoint preservation now has finite weapon/owned-item witnesses. Correct public retry submission (new frontier answers only) exposes an existing failure: duplicate nested saves return invalidFill with an Acts frontier instead of the retained Holes frontier. Reuse the canonical retry envelope for an owned pending transaction; both variants then reject without losing holes, and a single valid retry settles Drop once. Other options and accepted/declined Opportunity Attack followed by nested End Turn remain OPEN."
+      "disposition": "Finite qualified Drop checkpoint/rejected-fill retry/single resolved outcome clauses replaced by existing test and receipt links. Other public/inner-continuation, all-option replay, accepted/declined nested-interrupt and metadata obligations consolidated under Remaining observable acceptance contracts; OPEN."
     },
     "mechanics": {
       "owners": [
@@ -611,16 +611,16 @@
       "disposition": "Finite existing Grovel, Halt and Drop tests plus Command witness routes identified. They do not alone establish every required accepted/declined Opportunity Attack followed by nested End Turn hole, all metadata retention, or uninterrupted-vs-replay equivalence for every option. Whole source remains pending."
     },
     "scope": {
-      "disposition": "Dated prototype comparison, local-helper preference, process checklist and exclusions are judgment/history candidates for deletion under both frozen C decisions. Existing operator qualification obligations and accepted observable contracts are not waived; no prototype or DSL is implemented."
+      "disposition": "Repeated stories, implementation/testing restatements and prototype verdict consolidated. Distinct constraints and mandatory qualification gates remain under Scope and authority / Required qualification; historical diagnosis linked to immutable original. No acceptance cancellation."
     }
   },
   "qualification": {
     "readScope": "Entire original/current specification; actual shared replay/End Turn owner, Grovel/Drop assertions, public protocol table and pending transaction construction inspected.",
     "evidenceConflict": "Original Grovel test title said committed but its assertions expect subjectContinuation, Prone true and consumed effect. Rename it to describe continuation coherence. Its snapshot==returnedState does not prove original incoming-root equality. Public Drop now independently proves the incoming checkpoint; inner continuation progress is not itself a demonstrated atomicity defect.",
     "limits": [
-      "No source deleted or source-pass credit.",
       "No private Command helper, rollback of valid continuation progress, public schema, game rule or formal state introduced. Generic invalid-transaction fallback reuses the existing owned retry envelope while preserving diagnostics and result metadata.",
-      "Exactly two frozen ABC cohorts retained unchanged; no additional experiment."
+      "Exactly two frozen ABC cohorts retained unchanged; no additional experiment.",
+      "This prose-only consolidation deletes duplication and links native/finite-qualified owners. Original source spans/hashes remain unchanged. No checks rerun and no source-pass/whole-contract completion credit."
     ],
     "existingCheck": {
       "command": "pnpm --filter @dnd/battle-runtime exec vitest run src/unit-profile-admission-command-control-options.test.ts",
@@ -672,7 +672,25 @@
       "packages/battle-runtime/src/unit-profile-admission-command-control-options.test.ts": "9d5f1415c2aa57f3a516e8520f22f528111deb3c3b81fca42cdfbfd861e526e7"
     },
     "compiler": "No new local compiler/full milestone claim for this delta; existing mandatory CI and stable combined task qualification remain required.",
-    "review": "Fresh advice-only Astra87 and narrow follow-up converged: use only public frontier holes and toStrictEqual for exact retained envelope; both corrections applied. No remaining blocker in the scoped production/witness delta. No task-wide completeness credit."
+    "review": "Fresh advice-only Astra87 and narrow follow-up converged: use only public frontier holes and toStrictEqual for exact retained envelope; both corrections applied. No remaining blocker in the scoped production/witness delta. No task-wide completeness credit.",
+    "proseConsolidation": {
+      "beforeBytes": 13811,
+      "afterBytes": 6936,
+      "removedBytes": 6875,
+      "method": "Read complete current spec and existing qualified receipt; inspect named shared result owner and existing Command test names. Consolidate duplicated obligations without new engineering qualification.",
+      "retainedAnchors": {
+        "atomic": "remaining-observable-acceptance-contracts",
+        "interrupts": "remaining-observable-acceptance-contracts",
+        "metadata": "remaining-observable-acceptance-contracts",
+        "replay": "remaining-observable-acceptance-contracts",
+        "mechanics": "remaining-observable-acceptance-contracts",
+        "tests": "required-qualification",
+        "scope": "scope-and-authority",
+        "design": "status-and-owners",
+        "native": "status-and-owners",
+        "historical": "scope-and-authority"
+      }
+    }
   },
-  "currentBytes": 13811
+  "currentBytes": 6936
 }

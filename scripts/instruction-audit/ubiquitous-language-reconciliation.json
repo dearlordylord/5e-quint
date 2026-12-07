@@ -4,7 +4,7 @@
   "bytes": 99856,
   "sha256": "fca5cc6e9615f6e887ef7e0d3ba6022d5a09500eed6d1ffca0f6d9cc4416227d",
   "sourcePassComplete": false,
-  "status": "Full original-byte claim inventory with overlapping naming/mechanical row dispositions. Trigger contract duplication, redundant teaching dialogue and non-SRD taxonomy identities pruned; other semantics and final retention remain open.",
+  "status": "Bounded follow-up reconciles eleven mechanics-heavy sections, preserving terms/aliases and distinct semantic constraints while replacing repeated math/enumerations/procedures with local RAW authorities. Other glossary sections remain outside this pass.",
   "claims": [
     {
       "sourceLines": [1, 1],
@@ -147,8 +147,14 @@
       "sourceSha256": "b69ec299c8574cd0f179ec2163e75806986ad780357c6005d6a1af2b29add453",
       "classification": "irreducible-judgment",
       "concept": "## D20 Rolls",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Retain section/table navigation; table padding normalized. Canonical local RAW links identify the mechanics authority.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#d20-tests",
+        ".references/srd-5.2.1/rules-glossary.md#passive-perception",
+        "packages/shared-algebras/src/attack-roll-algebra.ts",
+        "packages/shared-algebras/src/runtime-hole-algebra.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [22, 22],
@@ -156,8 +162,14 @@
       "sourceSha256": "fec3248c18ffa0c3330860e09b43c0db803e1600ae3dff5ec34bb761cf5847b9",
       "classification": "irreducible-judgment",
       "concept": "| Term | Definition | Aliases to avoid |",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Retain section/table navigation; table padding normalized. Canonical local RAW links identify the mechanics authority.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#d20-tests",
+        ".references/srd-5.2.1/rules-glossary.md#passive-perception",
+        "packages/shared-algebras/src/attack-roll-algebra.ts",
+        "packages/shared-algebras/src/runtime-hole-algebra.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [23, 23],
@@ -165,8 +177,14 @@
       "sourceSha256": "d26a2ea3f9a8fe9d49dac288ca0fcad18739d81cc5c3d428eba8932f9ce5955b",
       "classification": "irreducible-judgment",
       "concept": "| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Retain section/table navigation; table padding normalized. Canonical local RAW links identify the mechanics authority.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#d20-tests",
+        ".references/srd-5.2.1/rules-glossary.md#passive-perception",
+        "packages/shared-algebras/src/attack-roll-algebra.ts",
+        "packages/shared-algebras/src/runtime-hole-algebra.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [24, 24],
@@ -174,8 +192,13 @@
       "sourceSha256": "534197f89bb2e03ae0012e229c2bf1a1d0fe516c1a65f73e204b754c4c8644e2",
       "classification": "mechanically-enforceable",
       "concept": "| **D20 Test** | One of the three main d20 rolls: an Ability Check, Saving Throw, or Attack Roll | d20 roll (less precise) |",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Retain existing concise role or distinct semantic constraint verbatim, including immunity/consequence and Take Damage versus HP-loss distinctions where present. No new interpretation or enforcement credit.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#d20-tests",
+        "packages/shared-algebras/src/attack-roll-algebra.ts",
+        "packages/shared-algebras/src/runtime-hole-algebra.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [24, 24],
@@ -183,17 +206,27 @@
       "sourceSha256": "534197f89bb2e03ae0012e229c2bf1a1d0fe516c1a65f73e204b754c4c8644e2",
       "classification": "irreducible-judgment",
       "concept": "Term choice and prohibited/acceptable aliases for D20 Test",
-      "disposition": "Candidate retain naming distinction at canonical language owner, separately from the row mechanical definition. No new enforcement or individual efficacy claim.",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"]
+      "disposition": "Retain canonical term and the existing prohibited/acceptable aliases. Naming distinctions are project judgment, not a new executable or RAW rule.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#d20-tests",
+        "packages/shared-algebras/src/attack-roll-algebra.ts",
+        "packages/shared-algebras/src/runtime-hole-algebra.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [25, 25],
       "sourceUtf8Span": [7594, 7932],
       "sourceSha256": "84cb149bba748897f128c9f16795ff2609769d12212292093a069830bb3716d3",
       "classification": "mechanically-enforceable",
-      "concept": "| **Ability Check** | A D20 Test representing a creature using an ability or an associated skill to overcome a challenge | Skill check (imprecise \u2014 a skill modifies an ability check, it's not a separate roll type) |",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "concept": "| **Ability Check** | A D20 Test representing a creature using an ability or an associated skill to overcome a challenge | Skill check (imprecise — a skill modifies an ability check, it's not a separate roll type) |",
+      "disposition": "Retain existing concise role or distinct semantic constraint verbatim, including immunity/consequence and Take Damage versus HP-loss distinctions where present. No new interpretation or enforcement credit.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#ability-checks",
+        "packages/shared-algebras/src/attack-roll-algebra.ts",
+        "packages/shared-algebras/src/runtime-hole-algebra.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [25, 25],
@@ -201,8 +234,13 @@
       "sourceSha256": "84cb149bba748897f128c9f16795ff2609769d12212292093a069830bb3716d3",
       "classification": "irreducible-judgment",
       "concept": "Term choice and prohibited/acceptable aliases for Ability Check",
-      "disposition": "Candidate retain naming distinction at canonical language owner, separately from the row mechanical definition. No new enforcement or individual efficacy claim.",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"]
+      "disposition": "Retain canonical term and the existing prohibited/acceptable aliases. Naming distinctions are project judgment, not a new executable or RAW rule.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#ability-checks",
+        "packages/shared-algebras/src/attack-roll-algebra.ts",
+        "packages/shared-algebras/src/runtime-hole-algebra.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [26, 26],
@@ -210,8 +248,13 @@
       "sourceSha256": "fc4ecb3782cc3699626e47b46ab4c38d2fa7688a1822e0c648b400690ff54eab",
       "classification": "mechanically-enforceable",
       "concept": "| **Saving Throw** | A D20 Test representing an attempt to avoid or resist a threat | Save (acceptable shorthand) |",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Retain existing concise role or distinct semantic constraint verbatim, including immunity/consequence and Take Damage versus HP-loss distinctions where present. No new interpretation or enforcement credit.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#saving-throws",
+        "packages/shared-algebras/src/attack-roll-algebra.ts",
+        "packages/shared-algebras/src/runtime-hole-algebra.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [26, 26],
@@ -219,8 +262,13 @@
       "sourceSha256": "fc4ecb3782cc3699626e47b46ab4c38d2fa7688a1822e0c648b400690ff54eab",
       "classification": "irreducible-judgment",
       "concept": "Term choice and prohibited/acceptable aliases for Saving Throw",
-      "disposition": "Candidate retain naming distinction at canonical language owner, separately from the row mechanical definition. No new enforcement or individual efficacy claim.",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"]
+      "disposition": "Retain canonical term and the existing prohibited/acceptable aliases. Naming distinctions are project judgment, not a new executable or RAW rule.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#saving-throws",
+        "packages/shared-algebras/src/attack-roll-algebra.ts",
+        "packages/shared-algebras/src/runtime-hole-algebra.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [27, 27],
@@ -228,8 +276,13 @@
       "sourceSha256": "2ae653879876f58a8508c02a31e9680da6de06102cf96a3ae4a76ff838f4438f",
       "classification": "mechanically-enforceable",
       "concept": "| **Attack Roll** | A D20 Test representing an attack with a weapon, Unarmed Strike, or spell; the result is compared with Armor Class | Hit roll |",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Retain existing concise role or distinct semantic constraint verbatim, including immunity/consequence and Take Damage versus HP-loss distinctions where present. No new interpretation or enforcement credit.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#attack-rolls",
+        "packages/shared-algebras/src/attack-roll-algebra.ts",
+        "packages/shared-algebras/src/runtime-hole-algebra.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [27, 27],
@@ -237,8 +290,13 @@
       "sourceSha256": "2ae653879876f58a8508c02a31e9680da6de06102cf96a3ae4a76ff838f4438f",
       "classification": "irreducible-judgment",
       "concept": "Term choice and prohibited/acceptable aliases for Attack Roll",
-      "disposition": "Candidate retain naming distinction at canonical language owner, separately from the row mechanical definition. No new enforcement or individual efficacy claim.",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"]
+      "disposition": "Retain canonical term and the existing prohibited/acceptable aliases. Naming distinctions are project judgment, not a new executable or RAW rule.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#attack-rolls",
+        "packages/shared-algebras/src/attack-roll-algebra.ts",
+        "packages/shared-algebras/src/runtime-hole-algebra.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [28, 28],
@@ -246,8 +304,13 @@
       "sourceSha256": "758084d7ba9e606ed983b3b0c967fef9d546bca2a6a8a2709bfa0ccb1c2076cf",
       "classification": "mechanically-enforceable",
       "concept": "| **Passive Perception** | A score used to determine whether a creature notices something without consciously making a Wisdom (Perception) check; `10 + Wisdom (Perception) check bonus`, with Advantage or Disadvantage changing the score by 5",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Mixed row reconciled: retain the concise domain role and all original aliases; delete repeated arithmetic, fixed-value enumeration or procedural rule explanation in favor of the named local RAW authority. Native owner references describe existing related implementation only, not universal feature completion.",
+      "owners": [
+        ".references/srd-5.2.1/rules-glossary.md#passive-perception",
+        "packages/shared-algebras/src/attack-roll-algebra.ts",
+        "packages/shared-algebras/src/runtime-hole-algebra.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [28, 28],
@@ -255,8 +318,13 @@
       "sourceSha256": "758084d7ba9e606ed983b3b0c967fef9d546bca2a6a8a2709bfa0ccb1c2076cf",
       "classification": "irreducible-judgment",
       "concept": "Term choice and prohibited/acceptable aliases for Passive Perception",
-      "disposition": "Candidate retain naming distinction at canonical language owner, separately from the row mechanical definition. No new enforcement or individual efficacy claim.",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"]
+      "disposition": "Retain canonical term and the existing prohibited/acceptable aliases. Naming distinctions are project judgment, not a new executable or RAW rule.",
+      "owners": [
+        ".references/srd-5.2.1/rules-glossary.md#passive-perception",
+        "packages/shared-algebras/src/attack-roll-algebra.ts",
+        "packages/shared-algebras/src/runtime-hole-algebra.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [29, 29],
@@ -264,8 +332,13 @@
       "sourceSha256": "b3181e667db96f471dd293917b85355a3f816822b7e8103a113c1c0f26dcfdd2",
       "classification": "mechanically-enforceable",
       "concept": "| **Critical Hit** | Natural 20 on an attack roll; automatic hit regardless of AC; all damage dice are doubled | Crit, natural 20 (natural 20 is the trigger, critical hit is the result) |",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Mixed row reconciled: retain the concise domain role and all original aliases; delete repeated arithmetic, fixed-value enumeration or procedural rule explanation in favor of the named local RAW authority. Native owner references describe existing related implementation only, not universal feature completion.",
+      "owners": [
+        ".references/srd-5.2.1/rules-glossary.md#critical-hit",
+        "packages/shared-algebras/src/attack-roll-algebra.ts",
+        "packages/shared-algebras/src/runtime-hole-algebra.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [29, 29],
@@ -273,8 +346,13 @@
       "sourceSha256": "b3181e667db96f471dd293917b85355a3f816822b7e8103a113c1c0f26dcfdd2",
       "classification": "irreducible-judgment",
       "concept": "Term choice and prohibited/acceptable aliases for Critical Hit",
-      "disposition": "Candidate retain naming distinction at canonical language owner, separately from the row mechanical definition. No new enforcement or individual efficacy claim.",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"]
+      "disposition": "Retain canonical term and the existing prohibited/acceptable aliases. Naming distinctions are project judgment, not a new executable or RAW rule.",
+      "owners": [
+        ".references/srd-5.2.1/rules-glossary.md#critical-hit",
+        "packages/shared-algebras/src/attack-roll-algebra.ts",
+        "packages/shared-algebras/src/runtime-hole-algebra.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [30, 30],
@@ -282,8 +360,13 @@
       "sourceSha256": "41f16b115092ea5c2395aad495fec96fbc6a6e09a2e2f98181eba51bf502bcbf",
       "classification": "mechanically-enforceable",
       "concept": "| **Initiative** | A Dexterity check made at the start of combat to determine turn order; order remains constant throughout the encounter | Init |",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Mixed row reconciled: retain the concise domain role and all original aliases; delete repeated arithmetic, fixed-value enumeration or procedural rule explanation in favor of the named local RAW authority. Native owner references describe existing related implementation only, not universal feature completion.",
+      "owners": [
+        ".references/srd-5.2.1/rules-glossary.md#initiative",
+        "packages/shared-algebras/src/attack-roll-algebra.ts",
+        "packages/shared-algebras/src/runtime-hole-algebra.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [30, 30],
@@ -291,8 +374,13 @@
       "sourceSha256": "41f16b115092ea5c2395aad495fec96fbc6a6e09a2e2f98181eba51bf502bcbf",
       "classification": "irreducible-judgment",
       "concept": "Term choice and prohibited/acceptable aliases for Initiative",
-      "disposition": "Candidate retain naming distinction at canonical language owner, separately from the row mechanical definition. No new enforcement or individual efficacy claim.",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"]
+      "disposition": "Retain canonical term and the existing prohibited/acceptable aliases. Naming distinctions are project judgment, not a new executable or RAW rule.",
+      "owners": [
+        ".references/srd-5.2.1/rules-glossary.md#initiative",
+        "packages/shared-algebras/src/attack-roll-algebra.ts",
+        "packages/shared-algebras/src/runtime-hole-algebra.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [31, 31],
@@ -300,8 +388,13 @@
       "sourceSha256": "465a572ce84a96f4a80554a7be9f41aaee9b73fd1e88100b8f1ca601cf61a305",
       "classification": "mechanically-enforceable",
       "concept": "| **Heroic Inspiration** | A player character has it or not (never more than one); they can expend it to reroll any die immediately after rolling it and use the new roll; with Advantage or Disadvantage it rerolls one chosen d20 | Inspiratio",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Mixed row reconciled: retain the concise domain role and all original aliases; delete repeated arithmetic, fixed-value enumeration or procedural rule explanation in favor of the named local RAW authority. Native owner references describe existing related implementation only, not universal feature completion.",
+      "owners": [
+        ".references/srd-5.2.1/rules-glossary.md#heroic-inspiration",
+        "packages/shared-algebras/src/attack-roll-algebra.ts",
+        "packages/shared-algebras/src/runtime-hole-algebra.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [31, 31],
@@ -309,8 +402,13 @@
       "sourceSha256": "465a572ce84a96f4a80554a7be9f41aaee9b73fd1e88100b8f1ca601cf61a305",
       "classification": "irreducible-judgment",
       "concept": "Term choice and prohibited/acceptable aliases for Heroic Inspiration",
-      "disposition": "Candidate retain naming distinction at canonical language owner, separately from the row mechanical definition. No new enforcement or individual efficacy claim.",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"]
+      "disposition": "Retain canonical term and the existing prohibited/acceptable aliases. Naming distinctions are project judgment, not a new executable or RAW rule.",
+      "owners": [
+        ".references/srd-5.2.1/rules-glossary.md#heroic-inspiration",
+        "packages/shared-algebras/src/attack-roll-algebra.ts",
+        "packages/shared-algebras/src/runtime-hole-algebra.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [33, 33],
@@ -318,8 +416,12 @@
       "sourceSha256": "65841c5aad137ea97535a2b57267ccf3fd417c1bce0ac5e6f210b7987b941de2",
       "classification": "irreducible-judgment",
       "concept": "## Advantage and Disadvantage",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Retain section/table navigation; table padding normalized. Canonical local RAW links identify the mechanics authority.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#advantagedisadvantage",
+        "packages/shared-algebras/src/runtime-hole-algebra.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [35, 35],
@@ -327,8 +429,12 @@
       "sourceSha256": "17cc711a7ca4916b28ef74d2cf4adac794a37daccbd278f8c14e25a18ce8a87b",
       "classification": "irreducible-judgment",
       "concept": "| Term | Definition | Aliases to avoid |",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Retain section/table navigation; table padding normalized. Canonical local RAW links identify the mechanics authority.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#advantagedisadvantage",
+        "packages/shared-algebras/src/runtime-hole-algebra.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [36, 36],
@@ -336,8 +442,12 @@
       "sourceSha256": "34ca1c74122fdc917dfe50ce6dd2a3f5b2710e10eff466fb2f87b0a02e1bc5bd",
       "classification": "irreducible-judgment",
       "concept": "| ---------------- | -------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Retain section/table navigation; table padding normalized. Canonical local RAW links identify the mechanics authority.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#advantagedisadvantage",
+        "packages/shared-algebras/src/runtime-hole-algebra.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [37, 37],
@@ -345,8 +455,12 @@
       "sourceSha256": "79785515884dfda63e46f57eb79661a4e599b89c7a2ed51f1df2d5723bb80dcd",
       "classification": "mechanically-enforceable",
       "concept": "| **Advantage** | A modifier on a D20 Test: roll two d20s, use the higher; binary (not stackable); on Passive Perception, increases the score by 5 | Bonus (different mechanic) |",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Mixed row reconciled: retain the concise domain role and all original aliases; delete repeated arithmetic, fixed-value enumeration or procedural rule explanation in favor of the named local RAW authority. Native owner references describe existing related implementation only, not universal feature completion.",
+      "owners": [
+        ".references/srd-5.2.1/rules-glossary.md#advantage",
+        "packages/shared-algebras/src/runtime-hole-algebra.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [37, 37],
@@ -354,8 +468,12 @@
       "sourceSha256": "79785515884dfda63e46f57eb79661a4e599b89c7a2ed51f1df2d5723bb80dcd",
       "classification": "irreducible-judgment",
       "concept": "Term choice and prohibited/acceptable aliases for Advantage",
-      "disposition": "Candidate retain naming distinction at canonical language owner, separately from the row mechanical definition. No new enforcement or individual efficacy claim.",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"]
+      "disposition": "Retain canonical term and the existing prohibited/acceptable aliases. Naming distinctions are project judgment, not a new executable or RAW rule.",
+      "owners": [
+        ".references/srd-5.2.1/rules-glossary.md#advantage",
+        "packages/shared-algebras/src/runtime-hole-algebra.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [38, 38],
@@ -363,8 +481,12 @@
       "sourceSha256": "e0706f212e0137ea10119622c81442e930366abca3a27b0eb4cd7ad0f87b36c2",
       "classification": "mechanically-enforceable",
       "concept": "| **Disadvantage** | A modifier on a D20 Test: roll two d20s, use the lower; binary (not stackable); on Passive Perception, decreases the score by 5 | Penalty (different mechanic) |",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Mixed row reconciled: retain the concise domain role and all original aliases; delete repeated arithmetic, fixed-value enumeration or procedural rule explanation in favor of the named local RAW authority. Native owner references describe existing related implementation only, not universal feature completion.",
+      "owners": [
+        ".references/srd-5.2.1/rules-glossary.md#disadvantage",
+        "packages/shared-algebras/src/runtime-hole-algebra.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [38, 38],
@@ -372,8 +494,12 @@
       "sourceSha256": "e0706f212e0137ea10119622c81442e930366abca3a27b0eb4cd7ad0f87b36c2",
       "classification": "irreducible-judgment",
       "concept": "Term choice and prohibited/acceptable aliases for Disadvantage",
-      "disposition": "Candidate retain naming distinction at canonical language owner, separately from the row mechanical definition. No new enforcement or individual efficacy claim.",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"]
+      "disposition": "Retain canonical term and the existing prohibited/acceptable aliases. Naming distinctions are project judgment, not a new executable or RAW rule.",
+      "owners": [
+        ".references/srd-5.2.1/rules-glossary.md#disadvantage",
+        "packages/shared-algebras/src/runtime-hole-algebra.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [40, 40],
@@ -754,8 +880,13 @@
       "sourceSha256": "59dc72192be1d9dbc4997b67fa3250d0cb28c9ee675de116a9456efc22e10844",
       "classification": "irreducible-judgment",
       "concept": "## Proficiency",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Retain section/table navigation; table padding normalized. Canonical local RAW links identify the mechanics authority.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#proficiency",
+        ".references/srd-5.2.1/rules-glossary.md#expertise",
+        "packages/shared/src/types.ts:proficiencyBonusForCharacterLevel"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [75, 75],
@@ -763,8 +894,13 @@
       "sourceSha256": "282dbc5c693708a5dfa6023a21e941381cf4fd9b57acd66a748c2098e8ec806d",
       "classification": "irreducible-judgment",
       "concept": "| Term | Definition | Aliases to avoid |",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Retain section/table navigation; table padding normalized. Canonical local RAW links identify the mechanics authority.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#proficiency",
+        ".references/srd-5.2.1/rules-glossary.md#expertise",
+        "packages/shared/src/types.ts:proficiencyBonusForCharacterLevel"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [76, 76],
@@ -772,8 +908,13 @@
       "sourceSha256": "6aa43f73bc841872f5d302cf77c8c281001fe1543c69789d0a355fde71aaa779",
       "classification": "irreducible-judgment",
       "concept": "| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Retain section/table navigation; table padding normalized. Canonical local RAW links identify the mechanics authority.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#proficiency",
+        ".references/srd-5.2.1/rules-glossary.md#expertise",
+        "packages/shared/src/types.ts:proficiencyBonusForCharacterLevel"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [77, 77],
@@ -781,8 +922,12 @@
       "sourceSha256": "32c65bf5799c60119a0745db3298c7150aa1887999f641577d68d7d9a680aa62",
       "classification": "mechanically-enforceable",
       "concept": "| **Proficiency Bonus** | A bonus all creatures have: a character's bonus increases with level, a monster's is based on Challenge Rating, and the bonus ranges from +2 to +9; it is added to a D20 Test when proficient with the relevant skill,",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Mixed row reconciled: retain the concise domain role and all original aliases; delete repeated arithmetic, fixed-value enumeration or procedural rule explanation in favor of the named local RAW authority. Native owner references describe existing related implementation only, not universal feature completion.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#proficiency",
+        "packages/shared/src/types.ts:proficiencyBonusForCharacterLevel"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [77, 77],
@@ -790,8 +935,12 @@
       "sourceSha256": "32c65bf5799c60119a0745db3298c7150aa1887999f641577d68d7d9a680aa62",
       "classification": "irreducible-judgment",
       "concept": "Term choice and prohibited/acceptable aliases for Proficiency Bonus",
-      "disposition": "Candidate retain naming distinction at canonical language owner, separately from the row mechanical definition. No new enforcement or individual efficacy claim.",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"]
+      "disposition": "Retain canonical term and the existing prohibited/acceptable aliases. Naming distinctions are project judgment, not a new executable or RAW rule.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#proficiency",
+        "packages/shared/src/types.ts:proficiencyBonusForCharacterLevel"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [78, 78],
@@ -799,8 +948,12 @@
       "sourceSha256": "e9fccbe5beafc6dd9d19547c892583da173225a7d521cc4aa2c45798ae2e433e",
       "classification": "mechanically-enforceable",
       "concept": "| **Expertise** | A feature that doubles the Proficiency Bonus for an ability check using a skill proficiency in which the creature has Expertise, unless another feature already doubles the bonus | Double proficiency |",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Mixed row reconciled: retain the concise domain role and all original aliases; delete repeated arithmetic, fixed-value enumeration or procedural rule explanation in favor of the named local RAW authority. Native owner references describe existing related implementation only, not universal feature completion.",
+      "owners": [
+        ".references/srd-5.2.1/rules-glossary.md#expertise",
+        "packages/shared/src/types.ts:proficiencyBonusForCharacterLevel"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [78, 78],
@@ -808,8 +961,12 @@
       "sourceSha256": "e9fccbe5beafc6dd9d19547c892583da173225a7d521cc4aa2c45798ae2e433e",
       "classification": "irreducible-judgment",
       "concept": "Term choice and prohibited/acceptable aliases for Expertise",
-      "disposition": "Candidate retain naming distinction at canonical language owner, separately from the row mechanical definition. No new enforcement or individual efficacy claim.",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"]
+      "disposition": "Retain canonical term and the existing prohibited/acceptable aliases. Naming distinctions are project judgment, not a new executable or RAW rule.",
+      "owners": [
+        ".references/srd-5.2.1/rules-glossary.md#expertise",
+        "packages/shared/src/types.ts:proficiencyBonusForCharacterLevel"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [80, 80],
@@ -817,8 +974,14 @@
       "sourceSha256": "5c8d32113c7310e10e1990b666a106317cba5a4851167dfeee0197c4e2ba1f6b",
       "classification": "irreducible-judgment",
       "concept": "## Ability Scores",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Retain section/table navigation; table padding normalized. Canonical local RAW links identify the mechanics authority.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#ability-scores",
+        ".references/srd-5.2.1/playing-the-game.md#ability-modifiers",
+        "packages/shared/src/types.ts:AbilityScore,abilityScoreToMod",
+        "packages/shared-algebras/src/ability-score-algebra.ts:abilityScoreToMod"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [82, 82],
@@ -826,8 +989,14 @@
       "sourceSha256": "88402f2b945fd5188558ab9a1cc359a4a84475a92dbe857b4d50d6b634c80184",
       "classification": "irreducible-judgment",
       "concept": "| Term | Definition | Aliases to avoid |",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Retain section/table navigation; table padding normalized. Canonical local RAW links identify the mechanics authority.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#ability-scores",
+        ".references/srd-5.2.1/playing-the-game.md#ability-modifiers",
+        "packages/shared/src/types.ts:AbilityScore,abilityScoreToMod",
+        "packages/shared-algebras/src/ability-score-algebra.ts:abilityScoreToMod"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [83, 83],
@@ -835,8 +1004,14 @@
       "sourceSha256": "cc1790c175b60c3a191762edcc7fbed5f367a1f5c6e070b7f9c18c1745b83bfa",
       "classification": "irreducible-judgment",
       "concept": "| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Retain section/table navigation; table padding normalized. Canonical local RAW links identify the mechanics authority.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#ability-scores",
+        ".references/srd-5.2.1/playing-the-game.md#ability-modifiers",
+        "packages/shared/src/types.ts:AbilityScore,abilityScoreToMod",
+        "packages/shared-algebras/src/ability-score-algebra.ts:abilityScoreToMod"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [84, 84],
@@ -844,8 +1019,13 @@
       "sourceSha256": "3b67e476b0ef1e1861d710644ac0270482771943148f8c6d19eaf2faf8cdfab1",
       "classification": "mechanically-enforceable",
       "concept": "| **Ability Score** | A number (1-30) defining the magnitude of one of six abilities | Stat, attribute |",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Mixed row reconciled: retain the concise domain role and all original aliases; delete repeated arithmetic, fixed-value enumeration or procedural rule explanation in favor of the named local RAW authority. Native owner references describe existing related implementation only, not universal feature completion.",
+      "owners": [
+        ".references/srd-5.2.1/rules-glossary.md#ability-score-and-modifier",
+        "packages/shared/src/types.ts:AbilityScore,abilityScoreToMod",
+        "packages/shared-algebras/src/ability-score-algebra.ts:abilityScoreToMod"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [84, 84],
@@ -853,8 +1033,13 @@
       "sourceSha256": "3b67e476b0ef1e1861d710644ac0270482771943148f8c6d19eaf2faf8cdfab1",
       "classification": "irreducible-judgment",
       "concept": "Term choice and prohibited/acceptable aliases for Ability Score",
-      "disposition": "Candidate retain naming distinction at canonical language owner, separately from the row mechanical definition. No new enforcement or individual efficacy claim.",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"]
+      "disposition": "Retain canonical term and the existing prohibited/acceptable aliases. Naming distinctions are project judgment, not a new executable or RAW rule.",
+      "owners": [
+        ".references/srd-5.2.1/rules-glossary.md#ability-score-and-modifier",
+        "packages/shared/src/types.ts:AbilityScore,abilityScoreToMod",
+        "packages/shared-algebras/src/ability-score-algebra.ts:abilityScoreToMod"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [85, 85],
@@ -862,8 +1047,13 @@
       "sourceSha256": "13e3161a0c8d244b6583f4e70bbce4d1d6def816c69a31056801c1c8490f28b4",
       "classification": "mechanically-enforceable",
       "concept": "| **Ability Modifier** | A number derived from an ability score: `floor((score - 10) / 2)` | Stat modifier, ability bonus |",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Mixed row reconciled: retain the concise domain role and all original aliases; delete repeated arithmetic, fixed-value enumeration or procedural rule explanation in favor of the named local RAW authority. Native owner references describe existing related implementation only, not universal feature completion.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#ability-modifiers",
+        "packages/shared/src/types.ts:AbilityScore,abilityScoreToMod",
+        "packages/shared-algebras/src/ability-score-algebra.ts:abilityScoreToMod"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [85, 85],
@@ -871,8 +1061,13 @@
       "sourceSha256": "13e3161a0c8d244b6583f4e70bbce4d1d6def816c69a31056801c1c8490f28b4",
       "classification": "irreducible-judgment",
       "concept": "Term choice and prohibited/acceptable aliases for Ability Modifier",
-      "disposition": "Candidate retain naming distinction at canonical language owner, separately from the row mechanical definition. No new enforcement or individual efficacy claim.",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"]
+      "disposition": "Retain canonical term and the existing prohibited/acceptable aliases. Naming distinctions are project judgment, not a new executable or RAW rule.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#ability-modifiers",
+        "packages/shared/src/types.ts:AbilityScore,abilityScoreToMod",
+        "packages/shared-algebras/src/ability-score-algebra.ts:abilityScoreToMod"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [86, 86],
@@ -880,8 +1075,13 @@
       "sourceSha256": "0b8bfa6aa60c5da0c5ed48ee54bb00fb6426df5943b65f9b4a5bf1f617acc113",
       "classification": "mechanically-enforceable",
       "concept": "| **Ability** | One of the six: Strength, Dexterity, Constitution, Intelligence, Wisdom, Charisma | Stat, attribute |",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Mixed row reconciled: retain the concise domain role and all original aliases; delete repeated arithmetic, fixed-value enumeration or procedural rule explanation in favor of the named local RAW authority. Native owner references describe existing related implementation only, not universal feature completion.",
+      "owners": [
+        ".references/srd-5.2.1/rules-glossary.md#ability-score-and-modifier",
+        "packages/shared/src/types.ts:AbilityScore,abilityScoreToMod",
+        "packages/shared-algebras/src/ability-score-algebra.ts:abilityScoreToMod"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [86, 86],
@@ -889,8 +1089,13 @@
       "sourceSha256": "0b8bfa6aa60c5da0c5ed48ee54bb00fb6426df5943b65f9b4a5bf1f617acc113",
       "classification": "irreducible-judgment",
       "concept": "Term choice and prohibited/acceptable aliases for Ability",
-      "disposition": "Candidate retain naming distinction at canonical language owner, separately from the row mechanical definition. No new enforcement or individual efficacy claim.",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"]
+      "disposition": "Retain canonical term and the existing prohibited/acceptable aliases. Naming distinctions are project judgment, not a new executable or RAW rule.",
+      "owners": [
+        ".references/srd-5.2.1/rules-glossary.md#ability-score-and-modifier",
+        "packages/shared/src/types.ts:AbilityScore,abilityScoreToMod",
+        "packages/shared-algebras/src/ability-score-algebra.ts:abilityScoreToMod"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [87, 87],
@@ -898,8 +1103,13 @@
       "sourceSha256": "9852c5c59cb75fbad07c9c8e822ff3c959afde6f493e70c77b52f2ebfbe8cb4f",
       "classification": "mechanically-enforceable",
       "concept": "| **Skill** | One of 18 named specializations of ability checks (e.g., Perception specializes Wisdom checks, Stealth specializes Dexterity checks); proficiency in a skill adds proficiency bonus to the relevant ability check | Skill check (a",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Mixed row reconciled: retain the concise domain role and all original aliases; delete repeated arithmetic, fixed-value enumeration or procedural rule explanation in favor of the named local RAW authority. Native owner references describe existing related implementation only, not universal feature completion.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#skill-proficiencies",
+        "packages/shared/src/types.ts:AbilityScore,abilityScoreToMod",
+        "packages/shared-algebras/src/ability-score-algebra.ts:abilityScoreToMod"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [87, 87],
@@ -907,8 +1117,13 @@
       "sourceSha256": "9852c5c59cb75fbad07c9c8e822ff3c959afde6f493e70c77b52f2ebfbe8cb4f",
       "classification": "irreducible-judgment",
       "concept": "Term choice and prohibited/acceptable aliases for Skill",
-      "disposition": "Candidate retain naming distinction at canonical language owner, separately from the row mechanical definition. No new enforcement or individual efficacy claim.",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"]
+      "disposition": "Retain canonical term and the existing prohibited/acceptable aliases. Naming distinctions are project judgment, not a new executable or RAW rule.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#skill-proficiencies",
+        "packages/shared/src/types.ts:AbilityScore,abilityScoreToMod",
+        "packages/shared-algebras/src/ability-score-algebra.ts:abilityScoreToMod"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [89, 89],
@@ -916,8 +1131,14 @@
       "sourceSha256": "886b44f050783fa79687820d126dcead8ad82c8d4c98501529d8dba154c67b43",
       "classification": "irreducible-judgment",
       "concept": "## Hit Points and Death",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Retain section/table navigation; table padding normalized. Canonical local RAW links identify the mechanics authority.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#damage-and-healing",
+        ".references/srd-5.2.1/character-creation.md#hit-points-and-hit-point-dice",
+        "packages/shared-algebras/src/death-saves-algebra.ts",
+        "packages/character-sheet-runtime/src/hit-points.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [91, 91],
@@ -925,8 +1146,14 @@
       "sourceSha256": "832b1ba9f15600b7df98922813864f274c70fa79066f62f932aa47ae423d78ec",
       "classification": "irreducible-judgment",
       "concept": "| Term | Definition | Aliases to avoid |",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Retain section/table navigation; table padding normalized. Canonical local RAW links identify the mechanics authority.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#damage-and-healing",
+        ".references/srd-5.2.1/character-creation.md#hit-points-and-hit-point-dice",
+        "packages/shared-algebras/src/death-saves-algebra.ts",
+        "packages/character-sheet-runtime/src/hit-points.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [92, 92],
@@ -934,8 +1161,14 @@
       "sourceSha256": "7fabdc22fee2a3bafc4245c445a72c6f88c86ca0e4698ff7e15bfabed45cb5dc",
       "classification": "irreducible-judgment",
       "concept": "| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Retain section/table navigation; table padding normalized. Canonical local RAW links identify the mechanics authority.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#damage-and-healing",
+        ".references/srd-5.2.1/character-creation.md#hit-points-and-hit-point-dice",
+        "packages/shared-algebras/src/death-saves-algebra.ts",
+        "packages/character-sheet-runtime/src/hit-points.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [93, 93],
@@ -943,8 +1176,13 @@
       "sourceSha256": "1682d55ace5d226fb6516cfd44197e9f373acac1a3f94243a757d2ad387088d5",
       "classification": "mechanically-enforceable",
       "concept": "| **Hit Points (HP)** | Current health of a creature; ranges from 0 to the creature's hit point maximum | Health, life |",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Mixed row reconciled: retain the concise domain role and all original aliases; delete repeated arithmetic, fixed-value enumeration or procedural rule explanation in favor of the named local RAW authority. Native owner references describe existing related implementation only, not universal feature completion.",
+      "owners": [
+        ".references/srd-5.2.1/rules-glossary.md#hit-points",
+        "packages/shared-algebras/src/death-saves-algebra.ts",
+        "packages/character-sheet-runtime/src/hit-points.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [93, 93],
@@ -952,8 +1190,13 @@
       "sourceSha256": "1682d55ace5d226fb6516cfd44197e9f373acac1a3f94243a757d2ad387088d5",
       "classification": "irreducible-judgment",
       "concept": "Term choice and prohibited/acceptable aliases for Hit Points (HP)",
-      "disposition": "Candidate retain naming distinction at canonical language owner, separately from the row mechanical definition. No new enforcement or individual efficacy claim.",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"]
+      "disposition": "Retain canonical term and the existing prohibited/acceptable aliases. Naming distinctions are project judgment, not a new executable or RAW rule.",
+      "owners": [
+        ".references/srd-5.2.1/rules-glossary.md#hit-points",
+        "packages/shared-algebras/src/death-saves-algebra.ts",
+        "packages/character-sheet-runtime/src/hit-points.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [94, 94],
@@ -961,8 +1204,13 @@
       "sourceSha256": "4e66813b33a88876e70fe132a9d353705e771edec9c0d4fb28d2878bfba01ac4",
       "classification": "mechanically-enforceable",
       "concept": "| **Hit Point Maximum** | Upper bound on HP; derived from a creature's statistics and effects; some effects can reduce it, and a Long Rest restores a reduction unless the effect says otherwise | Max HP (acceptable shorthand), max health |",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Mixed row reconciled: retain the concise domain role and all original aliases; delete repeated arithmetic, fixed-value enumeration or procedural rule explanation in favor of the named local RAW authority. Native owner references describe existing related implementation only, not universal feature completion.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#hit-points",
+        "packages/shared-algebras/src/death-saves-algebra.ts",
+        "packages/character-sheet-runtime/src/hit-points.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [94, 94],
@@ -970,8 +1218,13 @@
       "sourceSha256": "4e66813b33a88876e70fe132a9d353705e771edec9c0d4fb28d2878bfba01ac4",
       "classification": "irreducible-judgment",
       "concept": "Term choice and prohibited/acceptable aliases for Hit Point Maximum",
-      "disposition": "Candidate retain naming distinction at canonical language owner, separately from the row mechanical definition. No new enforcement or individual efficacy claim.",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"]
+      "disposition": "Retain canonical term and the existing prohibited/acceptable aliases. Naming distinctions are project judgment, not a new executable or RAW rule.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#hit-points",
+        "packages/shared-algebras/src/death-saves-algebra.ts",
+        "packages/character-sheet-runtime/src/hit-points.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [95, 95],
@@ -979,8 +1232,13 @@
       "sourceSha256": "31d1efe380e3cf9e9f7cbaa54934ad551c89b913830eee172f15c956e7db3cd0",
       "classification": "mechanically-enforceable",
       "concept": "| **Temporary Hit Points** | A damage buffer separate from HP; absorbed first; cannot be healed; do not stack; when a creature receives a new pool while one remains, it chooses whether to keep the existing pool or replace it with the grante",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Mixed row reconciled: retain the concise domain role and all original aliases; delete repeated arithmetic, fixed-value enumeration or procedural rule explanation in favor of the named local RAW authority. Native owner references describe existing related implementation only, not universal feature completion.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#temporary-hit-points",
+        "packages/shared-algebras/src/death-saves-algebra.ts",
+        "packages/character-sheet-runtime/src/hit-points.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [95, 95],
@@ -988,8 +1246,13 @@
       "sourceSha256": "31d1efe380e3cf9e9f7cbaa54934ad551c89b913830eee172f15c956e7db3cd0",
       "classification": "irreducible-judgment",
       "concept": "Term choice and prohibited/acceptable aliases for Temporary Hit Points",
-      "disposition": "Candidate retain naming distinction at canonical language owner, separately from the row mechanical definition. No new enforcement or individual efficacy claim.",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"]
+      "disposition": "Retain canonical term and the existing prohibited/acceptable aliases. Naming distinctions are project judgment, not a new executable or RAW rule.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#temporary-hit-points",
+        "packages/shared-algebras/src/death-saves-algebra.ts",
+        "packages/character-sheet-runtime/src/hit-points.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [96, 96],
@@ -997,8 +1260,14 @@
       "sourceSha256": "7185124ec35fb99541b2f4483aecec14791c9dd4194084fe8f3d7d3b119ca342",
       "classification": "mechanically-enforceable",
       "concept": "| **Hit Point Die** | A die used to determine Hit Point maximum and, when spent during a Short Rest, to regain Hit Points; multiclass characters pool dice of the same type and track different die types separately, and monsters may also have",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Mixed row reconciled: retain the concise domain role and all original aliases; delete repeated arithmetic, fixed-value enumeration or procedural rule explanation in favor of the named local RAW authority. Native owner references describe existing related implementation only, not universal feature completion.",
+      "owners": [
+        ".references/srd-5.2.1/rules-glossary.md#hit-point-dice",
+        "packages/shared-algebras/src/death-saves-algebra.ts",
+        "packages/character-sheet-runtime/src/hit-points.ts",
+        ".references/srd-5.2.1/character-creation.md#hit-points-and-hit-point-dice"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [96, 96],
@@ -1006,8 +1275,14 @@
       "sourceSha256": "7185124ec35fb99541b2f4483aecec14791c9dd4194084fe8f3d7d3b119ca342",
       "classification": "irreducible-judgment",
       "concept": "Term choice and prohibited/acceptable aliases for Hit Point Die",
-      "disposition": "Candidate retain naming distinction at canonical language owner, separately from the row mechanical definition. No new enforcement or individual efficacy claim.",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"]
+      "disposition": "Retain canonical term and the existing prohibited/acceptable aliases. Naming distinctions are project judgment, not a new executable or RAW rule.",
+      "owners": [
+        ".references/srd-5.2.1/rules-glossary.md#hit-point-dice",
+        "packages/shared-algebras/src/death-saves-algebra.ts",
+        "packages/character-sheet-runtime/src/hit-points.ts",
+        ".references/srd-5.2.1/character-creation.md#hit-points-and-hit-point-dice"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [97, 97],
@@ -1015,8 +1290,13 @@
       "sourceSha256": "1e75600bf24fa2427c725937f8b5383277a0b2dc09117aa50251f188119d47cb",
       "classification": "mechanically-enforceable",
       "concept": "| **Death Saving Throw** | A special d20 save at 0 HP with no ability modifier; 10+ = success, <10 = failure; nat 20 = regain 1 HP; nat 1 = two failures; three successes = **Stable**; three failures = death | Death save (acceptable shorthan",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Mixed row reconciled: retain the concise domain role and all original aliases; delete repeated arithmetic, fixed-value enumeration or procedural rule explanation in favor of the named local RAW authority. Native owner references describe existing related implementation only, not universal feature completion.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#death-saving-throws",
+        "packages/shared-algebras/src/death-saves-algebra.ts",
+        "packages/character-sheet-runtime/src/hit-points.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [97, 97],
@@ -1024,8 +1304,13 @@
       "sourceSha256": "1e75600bf24fa2427c725937f8b5383277a0b2dc09117aa50251f188119d47cb",
       "classification": "irreducible-judgment",
       "concept": "Term choice and prohibited/acceptable aliases for Death Saving Throw",
-      "disposition": "Candidate retain naming distinction at canonical language owner, separately from the row mechanical definition. No new enforcement or individual efficacy claim.",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"]
+      "disposition": "Retain canonical term and the existing prohibited/acceptable aliases. Naming distinctions are project judgment, not a new executable or RAW rule.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#death-saving-throws",
+        "packages/shared-algebras/src/death-saves-algebra.ts",
+        "packages/character-sheet-runtime/src/hit-points.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [98, 98],
@@ -1033,8 +1318,13 @@
       "sourceSha256": "d7a10d26a4d09b0099f8f2c242c796f3426dd96c54e220ad5048f5f97f0d9c1b",
       "classification": "mechanically-enforceable",
       "concept": "| **Stable** | A creature at 0 HP that is no longer making death saving throws; remains unconscious; regains 1 HP after 1d4 hours if not healed | Stabilized |",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Mixed row reconciled: retain the concise domain role and all original aliases; delete repeated arithmetic, fixed-value enumeration or procedural rule explanation in favor of the named local RAW authority. Native owner references describe existing related implementation only, not universal feature completion.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#stabilizing-a-character",
+        "packages/shared-algebras/src/death-saves-algebra.ts",
+        "packages/character-sheet-runtime/src/hit-points.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [98, 98],
@@ -1042,8 +1332,13 @@
       "sourceSha256": "d7a10d26a4d09b0099f8f2c242c796f3426dd96c54e220ad5048f5f97f0d9c1b",
       "classification": "irreducible-judgment",
       "concept": "Term choice and prohibited/acceptable aliases for Stable",
-      "disposition": "Candidate retain naming distinction at canonical language owner, separately from the row mechanical definition. No new enforcement or individual efficacy claim.",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"]
+      "disposition": "Retain canonical term and the existing prohibited/acceptable aliases. Naming distinctions are project judgment, not a new executable or RAW rule.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#stabilizing-a-character",
+        "packages/shared-algebras/src/death-saves-algebra.ts",
+        "packages/character-sheet-runtime/src/hit-points.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [99, 99],
@@ -1051,8 +1346,13 @@
       "sourceSha256": "5b4a27a72d75c83f13944c8a5504ed0c71b4799363b25886446733032e404679",
       "classification": "mechanically-enforceable",
       "concept": "| **Instant Death** | When damage reduces a creature to 0 HP and the remaining damage equals or exceeds its hit point maximum | Overkill |",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Mixed row reconciled: retain the concise domain role and all original aliases; delete repeated arithmetic, fixed-value enumeration or procedural rule explanation in favor of the named local RAW authority. Native owner references describe existing related implementation only, not universal feature completion.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#instant-death",
+        "packages/shared-algebras/src/death-saves-algebra.ts",
+        "packages/character-sheet-runtime/src/hit-points.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [99, 99],
@@ -1060,8 +1360,13 @@
       "sourceSha256": "5b4a27a72d75c83f13944c8a5504ed0c71b4799363b25886446733032e404679",
       "classification": "irreducible-judgment",
       "concept": "Term choice and prohibited/acceptable aliases for Instant Death",
-      "disposition": "Candidate retain naming distinction at canonical language owner, separately from the row mechanical definition. No new enforcement or individual efficacy claim.",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"]
+      "disposition": "Retain canonical term and the existing prohibited/acceptable aliases. Naming distinctions are project judgment, not a new executable or RAW rule.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#instant-death",
+        "packages/shared-algebras/src/death-saves-algebra.ts",
+        "packages/character-sheet-runtime/src/hit-points.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [101, 101],
@@ -1069,8 +1374,13 @@
       "sourceSha256": "230953e762954e1d96d2831fea803b85b1db65e2ac07583abb1bf3afd5574526",
       "classification": "irreducible-judgment",
       "concept": "## Damage",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Retain section/table navigation; table padding normalized. Canonical local RAW links identify the mechanics authority.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#resistance-and-vulnerability",
+        ".references/srd-5.2.1/rules-glossary.md#immunity",
+        "packages/shared/src/types.ts:DAMAGE_TYPES"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [103, 103],
@@ -1078,8 +1388,13 @@
       "sourceSha256": "68fbb03e8b8668012d1cc7279b191cf2051491902084e5c7f9028a7ac6c5c631",
       "classification": "irreducible-judgment",
       "concept": "| Term | Definition | Aliases to avoid |",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Retain section/table navigation; table padding normalized. Canonical local RAW links identify the mechanics authority.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#resistance-and-vulnerability",
+        ".references/srd-5.2.1/rules-glossary.md#immunity",
+        "packages/shared/src/types.ts:DAMAGE_TYPES"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [104, 104],
@@ -1087,8 +1402,13 @@
       "sourceSha256": "88f44c54b72e2266bca6ebbbb1d576599be87cc0cb0a1eefe8b998d7667d0359",
       "classification": "irreducible-judgment",
       "concept": "| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Retain section/table navigation; table padding normalized. Canonical local RAW links identify the mechanics authority.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#resistance-and-vulnerability",
+        ".references/srd-5.2.1/rules-glossary.md#immunity",
+        "packages/shared/src/types.ts:DAMAGE_TYPES"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [105, 105],
@@ -1096,8 +1416,12 @@
       "sourceSha256": "0f2a09c549de9177a7ea9f5a7dbcec7cc09b7036cac51a0826dc89f5762c83e2",
       "classification": "mechanically-enforceable",
       "concept": "| **Damage Type** | One of 13 categories: Acid, Bludgeoning, Cold, Fire, Force, Lightning, Necrotic, Piercing, Poison, Psychic, Radiant, Slashing, Thunder | Element (only partially overlaps) |",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Mixed row reconciled: retain the concise domain role and all original aliases; delete repeated arithmetic, fixed-value enumeration or procedural rule explanation in favor of the named local RAW authority. Native owner references describe existing related implementation only, not universal feature completion.",
+      "owners": [
+        ".references/srd-5.2.1/rules-glossary.md#damage-types",
+        "packages/shared/src/types.ts:DAMAGE_TYPES"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [105, 105],
@@ -1105,8 +1429,12 @@
       "sourceSha256": "0f2a09c549de9177a7ea9f5a7dbcec7cc09b7036cac51a0826dc89f5762c83e2",
       "classification": "irreducible-judgment",
       "concept": "Term choice and prohibited/acceptable aliases for Damage Type",
-      "disposition": "Candidate retain naming distinction at canonical language owner, separately from the row mechanical definition. No new enforcement or individual efficacy claim.",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"]
+      "disposition": "Retain canonical term and the existing prohibited/acceptable aliases. Naming distinctions are project judgment, not a new executable or RAW rule.",
+      "owners": [
+        ".references/srd-5.2.1/rules-glossary.md#damage-types",
+        "packages/shared/src/types.ts:DAMAGE_TYPES"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [106, 106],
@@ -1114,8 +1442,12 @@
       "sourceSha256": "821e9a1bae29171d80232b22f8eb1d04ec90e056f17aa92bd16cb3d0f5c1d6d6",
       "classification": "mechanically-enforceable",
       "concept": "| **Resistance** | Halves incoming damage of a specific type; applied after all other modifiers; multiple instances of same type don't stack | Damage reduction (different concept in other systems) |",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Mixed row reconciled: retain the concise domain role and all original aliases; delete repeated arithmetic, fixed-value enumeration or procedural rule explanation in favor of the named local RAW authority. Native owner references describe existing related implementation only, not universal feature completion.",
+      "owners": [
+        ".references/srd-5.2.1/rules-glossary.md#resistance",
+        "packages/shared/src/types.ts:DAMAGE_TYPES"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [106, 106],
@@ -1123,8 +1455,12 @@
       "sourceSha256": "821e9a1bae29171d80232b22f8eb1d04ec90e056f17aa92bd16cb3d0f5c1d6d6",
       "classification": "irreducible-judgment",
       "concept": "Term choice and prohibited/acceptable aliases for Resistance",
-      "disposition": "Candidate retain naming distinction at canonical language owner, separately from the row mechanical definition. No new enforcement or individual efficacy claim.",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"]
+      "disposition": "Retain canonical term and the existing prohibited/acceptable aliases. Naming distinctions are project judgment, not a new executable or RAW rule.",
+      "owners": [
+        ".references/srd-5.2.1/rules-glossary.md#resistance",
+        "packages/shared/src/types.ts:DAMAGE_TYPES"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [107, 107],
@@ -1132,8 +1468,12 @@
       "sourceSha256": "338ed9fdb297a5d5e45c43c089d628f66a9a48125ac6ae91eab63fe730cbd857",
       "classification": "mechanically-enforceable",
       "concept": "| **Vulnerability** | Doubles incoming damage of a specific type; applied after resistance | Weakness |",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Mixed row reconciled: retain the concise domain role and all original aliases; delete repeated arithmetic, fixed-value enumeration or procedural rule explanation in favor of the named local RAW authority. Native owner references describe existing related implementation only, not universal feature completion.",
+      "owners": [
+        ".references/srd-5.2.1/rules-glossary.md#vulnerability",
+        "packages/shared/src/types.ts:DAMAGE_TYPES"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [107, 107],
@@ -1141,17 +1481,25 @@
       "sourceSha256": "338ed9fdb297a5d5e45c43c089d628f66a9a48125ac6ae91eab63fe730cbd857",
       "classification": "irreducible-judgment",
       "concept": "Term choice and prohibited/acceptable aliases for Vulnerability",
-      "disposition": "Candidate retain naming distinction at canonical language owner, separately from the row mechanical definition. No new enforcement or individual efficacy claim.",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"]
+      "disposition": "Retain canonical term and the existing prohibited/acceptable aliases. Naming distinctions are project judgment, not a new executable or RAW rule.",
+      "owners": [
+        ".references/srd-5.2.1/rules-glossary.md#vulnerability",
+        "packages/shared/src/types.ts:DAMAGE_TYPES"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [108, 108],
       "sourceUtf8Span": [26409, 26703],
       "sourceSha256": "fd7c63a040059644b849470a5a36c76bd2ba9db3a6929d00eb9c063122a32538",
       "classification": "mechanically-enforceable",
-      "concept": "| **Immunity** | A creature with Immunity to a damage type or condition isn't affected by that damage type or condition | \u2014 |",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "concept": "| **Immunity** | A creature with Immunity to a damage type or condition isn't affected by that damage type or condition | — |",
+      "disposition": "Retain existing concise role or distinct semantic constraint verbatim, including immunity/consequence and Take Damage versus HP-loss distinctions where present. No new interpretation or enforcement credit.",
+      "owners": [
+        ".references/srd-5.2.1/rules-glossary.md#immunity",
+        "packages/shared/src/types.ts:DAMAGE_TYPES"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [108, 108],
@@ -1159,17 +1507,25 @@
       "sourceSha256": "fd7c63a040059644b849470a5a36c76bd2ba9db3a6929d00eb9c063122a32538",
       "classification": "irreducible-judgment",
       "concept": "Term choice and prohibited/acceptable aliases for Immunity",
-      "disposition": "Candidate retain naming distinction at canonical language owner, separately from the row mechanical definition. No new enforcement or individual efficacy claim.",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"]
+      "disposition": "Retain canonical term and the existing prohibited/acceptable aliases. Naming distinctions are project judgment, not a new executable or RAW rule.",
+      "owners": [
+        ".references/srd-5.2.1/rules-glossary.md#immunity",
+        "packages/shared/src/types.ts:DAMAGE_TYPES"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [109, 109],
       "sourceUtf8Span": [26703, 26999],
       "sourceSha256": "fadc028dcf6c9a0cd454364d62da7905d4fedeefb76e7a6a176a7fc318aac1f3",
       "classification": "mechanically-enforceable",
-      "concept": "| **Condition Immunity** | A creature immune to a condition is unaffected by it \u2014 the condition does not apply and neither do its implied side effects (e.g., Paralyzed immunity also prevents the Incapacitated that Paralyzed implies) | \u2014 |",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "concept": "| **Condition Immunity** | A creature immune to a condition is unaffected by it — the condition does not apply and neither do its implied side effects (e.g., Paralyzed immunity also prevents the Incapacitated that Paralyzed implies) | — |",
+      "disposition": "Retain existing concise role or distinct semantic constraint verbatim, including immunity/consequence and Take Damage versus HP-loss distinctions where present. No new interpretation or enforcement credit.",
+      "owners": [
+        ".references/srd-5.2.1/rules-glossary.md#immunity",
+        "packages/shared/src/types.ts:DAMAGE_TYPES"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [109, 109],
@@ -1177,17 +1533,25 @@
       "sourceSha256": "fadc028dcf6c9a0cd454364d62da7905d4fedeefb76e7a6a176a7fc318aac1f3",
       "classification": "irreducible-judgment",
       "concept": "Term choice and prohibited/acceptable aliases for Condition Immunity",
-      "disposition": "Candidate retain naming distinction at canonical language owner, separately from the row mechanical definition. No new enforcement or individual efficacy claim.",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"]
+      "disposition": "Retain canonical term and the existing prohibited/acceptable aliases. Naming distinctions are project judgment, not a new executable or RAW rule.",
+      "owners": [
+        ".references/srd-5.2.1/rules-glossary.md#immunity",
+        "packages/shared/src/types.ts:DAMAGE_TYPES"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [110, 110],
       "sourceUtf8Span": [26999, 27293],
       "sourceSha256": "cedec9d14e3c964be903c3fc02aedcdae6a69ed5d4a2433d22bed54a7d1d5d8c",
       "classification": "mechanically-enforceable",
-      "concept": "| **Exhaustion Immunity** | A creature immune to Exhaustion isn't affected by the Exhaustion condition and doesn't gain its levels; Exhaustion is itself one of the 14 Conditions and is the exception to the normal no-stacking rule | \u2014 |",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "concept": "| **Exhaustion Immunity** | A creature immune to Exhaustion isn't affected by the Exhaustion condition and doesn't gain its levels; Exhaustion is itself one of the 14 Conditions and is the exception to the normal no-stacking rule | — |",
+      "disposition": "Mixed row reconciled: retain the concise domain role and all original aliases; delete repeated arithmetic, fixed-value enumeration or procedural rule explanation in favor of the named local RAW authority. Native owner references describe existing related implementation only, not universal feature completion.",
+      "owners": [
+        ".references/srd-5.2.1/rules-glossary.md#exhaustion-condition",
+        "packages/shared/src/types.ts:DAMAGE_TYPES"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [110, 110],
@@ -1195,8 +1559,12 @@
       "sourceSha256": "cedec9d14e3c964be903c3fc02aedcdae6a69ed5d4a2433d22bed54a7d1d5d8c",
       "classification": "irreducible-judgment",
       "concept": "Term choice and prohibited/acceptable aliases for Exhaustion Immunity",
-      "disposition": "Candidate retain naming distinction at canonical language owner, separately from the row mechanical definition. No new enforcement or individual efficacy claim.",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"]
+      "disposition": "Retain canonical term and the existing prohibited/acceptable aliases. Naming distinctions are project judgment, not a new executable or RAW rule.",
+      "owners": [
+        ".references/srd-5.2.1/rules-glossary.md#exhaustion-condition",
+        "packages/shared/src/types.ts:DAMAGE_TYPES"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [111, 111],
@@ -1204,8 +1572,12 @@
       "sourceSha256": "f947f01773000314abfd0ab7bedd6b4350bac2d02ed52cfcdf06bcbdbf88e2f8",
       "classification": "mechanically-enforceable",
       "concept": "| **Take Damage** | Receive damage after applicable defenses, whether it is absorbed by Temporary Hit Points or subtracted from Hit Points; Temporary Hit Points are lost first, and only the remainder reduces Hit Points | Lose non-temporary ",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Retain existing concise role or distinct semantic constraint verbatim, including immunity/consequence and Take Damage versus HP-loss distinctions where present. No new interpretation or enforcement credit.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#lose-temporary-hit-points-first",
+        "packages/shared/src/types.ts:DAMAGE_TYPES"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [111, 111],
@@ -1213,8 +1585,12 @@
       "sourceSha256": "f947f01773000314abfd0ab7bedd6b4350bac2d02ed52cfcdf06bcbdbf88e2f8",
       "classification": "irreducible-judgment",
       "concept": "Term choice and prohibited/acceptable aliases for Take Damage",
-      "disposition": "Candidate retain naming distinction at canonical language owner, separately from the row mechanical definition. No new enforcement or individual efficacy claim.",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"]
+      "disposition": "Retain canonical term and the existing prohibited/acceptable aliases. Naming distinctions are project judgment, not a new executable or RAW rule.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#lose-temporary-hit-points-first",
+        "packages/shared/src/types.ts:DAMAGE_TYPES"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [113, 113],
@@ -1266,7 +1642,7 @@
       "sourceUtf8Span": [28726, 29103],
       "sourceSha256": "49687a57055d54ca586a5fe58b309c73d4fdb592eefd9dee44ca66b1c0e17feb",
       "classification": "mechanically-enforceable",
-      "concept": "| **Blinded** | Can't see; auto-fails sight-based checks; attack rolls against have advantage; own attack rolls have disadvantage | \u2014 |",
+      "concept": "| **Blinded** | Can't see; auto-fails sight-based checks; attack rolls against have advantage; own attack rolls have disadvantage | — |",
       "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
       "owners": []
     },
@@ -1284,7 +1660,7 @@
       "sourceUtf8Span": [29103, 29480],
       "sourceSha256": "94ab0178627f6cece56085071832418385a0a0d79c5cae3f7a6c90e2b02cdb09",
       "classification": "mechanically-enforceable",
-      "concept": "| **Charmed** | Can't attack the charmer or target the charmer with damaging abilities or magical effects; the charmer has Advantage on ability checks to interact socially with the creature | \u2014 |",
+      "concept": "| **Charmed** | Can't attack the charmer or target the charmer with damaging abilities or magical effects; the charmer has Advantage on ability checks to interact socially with the creature | — |",
       "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
       "owners": []
     },
@@ -1302,7 +1678,7 @@
       "sourceUtf8Span": [29480, 29857],
       "sourceSha256": "2cb4d8a5bb3ceab70ae9be0de515226cb990fc3c09849674aba34a2f872988f6",
       "classification": "mechanically-enforceable",
-      "concept": "| **Deafened** | Can't hear; auto-fails hearing-based checks | \u2014 |",
+      "concept": "| **Deafened** | Can't hear; auto-fails hearing-based checks | — |",
       "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
       "owners": []
     },
@@ -1392,7 +1768,7 @@
       "sourceUtf8Span": [31357, 31734],
       "sourceSha256": "18f29b3a5f8fac17e66e765fc153a821059f9af40153d8cf11c791742b8267c7",
       "classification": "mechanically-enforceable",
-      "concept": "| **Paralyzed** | Incapacitated; can't move or speak; auto-fails Str/Dex saves; attacks against have advantage; hits within 5 ft are critical | \u2014 |",
+      "concept": "| **Paralyzed** | Incapacitated; can't move or speak; auto-fails Str/Dex saves; attacks against have advantage; hits within 5 ft are critical | — |",
       "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
       "owners": []
     },
@@ -1410,7 +1786,7 @@
       "sourceUtf8Span": [31734, 32111],
       "sourceSha256": "e2b08f64dc475e24d408928388b2e71bd77f241202c6436fd23b39bb7cb60aca",
       "classification": "mechanically-enforceable",
-      "concept": "| **Petrified** | Turned to an inanimate substance; incapacitated; Speed 0; attacks against have advantage; auto-fails Str/Dex saves; resistance to all damage; immune to the Poisoned condition | \u2014 |",
+      "concept": "| **Petrified** | Turned to an inanimate substance; incapacitated; Speed 0; attacks against have advantage; auto-fails Str/Dex saves; resistance to all damage; immune to the Poisoned condition | — |",
       "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
       "owners": []
     },
@@ -1428,7 +1804,7 @@
       "sourceUtf8Span": [32111, 32488],
       "sourceSha256": "efe221b4d857949d1e2c56a0e090358bf7130e5f988ab8b24f7290b82a43ea7b",
       "classification": "mechanically-enforceable",
-      "concept": "| **Poisoned** | Disadvantage on attack rolls and ability checks | \u2014 |",
+      "concept": "| **Poisoned** | Disadvantage on attack rolls and ability checks | — |",
       "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
       "owners": []
     },
@@ -1464,7 +1840,7 @@
       "sourceUtf8Span": [32863, 33240],
       "sourceSha256": "d0d6232726514ef41e38bfc5e306fd91719b4bc2a1ea55028ca97f823689c763",
       "classification": "mechanically-enforceable",
-      "concept": "| **Restrained** | Speed becomes 0; attacks against have advantage; own attacks have disadvantage; disadvantage on Dex saves | Immobilized (imprecise \u2014 Grappled also stops movement but differs mechanically) |",
+      "concept": "| **Restrained** | Speed becomes 0; attacks against have advantage; own attacks have disadvantage; disadvantage on Dex saves | Immobilized (imprecise — Grappled also stops movement but differs mechanically) |",
       "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
       "owners": []
     },
@@ -1500,7 +1876,7 @@
       "sourceUtf8Span": [33615, 33992],
       "sourceSha256": "f91080daaeeef82e289594965c9aa553549c2fa92470160f6d404d7df499337c",
       "classification": "mechanically-enforceable",
-      "concept": "| **Unconscious** | Incapacitated; can't move/speak; unaware; drops held items and falls prone; auto-fails Str/Dex saves; attacks against have advantage; hits within 5 ft are critical | Knocked out (KO is a specific mechanic \u2014 melee attacke",
+      "concept": "| **Unconscious** | Incapacitated; can't move/speak; unaware; drops held items and falls prone; auto-fails Str/Dex saves; attacks against have advantage; hits within 5 ft are critical | Knocked out (KO is a specific mechanic — melee attacke",
       "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
       "owners": []
     },
@@ -1941,7 +2317,7 @@
       "sourceUtf8Span": [42595, 43033],
       "sourceSha256": "d701961abc1562495b7ef681420d7ba2963d580135849b2d2f746281c7349394",
       "classification": "mechanically-enforceable",
-      "concept": "| **Round** | A cycle of combat lasting ~6 seconds in which every participant takes one turn | \u2014 |",
+      "concept": "| **Round** | A cycle of combat lasting ~6 seconds in which every participant takes one turn | — |",
       "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
       "owners": []
     },
@@ -1995,7 +2371,7 @@
       "sourceUtf8Span": [43905, 44343],
       "sourceSha256": "37716dba2aa6f711ee68fd0bc37a054a31794bfe9837b8416a26261a87fa4c73",
       "classification": "mechanically-enforceable",
-      "concept": "| **Action** | The primary activity a creature can perform on its turn; one ordinary action per turn. SRD 5.2.1 action kinds are Attack, Dash, Disengage, Dodge, Help, Hide, Influence, Magic, Ready, Search, Study, and Utilize | \u2014 |",
+      "concept": "| **Action** | The primary activity a creature can perform on its turn; one ordinary action per turn. SRD 5.2.1 action kinds are Attack, Dash, Disengage, Dodge, Help, Hide, Influence, Magic, Ready, Search, Study, and Utilize | — |",
       "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
       "owners": []
     },
@@ -2031,7 +2407,7 @@
       "sourceUtf8Span": [44779, 45217],
       "sourceSha256": "5fc1d25b6582dfe32e055f3bc68358db39c297529a9b97248a76d66b82cbf4b3",
       "classification": "mechanically-enforceable",
-      "concept": "| **Reaction** | An instant response to a trigger, usable on any turn; after taking one, the creature can't take another until the start of its next turn | \u2014 |",
+      "concept": "| **Reaction** | An instant response to a trigger, usable on any turn; after taking one, the creature can't take another until the start of its next turn | — |",
       "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
       "owners": []
     },
@@ -2121,7 +2497,7 @@
       "sourceUtf8Span": [46961, 47399],
       "sourceSha256": "c7802ef22574efa56bf3d4a2caebd8fd2b00c06f8ba6e2fe2836e529cf76e2ea",
       "classification": "mechanically-enforceable",
-      "concept": "| **Surprise** | A determination at the start of combat; a surprised combatant has Disadvantage on their Initiative roll (SRD 5.2.1); no lost turn, no restricted reactions \u2014 purely affects the Initiative d20 roll | Ambush (ambush is a narra",
+      "concept": "| **Surprise** | A determination at the start of combat; a surprised combatant has Disadvantage on their Initiative roll (SRD 5.2.1); no lost turn, no restricted reactions — purely affects the Initiative d20 roll | Ambush (ambush is a narra",
       "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
       "owners": []
     },
@@ -2202,7 +2578,7 @@
       "sourceUtf8Span": [48993, 49377],
       "sourceSha256": "a2d52f0101ee3a683d34f2ade804207d9fa77dd0d8a97e500fa089f3c750ed26",
       "classification": "mechanically-enforceable",
-      "concept": "| **Armor Category** | One of three types: Light (base + full DEX mod), Medium (base + DEX mod, max +2), Heavy (base AC, no DEX mod) | Armor type (ambiguous \u2014 could mean specific armor vs category) |",
+      "concept": "| **Armor Category** | One of three types: Light (base + full DEX mod), Medium (base + DEX mod, max +2), Heavy (base AC, no DEX mod) | Armor type (ambiguous — could mean specific armor vs category) |",
       "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
       "owners": []
     },
@@ -2220,7 +2596,7 @@
       "sourceUtf8Span": [49377, 49761],
       "sourceSha256": "80c44f6337d211fc0ba783f7307f2ad3a090349bf5ec154ebd7cf9724479b650",
       "classification": "mechanically-enforceable",
-      "concept": "| **Cover** | Physical obstruction granting defensive bonuses; three degrees: Half (+2 AC and Dex saves), Three-Quarters (+5 AC and Dex saves), Total (can't be targeted directly) | \u2014 |",
+      "concept": "| **Cover** | Physical obstruction granting defensive bonuses; three degrees: Half (+2 AC and Dex saves), Three-Quarters (+5 AC and Dex saves), Total (can't be targeted directly) | — |",
       "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
       "owners": []
     },
@@ -2274,7 +2650,7 @@
       "sourceUtf8Span": [50525, 50909],
       "sourceSha256": "8191008dd99932372659af4e3afc9006477af75573421a73d3e1eea323256ebb",
       "classification": "mechanically-enforceable",
-      "concept": "| **Unarmed Strike** | A melee attack using the body to damage, grapple, or shove a target within 5 feet; its chosen option determines whether it makes a damage attack roll, applies Grappled, or applies Prone/pushes 5 feet | \u2014 |",
+      "concept": "| **Unarmed Strike** | A melee attack using the body to damage, grapple, or shove a target within 5 feet; its chosen option determines whether it makes a damage attack roll, applies Grappled, or applies Prone/pushes 5 feet | — |",
       "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
       "owners": []
     },
@@ -2409,7 +2785,7 @@
       "sourceUtf8Span": [53895, 54377],
       "sourceSha256": "cbb8691572bbef25de1ca7502de4843860e50524e2393b2ae02a7138b7c2f077",
       "classification": "mechanically-enforceable",
-      "concept": "| **Movement** | The act of expending distance from your turn's movement budget (which starts at your Speed); distinct from Speed itself \u2014 a creature that has used all its Movement still has its Speed; some features grant bonus movement ind",
+      "concept": "| **Movement** | The act of expending distance from your turn's movement budget (which starts at your Speed); distinct from Speed itself — a creature that has used all its Movement still has its Speed; some features grant bonus movement ind",
       "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
       "owners": []
     },
@@ -2481,7 +2857,7 @@
       "sourceUtf8Span": [55817, 56299],
       "sourceSha256": "c902e40537a97efd2a3b10ce348be9f611cff9b89654e7facafd5ce928ad2c98",
       "classification": "mechanically-enforceable",
-      "concept": "| **Long Jump** | Horizontal jump; distance = Strength score (feet) with 10+ ft running start, half that standing; each foot costs 1 foot of movement | \u2014 |",
+      "concept": "| **Long Jump** | Horizontal jump; distance = Strength score (feet) with 10+ ft running start, half that standing; each foot costs 1 foot of movement | — |",
       "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
       "owners": []
     },
@@ -2499,7 +2875,7 @@
       "sourceUtf8Span": [56299, 56781],
       "sourceSha256": "540fb706040ef862989c0c95d0246ec1d2eb115e5d18a6fc9943d655a4ff9198",
       "classification": "mechanically-enforceable",
-      "concept": "| **High Jump** | Vertical jump; height = 3 + Strength modifier (min 0) feet with 10+ ft running start, half that standing; each foot costs 1 foot of movement | \u2014 |",
+      "concept": "| **High Jump** | Vertical jump; height = 3 + Strength modifier (min 0) feet with 10+ ft running start, half that standing; each foot costs 1 foot of movement | — |",
       "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
       "owners": []
     },
@@ -2517,7 +2893,7 @@
       "sourceUtf8Span": [56781, 57263],
       "sourceSha256": "bed797114242538d015bf673e3f301feef6e776029fa5b1bd0b786d179208309",
       "classification": "mechanically-enforceable",
-      "concept": "| **Size** | One of six categories determining space controlled in combat: Tiny (2.5 ft), Small (5 ft), Medium (5 ft), Large (10 ft), Huge (15 ft), Gargantuan (20+ ft) | \u2014 |",
+      "concept": "| **Size** | One of six categories determining space controlled in combat: Tiny (2.5 ft), Small (5 ft), Medium (5 ft), Large (10 ft), Huge (15 ft), Gargantuan (20+ ft) | — |",
       "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
       "owners": []
     },
@@ -2670,7 +3046,7 @@
       "sourceUtf8Span": [60599, 61006],
       "sourceSha256": "181e52281089a765a6b668cce8cfee25fdcacd7addf971a61d55c061ae72edee",
       "classification": "mechanically-enforceable",
-      "concept": "| **Cleave** | Mastery property: on melee hit, make a melee attack against a second creature within 5 feet of the first and within your reach; second creature takes weapon damage without ability modifier (unless negative). Once per turn | \u2014",
+      "concept": "| **Cleave** | Mastery property: on melee hit, make a melee attack against a second creature within 5 feet of the first and within your reach; second creature takes weapon damage without ability modifier (unless negative). Once per turn | —",
       "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
       "owners": []
     },
@@ -2688,7 +3064,7 @@
       "sourceUtf8Span": [61006, 61413],
       "sourceSha256": "b81e41a8ff60b45d8945da0cce0b05e09b75729289bdfc85c42c056687e3c401",
       "classification": "mechanically-enforceable",
-      "concept": "| **Graze** | Mastery property: on miss, deal damage equal to ability modifier used for the attack (same damage type as weapon). Damage can only be increased by increasing the ability modifier | \u2014 |",
+      "concept": "| **Graze** | Mastery property: on miss, deal damage equal to ability modifier used for the attack (same damage type as weapon). Damage can only be increased by increasing the ability modifier | — |",
       "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
       "owners": []
     },
@@ -2706,7 +3082,7 @@
       "sourceUtf8Span": [61413, 61820],
       "sourceSha256": "4d54037137fbba08714b74ad69888928c9ebd856bfd23e70cfd3aae3b024cd41",
       "classification": "mechanically-enforceable",
-      "concept": "| **Nick** | Mastery property: the Light property's extra attack can be made as part of the Attack action instead of as a Bonus Action. Once per turn | \u2014 |",
+      "concept": "| **Nick** | Mastery property: the Light property's extra attack can be made as part of the Attack action instead of as a Bonus Action. Once per turn | — |",
       "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
       "owners": []
     },
@@ -2724,7 +3100,7 @@
       "sourceUtf8Span": [61820, 62227],
       "sourceSha256": "3c62231aa2ed416edeac88ac450f8a492f74fd44a590fd26b040aa9760c5a3c2",
       "classification": "mechanically-enforceable",
-      "concept": "| **Push** | Mastery property: on hit, push a Large or smaller creature up to 10 feet straight away from you | \u2014 |",
+      "concept": "| **Push** | Mastery property: on hit, push a Large or smaller creature up to 10 feet straight away from you | — |",
       "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
       "owners": []
     },
@@ -2742,7 +3118,7 @@
       "sourceUtf8Span": [62227, 62634],
       "sourceSha256": "26f24077eb528aa7b920bc4bb6b99f47ef223d2f67eb64b01c9e6805740c806a",
       "classification": "mechanically-enforceable",
-      "concept": "| **Sap** | Mastery property: on hit, target has Disadvantage on its next attack roll before the start of your next turn | \u2014 |",
+      "concept": "| **Sap** | Mastery property: on hit, target has Disadvantage on its next attack roll before the start of your next turn | — |",
       "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
       "owners": []
     },
@@ -2760,7 +3136,7 @@
       "sourceUtf8Span": [62634, 63041],
       "sourceSha256": "119b0649f123d57ef45821e1eae734c9076c09a87d3a2d786dc11aba4d997798",
       "classification": "mechanically-enforceable",
-      "concept": "| **Slow** | Mastery property: on hit (with damage), reduce target's Speed by 10 feet until the start of your next turn; multiple Slow hits don't stack beyond 10 feet | \u2014 |",
+      "concept": "| **Slow** | Mastery property: on hit (with damage), reduce target's Speed by 10 feet until the start of your next turn; multiple Slow hits don't stack beyond 10 feet | — |",
       "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
       "owners": []
     },
@@ -2778,7 +3154,7 @@
       "sourceUtf8Span": [63041, 63448],
       "sourceSha256": "b2c030bc10605112193a9a4aa08f64ef7d3cdb60da76f0df0cf0c0956b5ff9a6",
       "classification": "mechanically-enforceable",
-      "concept": "| **Topple** | Mastery property: on hit, force a Constitution saving throw (DC 8 + ability modifier + proficiency bonus); on failure, target has the Prone condition | \u2014 |",
+      "concept": "| **Topple** | Mastery property: on hit, force a Constitution saving throw (DC 8 + ability modifier + proficiency bonus); on failure, target has the Prone condition | — |",
       "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
       "owners": []
     },
@@ -2796,7 +3172,7 @@
       "sourceUtf8Span": [63448, 63855],
       "sourceSha256": "dcccd93c17b437c8ee62deb6e4775b4b07003a69402c48f474eee7b315dbda45",
       "classification": "mechanically-enforceable",
-      "concept": "| **Vex** | Mastery property: on hit (with damage), gain Advantage on your next attack roll against that creature before the end of your next turn | \u2014 |",
+      "concept": "| **Vex** | Mastery property: on hit (with damage), gain Advantage on your next attack roll against that creature before the end of your next turn | — |",
       "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
       "owners": []
     },
@@ -2814,7 +3190,7 @@
       "sourceUtf8Span": [63855, 64262],
       "sourceSha256": "30562000f9e06aecfbf8067ed8620e9788e07914f63592c9ec61eddc790d58c9",
       "classification": "mechanically-enforceable",
-      "concept": "| **Donning/Doffing** | Putting on or removing armor; time varies: Light (1 min / 1 min), Medium (5 min / 1 min), Heavy (10 min / 5 min); doffing Heavy is halved with help | \u2014 |",
+      "concept": "| **Donning/Doffing** | Putting on or removing armor; time varies: Light (1 min / 1 min), Medium (5 min / 1 min), Heavy (10 min / 5 min); doffing Heavy is halved with help | — |",
       "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
       "owners": []
     },
@@ -2931,7 +3307,7 @@
       "sourceUtf8Span": [66460, 66817],
       "sourceSha256": "295d5a414bca20c9acd2c013f0dc62d9d0497b80f7a6c2f1894e75f349583820",
       "classification": "mechanically-enforceable",
-      "concept": "| **Spell Save DC** | The Difficulty Class for a target's saving throw against a spell: `8 + spellcasting ability modifier + proficiency bonus` | \u2014 |",
+      "concept": "| **Spell Save DC** | The Difficulty Class for a target's saving throw against a spell: `8 + spellcasting ability modifier + proficiency bonus` | — |",
       "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
       "owners": []
     },
@@ -2967,7 +3343,7 @@
       "sourceUtf8Span": [67172, 67529],
       "sourceSha256": "82b7f758da343880a33f4aa6effc3a1ad667fd02bb54be79a96d5752bba6d264",
       "classification": "mechanically-enforceable",
-      "concept": "| **Ritual** | A spell with the Ritual tag cast by a creature that has it prepared; casting takes 10 minutes longer, doesn't expend a spell slot, and can't be cast at a higher level | \u2014 |",
+      "concept": "| **Ritual** | A spell with the Ritual tag cast by a creature that has it prepared; casting takes 10 minutes longer, doesn't expend a spell slot, and can't be cast at a higher level | — |",
       "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
       "owners": []
     },
@@ -3273,7 +3649,7 @@
       "sourceUtf8Span": [70023, 70265],
       "sourceSha256": "4c954aa72490b21a88fedc83ab3cf7af9e4024dab8f018fbbed2979995d5b026",
       "classification": "irreducible-judgment",
-      "concept": "| **Spell Level** | A measure of a spell's power, ranging from 0 (cantrip) to 9; distinct from character level \u2014 a 5th-level character can cast 3rd-level spells | Character level (different concept; spell level 5 \u2260 character level 5) |",
+      "concept": "| **Spell Level** | A measure of a spell's power, ranging from 0 (cantrip) to 9; distinct from character level — a 5th-level character can cast 3rd-level spells | Character level (different concept; spell level 5 ≠ character level 5) |",
       "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
       "owners": []
     },
@@ -3291,7 +3667,7 @@
       "sourceUtf8Span": [70265, 70458],
       "sourceSha256": "e1205a9e8170d918e47d3031deb32bee1c9e7854a61fee9e8d26e705e52bdfb8",
       "classification": "irreducible-judgment",
-      "concept": "| **Base Spell Level** | The minimum spell slot level required to cast a spell; e.g., Fireball's base spell level is 3 | Spell level (ambiguous \u2014 could mean the level it's being cast at) |",
+      "concept": "| **Base Spell Level** | The minimum spell slot level required to cast a spell; e.g., Fireball's base spell level is 3 | Spell level (ambiguous — could mean the level it's being cast at) |",
       "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
       "owners": []
     },
@@ -3345,7 +3721,7 @@
       "sourceUtf8Span": [70970, 71140],
       "sourceSha256": "11d202cc894d522682b11361bd5f1cfffb3e9290578632a1e8f9650eeca634ed",
       "classification": "irreducible-judgment",
-      "concept": "| **Spell Attack** | An attack roll using spellcasting ability modifier + proficiency bonus; subject to advantage, disadvantage, and cover like any attack roll | \u2014 |",
+      "concept": "| **Spell Attack** | An attack roll using spellcasting ability modifier + proficiency bonus; subject to advantage, disadvantage, and cover like any attack roll | — |",
       "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
       "owners": []
     },
@@ -3363,7 +3739,7 @@
       "sourceUtf8Span": [71140, 71327],
       "sourceSha256": "38c99526978092cd6d0767f561ea2fa283468b196ae50ceca40a6ba6b914a31d",
       "classification": "irreducible-judgment",
-      "concept": "| **Casting Time** | How long it takes to cast a spell: 1 action (most common), 1 bonus action, 1 reaction, or extended (minutes/hours); extended casting requires concentration | \u2014 |",
+      "concept": "| **Casting Time** | How long it takes to cast a spell: 1 action (most common), 1 bonus action, 1 reaction, or extended (minutes/hours); extended casting requires concentration | — |",
       "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
       "owners": []
     },
@@ -3381,7 +3757,7 @@
       "sourceUtf8Span": [71327, 71510],
       "sourceSha256": "4a5523799f646d9f4a31576576b10b58b5fc3566c04f14631b9c59fa8d1d7214",
       "classification": "irreducible-judgment",
-      "concept": "| **Duration** | How long a spell's effect persists: Instantaneous (one-time effect), Concentration (up to a stated maximum), or fixed (specific time without concentration) | \u2014 |",
+      "concept": "| **Duration** | How long a spell's effect persists: Instantaneous (one-time effect), Concentration (up to a stated maximum), or fixed (specific time without concentration) | — |",
       "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
       "owners": []
     },
@@ -3445,8 +3821,15 @@
       "sourceSha256": "a26cbb3292e490bf7e74f9236a31d13aee613229214f85d5907b92f5151da59c",
       "classification": "irreducible-judgment",
       "concept": "## Resting",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Retain section/table navigation; table padding normalized. Canonical local RAW links identify the mechanics authority.",
+      "owners": [
+        ".references/srd-5.2.1/rules-glossary.md#short-rest",
+        ".references/srd-5.2.1/rules-glossary.md#long-rest",
+        ".references/srd-5.2.1/classes.md#level-1-pact-magic",
+        "packages/character-sheet-runtime/src/rests.ts",
+        "packages/character-sheet-runtime/src/rests.test.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [316, 316],
@@ -3454,8 +3837,15 @@
       "sourceSha256": "014d919f2e9ca7bb3762fe7d8efa414f2cac1dc5099669451ff35217882e730a",
       "classification": "irreducible-judgment",
       "concept": "| Term | Definition | Aliases to avoid |",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Retain section/table navigation; table padding normalized. Canonical local RAW links identify the mechanics authority.",
+      "owners": [
+        ".references/srd-5.2.1/rules-glossary.md#short-rest",
+        ".references/srd-5.2.1/rules-glossary.md#long-rest",
+        ".references/srd-5.2.1/classes.md#level-1-pact-magic",
+        "packages/character-sheet-runtime/src/rests.ts",
+        "packages/character-sheet-runtime/src/rests.test.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [317, 317],
@@ -3463,17 +3853,30 @@
       "sourceSha256": "e41435227f24a5b5c14a5198a96e3c835feb79ac34abfe06dddf1b5b39c474d3",
       "classification": "irreducible-judgment",
       "concept": "| -------------- | -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Retain section/table navigation; table padding normalized. Canonical local RAW links identify the mechanics authority.",
+      "owners": [
+        ".references/srd-5.2.1/rules-glossary.md#short-rest",
+        ".references/srd-5.2.1/rules-glossary.md#long-rest",
+        ".references/srd-5.2.1/classes.md#level-1-pact-magic",
+        "packages/character-sheet-runtime/src/rests.ts",
+        "packages/character-sheet-runtime/src/rests.test.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [318, 318],
       "sourceUtf8Span": [72980, 73370],
       "sourceSha256": "811143be3b8afa6d0e2d5e601210942377ff7055de7d2758009fc4dbb93e0e3e",
       "classification": "mechanically-enforceable",
-      "concept": "| **Short Rest** | A downtime period of 1 hour; creatures can spend Hit Point Dice to recover HP, and Pact Magic spell slots recover for a Warlock | \u2014 |",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "concept": "| **Short Rest** | A downtime period of 1 hour; creatures can spend Hit Point Dice to recover HP, and Pact Magic spell slots recover for a Warlock | — |",
+      "disposition": "Mixed row reconciled: retain the concise domain role and all original aliases; delete repeated arithmetic, fixed-value enumeration or procedural rule explanation in favor of the named local RAW authority. Native owner references describe existing related implementation only, not universal feature completion.",
+      "owners": [
+        ".references/srd-5.2.1/rules-glossary.md#short-rest",
+        "packages/character-sheet-runtime/src/rests.ts",
+        "packages/character-sheet-runtime/src/rests.test.ts",
+        ".references/srd-5.2.1/classes.md#level-1-pact-magic"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [318, 318],
@@ -3481,8 +3884,14 @@
       "sourceSha256": "811143be3b8afa6d0e2d5e601210942377ff7055de7d2758009fc4dbb93e0e3e",
       "classification": "irreducible-judgment",
       "concept": "Term choice and prohibited/acceptable aliases for Short Rest",
-      "disposition": "Candidate retain naming distinction at canonical language owner, separately from the row mechanical definition. No new enforcement or individual efficacy claim.",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"]
+      "disposition": "Retain canonical term and the existing prohibited/acceptable aliases. Naming distinctions are project judgment, not a new executable or RAW rule.",
+      "owners": [
+        ".references/srd-5.2.1/rules-glossary.md#short-rest",
+        "packages/character-sheet-runtime/src/rests.ts",
+        "packages/character-sheet-runtime/src/rests.test.ts",
+        ".references/srd-5.2.1/classes.md#level-1-pact-magic"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [319, 319],
@@ -3490,8 +3899,13 @@
       "sourceSha256": "3105036f0525c28db380e3c7e3d40dfbd0f03d35278b4596407aeb44175edfaa",
       "classification": "mechanically-enforceable",
       "concept": "| **Long Rest** | A downtime period of at least 8 hours, including at least 6 hours of sleep and no more than 2 hours of light activity; restores lost HP and spent Hit Dice, restores reduced ability scores, removes one Exhaustion level, and",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Mixed row reconciled: retain the concise domain role and all original aliases; delete repeated arithmetic, fixed-value enumeration or procedural rule explanation in favor of the named local RAW authority. Native owner references describe existing related implementation only, not universal feature completion.",
+      "owners": [
+        ".references/srd-5.2.1/rules-glossary.md#long-rest",
+        "packages/character-sheet-runtime/src/rests.ts",
+        "packages/character-sheet-runtime/src/rests.test.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [319, 319],
@@ -3499,8 +3913,13 @@
       "sourceSha256": "3105036f0525c28db380e3c7e3d40dfbd0f03d35278b4596407aeb44175edfaa",
       "classification": "irreducible-judgment",
       "concept": "Term choice and prohibited/acceptable aliases for Long Rest",
-      "disposition": "Candidate retain naming distinction at canonical language owner, separately from the row mechanical definition. No new enforcement or individual efficacy claim.",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"]
+      "disposition": "Retain canonical term and the existing prohibited/acceptable aliases. Naming distinctions are project judgment, not a new executable or RAW rule.",
+      "owners": [
+        ".references/srd-5.2.1/rules-glossary.md#long-rest",
+        "packages/character-sheet-runtime/src/rests.ts",
+        "packages/character-sheet-runtime/src/rests.test.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [321, 321],
@@ -3508,8 +3927,12 @@
       "sourceSha256": "40598d9e2ba7254b8ea51ec63d209c45070cf2e41c5a34b2062909539657d243",
       "classification": "irreducible-judgment",
       "concept": "## Vision and Light",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Retain section/table navigation; table padding normalized. Canonical local RAW links identify the mechanics authority.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#vision-and-light",
+        ".references/srd-5.2.1/rules-glossary.md#truesight"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [323, 323],
@@ -3517,8 +3940,12 @@
       "sourceSha256": "c94b2e375a9fb31a1ed8c80325969537e1306f1bfd16972b3463032f92613ec6",
       "classification": "irreducible-judgment",
       "concept": "| Term | Definition | Aliases to avoid |",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Retain section/table navigation; table padding normalized. Canonical local RAW links identify the mechanics authority.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#vision-and-light",
+        ".references/srd-5.2.1/rules-glossary.md#truesight"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [324, 324],
@@ -3526,8 +3953,12 @@
       "sourceSha256": "7209eaf96f0ad81b489eeb79cf711d374e1607db51582b3f96e11f247dbf365a",
       "classification": "irreducible-judgment",
       "concept": "| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Retain section/table navigation; table padding normalized. Canonical local RAW links identify the mechanics authority.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#vision-and-light",
+        ".references/srd-5.2.1/rules-glossary.md#truesight"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [325, 325],
@@ -3535,8 +3966,9 @@
       "sourceSha256": "a2bb010d5b5663a28e305f18aaad5a35e71967a4f78b391854f7e1074b928bd2",
       "classification": "mechanically-enforceable",
       "concept": "| **Illumination** | One of three light levels: Bright (normal vision), Dim (lightly obscured), Darkness (heavily obscured) | Lighting |",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Mixed row reconciled: retain the concise domain role and all original aliases; delete repeated arithmetic, fixed-value enumeration or procedural rule explanation in favor of the named local RAW authority. Native owner references describe existing related implementation only, not universal feature completion.",
+      "owners": [".references/srd-5.2.1/playing-the-game.md#light"],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [325, 325],
@@ -3544,8 +3976,9 @@
       "sourceSha256": "a2bb010d5b5663a28e305f18aaad5a35e71967a4f78b391854f7e1074b928bd2",
       "classification": "irreducible-judgment",
       "concept": "Term choice and prohibited/acceptable aliases for Illumination",
-      "disposition": "Candidate retain naming distinction at canonical language owner, separately from the row mechanical definition. No new enforcement or individual efficacy claim.",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"]
+      "disposition": "Retain canonical term and the existing prohibited/acceptable aliases. Naming distinctions are project judgment, not a new executable or RAW rule.",
+      "owners": [".references/srd-5.2.1/playing-the-game.md#light"],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [326, 326],
@@ -3553,8 +3986,9 @@
       "sourceSha256": "7f46f2dbc7ccb00d846a80029b83cb059d45e44cf9837518e4ebbb8f6996d4c0",
       "classification": "mechanically-enforceable",
       "concept": "| **Obscurement** | How much an area impairs vision: Lightly Obscured (disadvantage on sight-based Perception), Heavily Obscured (effectively Blinded) | Visibility (too vague) |",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Mixed row reconciled: retain the concise domain role and all original aliases; delete repeated arithmetic, fixed-value enumeration or procedural rule explanation in favor of the named local RAW authority. Native owner references describe existing related implementation only, not universal feature completion.",
+      "owners": [".references/srd-5.2.1/playing-the-game.md#obscured-areas"],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [326, 326],
@@ -3562,8 +3996,9 @@
       "sourceSha256": "7f46f2dbc7ccb00d846a80029b83cb059d45e44cf9837518e4ebbb8f6996d4c0",
       "classification": "irreducible-judgment",
       "concept": "Term choice and prohibited/acceptable aliases for Obscurement",
-      "disposition": "Candidate retain naming distinction at canonical language owner, separately from the row mechanical definition. No new enforcement or individual efficacy claim.",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"]
+      "disposition": "Retain canonical term and the existing prohibited/acceptable aliases. Naming distinctions are project judgment, not a new executable or RAW rule.",
+      "owners": [".references/srd-5.2.1/playing-the-game.md#obscured-areas"],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [327, 327],
@@ -3571,8 +4006,9 @@
       "sourceSha256": "21ba25f7cc29d9e36aaa3131df929fd0545075fc11350aa566c749c782d76e32",
       "classification": "mechanically-enforceable",
       "concept": "| **Darkvision** | A special sense: treat dim light as bright, darkness as dim (lightly obscured); can't discern color in darkness | Night vision, low-light vision |",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Mixed row reconciled: retain the concise domain role and all original aliases; delete repeated arithmetic, fixed-value enumeration or procedural rule explanation in favor of the named local RAW authority. Native owner references describe existing related implementation only, not universal feature completion.",
+      "owners": [".references/srd-5.2.1/rules-glossary.md#darkvision"],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [327, 327],
@@ -3580,8 +4016,9 @@
       "sourceSha256": "21ba25f7cc29d9e36aaa3131df929fd0545075fc11350aa566c749c782d76e32",
       "classification": "irreducible-judgment",
       "concept": "Term choice and prohibited/acceptable aliases for Darkvision",
-      "disposition": "Candidate retain naming distinction at canonical language owner, separately from the row mechanical definition. No new enforcement or individual efficacy claim.",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"]
+      "disposition": "Retain canonical term and the existing prohibited/acceptable aliases. Naming distinctions are project judgment, not a new executable or RAW rule.",
+      "owners": [".references/srd-5.2.1/rules-glossary.md#darkvision"],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [328, 328],
@@ -3589,8 +4026,9 @@
       "sourceSha256": "665ebc7049a29c896524225f928c6240270940f04456daaefababc73c82c3deb",
       "classification": "mechanically-enforceable",
       "concept": "| **Blindsight** | A special sense: perceive surroundings within a specific radius without relying on sight | Echolocation (one possible in-fiction explanation, not the mechanic) |",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Mixed row reconciled: retain the concise domain role and all original aliases; delete repeated arithmetic, fixed-value enumeration or procedural rule explanation in favor of the named local RAW authority. Native owner references describe existing related implementation only, not universal feature completion.",
+      "owners": [".references/srd-5.2.1/rules-glossary.md#blindsight"],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [328, 328],
@@ -3598,8 +4036,9 @@
       "sourceSha256": "665ebc7049a29c896524225f928c6240270940f04456daaefababc73c82c3deb",
       "classification": "irreducible-judgment",
       "concept": "Term choice and prohibited/acceptable aliases for Blindsight",
-      "disposition": "Candidate retain naming distinction at canonical language owner, separately from the row mechanical definition. No new enforcement or individual efficacy claim.",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"]
+      "disposition": "Retain canonical term and the existing prohibited/acceptable aliases. Naming distinctions are project judgment, not a new executable or RAW rule.",
+      "owners": [".references/srd-5.2.1/rules-glossary.md#blindsight"],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [329, 329],
@@ -3607,8 +4046,9 @@
       "sourceSha256": "c729ca21f16510a3d3ddc3f843fbdfd61f352c90b080af15c14f16651e8ee8da",
       "classification": "mechanically-enforceable",
       "concept": "| **Truesight** | A special sense: see in normal and magical darkness, see invisible creatures, detect visual illusions, perceive shapechangers' true forms, see into the Ethereal Plane; within a specific radius | True seeing |",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Mixed row reconciled: retain the concise domain role and all original aliases; delete repeated arithmetic, fixed-value enumeration or procedural rule explanation in favor of the named local RAW authority. Native owner references describe existing related implementation only, not universal feature completion.",
+      "owners": [".references/srd-5.2.1/rules-glossary.md#truesight"],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [329, 329],
@@ -3616,8 +4056,9 @@
       "sourceSha256": "c729ca21f16510a3d3ddc3f843fbdfd61f352c90b080af15c14f16651e8ee8da",
       "classification": "irreducible-judgment",
       "concept": "Term choice and prohibited/acceptable aliases for Truesight",
-      "disposition": "Candidate retain naming distinction at canonical language owner, separately from the row mechanical definition. No new enforcement or individual efficacy claim.",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"]
+      "disposition": "Retain canonical term and the existing prohibited/acceptable aliases. Naming distinctions are project judgment, not a new executable or RAW rule.",
+      "owners": [".references/srd-5.2.1/rules-glossary.md#truesight"],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [331, 331],
@@ -3625,8 +4066,14 @@
       "sourceSha256": "27957c8a6751d1a623f995019552818c161b8bd235f55586c0e9d6507b495887",
       "classification": "irreducible-judgment",
       "concept": "## Environmental Hazards",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Retain section/table navigation; table padding normalized. Canonical local RAW links identify the mechanics authority.",
+      "owners": [
+        ".references/srd-5.2.1/rules-glossary.md#falling-hazard",
+        ".references/srd-5.2.1/rules-glossary.md#suffocation-hazard",
+        ".references/srd-5.2.1/rules-glossary.md#malnutrition-hazard",
+        ".references/srd-5.2.1/rules-glossary.md#dehydration-hazard"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [333, 333],
@@ -3634,8 +4081,14 @@
       "sourceSha256": "70c379c338d0c413b82283af9f08e392bfff2068b132d61abb1775238fd6bda2",
       "classification": "irreducible-judgment",
       "concept": "| Term | Definition | Aliases to avoid |",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Retain section/table navigation; table padding normalized. Canonical local RAW links identify the mechanics authority.",
+      "owners": [
+        ".references/srd-5.2.1/rules-glossary.md#falling-hazard",
+        ".references/srd-5.2.1/rules-glossary.md#suffocation-hazard",
+        ".references/srd-5.2.1/rules-glossary.md#malnutrition-hazard",
+        ".references/srd-5.2.1/rules-glossary.md#dehydration-hazard"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [334, 334],
@@ -3643,8 +4096,14 @@
       "sourceSha256": "717a1f054aeecccb8f77ae61c8b7678cfca2f0caf33aaa3de8d4e8086cab9b2c",
       "classification": "irreducible-judgment",
       "concept": "| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Retain section/table navigation; table padding normalized. Canonical local RAW links identify the mechanics authority.",
+      "owners": [
+        ".references/srd-5.2.1/rules-glossary.md#falling-hazard",
+        ".references/srd-5.2.1/rules-glossary.md#suffocation-hazard",
+        ".references/srd-5.2.1/rules-glossary.md#malnutrition-hazard",
+        ".references/srd-5.2.1/rules-glossary.md#dehydration-hazard"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [335, 335],
@@ -3652,8 +4111,9 @@
       "sourceSha256": "09c236f14d5f7cdd30ccec291ecef005edef061a258800f4279cb11c771e821e",
       "classification": "mechanically-enforceable",
       "concept": "| **Falling** | 1d6 Bludgeoning damage per 10 feet fallen (max 20d6); the creature lands Prone unless it avoids all fall damage | Fall damage (acceptable shorthand for the damage portion) |",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Mixed row reconciled: retain the concise domain role and all original aliases; delete repeated arithmetic, fixed-value enumeration or procedural rule explanation in favor of the named local RAW authority. Native owner references describe existing related implementation only, not universal feature completion.",
+      "owners": [".references/srd-5.2.1/rules-glossary.md#falling-hazard"],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [335, 335],
@@ -3661,8 +4121,9 @@
       "sourceSha256": "09c236f14d5f7cdd30ccec291ecef005edef061a258800f4279cb11c771e821e",
       "classification": "irreducible-judgment",
       "concept": "Term choice and prohibited/acceptable aliases for Falling",
-      "disposition": "Candidate retain naming distinction at canonical language owner, separately from the row mechanical definition. No new enforcement or individual efficacy claim.",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"]
+      "disposition": "Retain canonical term and the existing prohibited/acceptable aliases. Naming distinctions are project judgment, not a new executable or RAW rule.",
+      "owners": [".references/srd-5.2.1/rules-glossary.md#falling-hazard"],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [336, 336],
@@ -3670,8 +4131,9 @@
       "sourceSha256": "87e532dad708c7a9a829337734351bb07ab75b445f607132ad0e84bedd459e9d",
       "classification": "mechanically-enforceable",
       "concept": "| **Suffocation** | A creature can hold its breath for 1 + CON modifier minutes (min 30 sec); after that or while choking, gains 1 Exhaustion level at the end of each turn; suffocation-caused Exhaustion is removed when it can breathe again ",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Mixed row reconciled: retain the concise domain role and all original aliases; delete repeated arithmetic, fixed-value enumeration or procedural rule explanation in favor of the named local RAW authority. Native owner references describe existing related implementation only, not universal feature completion.",
+      "owners": [".references/srd-5.2.1/rules-glossary.md#suffocation-hazard"],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [336, 336],
@@ -3679,8 +4141,9 @@
       "sourceSha256": "87e532dad708c7a9a829337734351bb07ab75b445f607132ad0e84bedd459e9d",
       "classification": "irreducible-judgment",
       "concept": "Term choice and prohibited/acceptable aliases for Suffocation",
-      "disposition": "Candidate retain naming distinction at canonical language owner, separately from the row mechanical definition. No new enforcement or individual efficacy claim.",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"]
+      "disposition": "Retain canonical term and the existing prohibited/acceptable aliases. Naming distinctions are project judgment, not a new executable or RAW rule.",
+      "owners": [".references/srd-5.2.1/rules-glossary.md#suffocation-hazard"],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [337, 337],
@@ -3688,8 +4151,9 @@
       "sourceSha256": "bbaa3980e46487ce65fba2a5b277352a68b5f9c349ebe90b5e859fd2dfe5d734",
       "classification": "mechanically-enforceable",
       "concept": "| **Malnutrition** | A creature needs food based on size; eating less than half the required amount requires a DC 10 Constitution saving throw or 1 Exhaustion level at day's end, while eating nothing for 5 days causes 1 level then 1 additio",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Mixed row reconciled: retain the concise domain role and all original aliases; delete repeated arithmetic, fixed-value enumeration or procedural rule explanation in favor of the named local RAW authority. Native owner references describe existing related implementation only, not universal feature completion.",
+      "owners": [".references/srd-5.2.1/rules-glossary.md#malnutrition-hazard"],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [337, 337],
@@ -3697,8 +4161,9 @@
       "sourceSha256": "bbaa3980e46487ce65fba2a5b277352a68b5f9c349ebe90b5e859fd2dfe5d734",
       "classification": "irreducible-judgment",
       "concept": "Term choice and prohibited/acceptable aliases for Malnutrition",
-      "disposition": "Candidate retain naming distinction at canonical language owner, separately from the row mechanical definition. No new enforcement or individual efficacy claim.",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"]
+      "disposition": "Retain canonical term and the existing prohibited/acceptable aliases. Naming distinctions are project judgment, not a new executable or RAW rule.",
+      "owners": [".references/srd-5.2.1/rules-glossary.md#malnutrition-hazard"],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [338, 338],
@@ -3706,8 +4171,9 @@
       "sourceSha256": "34a6a447b8cb8c2da83ad02cefa87fd478d1e3f2bcc9023057cd5fcf6ed404cc",
       "classification": "mechanically-enforceable",
       "concept": "| **Dehydration** | A creature needs water based on size; drinking less than half the required amount causes 1 Exhaustion level at day's end, and this Exhaustion can't be removed until the creature drinks the full daily amount | Thirst |",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Mixed row reconciled: retain the concise domain role and all original aliases; delete repeated arithmetic, fixed-value enumeration or procedural rule explanation in favor of the named local RAW authority. Native owner references describe existing related implementation only, not universal feature completion.",
+      "owners": [".references/srd-5.2.1/rules-glossary.md#dehydration-hazard"],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [338, 338],
@@ -3715,8 +4181,9 @@
       "sourceSha256": "34a6a447b8cb8c2da83ad02cefa87fd478d1e3f2bcc9023057cd5fcf6ed404cc",
       "classification": "irreducible-judgment",
       "concept": "Term choice and prohibited/acceptable aliases for Dehydration",
-      "disposition": "Candidate retain naming distinction at canonical language owner, separately from the row mechanical definition. No new enforcement or individual efficacy claim.",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"]
+      "disposition": "Retain canonical term and the existing prohibited/acceptable aliases. Naming distinctions are project judgment, not a new executable or RAW rule.",
+      "owners": [".references/srd-5.2.1/rules-glossary.md#dehydration-hazard"],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [340, 340],
@@ -3724,8 +4191,9 @@
       "sourceSha256": "e3270d1930df9f5ded979f16955ae5ec25a59689189de8815b7e17157e5bfb0e",
       "classification": "irreducible-judgment",
       "concept": "## Travel",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Retain section/table navigation; table padding normalized. Canonical local RAW links identify the mechanics authority.",
+      "owners": [".references/srd-5.2.1/playing-the-game.md#travel-pace"],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [342, 342],
@@ -3733,8 +4201,9 @@
       "sourceSha256": "5a1bc369dc8f8d467d08865c51e47cbe15ab11fc186323049655d7b56cfdbc62",
       "classification": "irreducible-judgment",
       "concept": "| Term | Definition | Aliases to avoid |",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Retain section/table navigation; table padding normalized. Canonical local RAW links identify the mechanics authority.",
+      "owners": [".references/srd-5.2.1/playing-the-game.md#travel-pace"],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [343, 343],
@@ -3742,8 +4211,9 @@
       "sourceSha256": "a72f092f611c79c23a99339b9a3becd4dd479c57f3291de1409ece7ab5c04bb9",
       "classification": "irreducible-judgment",
       "concept": "| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Retain section/table navigation; table padding normalized. Canonical local RAW links identify the mechanics authority.",
+      "owners": [".references/srd-5.2.1/playing-the-game.md#travel-pace"],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [344, 344],
@@ -3751,8 +4221,9 @@
       "sourceSha256": "bb66236f10bab95a7e8ec8db37e7b15171c60ced8033fa60e9f5400f8358f7db",
       "classification": "mechanically-enforceable",
       "concept": "| **Travel Pace** | One of three overland speeds: Fast (400 ft/min, 4 mi/hr, 30 mi/day; Disadvantage on Wisdom (Perception or Survival) and Dexterity (Stealth) checks), Normal (300 ft/min, 3 mi/hr, 24 mi/day; Disadvantage on Dexterity (Stea",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Mixed row reconciled: retain the concise domain role and all original aliases; delete repeated arithmetic, fixed-value enumeration or procedural rule explanation in favor of the named local RAW authority. Native owner references describe existing related implementation only, not universal feature completion.",
+      "owners": [".references/srd-5.2.1/playing-the-game.md#travel-pace"],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [344, 344],
@@ -3760,8 +4231,9 @@
       "sourceSha256": "bb66236f10bab95a7e8ec8db37e7b15171c60ced8033fa60e9f5400f8358f7db",
       "classification": "irreducible-judgment",
       "concept": "Term choice and prohibited/acceptable aliases for Travel Pace",
-      "disposition": "Candidate retain naming distinction at canonical language owner, separately from the row mechanical definition. No new enforcement or individual efficacy claim.",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"]
+      "disposition": "Retain canonical term and the existing prohibited/acceptable aliases. Naming distinctions are project judgment, not a new executable or RAW rule.",
+      "owners": [".references/srd-5.2.1/playing-the-game.md#travel-pace"],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [346, 346],
@@ -3769,8 +4241,9 @@
       "sourceSha256": "7121bb7090d4e2969e67d95787d72f115cbcf34c14f514f08198a1d158b3ea2d",
       "classification": "irreducible-judgment",
       "concept": "## Mounted Combat",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Retain section/table navigation; table padding normalized. Canonical local RAW links identify the mechanics authority.",
+      "owners": [".references/srd-5.2.1/playing-the-game.md#mounted-combat"],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [348, 348],
@@ -3778,8 +4251,9 @@
       "sourceSha256": "57f3643324eb8c73a198336b157e985a6ab2b0a2cee9e7401a7a1d7388f351cd",
       "classification": "irreducible-judgment",
       "concept": "| Term | Definition | Aliases to avoid |",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Retain section/table navigation; table padding normalized. Canonical local RAW links identify the mechanics authority.",
+      "owners": [".references/srd-5.2.1/playing-the-game.md#mounted-combat"],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [349, 349],
@@ -3787,17 +4261,21 @@
       "sourceSha256": "7d0d7513929e06f97f33ede5c1b1ffc4a721459538f0a193f1c2d392fcb401e1",
       "classification": "irreducible-judgment",
       "concept": "| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "disposition": "Retain section/table navigation; table padding normalized. Canonical local RAW links identify the mechanics authority.",
+      "owners": [".references/srd-5.2.1/playing-the-game.md#mounted-combat"],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [350, 350],
       "sourceUtf8Span": [79793, 79980],
       "sourceSha256": "44a4220c65ddec040a26fe6f133e7c20deaea661d5640f23612a2f9588134497",
       "classification": "mechanically-enforceable",
-      "concept": "| **Controlled Mount** | A trained mount whose initiative matches the rider's; can only Dash, Disengage, or Dodge | \u2014 |",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "concept": "| **Controlled Mount** | A trained mount whose initiative matches the rider's; can only Dash, Disengage, or Dodge | — |",
+      "disposition": "Mixed row reconciled: retain the concise domain role and all original aliases; delete repeated arithmetic, fixed-value enumeration or procedural rule explanation in favor of the named local RAW authority. Native owner references describe existing related implementation only, not universal feature completion.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#controlling-a-mount"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [350, 350],
@@ -3805,17 +4283,23 @@
       "sourceSha256": "44a4220c65ddec040a26fe6f133e7c20deaea661d5640f23612a2f9588134497",
       "classification": "irreducible-judgment",
       "concept": "Term choice and prohibited/acceptable aliases for Controlled Mount",
-      "disposition": "Candidate retain naming distinction at canonical language owner, separately from the row mechanical definition. No new enforcement or individual efficacy claim.",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"]
+      "disposition": "Retain canonical term and the existing prohibited/acceptable aliases. Naming distinctions are project judgment, not a new executable or RAW rule.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#controlling-a-mount"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [351, 351],
       "sourceUtf8Span": [79980, 80167],
       "sourceSha256": "d8a1011f7b97e9b562745ebecabccc449e8a85db61d1fad7c40bdd9ebdd73c26",
       "classification": "mechanically-enforceable",
-      "concept": "| **Independent Mount** | A mount that isn't controlled by its rider; it retains its own initiative and moves and acts as it likes | \u2014 |",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "concept": "| **Independent Mount** | A mount that isn't controlled by its rider; it retains its own initiative and moves and acts as it likes | — |",
+      "disposition": "Mixed row reconciled: retain the concise domain role and all original aliases; delete repeated arithmetic, fixed-value enumeration or procedural rule explanation in favor of the named local RAW authority. Native owner references describe existing related implementation only, not universal feature completion.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#controlling-a-mount"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [351, 351],
@@ -3823,17 +4307,23 @@
       "sourceSha256": "d8a1011f7b97e9b562745ebecabccc449e8a85db61d1fad7c40bdd9ebdd73c26",
       "classification": "irreducible-judgment",
       "concept": "Term choice and prohibited/acceptable aliases for Independent Mount",
-      "disposition": "Candidate retain naming distinction at canonical language owner, separately from the row mechanical definition. No new enforcement or individual efficacy claim.",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"]
+      "disposition": "Retain canonical term and the existing prohibited/acceptable aliases. Naming distinctions are project judgment, not a new executable or RAW rule.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#controlling-a-mount"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [352, 352],
       "sourceUtf8Span": [80167, 80354],
       "sourceSha256": "273472dbb1b27c3f50ff46aa3091bb96ea45595a6a8904e5a5e6baa0968af84f",
       "classification": "mechanically-enforceable",
-      "concept": "| **Mounting/Dismounting** | During the rider's move, mounting or dismounting a creature within 5 feet costs movement equal to half the rider's Speed, rounded down | \u2014 |",
-      "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
-      "owners": []
+      "concept": "| **Mounting/Dismounting** | During the rider's move, mounting or dismounting a creature within 5 feet costs movement equal to half the rider's Speed, rounded down | — |",
+      "disposition": "Mixed row reconciled: retain the concise domain role and all original aliases; delete repeated arithmetic, fixed-value enumeration or procedural rule explanation in favor of the named local RAW authority. Native owner references describe existing related implementation only, not universal feature completion.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#mounting-and-dismounting"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [352, 352],
@@ -3841,8 +4331,11 @@
       "sourceSha256": "273472dbb1b27c3f50ff46aa3091bb96ea45595a6a8904e5a5e6baa0968af84f",
       "classification": "irreducible-judgment",
       "concept": "Term choice and prohibited/acceptable aliases for Mounting/Dismounting",
-      "disposition": "Candidate retain naming distinction at canonical language owner, separately from the row mechanical definition. No new enforcement or individual efficacy claim.",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"]
+      "disposition": "Retain canonical term and the existing prohibited/acceptable aliases. Naming distinctions are project judgment, not a new executable or RAW rule.",
+      "owners": [
+        ".references/srd-5.2.1/playing-the-game.md#mounting-and-dismounting"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [354, 354],
@@ -3876,7 +4369,7 @@
       "sourceUtf8Span": [81867, 82614],
       "sourceSha256": "8cbeef4f17983124eb0d2508f3a041326fd46b09af139a9596b5e57f8610c711",
       "classification": "irreducible-judgment",
-      "concept": "| **Creature** | Any being in the game \u2014 PCs, monsters, NPCs, summoned entities. All combat rules are written in terms of creatures (\"the creature's AC\", \"the creature has resistance to...\"). The universal participant type in combat; both c",
+      "concept": "| **Creature** | Any being in the game — PCs, monsters, NPCs, summoned entities. All combat rules are written in terms of creatures (\"the creature's AC\", \"the creature has resistance to...\"). The universal participant type in combat; both c",
       "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
       "owners": []
     },
@@ -3930,7 +4423,7 @@
       "sourceUtf8Span": [84096, 84839],
       "sourceSha256": "b8de67d75b4de1c36a5942ecb952421f7f396091a6239e0cd24ba12037c16f54",
       "classification": "irreducible-judgment",
-      "concept": "| **Character Sheet** | A record tracking a player character's information \u2014 derived from class, level, species, background, equipment, and features. Produces the same creature-level combat statistics (AC, HP, Speed, etc.) that a Stat Block",
+      "concept": "| **Character Sheet** | A record tracking a player character's information — derived from class, level, species, background, equipment, and features. Produces the same creature-level combat statistics (AC, HP, Speed, etc.) that a Stat Block",
       "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
       "owners": []
     },
@@ -3966,7 +4459,7 @@
       "sourceUtf8Span": [85582, 86325],
       "sourceSha256": "e40c00e6e2fb530bb066dfe18299fec0ff8499b4357327bfcaa610d98a5fed12",
       "classification": "irreducible-judgment",
-      "concept": "| **Challenge Rating (CR)** | A monster-specific rating (0 to 30) indicating the monster's threat level; determines the monster's Proficiency Bonus and XP reward. PCs do not have CR \u2014 their Proficiency Bonus is derived from level. | Level (",
+      "concept": "| **Challenge Rating (CR)** | A monster-specific rating (0 to 30) indicating the monster's threat level; determines the monster's Proficiency Bonus and XP reward. PCs do not have CR — their Proficiency Bonus is derived from level. | Level (",
       "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
       "owners": []
     },
@@ -3984,7 +4477,7 @@
       "sourceUtf8Span": [86325, 87070],
       "sourceSha256": "48417e694da417c7199cb46253006b70d4c262c21d66260dcc8e395d5cacc766",
       "classification": "irreducible-judgment",
-      "concept": "| **Multiattack** | A stat block entry allowing a monster to make multiple attacks as part of a single Attack action. Not an extra action \u2014 it defines what constitutes the monster's Attack action. PCs gain multiple attacks through class fea",
+      "concept": "| **Multiattack** | A stat block entry allowing a monster to make multiple attacks as part of a single Attack action. Not an extra action — it defines what constitutes the monster's Attack action. PCs gain multiple attacks through class fea",
       "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
       "owners": []
     },
@@ -4065,7 +4558,7 @@
       "sourceUtf8Span": [89450, 89888],
       "sourceSha256": "2c9578d87d16109100ddef2688e5f2ed02d83c15bd3fc048b50354b9affcfe2d",
       "classification": "mechanically-enforceable",
-      "concept": "| **Class** | A character's vocation (one of 12: Barbarian, Bard, Cleric, Druid, Fighter, Monk, Paladin, Ranger, Rogue, Sorcerer, Warlock, Wizard); determines Hit Point Die, proficiencies, and features | \u2014 |",
+      "concept": "| **Class** | A character's vocation (one of 12: Barbarian, Bard, Cleric, Druid, Fighter, Monk, Paladin, Ranger, Rogue, Sorcerer, Warlock, Wizard); determines Hit Point Die, proficiencies, and features | — |",
       "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
       "owners": []
     },
@@ -4083,7 +4576,7 @@
       "sourceUtf8Span": [89888, 90326],
       "sourceSha256": "f5b9ccb2f99e7478641fcbbbc1e0a860b992412e3dd7bba8ea165f5d16d8b6dd",
       "classification": "mechanically-enforceable",
-      "concept": "| **Standard Array** | A fixed set of ability scores for character creation: 15, 14, 13, 12, 10, 8 | \u2014 |",
+      "concept": "| **Standard Array** | A fixed set of ability scores for character creation: 15, 14, 13, 12, 10, 8 | — |",
       "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
       "owners": []
     },
@@ -4137,7 +4630,7 @@
       "sourceUtf8Span": [91200, 91638],
       "sourceSha256": "7d2ec3cf4638b6816fc3339b26b0d198ac5a718416d1f39a377bfeebf2b1f716",
       "classification": "mechanically-enforceable",
-      "concept": "| **Epic Boon** | A level 19 class feature that grants an Epic Boon feat or another feat for which the character qualifies | \u2014 |",
+      "concept": "| **Epic Boon** | A level 19 class feature that grants an Epic Boon feat or another feat for which the character qualifies | — |",
       "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
       "owners": []
     },
@@ -4227,7 +4720,7 @@
       "sourceUtf8Span": [93091, 93216],
       "sourceSha256": "07570119d9fa5d9f147059e446ce3f5ed7a81db42000c21f322769e43c5f38d4",
       "classification": "mechanically-enforceable",
-      "concept": "- If both **Advantage** and **Disadvantage** apply to the same roll, they cancel \u2014 regardless of how many sources of each.",
+      "concept": "- If both **Advantage** and **Disadvantage** apply to the same roll, they cancel — regardless of how many sources of each.",
       "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
       "owners": []
     },
@@ -4317,7 +4810,7 @@
       "sourceUtf8Span": [94867, 95047],
       "sourceSha256": "4ef32dbdce9c30dbe34bb782582efe08488d21317051d512043994a847febc41",
       "classification": "mechanically-enforceable",
-      "concept": "- **Illumination** determines **Obscurement**: Bright \u2192 Unobscured, Dim \u2192 Lightly Obscured, Darkness \u2192 Heavily Obscured. **Darkvision** shifts each category one step better.",
+      "concept": "- **Illumination** determines **Obscurement**: Bright → Unobscured, Dim → Lightly Obscured, Darkness → Heavily Obscured. **Darkvision** shifts each category one step better.",
       "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
       "owners": []
     },
@@ -4362,7 +4855,7 @@
       "sourceUtf8Span": [95584, 96016],
       "sourceSha256": "263d9bb916e6712234f541237a17fdc123ae6832429f8f26b3b65a1d9112b9ff",
       "classification": "mechanically-enforceable",
-      "concept": "- A **Stat Block** and a **Character Sheet** both produce creature-level combat statistics (AC, HP, Speed, Ability Scores, damage modifiers, etc.). Combat rules reference these as **creature** properties \u2014 they never distinguish between PC-",
+      "concept": "- A **Stat Block** and a **Character Sheet** both produce creature-level combat statistics (AC, HP, Speed, Ability Scores, damage modifiers, etc.). Combat rules reference these as **creature** properties — they never distinguish between PC-",
       "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
       "owners": []
     },
@@ -4371,7 +4864,7 @@
       "sourceUtf8Span": [96016, 96302],
       "sourceSha256": "bc1d313db6e4cb08bb97189f51245647d908c533b84864433ec2fafdcbb8441f",
       "classification": "mechanically-enforceable",
-      "concept": "- **Legendary Actions**, **Recharge** abilities, and **Creature Type** are **Stat Block**-only concepts \u2014 PCs do not have them. Conversely, **Class**, level, **Hit Dice** recovery, and **Ability Score Improvement** are **Character Sheet**-o",
+      "concept": "- **Legendary Actions**, **Recharge** abilities, and **Creature Type** are **Stat Block**-only concepts — PCs do not have them. Conversely, **Class**, level, **Hit Dice** recovery, and **Ability Score Improvement** are **Character Sheet**-o",
       "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
       "owners": []
     },
@@ -4497,7 +4990,7 @@
       "sourceUtf8Span": [97758, 97848],
       "sourceSha256": "82af5415661e092b9fec86d0d718830467b63d2f4befa979c7a1ad1cc799cda9",
       "classification": "mechanically-enforceable",
-      "concept": "> **Domain expert:** \"They cancel. **Passive Perception** uses +0 \u2014 neither +5 nor -5.\"",
+      "concept": "> **Domain expert:** \"They cancel. **Passive Perception** uses +0 — neither +5 nor -5.\"",
       "disposition": "Delete redundant teaching dialogue; canonical terms and local source index remain. No dialog claim freshly certified.",
       "owners": []
     },
@@ -4515,7 +5008,7 @@
       "sourceUtf8Span": [97931, 98189],
       "sourceSha256": "812b77a67137e1309232da7721dc868d4632974f5a510b69ca67d6d15158f642",
       "classification": "mechanically-enforceable",
-      "concept": "> **Domain expert:** \"Damage at 0 HP causes **Death Saving Throw** failures \u2014 normally 1, but a **Critical Hit** causes 2. If the total failures reach 3, the creature dies. Separately, if 5 >= the creature's **Hit Point Maximum**, it's **In",
+      "concept": "> **Domain expert:** \"Damage at 0 HP causes **Death Saving Throw** failures — normally 1, but a **Critical Hit** causes 2. If the total failures reach 3, the creature dies. Separately, if 5 >= the creature's **Hit Point Maximum**, it's **In",
       "disposition": "Delete redundant teaching dialogue; canonical terms and local source index remain. No dialog claim freshly certified.",
       "owners": []
     },
@@ -4551,7 +5044,7 @@
       "sourceUtf8Span": [98561, 98925],
       "sourceSha256": "af56ad885d09669202aced7a18a4371132a7e2de428c9f7f0b2e2f476ecbbdf8",
       "classification": "mechanically-enforceable",
-      "concept": "> **Domain expert:** \"No. **Stat Block** is the SRD's term specifically for monsters. PCs have a **Character Sheet**. But both produce the same creature-level combat stats \u2014 AC, HP, Speed, damage modifiers. Combat rules are written against ",
+      "concept": "> **Domain expert:** \"No. **Stat Block** is the SRD's term specifically for monsters. PCs have a **Character Sheet**. But both produce the same creature-level combat stats — AC, HP, Speed, damage modifiers. Combat rules are written against ",
       "disposition": "Delete redundant teaching dialogue; canonical terms and local source index remain. No dialog claim freshly certified.",
       "owners": []
     },
@@ -4569,7 +5062,7 @@
       "sourceUtf8Span": [98971, 99170],
       "sourceSha256": "a15233c582f9bfa75e1dc81a7c3f1f71cb66e072358f76bc782b597268ca113d",
       "classification": "mechanically-enforceable",
-      "concept": "> **Domain expert:** \"No. **Legendary Actions** are a **Stat Block**-only concept. PCs gain extra actions through class features like **Action Surge** \u2014 a different mechanic with different rules.\"",
+      "concept": "> **Domain expert:** \"No. **Legendary Actions** are a **Stat Block**-only concept. PCs gain extra actions through class features like **Action Surge** — a different mechanic with different rules.\"",
       "disposition": "Delete redundant teaching dialogue; canonical terms and local source index remain. No dialog claim freshly certified.",
       "owners": []
     },
@@ -4587,7 +5080,7 @@
       "sourceUtf8Span": [99195, 99358],
       "sourceSha256": "f1ba955337eca90b7093089b15914abe552710bf07a22af8dc676e596604cc7d",
       "classification": "mechanically-enforceable",
-      "concept": "- \"Disadvantage on Passive Perception\" \u2014 shorthand for Disadvantage on the underlying Wisdom (Perception) check, which lowers the Passive Perception score by 5.",
+      "concept": "- \"Disadvantage on Passive Perception\" — shorthand for Disadvantage on the underlying Wisdom (Perception) check, which lowers the Passive Perception score by 5.",
       "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
       "owners": []
     },
@@ -4596,7 +5089,7 @@
       "sourceUtf8Span": [99358, 99639],
       "sourceSha256": "31bc4e4d08cba6756202adb6fb5388ea8f6cb602874b37dae627854951888856",
       "classification": "mechanically-enforceable",
-      "concept": "- \"Stunned\" used loosely for any incapacitation \u2014 **Stunned**, **Paralyzed**, **Unconscious**, and **Incapacitated** are four distinct conditions with different mechanical consequences. **Incapacitated** is the weakest (can't act); the othe",
+      "concept": "- \"Stunned\" used loosely for any incapacitation — **Stunned**, **Paralyzed**, **Unconscious**, and **Incapacitated** are four distinct conditions with different mechanical consequences. **Incapacitated** is the weakest (can't act); the othe",
       "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
       "owners": []
     },
@@ -4605,13 +5098,279 @@
       "sourceUtf8Span": [99639, 99856],
       "sourceSha256": "a629956e0d3f2d9c93e2e37583d2df30adab140d28ee2c17339ace1ddecdcd2c",
       "classification": "mechanically-enforceable",
-      "concept": "- \"Immunity\" \u2014 context-dependent. **Immunity** to a **Damage Type** means the creature takes none of that damage; Immunity to a **Condition** means the creature isn't affected by it. Both are SRD 5.2.1 rules terms.",
+      "concept": "- \"Immunity\" — context-dependent. **Immunity** to a **Damage Type** means the creature takes none of that damage; Immunity to a **Condition** means the creature isn't affected by it. Both are SRD 5.2.1 rules terms.",
       "disposition": "Retain canonical vocabulary/source locators or mechanical rule candidate pending final enforcement/retention reconciliation; this byte inventory establishes no universal RAW accuracy, implemented behavior or individual context benefit.",
       "owners": []
     }
   ],
   "qualification": {
     "method": "Read full glossary, normalizing wide-table whitespace for inspection. Inspect AttackOutcomeFilter/Trigger schema, event/facet algebra and existing compatibility type assertion. Preserve RAW source index and semantic definitions outside selected prose removal.",
-    "limits": "No local RAW adjudication, new rule/typing/test/runtime change, complete condition/concentration/ownership correctness or per-document efficacy claim. Non-SRD identity source row is hash-addressed without copying its text into new evidence."
+    "limits": "No local RAW adjudication, new rule/typing/test/runtime change, complete condition/concentration/ownership correctness or per-document efficacy claim. Non-SRD identity source row is hash-addressed without copying its text into new evidence.",
+    "followupMethod": "Read all eleven selected complete sections, applicable local SRD glossary passages and relevant playing-the-game, multiclass Hit Point Dice and Pact Magic passages; inspect existing ability/attack/death type/algebra owners. Delete duplicated mechanics rather than implementing missing features."
+  },
+  "followup": {
+    "sections": [
+      "D20 Rolls",
+      "Advantage and Disadvantage",
+      "Proficiency",
+      "Ability Scores",
+      "Hit Points and Death",
+      "Damage",
+      "Resting",
+      "Vision and Light",
+      "Environmental Hazards",
+      "Travel",
+      "Mounted Combat"
+    ],
+    "reconciledOriginalGroups": 123,
+    "outsidePassOriginalGroups": 388,
+    "shortenedDefinitions": 38,
+    "definitionChanges": [
+      {
+        "term": "Passive Perception",
+        "section": "D20 Rolls",
+        "beforeDefinition": "A score used to determine whether a creature notices something without consciously making a Wisdom (Perception) check; `10 + Wisdom (Perception) check bonus`, with Advantage or Disadvantage changing the score by 5",
+        "afterDefinition": "Awareness score used without consciously making a Wisdom (Perception) check"
+      },
+      {
+        "term": "Critical Hit",
+        "section": "D20 Rolls",
+        "beforeDefinition": "Natural 20 on an attack roll; automatic hit regardless of AC; all damage dice are doubled",
+        "afterDefinition": "An attack result, distinct from the natural d20 that triggers it"
+      },
+      {
+        "term": "Initiative",
+        "section": "D20 Rolls",
+        "beforeDefinition": "A Dexterity check made at the start of combat to determine turn order; order remains constant throughout the encounter",
+        "afterDefinition": "Determines combat turn order"
+      },
+      {
+        "term": "Heroic Inspiration",
+        "section": "D20 Rolls",
+        "beforeDefinition": "A player character has it or not (never more than one); they can expend it to reroll any die immediately after rolling it and use the new roll; with Advantage or Disadvantage it rerolls one chosen d20",
+        "afterDefinition": "A player-character resource for an immediate die reroll"
+      },
+      {
+        "term": "Advantage",
+        "section": "Advantage and Disadvantage",
+        "beforeDefinition": "A modifier on a D20 Test: roll two d20s, use the higher; binary (not stackable); on Passive Perception, increases the score by 5",
+        "afterDefinition": "A D20 Test roll mode, distinct from a numeric bonus"
+      },
+      {
+        "term": "Disadvantage",
+        "section": "Advantage and Disadvantage",
+        "beforeDefinition": "A modifier on a D20 Test: roll two d20s, use the lower; binary (not stackable); on Passive Perception, decreases the score by 5",
+        "afterDefinition": "A D20 Test roll mode, distinct from a numeric penalty"
+      },
+      {
+        "term": "Proficiency Bonus",
+        "section": "Proficiency",
+        "beforeDefinition": "A bonus all creatures have: a character's bonus increases with level, a monster's is based on Challenge Rating, and the bonus ranges from +2 to +9; it is added to a D20 Test when proficient with the relevant skill, saving throw, or item, and is used for spell attacks and spell save DCs",
+        "afterDefinition": "The bonus representing training in a relevant proficiency"
+      },
+      {
+        "term": "Expertise",
+        "section": "Proficiency",
+        "beforeDefinition": "A feature that doubles the Proficiency Bonus for an ability check using a skill proficiency in which the creature has Expertise, unless another feature already doubles the bonus",
+        "afterDefinition": "A feature enhancing a skill proficiency"
+      },
+      {
+        "term": "Ability Score",
+        "section": "Ability Scores",
+        "beforeDefinition": "A number (1-30) defining the magnitude of one of six abilities",
+        "afterDefinition": "The magnitude of an ability"
+      },
+      {
+        "term": "Ability Modifier",
+        "section": "Ability Scores",
+        "beforeDefinition": "A number derived from an ability score: `floor((score - 10) / 2)`",
+        "afterDefinition": "A modifier derived from an Ability Score"
+      },
+      {
+        "term": "Ability",
+        "section": "Ability Scores",
+        "beforeDefinition": "One of the six: Strength, Dexterity, Constitution, Intelligence, Wisdom, Charisma",
+        "afterDefinition": "Strength, Dexterity, Constitution, Intelligence, Wisdom, or Charisma"
+      },
+      {
+        "term": "Skill",
+        "section": "Ability Scores",
+        "beforeDefinition": "One of 18 named specializations of ability checks (e.g., Perception specializes Wisdom checks, Stealth specializes Dexterity checks); proficiency in a skill adds proficiency bonus to the relevant ability check",
+        "afterDefinition": "A named specialization of Ability Checks, not a separate roll type"
+      },
+      {
+        "term": "Hit Points (HP)",
+        "section": "Hit Points and Death",
+        "beforeDefinition": "Current health of a creature; ranges from 0 to the creature's hit point maximum",
+        "afterDefinition": "Current durability, distinct from Hit Point Maximum and Temporary Hit Points"
+      },
+      {
+        "term": "Hit Point Maximum",
+        "section": "Hit Points and Death",
+        "beforeDefinition": "Upper bound on HP; derived from a creature's statistics and effects; some effects can reduce it, and a Long Rest restores a reduction unless the effect says otherwise",
+        "afterDefinition": "The upper bound on Hit Points"
+      },
+      {
+        "term": "Temporary Hit Points",
+        "section": "Hit Points and Death",
+        "beforeDefinition": "A damage buffer separate from HP; absorbed first; cannot be healed; do not stack; when a creature receives a new pool while one remains, it chooses whether to keep the existing pool or replace it with the granted pool; can exceed hit point maximum",
+        "afterDefinition": "A damage buffer separate from Hit Points and healing"
+      },
+      {
+        "term": "Hit Point Die",
+        "section": "Hit Points and Death",
+        "beforeDefinition": "A die used to determine Hit Point maximum and, when spent during a Short Rest, to regain Hit Points; multiclass characters pool dice of the same type and track different die types separately, and monsters may also have Hit Dice",
+        "afterDefinition": "A die used for Hit Point Maximum and Short Rest recovery; different die types are tracked separately"
+      },
+      {
+        "term": "Death Saving Throw",
+        "section": "Hit Points and Death",
+        "beforeDefinition": "A special d20 save at 0 HP with no ability modifier; 10+ = success, <10 = failure; nat 20 = regain 1 HP; nat 1 = two failures; three successes = **Stable**; three failures = death",
+        "afterDefinition": "The special saving throw associated with dying at zero Hit Points, without an ability modifier"
+      },
+      {
+        "term": "Stable",
+        "section": "Hit Points and Death",
+        "beforeDefinition": "A creature at 0 HP that is no longer making death saving throws; remains unconscious; regains 1 HP after 1d4 hours if not healed",
+        "afterDefinition": "At zero Hit Points without making Death Saving Throws; still Unconscious"
+      },
+      {
+        "term": "Instant Death",
+        "section": "Hit Points and Death",
+        "beforeDefinition": "When damage reduces a creature to 0 HP and the remaining damage equals or exceeds its hit point maximum",
+        "afterDefinition": "Death from massive damage rather than entering the dying state"
+      },
+      {
+        "term": "Damage Type",
+        "section": "Damage",
+        "beforeDefinition": "One of 13 categories: Acid, Bludgeoning, Cold, Fire, Force, Lightning, Necrotic, Piercing, Poison, Psychic, Radiant, Slashing, Thunder",
+        "afterDefinition": "A category of damage used by defenses and other rules"
+      },
+      {
+        "term": "Resistance",
+        "section": "Damage",
+        "beforeDefinition": "Halves incoming damage of a specific type; applied after all other modifiers; multiple instances of same type don't stack",
+        "afterDefinition": "A damage-type defense, distinct from a general damage reduction"
+      },
+      {
+        "term": "Vulnerability",
+        "section": "Damage",
+        "beforeDefinition": "Doubles incoming damage of a specific type; applied after resistance",
+        "afterDefinition": "A damage-type susceptibility"
+      },
+      {
+        "term": "Exhaustion Immunity",
+        "section": "Damage",
+        "beforeDefinition": "A creature immune to Exhaustion isn't affected by the Exhaustion condition and doesn't gain its levels; Exhaustion is itself one of the 14 Conditions and is the exception to the normal no-stacking rule",
+        "afterDefinition": "Immunity to Exhaustion, including gaining its levels"
+      },
+      {
+        "term": "Short Rest",
+        "section": "Resting",
+        "beforeDefinition": "A downtime period of 1 hour; creatures can spend Hit Point Dice to recover HP, and Pact Magic spell slots recover for a Warlock",
+        "afterDefinition": "A downtime rest with Hit Point Die recovery and feature-specific benefits"
+      },
+      {
+        "term": "Long Rest",
+        "section": "Resting",
+        "beforeDefinition": "A downtime period of at least 8 hours, including at least 6 hours of sleep and no more than 2 hours of light activity; restores lost HP and spent Hit Dice, restores reduced ability scores, removes one Exhaustion level, and recharges features whose rules specify a Long Rest; after finishing, wait at least 16 hours before starting another",
+        "afterDefinition": "An extended downtime rest with recovery and feature-specific benefits"
+      },
+      {
+        "term": "Illumination",
+        "section": "Vision and Light",
+        "beforeDefinition": "One of three light levels: Bright (normal vision), Dim (lightly obscured), Darkness (heavily obscured)",
+        "afterDefinition": "The light level of an area"
+      },
+      {
+        "term": "Obscurement",
+        "section": "Vision and Light",
+        "beforeDefinition": "How much an area impairs vision: Lightly Obscured (disadvantage on sight-based Perception), Heavily Obscured (effectively Blinded)",
+        "afterDefinition": "How much an area impairs vision"
+      },
+      {
+        "term": "Darkvision",
+        "section": "Vision and Light",
+        "beforeDefinition": "A special sense: treat dim light as bright, darkness as dim (lightly obscured); can't discern color in darkness",
+        "afterDefinition": "A special sense for seeing in Dim Light and Darkness"
+      },
+      {
+        "term": "Blindsight",
+        "section": "Vision and Light",
+        "beforeDefinition": "A special sense: perceive surroundings within a specific radius without relying on sight",
+        "afterDefinition": "A special sense that does not rely on physical sight"
+      },
+      {
+        "term": "Truesight",
+        "section": "Vision and Light",
+        "beforeDefinition": "A special sense: see in normal and magical darkness, see invisible creatures, detect visual illusions, perceive shapechangers' true forms, see into the Ethereal Plane; within a specific radius",
+        "afterDefinition": "A special sense that pierces specified visual concealment and transformations"
+      },
+      {
+        "term": "Falling",
+        "section": "Environmental Hazards",
+        "beforeDefinition": "1d6 Bludgeoning damage per 10 feet fallen (max 20d6); the creature lands Prone unless it avoids all fall damage",
+        "afterDefinition": "The hazard of a creature falling; distinct from only its damage portion"
+      },
+      {
+        "term": "Suffocation",
+        "section": "Environmental Hazards",
+        "beforeDefinition": "A creature can hold its breath for 1 + CON modifier minutes (min 30 sec); after that or while choking, gains 1 Exhaustion level at the end of each turn; suffocation-caused Exhaustion is removed when it can breathe again",
+        "afterDefinition": "The hazard of running out of breath or choking"
+      },
+      {
+        "term": "Malnutrition",
+        "section": "Environmental Hazards",
+        "beforeDefinition": "A creature needs food based on size; eating less than half the required amount requires a DC 10 Constitution saving throw or 1 Exhaustion level at day's end, while eating nothing for 5 days causes 1 level then 1 additional level per subsequent day; this Exhaustion can't be removed until the creature eats the full daily amount",
+        "afterDefinition": "The hazard of insufficient food"
+      },
+      {
+        "term": "Dehydration",
+        "section": "Environmental Hazards",
+        "beforeDefinition": "A creature needs water based on size; drinking less than half the required amount causes 1 Exhaustion level at day's end, and this Exhaustion can't be removed until the creature drinks the full daily amount",
+        "afterDefinition": "The hazard of insufficient water"
+      },
+      {
+        "term": "Travel Pace",
+        "section": "Travel",
+        "beforeDefinition": "One of three overland speeds: Fast (400 ft/min, 4 mi/hr, 30 mi/day; Disadvantage on Wisdom (Perception or Survival) and Dexterity (Stealth) checks), Normal (300 ft/min, 3 mi/hr, 24 mi/day; Disadvantage on Dexterity (Stealth) checks), or Slow (200 ft/min, 2 mi/hr, 18 mi/day; Advantage on Wisdom (Perception or Survival) checks)",
+        "afterDefinition": "The pace of overland travel outside combat"
+      },
+      {
+        "term": "Controlled Mount",
+        "section": "Mounted Combat",
+        "beforeDefinition": "A trained mount whose initiative matches the rider's; can only Dash, Disengage, or Dodge",
+        "afterDefinition": "A trained mount directed by its rider"
+      },
+      {
+        "term": "Independent Mount",
+        "section": "Mounted Combat",
+        "beforeDefinition": "A mount that isn't controlled by its rider; it retains its own initiative and moves and acts as it likes",
+        "afterDefinition": "A mount that retains control of its own movement and actions"
+      },
+      {
+        "term": "Mounting/Dismounting",
+        "section": "Mounted Combat",
+        "beforeDefinition": "During the rider's move, mounting or dismounting a creature within 5 feet costs movement equal to half the rider's Speed, rounded down",
+        "afterDefinition": "The rider getting onto or off a mount"
+      }
+    ],
+    "beforeBytes": 96212,
+    "currentBytes": 89102,
+    "removedBytes": 7110,
+    "currentSha256": "5dc28c1ae099d776444bedaeefaf28d722911f9a43484361096b12ef00d191d0",
+    "limits": [
+      "No new game rule, native implementation, schema, test, or acceptance conclusion. Local RAW is an authority locator, not executable enforcement.",
+      "Action Lifecycle, Riders, Resource Consumption, Conditions and all later unselected sections unchanged; their previous open dispositions remain.",
+      "No tests/lint/typecheck/model/server/generator runs. Parent owns qualification.",
+      "Numeric rules in RAW remain authoritative and available through preserved source index plus narrowed section links. Take Damage, Condition Immunity and project naming/alias distinctions retained."
+    ],
+    "definitionTextBytes": {
+      "before": 6012,
+      "after": 2040,
+      "removed": 3972,
+      "scope": "Definition payload only, excluding table whitespace, added RAW links and aliases."
+    },
+    "independentReview": "Bounded 11-section delta reviewed; no new semantic finding. Exact RAW anchors validated locally; numbered link labels replaced actual passage headings. Other388groups remain outside pass."
   }
 }

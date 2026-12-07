@@ -4356,10 +4356,19 @@
           "sourceSha256": "0944beaf739cb0d8e9a4538fc3326f77a40d9419f8f583620b27fd462fe78612",
           "classification": "mechanically-enforceable",
           "concept": "Exactly three canonical stat-block actors without sheets",
-          "owners": [],
-          "disposition": "Candidate task constraint: precise execution/setup/admission owner and complete assertion remain open. A neighboring setup, supported operation or ready result alone does not establish this whole predicate.",
+          "owners": [
+            "scripts/raw-swarm/sdk-player/scenarios/table-authored-three-shove-cycle.setup.ts",
+            "scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts:projects the Help adjacency witness outside the player fill for geometry and Table sources"
+          ],
+          "disposition": "Retain canonical authored encounter task input, without individual instruction-efficacy credit. Exact initial actor IDs are now asserted before any test-only augmentation; canonical stat-block identity and whole no-Character-Sheet composition obligation remain separate.",
           "closed": false,
-          "sourceText": "A Goblin Warrior, a Skeleton, and a Wolf are the only combatants, each using its canonical SRD 5.2.1 stat block; no Character Sheets are used."
+          "sourceText": "A Goblin Warrior, a Skeleton, and a Wolf are the only combatants, each using its canonical SRD 5.2.1 stat block; no Character Sheets are used.",
+          "boundedInitialSetupSubclaim": {
+            "status": "assertion-implemented-focused-check-pending",
+            "scope": "Initial roster equals goblin-warrior, skeleton and wolf; canonical SRD record identity is not independently asserted here.",
+            "testOwner": "scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts:projects the Help adjacency witness outside the player fill for geometry and Table sources",
+            "executionQualification": false
+          }
         },
         {
           "sourceLines": [1, 1],
@@ -4411,10 +4420,19 @@
           "sourceSha256": "2b3edf6594c3232cb875572b04c8ff6f2be3ac4cadc1df71bbdc9fa2ca46a06b",
           "classification": "mechanically-enforceable",
           "concept": "Table spatial authority excludes geometry/routes",
-          "owners": [],
-          "disposition": "Candidate task constraint: precise execution/setup/admission owner and complete assertion remain open. A neighboring setup, supported operation or ready result alone does not establish this whole predicate.",
+          "owners": [
+            "scripts/raw-swarm/sdk-player/scenarios/table-authored-three-shove-cycle.setup.ts",
+            "scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts:projects the Help adjacency witness outside the player fill for geometry and Table sources"
+          ],
+          "disposition": "Retain canonical authored encounter task input, without individual instruction-efficacy credit. Exclusive initial tableAuthored branch is asserted; scenario-session constructively stores that branch without arena/placements. Live route absence and all geometry-question behavior are not qualified by a branch check.",
           "closed": false,
-          "sourceText": "Use a fully table-authored spatial boundary with no arena, coordinates, placements, geometry-derived questions, or movement routes."
+          "sourceText": "Use a fully table-authored spatial boundary with no arena, coordinates, placements, geometry-derived questions, or movement routes.",
+          "boundedInitialSetupSubclaim": {
+            "status": "assertion-implemented-focused-check-pending",
+            "scope": "Initial spatial kind must be tableAuthored; wrong kind now fails instead of silently returning from the test.",
+            "testOwner": "scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts:projects the Help adjacency witness outside the player fill for geometry and Table sources",
+            "executionQualification": false
+          }
         },
         {
           "sourceLines": [3, 3],
@@ -4422,10 +4440,19 @@
           "sourceSha256": "0d6b8d9dbc1ec1a4bd52e8149fcdaed021e73e55fb66280815e1f9ed9fdbbcc5",
           "classification": "mechanically-enforceable",
           "concept": "Initial distinct stable grounded supports at one unchanged fingerprint",
-          "owners": [],
-          "disposition": "Candidate task constraint: precise execution/setup/admission owner and complete assertion remain open. A neighboring setup, supported operation or ready result alone does not establish this whole predicate.",
+          "owners": [
+            "scripts/raw-swarm/sdk-player/scenarios/table-authored-three-shove-cycle.setup.ts",
+            "scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts:projects the Help adjacency witness outside the player fill for geometry and Table sources"
+          ],
+          "disposition": "Retain canonical authored encounter task input, without individual instruction-efficacy credit. Every initial Table decision is asserted bound to the same session spatial fingerprint. Grounding, distinct stable surfaces and unchanged fingerprint throughout play remain open authored task constraints.",
           "closed": false,
-          "sourceText": "All three combatants begin grounded on distinct stable supporting surfaces at one unchanged initial spatial fingerprint."
+          "sourceText": "All three combatants begin grounded on distinct stable supporting surfaces at one unchanged initial spatial fingerprint.",
+          "boundedInitialSetupSubclaim": {
+            "status": "assertion-implemented-focused-check-pending",
+            "scope": "Every initial decision lineage fingerprint equals the initial spatial fingerprint.",
+            "testOwner": "scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts:projects the Help adjacency witness outside the player fill for geometry and Table sources",
+            "executionQualification": false
+          }
         },
         {
           "sourceLines": [3, 3],
@@ -4444,10 +4471,19 @@
           "sourceSha256": "32f07a17bec3f562516e526fb577686f378ac39b0950b10cfa2129aa9b3a2f24",
           "classification": "mechanically-enforceable",
           "concept": "Exactly three initial directed fingerprint-bound Shove reach answers",
-          "owners": [],
-          "disposition": "Candidate task constraint: precise execution/setup/admission owner and complete assertion remain open. A neighboring setup, supported operation or ready result alone does not establish this whole predicate.",
+          "owners": [
+            "scripts/raw-swarm/sdk-player/scenarios/table-authored-three-shove-cycle.setup.ts",
+            "scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts:projects the Help adjacency witness outside the player fill for geometry and Table sources"
+          ],
+          "disposition": "Retain canonical authored encounter task input, without individual instruction-efficacy credit. Exact three directed initial shoveTarget questions, distanceFeet5 answers and matching initial fingerprints are asserted in the existing evaluated-setup test before its extra Help/area decisions. Focused two-case batch passes; no later Shove execution or reach-rule universality claim.",
           "closed": false,
-          "sourceText": "At that fingerprint, the Table authors exactly three spatial decisions: the Skeleton is within the Wolf’s reach as a Shove target; the Goblin Warrior is within the Skeleton’s reach as a Shove target; and the Wolf is within the Goblin Warrior’s reach as a Shove target."
+          "sourceText": "At that fingerprint, the Table authors exactly three spatial decisions: the Skeleton is within the Wolf’s reach as a Shove target; the Goblin Warrior is within the Skeleton’s reach as a Shove target; and the Wolf is within the Goblin Warrior’s reach as a Shove target.",
+          "boundedInitialSetupSubclaim": {
+            "status": "assertion-implemented-focused-check-pending",
+            "scope": "Initial decisions are exactly wolf→skeleton, skeleton→goblin-warrior, goblin-warrior→wolf, each shoveTarget with distanceFeet5 at the initial fingerprint.",
+            "testOwner": "scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts:projects the Help adjacency witness outside the player fill for geometry and Table sources",
+            "executionQualification": false
+          }
         },
         {
           "sourceLines": [3, 3],
@@ -4455,10 +4491,19 @@
           "sourceSha256": "c08217dcad6dc8c7d8bd2af1f6898e64cd5ae271632551adc75973d0d5aa7567",
           "classification": "mechanically-enforceable",
           "concept": "No additional spatial decisions supplied/required",
-          "owners": [],
-          "disposition": "Candidate task constraint: precise execution/setup/admission owner and complete assertion remain open. A neighboring setup, supported operation or ready result alone does not establish this whole predicate.",
+          "owners": [
+            "scripts/raw-swarm/sdk-player/scenarios/table-authored-three-shove-cycle.setup.ts",
+            "scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts:projects the Help adjacency witness outside the player fill for geometry and Table sources"
+          ],
+          "disposition": "Retain canonical authored encounter task input, without individual instruction-efficacy credit. SUPPLIED subclaim has an exact initial three-question assertion; REQUIRED subclaim remains open because future player turns are not executed by this setup check. Preserve canonical task input.",
           "closed": false,
-          "sourceText": "No other spatial decision is required or supplied."
+          "sourceText": "No other spatial decision is required or supplied.",
+          "boundedInitialSetupSubclaim": {
+            "status": "assertion-implemented-focused-check-pending",
+            "scope": "No additional initial spatial decision is supplied; absence of any further required decision during play remains unqualified.",
+            "testOwner": "scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts:projects the Help adjacency witness outside the player fill for geometry and Table sources",
+            "executionQualification": false
+          }
         },
         {
           "sourceLines": [5, 5],
@@ -4466,10 +4511,19 @@
           "sourceSha256": "040ba8d821851cb766d7c9db36dacb42de139f5204f08a70edae07a734c370ca",
           "classification": "mechanically-enforceable",
           "concept": "Exactly three ungrouped turns Wolf/Skeleton/Goblin",
-          "owners": [],
-          "disposition": "Candidate task constraint: precise execution/setup/admission owner and complete assertion remain open. A neighboring setup, supported operation or ready result alone does not establish this whole predicate.",
+          "owners": [
+            "scripts/raw-swarm/sdk-player/scenarios/table-authored-three-shove-cycle.setup.ts",
+            "scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts:projects the Help adjacency witness outside the player fill for geometry and Table sources"
+          ],
+          "disposition": "Retain canonical authored encounter task input, without individual instruction-efficacy credit. Initial initiative order is asserted Wolf/Skeleton/Goblin; exactly three later ungrouped turns remains an open execution trace predicate. Preserve the task specification.",
           "closed": false,
-          "sourceText": "Run exactly three ungrouped turns in this order: Wolf, Skeleton, then Goblin Warrior."
+          "sourceText": "Run exactly three ungrouped turns in this order: Wolf, Skeleton, then Goblin Warrior.",
+          "boundedInitialSetupSubclaim": {
+            "status": "assertion-implemented-focused-check-pending",
+            "scope": "Initial initiative entries are wolf,skeleton,goblin-warrior. This does not prove turn count, grouping or later ordering.",
+            "testOwner": "scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts:projects the Help adjacency witness outside the player fill for geometry and Table sources",
+            "executionQualification": false
+          }
         },
         {
           "sourceLines": [5, 5],
@@ -4531,7 +4585,17 @@
       "claimReview": "Manual sentence-level first pass; mixed finite subclauses explicitly identified but their separate terminal dispositions remain open. No guessed runtime owner or source-pass completion.",
       "sourceRole": "authored-encounter-task-input",
       "auditWorkBoundary": "Classify and remove duplicated standing guidance; preserve exact reviewed task data. Existing open execution predicates describe fixture qualification limits, not automatic feature-delivery scope.",
-      "sourceInventoryQualified": true
+      "sourceInventoryQualified": true,
+      "boundedInitialSetupFollowup": {
+        "status": "Implementation only; no checks run.",
+        "owner": "scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts:projects the Help adjacency witness outside the player fill for geometry and Table sources",
+        "method": "Reuse existing evaluateScenarioSetup invocation; assert initial branch, roster, initiative and exact three fingerprint-bound Shove decisions BEFORE injecting the unrelated Help/area decisions required by the original test.",
+        "addedEvaluatorInvocations": 0,
+        "newTestModules": 0,
+        "newStages": 0,
+        "focusedCommand": "pnpm exec vitest run scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts --pool=threads --maxWorkers=1 --testNamePattern \"projects the Help adjacency witness outside the player fill for geometry and Table sources\"",
+        "limits": "This is setup-fixture contract coverage, not a generic prose recognizer, current catalogue admission proof, 23-game execution, tactical compliance or empirical retained-text benefit. Task source bytes remain unchanged."
+      }
     },
     {
       "path": "scripts/raw-swarm/sdk-player/scenarios/table-d20-circumstance-advantage-probe-repair-retry.md",
@@ -5056,5 +5120,17 @@
     "scope": "Complete source inventory only, not executable setup/trace equivalence. All scenario text, admission authorities, typed setups, frozen cohorts and execution obligations unchanged.",
     "repair": "Four-way crank27 claim spans were absent and hashes described containing lines rather than quoted subspans; repaired exact spans/hashes. Captions and list syntax previously outside the claim tree are now classified.",
     "open": "Standing guidance minimization and mechanical execution predicates remain open. Authored task data and tactical choices are not evidence that optional root/skill instructions earned context."
+  },
+  "threeShoveSetupQualification": {
+    "command": "pnpm exec vitest run packages/surface/src/surface/stat-block-scoped-fidelity.test.ts scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts -t <two affected cases> --pool=threads --maxWorkers=1",
+    "result": "2 passed,107 skipped;10.51s Vitest,127ms test bodies",
+    "testOwner": "scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts:projects the Help adjacency witness outside the player fill for geometry and Table sources",
+    "qualifiedInitialPredicates": [
+      "exact three-actor roster",
+      "Wolf/Skeleton/Goblin initiative order",
+      "exact three directed shoveTarget questions, each distanceFeet5",
+      "each initial decision lineage matches spatial fingerprint"
+    ],
+    "limits": "No extra evaluator call/module/stage. No full encounter, three-turn behavior, movement exclusion, tactical intent, support or per-text efficacy claim; authored task input remains canonical."
   }
 }

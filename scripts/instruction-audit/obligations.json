@@ -1449,9 +1449,10 @@
           "clause": "Named initial actors, pair distances and authored initiative prefix"
         }
       ],
-      "scope": "Original four cases plus Help and the two-Wolf initial relation; exact fields and limits in scenario-initial-relations-reconciliation.json and scenario-shared-execution-reconciliation.json",
+      "scope": "Original four cases plus Help and the two-Wolf initial relation; exact fields and limits in scenario-initial-relations-reconciliation.json and scenario-shared-execution-reconciliation.json The existing Help-adjacency test also qualifies the three-Shove initial setup; full encounter/action constraints remain open.",
       "mechanism": [
-        "scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts"
+        "scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts",
+        "scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts:three-Shove initial roster/order/decision/fingerprint assertions before injected test decisions"
       ],
       "negativeControls": [
         "Controlled long-range setup displacement produces95feet; unchanged100-foot assertion rejects it. Canonical setup restored."

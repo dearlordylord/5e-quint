@@ -101,7 +101,7 @@ const AbilityScoreCreationFillArgsSchema = Schema.Struct({
 });
 
 const progressionClassPathDescription =
-  "Follow the hole's progression capabilities and the chosen class's hitPointDie.";
+  "One entry per character level, in level order. Level 1 is a class Unit id; for later levels, use a class Unit id for fixed HP or a rolled HP entry. Follow the hole's capabilities and the chosen class's hitPointDie.";
 const ProgressionCreationFillArgsSchema = Schema.Struct({
   kind: Schema.Literal("progression"),
   holeId: Schema.String.pipe(

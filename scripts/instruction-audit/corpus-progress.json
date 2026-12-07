@@ -2,10 +2,10 @@
   "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
   "scope": "Original tracked inventory only; alias is not a second body. Additional non-Markdown sources remain in source-format-supplement.json; private local supplement is not published. New audit evidence is not recursively claimed as original treatment text.",
   "counts": {
-    "source-pass-complete": 185,
+    "source-pass-complete": 188,
     "common-authoritative-or-historical-reference-data": 69,
     "root-body-alias": 1,
-    "pending-source-claim-reconciliation": 55,
+    "pending-source-claim-reconciliation": 52,
     "root-partial": 1,
     "projection-removed-source-pass-complete": 32,
     "projection-removed-semantic-subclaims-open": 3
@@ -962,9 +962,10 @@
     {
       "path": "packages/mcp/README.md",
       "bytes": 39933,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "mcp-readme-reconciliation.json",
-      "followupReceipts": ["mcp-docs-followup-reconciliation.json"]
+      "followupReceipts": ["mcp-docs-followup-reconciliation.json"],
+      "reconciliationState": "All original groups reconciled to native code/schema/test owners or concise caller/operator/architecture judgments. Code narrative removed; independent product/release and future-architecture claims remain explicitly limited in receipt."
     },
     {
       "path": "packages/mcp/src/saved-session-authorization/README.md",
@@ -1263,14 +1264,16 @@
     {
       "path": "plans/stat-block-execution-reconciliation/REPORT.md",
       "bytes": 9017,
-      "status": "pending-source-claim-reconciliation",
-      "receipt": "execution-reconciliation-report-open.json"
+      "status": "source-pass-complete",
+      "receipt": "execution-reconciliation-report-open.json",
+      "reconciliationState": "Original report claims have terminal source dispositions; generated content has canonical JSON/digest/render owners. Independent typed runtime admission product obligations remain OPEN in the linked receipt; this is no feature-completion credit."
     },
     {
       "path": "plans/stat-block-procedure-pressure/REPORT.md",
       "bytes": 8392,
-      "status": "pending-source-claim-reconciliation",
-      "receipt": "stat-block-pressure-report-reconciliation.json"
+      "status": "source-pass-complete",
+      "receipt": "stat-block-pressure-report-reconciliation.json",
+      "reconciliationState": "Original report claims have terminal source dispositions; generated content has canonical JSON/digest/render owners. Independent typed runtime admission product obligations remain OPEN in the linked receipt; this is no feature-completion credit."
     },
     {
       "path": "plans/unit-profile-coverage/FEATURE_PROCEDURE_MBT_EVIDENCE_GATE.md",

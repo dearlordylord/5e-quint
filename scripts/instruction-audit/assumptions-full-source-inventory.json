@@ -3052,6 +3052,46 @@
       ]
     },
     "queueMilliseconds": 1409026,
-    "limits": "Cancelled control is not a failing/passing qualification. No mechanical parent or whole source-pass promotion; broad repeats deferred per resource coordinator. Later checks need explicit3GiB Go limit/2Go processors/3072MiB Node heap/nice10 until shared defaults integrated."
+    "limits": "Cancelled control is not a failing/passing qualification. No mechanical parent or whole source-pass promotion; broad repeats deferred per resource coordinator. Later checks need explicit3GiB Go limit/2Go processors/3072MiB Node heap/nice10 until shared defaults integrated.",
+    "status": "Positive assertions qualified by exact-revision CI; cancelled mutation controls remain unqualified.",
+    "positiveCiQualification": {
+      "sha": "57f9dc078c78d0fbcf5cd1fd28bb5a1c75e5fd41",
+      "job": "https://github.com/dearlordylord/5e-quint/actions/runs/47919701956/job/146979612555",
+      "result": "Coverage (runtimes-and-libraries) terminal success; all six changed modules passed317tests.",
+      "modules": [
+        {
+          "path": "packages/battle-runtime/src/battle-runtime-movement-grapple-hide.test.ts",
+          "testsPassed": 69,
+          "currentSha256": "7e3a100b0d42eb99baffcbb4534e5d39ba4424532aa0f92956590099befd10e9"
+        },
+        {
+          "path": "packages/battle-runtime/src/ability-check-cutting-words.test.ts",
+          "testsPassed": 11,
+          "currentSha256": "e70436717fd63c7b9ee60ef16011dc753c977cef575a943b3ec9e04fe2f17e2c"
+        },
+        {
+          "path": "packages/battle-runtime/src/battle-runtime-armor-class-collector.test.ts",
+          "testsPassed": 6,
+          "currentSha256": "34ee5e3c649c5d9c4aac2c37a2e003b79c8af62d7f836d51fe95f58f5b9cd14b"
+        },
+        {
+          "path": "packages/battle-runtime/src/d20-minimum-added-dice-composition.test.ts",
+          "testsPassed": 3,
+          "currentSha256": "fdd8d54f02be442e302245abe5e321a63e36f6c4de3cae8a06f2d5e75b3f33af"
+        },
+        {
+          "path": "packages/character-battle-runtime/src/index.test.ts",
+          "testsPassed": 219,
+          "currentSha256": "6bd05c53864d55c5973514e5475a9dba1ed6370542e0199730a6e5c81bad22d2"
+        },
+        {
+          "path": "packages/character-battle-runtime/src/character-sheet-battle-init-conditions.test.ts",
+          "testsPassed": 9,
+          "currentSha256": "6d42fd3803ff94ca6aa592b4f1e31f9aba4705e0415f50cca3e88e078377326d"
+        }
+      ],
+      "currentInputComparison": "All six files byte-identical to checked57f9dc078.",
+      "limits": "Positive assertion qualification only. Previous negative-control harness remains cancelled143 and all production mutations restored; no completed negative-control proof or whole-parent/gameplay qualification."
+    }
   }
 }

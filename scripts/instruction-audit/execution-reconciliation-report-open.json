@@ -3,8 +3,8 @@
   "path": "plans/stat-block-execution-reconciliation/REPORT.md",
   "bytes": 9017,
   "sha256": "25d9c002ea1e878c5e950a5cd72f924165940a5c1414c45c0fdc9f5a66011d8e",
-  "sourcePassComplete": false,
-  "status": "Generated Markdown storage projection retired; complete original line inventory. Runtime-admission semantic parent remains OPEN.",
+  "sourcePassComplete": true,
+  "status": "Source-disposition complete: default generated Markdown retired, finite mechanical controls retain existing qualification, and original acceptance limits remain in their canonical renderer. Independent runtime feature obligations remain OPEN; no feature implementation or new execution qualification claimed.",
   "claims": [
     {
       "sourceLines": [1, 1],
@@ -324,7 +324,15 @@
       "sourceSha256": "0088a61da4bacaae25b01fd6c0ebbd28f3fc41e1d72f023e41786f4f40791df3",
       "classification": "mechanically-enforceable",
       "concept": "The JSON companion owns the complete row-to-family assignments, disposition counts, and member-row lists. Partially executable invocation support retains explicit unsupported child",
-      "dispositionRef": "semantic-parent"
+      "dispositionRef": "semantic-parent",
+      "owners": [
+        "scripts/stat-block-execution-reconciliation.cjs:renderReport",
+        "plans/stat-block-execution-reconciliation/inventory.json",
+        "packages/battle-runtime/src/stat-block-procedure-pressure.ts#StatBlockProcedurePressureDisposition",
+        "packages/battle-runtime/src/stat-block-combatant-admission.ts#admitBattleStatBlockCombatant",
+        "packages/battle-runtime/src/stat-block-mechanics-admission.ts#admitCompleteStatBlockMechanicsGraph"
+      ],
+      "disposition": "Terminal prose disposition: checked-in generated Markdown removed; original acceptance limitation remains verbatim in the canonical on-demand renderer. Existing JSON and finite owner joins preserve partial/missing-owner distinctions. This is preservation of the requirement, not universal runtime enforcement or delivery."
     }
   ],
   "dispositions": {
@@ -348,12 +356,15 @@
       "qualificationLimit": "Generator projection consistency and finite registry joins, not every row executed in a runtime."
     },
     "semantic-parent": {
-      "disposition": "OPEN: exact original scope note remains in the on-demand renderer; canonical JSON preserves partial/unsupported child dispositions. Neither metadata nor admitted procedure/group ownership proves whole-parent actor support.",
+      "disposition": "Terminal prose disposition: checked-in generated Markdown removed; original acceptance limitation remains verbatim in the canonical on-demand renderer. Existing JSON and finite owner joins preserve partial/missing-owner distinctions. This is preservation of the requirement, not universal runtime enforcement or delivery.",
       "owners": [
-        "scripts/stat-block-execution-reconciliation.cjs:renderReport and validateCoverageJoin",
-        "plans/stat-block-execution-reconciliation/inventory.json"
+        "scripts/stat-block-execution-reconciliation.cjs:renderReport",
+        "plans/stat-block-execution-reconciliation/inventory.json",
+        "packages/battle-runtime/src/stat-block-procedure-pressure.ts#StatBlockProcedurePressureDisposition",
+        "packages/battle-runtime/src/stat-block-combatant-admission.ts#admitBattleStatBlockCombatant",
+        "packages/battle-runtime/src/stat-block-mechanics-admission.ts#admitCompleteStatBlockMechanicsGraph"
       ],
-      "qualificationLimit": "Whole runtime actor/record support and universal admission remain separate unresolved contracts. Source not counted complete."
+      "qualificationLimit": "Independent product obligation remains OPEN. Row/group admission does not prove whole-parent actor support; no new runtime qualification. Preserving this limit in the renderer closes its prose disposition only."
     }
   },
   "qualification": {
@@ -413,5 +424,61 @@
     "architecture": "No duplicated runtime registry or acceptance path; JSON remains canonical and the existing generator owns optional presentation.",
     "quality": "Old writer and old import rule both fail the new finite contract. Optional stale rendering still fails; missing Markdown is no longer a false failure. No active non-audit backlinks found.",
     "convergence": "Fresh advice-only Astra89 found stale optional-report recovery, confirmed the same bug in both generators, and reviewed the repair delta read-only. Actual red/green recovery checks pass; follow-up found no direct regression. Unaffected124 ESLint self-tests are reused."
+  },
+  "independentProductObligations": [
+    {
+      "status": "OPEN",
+      "sourceLines": [47, 47],
+      "sourceUtf8Span": [8750, 9017],
+      "sourceSha256": "0088a61da4bacaae25b01fd6c0ebbd28f3fc41e1d72f023e41786f4f40791df3",
+      "requirement": "Preserve unsupported child/whole-parent admission distinction; actual actor support requires its typed runtime owner.",
+      "preservedAcceptanceOwner": "scripts/stat-block-execution-reconciliation.cjs:renderReport",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/stat-block-combatant-admission.ts#admitBattleStatBlockCombatant",
+        "packages/battle-runtime/src/stat-block-mechanics-admission.ts#admitCompleteStatBlockMechanicsGraph"
+      ],
+      "limitation": "No commitment that every catalog record, child row or actor is executable. This audit neither implements missing mechanics nor cancels this requirement."
+    }
+  ],
+  "sourceDispositionFollowup": {
+    "method": "Read current canonical renderer, artifact writer/checker, package entrypoints, import-direction boundary, finite reconciliation ownership joins, pressure disposition union and typed admission entrypoints. No tests/checks/model calls. Previous qualification records unchanged.",
+    "claimsReviewed": 40,
+    "mechanicalClaimDispositions": [
+      {
+        "sourceLines": [3, 3],
+        "sourceUtf8Span": [39, 200],
+        "terminalDisposition": "Existing recognized-static-path import-direction lint owns the production planning boundary; rendering/regeneration remain generator-owned. Existing tests/spec exemption and alias/computed-path limits unchanged."
+      },
+      {
+        "sourceLines": [47, 47],
+        "sourceUtf8Span": [8750, 9017],
+        "terminalDisposition": "Preserved verbatim in canonical renderer; independent product obligation OPEN."
+      }
+    ],
+    "generatedClaims": "All remaining original heading/count/table/member/partition/ranking claims have the existing generated-data deletion disposition; canonical JSON, digest and on-demand renderer remain the owners. This follow-up neither regenerates artifacts nor asserts fresh validity.",
+    "lastOwnerPreserved": true,
+    "sourceEvidence": [
+      {
+        "path": "scripts/stat-block-execution-reconciliation.cjs",
+        "sha256": "beef2fdc962ef1aabf185a026ed739446011621f598334ee291ea0c2d550a2df"
+      },
+      {
+        "path": "scripts/eslint-rules/workspace-import-direction.mjs",
+        "sha256": "aef2a7fff3e7e9f9bb6c6388a86dd9bda56cc6bdf568672f3c28790458698cd1"
+      },
+      {
+        "path": "packages/battle-runtime/src/stat-block-procedure-pressure.ts",
+        "sha256": "82836638f47fa956c095a336bbb5e8883b1d7bad890b204066b8ea66f9fb45cc"
+      },
+      {
+        "path": "packages/battle-runtime/src/stat-block-combatant-admission.ts",
+        "sha256": "0ef024badba155ece6832acc6e6e7cec2c62e37062e9918a6ec6207a5b1a400c"
+      },
+      {
+        "path": "packages/battle-runtime/src/stat-block-mechanics-admission.ts",
+        "sha256": "b3028738b484f1d97c47633405a3a7f49b01689f02256e48f510ad1c5395f621"
+      }
+    ],
+    "scopeLimit": "Source-disposition completion only. Empirical instruction benefit, full-runtime feature delivery and broader audit completion are independent."
   }
 }

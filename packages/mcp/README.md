@@ -1,561 +1,85 @@
 # @dnd/mcp
 
-`@dnd/mcp` exposes tool-facing composition and session wiring for the runtime
-packages.
-
-Use this package to expose character creation, character-sheet operations, and
-Battle through MCP. Clients discover the next available operations and supply
-choices or table facts; the underlying runtime packages apply the rules.
-HTTP Play Sessions can recover across server restarts, while stdio provides a
-process-lifetime development host.
-
-## Start here
-
-- [Run the server](#run-the-server) for HTTP configuration and the stdio command.
-- [Tool workflows](#tool-workflows) for discovery, character creation, and Battle.
-- [Play Session ownership](#play-session-ownership) and
-  [recovery](#recovery-and-persistence) for persistence and authorization.
-- [Output contracts](#output-contracts-and-projections) for client projections.
-- [Plugin connection runbook](../../plugins/dnd-srd-oracle/README.md) for client setup;
-  [operations](../../operations/public-mcp/README.md) for deployment.
-
-The [root README](../../README.md) introduces the SDK. The
-[Battle runtime protocol](../battle-runtime/README.md#runtime-protocol) owns
-rule execution, fill replay, and interrupts. MCP owns tool routing, Play Session
-storage, and optional dice sampling; it calls those core operations.
-
-## Play through an agent
-
-Connect an MCP client using the [plugin runbook](../../plugins/dnd-srd-oracle/README.md).
-Ask the agent to create a character or continue an encounter. The agent can call
-`describe_mcp_workflow` for the workflow contract, create a Play Session, and
-retain its handle for subsequent stateful calls. Hosted stateful play requires
-OAuth; local stdio play is process-lifetime and requires no credential.
-
-For character creation, the agent calls `create_character_draft`, presents the
-returned choices, submits `apply_character_creation_choices`, and repeats discovery until
-`finalize_character` succeeds. The player's answers determine the choices;
-the runtime checks them.
-
-During an active Battle, the interaction in the [root example](../../README.md#use-it)
-maps to these operations:
-
-| Player or agent step                            | MCP operation                                                 |
-| ----------------------------------------------- | ------------------------------------------------------------- |
-| Ask what the character can do                   | `discover_battle_acts`                                        |
-| Select an Act and answer its required questions | `fill_battle_hole`, using the returned hole and fill contract |
-| Select an Act with no required holes            | `resolve_battle_act`                                          |
-| Inspect the resulting battle                    | `read_battle_state`                                           |
-
-Continue from the returned frontier and relevant next operations, including any
-interrupt decision. The example is illustrative dialogue, not a fixed tool script
-or a promise that every attack needs the same inputs. Dice may come from the
-player's table or the host's sampling tools. Battle Runtime owns resolution and
-interrupt sequencing; the agent conveys choices and reports results.
-
-## Runtime Composition
-
-Immutable application services share the Surface Unit/Stat Block catalogs and
-creation support profile. Each Play Session owns its mutable store and Admin
-Mirror publication. Character creation, progression, sheet projection, Battle
-admission, and settlement stay in their runtime packages; MCP supplies tool
-arguments, catalog lookups, and atomic session commits.
-
-Use [composition-root.ts](src/composition-root.ts) and
-[session-store.ts](src/session-store.ts) when changing that boundary.
-Do not introduce MCP-private catalogs, support lists, rules tables, or parallel
-runtime state.
-
-## Play Session ownership
-
-`create_play_session` returns a branded correlation handle. On the public HTTP
-host, creation and every stateful call require the `play-sessions` OAuth scope;
-authenticated creation is saved by default. The local stdio host creates an
-ephemeral session owned by that server process and advertises no OAuth or saved-
-session management tools. Calls serialize per handle; independent sessions
-share only immutable services.
-
-[Play Session access](src/play-session-access.ts) owns tenure:
-
-- Saved sessions expire after 90 inactive days and support listing, resuming, and
-  permanent deletion.
-- Local stdio sessions are held only in memory and disappear when that process
-  exits; they cannot be promoted into public saved sessions.
-- Unavailable sessions always return `playSessionUnavailable`, without guessing
-  why they disappeared.
-
-Results expose compact tenure status. Authorization isolates principal-owned
-create/list/resume/delete operations. A missing or invalid hosted identity fails
-closed with the OAuth challenge and never creates durable anonymous state.
-
-## Recovery and persistence
-
-HTTP stores one canonical continuation per Play Session with tenure, revision,
-original random-source metadata, and an inert command archive. The continuation
-retains drafts, Character Sheets, Battle runtime state and pending transactions,
-selection allocation, initiative setup, and the actual DRDice GeneratorState.
-Runtime owners restore their opaque associations; requests and projections are
-derived from those retained facts. Shared catalog references include hashes of
-the referenced facts and fail validation when those facts change.
-
-Each successful operation restores that continuation, applies its input, and
-atomically replaces the snapshot against the expected revision. Conflicts reload
-and retry. Mirror publication follows commit. Archive appends preserve existing
-serialized entries and metadata; serving never executes archived commands or
-selects a historical admission profile.
-
-[Storage format](src/play-session-storage-format.ts),
-[retained continuation](src/play-session-continuation.ts), and the
-[SQLite repository](src/sqlite-play-session-repository.ts) own the stored contract
-and admission validation.
-Deployment conversion belongs to the [operations runbook](../../operations/public-mcp/README.md),
-with writers stopped and an explicitly pinned source materializer. It does not
-run in requests or invent missing historical choices and facts.
-
-[Access limits](src/play-session-access.ts) and
-[HTTP request admission](src/public-http-routes.ts) own configured bounds. Legacy
-guest rows from an older release remain bounded by their original expiry and are
-not publicly reachable.
-Typed rate/limit failures include retry guidance. Bodies over 1 MiB fail before
-MCP parsing.
-
-[Recovery protocol tests](src/recoverable-play-session-protocol.test.ts) cover
-restart and concurrent-operation behavior;
-[property tests](src/recoverable-play-session.property.test.ts) cover resumed random streams.
-
-## Run the server
-
-The public `/mcp` endpoint executes requests through a request-owned transport
-with complete JSON responses over POST. Optional server-to-client SSE GET
-requests return `405` with `Allow: POST` before allocating a transport. This
-keeps unsupported open streams from retaining keepalive timers during shutdown.
-
-Run the provider-neutral Node HTTP entrypoint with explicit application and
-authorization state paths:
-
-```sh
-DND_MCP_PUBLIC_ORIGIN=https://oracle.example.test \
-DND_PLAY_SESSION_DATABASE_PATH=/var/lib/dnd-oracle/play-sessions.sqlite \
-DND_SAVED_SESSION_AUTHORIZATION_DATABASE_PATH=/var/lib/dnd-oracle/saved-session-authorization.sqlite \
-DND_SAVED_SESSION_AUTHORIZATION_SECRET=replace-with-at-least-32-random-characters \
-  pnpm --filter @dnd/mcp serve:http
-```
-
-`DND_MCP_HOST` defaults to `0.0.0.0` and `PORT` defaults to `8787`. Stdio
-development continues to use `pnpm --filter @dnd/mcp dev`; Secure MCP Tunnel
-continues to launch that stdio entrypoint rather than the public database. To
-exercise the same public composition during development, expose `serve:http`
-through an HTTPS tunnel and set `DND_MCP_PUBLIC_ORIGIN` to that tunnel origin.
-
-Stateless catalog discovery remains anonymous. The same public
-process owns credential-free saved-session authorization under `/api/auth`;
-there is no external identity-provider configuration and no provider-specific
-hosting dependency. The public origin canonically derives the MCP resource,
-OAuth issuer, audience, and JWKS URLs. The server publishes protected-resource
-metadata at
-`/.well-known/oauth-protected-resource`. It verifies token signature, issuer,
-audience, expiry, subject, and the `play-sessions` scope on every bearer
-request. The OAuth provider and hosting provider are not application owners and
-can be replaced without changing the session model.
-The executable parity test starts both real transports, compares the server
-instructions and complete advertised tool contracts, compares representative
-static and stateful results, and runs the complete newcomer journey through
-HTTP. A live HTTPS staging smoke remains deployment evidence and is not
-substituted by this local test. Once a staging endpoint exists, run that smoke
-without changing the application or transport composition:
-
-```sh
-DND_MCP_STAGING_URL=https://staging.example.test/mcp \
-  pnpm --filter @dnd/mcp verify:staging
-```
-
-For a private Glama Gateway, set its connection-profile token in
-`DND_MCP_STAGING_GATEWAY_TOKEN` for the duration of this smoke. The token gates
-the Gateway; the smoke still requires the application to reject that token as
-an application `play-sessions` credential before any stateful operation.
-
-The provider-neutral OCI image, isolated staging/production Compose boundary,
-deploy/rollback automation, redacted observability contract, budget dimensions,
-and incident procedures live in the
-[public MCP operations runbook](../../operations/public-mcp/README.md).
-
-## Tool workflows
-
-### ChatGPT plugin surface
-
-Set `DND_MCP_TOOL_SURFACE=chatgpt` on the HTTP host to expose the named
-ChatGPT tools. The default is `regular`; stdio continues to expose the regular
-MCP contract. Choose the surface for the host, rather than per model request.
-The two surfaces use the same catalogs, Play Session ownership, reducers,
-transactions, and storage.
-
-The ChatGPT surface replaces the five generic execution/query entry points with
-named character mutations, queries, roster/setup operations, Battle actions,
-spell operations, feature procedures, event reports, and Reaction decisions.
-Each registration owns a description, input schema, and all four annotations.
-Tools remain advertised when an operation is unavailable in the current state;
-canonical discovery and engine admission determine whether it can run now.
-
-[Schema sharing](src/json-schema-sharing.ts),
-[definition inlining](src/json-schema-definition-inlining.ts), and
-[literal simplification](src/json-schema-literals.ts) own advertisement
-transformations and their adjacent preservation tests.
-
-Battle results and `read_play_session` include the typed
-`chatGptBattleOperations` field in structured content and its matching JSON text. Its available Acts carry a label and executable `readyCalls`. Copy the chosen
-call's `arguments` unchanged and add only the selected `playSessionId`; the tool
-opens any initial holes as a pending transaction. Each initial call contains a short opaque `actKey`, resolved against the owned
-Play Session’s current choices. Canonical execution references stay inside the
-server and retained command history. An Act requiring additional table facts
-instead identifies its `requiredArguments`; unavailable Acts expose an issue.
-Ordinary continuation and Reaction choices carry `routing` with an available
-named-tool list or an explicit unavailable issue. Supply ordinary
-facts through `provide_battle_input`, with `fill` and no subject. The runtime-owned
-transaction supplies the subject and rejects stale or foreign-session facts.
-Select each Reaction through its own named operation, including
-`decline_reaction`, with an `interruptDecision` fill and no subject. Reaction
-guidance includes freshly derived interrupt-decision `readyCalls` for every eligible decline and
-routed nested selection executable without new table facts. Copy the chosen
-entry's `arguments` unchanged and add only the already selected `playSessionId`
-transport envelope. A decline has no choice or `choice.fills`. These calls are
-not persisted and do not authorize automatic retry or decline. After a rejected
-or stale call, use `read_battle_state` and choose from the current frontier.
-Modifier choices remain in `choices` and the canonical frontier even when they
-are absent from `readyCalls`; omission does not mean unsupported. A
-`reactionRollOrDamageReduction` choice includes its requested reduction
-`rolledDice` fill in `choice.fills`, or `[]` when it requests no roll. Other
-interrupt choices require an empty `choice.fills` array. The transaction owns the
-parent; subsequent ordinary holes also use `provide_battle_input`. That tool
-cannot select an Act or Reaction.
-Regular MCP retains its existing fill-first and inline Reaction answer contracts.
-Saving-throw area holes expose `areaInput`, derived from the executing procedure,
-to identify the required area facts. Specialized object-facts arrays are explicit
-table answers. An empty array reports no objects; omission does not supply that
-answer. ChatGPT continuation guidance includes the matching canonical area schema.
-
-`cancel_battle_action` withdraws an unanswered player Act only when the runtime
-proves that no inputs or checkpoint progress have been accepted. ChatGPT guidance
-returns its availability and tool name, or a reason cancellation is unavailable.
-Active Battle outputs expose the same `actionCancellation` contract for regular
-clients. Copy its `arguments.expectedSelectionId` into the cancellation call.
-Selection identities survive reconstruction and reject delayed calls for an
-earlier selection, including when the same Act is selected again.
-The operation preserves the exact checkpoint. It refuses event reports,
-turn-boundary work, nested procedures, and continuations with accepted inputs or
-committed Reactions. Correct and retry those continuations through their returned
-input requests. Successful cancellation is retained in saved command history, so
-reconstruction does not restore the cancelled selection.
-
-The checkpoint owns applied HP, resources, and effects. Pending requests describe
-unfinished work and may coexist with already committed Reactions. Raw dice and
-external narration do not apply Battle results. A client map must distinguish
-table-supplied positions from runtime facts and display checkpoint HP and effects.
-Initial `report_creature_fall` calls require `reactionSpellTargetFacts`, including
-an explicit `[]` when the table confirms no qualifying target facts. That field
-is absent on other operations.
-
-Saved ChatGPT commands retain `toolSurface: "chatgpt"`, their named operation,
-and canonical inputs. Reconstruction uses that surface, preserving overlapping
-names such as `end_turn` when a saved session is accessed through either host.
-The regular MCP keeps its existing argument shapes and command history.
-
-The following workflow tables describe the regular surface. On the ChatGPT host,
-`describe_mcp_workflow` describes the named-operation workflow.
-
-`describe_mcp_workflow` returns lifecycle guidance, fill examples, result paths,
-and limits. The contextual result envelope derives the current projection,
-unresolved inputs, next operations, and restoration status from canonical state;
-it stores no workflow state.
-
-### Catalog and character
-
-| Intent                   | Tools / contract                                                                                                            |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| Browse installed content | `list_catalog_units`, `inspect_catalog_unit`, `list_stat_blocks`, `inspect_stat_block`; stateless, no Play Session required |
-| Build a character        | `create_character_draft`, `get_character_creation_choices`, `apply_character_creation_choices`, `finalize_character`        |
-| Read characters          | `list_characters`, `inspect_character_session`, `query_character_session`                                                   |
-| Change a sheet           | `apply_character_session_operation` delegates supported advancement, rest, calendar, companion, and resource operations     |
-
-Catalog presence does not imply executable support. Legal choices come from
-runtime discovery; no presets or direct draft patches. Accepted fills replace
-the draft atomically; finalization stores an available Character Sheet and removes
-the draft only after `ready`.
-
-A `ready` Build can still require initial Character Sheet choices. Discovery and
-fill responses expose `finalizationInput.phase` and an `argumentsSchema` for
-`finalize_character`. Supply its required known forms and Circle Spells land when
-requested; hosted calls also include the current `playSessionId`. These choices
-initialize the sheet rather than adding permanent draft selections.
-
-The default creation support profile exposes every selectable Standard Language,
-all nine alignments, and every Fighter skill option returned by the SRD class
-record. Common is automatic and is not a language fill option. A host that
-injects a narrower profile owns that product decision and must make the reduced
-boundary visible to clients; the runtime reports unsupported choices as typed
-fill issues.
-
-Before starting a Battle, use `apply_character_session_operation` with the
-`setEquipmentLoadout` operation. Pass item references returned in the
-character's `build.equipment.owned` collection; omit a slot to retain it and
-use `null` to clear it. The operation rejects unknown, unowned, conflicting, or
-incompatible selections atomically and returns the updated character detail.
-This transition validates equipment and loadout compatibility; Battle admission
-remains authoritative for executable weapon mechanics. A successful loadout
-update does not guarantee that `start_battle` accepts a roster when a selected
-weapon references a battle-unsupported mastery; Battle rejects that roster
-atomically until the corresponding Battle owner exists.
-
-Finalization stores canonical weapon references in the `main:<unitId>` slot.
-To move one to the off hand, pass that returned main-slot reference as
-`offHandWeapon.itemId`; the MCP adapter rekeys it to `off:<unitId>` before
-owner and loadout validation. Main/off aliases are accepted only for weapons;
-armor and shield references must retain their own slots.
-
-Stored sheets contain mutable state and selections. Derive capacities through
-Character Sheet projections. During Battle, character reads expose the
-`inBattle` ownership variant, not stale pre-Battle HP or expenditures. Stat Block
-combatants never become character-list rows.
-
-Specialized contracts:
-
-- [Queries](src/character-session-query.ts) return canonical derived facts;
-  they are unavailable in Battle. The public spell query admits ritual invocation,
-  not arbitrary out-of-Battle casting.
-- [Rest timing](src/character-session-rest-timing.ts) uses strictly increasing
-  `cumulativeRestedTicks`; derive adjacent intervals so time cannot count twice.
-  Interrupted Long Rest includes its interruption history and final resumed
-  segment in one atomic call, with no resumable MCP intermediate.
-- [Rest operations](src/character-session-rest-operation.ts) delegate recovery
-  and reselection rules. [Healing targets](src/character-session-healing-targets.ts)
-  validate all affected sessions before any multi-recipient commit.
-- [Resource operations](src/character-session-resource-operation.ts) delegate
-  expenditure/conversion to sheet reducers without a second resource store.
-
-[Content tools](src/content-tools.ts) own catalog search, pagination and
-selection-entry contracts; [detail tools](src/catalog-unit-tool.ts) own canonical
-Unit and Stat Block inspection.
-
-### Battle
-
-| Intent                      | Tools                                                |
-| --------------------------- | ---------------------------------------------------- |
-| Choose a catalog origin     | `select_stat_block` retains its id                   |
-| Enter Battle                | `start_battle`                                       |
-| Manage setup/roster         | `battle_lifecycle`                                   |
-| Discover and inspect        | `discover_battle_acts`, `read_battle_state`          |
-| Answer or resolve           | `fill_battle_hole`, `resolve_battle_act`, `end_turn` |
-| Settle characters and close | `end_battle`                                         |
-
-`start_battle` accepts a non-empty mixed roster of available characters and SRD
-Stat Blocks. Callers supply final Initiative scores, including companions;
-MCP performs no Initiative arithmetic or roll-mode interpretation. When
-`list_stat_blocks` exposes authored Size alternatives, the corresponding
-Stat Block combatant must include one of those values as `size`.
-`initiativeMode: initialSetup` retains the SDK setup and currently excludes
-companion admission. The workflow is exactly one of `none`,
-`initialInitiativeSetup`, or `activeBattle`.
-
-Roster changes commit prospective Battle state and character occupancy atomically.
-[Character Battle](../character-battle-runtime/README.md) owns admission and
-settlement; MCP must not duplicate its projection helpers.
-
-`fill_battle_hole` supplies one answer to the selected subject. Continue from the
-runtime-owned checkpoint/frontier; clear accepted fills on successful commit.
-[Battle transactions](src/battle-tool-transaction.ts) own tool-level result
-storage; [Battle Runtime](../battle-runtime/README.md#runtime-protocol) owns
-ordinary replay and durable interrupt continuation.
-
-`end_battle` computes every character settlement before one atomic roster commit.
-Rejection preserves all sessions. Success clears Battle and returns the complete
-character list and SDK-derived Initiative position, without inferring elapsed
-seconds or a RAW ending condition. Preserve typed zero-HP/death/stability state;
-positive-HP Knock Out must be explicitly supplied by Battle and is valid at 1 HP.
-Do not infer it from an Unconscious condition or retain a second combat HP total.
-
-### Dice
-
-`roll_dice` is an optional bounded raw-face sampler. Each accepted call advances
-the owning Play Session's dice sequence; repeated calls are not deduplicated and
-may produce another roll, so a caller should not automatically retry after an
-uncertain result. Successful calls in recoverable sessions are retained as
-separate operations. Sampling is reproducible and non-cryptographic, but it
-provides no commit/reveal fairness. The tool returns raw faces only: it never
-derives modifiers or outcomes and never inspects or auto-fills Battle holes. See
-[dice tools](src/dice-tools.ts) and [sampling service](src/dice-sampling-service.ts).
-
-## Output contracts and projections
-
-Effect Schema codecs own input parsing and output encoding. Responses provide
-both `structuredContent` and encoded text. Generated JSON Schema derives from
-those codecs; do not author a parallel result model.
-
-Successful `operation.result` keeps the operation's own shape in every Battle
-phase: `roll_dice` always returns `operation.result.groups`. A pending Battle
-does not wrap an unrelated success or attach a full checkpoint to it.
-`unresolvedInputs[].source` identifies either `operationResult` with a path
-relative to that result, or `pendingBattle` with inputs derived from the
-canonical pending frontier. Error results retain their Battle recovery context.
-
-MCP discovery advertises input contracts, descriptions, and annotations, without
-the output grammar of every possible future state. Actual responses retain
-their structured data and encoded text. Full output schemas remain available
-to canonical validation and publication review; they are not copied into model
-context through `tools/list`.
-
-`provide_battle_input` advertises the `kind`/`holeId` envelope of a pending
-request. Its complete argument contract is the current request's returned
-`fillSchema`, rather than the union of every possible Battle input. The same
-canonical parser and pending-request checks still validate submitted fields.
-
-Internal output schemas use content-addressed identities and shared `$defs`.
-Capacity-rich outputs derive their facts from runtime projections; storage schemas
-must not accept those capacities as independent state. Character-tool outputs
-omit accepted Battle subjects/fills. Model-facing projections preserve canonical
-root branches, fields, requiredness, and outer types; exact codecs remain the
-encoding authority.
-
-The complete advertised inventory is measured as serialized model context;
-the existing protocol tests verify [all four inventories](test-support/tool-context/).
-The Quality job reports before/after schema sizes and JSON-RPC response bytes
-using [the measured comparison](scripts/report-tool-context-changes.ts).
-Compare captured `tools.json` inventories without starting a model or server:
-
-```sh
-pnpm --filter @dnd/mcp report:tool-context /path/to/tools.json --baseline /path/to/previous-tools.json --output /tmp/tool-context-report.json
-```
-
-The command prints component sizes and the largest definitions; its optional
-output must be a new file. It is a report, not an acceptance gate.
-
-Canonical output validation remains covered by the
-[model-facing schemas](src/play-session-model-facing-schema.ts) and
-[output schema tests](src/model-output-json-schema.test.ts).
-
-## Verification
-
-Use production tools and catalog-backed discovery in acceptance tests.
-
-- [End-user acceptance](src/end-user-vertical.acceptance.test.ts): creation,
-  Battle interaction, and character closeout.
-- [MCP protocol](src/mcp-protocol.test.ts): registered contracts and encoding.
-- [Play Session protocol](src/play-session-protocol.test.ts): routed session behavior.
-- [Recovery protocol](src/recoverable-play-session-protocol.test.ts): persistence and retry.
-
-```sh
-pnpm --filter @dnd/mcp typecheck
-pnpm --filter @dnd/mcp test
-```
-
-The existing typecheck first traverses the canonical retained continuation type
-once to check its generated storage validator. This catches required fields and
-widened unions that a stale generated type guard would otherwise omit. Regenerate
-with `pnpm --filter @dnd/mcp exec node scripts/continuation-codec.mjs` after
-changing that contract. This development check uses the existing TypeScript
-dependency; serving statically imports the generated descriptor and owner
-refinements without a compiler or filesystem lookup.
-
-The explicit [migration qualification](test-support/verify-play-session-migration.mjs)
-requires prebuilt source and target MCP fixture bundles plus a prepared conversion
-kit. It checks two sessions created through the original MCP, continued dice and
-damage after conversion, preserved history and request counters, and rollback
-when a later row is corrupt. Missing artifacts fail the command; ordinary tests
-do not install historical dependencies. See the [migration kit owner](../../operations/public-mcp/migrations/README.md)
-for preparation.
-
-Local transport/parity tests do not establish live HTTPS deployment health.
-Use the staging smoke in [Run the server](#run-the-server) for that evidence.
-
-### Autonomous dialogue checks
-
-Run the opt-in model scenario from the repository root with an
-`OPENAI_API_KEY` already in the environment:
-
-```sh
-pnpm --filter @dnd/mcp eval:dialogue --case wizard-fireball-battle --out /tmp/dnd-wizard-check --code-interpreter true
-```
-
-The [evaluation inventory](../../plugins/dnd-srd-oracle/evals/evaluation-inventory.json)
-owns the prompt. The client exposes the canonical ChatGPT MCP tools to a fresh
-API model, retains exact calls and responses, and independently reads isolated
-SQLite-backed game state. Python computes geometry; a local live viewer renders
-actual game state with the supplied geometry. The run directory must be new.
-API, turn, call, and time limits stop incomplete runs without claiming success.
-
-This produces `apiFunctionBridge` evidence. It does not certify native remote
-MCP ingestion, OAuth, or the installed ChatGPT widget host. API access is not
-required by ordinary tests or release checks. Run the offline mechanical, dice, geometry, and native adapter
-controls with `pnpm --filter @dnd/mcp check:dialogue-evaluator`.
-
-`verdict-reviewed.json` separates mechanical completion, rejected calls, sampled
-dice provenance, and live visual evidence. `--resume` clones a prior safe
-checkpoint for diagnosis; fresh conversations qualify a final candidate.
-
-The dialogue runner also supports an existing Codex CLI ChatGPT login on macOS:
-
-```sh
-pnpm --filter @dnd/mcp eval:dialogue --client codex --case wizard-fireball-battle --out /tmp/dnd-wizard-codex-check --max-calls 150 --timeout 2400
-```
-
-This backend exposes the complete canonical ChatGPT MCP surface through native
-stdio and records its actual tool inventory. It uses sandboxed local Python for
-geometry and a local live viewer. Its evidence is labeled `codingAgentMcp`; it
-does not certify an installed ChatGPT widget or native Code Interpreter. The
-child process receives no `OPENAI_API_KEY` and uses the CLI's existing login.
-Python can read its math directory and system runtime libraries, with filesystem
-metadata and the root directory listing available for runtime startup. Other
-file contents, network access, and writes outside the math directory are denied.
-A model shell command or another non-Oracle execution tool makes the run
-nonaccepting.
-
-The Codex backend starts fresh games and enforces call and wall-clock budgets;
-the CLI manages its own context and turn count. Raw CLI events, MCP messages,
-canonical observations, computed files, live frames and source hashes accompany
-the verdict. Both client backends return success only for a clean scenario; the
-wizard battle also requires verified intermediate live visualization artifacts.
-Mechanical completion remains separately reported. If living opponents remain,
-the Codex client can start a separate, tool-free reviewer for at most 180 seconds
-within the remaining run budget. It judges reasonable voluntary cessation and
-absence of later contradictory hostility from hash-bound archived evidence and
-the original task. Deterministic checks bind exact pre-end quotes covering every
-living participant, optional claimed movement, and the same settled battle;
-semantic agreement and behavior are independent judgments, not deterministic proof. An
-uncertain review cannot establish completion. This semantic judgment is reported
-separately from deterministic knockout evidence and never overrides dice, tool
-rejection, source, or visualization checks. Ordinary offline controls never invoke
-this reviewer.
-
-The API client shown above remains available with its own API key, native Code
-Interpreter and explicit context compaction. Its automated logical-end check
-requires knockout evidence; it does not use the Codex cessation reviewer.
-
-## npm distribution
-
-The stdio entrypoint is packaged as `@dearlordylord/dnd-mcp` in the same
-repository. See [consumer setup](../../distribution/mcp/README.md) and the
-[distribution workflow](../../scripts/distribution/README.md) for build,
-packed-protocol verification, and release instructions.
-
-## Operation accounting
-
-[The accounting command](package.json),
-[compiler and report](scripts/operation-accounting.ts),
-[execution domains](src/chatgpt/execution-domains.ts),
-[tool plan](src/chatgpt/operation-tool-plan.ts), and
-[registrations](src/chatgpt/tool-surface.ts) own the executable inventory.
-The analysis remains an opt-in diagnostic.
-
-Generated reports are not committed sources of truth.
-An owner's absence of `needsHoles` describes that function alone: interrupt
-dispatch, replay, and caller composition must also be accounted for before
-narrowing a tool's continuation schema.
-Owner declarations are not a transitive proof across dispatch, callbacks,
-interrupts, or replay. Empty caller lists do not establish unreachability.
-
-Families overlap; their counts are not unique action or required tool totals.
-Adding an entirely new execution pathway requires extending the audited families
-during architecture review. Existing RAW, runtime, and formal checks still apply.
-
-Reference gateways must first resolve to a concrete procedure or retained action.
-Engine admission, ownership, timing and resource checks remain necessary.
-The selection contract is routing metadata, not a replacement for canonical
-parsed engine inputs.
+[Client connection](../../plugins/dnd-srd-oracle/README.md),
+[deployment and rollback](../../operations/public-mcp/README.md), and
+[npm distribution](../../distribution/mcp/README.md).
+See [package.json](package.json); discover contracts through `describe_mcp_workflow` and the returned schemas.
+
+## Caller responsibilities
+
+Retain the selected Play Session handle. Let the player choose; discovery supplies
+legal choices, not consent. Catalog presence does not imply executable support.
+A ready Build may still need finalization inputs. Loadout success does not establish Battle admission.
+Use returned owned equipment references; when moving a weapon to the off hand,
+pass its returned main-slot reference. Omission retains a loadout slot; `null`
+clears it.
+
+For ChatGPT Battle calls, copy the selected `readyCalls` arguments unchanged and
+add only the selected `playSessionId`. Do not automatically retry or decline. After rejection or staleness, read current Battle state before choosing again. A choice absent from `readyCalls` may remain available through the
+canonical frontier. Supply requested table facts rather than inventing them;
+an empty object-facts array means the table confirms none, whereas omission does
+not answer. Follow the current request's `fillSchema` for later inputs.
+
+The checkpoint owns applied HP, resources and effects. Pending work can coexist
+with committed Reactions. Raw dice and narration do not apply outcomes. A client
+map must distinguish table-supplied positions from runtime facts and display
+checkpoint HP and effects. Do not infer Knock Out from Unconscious, maintain a
+second combat HP total, or infer elapsed seconds or a RAW ending condition from
+`end_battle`.
+
+Supply final Initiative scores, including companions; MCP does not interpret
+roll mode or calculate those scores. Rest timing uses cumulative rested ticks:
+derive adjacent intervals without counting time twice and include interruptions
+and the final resumed segment together. The server cannot establish truthful table history.
+
+`roll_dice` advances the session sequence on every accepted call. Do not
+automatically retry an uncertain result: another call can roll again. Sampling
+is reproducible and non-cryptographic, with no commit/reveal fairness.
+
+## Boundaries requiring review
+
+[Composition](src/composition-root.ts) shares Surface catalogs and runtime owners;
+MCP must not grow private catalogs, support lists, rules tables, projection
+helpers or parallel runtime state. Surface authored facts and Unit identity do
+not establish runtime executability. A host choosing a narrower creation support
+profile must make that product boundary visible to clients.
+
+[Codecs and projections](src/play-session-model-facing-schema.ts) own result
+shapes. Do not introduce parallel result models or persist derived capacities as
+independent state. Current codecs do not constrain every future architecture change.
+
+[Operation accounting](scripts/operation-accounting.ts) is opt-in; generated reports must
+not become committed configuration. Overlapping family counts are not unique action/tool totals.
+Local `needsHoles`, declared owner returns and empty caller lists do not prove
+transitive reachability through dispatch, callbacks, interrupts or replay.
+Continuation-schema narrowing needs that evidence. New execution pathways need
+architecture review of the audited families. Reference gateways must resolve to
+concrete procedures/actions; routing does not replace engine admission, ownership,
+timing or resource checks.
+
+## Release evidence and limits
+
+Acceptance tests use production tools and catalog-backed discovery.
+
+[Recovery tests](src/recoverable-play-session-protocol.test.ts) and
+[protocol tests](src/mcp-protocol.test.ts) qualify their exercised paths; local
+transport parity does not establish live HTTPS health. Run the staging smoke
+against the actual candidate endpoint. A Gateway token gates that Gateway and
+must still be rejected as an application `play-sessions` credential.
+
+Storage conversion requires stopped writers and a pinned source materializer;
+never invent missing historical choices or facts. Follow the
+[migration kit](../../operations/public-mcp/migrations/README.md) and qualify
+prepared source/target bundles before deployment. Ordinary tests do not install
+historical dependencies.
+
+[Dialogue evaluation](scripts/dialogue-evaluation/run.mjs) is opt-in. Fresh
+conversations qualify a final candidate; resumed checkpoints diagnose failures.
+`apiFunctionBridge` evidence does not certify native remote MCP ingestion, OAuth
+or the installed widget host. `codingAgentMcp` evidence does not certify the
+installed widget or native Code Interpreter. Mechanical completion, sampled dice,
+rejected calls and live visual evidence remain separate. Voluntary cessation and
+absence of contradictory hostility require independent semantic judgment;
+hash/quote/participant checks do not prove that judgment. Uncertainty cannot
+establish completion, and semantic review cannot override dice, rejection,
+source or visualization failures.

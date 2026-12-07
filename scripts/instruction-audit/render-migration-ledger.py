@@ -230,6 +230,10 @@ def private_unit_summary():
 
 def summary():
     private_units, private_claims, private_paths = private_unit_summary()
+    private_document = json.loads((DIRECTORY / 'private-source-unit-dispositions.json').read_text())
+    captured_bodies = [body for body in private_document.get('capturedPrivateBodies', {}).get('files', [])
+                       if body.get('claims') and body.get('status', '').startswith('complete captured-body')]
+    captured_claims = sum(len(body['claims']) for body in captured_bodies)
     progress = json.loads((DIRECTORY / 'corpus-progress.json').read_text())
     sources = progress['files']
     complete = sum(source['status'] == 'source-pass-complete' for source in sources)
@@ -269,7 +273,10 @@ pending sources; [supplementary formats](source-format-supplement.json) and priv
 source reconciliation are not silently included in the authored-source numerator.
 The [private legacy-unit supplement](private-source-unit-dispositions.json) records
 {private_units} SHA-joined units / {private_claims} classified subclaims across {private_paths} paths.
-This does not close whole private source bodies or the private-filesystem inventory.
+{len(captured_bodies)} separately captured private variants now have {captured_claims} byte/hash-bound
+claim dispositions in the same receipt.
+Their identity was reconstructed and checked locally; raw text is withheld. This
+still does not close the private-filesystem inventory.
 
 Both frozen blinded evaluations are complete. Each task has three fresh isolated
 attempts per condition, separate blinded judging, automated probes and exposure

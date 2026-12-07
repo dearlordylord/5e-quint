@@ -421,7 +421,7 @@
       ],
       "receipt": "mcp-character-guidance-reconciliation.json",
       "receiptPointer": "#/files",
-      "currentSha256": "96de1efeab98f9295bea1fdb56cb161b819f90a1141bd4364db2295d408d8200"
+      "currentSha256": "4569dded32702174564471fe80f548411ce2a17b82eb42558fa62d603b7e8b8a"
     },
     {
       "path": "packages/mcp/src/character-session-operation-tool-input.ts",

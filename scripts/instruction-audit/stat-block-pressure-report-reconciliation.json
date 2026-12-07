@@ -3,7 +3,7 @@
   "path": "plans/stat-block-procedure-pressure/REPORT.md",
   "bytes": 8392,
   "sha256": "334ffe0e5d0695a135650f7296306c494273796099e2d62a9c1bb11861a261f0",
-  "sourcePassComplete": false,
+  "sourcePassComplete": true,
   "claims": [
     {
       "sourceLines": [1, 1],
@@ -420,9 +420,13 @@
       "classification": "mechanically-enforceable",
       "concept": "Typed execution admission distinct from catalog presence",
       "owners": [
-        "scripts/instruction-audit/obligations.json:existing runtime admission parent contracts"
+        "scripts/stat-block-procedure-pressure.ts:renderStatBlockProcedurePressureMarkdown",
+        "plans/stat-block-procedure-pressure/inventory.json",
+        "packages/battle-runtime/src/stat-block-procedure-pressure.ts#StatBlockProcedurePressureDisposition",
+        "packages/battle-runtime/src/stat-block-combatant-admission.ts#admitBattleStatBlockCombatant",
+        "packages/battle-runtime/src/stat-block-mechanics-admission.ts#admitCompleteStatBlockMechanicsGraph"
       ],
-      "disposition": "OPEN semantic parent: report digest is presentation consistency, not universal execution admission proof. No completion credit for this source until typed admission owner coverage is reconciled.",
+      "disposition": "Terminal prose disposition: checked-in generated Markdown removed; original acceptance limitation remains verbatim in the canonical on-demand renderer. Existing JSON and finite owner joins preserve partial/missing-owner distinctions. This is preservation of the requirement, not universal runtime enforcement or delivery.",
       "sourceText": "The current view reflects the admitted SRD definitions; these rows remain non-executable until a typed owner admits them."
     },
     {
@@ -653,7 +657,7 @@
     "No test-support exemption for the protected directory. Other planning directories and universal transitive/runtime provenance enforcement remain outside this finite control.",
     "No new game-rule interpretation, SRD content, Surface/Unit/runtime/narration owner or distribution behavior.",
     "No new CI stage/dependency/check frequency; existing lint and report self-test/default stages retained.",
-    "Original line42 typed execution admission parent remains OPEN: source remains pending despite complete byte accounting and removal of generated Markdown."
+    "Original line42 typed admission requirement remains verbatim in the canonical renderer; product implementation/whole-runtime qualification stays OPEN independently of completed source disposition."
   ],
   "review": {
     "raw": "No gameplay semantics changed. Original RAW witness links are retained in the unchanged JSON/on-demand report; two research citations pinned to historical Git source.",
@@ -669,5 +673,62 @@
     "green": "Existing public pressure self-test and ordinary check both pass; focused ESLint passes.",
     "limits": "No source completion, new semantic runtime evidence, stage, dependency, or speed comparison.",
     "compiler": "Public check:surface-publication-typecheck passed at uncommitted batch inputs; changed TypeScript hash recorded in execution-reconciliation-report-open.json."
+  },
+  "status": "Source-disposition complete: default generated Markdown retired, finite mechanical controls retain existing qualification, and original acceptance limits remain in their canonical renderer. Independent runtime feature obligations remain OPEN; no feature implementation or new execution qualification claimed.",
+  "independentProductObligations": [
+    {
+      "status": "OPEN",
+      "sourceLines": [42, 42],
+      "sourceUtf8Span": [2341, 2462],
+      "sourceSha256": "292fb9ce5e913e9eaf771aa59a87ce6094f6f17ecbd060854ab7cc6d10bada07",
+      "requirement": "Catalog definition/profile presence must not establish execution; rows require typed runtime admission.",
+      "preservedAcceptanceOwner": "scripts/stat-block-procedure-pressure.ts:renderStatBlockProcedurePressureMarkdown",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/stat-block-combatant-admission.ts#admitBattleStatBlockCombatant",
+        "packages/battle-runtime/src/stat-block-mechanics-admission.ts#admitCompleteStatBlockMechanicsGraph"
+      ],
+      "limitation": "No commitment that every catalog record, child row or actor is executable. This audit neither implements missing mechanics nor cancels this requirement."
+    }
+  ],
+  "sourceDispositionFollowup": {
+    "method": "Read current canonical renderer, artifact writer/checker, package entrypoints, import-direction boundary, finite reconciliation ownership joins, pressure disposition union and typed admission entrypoints. No tests/checks/model calls. Previous qualification records unchanged.",
+    "claimsReviewed": 51,
+    "mechanicalClaimDispositions": [
+      {
+        "sourceLines": [3, 3],
+        "sourceUtf8Span": [64, 108],
+        "terminalDisposition": "Existing recognized-static-path import-direction lint owns the production planning boundary; rendering/regeneration remain generator-owned. Existing tests/spec exemption and alias/computed-path limits unchanged."
+      },
+      {
+        "sourceLines": [42, 42],
+        "sourceUtf8Span": [2341, 2462],
+        "terminalDisposition": "Preserved verbatim in canonical renderer; independent product obligation OPEN."
+      }
+    ],
+    "generatedClaims": "All remaining original heading/count/table/member/partition/ranking claims have the existing generated-data deletion disposition; canonical JSON, digest and on-demand renderer remain the owners. This follow-up neither regenerates artifacts nor asserts fresh validity.",
+    "lastOwnerPreserved": true,
+    "sourceEvidence": [
+      {
+        "path": "scripts/stat-block-procedure-pressure.ts",
+        "sha256": "70fcc3f9e8ffc75a55ba6d8dc3bc9bdf122a0ffb24b6961ed273f659f9654ef3"
+      },
+      {
+        "path": "scripts/eslint-rules/workspace-import-direction.mjs",
+        "sha256": "aef2a7fff3e7e9f9bb6c6388a86dd9bda56cc6bdf568672f3c28790458698cd1"
+      },
+      {
+        "path": "packages/battle-runtime/src/stat-block-procedure-pressure.ts",
+        "sha256": "82836638f47fa956c095a336bbb5e8883b1d7bad890b204066b8ea66f9fb45cc"
+      },
+      {
+        "path": "packages/battle-runtime/src/stat-block-combatant-admission.ts",
+        "sha256": "0ef024badba155ece6832acc6e6e7cec2c62e37062e9918a6ec6207a5b1a400c"
+      },
+      {
+        "path": "packages/battle-runtime/src/stat-block-mechanics-admission.ts",
+        "sha256": "b3028738b484f1d97c47633405a3a7f49b01689f02256e48f510ad1c5395f621"
+      }
+    ],
+    "scopeLimit": "Source-disposition completion only. Empirical instruction benefit, full-runtime feature delivery and broader audit completion are independent."
   }
 }
