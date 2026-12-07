@@ -580,7 +580,8 @@
     {
       "path": "battle/DOMAIN.md",
       "bytes": 7287,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "battle-domain-glossary-reconciliation.json"
     },
     {
       "path": "battle/README.md",

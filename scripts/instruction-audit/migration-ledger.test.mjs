@@ -85,6 +85,7 @@ for name in [
     'oauth-provider-research-reconciliation.json',
     'quint-retrospective-reconciliation.json',
     'monster-stat-block-parity-reconciliation.json',
+    'battle-domain-glossary-reconciliation.json',
 ]:
     document = json.loads((root / name).read_text())
     original_bytes = subprocess.check_output(['git', 'show', document['sourceCommit'] + ':' + document['path']])

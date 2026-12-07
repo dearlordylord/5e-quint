@@ -1,0 +1,738 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "path": "battle/DOMAIN.md",
+  "bytes": 7287,
+  "sha256": "c8a84f69f813d79320b707821fd5417ff2c8681daeab80c0b85cb016b577d979",
+  "status": "Partial source pass: complete original byte inventory and duplicate vocabulary pruning; unique mechanical parents retained and unqualified.",
+  "claims": [
+    {
+      "sourceLines": [1, 1],
+      "sourceUtf8Span": [0, 35],
+      "sourceSha256": "bfebb9f4b8350e78a45526ee70bfd736189f127ffacc24468b56da58b54190ad",
+      "classification": "irreducible-judgment",
+      "concept": "# Battle State \u2014 Domain Language",
+      "owners": ["UBIQUITOUS_LANGUAGE.md"],
+      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+    },
+    {
+      "sourceLines": [3, 3],
+      "sourceUtf8Span": [36, 173],
+      "sourceSha256": "51bdb04b97176bc53a254d19d971bd08ba89b2011adf2c53d9b5cdf6e3cc35be",
+      "classification": "irreducible-judgment",
+      "concept": "Terms and definitions for the multi-creature battle layer. Uses the shared terms in [UBIQU",
+      "owners": ["UBIQUITOUS_LANGUAGE.md"],
+      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+    },
+    {
+      "sourceLines": [5, 5],
+      "sourceUtf8Span": [174, 178],
+      "sourceSha256": "f52d711103d50a437830c6fbcd04fb4bab49a0f82f6d26d1c791c6e8488dd090",
+      "classification": "irreducible-judgment",
+      "concept": "---",
+      "owners": ["UBIQUITOUS_LANGUAGE.md"],
+      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+    },
+    {
+      "sourceLines": [7, 7],
+      "sourceUtf8Span": [179, 205],
+      "sourceSha256": "6d0e29522ed7a456b4eb27456fda3f88bb170850aa27fe2580052d64e48dff5b",
+      "classification": "irreducible-judgment",
+      "concept": "## Creatures and Identity",
+      "owners": ["UBIQUITOUS_LANGUAGE.md"],
+      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+    },
+    {
+      "sourceLines": [9, 9],
+      "sourceUtf8Span": [206, 271],
+      "sourceSha256": "f55f07af8ab2da0406d166eaf641b6e18c5303a39e23f78006a83fef59d42913",
+      "classification": "restates-code",
+      "concept": "Creature",
+      "owners": [
+        "UBIQUITOUS_LANGUAGE.md",
+        "battle/REQUIREMENTS.md",
+        "packages/battle-runtime/src"
+      ],
+      "disposition": "Remove duplicate term/API summary in favor of canonical shared vocabulary and actual typed runtime owners; no claim that all historical wording matches current semantics."
+    },
+    {
+      "sourceLines": [11, 11],
+      "sourceUtf8Span": [272, 363],
+      "sourceSha256": "67849d3bda536de65e461103eeab1398a0e27293a72fe2b83c6e5bb2f36cad96",
+      "classification": "mechanically-enforceable",
+      "concept": "CreatureId",
+      "owners": [
+        "UBIQUITOUS_LANGUAGE.md",
+        "battle/REQUIREMENTS.md",
+        "packages/battle-runtime/src"
+      ],
+      "disposition": "Remove duplicated/historical definition detail while retaining its unique transaction, interrupt, spatial or link parent in the interim glossary. Canonical vocabulary, independent battle requirements and runtime remain owners. No universal gameplay or implementation guarantee is awarded; source remains pending."
+    },
+    {
+      "sourceLines": [13, 13],
+      "sourceUtf8Span": [364, 568],
+      "sourceSha256": "6e73939cecb0e07af3dc5d6362e09bb25fb74772eef8394543b0b77092874f7a",
+      "classification": "mechanically-enforceable",
+      "concept": "Active Creature",
+      "owners": [
+        "UBIQUITOUS_LANGUAGE.md",
+        "battle/REQUIREMENTS.md",
+        "packages/battle-runtime/src"
+      ],
+      "disposition": "Remove duplicated/historical definition detail while retaining its unique transaction, interrupt, spatial or link parent in the interim glossary. Canonical vocabulary, independent battle requirements and runtime remain owners. No universal gameplay or implementation guarantee is awarded; source remains pending."
+    },
+    {
+      "sourceLines": [15, 15],
+      "sourceUtf8Span": [569, 589],
+      "sourceSha256": "c553e835bf3cdd4eccdcf6106b741699d0852563b2f255f77011c60371b3e098",
+      "classification": "irreducible-judgment",
+      "concept": "## Battle Structure",
+      "owners": ["UBIQUITOUS_LANGUAGE.md"],
+      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+    },
+    {
+      "sourceLines": [17, 17],
+      "sourceUtf8Span": [590, 694],
+      "sourceSha256": "dea6551b5877d03010e36e08400490b9618f5c2b431aa44f4dba58e0454542f3",
+      "classification": "restates-code",
+      "concept": "Battle",
+      "owners": [
+        "UBIQUITOUS_LANGUAGE.md",
+        "battle/REQUIREMENTS.md",
+        "packages/battle-runtime/src"
+      ],
+      "disposition": "Remove duplicate term/API summary in favor of canonical shared vocabulary and actual typed runtime owners; no claim that all historical wording matches current semantics."
+    },
+    {
+      "sourceLines": [19, 19],
+      "sourceUtf8Span": [695, 801],
+      "sourceSha256": "1f9888ddaac6b384ffee814277cc8468d9de420b02a4620839ff321e1928b09a",
+      "classification": "restates-code",
+      "concept": "Round",
+      "owners": [
+        "UBIQUITOUS_LANGUAGE.md",
+        "battle/REQUIREMENTS.md",
+        "packages/battle-runtime/src"
+      ],
+      "disposition": "Remove duplicate term/API summary in favor of canonical shared vocabulary and actual typed runtime owners; no claim that all historical wording matches current semantics."
+    },
+    {
+      "sourceLines": [21, 21],
+      "sourceUtf8Span": [802, 897],
+      "sourceSha256": "386bc9ea76bdad19efedb290579fcd9ac950ff865a34cd0d32bdfdaaf510cfc7",
+      "classification": "restates-code",
+      "concept": "Turn",
+      "owners": [
+        "UBIQUITOUS_LANGUAGE.md",
+        "battle/REQUIREMENTS.md",
+        "packages/battle-runtime/src"
+      ],
+      "disposition": "Remove duplicate term/API summary in favor of canonical shared vocabulary and actual typed runtime owners; no claim that all historical wording matches current semantics."
+    },
+    {
+      "sourceLines": [23, 23],
+      "sourceUtf8Span": [898, 1031],
+      "sourceSha256": "f83a029e5bdd5f3a9664ad57706cfd96575315092dddf7cd72425139a9335845",
+      "classification": "restates-code",
+      "concept": "Initiative Order",
+      "owners": [
+        "UBIQUITOUS_LANGUAGE.md",
+        "battle/REQUIREMENTS.md",
+        "packages/battle-runtime/src"
+      ],
+      "disposition": "Remove duplicate term/API summary in favor of canonical shared vocabulary and actual typed runtime owners; no claim that all historical wording matches current semantics."
+    },
+    {
+      "sourceLines": [25, 25],
+      "sourceUtf8Span": [1032, 1048],
+      "sourceSha256": "b10414615b39f15a45b792dfa6f17088f7d3f58398896f0997632e8fd6a83c78",
+      "classification": "irreducible-judgment",
+      "concept": "## Transactions",
+      "owners": ["UBIQUITOUS_LANGUAGE.md"],
+      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+    },
+    {
+      "sourceLines": [27, 27],
+      "sourceUtf8Span": [1049, 1201],
+      "sourceSha256": "7fc96bd13c00e18eaaba7009d5cb927ab50df98d5787b1020daec8b8591d637c",
+      "classification": "mechanically-enforceable",
+      "concept": "Transaction",
+      "owners": [
+        "UBIQUITOUS_LANGUAGE.md",
+        "battle/REQUIREMENTS.md",
+        "packages/battle-runtime/src"
+      ],
+      "disposition": "Remove duplicated/historical definition detail while retaining its unique transaction, interrupt, spatial or link parent in the interim glossary. Canonical vocabulary, independent battle requirements and runtime remain owners. No universal gameplay or implementation guarantee is awarded; source remains pending."
+    },
+    {
+      "sourceLines": [29, 29],
+      "sourceUtf8Span": [1202, 1212],
+      "sourceSha256": "1a3fe43e01bbc96bae7d24b55f4423d080ebcd44fddf576ae28bd051d57b6339",
+      "classification": "irreducible-judgment",
+      "concept": "Examples:",
+      "owners": ["UBIQUITOUS_LANGUAGE.md"],
+      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+    },
+    {
+      "sourceLines": [31, 31],
+      "sourceUtf8Span": [1213, 1280],
+      "sourceSha256": "cf8a114b1be23111ff202b6e1ac807d013714125c3db431d6d58d3e2a8cc7974",
+      "classification": "irreducible-judgment",
+      "concept": "- Attack: attacker spends action/extra attack, target takes damage",
+      "owners": ["UBIQUITOUS_LANGUAGE.md"],
+      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+    },
+    {
+      "sourceLines": [32, 32],
+      "sourceUtf8Span": [1280, 1325],
+      "sourceSha256": "619d6455b49ef10719cd05986eead7469c080a6ca8ad7b6eaeb49f00aec1f852",
+      "classification": "irreducible-judgment",
+      "concept": "- Heal: healer expends slot, target gains HP",
+      "owners": ["UBIQUITOUS_LANGUAGE.md"],
+      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+    },
+    {
+      "sourceLines": [33, 33],
+      "sourceUtf8Span": [1325, 1397],
+      "sourceSha256": "d741d6d07ccf1b1b431a86895e7193bbc021d2da5628ccfbb13efb7106bbc248",
+      "classification": "irreducible-judgment",
+      "concept": "- Buff: caster expends slot + starts concentration, target gains effect",
+      "owners": ["UBIQUITOUS_LANGUAGE.md"],
+      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+    },
+    {
+      "sourceLines": [34, 34],
+      "sourceUtf8Span": [1397, 1485],
+      "sourceSha256": "7dd81bc2f438135f8ab40729e4736275745d1ed7d3021d65968fa0364a8c41eb",
+      "classification": "irreducible-judgment",
+      "concept": "- Grapple: attacker spends attack, target gains grappled condition (linked to attacker)",
+      "owners": ["UBIQUITOUS_LANGUAGE.md"],
+      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+    },
+    {
+      "sourceLines": [36, 36],
+      "sourceUtf8Span": [1486, 1589],
+      "sourceSha256": "e3497bde2bebfe83178cd33fe285f89fb59e8f674605462dc8906d32b5e6ebe0",
+      "classification": "irreducible-judgment",
+      "concept": "A transaction may touch 1 creature (self-buff), 2 creatures (attack), or N creatures (Fire",
+      "owners": ["UBIQUITOUS_LANGUAGE.md"],
+      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+    },
+    {
+      "sourceLines": [38, 38],
+      "sourceUtf8Span": [1590, 1610],
+      "sourceSha256": "8bc6af9736d43b8693e440dfe17ae946ddaa14e74208eb50c82a56ff39cfde86",
+      "classification": "irreducible-judgment",
+      "concept": "Transaction shapes:",
+      "owners": ["UBIQUITOUS_LANGUAGE.md"],
+      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+    },
+    {
+      "sourceLines": [40, 40],
+      "sourceUtf8Span": [1611, 1688],
+      "sourceSha256": "7539a20f36c54228bbcc83ffd2d95ca8b30a94f1a3f9c3f460117f141d7a812d",
+      "classification": "irreducible-judgment",
+      "concept": "- **1-to-1 attack**: attacker rolls, target may react, damage applied. (R20)",
+      "owners": ["UBIQUITOUS_LANGUAGE.md"],
+      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+    },
+    {
+      "sourceLines": [41, 41],
+      "sourceUtf8Span": [1688, 1761],
+      "sourceSha256": "bc52462c2583c25cf59688aa0a903d62a36102ce67b7a3d7e62ef36b7eb506a9",
+      "classification": "irreducible-judgment",
+      "concept": "- **1-to-1 save**: caster's DC, target rolls save, effect on fail. (R31)",
+      "owners": ["UBIQUITOUS_LANGUAGE.md"],
+      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+    },
+    {
+      "sourceLines": [42, 42],
+      "sourceUtf8Span": [1761, 1852],
+      "sourceSha256": "bbb07813afeeff43062f484c0347d78fb0497f526ef044ef5bc0290f24046911",
+      "classification": "irreducible-judgment",
+      "concept": "- **1-to-many AoE**: caster acts once, each target saves/takes damage independently. (R32)",
+      "owners": ["UBIQUITOUS_LANGUAGE.md"],
+      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+    },
+    {
+      "sourceLines": [43, 43],
+      "sourceUtf8Span": [1852, 1933],
+      "sourceSha256": "1c36287f205e6fb2914f94ae2bc807b0004ec975399b0d66057d31aa508b27b0",
+      "classification": "irreducible-judgment",
+      "concept": "- **1-to-1 heal**: healer spends resource, target gains HP. No interrupt points.",
+      "owners": ["UBIQUITOUS_LANGUAGE.md"],
+      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+    },
+    {
+      "sourceLines": [44, 44],
+      "sourceUtf8Span": [1933, 2043],
+      "sourceSha256": "584062178964565fb5e538e4a344f102fb72c55ec8a716e9acfd6fd7eb7ebda9",
+      "classification": "irreducible-judgment",
+      "concept": "- **1-to-1 buff/debuff**: caster concentrates, target gains/loses effect. Creates a concen",
+      "owners": ["UBIQUITOUS_LANGUAGE.md"],
+      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+    },
+    {
+      "sourceLines": [45, 45],
+      "sourceUtf8Span": [2043, 2137],
+      "sourceSha256": "72244c6cade1b6e59c8a18abff8c60a75100426ad82b1535880d1b93b6b45eac",
+      "classification": "irreducible-judgment",
+      "concept": "- **1-to-1 help**: helper spends action, ally gains advantage on next roll vs a target. (R",
+      "owners": ["UBIQUITOUS_LANGUAGE.md"],
+      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+    },
+    {
+      "sourceLines": [47, 47],
+      "sourceUtf8Span": [2138, 2166],
+      "sourceSha256": "d2fb6d4bfc4dd2485b261c7cf0640782dbfbb3de4247e53498301996c45c1740",
+      "classification": "irreducible-judgment",
+      "concept": "## Interrupts and Reactions",
+      "owners": ["UBIQUITOUS_LANGUAGE.md"],
+      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+    },
+    {
+      "sourceLines": [49, 49],
+      "sourceUtf8Span": [2167, 2367],
+      "sourceSha256": "4560a7336ddf0ce2f6179b7bc90142eb070e203bd2c6a5c7df12682e108a0f3e",
+      "classification": "mechanically-enforceable",
+      "concept": "Trigger",
+      "owners": [
+        "UBIQUITOUS_LANGUAGE.md",
+        "battle/REQUIREMENTS.md",
+        "packages/battle-runtime/src"
+      ],
+      "disposition": "Remove duplicated/historical definition detail while retaining its unique transaction, interrupt, spatial or link parent in the interim glossary. Canonical vocabulary, independent battle requirements and runtime remain owners. No universal gameplay or implementation guarantee is awarded; source remains pending."
+    },
+    {
+      "sourceLines": [51, 51],
+      "sourceUtf8Span": [2368, 2577],
+      "sourceSha256": "d74229a6644e802569f3344222682c23df2fc805f68d254a19cd7ab48cc5ec91",
+      "classification": "mechanically-enforceable",
+      "concept": "Interrupt Point",
+      "owners": [
+        "UBIQUITOUS_LANGUAGE.md",
+        "battle/REQUIREMENTS.md",
+        "packages/battle-runtime/src"
+      ],
+      "disposition": "Remove duplicated/historical definition detail while retaining its unique transaction, interrupt, spatial or link parent in the interim glossary. Canonical vocabulary, independent battle requirements and runtime remain owners. No universal gameplay or implementation guarantee is awarded; source remains pending."
+    },
+    {
+      "sourceLines": [53, 53],
+      "sourceUtf8Span": [2578, 2816],
+      "sourceSha256": "2f7c07a7b736d324ff08f77a3ecc3f367103991af22d3506ed23c2e1ebeddd3e",
+      "classification": "mechanically-enforceable",
+      "concept": "Reaction Stack",
+      "owners": [
+        "UBIQUITOUS_LANGUAGE.md",
+        "battle/REQUIREMENTS.md",
+        "packages/battle-runtime/src"
+      ],
+      "disposition": "Remove duplicated/historical definition detail while retaining its unique transaction, interrupt, spatial or link parent in the interim glossary. Canonical vocabulary, independent battle requirements and runtime remain owners. No universal gameplay or implementation guarantee is awarded; source remains pending."
+    },
+    {
+      "sourceLines": [55, 55],
+      "sourceUtf8Span": [2817, 2906],
+      "sourceSha256": "02039eadd4cc4f56d2a0c9c0159b68db3d21e408adfc8758d0715b67e09ca756",
+      "classification": "mechanically-enforceable",
+      "concept": "Reaction Window",
+      "owners": [
+        "UBIQUITOUS_LANGUAGE.md",
+        "battle/REQUIREMENTS.md",
+        "packages/battle-runtime/src"
+      ],
+      "disposition": "Remove duplicated/historical definition detail while retaining its unique transaction, interrupt, spatial or link parent in the interim glossary. Canonical vocabulary, independent battle requirements and runtime remain owners. No universal gameplay or implementation guarantee is awarded; source remains pending."
+    },
+    {
+      "sourceLines": [57, 57],
+      "sourceUtf8Span": [2907, 2958],
+      "sourceSha256": "cb440689363de10c5ea0452d26aa2d558876a7292be673b3f885b59b754f24f1",
+      "classification": "irreducible-judgment",
+      "concept": "- Has reaction available (not yet used this round)",
+      "owners": ["UBIQUITOUS_LANGUAGE.md"],
+      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+    },
+    {
+      "sourceLines": [58, 58],
+      "sourceUtf8Span": [2958, 3003],
+      "sourceSha256": "4ecbed9680fc72d294fb8887171b898c5f977991f410821c7b0a41a46d495455",
+      "classification": "irreducible-judgment",
+      "concept": "- Has a valid reaction for this trigger type",
+      "owners": ["UBIQUITOUS_LANGUAGE.md"],
+      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+    },
+    {
+      "sourceLines": [59, 59],
+      "sourceUtf8Span": [3003, 3072],
+      "sourceSha256": "aa6db02989c890884a0e41caaf9ca6a1d6dfb0bd85868fc5e00cd4a4aae6452c",
+      "classification": "irreducible-judgment",
+      "concept": "- Meets the reaction's specific conditions (range, visibility, etc.)",
+      "owners": ["UBIQUITOUS_LANGUAGE.md"],
+      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+    },
+    {
+      "sourceLines": [61, 61],
+      "sourceUtf8Span": [3073, 3098],
+      "sourceSha256": "7d3db636adaa72a537c99246f41c50bd109e1fb8c9e7d4d6a0c1096e43bf520f",
+      "classification": "irreducible-judgment",
+      "concept": "## Resolution vocabulary",
+      "owners": ["UBIQUITOUS_LANGUAGE.md"],
+      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+    },
+    {
+      "sourceLines": [63, 64],
+      "sourceUtf8Span": [3099, 3234],
+      "sourceSha256": "557643af887e7185b87145e2f9aa1a9222fa41833378598c68cf810dfa4fef2b",
+      "classification": "irreducible-judgment",
+      "concept": "Resolve, Offer, Decline, Apply, and Advance use the shared",
+      "owners": ["UBIQUITOUS_LANGUAGE.md"],
+      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+    },
+    {
+      "sourceLines": [66, 66],
+      "sourceUtf8Span": [3235, 3256],
+      "sourceSha256": "716bc2397f97335fa23a6f3feffa2478c3e5be6dcb36fe1696e601f10d7270cf",
+      "classification": "irreducible-judgment",
+      "concept": "## Timing Categories",
+      "owners": ["UBIQUITOUS_LANGUAGE.md"],
+      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+    },
+    {
+      "sourceLines": [68, 68],
+      "sourceUtf8Span": [3257, 3377],
+      "sourceSha256": "c62c5ba4dd4274c12aa3d595752731359105f2a02aa292895b10801fc3b9254d",
+      "classification": "irreducible-judgment",
+      "concept": "Reactions have four distinct timing relationships to their triggers (derived from SRD text",
+      "owners": ["UBIQUITOUS_LANGUAGE.md"],
+      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+    },
+    {
+      "sourceLines": [70, 70],
+      "sourceUtf8Span": [3378, 3576],
+      "sourceSha256": "eb5e8035fd9013a1a28c6a919fd6f30c6ae49abfe54505264dc4f1b5ec089f26",
+      "classification": "mechanically-enforceable",
+      "concept": "Retroactive",
+      "owners": [
+        "UBIQUITOUS_LANGUAGE.md",
+        "battle/REQUIREMENTS.md",
+        "packages/battle-runtime/src"
+      ],
+      "disposition": "Remove duplicated/historical definition detail while retaining its unique transaction, interrupt, spatial or link parent in the interim glossary. Canonical vocabulary, independent battle requirements and runtime remain owners. No universal gameplay or implementation guarantee is awarded; source remains pending."
+    },
+    {
+      "sourceLines": [72, 72],
+      "sourceUtf8Span": [3577, 3752],
+      "sourceSha256": "20ab801b4d2dd6bfba749cb88b1b7a5e0aa6946843858de17ab7e1d6f18310d0",
+      "classification": "mechanically-enforceable",
+      "concept": "Before",
+      "owners": [
+        "UBIQUITOUS_LANGUAGE.md",
+        "battle/REQUIREMENTS.md",
+        "packages/battle-runtime/src"
+      ],
+      "disposition": "Remove duplicated/historical definition detail while retaining its unique transaction, interrupt, spatial or link parent in the interim glossary. Canonical vocabulary, independent battle requirements and runtime remain owners. No universal gameplay or implementation guarantee is awarded; source remains pending."
+    },
+    {
+      "sourceLines": [74, 74],
+      "sourceUtf8Span": [3753, 3890],
+      "sourceSha256": "6f000dc1d4399beee725f456d1b5c86f3076b83e13e2107767236fafb578ad64",
+      "classification": "mechanically-enforceable",
+      "concept": "Damage Reduction",
+      "owners": [
+        "UBIQUITOUS_LANGUAGE.md",
+        "battle/REQUIREMENTS.md",
+        "packages/battle-runtime/src"
+      ],
+      "disposition": "Remove duplicated/historical definition detail while retaining its unique transaction, interrupt, spatial or link parent in the interim glossary. Canonical vocabulary, independent battle requirements and runtime remain owners. No universal gameplay or implementation guarantee is awarded; source remains pending."
+    },
+    {
+      "sourceLines": [76, 76],
+      "sourceUtf8Span": [3891, 4025],
+      "sourceSha256": "2a361411a73c27ae530686486e57f0392afee07f611542006fcec880310abe11",
+      "classification": "mechanically-enforceable",
+      "concept": "After",
+      "owners": [
+        "UBIQUITOUS_LANGUAGE.md",
+        "battle/REQUIREMENTS.md",
+        "packages/battle-runtime/src"
+      ],
+      "disposition": "Remove duplicated/historical definition detail while retaining its unique transaction, interrupt, spatial or link parent in the interim glossary. Canonical vocabulary, independent battle requirements and runtime remain owners. No universal gameplay or implementation guarantee is awarded; source remains pending."
+    },
+    {
+      "sourceLines": [78, 78],
+      "sourceUtf8Span": [4026, 4056],
+      "sourceSha256": "fbc2f4d44b12ef64b7aae461803369e08e6b9375d1cdb6ecb7df8b58644cd1fd",
+      "classification": "irreducible-judgment",
+      "concept": "## Resource Consumption Terms",
+      "owners": ["UBIQUITOUS_LANGUAGE.md"],
+      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+    },
+    {
+      "sourceLines": [80, 81],
+      "sourceUtf8Span": [4057, 4185],
+      "sourceSha256": "e8b0f1ca8fc09732a81295ce6c86f07f37a1016855e1a079d0ed777980288afd",
+      "classification": "irreducible-judgment",
+      "concept": "Quota, Pool, Lock, and Timer use the shared",
+      "owners": ["UBIQUITOUS_LANGUAGE.md"],
+      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+    },
+    {
+      "sourceLines": [83, 83],
+      "sourceUtf8Span": [4186, 4206],
+      "sourceSha256": "955c12f50eb079cc5cddaa61a609a59d5b98364113348422dc284858ddb4999e",
+      "classification": "irreducible-judgment",
+      "concept": "## Spatial Concepts",
+      "owners": ["UBIQUITOUS_LANGUAGE.md"],
+      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+    },
+    {
+      "sourceLines": [85, 85],
+      "sourceUtf8Span": [4207, 4276],
+      "sourceSha256": "e83653d060000f865c37cc51cad7ece2be284bed3f058354dedccae102fee3e3",
+      "classification": "restates-code",
+      "concept": "Distance",
+      "owners": [
+        "UBIQUITOUS_LANGUAGE.md",
+        "battle/REQUIREMENTS.md",
+        "packages/battle-runtime/src"
+      ],
+      "disposition": "Remove duplicate term/API summary in favor of canonical shared vocabulary and actual typed runtime owners; no claim that all historical wording matches current semantics."
+    },
+    {
+      "sourceLines": [87, 87],
+      "sourceUtf8Span": [4277, 4438],
+      "sourceSha256": "dacb07124214a59a31a893c90e78dcad2ce8b7e9ae218f2b83b12d57bf993bb3",
+      "classification": "mechanically-enforceable",
+      "concept": "Reach",
+      "owners": [
+        "UBIQUITOUS_LANGUAGE.md",
+        "battle/REQUIREMENTS.md",
+        "packages/battle-runtime/src"
+      ],
+      "disposition": "Remove duplicated/historical definition detail while retaining its unique transaction, interrupt, spatial or link parent in the interim glossary. Canonical vocabulary, independent battle requirements and runtime remain owners. No universal gameplay or implementation guarantee is awarded; source remains pending."
+    },
+    {
+      "sourceLines": [89, 89],
+      "sourceUtf8Span": [4439, 4627],
+      "sourceSha256": "797d0135bdee827bbd49950542af06a023b22e1071656541c0649b0aefa79b29",
+      "classification": "restates-code",
+      "concept": "Range",
+      "owners": [
+        "UBIQUITOUS_LANGUAGE.md",
+        "battle/REQUIREMENTS.md",
+        "packages/battle-runtime/src"
+      ],
+      "disposition": "Remove duplicate term/API summary in favor of canonical shared vocabulary and actual typed runtime owners; no claim that all historical wording matches current semantics."
+    },
+    {
+      "sourceLines": [91, 91],
+      "sourceUtf8Span": [4628, 4710],
+      "sourceSha256": "35a38e66d6ccb4cb2f47acf5644280503b7f12a8e05d9c5abae88877c2067a7b",
+      "classification": "restates-code",
+      "concept": "Movement Step",
+      "owners": [
+        "UBIQUITOUS_LANGUAGE.md",
+        "battle/REQUIREMENTS.md",
+        "packages/battle-runtime/src"
+      ],
+      "disposition": "Remove duplicate term/API summary in favor of canonical shared vocabulary and actual typed runtime owners; no claim that all historical wording matches current semantics."
+    },
+    {
+      "sourceLines": [93, 93],
+      "sourceUtf8Span": [4711, 4962],
+      "sourceSha256": "7b7fdc3633bbb9c8cd62cf9b13dc77e180e43149a405d6c5d564745e8390c332",
+      "classification": "mechanically-enforceable",
+      "concept": "Reach-Exit Checkpoint",
+      "owners": [
+        "UBIQUITOUS_LANGUAGE.md",
+        "battle/REQUIREMENTS.md",
+        "packages/battle-runtime/src"
+      ],
+      "disposition": "Remove duplicated/historical definition detail while retaining its unique transaction, interrupt, spatial or link parent in the interim glossary. Canonical vocabulary, independent battle requirements and runtime remain owners. No universal gameplay or implementation guarantee is awarded; source remains pending."
+    },
+    {
+      "sourceLines": [95, 95],
+      "sourceUtf8Span": [4963, 5050],
+      "sourceSha256": "871d007e6ae5f4ebe09a372d5936141ae1f42fe816a813a8d17a3b550cd11f05",
+      "classification": "mechanically-enforceable",
+      "concept": "Threat Set",
+      "owners": [
+        "UBIQUITOUS_LANGUAGE.md",
+        "battle/REQUIREMENTS.md",
+        "packages/battle-runtime/src"
+      ],
+      "disposition": "Remove duplicated/historical definition detail while retaining its unique transaction, interrupt, spatial or link parent in the interim glossary. Canonical vocabulary, independent battle requirements and runtime remain owners. No universal gameplay or implementation guarantee is awarded; source remains pending."
+    },
+    {
+      "sourceLines": [97, 97],
+      "sourceUtf8Span": [5051, 5117],
+      "sourceSha256": "be3d20a7bb854213f66fadd543dc97ec6959f56a67f35e1e1c91c6093a9c1b0f",
+      "classification": "restates-code",
+      "concept": "Visibility Relation",
+      "owners": [
+        "UBIQUITOUS_LANGUAGE.md",
+        "battle/REQUIREMENTS.md",
+        "packages/battle-runtime/src"
+      ],
+      "disposition": "Remove duplicate term/API summary in favor of canonical shared vocabulary and actual typed runtime owners; no claim that all historical wording matches current semantics."
+    },
+    {
+      "sourceLines": [99, 99],
+      "sourceUtf8Span": [5118, 5254],
+      "sourceSha256": "21b461238bf04ddd7f0d7c97951f465de316614a12d9fb49bd4456375c015fef",
+      "classification": "mechanically-enforceable",
+      "concept": "Help-Attack Proximity",
+      "owners": [
+        "UBIQUITOUS_LANGUAGE.md",
+        "battle/REQUIREMENTS.md",
+        "packages/battle-runtime/src"
+      ],
+      "disposition": "Remove duplicated/historical definition detail while retaining its unique transaction, interrupt, spatial or link parent in the interim glossary. Canonical vocabulary, independent battle requirements and runtime remain owners. No universal gameplay or implementation guarantee is awarded; source remains pending."
+    },
+    {
+      "sourceLines": [101, 101],
+      "sourceUtf8Span": [5255, 5425],
+      "sourceSha256": "eaaacf55e069d5b8dfd1963c154f1a7c60bf174903da3e3e7bcb7d02574e0903",
+      "classification": "mechanically-enforceable",
+      "concept": "Help Assistance",
+      "owners": [
+        "UBIQUITOUS_LANGUAGE.md",
+        "battle/REQUIREMENTS.md",
+        "packages/battle-runtime/src"
+      ],
+      "disposition": "Remove duplicated/historical definition detail while retaining its unique transaction, interrupt, spatial or link parent in the interim glossary. Canonical vocabulary, independent battle requirements and runtime remain owners. No universal gameplay or implementation guarantee is awarded; source remains pending."
+    },
+    {
+      "sourceLines": [103, 103],
+      "sourceUtf8Span": [5426, 5597],
+      "sourceSha256": "b3e3e572d65f65a95e3b5129a39db9e9cd330bccf3b59a371b4c2d0ddda4be55",
+      "classification": "mechanically-enforceable",
+      "concept": "Threatened",
+      "owners": [
+        "UBIQUITOUS_LANGUAGE.md",
+        "battle/REQUIREMENTS.md",
+        "packages/battle-runtime/src"
+      ],
+      "disposition": "Remove duplicated/historical definition detail while retaining its unique transaction, interrupt, spatial or link parent in the interim glossary. Canonical vocabulary, independent battle requirements and runtime remain owners. No universal gameplay or implementation guarantee is awarded; source remains pending."
+    },
+    {
+      "sourceLines": [105, 105],
+      "sourceUtf8Span": [5598, 5620],
+      "sourceSha256": "58274f90214889b58a913058c07b3a60ad63f649a25e22ae4d7eea6a15fa90ef",
+      "classification": "irreducible-judgment",
+      "concept": "## State Dependencies",
+      "owners": ["UBIQUITOUS_LANGUAGE.md"],
+      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+    },
+    {
+      "sourceLines": [107, 107],
+      "sourceUtf8Span": [5621, 5869],
+      "sourceSha256": "0348eacff6714dc80fb21c518f8e3eee0dc1f0aa833f40b40e80e014c0f02f94",
+      "classification": "mechanically-enforceable",
+      "concept": "Aura",
+      "owners": [
+        "UBIQUITOUS_LANGUAGE.md",
+        "battle/REQUIREMENTS.md",
+        "packages/battle-runtime/src"
+      ],
+      "disposition": "Remove duplicated/historical definition detail while retaining its unique transaction, interrupt, spatial or link parent in the interim glossary. Canonical vocabulary, independent battle requirements and runtime remain owners. No universal gameplay or implementation guarantee is awarded; source remains pending."
+    },
+    {
+      "sourceLines": [109, 109],
+      "sourceUtf8Span": [5870, 6071],
+      "sourceSha256": "2edc302c1e1c76b9aa9711b6648551e8319135ca6dc932c57693081bb1c2e287",
+      "classification": "mechanically-enforceable",
+      "concept": "Link",
+      "owners": [
+        "UBIQUITOUS_LANGUAGE.md",
+        "battle/REQUIREMENTS.md",
+        "packages/battle-runtime/src"
+      ],
+      "disposition": "Remove duplicated/historical definition detail while retaining its unique transaction, interrupt, spatial or link parent in the interim glossary. Canonical vocabulary, independent battle requirements and runtime remain owners. No universal gameplay or implementation guarantee is awarded; source remains pending."
+    },
+    {
+      "sourceLines": [111, 111],
+      "sourceUtf8Span": [6072, 6084],
+      "sourceSha256": "c6c0c6a2c4116d295f2655ceee8b222c214b45b57876d36a7ab7cab1833b041c",
+      "classification": "irreducible-judgment",
+      "concept": "Link types:",
+      "owners": ["UBIQUITOUS_LANGUAGE.md"],
+      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+    },
+    {
+      "sourceLines": [113, 113],
+      "sourceUtf8Span": [6085, 6242],
+      "sourceSha256": "ad61a84f2339e06228cb1cce4539f1b2588ad3e8854d6387833d8a11647d039b",
+      "classification": "irreducible-judgment",
+      "concept": "- **Concentration link**: caster concentrates on spell \u2192 target(s) have effect. Caster's c",
+      "owners": ["UBIQUITOUS_LANGUAGE.md"],
+      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+    },
+    {
+      "sourceLines": [114, 114],
+      "sourceUtf8Span": [6242, 6408],
+      "sourceSha256": "5415306dcb8e4a23200e74c9daa8dd01db08d9aa23da823e9a33310b6295598b",
+      "classification": "irreducible-judgment",
+      "concept": "- **Grapple link**: grappler and target. Grappler's speed halved, target's speed 0. Ends i",
+      "owners": ["UBIQUITOUS_LANGUAGE.md"],
+      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+    },
+    {
+      "sourceLines": [115, 115],
+      "sourceUtf8Span": [6408, 6517],
+      "sourceSha256": "a1150cc282f304e24b92a25163acf070e7e0c1f665c2de60a73a87263db99a6a",
+      "classification": "irreducible-judgment",
+      "concept": "- **Help link**: helper \u2192 beneficiary. Expires on beneficiary's next relevant roll. One-to",
+      "owners": ["UBIQUITOUS_LANGUAGE.md"],
+      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+    },
+    {
+      "sourceLines": [116, 116],
+      "sourceUtf8Span": [6517, 6667],
+      "sourceSha256": "34779ccecd73e9693638e7fc8169c61c50174a30f981949ec2f635f07c722ad8",
+      "classification": "irreducible-judgment",
+      "concept": "- **Mount link**: rider and mount share initiative. Mount death \u2192 rider falls. Controlled ",
+      "owners": ["UBIQUITOUS_LANGUAGE.md"],
+      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+    },
+    {
+      "sourceLines": [118, 118],
+      "sourceUtf8Span": [6668, 7287],
+      "sourceSha256": "1d3dcc15a03d6425a48e138d1946aeb7d86532286f687fedc18cde5635e0b791",
+      "classification": "mechanically-enforceable",
+      "concept": "Concentration Break Propagation",
+      "owners": [
+        "UBIQUITOUS_LANGUAGE.md",
+        "battle/REQUIREMENTS.md",
+        "packages/battle-runtime/src"
+      ],
+      "disposition": "Remove duplicated/historical definition detail while retaining its unique transaction, interrupt, spatial or link parent in the interim glossary. Canonical vocabulary, independent battle requirements and runtime remain owners. No universal gameplay or implementation guarantee is awarded; source remains pending."
+    }
+  ],
+  "qualification": {
+    "readScope": "Entire battle glossary read. Canonical context map inspected; selected canonical lifecycle/resource/combat/movement/mount/creature terms inspected. Two initial broad glossary reads truncated, so they are not full-source-read evidence; later selected rows were bounded and untruncated.",
+    "sourceCoverage": "Every original non-whitespace byte covered with original hash/span; each bold definition receives a separate record.",
+    "canonicalOwner": "CONTEXT-MAP.md names UBIQUITOUS_LANGUAGE.md for shared terms. Selected vocabulary duplicates removed; original unique transaction/interrupt/spatial/link parent claims stay explicit in the interim battle glossary. Existing battle requirements/runtime untouched.",
+    "incoming": "Bounded non-audit battle/DOMAIN.md and same-directory DOMAIN.md-link search including hidden files found none. Not proof of absent acceptance contracts.",
+    "empirical": "Both existing frozen coding-bundle comparisons choose C; no new cohort or per-term causal result."
+  },
+  "limits": [
+    "No game-rule decision, gameplay change, RAW interpretation or schema change.",
+    "No universal proof of reaction timing, effect ownership/propagation, initiative, spatial inputs or multi-creature transactions.",
+    "Canonical glossary and battle requirements remain pending independent audit sources.",
+    "Surface authored identity/data, runtime state and presentation remain separate."
+  ],
+  "cost": "Documentation pruning and existing source-accounting controls only; no new gate/dependency/test frequency or broad runtime verification.",
+  "retainedOpenParents": [
+    "Atomic cross-participant updates",
+    "Interrupt applicability/nesting/completion/resource ownership",
+    "Spatial facts and movement-interrupt boundaries",
+    "Effect/application/link ownership/expiry/propagation"
+  ],
+  "validation": {
+    "command": "pnpm check:instruction-audit:self-test",
+    "exitCode": 0,
+    "tests": 83,
+    "durationMilliseconds": 757.325245,
+    "sourceIdentity": "Original and pre-edit HEAD body byte-identical (git diff --quiet original HEAD -- battle/DOMAIN.md).",
+    "limit": "No new runtime or RAW qualification."
+  }
+}
