@@ -41,10 +41,10 @@ The local Traits skill and three preference files are also removed after source
 reconciliation and both bundle retention decisions; live-provider effectiveness
 was not measured. The obsolete GH-328 local-agent handoff is retired: its API/installed evidence split is already typed and tested; actual host observations and independent issue completion remain open. A large byte reduction is not whole-corpus claim completion.
 
-[Corpus progress](corpus-progress.json) counts 162 completed authored source
+[Corpus progress](corpus-progress.json) counts 163 completed authored source
 passes, one partial root, 35 removed projections (32 source passes complete,
 3 bodies still semantically open), 69 preserved reference-data bodies
-and **78 authored files still pending**.
+and **77 authored files still pending**.
 The [retired SRD comparison](srd-comparison-reconciliation.json) has fourteen
 source groups. The original Git report retains its historical measurements.
 The separate defect index remains in the checkout, including its two recorded
@@ -975,3 +975,11 @@ to its executable and data owners. The receipt distinguishes structural review
 checks from unproved review truth, and records that universal assumptions
 citations and exhaustive reviewed-span lists are not required by the actual
 checker. Corpus progress is 162 of 240 authored sources; 78 remain pending.
+
+The [historical player-example receipt](historical-player-example-reconciliation.json)
+retires a 2,664-byte narrative in 13 source groups. The cleaned TypeScript and
+scenario authorities are unchanged. Its algorithm walkthroughs now live only in
+code; dated capture statements stay in Git history and the receipt. The earlier
+current-harness compatibility assertion is unqualified, and the public roll-value
+constructor gap remains explicit. This source pass does not claim a working
+current consumer example or a new API. Corpus progress is 163 of 240; 77 remain.

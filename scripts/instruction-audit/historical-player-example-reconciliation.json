@@ -1,0 +1,157 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "path": "scripts/raw-swarm/examples/clean-sqlite-execution-row-2-player-example.md",
+  "bytes": 2664,
+  "sha256": "63883c7aa59b2b9f600cbb671fa002a6091d39fd3ef3963dac80b44fd4b79d2a",
+  "status": "Source-pass complete; historical algorithm narrative retired, existing cleaned TypeScript and all scenario authorities unchanged.",
+  "claims": [
+    {
+      "sourceLines": [1, 3],
+      "sourceUtf8Span": [0, 83],
+      "sourceSha256": "27b7a77a5311d1df5fc6fc16dddb9c5348f3f1caeb0d17d85ef20617da981143",
+      "classification": "irreducible-judgment",
+      "concept": "Historical example/navigation captions",
+      "disposition": "Delete captions with retired narrative; original Git blob remains historical evidence.",
+      "owners": []
+    },
+    {
+      "sourceLines": [5, 8],
+      "sourceUtf8Span": [84, 334],
+      "sourceSha256": "6a3e78b7453d8c1479164ed4dd9d05e451799310e97f9c6117d5edca7b65d03d",
+      "classification": "restates-code",
+      "concept": "Scenario input and adjacent review identity",
+      "disposition": "Remove copied path inventory; canonical scenario body and admission record own their actual bytes. No new RAW review.",
+      "owners": [
+        "scripts/raw-swarm/sdk-player/scenarios/sand-band-four-skeleton-skirmish.scenario.json"
+      ]
+    },
+    {
+      "sourceLines": [9, 15],
+      "sourceUtf8Span": [334, 792],
+      "sourceSha256": "8ace1a531dfab26ee1330dabd59518fbdccc501f360651ab39815340acf723e7",
+      "classification": "irreducible-judgment",
+      "concept": "Historical SQLite row2, tested SHA and ignored evidence directory",
+      "disposition": "Retire dated capture/path narrative into this source disposition and original Git history. Historical ignored program/transcript/runtime artifacts were not re-opened or certified; archive-path/domain-identity distinction is historical, not a new identity contract.",
+      "owners": []
+    },
+    {
+      "sourceLines": [17, 19],
+      "sourceUtf8Span": [793, 1025],
+      "sourceSha256": "9397ce39afd8b183ffb84ed7d2a133c402c23f2eabfe20e4e060a5193e95ba71",
+      "classification": "restates-code",
+      "concept": "Scenario preparation and public player continuation workflow",
+      "disposition": "Delete workflow paraphrase; existing authoring/distribution/supervisor code owns the current boundaries. Source inspection supplies no requalification of the old execution.",
+      "owners": [
+        "scripts/raw-swarm/sdk-player/consumer-distribution.ts",
+        "scripts/raw-swarm/sdk-player/supervisor-cli.ts"
+      ]
+    },
+    {
+      "sourceLines": [20, 24],
+      "sourceUtf8Span": [1025, 1373],
+      "sourceSha256": "908e455e00094cda10e14abb98a7659fe5e45e89db911b399f8787d6fa420ecd",
+      "classification": "irreducible-judgment",
+      "concept": "Discarded alternatives/reasoning and retained historical evidence scope",
+      "disposition": "Delete historical narrative; do not reconstruct absent candidate-selection history or use source prose as evidence the old run was sound.",
+      "owners": []
+    },
+    {
+      "sourceLines": [26, 26],
+      "sourceUtf8Span": [1374, 1401],
+      "sourceSha256": "24d7d5b3b634f1be268c7d8eb2fca8b1b4eac497723e28d1ca88d2f01a8ffec0",
+      "classification": "irreducible-judgment",
+      "concept": "Example decision heading",
+      "disposition": "Delete navigation heading.",
+      "owners": []
+    },
+    {
+      "sourceLines": [28, 29],
+      "sourceUtf8Span": [1402, 1566],
+      "sourceSha256": "8d4131505cc5eefe680613649d7e78f8df74f4f50f464303c8d22ebbbfba0ee6",
+      "classification": "mechanically-enforceable",
+      "concept": "Claim that cleaned continuation is a current drop-in attempt.ts",
+      "disposition": "Retire unqualified compatibility claim. Actual example has a PlayerContinuation annotation, but no current isolated-consumer compile/execution was performed and no discovered existing gate includes this example. Do not award compatibility or executable example credit.",
+      "owners": [
+        "scripts/raw-swarm/examples/clean-run2-player-example.ts",
+        "scripts/raw-swarm/sdk-player/continuation-contract.ts:PlayerContinuation"
+      ]
+    },
+    {
+      "sourceLines": [29, 32],
+      "sourceUtf8Span": [1480, 1789],
+      "sourceSha256": "1b87daf6f8ba1589c4513a308fe0992cff8ea6f93c691ac9bf75d82a5bc10d7b",
+      "classification": "restates-code",
+      "concept": "Magic Missile act discovery, surfaced targets/holes and accepted-prefix replay",
+      "disposition": "Delete algorithm walkthrough; unchanged actual continuation is the representation. No new spell-rule claim or game-rule validation.",
+      "owners": ["scripts/raw-swarm/examples/clean-run2-player-example.ts"]
+    },
+    {
+      "sourceLines": [34, 36],
+      "sourceUtf8Span": [1790, 2018],
+      "sourceSha256": "26a77fdae2ed6cd9c1a0bf8e2d5df1072ceb60df13e541f2f938bc4d108df978",
+      "classification": "irreducible-judgment",
+      "concept": "Historical cleanup choices versus original player program",
+      "disposition": "Retire unverified before/after cleanup narrative; ignored historical program not compared. Preserve unchanged cleaned TypeScript example.",
+      "owners": []
+    },
+    {
+      "sourceLines": [36, 38],
+      "sourceUtf8Span": [1936, 2176],
+      "sourceSha256": "5cd672d0e8d4776cbb43d85ce2cccc93f7ea4de49e8f606f5c1a7a897f7c1b0c",
+      "classification": "restates-code",
+      "concept": "Type-only roll brand cast in cleaned example and scratch declarations",
+      "disposition": "Delete code/declaration-layout description; actual continuation derives DieRollResult from PlayerSdk fill type and casts its constrained d4 input. Declaration-only public consumer exports remain.",
+      "owners": [
+        "scripts/raw-swarm/examples/clean-run2-player-example.ts",
+        "scripts/raw-swarm/sdk-player/consumer-entry.ts"
+      ]
+    },
+    {
+      "sourceLines": [38, 40],
+      "sourceUtf8Span": [2097, 2286],
+      "sourceSha256": "9b063145a3347ecc27858f2c6137d2584806af53059ecaaa82214d96a62105e3",
+      "classification": "mechanically-enforceable",
+      "concept": "Current harness execution claim and missing public roll-result constructor finding",
+      "disposition": "Remove unsupported executable-through-harness assertion. Preserve the roll-construction gap explicitly as open: PlayerSdk has no value constructor, shared runtime constructor exists but consumer-entry exports types only. No API added and no gap closure claimed.",
+      "owners": [
+        "scripts/raw-swarm/sdk-player/continuation-contract.ts:PlayerSdk",
+        "scripts/raw-swarm/sdk-player/consumer-entry.ts",
+        "packages/shared/src/types.ts:DieRollResult"
+      ]
+    },
+    {
+      "sourceLines": [42, 44],
+      "sourceUtf8Span": [2287, 2515],
+      "sourceSha256": "83f899776f64b73f4a840fa0f728a364be17463e10cf53bd148c14023dc7be67",
+      "classification": "restates-code",
+      "concept": "Harness-owned session, scheduling, recording and subsequent continuation",
+      "disposition": "Delete lifecycle description; current public continuation and supervisor own it, with independent established distribution/supervisor checks. No historical execution replay.",
+      "owners": [
+        "scripts/raw-swarm/sdk-player/continuation-contract.ts",
+        "scripts/raw-swarm/sdk-player/supervisor-cli.ts"
+      ]
+    },
+    {
+      "sourceLines": [44, 46],
+      "sourceUtf8Span": [2439, 2664],
+      "sourceSha256": "1afdd111bbc09bc2e2831a6ff89efb8fa94589f5b9d4ce143ce6f95353456b96",
+      "classification": "irreducible-judgment",
+      "concept": "Player/Table conclusion and independent review judgment",
+      "disposition": "Delete advice under both frozen C bundle decisions; no individual-example efficacy claim. Existing playerConcluded/continue outcome union and review ownership remain independently owned, and no automatic universal stopping rule is inferred.",
+      "owners": [
+        "scripts/raw-swarm/sdk-player/continuation-contract.ts:PlayerContinuationOutcome"
+      ]
+    }
+  ],
+  "openFindings": [
+    "No current isolated consumer compile/execution of cleaned example is established.",
+    "No public PlayerSdk roll-result value constructor exists; constrained brand cast remains in unchanged historical example. This audit source pass does not implement that API."
+  ],
+  "qualification": "Read-only inspection of actual example, public continuation type, consumer exports and shared constructor. Bounded repository-reference search found no non-audit reference to the removed Markdown path. No attempt to recover ignored old execution artifacts or reproduce the old encounter.",
+  "limits": [
+    "Source accounting is not completed API design or proof of example compatibility.",
+    "No production runtime, scenario source, review record, formal model or public API changed.",
+    "No new test, dependency, recurring stage or performance measurement.",
+    "Frozen cohorts unchanged; historical narrative retirement is not an individual-text benefit claim."
+  ]
+}
