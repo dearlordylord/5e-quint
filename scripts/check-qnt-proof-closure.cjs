@@ -236,13 +236,13 @@ function runSelfTest() {
     const directory = repoPathToFile(root, PROOF_ROOT);
     for (let index = 0; index < DEFAULT_MAX_FILES; index += 1) {
       fs.writeFileSync(
-        path.join(directory, `dep-${index}.qnt`),
+        path.join(directory, `dep-${index}.route_mbt.qnt`),
         `module dep_${index} { type D${index} = D${index} }\n`,
       );
     }
     const imports = Array.from(
       { length: DEFAULT_MAX_FILES },
-      (_, index) => `  import dep_${index}.* from "./dep-${index}"`,
+      (_, index) => `  import dep_${index}.* from "./dep-${index}.route_mbt"`,
     );
     fs.writeFileSync(
       path.join(directory, "growth-tests.qnt"),

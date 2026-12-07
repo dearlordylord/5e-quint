@@ -1,0 +1,285 @@
+{
+  "source": {
+    "path": "plans/RESEARCH_witness_literal_capture_gate.md",
+    "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+    "bytes": 4643,
+    "sha256": "d8270ec390d69c940e2771ce8eedff8d2031f1e3425ba5f4166320d9186a7f2a",
+    "lineCount": 86
+  },
+  "status": "qualified-finite-proof-source-retirement-pending",
+  "claims": [
+    {
+      "sourceLines": [3, 3],
+      "sourceUtf8Span": [42, 59],
+      "sourceSha256": "8d3cedd49482f2a19ce092775001305b2e5ac921f26fc9457e2a701de2e73719",
+      "classification": "irreducible-judgment",
+      "concept": "Research date, not an execution requirement",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [5, 7],
+      "sourceUtf8Span": [60, 233],
+      "sourceSha256": "83127009faefb0813c29ed164b36c3471ab1af0086e59879486349f626761791",
+      "classification": "irreducible-judgment",
+      "concept": "Research-only status and proposed PRD ordering; no implementation task opened",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [11, 18],
+      "sourceUtf8Span": [246, 817],
+      "sourceSha256": "a21abf35603ed3c815f49d7537d177e58e52919c97968aa9bcf6178b497b2bc4",
+      "classification": "restates-code",
+      "concept": "Literal witness duplication and historical comment pointer; named witness now exposes a pure filled-state function",
+      "dispositionRef": "witness"
+    },
+    {
+      "sourceLines": [19, 21],
+      "sourceUtf8Span": [817, 973],
+      "sourceSha256": "e29fc4d1d1c4d871307cfaf79a8c22a1f04aa49b13d0735ef2785c2970a26b7f",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed general offline extractor and evaluation design",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [25, 29],
+      "sourceUtf8Span": [1014, 1355],
+      "sourceSha256": "bdf504d55dd17ad9cd73911f5f699eb1ec5e1067dd4abd895a2bde30c9fc4bf2",
+      "classification": "irreducible-judgment",
+      "concept": "Historical driver counts and estimated coverable population",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [30, 30],
+      "sourceUtf8Span": [1355, 1416],
+      "sourceSha256": "f1c6cc368b750656713c3fdbb905d3055102f070b5be3aeede5a8a38baedf5b6",
+      "classification": "irreducible-judgment",
+      "concept": "Historical comment-pointer count",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [31, 36],
+      "sourceUtf8Span": [1416, 1834],
+      "sourceSha256": "1fa2701b04399c531a5a7057dbc32cba23bffd2ca6c86f5d90f221ee97491908",
+      "classification": "irreducible-judgment",
+      "concept": "Historical registry linkage proportion and example",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [37, 38],
+      "sourceUtf8Span": [1834, 1962],
+      "sourceSha256": "7202e8201df70a89d968de6f00b0f1c74a86cea038ea44bfaff1eccbb9c7f4c4",
+      "classification": "irreducible-judgment",
+      "concept": "Historical multi-owner ambiguity count",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [39, 43],
+      "sourceUtf8Span": [1962, 2337],
+      "sourceSha256": "a8783341423b0fbe3133abf02a29c2012531ce4d6523f8d448153d94ce0b9d89",
+      "classification": "irreducible-judgment",
+      "concept": "Historical AST experiment and0.4-second observation, not a current cost result",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [47, 55],
+      "sourceUtf8Span": [2374, 3035],
+      "sourceSha256": "d02fc7cf072c221e3d6b0ac221c8a8c29b221edb20e6b7d7755f111839ea0de5",
+      "classification": "irreducible-judgment",
+      "concept": "Generated sample-module design proposal; no general extractor delivered",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [57, 61],
+      "sourceUtf8Span": [3036, 3383],
+      "sourceSha256": "120835158e19e7c1ad22f95f4c315e115516bce4f25741571485674f6536bd28",
+      "classification": "irreducible-judgment",
+      "concept": "Rationale for a QNT-owned offline comparison rather than duplicated outputs",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [63, 64],
+      "sourceUtf8Span": [3384, 3515],
+      "sourceSha256": "8d80f2476804beb07a45e58068cb8b54c0655ff63e4487f784907e70a5a685cc",
+      "classification": "irreducible-judgment",
+      "concept": "Suggested single-owner first slice and multi-owner follow-up scope",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [68, 72],
+      "sourceUtf8Span": [3549, 3932],
+      "sourceSha256": "4a4131448009f636f5d8e94ac2d2520a95790ffd78b29108feb5200d8cbe263b",
+      "classification": "irreducible-judgment",
+      "concept": "Suggested migration-before-extractor build order",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [73, 77],
+      "sourceUtf8Span": [3932, 4268],
+      "sourceSha256": "6fc256fab73a235c42de7415e67aea91ba6b0c7c332d7423e134613b8872dcd4",
+      "classification": "irreducible-judgment",
+      "concept": "Proposed future registry disambiguation work",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [81, 82],
+      "sourceUtf8Span": [4280, 4376],
+      "sourceSha256": "4fce209196ad4c7032bcec2bcd6d3f43ce426ffa13c60ce86d651a2efbc75c22",
+      "classification": "irreducible-judgment",
+      "concept": "Do not target an obsolete ten-variable shape in an unbuilt extractor",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [83, 83],
+      "sourceUtf8Span": [4376, 4444],
+      "sourceSha256": "bf93a374629e5aa101c83ddfcec79913ccabe48144f6305550b592b4f18da068",
+      "classification": "mechanically-enforceable",
+      "concept": "Keep the concrete offline comparison outside the MBT per-trace import closure",
+      "dispositionRef": "offline-boundary"
+    },
+    {
+      "sourceLines": [84, 84],
+      "sourceUtf8Span": [4444, 4514],
+      "sourceSha256": "11e34f88b256ef65095a9baad2857e4c7f82b1c886edb88ca0c9e5a6ca439abb",
+      "classification": "irreducible-judgment",
+      "concept": "Avoid a third manual copy of expected outcome literals",
+      "dispositionRef": "proposal"
+    },
+    {
+      "sourceLines": [85, 86],
+      "sourceUtf8Span": [4514, 4643],
+      "sourceSha256": "afd126826a00424d31c2a689d7f218008f407217bfb6168df16194b6963dc456",
+      "classification": "mechanically-enforceable",
+      "concept": "The concrete comparison computes expected outcomes in QNT rather than from TypeScript",
+      "dispositionRef": "qnt-oracle"
+    },
+    {
+      "sourceLines": [5, 6],
+      "sourceUtf8Span": [118, 152],
+      "sourceSha256": "57468cb258ec015b2635591378c500562f42ee0c76194a71332ca4cee43794ef",
+      "classification": "restates-code",
+      "concept": "Typed witness protocol representation is already present",
+      "dispositionRef": "protocol"
+    },
+    {
+      "sourceLines": [33, 36],
+      "sourceUtf8Span": [1605, 1833],
+      "sourceSha256": "1fb2c30c5833d6b0d26840e826414b4836b938e57880e7159a0c6f5014a7fd79",
+      "classification": "mechanically-enforceable",
+      "concept": "Named Death Saving Throw witness agrees with the independent rule core at its four sampled rolls",
+      "dispositionRef": "sample-sync"
+    },
+    {
+      "sourceLines": [52, 55],
+      "sourceUtf8Span": [2797, 3034],
+      "sourceSha256": "1ec00c9cfcb444c7d266828a81c6a8ce0d02927fa589abfa77ecfad39415cca0",
+      "classification": "restates-code",
+      "concept": "Run-block proof discovery and bounded per-module execution already exist",
+      "dispositionRef": "proof-lane"
+    }
+  ],
+  "claimCounts": {
+    "irreducible-judgment": 15,
+    "restates-code": 3,
+    "mechanically-enforceable": 3
+  },
+  "dispositions": {
+    "history": {
+      "owners": [],
+      "qualificationLimit": "Retired historical observations, estimates and timing attestations. They are not reused as current measurement or accepted engineering obligations. Frozen base already has230 battle-runtime MBT driver files versus the report106, so the old population is stale."
+    },
+    "proposal": {
+      "owners": [],
+      "qualificationLimit": "Explicit research-only, unbuilt design and sequencing suggestions dropped under both frozen bundle C decisions. No new PRD, AST extractor, generated sample pipeline, automatic oracle selection or general witness synchronization is claimed; no individual-document causal efficacy inference."
+    },
+    "witness": {
+      "owners": [
+        "packages/battle-runtime/battle-runtime-death-saving-throw.mbt.qnt",
+        "packages/battle-runtime/battle-runtime-death-saving-throw-witness-tests.qnt"
+      ],
+      "qualificationLimit": "Named pure literal projection inspected and now compared to its rule core. Historical only-comment synchronization is superseded for this fixture; other witness correspondence remains open."
+    },
+    "protocol": {
+      "owners": [
+        "packages/battle-runtime/battle-runtime-witness-protocol.qnt",
+        "scripts/check-mbt-driver-closure.cjs"
+      ],
+      "qualificationLimit": "Existing protocol-storage guard retained and passing; not an implementation of an AST extractor."
+    },
+    "sample-sync": {
+      "owners": [
+        "packages/battle-runtime/battle-runtime-death-saving-throw-witness-tests.qnt",
+        "packages/battle-runtime/battle-runtime-death-saving-throw.mbt.qnt",
+        "packages/shared-algebras/proofs/rule-core/zero-hit-point-lifecycle.qnt"
+      ],
+      "qualificationLimit": "Four sampled rolls at the witness fixed initial record; compare HP, Unconscious, dead, Stable and both counters against computed QNT results. Legal rule-core fixture uses Hit Point Maximum1 and Temporary Hit Points0 because the witness does not own those fields. No arbitrary-state, all-roll, protocol-frontier or runtime replay completeness claim."
+    },
+    "proof-lane": {
+      "owners": [
+        "packages/battle-runtime/src/battle-runtime-qnt-proofs.ts",
+        "scripts/qnt-proof-harness.ts"
+      ],
+      "qualificationLimit": "Existing self-discovery and bounded execution; focused harness actually executed the new module. No new CI stage or global full-proof run."
+    },
+    "offline-boundary": {
+      "owners": [
+        "packages/battle-runtime/battle-runtime-death-saving-throw-witness-tests.qnt",
+        "packages/battle-runtime/battle-runtime-death-saving-throw.mbt.qnt",
+        "scripts/check-mbt-driver-closure.cjs"
+      ],
+      "qualificationLimit": "Current MBT driver restored and byte-identical to the prior qualified revision: its closure stays2files222lines. Only the separate proof root imports the independent core; its complete closure is5files630lines. No measured per-trace speedup or universal future placement theorem."
+    },
+    "qnt-oracle": {
+      "owners": [
+        "packages/battle-runtime/battle-runtime-death-saving-throw-witness-tests.qnt",
+        "packages/shared-algebras/proofs/rule-core/zero-hit-point-lifecycle.qnt"
+      ],
+      "qualificationLimit": "Expected values computed directly by QNT resolveStartTurnDeathSavingThrow and counter projection helpers; no TS result, new expected-output table or code generator. This qualifies this comparison, not every possible code-generation pipeline."
+    }
+  },
+  "structuralLines": [
+    1, 2, 4, 8, 9, 10, 22, 23, 24, 44, 45, 46, 56, 62, 65, 66, 67, 78, 79, 80
+  ],
+  "sourceLocatorMethod": "All original lines accounted by immutable half-open UTF8 spans or structural lines. Nested concrete subclaims overlap contextual historical/proposal units; counts are not unique rules.",
+  "qualifiedChange": {
+    "proofModule": "packages/battle-runtime/battle-runtime-death-saving-throw-witness-tests.qnt",
+    "directPositive": "4 passing90ms in direct Quint test.",
+    "configuredHarnessPositive": {
+      "command": ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-mbt-lock.sh env RUN_QNT_PROOFS=1 pnpm --filter @dnd/battle-runtime exec vitest run src/battle-runtime-qnt-proofs.test.ts -t death-saving-throw-wit",
+      "passed": 1,
+      "skipped": 149,
+      "durationSeconds": 1.75,
+      "importMilliseconds": 377,
+      "testSeconds": 1.18,
+      "queueMilliseconds": 23
+    },
+    "negative": "Mutating the existing roll5 literal failure count2\u21921 caused exactly test_failure_witness_matches_rule_core to fail; other3 cases passed. Driver restored byte-for-byte.",
+    "negativeLogSha256": "96c4388645e1885c42e745a5cadf7ca80809c67d712a27ce65899c9903ee57e9",
+    "excludedHarnessAttempt": "Long-name filter selected no cases (150skipped); it supplies no proof evidence. Corrected shorter unique filter executed one module.",
+    "gates": "QNT inventory989/989reachable PASS; MBT driver/protocol/outcome storage closure PASS; proof closure/self-test PASS; focused CJS ESLint PASS.",
+    "limits": "Single observed durations, not paired performance comparisons. No TS production, MBT driver or rule-core input changed."
+  },
+  "gateJustification": {
+    "acceptedGoal": "Convert documented literal/oracle synchronization into an independent executable comparison.",
+    "failureControl": "A wrong literal remains valid QNT but fails its independent expected-rule comparison.",
+    "costFrequency": "One4-case run-block module in the existing scheduled QNT lane, observed1.18s through its harness. No per-trace MBT imports, new process stage, generator or dependency.",
+    "scope": "Only the named existing fixture; general extraction and multi-owner oracle disambiguation remain unimplemented."
+  },
+  "closureRepair": {
+    "owner": "scripts/qnt-import-closure.cjs",
+    "regression": "Existing proof growth self-test now uses dotted and underscored relative paths. Before repair the61-file fixture was counted as1 with no budget failure. After repair the same self-test passes by detecting the over-budget closure.",
+    "changedGate": "Existing shared import path character class now recognizes dot and underscore; limits and exceptions unchanged.",
+    "actualNewProofClosure": {
+      "files": 5,
+      "lines": 630
+    },
+    "priorFalseCount": {
+      "files": 3,
+      "lines": 408
+    }
+  },
+  "remaining": [
+    "Other literal witnesses are not automatically synchronized by this finite proof",
+    "No general AST extraction/generation pipeline or automatic outcome-oracle selection delivered",
+    "Final paired whole-candidate costs, remaining corpus and final integration review remain open"
+  ]
+}

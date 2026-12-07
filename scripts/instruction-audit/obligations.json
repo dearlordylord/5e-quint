@@ -1445,6 +1445,54 @@
       "ordinaryGate": "Existing Raw Swarm deterministic lane, scenario-setup-runtime.test.ts",
       "disposition": "Four existing-family finite contracts qualified. Scenario MD remains canonical task input pending full source/ownership reconciliation.",
       "parentResidual": "All other initial facts, full multi-turn execution, strategy choices, scenario usefulness and general prose pruning remain open."
+    },
+    {
+      "id": "death-saving-throw-witness-oracle-sync",
+      "classification": "mechanically-enforceable",
+      "requirement": "The named Death Saving Throw literal witness agrees with its independent QNT rule core at its four sampled rolls and fixed initial state.",
+      "sources": [
+        {
+          "path": "plans/RESEARCH_witness_literal_capture_gate.md",
+          "clause": "Named witness/rule-core sample correspondence and offline QNT comparison."
+        }
+      ],
+      "scope": "HP, Unconscious, dead, Stable and both counters for the existing1/5/10/20samples; legal comparison fixture maximumHP1 and TemporaryHP0. Not all possible initial states, other witnesses or protocol frontiers.",
+      "mechanism": [
+        "packages/battle-runtime/battle-runtime-death-saving-throw-witness-tests.qnt"
+      ],
+      "negativeControls": [
+        "Mutating the existing roll5 literal failure count2\u21921 makes exactly the corresponding rule-core comparison fail; original driver restored byte-for-byte."
+      ],
+      "ordinaryGate": "Existing self-discovered bounded battle-runtime QNT proof lane.",
+      "disposition": "Four finite samples qualified through the existing harness; MBT driver and rule core unchanged.",
+      "parentResidual": "General extraction/generation, automatic multi-owner oracle selection and other literal witnesses remain open."
+    },
+    {
+      "id": "qnt-dotted-import-closure",
+      "classification": "mechanically-enforceable",
+      "requirement": "Existing QNT closure budgets include relative imports whose file stems contain dots or underscores.",
+      "sources": [
+        {
+          "path": "docs/agents/QNT-MBT.md",
+          "clause": "Configured MBT and proof import closure enforcement."
+        },
+        {
+          "path": "plans/RESEARCH_witness_literal_capture_gate.md",
+          "clause": "Keep offline comparisons outside per-trace imports and use the bounded existing proof lane."
+        }
+      ],
+      "scope": "Existing shared path extractor ASCII filename class, now including dot and underscore. No claim of a complete Quint parser or arbitrary Unicode/path grammar.",
+      "mechanism": [
+        "scripts/qnt-import-closure.cjs",
+        "scripts/check-qnt-proof-closure.cjs:runSelfTest",
+        "scripts/check-mbt-driver-closure.cjs"
+      ],
+      "negativeControls": [
+        "Existing61-file growth fixture with dotted/underscored stems was counted as1 before repair; the unchanged budget rejects its actual closure after repair."
+      ],
+      "ordinaryGate": "Existing check:qnt-proof-closure and check:mbt-driver-closure",
+      "disposition": "Filename omission repaired; limits and exceptions retained. The new proof closure is5files630lines, rather than the old false3files408lines.",
+      "parentResidual": "Universal semantic purity and unsupported import grammar remain outside this finite fix."
     }
   ],
   "stillRequired": [

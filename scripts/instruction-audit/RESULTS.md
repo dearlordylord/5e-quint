@@ -21,7 +21,7 @@ supplementary formats/inline sources with file sizes and statuses, followed by
 source groups, not unique rules or proof of whole-corpus completion.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
-There are fifty scoped obligations, a complete creation-diagram source pass,
+There are fifty-two scoped obligations, a complete creation-diagram source pass,
 a complete rule-README source pass, an obsolete 116 KB refactor-map source pass,
 and 37 generated reports retired. The latest two SRD reports retain historical
 JSON and optional renderers; their receipt records stale locator differences. The root index records 96 judgment clauses removed and four
@@ -777,3 +777,5 @@ rows remain open; the separate progression document remains pending.
 The obsolete [inductive spike receipt](inductive-spike-reconciliation.json) maps all125 original lines to existing proof invariants, the module-classification guard, or dropped historical/research judgments. The stale module list and creation-bound claim are retired; this adds no new theorem-prover result and no full initiative inductive guarantee.
 
 [Four initial scenario contracts](scenario-initial-relations-reconciliation.json) now check authored actor identities and pair distances through the real setup API. All four passed; a controlled100→95-foot displacement failed. The23 scenario bodies are delivered task inputs with typed setups; their remaining claims and execution predicates are still open. No scenario bytes or frozen experiment results changed.
+
+The [literal witness receipt](witness-literal-reconciliation.json) records four independent QNT comparisons and a failing literal mutation. A shared closure parser omission for dotted/underscored imports is also fixed: its old growth self-test missed60dependencies. Budgets remain unchanged, and the actual new proof closure is5files630lines. These checks do not deliver a general extractor or qualify other witnesses.
