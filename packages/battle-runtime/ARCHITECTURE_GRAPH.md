@@ -510,10 +510,12 @@ flowchart TD
   it when the damage's turn comes, opening the Reaction window on its casting
   (Counterspell's) and joining its damage to the attack's unless countered.
   Searing Smite also records timed turn-start Fire damage that ends on the
-  target's successful Constitution save. Ensnaring Strike is admitted from an
-  already-hit weapon attack window, gates Restrained behind the target Strength
-  save, records spell-owned turn-start Piercing damage, and uses the shared
-  spell-restraint escape action for the target or a table-positioned helper.
+  target's successful Constitution save. Ensnaring Strike is a use of its own
+  in a weapon attack hit's order (one Bonus Action spell per hit, smite or
+  not): its casting opens the same Reaction window, then gates Restrained
+  behind the target Strength save, records spell-owned turn-start Piercing
+  damage, and uses the shared spell-restraint escape action for the target or
+  a table-positioned helper.
   True Strike is admitted from an existing
   character proficient weapon attack option, consumes the Magic action, and
   reuses the attack replay lane with spellcasting ability replacement plus

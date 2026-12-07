@@ -48,10 +48,13 @@ import {
 } from "./reducer-route-state-query.ts";
 import { isEndTurnSubject } from "./reducer-route-subject-query.ts";
 import { isCharacterBattleCreatureState } from "./creature-state-execution.ts";
-import { isAttackHitDamageSpellInvocation } from "./spell-interrupt-procedure-kinds.ts";
 import {
+  isAttackHitDamageSpellInvocation,
+  isAttackHitEffectSpellInvocation,
+} from "./spell-interrupt-procedure-kinds.ts";
+import {
+  isTriggeredUseFillOf,
   triggeredUseDecisionHoleId,
-  triggeredUseFollowUpFillOf,
 } from "./triggered-use-stage.ts";
 
 export function afterHitSpellDiscoveryRoutesForDiscoveredAct(
@@ -336,7 +339,7 @@ function isAttackHitSpellInvocation(
 ): invocation is AttackHitSpellInvocation {
   return (
     isAttackHitDamageSpellInvocation(invocation) ||
-    invocation.procedure === "afterHitSaveGatedCondition"
+    isAttackHitEffectSpellInvocation(invocation)
   );
 }
 
@@ -411,30 +414,40 @@ function routeFillOf(
 }
 
 /**
- * The spell this step decides to cast at the hit: one taken by the decisions
- * the step fills together (those after the attack's last fill that is no
- * decision or step of a use at the hit).
+ * The spell this step casts at the hit, or decides to: the spell the fills
+ * take, when the step answers its decision or one of its follow-ups.
  */
 function afterHitSpellCastThisStep(
   state: BattleState,
   attackerId: CombatantId,
   fills: readonly BattleFill[],
 ): AttackHitSpellInvocation | undefined {
-  const trailingUseFillCount = [...fills]
-    .reverse()
-    .findIndex(
-      (fill) =>
-        fill.kind !== "triggeredUseDecision" &&
-        triggeredUseFollowUpFillOf(fill) === null,
-    );
-  const earlierFills = fills.slice(
-    0,
-    trailingUseFillCount === -1 ? 0 : fills.length - trailingUseFillCount,
-  );
-  return earlierFills.length === fills.length ||
-    afterHitSpellTaken(state, attackerId, earlierFills) !== undefined
-    ? undefined
-    : afterHitSpellTaken(state, attackerId, fills);
+  const taken = afterHitSpellTaken(state, attackerId, fills);
+  const attackRoll = fills.find((fill) => fill.kind === "attackRoll");
+  if (taken === undefined || attackRoll === undefined) return undefined;
+  const point = {
+    attackRollHoleId: attackRoll.holeId,
+    outcome: "attackHit",
+  } as const;
+  return attackHitStepFills(fills).some((fill) =>
+    isTriggeredUseFillOf(fill, point, taken.sourceProcedureRef),
+  )
+    ? taken
+    : undefined;
+}
+
+/**
+ * The fills of the step that gave the last fill: the decisions it fills
+ * together (holes a point asks together), or its one other answer (a use's
+ * follow-up, or the table's facts for a casting's window, each asked alone).
+ */
+function attackHitStepFills(
+  fills: readonly BattleFill[],
+): readonly BattleFill[] {
+  if (fills.at(-1)?.kind !== "triggeredUseDecision") return fills.slice(-1);
+  let start = fills.length - 1;
+  while (fills[start - 1]?.kind === "triggeredUseDecision") start -= 1;
+  return fills.slice(start);
 }
 
 /** The spells cast at the hit that the result asks about. */

@@ -984,7 +984,8 @@ describe("SRDINV31 deterministic True Strike and Divine Smite admission", () => 
    * The window a spell's casting at the hit opened at `step` of its hit's
    * order, saved and restored: a saved replay restores, and one naming a
    * spell its attack's fills did not take, or one its hit never offered (in
-   * `offeredAs`, a smite's damage spell uses by default), is refused.
+   * `offeredAs`, a smite's damage spell uses by default), or a spell cast on
+   * the creature hit that its order puts after the damage, is refused.
    */
   function expectSavedSmiteWindowRestore(input: {
     readonly session: ReturnType<typeof battleRuntimeSessionForTest>;
@@ -1016,11 +1017,35 @@ describe("SRDINV31 deterministic True Strike and Divine Smite admission", () => 
       ),
     ).toBe(true);
 
-    const corruptions = [
-      (progress: BattleAttackHitOrderProgress) =>
+    type Corruption = (
+      progress: BattleAttackHitOrderProgress,
+      fills: readonly BattleFill[],
+    ) => void;
+    const corruptions: Corruption[] = [
+      (progress) =>
         Reflect.set(progress.resumeAfter, "useRef", "not-a-spell-it-took"),
-      (progress: BattleAttackHitOrderProgress) =>
+      (progress) =>
         Reflect.set(progress.hit, input.offeredAs ?? "damageSpellUses", []),
+      // A spell cast on the creature hit comes before the damage in the
+      // order when its casting's window opens before the damage.
+      ...(input.offeredAs === "hitEffectSpellUses"
+        ? [
+            (
+              _progress: BattleAttackHitOrderProgress,
+              fills: readonly BattleFill[],
+            ) => {
+              for (const fill of fills) {
+                if (fill.kind === "simultaneousEffectOrder") {
+                  Reflect.set(
+                    fill.value,
+                    "effects",
+                    [...fill.value.effects].reverse(),
+                  );
+                }
+              }
+            },
+          ]
+        : []),
     ];
     for (const corrupt of corruptions) {
       const corrupted = structuredClone(saved.success);
@@ -1041,7 +1066,7 @@ describe("SRDINV31 deterministic True Strike and Divine Smite admission", () => 
       if (progress === undefined) {
         throw new Error("Expected the saved hit's order progress.");
       }
-      corrupt(progress);
+      corrupt(progress, replay?.kind === "replay" ? replay.fills : []);
       expect(restoreBattleRuntimeContinuation(corrupted)).toEqual(
         Result.fail(
           "Saved hit's order progress does not belong to its attack's fills.",

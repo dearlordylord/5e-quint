@@ -20,27 +20,25 @@ import type {
   BattleState,
   TriggeredUseFills,
 } from "../battle-state-execution.ts";
-import {
-  characterSpellProcedure,
-  type BattleSpellProcedureExecution,
-} from "../character-execution-queries.ts";
+import type { BattleSpellProcedureExecution } from "../character-execution-queries.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import { afterHitSaveGatedConditionSavingThrowOutcomeHole } from "./after-hit-save-gated-condition-hole.ts";
-import { attackHitBonusActionSpellUses } from "./attack-hit-bonus-action-spell-caster.ts";
+import {
+  attackHitBonusActionSpellInvocation,
+  attackHitBonusActionSpellSpendAvailable,
+  attackHitBonusActionSpellUses,
+  attackHitSpellCastReactionFactsAsked,
+  ONE_ATTACK_HIT_BONUS_ACTION_SPELL_MESSAGE,
+  openAttackHitPostCastWindow,
+  openAttackHitSpellCastWindow,
+  type AttackHitSpellCasting,
+} from "./attack-hit-bonus-action-spell-caster.ts";
 import { isCharacterBattleCreatureState } from "./creature-state-execution.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
 import {
-  maybeOpenPostCastReadySpellCastWindow,
-  maybeOpenSpellCastInterruptWindowWithTriggeredSpellChoices,
-} from "./interrupt-execution.ts";
-import {
-  attackHitSpellCastReactionFactsHole,
-  spellCastInterruptFrame,
-} from "./spell-cast-interrupt-frame.ts";
-import {
-  spellCastCanTriggerSpellCastInterruption,
-  spellCastInterruptionReactionCapableReactors,
-} from "./spell-cast-interruption-reaction-discovery.ts";
+  isAttackHitEffectSpellInvocation,
+  type AttackHitEffectSpellProcedure,
+} from "./spell-interrupt-procedure-kinds.ts";
 import { castAfterHitSaveGatedCondition } from "./spell-procedure-profiles/attack-hit-effect-spell-casts.ts";
 import {
   afterFailedSave,
@@ -57,14 +55,8 @@ import {
 /** A spell cast as a weapon attack hits that acts on the creature hit. */
 export type AttackHitEffectSpellInvocation = Extract<
   BattleSpellProcedureExecution,
-  { readonly procedure: "afterHitSaveGatedCondition" }
+  { readonly procedure: AttackHitEffectSpellProcedure }
 >;
-
-function isAttackHitEffectSpellInvocation(
-  invocation: BattleSpellProcedureExecution,
-): invocation is AttackHitEffectSpellInvocation {
-  return invocation.procedure === "afterHitSaveGatedCondition";
-}
 
 /** How a hit's order names the use that casts a spell on the creature hit. */
 export const ATTACK_HIT_EFFECT_SPELL_USE_LABEL =
@@ -148,28 +140,19 @@ export function attackHitEffectSpellInvocation(
   casterId: CombatantId,
   useRef: BattleProcedureExecutionRef,
 ): AttackHitEffectSpellInvocation | null {
-  const caster = state.combatants.get(casterId);
-  /* v8 ignore next -- @preserve -- The hit offered the use to its attacker, a character in the battle. */
-  if (!isCharacterBattleCreatureState(caster)) return null;
-  const invocation = characterSpellProcedure(
-    caster.origin.execution,
+  return attackHitBonusActionSpellInvocation(
+    state,
+    casterId,
     useRef,
-    caster,
+    isAttackHitEffectSpellInvocation,
   );
-  return invocation !== undefined &&
-    isAttackHitEffectSpellInvocation(invocation)
-    ? invocation
-    : null;
 }
 
 /** One use's casting of its spell on the creature hit. */
-type HitEffectSpellCasting = {
-  readonly casterId: CombatantId;
-  readonly targetId: CombatantId;
+type HitEffectSpellCasting = AttackHitSpellCasting & {
   readonly useRef: BattleProcedureExecutionRef;
   readonly invocation: AttackHitEffectSpellInvocation;
   readonly fills: TriggeredUseFills;
-  readonly reactionFacts: readonly BattleSpellCastReactionFact[] | undefined;
   readonly saveStep: TriggeredUseFollowUp<"savingThrowOutcome">;
 };
 
@@ -204,28 +187,22 @@ function nothingMore(
 /**
  * The casting begins: first the table's facts for the Reaction window on it,
  * when someone could react to it, then that window, before the spell takes
- * effect.
+ * effect. A use ordered after the damage is refused here, before any window,
+ * when a smite cast with the damage already spent the attacker's one Bonus
+ * Action (or the spell's slot or use is gone).
  */
 function beginCasting(
   casting: HitEffectSpellCasting,
   state: BattleState,
 ): TriggeredUseBodyResult {
-  const castingCanBeInterrupted = spellCastCanTriggerSpellCastInterruption({
-    casterId: casting.casterId,
-    invocation: casting.invocation,
-    reactors: spellCastInterruptionReactionCapableReactors(state),
-  });
-  if (castingCanBeInterrupted && casting.reactionFacts === undefined) {
+  if (!hitEffectSpellSpendAvailable(casting, state)) {
     return {
-      tag: "needsHoles",
-      holes: [
-        attackHitSpellCastReactionFactsHole({
-          casterId: casting.casterId,
-          invocation: casting.invocation,
-        }),
-      ],
+      tag: "invalid",
+      message: ONE_ATTACK_HIT_BONUS_ACTION_SPELL_MESSAGE,
     };
   }
+  const factsHole = attackHitSpellCastReactionFactsAsked(state, casting);
+  if (factsHole !== null) return { tag: "needsHoles", holes: [factsHole] };
   return {
     ...nothingMore(state),
     tag: "reactionTriggered",
@@ -233,23 +210,25 @@ function beginCasting(
       trigger: "spellCastStep",
       windowClosesAt: "castWindowClosed",
       openWindow: (window) =>
-        maybeOpenSpellCastInterruptWindowWithTriggeredSpellChoices(
+        openAttackHitSpellCastWindow(
           window.state,
-          spellCastInterruptFrame({
-            casterId: casting.casterId,
-            invocation: casting.invocation,
-            targetIds: [casting.targetId],
-            reactionSpellTargetFacts: casting.reactionFacts ?? [],
-            castingResource: { kind: "bonusAction" },
-            continuation: window.continuation,
-          }),
-          // Each casting's window is its own, even on the replay after an
-          // earlier step's window.
-          undefined,
+          casting,
+          window.continuation,
         ),
       next: (next) => castOnTarget(casting, next),
     },
   };
+}
+
+function hitEffectSpellSpendAvailable(
+  casting: HitEffectSpellCasting,
+  state: BattleState,
+): boolean {
+  const caster = state.combatants.get(casting.casterId);
+  return (
+    isCharacterBattleCreatureState(caster) &&
+    attackHitBonusActionSpellSpendAvailable(state, caster, casting.invocation)
+  );
 }
 
 /**
@@ -307,15 +286,12 @@ function castOnTarget(
           trigger: "spellCastStep",
           windowClosesAt: "cast",
           openWindow: (window) =>
-            maybeOpenPostCastReadySpellCastWindow({
-              state: window.state,
-              subject: window.subject,
-              casterId: casting.casterId,
-              sourceProcedureRef: casting.useRef,
-              spellProcedure: casting.invocation.procedure,
-              targetIds: [casting.targetId],
-              continuation: window.continuation,
-            }),
+            openAttackHitPostCastWindow(
+              window.state,
+              window.subject,
+              casting,
+              window.continuation,
+            ),
           next: (next) => afterCasting(casting, next),
         },
       };

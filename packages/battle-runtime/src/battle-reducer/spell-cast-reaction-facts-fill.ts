@@ -36,10 +36,15 @@ export function parseSpellCastReactionFactsFill(
       };
 }
 
+/** Why a second fill of a hit's spell-cast Reaction facts hole is refused. */
+export const ATTACK_HIT_SPELL_CAST_REACTION_FACTS_FILLED_TWICE_MESSAGE =
+  "The Reaction facts for a spell cast at the hit were filled twice.";
+
 /**
  * The table's facts for the Reaction window on a casting at a weapon attack's
  * hit, from the attack's fills, for the hit's work after its damage, whose
- * fills the attack's fill set no longer reads: undefined until asked.
+ * fills the attack's fill set no longer reads: undefined until asked, and
+ * invalid when filled twice.
  */
 export function attackHitSpellCastReactionFactsFromFills(
   fills: readonly BattleFill[],
@@ -49,14 +54,21 @@ export function attackHitSpellCastReactionFactsFromFills(
       readonly facts: readonly BattleSpellCastReactionFact[] | undefined;
     }
   | { readonly tag: "invalid"; readonly message: string } {
-  for (const fill of fills) {
-    const parsed = parseSpellCastReactionFactsFill(
+  const [parsed, ...others] = fills.flatMap((fill) => {
+    const facts = parseSpellCastReactionFactsFill(
       fill,
       ATTACK_HIT_SPELL_CAST_REACTION_FACTS_HOLE_ID,
     );
-    if (parsed.tag !== "notSpellCastReactionFactsFill") return parsed;
+    return facts.tag === "notSpellCastReactionFactsFill" ? [] : [facts];
+  });
+  // The hole is asked once, as the attack's fill set parses it.
+  if (others.length > 0) {
+    return {
+      tag: "invalid",
+      message: ATTACK_HIT_SPELL_CAST_REACTION_FACTS_FILLED_TWICE_MESSAGE,
+    };
   }
-  return { tag: "ok", facts: undefined };
+  return parsed ?? { tag: "ok", facts: undefined };
 }
 
 function isSpellCastReactionFact(

@@ -1284,8 +1284,9 @@ type RetainedSequenceWindow = Extract<
 /**
  * Each saved hit's order progress belongs to the hit it resumes: the replay's
  * fills hold the attack roll it settled and, for a use the order listed, an
- * order listing it before the attack's damage; for a spell cast as the
- * damage's turn came, a spell the hit offered and the decision taking it.
+ * order listing it before the attack's damage; for a spell's casting, a
+ * spell the hit offered and the decision taking it, and for a spell cast on
+ * the creature hit, an order listing it before the damage too.
  */
 function validateRetainedAttackHitOrderProgress(
   state: BattleRuntimeSessionContinuation["state"],
@@ -1336,10 +1337,11 @@ function retainedAttackHitOrderProgressBelongsToFills(
     Match.when(
       { kind: "spellCastUse" },
       ({ useRef }) =>
-        [
-          ...progress.hit.damageSpellUses,
-          ...progress.hit.hitEffectSpellUses,
-        ].includes(useRef) &&
+        // A smite is cast as the damage's turn comes; a spell cast on the
+        // creature hit, as its own turn before the damage comes.
+        (progress.hit.damageSpellUses.includes(useRef) ||
+          (progress.hit.hitEffectSpellUses.includes(useRef) &&
+            retainedFillsOrderUseBeforeDamage(continuation.fills, useRef))) &&
         continuation.fills.some(
           (fill) =>
             fill.kind === "triggeredUseDecision" &&

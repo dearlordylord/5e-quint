@@ -4940,18 +4940,35 @@ function resumePrimaryAttackFollowUp(input: {
 }
 
 /**
- * The fills of the uses at a hit, and the table's facts for the Reaction
- * window on a spell's casting there, once given.
+ * The fills of the uses at a hit after its damage, the table's facts for the
+ * Reaction window on a spell's casting there once given, and the casting the
+ * work resumes within, which must be of a spell the hit offered to cast on
+ * the creature hit (the only spells cast after the damage).
  */
-function attackHitUseFills(fills: readonly BattleFill[]):
+function attackHitUseFillsAfterDamage(
+  fills: readonly BattleFill[],
+  work: BattleAttackHitUsesAfterDamage,
+):
   | {
       readonly tag: "ok";
       readonly fills: TriggeredUseFills;
       readonly reactionFacts:
         | readonly BattleSpellCastReactionFact[]
         | undefined;
+      readonly spellCastResume: BattleHitSpellCastResumePoint | null;
     }
   | { readonly tag: "invalid"; readonly message: string } {
+  const { resumeAfter } = work;
+  if (
+    resumeAfter.kind === "spellCastUse" &&
+    !work.hitEffectSpellUses.includes(resumeAfter.useRef)
+  ) {
+    return {
+      tag: "invalid",
+      message:
+        "The hit's work after its damage resumes within a spell's casting the hit did not offer.",
+    };
+  }
   const useFills = attackTriggeredUseFills(fills);
   if (useFills.tag === "invalid") return useFills;
   const reactionFacts = attackHitSpellCastReactionFactsFromFills(fills);
@@ -4960,6 +4977,7 @@ function attackHitUseFills(fills: readonly BattleFill[]):
     tag: "ok",
     fills: useFills.fills,
     reactionFacts: reactionFacts.facts,
+    spellCastResume: resumeAfter.kind === "spellCastUse" ? resumeAfter : null,
   };
 }
 
@@ -4983,7 +5001,7 @@ function resumedAttackHitUsesAfterDamage(
   const target = input.state.combatants.get(input.firstTargetId);
   if (attacker === undefined || target === undefined)
     return { tag: "done", state: input.state };
-  const fills = attackHitUseFills(input.fills);
+  const fills = attackHitUseFillsAfterDamage(input.fills, work);
   if (fills.tag === "invalid")
     return {
       tag: "result",
@@ -5027,8 +5045,7 @@ function resumedAttackHitUsesAfterDamage(
       ),
       hitEffectSpellUses: work.hitEffectSpellUses,
       hitSpellCastReactionFacts: fills.reactionFacts,
-      spellCastResume:
-        work.resumeAfter.kind === "spellCastUse" ? work.resumeAfter : null,
+      spellCastResume: fills.spellCastResume,
     },
     { relocatedCreatureIds: new Set(work.relocatedCreatureIds) },
     work.resumeAfter,

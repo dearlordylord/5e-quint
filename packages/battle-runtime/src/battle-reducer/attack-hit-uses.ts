@@ -23,6 +23,7 @@ import {
 } from "./brutal-strike-effect.ts";
 import { openHandTechniqueHitUseEntry } from "./open-hand-technique.ts";
 import { ATTACK_DAMAGE_USE_LABEL } from "./attack-damage-use-label.ts";
+import { ONE_ATTACK_HIT_BONUS_ACTION_SPELL_MESSAGE } from "./attack-hit-bonus-action-spell-caster.ts";
 import { attackHitEffectSpellUseEntries } from "./attack-hit-effect-spells.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { punchAndGrabHitUseEntry } from "./punch-and-grab.ts";
@@ -370,8 +371,7 @@ function hitBonusActionSpellsIssue(
   return taken.length > 1
     ? {
         tag: "invalid",
-        message:
-          "A hit can take only one spell cast with the attacker's one Bonus Action.",
+        message: ONE_ATTACK_HIT_BONUS_ACTION_SPELL_MESSAGE,
       }
     : null;
 }

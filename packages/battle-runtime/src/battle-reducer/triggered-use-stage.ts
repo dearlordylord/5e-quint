@@ -174,6 +174,19 @@ export function triggeredUseFollowUpFill<
   );
 }
 
+/** Whether `fill` answers one use's decision or follow-up at a point. */
+export function isTriggeredUseFillOf(
+  fill: BattleFill,
+  point: BattleAttackOutcomePoint,
+  useRef: BattleProcedureExecutionRef,
+): boolean {
+  return (
+    (fill.kind === "triggeredUseDecision" ||
+      hasTriggeredUseFollowUpKind(fill)) &&
+    String(fill.holeId).startsWith(useStepPrefix(point, useRef))
+  );
+}
+
 export function isTriggeredUseHoleId(candidate: BattleHoleId): boolean {
   return String(candidate).startsWith(TRIGGERED_USE_HOLE_ID_PREFIX);
 }

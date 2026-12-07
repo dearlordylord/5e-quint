@@ -22,11 +22,13 @@ import {
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SRDINV31D ensnaring_strike
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SRDINV31E searing_smite
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-after-hit-restraint-turn-start-damage spell.invocation-after-hit-timed-damage-save
+import { movementFeet } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 import { characterSpellInvocationRefForProcedureRefForTest } from "./battle-runtime.test-support.ts";
 import {
   ensnaringStrikeHelperId,
   ensnaringStrikeUnitId,
+  hellishRebukeUnitId,
   rayOfFrostUnitId,
   searingSmiteUnitId,
   spellCasterId,
@@ -1441,8 +1443,14 @@ describe("Ensnaring Strike as a use in the hit's order", () => {
     },
   );
 
-  test("a hit takes only one spell cast with the attacker's one Bonus Action", () => {
+  /** The caster's Longsword hit, with Ensnaring Strike and Searing Smite prepared. */
+  function twoSpellsHit(
+    targetSpellcasting?: Parameters<
+      typeof spellBattle
+    >[0]["targetSpellcasting"],
+  ) {
     const state = spellBattle({
+      ...(targetSpellcasting === undefined ? {} : { targetSpellcasting }),
       preparedSpells: [
         spellRecord(ensnaringStrikeUnitId),
         spellRecord(searingSmiteUnitId),
@@ -1470,10 +1478,15 @@ describe("Ensnaring Strike as a use in the hit's order", () => {
       ),
       { total: 15, naturalD20: 10 },
     );
+    return { state, subject, fills: [targetFill, rollFill] };
+  }
+
+  test("a hit takes only one spell cast with the attacker's one Bonus Action", () => {
+    const { state, subject, fills } = twoSpellsHit();
     const ensnaring = withAttackHitEffectSpellUse({
       state: state.state,
       subject,
-      fills: [targetFill, rollFill],
+      fills,
     });
     const ensnared = [...ensnaring.fills, failedSave(ensnaring.result)];
     const atDamage = resolveBattleSubject({
@@ -1497,6 +1510,188 @@ describe("Ensnaring Strike as a use in the hit's order", () => {
       tag: "invalid",
       message:
         "A hit can take only one spell cast with the attacker's one Bonus Action.",
+    });
+  });
+  /**
+   * The Longsword hit with the attack's damage first, Ensnaring Strike after
+   * it, and the target's Hellish Rebuke window on the damage declined: the
+   * fills (`smite`: Searing Smite taken with the damage) and the battle the
+   * uses after the damage resume on, asking Ensnaring Strike's decision.
+   */
+  function ensnaringAfterARebukeWindow(smite: boolean) {
+    const { state, subject, fills } = twoSpellsHit({
+      ...counterspellTargetSpellcasting(),
+      // Counterspell only when no smite is cast before the window on the
+      // damage, whose casting would otherwise open Counterspell's window.
+      preparedSpells: [
+        spellRecord(hellishRebukeUnitId),
+        ...(smite ? [] : [spellRecord("counterspell")]),
+      ],
+      spellSlots: [
+        { spellLevel: 1, count: 1 },
+        { spellLevel: 3, count: 1 },
+      ],
+    });
+    const [targetFill, ...rest] = fills;
+    if (targetFill?.kind !== "targetChoice") {
+      throw new Error("Expected the attack's target fill.");
+    }
+    // The target sees the caster: its Hellish Rebuke opens a Reaction window
+    // on the damage, so the uses after it resume once the window is done.
+    const hit = [
+      {
+        ...targetFill,
+        spatialFacts: [
+          ...(targetFill.spatialFacts ?? []),
+          {
+            kind: "reactionSpellDamagerVisibleWithinRange" as const,
+            reactorId: spellTargetId,
+            damageSourceId: spellCasterId,
+            sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
+              battleRuntimeSessionForTest(state),
+              spellTargetId,
+              spellSlotInvocationRef(hellishRebukeUnitId, 1, "saveGatedDamage"),
+            ),
+            rangeFeet: movementFeet(60),
+          },
+        ],
+      },
+      ...rest,
+    ];
+    const order = requireResultHole(
+      resolveBattleSubject({ state: state.state, subject, fills: hit }),
+      "simultaneousEffectOrder",
+    );
+    const ordered = [
+      ...hit,
+      simultaneousEffectOrderFill(order, [
+        "The attack's damage",
+        ATTACK_HIT_EFFECT_SPELL_USE_LABEL,
+      ]),
+    ];
+    const [smiteHole] = attackDamageSpellUseHoles(
+      resolveBattleSubject({ state: state.state, subject, fills: ordered }),
+    );
+    if (smiteHole === undefined) {
+      throw new Error("Expected Searing Smite offered with the damage.");
+    }
+    const smitten = [
+      ...ordered,
+      triggeredUseDecisionFill(smiteHole, smite ? "use" : "decline"),
+    ];
+    const damage = requireResultHole(
+      resolveBattleSubject({ state: state.state, subject, fills: smitten }),
+      "rolledDice",
+    );
+    const damaged = [
+      ...smitten,
+      damageRollFillWithGroups(damage, smite ? [[3], [1]] : [[3]]),
+    ];
+    const rebukeWindow = resolveBattleSubject({
+      state: state.state,
+      subject,
+      fills: damaged,
+    });
+    if (rebukeWindow.tag !== "needsHoles") {
+      throw new Error("Expected the Reaction window on the damage.");
+    }
+    const declined = resolveBattleInterrupt({
+      state: rebukeWindow.state,
+      fill: interruptDecisionFill(
+        requireHole(
+          battleResolutionHolesForTest(rebukeWindow),
+          "interruptDecision",
+        ),
+        { kind: "decline", responderId: spellTargetId },
+      ),
+    });
+    const decision = requireResultHole(declined, "triggeredUseDecision");
+    if (declined.tag === "invalid") {
+      throw new Error("Expected the Reaction window declined.");
+    }
+    return {
+      state,
+      subject,
+      damaged,
+      rebukeWindow,
+      declined,
+      decision,
+      smiteRef: smiteHole.useRef,
+    };
+  }
+
+  test("ordered after the damage, once a smite cast with the damage spent the Bonus Action, it is refused before its casting begins", () => {
+    const { subject, damaged, declined, decision } =
+      ensnaringAfterARebukeWindow(true);
+    expect(
+      resolveBattleSubject({
+        state: declined.state,
+        subject,
+        fills: [...damaged, triggeredUseDecisionFill(decision, "use")],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message:
+        "A hit can take only one spell cast with the attacker's one Bonus Action.",
+    });
+  });
+
+  test("resumed after the damage, the work refuses to resume within a casting of a spell the hit did not offer to cast on the creature hit", () => {
+    const { rebukeWindow, smiteRef } = ensnaringAfterARebukeWindow(true);
+    // A saved window whose work after the damage resumes within the smite's
+    // casting, a spell cast with the damage, not after it.
+    const forged = structuredClone(rebukeWindow.state);
+    const work = forged.interruptStack.flatMap((entry) =>
+      entry.kind === "interruptCheckpoint" &&
+      "hitUsesAfterDamage" in entry.frame.continuation &&
+      entry.frame.continuation.hitUsesAfterDamage !== undefined
+        ? [entry.frame.continuation.hitUsesAfterDamage]
+        : [],
+    )[0];
+    if (work === undefined) {
+      throw new Error("Expected the hit's work after the damage.");
+    }
+    Reflect.set(work, "resumeAfter", {
+      kind: "spellCastUse",
+      useRef: smiteRef,
+      step: "castWindowClosed",
+    });
+    expect(
+      resolveBattleInterrupt({
+        state: forged,
+        fill: interruptDecisionFill(
+          requireHole(
+            battleResolutionHolesForTest(rebukeWindow),
+            "interruptDecision",
+          ),
+          { kind: "decline", responderId: spellTargetId },
+        ),
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message:
+        "The hit's work after its damage resumes within a spell's casting the hit did not offer.",
+    });
+  });
+
+  test("resumed after the damage, its casting's Reaction facts are taken once", () => {
+    const { state, subject, damaged, declined, decision } =
+      ensnaringAfterARebukeWindow(false);
+    expect(
+      resolveBattleSubject({
+        state: declined.state,
+        subject,
+        fills: [
+          ...damaged,
+          triggeredUseDecisionFill(decision, "use"),
+          counterspellFacts(state),
+          counterspellFacts(state),
+        ],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message:
+        "The Reaction facts for a spell cast at the hit were filled twice.",
     });
   });
 });
