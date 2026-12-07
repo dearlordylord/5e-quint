@@ -75,6 +75,7 @@ export {
   unofferedEligibleResponders,
 } from "./battle-snapshot.ts";
 import {
+  sameBattleSubject,
   type BattleSubject,
   type BattleSubjectAction,
   type BattleInterruptSubject,
@@ -249,6 +250,7 @@ type ResolveBattleSubjectInternalOptions = {
   readonly attackResolvers: BattleAttackRouteResolvers;
   readonly interruptRouteOptions: BattleInterruptRouteOptions;
   readonly readiedActionActorId?: CombatantId;
+  readonly settledAttackHitContinuation?: AdmittedReplayContinuationSubject;
 };
 
 type OwnEffectEndingCommandSubject =
@@ -357,6 +359,12 @@ export function resolveAdmittedReplayContinuationSubject(
       executionRegistry,
       attackResolvers,
       interruptRouteOptions: admitted.interruptRouteOptions,
+      ...optionalProperty(
+        "settledAttackHitContinuation",
+        admitted.interruptRouteOptions.attackHitOrderProgress === undefined
+          ? undefined
+          : admitted,
+      ),
     },
   );
 }
@@ -900,6 +908,17 @@ function battleSubjectObligationAdmissionResult(
     );
   }
   if (paidSpellCastCheckpointMatchesSubject(input, options)) {
+    return null;
+  }
+  // The replay continues an established hit, rather than starting its action
+  // again. New spell uses within the hit check their own live eligibility.
+  if (
+    options.settledAttackHitContinuation !== undefined &&
+    sameBattleSubject(
+      input.subject,
+      options.settledAttackHitContinuation.input.subject,
+    )
+  ) {
     return null;
   }
   if (

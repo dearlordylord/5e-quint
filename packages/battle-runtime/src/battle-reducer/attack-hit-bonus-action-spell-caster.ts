@@ -151,7 +151,7 @@ export const ATTACK_HIT_SPELL_SLOT_TURN_MESSAGE =
  * or use gone, the one Bonus Action spent, or a Spell Slot already expended
  * this turn, checked in that order.
  */
-export function attackHitBonusActionSpellSpendRefusal(
+function attackHitBonusActionSpellSpendRefusal(
   state: BattleState,
   attacker: CharacterBattleCreatureState,
   invocation: AttackHitBonusActionSpellInvocation,
@@ -165,6 +165,36 @@ export function attackHitBonusActionSpellSpendRefusal(
   return attackHitBonusActionSpellSpendAvailable(state, attacker, invocation)
     ? null
     : ATTACK_HIT_SPELL_SLOT_TURN_MESSAGE;
+}
+
+/**
+ * A hit keeps its spell offers across Reaction windows, but starting the
+ * offered casting still requires the caster's live eligibility and resources.
+ * Do not apply this again after the casting's own window has opened.
+ */
+export function attackHitBonusActionSpellCastingRefusal(input: {
+  readonly state: BattleState;
+  readonly casterId: CombatantId;
+  readonly invocation: AttackHitBonusActionSpellInvocation;
+}): string | null {
+  const caster = input.state.combatants.get(input.casterId);
+  if (!isCharacterBattleCreatureState(caster)) {
+    return ATTACK_HIT_SPELL_SPEND_GONE_MESSAGE;
+  }
+  const spendRefusal = attackHitBonusActionSpellSpendRefusal(
+    input.state,
+    caster,
+    input.invocation,
+  );
+  if (spendRefusal !== null) return spendRefusal;
+  return attackHitBonusActionSpellCaster({
+    state: input.state,
+    attackerId: input.casterId,
+    // Only a hit not made with a Bonus Action could have offered this spell.
+    attackMadeWithBonusAction: false,
+  }) === null
+    ? "The attacker can no longer cast a Bonus Action spell at this hit."
+    : null;
 }
 
 /** The spell of one kind (`isOfKind`) a use at the hit casts, if `useRef` is one. */

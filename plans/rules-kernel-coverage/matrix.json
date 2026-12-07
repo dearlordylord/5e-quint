@@ -426,6 +426,16 @@
           "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
           "stepAction": "step"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/hit-order-caster-incapacitation.test.ts"
         }
       ],
       "profiles": [
@@ -449,7 +459,8 @@
         "packages/battle-runtime/battle-runtime-triggered-reaction-resolution.qnt",
         "packages/battle-runtime/battle-runtime-attack-damage-concentration-reaction.qnt",
         "packages/shared-algebras/proofs/rule-core/reactions-continuations-concentration.qnt",
-        "packages/battle-runtime/battle-runtime-opportunity-attack.qnt"
+        "packages/battle-runtime/battle-runtime-opportunity-attack.qnt",
+        "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt"
       ],
       "reason": "The shared rule core and focused MBT own the generic Reaction window plus the held and released readied-Movement branch, including the fact that its movement does not consume ordinary turn movement. Focused runtime regressions separately exercise the canonical declaration choices and ordinary Action and Attack release branches. Together the evidence proves that the runtime stores the player-authored perceivable trigger and selected offered action or movement, opens the Reaction only after a table report, expires it at the actor's next turn, and restores any interrupted subject continuation. This row does not claim that the QNT movement branch alone models every response discriminant.",
       "runtime": "battle",
@@ -2653,6 +2664,10 @@
           "ownerPath": "packages/battle-runtime/src/after-hit-damage-riders.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-after-hit-damage-riders.mbt.qnt",
           "stepAction": "step"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/hit-order-caster-incapacitation.test.ts"
         }
       ],
       "profiles": [
@@ -6812,6 +6827,16 @@
           "ownerPath": "packages/battle-runtime/src/triggered-damage-use-stage.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-triggered-damage-use-stage.mbt.qnt",
           "stepAction": "step"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/hit-order-caster-incapacitation.test.ts"
         }
       ],
       "profiles": [
@@ -6828,7 +6853,8 @@
         "unit-feature.weapon-mastery-topple"
       ],
       "qntOwners": [
-        "packages/shared-algebras/proofs/rule-core/triggered-use-stage-core.qnt"
+        "packages/shared-algebras/proofs/rule-core/triggered-use-stage-core.qnt",
+        "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt"
       ],
       "reason": "The QNT owner models the stage at one outcome point of one attack: an optional use waits for its owner's decision, a use that just happens is never asked, a decision must name an optional use its trigger offered at that point with one of that use's choices, the uses that run are the automatic ones and those answered with anything but decline, a follow-up step (a save) belongs to the effect the owner chose, two or more optional uses at a point are ordered once, listing each of them, and each use's decision is asked when its turn in that order comes. The runtime offers Remarkable Athlete's move at the hit of any attack roll that scores a Critical Hit, spell attacks, Cleave's attack and the Horde Breaker attack included, and Stunning Strike, Open Hand Technique (Addle, Push or Topple), Push, Topple, the chosen Brutal Strike effect (Forceful Blow with its follow-up movement, or Hamstring Blow) and Grappler's Punch and Grab at the hit, Slow when the hit deals damage and Graze at the miss, for ordinary, Bonus Action and Reaction attacks alike, asks the creature whose turn it is to order two or more uses at a point, the attack's damage counting as one at a weapon attack's hit (Simultaneous Effects, ASSUMPTIONS.md A88), orders Cleave's and Horde Breaker's follow-up attacks with them after the damage (two follow-up attacks ask the order too, and an order putting one before the damage is refused), stops the uses after the damage at a follow-up attack's turn to make the attack with its own questions and Reaction windows and then resumes after it, asks each use's decision when its turn comes (a use ordered after the damage once the damage is dealt and any Reaction to it has had its turn, ASSUMPTIONS.md A90, and not at all when the damage killed its owner or the creature it acts on) and runs a chosen use in full before the next, opens a saveFailed Reaction window right after a use whose saving throw its target failed at a weapon attack's hit (not a Reaction attack's or a follow-up attack's) (Stunning Strike, Topple, Open Hand Technique, Punch and Grab's grapple; ASSUMPTIONS.md A90) and then goes on with the order from the next thing in it, before or after the damage, on the hit as its attack roll settled it (a use still ordered before the damage is skipped when its owner or the creature it acts on is dead by then), asks Punch and Grab and Push for fresh table facts when a use before them moved or pushed the attacker or the target (Punch and Grab out of reach is spent without a grapple, ASSUMPTIONS.md A89), rejects orders, decisions, choices and saves the point did not ask for, and applies Sap without asking. A use that joins the damage (an optional damage rider such as Sneak Attack, or Savage Attacker's second roll of the weapon's damage dice) is not ordered: it is decided when the damage's turn comes, the damage roll then asks only for what the taken uses add, and a damage fill that takes one the hit's decisions did not is refused. The QNT core leaves out what a use's body reads from the battle the uses before it left, and the follow-up attacks and where they may fall in the order; the runtime owns those.",
       "runtime": "battle",
@@ -16059,6 +16085,15 @@
       "obligationIds": [],
       "ownerPath": "packages/battle-runtime/battle-runtime-weapon-mastery-vex-tests.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "Focused hit-order suspension fixture checks production interpreter continuation inside casting and after failed-save uses, with exactly-once body execution. Host transaction state remains covered by runtime boundary witnesses.",
+      "obligationIds": [
+        "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
+        "BATTLE.REACTION.OFFER_DECLINE_RESUME"
+      ],
+      "ownerPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+      "role": "mbt-fixture"
     }
   ],
   "qntRegistry": [

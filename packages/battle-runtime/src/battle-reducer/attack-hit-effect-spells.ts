@@ -24,16 +24,14 @@ import type { BattleSpellProcedureExecution } from "../character-execution-queri
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import { afterHitSaveGatedConditionSavingThrowOutcomeHole } from "./after-hit-save-gated-condition-hole.ts";
 import {
+  attackHitBonusActionSpellCastingRefusal,
   attackHitBonusActionSpellInvocation,
-  attackHitBonusActionSpellSpendRefusal,
-  ATTACK_HIT_SPELL_SPEND_GONE_MESSAGE,
   attackHitBonusActionSpellUses,
   attackHitSpellCastReactionFactsAsked,
   openAttackHitPostCastWindow,
   openAttackHitSpellCastWindow,
   type AttackHitSpellCasting,
 } from "./attack-hit-bonus-action-spell-caster.ts";
-import { isCharacterBattleCreatureState } from "./creature-state-execution.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
 import {
   isAttackHitEffectSpellInvocation,
@@ -196,7 +194,10 @@ function beginCasting(
   casting: HitEffectSpellCasting,
   state: BattleState,
 ): TriggeredUseBodyResult {
-  const refusal = hitEffectSpellSpendRefusal(casting, state);
+  const refusal = attackHitBonusActionSpellCastingRefusal({
+    ...casting,
+    state,
+  });
   if (refusal !== null) return { tag: "invalid", message: refusal };
   const factsHole = attackHitSpellCastReactionFactsAsked(state, casting);
   if (factsHole !== null) return { tag: "needsHoles", holes: [factsHole] };
@@ -215,16 +216,6 @@ function beginCasting(
       next: (next) => castOnTarget(casting, next),
     },
   };
-}
-
-function hitEffectSpellSpendRefusal(
-  casting: HitEffectSpellCasting,
-  state: BattleState,
-): string | null {
-  const caster = state.combatants.get(casting.casterId);
-  return isCharacterBattleCreatureState(caster)
-    ? attackHitBonusActionSpellSpendRefusal(state, caster, casting.invocation)
-    : ATTACK_HIT_SPELL_SPEND_GONE_MESSAGE;
 }
 
 /**

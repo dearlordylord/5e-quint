@@ -22,6 +22,7 @@ import type {
 import type { BattleSpellProcedureExecution } from "../character-execution-queries.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import {
+  attackHitBonusActionSpellCastingRefusal,
   attackHitBonusActionSpellInvocation,
   attackHitBonusActionSpellUses,
   attackHitSpellCastReactionFactsAsked,
@@ -30,6 +31,7 @@ import {
   type AttackHitSpellCasting,
 } from "./attack-hit-bonus-action-spell-caster.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
+import { invalidResult } from "./result-helpers.ts";
 import {
   isAttackHitDamageSpellInvocation,
   type AttackHitDamageSpellProcedure,
@@ -183,6 +185,13 @@ export function attackHitDamageSpellCastAt(input: {
       ),
     })),
     Match.when("beforeCasting", () => {
+      const refusal = attackHitBonusActionSpellCastingRefusal(input);
+      if (refusal !== null) {
+        return {
+          tag: "result",
+          result: invalidResult(input.state, "invalidFill", refusal),
+        };
+      }
       const castWindow = attackHitDamageSpellCastWindow(input);
       return castWindow === null
         ? castAttackHitDamageSpellAtHit(input)
