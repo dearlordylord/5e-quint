@@ -453,8 +453,11 @@
       "sourceSha256": "63a327d0ecc51ed106921f21462a5e4c870fd56f2a8b6ad34c301854a240c7ce",
       "classification": "mechanically-enforceable",
       "concept": "Oracle Case: The self-contained, schema-decoded input to one Opaque Oracle evaluation, containing ordered Character Creation fills, fresh-sheet input, Battle-entry facts, and ordered Battle Act attempts with Runtime Hole fills. It carries no transpor",
-      "disposition": "OPEN: retain semantic acceptance contract until complete production admission/conformance/handoff evidence qualifies it. A decoded schema or selected passing scenario is insufficient; this source inventory does not ship the requirement.",
-      "owners": ["docs/cleanroom/CONTEXT.md"]
+      "disposition": "Delete field enumeration that restates OracleCaseSchema; link to canonical typed schema. Retain reproducibility and no retained session/transport identity boundaries; complete admission/conformance/handoff remains OPEN.",
+      "owners": [
+        "packages/opaque-oracle/src/oracle-case-trace-schema.ts",
+        "docs/cleanroom/CONTEXT.md"
+      ]
     },
     {
       "sourceLines": [69, 69],
@@ -839,7 +842,7 @@
       "sourceUtf8Span": [12977, 13050],
       "sourceSha256": "67f36fca4c4608b184630d592dfdc555851712826583f34afba6776832e92d87",
       "classification": "irreducible-judgment",
-      "concept": "Authored Record: _Avoid_: Using \u201cUnit\u201d as the umbrella term for every authored record",
+      "concept": "Authored Record: _Avoid_: Using “Unit” as the umbrella term for every authored record",
       "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
       "owners": ["docs/cleanroom/CONTEXT.md"]
     },
@@ -857,7 +860,7 @@
       "sourceUtf8Span": [13072, 13366],
       "sourceSha256": "45e1bad04bf1ab2945c3ef8bea59121b8f2ee80a090466b734375354fb5c19f8",
       "classification": "irreducible-judgment",
-      "concept": "Execution State: The complete state used by a reducer transition, including authored catalogs, admitted mechanics, and mutable runtime facts. \u201cImmutable context\u201d may describe a current lifecycle optimization, but it is not a domain boundary; a rules-",
+      "concept": "Execution State: The complete state used by a reducer transition, including authored catalogs, admitted mechanics, and mutable runtime facts. “Immutable context” may describe a current lifecycle optimization, but it is not a domain boundary; a rules-",
       "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
       "owners": ["docs/cleanroom/CONTEXT.md"]
     },
@@ -992,7 +995,7 @@
       "sourceUtf8Span": [15153, 15471],
       "sourceSha256": "6ad6fdf9d188936bba7e11750f7397bd924c84cff721730223cc5ec7b998a309",
       "classification": "irreducible-judgment",
-      "concept": "Authored Input Specification: A rule-defined constraint or parameter shape in authored mechanics, such as \u201cone creature target,\u201d a slot-scaling axis, or a selectable option. An authored `holeId` may name this specification, but it describes what a pr",
+      "concept": "Authored Input Specification: A rule-defined constraint or parameter shape in authored mechanics, such as “one creature target,” a slot-scaling axis, or a selectable option. An authored `holeId` may name this specification, but it describes what a pr",
       "disposition": "Candidate retain: canonical project vocabulary, owning context boundary or prohibited ambiguous synonym. Not an agent standing instruction or a proved per-document context benefit; final retention reconciliation remains open.",
       "owners": ["docs/cleanroom/CONTEXT.md"]
     },
@@ -1089,10 +1092,12 @@
   ],
   "qualification": {
     "method": "Read complete context and CONTEXT-MAP ownership; separate naming decisions from operational acceptance embedded in definitions. Inspect Oracle Case and nonempty Batch schemas, batch decode rejection assertions and production trace comparison; these narrow owners do not qualify all glossary promises.",
-    "limits": "No runtime/schema/prose change, no fresh Oracle run, no Source Readiness/Target SDK/whole conformance claim, no assertion that C cohort proves individual glossary utility.",
+    "limits": "Only the Oracle Case field enumeration is pruned to a schema link (65 bytes). No fresh runtime/Oracle run, no Source Readiness/Target SDK/whole conformance claim, no assertion that C cohort proves individual glossary utility.",
     "inspectedOwners": [
       "packages/opaque-oracle/src/oracle-case-trace-schema.ts",
       "packages/opaque-oracle/src/oracle-batch-operation.test.ts"
     ]
-  }
+  },
+  "currentBytes": 17105,
+  "currentSha256": "36f03cab26855c3c0ecefb6df2046f938b1faa20a259bd339909654bd5e510bf"
 }

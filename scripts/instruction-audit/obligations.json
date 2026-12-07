@@ -443,7 +443,7 @@
       "sources": [
         {
           "path": "CLAUDE.md",
-          "clause": "Production execution must dispatch on parsed Surface shape, typed procedure facts, and runtime state\u2014not names, ids, slugs, or provenance sections."
+          "clause": "Production execution must dispatch on parsed Surface shape, typed procedure facts, and runtime state—not names, ids, slugs, or provenance sections."
         }
       ],
       "scope": "Existing package-source scanner, discovered authored literal lexicon, defined AST/pattern roles, explicit test/artifact exclusions, eight whole-file allowlisted files and exact reviewed collision certificate. It includes SRD identities. Not universal semantic data-flow enforcement.",
@@ -860,7 +860,7 @@
       "sources": [
         {
           "path": "plans/unit-profile-coverage/L3MMETA-06_QUICKENED_REMAINING_ACTION_SPELLS_SURVEY.md",
-          "clause": "Small evidence note, original lines 45\u201349."
+          "clause": "Small evidence note, original lines 45–49."
         }
       ],
       "scope": "Two missing assertions in the existing three-run rule-core example module; no claim of whole-model completeness.",
@@ -871,7 +871,7 @@
         "glyph-quickened-research-reconciliation.json:verification/quint/controls"
       ],
       "ordinaryGate": "Existing qnt-proof-harness.ts runProofModule discovery and TypeScript backend, shared-algebras proof tests/CI proof lane. No new stage or run.",
-      "disposition": "Add direct support and selected-option assertions before removing the research note. Same single predicate true\u2192false defect passes old examples (3 passing) and fails augmented examples (QNT508); intact examples pass all 3.",
+      "disposition": "Add direct support and selected-option assertions before removing the research note. Same single predicate true→false defect passes old examples (3 passing) and fails augmented examples (QNT508); intact examples pass all 3.",
       "limits": [
         "Initial no-match attempt excluded; explicit run-name match required.",
         "Runtime/model predicates unchanged. Existing proof lane covers this module; no fresh full proof suite or MBT result claimed."
@@ -1325,7 +1325,7 @@
       "sources": [
         {
           "path": "plans/unit-profile-coverage/L1L_LANGUAGE_ACCESS_PRECHECK.md",
-          "clause": "Validate source ownership and reject restored source/language mismatches; original lines148\u2013167 and210\u2013216."
+          "clause": "Validate source ownership and reject restored source/language mismatches; original lines148–167 and210–216."
         }
       ],
       "scope": "One canonical valid saved Rogue language choice, substituting fighter_second_wind while keeping its language option and other decisions unchanged. Both original and replacement are existing class_feature Units; this is not an unknown-id test or complete malformed-correlation coverage.",
@@ -1475,7 +1475,7 @@
         "packages/battle-runtime/battle-runtime-death-saving-throw-witness-tests.qnt"
       ],
       "negativeControls": [
-        "Mutating the existing roll5 literal failure count2\u21921 makes exactly the corresponding rule-core comparison fail; original driver restored byte-for-byte."
+        "Mutating the existing roll5 literal failure count2→1 makes exactly the corresponding rule-core comparison fail; original driver restored byte-for-byte."
       ],
       "ordinaryGate": "Existing self-discovered bounded battle-runtime QNT proof lane.",
       "disposition": "Four finite samples qualified through the existing harness; MBT driver and rule core unchanged.",
@@ -1545,7 +1545,7 @@
         "scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts"
       ],
       "negativeControls": [
-        "Ordinary Dodge runtime mutation true\u2192false leaves all six initial-state cases passing and makes the new turn/attack frontier case fail; source restored byte-identical."
+        "Ordinary Dodge runtime mutation true→false leaves all six initial-state cases passing and makes the new turn/attack frontier case fail; source restored byte-identical."
       ],
       "ordinaryGate": "Existing Raw Swarm deterministic lane; lane-classification.cjs already lists scenario-setup-runtime.test.ts. No new stage.",
       "disposition": "Existing scheduled test now resolves the named setup through Dodge and End Turn, preserves the battlefield, supplies typed target/proximity facts from actual geometry, and requires a Disadvantage attack-roll frontier. Counterfactual End Turn without Dodge has no roll-mode constraint.",
@@ -1872,7 +1872,7 @@
       "sources": [
         {
           "path": "plans/WILD_SHAPE_SENSE_LANGUAGE_PROJECTION_PLAN.md",
-          "clause": "Lines66\u201368: character or active form passive Perception projection."
+          "clause": "Lines66–68: character or active form passive Perception projection."
         }
       ],
       "scope": "Explicit retained-Wisdom12 versus Beast10 regression, plus existing higher-Beast15 witness. Does not independently prove every proficiency or circumstantial modifier combination.",
@@ -1939,7 +1939,7 @@
       "sources": [
         {
           "path": "packages/shared-algebras/README.md",
-          "clause": "Original lines55\u201356 distinguish reusable HoleId pairing from one-occurrence HoleInstanceKey; line63 references branded identities."
+          "clause": "Original lines55–56 distinguish reusable HoleId pairing from one-occurrence HoleInstanceKey; line63 references branded identities."
         }
       ],
       "scope": "Static production constructor return types only: HoleId, HoleStepKey, HoleLocalKey, HoleInstanceKey.",
@@ -1975,7 +1975,7 @@
       ],
       "ordinaryGate": "Existing Quality job, conditionally on whole-PR relevant changes. Existing mandatory check:workspace-quality-inventory runs the workspace-quality-harness self-test, which owns verification-workflow.test.mjs; public check:verification-workflow is the focused entry.",
       "disposition": "Delete duplicate DX-001 row; retain exact original source/archive and broader pending index.",
-      "parentResidual": "DX-002\u2013007 exact corrections/HTML layout and pinned-upstream historical assertions remain OPEN. Hosted execution and cold tool-install cost remain unobserved."
+      "parentResidual": "DX-002–007 exact corrections/HTML layout and pinned-upstream historical assertions remain OPEN. Hosted execution and cold tool-install cost remain unobserved."
     },
     {
       "id": "srd-html-ability-header-positions",
@@ -2050,6 +2050,29 @@
       "ordinaryGate": "Existing @dnd/mcp production Vitest lane; no new CI stage.",
       "disposition": "Replace root operations repetition with canonical admission owner link after real failing/passing regression.",
       "parentResidual": "Environment isolation outside suffix checks, host permissions, image authenticity, live deployment and publication remain independent."
+    },
+    {
+      "id": "review-evidence-exact-sequence-markers",
+      "classification": "mechanically-enforceable",
+      "requirement": "Every recognized SDK sequence citation uses its own literal SDK sequence N marker and belongs to the supplied evidence catalog; abbreviated lists cannot be rescued by a valid artifact/header reference.",
+      "sources": [
+        {
+          "path": "scripts/raw-swarm/reviews/sdk-player.prompt.txt",
+          "clause": "Repeat SDK sequence N for each call being cited; do not abbreviate several citations as a bare number list."
+        }
+      ],
+      "scope": "Recognized numeric sequence references in decoded reviewer verdict evidence; arbitrary informal references and semantic relevance remain outside this syntax check.",
+      "mechanism": [
+        "scripts/raw-swarm/review-evidence.ts:reviewEvidenceIsExact",
+        "scripts/raw-swarm/review-output-validation.ts:validateReviewOutput"
+      ],
+      "negativeControls": [
+        "scripts/raw-swarm/review-output-validation.test.ts:rejects abbreviated or invalid sequence evidence",
+        "scripts/instruction-audit/review-template-product-metadata-reconciliation.json:historical helper accepts abbreviated list with header; current rejects"
+      ],
+      "ordinaryGate": "Existing Raw Swarm deterministic test lane; no added stage.",
+      "disposition": "Remove duplicated repeat-each-marker sentence after 21 tests pass and isolated historical-helper probe rejects the real prior behavior. Caller-visible accepted marker forms remain.",
+      "parentResidual": "Evidence syntax and membership do not establish semantic relevance, RAW correctness or overall reviewer quality; current combined CI qualification remains pending."
     }
   ],
   "stillRequired": [

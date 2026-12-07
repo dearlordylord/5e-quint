@@ -6,8 +6,8 @@
       "path": "scripts/raw-swarm/reviews/sdk-player.prompt.txt",
       "bytes": 4991,
       "sha256": "eef49e1d1502c556e231d5671a4de754f7243dd870648f6773d03b1f5bf78059",
-      "currentBytes": 4321,
-      "currentSha256": "842c6bb7cd89d71d19f03e1df24780fc811f5fcc33bb979d0b0635338f2b6293",
+      "currentBytes": 4211,
+      "currentSha256": "1372df622fbddb88e7c8cadec950554d1a38d9b21ed4b5c135b0dfeda7d315da",
       "claims": [
         {
           "sourceLines": [1, 11],
@@ -123,7 +123,7 @@
           "sourceSha256": "60ebeb3d17a3ae3fab6df77883f97ccc24575f9095428e8e95b31ddec2d483ae",
           "classification": "mechanically-enforceable",
           "concept": "Return only the JSON object required by the provided output schema. Every verdict needs a concise claim and concrete evidence naming SDK cal",
-          "disposition": "Delete duplicate JSON-only/schema formatting sentence: launcher passes generated review schema and validates decoded output. Preserve concise claim/evidence/pass semantic duties. Exact repeated SDK sequence marker instruction remains under-enforced because reviewEvidenceIsExact also permits sequence lists.",
+          "disposition": "Delete duplicate JSON-only/schema formatting sentence: launcher passes generated review schema and validates decoded output. Preserve concise claim/evidence/pass semantic duties. Exact repeated SDK sequence marker guard is implemented in reviewEvidenceIsExact with existing-test positive/negative examples; focused qualification passes. Semantic relevance of cited calls remains open. Parent qualification: existing review-output-validation tests pass 21/21; historical helper accepts SDK sequence 1, 2 plus valid header, current helper rejects. Remove duplicated repeat-each-marker sentence; retain caller-visible allowed reference forms and semantic evidence duties.",
           "sourceText": "Return only the JSON object required by the provided output schema. Every\nverdict needs a concise claim and concrete evidence naming SDK call sequences\nor setup evidence, artifact facts, and local RAW citations. Include passes for\nmaterial claims that survive review, not merely failures.\nEvery verdict evidence string must contain at least one literal exact marker of\nthe form `SDK sequence N`, `setup.ts:N`, `characters.ts:N`, or `transcript\nheader`. Other artifact and RAW citations remain required where relevant but\ndo not replace that exact execution/setup citation.\nRepeat `SDK sequence N` for each call being cited; do not abbreviate several\ncitations as a bare number list.\n"
         }
       ]
@@ -355,16 +355,41 @@
   },
   "limits": [
     "No live review invocation, prompt quality comparison, new evaluation cohort or attribution to frozen Markdown treatments.",
-    "Exact repeated literal citation-marker requirement remains OPEN: current parser permits sequence lists and variant spellings; transcript reference existence is narrower than wording enforcement.",
+    "Exact repeated literal citation-marker guard is implemented with narrow examples but passes 21 existing-owner tests and the historical-helper probe. Evidence membership and mechanical marker format do not establish semantic relevance or complete detection of arbitrary informal references.",
     "Retained reviewer semantics (faithfulness, authority reconciliation, defect category, obstruction interpretation) are not mechanically proved by JSON shape or valid reference pointers.",
     "Product metadata is required live discovery/listing/defaultPrompt configuration; it is not classified as useful by the two frozen coding-task evaluations.",
     "Historical freeplay prompt has no current caller found in bounded scripts/plugins/packages/plans/docs search, excluding audit/generated evidence; generic user-provided prompt-file capability is not a named dependency."
   ],
   "verification": {
-    "commandsRun": [],
-    "newTests": 0,
+    "commandsRun": [
+      {
+        "command": "pnpm exec vitest run scripts/raw-swarm/review-output-validation.test.ts --pool=threads --maxWorkers=1",
+        "result": "PASS 21 tests",
+        "vitestSeconds": 15.21,
+        "testBodyMilliseconds": 18
+      },
+      {
+        "command": "node /tmp/dnd-review-evidence-probe.mts",
+        "result": "historical helper accepts abbreviated list; current helper rejects",
+        "productionMutation": false
+      }
+    ],
+    "newTests": "18 table cases in existing test owner",
     "newStages": 0,
-    "pending": "Parent combined metadata/hash check; existing runner-boundaries template assertions if selected. No changed validator/runtime or product metadata input requires an extra live model/publication run."
+    "pending": "Current combined candidate still needs affected/CI qualification; no live reviewer quality or whole-task acceptance claim."
   },
-  "parentQualification": "Formatting and bounded source review only. Current combined runtime control was cancelled143 for resource coordination; no new tests, model evaluation or distribution qualification claimed. Existing mandatory CI remains required."
+  "parentQualification": "Formatting and bounded source review only. Current combined runtime control was cancelled143 for resource coordination; no new tests, model evaluation or distribution qualification claimed. Existing mandatory CI remains required.",
+  "exactCitationEnforcement": {
+    "status": "Implemented; checks deferred, not qualified.",
+    "implementation": "scripts/raw-swarm/review-evidence.ts#reviewEvidenceIsExact",
+    "sha256": "4bdc0f71388adc4d87319b972a78a11d6f746a7d5208d9880b8887dd1d67e536",
+    "behavior": "Broad recognized sequence-reference grammar detects aliases and comma/and/hyphen abbreviations; every whole citation must match literal SDK sequence N with a positive non-zero-padded integer. Existing audited membership, setup.ts line ranges, characters.ts line ranges and transcript-header guards remain.",
+    "tests": "scripts/raw-swarm/review-output-validation.test.ts",
+    "positiveExamples": 6,
+    "negativeExamples": 12,
+    "negativeControls": "Known-valid catalog sequences1and2 supplied to abbreviated-list failures, avoiding accidental rejection only for missing sequence2. Mixed malformed sequence lists with valid setup/header markers must also reject. No production mutation or tests run yet.",
+    "focusedCommand": "pnpm exec vitest run scripts/raw-swarm/review-output-validation.test.ts --pool=threads --maxWorkers=1",
+    "proposedRemovableProseAfterQualification": "Every verdict evidence string must contain at least one literal exact marker ... Repeat SDK sequence N for each call being cited; do not abbreviate several citations as a bare number list.",
+    "remaining": "Semantic claim/evidence relevance, RAW authority correctness, defect classification, and recognition of arbitrary natural-language references remain outside this syntactic guard. No new CI stage."
+  }
 }
