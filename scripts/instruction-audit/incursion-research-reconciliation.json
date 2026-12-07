@@ -1,0 +1,306 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "status": "partial-prose-pruning-mechanical-parents-open",
+  "files": [
+    {
+      "path": "docs/research/incursion-ruleset-architecture.md",
+      "bytes": 17864,
+      "sha256": "3aa316d0d1a5104a7e6e8e0eb25ef67100e932d200da4a3db94dfd795b5ea74e",
+      "lineCount": 106,
+      "claims": [
+        {
+          "sourceLines": [3, 3],
+          "sourceUtf8Span": [58, 504],
+          "sourceSha256": "ffaa3542aaf2f11e2cfda4380a74dd3602d20c91bd41dd202e79c5bca2d6501a",
+          "classification": "irreducible-judgment",
+          "concept": "External architecture assessment",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [5, 5],
+          "sourceUtf8Span": [505, 971],
+          "sourceSha256": "7829de11d0b9f3a5c322bafbd140bf00c7fd59f5616784d7aafbc08e20bfdf39",
+          "classification": "irreducible-judgment",
+          "concept": "Dated static inspection provenance and verification limits",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [7, 7],
+          "sourceUtf8Span": [972, 1575],
+          "sourceSha256": "d39701c39076fed85fd8e8805058bfcddc171605a3f90633c9f2aad730e368a4",
+          "classification": "irreducible-judgment",
+          "concept": "Local authority, RAW exclusion and limited licensing interpretation",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [11, 24],
+          "sourceUtf8Span": [1604, 2079],
+          "sourceSha256": "be410616d339ffb7fc5683d8aa81fcaddc92e72632a03a4b429f41b28afde225",
+          "classification": "restates-code",
+          "concept": "External compilation and event-routing flow diagram",
+          "dispositionRef": "external"
+        },
+        {
+          "sourceLines": [26, 32],
+          "sourceUtf8Span": [2080, 3096],
+          "sourceSha256": "553c3838dc8540b25668b460d21cebae84526f60cc6dc21d824b08cc3bc4b172",
+          "classification": "restates-code",
+          "concept": "External mechanism responsibilities and extension boundaries",
+          "dispositionRef": "external"
+        },
+        {
+          "sourceLines": [34, 34],
+          "sourceUtf8Span": [3097, 3802],
+          "sourceSha256": "31acb7b5c19efb794635667f18714614ff05ca369e8831f70f7f530431d1f5df",
+          "classification": "restates-code",
+          "concept": "External Resource and effect tagged record structures",
+          "dispositionRef": "external"
+        },
+        {
+          "sourceLines": [36, 36],
+          "sourceUtf8Span": [3803, 4026],
+          "sourceSha256": "ed622f8457351164e72527cd67f0335f303ca805e32c75e994050cbd65328bdb",
+          "classification": "irreducible-judgment",
+          "concept": "Breadth and comprehension-cost assessment",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [40, 40],
+          "sourceUtf8Span": [4075, 4894],
+          "sourceSha256": "ff71599703b753b5c1739a4f56f514661a7dfe1514f22c520ecfb192de098faa",
+          "classification": "restates-code",
+          "concept": "External grammar, inherited segment values and event bytecode",
+          "dispositionRef": "external"
+        },
+        {
+          "sourceLines": [42, 42],
+          "sourceUtf8Span": [4895, 5745],
+          "sourceSha256": "a5dc4db32198448acb81459429dd0797d281ad9174b31a0f8073bf2c00d53509",
+          "classification": "restates-code",
+          "concept": "External resource compiler pipeline and content-specific save gate",
+          "dispositionRef": "external"
+        },
+        {
+          "sourceLines": [44, 44],
+          "sourceUtf8Span": [5746, 6386],
+          "sourceSha256": "407f9a89b07ccdad1654f0772b2287b14bb27be9c1c1f084a7f4aae56ea84080",
+          "classification": "restates-code",
+          "concept": "External positional module identities and layout-dependent persistence",
+          "dispositionRef": "external"
+        },
+        {
+          "sourceLines": [46, 46],
+          "sourceUtf8Span": [6387, 7012],
+          "sourceSha256": "1a87a90c645658768b35f8b683dfa7592b1c86be2474fb32ae7dfdb05c53e171",
+          "classification": "mechanically-enforceable",
+          "concept": "Derived execution artifacts account for both source and compiler inputs; identity/persistence recommendations",
+          "dispositionRef": "freshness"
+        },
+        {
+          "sourceLines": [50, 50],
+          "sourceUtf8Span": [7070, 7985],
+          "sourceSha256": "0c3e271d642f4de4d02b3635bf9342960a36dc451110412164c6bbadeac0c101",
+          "classification": "restates-code",
+          "concept": "External operation fields, segment lookup and dispatch",
+          "dispositionRef": "external"
+        },
+        {
+          "sourceLines": [52, 52],
+          "sourceUtf8Span": [7986, 8327],
+          "sourceSha256": "207e4cd0432860a129885cad275515d5bc0e17f905fa7a1179f219618da99257",
+          "classification": "irreducible-judgment",
+          "concept": "Mechanic vocabulary assessment and limits of data-driven interpretation",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [54, 54],
+          "sourceUtf8Span": [8328, 8748],
+          "sourceSha256": "69296594564e70a5a930655d69e73647dff9f6b9aaa2b461e364c6947bfcf72a",
+          "classification": "mechanically-enforceable",
+          "concept": "Operation-specific payload correlation and applicability evidence; avoid a parallel execution language",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [58, 64],
+          "sourceUtf8Span": [8793, 9348],
+          "sourceSha256": "c77bc67b73dd68ef3e86279f27c5e1507ba69f6fd31e4e952f351f76c636cb88",
+          "classification": "restates-code",
+          "concept": "External PRE/main/POST return-value routing protocol",
+          "dispositionRef": "external"
+        },
+        {
+          "sourceLines": [66, 66],
+          "sourceUtf8Span": [9349, 9904],
+          "sourceSha256": "68142060516212ad94962d41fa678908e1c749a58ab26baea39c13ffee6730a4",
+          "classification": "restates-code",
+          "concept": "External ordered participant routing and stop/message results",
+          "dispositionRef": "external"
+        },
+        {
+          "sourceLines": [68, 68],
+          "sourceUtf8Span": [9905, 10570],
+          "sourceSha256": "bc49b16e843ec2907140de6741c2203dbf2f7f1f67c93d98a4d185a837d9ce8f",
+          "classification": "restates-code",
+          "concept": "External resource event masks and nested mutable context copying",
+          "dispositionRef": "external"
+        },
+        {
+          "sourceLines": [70, 70],
+          "sourceUtf8Span": [10571, 11123],
+          "sourceSha256": "a4bbac275f3346bc28b4b4d423a7fc6ea96e8aa30757ea21d96bc95fe39dc991",
+          "classification": "mechanically-enforceable",
+          "concept": "Ordered cancellation/completion/nested-result contracts and narrow continuation payloads",
+          "dispositionRef": "procedure"
+        },
+        {
+          "sourceLines": [74, 74],
+          "sourceUtf8Span": [11181, 11832],
+          "sourceSha256": "cace812e3e99e8bf0689973162e58074d26c316900b3f773fa4988ef34a7e192",
+          "classification": "restates-code",
+          "concept": "External VM registers and native member dispatch boundary",
+          "dispositionRef": "external"
+        },
+        {
+          "sourceLines": [76, 76],
+          "sourceUtf8Span": [11833, 12292],
+          "sourceSha256": "5eae9218930aef5a390a3ad9c6e7ca5750b8e7c5daf304794caba358a34da57f",
+          "classification": "irreducible-judgment",
+          "concept": "VM extension cost, concurrency/sandbox limits and optional design question",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [80, 88],
+          "sourceUtf8Span": [12349, 13637],
+          "sourceSha256": "3055d9421b07f385bfb33b0d1c2fd965b0e598dc6e1adf128d2dfaf5d7df80f5",
+          "classification": "restates-code",
+          "concept": "External synthetic field grant/removal trace and branch limitations",
+          "dispositionRef": "external"
+        },
+        {
+          "sourceLines": [90, 90],
+          "sourceUtf8Span": [13638, 14459],
+          "sourceSha256": "4f10ae81f9bd68efd525dc5265cdc2191ea5e7ac1eb3f674c9e85f5f1f22488c",
+          "classification": "restates-code",
+          "concept": "External status fields, runtime cause, expiry and deferred iteration fixup",
+          "dispositionRef": "external"
+        },
+        {
+          "sourceLines": [92, 92],
+          "sourceUtf8Span": [14460, 14794],
+          "sourceSha256": "d3cd03e86596763c18e68dec0220cb0385dbcd233cf6899c6420b1c858e5f77c",
+          "classification": "mechanically-enforceable",
+          "concept": "Definition versus application identity and contributor-owned removal; canonical state ownership",
+          "dispositionRef": "application"
+        },
+        {
+          "sourceLines": [96, 96],
+          "sourceUtf8Span": [14833, 15501],
+          "sourceSha256": "714406229d6846921869a96c2fdc01122fc6f440b1b8049e0061e557b8d8fef4",
+          "classification": "restates-code",
+          "concept": "External prerequisite algebra plus content-specific evaluator gates",
+          "dispositionRef": "external"
+        },
+        {
+          "sourceLines": [98, 98],
+          "sourceUtf8Span": [15502, 16744],
+          "sourceSha256": "c128ae09b0c59bdcf0bdccd2c27b458a18b1142e8357e75191a343866cfc2893",
+          "classification": "irreducible-judgment",
+          "concept": "External verification practices and static-inspection limitations",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [102, 102],
+          "sourceUtf8Span": [16798, 16975],
+          "sourceSha256": "c3704135309239df24f722afedebca23ca8f9f4d869d14be02c9f99ad4c1183c",
+          "classification": "mechanically-enforceable",
+          "concept": "Typed procedure vocabulary and authored identity boundary",
+          "dispositionRef": "identity"
+        },
+        {
+          "sourceLines": [103, 103],
+          "sourceUtf8Span": [16975, 17171],
+          "sourceSha256": "f7ccd4bb1f0c93c77a7f1540bf8dd4d5754b8b8e5d50ac894d4ad113e6e2c313",
+          "classification": "mechanically-enforceable",
+          "concept": "Composition, lifecycle and contributor removal contracts",
+          "dispositionRef": "application"
+        },
+        {
+          "sourceLines": [104, 104],
+          "sourceUtf8Span": [17171, 17362],
+          "sourceSha256": "3d2e4ccb66816188583f6c379793f0ec4d9622f021c67c43e4d50ce7e1add423",
+          "classification": "mechanically-enforceable",
+          "concept": "Procedure/gate/application/continuation trace derived from canonical facts",
+          "dispositionRef": "trace"
+        },
+        {
+          "sourceLines": [105, 105],
+          "sourceUtf8Span": [17362, 17570],
+          "sourceSha256": "0c13d8873cbdff96a21aa2a57eca421ac47cf8e425f99eda4956fd47f1e8f536",
+          "classification": "irreducible-judgment",
+          "concept": "Preference for synthetic interaction tests; preserve existing accepted gates",
+          "dispositionRef": "history"
+        },
+        {
+          "sourceLines": [106, 106],
+          "sourceUtf8Span": [17570, 17864],
+          "sourceSha256": "768efa75d8ed921fdad27b93da386cf43d93e473eaa8f4657ec02bb273178469",
+          "classification": "irreducible-judgment",
+          "concept": "Optional inspiration and rejection of foreign execution stack",
+          "dispositionRef": "history"
+        }
+      ]
+    }
+  ],
+  "dispositions": {
+    "history": {
+      "proseDisposition": "Prune historical interpretation and optional design advice under both frozen C bundle decisions; no per-file causal result. Original immutable Git source retains evidence.",
+      "qualification": "No new upstream run, external source verification, license judgment, RAW interpretation or project feature obligation. Independently accepted local contracts and gates remain."
+    },
+    "external": {
+      "proseDisposition": "Remove static descriptions of external code; pinned upstream files linked in the immutable original own those facts.",
+      "qualification": "This is external implementation restatement, not proof that this repository implements or should adopt those mechanics."
+    },
+    "freshness": {
+      "proseDisposition": "Retain concise interim requirement; mechanical qualification OPEN.",
+      "owners": [
+        "scripts/distribution/build.mjs",
+        "scripts/raw-swarm/consumer-distribution.ts"
+      ],
+      "qualification": "Candidate owners only. No universal cache-key/freshness audit or negative probe completed. No new gate or cache mechanism introduced."
+    },
+    "procedure": {
+      "proseDisposition": "Retain concise interim requirement; broad payload/ordering/applicability qualification OPEN.",
+      "owners": [
+        "packages/battle-runtime/src/battle-state-execution.ts",
+        "packages/battle-runtime/src/stat-block-execution-state.ts"
+      ],
+      "obligationIds": ["pending-procedure-constructor-precision"],
+      "qualification": "Existing constructor obligation covers narrow return branches only, not all lifecycle, cancellation, nesting, or support facts."
+    },
+    "application": {
+      "proseDisposition": "Retain concise interim requirement; contributor/application ownership and overlap qualification OPEN.",
+      "qualification": "No new effect application store, runtime feature or proof claim. Existing owner must be identified before any implementation."
+    },
+    "identity": {
+      "proseDisposition": "Retain scoped owner reference with open procedure parent; existing selector enforcement is limited.",
+      "obligationIds": ["authored-identity-dispatch-selector"],
+      "owners": ["scripts/check-authored-id-dispatch-boundary.cjs"],
+      "qualification": "Known literal/AST roles only; not universal semantic data-flow enforcement or complete procedure applicability."
+    },
+    "trace": {
+      "proseDisposition": "Retain concise interim requirement; canonical trace derivation qualification OPEN.",
+      "qualification": "No claim that all results currently carry a complete procedure/gate/application/continuation trace."
+    }
+  },
+  "review": {
+    "domain": "No production code, source data, RAW, Surface/Unit contracts or runtime/narration change.",
+    "acceptance": "Historical inspiration does not authorize implementing a new VM, imperative DSL or rules feature. Mechanical prescriptions are not silently discarded or claimed closed.",
+    "cost": "No added check, dependency, probe or performance claim.",
+    "sourcePass": "File remains pending; paragraph groups containing several mechanical clauses require further decomposition and qualification."
+  },
+  "retained": {
+    "bytes": 1155,
+    "sha256": "638c8c3c483d32e85fc82a9a6dc51ae63ea47feb21b4e88bb386dd5484051da6",
+    "mechanicalStatus": "OPEN; no source-pass credit"
+  }
+}

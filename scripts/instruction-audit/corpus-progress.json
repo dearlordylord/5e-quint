@@ -755,7 +755,8 @@
     {
       "path": "docs/research/incursion-ruleset-architecture.md",
       "bytes": 17864,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "incursion-research-reconciliation.json"
     },
     {
       "path": "docs/research/iroh-p2p-multiplayer-foundations.md",
