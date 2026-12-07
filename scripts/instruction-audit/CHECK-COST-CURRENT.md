@@ -254,3 +254,11 @@ single diagnostics, not paired estimates of CI change. Declaration emission
 was 278.144 s; reviewing the changed exact manifest reused that artifact rather
 than emitting again. A final compiler receipt was lost during context recovery;
 only that compiler check was repeated, with its exit code persisted explicitly.
+
+The dice schema annotation prune reused existing negative and protocol tests:
+13 passed, 18 skipped across five files in 35.59 s (9.16 s import, 26.35 s tests).
+Four catalog snapshots were deliberately refreshed and reviewed; only roll_dice
+changed, with 329 bytes fewer per catalog. This is delivered-byte accounting,
+not measured token savings or a runtime speedup. No additional recurring check
+was introduced. A one-off schema comparison first failed on the content-derived
+output identifier; excluding only that root digest and descriptions passed.

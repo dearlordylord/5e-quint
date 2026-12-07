@@ -1439,8 +1439,8 @@
       "bytes": 3671,
       "sha256": "fdacdb70d02348bbebc0f2aef6698ce2b0028e87150fae856fceb9177fdb5f82",
       "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
-      "status": "pending-delivered-guidance-claim-pass",
-      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "status": "partial-delivered-guidance-claim-pass",
+      "disposition": "Five duplicate annotations removed across the two dice schema owners; three expressions remain pending. Existing constraints and negative tests retained.",
       "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
       "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
       "sourceExpressions": [
@@ -1464,15 +1464,16 @@
           "sourceLines": [53, 53],
           "sourceSha256": "82e285fcdc4db258bf33aca4450e05452db0c00e1adb4282ccbdaed526f043eb"
         }
-      ]
+      ],
+      "receipt": "dice-guidance-reconciliation.json"
     },
     {
       "path": "packages/mcp/src/dice-tool-output.ts",
       "bytes": 2064,
       "sha256": "8b97fb388250026c190564db07e1afcc3b2559d407f8c665dc714b987e3b1e57",
       "role": "MCP model-facing description/instruction expressions in handwritten TypeScript",
-      "status": "pending-delivered-guidance-claim-pass",
-      "disposition": "pending: source discovery/delivery route recorded, not claim classification or context-benefit qualification",
+      "status": "partial-delivered-guidance-claim-pass",
+      "disposition": "Five duplicate annotations removed across the two dice schema owners; three expressions remain pending. Existing constraints and negative tests retained.",
       "availabilityInRegisteredArms": "Non-Markdown file outside the varied Markdown treatment. No actual activation, injection, file read or model-visible return is inferred from file availability.",
       "limit": "Discovery only. The frozen cohorts and scores are unchanged; this file receives no completed-source or enforcement credit.",
       "sourceExpressions": [
@@ -1496,7 +1497,8 @@
           "sourceLines": [61, 62],
           "sourceSha256": "e71a49b4b1cc9ebbcdf5de1ab56fe5fe02aa71b5b630fef9431f11551c81ba57"
         }
-      ]
+      ],
+      "receipt": "dice-guidance-reconciliation.json"
     },
     {
       "path": "packages/mcp/src/play-session-model-facing-schema.ts",

@@ -1,0 +1,341 @@
+{
+  "checkedAgainstCommit": "5399c33981f05cc167fbecd3d19e28b134dea177",
+  "status": "partial-two-producers-five-annotations-pruned-three-expressions-open",
+  "claims": [
+    {
+      "source": {
+        "path": "packages/mcp/src/dice-tool-input.ts",
+        "sourceLines": [24, 25],
+        "sourceSha256": "55af5cbe806598bf5b4ef2df52cb307b33492c8678b5148e0a1f2cf58e7c2e6b"
+      },
+      "classification": "restates-code",
+      "concept": "Positive integer dice count bounded by MAX_DICE_PER_GROUP",
+      "owners": [
+        "packages/mcp/src/dice-tool-input.ts",
+        "packages/mcp/src/dice-tool-output.ts",
+        "packages/mcp/src/dice-tools.ts",
+        "packages/mcp/src/dice-tools.test.ts"
+      ],
+      "disposition": "Duplicate annotation removed; executable constraints unchanged.",
+      "limit": "Source expression can combine constraints and ordering semantics. This is not proof of all caller behavior or per-instruction empirical efficacy."
+    },
+    {
+      "source": {
+        "path": "packages/mcp/src/dice-tool-input.ts",
+        "sourceLines": [32, 33],
+        "sourceSha256": "679abdd488b13de130630fb6a430871999de1a982156ca519b43dbb5f02bb68f"
+      },
+      "classification": "restates-code",
+      "concept": "Positive integer die size bounded by MAX_DIE_SIZE",
+      "owners": [
+        "packages/mcp/src/dice-tool-input.ts",
+        "packages/mcp/src/dice-tool-output.ts",
+        "packages/mcp/src/dice-tools.ts",
+        "packages/mcp/src/dice-tools.test.ts"
+      ],
+      "disposition": "Duplicate annotation removed; executable constraints unchanged.",
+      "limit": "Source expression can combine constraints and ordering semantics. This is not proof of all caller behavior or per-instruction empirical efficacy."
+    },
+    {
+      "source": {
+        "path": "packages/mcp/src/dice-tool-input.ts",
+        "sourceLines": [42, 43],
+        "sourceSha256": "39e71a8e85e313d03dc594fd38de460780f87bad780eacfc57464c5f25130427"
+      },
+      "classification": "restates-code",
+      "concept": "Structured group shape and preserved group order",
+      "owners": [
+        "packages/mcp/src/dice-tool-input.ts",
+        "packages/mcp/src/dice-tool-output.ts",
+        "packages/mcp/src/dice-tools.ts",
+        "packages/mcp/src/dice-tools.test.ts"
+      ],
+      "disposition": "Retained pending the remaining semantic/delivery pass; not credited as qualified useful context.",
+      "limit": "Source expression can combine constraints and ordering semantics. This is not proof of all caller behavior or per-instruction empirical efficacy."
+    },
+    {
+      "source": {
+        "path": "packages/mcp/src/dice-tool-input.ts",
+        "sourceLines": [53, 53],
+        "sourceSha256": "82e285fcdc4db258bf33aca4450e05452db0c00e1adb4282ccbdaed526f043eb"
+      },
+      "classification": "restates-code",
+      "concept": "Nonempty array and maximum group count; input order",
+      "owners": [
+        "packages/mcp/src/dice-tool-input.ts",
+        "packages/mcp/src/dice-tool-output.ts",
+        "packages/mcp/src/dice-tools.ts",
+        "packages/mcp/src/dice-tools.test.ts"
+      ],
+      "disposition": "Duplicate annotation removed; executable constraints unchanged.",
+      "limit": "Source expression can combine constraints and ordering semantics. This is not proof of all caller behavior or per-instruction empirical efficacy."
+    },
+    {
+      "source": {
+        "path": "packages/mcp/src/dice-tool-output.ts",
+        "sourceLines": [13, 13],
+        "sourceSha256": "2b1a1fa51b682ed8e03645ee06a6ebf87bf93edfb0512285abaa7bc619a5d1fe"
+      },
+      "classification": "restates-code",
+      "concept": "Visible faces in 1..dieSize",
+      "owners": [
+        "packages/mcp/src/dice-tool-input.ts",
+        "packages/mcp/src/dice-tool-output.ts",
+        "packages/mcp/src/dice-tools.ts",
+        "packages/mcp/src/dice-tools.test.ts"
+      ],
+      "disposition": "Duplicate annotation removed; executable constraints unchanged.",
+      "limit": "Source expression can combine constraints and ordering semantics. This is not proof of all caller behavior or per-instruction empirical efficacy."
+    },
+    {
+      "source": {
+        "path": "packages/mcp/src/dice-tool-output.ts",
+        "sourceLines": [47, 48],
+        "sourceSha256": "4fe84edb0076909cb412b4e94ddb3dfe5a61508a3e18be5931bc39acafeec169"
+      },
+      "classification": "restates-code",
+      "concept": "Runtime filter diagnostic for ordered nonempty in-range faces",
+      "owners": [
+        "packages/mcp/src/dice-tool-input.ts",
+        "packages/mcp/src/dice-tool-output.ts",
+        "packages/mcp/src/dice-tools.ts",
+        "packages/mcp/src/dice-tools.test.ts"
+      ],
+      "disposition": "Retained pending the remaining semantic/delivery pass; not credited as qualified useful context.",
+      "limit": "Source expression can combine constraints and ordering semantics. This is not proof of all caller behavior or per-instruction empirical efficacy."
+    },
+    {
+      "source": {
+        "path": "packages/mcp/src/dice-tool-output.ts",
+        "sourceLines": [54, 55],
+        "sourceSha256": "1e3dbd923eb0c3c369a2d7f25df419e0e82fc061085818ba46f2506fa2b44f21"
+      },
+      "classification": "restates-code",
+      "concept": "Output group shape and count derived from faces",
+      "owners": [
+        "packages/mcp/src/dice-tool-input.ts",
+        "packages/mcp/src/dice-tool-output.ts",
+        "packages/mcp/src/dice-tools.ts",
+        "packages/mcp/src/dice-tools.test.ts"
+      ],
+      "disposition": "Duplicate annotation removed; executable constraints unchanged.",
+      "limit": "Source expression can combine constraints and ordering semantics. This is not proof of all caller behavior or per-instruction empirical efficacy."
+    },
+    {
+      "source": {
+        "path": "packages/mcp/src/dice-tool-output.ts",
+        "sourceLines": [61, 62],
+        "sourceSha256": "e71a49b4b1cc9ebbcdf5de1ab56fe5fe02aa71b5b630fef9431f11551c81ba57"
+      },
+      "classification": "restates-code",
+      "concept": "Request order and no automatic rule interpretation/fill",
+      "owners": [
+        "packages/mcp/src/dice-tool-input.ts",
+        "packages/mcp/src/dice-tool-output.ts",
+        "packages/mcp/src/dice-tools.ts",
+        "packages/mcp/src/dice-tools.test.ts"
+      ],
+      "disposition": "Retained pending the remaining semantic/delivery pass; not credited as qualified useful context.",
+      "limit": "Source expression can combine constraints and ordering semantics. This is not proof of all caller behavior or per-instruction empirical efficacy."
+    }
+  ],
+  "qualification": {
+    "existingTests": {
+      "passed": 13,
+      "skipped": 18,
+      "files": 5,
+      "durationSeconds": 35.59,
+      "importSeconds": 9.16,
+      "testSeconds": 26.35,
+      "snapshotsUpdated": 4,
+      "logSha256": "b4f98eeaacad9d34efdbb6141a368865be583e12226588fddcbabbcc567fc193"
+    },
+    "negativeEvidence": "Existing Effect and AJV tests reject empty groups, invalid count/size, oversized work and output faces outside the declared die size. No new test or stage added.",
+    "schemaComparison": "Input schemas equal after recursive description removal. Output schemas equal after description removal and exclusion of their root content-derived $id; references and validation keywords unchanged.",
+    "developmentFailure": "Initial comparison wrongly included content-derived output $id and failed. Corrected comparison excludes only that verified root digest, preserving all references/constraints; final probe passed.",
+    "probeLogSha256": "6a28c370b33bf03cc54f3635ef048b5d98509bab4e67128934e57cc24193c4b6",
+    "eslint": "Both changed schema files passed.",
+    "typecheck": "No fresh semantic compiler claim for this annotation-only delta; new CI qualification required."
+  },
+  "catalogs": [
+    {
+      "catalog": "hosted-chatgpt.snap",
+      "beforeResponseBytes": 239448,
+      "responseBytes": 239119,
+      "savedBytes": 329,
+      "changedTools": ["roll_dice"]
+    },
+    {
+      "catalog": "hosted-regular.snap",
+      "beforeResponseBytes": 80207,
+      "responseBytes": 79878,
+      "savedBytes": 329,
+      "changedTools": ["roll_dice"]
+    },
+    {
+      "catalog": "localProcess-chatgpt.snap",
+      "beforeResponseBytes": 237300,
+      "responseBytes": 236971,
+      "savedBytes": 329,
+      "changedTools": ["roll_dice"]
+    },
+    {
+      "catalog": "localProcess-regular.snap",
+      "beforeResponseBytes": 77789,
+      "responseBytes": 77460,
+      "savedBytes": 329,
+      "changedTools": ["roll_dice"]
+    }
+  ],
+  "actualDelivery": [
+    {
+      "surface": "regular",
+      "transport": "localProcess",
+      "responseBytes": 77460,
+      "responseSha256": "428a7a69ede5c7b1f1c85923c804139f3bdd91097f41f509d7f70f8415107fb1",
+      "tool": {
+        "name": "roll_dice",
+        "title": "Roll Dice",
+        "description": "Sample an ordered, non-empty batch of structured dice groups with deterministic non-cryptographic DRDice and return visible raw faces. Every successful call is a new draw advancing the Play Session's dice sequence; another call does not inspect, retry, or replace an earlier draw. Preserve returned face order for the declared test instead of drawing again; reroll only when the applicable game rule calls for it. This independent sampler never reads Battle Holes, derives modifiers or outcomes, or fills a Hole; copy its faces into an ordinary typed fill only when the current runtime Hole supplies the required facts.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "groups": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/McpShared"
+                }
+              ],
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/McpShared"
+              },
+              "maxItems": 10000
+            },
+            "playSessionId": {
+              "type": "string",
+              "pattern": "^play-session:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "description": "Play Session handle returned by create_play_session for follow-up stateful calls in the same local process or authenticated account."
+            }
+          },
+          "required": ["groups", "playSessionId"],
+          "additionalProperties": false,
+          "$defs": {
+            "McpShared": {
+              "type": "object",
+              "properties": {
+                "dice": {
+                  "type": "integer",
+                  "maximum": 1000,
+                  "exclusiveMinimum": 0
+                },
+                "dieSize": {
+                  "type": "integer",
+                  "maximum": 100,
+                  "exclusiveMinimum": 0
+                }
+              },
+              "required": ["dice", "dieSize"],
+              "additionalProperties": false,
+              "description": "One structured dice group. Groups are rolled in the order supplied."
+            }
+          }
+        },
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false
+        },
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ],
+        "_meta": {
+          "securitySchemes": [
+            {
+              "type": "noauth"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "surface": "chatgpt",
+      "transport": "localProcess",
+      "responseBytes": 236971,
+      "responseSha256": "1a424530719c3b691717a7b873290731e9db9a6922014965e4ec824fce0719b8",
+      "tool": {
+        "name": "roll_dice",
+        "title": "Roll Dice",
+        "description": "Sample an ordered, non-empty batch of structured dice groups with deterministic non-cryptographic DRDice and return visible raw faces. Every successful call is a new draw advancing the Play Session's dice sequence; another call does not inspect, retry, or replace an earlier draw. Preserve returned face order for the declared test instead of drawing again; reroll only when the applicable game rule calls for it. This independent sampler never reads Battle Holes, derives modifiers or outcomes, or fills a Hole; copy its faces into an ordinary typed fill only when the current runtime Hole supplies the required facts.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "groups": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/McpShared"
+                }
+              ],
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/McpShared"
+              },
+              "maxItems": 10000
+            },
+            "playSessionId": {
+              "type": "string",
+              "pattern": "^play-session:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "description": "Play Session handle returned by create_play_session for follow-up stateful calls in the same local process or authenticated account."
+            }
+          },
+          "required": ["groups", "playSessionId"],
+          "additionalProperties": false,
+          "$defs": {
+            "McpShared": {
+              "type": "object",
+              "properties": {
+                "dice": {
+                  "type": "integer",
+                  "maximum": 1000,
+                  "exclusiveMinimum": 0
+                },
+                "dieSize": {
+                  "type": "integer",
+                  "maximum": 100,
+                  "exclusiveMinimum": 0
+                }
+              },
+              "required": ["dice", "dieSize"],
+              "additionalProperties": false,
+              "description": "One structured dice group. Groups are rolled in the order supplied."
+            }
+          }
+        },
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false
+        },
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ],
+        "_meta": {
+          "securitySchemes": [
+            {
+              "type": "noauth"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "limits": "All four existing real catalog tests passed and only roll_dice input bytes changed:329 bytes fewer per catalog. Dice output schemas are absent from these tools/list entries, so removing their source annotations earns no tools/list savings. Two actual localProcess raw replies were separately captured before client normalization; hosted full raw text was not captured by this supplementary probe. These files were common/non-Markdown, not the frozen A/B/C treatment; no new experiment or instruction-level efficacy claim. Remaining29 MCP producers and other three expressions stay open."
+}

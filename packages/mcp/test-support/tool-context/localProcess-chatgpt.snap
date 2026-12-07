@@ -1,4 +1,4 @@
-{"toolCount":138,"totalBytes":237266,"definitionCount":145,"responseBytes":237300}
+{"toolCount":138,"totalBytes":236937,"definitionCount":145,"responseBytes":236971}
 {"name":"activate_held_magic_item","totalBytes":1327,"inputBytes":651,"outputBytes":0,"descriptionBytes":385,"definitionCount":0,"sha256":"e02d61ad9eaeeef3553039c71b65962ac4cdd19db7c060ed3d33875c2bf7a3ef"}
 {"name":"add_combatant","totalBytes":3549,"inputBytes":3166,"outputBytes":0,"descriptionBytes":114,"definitionCount":3,"sha256":"02a593121afd62a0e0331ba6d508150b84958b19b4ec15034036e43b127f1ce9"}
 {"name":"adjust_spell_altitude","totalBytes":1331,"inputBytes":651,"outputBytes":0,"descriptionBytes":395,"definitionCount":0,"sha256":"4afc5533626cdf35d7dce8924ccb5bd2c6f2cced4fb28e533f7560291f84beb2"}
@@ -120,7 +120,7 @@
 {"name":"retain_one_at_a_time_companion","totalBytes":3427,"inputBytes":2987,"outputBytes":0,"descriptionBytes":137,"definitionCount":1,"sha256":"d79c72499c658f13046769709ed4f0427311e8d0ff932a9f1d679ac9f8647cf4"}
 {"name":"return_companion","totalBytes":1307,"inputBytes":651,"outputBytes":0,"descriptionBytes":381,"definitionCount":0,"sha256":"f7f3cc1e8f53667df9022261811a56b09d5af7a25766785a390af9412140b321"}
 {"name":"revert_beast_form","totalBytes":1304,"inputBytes":651,"outputBytes":0,"descriptionBytes":376,"definitionCount":0,"sha256":"ad39d532347da2cb964bca374c8c1b5f31cd1ef2d52f732d449fd0d0702bf0a2"}
-{"name":"roll_dice","totalBytes":2051,"inputBytes":1168,"outputBytes":0,"descriptionBytes":621,"definitionCount":1,"sha256":"2acfb7020f190f76be1097ed37a177c7a330b1823e7574ccffb032d964273371"}
+{"name":"roll_dice","totalBytes":1722,"inputBytes":839,"outputBytes":0,"descriptionBytes":621,"definitionCount":1,"sha256":"21e74c4c483caabad8586a5b0cf7b71d26b043ea57f8857b3f83d485fa638a16"}
 {"name":"search","totalBytes":2019,"inputBytes":1457,"outputBytes":0,"descriptionBytes":307,"definitionCount":2,"sha256":"26c4195e6fbac3ba7da177acfe908bfc17140e78432f6eb380a8f374d25b5b53"}
 {"name":"select_stat_block","totalBytes":905,"inputBytes":524,"outputBytes":0,"descriptionBytes":105,"definitionCount":0,"sha256":"c11bfd3c92f2529bea60459760a8d20a0371397fdedb90bfb05436634da35d48"}
 {"name":"set_equipment_loadout","totalBytes":1825,"inputBytes":1443,"outputBytes":0,"descriptionBytes":97,"definitionCount":2,"sha256":"2d5eec95e3673c93a6a6601f1fb4a52590d24acec5d8aed923cf2704477168a7"}

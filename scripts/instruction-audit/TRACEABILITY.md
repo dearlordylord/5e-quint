@@ -1185,3 +1185,12 @@ this does not prove provenance or close the general connascence parent.
 The declaration review reused one emitted artifact: only the scenario-session
 API declaration changed, reducing the same 422-file tree by 60 bytes. No new
 mandatory stage, dependency, timeout or performance budget was introduced.
+
+The [dice guidance pass](dice-guidance-reconciliation.json) removes five schema
+annotations that repeat existing constraints. Existing Effect/AJV negative
+cases and protocol tests passed (13 tests across five files). Each of the four
+actual catalogs shrank by 329 bytes; only `roll_dice` changed. Removed output
+annotations were absent from those catalog entries and earn no delivered-byte
+savings. Validation schemas match after excluding descriptions and the root
+content-derived output identifier. Three other expressions and the remaining
+29 MCP producers remain open; this is outside the frozen Markdown treatment.
