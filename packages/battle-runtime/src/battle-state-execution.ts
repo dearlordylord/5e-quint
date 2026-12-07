@@ -1041,6 +1041,11 @@ export type BattleAttackHitAfterDamage = {
   readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
   /** The creatures the uses ordered before the damage moved or pushed. */
   readonly relocatedCreatureIds: readonly CombatantId[];
+  /**
+   * The uses the hit offered to join its damage (Sneak Attack's dice), whose
+   * decisions stay among the hit's fills.
+   */
+  readonly damageUseRefs: readonly BattleProcedureExecutionRef[];
 };
 
 /** The hit's work for after its damage, once the damage it dealt is known. */
@@ -6447,22 +6452,45 @@ export type BattleCunningStrikeOption = BattleCunningStrikeOptionSelection & {
     readonly dieSize: 6;
   };
 };
+/**
+ * The Cunning Strike effect a creature adds to the Sneak Attack it took at a
+ * hit, asked before the damage roll since the effect's die cost is removed
+ * before rolling (SRD 5.2.1 "Level 5: Cunning Strike").
+ */
+export type BattleCunningStrikeOptionHole = {
+  readonly holeInstanceKey: HoleInstanceKey;
+  readonly holeId: BattleHoleId;
+  readonly kind: "cunningStrikeOption";
+  readonly label: string;
+  /** The creature whose Sneak Attack it is, who decides. */
+  readonly actorId: CombatantId;
+  readonly options: ReadonlyNonEmptyArray<BattleCunningStrikeOption>;
+};
+/** The Cunning Strike effect added, or none. */
+export type BattleCunningStrikeOptionChoice =
+  | { readonly kind: "decline" }
+  | {
+      readonly kind: "use";
+      readonly option: BattleCunningStrikeOptionSelection;
+    };
+export type BattleCunningStrikeOptionFill = {
+  readonly kind: "cunningStrikeOption";
+  readonly holeId: BattleHoleId;
+  readonly value: BattleCunningStrikeOptionChoice;
+};
 export type BattleDamageRollHole = Extract<
   RuntimeHole & { readonly label: string },
   { readonly kind: "rolledDice" }
 > & {
   readonly attack: SupportedAttackActionOption;
   readonly critical: boolean;
-  readonly damageDice:
-    | {
-        readonly kind: "fixed";
-        readonly groups: readonly Pick<DiceExpr, "dice" | "dieSize">[];
-      }
-    | { readonly kind: "selectionDependent" };
+  /** The dice to roll, group by group as the fill's `value` gives them. */
+  readonly damageDice: {
+    readonly groups: readonly Pick<DiceExpr, "dice" | "dieSize">[];
+  };
   readonly attackDamageRiders?: readonly AttackDamageRider[];
   readonly spellWeaponDamageRiders?: readonly SpellAttackDamageComponent[];
   readonly spellMarkedDamageRiders?: readonly SpellMarkedDamageRider[];
-  readonly cunningStrikeOptions?: readonly BattleCunningStrikeOption[];
   readonly weaponDamageDiceRollChoiceProcedureRefs?: readonly BattleProcedureExecutionRef[];
   readonly attackDamageDieFloorChoiceProcedureRefs?: AttackDamageDieFloorChoiceProcedureRefs;
   readonly attackDamageAbilityModifierChoice?: AttackDamageAbilityModifierChoice;
@@ -8343,6 +8371,7 @@ export type BattleHole =
   | BattleTurnStartHeroicInspirationChoiceHole
   | BattleTriggeredUseDecisionHole
   | BattleSimultaneousEffectOrderHole
+  | BattleCunningStrikeOptionHole
   | BattlePersistentAreaSourceTurnTranslationHole
   | BattleMovementHole
   | BattleControlledVerticalSuspensionAltitudeChangeHole
@@ -8369,8 +8398,6 @@ export type BattleRolledDiceFill = {
   readonly kind: "rolledDice";
   readonly holeId: BattleHoleId;
   readonly value: readonly [RolledDiceGroup, ...RolledDiceGroup[]];
-  readonly selectedAttackDamageRiderProcedureRefs?: readonly BattleProcedureExecutionRef[];
-  readonly cunningStrikeOption?: BattleCunningStrikeOptionSelection;
   readonly weaponDamageDiceRollChoice?: WeaponDamageDiceRollChoiceFill;
   readonly attackDamageDieFloorChoice?: AttackDamageDieFloorChoiceFill;
   readonly attackDamageAbilityModifierChoice?: AttackDamageAbilityModifierChoiceFill;
@@ -8412,21 +8439,8 @@ export function validateRolledDiceFillForDiceExpr(
   if (attackDamageAbilityModifierChoiceIssue !== null) {
     return attackDamageAbilityModifierChoiceIssue;
   }
-  const cunningStrikeSelectionIssue = cunningStrikeOptionUnsupportedIssue(fill);
-  if (cunningStrikeSelectionIssue !== null) {
-    return cunningStrikeSelectionIssue;
-  }
   const validation = validateRolledDiceForDiceExpr(fill.value, expr);
   return validation === null ? null : validation.reason;
-}
-export const CUNNING_STRIKE_OPTION_UNSUPPORTED_DAMAGE_ROLL_OWNER_MESSAGE =
-  "Cunning Strike options are not available for this damage-roll owner.";
-export function cunningStrikeOptionUnsupportedIssue(
-  damageRoll: BattleRolledDiceFill,
-): string | null {
-  return damageRoll.cunningStrikeOption === undefined
-    ? null
-    : CUNNING_STRIKE_OPTION_UNSUPPORTED_DAMAGE_ROLL_OWNER_MESSAGE;
 }
 export type SpellDamageReductionRoll = {
   readonly effectRef: BattleEffectExecutionRef;
@@ -8587,6 +8601,7 @@ export type BattleFill =
   | BattleTurnStartHeroicInspirationChoiceFill
   | BattleTriggeredUseDecisionFill
   | BattleSimultaneousEffectOrderFill
+  | BattleCunningStrikeOptionFill
   | {
       readonly kind: "readyDeclaration";
       readonly holeId: BattleHoleId;

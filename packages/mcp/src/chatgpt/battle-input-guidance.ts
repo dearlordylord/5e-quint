@@ -5,7 +5,7 @@ import {
   type BattleHole,
   type BattleAllocatedSpellDamageRollHole,
 } from "@dnd/battle-runtime";
-import { Match, Option, Schema } from "effect";
+import { Option, Schema } from "effect";
 import {
   isJsonSchemaObject as schemaObject,
   jsonSchemaRecord as record,
@@ -81,16 +81,10 @@ function attackDiceInstructions(hole: BattleHole): readonly string[] {
 }
 function damageDiceInstructions(hole: BattleHole): readonly string[] {
   if (hole.kind !== "rolledDice" || !("damageDice" in hole)) return [];
-  return Match.value(hole.damageDice).pipe(
-    Match.when({ kind: "fixed" }, () => [
-      "Use exactly damageDice.groups in order as the groups for roll_dice, then return each group's natural faces in value[].results. These counts already include critical-hit doubling and required damage riders: do not double them again or add modifiers to faces.",
-      "If a fill is rejected, repair it using the existing sampled faces; inspect the current request before drawing any missing dice. A rejected fill is not permission to reroll the pending damage.",
-    ]),
-    Match.when({ kind: "selectionDependent" }, () => [
-      "Choose optional damage riders and Cunning Strike when constructing this same fill, then roll their corresponding damage groups using the current attack details. Submit the choices and dice together; this choice-dependent request has no fixed groups. Critical-hit doubling applies once.",
-    ]),
-    Match.exhaustive,
-  );
+  return [
+    "Use exactly damageDice.groups in order as the groups for roll_dice, then return each group's natural faces in value[].results. These counts already include critical-hit doubling and the damage riders this hit gets (required ones and optional ones taken at the hit), and already leave out the Sneak Attack dice a chosen Cunning Strike effect removes: do not double them again, remove dice yourself, or add modifiers to faces.",
+    "If a fill is rejected, repair it using the existing sampled faces; inspect the current request before drawing any missing dice. A rejected fill is not permission to reroll the pending damage.",
+  ];
 }
 function candidateDiceInstructions(hole: BattleHole): readonly string[] {
   if (
@@ -100,7 +94,7 @@ function candidateDiceInstructions(hole: BattleHole): readonly string[] {
   )
     return [];
   return [
-    "If selecting the offered weapon damage dice-roll choice, supply its two candidate rolls and selected candidate together. The extra candidate rolls apply to the base weapon component; return the selected candidate as that component's value group and retain both candidates' actual faces.",
+    "The weapon damage dice-roll choice was taken at the hit, so supply its two candidate rolls and selected candidate together. The extra candidate rolls apply to the base weapon component; return the selected candidate as that component's value group and retain both candidates' actual faces.",
   ];
 }
 

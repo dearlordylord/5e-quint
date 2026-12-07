@@ -4,10 +4,11 @@ import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L5-A13-ROGUE-CUNNING-STRIKE-BATTLE-RUNTIME rogue_cunning_strike
 // UNIT-IDENTITY-REPLAY: L5-A13-ROGUE-CUNNING-STRIKE-BATTLE-RUNTIME rogue_cunning_strike doResolveCunningStrikeTripFailedSave doResolveCunningStrikePoisonFailedSave doResolveCunningStrikeWithdrawMove
 import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
+import { ATTACK_DAMAGE_USE_LABEL } from "./battle-reducer/attack-damage-use-label.ts";
 import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
 import {
   attackDamageDispositionFill,
-  attackDamageHoleAfterHit,
+  attackDamageUseDecisionFill,
   attackInitialTargetHole,
   attackRollFill,
   attackRollHoleAfterTarget,
@@ -266,10 +267,6 @@ function cunningStrikeDamageWindow(
     state,
     "cunningStrike",
   );
-  const sourceDamageRiderProcedureRef = unitSupportProcedureRef(
-    state,
-    "attackDamageRider",
-  );
   const subject = fighterAttackSubject(state, "Dagger");
   const target = attackInitialTargetHole(state, subject);
   const roll = attackRollHoleAfterTarget(state, target, subject);
@@ -278,29 +275,50 @@ function cunningStrikeDamageWindow(
     naturalD20: 10,
     rollMode: "advantage" as const,
   };
-  const damage = attackDamageHoleAfterHit(
-    state,
-    target,
-    roll,
-    attackRoll,
-    subject,
+  const hit = [targetFill(target, goblinId), attackRollFill(roll, attackRoll)];
+  // The Sneak Attack the hit offers to join its damage roll, as the runtime
+  // names it.
+  const sneakAttackUse = requireHole(
+    resolveBattleSubject({ state, subject, fills: hit }),
+    "triggeredUseDecision",
+  );
+  if (sneakAttackUse.label !== ATTACK_DAMAGE_USE_LABEL) {
+    throw new Error("Expected the hit's Sneak Attack damage use.");
+  }
+  const sourceDamageRiderProcedureRef = sneakAttackUse.useRef;
+  const hitFills = [
+    ...hit,
+    attackDamageUseDecisionFill(roll.holeId, sourceDamageRiderProcedureRef),
+  ];
+  const option = requireHole(
+    resolveBattleSubject({ state, subject, fills: hitFills }),
+    "cunningStrikeOption",
+  );
+  const throughOption: readonly BattleFill[] = [
+    ...hitFills,
+    {
+      kind: "cunningStrikeOption",
+      holeId: option.holeId,
+      value: {
+        kind: "use",
+        option: { procedureRef: cunningStrikeProcedureRef, optionId },
+      },
+    },
+  ];
+  const damage = requireHole(
+    resolveBattleSubject({ state, subject, fills: throughOption }),
+    "rolledDice",
   );
   const boundary = selectedCunningStrikeBoundary(
+    option,
     damage,
     optionId,
     cunningStrikeProcedureRef,
     sourceDamageRiderProcedureRef,
   );
   const throughDamageRoll = [
-    targetFill(target, goblinId),
-    attackRollFill(roll, attackRoll),
-    damageRollFillWithGroups(
-      damage,
-      [[4], [6, 5]],
-      [sourceDamageRiderProcedureRef],
-      undefined,
-      { procedureRef: cunningStrikeProcedureRef, optionId },
-    ),
+    ...throughOption,
+    damageRollFillWithGroups(damage, [[4], [6, 5]]),
   ];
   const afterDamageRoll = resolveBattleSubject({
     state,
@@ -331,7 +349,8 @@ function cunningStrikeDamageWindow(
 }
 
 function selectedCunningStrikeBoundary(
-  damage: BattleHole,
+  option: Extract<BattleHole, { readonly kind: "cunningStrikeOption" }>,
+  damage: Extract<BattleHole, { readonly kind: "rolledDice" }>,
   optionId: CunningStrikeOptionId,
   cunningStrikeProcedureRef: BattleProcedureExecutionRef,
   sourceDamageRiderProcedureRef: BattleProcedureExecutionRef,
@@ -339,12 +358,7 @@ function selectedCunningStrikeBoundary(
   readonly cunningStrikeUnitBound: boolean;
   readonly sourceDamageRiderUnitBound: boolean;
 } {
-  if (damage.kind !== "rolledDice") {
-    throw new Error("Expected Cunning Strike damage roll hole.");
-  }
-  const options =
-    "cunningStrikeOptions" in damage ? (damage.cunningStrikeOptions ?? []) : [];
-  const selected = options.find(
+  const selected = option.options.find(
     (option) =>
       option.procedureRef === cunningStrikeProcedureRef &&
       option.optionId === optionId,
@@ -364,7 +378,7 @@ function selectedCunningStrikeBoundary(
 
 function unitSupportProcedureRef(
   state: BattleState,
-  executionKind: "attackDamageRider" | "cunningStrike",
+  executionKind: "cunningStrike",
 ): BattleProcedureExecutionRef {
   const actor = state.combatants.get(fighterId);
   if (actor?.origin.kind !== "character") {

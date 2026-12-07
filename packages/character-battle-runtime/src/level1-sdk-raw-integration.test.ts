@@ -104,6 +104,7 @@ import {
   attackSubject,
   attackTargetFill,
   areaSavingThrowOutcomeFill,
+  attackDamageUsesDecided,
   battleSessionFromSheets,
   battleProcedureExecutionRefForHole,
   characterResources,
@@ -111,6 +112,7 @@ import {
   damageRollFillWithGroups,
   monsterBattleInput,
   ordinaryAttackDamageFills,
+  takenAttackDamageUse,
   requireCharacterCombatant,
   requireCombatant,
   requireHole,
@@ -572,14 +574,16 @@ describe("level 1 SDK RAW integration", () => {
       "attackRoll",
     );
     const attackRoll = attackRollFill(roll, { total: 18, naturalD20: 13 });
-    const damage = requireHole(
-      resolveBattleSubject({
-        state,
-        subject,
-        fills: [targetSelection, attackRoll],
-      }),
-      "rolledDice",
-    );
+    const { use, decisions, damage } = takenAttackDamageUse({
+      state,
+      subject,
+      prefixFills: [targetSelection, attackRoll],
+    });
+    expect(use).toMatchObject({
+      actorId: rogueId,
+      point: { outcome: "attackHit" },
+    });
+    const sneakAttackProcedureRef = use.useRef;
 
     expect(damage).toMatchObject({
       attack: {
@@ -589,18 +593,11 @@ describe("level 1 SDK RAW integration", () => {
       attackDamageRiders: [
         {
           attackerId: rogueId,
+          procedureRef: sneakAttackProcedureRef,
           damage: { dice: 1, dieSize: 6, damageType: "piercing" },
         },
       ],
     });
-    if (!("attackDamageRiders" in damage)) {
-      throw new Error("Expected an attack damage roll hole.");
-    }
-    const sneakAttackProcedureRef =
-      damage.attackDamageRiders?.[0]?.procedureRef;
-    if (sneakAttackProcedureRef === undefined) {
-      throw new Error("Expected Sneak Attack mechanical procedure reference.");
-    }
 
     const resolved = requireResolved(
       resolveBattleSubject({
@@ -609,10 +606,9 @@ describe("level 1 SDK RAW integration", () => {
         fills: ordinaryAttackDamageFills({
           state,
           subject,
-          prefixFills: [targetSelection, attackRoll],
+          prefixFills: [targetSelection, attackRoll, ...decisions],
           damage,
           damageDice: [[4], [6]],
-          selectedAttackDamageRiderProcedureRefs: [sneakAttackProcedureRef],
         }),
       }),
     );
@@ -9592,14 +9588,11 @@ function resolveOrdinaryAttackDamage(input: {
     "attackRoll",
   );
   const attackFill = attackRollFill(roll, input.attackRoll);
-  const damage = requireHole(
-    resolveBattleSubject({
-      state: input.state,
-      subject: input.subject,
-      fills: [targetFill, attackFill],
-    }),
-    "rolledDice",
-  );
+  const { fills: hitFills, damage } = attackDamageUsesDecided({
+    state: input.state,
+    subject: input.subject,
+    prefixFills: [targetFill, attackFill],
+  });
   return requireResolved(
     resolveBattleSubject({
       state: input.state,
@@ -9607,7 +9600,7 @@ function resolveOrdinaryAttackDamage(input: {
       fills: ordinaryAttackDamageFills({
         state: input.state,
         subject: input.subject,
-        prefixFills: [targetFill, attackFill],
+        prefixFills: hitFills,
         damage,
         damageDice: input.damageDice,
       }),

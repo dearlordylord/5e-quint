@@ -34,6 +34,7 @@ import {
 } from "@dnd/surface/surface/schema";
 import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog";
 import {
+  attackDamageUsesDecided,
   attackRollFill,
   attackTargetFill,
   battleSessionFromSheets,
@@ -244,8 +245,11 @@ function primaryAttack(
     throw new Error("Expected an ordinary weapon attack roll.");
   }
   const hit = { naturalD20: 15, total: 15 + roll.attackBonus };
-  const prefixFills = [targetFill, attackRollFill(roll, hit)];
-  const damage = requireHole(resolve(prefixFills), "rolledDice");
+  const { fills: prefixFills, damage } = attackDamageUsesDecided({
+    state,
+    subject,
+    prefixFills: [targetFill, attackRollFill(roll, hit)],
+  });
   const fills = ordinaryAttackDamageFills({
     state,
     subject,

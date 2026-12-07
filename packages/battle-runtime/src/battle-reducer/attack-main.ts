@@ -1,4 +1,5 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.DAMAGE.HEROIC_INSPIRATION_WEAPON_DAMAGE_DIE
+import type { AttackDamageGroupOperation } from "./attack-damage-die-floor-choice.ts";
 import {
   isHeroicInspirationDamageFill,
   retainAcceptedHeroicInspirationDamageReroll,
@@ -251,14 +252,13 @@ import {
   attackHitUsesAfterDamage,
   attackHitUsesAfterDamageWork,
   resolveAnyAttackHitUsesForSubject,
+  resolveFollowUpAttackHitUsesForSubject,
   resolveAttackHitUses,
-  type AttackHitUsesInput,
 } from "./attack-hit-uses.ts";
 import { ongoingFeatureProfileIsRecklessAttackForFrenzy } from "./barbarian-frenzy.ts";
 import {
   cunningStrikeDamageContinuation,
-  cunningStrikeDamageRollOptions,
-  eligibleCunningStrikeContexts,
+  cunningStrikeOptionAtHit,
   resolveCunningStrikeAfterAttackDamage,
 } from "./cunning-strike.ts";
 import { applyStatBlockAttackHitConditionRiders } from "./statblock-attack-hit-condition-riders.ts";
@@ -277,7 +277,6 @@ import {
   eligibleAttackDamageDieFloorProcedureRefs,
   eligibleWeaponDamageDiceRollChoiceProcedureRefs,
   recordAttackRollMissToHitReplacementUsed,
-  selectedAttackDamageRiders,
   selectedAttackRollMissToHitReplacement,
   attackOutcomeFactsForAttack,
   ADDITIONAL_WEAPON_ATTACK_GRANT,
@@ -1246,7 +1245,7 @@ function ordinaryObjectAttackDamage<
       damageIssue.success.abilityModifierChoice,
       critical,
       input.effectiveAttackRoll,
-      damageIssue.success.attackDamageRiders,
+      input.attackDamageRiders,
       input.spellWeaponDamageRiders,
     ),
   };
@@ -2209,16 +2208,6 @@ function resolveSelectedAttackBeforeDamage<
         target.combatantId,
       )
     : [];
-  const eligibleCunningStrikeDamageOptions = hit
-    ? eligibleCunningStrikeContexts({
-        state: attackRolledState,
-        attackerId,
-        targetId: target.combatantId,
-        eligibleAttackDamageRiders: eligibleDamageRiders,
-        hiddenBeforeAttack,
-      })
-    : [];
-
   const grazeMissDamage = weaponMasteryGrazeMissDamage({
     invalidFillState: input.state,
     state: attackRolledState,
@@ -2321,6 +2310,8 @@ function resolveSelectedAttackBeforeDamage<
       input.subject.tag === "action" && input.subject.action === "attack",
     subject: input.subject,
     fillSet,
+    damageRiders: eligibleDamageRiders,
+    weaponDamageDiceRollChoices: eligibleDamageDiceChoiceUnitIds,
   });
   if (hitUses.tag === "invalid") {
     return invalidResult(input.state, "invalidFill", hitUses.message);
@@ -2328,6 +2319,22 @@ function resolveSelectedAttackBeforeDamage<
   if (hitUses.tag === "needsHoles") {
     return needsHolesResult(attackRolledState, input.subject, hitUses.holes);
   }
+  const hitWeaponDamageDiceRollChoices = hitUses.weaponDamageDiceRollChoices;
+  const cunningStrikeOption = cunningStrikeOptionAtHit({
+    fill: fillSet.cunningStrikeOption,
+    attackerId,
+    targetId: target.combatantId,
+    hit,
+    hitDamageRiders: hitUses.damageRiders,
+    hiddenBeforeAttack,
+    attackRolledState,
+    invalidState: input.state,
+    subject: input.subject,
+  });
+  if (cunningStrikeOption.tag === "result") return cunningStrikeOption.result;
+  const selectedCunningStrike = cunningStrikeOption.cunningStrike;
+  /** The hit's damage riders, the Sneak Attack less any Cunning Strike cost. */
+  const hitDamageRiders = cunningStrikeOption.attackDamageRiders;
   const shovePushes = hitUses.shovePushes;
   const weaponHitAppliedState = hitUses.state;
   const hitAppliedState =
@@ -2725,7 +2732,7 @@ function resolveSelectedAttackBeforeDamage<
           attack,
           critical,
           effectiveAttackRoll,
-          eligibleDamageRiders,
+          hitDamageRiders,
           spellWeaponDamageRiders,
           spellMarkedDamageRiders,
           ongoingFeatureDamageModifier(
@@ -2733,9 +2740,8 @@ function resolveSelectedAttackBeforeDamage<
             attackRolledState.combatants.get(attackerId),
             attack,
           ),
-          eligibleDamageDiceChoiceUnitIds,
+          hitWeaponDamageDiceRollChoices,
           eligibleDamageDieFloorChoiceUnitIds,
-          cunningStrikeDamageRollOptions(eligibleCunningStrikeDamageOptions),
         ),
       ],
     );
@@ -2780,7 +2786,7 @@ function resolveSelectedAttackBeforeDamage<
       attack,
       critical,
       effectiveAttackRoll,
-      eligibleDamageRiders,
+      hitDamageRiders,
       spellWeaponDamageRiders,
       spellMarkedDamageRiders,
       ongoingFeatureDamageModifier(
@@ -2788,9 +2794,8 @@ function resolveSelectedAttackBeforeDamage<
         attackRolledState.combatants.get(attackerId),
         attack,
       ),
-      eligibleDamageDiceChoiceUnitIds,
+      hitWeaponDamageDiceRollChoices,
       eligibleDamageDieFloorChoiceUnitIds,
-      eligibleCunningStrikeDamageOptions,
     );
     /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
     if (Result.isFailure(damageValidation)) {
@@ -2804,8 +2809,6 @@ function resolveSelectedAttackBeforeDamage<
     /* v8 ignore stop -- @preserve */
     const {
       abilityModifierChoice,
-      attackDamageRiders: selectedDamageRidersAfterCunningStrikeCost,
-      cunningStrike: selectedCunningStrike,
       weaponDamageDiceRollChoice: selectedDamageDiceChoice,
     } = damageValidation.success;
     const selectedCunningStrikeContinuation = cunningStrikeDamageContinuation(
@@ -2823,7 +2826,7 @@ function resolveSelectedAttackBeforeDamage<
         attack,
         critical,
         effectiveAttackRoll,
-        selectedDamageRidersAfterCunningStrikeCost,
+        hitDamageRiders,
         spellWeaponDamageRiders,
         spellMarkedDamageRiders,
       ],
@@ -2841,7 +2844,7 @@ function resolveSelectedAttackBeforeDamage<
       abilityModifierChoice,
       critical,
       effectiveAttackRoll,
-      selectedDamageRidersAfterCunningStrikeCost,
+      hitDamageRiders,
       spellWeaponDamageRiders,
       spellMarkedDamageRiders,
     );
@@ -3063,7 +3066,7 @@ function resolveSelectedAttackBeforeDamage<
             saveGatedConditionWithRepeatDamageRepeatSaves:
               primaryDamageRepeatSaveFills,
             damageDisposition: primaryAttackDamageDisposition(fillSet),
-            attackDamageRiders: selectedDamageRidersAfterCunningStrikeCost,
+            attackDamageRiders: hitDamageRiders,
             attack,
             fills: attackFollowUpFillsAfterPrimaryDamage(input.fills),
             ...nonEmptyArrayProperty(
@@ -3151,7 +3154,7 @@ function resolveSelectedAttackBeforeDamage<
               saveGatedConditionWithRepeatDamageRepeatSaves:
                 primaryDamageRepeatSaveFills,
               damageDisposition: primaryAttackDamageDisposition(fillSet),
-              attackDamageRiders: selectedDamageRidersAfterCunningStrikeCost,
+              attackDamageRiders: hitDamageRiders,
               attack,
               fills: attackFollowUpFillsAfterPrimaryDamage(input.fills),
               ...nonEmptyArrayProperty(
@@ -3224,7 +3227,7 @@ function resolveSelectedAttackBeforeDamage<
         damageAmount: toDamageAmount(reducedDamageAmount),
         deathFailuresAtZeroHp: critical ? 2 : 1,
         damageDisposition: fillSet.damageDisposition,
-        attackDamageRiders: selectedDamageRidersAfterCunningStrikeCost,
+        attackDamageRiders: hitDamageRiders,
         weaponDamageDiceRollChoice: selectedDamageDiceChoice ?? undefined,
         concentrationSavingThrow: primaryConcentrationSavingThrow,
         saveGatedConditionDamageRepeatSave: {
@@ -3501,6 +3504,9 @@ function resolvePrimaryAttackAfterDamage(input: {
       criticalHit: input.criticalHit,
       brutalStrikeChosen: input.brutalStrikeChosen,
       targetSpatialFacts: input.fillSet.targetSpatialFacts,
+      damageUseRefs: input.usesAfterDamage.afterDamage.damageUses.map(
+        (use) => use.useRef,
+      ),
       damageAmount: toDamageAmount(input.usesAfterDamage.damageAmount),
     },
     followUp,
@@ -3539,7 +3545,10 @@ function resolvePrimaryAttackAfterDamage(input: {
  * it are refused first.
  */
 function resolveAttackHitUsesWithFollowUpAttacks(
-  input: Omit<AttackHitUsesInput, "followUpAttacks" | "attack"> & {
+  input: Omit<
+    Parameters<typeof resolveAttackHitUses>[0],
+    "followUpAttacks" | "attack"
+  > & {
     readonly subject: BattleAttackHostSubject;
     readonly attack: BoundSupportedAttackActionOption;
     readonly fillSet: ParsedAttackFillSet;
@@ -3993,6 +4002,7 @@ function resolveHordeBreakerDamageDealt(
       hit: true,
       criticalHit: damage.hitAfterDamage.criticalHit,
       targetSpatialFacts: damage.hitAfterDamage.targetSpatialFacts,
+      damageUseRefs: damage.hitAfterDamage.damageUseRefs,
       brutalStrike: null,
       attackAction: false,
       followUpAttacks: [],
@@ -4237,6 +4247,7 @@ function resumedAttackHitUsesAfterDamage(
       hit: true,
       criticalHit: work.criticalHit,
       targetSpatialFacts: work.targetSpatialFacts,
+      damageUseRefs: work.damageUseRefs,
       brutalStrike: work.brutalStrikeChosen
         ? brutalStrikeSelection(
             input.state,
@@ -5533,6 +5544,7 @@ function resolveFollowUpAttackAfterRoll(
     procedure,
     prepared,
     rolled,
+    riders,
   });
   if (afterHit.tag !== "hit") return afterHit;
   const damageRoll = followUpAttackDamageRoll({
@@ -5541,6 +5553,7 @@ function resolveFollowUpAttackAfterRoll(
     prepared,
     rolled: { ...rolled, state: afterHit.state },
     riders,
+    hitDamageRiders: afterHit.damageRiders,
   });
   if (damageRoll.tag === "result") return damageRoll;
   return dealFollowUpAttackDamage({
@@ -5762,19 +5775,25 @@ function followUpAttackHitReactionWindow(
 
 /**
  * A follow-up attack's hit uses (Remarkable Athlete and Sap), then its miss (Graze): a
- * hit goes on to damage on the state its uses left.
+ * hit goes on to damage on the state its uses left, with the damage riders
+ * the hit's damage gets.
  */
 type FollowUpAttackHitUses =
   | {
       readonly tag: "hit";
       readonly state: BattleState;
       readonly shovePushes: readonly BattleShovePushOutcome[];
+      readonly damageRiders: readonly AttackDamageRider[];
       readonly hordeBreakerHitAfterDamage?: BattleAttackHitAfterDamage;
     }
   | FollowUpAttackOutcome;
 
+type FollowUpAttackHitStage = FollowUpAttackStage & {
+  readonly riders: FollowUpAttackRiders;
+};
+
 function resolveFollowUpAttackHitUsesAndMiss(
-  stage: FollowUpAttackStage,
+  stage: FollowUpAttackHitStage,
 ): FollowUpAttackHitUses {
   return stage.procedure === "weaponMasteryCleave"
     ? resolveCleaveHitUsesAndMiss(stage)
@@ -5782,23 +5801,30 @@ function resolveFollowUpAttackHitUsesAndMiss(
 }
 
 function resolveCleaveHitUsesAndMiss(
-  stage: FollowUpAttackStage,
+  stage: FollowUpAttackHitStage,
 ): FollowUpAttackHitUses {
   const { input, prepared, rolled } = stage;
-  const hitUses = resolveAnyAttackHitUsesForSubject({
+  const hitUses = resolveFollowUpAttackHitUsesForSubject({
     state: rolled.state,
     subject: input.subject,
     invalidFillState: input.state,
     actorId: input.subject.actorId,
+    targetId: prepared.secondTargetId,
     attackRollHoleId: prepared.attackRoll.fill.holeId,
     hit: rolled.hit,
     criticalHit: rolled.critical,
     fills: input.fillSet.triggeredUseFills,
+    damageRiders: stage.riders.eligible,
   });
   if (hitUses.tag === "result") return hitUses;
   const miss = resolveFollowUpAttackMiss(stage);
   return miss.tag === "hit"
-    ? { ...miss, state: hitUses.state, shovePushes: [] }
+    ? {
+        ...miss,
+        state: hitUses.state,
+        shovePushes: [],
+        damageRiders: hitUses.damageRiders,
+      }
     : miss;
 }
 
@@ -5814,7 +5840,7 @@ function hordeBreakerMissCleaveIssue(
 }
 
 function resolveHordeBreakerHitUsesAndMiss(
-  stage: FollowUpAttackStage,
+  stage: FollowUpAttackHitStage,
 ): FollowUpAttackHitUses {
   const { input, prepared, rolled } = stage;
   const cleaveIssue = hordeBreakerMissCleaveIssue(stage);
@@ -5850,6 +5876,9 @@ function resolveHordeBreakerHitUsesAndMiss(
     attackAction: false,
     fills: input.fillSet.triggeredUseFills,
     followUpAttacks: [],
+    damageRiders: stage.riders.eligible,
+    // A follow-up attack's damage takes no weapon damage dice roll choice.
+    weaponDamageDiceRollChoices: [],
   });
   if (hitUses.tag === "invalid") {
     return {
@@ -5872,6 +5901,7 @@ function resolveHordeBreakerHitUsesAndMiss(
         ...miss,
         state: hitUses.state,
         shovePushes: hitUses.shovePushes,
+        damageRiders: hitUses.damageRiders,
         hordeBreakerHitAfterDamage: attackHitAfterDamage({
           afterDamage: hitUses.afterDamage,
           criticalHit: rolled.critical,
@@ -5965,11 +5995,13 @@ type FollowUpAttackDamageRolled = {
 
 /** A follow-up attack's damage roll on a hit, with the riders it carries. */
 function followUpAttackDamageRoll(
-  stage: FollowUpAttackStage & { readonly riders: FollowUpAttackRiders },
+  stage: FollowUpAttackHitStage & {
+    readonly hitDamageRiders: readonly AttackDamageRider[];
+  },
 ):
   | FollowUpAttackDamageRolled
   | Extract<FollowUpAttackOutcome, { tag: "result" }> {
-  const { input, prepared, rolled, riders } = stage;
+  const { input, prepared, rolled, riders, hitDamageRiders } = stage;
   const damageDieFloorChoiceProcedureRefs =
     eligibleAttackDamageDieFloorProcedureRefs(
       rolled.state,
@@ -5986,7 +6018,7 @@ function followUpAttackDamageRoll(
           attack: prepared.attack,
           critical: rolled.critical,
           attackRoll: prepared.attackRoll.attackRoll,
-          attackDamageRiders: riders.eligible,
+          attackDamageRiders: hitDamageRiders,
           spellWeaponDamageRiders: riders.spellWeapon,
           spellMarkedDamageRiders: riders.spellMarked,
           ongoingDamageModifier: riders.ongoingDamageModifier,
@@ -5998,62 +6030,49 @@ function followUpAttackDamageRoll(
   const issue = followUpAttackDamageRollIssue({
     damageRoll,
     damageDieFloorChoiceProcedureRefs,
-    eligibleRiders: riders.eligible,
+    components: attackDamageComponents(
+      prepared.attack,
+      rolled.critical,
+      prepared.attackRoll.attackRoll,
+      hitDamageRiders,
+      riders.spellWeapon,
+      riders.spellMarked,
+    ),
   });
   /* v8 ignore start -- @preserve -- Malformed fill: the damage roll must answer the damage hole this follow-up attack exposes. */
-  if (issue.tag === "invalid") {
+  if (issue !== null) {
     return {
       tag: "result",
-      result: invalidResult(input.state, "invalidFill", issue.message),
+      result: invalidResult(input.state, "invalidFill", issue),
     };
   }
   /* v8 ignore stop -- @preserve */
   return followUpAttackDamageEvent({
     ...stage,
     damageRoll,
-    selectedRiders: issue.selectedRiders,
+    selectedRiders: hitDamageRiders,
   });
 }
 
 /**
  * Whether a follow-up attack's damage roll answers its hole: its damage-die
- * floor choice and riders are ones the hole offered, and it carries no
- * spell-damage reroll.
+ * floor choice is one the hole offered, and it carries no spell-damage
+ * reroll.
  */
 function followUpAttackDamageRollIssue(input: {
   readonly damageRoll: FollowUpAttackDamageRolled["damageRoll"];
   readonly damageDieFloorChoiceProcedureRefs: readonly BattleProcedureExecutionRef[];
-  readonly eligibleRiders: readonly AttackDamageRider[];
-}):
-  | { readonly tag: "invalid"; readonly message: string }
-  | {
-      readonly tag: "ok";
-      readonly selectedRiders: readonly AttackDamageRider[];
-    } {
+  readonly components: readonly AttackDamageGroupOperation[];
+}): string | null {
   const floorIssue = validateAttackDamageDieFloorChoice(
     input.damageRoll,
     input.damageDieFloorChoiceProcedureRefs,
+    input.components,
   );
-  /* v8 ignore start -- @preserve -- Malformed fill: any damage-die floor selection must reference an eligible procedure attached to this follow-up attack's damage hole. */
-  if (floorIssue !== null) return { tag: "invalid", message: floorIssue };
+  /* v8 ignore start -- @preserve -- Malformed fill: any damage-die floor selection must reference an eligible procedure attached to this follow-up attack's damage hole and select for each rolled die. */
+  if (floorIssue !== null) return floorIssue;
   /* v8 ignore stop -- @preserve */
-  const selectedRiders = selectedAttackDamageRiders(
-    input.eligibleRiders,
-    input.damageRoll.selectedAttackDamageRiderProcedureRefs,
-  );
-  /* v8 ignore start -- @preserve -- Malformed fill: selected damage riders must be members of the eligible rider set attached to this follow-up attack's damage hole. */
-  if (selectedRiders === null) {
-    return {
-      tag: "invalid",
-      message: "Selected attack damage rider is not eligible for this attack.",
-    };
-  }
-  /* v8 ignore stop -- @preserve */
-  const rerollIssue = spellDamageRerollUnsupportedIssue(input.damageRoll);
-  /* v8 ignore start -- @preserve -- Malformed fill: a follow-up attack's weapon damage cannot carry a spell-damage reroll selection. */
-  if (rerollIssue !== null) return { tag: "invalid", message: rerollIssue };
-  /* v8 ignore stop -- @preserve */
-  return { tag: "ok", selectedRiders };
+  return spellDamageRerollUnsupportedIssue(input.damageRoll);
 }
 
 /** A follow-up attack's damage roll as damage, after a source-side penalty. */

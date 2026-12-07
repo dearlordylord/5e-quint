@@ -94,6 +94,7 @@ import {
   attackSubject,
   attackTargetFill,
   areaSavingThrowOutcomeFill,
+  attackDamageUsesDecided,
   battleFromSheets,
   battleSessionFromSheets,
   battleProcedureExecutionRefForHole,
@@ -114,6 +115,7 @@ import {
   levelFiveWizardBuild,
   monsterBattleInput,
   ordinaryAttackDamageFills,
+  takenAttackDamageUse,
   requireCharacterCombatant,
   requireCombatant,
   requireHole,
@@ -828,12 +830,6 @@ describe("level 5 SDK tracer bullets", () => {
           issuedHole(chosen, "rolledDice"),
           [[2]],
         );
-        expect(
-          answer(chosen, {
-            ...replacement,
-            selectedAttackDamageRiderProcedureRefs: [],
-          }).tag,
-        ).toBe("invalid");
         return answer(chosen, replacement);
       }
       const afterReroll = reroll === "use" ? replacementAnswer() : chosen;
@@ -1059,17 +1055,17 @@ describe("level 5 SDK tracer bullets", () => {
 
     expect(save).toMatchObject({ ability: "con", targetIds: [monsterId] });
 
-    const saveFills = [
-      ...hitFills,
-      useStunningStrike,
-      savingThrowOutcomeFill(save, [
-        { targetId: monsterId, succeeded: false, withoutRoll: true },
-      ]),
-    ];
-    const damage = requireHole(
-      resolveBattleSubject({ state, subject, fills: saveFills }),
-      "rolledDice",
-    );
+    const { fills: saveFills, damage } = attackDamageUsesDecided({
+      state,
+      subject,
+      prefixFills: [
+        ...hitFills,
+        useStunningStrike,
+        savingThrowOutcomeFill(save, [
+          { targetId: monsterId, succeeded: false, withoutRoll: true },
+        ]),
+      ],
+    });
     const resolved = requireResolved(
       resolveBattleSubject({
         state,
@@ -1236,53 +1232,54 @@ describe("level 5 SDK tracer bullets", () => {
       "attackRoll",
     );
     const attackRoll = attackRollFill(roll, { total: 18, naturalD20: 13 });
-    const damage = requireHole(
-      resolveBattleSubject({
-        state,
-        subject,
-        fills: [targetSelection, attackRoll],
-      }),
-      "rolledDice",
-    );
+    const { use, cunningStrikeQuestion, fills, damage } = takenAttackDamageUse({
+      state,
+      subject,
+      prefixFills: [targetSelection, attackRoll],
+      cunningStrikeOption: (question) => {
+        const trip = question.options.find(
+          (option) => option.optionId === "trip",
+        );
+        if (trip === undefined) {
+          throw new Error("Expected the Cunning Strike Trip option.");
+        }
+        return {
+          kind: "use",
+          option: { procedureRef: trip.procedureRef, optionId: "trip" },
+        };
+      },
+    });
+    expect(use).toMatchObject({
+      actorId: rogueId,
+      point: { outcome: "attackHit" },
+    });
+    const sneakAttackProcedureRef = use.useRef;
 
-    expect(damage).toMatchObject({
-      attackDamageRiders: expect.arrayContaining([
-        expect.objectContaining({
-          damage: { dice: 3, dieSize: 6, damageType: "piercing" },
-        }),
-      ]),
-      cunningStrikeOptions: expect.arrayContaining([
+    expect(cunningStrikeQuestion).toMatchObject({
+      actorId: rogueId,
+      options: expect.arrayContaining([
         expect.objectContaining({
           optionId: "trip",
+          sourceDamageRiderProcedureRef: sneakAttackProcedureRef,
           dieCost: { dice: 1, dieSize: 6 },
         }),
       ]),
     });
-    if (!("attackDamageRiders" in damage)) {
-      throw new Error("Expected an attack damage roll hole.");
-    }
-    const sneakAttackProcedureRef =
-      damage.attackDamageRiders?.[0]?.procedureRef;
-    const tripOption = damage.cunningStrikeOptions?.find(
-      (option) => option.optionId === "trip",
-    );
-    if (sneakAttackProcedureRef === undefined || tripOption === undefined) {
-      throw new Error(
-        "Expected Cunning Strike mechanical procedure references.",
-      );
-    }
+    // Trip's die is removed before the damage roll: 3d6 Sneak Attack rolls 2d6.
+    expect(damage).toMatchObject({
+      attackDamageRiders: expect.arrayContaining([
+        expect.objectContaining({
+          damage: { dice: 2, dieSize: 6, damageType: "piercing" },
+        }),
+      ]),
+    });
 
     const damageFills = ordinaryAttackDamageFills({
       state,
       subject,
-      prefixFills: [targetSelection, attackRoll],
+      prefixFills: fills,
       damage,
       damageDice: [[4], [6, 5]],
-      selectedAttackDamageRiderProcedureRefs: [sneakAttackProcedureRef],
-      cunningStrikeOption: {
-        procedureRef: tripOption.procedureRef,
-        optionId: "trip",
-      },
     });
     const save = requireHole(
       resolveBattleSubject({ state, subject, fills: damageFills }),
@@ -4799,8 +4796,12 @@ test.each([1, 2])(
     }
     const roll = requireHole(rollFrontier, "attackRoll");
     fills.push(attackRollFill(roll, { total: 20, naturalD20: 15 }));
-    const pending = resolveBattleSubject({ state, subject, fills });
-    const damage = requireHole(pending, "rolledDice");
+    const { fills: hitFills, damage } = attackDamageUsesDecided({
+      state,
+      subject,
+      prefixFills: fills,
+    });
+    const pending = resolveBattleSubject({ state, subject, fills: hitFills });
     expect(pending.tag).toBe("needsHoles");
     if (pending.tag !== "needsHoles")
       throw new Error("Expected damage continuation.");
@@ -4813,7 +4814,7 @@ test.each([1, 2])(
       resolveBattleSubject({
         state: pending.state,
         subject,
-        fills: [...fills, damageRollFillWithGroups(damage, [[4]])],
+        fills: [...hitFills, damageRollFillWithGroups(damage, [[4]])],
       }),
     );
     expect(shot.state.combatants.get(actorId)?.ammunitionStocks).toEqual(

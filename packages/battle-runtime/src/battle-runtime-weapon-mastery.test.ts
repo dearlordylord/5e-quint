@@ -67,7 +67,7 @@ import {
   discoverBattleActs,
   rageResource,
   battleProcedureExecutionRefForSpellHoleForTest,
-  requireFixedAttackDamageDice,
+  requireAttackDamageDice,
   requireHole,
   targetFill,
   attackTargetFill,
@@ -478,7 +478,7 @@ describe("battle runtime: Weapon Mastery", () => {
         { total: 15, naturalD20: 10 },
         subject,
       );
-      expect(requireFixedAttackDamageDice(damageHole)).toEqual([
+      expect(requireAttackDamageDice(damageHole)).toEqual([
         { dice: 1, dieSize },
       ]);
 
@@ -600,9 +600,7 @@ describe("battle runtime: Weapon Mastery", () => {
         resolveBattleSubject({ state, subject, fills }),
         "rolledDice",
       );
-      expect(requireFixedAttackDamageDice(damage)).toEqual([
-        { dice: 1, dieSize },
-      ]);
+      expect(requireAttackDamageDice(damage)).toEqual([{ dice: 1, dieSize }]);
       const resolved = requireResolved(
         resolveBattleSubject({
           state,
@@ -679,9 +677,7 @@ describe("battle runtime: Weapon Mastery", () => {
         resolveBattleSubject({ state, subject, fills }),
         "rolledDice",
       );
-      expect(requireFixedAttackDamageDice(damage)).toEqual([
-        { dice: 1, dieSize },
-      ]);
+      expect(requireAttackDamageDice(damage)).toEqual([{ dice: 1, dieSize }]);
       const resolved = requireResolved(
         resolveBattleSubject({
           state,
@@ -2799,41 +2795,47 @@ describe("battle runtime: Weapon Mastery", () => {
     });
     const { state } = session;
     const subject = fighterAttackSubject(state, "Greataxe");
-    const cleaveDamage = cleaveDamageHoleAfterPrimaryHit(state, subject);
+    const cleaveHit = cleaveDamageHoleAfterPrimaryHitOrWindow(state, subject);
     // Colossus Slayer is offered on Cleave's hit, since the second target is
     // missing Hit Points.
-    expect(cleaveDamage.hole).toMatchObject({
+    const colossusSlayer = requireHole(
+      cleaveHit.result,
+      "triggeredUseDecision",
+    );
+    expect(colossusSlayer).toMatchObject({
+      actorId: fighterId,
+    });
+    const taken = [
+      ...cleaveHit.fills,
+      triggeredUseDecisionFill(colossusSlayer, "use"),
+    ];
+    const cleaveDamage = requireHole(
+      resolveBattleSubject({ state, subject, fills: taken }),
+      "rolledDice",
+    );
+    expect(cleaveDamage).toMatchObject({
       attackDamageRiders: [
         {
           attackerId: fighterId,
+          procedureRef: colossusSlayer.useRef,
           optional: true,
           damage: { dice: 1, dieSize: 8, damageType: "slashing" },
         },
       ],
     });
-    const rider =
-      "attackDamageRiders" in cleaveDamage.hole
-        ? cleaveDamage.hole.attackDamageRiders?.[0]
-        : undefined;
-    if (rider === undefined) throw new Error("Expected Colossus Slayer.");
     const resolved = requireResolved(
       resolveBattleSubject({
         state,
         subject,
-        fills: [
-          ...cleaveDamage.fills,
-          damageRollFillWithGroups(
-            cleaveDamage.hole,
-            [[1], [2]],
-            [rider.procedureRef],
-          ),
-        ],
+        fills: [...taken, damageRollFillWithGroups(cleaveDamage, [[1], [2]])],
       }),
     );
     expect(resolved.state.combatants.get(skeletonId)?.hp).toBe(Hp(27));
     expect(
       resolved.state.currentTurnResources.attackDamageRidersUsedThisTurn,
-    ).toEqual([expect.objectContaining({ procedureRef: rider.procedureRef })]);
+    ).toEqual([
+      expect.objectContaining({ procedureRef: colossusSlayer.useRef }),
+    ]);
   });
 
   test("Weapon Mastery Cleave's attack opens the second target's attack-hit Reaction window", () => {

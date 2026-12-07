@@ -282,13 +282,8 @@ test.each([1, 2, 20])(
         ...roll,
         value: [{ results: [DieRollResult(1), DieRollResult(1)] }],
       }),
-      fillActivation(restored, subject, {
-        ...roll,
-        selectedAttackDamageRiderProcedureRefs: [],
-      }),
     ];
     expect(rejected.map(({ tag }) => tag)).toEqual([
-      "invalid",
       "invalid",
       "invalid",
       "invalid",

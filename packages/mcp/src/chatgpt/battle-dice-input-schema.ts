@@ -135,11 +135,7 @@ export function requestedDiceValue(
     });
   if (hasFixedAttackRollMode(hole))
     return Option.some(attackRollValue(schema, hole.rollMode, definitions));
-  if (
-    hole.kind === "rolledDice" &&
-    "damageDice" in hole &&
-    hole.damageDice.kind === "fixed"
-  )
+  if (hole.kind === "rolledDice" && "damageDice" in hole)
     return Option.some(
       diceGroupsValue(schema, hole.damageDice.groups, definitions),
     );

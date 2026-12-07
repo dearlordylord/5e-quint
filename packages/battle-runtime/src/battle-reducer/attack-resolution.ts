@@ -1,4 +1,5 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.EQUIPMENT.LOADING_WEAPON
+// KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
 // Owns attack pipelines, standard action resolvers, off-hand/statblock/grapple
 // commands, attack fill validation, and attack action-resource spending.
 // RAW-COVERAGE: runtime-owner RAW-STAT-BLOCK-ACTION-LIFECYCLE-001 RAW-STAT-BLOCK-BONUS-ACTION-LIFECYCLE-001 RAW-STAT-BLOCK-ATTACK-PROCEDURE-001 RAW-STAT-BLOCK-MULTIATTACK-001
@@ -93,6 +94,10 @@ import {
   resolveAttackDamageAbilityModifierChoice,
   type ResolvedAttackDamageAbilityModifierChoice,
 } from "./attack-damage-ability-modifier-choice.ts";
+import {
+  attackDamageDieFloorChoiceDiceIssue,
+  type AttackDamageGroupOperation,
+} from "./attack-damage-die-floor-choice.ts";
 
 import { extendSavingThrowOngoingFeatures } from "./attack-roll.ts";
 
@@ -110,10 +115,6 @@ import {
   applyTemporaryHitPoints,
   breakBattleConcentration,
 } from "./damage-apply.ts";
-import {
-  validateCunningStrikeDamageRollSelection,
-  type CunningStrikeContext,
-} from "./cunning-strike.ts";
 import { abilityCheckValueThatStands } from "./d20-test-rolls-that-stand.ts";
 import { abilityCheckValueAfterAcceptedReductions } from "./reaction-lowered-rolls.ts";
 
@@ -168,7 +169,6 @@ import {
 import {
   attackDamageComponents,
   clearPendingAttackRollMissToHitReplacementSelection,
-  selectedAttackDamageRiders,
   selectedAttackDamageDieFloorChoice,
   selectedWeaponDamageDiceRollChoice,
   weaponDamageComponent,
@@ -2143,8 +2143,6 @@ export function shoveFillSet(fills: readonly BattleFill[]): ShoveFillSet {
 
 type ResolvedAttackDamageSelection = {
   readonly abilityModifierChoice: ResolvedAttackDamageAbilityModifierChoice;
-  readonly attackDamageRiders: readonly AttackDamageRider[];
-  readonly cunningStrike: CunningStrikeContext | null;
   readonly weaponDamageDiceRollChoice: WeaponDamageDiceRollChoiceFill | null;
 };
 
@@ -2153,32 +2151,15 @@ export function validateAttackDamageFill(
   attack: SupportedAttackActionOption,
   critical: boolean,
   attackRoll: AttackRollResult,
-  eligibleAttackDamageRiders: readonly AttackDamageRider[],
+  /** The hit's damage riders, less any Cunning Strike effect's die cost. */
+  attackDamageRiders: readonly AttackDamageRider[],
   spellWeaponDamageRiders: readonly SpellAttackDamageComponent[] = [],
   spellMarkedDamageRiders: readonly SpellMarkedDamageRider[] = [],
   ongoingDamageModifier = 0,
-  eligibleWeaponDamageDiceRollChoiceProcedureRefs: readonly BattleProcedureExecutionRef[] = [],
+  /** The weapon damage dice roll choices (Savage Attacker's) taken at the hit. */
+  takenWeaponDamageDiceRollChoiceProcedureRefs: readonly BattleProcedureExecutionRef[] = [],
   eligibleAttackDamageDieFloorChoiceProcedureRefs: readonly BattleProcedureExecutionRef[] = [],
-  eligibleCunningStrikeContexts: readonly CunningStrikeContext[] = [],
 ): Result.Result<ResolvedAttackDamageSelection, string> {
-  const selectedRiders = selectedAttackDamageRiders(
-    eligibleAttackDamageRiders,
-    fill.selectedAttackDamageRiderProcedureRefs,
-  );
-  if (selectedRiders === null) {
-    return Result.fail(
-      "Selected attack damage rider is not eligible for this attack.",
-    );
-  }
-  const cunningStrikeSelection = validateCunningStrikeDamageRollSelection({
-    fill,
-    selectedAttackDamageRiders: selectedRiders,
-    contexts: eligibleCunningStrikeContexts,
-  });
-  if (Result.isFailure(cunningStrikeSelection)) {
-    return Result.fail(cunningStrikeSelection.failure);
-  }
-  const { cunningStrike, attackDamageRiders } = cunningStrikeSelection.success;
   if (
     fill.holeId !==
     attackDamageHoleId(
@@ -2201,21 +2182,25 @@ export function validateAttackDamageFill(
     return Result.fail(spellDamageRerollIssue);
   }
 
-  const weaponDamageDiceRollChoice = selectedWeaponDamageDiceRollChoice(
-    eligibleWeaponDamageDiceRollChoiceProcedureRefs,
-    fill.weaponDamageDiceRollChoice,
+  const weaponDamageDiceRollChoiceResult = takenWeaponDamageDiceRollChoice(
+    fill,
+    takenWeaponDamageDiceRollChoiceProcedureRefs,
   );
-  if (
-    fill.weaponDamageDiceRollChoice !== undefined &&
-    weaponDamageDiceRollChoice === null
-  ) {
-    return Result.fail(
-      "Weapon damage dice roll choice is not eligible for this attack.",
-    );
+  if (Result.isFailure(weaponDamageDiceRollChoiceResult)) {
+    return Result.fail(weaponDamageDiceRollChoiceResult.failure);
   }
+  const weaponDamageDiceRollChoice = weaponDamageDiceRollChoiceResult.success;
   const attackDamageDieFloorChoiceIssue = validateAttackDamageDieFloorChoice(
     fill,
     eligibleAttackDamageDieFloorChoiceProcedureRefs,
+    attackDamageComponents(
+      attack,
+      critical,
+      attackRoll,
+      attackDamageRiders,
+      spellWeaponDamageRiders,
+      spellMarkedDamageRiders,
+    ),
   );
   if (attackDamageDieFloorChoiceIssue !== null) {
     return Result.fail(attackDamageDieFloorChoiceIssue);
@@ -2238,12 +2223,43 @@ export function validateAttackDamageFill(
     return diceIssue === null
       ? Result.succeed({
           abilityModifierChoice: choice,
-          attackDamageRiders,
-          cunningStrike,
           weaponDamageDiceRollChoice,
         })
       : Result.fail(diceIssue);
   });
+}
+
+/**
+ * The damage roll fill's weapon damage dice roll choice: one is made exactly
+ * when its use (Savage Attacker's) was taken at the hit. The fill carries one
+ * choice; the hit refuses a second taken one, so this only guards that.
+ */
+function takenWeaponDamageDiceRollChoice(
+  fill: BattleRolledDiceFill,
+  takenProcedureRefs: readonly BattleProcedureExecutionRef[],
+): Result.Result<WeaponDamageDiceRollChoiceFill | null, string> {
+  /* v8 ignore start -- @preserve -- Two weapon damage dice roll choices taken at one hit: the hit refuses the second where it is decided. */
+  if (takenProcedureRefs.length > 1) {
+    return Result.fail(
+      "A hit can take only one weapon damage dice roll choice.",
+    );
+  }
+  /* v8 ignore stop -- @preserve */
+  const choice = selectedWeaponDamageDiceRollChoice(
+    takenProcedureRefs,
+    fill.weaponDamageDiceRollChoice,
+  );
+  if (fill.weaponDamageDiceRollChoice !== undefined && choice === null) {
+    return Result.fail(
+      "A weapon damage dice roll choice needs its use taken at the hit.",
+    );
+  }
+  if (takenProcedureRefs.length > 0 && choice === null) {
+    return Result.fail(
+      "A weapon damage dice roll choice taken at the hit needs its two rolls and the roll chosen.",
+    );
+  }
+  return Result.succeed(choice);
 }
 
 export function resolveFollowUpAttackDamageChoice(input: {
@@ -2297,6 +2313,7 @@ export function validateAttackDamageAbilityModifierChoice(
 export function validateAttackDamageDieFloorChoice(
   fill: BattleRolledDiceFill,
   eligibleProcedureRefs: readonly BattleProcedureExecutionRef[],
+  components: readonly AttackDamageGroupOperation[],
 ): string | null {
   const selectedChoice = selectedAttackDamageDieFloorChoice(
     eligibleProcedureRefs,
@@ -2314,7 +2331,13 @@ export function validateAttackDamageDieFloorChoice(
   ) {
     return "Attack damage die floor choice is required for this attack.";
   }
-  return null;
+  return selectedChoice === null
+    ? null
+    : attackDamageDieFloorChoiceDiceIssue(
+        selectedChoice,
+        fill.value,
+        components,
+      );
 }
 
 export function validateRolledDiceForWeaponAttack(

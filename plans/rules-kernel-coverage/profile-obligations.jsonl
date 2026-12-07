@@ -42,7 +42,7 @@
 {"profileId":"unit-feature.self-bonus-action-healing","obligationIds":["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"]}
 {"profileId":"unit-feature.bonus-action-healing-movement-rider","obligationIds":["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"]}
 {"profileId":"unit-feature.weapon-critical-range-19","obligationIds":["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"]}
-{"profileId":"unit-feature.weapon-damage-dice-roll-choice","obligationIds":["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"]}
+{"profileId":"unit-feature.weapon-damage-dice-roll-choice","obligationIds":["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS","BATTLE.ATTACK_OUTCOME.TRIGGERED_USE"]}
 {"profileId":"unit-feature.weapon-mastery-cleave","obligationIds":["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"]}
 {"profileId":"unit-feature.weapon-mastery-sap","obligationIds":["BATTLE.ATTACK_OUTCOME.TRIGGERED_USE","BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"]}
 {"profileId":"unit-feature.weapon-mastery-topple","obligationIds":["BATTLE.ATTACK_OUTCOME.TRIGGERED_USE","BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"]}

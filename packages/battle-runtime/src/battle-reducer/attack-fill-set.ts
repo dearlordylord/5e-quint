@@ -61,6 +61,7 @@ import {
   CUNNING_STRIKE_MOVEMENT_HOLE_ID,
   CUNNING_STRIKE_END_TURN_COVER_HOLE_ID,
   CUNNING_STRIKE_SAVE_HOLE_ID,
+  CUNNING_STRIKE_OPTION_HOLE_ID,
   CUNNING_STRIKE_TOOL_POSSESSION_HOLE_ID,
 } from "./domain-constants.ts";
 import { isSaveGatedConditionWithRepeatDamageRepeatSaveFill } from "./staged-condition-repeat-save.ts";
@@ -142,6 +143,7 @@ export function selectedAttackFillSet(
     tacticalMasterReplacementDecision,
     hordeBreakerTacticalMasterReplacementDecision,
     brutalStrikeDecision,
+    cunningStrikeOption,
     cunningStrikeSavingThrow,
     cunningStrikeMovement,
     cunningStrikeToolPossession,
@@ -237,6 +239,7 @@ export function selectedAttackFillSet(
     tacticalMasterReplacementDecision,
     hordeBreakerTacticalMasterReplacementDecision,
     brutalStrikeDecision,
+    cunningStrikeOption,
     cunningStrikeSavingThrow,
     cunningStrikeMovement,
     cunningStrikeToolPossession,
@@ -341,6 +344,7 @@ function createSelectedAttackFillContext(): SelectedAttackFillContext {
     tacticalMasterReplacementDecision: undefined,
     hordeBreakerTacticalMasterReplacementDecision: undefined,
     brutalStrikeDecision: undefined,
+    cunningStrikeOption: undefined,
     cunningStrikeSavingThrow: undefined,
     cunningStrikeMovement: undefined,
     cunningStrikeToolPossession: undefined,
@@ -507,6 +511,7 @@ const SELECTED_ATTACK_SUPPORTED_FILL_KINDS = [
   "attackDamageDisposition",
   "damageTypeChoice",
   "toolPossessionFacts",
+  "cunningStrikeOption",
   "cunningStrikeEndTurnCoverFacts",
   "grappleOutcome",
 ] as const satisfies readonly BattleFill["kind"][];
@@ -601,6 +606,9 @@ function processSelectedAttackSupportedFill(input: {
     ),
     Match.when({ kind: "toolPossessionFacts" }, (value) =>
       processToolPossessionFill(value, context),
+    ),
+    Match.when({ kind: "cunningStrikeOption" }, (value) =>
+      processCunningStrikeOptionFill(value, context),
     ),
     Match.when({ kind: "cunningStrikeEndTurnCoverFacts" }, (value) =>
       processCunningStrikeEndTurnCoverFill(value, context),
@@ -1231,6 +1239,25 @@ function processToolPossessionFill(
     "Cunning Strike tool-possession facts were filled twice.",
     (value) => {
       context.cunningStrikeToolPossession = value;
+    },
+  );
+}
+
+function processCunningStrikeOptionFill(
+  fill: Extract<BattleFill, { readonly kind: "cunningStrikeOption" }>,
+  context: SelectedAttackFillContext,
+): SelectedAttackFillProcessingResult {
+  if (fill.holeId !== CUNNING_STRIKE_OPTION_HOLE_ID) {
+    return selectedAttackFillError(
+      "Cunning Strike option fill uses an unexpected Attack hole.",
+    );
+  }
+  return rememberSelectedAttackFill(
+    context.cunningStrikeOption,
+    fill,
+    "Cunning Strike option was filled twice.",
+    (value) => {
+      context.cunningStrikeOption = value;
     },
   );
 }

@@ -278,6 +278,17 @@ const projectionHoles = [
     sourceProcedureRef: projectionProcedureRef,
     choices: ["blinded"],
   }),
+  projectionHole("cunningStrikeOption", {
+    actorId: "projection-actor",
+    options: [
+      {
+        procedureRef: projectionProcedureRef,
+        optionId: "trip",
+        sourceDamageRiderProcedureRef: projectionProcedureRef,
+        dieCost: { dice: 1, dieSize: 6 },
+      },
+    ],
+  }),
   projectionHole("cunningStrikeEndTurnCoverFacts", {
     actorId: "projection-actor",
     coverDegrees: ["none"],

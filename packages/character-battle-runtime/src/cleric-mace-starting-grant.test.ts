@@ -22,6 +22,7 @@ import { statBlockId, unitId } from "@dnd/shared/game-facts";
 import { Result } from "effect";
 import { expect, test } from "vitest";
 import {
+  attackDamageUsesDecided,
   attackRollFill,
   attackTargetFill,
   battleSessionFromSheets,
@@ -123,10 +124,13 @@ test("the Cleric's starting Mace can be equipped on the Sheet and used in Battle
   );
   expect(roll.attack.weapon.weaponUnitId).toBe(maceUnitId);
   const hit = { naturalD20: 16, total: 16 + roll.attackBonus };
-  const prefixFills = [target, attackRollFill(roll, hit)];
-  const damage = requireHole(resolve(prefixFills), "rolledDice");
+  const { fills: prefixFills, damage } = attackDamageUsesDecided({
+    state,
+    subject,
+    prefixFills: [target, attackRollFill(roll, hit)],
+  });
   expect(damage).toMatchObject({
-    damageDice: { kind: "fixed", groups: [{ dice: 1, dieSize: 6 }] },
+    damageDice: { groups: [{ dice: 1, dieSize: 6 }] },
   });
   const damageRoll = 3;
   const resolved = requireResolved(

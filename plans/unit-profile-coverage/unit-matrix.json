@@ -1190,6 +1190,14 @@
           "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-procedure-profiles-inductive.qnt"
         },
         {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-savage-attacker-and-mycelium-step.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-opportunity-attack-interrupt-boundaries.test.ts"
+        },
+        {
           "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts"
         }
@@ -9424,6 +9432,12 @@
         "joinStatus": "covered",
         "obligations": [
           {
+            "obligationId": "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Triggered uses: a feature whose Attack Outcome Trigger fires at a point of an attack is offered there with a decision (use or decline, or one of its effects or decline) when its owner \"can\" use it, and just happens otherwise"
+          },
+          {
             "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
             "runtime": "battle",
             "status": "covered",
@@ -15111,6 +15125,12 @@
             {
               "joinStatus": "covered",
               "obligations": [
+                {
+                  "obligationId": "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Triggered uses: a feature whose Attack Outcome Trigger fires at a point of an attack is offered there with a decision (use or decline, or one of its effects or decline) when its owner \"can\" use it, and just happens otherwise"
+                },
                 {
                   "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
                   "runtime": "battle",
@@ -36779,6 +36799,14 @@
             {
               "kind": "qnt-proof",
               "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-procedure-profiles-inductive.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-savage-attacker-and-mycelium-step.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-opportunity-attack-interrupt-boundaries.test.ts"
             },
             {
               "kind": "focused-mbt",

@@ -85,7 +85,6 @@ import {
 } from "./stat-block-attack-damage-selection.ts";
 import type { AttackRollResult } from "@dnd/shared-algebras/runtime-hole-algebra";
 import type {
-  AttackDamageRider,
   BattleAttackRollResult,
   BattleFill,
   SpellAttackDamageComponent,
@@ -109,7 +108,6 @@ import {
   recordAttackRollMissToHitReplacementUsed,
   selectedAttackRollMissToHitReplacement,
   passiveRangedAttackRollBonus,
-  selectedAttackDamageRiders,
   statBlockAttackTargetConstraint,
   targetHasAdjacentNonIncapacitatedAlly,
   unarmedStrikeAttackDamage,
@@ -773,46 +771,6 @@ describe("battle runtime: attack rolls and damage", () => {
         attacker.origin.attack.procedureRef,
       ),
     ).toHaveLength(1);
-  });
-
-  test("attack rider selection keeps mandatory riders and rejects contradictory choices", () => {
-    const mandatory: AttackDamageRider = {
-      attackerId: goblinId,
-      procedureRef: battleProcedureExecutionRefForTest("mandatory-rider"),
-      optional: false,
-      damage: { dice: 1, dieSize: 6, damageType: "slashing" },
-    };
-    const optional: AttackDamageRider = {
-      attackerId: goblinId,
-      procedureRef: battleProcedureExecutionRefForTest("optional-rider"),
-      optional: true,
-      damage: { dice: 1, dieSize: 4, damageType: "fire" },
-    };
-
-    expect(
-      selectedAttackDamageRiders([mandatory, optional], undefined),
-    ).toEqual([mandatory]);
-    expect(selectedAttackDamageRiders([mandatory, optional], [])).toEqual([
-      mandatory,
-    ]);
-    expect(
-      selectedAttackDamageRiders(
-        [mandatory, optional],
-        [optional.procedureRef],
-      ),
-    ).toEqual([mandatory, optional]);
-    expect(
-      selectedAttackDamageRiders(
-        [mandatory, optional],
-        [optional.procedureRef, optional.procedureRef],
-      ),
-    ).toBeNull();
-    expect(
-      selectedAttackDamageRiders(
-        [mandatory, optional],
-        [battleProcedureExecutionRefForTest("unknown-rider")],
-      ),
-    ).toBeNull();
   });
 
   test("attack-control projections keep attack shapes and reduced-size damage distinct", () => {

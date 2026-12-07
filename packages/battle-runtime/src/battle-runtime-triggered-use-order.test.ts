@@ -422,6 +422,7 @@ describe("battle runtime: the attack's damage among the things at its hit", () =
         fills: noFills,
         point,
         entries: [recordingEntry([], "First", firstRef, fighterId)],
+        damageUses: [],
       }),
     ).toMatchObject({
       tag: "needsHoles",
@@ -442,6 +443,7 @@ describe("battle runtime: the attack's damage among the things at its hit", () =
         fills: noFills,
         point,
         entries: [],
+        damageUses: [],
       }),
     ).toMatchObject({ tag: "ok", afterDamage: { entries: [] } });
   });
@@ -459,6 +461,7 @@ describe("battle runtime: the attack's damage among the things at its hit", () =
           fills: { ...noFills, orders: [orderFill(effects)] },
           point,
           entries,
+          damageUses: [],
         }),
       ).toEqual({
         tag: "invalid",
@@ -504,6 +507,7 @@ describe("battle runtime: the attack's damage among the things at its hit", () =
       fills,
       point,
       entries,
+      damageUses: [],
     });
     // The second use is not asked before the damage.
     expect(before).toMatchObject({ tag: "ok", movedCreatureIds: [goblinId] });
@@ -536,6 +540,102 @@ describe("battle runtime: the attack's damage among the things at its hit", () =
     ]);
   });
 
+  test("a use joining the damage is not ordered; it is decided when the damage's turn comes", () => {
+    const state = fighterVsGoblinBattle();
+    const ran: Ran[] = [];
+    const entries = [recordingEntry(ran, "First", firstRef, fighterId)];
+    const sneakAttackRef = useRef(2);
+    const damageUses = [
+      offeredTriggeredUse({
+        useRef: sneakAttackRef,
+        actorId: fighterId,
+        actsOn: [goblinId],
+        label: "Extra damage",
+      }),
+    ];
+    // The order lists the use and the damage, not the use joining the damage.
+    expect(
+      resolveTriggeredUsesBeforeAttackDamage({
+        state,
+        fills: noFills,
+        point,
+        entries,
+        damageUses,
+      }),
+    ).toMatchObject({
+      tag: "needsHoles",
+      holes: [
+        {
+          kind: "simultaneousEffectOrder",
+          effects: [
+            { kind: "triggeredUse", useRef: firstRef },
+            { kind: "attackDamage" },
+          ],
+        },
+      ],
+    });
+    // An order naming the use joining the damage is refused.
+    expect(
+      resolveTriggeredUsesBeforeAttackDamage({
+        state,
+        fills: { ...noFills, orders: [orderFill([sneakAttackRef, damage])] },
+        point,
+        entries: [],
+        damageUses,
+      }),
+    ).toMatchObject({ tag: "invalid" });
+    // The use ordered before the damage runs first; then the damage's turn
+    // asks for the decision on the use joining it.
+    const fills = {
+      ...noFills,
+      orders: [orderFill([firstRef, damage])],
+      decisions: [decisionFill(firstRef, "use")],
+    };
+    expect(
+      resolveTriggeredUsesBeforeAttackDamage({
+        state,
+        fills,
+        point,
+        entries,
+        damageUses,
+      }),
+    ).toMatchObject({
+      tag: "needsHoles",
+      holes: [
+        {
+          kind: "triggeredUseDecision",
+          useRef: sneakAttackRef,
+          actorId: fighterId,
+        },
+      ],
+    });
+    expect(ran.map((entry) => entry.label)).toEqual(["First"]);
+    for (const [choice, chosenDamageUses] of [
+      ["use", [sneakAttackRef]],
+      ["decline", []],
+    ] as const) {
+      expect(
+        resolveTriggeredUsesBeforeAttackDamage({
+          state,
+          fills: {
+            ...fills,
+            decisions: [
+              ...fills.decisions,
+              decisionFill(sneakAttackRef, choice),
+            ],
+          },
+          point,
+          entries,
+          damageUses,
+        }),
+      ).toMatchObject({
+        tag: "ok",
+        chosenDamageUses,
+        afterDamage: { damageUses },
+      });
+    }
+  });
+
   test("a use ordered after the damage is not asked when the damage killed the creature it acts on", () => {
     const state = fighterVsGoblinBattle();
     const ran: Ran[] = [];
@@ -548,6 +648,7 @@ describe("battle runtime: the attack's damage among the things at its hit", () =
       fills,
       point,
       entries: [recordingEntry(ran, "First", firstRef, fighterId)],
+      damageUses: [],
     });
     if (before.tag !== "ok")
       throw new Error("Expected the uses before the damage.");
@@ -593,6 +694,7 @@ describe("battle runtime: follow-up attacks among the things at a hit", () => {
       fills: noFills,
       point,
       entries: [followUp(cleaveRef, "Use Cleave")],
+      damageUses: [],
     });
     expect(before).toMatchObject({
       tag: "ok",
@@ -606,6 +708,7 @@ describe("battle runtime: follow-up attacks among the things at a hit", () => {
         fills: { ...noFills, orders: [orderFill([damage, cleaveRef])] },
         point,
         entries: [followUp(cleaveRef, "Use Cleave")],
+        damageUses: [],
       }),
     ).toEqual({
       tag: "invalid",
@@ -626,6 +729,7 @@ describe("battle runtime: follow-up attacks among the things at a hit", () => {
         fills: noFills,
         point,
         entries,
+        damageUses: [],
       }),
     ).toMatchObject({
       tag: "needsHoles",
@@ -649,6 +753,7 @@ describe("battle runtime: follow-up attacks among the things at a hit", () => {
         },
         point,
         entries,
+        damageUses: [],
       }),
     ).toMatchObject({
       tag: "ok",
@@ -675,6 +780,7 @@ describe("battle runtime: follow-up attacks among the things at a hit", () => {
           recordingEntry([], "First", firstRef, fighterId),
           followUp(cleaveRef, "Use Cleave"),
         ],
+        damageUses: [],
       }),
     ).toEqual({
       tag: "invalid",
@@ -701,6 +807,7 @@ describe("battle runtime: follow-up attacks among the things at a hit", () => {
       fills,
       point,
       entries,
+      damageUses: [],
     });
     if (before.tag !== "ok")
       throw new Error("Expected the uses before the damage.");
@@ -731,7 +838,7 @@ describe("battle runtime: follow-up attacks among the things at a hit", () => {
     expect(
       resumedRefs(
         triggeredUsesAfterAttackDamageFromOrder(
-          { state: turn.state, fills, point, entries },
+          { state: turn.state, fills, point, entries, damageUses: [] },
           turn.earlier,
           { kind: "followUpAttack", useRef: cleaveRef },
         ),
@@ -740,7 +847,7 @@ describe("battle runtime: follow-up attacks among the things at a hit", () => {
     // An order that does not list where the work resumes is invalid.
     expect(
       triggeredUsesAfterAttackDamageFromOrder(
-        { state: turn.state, fills, point, entries },
+        { state: turn.state, fills, point, entries, damageUses: [] },
         turn.earlier,
         { kind: "followUpAttack", useRef: hordeBreakerRef },
       ),
@@ -755,6 +862,7 @@ describe("battle runtime: follow-up attacks among the things at a hit", () => {
       fills: noFills,
       point,
       entries: [followUp(cleaveRef, "C")],
+      damageUses: [],
     };
     expect(
       resumedRefs(
@@ -783,6 +891,7 @@ describe("battle runtime: follow-up attacks among the things at a hit", () => {
           point,
           entries: [followUp(cleaveRef, "Use Cleave")],
           earlier: { relocatedCreatureIds: new Set() },
+          damageUses: [],
         },
       }),
     ).toEqual({
@@ -798,6 +907,7 @@ describe("battle runtime: follow-up attacks among the things at a hit", () => {
           point,
           entries: [],
           earlier: { relocatedCreatureIds: new Set() },
+          damageUses: [],
         },
       }),
     ).toMatchObject({ tag: "ok" });
@@ -810,6 +920,7 @@ describe("battle runtime: follow-up attacks among the things at a hit", () => {
       fills: noFills,
       point,
       entries: [followUp(cleaveRef, "Use Cleave")],
+      damageUses: [],
     });
     if (before.tag !== "ok")
       throw new Error("Expected the uses before the damage.");

@@ -528,7 +528,7 @@
           "sourceSha256": "269fe618d28d31214a602b49b7352da4d9124d318a08f6ae108f324848cb7e47",
           "classification": "mechanically-enforceable",
           "concept": "Character language/spell ownership versus runtime-detached communication",
-          "ownerOrDisposition": "Existing root/ARCHITECTURE ownership and AUTHORING boundaries remain; concise residual below retains runtime-detached language adjudication constraint",
+          "ownerOrDisposition": "Canonical typed Surface, creation and sheet projections retain their ownership roles. Current root is frozen C, not a retained ownership instruction. Broader runtime-detached communication/adjudication remains open in this source receipt and concise residual.",
           "closed": false,
           "proseDisposition": "concise-local-residual"
         },
@@ -593,9 +593,14 @@
           "sourceSha256": "b8977822f2432562156edd20fa0e97e77f78b7d78307d472279949eb8face63e",
           "classification": "mechanically-enforceable",
           "concept": "Validate grant/choice source ownership, allowed language and duplicate facts across finalization and restored sheets",
-          "ownerOrDisposition": "Existing finalizedClassFeatureLanguages and strict StoredCharacterBuildSchema cover inspected branches. Focused tests cover fixed/choice projection, duplicates, unsupported ids and canonical restoration; broader full source/choice correlations remain explicitly retained below",
+          "ownerOrDisposition": "Existing finalizedClassFeatureLanguages and strict StoredCharacterBuildSchema cover inspected branches. Focused tests cover fixed/choice projection, duplicates, unsupported ids and canonical restoration; broader full source/choice correlations remain explicitly retained below Native3818 and obligations.json#language-choice-source-correlation qualify one valid non-granting source substitution through the public creation-development and sheet parsing boundaries; no broader parent closure.",
           "closed": false,
-          "proseDisposition": "concise-local-residual"
+          "proseDisposition": "concise-local-residual",
+          "boundedSourceCorrelation": {
+            "obligationId": "language-choice-source-correlation",
+            "status": "one existing non-granting class-feature source substitution rejected at public creation-development restore and sheet parsing; other malformed correlations remain open",
+            "evidence": "Native3818 three selected cases pass; no code behavior change or universal source-ownership credit."
+          }
         },
         {
           "sourceLines": [171, 184],
@@ -635,17 +640,27 @@
           "sourceSha256": "7ecdd6b2660e86a66762ec95ce72a97472e6e6b15caee51c037cf12e3d26efa1",
           "classification": "restates-code-or-types",
           "concept": "Restoration derives language facts from canonical decisions rather than storing duplicate projections",
-          "ownerOrDisposition": "sheet-runtime/src/sheet-lifecycle.ts:parseCharacterSheet; creation-runtime/src/character-development-schema.ts:StoredCharacterBuildSchema; sheet-lifecycle.test.ts:restores class-feature languages from creation",
-          "closed": true
+          "ownerOrDisposition": "sheet-runtime/src/sheet-lifecycle.ts:parseCharacterSheet; creation-runtime/src/character-development-schema.ts:StoredCharacterBuildSchema; sheet-lifecycle.test.ts:restores class-feature languages from creation Native3818 and obligations.json#language-choice-source-correlation qualify one valid non-granting source substitution through the public creation-development and sheet parsing boundaries; no broader parent closure.",
+          "closed": true,
+          "boundedSourceCorrelation": {
+            "obligationId": "language-choice-source-correlation",
+            "status": "one existing non-granting class-feature source substitution rejected at public creation-development restore and sheet parsing; other malformed correlations remain open",
+            "evidence": "Native3818 three selected cases pass; no code behavior change or universal source-ownership credit."
+          }
         },
         {
           "sourceLines": [210, 216],
           "sourceSha256": "7ecdd6b2660e86a66762ec95ce72a97472e6e6b15caee51c037cf12e3d26efa1",
           "classification": "mechanically-enforceable",
           "concept": "Restored source/language mismatches must be rejected",
-          "ownerOrDisposition": "Canonical save rejects excess projected fields and restores via canonical decisions; all malformed correlation combinations not established by the focused selection, retained below",
+          "ownerOrDisposition": "Canonical save rejects excess projected fields and restores via canonical decisions; all malformed correlation combinations not established by the focused selection, retained below Native3818 and obligations.json#language-choice-source-correlation qualify one valid non-granting source substitution through the public creation-development and sheet parsing boundaries; no broader parent closure.",
           "closed": false,
-          "proseDisposition": "concise-local-residual"
+          "proseDisposition": "concise-local-residual",
+          "boundedSourceCorrelation": {
+            "obligationId": "language-choice-source-correlation",
+            "status": "one existing non-granting class-feature source substitution rejected at public creation-development restore and sheet parsing; other malformed correlations remain open",
+            "evidence": "Native3818 three selected cases pass; no code behavior change or universal source-ownership credit."
+          }
         },
         {
           "sourceLines": [217, 222],

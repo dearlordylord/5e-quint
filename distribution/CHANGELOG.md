@@ -5,6 +5,47 @@
 - MCP argument errors now report independent invalid fields and array entries
   together, including malformed creation fills. Error codes and accepted input
   schemas remain unchanged.
+- Cunning Strike ("you can add one of the following Cunning Strike effects
+  ... You remove the die before rolling") is now its own question: once a
+  hit's Sneak Attack is taken, a new `cunningStrikeOption` hole asks the rogue
+  for one of the effects it offers, or none, before the damage roll. Answer it
+  with a `cunningStrikeOption` fill whose `value` is `{ kind: "decline" }` or
+  `{ kind: "use", option: { procedureRef, optionId } }`. The damage hole then
+  lists the Sneak Attack less the chosen effect's dice, so its `damageDice`
+  are always fixed: `damageDice` loses `kind` (it is just `groups`), the
+  damage hole loses `cunningStrikeOptions`, and the damage roll fill loses
+  `cunningStrikeOption`. Saved battles and continuations that chose the
+  effect in the damage roll fill must be migrated by hand.
+
+- Great Weapon Fighting ("you can treat any 1 or 2 on a damage die as a 3")
+  is now chosen die by die. `attackDamageDieFloorChoice` replaces its one
+  `selection` with `dice`: one "apply" or "decline" for each rolled die, group
+  by group as the fill's `value` lists them. "apply" is accepted only on a die
+  showing 1 or 2 that adds to the damage (not a die that takes damage away,
+  such as Reduce's), so a roll of [1, 2] can become [3, 2]. Saved battles and
+  continuations with the old shape must be migrated by hand.
+
+- Savage Attacker's "you can roll the weapon's damage dice twice" is now a
+  use the hit offers too, decided with a `triggeredUseDecision` fill when the
+  damage's turn comes. Taken, the damage hole lists it in
+  `weaponDamageDiceRollChoiceProcedureRefs` and the damage roll fill must give
+  `weaponDamageDiceRollChoice` (both rolls and the roll chosen); declined, the
+  hole offers no choice and a fill that makes one is refused. The label of
+  every use that joins a hit's damage is now "Use with this hit's damage
+  roll". Saved battles and continuations that left the choice to the damage
+  roll fill must be migrated by hand.
+
+- An optional damage rider (Sneak Attack, Colossus Slayer) is now a use the
+  hit offers, labelled "Use with this hit's damage roll", instead of a
+  choice in the damage roll fill. It is decided with a `triggeredUseDecision`
+  fill when the damage's turn comes in the hit's order, and the taken riders'
+  dice join the damage roll; mandatory riders still apply on their own. The
+  damage roll fill loses `selectedAttackDamageRiderProcedureRefs`, the damage
+  hole lists only the riders the hit gets, Cunning Strike is offered only
+  when the hit's Sneak Attack is taken, and a hit's after-damage continuation carries the
+  offered uses in `damageUseRefs`. Saved battles and continuations that store
+  the old fill field must be migrated by hand.
+
 - Spells now say when they fire during an attack with an Attack Outcome
   Trigger too. Divine Smite, Searing Smite and Shining Smite are cast after an
   `attack_hit` with a Melee weapon or an Unarmed Strike (Shining Smite's on a

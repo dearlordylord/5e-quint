@@ -133,14 +133,11 @@ describe("current Battle dice input", () => {
     } as const;
     const hole = attackDamageHole(action, true, criticalAdvantage);
     expect(hole.damageDice).toEqual({
-      kind: "fixed",
       groups: [
         { dice: 2, dieSize: 6 },
         { dice: 2, dieSize: 4 },
       ],
     });
-    if (hole.damageDice.kind !== "fixed")
-      throw new Error("Expected fixed groups");
     expect(
       Result.isSuccess(
         Schema.decodeUnknownResult(RollDiceArgsSchema)({
@@ -170,7 +167,7 @@ describe("current Battle dice input", () => {
     ).toBeNull();
   });
 
-  it("does not impose fixed counts on optional damage-rider choices", () => {
+  it("asks a fixed count for a taken optional damage rider's dice", () => {
     const rider = {
       attackerId: fighterId,
       procedureRef: battleProcedureExecutionRefForTest(
@@ -179,26 +176,27 @@ describe("current Battle dice input", () => {
       optional: true,
       damage: { dice: 1, dieSize: 6, damageType: "fire" },
     } as const;
-    const candidateRef = battleProcedureExecutionRefForTest(
-      "synthetic-candidate-rolls",
-    );
-    const hole = attackDamageHole(attack, true, hit, [rider], [], [], 0, [
-      candidateRef,
-    ]);
-    expect(hole.damageDice.kind).toBe("selectionDependent");
+    const hole = attackDamageHole(attack, true, hit, [rider]);
+    expect(hole.damageDice).toEqual({
+      groups: [
+        { dice: 2, dieSize: 6 },
+        { dice: 2, dieSize: 6 },
+      ],
+    });
     const validate = validatorFor(hole);
     expect(
       validate({
         kind: "rolledDice",
         holeId: hole.holeId,
-        selectedAttackDamageRiderProcedureRefs: [rider.procedureRef],
-        weaponDamageDiceRollChoice: {
-          procedureRef: candidateRef,
-          selection: "first",
-          candidates: [{ results: [6, 1] }, { results: [2, 2] }],
-        },
         value: [{ results: [6, 1] }, { results: [2, 3] }],
       }).valid,
     ).toBe(true);
+    expect(
+      validate({
+        kind: "rolledDice",
+        holeId: hole.holeId,
+        value: [{ results: [6, 1] }],
+      }).valid,
+    ).toBe(false);
   });
 });

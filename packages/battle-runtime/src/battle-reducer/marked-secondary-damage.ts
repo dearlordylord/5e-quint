@@ -417,7 +417,6 @@ function selectMarkedSecondaryRoll(input: {
   if (
     roll.kind !== "rolledDice" ||
     roll.holeId !== damageHole.holeId ||
-    roll.selectedAttackDamageRiderProcedureRefs !== undefined ||
     roll.weaponDamageDiceRollChoice !== undefined
   )
     return {

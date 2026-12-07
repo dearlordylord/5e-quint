@@ -9,19 +9,14 @@ type DamageDiceInput = Pick<
   | "attackDamageRiders"
   | "spellWeaponDamageRiders"
   | "spellMarkedDamageRiders"
-  | "cunningStrikeOptions"
 > & { readonly attackRoll?: AttackRollResult };
 
 export function attackDamageDiceRequest(
   input: DamageDiceInput,
 ): BattleDamageRollHole["damageDice"] {
-  if (
-    input.attackDamageRiders?.some((rider) => rider.optional) ||
-    (input.cunningStrikeOptions?.length ?? 0) > 0
-  )
-    return { kind: "selectionDependent" };
+  // The damage's riders are those it gets: each taken use among them, with
+  // any Cunning Strike effect's die cost already removed.
   return {
-    kind: "fixed",
     groups: attackDamageComponents(
       input.attack,
       input.critical,

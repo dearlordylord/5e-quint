@@ -483,10 +483,7 @@ function heldItemRollIssue(
   fill: BattleRolledDiceFill,
   expr: DiceExpr,
 ): string | null {
-  if (
-    fill.selectedAttackDamageRiderProcedureRefs !== undefined ||
-    fill.weaponDamageDiceRollChoice !== undefined
-  )
+  if (fill.weaponDamageDiceRollChoice !== undefined)
     return "Attack damage selections do not belong to this held item roll.";
   return validateRolledDiceFillForDiceExpr(fill, expr);
 }

@@ -5,6 +5,8 @@ import {
 } from "@dnd/shared/game-facts";
 import { deathSaveCount } from "@dnd/shared/types";
 import { finalizeCharacterDraft } from "@dnd/character-creation-runtime";
+import { restoreCharacterDevelopment } from "@dnd/character-creation-runtime/consumer-protocol";
+import { Option } from "effect";
 import { buildFor } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
 import {
   completeSupportedProgressionDraft,
@@ -543,6 +545,72 @@ describe("Character Sheet runtime / sheet lifecycle and stored parsing", () => {
       );
     },
   );
+
+  test("rejects a language choice attributed to a valid feature that does not grant it", () => {
+    const saved = saveCharacter(
+      "character:language-source-correlation",
+      buildFor("rogue", 1),
+    );
+    expect(parseCharacterSheet(saved, unitLibrary)).toMatchObject({
+      _tag: "Success",
+    });
+    const replacementSource = authoredUnitId("fighter_second_wind");
+    expect(
+      Option.getOrUndefined(unitLibrary.getUnit(replacementSource)),
+    ).toMatchObject({ kind: "class_feature" });
+    const { build: retainedBuild } = saved.sheet;
+    const { creation } = retainedBuild.development;
+    const choices = creation.choices.map((choice) =>
+      choice.source.tag === "unitChoice" &&
+      choice.source.unitId === authoredUnitId("rogue_thieves_cant")
+        ? { ...choice, source: { ...choice.source, unitId: replacementSource } }
+        : choice,
+    );
+    expect(
+      choices.filter(
+        (choice) =>
+          choice.source.tag === "unitChoice" &&
+          choice.source.unitId === replacementSource,
+      ),
+    ).toHaveLength(1);
+    const corruptedCreation = { ...creation, choices };
+    expect(
+      restoreCharacterDevelopment({
+        development: {
+          ...retainedBuild.development,
+          creation: corruptedCreation,
+        },
+        unitLibrary,
+      }),
+    ).toMatchObject({
+      _tag: "Failure",
+      failure: { tag: "invalidCreationChoices" },
+    });
+    expect(
+      parseCharacterSheet(
+        {
+          ...saved,
+          sheet: {
+            ...saved.sheet,
+            build: {
+              ...retainedBuild,
+              development: {
+                ...retainedBuild.development,
+                creation: corruptedCreation,
+              },
+            },
+          },
+        },
+        unitLibrary,
+      ),
+    ).toMatchObject({
+      _tag: "Failure",
+      failure: {
+        tag: "invalidCharacterSheetDevelopment",
+        cause: { tag: "invalidCreationChoices" },
+      },
+    });
+  });
 
   test("creates fresh sheets without merging class-feature languages into origin languages", () => {
     const sheet = requireSuccess(

@@ -443,7 +443,7 @@
       "sources": [
         {
           "path": "CLAUDE.md",
-          "clause": "Production execution must dispatch on parsed Surface shape, typed procedure facts, and runtime state—not names, ids, slugs, or provenance sections."
+          "clause": "Production execution must dispatch on parsed Surface shape, typed procedure facts, and runtime state\u2014not names, ids, slugs, or provenance sections."
         }
       ],
       "scope": "Existing package-source scanner, discovered authored literal lexicon, defined AST/pattern roles, explicit test/artifact exclusions, eight whole-file allowlisted files and exact reviewed collision certificate. It includes SRD identities. Not universal semantic data-flow enforcement.",
@@ -860,7 +860,7 @@
       "sources": [
         {
           "path": "plans/unit-profile-coverage/L3MMETA-06_QUICKENED_REMAINING_ACTION_SPELLS_SURVEY.md",
-          "clause": "Small evidence note, original lines 45–49."
+          "clause": "Small evidence note, original lines 45\u201349."
         }
       ],
       "scope": "Two missing assertions in the existing three-run rule-core example module; no claim of whole-model completeness.",
@@ -871,7 +871,7 @@
         "glyph-quickened-research-reconciliation.json:verification/quint/controls"
       ],
       "ordinaryGate": "Existing qnt-proof-harness.ts runProofModule discovery and TypeScript backend, shared-algebras proof tests/CI proof lane. No new stage or run.",
-      "disposition": "Add direct support and selected-option assertions before removing the research note. Same single predicate true→false defect passes old examples (3 passing) and fails augmented examples (QNT508); intact examples pass all 3.",
+      "disposition": "Add direct support and selected-option assertions before removing the research note. Same single predicate true\u2192false defect passes old examples (3 passing) and fails augmented examples (QNT508); intact examples pass all 3.",
       "limits": [
         "Initial no-match attempt excluded; explicit run-name match required.",
         "Runtime/model predicates unchanged. Existing proof lane covers this module; no fresh full proof suite or MBT result claimed."
@@ -1311,6 +1311,34 @@
       "ordinaryGate": "Existing root pnpm lint:eslint and check:eslint-rules:self-test; existing runtime tests retain their owning gates.",
       "disposition": "Eliminate four real avoidable guard assertions and prevent this syntactic recurrence. The broader remaining as-T explanation requirement is still open in review-rules-reconciliation.json.",
       "parentResidual": "Assertions outside this membership/predicate pattern and locally correct justification remain unqualified; no universal narrowing or parser-necessity judgment is automated."
+    },
+    {
+      "id": "language-choice-source-correlation",
+      "classification": "mechanically-enforceable",
+      "requirement": "A retained Rogue language choice must not be accepted when only its source Unit is replaced with an existing non-granting class feature.",
+      "sources": [
+        {
+          "path": "plans/unit-profile-coverage/L1L_LANGUAGE_ACCESS_PRECHECK.md",
+          "clause": "Validate source ownership and reject restored source/language mismatches; original lines148\u2013167 and210\u2013216."
+        }
+      ],
+      "scope": "One canonical valid saved Rogue language choice, substituting fighter_second_wind while keeping its language option and other decisions unchanged. Both original and replacement are existing class_feature Units; this is not an unknown-id test or complete malformed-correlation coverage.",
+      "mechanism": [
+        "packages/character-creation-runtime/src/character-development.ts:restoreCharacterDevelopment delegates to finalization.ts:finalizeCharacterDecisions",
+        "packages/character-creation-runtime/src/finalization.ts:projectCreationChoiceDecisions and projectedCreationChoice require the source-keyed admitted hole",
+        "packages/character-sheet-runtime/src/sheet-lifecycle.ts:parseCharacterSheet/restoreCharacterSheet propagate typed development issues"
+      ],
+      "negativeControls": [
+        "packages/character-sheet-runtime/src/sheet-lifecycle.test.ts:rejects a language choice attributed to a valid feature that does not grant it; original save succeeds and replacement is verified as an existing class_feature; altered source produces invalidCreationChoices and wrapped invalidCharacterSheetDevelopment"
+      ],
+      "validation": {
+        "focused": "Native3818 PASS3 selected tests (new correlation plus Druid/Rogue restoration),180ms test time,2.94s command duration,26ms queue.",
+        "harnessRepair": "Initial native71148 has2 passing restoration controls and a test-side TypeError from importing a non-exported finalizer. Corrected to the existing public consumer-protocol restoreCharacterDevelopment; did not widen exports or change runtime behavior. This initial harness error is not production RED evidence.",
+        "limits": "Native71689 focused lint passes. This is existing enforcement newly pinned by a concrete negative-input regression; no runtime defect, universal source ownership theorem or final whole-candidate CI qualification claimed."
+      },
+      "ordinaryGate": "Existing character-sheet-runtime production test/coverage suite; no added script, stage, dependency or timeout.",
+      "disposition": "Keep source-key ownership in existing finalization and restoration APIs and qualify this one previously unestablished correlation with a real malformed input.",
+      "parentResidual": "Grant-versus-choice shape, other source correlations, allowed-language membership, duplicate facts and runtime-detached communication remain subject to their existing bounded evidence/open parents in l1-prechecks-reconciliation.json."
     }
   ],
   "stillRequired": [

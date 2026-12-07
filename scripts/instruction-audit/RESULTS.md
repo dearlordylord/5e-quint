@@ -21,7 +21,7 @@ supplementary formats/inline sources with file sizes and statuses, followed by
 source groups, not unique rules or proof of whole-corpus completion.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
-There are forty-five scoped obligations, a complete creation-diagram source pass,
+There are forty-six scoped obligations, a complete creation-diagram source pass,
 a complete rule-README source pass, an obsolete 116 KB refactor-map source pass,
 and 37 generated reports retired. The latest two SRD reports retain historical
 JSON and optional renderers; their receipt records stale locator differences. The root index records 96 judgment clauses removed and four
@@ -31,6 +31,10 @@ two-fill regression failed on the original first-error default. Existing semanti
 fill, shared traversal, ability-score and Surface collection owners have separate
 checks. The three remaining reviewer prompts are also retired under both C rules;
 their broader engineering parents remain open in review-rules-reconciliation.json.
+The language-choice source correlation now has a concrete negative-input test:
+public creation-development restoration and sheet parsing reject substitution of
+one valid non-granting feature, while the original save succeeds. This qualifies
+one bounded child; the wider L1L ownership/shape/membership parent remains open.
 See `independent-boundary-validation` in
 [the obligation registry](obligations.json) for exact scopes and probe results.
 The local Traits skill and three preference files are also removed after source

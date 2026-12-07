@@ -199,7 +199,7 @@ const seededSdkScenarioRows = [
       "level1-sdk-raw-integration: Rogue Sneak Attack projects as a level-1 synthetic finesse-weapon damage rider and records once-per-turn use",
     path: paths.seedScenarioFiles.level1BattleFeatures,
     rowId: "srd521:classes:level-1:class-feature-grant:rogue_sneak_attack",
-    tracerNeedles: ["Expected Sneak Attack mechanical procedure reference."],
+    tracerNeedles: ["const sneakAttackProcedureRef = use.useRef;"],
   },
   {
     candidateUnitId: "sorcerer_innate_sorcery",
@@ -3679,7 +3679,7 @@ const seededSdkScenarioRows = [
     label: "level5-sdk-tracer-bullets: Cunning Strike",
     path: paths.seedScenarioFiles.level5Tracer,
     rowId: "srd521:classes:level-5:class-feature-grant:rogue_cunning_strike",
-    tracerNeedles: ["Expected Cunning Strike mechanical procedure references."],
+    tracerNeedles: ["Expected the Cunning Strike Trip option."],
   },
   {
     candidateUnitId: "rogue_uncanny_dodge",

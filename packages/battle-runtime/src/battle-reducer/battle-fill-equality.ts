@@ -1,6 +1,7 @@
 import type {
   BattleAbilityCheckAddedDieDecision,
   BattleAttackRollResult,
+  BattleCunningStrikeOptionChoice,
   BattleD20RollModifierDiceRoll,
   BattleD20TestDieRerollDecision,
   BattleD20TestOutcomeRerollDecision,
@@ -11,7 +12,6 @@ import type {
   BattleRolledOutcomeAddedDieDecision,
   BattleSavingThrowOutcome,
 } from "../battle-state-execution.ts";
-import type { BattleProcedureExecutionRef } from "../identity.ts";
 import { canonicalStructuralKey } from "@dnd/shared/structural-value";
 import { Match } from "effect";
 import { sameMultisetBy } from "../mechanical-equality.ts";
@@ -37,6 +37,7 @@ export const BATTLE_CONTINUATION_COMPARABLE_FILL_KINDS = [
   "temporaryHitPointChoice",
   "turnStartHeroicInspirationChoice",
   "toolPossessionFacts",
+  "cunningStrikeOption",
   "cunningStrikeEndTurnCoverFacts",
   "deathSavingThrow",
   "statBlockRechargeRoll",
@@ -85,14 +86,6 @@ export function battleContinuationFillEquals(
         b.kind === "rolledDice" &&
         left.holeId === b.holeId &&
         rolledDiceGroupsEqual(left.value, b.value) &&
-        attackDamageRiderSelectionsEqual(
-          left.selectedAttackDamageRiderProcedureRefs,
-          b.selectedAttackDamageRiderProcedureRefs,
-        ) &&
-        cunningStrikeOptionSelectionsEqual(
-          left.cunningStrikeOption,
-          b.cunningStrikeOption,
-        ) &&
         spellDamageRerollDecisionsEqual(
           left.spellDamageReroll,
           b.spellDamageReroll,
@@ -174,6 +167,10 @@ export function battleContinuationFillEquals(
         b.kind === "toolPossessionFacts" &&
         left.holeId === b.holeId &&
         arrayValuesEqual(left.value.toolIdsOnPerson, b.value.toolIdsOnPerson),
+      cunningStrikeOption: (left) =>
+        b.kind === "cunningStrikeOption" &&
+        left.holeId === b.holeId &&
+        cunningStrikeOptionChoicesEqual(left.value, b.value),
       cunningStrikeEndTurnCoverFacts: (left) =>
         b.kind === "cunningStrikeEndTurnCoverFacts" &&
         left.holeId === b.holeId &&
@@ -709,26 +706,6 @@ function rolledDiceGroupsEqual(
   );
 }
 
-function attackDamageRiderSelectionsEqual(
-  a: readonly BattleProcedureExecutionRef[] | undefined,
-  b: readonly BattleProcedureExecutionRef[] | undefined,
-): boolean {
-  return (
-    (a ?? []).length === (b ?? []).length &&
-    (a ?? []).every((procedureRef, index) => procedureRef === (b ?? [])[index])
-  );
-}
-
-function cunningStrikeOptionSelectionsEqual(
-  a: BattleRolledDiceFill["cunningStrikeOption"],
-  b: BattleRolledDiceFill["cunningStrikeOption"],
-): boolean {
-  if (a === undefined || b === undefined) {
-    return a === b;
-  }
-  return a.procedureRef === b.procedureRef && a.optionId === b.optionId;
-}
-
 function spellDamageRerollDecisionsEqual(
   a: BattleRolledDiceFill["spellDamageReroll"],
   b: BattleRolledDiceFill["spellDamageReroll"],
@@ -745,5 +722,20 @@ function spellDamageRerollDecisionsEqual(
     (left, right) =>
       left.original === right.original &&
       left.replacement === right.replacement,
+  );
+}
+
+function cunningStrikeOptionChoicesEqual(
+  left: BattleCunningStrikeOptionChoice,
+  right: BattleCunningStrikeOptionChoice,
+): boolean {
+  return Match.value(left).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      decline: () => right.kind === "decline",
+      use: ({ option }) =>
+        right.kind === "use" &&
+        option.procedureRef === right.option.procedureRef &&
+        option.optionId === right.option.optionId,
+    }),
   );
 }
