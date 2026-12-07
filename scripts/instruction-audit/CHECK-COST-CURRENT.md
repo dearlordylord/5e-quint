@@ -531,3 +531,11 @@ expensive than the1.05 s focused regression. The passed production/type inputs
 will be reused across subsequent unrelated prose changes; another typecheck is
 reserved for changes that invalidate them. No planner change or additional
 benchmark was added in this batch.
+
+The SDK RAW integration plan cleanup removes22865 bytes of historical inventory
+and per-seed status repetition. Its scope/decisions prefix and all task,
+acceptance and verification sections are byte-identical to the preceding
+candidate. Full original47624-byte inventory has305 groups. Existing ledger
+validation passes in0.902 s; no SDK suite, generated-inventory reproduction,
+typecheck, QNT proof or CI stage is added or repeated for this prose delta.
+The earlier passing typecheck inputs relevant to code/types remain unchanged.

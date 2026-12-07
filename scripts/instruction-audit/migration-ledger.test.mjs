@@ -187,6 +187,7 @@ for name in [
     'restricted-invocation-research-reconciliation.json',
     'level5-progression-audit-reconciliation.json',
     'creation-battle-admission-plan-reconciliation.json',
+    'sdk-raw-integration-plan-reconciliation.json',
     'scenario-input-claim-inventory.json',
     'creation-readme-reconciliation.json',
     'battle-readme-reconciliation.json',

@@ -1083,7 +1083,8 @@
     {
       "path": "plans/LEVEL1_5_SDK_RAW_INTEGRATION_TEST_PLAN.md",
       "bytes": 47624,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "sdk-raw-integration-plan-reconciliation.json"
     },
     {
       "path": "plans/PLAY_SESSION_MIGRATION_SPEC.md",

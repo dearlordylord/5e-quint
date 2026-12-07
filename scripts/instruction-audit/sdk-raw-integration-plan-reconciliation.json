@@ -1,0 +1,2903 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "path": "plans/LEVEL1_5_SDK_RAW_INTEGRATION_TEST_PLAN.md",
+  "bytes": 47624,
+  "sha256": "43df9c6f711b67e2065bd82e47fc1440904ce6e9e6bdf443ab58e204f29b6827",
+  "sourcePassComplete": false,
+  "status": "Full original-byte inventory. Historical generated-inventory and seed-status snapshot retired; all nine task contracts and shared requirements retained pending enforcement/retention reconciliation.",
+  "claims": [
+    {
+      "sourceLines": [1, 1],
+      "sourceUtf8Span": [0, 42],
+      "sourceSha256": "ca8114551fb520c4aade14a00d267e7731a876d22a13a33964c9d6a47a587e7d",
+      "classification": "irreducible-judgment",
+      "concept": "# Level 1-5 SDK RAW Integration Test Plan",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [3, 3],
+      "sourceUtf8Span": [43, 63],
+      "sourceSha256": "8c1d679c97c4b9a93218c14b7648cffc3fcc8fbcea7e9285db18c83a58383768",
+      "classification": "irreducible-judgment",
+      "concept": "Status: in progress",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [5, 9],
+      "sourceUtf8Span": [64, 392],
+      "sourceSha256": "c972d373625bf1a7ff7b9f5c0c8b3b613ce6393e3ed66e35c472029fed05a041",
+      "classification": "mechanically-enforceable",
+      "concept": "This plan covers the large follow-up from the initial level-5 SDK tracer bullets: build the rest of the character-level 1 through 5 SDK integration tests against local RAW. The intent is broad confidence through the real repo SDK ",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [11, 15],
+      "sourceUtf8Span": [393, 688],
+      "sourceSha256": "1e225fd5f54f29aedc41ef2f4e36f371c8712c140f2dcb681c5f1440df50fc30",
+      "classification": "mechanically-enforceable",
+      "concept": "The current seed files are `packages/character-battle-runtime/src/level5-sdk-tracer-bullets.test.ts` and `packages/character-battle-runtime/src/level1-sdk-raw-integration.test.ts`. They prove the first representative SDK paths for",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [17, 17],
+      "sourceUtf8Span": [689, 698],
+      "sourceSha256": "2feec8cb393165e95181197ebefeca44a4256bef6f4cfc10de68843135d1ecb6",
+      "classification": "irreducible-judgment",
+      "concept": "## Scope",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [19, 21],
+      "sourceUtf8Span": [699, 895],
+      "sourceSha256": "bcde4bcb996f0ce174f81ed02fa315a60b93fd0daa79a694c88387515d552787",
+      "classification": "irreducible-judgment",
+      "concept": "Add deterministic SDK integration coverage for SRD-authored character levels 1 through 5. A row counts only when the test or closure goes through the domain owner that a real user would exercise:",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [23, 23],
+      "sourceUtf8Span": [896, 973],
+      "sourceSha256": "6094ca807a6137fc4c92444f1763a30e99db313301a027ed8188bb83cbc39bbf",
+      "classification": "irreducible-judgment",
+      "concept": "- character build/finalization for authored choices and derived build facts;",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [24, 25],
+      "sourceUtf8Span": [973, 1090],
+      "sourceSha256": "36ae188b43bf6fa6ea40da3b4ef8b7f789ece6a192e01331ef7065e452d97f7c",
+      "classification": "irreducible-judgment",
+      "concept": "- character sheet runtime for persistent sheet state, rests, resources, spellbooks, prepared spells, and recovery;",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [26, 26],
+      "sourceUtf8Span": [1090, 1155],
+      "sourceSha256": "f6ce4ff137be903efb3ed7557886bf6b7e353eb11f812da42c82e904de086689",
+      "classification": "irreducible-judgment",
+      "concept": "- character-battle runtime for build/sheet to battle projection;",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [27, 28],
+      "sourceUtf8Span": [1155, 1277],
+      "sourceSha256": "2a4b822d3d68e710b78213384ff19351d010dc86ffb2a110416879444611445b",
+      "classification": "irreducible-judgment",
+      "concept": "- battle runtime for act discovery, fill protocol, resolution, and battle snapshots when the rule is battle-executable.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [30, 32],
+      "sourceUtf8Span": [1278, 1468],
+      "sourceSha256": "bec2907e4edc80c39061e5c4790c499432d738a757e08ac94cd022490fbb11af",
+      "classification": "irreducible-judgment",
+      "concept": "This is big work. Do not attempt it as one monolithic change. Split it into small vertical slices, keep each slice mergeable, and treat the level matrix as the control surface for progress.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [34, 34],
+      "sourceUtf8Span": [1469, 1482],
+      "sourceSha256": "ac8e4eef3e1c11a2681ab61d3216263fb0dc317b3126406d1a934b7e994b35a0",
+      "classification": "irreducible-judgment",
+      "concept": "## Non-Goals",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [36, 37],
+      "sourceUtf8Span": [1483, 1586],
+      "sourceSha256": "df90c912b2bcdc22bba85d3da2437f962c5b4a6db5dbd9ce16aee52244c2c544",
+      "classification": "irreducible-judgment",
+      "concept": "- Do not add PHB+ authored ids, names, slugs, prose, examples, source headings, or catalog identity.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [38, 38],
+      "sourceUtf8Span": [1586, 1626],
+      "sourceSha256": "975e48a4b3744f096c54214505bdc987c4652dce292838b4f5c589acb83f4f67",
+      "classification": "irreducible-judgment",
+      "concept": "- Do not browse external rules sources.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [39, 40],
+      "sourceUtf8Span": [1626, 1782],
+      "sourceSha256": "77f9e49a9cf1401f3ad08dc90bfd968700825ce3be4ee857d2b06ffbebd0d2d8",
+      "classification": "irreducible-judgment",
+      "concept": "- Do not widen runtime behavior just to make an integration test pass. If a tracer exposes a real gap, update the owning Surface/runtime/QNT layer first.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [41, 42],
+      "sourceUtf8Span": [1782, 1928],
+      "sourceSha256": "98b5c4ac6519f89fba9c3a5d2772951b8a395aa71af1bd5301fcd719717c1c7a",
+      "classification": "irreducible-judgment",
+      "concept": "- Do not use direct battle test seeds as a substitute for SDK projection. Direct seeds remain valid only for lower-level focused runtime tests.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [43, 44],
+      "sourceUtf8Span": [1928, 2078],
+      "sourceSha256": "db35daf6b549012c5fa1cb75000528d94f5ce24ef6686981437679e8c55d1e4d",
+      "classification": "irreducible-judgment",
+      "concept": "- Do not run battle MBT for inventory or exploration. Use MBT only after actual runtime/spec changes and only as the focused final validation lane.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [46, 46],
+      "sourceUtf8Span": [2079, 2100],
+      "sourceSha256": "1cb0323032128f9c54453cdd6788d33135314363ded9339a45c32a6405198edf",
+      "classification": "irreducible-judgment",
+      "concept": "## Durable Decisions",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [48, 49],
+      "sourceUtf8Span": [2101, 2241],
+      "sourceSha256": "3192fed1cf7de831d995278332832d4ee8a6ff2a061706b0fb2ddf0ebff5f229",
+      "classification": "irreducible-judgment",
+      "concept": "- **RAW source**: SRD 5.2.1 under `.references/srd-5.2.1/` is the source of truth. `UBIQUITOUS_LANGUAGE.md` supplies project terminology.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [50, 52],
+      "sourceUtf8Span": [2241, 2431],
+      "sourceSha256": "fc26122f9a9aa7985fb6f5c67dc8ee2300c970d55315a931f2a2db416408550d",
+      "classification": "irreducible-judgment",
+      "concept": "- **Coverage unit**: a scenario covers one or more RAW obligations only when it asserts a RAW-facing effect, resource, projection, or closure. Merely touching a unit id is not coverage.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [53, 56],
+      "sourceUtf8Span": [2431, 2725],
+      "sourceSha256": "fa511ff4710dfa32d0544ca6a88c0d2ba4db19af20bdabb984597d1115be2a50",
+      "classification": "irreducible-judgment",
+      "concept": "- **Integration boundary**: battle-executable rules should start from `CharacterBuild` or `CharacterSheet`, project through character-battle, then use battle act discovery and resolution. Sheet-only rules stop at the sheet owner. ",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [57, 59],
+      "sourceUtf8Span": [2725, 2935],
+      "sourceSha256": "851e2f526c8c46204d1fe408864aa012d63548e18983fbc4cc6a18126cff5251",
+      "classification": "irreducible-judgment",
+      "concept": "- **Harness style**: start with file-local builders. Promote helpers only after repeated setup makes local duplication harmful. Helper promotion must encode domain invariants, not hide projection failures.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [60, 61],
+      "sourceUtf8Span": [2935, 3085],
+      "sourceSha256": "19bd5108e9c3e16b8c638d6974256794feea99832bdabe26469722788b707fcb",
+      "classification": "irreducible-judgment",
+      "concept": "- **Evidence shape**: if a matrix/status artifact is added, it must become an executable or reviewer-used boundary. Do not add inert status labels.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [62, 64],
+      "sourceUtf8Span": [3085, 3287],
+      "sourceSha256": "f7380a76f683c1a2a71e6f866c480a2ef8afdb68169e437afb3d8ec840f5c6a8",
+      "classification": "irreducible-judgment",
+      "concept": "- **Synthetic fixtures**: synthetic monsters, damage sources, and character ids are allowed when needed to stimulate SRD mechanics. They must be visibly synthetic and must not claim SRD provenance.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [66, 66],
+      "sourceUtf8Span": [3288, 3308],
+      "sourceSha256": "bea25454e48f2ec492bfba8b9517239d2bd0593570702e989c4419c4d3e06739",
+      "classification": "irreducible-judgment",
+      "concept": "## Source Artifacts",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [68, 68],
+      "sourceUtf8Span": [3309, 3357],
+      "sourceSha256": "2e541407f9eee322f9648b1a90ef6e6444901194189aa5d3e78e3cf83b931fd4",
+      "classification": "mechanically-enforceable",
+      "concept": "- `.references/srd-5.2.1/character-creation.md`",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [69, 69],
+      "sourceUtf8Span": [3357, 3404],
+      "sourceSha256": "0e6b46833fda668658e1ad7f4b2e4dcde40f888b4bd83608a9f4d63d23247f0f",
+      "classification": "mechanically-enforceable",
+      "concept": "- `.references/srd-5.2.1/character-origins.md`",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [70, 70],
+      "sourceUtf8Span": [3404, 3441],
+      "sourceSha256": "78f9f77fada4e7742c0ee65a09c4c07ce7ebfabfdd2de79fe1e94af01f2a0ce8",
+      "classification": "mechanically-enforceable",
+      "concept": "- `.references/srd-5.2.1/classes.md`",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [71, 71],
+      "sourceUtf8Span": [3441, 3480],
+      "sourceSha256": "01d345f60c92778069c6c6fa768438da5853a8fc7d2ed611252e20477554e537",
+      "classification": "mechanically-enforceable",
+      "concept": "- `.references/srd-5.2.1/equipment.md`",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [72, 72],
+      "sourceUtf8Span": [3480, 3515],
+      "sourceSha256": "3636f8bb1f51e5e338052471bd1d8762eced747d819d56ab41e80631e1086398",
+      "classification": "mechanically-enforceable",
+      "concept": "- `.references/srd-5.2.1/feats.md`",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [73, 73],
+      "sourceUtf8Span": [3515, 3561],
+      "sourceSha256": "ec6fa365965857eac81cdb440201311f76d50f024fca4d40cd299b54486c515d",
+      "classification": "mechanically-enforceable",
+      "concept": "- `.references/srd-5.2.1/playing-the-game.md`",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [74, 74],
+      "sourceUtf8Span": [3561, 3605],
+      "sourceSha256": "8bd73cae142c24783938d5e1ef92302a7058a6914ca99d44d77ceb35f44d23d7",
+      "classification": "mechanically-enforceable",
+      "concept": "- `.references/srd-5.2.1/rules-glossary.md`",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [75, 75],
+      "sourceUtf8Span": [3605, 3641],
+      "sourceSha256": "8c95be7dda13a9b58416320d8f9a4203bedc39f5fac4b464d71818ce2572bf2b",
+      "classification": "mechanically-enforceable",
+      "concept": "- `.references/srd-5.2.1/spells.md`",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [76, 76],
+      "sourceUtf8Span": [3641, 3668],
+      "sourceSha256": "4648a60491d42a1f3a4293e6646ca7bca4e8a22ebfca3da0b709e2e418fed7d6",
+      "classification": "mechanically-enforceable",
+      "concept": "- `UBIQUITOUS_LANGUAGE.md`",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [77, 77],
+      "sourceUtf8Span": [3668, 3687],
+      "sourceSha256": "778224ab9bfb41e7d00824ca7380691d0a90af9133cc46168646ea09570235b4",
+      "classification": "mechanically-enforceable",
+      "concept": "- `ASSUMPTIONS.md`",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [78, 78],
+      "sourceUtf8Span": [3687, 3742],
+      "sourceSha256": "6679393b4e8d0b05d3a57a1d1f67d65f5c6420c272f51a5a0fad78ecd6e7c8a8",
+      "classification": "mechanically-enforceable",
+      "concept": "- `plans/unit-profile-coverage/LEVEL1_FULL_SUPPORT.md`",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [79, 79],
+      "sourceUtf8Span": [3742, 3799],
+      "sourceSha256": "76f73a979bef5f02409ca8a528d83251ebca23e52f8b7b892730ec2fa5a5d25e",
+      "classification": "mechanically-enforceable",
+      "concept": "- `plans/unit-profile-coverage/LEVEL1_2_FULL_SUPPORT.md`",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [80, 80],
+      "sourceUtf8Span": [3799, 3856],
+      "sourceSha256": "74ff6fe42e772ee476fb3ed61f3b5e920ac9fa2990930b16107a1c5a8ce6824e",
+      "classification": "mechanically-enforceable",
+      "concept": "- `plans/unit-profile-coverage/LEVEL1_3_FULL_SUPPORT.md`",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [81, 81],
+      "sourceUtf8Span": [3856, 3913],
+      "sourceSha256": "a16eee4cc73117c0b458d37e735457b490f1c374903284cf8ac966a14aab9e1e",
+      "classification": "mechanically-enforceable",
+      "concept": "- `plans/unit-profile-coverage/LEVEL1_4_FULL_SUPPORT.md`",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [82, 82],
+      "sourceUtf8Span": [3913, 3970],
+      "sourceSha256": "e747d163c26bf325cdf9af53680469ff733bfce66630743a6730ca186486c310",
+      "classification": "mechanically-enforceable",
+      "concept": "- `plans/unit-profile-coverage/LEVEL1_7_MINING_AUDIT.md`",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [83, 83],
+      "sourceUtf8Span": [3970, 4020],
+      "sourceSha256": "2d69c1296ebe1102a42816fc0a44b6f91bbd9fb85ab1067f58045d6f8a48c558",
+      "classification": "mechanically-enforceable",
+      "concept": "- `plans/unit-profile-coverage/unit-claims.jsonl`",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [84, 84],
+      "sourceUtf8Span": [4020, 4072],
+      "sourceSha256": "ebddcbd130a4aa6c1d68f218413892c1aa6c7195b3df67b4a48fa92fe5487dd9",
+      "classification": "mechanically-enforceable",
+      "concept": "- `plans/unit-profile-coverage/unit-evidence.jsonl`",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [85, 85],
+      "sourceUtf8Span": [4072, 4143],
+      "sourceSha256": "b830fb1ff4b4be4a3b02a9a6fd559cafe11aa520af75601536d2334df2654047",
+      "classification": "mechanically-enforceable",
+      "concept": "- `plans/unit-profile-coverage/character-creation-owner-evidence.json`",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [86, 86],
+      "sourceUtf8Span": [4143, 4211],
+      "sourceSha256": "2cbc47fb1b8ccc3f40915d107ba5e0a142a68b7de871dba2bd19b85d2329842a",
+      "classification": "mechanically-enforceable",
+      "concept": "- `plans/unit-profile-coverage/character-sheet-owner-evidence.json`",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [87, 87],
+      "sourceUtf8Span": [4211, 4244],
+      "sourceSha256": "91a281d4208114fce53438d7a0d7cbfe47c4555c3e5243fa68830407db330e7d",
+      "classification": "mechanically-enforceable",
+      "concept": "- `plans/raw-coverage/REPORT.md`",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [88, 88],
+      "sourceUtf8Span": [4244, 4275],
+      "sourceSha256": "9bb0dc5c9e61ae8b453812ca3946855a21fe9d65f59026a85b82ca92e4c219fc",
+      "classification": "mechanically-enforceable",
+      "concept": "- `plans/raw-coverage/*.jsonl`",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [89, 89],
+      "sourceUtf8Span": [4275, 4321],
+      "sourceSha256": "932ef442971347f48f812bb8072d747e8bc64e3327b8175f0165434a8ce6231a",
+      "classification": "mechanically-enforceable",
+      "concept": "- `scripts/sdk-raw-integration-inventory.cjs`",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [90, 90],
+      "sourceUtf8Span": [4321, 4383],
+      "sourceSha256": "40a54691e0c83bffbc11df760bbb39e0f99749cadb7d4803971fe04b2a612eac",
+      "classification": "mechanically-enforceable",
+      "concept": "- `plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json`",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [91, 91],
+      "sourceUtf8Span": [4383, 4443],
+      "sourceSha256": "9fa457ca6676cb51147de503e25745a4906323fca739b071694797ec4a77a0e3",
+      "classification": "mechanically-enforceable",
+      "concept": "- `plans/sdk-raw-integration/LEVEL1_5_SDK_RAW_INVENTORY.md`",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [92, 92],
+      "sourceUtf8Span": [4443, 4516],
+      "sourceSha256": "926286485c50d51ab6b3247d26c9b92ab50224dac8d8124062caf517bab90fcd",
+      "classification": "mechanically-enforceable",
+      "concept": "- `plans/unit-profile-coverage/L5_FULL_SRD_REACHABLE_UNIT_ACCOUNTING.md`",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [93, 93],
+      "sourceUtf8Span": [4516, 4578],
+      "sourceSha256": "8679e39d814feaf3974b066e41b1af3255e515b422ad01e1594586f92ec81051",
+      "classification": "mechanically-enforceable",
+      "concept": "- `plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md`",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [94, 96],
+      "sourceUtf8Span": [4578, 4767],
+      "sourceSha256": "af9123f268079c42903f08324f4949d62d84e9316490c8ebde909e4360d3dfd1",
+      "classification": "mechanically-enforceable",
+      "concept": "- package READMEs and focused tests in `packages/character-creation-runtime/`, `packages/character-sheet-runtime/`, `packages/character-battle-runtime/`, and `packages/battle-runtime/`",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [98, 98],
+      "sourceUtf8Span": [4768, 4798],
+      "sourceSha256": "c29897788feca1cd6cec185f1474fe9e058db18ef6de87d8d83ad5a8b7be0e1f",
+      "classification": "irreducible-judgment",
+      "concept": "## Current Inventory Findings",
+      "disposition": "Retire historical schema/count/seed/support snapshot to immutable source; link canonical generator and structured inventory without claiming their rows prove complete gameplay support.",
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ]
+    },
+    {
+      "sourceLines": [100, 104],
+      "sourceUtf8Span": [4799, 5079],
+      "sourceSha256": "75023534388b827e545aa412188097c31bd476bb865a86f16873944e13a76bee",
+      "classification": "restates-code",
+      "concept": "The first Task 1 artifact is now generated by `scripts/sdk-raw-integration-inventory.cjs`. It intentionally separates existing owner-evidence reports from SDK integration disposition so the plan does not claim SDK coverage just be",
+      "disposition": "Retire historical schema/count/seed/support snapshot to immutable source; link canonical generator and structured inventory without claiming their rows prove complete gameplay support.",
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ]
+    },
+    {
+      "sourceLines": [106, 106],
+      "sourceUtf8Span": [5080, 5108],
+      "sourceSha256": "e237de1ebad9df6425d3abae73f7057d8b8ba4c1bee5bdb6ad0b02449121a55e",
+      "classification": "restates-code",
+      "concept": "Current generated findings:",
+      "disposition": "Retire historical schema/count/seed/support snapshot to immutable source; link canonical generator and structured inventory without claiming their rows prove complete gameplay support.",
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ]
+    },
+    {
+      "sourceLines": [108, 114],
+      "sourceUtf8Span": [5109, 5611],
+      "sourceSha256": "8325f75f0fdb600581240b450a79d8bdad8078215e04a78e8e2d56129fe442e7",
+      "classification": "restates-code",
+      "concept": "- The JSON inventory is schema version 4. It persists all 770 mined level 1-5 rows with SDK dispositions, owner-boundary evidence where used, and 411 scenario groups. The Markdown report stays summarized, with the level-5 completi",
+      "disposition": "Retire historical schema/count/seed/support snapshot to immutable source; link canonical generator and structured inventory without claiming their rows prove complete gameplay support.",
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ]
+    },
+    {
+      "sourceLines": [115, 118],
+      "sourceUtf8Span": [5611, 5846],
+      "sourceSha256": "66d4a42971706e23b8c5a3becd7ee995f967a0351546577389104dc21f3233ed",
+      "classification": "restates-code",
+      "concept": "- Level 1-4 source reports are still cumulative unique-unit reports for historical full-support gates. The current frontier set contains 63 unique units, while the row-grained SDK inventory contains 632 level 1-4/spell 0-2 rows.",
+      "disposition": "Retire historical schema/count/seed/support snapshot to immutable source; link canonical generator and structured inventory without claiming their rows prove complete gameplay support.",
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ]
+    },
+    {
+      "sourceLines": [119, 121],
+      "sourceUtf8Span": [5846, 6022],
+      "sourceSha256": "0109688109952c0603c6772ab60fa29f85ea1beaf74cf730bf72f5a496530762",
+      "classification": "restates-code",
+      "concept": "- Level 5 and spell-level-3 mining rows are already row-grained enough to drive completion work. There are 138 completion rows: 28 level-5 rows and 110 spell-level-3 rows.",
+      "disposition": "Retire historical schema/count/seed/support snapshot to immutable source; link canonical generator and structured inventory without claiming their rows prove complete gameplay support.",
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ]
+    },
+    {
+      "sourceLines": [122, 126],
+      "sourceUtf8Span": [6022, 6342],
+      "sourceSha256": "acbe3db80da5dc56a717936786eb39493e3974ec76107092e9fd392549458513",
+      "classification": "restates-code",
+      "concept": "- The existing level-5 tracer suite covers 6 row-specific SDK obligations: Monk Extra Attack, Monk Stunning Strike, Rogue Cunning Strike, Sorcerer Sorcerous Restoration, Wizard Haste, and Wizard Protection from Energy. Shared spel",
+      "disposition": "Retire historical schema/count/seed/support snapshot to immutable source; link canonical generator and structured inventory without claiming their rows prove complete gameplay support.",
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ]
+    },
+    {
+      "sourceLines": [127, 131],
+      "sourceUtf8Span": [6342, 6694],
+      "sourceSha256": "bfed13ea46c5b1a305e9ba6fd57eb62c9423d1ce4e9bd0321f8f307ac583299a",
+      "classification": "restates-code",
+      "concept": "- The level-1 Innate Sorcery seed uses four installed SRD Sorcerer cantrips plus the SRD-recommended prepared spells. `class_sorcerer` references `prestidigitation`, but the current executable Unit catalog does not install that sp",
+      "disposition": "Retire historical schema/count/seed/support snapshot to immutable source; link canonical generator and structured inventory without claiming their rows prove complete gameplay support.",
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ]
+    },
+    {
+      "sourceLines": [132, 139],
+      "sourceUtf8Span": [6694, 7306],
+      "sourceSha256": "685d73d41d9809a834ce4515d149fecbb75ded34158aff6060ed30ebff38aac5",
+      "classification": "restates-code",
+      "concept": "- The level-1 Burning Hands seeds cover the Sorcerer and Wizard spell-list rows through level-1 sheet projection, battle act discovery, self-origin Cone Saving Throw resolution, Fire damage, and spell-slot spend. The Wizard seed i",
+      "disposition": "Retire historical schema/count/seed/support snapshot to immutable source; link canonical generator and structured inventory without claiming their rows prove complete gameplay support.",
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ]
+    },
+    {
+      "sourceLines": [140, 146],
+      "sourceUtf8Span": [7306, 7795],
+      "sourceSha256": "831acaea311bbff295d46a1bcb88debb2794ca32c5f5e4e9f4f4d000896e1e6b",
+      "classification": "restates-code",
+      "concept": "- The level-1 Mage Armor seed covers the Sorcerer and Wizard spell-list rows through level-1 sheet projection, battle act discovery, self-target Touch selection, an 8-hour `spellBaseArmorClass` effect with `targetDonsArmor` early ",
+      "disposition": "Retire historical schema/count/seed/support snapshot to immutable source; link canonical generator and structured inventory without claiming their rows prove complete gameplay support.",
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ]
+    },
+    {
+      "sourceLines": [147, 153],
+      "sourceUtf8Span": [7795, 8270],
+      "sourceSha256": "292d9ddb12556fc9ad045aa4cbdd128e8a876b1a9320f6aed1c6c03fdb346d73",
+      "classification": "restates-code",
+      "concept": "- The level-1 False Life seed covers the Sorcerer and Wizard spell-list rows through level-1 sheet projection, battle act discovery, a self-target Temporary Hit Points Spell Effect, 2d4+4 Temporary Hit Points, instantaneous no-act",
+      "disposition": "Retire historical schema/count/seed/support snapshot to immutable source; link canonical generator and structured inventory without claiming their rows prove complete gameplay support.",
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ]
+    },
+    {
+      "sourceLines": [154, 161],
+      "sourceUtf8Span": [8270, 8817],
+      "sourceSha256": "2ca46c504054be0898a331a8573c97bb15a8e986106be3d2ee4325d02542a72c",
+      "classification": "restates-code",
+      "concept": "- The level-1 Ray of Sickness seed covers the Sorcerer and Wizard spell-list rows through level-1 sheet projection, battle act discovery, 60-foot ranged Spell Attack resolution, RAW Instantaneous spell duration, 2d8 Poison damage,",
+      "disposition": "Retire historical schema/count/seed/support snapshot to immutable source; link canonical generator and structured inventory without claiming their rows prove complete gameplay support.",
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ]
+    },
+    {
+      "sourceLines": [162, 169],
+      "sourceUtf8Span": [8817, 9388],
+      "sourceSha256": "9e2ebe102d98ffb205b670336c2ea023786e807f81e215704dce2a25859723c4",
+      "classification": "restates-code",
+      "concept": "- The level-1 Thunderwave seed covers the Sorcerer and Wizard spell-list rows through level-1 sheet projection, battle act discovery, self-origin 15-foot Cube Constitution Saving Throw shape, failed-save 2d8 Thunder damage, succes",
+      "disposition": "Retire historical schema/count/seed/support snapshot to immutable source; link canonical generator and structured inventory without claiming their rows prove complete gameplay support.",
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ]
+    },
+    {
+      "sourceLines": [170, 174],
+      "sourceUtf8Span": [9388, 9705],
+      "sourceSha256": "2cd6c4f55cdb9f04e93c49da511ffb7c32945a638175474b8f8306173b938dae",
+      "classification": "restates-code",
+      "concept": "- The level-1 Acid Splash seed covers the Sorcerer and Wizard cantrip spell-list rows through level-1 sheet projection, battle act discovery, point-origin 5-foot Sphere Saving Throw shape, Dexterity save, failed-save 1d6 Acid dama",
+      "disposition": "Retire historical schema/count/seed/support snapshot to immutable source; link canonical generator and structured inventory without claiming their rows prove complete gameplay support.",
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ]
+    },
+    {
+      "sourceLines": [175, 182],
+      "sourceUtf8Span": [9705, 10322],
+      "sourceSha256": "b8f2909781f78b128c39953ff18923fe6f99876734572d04908f197f13d98a1a",
+      "classification": "restates-code",
+      "concept": "- The level-1 Sorcerous Burst seed covers the Sorcerer cantrip spell-list row through level-1 Sorcerer character creation, cantrip sheet projection, battle act discovery, Damage Type choice among Acid, Cold, Fire, Lightning, Poiso",
+      "disposition": "Retire historical schema/count/seed/support snapshot to immutable source; link canonical generator and structured inventory without claiming their rows prove complete gameplay support.",
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ]
+    },
+    {
+      "sourceLines": [183, 191],
+      "sourceUtf8Span": [10322, 10942],
+      "sourceSha256": "c6da73b4951150f5d54e3578c2431581da2bd6af7c84face14060a20ed2c4e8c",
+      "classification": "restates-code",
+      "concept": "- The level-1 Poison Spray seed covers the Druid, Sorcerer, Warlock, and Wizard cantrip spell-list rows through level-1 sheet projection, battle act discovery, 30-foot ranged Spell Attack resolution, creature-only target shape, 1d",
+      "disposition": "Retire historical schema/count/seed/support snapshot to immutable source; link canonical generator and structured inventory without claiming their rows prove complete gameplay support.",
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ]
+    },
+    {
+      "sourceLines": [192, 199],
+      "sourceUtf8Span": [10942, 11552],
+      "sourceSha256": "b7c08424102014999694cc2cbc76babd00b61db26734be97327c1386eaeca7af",
+      "classification": "restates-code",
+      "concept": "- The level-1 Produce Flame seed covers the Druid cantrip spell-list row through level-1 sheet projection, Bonus Action held-light discovery and resolution, 20-foot Bright Light plus 20-foot Dim Light, no hurl action before the fl",
+      "disposition": "Retire historical schema/count/seed/support snapshot to immutable source; link canonical generator and structured inventory without claiming their rows prove complete gameplay support.",
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ]
+    },
+    {
+      "sourceLines": [200, 209],
+      "sourceUtf8Span": [11552, 12307],
+      "sourceSha256": "fc9137cc1d16991f1d66c8aea800fa78e9d1943328e25490af76fdc5c8628b28",
+      "classification": "restates-code",
+      "concept": "- The level-1 Shillelagh seed covers the Druid cantrip spell-list row through level-1 Druid character creation, sheet projection, held Quarterstaff battle act discovery, Bonus Action resource spend without a Spell Slot, 1-minute w",
+      "disposition": "Retire historical schema/count/seed/support snapshot to immutable source; link canonical generator and structured inventory without claiming their rows prove complete gameplay support.",
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ]
+    },
+    {
+      "sourceLines": [210, 219],
+      "sourceUtf8Span": [12307, 13030],
+      "sourceSha256": "d2a6f59044e9eea5160a58ee5d97d435ba2948845ebd4a00b3dd670bad5eb8f2",
+      "classification": "restates-code",
+      "concept": "- The level-1 Sacred Flame seed covers the Cleric cantrip spell-list row through level-1 Cleric character creation, sheet projection, battle act discovery, creature-target selection, Dexterity Saving Throw shape, failed-save 1d8 R",
+      "disposition": "Retire historical schema/count/seed/support snapshot to immutable source; link canonical generator and structured inventory without claiming their rows prove complete gameplay support.",
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ]
+    },
+    {
+      "sourceLines": [220, 226],
+      "sourceUtf8Span": [13030, 13547],
+      "sourceSha256": "3b3d0bb8f74e714be085f0696a6d2b47d7c2a3f66367ad8efe30061767ce9d6c",
+      "classification": "restates-code",
+      "concept": "- The level-1 Guiding Bolt seed covers the Cleric spell-list row through level-1 Cleric character creation, prepared-spell sheet projection, battle act discovery, 120-foot ranged Spell Attack resolution, 4d6 Radiant damage, Magic ",
+      "disposition": "Retire historical schema/count/seed/support snapshot to immutable source; link canonical generator and structured inventory without claiming their rows prove complete gameplay support.",
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ]
+    },
+    {
+      "sourceLines": [227, 233],
+      "sourceUtf8Span": [13547, 14074],
+      "sourceSha256": "5112da32ea1406488d3b701a4a770875fe82fa5b8b59aee43b0eee4db68363b4",
+      "classification": "restates-code",
+      "concept": "- The level-1 Vicious Mockery seed covers the Bard cantrip spell-list row through level-1 Bard character creation, cantrip sheet projection, battle act discovery, creature target selection, Wisdom Saving Throw shape, failed-save 1",
+      "disposition": "Retire historical schema/count/seed/support snapshot to immutable source; link canonical generator and structured inventory without claiming their rows prove complete gameplay support.",
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ]
+    },
+    {
+      "sourceLines": [234, 241],
+      "sourceUtf8Span": [14074, 14677],
+      "sourceSha256": "ba788d88509c3426509fdab627e4f702bd83c389069044d6b28cc8f45139d8e4",
+      "classification": "restates-code",
+      "concept": "- The level-1 Dissonant Whispers seed covers the Bard spell-list row through level-1 Bard character creation, prepared-spell sheet projection, battle act discovery, creature target selection, Wisdom Saving Throw shape, failed-save",
+      "disposition": "Retire historical schema/count/seed/support snapshot to immutable source; link canonical generator and structured inventory without claiming their rows prove complete gameplay support.",
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ]
+    },
+    {
+      "sourceLines": [242, 247],
+      "sourceUtf8Span": [14677, 15139],
+      "sourceSha256": "e8da82e682a644eb48414ecae8a026b22e8e71e1841f2eef76fec90fb404d4f0",
+      "classification": "restates-code",
+      "concept": "- The level-1 Thaumaturgy seed covers the Cleric cantrip spell-list row through level-1 Cleric character creation, cantrip sheet projection, battle act discovery, Booming Voice active 1-minute effect count witness, Magic Action sp",
+      "disposition": "Retire historical schema/count/seed/support snapshot to immutable source; link canonical generator and structured inventory without claiming their rows prove complete gameplay support.",
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ]
+    },
+    {
+      "sourceLines": [248, 256],
+      "sourceUtf8Span": [15139, 15770],
+      "sourceSha256": "9545a0d9a6d981a2de707d79d850db16e6d989ff11ede5bbb6e888486efc6d61",
+      "classification": "restates-code",
+      "concept": "- The level-1 Inflict Wounds seed covers the Cleric spell-list row through level-1 Cleric character creation, prepared-spell sheet projection, battle act discovery, creature target selection, Constitution Saving Throw shape, faile",
+      "disposition": "Retire historical schema/count/seed/support snapshot to immutable source; link canonical generator and structured inventory without claiming their rows prove complete gameplay support.",
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ]
+    },
+    {
+      "sourceLines": [257, 267],
+      "sourceUtf8Span": [15770, 16618],
+      "sourceSha256": "eb0c9a0a3ff263d4527a72853d1bd134a844889dc83fd60482df1b090372d72d",
+      "classification": "restates-code",
+      "concept": "- The level-1 Sanctuary seed covers the Cleric spell-list row through level-1 Cleric character creation, prepared-spell sheet projection, Bonus Action spell-slot battle act discovery, one-creature target-list hole shape with a tab",
+      "disposition": "Retire historical schema/count/seed/support snapshot to immutable source; link canonical generator and structured inventory without claiming their rows prove complete gameplay support.",
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ]
+    },
+    {
+      "sourceLines": [268, 276],
+      "sourceUtf8Span": [16618, 17247],
+      "sourceSha256": "fdb179c641d697bd548936c6bf638637d12a40a29d6fdac83b185fbb4c750b21",
+      "classification": "restates-code",
+      "concept": "- The level-1 Chill Touch seed covers the Sorcerer, Warlock, and Wizard cantrip spell-list rows through level-1 sheet projection, battle act discovery, Touch-range melee Spell Attack resolution, creature-or-object target shape wit",
+      "disposition": "Retire historical schema/count/seed/support snapshot to immutable source; link canonical generator and structured inventory without claiming their rows prove complete gameplay support.",
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ]
+    },
+    {
+      "sourceLines": [277, 285],
+      "sourceUtf8Span": [17247, 17872],
+      "sourceSha256": "3a27785cae376353bd6fb558fe4b74c998c1e59fc6784fe4f66ebe748e7a472d",
+      "classification": "restates-code",
+      "concept": "- The level-1 Eldritch Blast seed covers the Warlock cantrip spell-list row through level-1 sheet projection, battle act discovery, one-beam creature-or-object Spell Attack Sequence shape with a combatant target witness, 120-foot ",
+      "disposition": "Retire historical schema/count/seed/support snapshot to immutable source; link canonical generator and structured inventory without claiming their rows prove complete gameplay support.",
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ]
+    },
+    {
+      "sourceLines": [286, 299],
+      "sourceUtf8Span": [17872, 18902],
+      "sourceSha256": "f230bd596880b22ba2a84051bab83493ad7342586c3f6d5b5f0129d07d67eadc",
+      "classification": "restates-code",
+      "concept": "- The level-1 Hex seed covers the Warlock spell-list row through level-1 Warlock character creation, prepared-spell sheet projection, pure Pact Magic slot projection into battle, Bonus Action spell-slot act discovery, creature tar",
+      "disposition": "Retire historical schema/count/seed/support snapshot to immutable source; link canonical generator and structured inventory without claiming their rows prove complete gameplay support.",
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ]
+    },
+    {
+      "sourceLines": [300, 307],
+      "sourceUtf8Span": [18902, 19471],
+      "sourceSha256": "ffa4e152edcaa8c10df67b8ccf7fe8b997b89f620ecef1fc89b6c5514d71d881",
+      "classification": "restates-code",
+      "concept": "- The level-1 Ranger Favored Enemy seed covers the `ranger_favored_enemy` class-feature row through level-1 Ranger character creation, normal prepared spell choices that exclude Hunter's Mark, Favored Enemy free-cast act discovery",
+      "disposition": "Retire historical schema/count/seed/support snapshot to immutable source; link canonical generator and structured inventory without claiming their rows prove complete gameplay support.",
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ]
+    },
+    {
+      "sourceLines": [308, 317],
+      "sourceUtf8Span": [19471, 20165],
+      "sourceSha256": "bcf3a72823bab44d19dcbb0db4bfde0c611411a3bcadc04e6864952c90e44c1f",
+      "classification": "restates-code",
+      "concept": "- The level-1 Ranger Hunter's Mark seed covers the Ranger `hunters_mark` spell-list row through level-1 Ranger character creation, Hunter's Mark as an ordinary prepared spell-list choice, a sheet with the Favored Enemy free-cast p",
+      "disposition": "Retire historical schema/count/seed/support snapshot to immutable source; link canonical generator and structured inventory without claiming their rows prove complete gameplay support.",
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ]
+    },
+    {
+      "sourceLines": [318, 326],
+      "sourceUtf8Span": [20165, 20800],
+      "sourceSha256": "36ea57ea2bf1b6ec61b82bb12272675a24c552b1471be634ed9bea0cdb9236bb",
+      "classification": "restates-code",
+      "concept": "- The level-1 Cure Wounds seed covers the Bard, Cleric, Druid, Paladin, and Ranger `cure_wounds` spell-list rows through level-1 character creation, prepared-spell sheet projection, Magic Action spell-slot act discovery, touch tar",
+      "disposition": "Retire historical schema/count/seed/support snapshot to immutable source; link canonical generator and structured inventory without claiming their rows prove complete gameplay support.",
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ]
+    },
+    {
+      "sourceLines": [327, 334],
+      "sourceUtf8Span": [20800, 21353],
+      "sourceSha256": "c53c26128ebcb70b97fa9c4e6d4ef000de92d1cef8266c36f9c89eb7c3d3ffa5",
+      "classification": "restates-code",
+      "concept": "- The level-1 Bless seed covers the Cleric and Paladin `bless` spell-list rows through level-1 character creation, prepared-spell sheet projection, Magic Action Spell Slot act discovery, 30-foot target-list selection for up to thr",
+      "disposition": "Retire historical schema/count/seed/support snapshot to immutable source; link canonical generator and structured inventory without claiming their rows prove complete gameplay support.",
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ]
+    },
+    {
+      "sourceLines": [335, 349],
+      "sourceUtf8Span": [21353, 22416],
+      "sourceSha256": "47675d06732340a7495c1008ab3cfc05a777bdea927200a15b1cb905312de645",
+      "classification": "restates-code",
+      "concept": "- The level-1 Shield of Faith seed covers the Cleric and Paladin `shield_of_faith` spell-list rows through level-1 character creation, prepared-spell sheet projection, Bonus Action Spell Slot act discovery, creature target selecti",
+      "disposition": "Retire historical schema/count/seed/support snapshot to immutable source; link canonical generator and structured inventory without claiming their rows prove complete gameplay support.",
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ]
+    },
+    {
+      "sourceLines": [350, 358],
+      "sourceUtf8Span": [22416, 23054],
+      "sourceSha256": "955c941644dd7fe50ace0a36c5e8c1f995417690c50553f442ca1732c94ae954",
+      "classification": "restates-code",
+      "concept": "- The level-1 Healing Word seed covers the Bard, Cleric, and Druid spell-list rows through level-1 character creation, prepared-spell sheet projection, Bonus Action spell-slot act discovery, creature target selection, 2d4 plus spe",
+      "disposition": "Retire historical schema/count/seed/support snapshot to immutable source; link canonical generator and structured inventory without claiming their rows prove complete gameplay support.",
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ]
+    },
+    {
+      "sourceLines": [359, 367],
+      "sourceUtf8Span": [23054, 23741],
+      "sourceSha256": "8e573621c992f7675c474f9c26f3dacf1b03ed0d124e33a5a37e123441dae978",
+      "classification": "restates-code",
+      "concept": "- The level-1 Animal Friendship seed covers the Bard, Druid, and Ranger spell-list rows through level-1 character creation, prepared-spell sheet projection, action spell-slot act discovery, Beast-only target admission, Wisdom Savi",
+      "disposition": "Retire historical schema/count/seed/support snapshot to immutable source; link canonical generator and structured inventory without claiming their rows prove complete gameplay support.",
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ]
+    },
+    {
+      "sourceLines": [368, 372],
+      "sourceUtf8Span": [23741, 24081],
+      "sourceSha256": "a8e6a5b5883f34076eca558606d4e7dc51267c0cad13b4440217f9797a13e2c5",
+      "classification": "restates-code",
+      "concept": "- The level-1 Ray of Frost seed covers the Sorcerer and Wizard cantrip spell-list rows through level-1 sheet projection, battle act discovery, 60-foot ranged Spell Attack resolution, 1d8 Cold damage, Speed reduction by 10 feet unt",
+      "disposition": "Retire historical schema/count/seed/support snapshot to immutable source; link canonical generator and structured inventory without claiming their rows prove complete gameplay support.",
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ]
+    },
+    {
+      "sourceLines": [373, 379],
+      "sourceUtf8Span": [24081, 24617],
+      "sourceSha256": "d3a2c6bf43e8c8db665ccb6f9cf1470a6e2c741a3a2c8ba12cf78607fc054a1a",
+      "classification": "restates-code",
+      "concept": "- The level-1 Shocking Grasp seed covers the Sorcerer and Wizard cantrip spell-list rows through level-1 sheet projection, battle act discovery, Touch-range melee Spell Attack resolution, 1d8 Lightning damage, target- relative Opp",
+      "disposition": "Retire historical schema/count/seed/support snapshot to immutable source; link canonical generator and structured inventory without claiming their rows prove complete gameplay support.",
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ]
+    },
+    {
+      "sourceLines": [380, 384],
+      "sourceUtf8Span": [24617, 24958],
+      "sourceSha256": "8b2a37e567d2ae02d86fdfd3190925a1360a6e332d60c36599a26ca9ec1193bc",
+      "classification": "restates-code",
+      "concept": "- The level-1 Fire Bolt seed covers the Sorcerer and Wizard cantrip spell-list rows through level-1 sheet projection, battle act discovery, creature target selection, object-target witness availability for unattended flammable-obj",
+      "disposition": "Retire historical schema/count/seed/support snapshot to immutable source; link canonical generator and structured inventory without claiming their rows prove complete gameplay support.",
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ]
+    },
+    {
+      "sourceLines": [385, 392],
+      "sourceUtf8Span": [24958, 25582],
+      "sourceSha256": "638f3174fbc38f020b026ae9c4156372563df23af42a5f0bdc269bda48dca6b7",
+      "classification": "restates-code",
+      "concept": "- The level-1 Chromatic Orb seed covers the Sorcerer and Wizard spell-list rows through level-1 sheet projection, battle act discovery, chosen Poison Damage Type observed through Skeleton poison Immunity, 90-foot ranged Spell Atta",
+      "disposition": "Retire historical schema/count/seed/support snapshot to immutable source; link canonical generator and structured inventory without claiming their rows prove complete gameplay support.",
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ]
+    },
+    {
+      "sourceLines": [393, 397],
+      "sourceUtf8Span": [25582, 25904],
+      "sourceSha256": "e2104a01f648c37f372ae0a133acd415f9c7f7b59ea2b3f15d8697e8adbe9b6b",
+      "classification": "restates-code",
+      "concept": "- The level-1 Magic Missile seed covers the Sorcerer and Wizard spell-list rows through level-1 sheet projection, battle act discovery, RAW target-allocation count, visible-target/table-spatial witness requirement, 120-foot range,",
+      "disposition": "Retire historical schema/count/seed/support snapshot to immutable source; link canonical generator and structured inventory without claiming their rows prove complete gameplay support.",
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ]
+    },
+    {
+      "sourceLines": [398, 400],
+      "sourceUtf8Span": [25904, 26080],
+      "sourceSha256": "68f8f5ac73eb60d4259c5332cf13493d6220a532c0f9d3856ff423f7c7c235e2",
+      "classification": "restates-code",
+      "concept": "- The generated scenario groups are split by task: 174 groups for level 1, 33 for level 2, 107 for level 3/spell level 2, 25 for level 4, and 72 for level 5/spell level 3.",
+      "disposition": "Retire historical schema/count/seed/support snapshot to immutable source; link canonical generator and structured inventory without claiming their rows prove complete gameplay support.",
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ]
+    },
+    {
+      "sourceLines": [401, 404],
+      "sourceUtf8Span": [26080, 26333],
+      "sourceSha256": "71c511f8be3c6f6ae505241398ea1e881aed930f58f36128f1488f81f706f554",
+      "classification": "restates-code",
+      "concept": "- The current level-5 SDK dispositions are: 6 seed scenarios present, 35 SDK scenarios needed, 6 SDK-scenario-or-owner-closure reviews, 36 unresolved closure reviews, 12 recorded explicit non-runtime closures, and 43 future-owner-",
+      "disposition": "Retire historical schema/count/seed/support snapshot to immutable source; link canonical generator and structured inventory without claiming their rows prove complete gameplay support.",
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ]
+    },
+    {
+      "sourceLines": [405, 409],
+      "sourceUtf8Span": [26333, 26695],
+      "sourceSha256": "9ac9f16468bb22ffdf2524474adea2d039aeaab58e95911b3b400c88edc00ae1",
+      "classification": "restates-code",
+      "concept": "- Across all level 1-5 rows, the current SDK dispositions are: 70 seed scenarios present, 434 SDK scenarios needed, 6 SDK-scenario-or-owner-closure reviews, 144 unresolved closure reviews, 11 table-only closures, 48 explicit non-r",
+      "disposition": "Retire historical schema/count/seed/support snapshot to immutable source; link canonical generator and structured inventory without claiming their rows prove complete gameplay support.",
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ]
+    },
+    {
+      "sourceLines": [410, 412],
+      "sourceUtf8Span": [26695, 26906],
+      "sourceSha256": "aed90ebbe163d155fe11c461c91a36366dfaea3891340b9f04406e91f8fe507c",
+      "classification": "restates-code",
+      "concept": "- The inventory now separates resolved owner boundaries from review buckets: 626 rows are resolved and 144 are `unresolved-review`; level-5/spell-level-3 has 102 resolved rows and 36 unresolved-review rows.",
+      "disposition": "Retire historical schema/count/seed/support snapshot to immutable source; link canonical generator and structured inventory without claiming their rows prove complete gameplay support.",
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ]
+    },
+    {
+      "sourceLines": [413, 419],
+      "sourceUtf8Span": [26906, 27393],
+      "sourceSha256": "e76365e559582153ad3c5be74869458b0b950ee9e0f8bbdbebe2fda5b436ed8c",
+      "classification": "restates-code",
+      "concept": "- Class-feature owner boundaries are now classified from `unit-claims.jsonl` profile ids and unit-level owner evidence. Rows with multiple profile owners use `multi-owner-sdk-split` so implementation asserts build, sheet, and batt",
+      "disposition": "Retire historical schema/count/seed/support snapshot to immutable source; link canonical generator and structured inventory without claiming their rows prove complete gameplay support.",
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ]
+    },
+    {
+      "sourceLines": [420, 426],
+      "sourceUtf8Span": [27393, 27834],
+      "sourceSha256": "6167e4e9d9797f124b34700be7edeab4a491b7b6f2c896b6651d9d62c826272b",
+      "classification": "restates-code",
+      "concept": "- Spell rows with typed no-battle closure evidence are split into `table-only-closure` or `future-runtime-owner-before-sdk` from `battleReadinessClosure.kind`. The remaining `spell-effect-owner-review` rows either lack recorded cl",
+      "disposition": "Retire historical schema/count/seed/support snapshot to immutable source; link canonical generator and structured inventory without claiming their rows prove complete gameplay support.",
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ]
+    },
+    {
+      "sourceLines": [427, 433],
+      "sourceUtf8Span": [27834, 28314],
+      "sourceSha256": "2baaddcaf43bde80318ef55a509e262ff952a1b59a4dbfb0d50fbbd213e23817",
+      "classification": "restates-code",
+      "concept": "- Remaining Task 1 convergence belongs upstream of the SDK inventory. The unresolved set is 4 class-feature closure-review rows and 140 spell-effect owner-review rows. The spell rows split into lower-level `spellUnitMissingClassif",
+      "disposition": "Retire historical schema/count/seed/support snapshot to immutable source; link canonical generator and structured inventory without claiming their rows prove complete gameplay support.",
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ]
+    },
+    {
+      "sourceLines": [434, 436],
+      "sourceUtf8Span": [28314, 28495],
+      "sourceSha256": "c5bdd99f7ec19ce54edcc23d0592e673f7d6a93807c1ebf4e92489ef130c467b",
+      "classification": "restates-code",
+      "concept": "- Existing level 3/4 product readiness still contains 1 owner-evidence-required row in the source reports. Keep that as a follow-up signal; do not flatten it into SDK coverage.",
+      "disposition": "Retire historical schema/count/seed/support snapshot to immutable source; link canonical generator and structured inventory without claiming their rows prove complete gameplay support.",
+      "owners": [
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ]
+    },
+    {
+      "sourceLines": [438, 438],
+      "sourceUtf8Span": [28496, 28510],
+      "sourceSha256": "d8593428839fb80a938931e6084b3c02bc09f6c7b23c113f093e48a479862a51",
+      "classification": "irreducible-judgment",
+      "concept": "## Lane Rules",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [440, 441],
+      "sourceUtf8Span": [28511, 28615],
+      "sourceSha256": "ce63955cf109b141455fb637d110c7a453f996f0097cafd7834b80cd4d0fcb1c",
+      "classification": "irreducible-judgment",
+      "concept": "- Each task starts with local RAW and ubiquitous-language reading for the exact rule rows it touches.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [442, 443],
+      "sourceUtf8Span": [28615, 28769],
+      "sourceSha256": "f598b99f048927b0c19943aa1d8785487b32bd2a0cfadca445f6ddfe84e58151",
+      "classification": "irreducible-judgment",
+      "concept": "- Make invalid states irrepresentable before adding data shape. Search for existing state before adding any field, test fixture fact, or matrix column.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [444, 445],
+      "sourceUtf8Span": [28769, 28857],
+      "sourceSha256": "ba538cd298c3ea47e7b0196634391c8fc65ee62b3af240fc9f3fab254167dd45",
+      "classification": "irreducible-judgment",
+      "concept": "- Preserve provenance, structured input, and runtime projection as distinct concepts.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [446, 448],
+      "sourceUtf8Span": [28857, 29072],
+      "sourceSha256": "52c9b58838c102c1c3ff533d640abc4a654b9c4fbb16d336304874e28f58e266",
+      "classification": "irreducible-judgment",
+      "concept": "- Runtime behavior must not dispatch on authored identity. SRD identity may appear in catalog, selection, and test fixture boundaries, but executable behavior must flow through typed facts and support profiles.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [449, 451],
+      "sourceUtf8Span": [29072, 29279],
+      "sourceSha256": "c33112a08bcc6a449d67b8152bc2878130ce522aad2ad23017901a1a0b754402",
+      "classification": "irreducible-judgment",
+      "concept": "- Prefer vertical SDK scenarios over horizontal per-package assertions. If a scenario cannot reach a lower owner through the SDK path, that is either a gap to fix or a documented non-executable closure.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [452, 453],
+      "sourceUtf8Span": [29279, 29376],
+      "sourceSha256": "c2033da2e19f097bd2ff1a64e7b36f102bd288fbfa018c9bdd8727a79d05991e",
+      "classification": "irreducible-judgment",
+      "concept": "- Keep deterministic tests cheap. Use focused package tests and typechecks as the normal gate.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [454, 455],
+      "sourceUtf8Span": [29376, 29501],
+      "sourceSha256": "97e2fca7544d0daee80d9b458911f3b761e6f5a82d2a2a2d54e5bb4b37b6f60f",
+      "classification": "irreducible-judgment",
+      "concept": "- If a task is split into parallel worktrees later, include the declared-base ancestry check in every spawned task prompt.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [457, 457],
+      "sourceUtf8Span": [29502, 29523],
+      "sourceSha256": "1be4fce39adda2ca411b436935e3f74d03111d586a7ff17735ed4d5bd9d10068",
+      "classification": "irreducible-judgment",
+      "concept": "## DAG / Queue Order",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [459, 459],
+      "sourceUtf8Span": [29524, 29766],
+      "sourceSha256": "69f38dc1d31aec2b64c4ecf0ee7f1d15f4326b5abb85c3e4010910496a7629d7",
+      "classification": "irreducible-judgment",
+      "concept": "| # | Task | Status | Depends on | Notes |",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [460, 460],
+      "sourceUtf8Span": [29766, 30008],
+      "sourceSha256": "090b7f59f5eedd42fde95a93f04c7341bbd13a968d77a0204c11d57bd5d3aa27",
+      "classification": "irreducible-judgment",
+      "concept": "| --: | ------------------------------------------------------------------------- | ------ | ------------- | -------------------------------------------------------------------------------------------------------------------------",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [461, 461],
+      "sourceUtf8Span": [30008, 30250],
+      "sourceSha256": "13a318d8da82198661b455f1b606a6a890056ca9b1ca4dbb87d4674d83b67024",
+      "classification": "irreducible-judgment",
+      "concept": "| 1 | L15-SDK-RAW-01 - Build the level 1-5 SDK RAW inventory | active | none | Full row-grained artifact and scenario groups exist; next work is typed owner/closure evidence for the 144 unresolved-review rows. |",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [462, 462],
+      "sourceUtf8Span": [30250, 30492],
+      "sourceSha256": "88ad7d68c7316be73b3143154b3c2693413c26775768655fbf3c473f889613da",
+      "classification": "irreducible-judgment",
+      "concept": "| 2 | L15-SDK-RAW-02 - Harden the shared SDK scenario harness | done | 1 | Package-local character-battle SDK harness exists; scenario-specific ordered fills remain file-local. |",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [463, 463],
+      "sourceUtf8Span": [30492, 30734],
+      "sourceSha256": "040d9629b098d077dbf86bc626b3df652e8dc159e231004c2d4d08edf0caacf1",
+      "classification": "irreducible-judgment",
+      "concept": "| 3 | L15-SDK-RAW-03 - Level 1 baseline integration suite | active | 1, 2 | Character creation, starting equipment, basic attacks, cantrips, level-1 spell access, and first resource projections. |",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [464, 464],
+      "sourceUtf8Span": [30734, 30976],
+      "sourceSha256": "47b3ad94e1930b6402189c03a7a131f6b183be4411e816dd818eb660a1299678",
+      "classification": "irreducible-judgment",
+      "concept": "| 4 | L15-SDK-RAW-04 - Level 2 resource and rest integration suite | todo | 3 | Short-rest/long-rest resource owners, early class features, pact/slot recovery, and battle projection. |",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [465, 465],
+      "sourceUtf8Span": [30976, 31218],
+      "sourceSha256": "eaefba785cfe02352b0300011db95bae0afeb33f9173f72455a63d0a612d6a68",
+      "classification": "irreducible-judgment",
+      "concept": "| 5 | L15-SDK-RAW-05 - Level 3 subclass and spell-level-2 integration suite | todo | 4 | Subclass choice/projection, expanded class features, metamagic/frontier rules, and level-2 spells available at character level 3. |",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [466, 466],
+      "sourceUtf8Span": [31218, 31460],
+      "sourceSha256": "8d1696b0cfbffa7315bd80caf32e1339b621c80a72afd298806c698836924e8f",
+      "classification": "irreducible-judgment",
+      "concept": "| 6 | L15-SDK-RAW-06 - Level 4 ASI/feat/progression integration suite | todo | 5 | Ability score improvement, feat selection, feature-choice closure, and no-new-spell-level regression coverage. |",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [467, 467],
+      "sourceUtf8Span": [31460, 31702],
+      "sourceSha256": "1d1e6753f4d829ef00f65a9faf841f45ec0b8ac123105f64c4e4e6c4d1f0977e",
+      "classification": "irreducible-judgment",
+      "concept": "| 7 | L15-SDK-RAW-07 - Level 5 class feature and spell-level-3 completion suite | todo | 6 | Extend the existing tracer bullets to all remaining level-5 SDK obligations that should be executable or explicitly closed. |",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [468, 468],
+      "sourceUtf8Span": [31702, 31944],
+      "sourceSha256": "a766ddcb238e25dd96ffe2b46e0bb5b00887ea0e6ea41c9ec05991d4c02d912d",
+      "classification": "irreducible-judgment",
+      "concept": "| 8 | L15-SDK-RAW-08 - Matrix-backed generated gate and CI wiring | todo | 3, 4, 5, 6, 7 | Turn the inventory into a reviewer/checker-used gate so coverage cannot silently drift. |",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [469, 469],
+      "sourceUtf8Span": [31944, 32186],
+      "sourceSha256": "fd7e9ae826db17a8a960cb6c6830902c6b502c5a692946f75c9a36e140c18eaf",
+      "classification": "irreducible-judgment",
+      "concept": "| 9 | L15-SDK-RAW-09 - Final convergence and split-backlog audit | todo | 8 | Run reviewer loops, document deliberate exclusions, and split any remaining runtime support gaps into owner tasks. |",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [471, 471],
+      "sourceUtf8Span": [32187, 32203],
+      "sourceSha256": "78dddc5b2122379df47c5c230ef346b20f046dcc9814d88faeb15e1f2502ace2",
+      "classification": "irreducible-judgment",
+      "concept": "## Task Details",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [473, 473],
+      "sourceUtf8Span": [32204, 32272],
+      "sourceSha256": "588944d337bb482bf0cb712b1bef001f7488b1b3eaa7b5cd3a6f1a43c39c9205",
+      "classification": "irreducible-judgment",
+      "concept": "### Task 1 - L15-SDK-RAW-01 - Build the level 1-5 SDK RAW inventory",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [475, 475],
+      "sourceUtf8Span": [32273, 32290],
+      "sourceSha256": "c87c168ce0651b3727959ddb53194f0b1064383a00e8cfe572c5edfa88dd0fb2",
+      "classification": "irreducible-judgment",
+      "concept": "Status: `active`",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [477, 477],
+      "sourceUtf8Span": [32291, 32298],
+      "sourceSha256": "df708c5dd2cc7824f243fe31f0c4f1853ade33ff5bd791abdf6557ea9c01919f",
+      "classification": "irreducible-judgment",
+      "concept": "Input:",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [479, 479],
+      "sourceUtf8Span": [32299, 32363],
+      "sourceSha256": "ffd7888cc770c3f56f889c992b22c055e27355671cd5d274877993a4c421478d",
+      "classification": "mechanically-enforceable",
+      "concept": "- Generated unit-profile and raw-coverage reports listed above.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [480, 480],
+      "sourceUtf8Span": [32363, 32399],
+      "sourceSha256": "cd37540d67276e6fb7e1f40b94b809086d6ea25ef867fa2a2194e0a8a2915577",
+      "classification": "mechanically-enforceable",
+      "concept": "- Current level-5 tracer test file.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [481, 482],
+      "sourceUtf8Span": [32399, 32487],
+      "sourceSha256": "6c489ca70046ccd01c230a7be14cbb615e371edd9e5e1876b48cb4c91980f13f",
+      "classification": "mechanically-enforceable",
+      "concept": "- Local SRD 5.2.1 class, spell, equipment, feat, origin, glossary, and playing rules.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [484, 484],
+      "sourceUtf8Span": [32488, 32496],
+      "sourceSha256": "031e7f0d0ea33e05db16e264ac2aac627e33a63f0feaaf043c6276842f6a61e2",
+      "classification": "irreducible-judgment",
+      "concept": "Output:",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [486, 494],
+      "sourceUtf8Span": [32497, 32912],
+      "sourceSha256": "7655445ea96580b6560855ea824480462fad74931df56c41406a0626b7662145",
+      "classification": "mechanically-enforceable",
+      "concept": "- A level 1-5 integration inventory that maps every reachable SRD row to: - character level and, where applicable, spell level; - local RAW anchor; - ubiquitous-language terms involved; - owner boundary: build, sheet, battle, lowe",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [495, 496],
+      "sourceUtf8Span": [32912, 33016],
+      "sourceSha256": "0bbcf2ec32581a5ba04c0f86e4692c2efd9b857c8dbda13e9dc3d75acc2c15fb",
+      "classification": "mechanically-enforceable",
+      "concept": "- A first-pass split list for rows that need runtime/spec work before SDK integration can be written.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [497, 499],
+      "sourceUtf8Span": [33016, 33171],
+      "sourceSha256": "b8c4f8be2bda59da70e3a24b12a6a444014c81fd078181e48aa2906299cd06d2",
+      "classification": "mechanically-enforceable",
+      "concept": "- Current generated outputs: - `plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json` - `plans/sdk-raw-integration/LEVEL1_5_SDK_RAW_INVENTORY.md`",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [500, 502],
+      "sourceUtf8Span": [33171, 33342],
+      "sourceSha256": "4c7367e90211c0a96ddd14085daa960292f8a9d38acb12bf7883325d15f0857d",
+      "classification": "mechanically-enforceable",
+      "concept": "- Current JSON inventory also includes scenario groups for implementation planning; these groups are not coverage evidence until backed by tests or explicit closures.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [503, 504],
+      "sourceUtf8Span": [33342, 33499],
+      "sourceSha256": "2c2d0acdead65b17dfb70b632a21eb99e11d98b4b65a8b3fe5471b38dd7be559",
+      "classification": "mechanically-enforceable",
+      "concept": "- Rows with `ownerBoundaryStatus: \"unresolved-review\"` must be resolved to a real owner boundary or explicit closure before their task can claim coverage.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [506, 506],
+      "sourceUtf8Span": [33500, 33512],
+      "sourceSha256": "b2f7d52244d32cb2bf9cff739ed401c2b33349cbf65a083413cdf4020cddc66e",
+      "classification": "irreducible-judgment",
+      "concept": "Acceptance:",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [508, 508],
+      "sourceUtf8Span": [33513, 33564],
+      "sourceSha256": "8df45c18ec4a0743d8b06d5a49533a86167be8643583aa5de15a9e453a22bc7e",
+      "classification": "mechanically-enforceable",
+      "concept": "- No row is left in an unclassified \"maybe\" state.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [509, 510],
+      "sourceUtf8Span": [33564, 33691],
+      "sourceSha256": "ca5e0f4b944c59675c9e9942af974b8b5829bff98750c132690e434175563752",
+      "classification": "mechanically-enforceable",
+      "concept": "- Inventory distinguishes battle-executable, sheet-only, build-only, table-only, and unsupported/future-runtime obligations.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [511, 512],
+      "sourceUtf8Span": [33691, 33818],
+      "sourceSha256": "83305c48344b6af5c5b8736279158d7572ad4ce191062b8c4f6c9a1b92d2efdc",
+      "classification": "mechanically-enforceable",
+      "concept": "- The inventory does not duplicate generated coverage facts unless it is going to be used by a checker or reviewer workflow.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [514, 514],
+      "sourceUtf8Span": [33819, 33833],
+      "sourceSha256": "13af3985a54c834d79cf1df84dc6f95bb1bf267818a08bf85e5525484fb0de2c",
+      "classification": "irreducible-judgment",
+      "concept": "Verification:",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [516, 516],
+      "sourceUtf8Span": [33834, 33903],
+      "sourceSha256": "ed57813b9a60b7e6d87d1fe51b457dc712d0104dc5480f9f04cb5cd6afffdefb",
+      "classification": "mechanically-enforceable",
+      "concept": "- RAW/ubiquitous-language check over all inventory sections touched.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [517, 518],
+      "sourceUtf8Span": [33903, 34009],
+      "sourceSha256": "18c13d6f6a5800780be46ce86a32da8f74742b2af3dbd2167eef0c8fd62cc377",
+      "classification": "mechanically-enforceable",
+      "concept": "- Reviewer-loop convergence over classification, owner boundaries, and generated report interpretation.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [519, 519],
+      "sourceUtf8Span": [34009, 34030],
+      "sourceSha256": "5cc91a8caae198df0d39dbe6beab752b235c294728791c3bfb0cd42c8010dec2",
+      "classification": "mechanically-enforceable",
+      "concept": "- `git diff --check`",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [521, 521],
+      "sourceUtf8Span": [34031, 34100],
+      "sourceSha256": "8ee5197ff76fc4aec791ca769d8903bb05d511b38ae5a13e62cca8c0d7955dc2",
+      "classification": "irreducible-judgment",
+      "concept": "### Task 2 - L15-SDK-RAW-02 - Harden the shared SDK scenario harness",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [523, 523],
+      "sourceUtf8Span": [34101, 34116],
+      "sourceSha256": "46d5bb6bf49538848908933b367f91692c05208bcbaf5df4900e53e2353a11eb",
+      "classification": "irreducible-judgment",
+      "concept": "Status: `done`",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [525, 525],
+      "sourceUtf8Span": [34117, 34129],
+      "sourceSha256": "ca89e39c0813f733fd8fc2e3bb9374691f2a529383dc397d2c3b049ca86f8dc7",
+      "classification": "irreducible-judgment",
+      "concept": "Depends on:",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [527, 527],
+      "sourceUtf8Span": [34130, 34139],
+      "sourceSha256": "e3c335e3fb9e4f224aa1987dcedd6fd04b43f2f3103c4a3a548830e0909994b4",
+      "classification": "mechanically-enforceable",
+      "concept": "- Task 1",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [529, 529],
+      "sourceUtf8Span": [34140, 34148],
+      "sourceSha256": "031e7f0d0ea33e05db16e264ac2aac627e33a63f0feaaf043c6276842f6a61e2",
+      "classification": "irreducible-judgment",
+      "concept": "Output:",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [531, 537],
+      "sourceUtf8Span": [34149, 34507],
+      "sourceSha256": "7802f0116530cf5931b94a57cc1c77b3f9fed6b0fb392a3df1e5f33017e1183f",
+      "classification": "mechanically-enforceable",
+      "concept": "- Minimal reusable test support for: - SRD catalog construction; - character build and sheet fixtures; - character sheet to battle projection; - common battle target, attack roll, saving throw, and damage fills; - synthetic stat-b",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [538, 539],
+      "sourceUtf8Span": [34507, 34627],
+      "sourceSha256": "f4f3961d2f1ed229309a23f3410f1bd667b97d8a9d9ca2bd1e0a812ab9f2b2eb",
+      "classification": "mechanically-enforceable",
+      "concept": "- Keep helpers in the owning package test support only when multiple suites use them. Otherwise keep them file-local.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [540, 548],
+      "sourceUtf8Span": [34627, 35182],
+      "sourceSha256": "ffedfb1fae04d1231e6fc1e042a6bb7046199ee54592f807a77756028b93a5f4",
+      "classification": "mechanically-enforceable",
+      "concept": "- Current implementation: - `packages/character-battle-runtime/src/sdk-integration-test-support.ts` holds package-local SRD catalog setup, sheet-to-battle fixtures, level-five build fixtures, primitive target/roll/save/damage fill",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [550, 550],
+      "sourceUtf8Span": [35183, 35195],
+      "sourceSha256": "b2f7d52244d32cb2bf9cff739ed401c2b33349cbf65a083413cdf4020cddc66e",
+      "classification": "irreducible-judgment",
+      "concept": "Acceptance:",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [552, 552],
+      "sourceUtf8Span": [35196, 35257],
+      "sourceSha256": "e0de384c328d5e40da253cdb8c856ba8f5a1f81960427b7d58d6f5e5b0c45eea",
+      "classification": "mechanically-enforceable",
+      "concept": "- The harness does not become a second SDK or adapter layer.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [553, 554],
+      "sourceUtf8Span": [35257, 35360],
+      "sourceSha256": "13897f955f52e4260f454e82d46695fe2b9cd44137e0f8736f6cd1ca04afaf61",
+      "classification": "mechanically-enforceable",
+      "concept": "- Builders encode required domain facts in types or required fields rather than optional convention.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [555, 556],
+      "sourceUtf8Span": [35360, 35488],
+      "sourceSha256": "ec266da9450e3609a468d934db8b37031d818481a7531d4c761b7266cf223826",
+      "classification": "mechanically-enforceable",
+      "concept": "- Existing level-5 tracer bullets either continue to pass unchanged or migrate to the shared helpers with no behavior change.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [558, 558],
+      "sourceUtf8Span": [35489, 35503],
+      "sourceSha256": "13af3985a54c834d79cf1df84dc6f95bb1bf267818a08bf85e5525484fb0de2c",
+      "classification": "irreducible-judgment",
+      "concept": "Verification:",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [560, 560],
+      "sourceUtf8Span": [35504, 35615],
+      "sourceSha256": "2631a7ca23a467e52ed275434840d01c7954e29bc3ddee14cb3f5062c79c9c58",
+      "classification": "mechanically-enforceable",
+      "concept": "- `pnpm --filter @dnd/character-battle-runtime exec vitest run src/level5-sdk-tracer-bullets.test.ts` (passed)",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [561, 561],
+      "sourceUtf8Span": [35615, 35682],
+      "sourceSha256": "e86126a4b9e156cce0f9fa3980f7d548136f36cf52ed6965d99622d2814c4b13",
+      "classification": "mechanically-enforceable",
+      "concept": "- `pnpm --filter @dnd/character-battle-runtime typecheck` (passed)",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [562, 562],
+      "sourceUtf8Span": [35682, 35864],
+      "sourceSha256": "54544ddce25bec2d37283ec4908785d60631bb6b12d2111dfdb4bd6e323d5f9b",
+      "classification": "mechanically-enforceable",
+      "concept": "- `pnpm exec prettier --check packages/character-battle-runtime/src/level5-sdk-tracer-bullets.test.ts packages/character-battle-runtime/src/sdk-integration-test-support.ts` (passed)",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [563, 563],
+      "sourceUtf8Span": [35864, 35894],
+      "sourceSha256": "4d7962d40961b6a94956add7f9005962674f325891873520205da2a2b1b95a03",
+      "classification": "mechanically-enforceable",
+      "concept": "- `git diff --check` (passed)",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [564, 564],
+      "sourceUtf8Span": [35894, 35962],
+      "sourceSha256": "cb9c36da3754e7fee0bd0393a47eafb189a55ab755827e09459128475923fa17",
+      "classification": "mechanically-enforceable",
+      "concept": "- Focused typechecks/tests for any package where helper code lands.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [565, 568],
+      "sourceUtf8Span": [35962, 36235],
+      "sourceSha256": "44f96d5edc182391a98ab5e201bb300a15a29587807d13ed8b49bef6ef8e19a3",
+      "classification": "mechanically-enforceable",
+      "concept": "- Reviewer-loop convergence, including connascence review for shared literals, fill order, and helper sequencing. Findings resolved by narrowing shared helper exports and promoting the repeated ordinary attack-damage choreography ",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [570, 570],
+      "sourceUtf8Span": [36236, 36301],
+      "sourceSha256": "c593e8dd8630eb288431212842fc7251ea711203e44511819ff1afb6d6be0f89",
+      "classification": "irreducible-judgment",
+      "concept": "### Task 3 - L15-SDK-RAW-03 - Level 1 baseline integration suite",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [572, 572],
+      "sourceUtf8Span": [36302, 36319],
+      "sourceSha256": "c87c168ce0651b3727959ddb53194f0b1064383a00e8cfe572c5edfa88dd0fb2",
+      "classification": "irreducible-judgment",
+      "concept": "Status: `active`",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [574, 574],
+      "sourceUtf8Span": [36320, 36332],
+      "sourceSha256": "ca89e39c0813f733fd8fc2e3bb9374691f2a529383dc397d2c3b049ca86f8dc7",
+      "classification": "irreducible-judgment",
+      "concept": "Depends on:",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [576, 576],
+      "sourceUtf8Span": [36333, 36342],
+      "sourceSha256": "e3c335e3fb9e4f224aa1987dcedd6fd04b43f2f3103c4a3a548830e0909994b4",
+      "classification": "mechanically-enforceable",
+      "concept": "- Task 1",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [577, 577],
+      "sourceUtf8Span": [36342, 36351],
+      "sourceSha256": "639b0ec0429612622c4cae84cb0b63932544403b402508b83c98b60d93f26d8a",
+      "classification": "mechanically-enforceable",
+      "concept": "- Task 2",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [579, 579],
+      "sourceUtf8Span": [36352, 36360],
+      "sourceSha256": "031e7f0d0ea33e05db16e264ac2aac627e33a63f0feaaf043c6276842f6a61e2",
+      "classification": "irreducible-judgment",
+      "concept": "Output:",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [581, 589],
+      "sourceUtf8Span": [36361, 36870],
+      "sourceSha256": "9a7431af11ae849634b7d28b62bd9eca90abdc593c6f1942aba02b8b7ccb457e",
+      "classification": "mechanically-enforceable",
+      "concept": "- Deterministic SDK integration scenarios for character-level-1 obligations: - class/species/background creation facts that affect sheet or battle state; - starting equipment, armor class, weapon attacks, damage type, and proficie",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [591, 591],
+      "sourceUtf8Span": [36871, 36883],
+      "sourceSha256": "b2f7d52244d32cb2bf9cff739ed401c2b33349cbf65a083413cdf4020cddc66e",
+      "classification": "irreducible-judgment",
+      "concept": "Acceptance:",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [593, 594],
+      "sourceUtf8Span": [36884, 37034],
+      "sourceSha256": "083d3e89b64d6c95360ea162d78e36dc57b345fef6aef56d6ac0cf43c417a90d",
+      "classification": "mechanically-enforceable",
+      "concept": "- Every level-1 inventory row is covered by a scenario, a lower-owner focused test with SDK-relevant assertion, or an explicit non-runtime closure.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [595, 595],
+      "sourceUtf8Span": [37034, 37113],
+      "sourceSha256": "fb10171971b643e7bb6627a5c3aab72370f43732bae3ca4c0c6bb6c6703c25df",
+      "classification": "mechanically-enforceable",
+      "concept": "- The suite uses real character build/sheet setup for user-reachable behavior.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [596, 597],
+      "sourceUtf8Span": [37113, 37265],
+      "sourceSha256": "30f7aee6961797d1038b15ffa3b44694069f6085f4bb199bf3c9d5676537aa9e",
+      "classification": "mechanically-enforceable",
+      "concept": "- RAW-facing assertions cover effects, resources, slots, action availability, damage, conditions, movement, AC, or derived sheet facts as applicable.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [599, 599],
+      "sourceUtf8Span": [37266, 37280],
+      "sourceSha256": "13af3985a54c834d79cf1df84dc6f95bb1bf267818a08bf85e5525484fb0de2c",
+      "classification": "irreducible-judgment",
+      "concept": "Verification:",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [601, 601],
+      "sourceUtf8Span": [37281, 37352],
+      "sourceSha256": "d3daef6112db8659959d2f56d3bbe46d6314489a3e5e024e4d097c94ac4d3d3a",
+      "classification": "mechanically-enforceable",
+      "concept": "- RAW and ubiquitous-language check for each touched level-1 rule row.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [602, 602],
+      "sourceUtf8Span": [37352, 37400],
+      "sourceSha256": "ef6a97cc5cc5b0f6fd49675e730466f28ba426edeaf57f3a49d3eeec1e4f165a",
+      "classification": "mechanically-enforceable",
+      "concept": "- Focused level-1 SDK integration test command.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [603, 604],
+      "sourceUtf8Span": [37400, 37510],
+      "sourceSha256": "f89fdf3faa758e79834c3f85115587d2e9051a7f557b4610c7955ef0cb82d240",
+      "classification": "mechanically-enforceable",
+      "concept": "- `node scripts/sdk-raw-integration-inventory.cjs` after inventory generator or generated artifact changes.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [605, 605],
+      "sourceUtf8Span": [37510, 37541],
+      "sourceSha256": "d359e17f3bd4fee970acbf44ff704244a0e2525305f61fa84d5c3a25ca180a3c",
+      "classification": "mechanically-enforceable",
+      "concept": "- Relevant package typechecks.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [606, 607],
+      "sourceUtf8Span": [37541, 37668],
+      "sourceSha256": "c046e115ba0f929a12b67e8690374b9f7af1e19c89acb888ac8a804a72822ce0",
+      "classification": "mechanically-enforceable",
+      "concept": "- `pnpm unit-profile-coverage:check` and `pnpm rules-kernel-coverage:check` only if coverage/evidence artifacts are changed.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [608, 608],
+      "sourceUtf8Span": [37668, 37697],
+      "sourceSha256": "d1ebec312a6b1bc863da58d61343790218d2f719635ad70291318a6c079ee980",
+      "classification": "mechanically-enforceable",
+      "concept": "- Reviewer-loop convergence.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [610, 610],
+      "sourceUtf8Span": [37698, 37726],
+      "sourceSha256": "41aea5c9ae1499a137215f02d3b5a84b53f8ee1ff71f34f1f32e59e0317aa553",
+      "classification": "mechanically-enforceable",
+      "concept": "First implementation slice:",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [612, 614],
+      "sourceUtf8Span": [37727, 37915],
+      "sourceSha256": "536987ff689d82c15d65286cb418260e2ff88dd429583f36554636ab90b9fca2",
+      "classification": "mechanically-enforceable",
+      "concept": "- Add a package-local level-1 battle-feature SDK suite for Fighter Second Wind, Barbarian Rage, Bardic Inspiration, Rogue Sneak Attack, Sorcerer Innate Sorcery, and Monk Martial Arts.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [615, 626],
+      "sourceUtf8Span": [37915, 38767],
+      "sourceSha256": "5c60e16fcec176f2789b1d0c408f18adb8d7927fb880bb2f4f63978c9e54d38a",
+      "classification": "mechanically-enforceable",
+      "concept": "- Add level-1 spell SDK seeds for Acid Splash, Poison Spray, Chill Touch, Fire Bolt, Ray of Frost, Shocking Grasp, Burning Hands, Mage Armor, False Life, Chromatic Orb, Ray of Sickness, Thunderwave, and Magic Missile from Sorcerer",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [627, 628],
+      "sourceUtf8Span": [38767, 38891],
+      "sourceSha256": "ffb14292d55b549c54f371b37732328e48d13c7901131ad9ffcc55e5a0d7c99f",
+      "classification": "mechanically-enforceable",
+      "concept": "- Keep Warlock Dark One's Blessing in the level-3 task; its SRD feature anchor is Warlock level 3, not character level 1.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [630, 630],
+      "sourceUtf8Span": [38892, 38906],
+      "sourceSha256": "99f06cc49bcd52a17797e226d3c51a51b8aafdb808d4a6381cdc59d3f9e1a30d",
+      "classification": "irreducible-judgment",
+      "concept": "Current seed:",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [632, 632],
+      "sourceUtf8Span": [38907, 38984],
+      "sourceSha256": "9b4bf72f572d5ead9da8430a25bfeb0214b80a3b746553147679bc53a2fc6d06",
+      "classification": "mechanically-enforceable",
+      "concept": "- `packages/character-battle-runtime/src/level1-sdk-raw-integration.test.ts`",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [634, 634],
+      "sourceUtf8Span": [38985, 39059],
+      "sourceSha256": "72bd997d7d9c58f4131ad0484acf95d76a6f41d6c7ef76793c31d2e6d384a4f7",
+      "classification": "irreducible-judgment",
+      "concept": "### Task 4 - L15-SDK-RAW-04 - Level 2 resource and rest integration suite",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [636, 636],
+      "sourceUtf8Span": [39060, 39075],
+      "sourceSha256": "7902107685fcde41802ac63d80cba8ef54696827d0f6c09fb007f52f18824d51",
+      "classification": "irreducible-judgment",
+      "concept": "Status: `todo`",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [638, 638],
+      "sourceUtf8Span": [39076, 39088],
+      "sourceSha256": "ca89e39c0813f733fd8fc2e3bb9374691f2a529383dc397d2c3b049ca86f8dc7",
+      "classification": "irreducible-judgment",
+      "concept": "Depends on:",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [640, 640],
+      "sourceUtf8Span": [39089, 39098],
+      "sourceSha256": "8410c92c27d0d7bff89005fc9005f3682b14f8075c0da7679f127d2f9b4a50e7",
+      "classification": "mechanically-enforceable",
+      "concept": "- Task 3",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [642, 642],
+      "sourceUtf8Span": [39099, 39107],
+      "sourceSha256": "031e7f0d0ea33e05db16e264ac2aac627e33a63f0feaaf043c6276842f6a61e2",
+      "classification": "irreducible-judgment",
+      "concept": "Output:",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [644, 646],
+      "sourceUtf8Span": [39108, 39292],
+      "sourceSha256": "b0ec64a0db6bae84539cc1bd7656f52ad38f58e4d14180e4dee4458f5d671020",
+      "classification": "mechanically-enforceable",
+      "concept": "- SDK scenarios for level-2 class resources and rest behavior, including battle projection where resources are battle-executable and sheet lifecycle where recovery is sheet-owned.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [647, 649],
+      "sourceUtf8Span": [39292, 39466],
+      "sourceSha256": "3e1c69c649d1893af1cf124ec434f1a3268c3d309c6a4455baa832d4dfaaa7b8",
+      "classification": "mechanically-enforceable",
+      "concept": "- Coverage should include representative action, bonus action, reaction, short-rest, long-rest, spell-slot, pact-slot, and point-pool patterns as the inventory requires.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [651, 651],
+      "sourceUtf8Span": [39467, 39479],
+      "sourceSha256": "b2f7d52244d32cb2bf9cff739ed401c2b33349cbf65a083413cdf4020cddc66e",
+      "classification": "irreducible-judgment",
+      "concept": "Acceptance:",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [653, 654],
+      "sourceUtf8Span": [39480, 39599],
+      "sourceSha256": "cd3205299c9bf8c6a8861cb09c5f9f3bb46f7e63e56c78840ff63d72e0a69f4c",
+      "classification": "mechanically-enforceable",
+      "concept": "- Level-2 resources are asserted at both their source owner and their projected battle shape when battle-executable.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [655, 656],
+      "sourceUtf8Span": [39599, 39685],
+      "sourceSha256": "e86e55ae85955093a8440bf15c6a03b6f65833246ef053588e4f455f0be04da8",
+      "classification": "mechanically-enforceable",
+      "concept": "- Rest recovery tests assert RAW reset cadence and do not duplicate resource state.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [657, 658],
+      "sourceUtf8Span": [39685, 39793],
+      "sourceSha256": "bd0c0d905d47a690a01349bf23a5b1405232ab81091f041b3e92008981dece24",
+      "classification": "mechanically-enforceable",
+      "concept": "- Any unsupported runtime behavior is split into owner tasks rather than hidden behind skipped SDK tests.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [660, 660],
+      "sourceUtf8Span": [39794, 39808],
+      "sourceSha256": "13af3985a54c834d79cf1df84dc6f95bb1bf267818a08bf85e5525484fb0de2c",
+      "classification": "irreducible-judgment",
+      "concept": "Verification:",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [662, 662],
+      "sourceUtf8Span": [39809, 39857],
+      "sourceSha256": "8f7945f91b971017d34fcecbff9b61e38de0862f71c98aa26c3013cd2a6dec48",
+      "classification": "mechanically-enforceable",
+      "concept": "- Focused level-2 SDK integration test command.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [663, 663],
+      "sourceUtf8Span": [39857, 39901],
+      "sourceSha256": "9007694664a1f0df80297011cd6f068f815face8cf4c916f30b532e81434d98d",
+      "classification": "mechanically-enforceable",
+      "concept": "- Relevant sheet/battle package typechecks.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [664, 664],
+      "sourceUtf8Span": [39901, 39977],
+      "sourceSha256": "759d9d18ae5fdaa3f38fd9e326f937d3986e43a05d44a79e64fba45cfba7b94a",
+      "classification": "mechanically-enforceable",
+      "concept": "- Reviewer-loop convergence with explicit rest/resource connascence review.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [666, 666],
+      "sourceUtf8Span": [39978, 40061],
+      "sourceSha256": "f956a09546f1279994085b8309c9d9b4aaeadae6c82bc2a8d154eef00dae8dcd",
+      "classification": "irreducible-judgment",
+      "concept": "### Task 5 - L15-SDK-RAW-05 - Level 3 subclass and spell-level-2 integration suite",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [668, 668],
+      "sourceUtf8Span": [40062, 40077],
+      "sourceSha256": "7902107685fcde41802ac63d80cba8ef54696827d0f6c09fb007f52f18824d51",
+      "classification": "irreducible-judgment",
+      "concept": "Status: `todo`",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [670, 670],
+      "sourceUtf8Span": [40078, 40090],
+      "sourceSha256": "ca89e39c0813f733fd8fc2e3bb9374691f2a529383dc397d2c3b049ca86f8dc7",
+      "classification": "irreducible-judgment",
+      "concept": "Depends on:",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [672, 672],
+      "sourceUtf8Span": [40091, 40100],
+      "sourceSha256": "74f090076098abcee987ee96b2ee6d5db7c380696e40ccc32985df93b3d8d47d",
+      "classification": "mechanically-enforceable",
+      "concept": "- Task 4",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [674, 674],
+      "sourceUtf8Span": [40101, 40109],
+      "sourceSha256": "031e7f0d0ea33e05db16e264ac2aac627e33a63f0feaaf043c6276842f6a61e2",
+      "classification": "irreducible-judgment",
+      "concept": "Output:",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [676, 682],
+      "sourceUtf8Span": [40110, 40538],
+      "sourceSha256": "3962ce5d83dd3f3c85b6985924da1e2cba89243bce98ce0ff25031445754ba5d",
+      "classification": "mechanically-enforceable",
+      "concept": "- SDK scenarios for character-level-3 obligations: - subclass and class-choice projection that affects build, sheet, or battle; - spell-level-2 access for characters that reach it at level 3; - concentration, condition, movement, ",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [684, 684],
+      "sourceUtf8Span": [40539, 40551],
+      "sourceSha256": "b2f7d52244d32cb2bf9cff739ed401c2b33349cbf65a083413cdf4020cddc66e",
+      "classification": "irreducible-judgment",
+      "concept": "Acceptance:",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [686, 686],
+      "sourceUtf8Span": [40552, 40629],
+      "sourceSha256": "8ade69c77474be441d9b88f298dbd5f4329c71d263ac07ea621e0a1c373fc345",
+      "classification": "mechanically-enforceable",
+      "concept": "- Subclass/authored choice identity remains at selection/catalog boundaries.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [687, 688],
+      "sourceUtf8Span": [40629, 40739],
+      "sourceSha256": "30d4935e01e7f8577035e71ccd21943396c55205427f8a9fc8b8ff2a8a110d56",
+      "classification": "mechanically-enforceable",
+      "concept": "- Runtime assertions use typed procedure facts and support profiles rather than authored identity dispatch.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [689, 690],
+      "sourceUtf8Span": [40739, 40887],
+      "sourceSha256": "297960351f817de4953873465b10a846d203046c642e55ff475bc79e1bd4a95a",
+      "classification": "mechanically-enforceable",
+      "concept": "- Any spell or subclass row that needs deeper runtime work is split into a precise owner backlog item with RAW anchor and expected SDK assertion.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [692, 692],
+      "sourceUtf8Span": [40888, 40902],
+      "sourceSha256": "13af3985a54c834d79cf1df84dc6f95bb1bf267818a08bf85e5525484fb0de2c",
+      "classification": "irreducible-judgment",
+      "concept": "Verification:",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [694, 694],
+      "sourceUtf8Span": [40903, 40951],
+      "sourceSha256": "b3994a5d7f561187b5e053b3ed3069e36e12a9ec1e02b12ee0f1dbfd1e853a99",
+      "classification": "mechanically-enforceable",
+      "concept": "- Focused level-3 SDK integration test command.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [695, 695],
+      "sourceUtf8Span": [40951, 40982],
+      "sourceSha256": "d359e17f3bd4fee970acbf44ff704244a0e2525305f61fa84d5c3a25ca180a3c",
+      "classification": "mechanically-enforceable",
+      "concept": "- Relevant package typechecks.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [696, 696],
+      "sourceUtf8Span": [40982, 41048],
+      "sourceSha256": "dcccbb82259ab00fa1b98542f9bceab45763749c022eef3454ce38dc932f565b",
+      "classification": "mechanically-enforceable",
+      "concept": "- Focused battle-runtime tests only for touched runtime behavior.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [697, 698],
+      "sourceUtf8Span": [41048, 41131],
+      "sourceSha256": "b58d539f97a31c9ea15cb5b9c35d18f18f421216d9719ce6d0bbf5f2a0778935",
+      "classification": "mechanically-enforceable",
+      "concept": "- MBT only after runtime/spec changes and only for the focused changed behavior.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [699, 699],
+      "sourceUtf8Span": [41131, 41160],
+      "sourceSha256": "d1ebec312a6b1bc863da58d61343790218d2f719635ad70291318a6c079ee980",
+      "classification": "mechanically-enforceable",
+      "concept": "- Reviewer-loop convergence.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [701, 701],
+      "sourceUtf8Span": [41161, 41238],
+      "sourceSha256": "9c906a94fd4f00c7f6b7bc8d0548a0e7fb06454abb2a93aba397e157d960bafc",
+      "classification": "irreducible-judgment",
+      "concept": "### Task 6 - L15-SDK-RAW-06 - Level 4 ASI/feat/progression integration suite",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [703, 703],
+      "sourceUtf8Span": [41239, 41254],
+      "sourceSha256": "7902107685fcde41802ac63d80cba8ef54696827d0f6c09fb007f52f18824d51",
+      "classification": "irreducible-judgment",
+      "concept": "Status: `todo`",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [705, 705],
+      "sourceUtf8Span": [41255, 41267],
+      "sourceSha256": "ca89e39c0813f733fd8fc2e3bb9374691f2a529383dc397d2c3b049ca86f8dc7",
+      "classification": "irreducible-judgment",
+      "concept": "Depends on:",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [707, 707],
+      "sourceUtf8Span": [41268, 41277],
+      "sourceSha256": "2a87afe87d737997d1ca32ed1b9223114088923011efaa1410def723e28930bf",
+      "classification": "mechanically-enforceable",
+      "concept": "- Task 5",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [709, 709],
+      "sourceUtf8Span": [41278, 41286],
+      "sourceSha256": "031e7f0d0ea33e05db16e264ac2aac627e33a63f0feaaf043c6276842f6a61e2",
+      "classification": "irreducible-judgment",
+      "concept": "Output:",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [711, 716],
+      "sourceUtf8Span": [41287, 41665],
+      "sourceSha256": "b3256f994b49d4331d8dda5020be544eeac29f9aefad991d0f5863b60c91db79",
+      "classification": "mechanically-enforceable",
+      "concept": "- SDK scenarios for character-level-4 progression: - Ability Score Improvement effects on derived sheet and battle projections; - feat and feature-choice selection facts; - level-4 class/species/background progression rows from ge",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [718, 718],
+      "sourceUtf8Span": [41666, 41678],
+      "sourceSha256": "b2f7d52244d32cb2bf9cff739ed401c2b33349cbf65a083413cdf4020cddc66e",
+      "classification": "irreducible-judgment",
+      "concept": "Acceptance:",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [720, 721],
+      "sourceUtf8Span": [41679, 41790],
+      "sourceSha256": "6af94436fa8e97c77e2bad5cdefcc1caa3f6e3f62da1bf097b39d298e3fd79a0",
+      "classification": "mechanically-enforceable",
+      "concept": "- Ability score and feat changes are asserted through canonical build/sheet state, not copied derived facts.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [722, 722],
+      "sourceUtf8Span": [41790, 41868],
+      "sourceSha256": "cb5529ac37c5633a2fbb2a2e3a067dcb026f9bc372cbe488ab766ea5ffe43a17",
+      "classification": "mechanically-enforceable",
+      "concept": "- Selection identity is retained only where selection identity is the domain.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [723, 724],
+      "sourceUtf8Span": [41868, 41976],
+      "sourceSha256": "5ca287153a809e411b33fd75ab7466503e8b33340056da54a05a46cea640273a",
+      "classification": "mechanically-enforceable",
+      "concept": "- No inert support status is added for rows whose behavior is already owned by build or sheet projection.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [726, 726],
+      "sourceUtf8Span": [41977, 41991],
+      "sourceSha256": "13af3985a54c834d79cf1df84dc6f95bb1bf267818a08bf85e5525484fb0de2c",
+      "classification": "irreducible-judgment",
+      "concept": "Verification:",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [728, 728],
+      "sourceUtf8Span": [41992, 42040],
+      "sourceSha256": "d28a392dac5056f9e1da5ada5ec41fd2b46700b754bdc8fe78e4f33549f5d2f0",
+      "classification": "mechanically-enforceable",
+      "concept": "- Focused level-4 SDK integration test command.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [729, 729],
+      "sourceUtf8Span": [42040, 42100],
+      "sourceSha256": "063ea35fc40776bb2828b362e99e5b56380262b8b1f5fe0fd63540f5af662182",
+      "classification": "mechanically-enforceable",
+      "concept": "- `pnpm --filter @dnd/character-creation-runtime typecheck`",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [730, 730],
+      "sourceUtf8Span": [42100, 42157],
+      "sourceSha256": "12f3adcdf5485c4b23d9979128beacd352f6f972a3c7e3c880f30926ce02dc53",
+      "classification": "mechanically-enforceable",
+      "concept": "- `pnpm --filter @dnd/character-sheet-runtime typecheck`",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [731, 731],
+      "sourceUtf8Span": [42157, 42229],
+      "sourceSha256": "f16c0858c9ec47a0948afc881453a4b514a41f1f8e991e9804539f1d4ec2d4f6",
+      "classification": "mechanically-enforceable",
+      "concept": "- Character-battle typecheck if battle projection assertions are added.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [732, 732],
+      "sourceUtf8Span": [42229, 42258],
+      "sourceSha256": "d1ebec312a6b1bc863da58d61343790218d2f719635ad70291318a6c079ee980",
+      "classification": "mechanically-enforceable",
+      "concept": "- Reviewer-loop convergence.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [734, 734],
+      "sourceUtf8Span": [42259, 42346],
+      "sourceSha256": "837f3b12835a0da27d9f55fe51e4bc66f85a5f6c247bd07fd98aea927c8e54b3",
+      "classification": "irreducible-judgment",
+      "concept": "### Task 7 - L15-SDK-RAW-07 - Level 5 class feature and spell-level-3 completion suite",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [736, 736],
+      "sourceUtf8Span": [42347, 42362],
+      "sourceSha256": "7902107685fcde41802ac63d80cba8ef54696827d0f6c09fb007f52f18824d51",
+      "classification": "irreducible-judgment",
+      "concept": "Status: `todo`",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [738, 738],
+      "sourceUtf8Span": [42363, 42375],
+      "sourceSha256": "ca89e39c0813f733fd8fc2e3bb9374691f2a529383dc397d2c3b049ca86f8dc7",
+      "classification": "irreducible-judgment",
+      "concept": "Depends on:",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [740, 740],
+      "sourceUtf8Span": [42376, 42385],
+      "sourceSha256": "aa85f7afa52cc02cd899492b0822cbc9d6ee3741af7c54c91e11c3a5fdb9a1e0",
+      "classification": "mechanically-enforceable",
+      "concept": "- Task 6",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [742, 742],
+      "sourceUtf8Span": [42386, 42400],
+      "sourceSha256": "99f06cc49bcd52a17797e226d3c51a51b8aafdb808d4a6381cdc59d3f9e1a30d",
+      "classification": "irreducible-judgment",
+      "concept": "Current seed:",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [744, 744],
+      "sourceUtf8Span": [42401, 42477],
+      "sourceSha256": "ded4e343cebebd4629894903512f68dbbbab28624655859f9fb2f2f41d037e80",
+      "classification": "mechanically-enforceable",
+      "concept": "- `packages/character-battle-runtime/src/level5-sdk-tracer-bullets.test.ts`",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [746, 746],
+      "sourceUtf8Span": [42478, 42486],
+      "sourceSha256": "031e7f0d0ea33e05db16e264ac2aac627e33a63f0feaaf043c6276842f6a61e2",
+      "classification": "irreducible-judgment",
+      "concept": "Output:",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [748, 755],
+      "sourceUtf8Span": [42487, 42931],
+      "sourceSha256": "450fa6522f91c0dd6a0220c4c328d7d21ac873d75cf2111475cf8d4063dd07ae",
+      "classification": "mechanically-enforceable",
+      "concept": "- Extend the level-5 suite from representative tracer bullets to inventory closure: - remaining level-5 class-feature rows; - remaining spell-level-3 rows reachable by level-5 characters; - sheet/rest rows such as spell preparatio",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [757, 757],
+      "sourceUtf8Span": [42932, 42944],
+      "sourceSha256": "b2f7d52244d32cb2bf9cff739ed401c2b33349cbf65a083413cdf4020cddc66e",
+      "classification": "irreducible-judgment",
+      "concept": "Acceptance:",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [759, 759],
+      "sourceUtf8Span": [42945, 42985],
+      "sourceSha256": "bd6d74d7d5b95ae48fa1376175f88cb25e8fbf50333877674e3839152b645bf2",
+      "classification": "mechanically-enforceable",
+      "concept": "- Existing tracer bullets remain green.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [760, 762],
+      "sourceUtf8Span": [42985, 43144],
+      "sourceSha256": "a70f49e46f854f464c50c97d6a8c5fbde1b08f117221596513efee7ee780074a",
+      "classification": "mechanically-enforceable",
+      "concept": "- Glyph of Warding stored-spell behavior is either covered through SDK integration or split into a precise deeper owner task if the SDK path is not ready.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [763, 764],
+      "sourceUtf8Span": [43144, 43277],
+      "sourceSha256": "2ae1a3df6bee36f9a06297e000c2c043630f496aacac2f9d1d405b2d1833ed94",
+      "classification": "mechanically-enforceable",
+      "concept": "- Every remaining level-5 inventory row has an executable scenario, lower-owner focused coverage, or explicit non-runtime closure.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [766, 766],
+      "sourceUtf8Span": [43278, 43292],
+      "sourceSha256": "13af3985a54c834d79cf1df84dc6f95bb1bf267818a08bf85e5525484fb0de2c",
+      "classification": "irreducible-judgment",
+      "concept": "Verification:",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [768, 768],
+      "sourceUtf8Span": [43293, 43395],
+      "sourceSha256": "1a7272e974d5f1198c22e7ec032458d492a400bbe4ea35559e373181df782f04",
+      "classification": "mechanically-enforceable",
+      "concept": "- `pnpm --filter @dnd/character-battle-runtime exec vitest run src/level5-sdk-tracer-bullets.test.ts`",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [769, 769],
+      "sourceUtf8Span": [43395, 43474],
+      "sourceSha256": "d63c37e6a11eebce7e840a6fb8dee20941871ff676ae411124362e4340346e73",
+      "classification": "mechanically-enforceable",
+      "concept": "- Focused level-5 SDK integration test command if split into additional files.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [770, 770],
+      "sourceUtf8Span": [43474, 43532],
+      "sourceSha256": "5861c4cf7e8a500153c14f65b0e79e256f018c04272f33cfb2f058190610ae2e",
+      "classification": "mechanically-enforceable",
+      "concept": "- `pnpm --filter @dnd/character-battle-runtime typecheck`",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [771, 771],
+      "sourceUtf8Span": [43532, 43598],
+      "sourceSha256": "dcccbb82259ab00fa1b98542f9bceab45763749c022eef3454ce38dc932f565b",
+      "classification": "mechanically-enforceable",
+      "concept": "- Focused battle-runtime tests only for touched runtime behavior.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [772, 773],
+      "sourceUtf8Span": [43598, 43681],
+      "sourceSha256": "b58d539f97a31c9ea15cb5b9c35d18f18f421216d9719ce6d0bbf5f2a0778935",
+      "classification": "mechanically-enforceable",
+      "concept": "- MBT only after runtime/spec changes and only for the focused changed behavior.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [774, 774],
+      "sourceUtf8Span": [43681, 43710],
+      "sourceSha256": "d1ebec312a6b1bc863da58d61343790218d2f719635ad70291318a6c079ee980",
+      "classification": "mechanically-enforceable",
+      "concept": "- Reviewer-loop convergence.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [776, 776],
+      "sourceUtf8Span": [43711, 43784],
+      "sourceSha256": "1dff7d11315969e8e2bb8135b14fc7f29df3f65f26942242280fdfc0e30f0907",
+      "classification": "irreducible-judgment",
+      "concept": "### Task 8 - L15-SDK-RAW-08 - Matrix-backed generated gate and CI wiring",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [778, 778],
+      "sourceUtf8Span": [43785, 43800],
+      "sourceSha256": "7902107685fcde41802ac63d80cba8ef54696827d0f6c09fb007f52f18824d51",
+      "classification": "irreducible-judgment",
+      "concept": "Status: `todo`",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [780, 780],
+      "sourceUtf8Span": [43801, 43813],
+      "sourceSha256": "ca89e39c0813f733fd8fc2e3bb9374691f2a529383dc397d2c3b049ca86f8dc7",
+      "classification": "irreducible-judgment",
+      "concept": "Depends on:",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [782, 782],
+      "sourceUtf8Span": [43814, 43834],
+      "sourceSha256": "edc9e1ef4adca99d2c6b389cea09990a22991728f52911b407d6e50ca7a46f74",
+      "classification": "mechanically-enforceable",
+      "concept": "- Tasks 3 through 7",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [784, 784],
+      "sourceUtf8Span": [43835, 43843],
+      "sourceSha256": "031e7f0d0ea33e05db16e264ac2aac627e33a63f0feaaf043c6276842f6a61e2",
+      "classification": "irreducible-judgment",
+      "concept": "Output:",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [786, 787],
+      "sourceUtf8Span": [43844, 43943],
+      "sourceSha256": "bb3cf5da18ef34d851fb3ff980152e39be382443f1c8049a5b1aeb2535cda0de",
+      "classification": "mechanically-enforceable",
+      "concept": "- A stable coverage gate that connects the level 1-5 inventory to the new SDK integration tests.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [788, 792],
+      "sourceUtf8Span": [43943, 44206],
+      "sourceSha256": "28d7408fb91a00d75f719ab775d6ff057cb16be8950e821a40af5899773e41a1",
+      "classification": "mechanically-enforceable",
+      "concept": "- The gate should fail if: - a reachable SRD row lacks a scenario or explicit closure; - a RAW anchor disappears; - an SDK scenario is removed without updating the owning inventory row; - a closure claims battle support without ex",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [794, 794],
+      "sourceUtf8Span": [44207, 44219],
+      "sourceSha256": "b2f7d52244d32cb2bf9cff739ed401c2b33349cbf65a083413cdf4020cddc66e",
+      "classification": "irreducible-judgment",
+      "concept": "Acceptance:",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [796, 796],
+      "sourceUtf8Span": [44220, 44290],
+      "sourceSha256": "544476815a271abcd4a3a4e901356fa989a986567472011abb419658222d5023",
+      "classification": "mechanically-enforceable",
+      "concept": "- The gate is deterministic and cheap enough for normal quality runs.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [797, 798],
+      "sourceUtf8Span": [44290, 44389],
+      "sourceSha256": "80ae685a0d976d24df04d618777d03191ab8243399f10030645cdefc8cc65e24",
+      "classification": "mechanically-enforceable",
+      "concept": "- Generated artifacts, if any, are refreshed by one owner task and reviewed as generated output.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [799, 799],
+      "sourceUtf8Span": [44389, 44448],
+      "sourceSha256": "63c91f425ea9dc7b34984c243f9a5e6f2b0a2573128ee989ac27168ab5f7a66b",
+      "classification": "mechanically-enforceable",
+      "concept": "- The gate does not require battle MBT or QNT proof lanes.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [801, 801],
+      "sourceUtf8Span": [44449, 44463],
+      "sourceSha256": "13af3985a54c834d79cf1df84dc6f95bb1bf267818a08bf85e5525484fb0de2c",
+      "classification": "irreducible-judgment",
+      "concept": "Verification:",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [803, 803],
+      "sourceUtf8Span": [44464, 44492],
+      "sourceSha256": "128408ecf734b255cd10bc6f05b2e58497bfb17634e25a2308e2fb2b5e4f1df4",
+      "classification": "mechanically-enforceable",
+      "concept": "- New focused gate command.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [804, 804],
+      "sourceUtf8Span": [44492, 44563],
+      "sourceSha256": "f3238481fa73f4a5c767eef7459799dc2511d87846b0318b51f026f13e761725",
+      "classification": "mechanically-enforceable",
+      "concept": "- `pnpm unit-profile-coverage:check` if unit-profile evidence changes.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [805, 805],
+      "sourceUtf8Span": [44563, 44634],
+      "sourceSha256": "329a67e5a6ed8cd1676fc0b810beff8c2fc19e22f877e8f1899c4009596c8990",
+      "classification": "mechanically-enforceable",
+      "concept": "- `pnpm rules-kernel-coverage:check` if rules-kernel evidence changes.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [806, 806],
+      "sourceUtf8Span": [44634, 44687],
+      "sourceSha256": "795a161d4e791ae4804e9fb7fc1315bc04942e769ce2f3ec0738535d618646af",
+      "classification": "mechanically-enforceable",
+      "concept": "- Package typechecks touched by gate implementation.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [807, 807],
+      "sourceUtf8Span": [44687, 44716],
+      "sourceSha256": "d1ebec312a6b1bc863da58d61343790218d2f719635ad70291318a6c079ee980",
+      "classification": "mechanically-enforceable",
+      "concept": "- Reviewer-loop convergence.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [809, 809],
+      "sourceUtf8Span": [44717, 44789],
+      "sourceSha256": "881f8a802e8f978786654cdd6f4947881e3eb7980a4a0d2d1d2a716b1320646e",
+      "classification": "irreducible-judgment",
+      "concept": "### Task 9 - L15-SDK-RAW-09 - Final convergence and split-backlog audit",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [811, 811],
+      "sourceUtf8Span": [44790, 44805],
+      "sourceSha256": "7902107685fcde41802ac63d80cba8ef54696827d0f6c09fb007f52f18824d51",
+      "classification": "irreducible-judgment",
+      "concept": "Status: `todo`",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [813, 813],
+      "sourceUtf8Span": [44806, 44818],
+      "sourceSha256": "ca89e39c0813f733fd8fc2e3bb9374691f2a529383dc397d2c3b049ca86f8dc7",
+      "classification": "irreducible-judgment",
+      "concept": "Depends on:",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [815, 815],
+      "sourceUtf8Span": [44819, 44828],
+      "sourceSha256": "d40beb7a568435cee4d372e45f35128dd1ded8aae1839c79bb2ec50975c11f58",
+      "classification": "mechanically-enforceable",
+      "concept": "- Task 8",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [817, 817],
+      "sourceUtf8Span": [44829, 44837],
+      "sourceSha256": "031e7f0d0ea33e05db16e264ac2aac627e33a63f0feaaf043c6276842f6a61e2",
+      "classification": "irreducible-judgment",
+      "concept": "Output:",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [819, 819],
+      "sourceUtf8Span": [44838, 44903],
+      "sourceSha256": "8299ca2b14ebb2bce66342249798407868ede541335f8676af67435a5745964b",
+      "classification": "mechanically-enforceable",
+      "concept": "- Final audit report for level 1-5 SDK RAW integration coverage.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [820, 820],
+      "sourceUtf8Span": [44903, 44975],
+      "sourceSha256": "38d9cfa4f837d58a8124f087318e0b3d8b3d4ff373926f1097caa89bf2eea8a1",
+      "classification": "mechanically-enforceable",
+      "concept": "- Explicit list of rows intentionally closed as non-runtime/table-only.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [821, 822],
+      "sourceUtf8Span": [44975, 45082],
+      "sourceSha256": "8faf07e070cf417c8bf7e5993cf398d3046cd763762c34fd32dcf9d50660f859",
+      "classification": "mechanically-enforceable",
+      "concept": "- Explicit backlog for rows that require future runtime/spec work before SDK integration can be written.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [823, 824],
+      "sourceUtf8Span": [45082, 45205],
+      "sourceSha256": "1da0573aebcbffefe96819ce0cc2deb83b672f076d597641fbb9ea443f246b79",
+      "classification": "mechanically-enforceable",
+      "concept": "- Confirmation that no PHB+ authored identity entered publishable source, tests, fixtures, docs, or generated artifacts.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [826, 826],
+      "sourceUtf8Span": [45206, 45218],
+      "sourceSha256": "b2f7d52244d32cb2bf9cff739ed401c2b33349cbf65a083413cdf4020cddc66e",
+      "classification": "irreducible-judgment",
+      "concept": "Acceptance:",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [828, 828],
+      "sourceUtf8Span": [45219, 45269],
+      "sourceSha256": "816b0bd7462b9589a788786e319b357f7c55ba4fdf617ea9f313d7aaef7effa6",
+      "classification": "mechanically-enforceable",
+      "concept": "- All level 1-5 inventory rows are accounted for.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [829, 829],
+      "sourceUtf8Span": [45269, 45337],
+      "sourceSha256": "beb4ac4f3757db307f405e536c536f4c529aba8bc1ce5d55614700293eabf55e",
+      "classification": "mechanically-enforceable",
+      "concept": "- All deterministic SDK integration suites and coverage gates pass.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [830, 830],
+      "sourceUtf8Span": [45337, 45403],
+      "sourceSha256": "bc8f3f863306a9dd92d77a186100a76dca364c33656dae895c99aa2fd65cfca6",
+      "classification": "mechanically-enforceable",
+      "concept": "- Any rejected reviewer finding has a concrete documented reason.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [831, 832],
+      "sourceUtf8Span": [45403, 45504],
+      "sourceSha256": "d28029a6e2f4ced1fa46e63ac0de7cb349f711bffdc82227deb744c418a18cc0",
+      "classification": "mechanically-enforceable",
+      "concept": "- The final work can be split into reviewable PRs without cross-lane generated artifact conflicts.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [834, 834],
+      "sourceUtf8Span": [45505, 45519],
+      "sourceSha256": "13af3985a54c834d79cf1df84dc6f95bb1bf267818a08bf85e5525484fb0de2c",
+      "classification": "irreducible-judgment",
+      "concept": "Verification:",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [836, 836],
+      "sourceUtf8Span": [45520, 45572],
+      "sourceSha256": "dc3f6b51021eaae9675d5123efeebe219ba851af1f5c4ee6e00aa0101217dbbc",
+      "classification": "mechanically-enforceable",
+      "concept": "- Run all focused level 1-5 SDK integration suites.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [837, 837],
+      "sourceUtf8Span": [45572, 45607],
+      "sourceSha256": "49fe4dc27761a8f72f26731d17e425c2e2586a94034d03730efc983f102a1ddc",
+      "classification": "mechanically-enforceable",
+      "concept": "- Run relevant package typechecks.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [838, 838],
+      "sourceUtf8Span": [45607, 45656],
+      "sourceSha256": "92a804da71532a068348149f2a0285a6a9020aecb4b3224e2878f23990e9f94a",
+      "classification": "mechanically-enforceable",
+      "concept": "- Run coverage gates that were added or touched.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [839, 839],
+      "sourceUtf8Span": [45656, 45677],
+      "sourceSha256": "5cc91a8caae198df0d39dbe6beab752b235c294728791c3bfb0cd42c8010dec2",
+      "classification": "mechanically-enforceable",
+      "concept": "- `git diff --check`",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [840, 840],
+      "sourceUtf8Span": [45677, 45706],
+      "sourceSha256": "d1ebec312a6b1bc863da58d61343790218d2f719635ad70291318a6c079ee980",
+      "classification": "mechanically-enforceable",
+      "concept": "- Reviewer-loop convergence.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [842, 842],
+      "sourceUtf8Span": [45707, 45743],
+      "sourceSha256": "f1ef1dc3ab52a6e3cf53f67686fbc12d9b2af75fae67d1b1ac01e50409a08ce1",
+      "classification": "irreducible-judgment",
+      "concept": "## Shared Verification Requirements",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [844, 844],
+      "sourceUtf8Span": [45744, 45797],
+      "sourceSha256": "cc383f6a92d6510b50851ad324f303b8c35499455b38a71a4d0a76a8a91247c9",
+      "classification": "irreducible-judgment",
+      "concept": "Every implementation task in this plan must include:",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [846, 849],
+      "sourceUtf8Span": [45798, 46047],
+      "sourceSha256": "029e0788b8c7c31dda01a7f61abfe6c3366a589b303becc92dbbe8a8942da29c",
+      "classification": "irreducible-judgment",
+      "concept": "- **RAW/ubiquitous-language check**: before implementing any rule, read the relevant SRD passage in `.references/srd-5.2.1/` and check `UBIQUITOUS_LANGUAGE.md`. The test or inventory row must trace modeled rules to concrete local ",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [850, 853],
+      "sourceUtf8Span": [46047, 46331],
+      "sourceSha256": "0ecdf23257485d44d26e426bb7973df27de2817087ad885937300061b94ad352",
+      "classification": "irreducible-judgment",
+      "concept": "- **Reviewer-loop convergence**: after implementation, run RAW traceability, ubiquitous-language/domain-language, architecture/connascence, and code-review passes. Fix every reasonable finding, reject only with a concrete reason, ",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [855, 855],
+      "sourceUtf8Span": [46332, 46362],
+      "sourceSha256": "84e89ceb5cb26d1a9a60f99097e88d8ced560e8a7bd2b856f9dd2c624541ba4c",
+      "classification": "irreducible-judgment",
+      "concept": "Recommended command families:",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [857, 857],
+      "sourceUtf8Span": [46363, 46424],
+      "sourceSha256": "4d6c16f9d580ed65546e6c19fbfb28da45d44557bcca8a37a7555f1d2b80d38f",
+      "classification": "irreducible-judgment",
+      "concept": "- focused SDK integration tests for the level being changed;",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [858, 859],
+      "sourceUtf8Span": [46424, 46523],
+      "sourceSha256": "d555817dd01555a3d3ffdc4d4383bf7dbb6bdec7618fa9670b91a9f0dee51350",
+      "classification": "irreducible-judgment",
+      "concept": "- `pnpm --filter @dnd/character-creation-runtime typecheck` when build logic or fixtures change;",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [860, 861],
+      "sourceUtf8Span": [46523, 46624],
+      "sourceSha256": "acca33ce8cdd3421000de76392054afe78ae913ae52698ea5303a38344f38a6e",
+      "classification": "irreducible-judgment",
+      "concept": "- `pnpm --filter @dnd/character-sheet-runtime typecheck` when sheet/rest logic or fixtures change;",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [862, 863],
+      "sourceUtf8Span": [46624, 46732],
+      "sourceSha256": "d7d8c927c7a935c33c26af2f06555522a9069dbfa663c488241b4c2068f39eed",
+      "classification": "irreducible-judgment",
+      "concept": "- `pnpm --filter @dnd/character-battle-runtime typecheck` when battle handoff or SDK battle tests change;",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [864, 864],
+      "sourceUtf8Span": [46732, 46793],
+      "sourceSha256": "0bb10977ac9e90906d641a74501d858490bd71609c66c14e3c1a588b962d85f5",
+      "classification": "irreducible-judgment",
+      "concept": "- focused battle-runtime tests when battle behavior changes;",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [865, 866],
+      "sourceUtf8Span": [46793, 46896],
+      "sourceSha256": "752bcc4462c83e4077d6a269ad351b82a8fc19e628d728cbe4816e8f8ad4a94d",
+      "classification": "irreducible-judgment",
+      "concept": "- `pnpm unit-profile-coverage:check` if unit-profile coverage artifacts or evidence comments change;",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [867, 868],
+      "sourceUtf8Span": [46896, 46990],
+      "sourceSha256": "80f7949169ae4da9c41be73e7f0e356680461fe558eef90dfd966508ae8b823f",
+      "classification": "irreducible-judgment",
+      "concept": "- `pnpm rules-kernel-coverage:check` if rules-kernel artifacts or evidence comments change;",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [869, 869],
+      "sourceUtf8Span": [46990, 47012],
+      "sourceSha256": "114aeb75c04c46e92ed19f6979dc842949e4f8f0cdb227e7794ed1f409e38a93",
+      "classification": "irreducible-judgment",
+      "concept": "- `git diff --check`.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [871, 873],
+      "sourceUtf8Span": [47013, 47210],
+      "sourceSha256": "a939e2160590ad78d7f65d2d0b2176722e97314446ceb4698fd860c111c63790",
+      "classification": "irreducible-judgment",
+      "concept": "Battle MBT is not a normal verification lane for this plan. Run it only after actual runtime/spec behavior changes, using the focused changed behavior and the MBT scarcity protocol in `AGENTS.md`.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [875, 875],
+      "sourceUtf8Span": [47211, 47229],
+      "sourceSha256": "7a9440f4924c47fad73cab24b89ef5f589015370655839e2bed8f37281fcb67c",
+      "classification": "irreducible-judgment",
+      "concept": "## Expected Split",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [877, 877],
+      "sourceUtf8Span": [47230, 47297],
+      "sourceSha256": "93dc84057d4adc14c17a7552ee2aa2f13aaeb44908c00fba2325cf6185b8f656",
+      "classification": "irreducible-judgment",
+      "concept": "This should be planned as multiple PRs or isolated task worktrees:",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [879, 885],
+      "sourceUtf8Span": [47298, 47437],
+      "sourceSha256": "4e5f385ca33e08ce6a70fb6dbcb8be51e3c64129cf94d19659d971612e4b1bf0",
+      "classification": "irreducible-judgment",
+      "concept": "1. inventory plus harness; 2. level 1; 3. level 2; 4. level 3; 5. level 4; 6. level 5 completion; 7. generated gate and final convergence.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    },
+    {
+      "sourceLines": [887, 889],
+      "sourceUtf8Span": [47438, 47624],
+      "sourceSha256": "b24b6bde31eaa03b5bd7072c16e39a365c1ba950270f32279c66a636b530c4a3",
+      "classification": "irreducible-judgment",
+      "concept": "The final split may change after Task 1 inventory, but the work should remain vertical: each merged slice should prove real SDK behavior against RAW rather than only adding scaffolding.",
+      "disposition": "Retain original task, scope, output, acceptance and verification contract. Mechanical candidates remain OPEN unless an existing scoped obligation separately qualifies them; no task implementation or cancellation inferred.",
+      "owners": []
+    }
+  ],
+  "qualification": {
+    "method": "Read all plan sections and task acceptances. Inspect generator schemaVersion5 and sourceArtifacts.plan, which stores a path rather than parsing plan prose. Current plan still said schema4.",
+    "limits": "No SDK scenario, RAW fidelity, generated inventory reproduction or task completion newly qualified. No runtime/check/dependency/stage added. Frozen ABC experiments unchanged."
+  }
+}
