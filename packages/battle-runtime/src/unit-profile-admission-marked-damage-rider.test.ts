@@ -1,3 +1,4 @@
+// KERNEL-COVERAGE: parity-witness BATTLE.ATTACK.OUTCOME_TRIGGER
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-marked-damage-rider
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
 import type { SpellRecord } from "@dnd/surface/surface/types";
@@ -45,6 +46,19 @@ describe("marked-damage rider spell admission", () => {
       syntheticSpell(huntersMark, "passive-damage", {
         ...huntersMark.mechanics,
         operations: [{ ...huntersMarkDamage, trigger: { kind: "passive" } }],
+      }),
+      syntheticSpell(huntersMark, "weapon-hits-only", {
+        ...huntersMark.mechanics,
+        operations: [
+          {
+            ...huntersMarkDamage,
+            trigger: {
+              kind: "attack_outcome",
+              on: "attack_hit",
+              filter: { anyOf: [{ attackSource: "weapon" }] },
+            },
+          },
+        ],
       }),
       syntheticSpell(huntersMark, "fire-damage", {
         ...huntersMark.mechanics,

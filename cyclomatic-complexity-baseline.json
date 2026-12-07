@@ -554,7 +554,6 @@
       "module/binding:attackActionAreaSaveDamageReplacementProfileForUnit": 22,
       "module/binding:attackActionAttackCountScalingProfileForUnit": 10,
       "module/binding:attackDamageDieFloorProfileForUnit": 10,
-      "module/binding:attackDamageRiderMechanicsProjection": 19,
       "module/binding:bardicInspirationReactionReduction": 10,
       "module/binding:battleDruidWildCompanionSpellCastSupportForUnit": 10,
       "module/binding:battleRetaliationReactionAttackSupportForUnit": 25,

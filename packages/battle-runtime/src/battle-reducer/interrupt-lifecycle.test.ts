@@ -1,4 +1,7 @@
-import { battleResolutionHolesForTest } from "../battle-runtime.test-support.ts";
+import {
+  battleResolutionHolesForTest,
+  LONGSWORD_HIT_FACTS_FOR_TEST,
+} from "../battle-runtime.test-support.ts";
 import { describe, expect, test, vi } from "vitest";
 import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
@@ -157,7 +160,7 @@ describe("interrupt lifecycle", () => {
         d20TestRoll: { tag: "single", naturalD20: DieRollResult(10) },
       },
       attackKind: "melee",
-      attackHitTriggerKind: "meleeWeapon",
+      attackOutcomeFacts: LONGSWORD_HIT_FACTS_FOR_TEST,
       damageTypes: ["slashing"],
       continuation: {
         kind: "replay",

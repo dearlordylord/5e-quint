@@ -1,3 +1,5 @@
+import type { AttackOutcomeTrigger } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
+import { AttackOutcomeTriggerExecutionSchema } from "../attack-outcome-codecs.ts";
 import { leveledSpellInvocationOptions } from "./profile.ts";
 import { supportedDamageAmountExpr } from "../spells-execution-facts.ts";
 import { optionalProperty } from "../../optional-property.ts";
@@ -80,6 +82,8 @@ import {
 import {
   afterHitAdmissionRejection,
   afterHitMechanicsIssue,
+  afterHitTriggerFiringOnlyFor,
+  MELEE_WEAPON_OR_UNARMED_STRIKE,
   afterHitRequiredFactIssues,
   type AfterHitMechanicsIssue,
 } from "./after-hit-mechanics-admission.ts";
@@ -107,6 +111,7 @@ type AfterHitDamageInvocation = Extract<
   { readonly procedure: "afterHitDamage" }
 >;
 type AfterHitDamageMechanicsFacts = SpellDefinitionRuleFacts & {
+  readonly trigger: AttackOutcomeTrigger;
   readonly damageAmount: SurfaceDiceAmount;
   readonly damageType: DamageType;
   readonly conditionalBonusTargetTypes: readonly CreatureType[];
@@ -134,6 +139,7 @@ function admitAfterHitDamage(
         {
           ...slot.facts,
           procedure: "afterHitDamage",
+          trigger: facts.trigger,
           actionCost: "bonusAction",
           damage: {
             expr: damageExpr,
@@ -212,6 +218,7 @@ type AfterHitDamageCandidate = {
     { readonly kind: "direct" }
   >;
   readonly phaseIndex: number;
+  readonly trigger: AttackOutcomeTrigger;
 };
 
 function afterHitDamageCandidate(
@@ -223,13 +230,12 @@ function afterHitDamageCandidate(
   );
   const phase = source.mechanics.phases[phaseIndex];
   if (phase?.kind !== "direct") return undefined;
-  const castingTime = source.mechanics.castingTime;
-  if (castingTime.kind !== "bonus_action") return undefined;
-  if (castingTime.trigger?.kind !== "after_hit_with") return undefined;
-  if (castingTime.trigger.attack !== "melee_weapon_or_unarmed_strike") {
-    return undefined;
-  }
-  return { mechanics: source.mechanics, phase, phaseIndex };
+  const trigger = afterHitTriggerFiringOnlyFor(
+    source.mechanics.castingTime,
+    MELEE_WEAPON_OR_UNARMED_STRIKE,
+  );
+  if (trigger === undefined) return undefined;
+  return { mechanics: source.mechanics, phase, phaseIndex, trigger };
 }
 
 function afterHitDamageHeaderIssues(
@@ -405,6 +411,7 @@ function admitAfterHitDamageMechanics(
   }
   const facts = {
     ...source.spellDefinitionRuleFacts,
+    trigger: candidate.trigger,
     damageAmount: projections.baseDamageProjection.amount,
     damageType: "radiant",
     conditionalBonusTargetTypes:
@@ -572,6 +579,7 @@ const AfterHitDamageInvocationSchema = spellProcedureExecutionSchema(
     access: LeveledSpellAccessSchema,
     resource: LeveledSpellInvocationResourceSchema,
     procedure: Schema.Literal("afterHitDamage"),
+    trigger: AttackOutcomeTriggerExecutionSchema,
     spellRuleFacts: SpellRuleExecutionFactsSchema,
     actionCost: Schema.Literal("bonusAction"),
     damage: Schema.Struct({

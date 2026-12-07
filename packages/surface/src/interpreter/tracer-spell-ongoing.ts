@@ -13,6 +13,7 @@ import { Match } from "effect";
 import type { TraceEdge, TraceNode, TraceNodeId } from "./tracer-model.ts";
 import {
   describeAbilityCheck,
+  describeAttackOutcomeTrigger,
   describeDc,
   describeDiceAmount,
   describeOngoingPredicate,
@@ -405,13 +406,13 @@ export function traceOngoingTrigger(
       edges.push({ from: procId, to: winId, relation: "opens_window" });
       return { hostId: winId, hostRelation: "grants" };
     }
-    case "on_caster_attack_hit": {
+    case "attack_outcome": {
       const winId = ids("win");
       nodes.push({
         id: winId,
         category: "window",
         atomKind: "on_hit_window",
-        label: "on_hit_window\n(caster hits attachment)",
+        label: `on_hit_window\n${describeAttackOutcomeTrigger(trigger)}`,
       });
       edges.push({ from: procId, to: winId, relation: "opens_window" });
       return { hostId: winId, hostRelation: "grants" };

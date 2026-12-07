@@ -62,7 +62,15 @@
           "kind": "damage"
         },
         "trigger": {
-          "kind": "on_caster_attack_hit"
+          "filter": {
+            "anyOf": [
+              {
+                "target": "creature"
+              }
+            ]
+          },
+          "kind": "attack_outcome",
+          "on": "attack_hit"
         }
       }
     ],

@@ -1,3 +1,4 @@
+import type { AttackOutcomeFacts } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import type { AttackOutcomeTrigger } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import type {
@@ -6293,11 +6294,25 @@ function rogueSneakAttackUnit(input?: {
     mechanics: {
       family: "on_hit_trigger",
       trigger: {
-        kind: "hit_with_attack_roll",
-        weaponFilter: "finesse_or_ranged",
-        eligibility:
-          "advantage_or_non_incapacitated_ally_within_5ft_of_target_without_disadvantage",
+        kind: "attack_outcome",
+        on: "attack_hit",
+        filter: {
+          anyOf: [
+            {
+              attackSource: "weapon",
+              target: "creature",
+              weaponProperties: ["finesse"],
+            },
+            {
+              attackSource: "weapon",
+              target: "creature",
+              weaponUsage: "ranged",
+            },
+          ],
+        },
       },
+      eligibility:
+        "advantage_or_non_incapacitated_ally_within_5ft_of_target_without_disadvantage",
       optional: true,
       usageLimit: { kind: "once_per_turn" },
       effect: {
@@ -7288,3 +7303,15 @@ export function isFeatureSpeedModifierForTest(
     effect.overlap.feature === feature
   );
 }
+
+/** The facts of a Longsword hit on a creature with the Attack action. */
+export const LONGSWORD_HIT_FACTS_FOR_TEST = {
+  attackSource: "weapon",
+  weapon: { category: "martial", usage: "melee", properties: ["versatile"] },
+  weaponMastery: "none",
+  attackRange: "melee",
+  target: "creature",
+  attackAbility: "str",
+  turn: "attackersTurn",
+  grantedBy: "attackAction",
+} as const satisfies AttackOutcomeFacts;

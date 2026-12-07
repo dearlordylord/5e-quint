@@ -483,17 +483,26 @@ describe("source damage roll penalty helper boundaries", () => {
 
 describe("attack damage modifier applicability", () => {
   test("distinguishes absent actors, ability filters, and weapon usage filters", () => {
-    const caster = requireCombatant(
-      spellBattle({ spellSlots: [], attack: testLongswordAttack() }).state,
-      spellCasterId,
-    );
+    const { state } = spellBattle({
+      spellSlots: [],
+      attack: testLongswordAttack(),
+    });
+    const caster = requireCombatant(state, spellCasterId);
     if (caster.origin.kind !== "character" || caster.origin.attack === null) {
       throw new Error("Expected the spellcaster's default weapon attack.");
     }
     const weaponAttack = caster.origin.attack;
     const unarmedStrike = caster.origin.unarmedStrike;
 
-    expect(activeSpellWeaponDamageRiders(undefined, weaponAttack)).toEqual([]);
+    expect(
+      activeSpellWeaponDamageRiders(
+        state,
+        combatantId("absent-attacker"),
+        weaponAttack,
+        "creature",
+        "attackAction",
+      ),
+    ).toEqual([]);
     expect(
       ongoingFeatureDamageModifierApplies(
         { amount: 2, abilityFilter: ["dex"] },

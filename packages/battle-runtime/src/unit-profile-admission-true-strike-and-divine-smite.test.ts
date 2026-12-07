@@ -5,6 +5,7 @@ import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-suppo
 import { resolveCastAttackHitBonusActionSpellCommand } from "./battle-reducer/attack-hit-bonus-action-spell-procedures.ts";
 import { spellProcedureExecutionRegistry } from "./battle-reducer/spell-procedure-profiles/execution-composition.ts";
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.AFTER_HIT_DAMAGE_RIDERS BATTLE.SPELL.WEAPON_HOSTED_ATTACK_AND_RIDERS
+// KERNEL-COVERAGE: parity-witness BATTLE.ATTACK.OUTCOME_TRIGGER
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SRDINV31F true_strike
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SRDINV31C divine_smite
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-after-hit-damage spell.invocation-spell-hosted-weapon-attack
@@ -45,7 +46,10 @@ import {
 } from "./battle-runtime.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import { spellAct } from "./unit-profile-admission-spell-fill.test-support.ts";
-import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
+import {
+  decodeSpellRecordForTest,
+  spellRecord,
+} from "./unit-profile-admission-spell-record.test-support.ts";
 import {
   abilityModifier,
   applyCondition,
@@ -531,6 +535,64 @@ describe("SRDINV31 deterministic True Strike and Divine Smite admission", () => 
       throw new Error("Expected Divine Smite ranged attack frontier.");
     }
     expect(battleFrontierInterruptDecisionForState(afterHit.state)).toBeNull();
+  });
+  test("an after-hit smite is offered only after a hit its trigger fires for", () => {
+    const divineSmite = spellRecord(divineSmiteUnitId);
+    const unarmedStrikesOnly = decodeSpellRecordForTest({
+      ...divineSmite,
+      mechanics: {
+        ...divineSmite.mechanics,
+        castingTime: {
+          kind: "bonus_action",
+          trigger: {
+            kind: "attack_outcome",
+            on: "attack_hit",
+            filter: { anyOf: [{ attackSource: "unarmed_strike" }] },
+          },
+        },
+      },
+    });
+    const smiteOfferedAfterALongswordHit = (spell: typeof divineSmite) => {
+      const state = spellBattle({
+        preparedSpells: [spell],
+        attack: zeroAbilityWeaponAttack("weapon_longsword"),
+      });
+      const subject = weaponAttackSubject(state, "Longsword");
+      const target = requireResultHole(
+        resolveBattleSubject({ state: state.state, subject, fills: [] }),
+        "targetChoice",
+      );
+      const targetFill = attackTargetFill(target, spellCasterId, spellTargetId);
+      const roll = requireResultHole(
+        resolveBattleSubject({
+          state: state.state,
+          subject,
+          fills: [targetFill],
+        }),
+        "attackRoll",
+      );
+      const afterHit = resolveBattleSubject({
+        state: state.state,
+        subject,
+        fills: [
+          targetFill,
+          attackRollFill(roll, { total: 15, naturalD20: 10 }),
+        ],
+      });
+      if (afterHit.tag !== "needsHoles") {
+        throw new Error("Expected the Longsword hit to leave holes.");
+      }
+      return (
+        battleFrontierInterruptDecisionForState(afterHit.state)?.choices.some(
+          (choice) =>
+            choice.kind === "nestedProcedure" &&
+            choice.subject.command === "castAttackHitBonusActionSpell",
+        ) ?? false
+      );
+    };
+
+    expect(smiteOfferedAfterALongswordHit(divineSmite)).toBe(true);
+    expect(smiteOfferedAfterALongswordHit(unarmedStrikesOnly)).toBe(false);
   });
   test("divine_smite is admitted after a melee weapon hit and adds Radiant damage without replaying the base attack", () => {
     const spell = spellRecord(divineSmiteUnitId);

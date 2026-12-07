@@ -7545,11 +7545,19 @@
               "family": "on_hit_trigger",
               "optional": false,
               "trigger": {
-                "kind": "hit_with_attack_roll",
-                "attackFilter": "strength_based_attack",
-                "prerequisite": "rage_active_and_reckless_attack_used_this_turn",
-                "hitLimit": "first_target_hit_this_turn"
+                "kind": "attack_outcome",
+                "on": "attack_hit",
+                "filter": {
+                  "anyOf": [
+                    {
+                      "attackAbility": "str",
+                      "turn": "your_turn"
+                    }
+                  ]
+                }
               },
+              "prerequisite": "rage_active_and_reckless_attack_used_this_turn",
+              "hitLimit": "first_target_hit_this_turn",
               "effect": {
                 "kind": "add_attack_damage_dice",
                 "dice": {
@@ -10781,10 +10789,26 @@
               "family": "on_hit_trigger",
               "optional": true,
               "trigger": {
-                "kind": "hit_with_attack_roll",
-                "weaponFilter": "finesse_or_ranged",
-                "eligibility": "advantage_or_non_incapacitated_ally_within_5ft_of_target_without_disadvantage"
+                "kind": "attack_outcome",
+                "on": "attack_hit",
+                "filter": {
+                  "anyOf": [
+                    {
+                      "target": "creature",
+                      "attackSource": "weapon",
+                      "weaponProperties": [
+                        "finesse"
+                      ]
+                    },
+                    {
+                      "target": "creature",
+                      "attackSource": "weapon",
+                      "weaponUsage": "ranged"
+                    }
+                  ]
+                }
               },
+              "eligibility": "advantage_or_non_incapacitated_ally_within_5ft_of_target_without_disadvantage",
               "effect": {
                 "kind": "add_attack_damage_dice",
                 "dice": {
@@ -21400,7 +21424,15 @@
               "operations": [
                 {
                   "trigger": {
-                    "kind": "on_caster_attack_hit"
+                    "kind": "attack_outcome",
+                    "on": "attack_hit",
+                    "filter": {
+                      "anyOf": [
+                        {
+                          "attackSource": "weapon"
+                        }
+                      ]
+                    }
                   },
                   "effect": {
                     "kind": "damage",
@@ -21443,8 +21475,19 @@
               "castingTime": {
                 "kind": "bonus_action",
                 "trigger": {
-                  "kind": "after_hit_with",
-                  "attack": "melee_weapon_or_unarmed_strike"
+                  "kind": "attack_outcome",
+                  "on": "attack_hit",
+                  "filter": {
+                    "anyOf": [
+                      {
+                        "attackSource": "weapon",
+                        "weaponUsage": "melee"
+                      },
+                      {
+                        "attackSource": "unarmed_strike"
+                      }
+                    ]
+                  }
                 }
               },
               "family": "activation",
@@ -22009,8 +22052,16 @@
               "castingTime": {
                 "kind": "bonus_action",
                 "trigger": {
-                  "kind": "after_hit_with",
-                  "attack": "weapon"
+                  "kind": "attack_outcome",
+                  "on": "attack_hit",
+                  "filter": {
+                    "anyOf": [
+                      {
+                        "target": "creature",
+                        "attackSource": "weapon"
+                      }
+                    ]
+                  }
                 }
               },
               "family": "ongoing_effect",
@@ -24472,7 +24523,8 @@
               "operations": [
                 {
                   "trigger": {
-                    "kind": "on_caster_attack_hit"
+                    "kind": "attack_outcome",
+                    "on": "attack_hit"
                   },
                   "effect": {
                     "kind": "damage",
@@ -24589,7 +24641,8 @@
               "operations": [
                 {
                   "trigger": {
-                    "kind": "on_caster_attack_hit"
+                    "kind": "attack_outcome",
+                    "on": "attack_hit"
                   },
                   "effect": {
                     "kind": "damage",
@@ -28929,8 +28982,19 @@
               "castingTime": {
                 "kind": "bonus_action",
                 "trigger": {
-                  "kind": "after_hit_with",
-                  "attack": "melee_weapon_or_unarmed_strike"
+                  "kind": "attack_outcome",
+                  "on": "attack_hit",
+                  "filter": {
+                    "anyOf": [
+                      {
+                        "attackSource": "weapon",
+                        "weaponUsage": "melee"
+                      },
+                      {
+                        "attackSource": "unarmed_strike"
+                      }
+                    ]
+                  }
                 }
               },
               "family": "ongoing_effect",
@@ -31924,8 +31988,21 @@
               "castingTime": {
                 "kind": "bonus_action",
                 "trigger": {
-                  "kind": "after_hit_with",
-                  "attack": "melee_weapon_or_unarmed_strike"
+                  "kind": "attack_outcome",
+                  "on": "attack_hit",
+                  "filter": {
+                    "anyOf": [
+                      {
+                        "target": "creature",
+                        "attackSource": "weapon",
+                        "weaponUsage": "melee"
+                      },
+                      {
+                        "target": "creature",
+                        "attackSource": "unarmed_strike"
+                      }
+                    ]
+                  }
                 }
               },
               "family": "ongoing_effect",

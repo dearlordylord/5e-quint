@@ -17,7 +17,7 @@ These small, near-ceiling samples do not establish universal equivalence.
 
 [Current migration table](MIGRATIONS.csv) lists 346 original paths and 52
 supplementary formats/inline sources with file sizes and statuses, followed by
-5,536 recorded source dispositions and their receipt links. These are overlapping
+5,569 recorded source dispositions and their receipt links. These are overlapping
 source groups, not unique rules or proof of whole-corpus completion.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
@@ -29,17 +29,18 @@ verified code restatements removed; remaining mechanical units are unfinished.
 The existing MCP argument decoder now accumulates independent shape errors; a
 two-fill regression failed on the original first-error default. Existing semantic
 fill, shared traversal, ability-score and Surface collection owners have separate
-checks. This retires the collection-validation review reminder; three mechanical
-review requirements remain. See `independent-boundary-validation` in
+checks. The three remaining reviewer prompts are also retired under both C rules;
+their broader engineering parents remain open in review-rules-reconciliation.json.
+See `independent-boundary-validation` in
 [the obligation registry](obligations.json) for exact scopes and probe results.
 The local Traits skill and three preference files are also removed after source
 reconciliation and both bundle retention decisions; live-provider effectiveness
-was not measured. A large byte reduction is not whole-corpus claim completion.
+was not measured. The obsolete GH-328 local-agent handoff is retired: its API/installed evidence split is already typed and tested; actual host observations and independent issue completion remain open. A large byte reduction is not whole-corpus claim completion.
 
-[Corpus progress](corpus-progress.json) counts 144 completed authored source
+[Corpus progress](corpus-progress.json) counts 146 completed authored source
 passes, one partial root, 37 removed projections (34 source passes complete,
 3 bodies still semantically open), 69 preserved reference-data bodies
-and **96 authored files still pending**.
+and **94 authored files still pending**.
 [Two level-3 prechecks](l3-prechecks-reconciliation.json) replace stale report and
 profile-join snapshots with structured owners. Their shared band function now has
 one owner; existing controls reject a real off-by-one mutation. Broader support
@@ -128,6 +129,15 @@ are 7.999→8.634 s (20→83 passing tests), with child CPU +71.5%.
 The updated inventory comparison measured 8.438→9.502 s (+1.064 s, 12.6%),
 28→43 child tests; all six commands passed. These separate measurements do not
 prove full-CI timing or aggregate memory.
+
+The [master integration repair](master923-integration-repair.json) records a real
+declaration-cache input-scope defect, its production-capture RED/GREEN controls,
+and32 passing cache tests with existing failure budgets retained. A fresh merged
+strict declaration emission admitted421 files; the reviewed manifest now equals
+that completed measurement. Its13m31s public-command duration is a single
+validation, not a before/after speedup. The interrupted33-minute attempt and
+failed timeout runs are excluded from performance comparisons. Final-head CI and
+final paired check-cost qualification remain open.
 
 Published `9f214a3fe5d2a9ddc04fe85683cf74d95c8da575` passed Quality,
 Raw Swarm deterministic and QNT proofs (runs47633787948,47633787981 and

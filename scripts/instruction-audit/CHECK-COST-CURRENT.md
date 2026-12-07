@@ -167,3 +167,33 @@ startup, the whole PR, CI critical-path time or peak memory. Shared host load
 and filesystem caches remain uncontrolled. Do not sum these values with older
 medians. [Raw samples/method](wayfinder-check-cost-samples.json) and the
 [exact measurement runner](measure-wayfinder-cost.py) retain the evidence.
+
+## Declaration-cache integration repair: diagnostic durations only
+
+Performance comparison remains **inconclusive**. These are single validation
+runs under uncontrolled shared-host load, not alternating matched samples.
+Failures are reported rather than counted as faster checks.
+
+| Run                                              | Completed work | Result                                                   | Test time | Lock queue |
+| ------------------------------------------------ | -------------- | -------------------------------------------------------- | --------- | ---------- |
+| First cache qualification                        | 31 cases       | 30 pass; existing concurrent-winner case times out at30s | 231.67s   | 2934.93s   |
+| Corrected input scope, default fixture libraries | 32 cases       | 31 pass; existing hit-admission ABA case times out at30s | 236.07s   | 0.33s      |
+| Same input scope, generic fixture explicitly ES5 | 32 cases       | 32 pass; existing30s limits retained                     | 160.24s   | 0.18s      |
+
+The exact production discovery test still uses the production ES2022/DOM config.
+Its tiny admitted artifact checks capture/reuse and invalidation; it does not
+perform strict production compilation. Normal generic fixtures retain real
+native strict emission and `skipLibCheck:false`. No speedup percentage follows
+from these unpaired runs.
+
+One subsequent public `pnpm declarations:diagnose` invocation completed strict
+emission and admission of421 declaration files,10,269,680 bytes:804.18s inside
+the diagnostic and811.36s public-command wall time,77ms lock queue. Its exit1
+reported a mismatch with the old reviewed manifest, not a compile/admission
+failure; the completed report supplied the new manifest verbatim. This used
+CI's `GOMEMLIMIT=8GiB`, `GOGC=75`; the interrupted earlier invocation used a
+different environment and never completed qualification. Neither it nor the
+cache timeout failures is a valid speedup baseline. Compiler-invocation count,
+aggregate RSS, repeated cost and final whole-CI effects remain unmeasured here.
+See the [bounded receipt](master923-integration-repair.json) for actual hashes,
+negative controls, scope and integration limits.

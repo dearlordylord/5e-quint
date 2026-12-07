@@ -1,3 +1,5 @@
+import type { AttackOutcomeTrigger } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
+import { AttackOutcomeTriggerExecutionSchema } from "../attack-outcome-codecs.ts";
 import { leveledSpellInvocationOptions } from "./profile.ts";
 import { spellAdmissionActionCost } from "./profile.ts";
 
@@ -113,7 +115,8 @@ import {
   afterHitRequiredFactIssues,
   afterHitSingleOperationCountIssues,
   afterHitSingleTargetAttachmentIssue,
-  afterHitTriggerAttack,
+  afterHitTriggerFiringOnlyFor,
+  WEAPON_ON_A_CREATURE,
   oneMinuteConcentrationAfterHitIssues,
   type AfterHitMechanicsIssue,
 } from "./after-hit-mechanics-admission.ts";
@@ -142,6 +145,7 @@ type AfterHitSaveGatedConditionResolveInput =
   SpellProcedureProfileResolveInput<AfterHitSaveGatedConditionInvocation>;
 type AfterHitSaveGatedConditionMechanicsFacts =
   SpellMechanicsAdmissionSource["spellDefinitionRuleFacts"] & {
+    readonly trigger: AttackOutcomeTrigger;
     readonly ability: "str";
     readonly dc: { readonly kind: "caster_spell_save_dc" };
     readonly condition: "restrained";
@@ -214,6 +218,7 @@ function admitAfterHitSaveGatedCondition(
         {
           ...castOption.facts,
           procedure: "afterHitSaveGatedCondition",
+          trigger: facts.trigger,
 
           actionCost: spellAdmissionActionCost(ctx, "bonusAction"),
           ability: facts.ability,
@@ -260,6 +265,7 @@ type AfterHitSaveGatedConditionCandidate = {
     readonly effect: Extract<OngoingEffect, { readonly kind: "damage" }>;
   };
   readonly operationIndex: number;
+  readonly trigger: AttackOutcomeTrigger;
 };
 
 function isAfterHitDamageOperation(
@@ -272,7 +278,11 @@ function afterHitSaveGatedConditionCandidate(
   source: SpellMechanicsAdmissionSource,
 ): AfterHitSaveGatedConditionCandidate | undefined {
   if (source.mechanics.family !== "ongoing_effect") return undefined;
-  if (afterHitTriggerAttack(source.mechanics) !== "weapon") return undefined;
+  const trigger = afterHitTriggerFiringOnlyFor(
+    source.mechanics.castingTime,
+    WEAPON_ON_A_CREATURE,
+  );
+  if (trigger === undefined) return undefined;
   const initialPhase = source.mechanics.initialPhase;
   if (initialPhase?.kind !== "save_gate") return undefined;
   const operationIndex = source.mechanics.operations.findIndex(
@@ -285,6 +295,7 @@ function afterHitSaveGatedConditionCandidate(
     initialPhase,
     operation,
     operationIndex,
+    trigger,
   };
 }
 
@@ -433,6 +444,7 @@ function admitAfterHitSaveGatedConditionMechanics(
   const facts: AfterHitSaveGatedConditionMechanicsFacts = {
     ...source.spellDefinitionRuleFacts,
     level: 1,
+    trigger: candidate.trigger,
     ability: "str",
     dc: { kind: "caster_spell_save_dc" },
     condition: "restrained",
@@ -705,6 +717,7 @@ const AfterHitSaveGatedConditionInvocationSchema =
       access: LeveledSpellAccessSchema,
       resource: LeveledSpellInvocationResourceSchema,
       procedure: Schema.Literal("afterHitSaveGatedCondition"),
+      trigger: AttackOutcomeTriggerExecutionSchema,
       spellRuleFacts: SpellRuleExecutionFactsSchema,
       actionCost: Schema.Literal("bonusAction"),
       ability: AbilitySchema,

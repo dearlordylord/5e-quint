@@ -1,6 +1,8 @@
+// KERNEL-COVERAGE: parity-witness BATTLE.ATTACK.OUTCOME_TRIGGER
 import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
+import { currentInterruptCheckpoint } from "./battle-reducer/interrupt-execution.ts";
 import type {
   BattleHole,
   BattleReadiedSpellTrigger,
@@ -1050,20 +1052,35 @@ describe("battle runtime: Eldritch Blast", () => {
       }),
       "attackRoll",
     );
-    expect(
-      resolveBattleSubject({
-        state: attackHitState,
-        subject: attackHitSubject,
-        fills: [
-          targetFill(attackHitTarget, skeletonId),
-          attackRollFill(attackHitRoll, { total: 18, naturalD20: 12 }),
-        ],
-      }),
-    ).toMatchObject({
+    const attackHitWindow = resolveBattleSubject({
+      state: attackHitState,
+      subject: attackHitSubject,
+      fills: [
+        targetFill(attackHitTarget, skeletonId),
+        attackRollFill(attackHitRoll, { total: 18, naturalD20: 12 }),
+      ],
+    });
+    expect(attackHitWindow).toMatchObject({
       tag: "needsHoles",
       frontier: {
         kind: "interruptDecision",
         decisionHole: { kind: "interruptDecision", trigger: "attackHit" },
+      },
+    });
+    // The window reads the hit as a spell's attack, which no source facet,
+    // weapon facet or ability filter names.
+    if (attackHitWindow.tag !== "needsHoles") {
+      throw new Error("Expected the spell attack's hit to open a window.");
+    }
+    expect(currentInterruptCheckpoint(attackHitWindow.state)).toMatchObject({
+      trigger: "attackHit",
+      attackOutcomeFacts: {
+        attackSource: "spellAttack",
+        grantedBy: "spell",
+        attackRange: "ranged",
+        target: "creature",
+        attackAbility: "spellcasting",
+        turn: "attackersTurn",
       },
     });
 

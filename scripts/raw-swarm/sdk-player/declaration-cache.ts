@@ -414,9 +414,14 @@ function verifyLoadedImplementation(input: DeclarationCacheInput): void {
       );
 }
 function includeAncestorManifests(paths: Set<string>): void {
-  for (const path of [...paths])
-    for (const ancestor of ancestors(path))
-      paths.add(join(ancestor, "package.json"));
+  for (const path of [...paths]) {
+    if (!ts.sys.fileExists(path)) continue;
+    for (const ancestor of ancestors(path)) {
+      const manifest = join(ancestor, "package.json");
+      paths.add(manifest);
+      if (ts.sys.fileExists(manifest)) break;
+    }
+  }
 }
 function discover(input: DeclarationCacheInput): {
   paths: string[];

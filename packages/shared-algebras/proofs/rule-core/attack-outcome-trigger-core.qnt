@@ -46,6 +46,9 @@ module attackOutcomeTriggerCore {
     | AttackMissed
     | AttackDamageDealt
 
+  // The sources a filter can name: feature text names a weapon or an Unarmed
+  // Strike. A stat block's own attack (a Wild Shape form's Bite) and a spell's
+  // attack (Fire Bolt's) are neither, so no source facet matches them.
   type AttackSource =
     | WeaponAttack
     | UnarmedStrikeAttack
@@ -137,6 +140,8 @@ module attackOutcomeTriggerCore {
   type AttackMadeWith =
     | MadeWithWeapon(AttackWithWeapon)
     | MadeWithUnarmedStrike
+    | MadeWithStatBlockAttack
+    | MadeWithSpellAttack
 
   // A facet a filter alternative leaves out doesn't constrain the attack.
   type AttackSourceFacet =
@@ -209,15 +214,12 @@ module attackOutcomeTriggerCore {
     grantedBy: AttackGrant,
   }
 
-  pure def attackSourceOf(madeWith: AttackMadeWith): AttackSource = match madeWith {
-    | MadeWithWeapon(_) => WeaponAttack
-    | MadeWithUnarmedStrike => UnarmedStrikeAttack
-  }
-
-  // An Unarmed Strike has no mastery property to use.
+  // Only a weapon has a mastery property to use.
   pure def weaponMasteryOf(madeWith: AttackMadeWith): AttackWeaponMastery = match madeWith {
     | MadeWithWeapon(attack) => attack.mastery
     | MadeWithUnarmedStrike => NoWeaponMastery
+    | MadeWithStatBlockAttack => NoWeaponMastery
+    | MadeWithSpellAttack => NoWeaponMastery
   }
 
   pure val unconstrainedFacets: AttackOutcomeFacets = {
@@ -235,10 +237,15 @@ module attackOutcomeTriggerCore {
 
   pure def attackSourceFacetHolds(
     facet: AttackSourceFacet,
-    source: AttackSource,
+    madeWith: AttackMadeWith,
   ): bool = match facet {
     | AnyAttackSource => true
-    | OnlyAttackSource(required) => required == source
+    | OnlyAttackSource(required) => match madeWith {
+      | MadeWithWeapon(_) => required == WeaponAttack
+      | MadeWithUnarmedStrike => required == UnarmedStrikeAttack
+      | MadeWithStatBlockAttack => false
+      | MadeWithSpellAttack => false
+    }
   }
 
   pure def attackRangeFacetHolds(
@@ -296,6 +303,8 @@ module attackOutcomeTriggerCore {
     | AnyWeaponCategory => true
     | OnlyWeaponCategory(required) => match madeWith {
       | MadeWithUnarmedStrike => false
+      | MadeWithStatBlockAttack => false
+      | MadeWithSpellAttack => false
       | MadeWithWeapon(attack) => attack.weapon.category == required
     }
   }
@@ -307,6 +316,8 @@ module attackOutcomeTriggerCore {
     | AnyWeaponUsage => true
     | OnlyWeaponUsage(required) => match madeWith {
       | MadeWithUnarmedStrike => false
+      | MadeWithStatBlockAttack => false
+      | MadeWithSpellAttack => false
       | MadeWithWeapon(attack) => attack.weapon.usage == required
     }
   }
@@ -318,6 +329,8 @@ module attackOutcomeTriggerCore {
     | AnyWeaponProperties => true
     | AllWeaponProperties(required) => match madeWith {
       | MadeWithUnarmedStrike => false
+      | MadeWithStatBlockAttack => false
+      | MadeWithSpellAttack => false
       | MadeWithWeapon(attack) => required.subseteq(attack.weapon.properties)
     }
   }
@@ -326,7 +339,7 @@ module attackOutcomeTriggerCore {
     facets: AttackOutcomeFacets,
     facts: AttackOutcomeFacts,
   ): bool = all {
-    attackSourceFacetHolds(facets.attackSource, attackSourceOf(facts.madeWith)),
+    attackSourceFacetHolds(facets.attackSource, facts.madeWith),
     attackRangeFacetHolds(facets.attackRange, facts.attackRange),
     attackTargetFacetHolds(facets.target, facts.target),
     attackAbilityFacetHolds(facets.attackAbility, facts.attackAbility),

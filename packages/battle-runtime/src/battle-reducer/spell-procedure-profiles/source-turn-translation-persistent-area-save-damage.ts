@@ -299,7 +299,7 @@ function translatingPersistentAreaOperationRole(
     Match.when("on_creature_ends_turn_in_area", () => "endTurn" as const),
     Match.whenOr(
       "on_effect_starts",
-      "on_caster_attack_hit",
+      "attack_outcome",
       "on_caster_deals_damage_to_attachment",
       "on_attached_hit_by_attack_roll",
       "on_attached_turn_start",

@@ -93,16 +93,23 @@ describe("Surface trace rule labels", () => {
     expect(describeBonusActionTrigger(undefined)).toBe("");
     expect(
       describeBonusActionTrigger({
-        kind: "after_hit_with",
-        attack: "weapon",
+        kind: "attack_outcome",
+        on: "attack_hit",
+        filter: { anyOf: [{ attackSource: "weapon" }] },
       }),
-    ).toBe("after hit with weapon");
+    ).toBe("(attack_hit: weapon)");
     expect(
       describeBonusActionTrigger({
-        kind: "after_hit_with",
-        attack: "melee_weapon_or_unarmed_strike",
+        kind: "attack_outcome",
+        on: "attack_hit",
+        filter: {
+          anyOf: [
+            { attackSource: "weapon", weaponUsage: "melee" },
+            { attackSource: "unarmed_strike" },
+          ],
+        },
       }),
-    ).toBe("after hit with Melee weapon or Unarmed Strike");
+    ).toBe("(attack_hit: weapon, melee weapon or unarmed_strike)");
     expect(
       describeReactionTrigger({
         kind: "creature_casts_spell",

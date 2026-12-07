@@ -117,6 +117,7 @@ import {
 } from "./movement-speed.ts";
 import { attackTargetConstraint } from "./statblock-attacks.ts";
 import {
+  attackDamageRidersApplyOnlyToFirstTarget,
   attackRollMissToHitReplacementHolePayloadForAttacker,
   eligibleAttackDamageDieFloorProcedureRefs,
   ATTACK_ACTION_GRANT,
@@ -440,7 +441,13 @@ export function ordinaryObjectAttackOptionIsSupported(
       return (
         actor?.origin.kind === "character" &&
         weaponAttackHasOrdinaryObjectAttackShape(option) &&
-        activeSpellWeaponDamageRiders(actor, option).length === 0 &&
+        activeSpellWeaponDamageRiders(
+          state,
+          actorId,
+          option,
+          "object",
+          ATTACK_ACTION_GRANT,
+        ).length === 0 &&
         eligibleWeaponDamageDiceRollChoiceProcedureRefs(
           state,
           actorId,
@@ -454,13 +461,7 @@ export function ordinaryObjectAttackOptionIsSupported(
           option,
           option.procedureRef,
         ).length === 0 &&
-        actor.origin.execution.procedureBindings.every(
-          (binding) =>
-            binding.procedure.kind !== "unitFeature" ||
-            binding.procedure.execution.kind !== "attackDamageRider" ||
-            binding.procedure.execution.trigger ===
-              "rageActiveRecklessStrengthBasedAttackFirstHit",
-        ) &&
+        attackDamageRidersApplyOnlyToFirstTarget(actor.origin) &&
         attackRollMissToHitReplacementHolePayloadForAttacker(actor)
           .missToHitReplacements === undefined
       );

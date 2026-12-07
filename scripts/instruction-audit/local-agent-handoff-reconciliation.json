@@ -1,0 +1,120 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "path": "plugins/dnd-srd-oracle/evals/LOCAL-AGENT-HANDOFF.md",
+  "bytes": 7575,
+  "sha256": "ed01fab3d9aa6bae7f9c2bb10319d2c1390f96ea2856461aa7388c0ba846a099",
+  "status": "source-pass-complete; obsolete local agent handoff removed",
+  "claims": [
+    {
+      "sourceLines": [3, 6],
+      "sourceSha256": "0e90a08be21e233301733d9d6c413e536adc74017645f558703e4bcef31d073d",
+      "classification": "irreducible-judgment",
+      "concept": "Host execution assignment and environment ownership",
+      "ownerOrDisposition": "Historical issue-specific assignment; issue328 remains its independent task owner. This audit neither executes nor closes that task."
+    },
+    {
+      "sourceLines": [10, 17],
+      "sourceSha256": "d3cef0d6a3faa3edc37bfdd5aa3367a29e8e65ab4c3dbe61f1e08d184667b43f",
+      "classification": "mechanically-enforceable",
+      "concept": "Package manager and isolated worktree admission",
+      "ownerOrDisposition": "package.json packageManager and existing lock-taking public commands remain owners. General host worktree/process isolation is not mechanically established by this receipt; no new global guarantee."
+    },
+    {
+      "sourceLines": [19, 38],
+      "sourceSha256": "7f2153d5efaa8460463c31ed2ec65511c82795619a147932d06285efc88455f0",
+      "classification": "restates-code",
+      "concept": "Illustrative linked-worktree creation commands",
+      "ownerOrDisposition": "Delete generic git command tutorial; no repository executable behavior or active acceptance gate removed."
+    },
+    {
+      "sourceLines": [40, 57],
+      "sourceSha256": "af41c5ab6b1ad9915dfae47f34479b2cd4e9d1e1bd8a5bc6c669a196972ff68d",
+      "classification": "restates-code",
+      "concept": "Toolchain pins and independent dependency installation",
+      "ownerOrDisposition": "mise.toml and package.json own pins; repository distribution shared-checkout validation remains unchanged. The illustrative shell snippet is not proof of host installation."
+    },
+    {
+      "sourceLines": [59, 61],
+      "sourceSha256": "50601b90e3f290a4c5b161d1b7ccccddd7fda92dafe8e046d2029863487a6711",
+      "classification": "irreducible-judgment",
+      "concept": "Host credential handling",
+      "ownerOrDisposition": "Delete duplicated operational advice under C. No credentials read, copied or supplied by this audit."
+    },
+    {
+      "sourceLines": [65, 71],
+      "sourceSha256": "ff116c97e6a03b98632b5119fc89e23c8b31a4c9ac1000f611093af083acdb99",
+      "classification": "irreducible-judgment",
+      "concept": "Pre-execution reading list",
+      "ownerOrDisposition": "Delete context-loading instructions under both frozen C decisions; no independent file efficacy claim."
+    },
+    {
+      "sourceLines": [75, 84],
+      "sourceSha256": "58fed3787c425a9927d1e60915a2b6b4dc95563e8d6f31a33c2653f7a171a0a3",
+      "classification": "mechanically-enforceable",
+      "concept": "Separate API and installed evidence identities and retain newcomer evidence",
+      "ownerOrDisposition": "Already implemented: ApiMcpSelectionEvidenceSchema and InstalledEvidenceSchema; plugin-evaluation-artifacts.test.ts rejects cross-lane artifact substitution and asserts newcomer remains observed. Honest provenance of an observation is not proved by a schema."
+    },
+    {
+      "sourceLines": [86, 87],
+      "sourceSha256": "45b8e5cc6f3a594a5e17d2c92251c7cea6701dbd547c9018ee96155dd4d48a43",
+      "classification": "irreducible-judgment",
+      "concept": "External procedure citation",
+      "ownerOrDisposition": "Retire historical supporting link. No current external API or product behavior is asserted or checked in this source pass."
+    },
+    {
+      "sourceLines": [91, 116],
+      "sourceSha256": "23a84e96706399819f9987767353a79786849f2128416804df3b110cff2e34c8",
+      "classification": "mechanically-enforceable",
+      "concept": "API case membership and observation fields",
+      "ownerOrDisposition": "evaluation-inventory.json and api-mcp-selection-evidence.json own four API cases; schema and tests enforce evidenceKind, observed-state requirements and case coverage. Actual host API execution, credential meaning and authenticity remain unqualified; all four cases currently blocked."
+    },
+    {
+      "sourceLines": [120, 134],
+      "sourceSha256": "8b67ab3068fe8059b6f16f06002fe5af7ee9e4a93032f0209bcd7d6423f660c9",
+      "classification": "mechanically-enforceable",
+      "concept": "Installed Skill cases and host browser prerequisites",
+      "ownerOrDisposition": "Installed artifact owns five installedSkillActivation cases, all blocked. Typed environment/observation schema checks declared evidence only; real browser isolation, configuration and activation require host observations, still open under issue328."
+    },
+    {
+      "sourceLines": [136, 149],
+      "sourceSha256": "31c4d6506b6538e85c83272d0de019915b20bfbf6b5681107960c9a7d330d9a9",
+      "classification": "mechanically-enforceable",
+      "concept": "Installed observation payload and correct system under test",
+      "ownerOrDisposition": "InstalledEvidenceSchema and existing observation tests reject malformed observed records. Choosing truthful reviewable evidence and driving the actual installed product remains a judgment/host obligation, not fulfilled by this source pass."
+    },
+    {
+      "sourceLines": [153, 154],
+      "sourceSha256": "ac3a2056acbee803e89300d179ebdaeab45e44df52534b79bc6b0ae992c5039e",
+      "classification": "restates-code",
+      "concept": "Existing newcomer result and repetition advice",
+      "ownerOrDisposition": "installed-chatgpt-evidence.json records complete-newcomer-journey as observed; existing test asserts it. Delete duplicate status/repetition reminder without rerunning the journey."
+    },
+    {
+      "sourceLines": [158, 168],
+      "sourceSha256": "2243e1778dad4d9415a03ce7c4cc3a5e18899e1a76f460e63755fce2a89491c8",
+      "classification": "irreducible-judgment",
+      "concept": "Concurrent work safety and qualification scope",
+      "ownerOrDisposition": "Delete duplicate operational guidance under C. Existing public verification locks and workflow paths remain unchanged; no claim that arbitrary host actions are automatically isolated."
+    },
+    {
+      "sourceLines": [170, 181],
+      "sourceSha256": "989f393cda4fe77ae1cadd5bf6b0ffe44109649f483563ed91bc904bf37b598d",
+      "classification": "restates-code",
+      "concept": "Focused commands and review reminder",
+      "ownerOrDisposition": "Existing package typecheck and plugin evaluation tests retain their executable owners. No schema or runtime implementation changed, so successful prior combined CI is reused instead of repeating expensive verification."
+    },
+    {
+      "sourceLines": [185, 201],
+      "sourceSha256": "8d0f1dcd253c0f5b81b653811e54540e7b99563cf1abe28862aff1bb4e3cc96c",
+      "classification": "irreducible-judgment",
+      "concept": "Issue bookkeeping and handback",
+      "ownerOrDisposition": "Retire historical handoff prose under C. Issue328 completion remains independent and unproved; no comment, close, push to another branch, credentials action or host evaluation is performed."
+    }
+  ],
+  "validation": {
+    "inspection": "Read entire201-line original, current API/installed artifacts, and tests1000\u20131124 for blocked/observed state and cross-lane rejection. Current installed artifact additionally retains four observed installedConnectionToolSelection cases; these are not API observations.",
+    "reuse": "Existing plugin-evaluation-artifacts.test.ts and typed owners unchanged; reuse successful published e3a CI, no new host campaign or schema qualification claimed.",
+    "limits": "Source classification does not complete issue328, authenticate observations, implement general host isolation or establish individual-document causal efficacy."
+  },
+  "retention": "Both frozen bundle decisions select C; retire stale agent directions while preserving typed evaluation contracts, archived evidence and independent issue acceptance obligations."
+}

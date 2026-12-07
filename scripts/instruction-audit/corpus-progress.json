@@ -3,12 +3,12 @@
   "scope": "Original tracked inventory only; alias is not a second body. Additional non-Markdown sources remain in source-format-supplement.json; private local supplement is not published. New audit evidence is not recursively claimed as original treatment text.",
   "counts": {
     "common-authoritative-or-historical-reference-data": 69,
-    "pending-source-claim-reconciliation": 96,
+    "pending-source-claim-reconciliation": 94,
     "projection-removed-semantic-subclaims-open": 3,
     "projection-removed-source-pass-complete": 32,
     "root-body-alias": 1,
     "root-partial": 1,
-    "source-pass-complete": 144
+    "source-pass-complete": 146
   },
   "limits": [
     "Source-pass completion counts reviewed files, not a universal engineering guarantee. Each linked report declares actual scope and open residuals.",
@@ -905,7 +905,8 @@
     {
       "path": "packages/character-creation-runtime/VOCABULARY.md",
       "bytes": 5428,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "creation-vocabulary-reconciliation.json"
     },
     {
       "path": "packages/character-sheet-runtime/README.md",
@@ -1755,7 +1756,8 @@
     {
       "path": "plugins/dnd-srd-oracle/evals/LOCAL-AGENT-HANDOFF.md",
       "bytes": 7575,
-      "status": "pending-source-claim-reconciliation"
+      "status": "source-pass-complete",
+      "receipt": "local-agent-handoff-reconciliation.json"
     },
     {
       "path": "plugins/dnd-srd-oracle/publication/PACKAGE-README.md",

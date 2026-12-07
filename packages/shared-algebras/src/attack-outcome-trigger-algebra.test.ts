@@ -579,4 +579,196 @@ describe("attack outcome trigger algebra", () => {
       ),
     ).toBe(false);
   });
+
+  // Sneak Attack: "one creature you hit with an attack roll ... and the attack
+  // uses a Finesse or a Ranged weapon".
+  const finesseOrRangedWeaponOnACreature: readonly [
+    AttackOutcomeFacets,
+    ...AttackOutcomeFacets[],
+  ] = [
+    {
+      attackSource: "weapon",
+      target: "creature",
+      weaponProperties: ["finesse"],
+    },
+    { attackSource: "weapon", target: "creature", weaponUsage: "ranged" },
+  ];
+  const sneakAttackTrigger: AttackOutcomeTrigger = {
+    on: "attackHit",
+    filter: { anyOf: finesseOrRangedWeaponOnACreature },
+  };
+  const thrownDaggerOnACreature: AttackOutcomeFacts = {
+    ...meleeWeaponAttackOnACreature,
+    attackRange: "ranged",
+    weapon: {
+      category: "simple",
+      usage: "melee",
+      properties: ["finesse", "light", "thrown"],
+    },
+  };
+
+  test("Sneak Attack fires for a Finesse or a Ranged weapon hit on a creature", () => {
+    const fires = (facts: AttackOutcomeFacts) =>
+      attackOutcomeTriggerFires(sneakAttackTrigger, "attackHit", facts);
+    expect(fires(thrownDaggerOnACreature)).toBe(true);
+    expect(
+      fires({
+        ...meleeWeaponAttackOnACreature,
+        attackRange: "ranged",
+        weapon: {
+          category: "simple",
+          usage: "ranged",
+          properties: ["ammunition"],
+        },
+      }),
+    ).toBe(true);
+    // A longsword is neither a Finesse nor a Ranged weapon.
+    expect(fires(meleeWeaponAttackOnACreature)).toBe(false);
+    expect(fires(unarmedStrikeOnACreature)).toBe(false);
+    expect(fires({ ...thrownDaggerOnACreature, target: "object" })).toBe(false);
+    expect(
+      attackOutcomeTriggerFiresOnlyForAnyOf(
+        sneakAttackTrigger,
+        "attackHit",
+        finesseOrRangedWeaponOnACreature,
+      ),
+    ).toBe(true);
+    // A weapon hit on a creature isn't always made with a Finesse or a Ranged
+    // weapon.
+    expect(
+      attackOutcomeTriggerFiresOnlyForAnyOf(
+        {
+          on: "attackHit",
+          filter: { anyOf: [{ attackSource: "weapon", target: "creature" }] },
+        },
+        "attackHit",
+        finesseOrRangedWeaponOnACreature,
+      ),
+    ).toBe(false);
+  });
+
+  // Frenzy: "the first target you hit on your turn with a Strength-based
+  // attack". The trigger names no target kind and no source.
+  const strengthAttackOnYourTurn: AttackOutcomeFacets = {
+    attackAbility: "str",
+    turn: "attackersTurn",
+  };
+  const frenzyTrigger: AttackOutcomeTrigger = {
+    on: "attackHit",
+    filter: { anyOf: [strengthAttackOnYourTurn] },
+  };
+  // A Wild Shape form's Bite: a stat block's own attack, neither a weapon nor
+  // an Unarmed Strike.
+  const statBlockBiteOnACreature: AttackOutcomeFacts = {
+    attackSource: "statBlockAttack",
+    attackRange: "melee",
+    target: "creature",
+    attackAbility: "str",
+    turn: "attackersTurn",
+    grantedBy: "attackAction",
+  };
+
+  test("Frenzy fires for a Strength-based hit on your turn on any target", () => {
+    const fires = (facts: AttackOutcomeFacts) =>
+      attackOutcomeTriggerFires(frenzyTrigger, "attackHit", facts);
+    expect(fires(meleeWeaponAttackOnACreature)).toBe(true);
+    expect(fires({ ...unarmedStrikeOnACreature, attackAbility: "str" })).toBe(
+      true,
+    );
+    expect(fires({ ...meleeWeaponAttackOnACreature, target: "object" })).toBe(
+      true,
+    );
+    expect(
+      fires({ ...meleeWeaponAttackOnACreature, turn: "anotherTurn" }),
+    ).toBe(false);
+    expect(
+      attackOutcomeTriggerFiresOnlyFor(
+        frenzyTrigger,
+        "attackHit",
+        strengthAttackOnYourTurn,
+      ),
+    ).toBe(true);
+  });
+
+  test("a stat block attack matches only a filter that names no source", () => {
+    expect(
+      attackOutcomeTriggerFires(
+        frenzyTrigger,
+        "attackHit",
+        statBlockBiteOnACreature,
+      ),
+    ).toBe(true);
+    expect(
+      attackOutcomeTriggerFires(
+        sneakAttackTrigger,
+        "attackHit",
+        statBlockBiteOnACreature,
+      ),
+    ).toBe(false);
+    expect(
+      attackOutcomeTriggerFires(
+        stunningStrikeTrigger,
+        "attackHit",
+        statBlockBiteOnACreature,
+      ),
+    ).toBe(false);
+    expect(
+      attackOutcomeFilterMatches(
+        { anyOf: [{ attackSource: "weapon" }] },
+        statBlockBiteOnACreature,
+      ),
+    ).toBe(false);
+    expect(
+      attackOutcomeFilterMatches(
+        { anyOf: [{ weaponMastery: "none" }] },
+        statBlockBiteOnACreature,
+      ),
+    ).toBe(true);
+  });
+
+  // Fire Bolt's ranged spell attack on a creature.
+  const fireBoltOnACreature: AttackOutcomeFacts = {
+    attackSource: "spellAttack",
+    attackRange: "ranged",
+    target: "creature",
+    attackAbility: "spellcasting",
+    turn: "attackersTurn",
+    grantedBy: "spell",
+  };
+  // Divine Favor: "your attacks with weapons deal an extra 1d4 Radiant damage
+  // on a hit".
+  const divineFavorTrigger: AttackOutcomeTrigger = {
+    on: "attackHit",
+    filter: { anyOf: [{ attackSource: "weapon" }] },
+  };
+
+  test("a spell attack matches only a filter that names no source", () => {
+    expect(
+      attackOutcomeFilterMatches(
+        { anyOf: [{ target: "creature" }] },
+        fireBoltOnACreature,
+      ),
+    ).toBe(true);
+    expect(
+      attackOutcomeTriggerFires(
+        divineFavorTrigger,
+        "attackHit",
+        meleeWeaponAttackOnACreature,
+      ),
+    ).toBe(true);
+    expect(
+      attackOutcomeTriggerFires(
+        divineFavorTrigger,
+        "attackHit",
+        fireBoltOnACreature,
+      ),
+    ).toBe(false);
+    expect(
+      attackOutcomeTriggerFires(
+        sneakAttackTrigger,
+        "attackHit",
+        fireBoltOnACreature,
+      ),
+    ).toBe(false);
+  });
 });

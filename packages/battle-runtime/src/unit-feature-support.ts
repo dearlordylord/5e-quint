@@ -12,7 +12,8 @@ import type { AttackRollDefenseSelection as SharedAttackRollDefenseSelection } f
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-die-minimum
 import { d20TestFeatureDieOwnUse } from "@dnd/surface/surface/mechanics-admission";
 import { optionalProperty } from "./optional-property.ts";
-import { Match, Result } from "effect";
+import { Match, Result, Schema } from "effect";
+import { AttackDamageRiderMechanicsSchema } from "@dnd/surface/surface/schema";
 import { sameStringSet } from "./same-string-set.ts";
 import {
   elapsedTimeTicksFromTimeSpanDuration,
@@ -47,6 +48,7 @@ import {
 import type {
   Ability,
   ActivatedAbilityMechanics,
+  AttackDamageRiderMechanics,
   ActionRestriction,
   AreaShapeSpec,
   ClassName,
@@ -2660,7 +2662,7 @@ export type SupportedUnitFeatureFacts =
       readonly kind: "attackDamageRider";
       readonly optional: true;
       readonly usageLimit: "oncePerTurn";
-      readonly trigger: "finesseOrRangedAttackWithAdvantageOrAlly";
+      readonly trigger: AttackOutcomeTrigger;
       readonly eligibility: "advantageOrNonIncapacitatedAllyWithin5ftOfTargetWithoutDisadvantage";
       readonly classLevel: ClassLevel;
       readonly dice: {
@@ -2676,7 +2678,9 @@ export type SupportedUnitFeatureFacts =
       readonly kind: "attackDamageRider";
       readonly optional: false;
       readonly usageLimit: "oncePerTurn";
-      readonly trigger: "rageActiveRecklessStrengthBasedAttackFirstHit";
+      readonly trigger: AttackOutcomeTrigger;
+      readonly prerequisite: "rageActiveAndRecklessAttackUsedThisTurn";
+      readonly hitLimit: "firstTargetHitThisTurn";
       readonly classLevel: ClassLevel;
       readonly dice: {
         readonly kind: "rageDamageBonus";
@@ -3070,27 +3074,18 @@ export function battleWeaponOrUnarmedCriticalRange19SupportForUnit(
     : "unsupported";
 }
 
+type AttackDamageRiderProfile = Extract<
+  SupportedUnitFeatureProfile,
+  { readonly kind: "attackDamageRider" }
+>;
+
+/** An attack damage rider's profile without the facts admission adds. */
 type AttackDamageRiderMechanicsProjection =
-  | Omit<
-      Extract<
-        SupportedUnitFeatureProfile,
-        {
-          readonly kind: "attackDamageRider";
-          readonly trigger: "finesseOrRangedAttackWithAdvantageOrAlly";
-        }
-      >,
-      "kind" | "unit" | "usageLimit" | "classLevel"
-    >
-  | Omit<
-      Extract<
-        SupportedUnitFeatureProfile,
-        {
-          readonly kind: "attackDamageRider";
-          readonly trigger: "rageActiveRecklessStrengthBasedAttackFirstHit";
-        }
-      >,
-      "kind" | "unit" | "usageLimit" | "classLevel"
-    >;
+  AttackDamageRiderProfile extends infer Profile
+    ? Profile extends AttackDamageRiderProfile
+      ? Omit<Profile, "kind" | "unit" | "usageLimit" | "classLevel">
+      : never
+    : never;
 
 export function battleAttackDamageRiderSupportForUnit(
   unit: AuthoredUnitSource,
@@ -3106,64 +3101,105 @@ export function battleAttackDamageRiderSupportForUnit(
     : "attackDamageRider";
 }
 
+/**
+ * Sneak Attack deals its extra damage "to one creature you hit with an attack
+ * roll" when "the attack uses a Finesse or a Ranged weapon".
+ */
+const FINESSE_OR_RANGED_WEAPON_HIT_ON_A_CREATURE = [
+  { attackSource: "weapon", target: "creature", weaponProperties: ["finesse"] },
+  { attackSource: "weapon", target: "creature", weaponUsage: "ranged" },
+] as const satisfies ReadonlyNonEmptyArray<AttackOutcomeFacets>;
+
+/**
+ * Frenzy deals its extra damage to "the first target you hit on your turn with
+ * a Strength-based attack".
+ */
+const STRENGTH_BASED_ATTACK_ON_YOUR_TURN = {
+  attackAbility: "str",
+  turn: "attackersTurn",
+} as const satisfies AttackOutcomeFacets;
+
+/**
+ * An attack damage rider admits only a trigger that fires at a hit for the
+ * attacks its rule names, with the rule's own requirement beside it.
+ */
 function attackDamageRiderMechanicsProjection(
   unit: AuthoredUnitSource,
 ): AttackDamageRiderMechanicsProjection | null {
-  if (
-    unit.kind !== "class_feature" ||
-    unit.mechanics.family !== "on_hit_trigger"
-  ) {
-    return null;
-  }
-  const mechanics = unit.mechanics;
-  if (
-    mechanics.trigger.kind !== "hit_with_attack_roll" ||
-    !("usageLimit" in mechanics) ||
-    mechanics.usageLimit.kind !== "once_per_turn" ||
-    mechanics.effect.kind !== "add_attack_damage_dice" ||
-    mechanics.effect.damageType !== "same_as_attack"
-  ) {
-    return null;
-  }
-  if (
-    mechanics.optional === true &&
-    "weaponFilter" in mechanics.trigger &&
-    mechanics.trigger.weaponFilter === "finesse_or_ranged" &&
-    mechanics.trigger.eligibility ===
-      "advantage_or_non_incapacitated_ally_within_5ft_of_target_without_disadvantage" &&
-    mechanics.effect.dice.kind === "class_level_table"
-  ) {
-    return {
-      optional: true,
-      trigger: "finesseOrRangedAttackWithAdvantageOrAlly",
-      eligibility:
-        "advantageOrNonIncapacitatedAllyWithin5ftOfTargetWithoutDisadvantage",
-      dice: {
-        kind: "classLevelTable",
-        dieSize: mechanics.effect.dice.dieSize,
-        diceByLevel: mechanics.effect.dice.dice,
-      },
-    };
-  }
-  if (
-    mechanics.optional === false &&
-    "attackFilter" in mechanics.trigger &&
-    mechanics.trigger.attackFilter === "strength_based_attack" &&
-    mechanics.trigger.prerequisite ===
-      "rage_active_and_reckless_attack_used_this_turn" &&
-    mechanics.trigger.hitLimit === "first_target_hit_this_turn" &&
-    mechanics.effect.dice.kind === "rage_damage_bonus"
-  ) {
-    return {
-      optional: false,
-      trigger: "rageActiveRecklessStrengthBasedAttackFirstHit",
-      dice: {
-        kind: "rageDamageBonus",
-        dieSize: mechanics.effect.dice.dieSize,
-      },
-    };
-  }
-  return null;
+  const mechanics = attackDamageRiderMechanics(unit);
+  if (mechanics === null) return null;
+  return Match.value(mechanics).pipe(
+    Match.when({ optional: true }, rollEligibilityAttackDamageRiderProjection),
+    Match.when({ optional: false }, firstTargetAttackDamageRiderProjection),
+    Match.exhaustive,
+  );
+}
+
+/** Once-per-turn extra damage dice of the attack's own type. */
+function attackDamageRiderMechanics(
+  unit: AuthoredUnitSource,
+): AttackDamageRiderMechanics | null {
+  return unit.kind === "class_feature" &&
+    isAttackDamageRiderMechanics(unit.mechanics)
+    ? unit.mechanics
+    : null;
+}
+
+const isAttackDamageRiderMechanics = Schema.is(
+  AttackDamageRiderMechanicsSchema,
+);
+
+/** Sneak Attack's shape: optional, with its roll requirement. */
+function rollEligibilityAttackDamageRiderProjection(
+  mechanics: Extract<AttackDamageRiderMechanics, { readonly optional: true }>,
+): AttackDamageRiderMechanicsProjection | null {
+  const trigger = attackOutcomeTriggerForAuthoredTrigger(mechanics.trigger);
+  const dice = mechanics.effect.dice;
+  return mechanics.eligibility ===
+    "advantage_or_non_incapacitated_ally_within_5ft_of_target_without_disadvantage" &&
+    dice.kind === "class_level_table" &&
+    attackOutcomeTriggerFiresOnlyForAnyOf(
+      trigger,
+      "attackHit",
+      FINESSE_OR_RANGED_WEAPON_HIT_ON_A_CREATURE,
+    )
+    ? {
+        optional: true,
+        trigger,
+        eligibility:
+          "advantageOrNonIncapacitatedAllyWithin5ftOfTargetWithoutDisadvantage",
+        dice: {
+          kind: "classLevelTable",
+          dieSize: dice.dieSize,
+          diceByLevel: dice.dice,
+        },
+      }
+    : null;
+}
+
+/** Frenzy's shape: mandatory, with its prerequisite and first-target limit. */
+function firstTargetAttackDamageRiderProjection(
+  mechanics: Extract<AttackDamageRiderMechanics, { readonly optional: false }>,
+): AttackDamageRiderMechanicsProjection | null {
+  const trigger = attackOutcomeTriggerForAuthoredTrigger(mechanics.trigger);
+  const dice = mechanics.effect.dice;
+  return mechanics.prerequisite ===
+    "rage_active_and_reckless_attack_used_this_turn" &&
+    mechanics.hitLimit === "first_target_hit_this_turn" &&
+    dice.kind === "rage_damage_bonus" &&
+    attackOutcomeTriggerFiresOnlyFor(
+      trigger,
+      "attackHit",
+      STRENGTH_BASED_ATTACK_ON_YOUR_TURN,
+    )
+    ? {
+        optional: false,
+        trigger,
+        prerequisite: "rageActiveAndRecklessAttackUsedThisTurn",
+        hitLimit: "firstTargetHitThisTurn",
+        dice: { kind: "rageDamageBonus", dieSize: dice.dieSize },
+      }
+    : null;
 }
 
 export type BattleSaveDamageReplacementSupport =
@@ -8430,6 +8466,8 @@ function parseAttackDamageRiderUnitFeatureProfile(
     optional: false,
     usageLimit: "oncePerTurn",
     trigger: mechanics.trigger,
+    prerequisite: mechanics.prerequisite,
+    hitLimit: mechanics.hitLimit,
     classLevel,
     dice: mechanics.dice,
   };

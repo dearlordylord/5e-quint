@@ -1,6 +1,6 @@
 import { Schema } from "effect";
 import { expect, test } from "vitest";
-import { AttackOutcomeFacetsSchema } from "./schema-nonspell.ts";
+import { AttackOutcomeFacetsSchema } from "./schema-attack-outcome.ts";
 
 const admits = Schema.is(AttackOutcomeFacetsSchema);
 

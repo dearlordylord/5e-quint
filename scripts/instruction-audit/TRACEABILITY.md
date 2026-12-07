@@ -55,9 +55,10 @@ test gate.
 with source clauses, exact scope, mechanisms, negative controls, normal gates,
 prose disposition, and unresolved parent obligations. A verified child does not
 close its broader source sentence. In particular, conditional assignment remains
-partial. The original review-rule body is reconciled, but a concise residual
-`.claude/review-rules.md` still exists, including that sentence. Its remaining
-mechanical constraints are unqualified differences from tested C.
+partial. The original review-rule body and its final three residual prompts are
+retired under both frozen C rules. [Their receipt](review-rules-reconciliation.json)
+separates bounded executable children from open engineering parents; neither
+text removal nor declaration exposure establishes those broader guarantees.
 
 [Four SDK-player role guides](sdk-player-guides-reconciliation.json) now have
 66 source dispositions. API walkthroughs and worked examples are removed;

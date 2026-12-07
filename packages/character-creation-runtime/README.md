@@ -79,7 +79,7 @@ owner.
 
 ## Terms
 
-[VOCABULARY.md](VOCABULARY.md) defines Character Draft, Character Build, Creation
+[Runtime types](src/types.ts) define Character Draft, Character Build, Creation
 Hole, Creation Fill, and Unit-backed selection. Consume `UnitCatalog` directly;
 do not add duplicate runtime catalog state.
 

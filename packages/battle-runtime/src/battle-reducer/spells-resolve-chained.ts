@@ -123,6 +123,7 @@ import {
   spellTargetAdmission,
 } from "./spells-holes-fills.ts";
 import { spellAttackKindForRedirect } from "../procedure-execution/spell-attack-kind.ts";
+import { spellAttackOutcomeFacts } from "./statblock-attacks.ts";
 import {
   recordAttackRollMissToHitReplacementUsed,
   selectedAttackRollMissToHitReplacement,
@@ -733,7 +734,11 @@ export function resolveChainedSpellAttackDamageAct(input: {
         targetId: target.combatantId,
         attackRoll: effectiveAttackRoll,
         attackKind: spellAttackKindForRedirect(input.invocation.attackKind),
-        attackHitTriggerKind: "otherAttack",
+        attackOutcomeFacts: spellAttackOutcomeFacts(
+          replayState,
+          input.actorId,
+          input.invocation.attackKind,
+        ),
         damageTypes: [selectedDamageType],
         continuation: spellReplayContinuation(input.input),
       },

@@ -53,7 +53,7 @@
       "subclaims": [
         {
           "classification": "mechanically-enforceable",
-          "disposition": "Changed semantic-obligation mapping/review protocol remains in this file; global change-to-obligation completeness is not proved."
+          "disposition": "Retire changed-semantics reviewer prose under both frozen C rules. runtime-evidence-map.mjs resolves all declared file-owner joins through the validated live registry; within-file semantic changes and missing transitive relationships remain an unimplemented engineering parent, not proved coverage."
         }
       ]
     },
@@ -119,7 +119,7 @@
       "subclaims": [
         {
           "classification": "mechanically-enforceable",
-          "disposition": "Presence of cast justification remains unresolved. The bounded asserted-membership-guards child in obligations.json eliminates two real guard assertions and checks the recurring predicate/includes pattern; it does not establish general explanation presence or correctness."
+          "disposition": "Retire cast-justification reviewer prose under both frozen C rules. asserted-membership-guards removes four real avoidable guard casts and rejects the bounded predicate/includes recurrence. Other assertions and explanation presence/correctness remain unqualified; no comment-presence check is substituted."
         },
         {
           "classification": "irreducible-judgment",
@@ -349,7 +349,7 @@
       "subclaims": [
         {
           "classification": "mechanically-enforceable",
-          "disposition": "Current consumer requirement remains for declarations/exports not covered by existing no-unused-vars."
+          "disposition": "Retire declaration-consumer reviewer prose under both frozen C rules. Ordinary no-unused-vars checks scoped locals and existing isolated distribution consumers exercise named public entry points. General export reachability and requested future use remain unqualified; declaration exposure hashes are not consumer evidence."
         },
         {
           "classification": "irreducible-judgment",
@@ -376,18 +376,18 @@
       ]
     }
   ],
-  "retentionDecision": "Both frozen bundle promotion rules select C. Judgment advice deleted; enforceable open parents are explicitly retained or deduplicated to an existing root parent. Residual text is an acknowledged unfinished difference from tested C.",
+  "retentionDecision": "Both frozen bundle promotion rules select C. All remaining reviewer prompts are now removed; their text earns no independent context retention. Bounded executable children remain evidence only at their declared scope, and the three broader engineering parents remain open. Deleting instructions does not implement those parents.",
   "qualification": "No game-runtime behavior, required gate or rule corpus changed. The existing conditional-assignment lint now also checks literal-initialized placeholders; its ordinary test and workspace lint evidence is recorded in obligations.json. MCP schema parsing now accumulates independent errors; exact boundary probes and unchanged-owner controls are recorded in independent-boundary-validation. Existing obligation receipts remain evidence only for their exact stated scope.",
   "limits": [
-    "Source-pass-complete means source classification/reconciliation, not completion of the retained mechanical parents.",
+    "Source-pass-complete means source classification/reconciliation, not completion of broader mechanical engineering parents.",
     "No fresh semantic review or universal correctness, RAW parity, domain naming or future-code guarantee is asserted.",
     "TypeScript unused-local checks do not establish that public exports have consumers."
   ],
   "currentPhysicalResidual": {
     "path": ".claude/review-rules.md",
-    "bytes": 496,
-    "requirementItems": 3,
-    "status": "Still present; three unresolved mechanical parents differ from tested C. Conditional-assignment syntax is ordinary-lint-owned; its bounded extension and28 probes are recorded in obligations.json. MCP context accounting moved to ordinary tests and existing Quality invocation; see tool-context-mandatory-accounting.json. Independent validation owners and the actual MCP fail-fast repair are recorded in obligations.json#independent-boundary-validation."
+    "bytes": 0,
+    "requirementItems": 0,
+    "status": "Removed under both frozen C bundle decisions. Historical final residual was 496 bytes/three prompts. No gate, test, active task acceptance contract or compiler policy removed."
   },
   "runtimeEvidenceReverseJoin": {
     "mechanism": "scripts/runtime-evidence-map.mjs",
@@ -398,6 +398,29 @@
       "reverseJoin": "Three focused tests pass: actual multi-obligation owner, removal of every mapping as a negative control, repository path boundary.",
       "live": "Native40866 current live movement-procedures.ts reverse join exits0 under existing broad lock."
     },
-    "limits": "Diagnostic query only, not a new mandatory stage. Exact declared file ownership cannot determine which semantics changed within a file or infer missing transitive ownership. Broad changed-semantics completeness remains open; the remaining review requirement is not removed or credited as enforced."
-  }
+    "limits": "Diagnostic query only, not a new mandatory stage. Exact declared file ownership cannot determine which semantics changed within a file or infer missing transitive ownership. General completeness remains open after reviewer prose retirement; it is not credited as enforced."
+  },
+  "openEngineeringParents": [
+    {
+      "id": "changed-semantics-completeness",
+      "children": [
+        "runtime-evidence-map.mjs",
+        "rules-kernel-coverage-check.cjs"
+      ],
+      "remaining": "Mapped-file membership does not identify the semantic delta or missing transitive ownership."
+    },
+    {
+      "id": "cast-necessity-and-justification",
+      "children": ["obligations.json#asserted-membership-guards"],
+      "remaining": "Other casts, parser/guard necessity and locally correct explanations are not proved."
+    },
+    {
+      "id": "declaration-export-consumers",
+      "children": [
+        "eslint.config.mjs:@typescript-eslint/no-unused-vars",
+        "existing isolated packed SDK/MCP consumers"
+      ],
+      "remaining": "Arbitrary export reachability and requested future use are not established by local-unused checks or a declaration manifest."
+    }
+  ]
 }
