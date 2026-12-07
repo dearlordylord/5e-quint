@@ -1,0 +1,114 @@
+{
+  "source": {
+    "path": "packages/shared-algebras/proofs/rule-core/README.md",
+    "sourceCommit": "62384745e",
+    "bytes": 34908,
+    "sha256": "58444df38d329d75c9f08a24fa3b9d11dd184fd24a1c2d411f8f3283b4a47ccc",
+    "lineCount": 677
+  },
+  "status": "one-architectural-child-qualified-full-source-reconciliation-open",
+  "claims": [
+    {
+      "sourceLines": [6, 6],
+      "sourceUtf8Span": [128, 188],
+      "sourceSha256": "f14690962aea4c68d92a8a2f9d05456c9b85670321ffde25381f773752fec70b",
+      "classification": "mechanically-enforceable",
+      "concept": "Reusable rule modules are stateless contracts/procedures.",
+      "owners": [
+        "scripts/check-qnt-proof-closure.cjs:checkRuleCoreDeclarations"
+      ],
+      "proseDisposition": "Executable guard landed first; this source bullet can now be removed. Full README and broader architecture predicates remain pending.",
+      "qualificationLimit": "Parsed declaration/import closure: rejects vars and action/run/temporal definitions in156 semantic roots and their imported sources. Does not prove RAW, identity-free fixture semantics, production-reducer parity or global architectural quality."
+    }
+  ],
+  "qualification": {
+    "ordinaryGate": "pnpm check:qnt-proof-closure",
+    "status": "PASS",
+    "semanticRoots": 156,
+    "checkedImportedFiles": 156,
+    "parser": "Public parsePhase1fromText/newIdGenerator from existing pinned @informalsystems/quint0.35.0. No new grammar/parser dependency.",
+    "seedRule": "All rule-core QNT files except examples/inductive/tests suffix owners. Excluded proof files are still parsed/rejected if reached by a semantic root import.",
+    "selfTests": [
+      "Comment/string declaration text ignored; separate unimported proof-state file allowed",
+      "Inline top-level state rejected",
+      "Inline run definition rejected",
+      "Transitive import of stateful inductive proof rejected",
+      "Malformed syntax rejected",
+      "Missing dotted import rejected"
+    ],
+    "negativeControl": {
+      "mutation": "Unused inline top-level var auditLeakedState in existing hit-point-damage core",
+      "conditions": [
+        {
+          "condition": "old",
+          "exit": 0,
+          "logSha256": "3bc3133bd7a05ea7f994bbc34c2fe6d5106dd7241fd2995cba5808e965a7742f"
+        },
+        {
+          "condition": "new",
+          "exit": 1,
+          "logSha256": "3ef3ae3cbb5b719a000b9d5eba3958dd4782390a84f7ae4bcb6f228b096e4f78"
+        }
+      ],
+      "restoredByteForByte": true
+    },
+    "positiveLogSha256": "fc017a237d8f01fe7c3e432d0cc64d1fef4a4b0003ad093c5cf34d9a8940dd1d",
+    "restoration": "Production core and gate restored byte-for-byte after controlled mutation; no QNT behavior changed.",
+    "excludedDiagnostic": "First heredoc node- invocation under lock received no stdin and produced no diagnostic output; zero-exit attempt excluded. Repeated with an actual scratch script produced parser results.",
+    "limits": "No fresh Quint simulation/model verification or TypeScript compiler pass. Existing acceptance gates retained."
+  },
+  "cost": {
+    "command": "pnpm check:qnt-proof-closure",
+    "before": [
+      {
+        "seconds": 0.6518354429863393,
+        "exit": 0
+      },
+      {
+        "seconds": 0.5834679780527949,
+        "exit": 0
+      },
+      {
+        "seconds": 0.5537756981793791,
+        "exit": 0
+      }
+    ],
+    "after": [
+      {
+        "seconds": 3.433479988016188,
+        "exit": 0
+      },
+      {
+        "seconds": 3.112483117962256,
+        "exit": 0
+      },
+      {
+        "seconds": 3.1716079679317772,
+        "exit": 0
+      }
+    ],
+    "beforeMedianSeconds": 0.5834679780527949,
+    "afterMedianSeconds": 3.1716079679317772,
+    "addedMedianSeconds": 2.5881399898789823,
+    "design": "Three fresh command processes before and three after under shared broad lock, same checkout/corpus, only gate edit between batches. Queue excluded; pnpm and existing self-tests included.",
+    "limits": "Sequential batches, not alternated paired whole-candidate measurements. CPU/memory and hostedCI marginal cost unmeasured. No end-to-end speedup/regression extrapolation."
+  },
+  "gateJustification": {
+    "acceptedGoal": "Convert mechanically enforceable architecture prose into executable checks before deletion.",
+    "failure": "Controlled unused state declaration in existing positive-damage semantic core passes the preceding gate and fails the repaired gate with a named move-to-proof-owner error.",
+    "gap": "Existing reachability, closure budgets and pure-vocabulary-leaf rules did not cover all reusable semantic core declarations/transitive proof imports.",
+    "costFrequency": "Extend existing scheduled closure command, no new mandatory stage or budget change. Measured local median grows0.583to3.172s(+2.588s), including six new self-test fixtures and156 corpus modules.",
+    "maintenance": "Uses pinned compiler public AST; suffix selection is explicit and proof renaming does not exempt a transitive semantic import."
+  },
+  "review": {
+    "raw": "No game-rule change. Declaration shape is an architectural contract; QNT/local SRD bytes unchanged.",
+    "domain": "No Unit/Surface records, identity, runtime support or narration state added.",
+    "architecture": "Single existing public gate owns semantic declaration/import boundary. No barrel/adapters or duplicate state introduced.",
+    "quality": "Parser rejects malformed input and imported proof state; actual negative control distinguishes old/new gate."
+  },
+  "remaining": [
+    "Finish every README source claim and exact owner mapping",
+    "Proof-state ownership, pure fixtures/no authored identity and universal production-reducer parity are separate open architectural claims",
+    "Final reviewer convergence and paired whole-candidate costs remain open"
+  ]
+}

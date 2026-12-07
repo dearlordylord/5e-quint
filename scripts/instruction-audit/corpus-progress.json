@@ -952,7 +952,8 @@
     {
       "path": "packages/shared-algebras/proofs/rule-core/README.md",
       "bytes": 34908,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "rule-core-readme-reconciliation.json"
     },
     {
       "path": "packages/shared/README.md",

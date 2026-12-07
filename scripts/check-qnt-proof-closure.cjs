@@ -8,6 +8,7 @@ const {
   closureLineCount,
   discoverRunBlockRoots,
   importClosure,
+  listQntFiles,
   pureVocabularyLeafIssues,
   repoPathToFile,
   toRepoPath,
@@ -152,8 +153,67 @@ function proofClosureStats(rootFile, pureLeaves) {
   };
 }
 
+function checkRuleCoreDeclarations(root) {
+  const directory = repoPathToFile(
+    root,
+    "packages/shared-algebras/proofs/rule-core",
+  );
+  const roots = listQntFiles(directory).filter(
+    (file) => !/-(?:examples|inductive|tests)\.qnt$/.test(file),
+  );
+  const {
+    parsePhase1fromText,
+    newIdGenerator,
+  } = require("@informalsystems/quint");
+  const failures = [];
+  const seen = new Set();
+  const pending = [...roots];
+  while (pending.length > 0) {
+    const file = pending.pop();
+    if (seen.has(file)) continue;
+    seen.add(file);
+    const relativePath = toRepoPath(root, file);
+    if (!fs.existsSync(file)) {
+      failures.push(`${relativePath}: rule-core import does not exist.`);
+      continue;
+    }
+    const parsed = parsePhase1fromText(
+      newIdGenerator(),
+      fs.readFileSync(file, "utf8"),
+      relativePath,
+    );
+    if (parsed.errors.length > 0) {
+      failures.push(
+        `${relativePath}: rule-core parser errors: ${parsed.errors.map((error) => error.message).join("; ")}`,
+      );
+      continue;
+    }
+    for (const module of parsed.modules) {
+      for (const declaration of module.declarations) {
+        if (
+          declaration.kind === "var" ||
+          (declaration.kind === "def" &&
+            ["action", "run", "temporal"].includes(declaration.qualifier))
+        ) {
+          failures.push(
+            `${relativePath}: move ${declaration.qualifier ?? declaration.kind} ${declaration.name} to a proof/example owner; reusable rule-core imports must contain stateless procedures and vocabulary only.`,
+          );
+        }
+        if (declaration.fromSource !== undefined) {
+          pending.push(
+            path.resolve(path.dirname(file), `${declaration.fromSource}.qnt`),
+          );
+        }
+      }
+    }
+  }
+  return { failures, roots: roots.length, files: seen.size };
+}
+
 function checkProofClosures(root, exceptions = EXCEPTIONS) {
   const { failures, valid } = validPureLeaves(root);
+  const ruleCore = checkRuleCoreDeclarations(root);
+  failures.push(...ruleCore.failures);
   const proofDirectory = repoPathToFile(root, PROOF_ROOT);
   const roots = discoverRunBlockRoots(proofDirectory, {
     prefix: "test_",
@@ -210,7 +270,7 @@ function checkProofClosures(root, exceptions = EXCEPTIONS) {
         `${relativePath}: stale proof-closure exception; root is absent.`,
       );
   }
-  return { failures, reports };
+  return { failures, reports, ruleCore };
 }
 
 function withFixture(run) {
@@ -232,6 +292,66 @@ function withFixture(run) {
 }
 
 function runSelfTest() {
+  for (const fixture of [
+    {
+      name: "comment-and-string",
+      source:
+        'module core { /* var ignored: int */ pure def text = "action ignored" }',
+      imported: "module witness { var state: int }",
+      expected: undefined,
+    },
+    {
+      name: "inline-state",
+      source: "module core { var state: int }",
+      expected: "move var state",
+    },
+    {
+      name: "inline-run",
+      source: "module core { run witness = true }",
+      expected: "move run witness",
+    },
+    {
+      name: "transitive-state",
+      source: 'module core { import witness.* from "./witness-inductive" }',
+      imported: "module witness { var state: int }",
+      expected: "move var state",
+    },
+    {
+      name: "malformed",
+      source: "module core {",
+      expected: "rule-core parser errors",
+    },
+    {
+      name: "missing-import",
+      source: 'module core { import absent.* from "./absent.route_mbt" }',
+      expected: "rule-core import does not exist",
+    },
+  ]) {
+    withFixture((root) => {
+      const directory = repoPathToFile(
+        root,
+        "packages/shared-algebras/proofs/rule-core",
+      );
+      fs.writeFileSync(path.join(directory, "core.qnt"), fixture.source);
+      if (fixture.imported !== undefined) {
+        fs.writeFileSync(
+          path.join(directory, "witness-inductive.qnt"),
+          fixture.imported,
+        );
+      }
+      const result = checkRuleCoreDeclarations(root);
+      const valid =
+        fixture.expected === undefined
+          ? result.failures.length === 0
+          : result.failures.some((failure) =>
+              failure.includes(fixture.expected),
+            );
+      if (!valid)
+        throw new Error(
+          `${fixture.name} rule-core self-test failed: ${JSON.stringify(result)}`,
+        );
+    });
+  }
   withFixture((root) => {
     const directory = repoPathToFile(root, PROOF_ROOT);
     for (let index = 0; index < DEFAULT_MAX_FILES; index += 1) {
@@ -382,6 +502,9 @@ if (process.argv.includes("--self-test")) {
   runSelfTest();
 } else {
   const result = checkProofClosures(ROOT);
+  console.log(
+    `Stateless rule-core declarations: ${result.ruleCore.roots} roots, ${result.ruleCore.files} imported files checked.`,
+  );
   for (const report of result.reports) {
     console.log(
       `${report.relativePath}: ${report.countedFiles} counted files + ${report.excludedLeaves} vocabulary leaves, ${report.lines} lines`,

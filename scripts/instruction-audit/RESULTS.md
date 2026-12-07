@@ -17,11 +17,11 @@ These small, near-ceiling samples do not establish universal equivalence.
 
 [Current migration table](MIGRATIONS.csv) lists 346 original paths and 52
 supplementary formats/inline sources with file sizes and statuses, followed by
-6,187 recorded source dispositions and their receipt links. These are overlapping
+6,188 recorded source dispositions and their receipt links. These are overlapping
 source groups, not unique rules or proof of whole-corpus completion.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
-There are fifty-two scoped obligations, a complete creation-diagram source pass,
+There are fifty-three scoped obligations, a complete creation-diagram source pass,
 a complete rule-README source pass, an obsolete 116 KB refactor-map source pass,
 and 37 generated reports retired. The latest two SRD reports retain historical
 JSON and optional renderers; their receipt records stale locator differences. The root index records 96 judgment clauses removed and four
@@ -793,3 +793,11 @@ The obsolete [inductive spike receipt](inductive-spike-reconciliation.json) maps
 The [literal witness receipt](witness-literal-reconciliation.json) records four independent QNT comparisons and a failing literal mutation. A shared closure parser omission for dotted/underscored imports is also fixed: its old growth self-test missed60dependencies. Budgets remain unchanged, and the actual new proof closure is5files630lines. These checks do not deliver a general extractor or qualify other witnesses.
 
 The witness literal-capture research note is retired after its named comparison was made executable. Its general AST extractor, generated sample pipeline and automatic multi-owner oracle choice remain unimplemented proposals; this retirement does not claim delivery of that program or synchronization of all witnesses.
+
+The rule-core README remains pending. Its stateless reusable-module child now
+has a compiler-AST declaration/import guard in the existing QNT closure command.
+A controlled state leak passes the old gate and fails the new one. The
+[scoped receipt](rule-core-readme-reconciliation.json) records156 roots, six
+self-test fixtures and local sequential before/after timings: medians0.583s
+and3.172s(+2.588s). This is one gate observation, not paired whole-candidate
+or hosted-CI cost, and does not prove identity-free fixtures or runtime parity.
