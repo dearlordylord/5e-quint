@@ -370,7 +370,7 @@ test("a corrupt entry becoming a valid concurrent winner is not removed or overw
   expect(emit(f, "three")).toEqual({ kind: "ok", cache: "hit" });
   expect(f.compilations()).toBe(2);
 });
-test("production capture reuses a tiny admitted artifact across unrelated sibling churn", () => {
+test("production capture reuses a tiny admitted artifact across isolated scratch churn", () => {
   const f = fixture(),
     repo = resolve("."),
     manifest = resolve("scripts/raw-swarm/sdk-player/package.json");
@@ -389,7 +389,7 @@ test("production capture reuses a tiny admitted artifact across unrelated siblin
         'export declare const value: "first";\n',
       );
       const unrelated = mkdtempSync(
-        join(dirname(repo), "production-declaration-churn-"),
+        join(f.root, "production-declaration-churn-"),
       );
       rmSync(unrelated, { recursive: true });
       return { kind: "ok" as const };
@@ -402,9 +402,7 @@ test("production capture reuses a tiny admitted artifact across unrelated siblin
     });
   expect(emitProduction("first")).toEqual({ kind: "ok", cache: "miss" });
   expect(calls).toBe(1);
-  const unrelated = mkdtempSync(
-    join(dirname(repo), "production-declaration-churn-"),
-  );
+  const unrelated = mkdtempSync(join(f.root, "production-declaration-churn-"));
   rmSync(unrelated, { recursive: true });
   expect(emitProduction("reuse")).toEqual({ kind: "ok", cache: "hit" });
   expect(calls).toBe(1);

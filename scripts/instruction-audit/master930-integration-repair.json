@@ -87,7 +87,13 @@
         "@dnd/opaque-oracle",
         "@dnd/mcp",
         "@dnd/app"
-      ]
+      ],
+      "continuation": {
+        "nativeSession": 28381,
+        "candidate": "2a9419b228b830464971f209829ff31a8dbe8dd3",
+        "result": "PASS all5 remaining packages including MCP10973descriptors/64refinements/1729917bytes; exit0,25msqueue",
+        "reuse": "9 prior package passes unchanged by sheet-test-only role fix. Initial failed184559ms run remains failed; combined granular qualification covers14 packages. Root script tests excluded from package compiler scopes."
+      }
     }
   },
   "initialUpstream": "7f75ba1de6e58097c7ed7ba10ed678b35ac65f9e",
@@ -101,5 +107,27 @@
     "repair": "Native96316 regenerates only digest,219-obligation matrix byte-identical. Native15847 PASS read-only rules-kernel-coverage, spell-lifecycle owner manifest58 obligations and sdk-raw-integration inventory. Default Markdown stays retired; no gate weakened.",
     "expectedDigest": "d72f8935ba7c6edae03081cd01b2a486284c6b3ba9787cb5b9ea144ffa762a36",
     "reuseLimit": "Passing unaffected CI stages remain evidence for their own scope. No relabeling blocked stages or whole failed milestone as green."
+  },
+  "ciFollowups": {
+    "typecheck": "CI146326582645 same TS2375 role-brand error as native69235; repaired2a9419b22 and complete granular compiler qualification.",
+    "mcpCoverage": {
+      "job": 146326707195,
+      "cause": "Two stale exact-wire snapshots, not low coverage:91.08lines/90.08statements/93.01functions/85.05branches exceed existing thresholds.",
+      "repair": "Native55992 PASS21tests/2files with2 regenerated chatgpt snapshots,21.31s total/7.67s tests,31msqueue. Review: same140/138 tools; only provide_battle_input and5reduce tool rows differ. Merged typed hole protocol removes obsolete variants and adds current question shape. No production/schema edits in snapshot repair. Package coverage diagnostic pending.",
+      "hostedBytes": {
+        "before": 240242,
+        "after": 239414
+      },
+      "localProcessBytes": {
+        "before": 238094,
+        "after": 237266
+      }
+    },
+    "rawSwarm": {
+      "job": 146326582527,
+      "cause": "Production-capture test changed checkout-parent directory during fake compilation and expected it universally irrelevant. First capture fails stability budget on runner;277othercases pass before bail.",
+      "repair": "Move test churn into its existing isolated fixture scratch namespace; real production capture/config/nearer-manifest control unchanged. Preserve all negative-lookup/topology/ABA implementation and controls. No cache behavior relaxation or new production defect claim. Native45579 PASS3selected: production scratch churn, simple package-boundary sibling churn, transient directory/symlink rejection.28.04s total/27.55s tests,29msqueue. Native39055 lintPASS.",
+      "limits": "Runner-specific external negative namespaces may legitimately observe checkout ancestors. The exact CI changing path was not captured; no claim of tracing that path from the generic failure message. New runner qualification still required."
+    }
   }
 }
